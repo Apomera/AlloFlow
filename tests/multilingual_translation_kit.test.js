@@ -81,7 +81,7 @@ describe('Multilingual Translation Accuracy Checker & Language Switcher Kit', ()
     expect(bt.negationDelta).toBeGreaterThanOrEqual(3);
   });
 
-  it('injects an idempotent, print-hidden, native-script Language Switcher with zero-JS fallback and draft banner', () => {
+  it('injects an idempotent, print-hidden, zero-JS <details> Language Switcher without onchange or nested <nav>', () => {
     const langs = [
       { code: 'en', href: 'doc_en.html' },
       { code: 'es', href: 'doc_es.html' },
@@ -100,11 +100,38 @@ describe('Multilingual Translation Accuracy Checker & Language Switcher Kit', ()
     });
     expect(once).toBe(twice);
     expect(once).toContain('data-allo-lang-switcher="1"');
-    expect(once).toContain('lang="ar" selected>العربية (Arabic)</option>');
-    expect(once).toContain('hreflang="km" lang="km">ខ្មែរ</a>');
+    expect(once).toContain('<details class="allo-lang-menu">');
+    expect(once).not.toContain('allo-lang-select');
+    expect(once).not.toMatch(/\bonchange\s*=/i);
+    expect(once).not.toMatch(/<script\b/i);
+    expect(once).toContain('<span lang="ar" dir="rtl">العربية (Arabic)</span> <span class="allo-lang-menu-count">(4)</span>');
+    expect(once).toContain('href="doc_ar.html" hreflang="ar" lang="ar" dir="rtl" aria-current="page">العربية (Arabic)</a>');
+    expect(once).toContain('href="doc_km.html" hreflang="km" lang="km">ខ្មែរ (Khmer)</a>');
     expect(once).toContain('Accessible PDF/UA-2 (العربية)');
     expect(once).toContain('Unsigned Translation Draft (Arabic / العربية)');
     expect(once).toContain('@media print{.allo-lang-switcher,.allo-translation-draft-banner{display:none!important;}}');
+    expect(once).toContain('min-height:36px');
+
+    // Strict CSP script-src 'none' page with <nav class="skip-nav"> wrapper must NOT nest <nav>
+    const cspSkipNavHtml = srcHtml
+      .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\';">')
+      .replace(
+        '<a class="skip-link" href="#main">Skip to main content</a>',
+        '<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main">Skip to main content</a></nav>'
+      );
+    const wrappedOut = injectLanguageSwitcherBar(cspSkipNavHtml, {
+      currentLang: 'km',
+      availableLangs: langs,
+      pdfHref: 'doc_km.pdf',
+    });
+    expect(wrappedOut).toMatch(/<\/nav>\s*<nav class="allo-lang-switcher"/i);
+    const skipNavBlock = wrappedOut.match(/<nav class="skip-nav"[^>]*>[\s\S]*?<\/nav>/i);
+    expect(skipNavBlock).toBeTruthy();
+    expect(skipNavBlock[0]).not.toMatch(/data-allo-lang-switcher|<nav\b[\s\S]*?<nav\b/i);
+    expect((wrappedOut.match(/<nav\b/gi) || []).length).toBe(2);
+    expect((wrappedOut.match(/<\/nav>/gi) || []).length).toBe(2);
+    expect(wrappedOut).not.toMatch(/\bon[a-z]+\s*=/i);
+    expect(wrappedOut).not.toMatch(/<script\b/i);
   });
 
   it('injects an idempotent, print-hidden Bilingual Review & Sign-Off editor on non-English pages only', () => {

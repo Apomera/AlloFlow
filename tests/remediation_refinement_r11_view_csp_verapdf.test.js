@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -9,10 +10,8 @@ const VERA_HTML = readFileSync(resolve('verapdf/verapdf_validator.html'), 'utf8'
 const PIPELINE_SRC = readFileSync(resolve('remediation_modules/pipeline/04_reports_and_inplace_tagging.js'), 'utf8');
 const HOST_SRC = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
 
-const readerStart = MODES_SRC.indexOf('const _READER_APP_CSS =');
-const readerEnd = MODES_SRC.indexOf('\nconst DOC_MODES =', readerStart);
 const { _wrapAsReaderApp, _READER_APP_JS, _readerSha256Base64 } = new Function(
-  MODES_SRC.slice(readerStart, readerEnd) + '; return { _wrapAsReaderApp, _READER_APP_JS, _readerSha256Base64 };'
+  sliceBetween(MODES_SRC, 'const _READER_APP_CSS =', '\nconst DOC_MODES =', { file: 'remediation_modes' }) + '; return { _wrapAsReaderApp, _READER_APP_JS, _readerSha256Base64 };'
 )();
 
 describe('Wave R11: Exported Reader App CSP, veraPDF bridge, Project Hydration, and Workspace hardening', () => {

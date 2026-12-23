@@ -142,6 +142,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
     color: 'indigo',
     category: 'self-direction',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _vcaT = (ctx && ctx.theme) || {};
       var _vcaHC = !!_vcaT.isContrast, _vcaL = !_vcaHC && !_vcaT.isDark;
@@ -248,7 +249,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
             if (el && typeof el.focus === 'function') el.focus();
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Values and Action sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.valuescommittedaction.a11y_values_and_action_sections', "Values and Action sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -298,7 +299,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
             h('div', { style: { fontSize: 11.5, color: _vcaFg('#94a3b8'), lineHeight: 1.5 } }, blurb)
           );
         }
-        return h('section', { className: 'no-print', 'aria-label': 'Values and committed action workspace summary',
+        return h('section', { className: 'no-print', 'aria-label': __alloT('sel.valuescommittedaction.a11y_values_and_committed_action_workspace_summary', "Values and committed action workspace summary"),
           style: { padding: 14, borderRadius: 12, background: _vcaHC ? '#000000' : (_vcaL ? '#eef2ff' : 'linear-gradient(135deg, rgba(129,140,248,0.16) 0%, rgba(15,23,42,0.62) 70%)'), border: '1px solid ' + (_vcaHC ? '#ffff00' : 'rgba(129,140,248,0.34)'), marginBottom: 14 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 } },
             h('div', { style: { flex: 1, minWidth: 220 } },
@@ -422,7 +423,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
             );
           }),
 
-          h('button', { type: 'button', onClick: function() { goto('top'); }, 'aria-label': 'Continue to top values',
+          h('button', { type: 'button', onClick: function() { goto('top'); }, 'aria-label': __alloT('sel.valuescommittedaction.a11y_continue_to_top_values', "Continue to top values"),
             style: { padding: '10px 22px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _vcaHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _vcaHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _vcaFg('#fff'), fontWeight: 800, fontSize: 14, marginTop: 8 } },
             '→ Continue to top values'),
 
@@ -466,7 +467,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
               h('div', { 'aria-hidden': 'true', style: { fontSize: 36, marginBottom: 8 } }, '🃏'),
               h('div', { style: { color: _vcaFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Sort the values first'),
               h('div', { style: { color: _vcaFg('#94a3b8'), fontSize: 12 } }, 'Mark some values as CORE before picking your top ones.'),
-              h('button', { type: 'button', onClick: function() { goto('sort'); }, 'aria-label': 'Go sort',
+              h('button', { type: 'button', onClick: function() { goto('sort'); }, 'aria-label': __alloT('sel.valuescommittedaction.a11y_go_sort', "Go sort"),
                 style: { marginTop: 12, padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _vcaBd('#6366f1'), background: _vcaHC ? '#000000' : 'rgba(99,102,241,0.18)', color: _vcaFg('#e0e7ff'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Sort values')
             )
           );
@@ -598,7 +599,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
 
               h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
                 h('label', { htmlFor: 'vca-action-' + id, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add an action for ' + c.label),
-                h('input', { id: 'vca-action-' + id, type: 'text', placeholder: 'A concrete thing you will do this week...',
+                h('input', { id: 'vca-action-' + id, type: 'text', placeholder: __alloT('sel.valuescommittedaction.a11y_a_concrete_thing_you_will_do_this_week', "A concrete thing you will do this week..."),
                   onBlur: function(e) { scanValuesText(e.target.value); },
                   onKeyDown: function(e) {
                     if (isImeComposing(e)) return;
@@ -613,7 +614,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
           }),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print my values and actions',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.valuescommittedaction.a11y_print_my_values_and_actions', "Print my values and actions"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _vcaHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _vcaHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _vcaFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '🖨 Print')
           ),
@@ -633,7 +634,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _vcaHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _vcaHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _vcaFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.valuescommittedaction.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _vcaBd('#475569'), background: _vcaBg('#1e293b'), color: _vcaFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -765,7 +766,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('valuesCommittedA
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-vca', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Values and Committed Action' },
+      return h('div', { className: 'selh-vca', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.valuescommittedaction.a11y_values_and_committed_action', "Values and Committed Action") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

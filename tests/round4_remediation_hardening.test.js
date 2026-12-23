@@ -28,11 +28,8 @@ const XMLSerializerImpl = new JSDOM('').window.XMLSerializer;
 const NP = requireCjs(resolve(ROOT, 'desktop/mcp/remediation_narration_plan.cjs'));
 const PdfAnnotations = requireCjs(resolve(ROOT, 'desktop/mcp/pdf_annotations.cjs'));
 
-const sliceVarFn = (src, name) => {
-  const a = src.indexOf('var ' + name + ' = function');
-  expect(a, name).toBeGreaterThan(-1);
-  return src.slice(a, src.indexOf('\n};\n', a) + 4);
-};
+import { sliceBetween } from './helpers/anchored_slice.js';
+const sliceVarFn = (src, name) => sliceBetween(src, 'var ' + name + ' = function', '\n};\n', { file: 'source' }) + '\n};\n';
 
 describe('Round 4 — mid-page slide-number folio parity (_alloFolioNumbers)', () => {
   const folios = new Function(

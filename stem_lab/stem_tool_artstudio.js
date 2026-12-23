@@ -4257,7 +4257,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               React.createElement("div", { className: "flex items-center gap-2" },
                 React.createElement("span", {
                   role: "img",
-                  'aria-label': (opts.label || 'Artwork color') + ': hue ' + studioColorValueLabel(color.h) + ' degrees, saturation ' + studioColorValueLabel(color.s) + ' percent, lightness ' + studioColorValueLabel(color.l) + ' percent',
+                  'aria-label': __alloT('stem.artstudio.a11y_artwork_color_hsl_aria', '{label}: hue {h} degrees, saturation {s} percent, lightness {l} percent').replace('{label}', function () { return opts.label || __alloT('stem.artstudio.a11y_artwork_color_default', 'Artwork color'); }).replace('{h}', function () { return studioColorValueLabel(color.h); }).replace('{s}', function () { return studioColorValueLabel(color.s); }).replace('{l}', function () { return studioColorValueLabel(color.l); }),
                   className: "block h-10 w-10 shrink-0 rounded-lg border-2 border-white shadow ring-1 ring-slate-400",
                   style: { background: 'hsl(' + color.h + ',' + color.s + '%,' + color.l + '%)' }
                 }),
@@ -4274,7 +4274,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       min: 0,
                       max: control.max,
                       value: control.value,
-                      'aria-valuetext': studioColorValueLabel(control.value) + (control.id === 'hue' ? ' degrees' : ' percent'),
+                      'aria-valuetext': studioColorValueLabel(control.value) + (control.id === 'hue' ? __alloT('stem.artstudio.a11y_unit_degrees', ' degrees') : __alloT('stem.artstudio.a11y_unit_percent', ' percent')),
                       onChange: function (event) {
                         var nextColor = { h: color.h, s: color.s, l: color.l };
                         nextColor[control.id === 'hue' ? 'h' : control.id === 'saturation' ? 's' : 'l'] = parseInt(event.target.value);
@@ -11801,7 +11801,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                         React.createElement("label", { htmlFor: inputId, className: "text-[0.6875rem] text-slate-700 font-bold block" }, control.label + ': ' + studioColorValueLabel(control.val)),
 
-                        React.createElement("input", { id: inputId, type: "range", min: 0, max: control.max, value: control.val, "aria-valuetext": studioColorValueLabel(control.val)+(control.suffix==='H'?' degrees':' percent'), onChange: function (e) {var patch={};patch[stateKey]=Number(e.target.value);changeContrast(patch);}, className: "w-full accent-slate-700" })
+                        React.createElement("input", { id: inputId, type: "range", min: 0, max: control.max, value: control.val, "aria-valuetext": (control.suffix==='H'?__alloT('stem.artstudio.a11y_val_deg_vt','{val} degrees'):__alloT('stem.artstudio.a11y_val_pct_vt','{val} percent')).replace('{val}',function(){return studioColorValueLabel(control.val);}), onChange: function (e) {var patch={};patch[stateKey]=Number(e.target.value);changeContrast(patch);}, className: "w-full accent-slate-700" })
 
                       );
 
@@ -13035,7 +13035,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement('div', { className: 'flex gap-1 items-center', role: 'group', 'aria-label': __alloT('stem.artstudio.a11y_position_snapping', 'Position snapping') },
                       React.createElement('span', { className: 'text-[0.6875rem] font-bold text-slate-600' }, 'Snap:'),
                       [{ value: 0, label: 'Off' }, { value: 0.1, label: '0.1' }, { value: 0.25, label: '0.25' }, { value: 0.5, label: '0.5' }].map(function(option) {
-                        return React.createElement('button', { type: 'button', key: option.label, className: mini + ' px-2', 'aria-label': option.value ? 'Snap positions to ' + option.label + ' units' : 'Turn position snapping off', 'aria-pressed': sculptSnap === option.value, onClick: function() { upd('sculptSnap', option.value); } }, option.label);
+                        return React.createElement('button', { type: 'button', key: option.label, className: mini + ' px-2', 'aria-label': option.value ? __alloT('stem.artstudio.a11y_snap_units_aria', 'Snap positions to {label} units').replace('{label}', function () { return option.label; }) : __alloT('stem.artstudio.a11y_snap_off_aria', 'Turn position snapping off'), 'aria-pressed': sculptSnap === option.value, onClick: function() { upd('sculptSnap', option.value); } }, option.label);
                       })
                     )
                   )
@@ -13094,7 +13094,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("button", { type: 'button', className: mini, style: miniStyle(!sculptRedo.length), "aria-label": __alloT('stem.artstudio.a11y_redo_sculpture_change', 'Redo sculpture change'), disabled: !sculptRedo.length, onClick: redoSculpt }, '\u21B7'),
                     React.createElement("button", { type: 'button',
                       className: mini, style: { flex: "1 1 96px" },
-                      "aria-label": sculptAuto ? "Pause 3D preview rotation" : "Resume 3D preview rotation",
+                      "aria-label": sculptAuto ? __alloT('stem.artstudio.a11y_pause_3d_rotation', 'Pause 3D preview rotation') : __alloT('stem.artstudio.a11y_resume_3d_rotation', 'Resume 3D preview rotation'),
                       "aria-pressed": !sculptAuto,
                       onClick: function() {
                         var nextAuto = !sculptAuto;
@@ -13134,8 +13134,8 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       return React.createElement("button", { type: 'button', key: i, className: mini + (i === sel ? ' ring-2 ring-pink-500' : ''), "aria-pressed": i === sel ? 'true' : 'false', "aria-label": formatArtStudioLearningText(__alloT('stem.artstudio.a11y_part_name', 'Part {value1}: {value2}'), { value1: (i + 1), value2: partDisplayName }) + (p.label ? formatArtStudioLearningText(__alloT('stem.artstudio.a11y_part_suffix_shape', ', {value1}'), { value1: p.shape }) : '') + (p.hidden ? __alloT('stem.artstudio.a11y_part_suffix_hidden', ', hidden') : '') + (p.locked ? __alloT('stem.artstudio.a11y_part_suffix_locked', ', locked') : ''), style: { borderBottom: '3px solid ' + p.color, opacity: p.hidden ? 0.55 : 1 }, onClick: function() { upd('sculptSel', i); } }, (SHAPE_ICONS[p.shape] || p.shape) + (p.label ? ' ' + p.label : '') + (p.hidden ? ' \uD83D\uDE48' : '') + (p.locked ? ' \uD83D\uDD12' : ''));
                     })),
                     React.createElement("div", { className: "flex flex-wrap items-center gap-1 mb-1", role: "group", "aria-label": __alloT('stem.artstudio.a11y_selected_part_visibility_and_locking', 'Selected part visibility and locking') },
-                      React.createElement("button", { type: 'button', className: mini + " flex-1 px-2", "aria-label": selectedPart.hidden ? "Show selected part" : "Hide selected part", "aria-pressed": selectedPart.hidden, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { hidden: !selectedPart.hidden }); }); } }, selectedPart.hidden ? '\uD83D\uDC41 Show' : '\uD83D\uDE48 Hide'),
-                      React.createElement("button", { type: 'button', className: mini + " flex-1 px-2", "aria-label": selectedPart.locked ? "Unlock selected part transforms" : "Lock selected part transforms", "aria-pressed": selectedPart.locked, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { locked: !selectedPart.locked }); }); } }, selectedPart.locked ? '\uD83D\uDD13 Unlock' : '\uD83D\uDD12 Lock')
+                      React.createElement("button", { type: 'button', className: mini + " flex-1 px-2", "aria-label": selectedPart.hidden ? __alloT('stem.artstudio.a11y_part_show', 'Show selected part') : __alloT('stem.artstudio.a11y_part_hide', 'Hide selected part'), "aria-pressed": selectedPart.hidden, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { hidden: !selectedPart.hidden }); }); } }, selectedPart.hidden ? '\uD83D\uDC41 Show' : '\uD83D\uDE48 Hide'),
+                      React.createElement("button", { type: 'button', className: mini + " flex-1 px-2", "aria-label": selectedPart.locked ? __alloT('stem.artstudio.a11y_part_unlock', 'Unlock selected part transforms') : __alloT('stem.artstudio.a11y_part_lock', 'Lock selected part transforms'), "aria-pressed": selectedPart.locked, onClick: function() { partOp(function(P, r) { return P.updatePart(r, sel, { locked: !selectedPart.locked }); }); } }, selectedPart.locked ? '\uD83D\uDD13 Unlock' : '\uD83D\uDD12 Lock')
                     ),
                     (selectedPartLocked || selectedPart.hidden) ? React.createElement("p", { id: "artstudio-part-state-help", className: "mb-1 text-[0.6875rem] text-slate-600" }, selectedPartLocked
                       ? __alloT('stem.artstudio.part_locked_controls_off', 'This part is locked, so the move, size, spin and form controls stay off. Choose Unlock to use them again.')
@@ -13305,7 +13305,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                      {k:'spiroLineWidth',label:__alloT('stem.artstudio.spiro_line_width','Line width'),min:0.5,max:8,step:0.5,value:spiroModel.width},
                      {k:'spiroSpeed',label:__alloT('stem.artstudio.draw_speed','Draw Speed'),min:1,max:20,value:typeof d.spiroSpeed==='number'&&Number.isFinite(d.spiroSpeed)?Math.max(1,Math.min(20,d.spiroSpeed)):8}].map(function(s){return React.createElement('div',{key:s.k},
                        React.createElement('label',{htmlFor:'artstudio-'+s.k,className:'text-xs font-bold text-indigo-800 block'},s.label+': '+s.value),
-                       React.createElement('input',{id:'artstudio-'+s.k,type:'range',min:s.min,max:s.max,step:s.step||1,value:s.value,'aria-valuetext':s.k==='spiroSpeed'?s.value+' drawing steps per frame':s.value+' units',onChange:function(e){upd(s.k,Number(e.target.value));},className:'w-full accent-indigo-600'}));}),
+                       React.createElement('input',{id:'artstudio-'+s.k,type:'range',min:s.min,max:s.max,step:s.step||1,value:s.value,'aria-valuetext':(s.k==='spiroSpeed'?__alloT('stem.artstudio.a11y_spiro_steps_vt','{val} drawing steps per frame'):__alloT('stem.artstudio.a11y_units_vt','{val} units')).replace('{val}',s.value),onChange:function(e){upd(s.k,Number(e.target.value));},className:'w-full accent-indigo-600'}));}),
                     renderStudioColorCapsule({prefix:'spiro',color:spiroColor,label:'Ink color',resetKey:'spiroReset',note:d.spiroRainbow?'This color returns when Rainbow is turned off.':'Changing ink redraws the current curve.'}),
                     React.createElement('div',{className:'flex flex-wrap items-center gap-3'},
                       React.createElement('label',{className:'flex items-center gap-2 min-h-[44px] text-xs font-bold text-indigo-800'},React.createElement('input',{type:'checkbox',checked:spiroModel.fit,onChange:function(e){upd('spiroFit',e.target.checked);}}),__alloT('stem.artstudio.spiro_fit','Fit whole curve')),
@@ -13394,7 +13394,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 }),
 
                 React.createElement("button", { type: 'button',
-                  "aria-label": (d.genPaused === undefined ? reducedMotion : !!d.genPaused) ? "Resume generative animation" : "Pause generative animation",
+                  "aria-label": (d.genPaused === undefined ? reducedMotion : !!d.genPaused) ? __alloT('stem.artstudio.a11y_resume_gen_anim', 'Resume generative animation') : __alloT('stem.artstudio.a11y_pause_gen_anim', 'Pause generative animation'),
                   "aria-pressed": d.genPaused === undefined ? reducedMotion : !!d.genPaused,
                   onClick: function () {
                     var isPaused = d.genPaused === undefined ? reducedMotion : !!d.genPaused;
@@ -14042,12 +14042,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                      React.createElement('span',{id:'artstudio-spin-'+control.id+'-value'},control.value+' '+control.unit)),
                    React.createElement('input',{id:'artstudio-spin-'+control.id,type:'range',min:control.min,max:control.max,value:control.value,'aria-describedby':'artstudio-spin-'+control.id+'-value',onChange:function(event){upd(control.key,Number(event.target.value));},className:'w-full accent-orange-600',style:{minHeight:32}}));}),
 
-                React.createElement("button", { type: 'button', "aria-label": d.spinSplatter ? "Disable paint splatter" : "Enable paint splatter", "aria-pressed": !!d.spinSplatter, onClick: function () { upd('spinSplatter', !d.spinSplatter); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.spinSplatter ? 'bg-orange-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-orange-50') }, d.spinSplatter ? '\uD83D\uDCA6 Splatter \u2714' : '\uD83D\uDCA6 Splatter'),
+                React.createElement("button", { type: 'button', "aria-label": d.spinSplatter ? __alloT('stem.artstudio.a11y_splatter_disable', 'Disable paint splatter') : __alloT('stem.artstudio.a11y_splatter_enable', 'Enable paint splatter'), "aria-pressed": !!d.spinSplatter, onClick: function () { upd('spinSplatter', !d.spinSplatter); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.spinSplatter ? 'bg-orange-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-orange-50') }, d.spinSplatter ? '\uD83D\uDCA6 Splatter \u2714' : '\uD83D\uDCA6 Splatter'),
 
-                React.createElement("button", { type: 'button', "aria-label": d.spinDark ? "Switch to light canvas background" : "Switch to dark canvas background", "aria-pressed": !!d.spinDark, onClick: function () { upd('spinDark', !d.spinDark); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.spinDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-500') }, d.spinDark ? '\uD83C\uDF11 Dark' : '\u2B1C Light'),
+                React.createElement("button", { type: 'button', "aria-label": d.spinDark ? __alloT('stem.artstudio.a11y_switch_light_bg', 'Switch to light canvas background') : __alloT('stem.artstudio.a11y_switch_dark_bg', 'Switch to dark canvas background'), "aria-pressed": !!d.spinDark, onClick: function () { upd('spinDark', !d.spinDark); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (d.spinDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-500') }, d.spinDark ? '\uD83C\uDF11 Dark' : '\u2B1C Light'),
 
                 React.createElement("button", { type: 'button',
-                  "aria-label": (d.spinPaused === undefined ? reducedMotion : !!d.spinPaused) ? "Resume spin art animation" : "Pause spin art animation",
+                  "aria-label": (d.spinPaused === undefined ? reducedMotion : !!d.spinPaused) ? __alloT('stem.artstudio.a11y_resume_spin_anim', 'Resume spin art animation') : __alloT('stem.artstudio.a11y_pause_spin_anim', 'Pause spin art animation'),
                   "aria-pressed": d.spinPaused === undefined ? reducedMotion : !!d.spinPaused,
                   onClick: function () {
                     var isPaused = d.spinPaused === undefined ? reducedMotion : !!d.spinPaused;
@@ -14228,7 +14228,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                      {k:'strLineWidth',label:__alloT('stem.artstudio.string_line_width','Thread width'),min:0.5,max:6,step:0.5,value:stringModel.width},
                      {k:'strSpeed',label:__alloT('stem.artstudio.string_speed','Drawing speed'),min:1,max:20,value:typeof d.strSpeed==='number'&&Number.isFinite(d.strSpeed)?Math.max(1,Math.min(20,d.strSpeed)):1}].map(function(control){return React.createElement('div',{key:control.k},
                        React.createElement('label',{htmlFor:'artstudio-'+control.k,className:'block text-xs font-bold text-rose-800'},control.label+': '+control.value),
-                       React.createElement('input',{id:'artstudio-'+control.k,type:'range',min:control.min,max:control.max,step:control.step||1,value:control.value,'aria-valuetext':control.value+(control.k==='strOpacity'?' percent opacity':control.k==='strNails'?' nails':control.k==='strMult'?' multiplier':control.k==='strSpeed'?' threads per frame':' units'),onChange:function(e){upd(control.k,Number(e.target.value));},className:'w-full accent-rose-600'}));}),
+                       React.createElement('input',{id:'artstudio-'+control.k,type:'range',min:control.min,max:control.max,step:control.step||1,value:control.value,'aria-valuetext':(control.k==='strOpacity'?__alloT('stem.artstudio.a11y_str_opacity_vt','{val} percent opacity'):control.k==='strNails'?__alloT('stem.artstudio.a11y_str_nails_vt','{val} nails'):control.k==='strMult'?__alloT('stem.artstudio.a11y_str_mult_vt','{val} multiplier'):control.k==='strSpeed'?__alloT('stem.artstudio.a11y_str_speed_vt','{val} threads per frame'):__alloT('stem.artstudio.a11y_units_vt','{val} units')).replace('{val}',control.value),onChange:function(e){upd(control.k,Number(e.target.value));},className:'w-full accent-rose-600'}));}),
                     renderStudioColorCapsule({prefix:'str',color:stringColor,label:'Thread color',resetKey:'strReset',note:d.strRainbow?'This color returns when Rainbow is turned off.':'Changing thread color redraws the current construction.'}),
                     React.createElement('label',{className:'block text-xs font-bold text-rose-800'},__alloT('stem.artstudio.string_paper','Paper'),React.createElement('select',{'aria-label':__alloT('stem.artstudio.string_paper','Paper'),value:stringModel.paper===null?'transparent':stringModel.paper==='#f8fafc'?'light':'dark',onChange:function(e){upd('strPaper',e.target.value);},className:'min-h-[44px] rounded-lg border border-rose-500 bg-white px-2 ml-2'},
                       React.createElement('option',{value:'dark'},__alloT('stem.artstudio.string_dark','Dark')),
@@ -14961,7 +14961,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                                 changeGradient({gradStops:newStops});
 
-                              }, className: "w-full accent-rose-500", title: "Hue: " + stop.hue })
+                              }, className: "w-full accent-rose-500", title: __alloT('stem.artstudio.a11y_hue_title', 'Hue: {hue}').replace('{hue}', stop.hue) })
 
                             ),
 
@@ -16741,7 +16741,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     "aria-valuenow": d.stereoAnimProgress || 0,
 
-                    "aria-valuetext": (d.stereoAnimAiMotionStatus || "Rendering animation") + " " + (d.stereoAnimProgress || 0) + " percent",
+                    "aria-valuetext": __alloT('stem.artstudio.a11y_anim_progress_vt', '{status} {pct} percent').replace('{status}', function () { return d.stereoAnimAiMotionStatus || __alloT('stem.artstudio.a11y_anim_default', 'Rendering animation'); }).replace('{pct}', d.stereoAnimProgress || 0),
 
                     className: "mt-2 h-2 bg-purple-100 rounded-full overflow-hidden"
 
@@ -16796,7 +16796,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   d.stereoAnimHasFrames && React.createElement("div", { className: "flex gap-2 mt-3" },
 
-                    React.createElement("button", { type: 'button', "aria-label": d.stereoAnimPlaying ? "Pause animated stereogram" : "Play animated stereogram", "aria-pressed": !!d.stereoAnimPlaying,
+                    React.createElement("button", { type: 'button', "aria-label": d.stereoAnimPlaying ? __alloT('stem.artstudio.a11y_pause_stereogram', 'Pause animated stereogram') : __alloT('stem.artstudio.a11y_play_stereogram', 'Play animated stereogram'), "aria-pressed": !!d.stereoAnimPlaying,
 
                       onClick: function() {
 

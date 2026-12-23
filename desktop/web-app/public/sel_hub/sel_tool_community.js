@@ -612,6 +612,7 @@ window.SelHub = window.SelHub || {
     color: 'cyan',
     category: 'social-awareness',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _comT = (ctx && ctx.theme) || {};
       var _comHC = !!_comT.isContrast, _comL = !_comHC && !_comT.isDark;
@@ -1019,7 +1020,7 @@ window.SelHub = window.SelHub || {
         var tabBar = h('div', {
           style: { display: 'flex', alignItems: 'center', gap: 4, padding: '10px 12px', borderBottom: '1px solid ' + _comBd('#334155'), overflowX: 'hidden' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Community Building tabs',
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.community.a11y_community_building_tabs', "Community Building tabs"),
             style: { display: 'flex', flex: 1, gap: 4, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }
           },
           tabs.map(function(t) {
@@ -1057,8 +1058,8 @@ window.SelHub = window.SelHub || {
             }, t.label);
           })
           ),
-          h('button', { type: 'button', 'aria-label': 'Toggle sound', 'aria-pressed': soundEnabled, onClick: function() { upd({ soundEnabled: !soundEnabled }); announceCOM(soundEnabled ? 'Sound muted' : 'Sound unmuted'); }, style: { marginLeft: 'auto', minWidth: 44, minHeight: 44, background: 'none', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 15, padding: '6px', color: _comFg('#94a3b8'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }, title: soundEnabled ? 'Mute' : 'Unmute' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
-          h('button', { type: 'button', 'aria-label': 'Show community badges', 'aria-expanded': showBadgesPanel, onClick: function() { upd({ showBadgesPanel: !showBadgesPanel }); }, style: { minWidth: 44, minHeight: 44, background: 'none', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 15, padding: '6px', color: _comFg('#94a3b8'), position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } },
+          h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_toggle_sound', "Toggle sound"), 'aria-pressed': soundEnabled, onClick: function() { upd({ soundEnabled: !soundEnabled }); announceCOM(soundEnabled ? 'Sound muted' : 'Sound unmuted'); }, style: { marginLeft: 'auto', minWidth: 44, minHeight: 44, background: 'none', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 15, padding: '6px', color: _comFg('#94a3b8'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }, title: soundEnabled ? 'Mute' : 'Unmute' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
+          h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_show_community_badges', "Show community badges"), 'aria-expanded': showBadgesPanel, onClick: function() { upd({ showBadgesPanel: !showBadgesPanel }); }, style: { minWidth: 44, minHeight: 44, background: 'none', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 15, padding: '6px', color: _comFg('#94a3b8'), position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } },
             '\uD83C\uDFC5',
             Object.keys(earnedBadges).length > 0 && h('span', { style: { position: 'absolute', top: 4, right: 4, background: _comSolid(ACCENT), color: _comBtnFg, borderRadius: '50%', width: 16, height: 16, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, Object.keys(earnedBadges).length)
           )
@@ -1123,7 +1124,7 @@ window.SelHub = window.SelHub || {
           if (popBadge) {
             badgePopup = h('div', { ref: communityBadgeDialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'community-badge-earned-title', 'aria-describedby': 'community-badge-earned-desc', tabIndex: -1, style: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, background: 'rgba(0,0,0,0.6)' }, onClick: function(e) { if (e.target === e.currentTarget) closeCommunityBadgeDialogs(); } },
               h('div', { style: { position: 'relative', background: _comBg('#1e293b'), border: '2px solid ' + ACCENT, borderRadius: 20, padding: '32px 40px', textAlign: 'center', maxWidth: 300 } },
-                h('button', { type: 'button', 'aria-label': 'Close badge announcement', onClick: closeCommunityBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _comBg('#334155'), color: _comFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
+                h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_close_badge_announcement', "Close badge announcement"), onClick: closeCommunityBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _comBg('#334155'), color: _comFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
                 h('div', { style: { fontSize: 56, marginBottom: 10 }, 'aria-hidden': 'true' }, popBadge.icon),
                 h('h3', { id: 'community-badge-earned-title', style: { fontSize: 18, fontWeight: 700, color: _comFg('#f1f5f9'), margin: '0 0 6px' } }, 'Badge earned: ' + popBadge.name),
                 h('div', { id: 'community-badge-earned-desc', style: { fontSize: 12, color: _comFg('#94a3b8') } }, popBadge.desc)
@@ -1134,7 +1135,7 @@ window.SelHub = window.SelHub || {
         if (showBadgesPanel) {
           badgePopup = h('div', { ref: communityBadgeDialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'community-badges-panel-title', tabIndex: -1, style: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9998, background: 'rgba(0,0,0,0.5)' }, onClick: function(e) { if (e.target === e.currentTarget) closeCommunityBadgeDialogs(); } },
             h('div', { style: { position: 'relative', background: _comBg('#1e293b'), border: '1px solid ' + _comBd('#334155'), borderRadius: 16, padding: 24, width: '90%', maxWidth: 400, maxHeight: '70vh', overflow: 'auto' } },
-              h('button', { type: 'button', 'aria-label': 'Close badges panel', onClick: closeCommunityBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _comBg('#334155'), color: _comFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_close_badges_panel', "Close badges panel"), onClick: closeCommunityBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _comBg('#334155'), color: _comFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
               h('h3', { id: 'community-badges-panel-title', style: { textAlign: 'center', color: _comFg('#f1f5f9'), marginBottom: 16, fontSize: 16 } }, '\uD83C\uDFC5 Badges (' + Object.keys(earnedBadges).length + '/' + shownBadges.length + ')'),
               h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 } },
                 shownBadges.map(function(b) {
@@ -1217,7 +1218,7 @@ window.SelHub = window.SelHub || {
                         },
                         style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + ACCENT_MED, background: ACCENT_DIM, color: ACCENT, fontSize: 12, cursor: learnedItems[item.id] ? 'default' : 'pointer', fontWeight: 600, opacity: learnedItems[item.id] ? 0.65 : 1 }
                       }, learnedItems[item.id] ? '\u2713 Learned!' : '\uD83D\uDCA1 I didn\'t know that!'),
-                      callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(item.name + '. ' + item.desc); }, style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + _comBd('#334155'), background: 'transparent', color: _comFg('#94a3b8'), fontSize: 12, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
+                      callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_read_aloud', "Read aloud"), onClick: function() { speak(item.name + '. ' + item.desc); }, style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid ' + _comBd('#334155'), background: 'transparent', color: _comFg('#94a3b8'), fontSize: 12, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
                     )
                   )
                 );
@@ -1288,7 +1289,7 @@ window.SelHub = window.SelHub || {
             // Progress
             h('div', { style: { textAlign: 'center', marginBottom: 16, padding: '8px 16px', borderRadius: 10, background: _comBg('#0f172a'), border: '1px solid ' + _comBd('#334155') } },
               h('div', { style: { fontSize: 12, color: _comFg('#94a3b8'), marginBottom: 4 } }, 'Identity Map Progress'),
-              h('div', { role: 'progressbar', 'aria-label': 'Identity Map Progress', 'aria-valuemin': 0, 'aria-valuemax': 8, 'aria-valuenow': filledCount, 'aria-valuetext': filledCount + ' of 8 areas explored', style: { height: 6, borderRadius: 3, background: _comBg('#334155'), overflow: 'hidden' } },
+              h('div', { role: 'progressbar', 'aria-label': __alloT('sel.community.a11y_identity_map_progress', "Identity Map Progress"), 'aria-valuemin': 0, 'aria-valuemax': 8, 'aria-valuenow': filledCount, 'aria-valuetext': filledCount + ' of 8 areas explored', style: { height: 6, borderRadius: 3, background: _comBg('#334155'), overflow: 'hidden' } },
                 h('div', { style: { height: '100%', width: (filledCount / 8 * 100) + '%', background: ACCENT, borderRadius: 3, transition: 'width 0.3s' } })
               ),
               h('div', { style: { fontSize: 11, color: _comFg('#94a3b8'), marginTop: 4 } }, filledCount + ' of 8 areas explored')
@@ -1306,7 +1307,7 @@ window.SelHub = window.SelHub || {
               ),
               h('textarea', {
                 value: superpower,
-                'aria-label': 'Community superpower reflection',
+                'aria-label': __alloT('sel.community.a11y_community_superpower_reflection', "Community superpower reflection"),
                 onChange: function(e) { upd({ superpower: e.target.value }); },
                 placeholder: band === 'elementary' ? 'My cultural superpower is...' : 'My unique cultural strength is...',
                 style: { width: '100%', minHeight: 80, padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _comBd('#334155'), background: _comBg('#0f172a'), color: _comFg('#e2e8f0'), fontSize: 12, resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 10 }
@@ -1350,7 +1351,7 @@ window.SelHub = window.SelHub || {
                       ),
                       isDone && h('span', { style: { fontSize: 16, color: _comFg('#22c55e') }, 'aria-hidden': 'true' }, '\u2713')
                     ),
-                    !isDone && h('button', { type: 'button', 'aria-label': 'Mark action complete',
+                    !isDone && h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_mark_action_complete', "Mark action complete"),
                       onClick: function() {
                         var newAlly = Object.assign({}, allyActions);
                         newAlly[card.id] = Date.now();
@@ -1391,7 +1392,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { padding: 20, borderRadius: 16, background: _comBg('#1e293b'), border: '1px solid ' + _comBd('#334155'), marginBottom: 16 } },
               h('h4', { style: { fontSize: 16, fontWeight: 700, color: ACCENT, marginBottom: 10 } }, scenario.title),
               h('p', { style: { fontSize: 13, color: _comFg('#e2e8f0'), lineHeight: 1.6, marginBottom: 16 } }, scenario.setup),
-              callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(scenario.setup); }, style: { minHeight: 44, marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: 'none', border: '1px solid ' + _comBd('#334155'), color: _comFg('#94a3b8'), fontSize: 12, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null,
+              callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_read_aloud', "Read aloud"), onClick: function() { speak(scenario.setup); }, style: { minHeight: 44, marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: 'none', border: '1px solid ' + _comBd('#334155'), color: _comFg('#94a3b8'), fontSize: 12, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null,
               // Choices
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                 scenario.branches.map(function(branch, bi) {
@@ -1440,7 +1441,7 @@ window.SelHub = window.SelHub || {
             ),
             // Navigation
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Previous',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_previous', "Previous"),
                 onClick: function() {
                   var newIdx = scIdx > 0 ? scIdx - 1 : scenarios.length - 1;
                   upd({ scIdx: newIdx, scChoice: null });
@@ -1449,7 +1450,7 @@ window.SelHub = window.SelHub || {
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _comBd('#334155'), background: _comBg('#0f172a'), color: _comFg('#94a3b8'), fontSize: 12, cursor: 'pointer' }
               }, '\u2190 Previous'),
               h('span', { style: { fontSize: 12, color: _comFg('#94a3b8') } }, scCompleted + ' completed'),
-              h('button', { type: 'button', 'aria-label': 'Next',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_next', "Next"),
                 onClick: function() {
                   var newIdx = (scIdx + 1) % scenarios.length;
                   upd({ scIdx: newIdx, scChoice: null });
@@ -1532,7 +1533,7 @@ window.SelHub = window.SelHub || {
                 )
               ),
               isQAnswered && h('div', { style: { display: 'flex', justifyContent: 'center' } },
-                h('button', { type: 'button', 'aria-label': 'Next',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_next', "Next"),
                   onClick: function() {
                     var nextIdx = quizIdx + 1;
                     upd({ quizIdx: nextIdx });
@@ -1547,7 +1548,7 @@ window.SelHub = window.SelHub || {
               h('div', { style: { fontSize: 16, color: ACCENT, fontWeight: 600, marginBottom: 4 } }, 'Score: ' + quizScore + ' / ' + quizItems.length),
               h('div', { style: { fontSize: 13, color: _comFg('#94a3b8'), marginBottom: 16 } }, quizScore >= 8 ? 'Outstanding cultural knowledge!' : quizScore >= 5 ? 'Great job! Keep exploring to learn more.' : 'Keep learning! Every question you missed is a chance to grow.'),
               h('div', { style: { fontSize: 12, color: _comFg('#f59e0b'), marginBottom: 16 } }, '\u2B50 Personal Best: ' + quizBest + '/' + quizItems.length),
-              h('button', { type: 'button', 'aria-label': 'Try Again',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_try_again', "Try Again"),
                 onClick: function() {
                   upd({ quizIdx: 0, quizScore: 0, quizAnswered: {}, quizFinished: false });
                   if (soundEnabled) sfxClick();
@@ -1588,7 +1589,7 @@ window.SelHub = window.SelHub || {
                 )
               ),
               // Visual position bar
-              h('div', { role: 'progressbar', 'aria-label': 'Privilege walk position', 'aria-valuemin': -totalPW, 'aria-valuemax': totalPW, 'aria-valuenow': pwPosition, 'aria-valuetext': (pwPosition > 0 ? '+' : '') + pwPosition + ' steps', style: { position: 'relative', height: 8, borderRadius: 4, background: _comBg('#334155'), marginBottom: 20, overflow: 'visible' } },
+              h('div', { role: 'progressbar', 'aria-label': __alloT('sel.community.a11y_privilege_walk_position', "Privilege walk position"), 'aria-valuemin': -totalPW, 'aria-valuemax': totalPW, 'aria-valuenow': pwPosition, 'aria-valuetext': (pwPosition > 0 ? '+' : '') + pwPosition + ' steps', style: { position: 'relative', height: 8, borderRadius: 4, background: _comBg('#334155'), marginBottom: 20, overflow: 'visible' } },
                 h('div', { style: {
                   position: 'absolute', top: -4, width: 16, height: 16, borderRadius: '50%', background: ACCENT, border: '2px solid #fff',
                   left: 'calc(50% + ' + (pwPosition * 3) + '% - 8px)', transition: 'left 0.4s ease'
@@ -1642,13 +1643,13 @@ window.SelHub = window.SelHub || {
               ),
               // Navigation
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-                h('button', { type: 'button', 'aria-label': 'Previous',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_previous', "Previous"),
                   onClick: function() { if (pwIdx > 0) { upd({ pwIdx: pwIdx - 1 }); if (soundEnabled) sfxClick(); } },
                   disabled: pwIdx === 0,
                   style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _comBd('#334155'), background: _comBg('#0f172a'), color: _comFg('#94a3b8'), opacity: pwIdx === 0 ? 0.5 : 1, fontSize: 12, cursor: pwIdx === 0 ? 'default' : 'pointer' }
                 }, '\u2190 Previous'),
                 h('span', { style: { fontSize: 12, color: _comFg('#94a3b8') } }, answeredPWCount + '/' + totalPW + ' answered'),
-                h('button', { type: 'button', 'aria-label': 'Next',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_next', "Next"),
                   onClick: function() { if (pwIdx < totalPW - 1) { upd({ pwIdx: pwIdx + 1 }); if (soundEnabled) sfxClick(); } },
                   disabled: pwIdx >= totalPW - 1,
                   style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: 'none', background: pwIdx >= totalPW - 1 ? _comBg('#334155') : _comSolid(ACCENT), color: pwIdx >= totalPW - 1 ? _comFg('#94a3b8') : _comBtnFg, opacity: pwIdx >= totalPW - 1 ? 0.65 : 1, fontSize: 12, fontWeight: 600, cursor: pwIdx >= totalPW - 1 ? 'default' : 'pointer' }
@@ -1676,9 +1677,9 @@ window.SelHub = window.SelHub || {
                 ),
                 h('textarea', {
                   value: pwReflection,
-                  'aria-label': 'Privilege walk reflection',
+                  'aria-label': __alloT('sel.community.a11y_privilege_walk_reflection', "Privilege walk reflection"),
                   onChange: function(e) { upd({ pwReflection: e.target.value }); },
-                  placeholder: 'Write your reflection here. What stood out to you? What did you learn about yourself or about different experiences?',
+                  placeholder: __alloT('sel.community.a11y_write_your_reflection_here_what_stood_out_to_you_what_di', "Write your reflection here. What stood out to you? What did you learn about yourself or about different experiences?"),
                   style: { width: '100%', minHeight: 100, padding: '10px 12px', borderRadius: 8, border: '1px solid #334155', background: _comBg('#0f172a'), color: _comFg('#e2e8f0'), fontSize: 12, resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 10 }
                 }),
                 h('button', { type: 'button', 'aria-label': pwReflectionSaved ? 'Reflection saved' : 'Save privilege walk reflection',
@@ -1699,7 +1700,7 @@ window.SelHub = window.SelHub || {
               ),
               // Reset button
               h('div', { style: { textAlign: 'center' } },
-                h('button', { type: 'button', 'aria-label': 'Walk Again',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_walk_again', "Walk Again"),
                   onClick: function() {
                     upd({ pwIdx: 0, pwAnswers: {}, pwPosition: 0, pwFinished: false, pwReflection: '', pwReflectionSaved: false });
                     if (soundEnabled) sfxClick();
@@ -1754,13 +1755,13 @@ window.SelHub = window.SelHub || {
                   !maBystanderDone[currentMA.id] ? h('div', null,
                     h('textarea', {
                       value: maResponses[currentMA.id] || '',
-                      'aria-label': 'Microaggression response',
+                      'aria-label': __alloT('sel.community.a11y_microaggression_response', "Microaggression response"),
                       onChange: function(e) {
                         var newResp = Object.assign({}, maResponses);
                         newResp[currentMA.id] = e.target.value;
                         upd({ maResponses: newResp });
                       },
-                      placeholder: 'Practice writing what you would say as a bystander...',
+                      placeholder: __alloT('sel.community.a11y_practice_writing_what_you_would_say_as_a_bystander', "Practice writing what you would say as a bystander..."),
                       style: { width: '100%', minHeight: 60, padding: '8px 10px', borderRadius: 8, border: '1px solid #334155', background: _comBg('#0f172a'), color: _comFg('#e2e8f0'), fontSize: 11, resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 8 }
                     }),
                     h('button', { type: 'button', onClick: function() {
@@ -1806,13 +1807,13 @@ window.SelHub = window.SelHub || {
             ),
             // Navigation
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Previous',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_previous', "Previous"),
                 onClick: function() { if (maIdx > 0) { upd({ maIdx: maIdx - 1 }); if (soundEnabled) sfxClick(); } },
                 disabled: maIdx === 0,
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _comBd('#334155'), background: _comBg('#0f172a'), color: _comFg('#94a3b8'), opacity: maIdx === 0 ? 0.5 : 1, fontSize: 12, cursor: maIdx === 0 ? 'default' : 'pointer' }
               }, '\u2190 Previous'),
               h('span', { style: { fontSize: 12, color: _comFg('#94a3b8') } }, maReviewedCount + '/' + MICROAGGRESSIONS.length + ' reviewed'),
-              h('button', { type: 'button', 'aria-label': 'Next',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_next', "Next"),
                 onClick: function() { if (maIdx < MICROAGGRESSIONS.length - 1) { upd({ maIdx: maIdx + 1 }); if (soundEnabled) sfxClick(); } },
                 disabled: maIdx >= MICROAGGRESSIONS.length - 1,
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: 'none', background: maIdx >= MICROAGGRESSIONS.length - 1 ? _comBg('#334155') : _comSolid(ACCENT), color: maIdx >= MICROAGGRESSIONS.length - 1 ? _comFg('#94a3b8') : _comBtnFg, opacity: maIdx >= MICROAGGRESSIONS.length - 1 ? 0.65 : 1, fontSize: 12, fontWeight: 600, cursor: maIdx >= MICROAGGRESSIONS.length - 1 ? 'default' : 'pointer' }
@@ -1879,7 +1880,7 @@ window.SelHub = window.SelHub || {
             // Progress
             h('div', { style: { textAlign: 'center', marginBottom: 16, padding: '8px 16px', borderRadius: 10, background: _comBg('#0f172a'), border: '1px solid ' + _comBd('#334155') } },
               h('div', { style: { fontSize: 12, color: _comFg('#94a3b8'), marginBottom: 4 } }, 'My Cultural Map'),
-              h('div', { role: 'progressbar', 'aria-label': 'Cultural Map Progress', 'aria-valuemin': 0, 'aria-valuemax': HERITAGE_SECTIONS.length, 'aria-valuenow': hFilled, 'aria-valuetext': hFilled + ' of ' + HERITAGE_SECTIONS.length + ' sections completed', style: { height: 6, borderRadius: 3, background: _comBg('#334155'), overflow: 'hidden' } },
+              h('div', { role: 'progressbar', 'aria-label': __alloT('sel.community.a11y_cultural_map_progress', "Cultural Map Progress"), 'aria-valuemin': 0, 'aria-valuemax': HERITAGE_SECTIONS.length, 'aria-valuenow': hFilled, 'aria-valuetext': hFilled + ' of ' + HERITAGE_SECTIONS.length + ' sections completed', style: { height: 6, borderRadius: 3, background: _comBg('#334155'), overflow: 'hidden' } },
                 h('div', { style: { height: '100%', width: (hFilled / HERITAGE_SECTIONS.length * 100) + '%', background: ACCENT, borderRadius: 3, transition: 'width 0.3s' } })
               ),
               h('div', { style: { fontSize: 11, color: _comFg('#94a3b8'), marginTop: 4 } }, hFilled + ' of ' + HERITAGE_SECTIONS.length + ' sections completed')
@@ -1933,17 +1934,26 @@ window.SelHub = window.SelHub || {
                         }
                       }).catch(function() { addToast('Could not copy. Try again.', 'error'); });
                     } else {
-                      var ta = document.createElement('textarea');
-                      ta.value = text;
-                      ta.setAttribute('aria-label', 'Cultural heritage project text for copying');
-                      ta.setAttribute('readonly', '');
-                      ta.tabIndex = -1;
-                      ta.style.position = 'fixed';
-                      ta.style.left = '-9999px';
-                      document.body.appendChild(ta);
-                      ta.select();
-                      var copied = document.execCommand('copy');
-                      document.body.removeChild(ta);
+                      var prevFocus = document.activeElement;
+                      var ta = null;
+                      var copied = false;
+                      try {
+                        ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.setAttribute('aria-label', 'Cultural heritage project text for copying');
+                        ta.setAttribute('readonly', '');
+                        ta.setAttribute('aria-hidden', 'true');
+                        ta.tabIndex = -1;
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        copied = !!(document.execCommand && document.execCommand('copy'));
+                      } finally {
+                        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                        try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} }
+                      }
                       if (copied) {
                         addToast('\uD83D\uDCCB Heritage project copied to clipboard!', 'success');
                         awardExportOnce();
@@ -2085,7 +2095,7 @@ window.SelHub = window.SelHub || {
                 )
               ),
               isBAnswered && h('div', { style: { display: 'flex', justifyContent: 'center' } },
-                h('button', { type: 'button', 'aria-label': 'Next',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_next', "Next"),
                   onClick: function() {
                     var nextBIdx = battleIdx + 1;
                     upd({ battleIdx: nextBIdx });
@@ -2100,7 +2110,7 @@ window.SelHub = window.SelHub || {
               h('div', { style: { fontSize: 16, color: _comFg('#ec4899'), fontWeight: 600, marginBottom: 4 } }, 'Score: ' + battleScore + ' / ' + battleItems.length),
               h('div', { style: { fontSize: 13, color: _comFg('#94a3b8'), marginBottom: 16 } }, battleScore >= 4 ? 'Battle Victor! Impressive quick thinking!' : 'Keep training! Try again to improve your score.'),
               h('div', { style: { fontSize: 12, color: _comFg('#f59e0b'), marginBottom: 16 } }, '\u2B50 Personal Best: ' + battleBest + '/' + battleItems.length),
-              h('button', { type: 'button', 'aria-label': 'Battle Again',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_battle_again', "Battle Again"),
                 onClick: function() {
                   upd({ battleIdx: 0, battleScore: 0, battleAnswered: {}, battleFinished: false });
                   if (soundEnabled) sfxClick();
@@ -2173,11 +2183,11 @@ window.SelHub = window.SelHub || {
                 band === 'middle' ? 'Ask about cultural identity, allyship, navigating differences, or any topic you\'re curious about.' :
                 'Explore questions about intersectionality, systemic issues, cultural humility, advocacy strategies, or any cultural topic.'
               ),
-              h('div', { role: 'region', 'aria-label': 'Community AI response', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-busy': aiLoading ? 'true' : 'false' },
+              h('div', { role: 'region', 'aria-label': __alloT('sel.community.a11y_community_ai_response', "Community AI response"), 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-busy': aiLoading ? 'true' : 'false' },
                 (_communityTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) ? window.SelHub.renderCrisisResources(h, band) : null,
                 aiResponse && h('div', { style: { padding: 12, borderRadius: 10, background: _comBg('#0f172a'), border: '1px solid ' + _comBd('#334155'), marginBottom: 10, fontSize: 12, color: _comFg('#e2e8f0'), lineHeight: 1.6, whiteSpace: 'pre-wrap' } },
                   aiResponse,
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(aiResponse); }, style: { marginTop: 8, minHeight: 44, padding: '8px 12px', borderRadius: 8, background: 'none', border: '1px solid ' + _comBd('#334155'), color: ACCENT, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' } }, '\uD83D\uDD0A Read aloud') : null
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.community.a11y_read_aloud', "Read aloud"), onClick: function() { speak(aiResponse); }, style: { marginTop: 8, minHeight: 44, padding: '8px 12px', borderRadius: 8, background: 'none', border: '1px solid ' + _comBd('#334155'), color: ACCENT, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' } }, '\uD83D\uDD0A Read aloud') : null
                 )
               ),
               h('div', { style: { display: 'flex', gap: 6 } },
@@ -2213,7 +2223,7 @@ window.SelHub = window.SelHub || {
                     h('input', {
                       key: 'cm-ai-input',
                       type: 'text', value: aiPrompt,
-                      'aria-label': 'Ask the community AI coach',
+                      'aria-label': __alloT('sel.community.a11y_ask_the_community_ai_coach', "Ask the community AI coach"),
                       onChange: function(e) { upd({ aiPrompt: e.target.value }); },
                       onKeyDown: function(e) {
                         if (isImeComposing(e)) return;
@@ -2227,7 +2237,7 @@ window.SelHub = window.SelHub || {
                           submitCommunityCoach();
                         }
                       },
-                      placeholder: 'Ask a question about culture — please don’t share personal info like your name, school, or where you live.',
+                      placeholder: __alloT('sel.community.a11y_ask_a_question_about_culture_please_don_t_share_personal', "Ask a question about culture — please don’t share personal info like your name, school, or where you live."),
                       style: { flex: 1, minHeight: 44, padding: '10px 12px', borderRadius: 8, border: '1px solid ' + ACCENT_MED, background: _comBg('#0f172a'), color: _comFg('#e2e8f0'), fontSize: 12, boxSizing: 'border-box' }
                     }),
                     h('button', {

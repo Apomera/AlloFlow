@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Quy tắc Hỗ trợ Bạn bè: nếu bất kỳ ai trong cảnh không an toàn (đang bị làm hại, đang tự làm hại bản thân, hoặc đang bị đe dọa), mọi lộ trình đều phải dẫn đến việc nói với một người lớn đáng tin cậy, và không cái kết nào được giữ bí mật điều đó. Ứng dụng không thể kiểm tra điều này giúp bạn, vì vậy xin hãy tự kiểm tra trước khi lưu.",
         "check_adult": "Nếu bất kỳ ai trong cảnh này không an toàn, mọi lộ trình đều dẫn đến việc nói với một người lớn đáng tin cậy."
-      }
+      },
+      "a11y_offline_oars_coach": "Huấn luyện viên bạn đồng hành OARS ngoại tuyến",
+      "a11y_placeholder_oars_draft": "Ví dụ: \"Có vẻ như tuần này thực sự nặng nề với bạn. Điều gì là khó khăn nhất đối với bạn?\"",
+      "a11y_rapport_bench": "Không gian thực hành kỹ năng lắng nghe và xây dựng mối quan hệ OARS",
+      "a11y_choose_rapport_scenario": "Chọn một tình huống xây dựng mối quan hệ",
+      "a11y_forecast_rapport": "Dự đoán phản hồi nào xây dựng mối quan hệ tốt nhất",
+      "a11y_warmth_pacing_level": "Mức độ ấm áp và nhịp độ lắng nghe",
+      "a11y_handoff_bench": "Không gian đưa ra quyết định: Giữ bí mật an toàn hay chuyển giao cho người lớn đáng tin cậy",
+      "a11y_choose_boundary_scenario": "Chọn một tình huống về ranh giới",
+      "a11y_chat_response": "Phản hồi của bạn bằng kỹ năng OARS",
+      "a11y_placeholder_chat_oars": "Bạn sẽ nói gì? Hãy sử dụng các kỹ năng OARS của bạn...",
+      "a11y_voice_input": "Nhập bằng giọng nói",
+      "a11y_send_oars_response": "Gửi phản hồi OARS",
+      "aria_forecast_boundary": "Dự đoán quyết định về ranh giới",
+      "aria_warm_bridge_step": "Mức độ bước chuyển giao kết nối ấm áp",
+      "aria_choose_response": "Chọn phản hồi của bạn",
+      "aria_response_choice": "Phản hồi {letter}: {text}",
+      "aria_exercise_progress": "Bài tập {n} / {total}. Đúng {score} / {attempts}.",
+      "aria_choose_open_question": "Chọn câu hỏi mở",
+      "aria_choose_reflection": "Chọn phản hồi phản chiếu",
+      "aria_oars_feedback": "Phản hồi về cuộc trò chuyện OARS"
     },
     "teacherScenes": {
       "station_hint": "Để giao cho học sinh những cảnh do bạn tự viết, dùng được mà không cần AI, hãy bắt đầu một Trạm SEL có công cụ này, rồi mở trạm đó ở đây.",
@@ -2800,7 +2820,8 @@
         "inhale": "Hít vào",
         "movement": "Vận động",
         "sensory": "Giác quan"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Đọc to và sao chép tóm tắt hỗ trợ"
     },
     "safety": {
       "banner_741741": "Đường dây Nhắn tin Khủng hoảng (Crisis Text Line) — nhắn HOME gửi 741741",
@@ -32516,7 +32537,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Khám phá",
+      "operation": "Phép tính",
+      "difficulty": "Độ khó",
+      "volume": "Thể tích",
+      "surface_area": "Diện tích bề mặt",
+      "enter_volume": "Nhập thể tích...",
+      "back_to_tools": "Quay lại công cụ",
+      "exit_fullscreen": "Thoát toàn màn hình (Esc)",
+      "fullscreen": "Toàn màn hình",
+      "study_reset": "Đặt lại góc nhìn",
+      "study_retry": "Thử lại 3D",
+      "study_keys": "Kéo hoặc dùng các phím mũi tên để xoay. Nhấn dấu cộng và trừ để phóng to, thu nhỏ. Phím Home để đặt lại góc nhìn.",
+      "study_3d": "Góc nhìn 3D",
+      "study_controls": "Điều khiển góc nhìn",
+      "study_left": "Quay sang trái",
+      "study_right": "Quay sang phải",
+      "study_up": "Nghiêng lên",
+      "study_down": "Nghiêng xuống",
+      "study_minus": "Thu nhỏ",
+      "study_plus": "Phóng to",
+      "study_loading": "Đang tải 3D…",
+      "study_legend": "Chú giải mô hình",
+      "study_front": "Mặt trước",
+      "study_front_aria": "Góc chéo phía trước",
+      "study_top": "Từ trên xuống",
+      "study_top_aria": "Góc chéo từ trên xuống"
     },
     "fluency": {
       "mixed_blocks_note": "Lưu ý: các khối luyện phản xạ nhanh không thuộc tài liệu được tạo. Hãy chạy chúng từ chế độ Kiểm tra Phản xạ nhanh trong bảng Toán.",
@@ -32561,7 +32608,6 @@
       "rocks_minerals": "Đá & Khoáng sản",
       "interactive_rock_cycle_mineral_properties": "Vòng tuần hoàn đá tương tác, tính chất khoáng vật & địa chất",
       "water_cycle": "Vòng tuần hoàn Nước",
-      "rock_cycle": "Chu trình Đá",
       "decomposer": "Sinh vật Phân hủy",
       "break_materials_into_elements": "Phân tích vật liệu thành các nguyên tố",
       "human_anatomy": "Giải phẫu Người",

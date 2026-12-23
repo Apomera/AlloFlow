@@ -32,6 +32,8 @@ const CmsAdapters = require(path.join(__dirname, '..', 'desktop', 'mcp', 'cms_ad
 const AccessibleHtmlEdit = require(path.join(__dirname, '..', 'desktop', 'mcp', 'accessible_html_edit.cjs'));
 const SitePdfMonitor = require(path.join(__dirname, '..', 'desktop', 'mcp', 'site_pdf_monitor.cjs'));
 const VisualFidelity = require(path.join(__dirname, '..', 'desktop', 'mcp', 'remediation_visual_fidelity.cjs'));
+const ValidateShowcasePackage = require(path.join(__dirname, 'validate_showcase_package.cjs'));
+const EvidenceBinder = require(path.join(__dirname, '..', 'desktop', 'mcp', 'compliance_evidence_binder.cjs'));
 
 let ReviewHotspotAnalyzer = null;
 try {
@@ -103,6 +105,110 @@ function isInsideRealDir(realBase, candidatePath) {
   } catch (_) {
     return false;
   }
+}
+
+function runDocPreflight(html, opts = {}) {
+  const src = String(html || '');
+  const noComments = src.replace(/<!--[\s\S]*?-->/g, ' ');
+  const strippedMarkup = noComments
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+
+  const langMatch = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>"']+))/i.exec(strippedMarkup);
+  const langVal = ((langMatch && (langMatch[1] || langMatch[2] || langMatch[3])) || '').trim();
+  const lang = { pass: /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(langVal), value: langVal || null };
+
+  const adv = ValidateShowcasePackage.findA11yMarkupAdvisories(src);
+  const hasSkipLink = /<a\b[^>]*\bclass\s*=\s*(?:"[^"]*\bskip-link\b[^"]*"|'[^']*\bskip-link\b[^']*')/i.test(strippedMarkup);
+  const skipNav = {
+    pass: hasSkipLink && adv.bareSkipLinks === 0,
+    hasSkipLink,
+    wrappedInNav: hasSkipLink && adv.bareSkipLinks === 0,
+    bareSkipLinks: adv.bareSkipLinks,
+  };
+
+  let robotsContent = '';
+  const metaRe = /<meta\b[^>]*>/gi;
+  let mm;
+  while ((mm = metaRe.exec(strippedMarkup)) !== null) {
+    const tag = mm[0];
+    if (!/\bname\s*=\s*(?:"robots"|'robots'|robots(?:\s|\/?>))/i.test(tag)) continue;
+    const cm = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    robotsContent = (cm && (cm[1] ?? cm[2])) || '';
+    if (/\bnoindex\b/i.test(robotsContent)) break;
+  }
+  const noindex = { pass: /\bnoindex\b/i.test(robotsContent), content: robotsContent || null };
+
+  const sinkMatches = noComments.match(/\b(?:innerHTML|outerHTML|document\.write|insertAdjacentHTML)\b/g) || [];
+  const zeroInnerHtml = { pass: sinkMatches.length === 0, count: sinkMatches.length, hits: sinkMatches.slice(0, 10) };
+
+  const scriptSrcNone = ValidateShowcasePackage.hasScriptSrcNoneCsp(src);
+  const inlineHandlers = ValidateShowcasePackage.findInlineEventHandlers(src);
+  const zeroInlineHandlers = { pass: inlineHandlers.length === 0, scriptSrcNone, handlers: inlineHandlers };
+
+  const headingLevels = [];
+  const hRe = /<h([1-6])\b[^>]*>/gi;
+  let hm;
+  while ((hm = hRe.exec(strippedMarkup)) !== null) headingLevels.push(Number(hm[1]));
+  const h1Count = headingLevels.filter((l) => l === 1).length;
+  const skippedLevels = [];
+  for (let i = 1; i < headingLevels.length; i += 1) {
+    if (headingLevels[i] > headingLevels[i - 1] + 1) {
+      skippedLevels.push(`h${headingLevels[i - 1]}->h${headingLevels[i]}`);
+    }
+  }
+  const headings = {
+    pass: h1Count === 1 && skippedLevels.length === 0,
+    h1Count,
+    total: headingLevels.length,
+    skippedLevels,
+  };
+
+  let imgTotal = 0;
+  let missingAlt = 0;
+  let draftAlt = 0;
+  const imgRe = /<img\b([^>]*)>/gi;
+  let im;
+  while ((im = imgRe.exec(strippedMarkup)) !== null) {
+    imgTotal += 1;
+    const attrs = im[1] || '';
+    const altM = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i.exec(attrs);
+    if (!altM) {
+      missingAlt += 1;
+      continue;
+    }
+    const altVal = (altM[1] ?? altM[2] ?? altM[3] ?? '').trim();
+    if (altVal !== '' && DRAFT_ALT_RE.test(altVal)) {
+      draftAlt += 1;
+    }
+  }
+  const images = { pass: missingAlt === 0 && draftAlt === 0, total: imgTotal, missingAlt, draftAlt };
+
+  const tableMatches = strippedMarkup.match(/<table\b[\s\S]*?<\/table>/gi) || [];
+  let tablesMissingHeaders = 0;
+  for (const tbl of tableMatches) {
+    if (!/<th\b/i.test(tbl)) tablesMissingHeaders += 1;
+  }
+  const tables = {
+    pass: tablesMissingHeaders === 0 && adv.staticTableWraps === 0,
+    total: tableMatches.length,
+    tablesMissingHeaders,
+    staticTableWraps: adv.staticTableWraps,
+  };
+
+  const checks = { lang, skipNav, noindex, zeroInnerHtml, zeroInlineHandlers, headings, images, tables };
+  const keys = Object.keys(checks);
+  const passed = keys.filter((k) => checks[k].pass).length;
+  const packageValidation = opts.packageValidation || null;
+  const ok = passed === keys.length && (packageValidation ? packageValidation.ok === true : true);
+  return {
+    ok,
+    score: { passed, total: keys.length },
+    checks,
+    packageValidation,
+    advisoryOnly: true,
+    complianceClaim: false,
+  };
 }
 
 function httpError(statusCode, message, code) {
@@ -1112,10 +1218,13 @@ function renderWorkbenchHtml({ csrfToken, nonce, initialSnapshot }) {
           <label style="display:inline-flex;align-items:center;gap:5px;font-size:.82rem"><input type="checkbox" id="sync-scroll-toggle" checked> Sync scroll</label>
           <a id="preview-walkthrough-link" href="#" class="btn-link secondary" hidden>Speech Walkthrough</a>
           <a id="preview-receipt-link" href="#" class="btn-link secondary">Audit Receipt</a>
+          <button type="button" id="btn-preflight-doc" class="secondary">Run S-Tier Preflight</button>
+          <button type="button" id="btn-export-binder" class="secondary">Export Title II Binder</button>
           <button type="button" id="btn-dual-output" class="secondary">Dual-Output Mode</button>
           <button type="button" id="btn-close-preview" class="secondary">Close Preview</button>
         </div>
       </div>
+      <section id="preflight-panel" hidden aria-label="S-Tier preflight diagnostics" aria-live="polite" style="margin-top:8px;padding:10px 12px;border:1px solid #cbd5e1;border-left:4px solid #0b57d0;border-radius:6px;background:#f8fafc;color:#0f172a;font-size:.84rem"></section>
       <div id="dual-output-panel" hidden class="notice" style="margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-left:4px solid #0d6e6e;border-radius:6px;background:#f0fdfa;font-size:.82rem">
         <span class="badge b-ok" id="dual-output-badge">Dual-Output Mode (Advisory)</span>
         <span id="dual-output-summary" style="margin-left:6px"></span>
@@ -1477,6 +1586,7 @@ function renderWorkbenchHtml({ csrfToken, nonce, initialSnapshot }) {
       addBtn('Preview', 'secondary', function () { openPreview(it); });
       addBtn('Edit Alt', 'secondary', function () { openAltEditor(it.id); });
       addBtn('18 Ops', 'secondary', function () { openOpsEditor(it.id); });
+      addBtn('Preflight', 'secondary', function () { openPreview(it); runPreflight(it.id); });
       addBtn('Approve', '', function () { submitDecision(it.id, 'approved'); });
       addBtn('Re-extract', 'secondary', function () { submitDecision(it.id, 'needs_rework'); });
       addBtn('Reject', 'danger', function () { submitDecision(it.id, 'rejected'); });
@@ -1511,6 +1621,8 @@ function renderWorkbenchHtml({ csrfToken, nonce, initialSnapshot }) {
     else { wtLink.hidden = true; }
     var doPanel = document.getElementById('dual-output-panel');
     if (doPanel) doPanel.hidden = true;
+    var pfPanel = document.getElementById('preflight-panel');
+    if (pfPanel) pfPanel.hidden = true;
     var audioWrap = document.getElementById('preview-audio-wrap');
     if (hs.hasAudio) { audioWrap.hidden = false; document.getElementById('preview-audio').setAttribute('src', '/api/file/' + encodeURIComponent(it.id) + '/audio'); }
     else { audioWrap.hidden = true; }
@@ -1640,6 +1752,108 @@ function renderWorkbenchHtml({ csrfToken, nonce, initialSnapshot }) {
       });
     };
     reader.readAsDataURL(file);
+  }
+
+  function renderPreflightPanel(data) {
+    var panel = document.getElementById('preflight-panel');
+    if (!panel) return;
+    while (panel.firstChild) panel.removeChild(panel.firstChild);
+    var head = document.createElement('div');
+    head.style.display = 'flex';
+    head.style.justifyContent = 'space-between';
+    head.style.alignItems = 'center';
+    head.style.gap = '8px';
+    var title = document.createElement('strong');
+    var sc = data && data.score ? (data.score.passed + '/' + data.score.total) : '?/?';
+    title.textContent = 'S-Tier Preflight: ' + (data && data.ok ? 'PASS' : 'NEEDS ATTENTION') + ' (' + sc + ' checks) — Advisory Only';
+    title.style.color = data && data.ok ? '#14532d' : '#7f1d1d';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'secondary';
+    closeBtn.textContent = 'Close Preflight';
+    closeBtn.addEventListener('click', function () { panel.hidden = true; });
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+    var list = document.createElement('ul');
+    list.style.margin = '8px 0 4px';
+    list.style.paddingLeft = '18px';
+    var checks = (data && data.checks) || {};
+    Object.keys(checks).forEach(function (k) {
+      var c = checks[k] || {};
+      var li = document.createElement('li');
+      var badge = document.createElement('span');
+      badge.textContent = c.pass ? 'PASS' : 'WARN';
+      badge.style.display = 'inline-block';
+      badge.style.marginRight = '6px';
+      badge.style.padding = '1px 6px';
+      badge.style.borderRadius = '4px';
+      badge.style.fontWeight = '700';
+      badge.style.background = c.pass ? '#dcfce7' : '#fee2e2';
+      badge.style.color = c.pass ? '#14532d' : '#7f1d1d';
+      var lbl = document.createElement('span');
+      lbl.textContent = k + ': ' + JSON.stringify(c);
+      li.appendChild(badge);
+      li.appendChild(lbl);
+      list.appendChild(li);
+    });
+    panel.appendChild(list);
+    if (data && data.packageValidation) {
+      var pv = document.createElement('p');
+      pv.style.margin = '6px 0 0';
+      pv.style.color = data.packageValidation.ok ? '#14532d' : '#7f1d1d';
+      pv.textContent = 'Package validation (' + (data.packageValidation.dirName || 'package') + '): ' + (data.packageValidation.ok ? 'PASS' : 'FAIL') + ' — ' + data.packageValidation.blockerCount + ' blocker(s), ' + data.packageValidation.warningCount + ' warning(s).';
+      panel.appendChild(pv);
+    }
+    var note = document.createElement('p');
+    note.style.margin = '6px 0 0';
+    note.style.color = '#334155';
+    note.textContent = 'Automated preflight never certifies WCAG, PDF/UA, Section 508, or ADA Title II conformance. Human AT review remains mandatory.';
+    panel.appendChild(note);
+    panel.hidden = false;
+  }
+
+  function runPreflight(docId) {
+    if (!docId) { showStatus('Select a document before running S-Tier Preflight.', true); return; }
+    apiFetch('/api/preflight-doc', {
+      method: 'POST',
+      body: JSON.stringify({ id: docId })
+    }).then(function (data) {
+      renderPreflightPanel(data);
+      showStatus('Preflight complete for ' + docId + ': ' + (data.score ? (data.score.passed + '/' + data.score.total) : '') + ' checks passed.', !data.ok);
+    }).catch(function (err) {
+      showStatus('Preflight failed: ' + err.message, true);
+    });
+  }
+
+  var btnPreflightDoc = document.getElementById('btn-preflight-doc');
+  if (btnPreflightDoc) {
+    btnPreflightDoc.addEventListener('click', function () { runPreflight(selectedId); });
+  }
+
+  var btnExportBinder = document.getElementById('btn-export-binder');
+  if (btnExportBinder) {
+    btnExportBinder.addEventListener('click', function () {
+      apiFetch('/api/evidence-binder', {
+        method: 'POST',
+        body: JSON.stringify({})
+      }).then(function (data) {
+        if (data && data.html && typeof Blob === 'function' && typeof URL !== 'undefined' && URL.createObjectURL) {
+          var blob = new Blob([data.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'TITLE_II_EVIDENCE_BINDER.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+        showStatus('Exported DOJ Title II Good-Faith Evidence Binder (' + ((data && data.savedHtmlRelPath) || 'TITLE_II_EVIDENCE_BINDER.html') + ').', false);
+      }).catch(function (err) {
+        showStatus('Evidence binder export failed: ' + err.message, true);
+      });
+    });
   }
 
   Array.prototype.slice.call(document.querySelectorAll('[data-view]')).forEach(function (btn) {
@@ -3048,6 +3262,176 @@ function createReviewServer(opts = {}) {
           minInkRatio: body.minInkRatio,
         });
         sendJson(res, 200, { ok: true, docId, evaluated: true, plan, fidelity, advisoryOnly: true, complianceClaim: false });
+        return;
+      }
+
+      if (pathname === '/api/validate-package' && method === 'POST') {
+        requireCsrf(req);
+        const body = await readJsonBody(req);
+        enforceProxyRbac(principal, pathname, method, body);
+        const rawDir = body.packageDir != null && String(body.packageDir).trim() ? String(body.packageDir).trim() : '.';
+        let targetDir;
+        if (rawDir === '.') {
+          targetDir = path.resolve(rootDir);
+        } else {
+          try {
+            targetDir = Queue.resolveSafeChild(rootDir, rawDir).resolvedTarget;
+          } catch (err) {
+            throw httpError(400, `Invalid packageDir: ${err.message}`);
+          }
+        }
+        const realRoot = fs.realpathSync(rootDir);
+        if (!fs.existsSync(targetDir)) {
+          throw httpError(400, `Package directory not found: ${rawDir}`);
+        }
+        let st;
+        try {
+          st = fs.lstatSync(targetDir);
+        } catch (err) {
+          throw httpError(400, `Unable to inspect packageDir: ${err.message}`);
+        }
+        if (st.isSymbolicLink() || !st.isDirectory() || !isInsideRealDir(realRoot, targetDir)) {
+          throw httpError(400, `Rejected packageDir escaping queue root or non-directory: ${rawDir}`);
+        }
+        const report = ValidateShowcasePackage.validateShowcasePackage({ dir: targetDir });
+        sendJson(res, 200, {
+          ok: report.ok,
+          packageDir: rawDir,
+          dirName: report.dirName,
+          blockers: report.blockers,
+          warnings: report.warnings,
+          checks: report.checks,
+          summary: report.summary,
+          advisoryOnly: true,
+          complianceClaim: false,
+        });
+        return;
+      }
+
+      if (pathname === '/api/preflight-doc' && method === 'POST') {
+        requireCsrf(req);
+        const body = await readJsonBody(req);
+        enforceProxyRbac(principal, pathname, method, body);
+        const docId = validateDocId(body.id || body.docId);
+        const state = Queue.loadState(rootDir);
+        const item = state.items.find((it) => it.id === docId);
+        if (!item) { sendJson(res, 404, { ok: false, error: `Queue item not found: ${docId}` }); return; }
+        const located = resolveDocHtmlForRead(rootDir, item);
+        if (!located) { sendJson(res, 404, { ok: false, error: `No HTML found for ${docId}.` }); return; }
+
+        let packageValidation = null;
+        if (body.packageDir != null && String(body.packageDir).trim()) {
+          const rawDir = String(body.packageDir).trim();
+          let targetDir;
+          if (rawDir === '.') {
+            targetDir = path.resolve(rootDir);
+          } else {
+            try {
+              targetDir = Queue.resolveSafeChild(rootDir, rawDir).resolvedTarget;
+            } catch (err) {
+              throw httpError(400, `Invalid packageDir: ${err.message}`);
+            }
+          }
+          const realRoot = fs.realpathSync(rootDir);
+          if (!fs.existsSync(targetDir)) {
+            throw httpError(400, `Package directory not found: ${rawDir}`);
+          }
+          let st;
+          try {
+            st = fs.lstatSync(targetDir);
+          } catch (err) {
+            throw httpError(400, `Unable to inspect packageDir: ${err.message}`);
+          }
+          if (st.isSymbolicLink() || !st.isDirectory() || !isInsideRealDir(realRoot, targetDir)) {
+            throw httpError(400, `Rejected packageDir escaping queue root or non-directory: ${rawDir}`);
+          }
+          const pkg = ValidateShowcasePackage.validateShowcasePackage({ dir: targetDir });
+          packageValidation = {
+            ok: pkg.ok,
+            packageDir: rawDir,
+            dirName: pkg.dirName,
+            blockerCount: pkg.summary.blockerCount,
+            warningCount: pkg.summary.warningCount,
+            blockers: pkg.blockers,
+            warnings: pkg.warnings,
+            summary: pkg.summary,
+          };
+        }
+
+        const html = fs.readFileSync(located.absPath, 'utf8');
+        const result = runDocPreflight(html, { packageValidation });
+        const rev = computeDocRevision(rootDir, item, getAuditTailHash());
+        emitSse('preflight', { stage: 'preflight', docId, ok: result.ok, score: result.score });
+        sendJson(res, 200, {
+          ...result,
+          docId,
+          htmlRelPath: located.relPath,
+          sourceKind: located.sourceKind,
+          revision: rev,
+        }, { ETag: `"${rev}"` });
+        return;
+      }
+
+      if (pathname === '/api/evidence-binder' && method === 'POST') {
+        requireCsrf(req);
+        const body = await readJsonBody(req);
+        enforceProxyRbac(principal, pathname, method, body);
+
+        let packageDirAbs = null;
+        if (body.packageDir != null && String(body.packageDir).trim()) {
+          const rawDir = String(body.packageDir).trim();
+          let targetDir;
+          if (rawDir === '.') {
+            targetDir = path.resolve(rootDir);
+          } else {
+            try {
+              targetDir = Queue.resolveSafeChild(rootDir, rawDir).resolvedTarget;
+            } catch (err) {
+              throw httpError(400, `Invalid packageDir: ${err.message}`);
+            }
+          }
+          const realRoot = fs.realpathSync(rootDir);
+          if (!fs.existsSync(targetDir)) {
+            throw httpError(400, `Package directory not found: ${rawDir}`);
+          }
+          let st;
+          try {
+            st = fs.lstatSync(targetDir);
+          } catch (err) {
+            throw httpError(400, `Unable to inspect packageDir: ${err.message}`);
+          }
+          if (st.isSymbolicLink() || !st.isDirectory() || !isInsideRealDir(realRoot, targetDir)) {
+            throw httpError(400, `Rejected packageDir escaping queue root or non-directory: ${rawDir}`);
+          }
+          packageDirAbs = targetDir;
+        }
+
+        const outRelHtml = 'exports/TITLE_II_EVIDENCE_BINDER.html';
+        const outAbsHtml = Queue.resolveSafeChild(rootDir, outRelHtml).resolvedTarget;
+        fs.mkdirSync(path.dirname(outAbsHtml), { recursive: true });
+        const realRoot = fs.realpathSync(rootDir);
+        if (!isInsideRealDir(realRoot, path.dirname(outAbsHtml))) {
+          throw httpError(400, 'Rejected binder output path escaping queue root.');
+        }
+
+        const binder = EvidenceBinder.generateTitleIIEvidenceBinder({
+          packageDir: packageDirAbs || undefined,
+          queueDir: rootDir,
+          orgName: body.orgName ? String(body.orgName).slice(0, 160) : undefined,
+          contactEmail: body.contactEmail ? String(body.contactEmail).slice(0, 160) : undefined,
+          outputPath: outAbsHtml,
+        });
+        const savedManifestRelPath = path.relative(rootDir, binder.manifestPath).replace(/\\/g, '/');
+        emitSse('evidence-binder', { stage: 'evidence-binder', htmlRelPath: outRelHtml, manifestRelPath: savedManifestRelPath });
+        sendJson(res, 200, {
+          ok: true,
+          savedHtmlRelPath: outRelHtml,
+          savedManifestRelPath,
+          html: binder.html,
+          manifest: binder.manifest,
+          advisoryOnly: true,
+          complianceClaim: false,
+        });
         return;
       }
 

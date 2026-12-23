@@ -968,6 +968,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     _engine: EXECFUNCTION_PURE,
     cleanup: function() { _efStopAudio(); },
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (consumes ctx.theme) — canonical SEL light-base pattern ──
       var _efCTheme = (ctx && ctx.theme) || {};
       var _efCHC = !!_efCTheme.isContrast, _efCDark = !_efCHC && !!_efCTheme.isDark;
@@ -1300,7 +1301,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       },
         h('div', {
           role: 'progressbar',
-          'aria-label': 'Executive Function sections explored',
+          'aria-label': __alloT('sel.execfunction.a11y_executive_function_sections_explored', "Executive Function sections explored"),
           'aria-valuenow': exploredCount,
           'aria-valuemin': 0,
           'aria-valuemax': TABS.length,
@@ -1312,7 +1313,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         h('div', {
           style: { display: 'flex', gap: '4px', padding: '8px 12px 6px', overflowX: 'auto', alignItems: 'center' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Executive Function sections', style: { display: 'flex', gap: '4px' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.execfunction.a11y_executive_function_sections', "Executive Function sections"), style: { display: 'flex', gap: '4px' } },
             TABS.map(function(t, tabIdx) {
             var a = activeTab === t.id;
             var explored = !!exploredTabs[t.id];
@@ -1488,7 +1489,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             fiveMinStart === 0 ? h('button', {
               type: 'button',
               onClick: function() { upd('fiveMinStart', Date.now()); announceEF('5-minute timer started.'); if (soundOn) sfxStart(); if (addToast) addToast('Timer started. 5 minutes only.', 'info'); },
-              'aria-label': 'Start 5-minute timer',
+              'aria-label': __alloT('sel.execfunction.a11y_start_5_minute_timer', "Start 5-minute timer"),
               style: { minHeight: '44px', padding: '12px 28px', background: CYAN_FILL, color: CYAN_FILL_INK, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
             }, '▶ Start 5 minutes') : h('div', null,
               h('div', { style: { fontSize: '36px', fontWeight: 800, color: fiveMinDone ? EF_GREEN : CYAN_DARK, fontVariantNumeric: 'tabular-nums', marginBottom: '6px' } },
@@ -1513,8 +1514,8 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               value: futureNote,
               onBlur: function(ev) { _efCheckSafety(ev.target.value, 'sel_ef_future_note'); },
               onChange: function(ev) { upd('futureNote', ev.target.value); },
-              'aria-label': 'A 2-line note for tomorrow morning',
-              placeholder: 'Tomorrow morning at 8am: open the science doc. Click problem 1. Read it.',
+              'aria-label': __alloT('sel.execfunction.a11y_a_2_line_note_for_tomorrow_morning', "A 2-line note for tomorrow morning"),
+              placeholder: __alloT('sel.execfunction.a11y_tomorrow_morning_at_8am_open_the_science_doc_click_probl', "Tomorrow morning at 8am: open the science doc. Click problem 1. Read it."),
               style: { background: _efC('#fff'), color: _efC('#0f172a'), width: '100%', border: '1px solid ' + _efC('#cffafe'), borderRadius: '8px', padding: '10px', fontSize: '13px', fontFamily: 'inherit', minHeight: '60px', boxSizing: 'border-box', resize: 'vertical' }
             }),
             h('button', {
@@ -1540,7 +1541,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 return h('div', { key: n.id, style: { background: CYAN_LIGHT, padding: '8px 10px', borderRadius: '8px', fontSize: '12px', color: CYAN_DARK, position: 'relative' } },
                   h('div', { style: { fontSize: '12px', color: _efC('#475569'), marginBottom: '2px' } }, n.date),
                   h('p', { style: { margin: 0, lineHeight: 1.5, paddingRight: '32px' } }, n.text),
-                  h('button', { type: 'button', onClick: function() { upd('savedNotes', savedNotes.filter(function(s) { return s.id !== n.id; })); announceEF('Note deleted.'); }, 'aria-label': 'Delete note', style: { position: 'absolute', top: '4px', right: '4px', minWidth: 24, minHeight: 24, padding: '8px 10px', background: 'transparent', border: 'none', color: _efC('#475569'), cursor: 'pointer', fontSize: '12px' } }, '✕')
+                  h('button', { type: 'button', onClick: function() { upd('savedNotes', savedNotes.filter(function(s) { return s.id !== n.id; })); announceEF('Note deleted.'); }, 'aria-label': __alloT('sel.execfunction.a11y_delete_note', "Delete note"), style: { position: 'absolute', top: '4px', right: '4px', minWidth: 24, minHeight: 24, padding: '8px 10px', background: 'transparent', border: 'none', color: _efC('#475569'), cursor: 'pointer', fontSize: '12px' } }, '✕')
                 );
               })
             )
@@ -1689,7 +1690,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     id: 'ef-b1-coach', type: 'text', value: b1.coachDraft,
                     onBlur: function(ev) { _efCheckSafety(ev.target.value, 'sel_ef_offline_start_coach'); },
                     onChange: function(ev) { var v = ev.target.value; setB1(function(prev) { return _efSafeAssign(prev, { coachDraft: v }); }); },
-                    placeholder: 'Describe what feels hard to start...',
+                    placeholder: __alloT('sel.execfunction.a11y_describe_what_feels_hard_to_start', "Describe what feels hard to start..."),
                     style: { flex: 1, minWidth: '180px', minHeight: '44px', padding: '10px 12px', borderRadius: '8px', border: '1px solid ' + _efC('#cbd5e1'), background: _efC('#fff'), color: _efC('#0f172a'), fontSize: '13px', boxSizing: 'border-box' }
                   }),
                   h('button', {
@@ -1758,8 +1759,8 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               value: brainDump,
               onBlur: function(ev) { _efCheckSafety(ev.target.value, 'sel_ef_brain_dump'); },
               onChange: function(ev) { upd('brainDump', ev.target.value); },
-              'aria-label': 'Brain dump',
-              placeholder: 'Every loose thought. Don\'t organize. Don\'t filter. Just dump.',
+              'aria-label': __alloT('sel.execfunction.a11y_brain_dump', "Brain dump"),
+              placeholder: __alloT('sel.execfunction.a11y_every_loose_thought_don_t_organize_don_t_filter_just_dum', "Every loose thought. Don't organize. Don't filter. Just dump."),
               style: { background: _efC('#fff'), color: _efC('#0f172a'), width: '100%', border: '1px solid ' + _efC('#cffafe'), borderRadius: '8px', padding: '10px', fontSize: '13px', fontFamily: 'inherit', minHeight: '120px', boxSizing: 'border-box', resize: 'vertical' }
             }),
             h('div', { style: { display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' } },
@@ -1832,7 +1833,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             type: 'text', value: planGoal,
             onBlur: function(ev) { _efCheckSafety(ev.target.value); },
             onChange: function(ev) { upd('planGoal', ev.target.value); },
-            placeholder: 'Submit science fair project',
+            placeholder: __alloT('sel.execfunction.a11y_submit_science_fair_project', "Submit science fair project"),
             style: { background: _efC('#fff'), color: _efC('#0f172a'), width: '100%', minHeight: '44px', border: '1px solid ' + _efC('#cffafe'), borderRadius: '8px', padding: '10px 12px', fontSize: '13px', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: '10px' }
           }),
           // Deadline
@@ -1855,13 +1856,13 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 onBlur: function(ev) { _efCheckSafety(ev.target.value); },
                 onChange: function(ev) { var nc = planChunks.slice(); nc[ci] = ev.target.value; upd('planChunks', nc); },
                 'aria-label': 'Chunk ' + (ci + 1),
-                placeholder: 'e.g. Read 3 articles, take notes',
+                placeholder: __alloT('sel.execfunction.a11y_e_g_read_3_articles_take_notes', "e.g. Read 3 articles, take notes"),
                 style: { background: _efC('#fff'), color: _efC('#0f172a'), flex: 1, minHeight: '44px', border: '1px solid ' + _efC('#cffafe'), borderRadius: '6px', padding: '10px 12px', fontSize: '13px', fontFamily: 'inherit', boxSizing: 'border-box' }
               }),
               planChunks.length > 1 && h('button', {
                 type: 'button',
                 onClick: function() { upd('planChunks', planChunks.filter(function(_, j) { return j !== ci; })); announceEF('Chunk removed.'); },
-                'aria-label': 'Remove chunk',
+                'aria-label': __alloT('sel.execfunction.a11y_remove_chunk', "Remove chunk"),
                 style: { minHeight: '44px', minWidth: '44px', padding: '0 12px', background: 'transparent', border: '1px solid ' + _efC('#e5e7eb'), color: _efC('#475569'), borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }
               }, '✕')
             );
@@ -1869,7 +1870,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           h('button', {
             type: 'button',
             onClick: function() { upd('planChunks', planChunks.concat([''])); announceEF('Added a new chunk.'); },
-            'aria-label': 'Add chunk',
+            'aria-label': __alloT('sel.execfunction.a11y_add_chunk', "Add chunk"),
             style: { minHeight: '44px', padding: '10px 14px', background: 'transparent', border: '1px dashed ' + CYAN, color: CYAN_DARK, borderRadius: '8px', cursor: 'pointer', fontSize: '12.5px', fontWeight: 700, marginBottom: '14px' }
           }, '+ Add chunk'),
 
@@ -1893,7 +1894,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 var isBlocked = !!(safety && (safety.action === 'block' || (safety.tier && safety.tier >= 3)));
                 try { Promise.resolve().then(function() { return window.SelHub.copyText(txt); }).then(function(ok) { if (!ok) { if (typeof addToast === 'function') addToast(window.SelHub.COPY_UNAVAILABLE, 'info'); return; } announceEF('Schedule copied to clipboard.'); if (addToast) addToast('Schedule copied to clipboard.', 'success'); if (!isBlocked && typeof awardXP === 'function') awardXP(10); }).catch(function() {}); } catch(e) {}
               },
-              'aria-label': 'Copy schedule',
+              'aria-label': __alloT('sel.execfunction.a11y_copy_schedule', "Copy schedule"),
               style: { marginTop: '6px', minHeight: '44px', padding: '10px 16px', background: CYAN_FILL, color: CYAN_FILL_INK, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer' }
             }, '📋 Copy schedule')
           )
@@ -1929,7 +1930,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                   type: 'number', value: timeGuess,
                   onBlur: function(ev) { _efCheckSafety(ev.target.value, 'sel_ef_time_guess'); },
                   onChange: function(ev) { upd('timeGuess', ev.target.value); },
-                  'aria-label': 'Your time estimate in minutes',
+                  'aria-label': __alloT('sel.execfunction.a11y_your_time_estimate_in_minutes', "Your time estimate in minutes"),
                   placeholder: '?',
                   min: '1', max: '600',
                   style: { background: _efC('#fff'), color: _efC('#0f172a'), width: '88px', minHeight: '44px', border: '1px solid ' + _efC('#cffafe'), borderRadius: '6px', padding: '10px', fontSize: '14px', textAlign: 'center', boxSizing: 'border-box' }
@@ -1947,7 +1948,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     if (inRange && typeof awardXP === 'function') awardXP(5);
                   },
                   disabled: !timeGuess,
-                  'aria-label': 'Submit estimate',
+                  'aria-label': __alloT('sel.execfunction.a11y_submit_estimate', "Submit estimate"),
                   style: { minHeight: '44px', padding: '10px 16px', background: timeGuess ? CYAN_FILL : EF_DISABLED_BG, color: timeGuess ? CYAN_FILL_INK : EF_DISABLED_FG, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12.5px', cursor: timeGuess ? 'pointer' : 'not-allowed' }
                 }, 'Reveal')
               )
@@ -1960,7 +1961,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               h('button', {
                 type: 'button',
                 onClick: function() { upd({ timeGameIdx: (timeGameIdx + 1) % games.length, timeGuess: '', timeRevealed: false }); if (soundOn) sfxClick(); },
-                'aria-label': 'Next estimation',
+                'aria-label': __alloT('sel.execfunction.a11y_next_estimation', "Next estimation"),
                 style: { minHeight: '44px', padding: '10px 16px', background: CYAN_FILL, color: CYAN_FILL_INK, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer' }
               }, 'Next →')
             )
@@ -1975,19 +1976,19 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               h('button', {
                 type: 'button',
                 onClick: function() { upd({ pomoStart: Date.now(), pomoMode: 'work' }); announceEF('25-minute work session started.'); if (soundOn) sfxStart(); },
-                'aria-label': 'Start 25-minute work session',
+                'aria-label': __alloT('sel.execfunction.a11y_start_25_minute_work_session', "Start 25-minute work session"),
                 style: { minHeight: '44px', padding: '10px 18px', background: CYAN_FILL, color: CYAN_FILL_INK, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 800, fontSize: '13px', cursor: 'pointer' }
               }, '▶ Start work (25)'),
               h('button', {
                 type: 'button',
                 onClick: function() { upd({ pomoStart: Date.now(), pomoMode: 'break' }); announceEF('5-minute break started.'); if (soundOn) sfxStart(); },
-                'aria-label': 'Start 5-minute break',
+                'aria-label': __alloT('sel.execfunction.a11y_start_5_minute_break', "Start 5-minute break"),
                 style: { minHeight: '44px', padding: '10px 18px', background: EF_GREEN_FILL, color: EF_GREEN_INK, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 800, fontSize: '13px', cursor: 'pointer' }
               }, '☕ Start break (5)')
             ) : h('button', {
               type: 'button',
               onClick: function() { upd('pomoStart', 0); announceEF(pomoDone ? 'Pomodoro session completed.' : 'Pomodoro stopped.'); if (pomoDone) { if (soundOn) sfxDone(); if (typeof awardXP === 'function') awardXP(pomoMode === 'work' ? 15 : 5); } },
-              'aria-label': 'Stop pomodoro',
+              'aria-label': __alloT('sel.execfunction.a11y_stop_pomodoro', "Stop pomodoro"),
               style: { minHeight: '44px', padding: '10px 18px', background: pomoDone ? EF_GREEN_FILL : _efC('#e5e7eb'), color: pomoDone ? EF_GREEN_INK : (_efCHC ? '#000000' : _efC('#374151')), border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
             }, pomoDone ? '✓ Done' : 'Stop')
           ),
@@ -2161,7 +2162,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     id: 'ef-b2-coach', type: 'text', value: b2.coachDraft,
                     onBlur: function(ev) { _efCheckSafety(ev.target.value, 'sel_ef_offline_time_coach'); },
                     onChange: function(ev) { var v = ev.target.value; setB2(function(prev) { return _efSafeAssign(prev, { coachDraft: v }); }); },
-                    placeholder: 'Describe a deadline or time crunch...',
+                    placeholder: __alloT('sel.execfunction.a11y_describe_a_deadline_or_time_crunch', "Describe a deadline or time crunch..."),
                     style: { flex: 1, minWidth: '180px', minHeight: '44px', padding: '10px 12px', borderRadius: '8px', border: '1px solid ' + _efC('#cbd5e1'), background: _efC('#fff'), color: _efC('#0f172a'), fontSize: '13px', boxSizing: 'border-box' }
                   }),
                   h('button', {
@@ -2305,13 +2306,13 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             ),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'center' } },
               fStart > 0 && !fPaused
-                ? h('button', { type: 'button', onClick: pauseTimer, 'aria-label': 'Pause',
+                ? h('button', { type: 'button', onClick: pauseTimer, 'aria-label': __alloT('sel.execfunction.a11y_pause', "Pause"),
                     style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: _efCHC ? '2px solid #ffff00' : 'none', background: _efCHC ? '#ffff00' : '#b45309', color: _efCHC ? '#000000' : '#fff', fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, '⏸ Pause')
-                : h('button', { type: 'button', onClick: startTimer, 'aria-label': 'Start',
+                : h('button', { type: 'button', onClick: startTimer, 'aria-label': __alloT('sel.execfunction.a11y_start', "Start"),
                     style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: _efCHC ? '2px solid #ffff00' : 'none', background: CYAN_FILL, color: CYAN_FILL_INK, fontWeight: 800, fontSize: 13, cursor: 'pointer' } }, fPaused ? '▶ Resume' : '▶ Start'),
-              h('button', { type: 'button', onClick: skipPhase, 'aria-label': 'Skip',
+              h('button', { type: 'button', onClick: skipPhase, 'aria-label': __alloT('sel.execfunction.a11y_skip', "Skip"),
                 style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: '1px solid ' + _efC('#cbd5e1'), background: _efC('#fff'), color: _efC('#475569'), fontWeight: 700, fontSize: 12.5, cursor: 'pointer' } }, '⏭ Skip phase'),
-              h('button', { type: 'button', onClick: resetTimer, 'aria-label': 'Reset',
+              h('button', { type: 'button', onClick: resetTimer, 'aria-label': __alloT('sel.execfunction.a11y_reset', "Reset"),
                 style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: '1px solid ' + _efC('#cbd5e1'), background: _efC('#fff'), color: _efC('#475569'), fontWeight: 700, fontSize: 12.5, cursor: 'pointer' } }, '↺ Reset')
             )
           ),
@@ -2411,7 +2412,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           // Hour distribution
           distractions.length > 0 && h('div', { style: { padding: 12, background: _efC('#fff'), borderRadius: 12, border: '1px solid ' + _efC('#e2e8f0'), marginBottom: 14 } },
             h('div', { style: { fontSize: 12, fontWeight: 800, color: CYAN_DARK, textTransform: 'uppercase', marginBottom: 10 } }, '⏰ When during the day'),
-            h('svg', { role: 'img', viewBox: '0 0 240 100', style: { width: '100%', height: 100 }, 'aria-label': 'Distractions by hour' },
+            h('svg', { role: 'img', viewBox: '0 0 240 100', style: { width: '100%', height: 100 }, 'aria-label': __alloT('sel.execfunction.a11y_distractions_by_hour', "Distractions by hour") },
               byHour.map(function(count, hour) {
                 if (count === 0) return null;
                 var x = (hour / 23) * 230 + 5;
@@ -2460,7 +2461,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 return h('div', { key: item.id, style: { display: 'flex', gap: 8, alignItems: 'center', padding: '4px 0', borderBottom: '1px solid ' + _efC('#f1f5f9') } },
                   h('span', { style: { fontSize: 12, color: trig ? trig.color : _efC('#475569'), fontWeight: 600, minWidth: 110 } }, trig ? trig.label : item.trigger),
                   h('span', { style: { fontSize: 12, color: _efC('#475569'), fontFamily: 'ui-monospace, Menlo, monospace' } }, whenText),
-                  h('button', { type: 'button', onClick: function() { removeDistraction(item.id); }, 'aria-label': 'Remove entry', style: { marginLeft: 'auto', minWidth: 24, minHeight: 24, padding: '8px 10px', background: 'transparent', border: 'none', color: _efC('#475569'), cursor: 'pointer', fontSize: 14 } }, '×')
+                  h('button', { type: 'button', onClick: function() { removeDistraction(item.id); }, 'aria-label': __alloT('sel.execfunction.a11y_remove_entry', "Remove entry"), style: { marginLeft: 'auto', minWidth: 24, minHeight: 24, padding: '8px 10px', background: 'transparent', border: 'none', color: _efC('#475569'), cursor: 'pointer', fontSize: 14 } }, '×')
                 );
               })
             ),
@@ -2611,7 +2612,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               h('span', { style: { fontSize: 12, color: CYAN_DARK, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 } }, 'Day progress'),
               h('span', { style: { fontSize: 12, color: CYAN_DARK, fontWeight: 700 } }, doneMin + ' of ' + totalMin + ' min · ' + pctDone + '%')
             ),
-            h('div', { role: 'progressbar', 'aria-label': 'Day progress', 'aria-valuenow': pctDone, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuetext': doneMin + ' of ' + totalMin + ' minutes (' + pctDone + '%)', style: { height: 8, background: _efC('#fff'), borderRadius: 4, overflow: 'hidden', border: _efCHC ? '1px solid #ffff00' : 'none' } },
+            h('div', { role: 'progressbar', 'aria-label': __alloT('sel.execfunction.a11y_day_progress', "Day progress"), 'aria-valuenow': pctDone, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuetext': doneMin + ' of ' + totalMin + ' minutes (' + pctDone + '%)', style: { height: 8, background: _efC('#fff'), borderRadius: 4, overflow: 'hidden', border: _efCHC ? '1px solid #ffff00' : 'none' } },
               h('div', { 'aria-hidden': 'true', style: { width: pctDone + '%', height: '100%', background: CYAN_FILL, transition: 'width 0.4s' } })
             )
           ),
@@ -2622,14 +2623,14 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           dayBlocks.map(function(b, idx) {
             return h('div', { key: b.id, style: { display: 'flex', alignItems: 'center', gap: 6, padding: 10, background: b.done ? _efC('#f0fdf4') : _efC('#fff'), borderRadius: 10, marginBottom: 6, border: '1px solid ' + (b.done ? EF_GREEN : _efC('#e2e8f0')) } },
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } },
-                h('button', { type: 'button', onClick: function() { moveBlock(idx, -1); }, disabled: idx === 0, 'aria-label': 'Move up', style: { minWidth: 28, minHeight: 28, padding: 4, border: 'none', background: 'transparent', color: idx === 0 ? _efC('#cbd5e1') : _efC('#475569'), cursor: idx === 0 ? 'default' : 'pointer', fontSize: 13 } }, '↑'),
-                h('button', { type: 'button', onClick: function() { moveBlock(idx, 1); }, disabled: idx === dayBlocks.length - 1, 'aria-label': 'Move down', style: { minWidth: 28, minHeight: 28, padding: 4, border: 'none', background: 'transparent', color: idx === dayBlocks.length - 1 ? _efC('#cbd5e1') : _efC('#475569'), cursor: idx === dayBlocks.length - 1 ? 'default' : 'pointer', fontSize: 13 } }, '↓')
+                h('button', { type: 'button', onClick: function() { moveBlock(idx, -1); }, disabled: idx === 0, 'aria-label': __alloT('sel.execfunction.a11y_move_up', "Move up"), style: { minWidth: 28, minHeight: 28, padding: 4, border: 'none', background: 'transparent', color: idx === 0 ? _efC('#cbd5e1') : _efC('#475569'), cursor: idx === 0 ? 'default' : 'pointer', fontSize: 13 } }, '↑'),
+                h('button', { type: 'button', onClick: function() { moveBlock(idx, 1); }, disabled: idx === dayBlocks.length - 1, 'aria-label': __alloT('sel.execfunction.a11y_move_down', "Move down"), style: { minWidth: 28, minHeight: 28, padding: 4, border: 'none', background: 'transparent', color: idx === dayBlocks.length - 1 ? _efC('#cbd5e1') : _efC('#475569'), cursor: idx === dayBlocks.length - 1 ? 'default' : 'pointer', fontSize: 13 } }, '↓')
               ),
               h('button', { type: 'button', onClick: function() { toggleBlock(b.id); }, 'aria-label': b.done ? 'Mark not done' : 'Mark done', 'aria-pressed': b.done,
                 style: { minWidth: 36, minHeight: 36, borderRadius: 6, border: '1.5px solid ' + (b.done ? EF_GREEN_FILL : _efC('#475569')), background: b.done ? EF_GREEN_FILL : 'transparent', color: EF_GREEN_INK, cursor: 'pointer', fontSize: 14, flexShrink: 0, padding: 0 } }, b.done ? '✓' : ''),
               h('div', { style: { flex: 1, fontSize: 13, color: b.done ? _efC('#475569') : _efC('#0f172a'), fontWeight: 600, textDecoration: b.done ? 'line-through' : 'none' } }, b.label),
               h('div', { style: { fontSize: 12, color: _efC('#475569'), fontFamily: 'ui-monospace, Menlo, monospace', minWidth: 50, textAlign: 'right' } }, b.min + ' min'),
-              h('button', { type: 'button', onClick: function() { removeBlock(b.id); }, 'aria-label': 'Remove block', style: { minWidth: 24, minHeight: 24, padding: '8px 10px', background: 'transparent', border: 'none', color: _efC('#475569'), cursor: 'pointer', fontSize: 14 } }, '×')
+              h('button', { type: 'button', onClick: function() { removeBlock(b.id); }, 'aria-label': __alloT('sel.execfunction.a11y_remove_block', "Remove block"), style: { minWidth: 24, minHeight: 24, padding: '8px 10px', background: 'transparent', border: 'none', color: _efC('#475569'), cursor: 'pointer', fontSize: 14 } }, '×')
             );
           })
         );
@@ -2654,7 +2655,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             ),
             window.SelHub && window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode),
             coachHistory.length > 0 && h('div', {
-              role: 'log', 'aria-label': 'Coach conversation', 'aria-live': 'polite',
+              role: 'log', 'aria-label': __alloT('sel.execfunction.a11y_coach_conversation', "Coach conversation"), 'aria-live': 'polite',
               'aria-busy': coachLoading ? 'true' : 'false',
               style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }
             },
@@ -2717,7 +2718,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                   }
                 };
                 return [
-                  h('input', { 'aria-label': 'Tell the coach what is hard', key: 'ef-coach-input',
+                  h('input', { 'aria-label': __alloT('sel.execfunction.a11y_tell_the_coach_what_is_hard', "Tell the coach what is hard"), key: 'ef-coach-input',
                     type: 'text', value: coachInput,
                     onBlur: function(ev) { _efCheckSafety(ev.target.value, 'sel_ef_coach'); },
                     onChange: function(ev) { upd('coachInput', ev.target.value); },
@@ -2733,7 +2734,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                   h('button', { key: 'ef-coach-send', type: 'button',
                     onClick: function() { submitEfCoach(true); },
                     disabled: coachLoading || !coachInput.trim() || !_efAiOn,
-                    'aria-label': 'Send to coach',
+                    'aria-label': __alloT('sel.execfunction.a11y_send_to_coach', "Send to coach"),
                     style: { minHeight: '44px', minWidth: '44px', padding: '10px 16px', background: coachInput.trim() && !coachLoading ? CYAN_FILL : EF_DISABLED_BG, color: coachInput.trim() && !coachLoading ? CYAN_FILL_INK : EF_DISABLED_FG, border: _efCHC ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 700, cursor: coachInput.trim() && !coachLoading ? 'pointer' : 'not-allowed', fontSize: '13px' }
                   }, coachLoading ? '⏳' : '→')
                 ];

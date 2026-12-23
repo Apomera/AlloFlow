@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regola del Supporto tra pari: se qualcuno in una scena non è al sicuro (viene ferito, si fa del male o viene minacciato), ogni percorso deve portare a parlarne con un adulto di fiducia e nessun finale può tenerlo segreto. L'app non può verificarlo al posto tuo, quindi, per favore, controlla tu stesso prima di salvare.",
         "check_adult": "Se qualcuno in questa scena non è al sicuro, ogni percorso porta a parlarne con un adulto di fiducia."
-      }
+      },
+      "a11y_offline_oars_coach": "Peer coach OARS offline",
+      "a11y_placeholder_oars_draft": "Esempio: \"Sembra che questa settimana sia stata davvero pesante. Cosa è stato più difficile per te?\"",
+      "a11y_rapport_bench": "Banco di prova per l'ascolto OARS e le dinamiche di sintonia",
+      "a11y_choose_rapport_scenario": "Scegli uno scenario di sintonia",
+      "a11y_forecast_rapport": "Prevedi quale risposta crea la maggiore sintonia",
+      "a11y_warmth_pacing_level": "Livello di calore nell'ascolto e ritmo",
+      "a11y_handoff_bench": "Banco decisionale: segreto sicuro o passaggio a un adulto fidato",
+      "a11y_choose_boundary_scenario": "Scegli uno scenario sui confini personali",
+      "a11y_chat_response": "La tua risposta usando le competenze OARS",
+      "a11y_placeholder_chat_oars": "Cosa diresti? Usa le tue competenze OARS...",
+      "a11y_voice_input": "Inserimento vocale",
+      "a11y_send_oars_response": "Invia risposta OARS",
+      "aria_forecast_boundary": "Prevedi la decisione sui confini",
+      "aria_warm_bridge_step": "Livello del passaggio guidato e accogliente",
+      "aria_choose_response": "Scegli la tua risposta",
+      "aria_response_choice": "Risposta {letter}: {text}",
+      "aria_exercise_progress": "Esercizio {n} di {total}. {score} su {attempts} corretti.",
+      "aria_choose_open_question": "Scegli la domanda aperta",
+      "aria_choose_reflection": "Scegli la riflessione",
+      "aria_oars_feedback": "Feedback sulla conversazione OARS"
     },
     "teacherScenes": {
       "station_hint": "Per dare agli studenti le tue scene che funzionano senza IA, avvia una stazione SEL che includa questo strumento, poi aprila qui.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Se sei in crisi in questo momento:",
         "crisis_body": "Chiama o scrivi al {call} (24/7). Scrivi {text}. Parlane con un adulto di fiducia.",
         "created": "Creato il {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Leggi ad alta voce e copia il riepilogo del supporto"
     },
     "hub": {
       "framework": {
@@ -31720,7 +31741,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Esplora",
+      "operation": "Operazione",
+      "difficulty": "difficoltà",
+      "volume": "Volume",
+      "surface_area": "Surface area",
+      "enter_volume": "Inserisci volume...",
+      "back_to_tools": "Torna agli strumenti"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31765,7 +31793,6 @@
       "rocks_minerals": "Rocce e minerali",
       "interactive_rock_cycle_mineral_properties": "Ciclo delle rocce interattivo, proprietà dei minerali e geologia",
       "water_cycle": "Ciclo acqua",
-      "rock_cycle": "Ciclo rocce",
       "decomposer": "Decompositore",
       "break_materials_into_elements": "Break materials into elements",
       "human_anatomy": "Anatomia umana",

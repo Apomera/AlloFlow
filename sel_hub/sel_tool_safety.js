@@ -2390,8 +2390,15 @@ window.SelHub = window.SelHub || {
                     var url = URL.createObjectURL(blob);
                     var a = document.createElement('a');
                     a.href = url; a.download = 'CONFIDENTIAL_My_Safety_Plan.txt';
-                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                    setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                    var okD = false;
+                    try {
+                      document.body.appendChild(a);
+                      a.click();
+                      okD = true;
+                    } finally {
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+                    }
                     addToast('\uD83D\uDCBE Safety Plan downloaded!', 'success');
                   } catch(e) {
                     // Fallback: copy to clipboard

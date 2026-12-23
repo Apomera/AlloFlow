@@ -3,22 +3,21 @@
 // own table's rows with the same table's contents: a 1954 tax form shipped five schedules holding the
 // wage table's headers (replay recording irs-f1040-1954-scan).
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
 function block(anchor) {
-  const at = SRC.indexOf(anchor);
-  if (at < 0) throw new Error('Missing source anchor: ' + anchor);
+  const at = indexOfOrThrow(SRC, anchor, { file: 'doc_pipeline_source.jsx' });
   // Top-level function declarations end at the first line that is a lone closing brace.
-  if (anchor.startsWith('function ')) return SRC.slice(at, SRC.indexOf('\n}\n', at) + 2);
-  const arrow = SRC.indexOf('=>', at);
+  if (anchor.startsWith('function ')) return SRC.slice(at, indexOfOrThrow(SRC, '\n}\n', { from: at, file: 'doc_pipeline_source.jsx' }) + 2);
+  const arrow = indexOfOrThrow(SRC, '=>', { from: at, file: 'doc_pipeline_source.jsx' });
   // A one-line arrow (no block body) ends at the end of its line.
-  if (!/^\s*\{/.test(SRC.slice(arrow + 2, arrow + 6))) return SRC.slice(at, SRC.indexOf('\n', arrow));
+  if (!/^\s*\{/.test(SRC.slice(arrow + 2, arrow + 6))) return SRC.slice(at, indexOfOrThrow(SRC, '\n', { from: arrow, file: 'doc_pipeline_source.jsx' }));
   // These helpers sit at two-space indent inside the pipeline factory; each ends at its own "  };" line.
   // (Counting braces is fooled by regular expressions such as /,\s*([}\]])/ inside them.)
-  const end = SRC.indexOf('\n  };\n', arrow);
-  if (end < 0) throw new Error('No end for ' + anchor);
+  const end = indexOfOrThrow(SRC, '\n  };\n', { from: arrow, file: 'doc_pipeline_source.jsx' });
   return SRC.slice(at, end + 5);
 }
 const pieces = [

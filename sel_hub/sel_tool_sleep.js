@@ -177,6 +177,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
     color: 'indigo',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _sleT = (ctx && ctx.theme) || {};
       var _sleHC = !!_sleT.isContrast, _sleL = !_sleHC && !_sleT.isDark;
@@ -278,7 +279,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Sleep sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.sleep.a11y_sleep_sections', "Sleep sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t) {
             var active = view === t.id;
@@ -445,7 +446,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
           }),
 
           // Flags / interpretation
-          flags.length > 0 ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Sleep check observations', style: { padding: 14, borderRadius: 10, background: _sleBg('#0f172a'), borderTop: cardEdge, borderRight: cardEdge, borderBottom: cardEdge, borderLeft: '3px solid ' + _sleBd('#f59e0b'), marginBottom: 10, marginTop: 14 } },
+          flags.length > 0 ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.sleep.a11y_sleep_check_observations', "Sleep check observations"), style: { padding: 14, borderRadius: 10, background: _sleBg('#0f172a'), borderTop: cardEdge, borderRight: cardEdge, borderBottom: cardEdge, borderLeft: '3px solid ' + _sleBd('#f59e0b'), marginBottom: 10, marginTop: 14 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _sleFg('#fde68a'), marginBottom: 8 } }, '🚩 What stands out'),
             flags.map(function(f, i) {
               var color = f.severity === 'alert' ? _sleBd('#ef4444') : f.severity === 'warning' ? _sleBd('#f59e0b') : _sleBd('#0ea5e9');
@@ -581,14 +582,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
 
           experimentSummary.length > 0 ? h('div', {
             role: 'region',
-            'aria-label': 'Sleep experiment review',
+            'aria-label': __alloT('sel.sleep.a11y_sleep_experiment_review', "Sleep experiment review"),
             style: { padding: 12, borderRadius: 10, background: _sleHC ? '#000000' : (_sleL ? '#faf5ff' : 'rgba(168,85,247,0.10)'), borderTop: purpEdge, borderRight: purpEdge, borderBottom: purpEdge, borderLeft: '3px solid ' + _sleBd('#a855f7'), marginBottom: 12 }
           },
             h('div', { style: { color: _sleFg('#c7d2fe'), fontSize: 13, fontWeight: 800, marginBottom: 5 } }, 'Small experiment review'),
             h('p', { style: { margin: '0 0 9px', color: _sleFg('#cbd5e1'), fontSize: 12, lineHeight: 1.55 } },
               'Compare your own entries to notice a pattern. This does not prove what caused a change, and it is not a diagnosis.'
             ),
-            h('div', { role: 'list', 'aria-label': 'Logged sleep experiments', style: { display: 'grid', gap: 6 } },
+            h('div', { role: 'list', 'aria-label': __alloT('sel.sleep.a11y_logged_sleep_experiments', "Logged sleep experiments"), style: { display: 'grid', gap: 6 } },
               experimentSummary.map(function(experiment) {
                 return h('div', { key: experiment.label, role: 'listitem', style: { padding: 9, borderRadius: 8, background: _sleBg('#0f172a'), border: '1px solid ' + _sleBd('#1e293b'), color: _sleFg('#e2e8f0'), fontSize: 11.5, lineHeight: 1.45 } },
                   h('strong', { style: { color: _sleFg('#e9d5ff') } }, experiment.label),
@@ -626,12 +627,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
               )
             ),
             h('label', { htmlFor: 'sl-notes', style: { display: 'block', fontSize: 11, color: _sleFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Notes (caffeine, screens, what helped or hurt)'),
-            h('input', { id: 'sl-notes', type: 'text', placeholder: 'Optional notes',
+            h('input', { id: 'sl-notes', type: 'text', placeholder: __alloT('sel.sleep.a11y_optional_notes', "Optional notes"),
               style: Object.assign({}, inputStyle, { marginBottom: 8 }) }),
             h('label', { htmlFor: 'sl-experiment', style: { display: 'block', fontSize: 11, color: _sleFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'One change I am testing (optional)'),
-            h('input', { id: 'sl-experiment', type: 'text', placeholder: 'e.g. charge phone outside bedroom',
+            h('input', { id: 'sl-experiment', type: 'text', placeholder: __alloT('sel.sleep.a11y_e_g_charge_phone_outside_bedroom', "e.g. charge phone outside bedroom"),
               style: Object.assign({}, inputStyle, { marginBottom: 10 }) }),
-            h('button', { type: 'button', onClick: addEntry, 'aria-label': 'Add diary entry',
+            h('button', { type: 'button', onClick: addEntry, 'aria-label': __alloT('sel.sleep.a11y_add_diary_entry', "Add diary entry"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 6, border: _sleHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sleSolid('#0ea5e9'), color: _sleFg('#fff'), fontWeight: 700, fontSize: 13 } }, '+ Add entry')
           ),
 
@@ -744,7 +745,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
               h('strong', null, '🖨 Print preview. '),
               'Sleep diary + self-check summary — useful for a doctor, school nurse, or sleep clinic visit.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _sleHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sleHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _sleFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home', 'Why it matters'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home', 'Why it matters'); }, 'aria-label': __alloT('sel.sleep.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _sleBd('#475569'), background: _sleBg('#1e293b'), color: _sleFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -792,7 +793,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
             // Diary entries table
             diary.length > 0 ? h('div', { style: { marginBottom: 18 } },
               h('div', { style: { background: _sleSolid('#0ea5e9'), border: _sleHC ? '1px solid #ffff00' : 'none', color: _sleFg('#fff'), padding: '6px 12px', borderRadius: 4, marginBottom: 8, fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 } }, 'Diary entries'),
-              h('table', { 'aria-label': 'Sleep diary entries', style: { width: '100%', borderCollapse: 'collapse', fontSize: 11.5, color: _sleFg('#0f172a') } },
+              h('table', { 'aria-label': __alloT('sel.sleep.a11y_sleep_diary_entries', "Sleep diary entries"), style: { width: '100%', borderCollapse: 'collapse', fontSize: 11.5, color: _sleFg('#0f172a') } },
                 h('thead', null,
                   h('tr', { style: { borderBottom: '2px solid ' + _sleBd('#cbd5e1') } },
                     h('th', { scope: 'col', style: { padding: 6, textAlign: 'left', fontWeight: 700 } }, 'Date'),
@@ -838,7 +839,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-sleep', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Sleep and Rest Lab' },
+      return h('div', { className: 'selh-sleep', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.sleep.a11y_sleep_and_rest_lab', "Sleep and Rest Lab") },
         header(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
           ? h('div', { style: { marginBottom: 12 } }, window.SelHub.renderCrisisResources(h, _sleBand))

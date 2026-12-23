@@ -3664,9 +3664,10 @@
     function downloadCsv() {
       try {
         var blob = new Blob([csvText()], { type: 'text/csv;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = 'cellular-run-log.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-        announce(__alloT('stem.cellular.sr_csv_saved', 'CSV download started. If nothing downloads here, use Show CSV and copy the text.'));
+        a.href = url; a.download = 'cellular-run-log.csv';
+        var okD = false;
+        try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+        if (okD) announce(__alloT('stem.cellular.sr_csv_saved', 'CSV download started. If nothing downloads here, use Show CSV and copy the text.'));
       } catch (e) { setCsvShown(true); }
     }
     // Scatter: soup rows only, lifetime against starting density (hollow = still

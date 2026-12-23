@@ -5237,6 +5237,25 @@ function createDriver(options) {
           && typeof window.__mcpPipeline.rehydrateVerificationHtmlBinding === 'function') {
           hydratedFix = await window.__mcpPipeline.rehydrateVerificationHtmlBinding(hydratedFix);
         }
+        const acroOverlay = (hydratedFix && hydratedFix.acroFormOverlay && typeof hydratedFix.acroFormOverlay === 'object')
+          ? hydratedFix.acroFormOverlay
+          : ((hydratedFix && hydratedFix.pdfUaFinalization && hydratedFix.pdfUaFinalization.acroFormOverlay && typeof hydratedFix.pdfUaFinalization.acroFormOverlay === 'object')
+            ? hydratedFix.pdfUaFinalization.acroFormOverlay
+            : ((ro && ro.acroFormOverlay && typeof ro.acroFormOverlay === 'object') ? ro.acroFormOverlay : null));
+        if (acroOverlay && acroOverlay.truncated === true && acroOverlay.truncationDisclosure) {
+          const notes = Array.isArray(hydratedFix.fidelityNotes) ? hydratedFix.fidelityNotes.slice() : [];
+          if (!notes.some((n) => n && n.kind === 'acroFormTruncation')) {
+            notes.push({
+              kind: 'acroFormTruncation',
+              caution: true,
+              msg: String(acroOverlay.truncationDisclosure),
+              sourceWidgetCount: Number(acroOverlay.sourceWidgetCount) || 0,
+              preservedWidgetCount: Number(acroOverlay.preservedWidgetCount) || Number(acroOverlay.widgetCount) || 0,
+              truncatedWidgetsCount: Number(acroOverlay.truncatedWidgetsCount) || 0,
+            });
+          }
+          hydratedFix.fidelityNotes = notes;
+        }
         return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, normalizedPdfUa, ro);
       }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
         taggedPdfBase64: o.taggedPdfBase64 || null, taggedPdfInspection });

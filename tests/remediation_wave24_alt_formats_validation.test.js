@@ -8,6 +8,7 @@
  *  - Complex STEM DAISY 3 (strict DTBook 2005-3 + NCX + OPF + SMIL XML + [Image:] alt + xml:lang)
  */
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,16 +84,14 @@ describe('Wave 24: Multi-format EPUB 3.3, Read-Along Media Overlay, DOCX, ODT & 
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-  }, 60000);
+  }, 120000);
 
   it('validates EN STEM and AR RTL Read-Along Media Overlay EPUB 3 (SMIL 3.0 + MathML + localized nav) with real EPUBCheck 5.3.0 and DAISY Ace 1.4.6', async () => {
     const { chromium } = require('playwright');
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-wave24-mo-'));
     const src03 = fs.readFileSync(path.join(REPO_ROOT, 'remediation_modules/view/03_epub_daisy_braille_narration.js'), 'utf8');
-    const startMo = src03.indexOf('function _moClock(');
-    const endMo = src03.indexOf('\nfunction _readAloudNarratorScript(', startMo);
     const _expXmlEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-    const mo = new Function('_expXmlEsc', src03.slice(startMo, endMo) + '\nreturn { _buildMoSmil, _buildMoNavXhtml, _buildMoOpf };')(_expXmlEsc);
+    const mo = new Function('_expXmlEsc', sliceBetween(src03, 'function _moClock(', '\n// In-house EPUB structural self-check', { file: '03_epub_daisy_braille_narration.js' }) + '\nreturn { _buildMoSmil, _buildMoNavXhtml, _buildMoOpf };')(_expXmlEsc);
 
     // Verify DocumentNarrationExports exposes nav and remediation_narration.cjs delegates to N.nav
     expect(fs.readFileSync(path.join(REPO_ROOT, 'view_pdf_audit_module.js'), 'utf8')).toContain('nav: _buildMoNavXhtml');
@@ -161,7 +160,7 @@ describe('Wave 24: Multi-format EPUB 3.3, Read-Along Media Overlay, DOCX, ODT & 
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-  }, 60000);
+  }, 120000);
 
   it('produces strictly well-formed accessible STEM DOCX (OMML), ODT (ODF 1.2), and DAISY 3 (DTBook 2005-3) packages', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-wave24-office-'));

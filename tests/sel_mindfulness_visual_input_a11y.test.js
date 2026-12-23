@@ -29,9 +29,9 @@ describe('Mindfulness visual and input accessibility', () => {
   it('names the grounding response and all four library searches', () => {
     const text = source();
     expect(text).toContain("'aria-label': currentGround.prompt");
-    expect(text).toContain("'aria-label': 'Search guided meditation scripts'");
-    expect(text).toContain("'aria-label': 'Search mantras and focal phrases'");
-    expect(text).toContain("'aria-label': 'Search mindful living scenarios'");
-    expect(text).toContain("'aria-label': 'Search mindfulness research'");
+    expect(text).toContain(`'aria-label': __alloT('sel.mindfulness.a11y_search_guided_meditation_scripts', "Search guided meditation scripts")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.mindfulness.a11y_search_mantras_and_focal_phrases', "Search mantras and focal phrases")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.mindfulness.a11y_search_mindful_living_scenarios', "Search mindful living scenarios")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.mindfulness.a11y_search_mindfulness_research', "Search mindfulness research")`);
   });
 });

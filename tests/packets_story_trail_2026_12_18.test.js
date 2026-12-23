@@ -6741,7 +6741,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(css).toContain('.st-shell[data-st-dusk="1"] .st-journey-map');
     expect(css).toContain('.st-shell[data-st-dusk="1"] .st-atlas-labels li');
     expect(css).toContain('.st-shell[data-st-dusk="1"] .st-progress-bar');
-    expect(css).toMatch(/\.st-bilingual-line\s*\{[^}]*display:\s*inline-block;/);
+    expect(css).toMatch(/\.st-bilingual-line\s*\{[^}]*display:\s*block;\s*width:\s*fit-content;/);
 
     const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
     const { window } = dom;
@@ -7066,5 +7066,528 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(saHtml).toContain('.st-shell[data-st-dusk="1"] .st-unlock-banner');
     expect(saHtml).toContain('.st-shell[data-st-dusk="1"] .st-companion-quip');
     expect(saHtml).toContain('.st-shell[data-st-calm="1"] .st-book-illustration > svg');
+  });
+
+  it('M184–M186: adds Warm Dusk high-contrast tokens/focus ring under prefers-contrast: more and visible foreground weather layers on Cottage Home and Front Porch', () => {
+    const css = read('packets-story-trail.css');
+    // M185: High-contrast Warm Dusk tokens & bright focus ring inside prefers-contrast: more
+    expect(css).toMatch(/@media\s*\(prefers-contrast:\s*more\)\s*\{[\s\S]*?\.st-shell\[data-st-dusk="1"\]\s*\{[\s\S]*?--st-ink:\s*#ffffff;/);
+    expect(css).toMatch(/@media\s*\(prefers-contrast:\s*more\)\s*\{[\s\S]*?\.st-shell\[data-st-dusk="1"\]\s*:where\(button,\s*input,\s*select,\s*summary\):focus-visible\s*\{\s*outline:\s*3px solid #ffe082;/);
+
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    dom.window.eval(read('packets_story_trail.js'));
+    const api = dom.window.AlloPacketStoryTrail;
+
+    // M184: Standalone student HTML carries Warm Dusk prefers-contrast: more rules & zero script errors
+    const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'math', words: '7 + 5, 8 + 6', seed: 'm184', title: 'Offline Math', homeLang: 'ar' });
+    expect(saHtml).toContain('outline: 3px solid #ffe082');
+
+    // M186: Foreground weather atmosphere renders inside visible Cottage Home & Front Porch viewBoxes
+    const rainy = api.WEATHER_MOODS.find((m) => m.id === 'rainy-window');
+    const snowy = api.WEATHER_MOODS.find((m) => m.id === 'snowy-evening');
+    const misty = api.WEATHER_MOODS.find((m) => m.id === 'misty-morning');
+    const homeRain = api.buildSceneBackdropSvg(dom.window.document, 'home', rainy, { total: 4, solved: 0 }, 'pip');
+    const homeSnow = api.buildSceneBackdropSvg(dom.window.document, 'home', snowy, { total: 4, solved: 0 }, 'pip');
+    const homeMist = api.buildSceneBackdropSvg(dom.window.document, 'home', misty, { total: 4, solved: 0 }, 'pip');
+    expect(homeRain.querySelector('[data-st-weather-fg="rainy-window"]')).toBeTruthy();
+    expect(homeRain.querySelectorAll('[data-st-weather-accent="rain"]').length).toBeGreaterThanOrEqual(10);
+    expect(homeSnow.querySelector('[data-st-weather-fg="snowy-evening"]')).toBeTruthy();
+    expect(homeSnow.querySelectorAll('[data-st-weather-accent="snow"]').length).toBeGreaterThanOrEqual(10);
+    expect(homeMist.querySelector('[data-st-weather-fg="misty-morning"]')).toBeTruthy();
+
+    const porchRain = api.buildPorchSvg(dom.window.document, rainy, {}, '', {});
+    expect(porchRain.querySelector('[data-st-weather-fg="rainy-window"]')).toBeTruthy();
+  });
+
+  it('M187–M189: adds foreground weather across Trail Stops, resets Warm Dusk cleanly under @media print, and tightens Postcard bilingual ribbon and missing route/sky cells', () => {
+    const css = read('packets-story-trail.css');
+    // M188: @media print resets Warm Dusk back to high-contrast ink-on-white
+    expect(css).toMatch(/@media print\s*\{[\s\S]*?\.st-shell\[data-st-dusk="1"\]\s*\{[\s\S]*?--st-ink:\s*#11241e;/);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*?\.st-greet-tag\s*\{/);
+
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    dom.window.eval(read('packets_story_trail.js'));
+    const api = dom.window.AlloPacketStoryTrail;
+
+    // M187: Trail stops carry foreground weather layers across Rainy, Snowy, and Autumn moods
+    const rainy = api.WEATHER_MOODS.find((m) => m.id === 'rainy-window');
+    const snowy = api.WEATHER_MOODS.find((m) => m.id === 'snowy-evening');
+    const autumn = api.WEATHER_MOODS.find((m) => m.id === 'autumn-breeze');
+    for (const stopId of ['brook', 'train', 'crates', 'garden', 'lantern']) {
+      const rSvg = api.buildSceneBackdropSvg(dom.window.document, stopId, rainy, { total: 4, solved: 2 }, 'pip');
+      expect(rSvg.querySelector('[data-st-weather-fg="rainy-window"]')).toBeTruthy();
+      const sSvg = api.buildSceneBackdropSvg(dom.window.document, stopId, snowy, { total: 4, solved: 2 }, 'pip');
+      expect(sSvg.querySelector('[data-st-weather-fg="snowy-evening"]')).toBeTruthy();
+    }
+    const aSvg = api.buildSceneBackdropSvg(dom.window.document, 'crates', autumn, { total: 4, solved: 2 }, 'pip');
+    expect(aSvg.querySelector('[data-st-weather-fg="autumn-breeze"]')).toBeTruthy();
+
+    // M189: Postcard bilingual ribbon uses fit-content and missing route+sky renders single em-dash
+    const pcHtml = api.buildCottagePostcardHtml({
+      placed: {}, unlockedIds: [], day: 4,
+      log: [{ day: 4, title: 'Digraphs', subject: 'phonics', firstTryPct: 100 }],
+      companion: 'pip', wallPalette: 'parchment', weatherPref: 'auto'
+    }, { title: 'Digraphs', homeLang: 'es' }, dom.window.document);
+    expect(pcHtml).toContain('.bilingual-note{display:block;width:fit-content;max-width:100%;');
+    expect(pcHtml).toContain('<td data-label="Route &amp; sky">—</td>');
+    expect(pcHtml).not.toContain('—<br><small>—</small>');
+
+    // Embedded standalone student CSS also includes the M188 @media print Warm Dusk reset
+    const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, shop', seed: 'm188', title: 'Print Dusk' });
+    expect(saHtml).toContain('.st-shell[data-st-dusk="1"] { --st-bg: #fff;');
+  });
+
+  it('M190–M192: preserves QR SVG scannability in forced-colors, keeps Roster seeds/routes unwrapped, and elevates Warm Dusk focus-visible/focus-within rings', () => {
+    const css = read('packets-story-trail.css');
+    const hostJs = read('packets-story-trail.js');
+
+    // M190: QR SVGs opt out of forced-colors remapping so cameras always scan crisp modules on white; Roster seed/route stay single-line on desktop
+    expect(css).toContain('.st-qr-svg { forced-color-adjust: none; }');
+    expect(hostJs).toContain('.qr-frame svg{forced-color-adjust:none;}');
+    expect(hostJs).toContain('.qr-box svg{forced-color-adjust:none;}');
+    expect(hostJs).toContain('.roster-table code{background:#eef4f0;padding:1px 4px;border-radius:3px;color:#193f35;white-space:nowrap;}');
+
+    // M191–M192: Warm Dusk focus-visible & programmatic .st-btn:focus-within use high-contrast #8ab4f8 (and preserve Class View #ffe5a3 / #0b57d0)
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-btn:focus-within');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-zone:focus-visible > rect:first-child');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page .st-point-word:focus-visible');
+    expect(css).toContain('body.st-student[data-st-dusk="1"] .st-sa-keys summary:focus-visible');
+
+    // Embedded standalone student CSS carries the M191 Warm Dusk focus upgrades
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    dom.window.eval(read('packets_story_trail.js'));
+    const saHtml = dom.window.AlloPacketStoryTrail.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, shop', seed: 'm191', title: 'Focus Dusk' });
+    expect(saHtml).toContain('.st-shell[data-st-dusk="1"] .st-btn:focus-within');
+    expect(saHtml).toContain('body.st-student[data-st-dusk="1"] .st-sa-keys summary:focus-visible');
+  });
+
+  it('M193–M195: expands Saved Trails inline rename and appends More exports cleanly, unclips QR URL lines, clears stale companion quips on switch/sync, and blocks live bilingual lines across all 9 languages', () => {
+    const css = read('packets-story-trail.css');
+    const hostJs = read('packets-story-trail.js');
+
+    // M193: Saved Trails metadata/rename expands cleanly, QR URL has explicit line-height/max-height, and More exports sits at the end of the action toolbar
+    expect(css).toContain('.st-saved-meta { display: flex; flex: 1 1 16rem;');
+    expect(css).toContain('.st-rename-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; width: 100%; }');
+    expect(css).toContain('.st-qr-url { display: block; margin: 0.35rem 0; padding: 0.45rem 0.55rem;');
+    expect(css).toContain('line-height: 1.45; overflow-wrap: anywhere; max-height: 6.5rem;');
+    expect(hostJs.indexOf('acts.appendChild(delBtn);')).toBeLessThan(hostJs.indexOf('acts.appendChild(moreDetails);'));
+
+    // M194: Behavioral check — greeting Clover then switching to Bramble clears Clover's stale quip; greeting Bramble shows Bramble's own quip
+    const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    dom.window.eval(read('packets_story_trail.js'));
+    const api = dom.window.AlloPacketStoryTrail;
+    const root = dom.window.document.getElementById('root');
+    const ctrl = api.mountStoryTrail(root, { subject: 'phonics', words: 'ship, chip, chin, shin', seed: 'm194', title: 'Companions', homeLang: 'ar' });
+
+    // Switch to Clover, click Say hello, verify Clover quip
+    root.querySelector('[data-st-companion="clover"]').click();
+    root.querySelector('[data-st-companion-greet="1"]').click();
+    const cloverQuip = root.querySelector('[data-st-companion-quip="1"]');
+    expect(cloverQuip).toBeTruthy();
+    expect(cloverQuip.textContent).toContain('Clover:');
+
+    // Switch to Bramble -> Clover's stale quip MUST be cleared immediately
+    root.querySelector('[data-st-companion="bramble"]').click();
+    expect(root.querySelector('[data-st-companion-quip="1"]')).toBeNull();
+
+    // Greet Bramble -> Bramble's own owl quip renders
+    root.querySelector('[data-st-companion-greet="1"]').click();
+    const brambleQuip = root.querySelector('[data-st-companion-quip="1"]');
+    expect(brambleQuip).toBeTruthy();
+    expect(brambleQuip.textContent).toContain('Bramble:');
+    expect(brambleQuip.textContent).not.toContain('Hop whenever');
+
+    // Cross-tab storage sync changing companion also clears stale quip
+    const synced = api.loadCottageState(dom.window);
+    synced.companion = 'barnaby';
+    dom.window.localStorage.setItem(api.STORE_KEY, JSON.stringify(synced));
+    dom.window.dispatchEvent(new dom.window.Event('storage'));
+    // Note: Event('storage') without key property is ignored; dispatch with StorageEvent-like key
+    const stEv = new dom.window.Event('storage');
+    Object.defineProperty(stEv, 'key', { value: api.STORE_KEY });
+    dom.window.dispatchEvent(stEv);
+    expect(root.querySelector('[data-st-companion-quip="1"]')).toBeNull();
+
+    // M195: All 9 home languages produce valid lang + dir on live UI, Family Card, Worksheet, Postcard, and Certificate; .st-bilingual-line stacks as block fit-content
+    expect(css).toContain('.st-bilingual-line {\n  display: block;\n  width: fit-content;\n  max-width: 100%;');
+    const langs = Object.keys(api.HOME_ENCOURAGEMENT);
+    expect(langs.length).toBe(9);
+    langs.forEach((lg) => {
+      const pack = api.HOME_ENCOURAGEMENT[lg];
+      const run = api.createStoryRun({ subject: 'phonics', words: 'ship, chip, chin, shin', seed: 'm195-' + lg, title: 'Digraphs', homeLang: lg });
+      const st = api.loadCottageState(dom.window);
+      expect(api.buildFamilyCardHtml(run, st)).toContain(`lang="${lg}" dir="${pack.dir}"`);
+      expect(api.buildTrailWorksheetHtml(run, st, dom.window.document)).toContain(`lang="${lg}" dir="${pack.dir}"`);
+      expect(api.buildCottagePostcardHtml(st, run, dom.window.document)).toContain(`lang="${lg}" dir="${pack.dir}"`);
+      expect(api.buildCertificateHtml(st, run, dom.window.document)).toContain(`lang="${lg}" dir="${pack.dir}"`);
+    });
+    ctrl.destroy();
+  });
+
+  it('M196–M198: restores Journal list bullets, includes Harbor Crate Dock target words in Teacher Prep & 3-Stop Preview, and fixes React Cottage Modal/Panel Warm Dusk status scoping and focus rings', () => {
+    const css = read('packets-story-trail.css');
+
+    // M196: Journal errand list restores disc bullets against packets.css global reset
+    expect(css).toMatch(/\.st-journal-list\s*\{[^}]*list-style:\s*disc;/);
+
+    // M198: React panel light buttons have solid fill/spacing; Warm Dusk modal scopes notice to direct-child > [role="status"] and upgrades focus rings to #8ab4f8
+    expect(css).toContain('.st-react-wrap > .st-btn-row .st-btn {\n  background: #fffef9;\n  color: #213d34;');
+    expect(css).toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"]) > [role="status"]');
+    expect(css).not.toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"]) [role="status"]');
+    expect(css).toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"]) .st-cottage-modal-head button:focus-visible');
+    expect(css).toContain('.st-react-wrap:has(.st-shell[data-st-dusk="1"]) > .st-btn-row .st-btn:focus-within');
+
+    // M197: Harbor Crate Dock target word appears in BOTH printable Teacher Prep Sheet AND live 3-Stop Preview!
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('qrcode.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+    const vocabPipe = [
+      'coast | land right next to the sea | Waves roll gently along the ___.',
+      'beacon | a tall guiding light by the shore | The harbor ___ shone through the mist.',
+      'moor | to tie a boat safely to a dock | We will ___ the sailboat before dinner.',
+      'tide | the regular rise and fall of the ocean | Shells appear when the ___ goes out.'
+    ].join('\n');
+    const vRun = api.createStoryRun({ subject: 'vocab', title: 'Harbor Words', seed: 'm197-v1', words: vocabPipe, stop1: 'train', stop2: 'crates' });
+    const crateScene = vRun.scenes.find((s) => s.id === 'crates');
+    expect(crateScene).toBeTruthy();
+    const prepHtml = api.buildTeacherPrepHtml(vRun, {});
+    crateScene.trials.forEach((tr) => {
+      expect(prepHtml).toContain(`Crate &quot;${tr.word}&quot; · `);
+    });
+
+    // Live 3-Stop Preview in Teacher Setup also shows Crate "<word>" ·
+    const doc = window.document;
+    doc.getElementById('st-subject').value = 'vocab';
+    doc.getElementById('st-route').value = 'train-crates';
+    doc.getElementById('st-seed').value = 'm197-v1';
+    doc.getElementById('st-words').value = vocabPipe;
+    doc.getElementById('st-apply-config').click();
+    const previewText = doc.getElementById('st-preview-body').textContent;
+    crateScene.trials.forEach((tr) => {
+      expect(previewText).toContain(`Crate "${tr.word}" · `);
+    });
+  });
+
+  it('M200–M202: aligns Sound Bank Classroom topic select full-width and protects saved cottage progress with inline two-step Reset Cottage confirmation', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-word-browser .st-sound-search,\n.st-word-browser .st-bank-select { max-width: none; }');
+    expect(css).toContain('#st-reset-cottage[data-st-reset-armed="1"] { background: #8c2f1b;');
+
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('qrcode.js'));
+    window.eval(read('packets-story-trail.js'));
+    const api = window.AlloPacketStoryTrail;
+    // Seed saved progress (Day 5, 1 placed piece) BEFORE mounting page
+    api.saveCottageState(window, {
+      placed: { workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'Digraphs', day: 5, subject: 'phonics' } },
+      unlockedIds: ['brass-lamp'],
+      day: 5,
+      log: [{ day: 5, title: 'Digraphs', subject: 'phonics', words: ['ship'] }],
+      companion: 'pip', wallPalette: 'parchment', weatherPref: 'sunny-meadow', lastRoute: 'brook-crates-lantern', dimmedIds: [], memories: {}
+    });
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const doc = window.document;
+    const resetBtn = doc.getElementById('st-reset-cottage');
+    const statusEl = doc.getElementById('st-teacher-status');
+
+    // Click 1 arms confirmation without erasing cottage
+    resetBtn.click();
+    expect(resetBtn.getAttribute('data-st-reset-armed')).toBe('1');
+    expect(resetBtn.textContent).toBe('Confirm reset to Day 1');
+    expect(doc.getElementById('st-reset-cancel')).toBeTruthy();
+    expect(api.loadCottageState(window).day).toBe(5);
+    expect(statusEl.textContent).toContain('Day 5');
+
+    // Cancel disarms cleanly and preserves Day 5
+    doc.getElementById('st-reset-cancel').click();
+    expect(resetBtn.getAttribute('data-st-reset-armed')).toBeNull();
+    expect(resetBtn.textContent).toBe('Reset cottage');
+    expect(doc.getElementById('st-reset-cancel')).toBeNull();
+    expect(api.loadCottageState(window).day).toBe(5);
+
+    // Click 1 -> Escape disarms cleanly
+    resetBtn.click();
+    expect(resetBtn.getAttribute('data-st-reset-armed')).toBe('1');
+    resetBtn.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(resetBtn.getAttribute('data-st-reset-armed')).toBeNull();
+    expect(api.loadCottageState(window).day).toBe(5);
+
+    // Click 1 -> Click 2 executes reset cleanly
+    resetBtn.click();
+    resetBtn.click();
+    expect(resetBtn.getAttribute('data-st-reset-armed')).toBeNull();
+    expect(resetBtn.textContent).toBe('Reset cottage');
+    expect(api.loadCottageState(window).day).toBe(1);
+    expect(Object.keys(api.loadCottageState(window).placed)).toHaveLength(0);
+  });
+
+  it('M204–M205: preserves Warm Dusk Sound Bank contrast and selected word-chip state in live CSS and strict-CSP standalone student HTML', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-shared-sound strong');
+    expect(css).toContain('color: #182923;');
+    expect(css).toContain('background: #f5cb6e;');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-word-chip[aria-pressed="true"]');
+    expect(css).toContain('.st-question-controls .st-btn { min-height:44px; margin:0; }');
+
+    const api = require('../packets_story_trail.js');
+    const html = api.buildStandaloneStoryTrailHtml({
+      subject: 'phonics',
+      words: 'ship, chip, rain, train',
+      listening: 'read1',
+      soundBook: 'train'
+    });
+    expect(html).toContain("default-src 'none'");
+    expect(html).toContain("connect-src 'none'");
+    expect(html).toContain("object-src 'none'");
+    expect(html).toContain('name="referrer" content="no-referrer"');
+    expect(html).toContain('forced-colors: active');
+    expect(html).not.toContain('speechSynthesis');
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-shared-sound strong { color: #182923; background: #f5cb6e;');
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-word-chip[aria-pressed="true"]');
+  });
+
+  it('M206–M208: keeps Warm Dusk @media print ink-safe across live Cottage and standalone Student HTML (progress track, greeting wrapper, and hidden keyboard shortcuts)', () => {
+    const css = read('packets-story-trail.css');
+    const printIdx = css.indexOf('@media print');
+    expect(printIdx).toBeGreaterThan(0);
+    const printCss = css.slice(printIdx);
+    expect(printCss).toContain('.st-sa-keys');
+    expect(printCss).toContain('.st-companion-greet-btn');
+    expect(printCss).toContain('.st-shell[data-st-dusk="1"] .st-progress-bar');
+    expect(printCss).toContain('background: #eef2ee !important;');
+
+    // Synced standalone student HTML carries the exact Warm Dusk @media print protections too
+    const api = require('../packets_story_trail.js');
+    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, rain, train', listening: 'read1', soundBook: 'train' });
+    expect(html).toContain('.st-sa-keys, .st-audio-btn');
+    expect(html).toContain('.st-companion-greet-btn');
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-progress-bar');
+  });
+
+  it('M212–M214: wires H shortcut to Hear direction, S shortcut to Math Train Model buttons, and Escape close + focus return on Station QR panel', () => {
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('qrcode.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const doc = window.document;
+
+    // 1. Station QR panel closes on Escape and restores focus to Show station QR
+    const showQr = doc.getElementById('st-show-qr');
+    const qrPanel = doc.getElementById('st-qr-panel');
+    showQr.click();
+    expect(qrPanel.hidden).toBe(false);
+    const qrUrl = qrPanel.querySelector('[data-st-qr-url="1"]');
+    expect(qrUrl).toBeTruthy();
+    qrUrl.focus();
+    qrUrl.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(qrPanel.hidden).toBe(true);
+    expect(showQr.getAttribute('aria-expanded')).toBe('false');
+    expect(doc.activeElement).toBe(showQr);
+
+    // 2. Math Train: pressing S after Need a hint opens the rail-car visual model via [data-st-math-model-btn="1"]
+    doc.getElementById('st-subject').value = 'math';
+    doc.getElementById('st-route').value = 'train-garden';
+    doc.getElementById('st-words').value = '8 + 7, 15 - 6, 4 x 6';
+    doc.getElementById('st-apply-config').click();
+    doc.querySelector('[data-st-action="start-trail"]').click();
+    doc.querySelector('[data-st-action="show-hint"]').click();
+    const modelBtn = doc.querySelector('[data-st-math-model-btn="1"]');
+    expect(modelBtn).toBeTruthy();
+    expect(doc.activeElement).toBe(modelBtn);
+    expect(modelBtn.getAttribute('aria-pressed')).toBe('false');
+    doc.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: 's', bubbles: true, cancelable: true }));
+    expect(modelBtn.getAttribute('aria-pressed')).toBe('true');
+
+    // 3. Engine keydown handler includes [data-st-practice="hear-direction"] on H shortcut
+    const src = read('packets_story_trail.js');
+    expect(src).toContain('[data-st-fact-audio], [data-st-practice="hear-direction"]');
+  });
+
+  it('M215–M217: keeps Full-Screen Class View glare-free in Warm Dusk across live CSS and standalone Student HTML', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page');
+    expect(css).toContain('background: #172722;');
+    expect(css).toContain('color: #eef5ef;');
+
+    const api = require('../packets_story_trail.js');
+    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, rain, train', story: 'bram' });
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page { background: #172722; color: #eef5ef;');
+  });
+
+  it('M218–M221: preserves Warm Dusk Class View inner contrast/focus ring, Worked Example arrow contrast, and pseudo-element reduced-motion guards in live CSS and standalone HTML', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page .st-point-word:focus-visible {\n  outline: 3px solid #8ab4f8;');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page .st-sound-caption {\n  color: #9de5cf;');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page .st-question-notice {\n  color: #fde6b4;');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-point-word:not(.st-line-spoken):not(.st-line-current):not(.st-audio-playing):not([aria-pressed="true"]):not(:hover)');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-model-arrow {\n  stroke: #7cc9b4;');
+    expect(css).toContain('.st-shell[data-st-reduced-motion="1"] *::before');
+    expect(css).toContain('.st-shell *::before');
+
+    const api = require('../packets_story_trail.js');
+    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, rain, train', soundBook: 'train' });
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page .st-sound-caption { color: #9de5cf;');
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-model-arrow { stroke: #7cc9b4;');
+    expect(html).toContain('.st-shell *::before');
+  });
+
+  it('M222–M225: themes Warm Dusk verb-change & drop-e badges, centers Find-a-rhyme audio buttons, and protects phonetic cues under forced-colors in live and standalone CSS', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-verb-change {\n  background: #204c6e;\n  color: #dff1ff;');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-verb-pair strong:first-child .st-verb-change {\n  background: #593326;\n  color: #ffd9c7;');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] .st-verb-pair mark {\n  background: #5b4018;\n  color: #fff2c6;');
+    expect(css).toContain('.st-rhyme-option .st-audio-btn,.st-rhyme-option .st-btn { margin:0; padding:.6em .5em; font-size:1.03em; justify-content:center; text-align:center; }');
+    expect(css).toContain('.st-verb-change,\n  .st-verb-pair mark,\n  .st-rhyme-ending,\n  .st-evidence-text mark');
+
+    const api = require('../packets_story_trail.js');
+    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'hop, bake, ship, chip', listening: 'sentence1' });
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-verb-change { background: #204c6e; color: #dff1ff; }');
+    expect(html).toContain('justify-content:center; text-align:center;');
+    expect(html).toContain('.st-verb-change, .st-verb-pair mark, .st-rhyme-ending, .st-evidence-text mark { outline: 1px solid CanvasText; }');
+  });
+
+  it('M226–M229: preserves keyboard focus on blueprint wishes, Craft Album jumps, plaque swaps, and storage restore, and styles Placed album badges distinctly', () => {
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+    const doc = window.document;
+
+    // Seed two unlocked workbench items (brass-lamp placed, tea-set in storage) + bookshelf item in storage
+    api.saveCottageState(window, {
+      day: 4, companion: 'pip', wallPalette: 'parchment', weatherPref: 'auto',
+      unlockedIds: ['brass-lamp', 'tea-set', 'storybook-shelf'],
+      placed: { workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship', 'chip'], title: 'Digraphs', seed: 'm229', day: 1, subject: 'phonics' } },
+      log: [], memories: {}, dimmedIds: [], lastRoute: []
+    });
+    const host = doc.createElement('div');
+    doc.body.appendChild(host);
+    api.mountStoryTrail(host, { initialConfig: { subject: 'phonics', words: 'ship, chip, rain, train', seed: 'm229' } });
+
+    // 1. Blueprint wish retains focus on chosen wish pill and keeps Make it yours open
+    const drawer = host.querySelector('.st-custom-drawer');
+    drawer.open = true;
+    const wishes = [...host.querySelectorAll('[data-st-wish]')];
+    expect(wishes.length).toBeGreaterThanOrEqual(2);
+    const secondWishId = wishes[1].getAttribute('data-st-wish');
+    wishes[1].click();
+    expect(host.querySelector('.st-custom-drawer').open).toBe(true);
+    expect(doc.activeElement.getAttribute('data-st-wish')).toBe(secondWishId);
+
+    // 2. Craft Album renders distinct .st-album-badge-placed and restores focus onto plaque on jump
+    host.querySelector('[data-st-action="toggle-album"]').click();
+    expect(host.querySelector('.st-album-badge-placed')).toBeTruthy();
+    host.querySelector('[data-st-album-jump="brass-lamp"]').click();
+    expect(doc.activeElement.closest('[data-st-plaque="workbench"]')).toBeTruthy();
+
+    // 3. Plaque Swap retains focus inside updated workbench plaque
+    host.querySelector('[data-st-swap="tea-set"]').click();
+    expect(doc.activeElement.closest('[data-st-plaque="workbench"]')).toBeTruthy();
+
+    // 4. Move to storage -> reopen from Album -> Place restores focus inside newly placed plaque
+    host.querySelector('[data-st-remove-zone="workbench"]').click();
+    host.querySelector('[data-st-action="toggle-album"]').click();
+    host.querySelector('[data-st-album-jump="tea-set"]').click();
+    expect(doc.activeElement.closest('[data-st-storage-plaque="workbench"]')).toBeTruthy();
+    host.querySelector('[data-st-restore-item="tea-set"]').click();
+    expect(doc.activeElement.closest('[data-st-plaque="workbench"]')).toBeTruthy();
+
+    // 5. CSS rules synced to standalone student HTML
+    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip' });
+    expect(html).toContain('.st-album-badge-placed');
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-album-badge-placed');
+  });
+
+  it('M230–M233: extends glare-free Warm Dusk across live packets-story-trail.html surround, Teacher Setup, and 3-stop prep while preserving ink-safe @media print resets', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) {');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-teacher-fold {');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .proof-line,');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-teaching-plan > div {');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-preview-choices strong {');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .foot {');
+    const printCss = css.slice(css.indexOf('@media print'));
+    expect(printCss).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]),');
+    expect(printCss).toContain('.foot,');
+  });
+
+  it('M234–M237: isolates OS dark-mode and high-contrast tokens on packets-story-trail.html, themes Warm Dusk file inputs/dividers/disabled buttons, and syncs standalone CSS', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-page,\n.st-student {\n  color-scheme: light;\n  --ink: #193f35;');
+    expect(css).toContain('.st-words-input {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 0.55rem;\n  border: 1px solid #8a7c66;\n  border-radius: 0.55rem;\n  background: #fff;\n  color: #233f36;');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) {\n  color-scheme: dark;\n  --ink: #eef5ef;');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-teacher-fold input[type="file"]::file-selector-button');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-import-row');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-finder');
+    expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-teacher-fold .btn:disabled {\n  opacity: 1;');
+    const hcCss = css.slice(css.indexOf('@media (prefers-contrast: more)'), css.indexOf('@media print'));
+    expect(hcCss).toContain('body.st-page {');
+    expect(hcCss).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) {');
+
+    const api = require('../packets_story_trail.js');
+    const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, bake, bike' });
+    expect(html).toContain('color-scheme: dark;');
+    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-retry-pair span { border-color: #7cc9b4;');
+  });
+
+  it('M238–M241: deduplicates vocab Need-a-hint scaffold, adds syllable & word-parts cues to Family Card, and keeps Warm Dusk disabled controls & forced-colors transfer borders crisp', () => {
+    const css = read('packets-story-trail.css');
+    expect(css).toContain('.st-shell[data-st-dusk="1"] :is(.st-btn, .st-audio-btn, .st-room-tab, .st-sound-nav button):disabled {\n  opacity: 1;');
+    expect(css).toContain('.st-transfer,\n  .st-check-work,');
+
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+    const doc = window.document;
+
+    // 1. Vocab Need a hint? does not duplicate identical Sentence clue inside .st-feedback-boxes
+    const host = doc.createElement('div');
+    doc.body.appendChild(host);
+    const ctrl = api.mountStoryTrail(host, {
+      initialConfig: { subject: 'vocab', words: 'unhappy, careful, preview, microscope', seed: 'm241-hint', stop1: 'train', stop2: 'garden' }
+    });
+    ctrl.startTrail();
+    host.querySelector('[data-st-action="show-hint"]').click();
+    const fbTxt = host.querySelector('.st-feedback').textContent;
+    expect(fbTxt).toContain('Sentence clue:');
+    expect(host.querySelector('.st-feedback-boxes .st-vocab-scaffold')).toBeNull();
+
+    // Wrong choice still renders retry scaffold cleanly without target leak
+    const tr0 = ctrl.getCurrentRun().scenes[0].trials[0];
+    const wrongBtn = [...host.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') !== tr0.target);
+    wrongBtn.click();
+    expect(host.querySelector('[data-st-vocab-scaffold="retry"]')).toBeTruthy();
+
+    // 2. Family At-Home Card includes syllable scoops for multisyllabic phonics words and word parts for morphology vocab
+    const phRun = api.createStoryRun({ subject: 'phonics', words: 'basket, sunset, ship, chip', seed: 'm241-fc-ph' });
+    const fcPh = api.buildFamilyCardHtml(phRun, {});
+    expect(fcPh).toContain('Multisyllabic · 2 syllables (bas · ket)');
+    expect(fcPh).toContain('Multisyllabic · 2 syllables (sun · set)');
+
+    const vRun = api.createStoryRun({ subject: 'vocab', words: 'unhappy, careful, preview, microscope', seed: 'm241-fc-v' });
+    const fcV = api.buildFamilyCardHtml(vRun, {});
+    expect(fcV).toContain('data-st-fc-morph="1"');
+    expect(fcV).toContain('Word parts: un- + happy');
+    expect(fcV).toContain('Word parts: pre- + view');
+
+    // 3. Standalone student HTML carries updated disabled Warm Dusk rule and avoids focus rings on tabindex="-1" headings
+    const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'basket, sunset, ship, chip' });
+    expect(saHtml).toContain('.st-shell[data-st-dusk="1"] :is(.st-btn, .st-audio-btn, .st-room-tab, .st-sound-nav button):disabled { opacity: 1;');
+    expect(css).toContain('[tabindex]:not([tabindex="-1"])):focus-visible');
+    expect(saHtml).toContain('[tabindex]:not([tabindex="-1"])):focus-visible');
   });
 });

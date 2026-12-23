@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 // Host files are read through the helper so handlers moved to host_handlers_source.jsx
 // (wave 6, 2026-11-16) are found where they used to be.
-import { readFileSync } from './helpers/host_source.js';
+import { readFileSync, hostHandlerBody } from './helpers/host_source.js';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 import { sliceBetween } from './helpers/anchored_slice.js';
@@ -287,7 +287,7 @@ describe('Translate again', () => {
 
 // Slice the host handlers out of the lane's ANTI copy and run them with stubs.
 const ANTI = readFileSync(DIR + '/AlloFlowANTI.txt', 'utf8');
-const HOST_SOURCE = sliceBetween(ANTI, '  const handleGlossaryChange = (index, field, value, lang = null) => {', '  const handleGlossarySelectionChange = ', { file: 'AlloFlowANTI.txt', label: 'glossary row handlers' });
+const HOST_SOURCE = hostHandlerBody('_writeHistoryCopy') + '\n' + sliceBetween(ANTI, '  const handleGlossaryChange = (index, field, value, lang = null) => {', '  const handleGlossarySelectionChange = ', { file: 'AlloFlowANTI.txt', label: 'glossary row handlers' });
 const HOST_NAMES = ['generatedContent', 'isTeacherMode', 'setGeneratedContent', 'setHistory', '_alloHostHandlers', 'callGemini', 'aiCapability', '_alloAwaitModules', '_alloBeginGlossaryTask', 'translateResourceItem', 'warnLog'];
 const hostFactory = new Function(...HOST_NAMES, HOST_SOURCE + '\nreturn { handleGlossaryChange, handleRetryGlossaryTranslation, handleMoveGlossaryItem };');
 const createHostHandlers = new Function(readFileSync(REPO + '/host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')();

@@ -5710,7 +5710,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 });
                 var last = s.decade[n - 1];
                 return wideChart(h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'data-fe-health-chart': String(n),
-                  'aria-label': 'Forest health trend over ' + n + ' modeled steps. Latest year ' + last.year + ': biodiversity ' + Math.round(last.biodiversity) + ' of 100, fuel ' + Math.round(last.fuel) + ' tons per acre.' }, kids), 720);
+                  'aria-label': __alloT('stem.fireecology.a11y_forest_trend_aria', 'Forest health trend over {steps} modeled steps. Latest year {year}: biodiversity {bio} of 100, fuel {fuel} tons per acre.').replace('{steps}', n).replace('{year}', last.year).replace('{bio}', Math.round(last.biodiversity)).replace('{fuel}', Math.round(last.fuel)) }, kids), 720);
               })(),
               h('div', { className: 'fireecology-sim-legend', role: 'list', 'aria-label': __alloT('stem.fireecology.a11y_chart_legend', 'Chart legend') },
                 h('span', { className: 'fireecology-sim-legend-item', role: 'listitem' },
@@ -5889,7 +5889,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12, flexWrap: 'wrap' } },
                   h('div', { style: { position: 'relative', width: 84, height: 84, flexShrink: 0 } },
                     h('svg', { viewBox: '0 0 100 100', width: 84, height: 84, role: 'img',
-                      'aria-label': 'Classroom condition score: ' + burnResult.score + ' out of 100. ' + burnResult.verdict.label
+                      'aria-label': __alloT('stem.fireecology.a11y_class_score_aria', 'Classroom condition score: {score} out of 100. {verdict}').replace('{score}', burnResult.score).replace('{verdict}', function () { return burnResult.verdict.label; })
                     },
                       h('circle', { cx: 50, cy: 50, r: rad, fill: 'none', stroke: 'rgba(148,163,184,0.18)', strokeWidth: 8 }),
                       // Threshold tick marks at 60 (CAUTION) and 85 (GO)
@@ -9396,7 +9396,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }, readLandLabel) : null,
                   h('button', { type: 'button',
                     'data-mosaic-action': 'end-season', onClick: endPhase,
-                    'aria-label': endLabel + (isWarm ? ' Begin Cold Season.' : ' Resolve the year.'),
+                    'aria-label': (isWarm ? __alloT('stem.fireecology.a11y_begin_cold_aria', '{label} Begin Cold Season.') : __alloT('stem.fireecology.a11y_resolve_year_aria', '{label} Resolve the year.')).replace('{label}', function () { return endLabel; }),
                     style: {
                       padding: '10px 16px', minHeight: 44, borderRadius: 10, border: 'none', cursor: 'pointer',
                       background: isWarm ? '#15803d' : '#dc2626', color: '#fff', fontWeight: 700, fontSize: 13
@@ -10343,7 +10343,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                 earned === BADGES.length ? 'Every badge earned' : locked.length + ' still to earn')),
             h('div', { style: { height: 6, borderRadius: 3, background: 'var(--allo-stem-panel, #1e293b)', margin: '8px 0 12px' }, role: 'img',
-              'aria-label': earned + ' of ' + BADGES.length + ' badges earned.' },
+              'aria-label': __alloT('stem.fireecology.a11y_badges_earned_aria', '{earned} of {total} badges earned.').replace('{earned}', earned).replace('{total}', BADGES.length) },
               h('div', { style: { width: Math.max(2, pct) + '%', height: '100%', borderRadius: 3, background: '#f59e0b' } })),
             h('ul', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, listStyle: 'none', margin: 0, padding: 0 } },
               BADGES.map(function(b) {
@@ -10352,7 +10352,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   key: b.id,
                   title: b.desc,
                   'data-fe-badge': got ? 'earned' : 'locked',
-                  'aria-label': (got ? 'Earned. ' : 'Not yet earned. ') + b.label + '. ' + b.desc,
+                  'aria-label': __alloT('stem.fireecology.a11y_badge_detail_aria', '{status} {label}. {desc}').replace('{status}', got ? __alloT('stem.fireecology.a11y_badge_earned_prefix', 'Earned.') : __alloT('stem.fireecology.a11y_badge_unearned_prefix', 'Not yet earned.')).replace('{label}', function () { return b.label; }).replace('{desc}', function () { return b.desc; }),
                   style: {
                     display: 'flex', alignItems: 'center', gap: 7, maxWidth: 240,
                     borderRadius: 999, padding: '6px 12px 6px 8px',
@@ -10393,12 +10393,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('header', { className: 'fireecology-command', 'data-fireecology-mission': 'true' },
             h('div', { className: 'fireecology-command-top' },
               h('div', { className: 'fireecology-command-title' },
-                h('button', {
+                (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                   type: 'button',
                   className: 'fireecology-back',
                   onClick: function() { setStemLabTool(null); },
                   'aria-label': t('stem.fireecology.back_to_stem_lab', 'Back to STEAM Lab')
-                }, h(ArrowLeft, { size: 20 })),
+                }, h(ArrowLeft, { size: 20 }))) : null),
                 h('div', null,
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 } },
                     h('p', { className: 'fireecology-eyebrow', style: { margin: 0 } }, t('stem.fireecology.land_stewardship_lab', 'Land stewardship lab')),

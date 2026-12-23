@@ -12,7 +12,7 @@ describe('Conflict Theater control accessibility', () => {
   });
 
   it('names the message field at its definition', () => {
-    expect(source()).toContain("h('textarea', { 'aria-label': 'Your message',");
+    expect(source()).toContain(`h('textarea', { 'aria-label': __alloT('sel.conflicttheater.a11y_your_message', "Your message"),`);
   });
 
   it('keeps the compact memory reset target at least 24 CSS pixels high', () => {
@@ -49,8 +49,8 @@ describe('Conflict Theater control accessibility', () => {
     const text = source();
     expect(text).toContain("role: 'img', 'aria-label': 'Conflict scene with '");
     expect(text).toContain("'aria-label': 'Harmony with ' + characters.map(function(c) { return c.name; }).join(' and ')");
-    expect(text).toContain("role: 'log', 'aria-label': 'Conflict conversation'");
-    expect(text).toContain("role: 'status', 'aria-live': 'polite', 'aria-label': 'Characters are responding'");
+    expect(text).toContain(`role: 'log', 'aria-label': __alloT('sel.conflicttheater.a11y_conflict_conversation', "Conflict conversation")`);
+    expect(text).toContain(`role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.conflicttheater.a11y_characters_are_responding', "Characters are responding")`);
   });
 
   it('announces addressing, safety pauses, and ending transitions', () => {

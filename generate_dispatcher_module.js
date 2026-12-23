@@ -3722,6 +3722,12 @@ const normalizeGlossaryTerms = (raw, sourceText) => {
         const example = _generatedText(item.example || item.exampleSentence);
         if (example) entry.example = example.slice(0, 600); else delete entry.example;
         delete entry.exampleSentence;
+        const exampleByLang = _wordListTextMap(item.exampleByLang, 600);
+        if (exampleByLang) entry.exampleByLang = exampleByLang; else delete entry.exampleByLang;
+        if (item.etymologyByLang !== undefined) {
+            const etymologyByLang = _wordListTextMap(item.etymologyByLang, 6000);
+            if (etymologyByLang) entry.etymologyByLang = etymologyByLang; else delete entry.etymologyByLang;
+        }
         if (Array.isArray(item.roots)) {
             const roots = _wordListRoots(item.roots);
             if (roots.length) entry.roots = roots; else delete entry.roots;
@@ -3945,14 +3951,26 @@ function buildWordListGlossaryPrompt(rawSeed, options = {}) {
     const customInstructions = _wordListOptionalText(options.customInstructions, 6000);
     const levelContext = _wordListOptionalText(options.levelContext, 2000);
     const translationShape = Object.fromEntries(plan.translationLanguages.map(language => [language, 'Translated term: Definition']));
+    const allLanguages = [plan.baseLanguage, ...plan.translationLanguages];
     const shape = { id: 0, term: 'Exact supplied term', def: 'Student-friendly definition', tier: 'Academic or Domain-Specific', pos: 'noun, verb, adjective or adverb (the sense defined)' };
     if (plan.translationLanguages.length) shape.translations = translationShape;
     if (options.useEmojis) shape.emoji = 'Optional separate emoji';
-    if (options.includeExampleSentence) shape.example = 'One clear grade-appropriate sentence using this term';
+    if (options.includeExampleSentence) {
+        shape.example = 'One clear grade-appropriate sentence using this term';
+        if (plan.translationLanguages.length) {
+            shape.exampleByLang = Object.fromEntries(plan.translationLanguages.map(language => [language, `One clear grade-appropriate sentence in ${language} using the ${language} term`]));
+        }
+    }
     if (options.includeEtymology) {
         shape.etymology = 'Optional accurate word history in the definition language';
-        shape.etymologyByLang = {};
-        shape.roots = [{ root: 'Source morpheme', lang: 'Origin language', meaning: 'Short 1-4 word meaning', related: ['Related word'] }];
+        shape.etymologyByLang = Object.fromEntries(allLanguages.map(language => [language, `Word history prose in ${language}`]));
+        const rootShape = { root: 'Source morpheme', lang: 'Origin language', meaning: 'Short 1-4 word meaning', related: ['Related word'] };
+        if (plan.translationLanguages.length) {
+            rootShape.langByLocale = Object.fromEntries(allLanguages.map(language => [language, `Origin language in ${language}`]));
+            rootShape.meaningByLang = Object.fromEntries(allLanguages.map(language => [language, `1-4 word meaning in ${language}`]));
+            rootShape.relatedByLang = Object.fromEntries(allLanguages.map(language => [language, [`Related ${language} word`]]));
+        }
+        shape.roots = [rootShape];
     }
     return `Create a glossary for an exact teacher-supplied word list for ${grade} students.
 There is no source passage. Define EVERY supplied term or phrase once, including multiword phrases. Do not select, add, replace, translate, correct, or change the supplied terms. The application will preserve their exact spelling and order.
@@ -3961,8 +3979,8 @@ TERM LANGUAGE: The teacher identifies the supplied terms as ${seed.termLanguage}
 DEFINITION LANGUAGE: Write def in ${plan.baseLanguage}. The teacher's terms retain their original language and spelling. Definitions must be understandable to ${grade} students.${levelContext ? '\n' + levelContext : ''}
 No sentence was supplied as evidence: omit contextSentence and all source quotations. Never imply that a definition, example or quotation appeared in a source passage. If a term has several meanings, give a concise usual educational meaning and note genuine ambiguity rather than inventing passage context. All entries need definitions; do not use Tier 2 or Tier 3 counts to drop entries. Classify tier as Academic or Domain-Specific when appropriate.
 ${plan.translationLanguages.length ? 'Include translations ONLY for these requested languages: ' + plan.translationLanguages.join(', ') + '. Each value must be plain text in the form "Translated term: Definition".' : 'Do not add translations or another language column.'}
-${options.includeExampleSentence ? `Include an "example" field for every term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep this separate from omitted contextSentence and never present it as a source quotation.` : 'Do not add an example field.'}
-${options.includeEtymology ? 'For useful, well-established etymology, explain the actual supplied term and preserve its morphemes and original script. Do not substitute the history of an English translation. Omit unknown etymology and roots. Every item in "roots" MUST include "root" (morpheme), "lang" (origin language), and "meaning" (short 1-4 word meaning), plus optional "related" (plain text words), "langByLocale", and "meaningByLang"; "etymologyByLang" contains plain text prose.' : 'Do not add etymology or roots.'}
+${options.includeExampleSentence ? `Include an "example" field for every term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep this separate from omitted contextSentence and never present it as a source quotation.${plan.translationLanguages.length ? ` Also include "exampleByLang" mapping EACH of [${plan.translationLanguages.join(', ')}] to ONE natural, grade-appropriate model sentence in that language using that language's translated term (max 25 words).` : ''}` : 'Do not add an example field.'}
+${options.includeEtymology ? `For useful, well-established etymology, explain the actual supplied term and preserve its morphemes and original script. Do not substitute the history of an English translation. Omit unknown etymology and roots.${plan.translationLanguages.length ? ` Populate "etymologyByLang" for EVERY language in [${allLanguages.join(', ')}]; in companion languages, explain the origin of the primary term in that companion language, and when the companion translation is not a cognate, add one brief sentence comparing or noting the companion word's own origin.` : ''} Every item in "roots" MUST include "root" (morpheme), "lang" (origin language), and "meaning" (short 1-4 word meaning), plus optional "related" (plain text words)${plan.translationLanguages.length ? `, REQUIRED "langByLocale" and "meaningByLang" for EVERY language in [${allLanguages.join(', ')}], and optional "relatedByLang" for genuine cognates in each language` : ''}; "etymologyByLang" contains plain text prose.` : 'Do not add etymology or roots.'}
 ${options.useEmojis ? 'An optional emoji may appear only in its separate emoji field.' : 'Do not add emoji.'}
 ${directives ? directives + '\n' : ''}${customInstructions ? 'Additional teacher instructions, within the exact-list requirements above: ' + customInstructions + '\n' : ''}Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as ${JSON.stringify(shape)}.
 Teacher word-list data:
@@ -4015,6 +4033,23 @@ function _wordListRoots(value, allowedNames) {
             const map = _wordListTextMap(candidate[key], 1200, allowedNames);
             if (map) entry[key] = map;
         }
+        if (_wordListPlainObject(candidate.relatedByLang)) {
+            const relatedMap = {};
+            let relCount = 0;
+            for (const key of Object.keys(candidate.relatedByLang)) {
+                const language = _wordListOptionalText(key, 120);
+                if (!language || ['__proto__', 'prototype', 'constructor'].includes(language.toLowerCase())) continue;
+                if (allowedNames && !allowedNames.has(language)) continue;
+                const rawList = candidate.relatedByLang[key];
+                const list = Array.isArray(rawList)
+                    ? [...new Set(rawList.map(v => _wordListOptionalText(v, 160)).filter(Boolean))].slice(0, 6)
+                    : [];
+                if (!list.length) continue;
+                Object.defineProperty(relatedMap, language, { value: list, enumerable: true, configurable: true, writable: true });
+                if (++relCount === 20) break;
+            }
+            if (relCount) entry.relatedByLang = relatedMap;
+        }
         output.push(entry);
     }
     return output;
@@ -4065,6 +4100,8 @@ function parseWordListGlossary(raw, rawSeed, options = {}) {
         if (options.includeExampleSentence !== false) {
             const example = _wordListOptionalText(row.example !== undefined ? row.example : row.exampleSentence, 600);
             if (example) entry.example = example;
+            const exampleByLang = _wordListTextMap(row.exampleByLang, 600, etymologyNames);
+            if (exampleByLang) entry.exampleByLang = exampleByLang;
         }
         if (options.includeEtymology !== false) {
             const etymologyByLang = _wordListTextMap(row.etymologyByLang, 6000, etymologyNames);
@@ -4308,13 +4345,13 @@ Return up to ${options.tier2Count || 0} Academic (Tier 2) and ${options.tier3Cou
 PRIMARY LANGUAGE: Write each visible term and definition in ${plan.baseLanguage}. ${options.levelContext || ''}
 Keep the exact vocabulary from the original source separately in sourceTerm, and record its language in sourceLanguage. If a term differs in the primary language, term is the natural ${plan.baseLanguage} equivalent; sourceTerm remains the original spelling. Never replace the source passage's vocabulary with unrelated terms.
 ${plan.translationLanguages.length ? 'Include translations ONLY for: ' + plan.translationLanguages.join(', ') + '. Each translations value must contain both the translated term and definition as "Term: Definition".' : 'Return no translation columns. Do not add English or any other second-language text.'}
-${options.includeExampleSentence ? `Include an "example" field for EVERY term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep "example" distinct from "contextSentence" (the exact quote from the source).` : 'Do not add an example field.'}
+${options.includeExampleSentence ? `Include an "example" field for EVERY term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep "example" distinct from "contextSentence" (the exact quote from the source).${plan.translationLanguages.length ? ` Also include "exampleByLang" mapping EACH of [${plan.translationLanguages.join(', ')}] to ONE clear, natural, grade-appropriate model sentence in that language using that language's translated term (max 25 words).` : ''}` : 'Do not add an example field.'}
 ${options.includeEtymology ? `For each word with useful etymology, explain the actual morphemes and origin of THIS ${plan.baseLanguage} term, its history in ${plan.baseLanguage}, and related words in ${plan.baseLanguage}. Do not substitute the history of its English translation. Preserve source-script morphemes verbatim. If unknown, omit etymology and roots.
-Write etymology in ${plan.baseLanguage}; etymologyByLang may contain prose for ${languages.join(', ')}. Each root has root, langByLocale and meaningByLang keyed by those languages, and optional related words in ${plan.baseLanguage}.` : 'Do not add etymology.'}
+Write "etymology" in ${plan.baseLanguage}.${plan.translationLanguages.length ? ` REQUIRED: fill "etymologyByLang" for EVERY language in [${languages.join(', ')}]. In each companion language, explain the origin of this ${plan.baseLanguage} term in that companion language, and when the companion translation is not a cognate, add one brief sentence comparing or noting the companion word's own origin. For EVERY root in "roots", fill "langByLocale" (origin language name in that locale) and "meaningByLang" (1-4 word gloss in that locale) for EVERY language in [${languages.join(', ')}], plus optional "related" in ${plan.baseLanguage} and optional "relatedByLang" for genuine cognates in each language.` : ` Each root has root, lang, meaning in ${plan.baseLanguage}, and optional related words in ${plan.baseLanguage}.`}` : 'Do not add etymology.'}
 ${options.useEmojis ? 'Use an optional separate emoji field; never place emoji inside term.' : 'Do not add emoji.'}
 ${options.directives || ''}
 ${options.customInstructions ? 'Additional vocabulary instructions: ' + options.customInstructions : ''}
-Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as {"term":"Term in ${plan.baseLanguage}","def":"Definition in ${plan.baseLanguage}","sourceTerm":"Exact source vocabulary","sourceLanguage":"Source language","contextSentence":"Sentence copied exactly from the source",${options.includeExampleSentence ? `"example":"One clear grade-appropriate sentence using this term in ${plan.baseLanguage}",` : ''}"tier":"Academic or Domain-Specific","pos":"noun, verb, adjective or adverb (the sense defined)","translations":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"Term: Definition"').join(',')}}${options.includeEtymology ? ',"etymology":"Optional primary-language prose","etymologyByLang":{},"roots":[{"root":"Source morpheme","lang":"Origin language","meaning":"Short meaning","related":["Related word"],"langByLocale":{},"meaningByLang":{}}]' : ''}}.
+Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as {"term":"Term in ${plan.baseLanguage}","def":"Definition in ${plan.baseLanguage}","sourceTerm":"Exact source vocabulary","sourceLanguage":"Source language","contextSentence":"Sentence copied exactly from the source",${options.includeExampleSentence ? `"example":"One clear grade-appropriate sentence using this term in ${plan.baseLanguage}",${plan.translationLanguages.length ? `"exampleByLang":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"One clear sentence in ' + language + ' using the ' + language + ' term"').join(',')}},` : ''}` : ''}"tier":"Academic or Domain-Specific","pos":"noun, verb, adjective or adverb (the sense defined)","translations":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"Term: Definition"').join(',')}}${options.includeEtymology ? `,"etymology":"Optional primary-language prose","etymologyByLang":{${languages.map(language => JSON.stringify(language) + ':"Prose in ' + language + '"').join(',')}},"roots":[{"root":"Source morpheme","lang":"Origin language in ${plan.baseLanguage}","meaning":"Short meaning in ${plan.baseLanguage}","related":["Related ${plan.baseLanguage} word"]${plan.translationLanguages.length ? `,"langByLocale":{${languages.map(language => JSON.stringify(language) + ':"Origin language in ' + language + '"').join(',')}},"meaningByLang":{${languages.map(language => JSON.stringify(language) + ':"1-4 word meaning in ' + language + '"').join(',')}},"relatedByLang":{${languages.map(language => JSON.stringify(language) + ':["Related ' + language + ' word"]').join(',')}}` : ''}}]` : ''}}.
 Source:\n${options.text || ''}`;
 };
 // A resource with nothing to use; the message avoids the words Full Pack treats as final, so it retries once.
@@ -5858,7 +5895,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               1. An English definition of the word as it is used in this text. ${levelContext}
               2. The Tier category ("Academic" or "Domain-Specific").
               3. Translations into: ${langsReq.join(', ')}.
-              ${includeExampleSentence ? `4. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source), and vary contexts and sentence structures across terms.` : ''}
+              ${includeExampleSentence ? `4. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source), and vary contexts and sentence structures across terms. Also provide "exampleByLang" mapping EACH of [${langsReq.join(', ')}] to ONE clear, natural, grade-appropriate sentence in that language using that language's translated term (max 25 words).` : ''}
               ${includeEtymology ? `
               4. Etymology / Word Roots for EVERY term (Academic AND Domain-Specific):
                  Provide 2-4 plain sentences on the word's origin, appropriate for a ${effectiveGrade} student.
@@ -5870,15 +5907,15 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                  - K-5: simple sentences like "Comes from the Greek word photo meaning light — the same root appears in photograph and photon."
                  - 6-12: break into prefix/root/suffix, name source languages, and mention entry-into-English date if known.
                  - Skip terms with no meaningful etymology (proper nouns, brand names, very recent coinages). If so, OMIT the etymology, etymologyByLang, roots, AND any related fields together.
-                 MULTI-LANGUAGE PROSE: Produce the etymology prose up front in ALL of these languages: ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).join(', ')}. Put each translation into the "etymologyByLang" object keyed by the English language name. Keep root morphemes in their source-language script (e.g. Greek "photo" stays as "photo" in every language version). Each language's prose should be 2-4 idiomatic sentences at roughly the same reading level — not a word-for-word translation of the English.
+                 MULTI-LANGUAGE PROSE: Produce the etymology prose up front in ALL of these languages: ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).join(', ')}. Put each translation into the "etymologyByLang" object keyed by the English language name. Keep root morphemes in their source-language script (e.g. Greek "photo" stays as "photo" in every language version). Each language's prose should be 2-4 idiomatic sentences at roughly the same reading level — not a word-for-word translation of the English; when a companion translation is not a cognate of the English term, add one brief sentence comparing or noting the companion word's own origin.
                  Output structure — add to each qualifying term:
                    "etymology": "English prose version (legacy field, mirrors etymologyByLang.English)",
                    "etymologyByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "prose in ${L}"`).join(', ')} },
                    "roots": [
-                     { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} } },
-                     { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} } }
+                     { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} }, "relatedByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": ["related ${L} word"]`).join(', ')} } },
+                     { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} }, "relatedByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": ["related ${L} word"]`).join(', ')} } }
                    ]
-                 Each root object MUST include "root" (source-language morpheme), "lang" (origin language name), and "meaning" (short 1-4 word English meaning), plus "langByLocale" and "meaningByLang" for each requested language and optional "related" (1-3 modern English words sharing this root). Never emit bare root strings without lang and meaning.
+                 Each root object MUST include "root" (source-language morpheme), "lang" (origin language name), and "meaning" (short 1-4 word English meaning), plus "langByLocale" and "meaningByLang" for each requested language and optional "related" / "relatedByLang" (1-3 words sharing this root in each language when genuine). Never emit bare root strings without lang and meaning.
               ` : ''}
               ${effGlossaryInstructions ? `IMPORTANT: Prioritize these specific terms/concepts if they appear in the text: "${effGlossaryInstructions}".` : ''}
               ${useEmojis ? 'Include a relevant emoji for each term in the separate "emoji" field shown in the return shape below. Never place the emoji inside the "term" text itself.' : 'Do not use emojis.'}
@@ -5888,7 +5925,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${standardsDirective}
               ${dokDirective}
               ${interestsDirective}
-              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ' "example": "One clear grade-appropriate sentence using this term",' : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}, "translations": { "Lang": "TranslatedTerm: TranslatedDefinition" }${includeEtymology ? ', "etymology": "..." (optional), "etymologyByLang": { "English": "...", "Spanish": "..." } (optional, one key per requested language), "roots": [{ "root": "...", "lang": "...", "meaning": "...", "related": ["..."], "langByLocale": {}, "meaningByLang": {} }] (optional)' : ''} }]
+              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ` "example": "One clear grade-appropriate sentence using this term", "exampleByLang": { ${langsReq.map(L => `"${L}": "One clear sentence in ${L}"`).join(', ')} },` : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}, "translations": { "Lang": "TranslatedTerm: TranslatedDefinition" }${includeEtymology ? ', "etymology": "..." (optional), "etymologyByLang": { "English": "...", "Spanish": "..." } (optional, one key per requested language), "roots": [{ "root": "...", "lang": "...", "meaning": "...", "related": ["..."], "langByLocale": {}, "meaningByLang": {}, "relatedByLang": {} }] (optional)' : ''} }]
               ${differentiationContext}
               Text: "${textToProcess}"
             `;
@@ -6062,7 +6099,8 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             content = processedContent;
         } catch (parseErr) {
             if ((parseErr && parseErr.name === 'AbortError') || (generationSignal && generationSignal.aborted)) throw parseErr;
-            warnLog("Glossary Parse Error:", parseErr);
+            warnLog("[Glossary] Parse Error:", parseErr);
+            console.error('[Glossary] Failed to parse glossary JSON:', parseErr?.name || 'Error', parseErr?.message || '');
             throw new Error("Failed to parse Glossary JSON. The AI response was not valid.");
         }
         }

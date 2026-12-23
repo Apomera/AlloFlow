@@ -783,11 +783,16 @@
       var a = doc.createElement('a');
       a.href = url;
       a.download = 'AlloFlow-Packets-Decision-Tree-Desk-Card.html';
-      doc.body.appendChild(a);
-      a.click();
-      a.remove();
-      win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      liveStatus.textContent = 'Downloaded 1-page Decision-Tree & DI Contrast Desk Card (.html).';
+      var okDl = false;
+      try {
+        doc.body.appendChild(a);
+        a.click();
+        okDl = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 1000 : 0);
+      }
+      if (okDl) liveStatus.textContent = 'Downloaded 1-page Decision-Tree & DI Contrast Desk Card (.html).';
     });
     utilityRow.appendChild(cardBtn);
     rootWrap.appendChild(utilityRow);

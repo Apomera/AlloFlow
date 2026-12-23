@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regel van Steun aan leeftijdgenoten: als iemand in een scène niet veilig is (iemand doet die persoon pijn, die persoon doet zichzelf pijn of wordt bedreigd), moet elk pad ertoe leiden dat het wordt verteld aan een volwassene die je vertrouwt, en geen enkel einde mag het geheimhouden. De app kan dit niet voor je controleren, dus controleer het alsjeblieft zelf voordat je opslaat.",
         "check_adult": "Als iemand in deze scène niet veilig is, leidt elk pad ertoe dat het wordt verteld aan een volwassene die je vertrouwt."
-      }
+      },
+      "a11y_offline_oars_coach": "Offline OARS-peercoach",
+      "a11y_placeholder_oars_draft": "Voorbeeld: \"Het klinkt alsof deze week heel zwaar aanvoelde. Wat vond je het moeilijkst?\"",
+      "a11y_rapport_bench": "Oefenbank voor OARS-luisterreacties en rapportdynamiek",
+      "a11y_choose_rapport_scenario": "Kies een rapportscenario",
+      "a11y_forecast_rapport": "Voorspel welke reactie het meeste rapport opbouwt",
+      "a11y_warmth_pacing_level": "Niveau van luisterwarmte en tempo",
+      "a11y_handoff_bench": "Beslisbank: veilig geheim versus overdracht aan vertrouwde volwassene",
+      "a11y_choose_boundary_scenario": "Kies een grenzenscenario",
+      "a11y_chat_response": "Jouw reactie met OARS-vaardigheden",
+      "a11y_placeholder_chat_oars": "Wat zou jij zeggen? Gebruik je OARS-vaardigheden...",
+      "a11y_voice_input": "Spraakinvoer",
+      "a11y_send_oars_response": "OARS-reactie versturen",
+      "aria_forecast_boundary": "Voorspel grensbeslissing",
+      "aria_warm_bridge_step": "Stapniveau voor warme overdracht",
+      "aria_choose_response": "Kies je reactie",
+      "aria_response_choice": "Reactie {letter}: {text}",
+      "aria_exercise_progress": "Oefening {n} van {total}. {score} van {attempts} correct.",
+      "aria_choose_open_question": "Kies de open vraag",
+      "aria_choose_reflection": "Kies de reflectie",
+      "aria_oars_feedback": "Feedback op OARS-gesprek"
     },
     "teacherScenes": {
       "station_hint": "Om leerlingen je eigen scènes te geven die zonder AI werken, start je een SEL-station met deze tool en open je het hier.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Zit je nu in een crisis:",
         "crisis_body": "Bel of sms {call} (24/7). Sms {text}. Vertel het aan een volwassene die je vertrouwt.",
         "created": "Gemaakt op {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Ondersteuningssamenvatting voorlezen en kopiëren"
     },
     "hub": {
       "framework": {
@@ -33409,7 +33430,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Verkennen",
+      "operation": "Bewerking",
+      "difficulty": "Moeilijkheidsgraad",
+      "volume": "Volume",
+      "surface_area": "Oppervlakte",
+      "enter_volume": "Voer volume in...",
+      "back_to_tools": "Terug naar hulpmiddelen"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33454,7 +33482,6 @@
       "rocks_minerals": "Gesteenten & mineralen",
       "interactive_rock_cycle_mineral_properties": "Interactieve gesteentecyclus, eigenschappen van mineralen & geologie",
       "water_cycle": "Waterkringloop",
-      "rock_cycle": "Gesteentecyclus",
       "decomposer": "Ontleder",
       "break_materials_into_elements": "Materialen ontleden in elementen",
       "human_anatomy": "Menselijke anatomie",

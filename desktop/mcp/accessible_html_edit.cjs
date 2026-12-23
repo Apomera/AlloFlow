@@ -658,7 +658,7 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
 /**
  * Deterministically stitch 2..64 remediated HTML sections (e.g., page_range slices)
  * into a single WCAG 2.2 AA HTML document with:
- *   - Unified <head>, deduplicated safe <style> blocks, single <a class="skip-link">, single <main>
+ *   - Unified <head>, deduplicated safe <style> blocks, single <nav class="skip-nav"><a class="skip-link">, single <main>
  *   - Global ID collision remapping (preserving intra-part href="#...", headers, for, aria-labelledby/describedby)
  *   - Continuous heading hierarchy (exactly one <h1>; duplicate title H1s removed; distinct H1s demoted to H2 with relative child shift)
  *   - Unified <nav class="allo-toc" aria-label="Table of contents">
@@ -797,12 +797,16 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     }
   }
 
-  // Skip link + single <main id="main-content">
+  // Skip link (wrapped in <nav class="skip-nav"> landmark) + single <main id="main-content">
+  const skipNav = outDoc.createElement('nav');
+  skipNav.setAttribute('class', 'skip-nav');
+  skipNav.setAttribute('aria-label', 'Skip link');
   const skip = outDoc.createElement('a');
   skip.setAttribute('href', '#main-content');
   skip.setAttribute('class', 'skip-link');
   skip.textContent = 'Skip to main content';
-  outDoc.body.appendChild(skip);
+  skipNav.appendChild(skip);
+  outDoc.body.appendChild(skipNav);
 
   // Preserve Part 1's top-level <header> and last part's top-level <footer> if outside <main>
   const firstTopHeader = Array.from(firstDoc.body.children).find((el) => String(el.tagName).toUpperCase() === 'HEADER');
@@ -881,8 +885,9 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     for (const child of Array.from(srcRoot.childNodes)) {
       if (child.nodeType === 1) {
         const tn = String(child.tagName || '').toUpperCase();
-        // Drop duplicate skip links, top-level headers/footers when fallback srcRoot === body, and per-slice auto TOCs
+        // Drop duplicate skip links (both legacy bare <a class="skip-link"> and <nav class="skip-nav"> wrappers), top-level headers/footers when fallback srcRoot === body, and per-slice auto TOCs
         if (tn === 'A' && /\bskip-link\b/i.test(child.getAttribute('class') || '')) continue;
+        if (tn === 'NAV' && (/\bskip-nav\b/i.test(child.getAttribute('class') || '') || (child.children && child.children.length === 1 && child.querySelector && child.querySelector('a.skip-link')))) continue;
         if (srcRoot === part.doc.body && (tn === 'HEADER' || tn === 'FOOTER')) continue;
         if (tn === 'NAV' && (/\ballo-toc\b/i.test(child.getAttribute('class') || '') || /table of contents/i.test(child.getAttribute('aria-label') || ''))) {
           removedChromeWords += countWords(child);
@@ -1180,7 +1185,7 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     '.skip-link:focus { position: fixed; top: 8px; inset-inline-start: 8px; width: auto; height: auto; margin: 0; padding: 8px 14px; overflow: visible; clip: auto; background: #0f172a; color: #ffffff; z-index: 9999; border-radius: 4px; }',
     '@media screen { .allo-wide-table-wrap { overflow-x: auto; max-width: 100%; } }',
     '@media print {',
-    '  .skip-link { display: none !important; }',
+    '  .skip-nav, .skip-link { display: none !important; }',
     '  body { max-width: none !important; padding: 0 !important; }',
     '  main, section, .allo-wide-table-wrap { overflow: visible !important; max-width: none !important; }',
     '  .allo-toc { break-after: page; page-break-after: always; }',
@@ -1436,7 +1441,8 @@ function extractDocumentBuilderBlocks(html, DOMParserCtor) {
     for (const el of Array.from(parentEl.children || [])) {
       const t = tag(el);
       if (!t || el.getAttribute('aria-hidden') === 'true') continue;
-      if (el.classList && el.classList.contains('skip-link')) continue;
+      if (el.classList && (el.classList.contains('skip-link') || el.classList.contains('skip-nav'))) continue;
+      if (t === 'NAV' && el.children && el.children.length === 1 && el.querySelector && el.querySelector('a.skip-link')) continue;
       const id = el.getAttribute('id') || undefined;
       const withId = (obj) => (id ? Object.assign({ id }, obj) : obj);
 

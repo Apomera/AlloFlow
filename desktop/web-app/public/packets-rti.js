@@ -138,10 +138,15 @@
     const url = URL.createObjectURL(new Blob([data], { type }));
     a.download = file;
     a.href = url;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    let ok = false;
+    try {
+      document.body.append(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 15000 : 0);
+    }
   }
   function choose(accept, callback, multiple = false) {
     const input = $('pick-file');

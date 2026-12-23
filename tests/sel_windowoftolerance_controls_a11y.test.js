@@ -20,15 +20,15 @@ describe('Window of Tolerance control accessibility', () => {
 
   it('announces check-in guidance and keeps remove targets touch-sized', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Return to the window guidance'");
-    expect(text).toContain("'aria-label': 'In-window check-in result'");
+    expect(text).toContain(`'aria-label': __alloT('sel.windowoftolerance.a11y_return_to_the_window_guidance', "Return to the window guidance")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.windowoftolerance.a11y_in_window_check_in_result', "In-window check-in result")`);
     expect(text).toContain("'aria-live': 'polite'");
     expect(text).toContain('minWidth: 24, minHeight: 24');
   });
 
   it('presents the three zones as one clear activation continuum', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Nervous system activation continuum'");
+    expect(text).toContain(`'aria-label': __alloT('sel.windowoftolerance.a11y_nervous_system_activation_continuum', "Nervous system activation continuum")`);
     expect(text).toContain("'data-wot-zone': 'hyper'");
     expect(text).toContain("'data-wot-zone': 'window'");
     expect(text).toContain("'data-wot-zone': 'hypo'");
@@ -40,7 +40,7 @@ describe('Window of Tolerance control accessibility', () => {
     const text = source();
     expect(text).toContain('selectedPractice: null');
     expect(text).toContain("setWOT({ currentZone: z, selectedPractice: null })");
-    expect(text).toContain("'aria-label': 'Choose regulation practice'");
+    expect(text).toContain(`'aria-label': __alloT('sel.windowoftolerance.a11y_choose_regulation_practice', "Choose regulation practice")`);
     expect(text).toContain("'aria-pressed': chosenPractice === s");
     expect(text).toContain('Notice → Choose → Recheck');
     expect(text).toContain('After 2–3 minutes, look for even a 1% shift.');

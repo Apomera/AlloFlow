@@ -5531,7 +5531,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
       // Shared Literary RPG Studio Hero Banner
       var renderWorkbenchHero = function(showStats) {
         return h('div', { className: 'wb-hero rounded-2xl p-4 flex items-center gap-3 flex-wrap' },
-          !isEmbedded && h('button', Object.assign({
+          !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', Object.assign({
             type: 'button',
             className: 'p-2 rounded-xl border transition-colors',
             style: { background: 'rgba(15,23,42,0.55)', borderColor: 'rgba(196,181,253,0.45)', color: '#f8fafc', minWidth: 40, minHeight: 40 },
@@ -5539,7 +5539,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             title: __alloT('stem.worldbuilder.back', 'Back')
           }, a11yClick(function() { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); })),
             h(ArrowLeft, { size: 18 })
-          ),
+          )) : null),
           renderWriteCraftCrest(h),
           h('div', { className: 'flex-1 min-w-[180px]' },
             h('div', { className: 'flex items-center gap-2 flex-wrap' },

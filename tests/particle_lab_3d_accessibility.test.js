@@ -185,7 +185,7 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
     expect(source).toContain('exitReplay: exitReplay');
     expect(source).toContain('snapshot: particleSnapshot');
     expect(source).toContain("id: 'particle-replay-indicator'");
-    expect(source).toContain("'aria-label': 'Replay view at '");
+    expect(source).toContain('a11y_replay_view_aria');
     expect(source).toContain("'aria-label': replayMode ? 'Return to live simulation'");
     expect(source).toContain("replayMode ? 'Return to live' : 'Follow latest'");
     expect(source).toContain('Returned to the live chamber.');
@@ -450,7 +450,7 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
     expect(source).toContain('audio.ctx.close()'); // and must not outlive the tool
     expect(source).toContain("['A', 'Audio cues: pressure tone, wall-hit clicks, pump whoosh']");
     expect(source).toContain('function energyDistribution(particles, massRatioB, binCount)');
-    expect(source).toContain("'Paired histogram of kinetic energy per particle. Species A mean '");
+    expect(source).toContain('a11y_ke_hist_paired_aria');
     expect(source).toContain('unless the heat bath is on'); // the model note says what a model unit is and what the sliders do
     // The container is a live piston: the walls do work while running, redistribute without work while paused, and
     // the scene never rebuilds for it. Only the replay-exit effect still keys on the box.

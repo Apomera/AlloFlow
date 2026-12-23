@@ -111,6 +111,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip[data-active="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero { background: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero h3, .theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero p { color: #ffff00 !important; }',
+      '@media (max-width:480px){[data-stem-tool-shell="singing"],[data-stem-tool-shell="singing"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="singing"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell="singing"] :is(h1,h2,h3,button,[role="tab"],.sing-telemetry-pill,.sing-starter-chip){max-width:100%;overflow-wrap:anywhere;white-space:normal}}',
       '@media (forced-colors:active){[data-stem-tool-shell="singing"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="singing"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -12228,8 +12229,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
 
     var dark = p.isDark || p.isContrast;
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
     var feedback = '';
     if (q && answer) {
       var sp = vsSpell(q.semis, q.dir, q.ref);
@@ -12763,8 +12764,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       return function () { alive = false; };
     }, []);
 
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
 
     if (open.status === 'loading') return h('div', { className: c.cardClass }, h('p', { className: c.subTextClass + ' m-0', role: 'status' }, t('stem.singing.vs_lib_loading', 'Opening the song library…')));
     if (open.status === 'error') {
@@ -13542,8 +13543,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
 
     var ready = load === 'ready' && info;
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
     var chk = function (label, key, on, apply) {
       return h('label', { className: lab },
         h('input', { type: 'checkbox', className: 'w-4 h-4 accent-rose-600', checked: !!on, onChange: function (e) { var v = e.target.checked; var patch = {}; patch[key] = v; set(patch); if (apply && playerRef.current) apply(v); } }), label);
@@ -13775,8 +13776,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       return function () { window.removeEventListener('microom:change', sync); };
     }, []);
     var roomLabels = { auto: t('stem.singing.vs_room_auto', 'Automatic'), quiet: t('stem.singing.vs_room_quiet', 'Quiet room (very soft singing)'), noisy: t('stem.singing.vs_room_noisy', 'Noisy room') };
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
     var note = function (m) { return VS.noteLabel(m); };
     var m = v.measured;
     var suggested = m ? VS.suggestVoiceType(m.low, m.high) : null;
@@ -16619,7 +16620,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             return h('section', { className: 'sing-studio-hero', 'aria-label': __alloT('stem.singing.hero_aria', 'Singing Studio workbench header') },
               h('div', { className: 'sing-hero-top' },
                 h('div', { className: 'sing-hero-identity' },
-                  h('button', {
+                  (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                     type: 'button',
                     className: 'sing-back-btn',
                     onClick: function() {
@@ -16630,7 +16631,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     'aria-label': __alloT('stem.singing.go_back_to_stem_lab_tool_list', 'Go back to STEAM Lab tool list')
                   },
                     ArrowLeft && h(ArrowLeft, { size: 15 }),
-                    __alloT('stem.singing.back', 'Back')),
+                    __alloT('stem.singing.back', 'Back'))) : null),
                   h('div', { className: 'sing-emblem-box', 'aria-hidden': 'true' },
                     h('svg', { width: 32, height: 32, viewBox: '0 0 36 36', fill: 'none' },
                       h('rect', { x: 13, y: 5, width: 10, height: 15, rx: 5, stroke: '#fda4af', strokeWidth: 2, fill: 'rgba(244,63,94,0.22)' }),

@@ -113,7 +113,7 @@ describe('Throw Lab deep refinement contracts', () => {
     // throw, and a keyboard user keeps a working control under the focus.
     // (the button still calls throwPitch; throwPitch itself turns a mid-replay press into a skip)
     expect(source).toContain("'data-throwlab-launch-state': d.replayActive ? 'skip' : 'ready'");
-    expect(source).toContain("'aria-label': d.replayActive ? (tlInFlight ? 'Skip the replay and show the result' : 'End the replay') : launchActionLabel()");
+    expect(source).toContain("'aria-label': d.replayActive ? (tlInFlight ? __alloT('stem.throwlab.a11y_skip_replay', 'Skip the replay and show the result') : __alloT('stem.throwlab.a11y_end_replay', 'End the replay')) : launchActionLabel()");
     expect(source).toContain('if (d.replayActive) { skipReplayToResult(); return; }');
     expect(source).toContain(`tlAnnounce(__alloT('stem.throwlab.sr_replay_complete', 'Replay complete.'))`);
     expect(source).toContain('Replay shown without animation because reduced motion is enabled.');
@@ -126,7 +126,7 @@ describe('Throw Lab deep refinement contracts', () => {
     expect(source).toContain("h('caption', {");
     expect(source).toContain("scope: 'col'");
     expect(source).toContain("scope: 'row'");
-    expect(source).toContain("'aria-label': 'Load ' + pt.label + ' preset'");
+    expect(source).toContain("'aria-label': __alloT('stem.throwlab.a11y_load_preset_aria', 'Load {label} preset')");
     expect(source).toContain("h('dl', {");
     expect(source).toContain("h('dt', {");
     expect(source).toContain("h('dd', {");
@@ -135,7 +135,7 @@ describe('Throw Lab deep refinement contracts', () => {
   it('keeps narrow comparison tables scrollable and saved references structured', () => {
     expect(source).toContain('.throwlab-compendium-scroll{overflow-x:auto');
     expect(source).toContain('.throwlab-compendium-scroll:focus-visible{outline:3px solid Highlight');
-    expect(source).toContain("'aria-label': 'Scrollable preset comparison for ' + modeMeta.label");
+    expect(source).toContain("'aria-label': __alloT('stem.throwlab.a11y_scrollable_preset_cmp', 'Scrollable preset comparison for {label}').replace('{label}', modeMeta.label)");
     expect(source).toContain(`'aria-label': __alloT('stem.throwlab.a11y_saved_comparison_trajectories', 'Saved comparison trajectories')`);
     expect(source).toContain("role: 'listitem'");
     expect(source).toContain("'aria-labelledby': 'tl-preset-picker-heading'");
@@ -185,7 +185,7 @@ describe('Throw Lab deep refinement contracts', () => {
     expect(source).toContain("'aria-controls': 'throwlab-immersive-zone'");
     expect(source).toContain(`'aria-label': __alloT('stem.throwlab.a11y_3d_camera_controls', '3D camera controls')`);
     expect(source).toContain("role: 'img'");
-    expect(source).toContain("'3D perspective view. ' + canvasSceneDescription()");
+    expect(source).toContain("'aria-label': __alloT('stem.throwlab.a11y_3d_perspective_view', '3D perspective view. {scene} {target}').replace('{scene}', canvasSceneDescription())");
     expect(source).toContain('references.forEach(function(ref){ drawTrajectory');
     expect(source).toContain('if(current&&d.replayActive)');
     expect(source).toContain('3D view presets');

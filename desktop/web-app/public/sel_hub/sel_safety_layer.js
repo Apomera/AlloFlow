@@ -795,12 +795,17 @@
       var a = document.createElement('a');
       a.href = url;
       a.download = _sanitizePrintFilename(filename, 'alloflow-sel-document.html');
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function() {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
-      }, 1500);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        setTimeout(function() {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+        }, okD ? 1500 : 0);
+      }
       return true;
     } catch (_) {
       return false;
@@ -1127,12 +1132,17 @@
       var dd = String(d.getDate()).padStart(2, '0');
       a.href = url;
       a.download = 'CONFIDENTIAL-my-note-' + yyyy + '-' + mm + '-' + dd + '.json';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function() {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        try { a.parentNode && a.parentNode.removeChild(a); } catch (_) {}
-      }, 1500);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        setTimeout(function() {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          try { a.parentNode && a.parentNode.removeChild(a); } catch (_) {}
+        }, okD ? 1500 : 0);
+      }
       _showPrintPopupAlert(_sT('sel.safety.note_downloaded', 'Saved a private copy of your note to this device.'));
     } catch (e) {
       _showPrintPopupAlert(_sT('sel.safety.note_download_failed', 'Could not save your note file. Please tell a trusted adult or call/text 988 if you need help right now.'));

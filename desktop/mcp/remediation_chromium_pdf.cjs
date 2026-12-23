@@ -48,7 +48,15 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     ? AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: o.acroFormFontBytes, fontPath: o.acroFormFontPath, assetsRoot: o.assetsRoot })
     : null;
   const acroNonce = acroDeps ? crypto.randomBytes(6).toString('hex') : null;
-  let acroInstrumentation = { fields: [], skippedCount: 0, truncated: false };
+  let acroInstrumentation = {
+    fields: [],
+    skippedCount: 0,
+    truncated: false,
+    sourceWidgetCount: 0,
+    preservedWidgetCount: 0,
+    truncatedWidgetsCount: 0,
+    truncationDisclosure: '',
+  };
   let context;
   let blockedNetworkRequests = 0;
   let rawPdf;
@@ -144,12 +152,27 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     throw new Error('Chromium returned PDF bytes without the required tagged-PDF structural markers.');
   }
 
+  const instSourceCount = Number.isFinite(acroInstrumentation.sourceWidgetCount)
+    ? acroInstrumentation.sourceWidgetCount
+    : (Array.isArray(acroInstrumentation.fields) ? acroInstrumentation.fields.length : 0);
+  const instPreservedCount = Number.isFinite(acroInstrumentation.preservedWidgetCount)
+    ? acroInstrumentation.preservedWidgetCount
+    : (Array.isArray(acroInstrumentation.fields) ? acroInstrumentation.fields.length : 0);
+  const instTruncatedCount = Number.isFinite(acroInstrumentation.truncatedWidgetsCount)
+    ? acroInstrumentation.truncatedWidgetsCount
+    : Math.max(0, instSourceCount - instPreservedCount);
   let acroFormOverlay = {
     enabled: Boolean(acroDeps),
     widgetCount: 0,
     radioGroupCount: 0,
     skippedCount: acroInstrumentation.skippedCount || 0,
     truncated: Boolean(acroInstrumentation.truncated),
+    sourceWidgetCount: instSourceCount,
+    preservedWidgetCount: instPreservedCount,
+    truncatedWidgetsCount: instTruncatedCount,
+    truncationDisclosure: typeof acroInstrumentation.truncationDisclosure === 'string'
+      ? acroInstrumentation.truncationDisclosure
+      : '',
     duplicateSentinelsRemoved: 0,
   };
   let preFinalizePdf = rawPdf;
@@ -164,6 +187,8 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     acroFormOverlay = Object.assign(acroFormOverlay, {
       widgetCount: overlaid.widgetCount,
       radioGroupCount: overlaid.radioGroupCount,
+      preservedWidgetCount: overlaid.widgetCount,
+      truncatedWidgetsCount: Math.max(0, instSourceCount - overlaid.widgetCount),
       duplicateSentinelsRemoved: overlaid.duplicateSentinelsRemoved || 0,
     });
   }

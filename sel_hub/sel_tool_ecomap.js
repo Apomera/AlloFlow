@@ -132,6 +132,7 @@
     color: 'rose',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _ecoT = (ctx && ctx.theme) || {};
       var _ecoHC = !!_ecoT.isContrast, _ecoL = !_ecoHC && !_ecoT.isDark;
@@ -256,7 +257,7 @@
             if (el && el.focus) el.focus();
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Ecomap sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.ecomap.a11y_ecomap_sections', "Ecomap sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -452,12 +453,12 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('list'); }, 'aria-label': 'Add or edit connections',
+            h('button', { type: 'button', onClick: function() { goto('list'); }, 'aria-label': __alloT('sel.ecomap.a11y_add_or_edit_connections', "Add or edit connections"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: _ecoHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _ecoHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _ecoHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 14 } },
               '✏️ Add or edit connections'),
-            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect on patterns',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': __alloT('sel.ecomap.a11y_reflect_on_patterns', "Reflect on patterns"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: '1px solid ' + _ecoBd('#475569'), background: _ecoBg('#1e293b'), color: _ecoFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '💭 Reflect'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print ecomap',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.ecomap.a11y_print_ecomap', "Print ecomap"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: '1px solid ' + _ecoBd('#475569'), background: _ecoBg('#1e293b'), color: _ecoFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -544,7 +545,7 @@
               h('div', null,
                 h('label', { htmlFor: 'em-form-label', style: { display: 'block', fontSize: 11, color: _ecoFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Who / what is this connection?'),
                 h('input', { id: 'em-form-label', type: 'text', defaultValue: editing ? editing.label : '',
-                  placeholder: 'e.g. Mom, soccer team, Dr. Singh',
+                  placeholder: __alloT('sel.ecomap.a11y_e_g_mom_soccer_team_dr_singh', "e.g. Mom, soccer team, Dr. Singh"),
                   onBlur: function(e) { scanEcomapText(e.target.value); },
                   style: { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: '10px 12px', borderRadius: 6, border: '1px solid ' + _ecoBd('#334155'), background: _ecoBg('#1e293b'), color: _ecoFg('#e2e8f0'), fontSize: 13 } })
               ),
@@ -570,14 +571,14 @@
             h('div', null,
               h('label', { htmlFor: 'em-form-notes', style: { display: 'block', fontSize: 11, color: _ecoFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Notes (optional)'),
               h('textarea', { id: 'em-form-notes', defaultValue: editing ? editing.notes : '',
-                placeholder: 'Anything you want to remember about this connection.',
+                placeholder: __alloT('sel.ecomap.a11y_anything_you_want_to_remember_about_this_connection', "Anything you want to remember about this connection."),
                 onBlur: function(e) { scanEcomapText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 60, padding: 10, borderRadius: 6, border: '1px solid ' + _ecoBd('#334155'), background: _ecoBg('#1e293b'), color: _ecoFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical' } })
             ),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: saveForm, 'aria-label': editing ? 'Save changes' : 'Add connection',
                 style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _ecoHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _ecoHC ? '#000000' : '#be123c', color: _ecoHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, editing ? '✓ Save' : '+ Add'),
-              h('button', { type: 'button', onClick: cancelForm, 'aria-label': 'Cancel',
+              h('button', { type: 'button', onClick: cancelForm, 'aria-label': __alloT('sel.ecomap.a11y_cancel', "Cancel"),
                 style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _ecoBd('#475569'), background: _ecoBg('#1e293b'), color: _ecoFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, 'Cancel')
             )
           );
@@ -695,7 +696,7 @@
               'Includes the visual map and a summary list. Use your browser\'s print dialog.'
             ),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _ecoHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _ecoHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _ecoHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('map'); }, 'aria-label': 'Back to map',
+            h('button', { type: 'button', onClick: function() { goto('map'); }, 'aria-label': __alloT('sel.ecomap.a11y_back_to_map', "Back to map"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _ecoBd('#475569'), background: _ecoBg('#1e293b'), color: _ecoFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -833,7 +834,7 @@
         }
       }
 
-      return h('div', { className: 'selh-ecomap', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Ecomap' },
+      return h('div', { className: 'selh-ecomap', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.ecomap.a11y_ecomap', "Ecomap") },
         header(),
         navTabs(),
         crisisBanner,

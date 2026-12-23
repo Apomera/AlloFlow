@@ -42,8 +42,8 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
 
   it('matches actual local file and script counts in proof drawers', () => {
     const checks = [
-      ['packets-sound-check.html', 'fourteen files', 'nine scripts'],
-      ['packets-cat.html', 'fifteen core files', 'ten scripts'],
+      ['packets-sound-check.html', 'fifteen files', 'ten scripts'],
+      ['packets-cat.html', 'sixteen core files', 'eleven scripts'],
       ['packets-math-studio.html', 'five files', 'two small scripts'],
     ];
     for (const [file, filesText, scriptsText] of checks) {
@@ -55,7 +55,7 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
       expect(html, file).toContain(filesText);
       expect(html, file).toContain(scriptsText);
       expect(1 + scripts + styles + icons, file).toBe(
-        file === 'packets-math-studio.html' ? 5 : file === 'packets-sound-check.html' ? 14 : 15
+        file === 'packets-math-studio.html' ? 5 : file === 'packets-sound-check.html' ? 15 : 16
       );
     }
     expect(read('packets-math-studio.html')).toContain('packets-math-studio.js');

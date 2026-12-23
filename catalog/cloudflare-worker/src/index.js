@@ -1,6 +1,8 @@
 import { renderBugInbox } from './bug_inbox.js';
 import { BUG_RECEIPT_PATTERN, handleBugReview, readBugReview } from './bug_review.js';
 
+const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+
 /**
  * AlloFlow Catalog Submission Worker
  *
@@ -370,7 +372,7 @@ async function handleTranslationSubmit(request, env, intake) {
   const rawBody = intake.rawBody;
   if (bodyTooLarge(rawBody)) return jsonResponse({ ok: false, error: `Body exceeds ${MAX_BODY_BYTES} bytes.` }, 413);
   let p;
-  try { p = JSON.parse(rawBody); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
+  try { p = JSON.parse(rawBody, safeJsonReviver); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
   const err = validateTranslation(p);
   if (err) return jsonResponse({ ok: false, error: err }, 400);
 
@@ -423,7 +425,7 @@ async function handleItemCorrectionSubmit(request, env, intake) {
   const rawBody = intake.rawBody;
   if (bodyTooLarge(rawBody)) return jsonResponse({ ok: false, error: `Body exceeds ${MAX_BODY_BYTES} bytes.` }, 413);
   let p;
-  try { p = JSON.parse(rawBody); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
+  try { p = JSON.parse(rawBody, safeJsonReviver); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
   const err = validateItemCorrection(p);
   if (err) return jsonResponse({ ok: false, error: err }, 400);
 
@@ -847,7 +849,7 @@ async function handlePdSubmit(request, env, intake) {
   const rawBody = intake.rawBody;
   if (bodyTooLarge(rawBody)) return jsonResponse({ ok: false, error: `Body exceeds ${MAX_BODY_BYTES} bytes.` }, 413);
   let p;
-  try { p = JSON.parse(rawBody); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
+  try { p = JSON.parse(rawBody, safeJsonReviver); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
   const err = validatePd(p);
   if (err) return jsonResponse({ ok: false, error: err.message, code: err.code, path: err.path }, err.status);
 
@@ -976,7 +978,7 @@ async function handleBugSubmit(request, env, intake) {
   const body = { text: intake.rawBody };
   if (body.status) return bugResponse({ ok: false, error: body.error }, body.status);
   let p;
-  try { p = JSON.parse(body.text); } catch (_) { return bugResponse({ ok: false, error: 'Invalid JSON.' }, 400); }
+  try { p = JSON.parse(body.text, safeJsonReviver); } catch (_) { return bugResponse({ ok: false, error: 'Invalid JSON.' }, 400); }
   const err = validateBug(p);
   if (err) return bugResponse({ ok: false, error: err.error || err, ...(err.message ? { message: err.message } : {}) }, err.status || 400);
 
@@ -1102,7 +1104,7 @@ async function handleBugList(request, env, url) {
     const reports = [];
     for (const key of selected.slice(0, limit)) {
       const raw = await env.BUG_REPORTS.get(key);
-      const record = raw && JSON.parse(raw);
+      const record = raw && JSON.parse(raw, safeJsonReviver);
       // A stale or unreadable record must not make the inbox silently omit data.
       if (!record || typeof record !== 'object' || Array.isArray(record)) throw new Error('Unavailable report');
       reports.push({ ...record, id: key, review: await readBugReview(env.BUG_REPORTS, key, false) });
@@ -1347,7 +1349,7 @@ async function handlePacketsFeedbackList(request, env, url) {
       if (!PACKETS_FEEDBACK_KEY_PATTERN.test(key)) continue;
       const raw = await env.BUG_REPORTS.get(key);
       if (raw == null) continue; // expired between list and read
-      const r = JSON.parse(raw);
+      const r = JSON.parse(raw, safeJsonReviver);
       if (!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('Unavailable feedback');
       const row = { id: key };
       for (const field of ['submitted_at', 'expires_at', 'page', 'feedback_kind', 'message', 'browser', 'device']) row[field] = typeof r[field] === 'string' ? r[field] : '';
@@ -1374,7 +1376,7 @@ async function handlePdList(request, env, url) {
   try {
     const keys = await listNewestKvKeys(env.PD_SUBMISSIONS, 'pd:', limit);
     const submissions = [];
-    for (const k of keys) { const v = await env.PD_SUBMISSIONS.get(k); if (v) { try { submissions.push({ ...JSON.parse(v), id: k }); } catch (_) {} } }
+    for (const k of keys) { const v = await env.PD_SUBMISSIONS.get(k); if (v) { try { submissions.push({ ...JSON.parse(v, safeJsonReviver), id: k }); } catch (_) {} } }
     return adminBugResponse({ ok: true, count: submissions.length, submissions }, 200);
   } catch (_) {
     return adminBugResponse({ ok: false, error: 'Could not load submissions. Please try again.' }, 502);
@@ -1446,7 +1448,7 @@ async function handlePluginSubmit(request, env, intake) {
   const rawBody = intake.rawBody;
   if (bodyTooLarge(rawBody)) return jsonResponse({ ok: false, error: `Body exceeds ${MAX_BODY_BYTES} bytes.` }, 413);
   let p;
-  try { p = JSON.parse(rawBody); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
+  try { p = JSON.parse(rawBody, safeJsonReviver); } catch (err) { return jsonResponse({ ok: false, error: 'Invalid JSON: ' + err.message }, 400); }
   const err = validatePlugin(p);
   if (err) return jsonResponse({ ok: false, error: err }, 400);
 
@@ -1515,7 +1517,7 @@ async function handlePluginList(request, env, url) {
     const submissions = [];
     for (const k of keys) {
       const v = await env.PLUGIN_SUBMISSIONS.get(k);
-      if (v) { try { const rec = JSON.parse(v); if (!includeSource) delete rec.source; submissions.push({ ...rec, id: k }); } catch (_) {} }
+      if (v) { try { const rec = JSON.parse(v, safeJsonReviver); if (!includeSource) delete rec.source; submissions.push({ ...rec, id: k }); } catch (_) {} }
     }
     return adminBugResponse({ ok: true, count: submissions.length, submissions }, 200);
   } catch (_) {

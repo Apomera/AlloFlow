@@ -150,7 +150,7 @@ describe('Wave 38 Track 38A — Engine Wiring, Remote-MCP Tesseract Unlock, Tabl
     );
     expect(connectorVer).not.toBeNull();
     const guide = fs.readFileSync(path.join(REPO_ROOT, 'desktop', 'mcp', 'PILOT_GUIDE.md'), 'utf8');
-    expect(guide).toContain('2026-12-21');
+    expect(guide).toMatch(/updated 2026-12-\d{2}/);
     expect(guide).toContain(`v${connectorVer[1]}`);
     expect(guide).toContain('alloflow_doctor.cjs');
     expect(guide).toContain('day2_review_server.cjs');

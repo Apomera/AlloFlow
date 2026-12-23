@@ -30,6 +30,8 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
+const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
 const { createWorkerUpload } = require('./cf_worker_upload.cjs');
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || '37d398da2811e2beead8fe41dac52058';
@@ -151,7 +153,7 @@ function parseCatalogConfig(workerDir = WORKER_DIR, { allowPlaceholders = false 
 function parseBugDigestConfig(workerDir = BUG_DIGEST_DIR) {
   const cfgPath = path.join(workerDir, 'wrangler.jsonc');
   const raw = fs.readFileSync(cfgPath, 'utf8');
-  const cfg = JSON.parse(stripJsonComments(raw));
+  const cfg = JSON.parse(stripJsonComments(raw), safeJsonReviver);
   const mainRel = typeof cfg.main === 'string' && cfg.main.trim() ? cfg.main.trim() : 'src/index.js';
   const entry = path.resolve(workerDir, mainRel);
   const scriptName = typeof cfg.name === 'string' && cfg.name.trim() ? cfg.name.trim() : BUG_DIGEST_DEFAULT_SCRIPT;
@@ -331,7 +333,7 @@ async function refreshOAuth(creds) {
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`OAuth refresh failed (${res.status}): ${text.slice(0, 300)}`);
-  const json = JSON.parse(text);
+  const json = JSON.parse(text, safeJsonReviver);
   const expiresAt = new Date(Date.now() + (json.expires_in || 3600) * 1000).toISOString();
 
   // Write back in wrangler's own format so wrangler (or a later run) stays happy.
@@ -341,7 +343,17 @@ async function refreshOAuth(creds) {
   if (json.refresh_token) {
     toml = toml.replace(/^(\s*refresh_token\s*=\s*)"[^"]*"/m, `$1"${json.refresh_token}"`);
   }
-  fs.writeFileSync(creds.file, toml, 'utf8');
+  const tmp = `${creds.file}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+  let renamed = false;
+  try {
+    fs.writeFileSync(tmp, toml, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    fs.renameSync(tmp, creds.file);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+    }
+  }
   return { ...creds, token: json.access_token, expiresAt };
 }
 
@@ -376,7 +388,7 @@ async function cf(pathname, { method = 'GET', body, headers = {}, raw = false } 
   });
   const text = await res.text();
   let json = null;
-  try { json = JSON.parse(text); } catch (_) { /* some endpoints return non-JSON */ }
+  try { json = JSON.parse(text, safeJsonReviver); } catch (_) { /* some endpoints return non-JSON */ }
   if (raw) return { ok: res.ok, status: res.status, text, json };
   if (!json || json.success === false) {
     const errs = (json && json.errors || []).map((e) => `${e.code}: ${e.message}`).join('; ');
@@ -612,7 +624,7 @@ async function uploadWorkerForm(scriptName, form) {
     body: form,
   });
   const text = await res.text();
-  const json = (() => { try { return JSON.parse(text); } catch (_) { return null; } })();
+  const json = (() => { try { return JSON.parse(text, safeJsonReviver); } catch (_) { return null; } })();
   if (!res.ok || !json || json.success === false) {
     const errs = (json && json.errors || []).map((e) => `${e.code}: ${e.message}`).join('; ');
     throw new Error(`Deploy failed for ${scriptName} (${res.status}): ${errs || text.slice(0, 500)}`);

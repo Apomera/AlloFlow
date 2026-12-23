@@ -10,8 +10,8 @@ const source = fs.readFileSync(sourcePath, 'utf8');
 describe('Molecule Lab SVG alternatives', () => {
   it('names the builder as an interactive group with keyboard instructions', () => {
     expect(source).toContain('role: "group"');
-    expect(source).toContain('"Molecule builder workspace with "');
-    expect(source).toContain('" atoms and "');
+    expect(source).toContain('Molecule builder workspace with ');
+    expect(source).toContain(' atoms and ');
     expect(source).toContain('Tab to atoms and use arrow keys to move them.');
     expect(source).toContain('Bond and remove controls follow the workspace.');
   });

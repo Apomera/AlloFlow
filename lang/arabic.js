@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "قاعدة دعم الأقران: إذا كان أي شخص في المشهد غير آمن (يتعرض للأذى أو يؤذي نفسه أو يتعرض للتهديد)، فيجب أن يؤدي كل مسار إلى إخبار شخص بالغ موثوق، ولا يجوز لأي نهاية أن تُبقي الأمر سرًا. لا يستطيع التطبيق التحقق من ذلك نيابةً عنكم، لذا يُرجى التحقق منه بأنفسكم قبل الحفظ.",
         "check_adult": "إذا كان أي شخص في هذا المشهد غير آمن، يؤدي كل مسار إلى إخبار شخص بالغ موثوق."
-      }
+      },
+      "a11y_offline_oars_coach": "موجّه الأقران لمهارات OARS دون اتصال",
+      "a11y_placeholder_oars_draft": "مثال: \"يبدو أن هذا الأسبوع كان شاقاً للغاية عليك. ما الذي كان الأكثر صعوبة بالنسبة لك؟\"",
+      "a11y_rapport_bench": "منصة استجابة الإصغاء وديناميكيات بناء الألفة لمهارات OARS",
+      "a11y_choose_rapport_scenario": "اختر سيناريو بناء الألفة",
+      "a11y_forecast_rapport": "توقّع أي استجابة تبني أكبر قدر من الألفة",
+      "a11y_warmth_pacing_level": "مستوى دفء الإصغاء وإيقاعه",
+      "a11y_handoff_bench": "منصة قرار: سر آمن أم إحالة إلى شخص بالغ موثوق",
+      "a11y_choose_boundary_scenario": "اختر سيناريو وضع الحدود",
+      "a11y_chat_response": "استجابتك باستخدام مهارات OARS",
+      "a11y_placeholder_chat_oars": "ماذا ستقول؟ استخدم مهارات OARS الخاصة بك...",
+      "a11y_voice_input": "إدخال صوتي",
+      "a11y_send_oars_response": "إرسال استجابة OARS",
+      "aria_forecast_boundary": "توقّع قرار وضع الحدود",
+      "aria_warm_bridge_step": "مستوى خطوة الإحالة الدافئة",
+      "aria_choose_response": "اختر استجابتك",
+      "aria_response_choice": "الاستجابة {letter}: {text}",
+      "aria_exercise_progress": "التمرين {n} من {total}. {score} من {attempts} صحيح.",
+      "aria_choose_open_question": "اختر السؤال المفتوح",
+      "aria_choose_reflection": "اختر الانعكاس",
+      "aria_oars_feedback": "ملاحظات محادثة OARS"
     },
     "teacherScenes": {
       "station_hint": "لتعطوا الطلاب مشاهدكم الخاصة التي تعمل دون ذكاء اصطناعي، ابدؤوا محطة SEL تتضمن هذه الأداة، ثم افتحوها هنا.",
@@ -2800,7 +2820,8 @@
         "inhale": "شهيق",
         "movement": "حركة",
         "sensory": "حسي"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "قراءة بصوت عالٍ ونسخ ملخص الدعم"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — أرسل HOME برسالة نصية إلى 741741",
@@ -32702,7 +32723,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "استكشاف",
+      "operation": "العملية",
+      "difficulty": "الصعوبة",
+      "volume": "الحجم",
+      "surface_area": "المساحة السطحية",
+      "enter_volume": "أدخل الحجم...",
+      "back_to_tools": "العودة إلى الأدوات",
+      "exit_fullscreen": "الخروج من وضع ملء الشاشة (Esc)",
+      "fullscreen": "ملء الشاشة",
+      "study_reset": "إعادة ضبط العرض",
+      "study_retry": "إعادة محاولة العرض ثلاثي الأبعاد",
+      "study_keys": "اسحب أو استخدم مفاتيح الأسهم للتدوير. مفتاحا الزائد والناقص للتكبير والتصغير. مفتاح البداية (Home) يعيد ضبط العرض.",
+      "study_3d": "عرض ثلاثي الأبعاد (3D)",
+      "study_controls": "عناصر التحكم في العرض",
+      "study_left": "استدر لليسار",
+      "study_right": "استدر لليمين",
+      "study_up": "إمالة للأعلى",
+      "study_down": "إمالة للأسفل",
+      "study_minus": "تصغير",
+      "study_plus": "تكبير",
+      "study_loading": "جارٍ تحميل العرض ثلاثي الأبعاد…",
+      "study_legend": "دليل النموذج",
+      "study_front": "الأمام",
+      "study_front_aria": "زاوية أمامية",
+      "study_top": "الأعلى",
+      "study_top_aria": "زاوية علوية"
     },
     "fluency": {
       "mixed_blocks_note": "ملاحظة: كتل الطلاقة ليست جزءاً من المستند المُنشأ. شغّلها من وضع «فحوصات الطلاقة» في لوحة الرياضيات.",
@@ -32747,7 +32794,6 @@
       "rocks_minerals": "الصخور والمعادن",
       "interactive_rock_cycle_mineral_properties": "دورة صخور تفاعلية، خواص معدنية وجيولوجيا",
       "water_cycle": "دورة المياه",
-      "rock_cycle": "دورة الصخور",
       "decomposer": "مختبر المحلّلات الحيوية",
       "break_materials_into_elements": "فكِّك المواد إلى عناصر",
       "human_anatomy": "تشريح جسم الإنسان",

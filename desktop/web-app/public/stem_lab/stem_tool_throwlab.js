@@ -8890,7 +8890,7 @@ window.StemLab = window.StemLab || {
               h('input', {
                 id: 'tl-drag-speed', type: 'range', min: 15, max: 65, step: 1, value: model.speedMs,
                 'aria-label': tr('stem.throwlab.w44_drag_speed_aria', 'Drag lab launch speed in meters per second'),
-                'aria-valuetext': model.speedMs + ' meters per second',
+                'aria-valuetext': __alloT('stem.throwlab.a11y_meters_per_second', '{speed} meters per second').replace('{speed}', model.speedMs),
                 'data-tl-focusable': 'true',
                 onChange: function(e) { var v = Number(e.target.value); setTlDragLab(function(p) { return _tlSafeAssignPlain(p, { speedMs: v }); }); },
                 style: { width: '100%' }
@@ -8902,7 +8902,7 @@ window.StemLab = window.StemLab || {
               h('input', {
                 id: 'tl-drag-angle', type: 'range', min: 15, max: 65, step: 1, value: model.launchAngleDeg,
                 'aria-label': tr('stem.throwlab.w44_drag_angle_aria', 'Drag lab launch angle in degrees'),
-                'aria-valuetext': model.launchAngleDeg + ' degrees',
+                'aria-valuetext': __alloT('stem.throwlab.a11y_degrees_vt', '{deg} degrees').replace('{deg}', model.launchAngleDeg),
                 'data-tl-focusable': 'true',
                 onChange: function(e) { var v = Number(e.target.value); setTlDragLab(function(p) { return _tlSafeAssignPlain(p, { launchAngleDeg: v }); }); },
                 style: { width: '100%' }
@@ -8914,7 +8914,7 @@ window.StemLab = window.StemLab || {
               h('input', {
                 id: 'tl-drag-spin', type: 'range', min: -3000, max: 3000, step: 100, value: model.spinRpm,
                 'aria-label': tr('stem.throwlab.w44_drag_spin_aria', 'Magnus spin rate from topspin negative to backspin positive rpm'),
-                'aria-valuetext': model.spinRpm === 0 ? '0 rpm no spin' : (model.spinRpm > 0 ? model.spinRpm + ' rpm backspin lift' : Math.abs(model.spinRpm) + ' rpm topspin dive'),
+                'aria-valuetext': model.spinRpm === 0 ? __alloT('stem.throwlab.a11y_spin_none_vt', '0 rpm no spin') : (model.spinRpm > 0 ? __alloT('stem.throwlab.a11y_spin_back_vt', '{rpm} rpm backspin lift').replace('{rpm}', model.spinRpm) : __alloT('stem.throwlab.a11y_spin_top_vt', '{rpm} rpm topspin dive').replace('{rpm}', Math.abs(model.spinRpm))),
                 'data-tl-focusable': 'true',
                 onChange: function(e) { var v = Number(e.target.value); setTlDragLab(function(p) { return _tlSafeAssignPlain(p, { spinRpm: v }); }); },
                 style: { width: '100%' }
@@ -9264,12 +9264,12 @@ window.StemLab = window.StemLab || {
             }
           },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 240px', flexWrap: 'wrap' } },
-              ArrowLeft && h('button', { type: 'button',
+              ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-tl-focusable': 'true',
                 'aria-label': __alloT('stem.throwlab.back_to_stem_lab', 'Back to STEAM Lab'),
                 style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #f1f5f9)', padding: '6px 12px', borderRadius: 10, cursor: 'pointer', fontWeight: 700 }
-              }, __alloT('stem.throwlab.back', '← Back')),
+              }, __alloT('stem.throwlab.back', '← Back'))) : null),
               throwEmblem,
               h('div', { style: { minWidth: 0, flex: '1 1 160px' } },
                 h('div', { className: 'throwlab-hero-extra', style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 } },
@@ -9538,7 +9538,7 @@ window.StemLab = window.StemLab || {
             // and the XP all arrive at that moment, never before).
             h('button', { type: 'button',
               onClick: throwPitch,
-              'aria-label': d.replayActive ? (tlInFlight ? 'Skip the replay and show the result' : 'End the replay') : launchActionLabel(),
+              'aria-label': d.replayActive ? (tlInFlight ? __alloT('stem.throwlab.a11y_skip_replay', 'Skip the replay and show the result') : __alloT('stem.throwlab.a11y_end_replay', 'End the replay')) : launchActionLabel(),
               'data-tl-focusable': 'true',
               'data-throwlab-launch': 'true',
               'data-throwlab-launch-state': d.replayActive ? 'skip' : 'ready',
@@ -9586,7 +9586,7 @@ window.StemLab = window.StemLab || {
                   'data-tl-focusable': 'true',
                   'data-throwlab-new-air': 'true',
                   disabled: !!d.replayActive,
-                  'aria-label': 'Throw another one: change to air pattern ' + (seed % 99 + 1),
+                  'aria-label': __alloT('stem.throwlab.a11y_throw_another_pattern', 'Throw another one: change to air pattern {n}').replace('{n}', seed % 99 + 1),
                   onClick: function() {
                     var next = seed % 99 + 1;
                     upd('flutterSeed', next);
@@ -9666,7 +9666,7 @@ window.StemLab = window.StemLab || {
             })(),
             h('div', {
               'data-throwlab-next-trial-check': nextTrialCheck.level,
-              'aria-label': 'Next trial check. ' + nextTrialCheck.label + '. ' + nextTrialCheck.summary,
+              'aria-label': __alloT('stem.throwlab.a11y_next_trial_check', 'Next trial check. {label}. {summary}').replace('{label}', nextTrialCheck.label).replace('{summary}', nextTrialCheck.summary),
               style: {
                 marginBottom: 8, padding: '8px 10px', borderRadius: 8,
                 background: nextTrialCheck.level === 'fair' ? 'rgba(16,185,129,0.12)' : nextTrialCheck.level === 'multiple' ? 'rgba(245,158,11,0.12)' : 'rgba(56,189,248,0.10)',
@@ -9746,7 +9746,7 @@ window.StemLab = window.StemLab || {
                   if (event.currentTarget.releasePointerCapture && event.pointerId !== undefined && event.currentTarget.hasPointerCapture && event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
                 },
                 onPointerCancel: function() { immersiveDragRef.current = null; },
-                'aria-label': '3D perspective view. ' + canvasSceneDescription() + ' ' + immersiveTargetDescription()
+                'aria-label': __alloT('stem.throwlab.a11y_3d_perspective_view', '3D perspective view. {scene} {target}').replace('{scene}', canvasSceneDescription()).replace('{target}', immersiveTargetDescription())
                   + (lr ? ' Current outcome: ' + cleanOutcomeText(lr) + '.' + describeShape(lr) : ' No trial has been launched yet.')
                   + (showImmersiveGuides ? ' Apex and endpoint guides are visible.' : ' Apex and endpoint guides are hidden.')
                   + (showImmersiveTimeMarkers ? ' Time markers are visible.' : '')
@@ -9930,7 +9930,7 @@ window.StemLab = window.StemLab || {
                         type: 'button',
                         onClick: function() { applyNextRepRecommendation(recommendation, lr); },
                         'data-tl-focusable': 'true',
-                        'aria-label': 'Load the suggested one-variable next rep: ' + recommendation.label,
+                        'aria-label': __alloT('stem.throwlab.a11y_load_suggested_rep', 'Load the suggested one-variable next rep: {label}').replace('{label}', recommendation.label),
                         style: {
                           width: '100%', padding: '9px 10px', borderRadius: 8, cursor: 'pointer',
                           border: '1px solid #38bdf8', background: 'rgba(14,165,233,0.18)', color: '#e0f2fe',
@@ -10065,7 +10065,7 @@ window.StemLab = window.StemLab || {
                 className: 'throwlab-compendium-scroll',
                 role: 'region',
                 tabIndex: 0,
-                'aria-label': 'Scrollable preset comparison for ' + modeMeta.label,
+                'aria-label': __alloT('stem.throwlab.a11y_scrollable_preset_cmp', 'Scrollable preset comparison for {label}').replace('{label}', modeMeta.label),
                 style: { marginTop: 8 }
               },
                 h('table', {
@@ -10114,7 +10114,7 @@ window.StemLab = window.StemLab || {
                               else if (isVolleyball) applyVolleyPreset(pt.id);
                               else applyShotPreset(pt.id);
                             },
-                            'aria-label': 'Load ' + pt.label + ' preset',
+                            'aria-label': __alloT('stem.throwlab.a11y_load_preset_aria', 'Load {label} preset').replace('{label}', function () { return pt.label; }),
                             'aria-pressed': sel,
                             'data-tl-focusable': 'true',
                             style: {
@@ -10329,7 +10329,7 @@ window.StemLab = window.StemLab || {
                 refList.length && d.lastResult ? h('div', {
                   'data-throwlab-current-legend': 'true',
                   role: 'note',
-                  'aria-label': 'Current trajectory: ' + buildRefLabel(d.lastResult) + '. Outcome: ' + cleanOutcomeText(d.lastResult) + '.' + describeShape(d.lastResult),
+                  'aria-label': __alloT('stem.throwlab.a11y_current_trajectory_aria', 'Current trajectory: {ref}. Outcome: {outcome}.{shape}').replace('{ref}', function () { return buildRefLabel(d.lastResult); }).replace('{outcome}', function () { return cleanOutcomeText(d.lastResult); }).replace('{shape}', function () { return describeShape(d.lastResult); }),
                   style: {
                     marginTop: 7, display: 'grid', gridTemplateColumns: '24px auto minmax(0,1fr)',
                     alignItems: 'center', gap: 6, fontSize: 10
@@ -10373,7 +10373,7 @@ window.StemLab = window.StemLab || {
                       ),
                       h('button', { type: 'button',
                         onClick: (function(i) { return function() { removeReferenceAt(i); }; })(idx),
-                        'aria-label': 'Remove reference ' + (idx + 1) + ': ' + (ref.label || ''),
+                        'aria-label': __alloT('stem.throwlab.a11y_remove_reference', 'Remove reference {n}: {label}').replace('{n}', idx + 1).replace('{label}', ref.label || ''),
                         'data-tl-focusable': 'true',
                         style: {
                           minWidth: 24, minHeight: 24, padding: '2px 6px', borderRadius: 4, cursor: 'pointer',
@@ -10401,7 +10401,7 @@ window.StemLab = window.StemLab || {
                       tlAnnounce('Coach voice: ' + p.label);
                     },
                     'aria-pressed': sel,
-                    'aria-label': 'Coach voice: ' + p.label,
+                    'aria-label': __alloT('stem.throwlab.a11y_coach_voice', 'Coach voice: {label}').replace('{label}', p.label),
                     'data-tl-focusable': 'true',
                     title: p.prepend,
                     style: {
@@ -10524,7 +10524,7 @@ window.StemLab = window.StemLab || {
                   var locked = !!locker[p.id];
                   return h('span', { key: p.id,
                     title: p.label + (locked ? ' — locked in (' + (locker[p.id].strikeCount || 1) + ' strikes)' : ' — not yet'),
-                    'aria-label': p.label + (locked ? ' locked in' : ' not yet'),
+                    'aria-label': (locked ? __alloT('stem.throwlab.a11y_pred_locked', '{label} locked in') : __alloT('stem.throwlab.a11y_pred_pending', '{label} not yet')).replace('{label}', function () { return p.label; }),
                     style: {
                       display: 'inline-flex', alignItems: 'center', gap: 3,
                       padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700,
@@ -10761,7 +10761,7 @@ window.StemLab = window.StemLab || {
               return h('span', {
                 key: 'badge-' + b.id,
                 role: 'listitem',
-                'aria-label': b.label + (earned ? ' (earned)' : ' (locked)') + ': ' + b.hint,
+                'aria-label': (earned ? __alloT('stem.throwlab.a11y_badge_earned_aria', '{label} (earned): {hint}') : __alloT('stem.throwlab.a11y_badge_locked_aria', '{label} (locked): {hint}')).replace('{label}', function () { return b.label; }).replace('{hint}', function () { return b.hint; }),
                 title: b.hint,
                 style: {
                   padding: '5px 10px', borderRadius: 20,

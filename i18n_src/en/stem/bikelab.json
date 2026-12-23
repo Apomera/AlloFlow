@@ -1,8 +1,5 @@
 {
   "bikelab": {
-    "reaction_scene_hazard_aria": "The road seen over the handlebars. A ball is rolling into the road from the {side}.",
-    "reaction_scene_clear_aria": "The road seen over the handlebars. Nothing is on the road.",
-    "stars_out_of_three_aria": "{n} of 3 stars",
     "a11y_rider_with_a_helmet_seen_from_the_side": "Rider with a helmet, seen from the side",
     "a11y_3d_model_of_a_bicycle_selected_part_use_the": "3D model of a bicycle. Selected part: {name}. Use the Parts by category buttons to select a part, and the buttons under the model to turn it.",
     "a11y_bicycle_parts_diagram_selected_part_use_the_parts_by": "Bicycle parts diagram. Selected part: {name}. Use the Parts by category buttons to select a part.",
@@ -483,6 +480,9 @@
     "hill_climb_v2": "Hill Climb",
     "ride_course_v2": "Ride 600 m to school and earn 3 stars. ★ Stop fully at the stop sign and let the car go first. ★ Shift to an easy gear for Oak Hill so you never crawl. ★ Slow to 12 mph before the wet road, so you do not need to brake on it. Keys: ↑ and ↓ change gear, hold Space to brake.",
     "helmet_fit_why_v2": "A loose or tilted helmet can slide out of place in a crash and leave part of your head unprotected. A helmet protects you best when it sits level, feels snug, and the straps are buckled.",
-    "turning_left_into_a_driveway_v2": "Turning left into a driveway"
+    "turning_left_into_a_driveway_v2": "Turning left into a driveway",
+    "reaction_scene_hazard_aria": "The road seen over the handlebars. A ball is rolling into the road from the {side}.",
+    "reaction_scene_clear_aria": "The road seen over the handlebars. Nothing is on the road.",
+    "stars_out_of_three_aria": "{n} of 3 stars"
   }
 }

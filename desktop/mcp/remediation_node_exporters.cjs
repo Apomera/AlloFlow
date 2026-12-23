@@ -222,6 +222,227 @@ function isNodeExporterAvailable(opts) {
   return loaded.supported === true;
 }
 
+const BRF_TYPOGRAPHY_REPLACEMENTS = [
+  [/[\u00A0\u2002\u2003\u2007\u2009\u202F]/g, ' '],
+  [/[\u200B-\u200D\uFEFF\u00AD]/g, ''],
+  [/\u2044/g, '/'],
+  [/\u2191/g, ' (up) '],
+  [/\u2193/g, ' (down) '],
+  [/[\u2610\u25A1\u25A2\u25FB]/g, ' [ ] '],
+  [/[\u2611\u2612]/g, ' [x] '],
+  [/[\u2713\u2714\u2705]/g, ' [checked] '],
+  [/[\u2717\u2718]/g, ' [x] '],
+  [/[\u25B8\u25BA\u25B6\u25AA\u25AB\u25CF\u25CB\u25E6\u2023]/g, '- '],
+  // Wave 52: real dropped STEM footnote/diacritic/Latin symbols found on UMaine research PDFs
+  // (Greek letters α–Ω and math signs ± ≤ ≥ ≈ ≠ × ÷ ° ∞ ² ³ − · are intentionally preserved for
+  // AltFormatExports.braille's native UEB Grade-1 braille output; non-Latin author scripts stay honestly dropped).
+  [/\u00B4/g, "'"],
+  [/\u2020/g, ' [dagger] '],
+  [/\u2021/g, ' [double-dagger] '],
+  [/\u2217/g, '*'],
+  [/\u02DA/g, ' deg'],
+  [/[\u00A8\u00B8]/g, ''],
+  [/\u00F8/g, 'o'],
+  [/\u00D8/g, 'O'],
+  [/\u00DF/g, 'ss'],
+  [/\u0131/g, 'i'],
+];
+
+function normalizeTypographyForBrf(text) {
+  let out = String(text == null ? '' : text);
+  let replaced = 0;
+  for (const [re, rep] of BRF_TYPOGRAPHY_REPLACEMENTS) {
+    out = out.replace(re, (m) => {
+      replaced += m.length;
+      return rep;
+    });
+  }
+  return { text: out, replaced };
+}
+
+function getControlLabelText(doc, el, labelByFor) {
+  const aria = (el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  if (aria) return aria;
+  const id = (el.getAttribute('id') || '').trim();
+  if (id && labelByFor.has(id)) {
+    const t = labelByFor.get(id).text;
+    if (t) return t;
+  }
+  const parentLabel = el.closest && el.closest('label');
+  if (parentLabel) {
+    const clone = parentLabel.cloneNode(true);
+    clone.querySelectorAll('input,select,textarea,button').forEach((n) => n.remove());
+    const t = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t) return t;
+  }
+  const dataLabel = (el.getAttribute('data-label') || '').replace(/\s+/g, ' ').trim();
+  if (dataLabel) return dataLabel;
+  const placeholder = (el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
+  if (placeholder) return placeholder;
+  const name = (el.getAttribute('name') || '').replace(/\s+/g, ' ').trim();
+  return name || 'field';
+}
+
+function normalizeHtmlForAltFormatExport(html, opts) {
+  const src = String(html == null ? '' : html);
+  const o = opts || {};
+  const stats = { imagesReplaced: 0, controlsReplaced: 0, typographyCharsNormalized: 0 };
+  if (!src || o.normalizeRichContent === false) return { html: src, stats };
+
+  const format = String(o.format || '').toLowerCase();
+  const wantTypography = o.normalizeTypography === true || format === 'brf';
+  const maybeRelativeImg = /<img\b/i.test(src);
+  const maybeFormControl = /<(?:input|select|textarea)\b/i.test(src);
+  const maybeScript = /<script\b/i.test(src);
+  const maybeBrfChars = wantTypography && /[\u00A0\u00A8\u00AD\u00B4\u00B8\u00D8\u00DF\u00F8\u0131\u02DA\u2002\u2003\u2007\u2009\u200B-\u200D\u2020\u2021\u2023\u202F\u2044\u2191\u2193\u2217\u25A1\u25A2\u25AA\u25AB\u25B6\u25B8\u25BA\u25CB\u25CF\u25E6\u25FB\u2610-\u2612\u2705\u2713\u2714\u2717\u2718\uFEFF]/.test(src);
+
+  if (!maybeRelativeImg && !maybeFormControl && !maybeScript && !maybeBrfChars) {
+    return { html: src, stats };
+  }
+
+  let win = o._window || null;
+  if (!win) {
+    const jsdomMod = typeof o._loadJsdom === 'function' ? o._loadJsdom() : defaultLoadJsdom();
+    if (!jsdomMod || typeof jsdomMod.JSDOM !== 'function') return { html: src, stats };
+    win = new jsdomMod.JSDOM('<!doctype html><html><head></head><body></body></html>').window;
+  }
+  const doc = new win.DOMParser().parseFromString(src, 'text/html');
+  if (!doc || !doc.body) return { html: src, stats };
+
+  let changed = false;
+  if (maybeScript) {
+    doc.querySelectorAll('script').forEach((el) => {
+      el.remove();
+      changed = true;
+    });
+  }
+
+  const resolvedSet = new Set(Array.isArray(o.resolvedImageSrcs) ? o.resolvedImageSrcs.map((s) => String(s || '').trim()) : []);
+  if (maybeRelativeImg) {
+    const imgs = Array.from(doc.body.querySelectorAll('img'));
+    for (const img of imgs) {
+      const rawSrc = (img.getAttribute('src') || '').trim();
+      const isData = /^data:/i.test(rawSrc);
+      const isRemote = /^(?:https?:)?\/\//i.test(rawSrc);
+      if (isData || isRemote || (rawSrc && resolvedSet.has(rawSrc))) continue;
+      const desc = (img.getAttribute('alt') || img.getAttribute('aria-label') || img.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+      if (desc) {
+        const span = doc.createElement('span');
+        span.setAttribute('class', 'allo-img-placeholder');
+        span.textContent = `[Image description: ${desc}]`;
+        img.replaceWith(doc.createTextNode(' '), span, doc.createTextNode(' '));
+      } else {
+        img.remove();
+      }
+      stats.imagesReplaced += 1;
+      changed = true;
+    }
+  }
+
+  if (maybeFormControl) {
+    const labelByFor = new Map();
+    doc.body.querySelectorAll('label[for]').forEach((lbl) => {
+      const fid = (lbl.getAttribute('for') || '').trim();
+      if (!fid) return;
+      const clone = lbl.cloneNode(true);
+      clone.querySelectorAll('input,select,textarea,button').forEach((n) => n.remove());
+      const text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+      if (text && !labelByFor.has(fid)) labelByFor.set(fid, { el: lbl, text });
+    });
+
+    const controls = Array.from(doc.body.querySelectorAll('input,select,textarea'));
+    const labelsToRemove = new Set();
+    for (const el of controls) {
+      if (!el.parentNode) continue;
+      const tag = String(el.tagName || '').toLowerCase();
+      const type = String(el.getAttribute('type') || 'text').toLowerCase();
+      if (tag === 'input' && (type === 'hidden' || type === 'submit' || type === 'reset' || type === 'button' || type === 'image')) {
+        el.remove();
+        changed = true;
+        continue;
+      }
+      const label = getControlLabelText(doc, el, labelByFor);
+      let marker = '';
+      if (tag === 'input' && type === 'checkbox') {
+        marker = el.hasAttribute('checked') ? `[Checkbox (checked): ${label}]` : `[Checkbox: ${label}]`;
+      } else if (tag === 'input' && type === 'radio') {
+        marker = el.hasAttribute('checked') ? `[Option (selected): ${label}]` : `[Option: ${label}]`;
+      } else if (tag === 'select') {
+        const optsList = Array.from(el.querySelectorAll('option'))
+          .map((opt) => ({
+            text: (opt.textContent || '').replace(/\s+/g, ' ').trim(),
+            selected: opt.hasAttribute('selected'),
+            val: (opt.getAttribute('value') || '').trim(),
+          }))
+          .filter((opt) => opt.text && !/^--\s*select\b/i.test(opt.text));
+        const selectedOpt = optsList.find((opt) => opt.selected);
+        if (selectedOpt && selectedOpt.text) {
+          marker = `[Fill-in: ${label} (${selectedOpt.text})]`;
+        } else if (optsList.length) {
+          marker = `[Fill-in: ${label} (options: ${optsList.slice(0, 8).map((x) => x.text).join(', ')})]`;
+        } else {
+          marker = `[Fill-in: ${label}]`;
+        }
+      } else if (tag === 'textarea') {
+        const val = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        marker = val ? `[Fill-in: ${label}: ${val}]` : `[Fill-in: ${label}]`;
+      } else {
+        const val = type === 'password' ? '' : (el.getAttribute('value') || '').replace(/\s+/g, ' ').trim();
+        marker = val ? `[Fill-in: ${label} = ${val}]` : `[Fill-in: ${label}]`;
+      }
+
+      const span = doc.createElement('span');
+      span.setAttribute('class', 'allo-form-control-placeholder');
+      span.textContent = marker;
+
+      const parentLabel = el.closest && el.closest('label');
+      if (parentLabel && parentLabel.querySelectorAll('input,select,textarea').length === 1 && !parentLabel.querySelector('table,ul,ol,div,p,h1,h2,h3,h4,h5,h6')) {
+        parentLabel.replaceWith(doc.createTextNode(' '), span, doc.createTextNode(' '));
+      } else {
+        const id = (el.getAttribute('id') || '').trim();
+        const linked = id ? labelByFor.get(id) : null;
+        if (
+          linked &&
+          linked.el &&
+          !linked.el.contains(el) &&
+          linked.el.parentElement === el.parentElement &&
+          !linked.el.querySelector('input,select,textarea,button,table,ul,ol,div,p')
+        ) {
+          labelsToRemove.add(linked.el);
+        }
+        el.replaceWith(doc.createTextNode(' '), span, doc.createTextNode(' '));
+      }
+      stats.controlsReplaced += 1;
+      changed = true;
+    }
+    for (const lbl of labelsToRemove) {
+      if (lbl.parentNode) lbl.remove();
+    }
+  }
+
+  if (wantTypography) {
+    const walker = doc.createTreeWalker(doc.body, win.NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (parent && parent.closest('script,style,svg,math')) continue;
+      const res = normalizeTypographyForBrf(node.nodeValue || '');
+      if (res.replaced > 0) {
+        node.nodeValue = res.text;
+        stats.typographyCharsNormalized += res.replaced;
+        changed = true;
+      }
+    }
+  }
+
+  if (!changed) return { html: src, stats };
+  const hasDocType = /^\s*<!doctype\b/i.test(src);
+  return {
+    html: (hasDocType ? '<!DOCTYPE html>\n' : '') + doc.documentElement.outerHTML,
+    stats,
+  };
+}
+
 async function exportAltFormatNode(opts) {
   const o = opts || {};
   const format = ALT_FORMATS[String(o.format || '').toLowerCase()];
@@ -235,9 +456,17 @@ async function exportAltFormatNode(opts) {
   let fileStem = title.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+|\.+$/g, '').slice(0, 120) || 'document';
   if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(fileStem)) fileStem = '_' + fileStem;
   const A = loaded.runtime.AltFormatExports;
+  const normalized = normalizeHtmlForAltFormatExport(o.html, {
+    format,
+    resolvedImageSrcs: o.resolvedImageSrcs,
+    normalizeRichContent: o.normalizeRichContent,
+    normalizeTypography: o.normalizeTypography,
+    _window: loaded.runtime.dom && loaded.runtime.dom.window,
+  });
+  const sourceHtml = normalized.html;
 
   if (format === 'brf') {
-    const r = A.braille(o.html, o.builderOptions || undefined);
+    const r = A.braille(sourceHtml, o.builderOptions || undefined);
     const buf = Buffer.from(r.brf, 'ascii');
     const omissionSummary = r.omissionSummary || {
       hasOmissions: r.dropped > 0,
@@ -274,13 +503,14 @@ async function exportAltFormatNode(opts) {
       omissionSummary,
       recommendedAlternatives: omissionSummary.recommendedAlternatives,
       sourceCharacters: r.text.length,
+      normalizations: normalized.stats,
       modelFree: true,
       warnings,
     };
   }
 
   const builderOpts = Object.assign({}, o.builderOptions || {}, { title });
-  const pkg = format === 'epub' ? A.epub(o.html, builderOpts) : A.daisy(o.html, builderOpts);
+  const pkg = format === 'epub' ? A.epub(sourceHtml, builderOpts) : A.daisy(sourceHtml, builderOpts);
   const errs = ((pkg && pkg.validation && pkg.validation.issues) || []).filter((i) => i.severity === 'error');
   const preEncoded = pkg && pkg.binaryFiles && typeof pkg.binaryFiles === 'object' ? pkg.binaryFiles : null;
   const zipFiles = {};
@@ -308,6 +538,7 @@ async function exportAltFormatNode(opts) {
     language: pkg.lang,
     identifier: pkg.uid,
     navEntries: typeof pkg.headings === 'number' ? pkg.headings : undefined,
+    normalizations: normalized.stats,
     modelFree: true,
     structuralErrors: errs,
     selfChecked: format === 'epub',
@@ -395,15 +626,23 @@ function inspectBrailleExportNode(opts) {
   if (!A || typeof A.braille !== 'function') {
     return { supported: false, reason: 'alt-format-exports-unavailable' };
   }
+  const normalized = normalizeHtmlForAltFormatExport(o.html, {
+    format: 'brf',
+    resolvedImageSrcs: o.resolvedImageSrcs,
+    normalizeRichContent: o.normalizeRichContent,
+    normalizeTypography: o.normalizeTypography,
+    _window: loaded.runtime.dom && loaded.runtime.dom.window,
+  });
   const summary = typeof A.brailleOmissionSummary === 'function'
-    ? A.brailleOmissionSummary(o.html, o.builderOptions || undefined)
-    : A.braille(o.html, o.builderOptions || undefined).omissionSummary;
+    ? A.brailleOmissionSummary(normalized.html, o.builderOptions || undefined)
+    : A.braille(normalized.html, o.builderOptions || undefined).omissionSummary;
   return {
     supported: true,
     executionEngine: 'node-fast',
     exportModule: loaded.runtime.exportModule,
     reactFree: loaded.runtime.reactFree,
     reviewRequired: Boolean(summary && summary.hasOmissions),
+    normalizations: normalized.stats,
     omissionSummary: summary || null,
   };
 }
@@ -661,5 +900,7 @@ module.exports = {
   assembleReadAlongHtmlNode,
   assembleReadAlongEpubFilesNode,
   isNodeExporterAvailable,
+  normalizeTypographyForBrf,
+  normalizeHtmlForAltFormatExport,
   resetNodeExporterCache,
 };

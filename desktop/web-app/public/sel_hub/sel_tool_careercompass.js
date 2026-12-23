@@ -176,6 +176,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
     color: 'indigo',
     category: 'self-direction',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _carT = (ctx && ctx.theme) || {};
       var _carHC = !!_carT.isContrast, _carL = !_carHC && !_carT.isDark;
@@ -253,7 +254,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Career Compass sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.careercompass.a11y_career_compass_sections', "Career Compass sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -390,10 +391,10 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
           h('div', { style: { marginBottom: 14 } },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' } },
               h('span', { style: { fontSize: 12, color: _carFg('#94a3b8') } }, ratedCount + ' of ' + ITEMS.length + ' rated'),
-              ratedCount > 0 ? h('button', { type: 'button', onClick: clearAll, 'aria-label': 'Clear all ratings',
+              ratedCount > 0 ? h('button', { type: 'button', onClick: clearAll, 'aria-label': __alloT('sel.careercompass.a11y_clear_all_ratings', "Clear all ratings"),
                 style: { marginLeft: 'auto', minHeight: 44, background: 'transparent', border: '1px solid #475569', color: _carFg('#94a3b8'), borderRadius: 6, padding: '8px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, 'Clear all') : null
             ),
-            h('div', { style: { height: 6, borderRadius: 3, background: _carBg('#1e293b'), overflow: 'hidden' }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': ratedCount + ' of ' + ITEMS.length + ' items rated (' + pct + '%)', 'aria-label': 'Self-check progress' },
+            h('div', { style: { height: 6, borderRadius: 3, background: _carBg('#1e293b'), overflow: 'hidden' }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': ratedCount + ' of ' + ITEMS.length + ' items rated (' + pct + '%)', 'aria-label': __alloT('sel.careercompass.a11y_self_check_progress', "Self-check progress") },
               h('div', { style: { height: '100%', width: pct + '%', background: 'linear-gradient(90deg, #4f46e5, #818cf8)', transition: _carReduceMotion ? 'none' : 'width 240ms ease' } })
             )
           ),
@@ -426,11 +427,11 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
                 return h('div', { key: item.id, style: { padding: 8, borderRadius: 6, background: _carBg('#1e293b'), marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
                   h('div', { style: { flex: 1, minWidth: 200, fontSize: 13, color: _carFg('#e2e8f0'), lineHeight: 1.5 } }, item.text),
                   h('div', { style: { display: 'flex', gap: 6 }, role: 'radiogroup', 'aria-label': 'Rate: ' + item.text },
-                    h('button', { type: 'button', id: 'cc-rate-' + item.id + '--1', onClick: function() { setRating(item.id, -1); }, onKeyDown: function(ev) { onRadioKeyDown(0, ev); }, role: 'radio', 'aria-checked': current === -1, tabIndex: (current === -1 || current === undefined || current === null) ? 0 : -1, 'aria-label': 'Don\'t like',
+                    h('button', { type: 'button', id: 'cc-rate-' + item.id + '--1', onClick: function() { setRating(item.id, -1); }, onKeyDown: function(ev) { onRadioKeyDown(0, ev); }, role: 'radio', 'aria-checked': current === -1, tabIndex: (current === -1 || current === undefined || current === null) ? 0 : -1, 'aria-label': __alloT('sel.careercompass.a11y_don_t_like', "Don't like"),
                       style: { minWidth: 44, minHeight: 44, padding: '8px 12px', borderRadius: 6, border: (_carHC ? '2px' : '1px') + ' solid ' + (current === -1 ? (_carHC ? '#ffff00' : '#dc2626') : _carBd('#475569')), background: current === -1 ? (_carHC ? '#ffff00' : '#dc2626') : 'transparent', color: current === -1 ? (_carHC ? '#000000' : '#ffffff') : _carInk('#ef4444'), cursor: 'pointer', fontSize: 13, fontWeight: 700 } }, '✕'),
-                    h('button', { type: 'button', id: 'cc-rate-' + item.id + '-0', onClick: function() { setRating(item.id, 0); }, onKeyDown: function(ev) { onRadioKeyDown(1, ev); }, role: 'radio', 'aria-checked': current === 0, tabIndex: current === 0 ? 0 : -1, 'aria-label': 'Not sure',
+                    h('button', { type: 'button', id: 'cc-rate-' + item.id + '-0', onClick: function() { setRating(item.id, 0); }, onKeyDown: function(ev) { onRadioKeyDown(1, ev); }, role: 'radio', 'aria-checked': current === 0, tabIndex: current === 0 ? 0 : -1, 'aria-label': __alloT('sel.careercompass.a11y_not_sure', "Not sure"),
                       style: { minWidth: 44, minHeight: 44, padding: '8px 12px', borderRadius: 6, border: (_carHC ? '2px' : '1px') + ' solid ' + (current === 0 ? (_carHC ? '#ffff00' : '#94a3b8') : _carBd('#475569')), background: current === 0 ? (_carHC ? '#ffff00' : '#475569') : 'transparent', color: current === 0 ? (_carHC ? '#000000' : '#ffffff') : _carFg('#cbd5e1'), cursor: 'pointer', fontSize: 13, fontWeight: 700 } }, '?'),
-                    h('button', { type: 'button', id: 'cc-rate-' + item.id + '-1', onClick: function() { setRating(item.id, 1); }, onKeyDown: function(ev) { onRadioKeyDown(2, ev); }, role: 'radio', 'aria-checked': current === 1, tabIndex: current === 1 ? 0 : -1, 'aria-label': 'Like',
+                    h('button', { type: 'button', id: 'cc-rate-' + item.id + '-1', onClick: function() { setRating(item.id, 1); }, onKeyDown: function(ev) { onRadioKeyDown(2, ev); }, role: 'radio', 'aria-checked': current === 1, tabIndex: current === 1 ? 0 : -1, 'aria-label': __alloT('sel.careercompass.a11y_like', "Like"),
                       style: { minWidth: 44, minHeight: 44, padding: '8px 12px', borderRadius: 6, border: (_carHC ? '2px' : '1px') + ' solid ' + (current === 1 ? (_carHC ? '#ffff00' : '#15803d') : _carBd('#475569')), background: current === 1 ? (_carHC ? '#ffff00' : '#15803d') : 'transparent', color: current === 1 ? (_carHC ? '#000000' : '#ffffff') : _carInk('#22c55e'), cursor: 'pointer', fontSize: 13, fontWeight: 700 } }, '✓')
                   )
                 );
@@ -440,7 +441,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
 
           // See results button when complete
           complete ? h('div', { style: { display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('results'); }, 'aria-label': 'See my Holland code',
+            h('button', { type: 'button', onClick: function() { goto('results'); }, 'aria-label': __alloT('sel.careercompass.a11y_see_my_holland_code', "See my Holland code"),
               style: { minHeight: 44, padding: '12px 24px', borderRadius: 10, border: _carHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _carHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _carHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 14 } },
               '⭐ See my Holland code')
           ) : null,
@@ -523,12 +524,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('careers'); }, 'aria-label': 'Browse careers',
+            h('button', { type: 'button', onClick: function() { goto('careers'); }, 'aria-label': __alloT('sel.careercompass.a11y_browse_careers', "Browse careers"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: _carHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _carHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _carHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 14 } },
               '💼 Browse careers'),
-            h('button', { type: 'button', onClick: function() { goto('nextsteps'); }, 'aria-label': 'Next steps',
+            h('button', { type: 'button', onClick: function() { goto('nextsteps'); }, 'aria-label': __alloT('sel.careercompass.a11y_next_steps', "Next steps"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: '1px solid ' + _carBd('#475569'), background: _carBg('#1e293b'), color: _carFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🚶 Next steps'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.careercompass.a11y_print', "Print"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: '1px solid ' + _carBd('#475569'), background: _carBg('#1e293b'), color: _carFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -703,7 +704,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { minHeight: 44, padding: '10px 18px', borderRadius: 8, border: _carHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _carHC ? '#000000' : 'linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)', color: _carHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.careercompass.a11y_back', "Back"),
               style: { minHeight: 44, padding: '10px 18px', borderRadius: 8, border: '1px solid ' + _carBd('#475569'), background: _carBg('#1e293b'), color: _carFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -866,7 +867,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careerCompass'))
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Career Compass' },
+      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.careercompass.a11y_career_compass', "Career Compass") },
         header(),
         navTabs(),
         h('div', { role: 'tabpanel', id: 'cc-panel-' + view, 'aria-labelledby': 'cc-tab-' + view }, body)

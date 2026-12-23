@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
-const begin = SRC.indexOf('        pageCount: _imageInputMime ? 1 :', SRC.indexOf('      const triangulated = {'));
-const end = SRC.indexOf('\n        // hasSearchableText is a mechanical fact', begin);
-if (begin < 0 || end < begin) throw new Error('Missing audit page-count expression');
+const begin = indexOfOrThrow(SRC, '        pageCount: _imageInputMime ? 1 :', { from: indexOfOrThrow(SRC, '      const triangulated = {', { file: 'doc_pipeline_source.jsx' }), file: 'doc_pipeline_source.jsx' });
+const end = indexOfOrThrow(SRC, '\n        // hasSearchableText is a mechanical fact', { from: begin, file: 'doc_pipeline_source.jsx' });
 const expression = SRC.slice(begin, end).replace(/^\s*pageCount:\s*/, '').replace(/,\s*$/, '');
 const pageCount = ({ image = null, structTree, audits }) =>
   new Function('_imageInputMime', '_structTree', 'parsedAudits', 'return (' + expression + ');')(image, structTree, audits);
@@ -29,7 +29,7 @@ describe('audit page count', () => {
   });
   it('keeps a page range that is shorter than the PDF', () => {
     // The normalisation that dropped the range compares it with this count.
-    const normalise = SRC.slice(SRC.indexOf('    if (_pageRange && _pageRange[0] === 1 && _pageRange[1] === fullPageCount'), SRC.indexOf('    // Use the selected range'));
+    const normalise = sliceBetween(SRC, '    if (_pageRange && _pageRange[0] === 1 && _pageRange[1] === fullPageCount', '    // Use the selected range', { file: 'doc_pipeline_source.jsx' });
     expect(normalise).toContain('_pageRange = null;');
     const run = (range, full) => new Function('_pageRange', 'fullPageCount', 'warnLog', normalise + '\nreturn _pageRange;')(range, full, () => {});
     const full = pageCount({ structTree: { hasTags: true, pageCount: 32 }, audits: [{ pageCount: 6 }] });

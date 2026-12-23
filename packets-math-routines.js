@@ -674,10 +674,15 @@
     var a = doc.createElement('a');
     a.href = view.URL.createObjectURL(new view.Blob([body], { type: type + ';charset=utf-8' }));
     a.download = file;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    view.setTimeout(function () { view.URL.revokeObjectURL(a.href); }, 10000);
+    var ok = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      view.setTimeout(function () { try { view.URL.revokeObjectURL(a.href); } catch (_) {} }, ok ? 10000 : 0);
+    }
   }
 
   function makeCsv(lesson, summary, code, answers, student, prior, sessionSuffix, omitHeader) {

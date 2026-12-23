@@ -6,6 +6,7 @@
 // and W2-C7 (Unicode _alloAlignVisionOntoOcrWords).
 
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -191,7 +192,7 @@ describe('W2-C2 & W2-C3: AcroForm /TU parity, indirect /AcroForm, and createType
       'window', 'document', 'DOMParser', '_alloDetectScript', '_loadCdnScript', '_withTimeout',
       '_ALLO_CJK_URL', '_ALLO_NOTO_URL', '_ALLO_SCRIPT_FONT', '_ALLO_CJK_BOLD_URL', '_ALLO_NOTO_BOLD_URL',
       '_REMEDIATION_IMAGE_MAX_BYTES', 'warnLog', 'createTaggedPdf',
-      DP_SRC.slice(DP_SRC.indexOf('var _alloOrderedLabel = function'), DP_SRC.indexOf('\n};\n', DP_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      sliceBetween(DP_SRC, 'var _alloOrderedLabel = function', '\n};\n', { file: 'doc_pipeline_source.jsx' }) + '\n};\n' // list-label helper (2026-12-09)
       + fnSrc + '\nreturn createTypesetTaggedPdf;'
     )(
       { PDFLib }, globalThis.document, globalThis.DOMParser,

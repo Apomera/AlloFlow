@@ -109,9 +109,12 @@
     var a = doc.createElement('a');
     a.href = url;
     a.download = filename;
-    doc.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
+    try {
+      doc.body.appendChild(a);
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }
   }
 
   function playLitEndChime() {

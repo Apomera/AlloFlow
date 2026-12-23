@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regula Sprijinului între colegi: dacă cineva dintr-o scenă nu este în siguranță (este rănit, se rănește singur sau este amenințat), fiecare parcurs trebuie să ducă la a spune unui adult de încredere, iar niciun final nu poate păstra asta secret. Aplicația nu poate verifica acest lucru în locul dumneavoastră, așa că vă rugăm să verificați personal înainte de a salva.",
         "check_adult": "Dacă cineva din această scenă nu este în siguranță, fiecare parcurs duce la a spune unui adult de încredere."
-      }
+      },
+      "a11y_offline_oars_coach": "Ghid OARS offline între colegi",
+      "a11y_placeholder_oars_draft": "Exemplu: „Se pare că săptămâna aceasta a fost foarte grea. Ce ți-a fost cel mai dificil?”",
+      "a11y_rapport_bench": "Banc de lucru pentru ascultare OARS și dinamica relaționării",
+      "a11y_choose_rapport_scenario": "Alege un scenariu de relaționare",
+      "a11y_forecast_rapport": "Anticipează care răspuns construiește cea mai bună relație",
+      "a11y_warmth_pacing_level": "Nivelul de căldură și ritm al ascultării",
+      "a11y_handoff_bench": "Banc de decizie: Secret în siguranță vs. Direcționare către un adult de încredere",
+      "a11y_choose_boundary_scenario": "Alege un scenariu de limite",
+      "a11y_chat_response": "Răspunsul tău folosind abilitățile OARS",
+      "a11y_placeholder_chat_oars": "Ce ai spune? Folosește-ți abilitățile OARS...",
+      "a11y_voice_input": "Introducere vocală",
+      "a11y_send_oars_response": "Trimite răspunsul OARS",
+      "aria_forecast_boundary": "Anticipează decizia privind limitele",
+      "aria_warm_bridge_step": "Nivelul etapei de tranziție caldă și conectare",
+      "aria_choose_response": "Alege răspunsul tău",
+      "aria_response_choice": "Răspuns {letter}: {text}",
+      "aria_exercise_progress": "Exercițiul {n} din {total}. {score} din {attempts} corecte.",
+      "aria_choose_open_question": "Alege întrebarea deschisă",
+      "aria_choose_reflection": "Alege reflecția",
+      "aria_oars_feedback": "Feedback pentru conversația OARS"
     },
     "teacherScenes": {
       "station_hint": "Pentru a le oferi elevilor propriile scene care funcționează fără IA, porniți o stație SEL care include acest instrument, apoi deschideți-o aici.",
@@ -2298,7 +2318,16 @@
         "your_friend_has_hurt_themselves_even": "Prietenul tău și-a făcut rău, chiar și ușor",
         "your_friend_mentioned_wanting_to_die": "Prietenul tău a menționat că vrea să moară, să își facă rău sau să își pună capăt vieții — chiar și în treacăt",
         "your_job_ended_when_you_connected": "Rolul tău s-a încheiat când l-ai conectat pe prietenul tău la un adult. De aici, rolul tău revine la a fi prieten — și aceasta este măsura potrivită. Tratamentul, planificarea siguranței, urmărirea continuă sunt sarcinile profesioniștilor instruiți. Rolul tău este prezența, prietenia și faptul că nu dispari.",
-        "your_pattern": "📊 Tiparul tău"
+        "your_pattern": "📊 Tiparul tău",
+        "safety_plan_text_title": "Planul meu de siguranță (Stanley-Brown)",
+        "safety_plan_downloaded": "Copia text a planului de siguranță a fost descărcată.",
+        "safety_plan_download_failed": "Descărcarea planului de siguranță a eșuat. Copiază textul sau încearcă din nou.",
+        "print_downloaded_fallback": "Fereastră pop-up blocată — s-a descărcat în schimb planul de siguranță imprimabil HTML.",
+        "shared_device_tab_only_notice": "Confidențialitate pe dispozitive partajate: modul individual păstrează planul de siguranță și strategiile de adaptare doar în această filă de browser și le șterge la închiderea filei. Descarcă o copie text mai jos dacă dorești să o păstrezi.",
+        "download_text_copy": "Descarcă copia text",
+        "crisis_hotlines_aria": "Linii telefonice de urgență pentru situații de criză",
+        "intensity_aria": "Intensitatea semnalului de avertizare, de la 1 la 10",
+        "remove_entry": "Elimină"
       },
       "breath_modes": {
         "box": {
@@ -2791,7 +2820,8 @@
         "inhale": "Inspiră",
         "movement": "Mișcare",
         "sensory": "Senzorial"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Citește cu voce tare și copiază rezumatul asistenței"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — trimite HOME prin SMS la 741741",
@@ -31663,7 +31693,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Explorează",
+      "operation": "Operație",
+      "difficulty": "dificultate",
+      "volume": "volum",
+      "surface_area": "Surface arie",
+      "enter_volume": "Introdu volum...",
+      "back_to_tools": "Înapoi la instrumente"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31708,7 +31745,6 @@
       "rocks_minerals": "Roci și minerale",
       "interactive_rock_cycle_mineral_properties": "Ciclul interactiv al rocilor, proprietățile mineralelor & geologie",
       "water_cycle": "Circ. apei",
-      "rock_cycle": "Circ. rocilor",
       "decomposer": "Descomp.",
       "break_materials_into_elements": "Break materials into elements",
       "human_anatomy": "Anatomia umană",

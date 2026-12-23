@@ -615,7 +615,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             h('span', { 'data-cell-compare-property-status': row.status }, h('span', { 'aria-hidden': true }, row.status === 'shared' ? '=' : row.status === 'different' ? '\u2260' : '?'), row.status === 'shared' ? 'Matching description' : row.status === 'different' ? 'Different descriptions' : 'Incomplete information')),
           h('div', { 'data-cell-compare-values': true }, [{ name: model.a.name, value: row.a }, { name: model.b.name, value: row.b }].map(function(cell, i) {
             return h('div', { key: i, 'data-cell-compare-value': i === 0 ? 'a' : 'b' }, h('p', { 'data-cell-compare-value-name': true }, sideMarker(i === 0 ? 'a' : 'b'), cell.name), h('p', { 'data-cell-compare-value-text': true }, cell.value), vocabulary(cell.value));
-          })), h('div', { 'data-cell-compare-row-actions': true }, h('button', { type: 'button', className: button, 'aria-label': 'Keep ' + row.label + ' as evidence', 'aria-pressed': model.draft.evidenceKeys.indexOf(row.key) >= 0, onClick: function() { toggleEvidence(row); } }, model.draft.evidenceKeys.indexOf(row.key) >= 0 ? '\u2713 Kept as evidence' : '+ Keep as evidence')));
+          })), h('div', { 'data-cell-compare-row-actions': true }, h('button', { type: 'button', className: button, 'aria-label': __alloT('stem.cell.a11y_keep_evidence_aria', 'Keep {label} as evidence').replace('{label}', function () { return row.label; }), 'aria-pressed': model.draft.evidenceKeys.indexOf(row.key) >= 0, onClick: function() { toggleEvidence(row); } }, model.draft.evidenceKeys.indexOf(row.key) >= 0 ? '\u2713 Kept as evidence' : '+ Keep as evidence')));
       })) : h('div', { 'data-cell-compare-empty': true, className: 'rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm' }, h('p', null, 'No properties match this filter. Choose All properties to see the complete comparison.'), h('button', { type: 'button', className: button + ' mt-3', onClick: function(e) { var lab = e.currentTarget.closest('[data-cell-comparison-lab]'); patch({ _cmpFilter: 'all' }); var all = lab && lab.querySelector('[data-cell-compare-filter=all]'); if (all) all.focus(); } }, 'Show all properties')),
       h('section', { className: 'rounded-xl border border-cyan-300 bg-cyan-50 p-4 space-y-3', 'aria-labelledby': 'cell-comparison-explanation' },
         h('h4', { id: 'cell-comparison-explanation', className: 'font-black text-cyan-950' }, 'Build an evidence-based explanation'),
@@ -628,7 +628,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               h('h6', { className: 'font-bold text-slate-800' }, row.label),
               h('p', null, h('strong', null, model.a.name + ': '), row.a),
               h('p', null, h('strong', null, model.b.name + ': '), row.b),
-              h('button', { type: 'button', className: button, 'aria-label': 'Remove ' + row.label + ' from kept evidence', onClick: function(e) { focusEvidence(e); toggleEvidence(row); } }, 'Remove'));
+              h('button', { type: 'button', className: button, 'aria-label': __alloT('stem.cell.a11y_remove_evidence_aria', 'Remove {label} from kept evidence').replace('{label}', function () { return row.label; }), onClick: function(e) { focusEvidence(e); toggleEvidence(row); } }, 'Remove'));
           })) : null),
         [{ key: 'claim', label: 'Claim', prompt: 'What important similarity or difference do you notice?' }, { key: 'evidence', label: 'Evidence', prompt: 'Name both organisms and cite a property from the comparison.' }, { key: 'reasoning', label: 'Reasoning', prompt: 'How does the evidence support your claim? What can these descriptions not tell you?' }].map(function(field) {
           return h('div', { key: field.key },
@@ -6379,7 +6379,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             dive.zoom(h, step),
             h('figcaption', { className: 'px-1.5 pb-1 pt-1.5 text-[0.6875rem] leading-relaxed text-slate-300' }, dive.zoomCaption)
           ),
-          h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': dive.title + ' animation steps' },
+          h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.cell.a11y_animation_steps', '{title} animation steps').replace('{title}', dive.title) },
             h('div', { className: 'inline-flex flex-wrap items-center gap-1.5' },
             h('button', { type: 'button', className: btn + ' border-slate-300 bg-white text-slate-800 hover:bg-slate-100', style: ringStyle, disabled: step <= 0, onClick: function() { act.step(dive.id, step - 1); }, 'aria-label': __alloT("stem.cell.a11y_previous_step", "Previous step"), 'data-cell-proc-prev': dive.id }, h('span', { 'aria-hidden': 'true' }, '◀'), 'Back'),
             h('button', { type: 'button', className: btn + (st.paused ? ' border-slate-800 bg-slate-800 text-white' : ' border-slate-300 bg-white text-slate-800 hover:bg-slate-100'), style: ringStyle, disabled: reduced, 'aria-pressed': st.paused ? 'true' : 'false', onClick: function() { act.pause(dive.id); }, 'data-cell-proc-pause': dive.id }, h('span', { 'aria-hidden': 'true' }, st.paused ? '▶' : '❚❚'), reduced ? 'Motion off' : 'Pause'),
@@ -6387,7 +6387,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             h('div', { className: 'inline-flex flex-wrap items-center gap-1.5' },
             dive.steps.map(function(s, i) {
               var on = i === step;
-              return h('button', { key: 'st' + i, type: 'button', className: btn + ' min-w-[32px] px-2', style: on ? { background: dive.color, borderColor: dive.color, color: '#ffffff', '--tw-ring-color': dive.color } : { background: '#ffffff', borderColor: '#cbd5e1', color: dive.ink, '--tw-ring-color': dive.color }, 'aria-pressed': on ? 'true' : 'false', 'aria-label': i === 0 ? 'Whole process' : 'Step ' + i + ': ' + s[0], onClick: function() { act.step(dive.id, i); }, 'data-cell-proc-step-chip': i }, i === 0 ? 'All' : String(i));
+              return h('button', { key: 'st' + i, type: 'button', className: btn + ' min-w-[32px] px-2', style: on ? { background: dive.color, borderColor: dive.color, color: '#ffffff', '--tw-ring-color': dive.color } : { background: '#ffffff', borderColor: '#cbd5e1', color: dive.ink, '--tw-ring-color': dive.color }, 'aria-pressed': on ? 'true' : 'false', 'aria-label': i === 0 ? __alloT('stem.cell.a11y_whole_process', 'Whole process') : __alloT('stem.cell.a11y_proc_step_aria', 'Step {step}: {label}').replace('{step}', i).replace('{label}', function () { return s[0]; }), onClick: function() { act.step(dive.id, i); }, 'data-cell-proc-step-chip': i }, i === 0 ? 'All' : String(i));
             }))
           ),
           h('p', { className: 'mt-2 rounded-lg border-l-4 px-3 py-2 text-[0.8125rem] leading-relaxed text-slate-800', style: { borderColor: dive.color, background: dive.soft }, 'aria-live': 'polite', 'data-cell-proc-caption': dive.id },
@@ -7799,7 +7799,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var techs = knowArr(e.techniques).map(function (key) { return knowByKey(T.techniques, key); }).filter(Boolean);
     var t = knowEventThemes(e)[0];
     var fallbackArt = { microscopy: 'em', celltheory: 'cells', germs: 'microbes', molecular: 'helix', tools: 'genome' };
-    return h('div', { 'data-ck-detail': true, id: 'ck-ev-' + e.id, role: 'region', 'aria-label': e.title + ': details' },
+    return h('div', { 'data-ck-detail': true, id: 'ck-ev-' + e.id, role: 'region', 'aria-label': __alloT('stem.cell.a11y_title_details', '{title}: details').replace('{title}', e.title) },
       h('figure', { 'data-ck-art': true }, knowVignette(h, e.art || fallbackArt[t] || 'cells')),
       h('div', null,
         h('p', { 'data-ck-label': true }, 'Why it mattered'),
@@ -8114,7 +8114,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       h('p', { 'data-ck-calc': true, 'data-cell-know-res-limit': dNm },
         h('code', null, 'd = ' + wave.nm + ' nm ÷ (2 × ' + obj.na.toFixed(2) + ')'), h('span', null, '≈'), h('b', null, knowFormatLength(dNm)),
         h('span', null, '· total magnification ' + obj.mag + '× lens × 10× eyepiece = ' + mag + '×')),
-      h('div', { 'data-ck-ruler': true, role: 'img', 'aria-label': 'Size ruler from 0.2 millimetres down to half a nanometre. The light limit is at ' + knowFormatLength(dNm) + '; everything smaller blurs together.' },
+      h('div', { 'data-ck-ruler': true, role: 'img', 'aria-label': __alloT('stem.cell.a11y_size_ruler_aria', 'Size ruler from 0.2 millimetres down to half a nanometre. The light limit is at {limit}; everything smaller blurs together.').replace('{limit}', function () { return knowFormatLength(dNm); }) },
         h('span', { 'data-ck-ruler-line': true }),
         h('span', { 'data-ck-ruler-blur': true, style: { left: knowPct(R(dNm)) } }),
         h('span', { 'data-ck-ruler-lim': true, style: { left: knowPct(R(dNm)) } }, 'limit ≈ ' + knowFormatLength(dNm)),
@@ -8338,7 +8338,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         return h('span', { key: i, style: { left: knowPct(F(r.v)), bottom: i % 2 ? 17 : 0 } }, r.label);
       })),
       h('div', { 'data-ck-limits-axis': true, 'aria-hidden': 'true' }, L.ticks.map(function (t, i) { return h('span', { key: t, 'data-minor': i % 2 ? 'true' : undefined, style: { left: knowPct(F(t)) } }, fmt(t)); })),
-      h('ul', { 'data-ck-limits-rows': true, 'aria-label': L.label + ' limits of life' }, L.rows.map(function (r) {
+      h('ul', { 'data-ck-limits-rows': true, 'aria-label': __alloT('stem.cell.a11y_limits_of_life', '{label} limits of life').replace('{label}', L.label) }, L.rows.map(function (r) {
         var hl = selId === r.id;
         var eco = r.habitat ? knowByKey(T.ecology, r.habitat) : null;
         return h('li', { key: r.id, 'data-ck-limit': true, 'data-cell-know-limit': r.id, tabIndex: hl ? -1 : undefined, style: hl ? { background: '#ecfbf4', boxShadow: 'inset 3px 0 0 #065f46' } : undefined },
@@ -9678,6 +9678,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   }
   function renderCellRefFilter(h, db, d, api) {
     api = api || {};
+    var __alloT = typeof api.t === 'function' ? api.t : function(k, fb) { return fb != null ? fb : k; };
     var st = cellRefFilterState(db, d, !!api.allowClinical), patch = typeof api.patch === 'function' ? api.patch : function() {};
     function chipRow(label, options, current, key) {
       return h('div', null, h('div', { 'data-cell-ref-facet-label': true, id: 'cell-ref-facet-' + key }, label),
@@ -9710,7 +9711,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               info ? h('p', null, info.blurb) : null)),
           h('ul', { 'data-cell-ref-group-list': true }, g.items.map(function(o) {
             var p = cellRefParseSize(o.size);
-            return h('li', { key: o.id }, h('button', { type: 'button', 'data-cell-ref-tile': true, style: { width: '100%' }, 'aria-label': 'Open ' + o.name + ' in the encyclopedia', onClick: function() { if (typeof api.open === 'function') api.open(o); } },
+            return h('li', { key: o.id }, h('button', { type: 'button', 'data-cell-ref-tile': true, style: { width: '100%' }, 'aria-label': __alloT('stem.cell.a11y_open_encyclopedia_aria', 'Open {name} in the encyclopedia').replace('{name}', function () { return o.name; }), onClick: function() { if (typeof api.open === 'function') api.open(o); } },
               renderCellRefPortrait(h, o.morph, { uid: 'flt-t-' + o.id, size: 72, decorative: true }), h('span', null, o.name), h('span', { 'data-cell-ref-tile-size': true }, p ? '≈ ' + cellRefFormatUm(p.mid) : 'size varies')));
           })));
       })) : h('div', { 'data-cell-ref-empty': true, role: 'status' }, h('p', { style: { margin: 0 } }, 'No organisms match both filters.'),
@@ -10010,7 +10011,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var dg = Object.prototype.hasOwnProperty.call(CELL_REF_DIAGRAMS, key) ? CELL_REF_DIAGRAMS[key] : null;
     if (!dg) return null;
     return h('figure', { 'data-cell-ref-diagram': key },
-      h('svg', { viewBox: '0 0 240 132', width: '100%', role: 'img', 'aria-label': dg.title + ' diagram. ' + dg.caption, style: { display: 'block', height: 'auto' }, fontFamily: 'inherit' },
+      h('svg', { viewBox: '0 0 240 132', width: '100%', role: 'img', 'aria-label': __alloT('stem.cell.a11y_diagram_caption', '{title} diagram. {caption}').replace('{title}', dg.title).replace('{caption}', dg.caption), style: { display: 'block', height: 'auto' }, fontFamily: 'inherit' },
         dg.defs ? h('defs', null, dg.defs(h)) : null,
         h('rect', { x: 0.5, y: 0.5, width: 239, height: 131, rx: 10, fill: '#ffffff', stroke: '#e2e8f0' }), dg.draw(h)),
       h('figcaption', null, dg.caption + ' Schematic, not to scale.'));
@@ -10087,7 +10088,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             h('button', { type: 'button', 'aria-pressed': st.view === 'az' ? 'true' : 'false', onClick: function() { patch({ _glossView: 'az' }); } }, 'A–Z')),
           h('p', { role: 'status', 'data-cell-ref-gloss-status': true }, st.shown.length ? 'Showing ' + st.shown.length + ' of ' + st.list.length + ' terms' + (st.topic !== 'all' ? ' in ' + topicLabel : '') + (st.search.trim() ? ' matching "' + st.search.trim() + '"' : '') + '.' : 'No terms match. Try another word or topic.')),
         st.view === 'az' && st.shown.length ? h('nav', { 'aria-label': __alloT("stem.cell.a11y_jump_to_letter", "Jump to letter"), 'data-cell-ref-az': true }, az.map(function(L) {
-          return letters[L] ? h('button', { type: 'button', key: L, 'aria-label': 'Jump to terms starting with ' + L, onClick: function(e) {
+          return letters[L] ? h('button', { type: 'button', key: L, 'aria-label': __alloT('stem.cell.a11y_jump_terms_letter', 'Jump to terms starting with {letter}').replace('{letter}', L), onClick: function(e) {
             var root = e.currentTarget.closest('[data-cell-ref]'), el = root && root.querySelector('#cell-gloss-letter-' + L);
             if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: 'auto' }); }
           } }, L) : h('span', { key: L, 'aria-hidden': true }, L);
@@ -12214,7 +12215,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           var arr = stemCellArrangeChoices(it, k, band), ans = st.answers[it.id], has = ans != null;
           return h('li', { key: it.id, className: 'sc-card', 'data-sc-check': it.id },
             h('p', { className: 'sc-check-q' }, (k + 1) + '. ' + T(it.stem)),
-            h('div', { className: 'sc-check-choices', role: 'group', 'aria-label': 'Answer choices for question ' + (k + 1) }, arr.choices.map(function (c, ci) {
+            h('div', { className: 'sc-check-choices', role: 'group', 'aria-label': __alloT('stem.cell.a11y_answer_choices_q', 'Answer choices for question {n}').replace('{n}', k + 1) }, arr.choices.map(function (c, ci) {
               var cls = has ? (c.authored === 0 ? ' is-right' : ans === c.authored ? ' is-wrong' : '') : '';
               return h('button', { key: c.authored, type: 'button', className: 'sc-check-choice' + cls, 'aria-pressed': has && ans === c.authored ? 'true' : 'false', 'data-sc-check-choice': String(c.authored), onClick: function () { answerCheck(it, c.authored); } },
                 h('span', { className: 'sc-check-letter', 'aria-hidden': 'true' }, SC_LETTERS[ci]), h('span', null, c.text),
@@ -35727,7 +35728,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 ];
                 return React.createElement("div", { className: "cell-hero-banner" },
                   React.createElement("div", { className: "cell-hero-row" },
-                    React.createElement("button", { type: "button", onClick: function () { setStemLabTool(null); }, className: "transition-colors p-2 rounded-lg active:scale-[0.97] bg-white/10 hover:bg-white/20 border border-white/25", 'aria-label': __alloT('stem.cell.a11y_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { setStemLabTool(null); }, className: "transition-colors p-2 rounded-lg active:scale-[0.97] bg-white/10 hover:bg-white/20 border border-white/25", 'aria-label': __alloT('stem.cell.a11y_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" }))) : null),
                     React.createElement("div", { className: "cell-hero-emblem", "aria-hidden": "true" },
                       React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, "aria-hidden": "true" },
                         React.createElement("ellipse", { cx: 20, cy: 20, rx: 17, ry: 14.5, fill: "rgba(45,212,191,0.18)", stroke: "#5eead4", strokeWidth: 1.8 }),
@@ -36220,7 +36221,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                   }, h('span', { 'aria-hidden': 'true' }, '⛶')),
                   h('div', { 'data-cell-diagram-heading': true, style: { paddingRight: 60 } }, h('strong', null, ctype === 'bacterium' ? 'Bacterial cell' : ctype === 'plant' ? 'Plant cell' : 'Animal cell'), h('span', null, ctype === 'bacterium' ? 'PROKARYOTE' : 'EUKARYOTE')),
                   h('canvas', { key: 'cell-interior-canvas', "data-cell-interior-canvas": true, width: 760, height: 440, role: 'img',
-                    'aria-label': 'Cross-section of a living ' + ctype + ' cell. ' + (showLabels ? 'All study labels are visible. ' : '') + (depthMode ? ('Optical section at ' + Math.round(depthLevel) + '% depth. ') : '') + (selOrg ? ('Selected: ' + selOrg.name + '. ' + selOrg.fn) : 'Tap an organelle, or use the buttons below, to learn what each one does.'),
+                    'aria-label': __alloT('stem.cell.a11y_xsec_cell_aria', 'Cross-section of a living {type} cell. {labels}{depth}{selected}').replace('{type}', function () { return ctype; }).replace('{labels}', showLabels ? __alloT('stem.cell.a11y_xsec_labels_visible', 'All study labels are visible. ') : '').replace('{depth}', depthMode ? __alloT('stem.cell.a11y_xsec_optical_depth', 'Optical section at {depth}% depth. ').replace('{depth}', Math.round(depthLevel)) : '').replace('{selected}', selOrg ? __alloT('stem.cell.a11y_xsec_selected', 'Selected: {name}. {fn}').replace('{name}', function () { return selOrg.name; }).replace('{fn}', function () { return selOrg.fn; }) : __alloT('stem.cell.a11y_xsec_tap_prompt', 'Tap an organelle, or use the buttons below, to learn what each one does.')),
                     tabIndex: 0, 'aria-describedby': 'cell-interior-keyboard-help', 'aria-keyshortcuts': 'ArrowRight ArrowLeft ArrowUp ArrowDown Home End Enter Space',
                     onKeyDown: function (e) {
                       if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -36349,7 +36350,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                     h('span', { className: 'inline-block w-3 h-3 rounded-full', 'aria-hidden': 'true', style: { background: selOrg.color } }),
                     h('span', { className: 'text-base font-black text-slate-800' }, selOrg.name)),
                   h('figure', { 'data-cell-structure-detail': sel, style: { margin: '0 0 16px', background: '#061c23', border: '1px solid #31505a', borderRadius: '12px', overflow: 'hidden' } },
-                    h('canvas', { width: 320, height: 170, role: 'img', 'aria-label': 'Enlarged schematic of ' + selOrg.name + ' in the ' + ctype + ' cell. This still view uses the same illustration as the main diagram.', style: { display: 'block', width: '100%', height: 'auto' }, ref: function(cv) {
+                    h('canvas', { width: 320, height: 170, role: 'img', 'aria-label': __alloT('stem.cell.a11y_enlarged_schematic_aria', 'Enlarged schematic of {name} in the {type} cell. This still view uses the same illustration as the main diagram.').replace('{name}', function () { return selOrg.name; }).replace('{type}', function () { return ctype; }), style: { display: 'block', width: '100%', height: 'auto' }, ref: function(cv) {
                       if (!cv) return;
                       var context = cv.getContext && cv.getContext('2d'); if (!context) return;
                       var ratio = Math.max(1, Math.min(2, Number(window.devicePixelRatio) || 1));
@@ -36406,7 +36407,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       h('p', null, 'Open a guided tour at this structure, then follow the surrounding steps.'),
                       relatedGuides.map(function(item) {
                         var active = guideId === item.id;
-                        return h('button', { key: item.id, type: 'button', onClick: function() { startGuide(item.id, sel); }, 'aria-label': (active ? 'Return to ' : 'Follow ') + item.label + ' at ' + selOrg.name },
+                        return h('button', { key: item.id, type: 'button', onClick: function() { startGuide(item.id, sel); }, 'aria-label': (active ? __alloT('stem.cell.a11y_guide_return_aria', 'Return to {label} at {name}') : __alloT('stem.cell.a11y_guide_follow_aria', 'Follow {label} at {name}')).replace('{label}', function () { return item.label; }).replace('{name}', function () { return selOrg.name; }) },
                           h('span', { 'data-cell-related-title': true }, item.label, h('span', { 'aria-hidden': true }, '→')),
                           h('span', { 'data-cell-related-step': true }, 'Step ' + (item.stepIndex + 1) + ' of ' + item.stepCount + ' · ' + item.title),
                           h('span', { 'data-cell-related-action': true }, active ? 'Return to pathway' : 'Explore from here')
@@ -36790,7 +36791,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
               React.createElement("canvas", {
 
-                "data-cell-sim-canvas": "", "data-cell-view-mode": d.mode || 'observe', "data-cell-illumination": cellPetriIllumEffective, "data-cell-sim-state": activeMissionComplete ? "complete" : activeMissionEvidenceComplete ? "explain" : activePlayPredictionPending ? "predict" : activePlayDef ? "active" : "observe", role: "img", "aria-label": activePlayDef && activePlayTutorial && activeTargetVisual ? (activePlayPredictionPending ? "Prediction checkpoint. Choose what you expect before controlling " + activePlayDef.label + ". " : "Interactive cell biology simulation. Playing as " + activePlayDef.label + ". ") + "Mission: " + activePlayTutorial.objective + " Target key: " + activeTargetVisual.keyline + ". " + activePlayTargetStatusText + " Control models " + activePlayTutorial.movement + "." : "Interactive cell biology simulation. Click or tap organisms, or use the organism buttons below, to inspect behavior and anatomy. Press Escape to dismiss an anatomy explanation.", "aria-describedby": activeCellMode === 'observe' && selDef ? "cell-sim-status cell-anatomy-keyboard-help" : "cell-sim-status",
+                "data-cell-sim-canvas": "", "data-cell-view-mode": d.mode || 'observe', "data-cell-illumination": cellPetriIllumEffective, "data-cell-sim-state": activeMissionComplete ? "complete" : activeMissionEvidenceComplete ? "explain" : activePlayPredictionPending ? "predict" : activePlayDef ? "active" : "observe", role: "img", "aria-label": activePlayDef && activePlayTutorial && activeTargetVisual ? __alloT('stem.cell.a11y_sim_active_aria', '{lead} Mission: {objective} Target key: {keyline}. {status} Control models {movement}.').replace('{lead}', (activePlayPredictionPending ? __alloT('stem.cell.a11y_sim_predict_lead', 'Prediction checkpoint. Choose what you expect before controlling {label}. ') : __alloT('stem.cell.a11y_sim_play_lead', 'Interactive cell biology simulation. Playing as {label}. ')).replace('{label}', function () { return activePlayDef.label; })).replace('{objective}', function () { return activePlayTutorial.objective; }).replace('{keyline}', function () { return activeTargetVisual.keyline; }).replace('{status}', function () { return activePlayTargetStatusText; }).replace('{movement}', function () { return activePlayTutorial.movement; }) : __alloT('stem.cell.a11y_sim_idle_aria', 'Interactive cell biology simulation. Click or tap organisms, or use the organism buttons below, to inspect behavior and anatomy. Press Escape to dismiss an anatomy explanation.'), "aria-describedby": activeCellMode === 'observe' && selDef ? "cell-sim-status cell-anatomy-keyboard-help" : "cell-sim-status",
 
                 tabIndex: 0,
                 "aria-keyshortcuts": activePlayDef && activePlayTutorial && !activePlayTutorial.stationary && !activePlayPredictionPending && !activeMissionEvidenceComplete ? "ArrowUp ArrowDown ArrowLeft ArrowRight W A S D" : !activePlayDef && activeCellMode === 'observe' && selDef ? "ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Escape" : undefined,
@@ -36806,7 +36807,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 style: { width: '100%', height: '100%', cursor: d.playAsOrganism ? (activeMissionEvidenceComplete ? 'default' : 'crosshair') : 'grab', touchAction: 'none', userSelect: 'none' }
 
               }),
-              activePlayDef && activePlayTutorial && activeTargetVisual && React.createElement("div", { "data-cell-target-legend": true, "data-cell-target-visual": activeTargetVisual.key, "data-cell-target-shape": activeTargetVisual.shape, "data-cell-target-state": activePlayTargetLegendState, className: activePlayTargetLegendClass, style: { top: '112px', right: '12px', width: '360px', maxWidth: 'calc(100% - 24px)' }, "aria-label": "Mission target: " + activePlayTutorial.target + ". Target key: " + activeTargetVisual.keyline + ". " + activePlayTargetStatusText },
+              activePlayDef && activePlayTutorial && activeTargetVisual && React.createElement("div", { "data-cell-target-legend": true, "data-cell-target-visual": activeTargetVisual.key, "data-cell-target-shape": activeTargetVisual.shape, "data-cell-target-state": activePlayTargetLegendState, className: activePlayTargetLegendClass, style: { top: '112px', right: '12px', width: '360px', maxWidth: 'calc(100% - 24px)' }, "aria-label": __alloT('stem.cell.a11y_mission_target_aria', 'Mission target: {target}. Target key: {keyline}. {status}').replace('{target}', function () { return activePlayTutorial.target; }).replace('{keyline}', function () { return activeTargetVisual.keyline; }).replace('{status}', function () { return activePlayTargetStatusText; }) },
                 React.createElement("div", { className: "flex items-center gap-2" },
                   React.createElement("span", { "data-cell-target-glyph": true, className: "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-black", style: { color: activeTargetVisual.color, borderColor: activeTargetVisual.ring, background: activeTargetVisual.color + '22' }, "aria-hidden": "true" }, activeTargetVisual.glyph),
                   React.createElement("div", { className: "min-w-0" },
@@ -36874,7 +36875,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   activePlayCue.phase === 'paused' && (activePlayCue.kind === 'food' || activePlayCue.kind === 'pathogen') && React.createElement("button", { type: "button", "data-cell-recover-targets": true, onClick: recoverCellMissionTargets, "aria-label": __alloT('stem.cell.a11y_reset_unavailable_mission_targets_and_resume_th', 'Reset unavailable mission targets and resume the simulation'), className: "mt-2 min-h-9 w-full rounded-lg bg-amber-300 px-3 py-2 text-[0.625rem] font-black text-slate-950 shadow-sm hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" }, "Reset targets & resume"),
                   activePlayCue.announcement && React.createElement("span", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, activePlayCue.announcement)
                 ) : !activeMissionEvidenceComplete && !activePlayCue ? React.createElement("p", { "data-cell-target-guide-note": true, className: "mt-1 text-[0.625rem] font-bold leading-snug " + (activePlayPredictionPending ? "text-violet-200" : "text-emerald-200") }, activePlayPredictionPending ? "Make the Predict decision; target guidance begins when controls unlock." : activePlayTutorial.stationary ? "Compass names the next structure and where to select it." : "Compass label reads target \u00B7 distance \u00B7 direction.") : null,
-                activeMissionEvidenceComplete && !activeMissionComplete ? React.createElement("div", { "data-cell-evidence-to-explain": true, role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-label": "Evidence set: 3 of 3 observations. " + ((activePlayControlLoop && activePlayControlLoop.evidence) || "Structure produces evidence") + ". Next: open the evidence explanation.", className: "mt-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-emerald-400/15 to-amber-300/15 p-2" },
+                activeMissionEvidenceComplete && !activeMissionComplete ? React.createElement("div", { "data-cell-evidence-to-explain": true, role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-label": __alloT('stem.cell.a11y_evidence_set_aria', 'Evidence set: 3 of 3 observations. {evidence}. Next: open the evidence explanation.').replace('{evidence}', function () { return (activePlayControlLoop && activePlayControlLoop.evidence) || __alloT('stem.cell.a11y_evidence_default', 'Structure produces evidence'); }), className: "mt-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-emerald-400/15 to-amber-300/15 p-2" },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1" },
                     React.createElement("strong", { className: "text-[0.625rem] font-black uppercase tracking-wide text-emerald-200" }, "\u2713 Evidence set"),
                     React.createElement("span", { className: "rounded-full bg-emerald-300 px-2 py-0.5 text-[0.5625rem] font-black text-emerald-950" }, "3/3 observations")
@@ -36886,7 +36887,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   )
                 ) : !activeMissionEvidenceComplete && activePlayFeedback && React.createElement("div", { "data-cell-evidence-feedback": true, "data-cell-evidence-layout": activePlayCueConsolidated ? "consolidated" : "feedback-only", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "mt-2 rounded-lg border border-emerald-300/30 bg-emerald-400/15 p-2" },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1" },
-                    React.createElement("strong", { "data-cell-evidence-chain": true, "aria-label": "Structure-to-function evidence: " + ((activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || "Structure produces evidence"), className: "text-[0.625rem] font-black uppercase tracking-wide text-emerald-200" }, "Observed  |  " + ((activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || "Structure produces evidence")),
+                    React.createElement("strong", { "data-cell-evidence-chain": true, "aria-label": __alloT('stem.cell.a11y_struct_evidence_aria', 'Structure-to-function evidence: {evidence}').replace('{evidence}', function () { return (activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || __alloT('stem.cell.a11y_evidence_default', 'Structure produces evidence'); }), className: "text-[0.625rem] font-black uppercase tracking-wide text-emerald-200" }, "Observed  |  " + ((activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || "Structure produces evidence")),
                     React.createElement("span", { className: "rounded-full bg-emerald-300 px-2 py-0.5 text-[0.5625rem] font-black text-emerald-950" }, "Evidence " + activePlayFeedback.count + "/3")
                   ),
                   activePlayPredictionText && React.createElement("p", { "data-cell-prediction-compare": true, className: "mt-1 text-[0.625rem] font-bold leading-snug text-amber-100" }, React.createElement("strong", null, "Your prediction: "), activePlayPredictionText),
@@ -36939,7 +36940,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   padStyle.borderColor = '#6ee7b7';
                   padStyle.boxShadow = '0 0 0 2px rgba(110,231,183,0.22), 0 18px 36px rgba(15,23,42,0.35)';
                 }
-                return React.createElement("div", { "data-cell-direction-pad": true, "data-cell-active-direction": activePlayControlMoving ? activePlayControlDirection : "idle", "data-cell-first-action-state": activePlayFirstActionState, className: "absolute bottom-14 left-1/2 z-20 grid -translate-x-1/2 grid-cols-3 gap-1 rounded-2xl border border-white/20 bg-slate-950/70 p-2 shadow-2xl backdrop-blur", style: padStyle, role: "group", "aria-label": "Move " + activePlayDef.label + (activePlayControlMoving ? ". Current input: " + activePlayControlDirection + "." : ". No direction pressed.") + (padOnboarding ? " First action: press or hold any direction." : padRegistered ? " First control registered. Repeat a direction to keep steering." : ""), "aria-describedby": "cell-live-biology-loop" },
+                return React.createElement("div", { "data-cell-direction-pad": true, "data-cell-active-direction": activePlayControlMoving ? activePlayControlDirection : "idle", "data-cell-first-action-state": activePlayFirstActionState, className: "absolute bottom-14 left-1/2 z-20 grid -translate-x-1/2 grid-cols-3 gap-1 rounded-2xl border border-white/20 bg-slate-950/70 p-2 shadow-2xl backdrop-blur", style: padStyle, role: "group", "aria-label": __alloT('stem.cell.a11y_move_pad_aria', 'Move {label}{input}{onboarding}').replace('{label}', function () { return activePlayDef.label; }).replace('{input}', activePlayControlMoving ? __alloT('stem.cell.a11y_move_dir_active', '. Current input: {dir}.').replace('{dir}', function () { return activePlayControlDirection; }) : __alloT('stem.cell.a11y_move_dir_none', '. No direction pressed.')).replace('{onboarding}', padOnboarding ? __alloT('stem.cell.a11y_move_pad_onboard', ' First action: press or hold any direction.') : padRegistered ? __alloT('stem.cell.a11y_move_pad_registered', ' First control registered. Repeat a direction to keep steering.') : ''), "aria-describedby": "cell-live-biology-loop" },
                   directionButton('ArrowUp', '\u2191', 'Move up - model ' + activePlayTutorial.movement, 'col-start-2'),
                   directionButton('ArrowLeft', '\u2190', 'Move left - model ' + activePlayTutorial.movement, 'col-start-1 row-start-2'),
                   React.createElement("div", { "data-cell-pad-readout": true, "data-cell-pad-state": activePlayControlMoving ? "active" : padOnboarding ? "start" : padRegistered ? "linked" : "ready", className: "col-start-2 row-start-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 px-1 text-center text-[0.625rem] font-black uppercase leading-tight text-emerald-100", "aria-hidden": "true" },
@@ -37164,7 +37165,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         React.createElement("div", { className: "min-w-0 flex-1" },
                           React.createElement("p", { className: "text-xs font-black text-amber-900" }, "1  |  Predict before play"),
                           React.createElement("p", { className: "mt-1 text-[0.6875rem] font-bold leading-relaxed text-slate-700" }, tutorialPrediction.prompt),
-                          React.createElement("div", { className: "mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2", role: "group", "aria-label": "Prediction choices: " + tutorialPrediction.prompt },
+                          React.createElement("div", { className: "mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2", role: "group", "aria-label": __alloT('stem.cell.a11y_prediction_choices', 'Prediction choices: {prompt}').replace('{prompt}', tutorialPrediction.prompt) },
                             tutorialPrediction.options.map(function (predictionOption, predictionIndex) {
                               var predictionSelected = tutorialPredictionChoice === predictionIndex;
                               return React.createElement("button", { key: predictionIndex, type: "button", "data-cell-prediction-option": predictionIndex, "aria-pressed": predictionSelected, "aria-label": "Prediction option " + (predictionIndex + 1) + ": " + predictionOption, disabled: tutorialPredictionLocked, onClick: function () { recordCellPlayPrediction(org.id, predictionIndex); }, className: "min-h-10 rounded-lg border px-2.5 py-2 text-left text-[0.625rem] font-bold leading-snug transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-70 " + (predictionSelected ? "border-amber-700 bg-amber-700 text-white" : "border-amber-300 bg-white text-slate-800 hover:border-amber-600 hover:bg-amber-100") }, predictionOption);
@@ -37270,8 +37271,8 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         className: "w-full rounded-xl py-2.5 text-sm font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100",
                         style: { background: 'linear-gradient(135deg, ' + org.color + ', ' + org.color + 'cc)' }
                       }, "\uD83D\uDE80 " + tutorialActionText),
-                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-skip-prediction": true, "aria-label": "Start " + org.label + " mission without a prediction", onClick: function () { recordCellPlayPredictionSkip(org.id); recordCellTutorialSeen(org.id); finishCellPlayTutorial(true); }, className: "min-h-10 w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[0.6875rem] font-black text-amber-950 hover:border-amber-500 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700" }, "Start without prediction"),
-                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-dismiss-prediction": true, "aria-label": "Close " + org.label + " briefing and keep prediction pending", onClick: function () { finishCellPlayTutorial(false); }, className: "min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:border-violet-400 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700" }, "Not now · return to choices"),
+                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-skip-prediction": true, "aria-label": __alloT('stem.cell.a11y_start_no_pred_aria', 'Start {label} mission without a prediction').replace('{label}', function () { return org.label; }), onClick: function () { recordCellPlayPredictionSkip(org.id); recordCellTutorialSeen(org.id); finishCellPlayTutorial(true); }, className: "min-h-10 w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[0.6875rem] font-black text-amber-950 hover:border-amber-500 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700" }, "Start without prediction"),
+                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-dismiss-prediction": true, "aria-label": __alloT('stem.cell.a11y_close_brief_aria', 'Close {label} briefing and keep prediction pending').replace('{label}', function () { return org.label; }), onClick: function () { finishCellPlayTutorial(false); }, className: "min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:border-violet-400 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700" }, "Not now · return to choices"),
                       tutorialCanRestart && React.createElement("button", { type: "button", "data-cell-restart-attempt": true, onClick: function () { launchCellPlayMission(org.id, true); }, className: "w-full rounded-xl border border-slate-500 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:bg-slate-50" }, "Restart current attempt"),
                       tutorialCanRestart && React.createElement("p", { className: "text-center text-[0.625rem] leading-snug text-slate-500" }, "Resets this attempt's 0-3 evidence. Completed mastery remains saved.")
                     )
@@ -37362,7 +37363,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         "No prediction was recorded before evidence collection."
                   ),
                   React.createElement("p", { "data-cell-prediction-guidance": true, className: "mt-1 text-[0.625rem] leading-snug text-slate-600" }, activePlayPredictionStageGuidance),
-                  activePlayPredictionPending && React.createElement("button", { type: "button", "data-cell-prediction-action": true, onClick: openCellPredictionTutorial, "aria-label": "Make an " + activePlayDef.label + " prediction before collecting evidence", className: "mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700 px-3 py-2 text-[0.6875rem] font-black text-white shadow-sm hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 sm:w-auto" }, "Make prediction ", React.createElement("span", { "aria-hidden": true }, "\u2192"))
+                  activePlayPredictionPending && React.createElement("button", { type: "button", "data-cell-prediction-action": true, onClick: openCellPredictionTutorial, "aria-label": __alloT('stem.cell.a11y_make_pred_aria', 'Make an {label} prediction before collecting evidence').replace('{label}', function () { return activePlayDef.label; }), className: "mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700 px-3 py-2 text-[0.6875rem] font-black text-white shadow-sm hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 sm:w-auto" }, "Make prediction ", React.createElement("span", { "aria-hidden": true }, "\u2192"))
                 ),
                 React.createElement("div", { className: "grid gap-2 md:grid-cols-3" },
                 React.createElement("article", { "data-cell-checkpoint-step": "control", "data-cell-checkpoint-state": activeControlCheckpointState, "aria-current": activeControlCheckpointState === 'current' ? "step" : undefined, className: "rounded-xl border p-3 transition-colors " + (activeControlCheckpointState === 'current' ? "border-violet-400 bg-violet-50 shadow-sm ring-2 ring-violet-100" : activeControlCheckpointState === 'complete' ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-50") },
@@ -37379,7 +37380,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                     React.createElement("span", { "data-cell-checkpoint-status": "observe", className: "rounded-full px-2 py-0.5 text-[0.5625rem] font-black " + (activeObserveCheckpointState === 'upcoming' ? "bg-slate-200 text-slate-700" : "bg-emerald-700 text-white") }, activeObserveCheckpointLabel)
                   ),
                   React.createElement("p", { className: "mt-1 text-[0.6875rem] leading-relaxed text-slate-700" }, activePlayTutorial.watch),
-                  React.createElement("div", { className: "mt-2 flex gap-1", "aria-label": activePlayProgress + " of 3 evidence checkpoints complete" },
+                  React.createElement("div", { className: "mt-2 flex gap-1", "aria-label": __alloT('stem.cell.a11y_evidence_checkpoints_complete', '{count} of 3 evidence checkpoints complete').replace('{count}', activePlayProgress) },
                     [0, 1, 2].map(function (step) { return React.createElement("span", { key: step, className: "h-2 flex-1 rounded-full " + (step < activePlayProgress ? "bg-emerald-500" : "bg-emerald-100"), "aria-hidden": "true" }); })
                   )
                 ),
@@ -37531,7 +37532,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
                     "aria-pressed": isActive,
 
-                    "aria-label": (isActive ? "Hide " : "Show ") + org.label + " in petri dish",
+                    "aria-label": (isActive ? __alloT('stem.cell.a11y_hide_in_dish_aria', 'Hide {label} in petri dish') : __alloT('stem.cell.a11y_show_in_dish_item_aria', 'Show {label} in petri dish')).replace('{label}', function () { return org.label; }),
 
                     onClick: function() {
 
@@ -37729,7 +37730,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                     type: "button",
                     "data-cell-next-step-action": true,
                     onClick: activateRecommendedCellMission,
-                    "aria-label": recommendedCellMissionAction === 'predict' ? "Make an " + recommendedCellMissionDef.label + " prediction before collecting evidence" : recommendedCellMissionAction === 'explain' ? "Finish " + recommendedCellMissionDef.label + " explanation" : recommendedCellMissionAction === 'continue' ? "Return to " + recommendedCellMissionDef.label + " mission in the dish" : recommendedCellMissionAction === 'compare' ? "Start recommended comparison: " + recommendedCellMissionDef.label : "Start " + recommendedCellMissionDef.label + " mission",
+                    "aria-label": (recommendedCellMissionAction === 'predict' ? __alloT('stem.cell.a11y_mission_predict_aria', 'Make an {label} prediction before collecting evidence') : recommendedCellMissionAction === 'explain' ? __alloT('stem.cell.a11y_mission_explain_aria', 'Finish {label} explanation') : recommendedCellMissionAction === 'continue' ? __alloT('stem.cell.a11y_mission_continue_aria', 'Return to {label} mission in the dish') : recommendedCellMissionAction === 'compare' ? __alloT('stem.cell.a11y_mission_compare_aria', 'Start recommended comparison: {label}') : __alloT('stem.cell.a11y_mission_start_aria', 'Start {label} mission')).replace('{label}', function () { return recommendedCellMissionDef.label; }),
                     className: "min-h-11 w-full flex-shrink-0 rounded-xl px-4 py-2.5 text-xs font-black text-white shadow-md focus-visible:outline focus-visible:outline-4 sm:w-auto " + (recommendedCellMissionAction === 'predict' ? "bg-amber-700 hover:bg-amber-800 focus-visible:outline-amber-300" : "bg-violet-700 hover:bg-violet-800 focus-visible:outline-violet-300")
                   }, recommendedCellMissionAction === 'predict' ? "Make prediction" : recommendedCellMissionAction === 'explain' ? "Finish explanation" : recommendedCellMissionAction === 'continue' ? "Return to dish" : recommendedCellMissionAction === 'compare' ? "Start comparison" : "Start mission")
                 ) : React.createElement("div", { className: "rounded-lg bg-emerald-50 p-2" },
@@ -37751,7 +37752,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 var chooserDescriptionId = "cell-organism-summary-" + org.id;
                 var chooserAccessibleSummary = d.mode === 'observe' ? (chooserTutorial ? chooserTutorial.classification + ". " + chooserTutorial.movement + ". " : "") + (org.anatomy || []).length + " structures. " + (chooserObserved ? "Previously observed." : "Not yet observed.") : chooserTutorial ? "Status: " + chooserStatusDetail + ". Control mapping: " + chooserControlLoop.input + ", then " + chooserControlLoop.action + ", producing " + chooserControlLoop.outcome + ". Mission: " + chooserTutorial.objective : org.activity;
 
-                return React.createElement("button", { key: org.id, type: "button", "data-cell-observation-state": d.mode === 'observe' ? (d.selectedOrganism === org.id ? "selected" : chooserObserved ? "observed" : "unseen") : undefined, "data-cell-organism-option": org.id, "data-cell-organism-priority": chooserPriority, "data-cell-recommended-card": d.mode === 'play' && chooserRecommended ? org.id : undefined, "aria-label": d.mode === 'play' ? "Preview " + org.label + " mission" : "Inspect " + org.label, "aria-describedby": chooserDescriptionId,
+                return React.createElement("button", { key: org.id, type: "button", "data-cell-observation-state": d.mode === 'observe' ? (d.selectedOrganism === org.id ? "selected" : chooserObserved ? "observed" : "unseen") : undefined, "data-cell-organism-option": org.id, "data-cell-organism-priority": chooserPriority, "data-cell-recommended-card": d.mode === 'play' && chooserRecommended ? org.id : undefined, "aria-label": (d.mode === 'play' ? __alloT('stem.cell.a11y_preview_mission_aria', 'Preview {label} mission') : __alloT('stem.cell.a11y_inspect_organism_aria', 'Inspect {label}')).replace('{label}', function () { return org.label; }), "aria-describedby": chooserDescriptionId,
 
                   onClick: function () {
 
@@ -37875,7 +37876,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   React.createElement("button", {
                     type: "button",
                     "data-cell-back-to-organisms": true,
-                    "aria-label": "Return to organism choices from " + selDef.label + " details",
+                    "aria-label": __alloT('stem.cell.a11y_return_to_organisms_from', 'Return to organism choices from {label} details').replace('{label}', selDef.label),
                     onClick: function () { focusCellOrganismChoices(selDef.id); },
                     className: "inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-[0.625rem] font-black text-slate-700 hover:bg-slate-50"
                   }, React.createElement("span", { "aria-hidden": true }, "\u2190"), "All organisms"),
@@ -37887,7 +37888,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   d.mode === 'play' && React.createElement("button", {
                     type: "button",
                     "data-cell-selected-organism-action": true,
-                    "aria-label": d.playAsOrganism === selDef.id ? "Review " + selDef.label + " tutorial" : "Play as " + selDef.label,
+                    "aria-label": (d.playAsOrganism === selDef.id ? __alloT('stem.cell.a11y_review_tutorial_aria', 'Review {label} tutorial') : __alloT('stem.cell.a11y_play_as_aria', 'Play as {label}')).replace('{label}', function () { return selDef.label; }),
                     onClick: function () { launchCellPlayMission(selDef.id, d.playAsOrganism !== selDef.id); },
                     className: "min-h-9 px-3 py-1.5 text-xs font-bold text-white rounded-lg shadow-md hover:shadow-lg transition-all",
                     style: { background: cellDarkenAccent(selDef.color) }
@@ -37908,14 +37909,14 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
               ),
 
-              d.mode === 'observe' && selectedPlayTutorial && React.createElement("div", { "data-cell-specimen-overview": true, "aria-label": selDef.label + " at a glance" },
+              d.mode === 'observe' && selectedPlayTutorial && React.createElement("div", { "data-cell-specimen-overview": true, "aria-label": __alloT('stem.cell.a11y_at_a_glance', '{label} at a glance').replace('{label}', selDef.label) },
                 React.createElement("div", null, React.createElement("span", null, "Cell type"), React.createElement("strong", null, selectedPlayTutorial.classification)),
                 React.createElement("div", null, React.createElement("span", null, "Movement"), React.createElement("strong", null, selectedPlayTutorial.movement))
               ),
               d.mode === 'play' && selectedPlayTutorial && React.createElement("div", {
                 "data-cell-learning-link": true,
                 role: "region",
-                "aria-label": selDef.label + " gameplay learning map",
+                "aria-label": __alloT('stem.cell.a11y_gameplay_learning_map', '{label} gameplay learning map').replace('{label}', selDef.label),
                 className: "mt-3 rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 to-cyan-50 p-3"
               },
                 React.createElement("div", { className: "mb-2 flex flex-wrap gap-1.5" },
@@ -37931,7 +37932,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 React.createElement("div", {
                   "data-cell-structure-spotlight": true,
                   role: "group",
-                  "aria-label": selDef.label + " mission anatomy: " + selectedPlayTutorial.focusStructures.join(", "),
+                  "aria-label": __alloT('stem.cell.a11y_mission_anatomy_list', '{label} mission anatomy: {items}').replace('{label}', selDef.label).replace('{items}', selectedPlayTutorial.focusStructures.join(", ")),
                   className: "mt-2 rounded-lg border border-white/90 bg-white/70 p-2.5 shadow-sm"
                 },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5" },
@@ -38025,7 +38026,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       "aria-current": cellExplanation && cellExplanation.organismId === selDef.id && cellExplanation.name === a.name ? "true" : undefined,
                       "data-cell-anatomy-jump": true,
                       "data-cell-mission-focus": missionFocus ? "true" : "false",
-                      "aria-label": "Show " + a.name + " in the " + selDef.label + " live dish. " + (missionFocus ? "Mission focus structure. " : "") + "Moves focus to the simulation.",
+                      "aria-label": __alloT('stem.cell.a11y_show_in_dish_aria', 'Show {name} in the {dish} live dish. {focus}Moves focus to the simulation.').replace('{name}', function () { return a.name; }).replace('{dish}', function () { return selDef.label; }).replace('{focus}', missionFocus ? __alloT('stem.cell.a11y_mission_focus_part', 'Mission focus structure. ') : ''),
 
                       onClick: function() { showCellAnatomyInDish(selDef, a); },
 
@@ -38137,7 +38138,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       var isCorrect = opt.toLowerCase() === quizQuestion.a.toLowerCase();
                       var isSelected = d._selectedOption === idx;
 
-                      return React.createElement("button", { type: 'button', "aria-label": "Select quiz answer: " + opt,
+                      return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.cell.a11y_select_quiz_answer', 'Select quiz answer: {opt}').replace('{opt}', opt),
 
                         key: opt,
                         disabled: !!d.quizFeedback,
@@ -38200,7 +38201,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       var isCorrect = org.id === quizQuestion.a;
                       var isSelected = d._selectedOption === org.id;
 
-                      return React.createElement("button", { type: 'button', "aria-label": "Select answer: " + org.label,
+                      return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.cell.a11y_select_answer', 'Select answer: {label}').replace('{label}', org.label),
 
                         key: org.id,
                         disabled: !!d.quizFeedback,
@@ -38817,7 +38818,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         return h('span', { key: 'progress-' + step[0], className: 'h-1.5 flex-1 rounded-full', style: { background: reached ? processVisual.accent : '#cbd5e1' }, 'aria-hidden': 'true' });
                       })
                     ),
-                    h('ol', { className: 'grid gap-2 md:grid-cols-2', 'aria-label': process.name + ' stages' }, process.steps.map(function(step, stepIndex) {
+                    h('ol', { className: 'grid gap-2 md:grid-cols-2', 'aria-label': __alloT('stem.cell.a11y_process_stages', '{name} stages').replace('{name}', process.name) }, process.steps.map(function(step, stepIndex) {
                       var stepSelected = stepIndex === selectedStepIndex;
                       return h('li', {
                         key: step[0],
@@ -38866,7 +38867,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                           type: 'button',
                           onClick: function() { chooseRelatedProcess(connection.id); },
                           'data-cell-related-process': connection.id,
-                          'aria-label': 'Open ' + target.name + ': ' + connection.reason,
+                          'aria-label': __alloT('stem.cell.a11y_open_target_reason', 'Open {name}: {reason}').replace('{name}', target.name).replace('{reason}', connection.reason),
                           className: 'group overflow-hidden rounded-lg border bg-white text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2',
                           style: { borderColor: targetVisual.accent + '55' }
                         },
@@ -39191,7 +39192,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   h('span', { className: 'clib-sort-arrow', 'aria-hidden': 'true' }, on ? (sortDir === 'asc' ? '▲' : '▼') : '↕'));
               }
               function tableView() {
-                return h('div', { className: 'clib-tablewrap', role: 'region', 'aria-label': active.title + ' table', tabIndex: 0 },
+                return h('div', { className: 'clib-tablewrap', role: 'region', 'aria-label': __alloT('stem.cell.a11y_title_table', '{title} table').replace('{title}', active.title), tabIndex: 0 },
                   h('table', { className: 'clib-table' },
                     h('thead', null, h('tr', null, columns.map(function (col) {
                       return h('th', { key: col, scope: 'col', 'aria-sort': sortKey === col ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none' }, sortButton(col));
@@ -39277,7 +39278,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         h('option', { value: 'az' }, 'A to Z'),
                         h('option', { value: 'za' }, 'Z to A'),
                         sortValue === 'col' ? h('option', { value: 'col' }, 'By ' + cellLibLabel(sortKey, view).toLowerCase()) : null)) : null,
-                    canTable ? h('div', { role: 'group', 'aria-label': 'Layout', className: 'clib-seg' },
+                    canTable ? h('div', { role: 'group', 'aria-label': __alloT('stem.cell.a11y_layout_group', 'Layout'), className: 'clib-seg' },
                       [['cards', 'Cards', 'M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z'], ['table', 'Table', 'M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z']].map(function (opt) {
                         var on = layout === opt[0];
                         return h('button', {
@@ -39287,7 +39288,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       })) : null
                   ),
 
-                  chips.length ? h('div', { role: 'group', 'aria-label': 'Filter by ' + cellLibLabel(chipKey, view).toLowerCase(), className: 'clib-chips' },
+                  chips.length ? h('div', { role: 'group', 'aria-label': __alloT('stem.cell.a11y_filter_by', 'Filter by {label}').replace('{label}', cellLibLabel(chipKey, view).toLowerCase()), className: 'clib-chips' },
                     [h('button', {
                       key: '__all', type: 'button', 'aria-pressed': chip ? 'false' : 'true', 'data-cell-lib-chip': '',
                       className: 'clib-chip clib-chip-all' + (chip ? '' : ' is-on'),

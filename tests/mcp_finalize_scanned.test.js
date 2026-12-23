@@ -3,6 +3,7 @@
 // build an image-only PDF, a reading with word boxes and a report naming it, then drive the real server and tagger: a structure
 // edit is delivered, a person's correction of a misread word is held for them to confirm, and a reading of another PDF is refused.
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -156,7 +157,7 @@ describe('scanReadingForRun: what a run saves for a scan (no browser)', () => {
   });
   it('the artifact writer saves it as <name>-scan-reading.json for a PDF, with the source hash', () => {
     const src = readFileSync(SERVER, 'utf8');
-    const w = src.slice(src.indexOf('async function writeRunArtifacts('), src.indexOf('async function remediateOneFile('));
+    const w = sliceBetween(src, 'async function writeRunArtifacts(', 'async function remediateOneFile(', { file: SERVER });
     expect(w).toContain("files.scanReading = claimOutputPath(outDir, stem + '-scan-reading.json');");
     expect(w).toContain("kind: 'scan-reading', version: 1, sourceSha256: compatibility.inputSha256");
   });

@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "ピアサポートのルール：シーンの中に安全でない人がいる場合（傷つけられている、自分を傷つけている、脅されている）、すべての道筋が信頼できる大人に伝えることにつながらなければならず、どのエンディングでもそれを秘密にしてはいけません。アプリではこれを確認できないため、保存する前に必ずご自身で確認してください。",
         "check_adult": "このシーンの中に安全でない人がいる場合、すべての道筋が信頼できる大人に伝えることにつながっています。"
-      }
+      },
+      "a11y_offline_oars_coach": "オフラインOARSピアコーチ",
+      "a11y_placeholder_oars_draft": "例：「今週はずいぶん気持ちが重かったようですね。何が一番大変でしたか？」",
+      "a11y_rapport_bench": "OARS傾聴応答・ラポール力学ベンチ",
+      "a11y_choose_rapport_scenario": "ラポール形成シナリオを選択",
+      "a11y_forecast_rapport": "どの応答が最も高いラポールを築けるか予測する",
+      "a11y_warmth_pacing_level": "傾聴の温かみとペースのレベル",
+      "a11y_handoff_bench": "「安全な秘密」対「信頼できる大人への引き継ぎ」判断ベンチ",
+      "a11y_choose_boundary_scenario": "境界線（バウンダリー）シナリオを選択",
+      "a11y_chat_response": "OARSスキルを使った応答",
+      "a11y_placeholder_chat_oars": "あなたならどう伝えますか？OARSスキルを使ってみましょう…",
+      "a11y_voice_input": "音声入力",
+      "a11y_send_oars_response": "OARS応答を送信",
+      "aria_forecast_boundary": "バウンダリー判断を予測",
+      "aria_warm_bridge_step": "温かい橋渡し引き継ぎのステップレベル",
+      "aria_choose_response": "応答を選択",
+      "aria_response_choice": "応答 {letter}: {text}",
+      "aria_exercise_progress": "演習 {n} / {total}。{attempts}問中{score}問正解。",
+      "aria_choose_open_question": "開かれた質問を選択",
+      "aria_choose_reflection": "聞き返し（リフレクション）を選択",
+      "aria_oars_feedback": "OARS会話フィードバック"
     },
     "teacherScenes": {
       "station_hint": "AI なしで使える自作のシーンを生徒に配るには、このツールを含む SEL Station を開始し、ここで開いてください。",
@@ -1715,7 +1735,8 @@
         "crisis_head": "今まさに危機の中にいるなら：",
         "crisis_body": "{call} に電話またはテキストメッセージ（24/7 対応）。テキストメッセージ：{text}。信頼できる大人に伝えましょう。",
         "created": "作成日：{date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "支援サマリーの読み上げとコピー"
     },
     "hub": {
       "framework": {
@@ -37020,7 +37041,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "探索",
+      "operation": "演算",
+      "difficulty": "難易度",
+      "volume": "体積",
+      "surface_area": "表面積",
+      "enter_volume": "体積を入力...",
+      "back_to_tools": "ツールに戻る"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -37065,7 +37093,6 @@
       "rocks_minerals": "岩石と鉱物",
       "interactive_rock_cycle_mineral_properties": "インタラクティブな岩石サイクル、鉱物特性、地質学",
       "water_cycle": "水循環",
-      "rock_cycle": "岩石サイクル",
       "decomposer": "分解者",
       "break_materials_into_elements": "物質を元素に分解",
       "human_anatomy": "人体解剖学",

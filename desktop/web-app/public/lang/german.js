@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regel der Peer-Unterstützung: Wenn jemand in einer Szene nicht in Sicherheit ist (verletzt wird, sich selbst verletzt oder bedroht wird), muss jeder Weg dazu führen, es einer erwachsenen Vertrauensperson zu sagen, und kein Ende darf es geheim halten. Die App kann das nicht für dich prüfen, also prüfe es bitte selbst, bevor du speicherst.",
         "check_adult": "Wenn jemand in dieser Szene nicht in Sicherheit ist, führt jeder Weg dazu, es einer erwachsenen Vertrauensperson zu sagen."
-      }
+      },
+      "a11y_offline_oars_coach": "Offline-OARS-Peer-Coach",
+      "a11y_placeholder_oars_draft": "Beispiel: „Das klingt, als wäre diese Woche wirklich schwer gewesen. Was war für dich am schwierigsten?“",
+      "a11y_rapport_bench": "OARS-Übungsbereich: Zuhörreaktionen und Beziehungsaufbau",
+      "a11y_choose_rapport_scenario": "Wähle ein Beziehungsaufbau-Szenario",
+      "a11y_forecast_rapport": "Schätze ein, welche Antwort die beste Beziehung aufbaut",
+      "a11y_warmth_pacing_level": "Stufe für Empathie und Tempo beim Zuhören",
+      "a11y_handoff_bench": "Entscheidungsbereich: Harmloses Geheimnis versus Übergabe an Vertrauensperson",
+      "a11y_choose_boundary_scenario": "Wähle ein Grenzszenario",
+      "a11y_chat_response": "Deine Antwort mit OARS-Kompetenzen",
+      "a11y_placeholder_chat_oars": "Was würdest du sagen? Nutze deine OARS-Kompetenzen …",
+      "a11y_voice_input": "Spracheingabe",
+      "a11y_send_oars_response": "OARS-Antwort senden",
+      "aria_forecast_boundary": "Grenzentscheidung prognostizieren",
+      "aria_warm_bridge_step": "Schrittstufe für die begleitete Übergabe",
+      "aria_choose_response": "Wähle deine Antwort",
+      "aria_response_choice": "Antwort {letter}: {text}",
+      "aria_exercise_progress": "Übung {n} von {total}. {score} von {attempts} richtig.",
+      "aria_choose_open_question": "Wähle die offene Frage",
+      "aria_choose_reflection": "Wähle die Spiegelung",
+      "aria_oars_feedback": "OARS-Gesprächsfeedback"
     },
     "teacherScenes": {
       "station_hint": "Um Lernenden deine eigenen Szenen zu geben, die ohne KI funktionieren, starte eine SEL-Station mit diesem Werkzeug und öffne sie dann hier.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Wenn du gerade in einer Krise bist:",
         "crisis_body": "Anruf oder SMS an {call} (24/7). Schreib {text}. Sag es einer erwachsenen Vertrauensperson.",
         "created": "Erstellt am {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Unterstützungsübersicht vorlesen und kopieren"
     },
     "hub": {
       "framework": {
@@ -31724,7 +31745,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Erkunden",
+      "operation": "Rechenart",
+      "difficulty": "Schwierigkeit",
+      "volume": "Lautstärke",
+      "surface_area": "Oberfläche",
+      "enter_volume": "Eingeben Lautstärke...",
+      "back_to_tools": "Zurück zu den Werkzeugen"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31769,7 +31797,6 @@
       "rocks_minerals": "Gesteine & Mineralien",
       "interactive_rock_cycle_mineral_properties": "Interaktiver Gesteinskreislauf, Mineraleigenschaften & Geologie",
       "water_cycle": "Wasserkr.",
-      "rock_cycle": "Gesteinskr.",
       "decomposer": "Zersetzer",
       "break_materials_into_elements": "Stoffe in Elemente zerlegen",
       "human_anatomy": "Menschliche Anatomie",

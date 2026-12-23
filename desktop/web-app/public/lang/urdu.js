@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "ساتھیوں کی مدد کا اصول: اگر منظر میں کوئی بھی غیر محفوظ ہو (اسے نقصان پہنچایا جا رہا ہو، وہ خود کو نقصان پہنچا رہا ہو، یا اسے دھمکایا جا رہا ہو)، تو ہر راستے کو کسی قابل اعتماد بالغ کو بتانے تک لے جانا لازم ہے، اور کوئی بھی اختتام اسے راز نہیں رکھ سکتا۔ ایپ آپ کے لیے اس کی جانچ نہیں کر سکتی، اس لیے براہ کرم محفوظ کرنے سے پہلے خود اس کی جانچ کریں۔",
         "check_adult": "اگر اس منظر میں کوئی بھی غیر محفوظ ہو، تو ہر راستہ کسی قابل اعتماد بالغ کو بتانے تک لے جاتا ہے۔"
-      }
+      },
+      "a11y_offline_oars_coach": "آف لائن OARS پیر کوچ",
+      "a11y_placeholder_oars_draft": "مثال: \"ایسا لگتا ہے کہ یہ ہفتہ واقعی بہت بھاری گزرا ہے۔ آپ کے لیے سب سے زیادہ مشکل کیا رہا ہے؟\"",
+      "a11y_rapport_bench": "OARS سننے کا ردعمل اور باہمی تعلق (ریپور) ڈائنامکس بینچ",
+      "a11y_choose_rapport_scenario": "باہمی تعلق (ریپور) کا ایک منظرنامہ منتخب کریں",
+      "a11y_forecast_rapport": "پیش گوئی کریں کہ کون سا جواب سب سے مضبوط باہمی تعلق قائم کرتا ہے",
+      "a11y_warmth_pacing_level": "سننے میں اپنائیت اور رفتار کی سطح",
+      "a11y_handoff_bench": "محفوظ راز بمقابلہ قابل اعتماد بالغ کو منتقلی کا فیصلہ بینچ",
+      "a11y_choose_boundary_scenario": "حدود کا ایک منظرنامہ منتخب کریں",
+      "a11y_chat_response": "OARS مہارتوں کا استعمال کرتے ہوئے آپ کا جواب",
+      "a11y_placeholder_chat_oars": "آپ کیا کہیں گے؟ اپنی OARS مہارتوں کا استعمال کریں...",
+      "a11y_voice_input": "صوتی ان پٹ",
+      "a11y_send_oars_response": "OARS جواب بھیجیں",
+      "aria_forecast_boundary": "حدود کے فیصلے کی پیش گوئی کریں",
+      "aria_warm_bridge_step": "پُرمسرت اور پُراعتماد منتقلی کے مرحلے کی سطح",
+      "aria_choose_response": "اپنا جواب منتخب کریں",
+      "aria_response_choice": "جواب {letter}: {text}",
+      "aria_exercise_progress": "مشق {n} از {total}۔ {score} از {attempts} درست۔",
+      "aria_choose_open_question": "کھلا سوال منتخب کریں",
+      "aria_choose_reflection": "عکاسی (ریفلیکشن) منتخب کریں",
+      "aria_oars_feedback": "OARS گفتگو سے متعلق فیڈ بیک"
     },
     "teacherScenes": {
       "station_hint": "طلبہ کو اپنے ایسے مناظر دینے کے لیے جو AI کے بغیر چلیں، ایک SEL اسٹیشن شروع کریں جس میں یہ ٹول شامل ہو، پھر اسے یہاں کھولیں۔",
@@ -2800,7 +2820,8 @@
         "inhale": "سانس اندر",
         "movement": "حرکت",
         "sensory": "حسی"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "بلند آواز میں پڑھیں اور معاونت کا خلاصہ کاپی کریں"
     },
     "safety": {
       "banner_741741": "کرائسس ٹیکسٹ لائن — 741741 پر HOME ٹیکسٹ کریں",
@@ -32712,7 +32733,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "استکشاف",
+      "operation": "عمل",
+      "difficulty": "مشکل",
+      "volume": "حجم",
+      "surface_area": "سطحی رقبہ",
+      "enter_volume": "أدخل حجم...",
+      "back_to_tools": "اوزاروں کی طرف واپس"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32757,7 +32785,6 @@
       "rocks_minerals": "چٹانیں اور معدنیات",
       "interactive_rock_cycle_mineral_properties": "تعاملی چٹان کا چکر، معدنی خصوصیات اور ارضیات",
       "water_cycle": "پانی کا چکر",
-      "rock_cycle": "چٹان کا چکر",
       "decomposer": "مفکِّک",
       "break_materials_into_elements": "فکِّک ماوراد تک عناصر",
       "human_anatomy": "انسانی تشریح الاعضا",

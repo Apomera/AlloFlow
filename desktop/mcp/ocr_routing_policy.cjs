@@ -26,6 +26,10 @@ const {
   isCalendarWeekdayRun,
   isSnellenEyeChartLine,
 } = require('./messy_pdf_heuristics.cjs');
+const {
+  resolveOcrTessdataPack,
+  listAvailableOcrPacks,
+} = require('./ocr_tessdata_manager.cjs');
 
 const SPACED_RUN_RE = /\b(?:[A-Za-z][ \t]){3,}[A-Za-z]\b/g;
 const FAUX_BOLD_RUN_RE = /\b([A-Za-z])\1{3,}\b/g;
@@ -1682,4 +1686,6 @@ module.exports = {
   detectInstalledTesseractLangs,
   detectTesseractRuntime,
   executeOcrRoute,
+  resolveOcrTessdataPack,
+  listAvailableOcrPacks,
 };

@@ -1,11 +1,10 @@
 {
   "cellatlas": {
-    "bar_track_aria": "{gene} {metric} {value} out of 100",
-    "teaching_normalized_evidence": "teaching-normalized evidence",
-    "cluster_available_aria": "{label}, cluster {num}, {gene} {metric} {value}",
-    "cluster_missing_aria": "{label}, cluster {num}, {gene} not represented in snapshot",
-    "cluster_real_cells_suffix": ", {count} real cells",
-    "route_milestones_valuetext": "{n} of 5 milestones complete",
+    "study_selected": "Selected cluster",
+    "study_2d": "2D map",
+    "study_views": "Cluster embedding views",
+    "study_3d": "3D cluster cloud",
+    "study_compare": "Compare",
     "sr_all_marker_features_restored": "All marker features restored.",
     "sr_keep_at_least_one_gene_in_the_marker_panel": "Keep at least one gene in the marker panel.",
     "sr_downloaded_and_saved_cell_atlas_revision_attempt": "Downloaded and saved Cell Atlas revision attempt.",
@@ -109,10 +108,11 @@
     "vis1129_design_partial": "Some batches hold only one group (dashed boxes): with this few donors, the groups cannot be fully balanced.",
     "vis1129_design_groups_note": "Groups matter most when your study question compares two groups.",
     "vis1129_cmp_row_missing": "Not in this snapshot",
-    "study_selected": "Selected cluster",
-    "study_2d": "2D map",
-    "study_views": "Cluster embedding views",
-    "study_3d": "3D cluster cloud",
-    "study_compare": "Compare"
+    "bar_track_aria": "{gene} {metric} {value} out of 100",
+    "teaching_normalized_evidence": "teaching-normalized evidence",
+    "cluster_available_aria": "{label}, cluster {num}, {gene} {metric} {value}",
+    "cluster_missing_aria": "{label}, cluster {num}, {gene} not represented in snapshot",
+    "cluster_real_cells_suffix": ", {count} real cells",
+    "route_milestones_valuetext": "{n} of 5 milestones complete"
   }
 }

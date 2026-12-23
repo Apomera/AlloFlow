@@ -4233,15 +4233,27 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         } catch (e) { fallbackCopy(text, label); }
       }
       function fallbackCopy(text, label) {
+        var prevFocus = document.activeElement;
+        var ta = null;
+        var ok = false;
         try {
-          var ta = document.createElement('textarea');
+          ta = document.createElement('textarea');
           ta.setAttribute('aria-label', label || t('stem.llm_literacy.clipboard_copy_aria', 'Clipboard copy text'));
-          ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.tabIndex = -1;
+          ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
           document.body.appendChild(ta); ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          addToast(t('stem.llm_literacy.copied_to_clipboard_toast', '{label} to clipboard').replace('{label}', label || t('stem.llm_literacy.copied_default', 'Copied')), 'success');
+          ok = !!(document.execCommand && document.execCommand('copy'));
         } catch (e) {
+          ok = false;
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} }
+        }
+        if (ok) {
+          addToast(t('stem.llm_literacy.copied_to_clipboard_toast', '{label} to clipboard').replace('{label}', label || t('stem.llm_literacy.copied_default', 'Copied')), 'success');
+        } else {
           addToast(t('stem.llm_literacy.copy_failed_toast', 'Copy failed — select and copy manually.'), 'warn');
         }
       }

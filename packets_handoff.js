@@ -1891,9 +1891,12 @@
       var a = d.createElement('a');
       a.href = url;
       a.download = String(name || 'file');
-      d.body.appendChild(a);
-      a.click();
-      if (a.parentNode) a.parentNode.removeChild(a);
+      try {
+        d.body.appendChild(a);
+        a.click();
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }
     } catch (_) {
       try { root.URL.revokeObjectURL(url); } catch (__) {}
       return false;

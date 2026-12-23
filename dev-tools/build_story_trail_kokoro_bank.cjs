@@ -810,13 +810,15 @@ function makeBundles(payload, primary, support) {
   // require a download of the whole alphabet.
   const initial = { ...payload, version: 3, wordPacks: {}, words: {} };
   const extra = {
-    listening: { listening: payload.listening },
+    listening: { listening: payload.listening,
+      listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
     readback: { readback: payload.readback, readbackAt: payload.readbackAt },
     sounds: { guides: payload.guides, syllables: payload.syllables },
     examples: { wordSentences: payload.wordSentences, vocabDefs: payload.vocabDefs,
-      vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains }
+      vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains,
+      moments: payload.moments, momentsAt: payload.momentsAt }
   };
   for (const obj of Object.values(extra)) for (const key of Object.keys(obj)) delete initial[key];
   const later = [];
@@ -886,7 +888,7 @@ function main() {
   const engine = renderEngine(src, spellings, sentences, divisions, scripts);
   const bundles = makeBundles(payload, primary, support);
   const bytes = Array.from(bundles.values(), js => Buffer.byteLength(js));
-  console.log(Object.keys(payload.books).length + ' book lines, ' + Object.keys(payload.readback).length + ' practice recordings, ' + Object.keys(payload.questions).length + ' spoken prompts');
+  console.log(Object.keys(payload.books).length + ' book lines, ' + Object.keys(payload.readback).length + ' practice recordings, ' + Object.keys(payload.questions).length + ' spoken prompts, ' + Object.keys(payload.listeningQuestions || {}).length + ' listening prompts, ' + Object.keys(payload.moments || {}).length + ' moment prompts');
   console.log(Object.keys(scripts).length + ' listening clips, ' + stats.letters + ' letters, ' + stats.guides + ' sound guides, ' + stats.syllables + ' syllable recordings, ' +
     Object.keys(divisions).length + ' new syllable maps');
   if (fs.readFileSync(ENGINE_FILE, 'utf8') !== src) throw new Error('Engine changed during generation');

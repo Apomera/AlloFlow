@@ -30,9 +30,10 @@ const timer = setTimeout(() => { console.log('Timed out after 5 minutes; nothing
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:8976');
   if (url.pathname !== '/oauth/callback') { res.writeHead(404); res.end(); return; }
+  const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const done = (msg, code) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><title>Cloudflare sign-in</title><p style="font:16px system-ui;margin:40px">' + msg + '</p>');
+    res.end('<!doctype html><title>Cloudflare sign-in</title><p style="font:16px system-ui;margin:40px">' + escHtml(msg) + '</p>');
     server.close(); clearTimeout(timer);
     setTimeout(() => process.exit(code), 200);
   };
@@ -46,16 +47,29 @@ const server = http.createServer(async (req, res) => {
     });
     const text = await tokenRes.text();
     if (!tokenRes.ok) { console.log('Token exchange failed (' + tokenRes.status + '): ' + text.slice(0, 200)); return done('Token exchange failed. Nothing was changed.', 1); }
-    const json = JSON.parse(text);
+    const json = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
     const expires = new Date(Date.now() + (json.expires_in || 3600) * 1000).toISOString();
-    fs.mkdirSync(path.dirname(FILE), { recursive: true });
-    if (fs.existsSync(FILE)) fs.copyFileSync(FILE, FILE + '.before-relogin-2026-10-28');
+    fs.mkdirSync(path.dirname(FILE), { recursive: true, mode: 0o700 });
+    const backup = FILE + '.before-relogin-2026-10-28';
+    if (fs.existsSync(FILE)) {
+      fs.copyFileSync(FILE, backup);
+      try { fs.chmodSync(backup, 0o600); } catch (_) {}
+    }
     const toml = 'oauth_token = "' + json.access_token + '"\n' +
       'expiration_time = "' + expires + '"\n' +
       'refresh_token = "' + (json.refresh_token || '') + '"\n' +
       'scopes = [ ' + SCOPES.map((s) => '"' + s + '"').join(', ') + ' ]\n';
-    fs.writeFileSync(FILE + '.tmp', toml);
-    fs.renameSync(FILE + '.tmp', FILE);
+    const tmp = `${FILE}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+    let renamed = false;
+    try {
+      fs.writeFileSync(tmp, toml, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+      fs.renameSync(tmp, FILE);
+      renamed = true;
+    } finally {
+      if (!renamed) {
+        try { fs.unlinkSync(tmp); } catch (_) {}
+      }
+    }
     console.log('Signed in. Saved to ' + FILE + ' (previous copy kept as .before-relogin-2026-10-28).');
     done('Signed in. You can close this tab and return to Claude.', 0);
   } catch (e) {

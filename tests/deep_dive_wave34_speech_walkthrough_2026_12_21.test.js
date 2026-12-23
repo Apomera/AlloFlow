@@ -124,6 +124,7 @@ describe('Wave 34: review_hotspot_analyzer.cjs', () => {
     expect(rendered).toContain('href="#chapter-tables"');
     expect(rendered).toContain('clip-path:inset(50%)');
     expect(rendered).toContain('prefers-reduced-motion:reduce');
+    expect(rendered).toContain('<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>');
     expect(rendered).toContain('forced-colors:active');
   });
 });

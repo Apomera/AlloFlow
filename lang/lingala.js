@@ -64,7 +64,27 @@
       "teacher": {
         "safety_note": "Mobeko ya Lisungi ya Baninga: soki moto moko azali na libateli te na scène (bazali kosala ye mabe, azali komisala mabe, to bazali kobangisa ye), nzela nyonso esengeli komema na koyebisa moto mokolo oyo akoki kotyelama motema, mpe nsuka moko te ekoki kobomba yango na sekele. Application ekoki kotalela yango mpo na yo te, yango wana talá yango yo moko liboso ya kobomba.",
         "check_adult": "Soki moto moko azali na libateli te na scène oyo, nzela nyonso ememaka na koyebisa moto mokolo oyo akoki kotyelama motema."
-      }
+      },
+      "a11y_offline_oars_coach": "Molakisi moninga ya OARS na kozanga internet",
+      "a11y_placeholder_oars_draft": "Ndakisa: \"Emonani lokola pɔsɔ oyo ezali mpenza kilo. Nini ezali mpasi koleka mpo na yo?\"",
+      "a11y_rapport_bench": "Esika ya boyekoli ya biyano ya koyoka OARS mpe boyokani",
+      "a11y_choose_rapport_scenario": "Poná likambo ya boyokani",
+      "a11y_forecast_rapport": "Sakolá eyano nini etongaka boyokani ya makasi koleka",
+      "a11y_warmth_pacing_level": "Boboto ya koyoka mpe nivo ya vitese",
+      "a11y_handoff_bench": "Esika ya kokata likambo: Sekele ya bokengi to kopesa epai ya mokóló ya motema",
+      "a11y_choose_boundary_scenario": "Poná likambo ya bandelo",
+      "a11y_chat_response": "Eyano na yo na kosalela mayele ya OARS",
+      "a11y_placeholder_chat_oars": "Okoloba nini? Salelá mayele na yo ya OARS...",
+      "a11y_voice_input": "Kokotisa mongongo",
+      "a11y_send_oars_response": "Tinda eyano ya OARS",
+      "aria_forecast_boundary": "Sakolá ekateli ya ndelo",
+      "aria_warm_bridge_step": "Nivo ya litambe ya kopesa na boboto",
+      "aria_choose_response": "Poná eyano na yo",
+      "aria_response_choice": "Eyano {letter}: {text}",
+      "aria_exercise_progress": "Momekano {n} na kati ya {total}. {score} na kati ya {attempts} ezali sembo.",
+      "aria_choose_open_question": "Poná motuna oyo efungwami",
+      "aria_choose_reflection": "Poná bozongisi makanisi",
+      "aria_oars_feedback": "Makanisi mpo na lisolo ya OARS"
     },
     "teacherScenes": {
       "station_hint": "Mpo na kopesa bayekoli ba scène oyo yo moko okomi mpe esalaka kozanga AI, bandá Esika ya SEL oyo ezali na esaleli oyo, sima fungolá yango awa.",
@@ -2121,7 +2141,16 @@
         "your_friend_has_hurt_themselves_even": "Moninga na yo amizokisi, ata mwa moke",
         "your_friend_mentioned_wanting_to_die": "Moninga na yo alobaki ete alingi kokufa, komizokisa, to kosilisa bomoi na ye — ata mpamba",
         "your_job_ended_when_you_connected": "Mosala na yo esukaki ntango okangisaki moninga na yo na mokolo moko. Uta awa, mosala na yo ezongaka na kozala kaka moninga — mpe wana nde bonene ya malamu. Lisalisi, mwango ya bokengi, bolandi oyo ekobaka — wana ezali misala ya baprofɛsyonɛlɛ oyo bateyami. Mosala na yo ezali bozali, boninga, mpe kolimwa te.",
-        "your_pattern": "📊 Lolenge na yo"
+        "your_pattern": "📊 Lolenge na yo",
+        "safety_plan_text_title": "Mwango na ngai ya bokengi (Stanley-Brown)",
+        "safety_plan_downloaded": "Kopi ya makomi ya mwango ya bokengi ekitisami.",
+        "safety_plan_download_failed": "Bokitisi ya mwango ya bokengi elongi te. Bómbá makomi na yo to meká lisusu.",
+        "print_downloaded_fallback": "Pop-up epekisami — ekitisi mwango ya bokengi oyo ekoki kobimisama na papye HTML na esika na yango.",
+        "shared_device_tab_only_notice": "Bokengi ya esaleli ekabolami: lolenge ya yo moko ebombaka mwango na yo ya bokengi mpe bisaleli ya kobunda na mikakatano kaka na etando oyo ya kofungola mpe elimwisaka yango ntango etando ekangami. Kitisa kopi ya makomi na nse soki olingi kobomba yango.",
+        "download_text_copy": "Kitisa kopi ya makomi",
+        "crisis_hotlines_aria": "Banzela ya telefone ya lisungi na ntango ya likama",
+        "intensity_aria": "Makasi ya bilembo ya kokebisa, 1 tii 10",
+        "remove_entry": "Longola"
       },
       "breath_modes": {
         "box": {
@@ -2614,7 +2643,8 @@
         "inhale": "Kokotisa mopepe",
         "movement": "Koningana",
         "sensory": "Ya mayoki ya nzoto"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Tángá na mongongo makasi mpe kópia mokuse ya lisungi"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — tindá SMS HOME na 741741",
@@ -31520,7 +31550,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Luka",
+      "operation": "Mosala",
+      "difficulty": "mpasi",
+      "volume": "Bonene",
+      "surface_area": "Surface surface",
+      "enter_volume": "Kotisá volume...",
+      "back_to_tools": "Zonga na bisaleli"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31565,7 +31602,6 @@
       "rocks_minerals": "Mabanga & Minerai",
       "interactive_rock_cycle_mineral_properties": "Cycle ya mabanga interactif, ba-propriété ya ba-minéral & géologie",
       "water_cycle": "Zongo ya mai",
-      "rock_cycle": "Zongo ya mabanga",
       "decomposer": "Mobomi",
       "break_materials_into_elements": "Break biloko na elements",
       "human_anatomy": "Anatomie ya Moto",

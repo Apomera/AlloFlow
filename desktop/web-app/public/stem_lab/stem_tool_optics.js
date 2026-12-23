@@ -854,7 +854,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var tolerance = _isNum(config.tolerance) ? config.tolerance : .1;
     return h('div', {
       className: 'opticslab-detector-targets', role: 'group',
-      'aria-label': config.label || 'Quick detector measurements',
+      'aria-label': config.label || __alloT('stem.optics.a11y_quick_detector_measurements', 'Quick detector measurements'),
       'data-op-detector-targets': config.tab
     },
       h('span', null, 'Quick measure'),
@@ -1350,7 +1350,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
   function _renderOptics3DToolbar(config, h) {
     var camera = config.camera || 'oblique';
-    return h('div', { className: 'opticslab-3d-toolbar', role: 'toolbar', 'aria-label': config.label || '3D scene controls' },
+    return h('div', { className: 'opticslab-3d-toolbar', role: 'toolbar', 'aria-label': config.label || __alloT('stem.optics.a11y_3d_scene_controls', '3D scene controls') },
       h('span', { className: 'opticslab-3d-toolbar-label' }, 'View'),
       ['side', 'oblique', 'normal'].map(function(view) {
         return h('button', {
@@ -1975,7 +1975,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }, heldFocused ? 'sharp | blur ' + ratioPct + '%' : 'blur ' + ratioPct + '%')
         ),
         h('div', {
-          role: 'meter', 'aria-label': title + ': blur',
+          role: 'meter', 'aria-label': __alloT('stem.optics.a11y_title_blur', '{title}: blur').replace('{title}', title),
           'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': +heldPct.toFixed(1),
           'aria-valuetext': heldText,
           'data-op-focus-track': 'true',
@@ -2332,7 +2332,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', {
             ref: opticsMirrorGlRef, role: 'group', tabIndex: 0, 'aria-roledescription': __alloT('stem.optics.interactive_3d_model','interactive 3D model'),
             'data-a11y-static': 'true', 'data-op-focusable': 'true', 'data-op-mirror-3d-host': 'true', className: 'opticslab-gl-viewport',
-            'aria-label': mirrorGlAlt + ' Drag or use arrow keys to orbit; use the mouse wheel, plus, or minus to zoom. Press zero to reset the camera.',
+            'aria-label': __alloT('stem.optics.a11y_mirror_3d_orbit_hint', '{alt} Drag or use arrow keys to orbit; use the mouse wheel, plus, or minus to zoom. Press zero to reset the camera.').replace('{alt}', mirrorGlAlt),
             'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
             style: { position: 'absolute', inset: 0, outlineOffset: -3, flex: '1 1 280px', minHeight: 280 },
             onPointerDown: function (ev) {
@@ -2593,7 +2593,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'reflFocal',
             onChange: function(e) { upd('reflFocal', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_focal_length', 'Focal length'),
-            'aria-valuetext': (state.reflFocal || 10).toFixed(1) + ' cm focal length' + mirrorFocalSignNote + '. ' + _mirrorVT,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_focal_length_vt', '{cm} cm focal length{note}. {status}').replace('{cm}', (state.reflFocal || 10).toFixed(1)).replace('{note}', mirrorFocalSignNote).replace('{status}', _mirrorVT),
             style: { width: 110 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, (state.reflFocal || 10).toFixed(1))
@@ -2606,7 +2606,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'reflDo',
             onChange: function(e) { upd('reflDo', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_object_distance', 'Object distance'),
-            'aria-valuetext': d_o.toFixed(1) + ' cm object distance. ' + _mirrorVT,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_object_distance_vt', '{cm} cm object distance. {status}').replace('{cm}', d_o.toFixed(1)).replace('{status}', _mirrorVT),
             style: { width: 110 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, d_o.toFixed(1))
@@ -2639,7 +2639,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             type: 'range', min: screenMin, max: screenMax, step: 0.1, value: screenCm,
             'data-op-variable': 'reflScreenCm', 'data-op-focusable': 'true',
             'aria-label': __alloT('stem.optics.a11y_mirror_sampling_screen_position', 'Mirror sampling screen position'),
-            'aria-valuetext': screenCm.toFixed(1) + ' centimeters in front of the mirror. ' + screenStatus,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_in_front_mirror_vt', '{cm} centimeters in front of the mirror. {status}').replace('{cm}', screenCm.toFixed(1)).replace('{status}', screenStatus),
             onChange: function(e) { upd('reflScreenCm', parseFloat(e.target.value)); },
             style: { flex: '1 1 130px', minWidth: 110 }
           }),
@@ -2652,7 +2652,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           type: 'button', className: 'opticslab-preset-button', 'data-op-focusable': 'true',
           'data-op-place-mirror-screen-at-image': 'true',
           onClick: function() { upd('reflScreenCm', d_i); },
-          'aria-label': 'Place the mirror sampling screen at the real image plane, ' + d_i.toFixed(1) + ' centimeters'
+          'aria-label': __alloT('stem.optics.a11y_place_mirror_screen_real_image', 'Place the mirror sampling screen at the real image plane, {cm} centimeters').replace('{cm}', d_i.toFixed(1))
         }, screenFocused ? 'At image plane' : 'Place at image')
       ),
       _renderOpticsFocusGuide(h, {
@@ -2665,7 +2665,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H,
         className: 'opticslab-core-svg opticslab-svg-themed-ground',
         role: 'group', 'aria-roledescription': __alloT('stem.optics.interactive_ray_diagram','interactive ray diagram'),
-        'aria-label': 'Mirror ray diagram. ' + mt + ' mirror' + (mt !== 'plane' ? ', f = ' + (f).toFixed(1) + ' cm' : '') + ', object at ' + d_o.toFixed(1) + ' cm. ' + _mirrorVT + '. ' + mirrorPathSummary + ' Sampling screen at ' + screenCm.toFixed(1) + ' cm. ' + screenStatus,
+        'aria-label': __alloT('stem.optics.a11y_mirror_ray_diagram', 'Mirror ray diagram. {mt} mirror{fPart}, object at {do} cm. {vt}. {pathSummary} Sampling screen at {screenCm} cm. {screenStatus}').replace('{mt}', function () { return mt; }).replace('{fPart}', mt !== 'plane' ? __alloT('stem.optics.a11y_mirror_ray_f_part', ', f = {f} cm').replace('{f}', f.toFixed(1)) : '').replace('{do}', d_o.toFixed(1)).replace('{vt}', function () { return _mirrorVT; }).replace('{pathSummary}', function () { return mirrorPathSummary; }).replace('{screenCm}', screenCm.toFixed(1)).replace('{screenStatus}', function () { return screenStatus; }),
         style: { background: 'var(--allo-stem-deeper, #0b1220)', borderRadius: 8, maxWidth: 460 }
       },
         h('defs', null,
@@ -2743,7 +2743,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'object-distance',
           'data-op-variable': 'reflDo',
           'aria-label': __alloT('stem.optics.a11y_object_distance', 'Object distance'), 'aria-valuemin': 1, 'aria-valuemax': reflDoSliderMax, 'aria-valuenow': d_o,
-          'aria-valuetext': d_o.toFixed(1) + ' centimeters. ' + _mirrorVT,
+          'aria-valuetext': __alloT('stem.optics.a11y_cm_vt', '{cm} centimeters. {status}').replace('{cm}', d_o.toFixed(1)).replace('{status}', _mirrorVT),
           onPointerDown: startObjectDrag, onPointerMove: moveObjectDrag,
           onPointerUp: endObjectDrag, onPointerCancel: endObjectDrag, onKeyDown: keyObjectDrag
         },
@@ -3041,7 +3041,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-screen-capturable': screenCapturable ? 'true' : 'false',
             'aria-label': __alloT('stem.optics.a11y_mirror_sampling_screen_handle', 'Mirror sampling screen handle'),
             'aria-valuemin': screenMin, 'aria-valuemax': screenMax, 'aria-valuenow': screenCm,
-            'aria-valuetext': screenCm.toFixed(1) + ' centimeters in front of the mirror. ' + screenStatus,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_in_front_mirror_vt', '{cm} centimeters in front of the mirror. {status}').replace('{cm}', screenCm.toFixed(1)).replace('{status}', screenStatus),
             onPointerDown: startMirrorScreenDrag, onPointerMove: moveMirrorScreenDrag,
             onPointerUp: endMirrorScreenDrag, onPointerCancel: endMirrorScreenDrag,
             onKeyDown: keyMirrorScreenDrag
@@ -4219,7 +4219,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             tabIndex: 0, 'data-op-focusable': 'true', 'data-op-refraction-3d-control': 'true', className: 'opticslab-gl-viewport',
             'aria-roledescription': __alloT('stem.optics.interactive_3d_model_2','interactive 3D model'),
             'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
-            'aria-label': refraction3DAlt + ' Drag or use arrow keys to orbit. Use the mouse wheel, plus, or minus to zoom. Press zero to reset the camera.',
+            'aria-label': __alloT('stem.optics.a11y_refraction_3d_orbit_hint', '{alt} Drag or use arrow keys to orbit. Use the mouse wheel, plus, or minus to zoom. Press zero to reset the camera.').replace('{alt}', refraction3DAlt),
             style: { position: 'absolute', inset: 0, flex: '1 1 280px', minHeight: 280 },
             onPointerDown: function(ev) {
               if (ev.button !== 0) return;
@@ -4260,7 +4260,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }),
           refraction3DLive && h('div', {
             role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
-            'aria-label': refractionOutcomeText + ' ' + refractionAngleLine + '. ' + criticalAltText + ' The interface power split is ' + energySplitText,
+            'aria-label': __alloT('stem.optics.a11y_refraction_power_split_aria', '{outcome} {angle}. {critical} The interface power split is {split}').replace('{outcome}', refractionOutcomeText).replace('{angle}', refractionAngleLine).replace('{critical}', criticalAltText).replace('{split}', energySplitText),
             'data-op-refraction-3d-outcome': refractionOutcomeState, className: 'opticslab-gl-hud opticslab-gl-island',
             'data-theta1-deg': theta1Deg.toFixed(3),
             'data-theta2-deg': theta2Deg == null ? 'none' : theta2Deg.toFixed(3),
@@ -4384,7 +4384,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-snell-window-3d-host': 'true', className: 'opticslab-gl-viewport',
             'aria-roledescription': __alloT('stem.optics.interactive_3d_model_3','interactive 3D model'),
             'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
-            'aria-label': windowAlt + ' Drag or use the arrow keys to orbit, use the mouse wheel or plus and minus keys to zoom, and press 0 to reset the view.',
+            'aria-label': __alloT('stem.optics.a11y_window_3d_orbit_hint', '{alt} Drag or use the arrow keys to orbit, use the mouse wheel or plus and minus keys to zoom, and press 0 to reset the view.').replace('{alt}', windowAlt),
             style: { position: 'absolute', inset: 0, flex: '1 1 280px', minHeight: 280 },
             onPointerDown: function (ev) {
               if (ev.button !== 0) return;
@@ -4558,7 +4558,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'refrTheta1',
             onChange: function(e) { upd('refrTheta1', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_incident_angle', 'Incident angle'),
-            'aria-valuetext': theta1Deg.toFixed(1) + ' degrees incidence. ' + (refrHide ? 'Refraction result ' + OPTICS_MASKED_SPOKEN + '.' : isTIR ? 'Total internal reflection; no refracted ray.' : 'Refracted angle ' + radToDeg(theta2).toFixed(1) + ' degrees.'),
+            'aria-valuetext': __alloT('stem.optics.a11y_refraction_slider_vt', '{angle} degrees incidence. {result}').replace('{angle}', theta1Deg.toFixed(1)).replace('{result}', refrHide ? __alloT('stem.optics.a11y_refraction_masked', 'Refraction result {masked}.').replace('{masked}', function () { return OPTICS_MASKED_SPOKEN; }) : isTIR ? __alloT('stem.optics.a11y_refraction_slider_tir', 'Total internal reflection; no refracted ray.') : __alloT('stem.optics.a11y_refraction_slider_angle', 'Refracted angle {angle} degrees.').replace('{angle}', radToDeg(theta2).toFixed(1))),
             style: { width: 200 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36 } }, theta1Deg.toFixed(1) + '°')
@@ -4569,7 +4569,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Not themed-ground: this diagram paints its own dark sky and depth in every theme.
         className: 'opticslab-core-svg',
         role: 'group', 'aria-roledescription': __alloT('stem.optics.interactive_ray_diagram_2','interactive ray diagram'),
-        'aria-label': 'Refraction diagram. n1=' + n1 + ', n2=' + n2 + ', incident angle=' + theta1Deg.toFixed(1) + '°.' + (refrHide ? ' Refraction result ' + OPTICS_MASKED_SPOKEN + '.' : isTIR ? ' Total internal reflection.' : ' Refraction angle=' + radToDeg(theta2).toFixed(1) + '°.') + ' Interface power: ' + energySplitText,
+        'aria-label': __alloT('stem.optics.a11y_refraction_diagram', 'Refraction diagram. n1={n1}, n2={n2}, incident angle={angle}°. {result} Interface power: {energy}').replace('{n1}', n1).replace('{n2}', n2).replace('{angle}', theta1Deg.toFixed(1)).replace('{result}', refrHide ? __alloT('stem.optics.a11y_refraction_masked', 'Refraction result {masked}.').replace('{masked}', function () { return OPTICS_MASKED_SPOKEN; }) : isTIR ? __alloT('stem.optics.a11y_refraction_tir', 'Total internal reflection.') : __alloT('stem.optics.a11y_refraction_angle_eq', 'Refraction angle={angle}°.').replace('{angle}', radToDeg(theta2).toFixed(1))).replace('{energy}', function () { return energySplitText; }),
         // Dark in every theme, like the sky and depth it paints over it.
         style: { background: '#0b1220', borderRadius: 8, maxWidth: 460 }
       },
@@ -4710,7 +4710,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'incident-angle',
           'data-op-variable': 'refrTheta1',
           'aria-label': __alloT('stem.optics.a11y_incident_angle_handle', 'Incident angle handle'), 'aria-valuemin': 0, 'aria-valuemax': 89, 'aria-valuenow': theta1Deg,
-          'aria-valuetext': theta1Deg.toFixed(1) + ' degrees. ' + (refrHide ? 'Refraction result ' + OPTICS_MASKED_SPOKEN + '.' : isTIR ? 'Total internal reflection.' : 'Refracted angle ' + radToDeg(theta2).toFixed(1) + ' degrees.'),
+          'aria-valuetext': __alloT('stem.optics.a11y_refraction_deg_slider_vt', '{angle} degrees. {result}').replace('{angle}', theta1Deg.toFixed(1)).replace('{result}', refrHide ? __alloT('stem.optics.a11y_refraction_masked', 'Refraction result {masked}.').replace('{masked}', function () { return OPTICS_MASKED_SPOKEN; }) : isTIR ? __alloT('stem.optics.a11y_refraction_tir', 'Total internal reflection.') : __alloT('stem.optics.a11y_refraction_slider_angle', 'Refracted angle {angle} degrees.').replace('{angle}', radToDeg(theta2).toFixed(1))),
           onPointerDown: startAngleDrag, onPointerMove: moveAngleDrag,
           onPointerUp: endAngleDrag, onPointerCancel: endAngleDrag, onKeyDown: keyAngleDrag
         },
@@ -4901,7 +4901,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ),
         h('div', {
           role: 'img',
-          'aria-label': 'Interface power bar: ' + energySplitText,
+          'aria-label': __alloT('stem.optics.a11y_interface_power_bar', 'Interface power bar: {split}').replace('{split}', energySplitText),
           style: { display: 'flex', height: 10, overflow: 'hidden', background: 'var(--allo-stem-canvas,#0f172a)', borderRadius: 999 }
         },
           // Held, the bar is one neutral hatch: its split IS the masked power answer.
@@ -5858,7 +5858,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ref: opticsLensGlRef,
             role: 'group', tabIndex: 0, 'aria-roledescription': __alloT('stem.optics.interactive_3d_model_4','interactive 3D model'),
             'data-a11y-static': 'true', 'data-op-focusable': 'true', 'data-op-lens-3d-host': 'true', className: 'opticslab-gl-viewport',
-            'aria-label': lensGlAlt + ' Drag or use arrow keys to orbit; use the mouse wheel, plus, or minus to zoom. Press zero to reset the camera.',
+            'aria-label': __alloT('stem.optics.a11y_lens_3d_orbit_hint', '{alt} Drag or use arrow keys to orbit; use the mouse wheel, plus, or minus to zoom. Press zero to reset the camera.').replace('{alt}', lensGlAlt),
             'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
             style: { position: 'absolute', inset: 0, outlineOffset: -3, flex: '1 1 280px', minHeight: 280 },
             onPointerDown: function (ev) {
@@ -6017,7 +6017,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'lensFocal',
             onChange: function(e) { upd('lensFocal', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_focal_length', 'Focal length'),
-            'aria-valuetext': fAbs.toFixed(1) + ' cm focal length. ' + _lensVT,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_focal_length_plain_vt', '{cm} cm focal length. {status}').replace('{cm}', fAbs.toFixed(1)).replace('{status}', _lensVT),
             style: { width: 110 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, fAbs.toFixed(1))
@@ -6030,7 +6030,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'lensDo',
             onChange: function(e) { upd('lensDo', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_object_distance', 'Object distance'),
-            'aria-valuetext': d_o.toFixed(1) + ' cm object distance. ' + _lensVT,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_object_distance_vt', '{cm} cm object distance. {status}').replace('{cm}', d_o.toFixed(1)).replace('{status}', _lensVT),
             style: { width: 110 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, d_o.toFixed(1))
@@ -6063,7 +6063,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             type: 'range', min: screenMin, max: screenMax, step: 0.1, value: screenCm,
             'data-op-variable': 'lensScreenCm', 'data-op-focusable': 'true',
             'aria-label': __alloT('stem.optics.a11y_screen_position', 'Screen position'),
-            'aria-valuetext': screenCm.toFixed(1) + ' centimeters to the right of the lens. ' + screenStatus,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_right_of_lens_vt', '{cm} centimeters to the right of the lens. {status}').replace('{cm}', screenCm.toFixed(1)).replace('{status}', screenStatus),
             onChange: function(e) { upd('lensScreenCm', parseFloat(e.target.value)); },
             style: { flex: '1 1 130px', minWidth: 110 }
           }),
@@ -6076,7 +6076,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           type: 'button', className: 'opticslab-preset-button', 'data-op-focusable': 'true',
           'data-op-place-screen-at-image': 'true',
           onClick: function() { upd('lensScreenCm', d_i); },
-          'aria-label': 'Place screen at the real image plane, ' + d_i.toFixed(1) + ' centimeters'
+          'aria-label': __alloT('stem.optics.a11y_place_screen_real_image', 'Place screen at the real image plane, {cm} centimeters').replace('{cm}', d_i.toFixed(1))
         }, screenFocused ? 'Screen at image ✓' : 'Place at image')
       ),
       _renderOpticsFocusGuide(h, {
@@ -6089,12 +6089,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H,
         className: 'opticslab-core-svg opticslab-svg-themed-ground',
         role: 'group', 'aria-roledescription': __alloT('stem.optics.interactive_ray_diagram_3','interactive ray diagram'),
-        'aria-label': lt + ' lens, f = ' + f.toFixed(1) + ' cm, object distance ' + d_o.toFixed(1) + ' cm.'
-          + (lensHide ? ' Image result ' + OPTICS_MASKED_SPOKEN + '.'
-            : atFocal
-            ? ' Object is at the focal plane; outgoing rays are parallel and the image is at infinity.'
-            : (d_i != null ? (' Image distance ' + d_i.toFixed(1) + ' cm, magnification ' + m.toFixed(2) + ', ' + (d_i > 0 ? 'real' : 'virtual') + '.') : ''))
-          + ' ' + lensPathSummary + ' Screen test: ' + screenStatus,
+        'aria-label': __alloT('stem.optics.a11y_lens_ray_diagram', '{lt} lens, f = {f} cm, object distance {do} cm.{imagePart} {pathSummary} Screen test: {screenStatus}').replace('{lt}', function () { return lt; }).replace('{f}', f.toFixed(1)).replace('{do}', d_o.toFixed(1)).replace('{imagePart}', lensHide ? __alloT('stem.optics.a11y_lens_img_masked', ' Image result {masked}.').replace('{masked}', function () { return OPTICS_MASKED_SPOKEN; }) : atFocal ? __alloT('stem.optics.a11y_lens_img_focal_plane', ' Object is at the focal plane; outgoing rays are parallel and the image is at infinity.') : (d_i != null ? __alloT('stem.optics.a11y_lens_img_distance', ' Image distance {di} cm, magnification {mag}, {kind}.').replace('{di}', d_i.toFixed(1)).replace('{mag}', m.toFixed(2)).replace('{kind}', d_i > 0 ? __alloT('stem.optics.a11y_lens_img_real', 'real') : __alloT('stem.optics.a11y_lens_img_virtual', 'virtual')) : '')).replace('{pathSummary}', function () { return lensPathSummary; }).replace('{screenStatus}', function () { return screenStatus; }),
         style: { background: 'var(--allo-stem-deeper, #0b1220)', borderRadius: 8, maxWidth: 460 }
       },
         // Background grid + precision optical bench scale ticks
@@ -6180,7 +6175,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'object-distance',
           'data-op-variable': 'lensDo',
           'aria-label': __alloT('stem.optics.a11y_object_distance', 'Object distance'), 'aria-valuemin': 1, 'aria-valuemax': 40, 'aria-valuenow': d_o,
-          'aria-valuetext': d_o.toFixed(1) + ' centimeters. ' + _lensVT,
+          'aria-valuetext': __alloT('stem.optics.a11y_cm_vt', '{cm} centimeters. {status}').replace('{cm}', d_o.toFixed(1)).replace('{status}', _lensVT),
           onPointerDown: startLensObjectDrag, onPointerMove: moveLensObjectDrag,
           onPointerUp: endLensObjectDrag, onPointerCancel: endLensObjectDrag, onKeyDown: keyLensObjectDrag,
           style: { cursor: 'ew-resize' }
@@ -6445,7 +6440,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-screen-capturable': screenCapturable ? 'true' : 'false',
             'aria-label': __alloT('stem.optics.a11y_image_screen_handle', 'Image screen handle'),
             'aria-valuemin': screenMin, 'aria-valuemax': screenMax, 'aria-valuenow': screenCm,
-            'aria-valuetext': screenCm.toFixed(1) + ' centimeters. ' + screenStatus,
+            'aria-valuetext': __alloT('stem.optics.a11y_cm_vt', '{cm} centimeters. {status}').replace('{cm}', screenCm.toFixed(1)).replace('{status}', screenStatus),
             onPointerDown: startLensScreenDrag, onPointerMove: moveLensScreenDrag,
             onPointerUp: endLensScreenDrag, onPointerCancel: endLensScreenDrag,
             onKeyDown: keyLensScreenDrag
@@ -7265,7 +7260,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             );
           })
         ),
-        h('div', { className: 'opticslab-model-switch', role: 'group', 'aria-label': tab + ' propagation model' },
+        h('div', { className: 'opticslab-model-switch', role: 'group', 'aria-label': __alloT('stem.optics.a11y_propagation_model', '{tab} propagation model').replace('{tab}', tab) },
           h('span', null, 'Propagation'),
           ['fraunhofer', 'fresnel'].map(function(model) {
             var selected = modelInfo.model === model;
@@ -7299,8 +7294,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             className: 'opticslab-regime-meter', role: 'img',
             'data-op-regime-meter': tab, 'data-op-regime-status': modelInfo.status,
             'data-op-regime-position': regimePercent.toFixed(2),
-            'aria-label': 'Propagation regime meter. Fresnel number ' + _fmt(modelInfo.fresnelNumber, 3)
-              + ' is in the ' + (modelInfo.status === 'far' ? 'far-field' : modelInfo.status === 'near' ? 'near-field' : 'transition') + ' region.'
+            'aria-label': __alloT('stem.optics.a11y_regime_meter', 'Propagation regime meter. Fresnel number {fresnel} is in the {regime} region.').replace('{fresnel}', function () { return _fmt(modelInfo.fresnelNumber, 3); }).replace('{regime}', modelInfo.status === 'far' ? __alloT('stem.optics.a11y_regime_far', 'far-field') : modelInfo.status === 'near' ? __alloT('stem.optics.a11y_regime_near', 'near-field') : __alloT('stem.optics.a11y_regime_transition', 'transition'))
           },
             h('div', { className: 'opticslab-regime-rail', 'aria-hidden': 'true' },
               h('span', { className: 'opticslab-regime-marker', style: { left: regimePercent.toFixed(2) + '%' } })
@@ -7364,8 +7358,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               type: 'range', min: 0, max: 80, step: 5, value: bandwidth,
               'data-op-focusable': 'true', 'data-op-variable': bandwidthKey,
               onChange: function(event) { upd(bandwidthKey, parseFloat(event.target.value)); },
-              'aria-label': tab + ' source spectral bandwidth',
-              'aria-valuetext': bandwidth.toFixed(0) + ' nanometers; ' + _opticsCoherenceLabel(tab, state)
+              'aria-label': __alloT('stem.optics.a11y_source_spectral_bandwidth', '{tab} source spectral bandwidth').replace('{tab}', tab),
+              'aria-valuetext': __alloT('stem.optics.a11y_nm_coherence_vt', '{nm} nanometers; {label}').replace('{nm}', bandwidth.toFixed(0)).replace('{label}', _opticsCoherenceLabel(tab, state))
             })
           ),
           h('label', { className: 'opticslab-measurement-control' },
@@ -7376,8 +7370,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               step: tab === 'interference' ? .5 : 2, value: detectorWidth,
               'data-op-focusable': 'true', 'data-op-variable': detectorWidthKey,
               onChange: function(event) { upd(detectorWidthKey, parseFloat(event.target.value)); },
-              'aria-label': tab + ' detector aperture width',
-              'aria-valuetext': detectorWidth <= .001 ? 'Ideal point detector' : detectorWidth.toFixed(1) + ' millimeter aperture averaging'
+              'aria-label': __alloT('stem.optics.a11y_detector_aperture_width', '{tab} detector aperture width').replace('{tab}', tab),
+              'aria-valuetext': detectorWidth <= .001 ? __alloT('stem.optics.a11y_detector_ideal', 'Ideal point detector') : __alloT('stem.optics.a11y_detector_width_vt', '{width} millimeter aperture averaging').replace('{width}', detectorWidth.toFixed(1))
             })
           ),
           h('label', { className: 'opticslab-measurement-control' },
@@ -7387,8 +7381,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               type: 'range', min: 0, max: 5, step: .5, value: noise,
               'data-op-focusable': 'true', 'data-op-variable': noiseKey,
               onChange: function(event) { upd(noiseKey, parseFloat(event.target.value)); },
-              'aria-label': tab + ' detector uncertainty',
-              'aria-valuetext': 'plus or minus ' + noise.toFixed(1) + ' percentage points, repeatable for this setup'
+              'aria-label': __alloT('stem.optics.a11y_detector_uncertainty', '{tab} detector uncertainty').replace('{tab}', tab),
+              'aria-valuetext': __alloT('stem.optics.a11y_plus_minus_pct_points', 'plus or minus {noise} percentage points, repeatable for this setup').replace('{noise}', noise.toFixed(1))
             })
           )
         ),
@@ -7800,7 +7794,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('input', {
             type: 'checkbox', checked: show, 'data-op-focusable': 'true',
             onChange: function(event) { var patch = {}; patch[showKey] = event.target.checked; upd(patch); },
-            'aria-label': 'Show the three-dimensional ' + tab + ' wavefield surface'
+            'aria-label': __alloT('stem.optics.a11y_show_3d_wavefield_aria', 'Show the three-dimensional {tab} wavefield surface').replace('{tab}', function () { return tab; })
           }),
           ' 3D wavefield surface'
         ),
@@ -7864,7 +7858,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           type: 'range', min: 0.1, max: 1, step: 0.1, value: probeDepth,
           'data-op-focusable': 'true', 'data-op-wavefield-depth': tab,
           onChange: function(event) { setProbeDepth(parseFloat(event.target.value)); },
-          'aria-label': tab + ' wavefield depth probe',
+          'aria-label': __alloT('stem.optics.a11y_wavefield_depth_probe', '{tab} wavefield depth probe').replace('{tab}', tab),
           'aria-valuetext': probeDistance.toFixed(2) + ' meters from the aperture, ' + probePercent + ' percent of the '
             + distance.toFixed(2) + ' meter path'
             + (display === 'phase'
@@ -8058,7 +8052,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'intLambda',
             onChange: function(e) { upd('intLambda', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_wavelength', 'Wavelength'),
-            'aria-valuetext': lambdaNm.toFixed(0) + ' nanometers; ' + intFringeSpoken,
+            'aria-valuetext': __alloT('stem.optics.a11y_nm_fringe_vt', '{nm} nanometers; {status}').replace('{nm}', lambdaNm.toFixed(0)).replace('{status}', intFringeSpoken),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, lambdaNm.toFixed(0))
@@ -8071,7 +8065,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'intSlitSep',
             onChange: function(e) { upd('intSlitSep', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_slit_separation', 'Slit separation'),
-            'aria-valuetext': d_mm.toFixed(2) + ' millimeters; ' + intFringeSpoken,
+            'aria-valuetext': __alloT('stem.optics.a11y_mm_fringe_vt', '{mm} millimeters; {status}').replace('{mm}', d_mm.toFixed(2)).replace('{status}', intFringeSpoken),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, d_mm.toFixed(2))
@@ -8084,7 +8078,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'intScreenL',
             onChange: function(e) { upd('intScreenL', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_screen_distance', 'Screen distance'),
-            'aria-valuetext': L_m.toFixed(1) + ' meters; ' + intFringeSpoken,
+            'aria-valuetext': __alloT('stem.optics.a11y_m_fringe_vt', '{m} meters; {status}').replace('{m}', L_m.toFixed(1)).replace('{status}', intFringeSpoken),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, L_m.toFixed(1))
@@ -8097,7 +8091,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'intSlitWidth',
             onChange: function(e) { upd('intSlitWidth', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_slit_width', 'Slit width'),
-            'aria-valuetext': slitWidth_um.toFixed(0) + ' micrometers; the single-slit envelope shapes the fringe intensity.',
+            'aria-valuetext': __alloT('stem.optics.a11y_um_single_slit_envelope', '{um} micrometers; the single-slit envelope shapes the fringe intensity.').replace('{um}', slitWidth_um.toFixed(0)),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, slitWidth_um.toFixed(0))
@@ -8110,9 +8104,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H,
         className: 'opticslab-core-svg',
         role: 'group', 'aria-roledescription': __alloT('stem.optics.interactive_interference_bench','interactive interference bench'),
-        'aria-label': "Young's double-slit interference. " + (_opticsWaveModel('interference', state) === 'fresnel' ? 'Fresnel near-field' : 'Fraunhofer far-field')
-          + ' propagation, wavelength ' + lambdaNm + ' nm, slit separation ' + d_mm + ' mm, screen ' + L_m + ' m. '
-          + (intHide ? 'Fringe spacing ' + OPTICS_MASKED_SPOKEN + '.' : 'Fringe spacing ' + fringeSpacing_mm.toFixed(2) + ' mm.'),
+        'aria-label': __alloT('stem.optics.a11y_double_slit_diagram', "Young's double-slit interference. {model} propagation, wavelength {lambda} nm, slit separation {sep} mm, screen {screen} m. {fringe}").replace('{model}', _opticsWaveModel('interference', state) === 'fresnel' ? __alloT('stem.optics.a11y_wave_fresnel', 'Fresnel near-field') : __alloT('stem.optics.a11y_wave_fraunhofer', 'Fraunhofer far-field')).replace('{lambda}', lambdaNm).replace('{sep}', d_mm).replace('{screen}', L_m).replace('{fringe}', intHide ? __alloT('stem.optics.a11y_fringe_masked', 'Fringe spacing {masked}.').replace('{masked}', function () { return OPTICS_MASKED_SPOKEN; }) : __alloT('stem.optics.a11y_fringe_spacing', 'Fringe spacing {spacing} mm.').replace('{spacing}', fringeSpacing_mm.toFixed(2))),
         style: { background: '#000', borderRadius: 8, maxWidth: 460 }
       },
         // Light source label
@@ -8128,7 +8120,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           cx: barX + 3, cy: slitTopY, r: 9, fill: 'rgba(251,191,36,.14)', stroke: OP_RAY.incident, strokeWidth: 1.5,
           role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'slit-separation', 'data-op-variable': 'intSlitSep',
           'aria-label': __alloT('stem.optics.a11y_slit_separation_handle', 'Slit separation handle'), 'aria-valuemin': 0.02, 'aria-valuemax': 0.50, 'aria-valuenow': d_mm,
-          'aria-valuetext': d_mm.toFixed(2) + ' millimeters',
+          'aria-valuetext': __alloT('stem.optics.a11y_mm_only', '{mm} millimeters').replace('{mm}', d_mm.toFixed(2)),
           onPointerDown: function(event) { startInterferenceDrag('slit-separation', event); }, onPointerMove: updateInterferenceDrag,
           onPointerUp: stopInterferenceDrag, onPointerCancel: stopInterferenceDrag,
           onKeyDown: function(event) { adjustInterferenceValue('slit-separation', event); }
@@ -8198,7 +8190,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           cx: screenX + 4, cy: screenBot + 7, r: 7, fill: OP_RAY.output, stroke: '#e0f2fe', strokeWidth: 1.5,
           role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'screen-distance', 'data-op-variable': 'intScreenL',
           'aria-label': __alloT('stem.optics.a11y_screen_distance_handle', 'Screen distance handle'), 'aria-valuemin': 0.2, 'aria-valuemax': 3.0, 'aria-valuenow': L_m,
-          'aria-valuetext': L_m.toFixed(1) + ' meters',
+          'aria-valuetext': __alloT('stem.optics.a11y_m_only', '{m} meters').replace('{m}', L_m.toFixed(1)),
           onPointerDown: function(event) { startInterferenceDrag('screen-distance', event); }, onPointerMove: updateInterferenceDrag,
           onPointerUp: stopInterferenceDrag, onPointerCancel: stopInterferenceDrag,
           onKeyDown: function(event) { adjustInterferenceValue('screen-distance', event); }
@@ -8245,7 +8237,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           className: 'opticslab-screen-detector', role: 'slider', tabIndex: 0,
           'data-op-focusable': 'true', 'data-op-direct-handle': 'screen-detector', 'data-op-screen-detector': 'interference',
           'aria-label': __alloT('stem.optics.a11y_interference_screen_detector_position', 'Interference screen detector position'), 'aria-valuemin': -detectorHalfMm, 'aria-valuemax': detectorHalfMm, 'aria-valuenow': detectorMm,
-          'aria-valuetext': detectorMm.toFixed(1) + ' millimeters; relative intensity ' + (detectorIntensity * 100).toFixed(1) + ' percent; ' + detectorClass
+          'aria-valuetext': __alloT('stem.optics.a11y_detector_pos_vt', '{pos} millimeters; relative intensity {pct} percent; {cls}').replace('{pos}', detectorMm.toFixed(1)).replace('{pct}', (detectorIntensity * 100).toFixed(1)).replace('{cls}', function () { return detectorClass; })
             + '; ' + (detectorSample.widthMm > .001 ? detectorSample.widthMm.toFixed(1) + ' millimeter aperture average' : 'ideal point detector')
             + (detectorSample.noisePercent > 0 ? '; uncertainty plus or minus ' + detectorSample.noisePercent.toFixed(1) + ' percentage points' : ''),
           'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight Home End 0',
@@ -8606,7 +8598,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'diffLambda',
             onChange: function(e) { upd('diffLambda', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_wavelength', 'Wavelength'),
-            'aria-valuetext': lambdaNm.toFixed(0) + ' nanometers; ' + (mode === 'single' ? diffMinSpoken : 'grating mode is active.'),
+            'aria-valuetext': __alloT('stem.optics.a11y_lambda_vt', '{nm} nanometers; {detail}').replace('{nm}', lambdaNm.toFixed(0)).replace('{detail}', mode === 'single' ? function () { return diffMinSpoken; } : __alloT('stem.optics.a11y_grating_mode_active', 'grating mode is active.')),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, lambdaNm.toFixed(0))
@@ -8618,7 +8610,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'diffSlitWidth',
             onChange: function(e) { upd('diffSlitWidth', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_slit_width', 'Slit width'),
-            'aria-valuetext': slitWidth_um.toFixed(0) + ' micrometers; ' + diffMinSpoken,
+            'aria-valuetext': __alloT('stem.optics.a11y_um_diff_min_vt', '{um} micrometers; {status}').replace('{um}', slitWidth_um.toFixed(0)).replace('{status}', diffMinSpoken),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, slitWidth_um.toFixed(0))
@@ -8630,7 +8622,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'diffGrating',
             onChange: function(e) { upd('diffGrating', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_grating_line_density', 'Grating line density'),
-            'aria-valuetext': grooveDensity.toFixed(0) + ' lines per millimeter; line spacing ' + (dGrating * 1e6).toFixed(2) + ' micrometers.',
+            'aria-valuetext': __alloT('stem.optics.a11y_groove_density_vt', '{density} lines per millimeter; line spacing {spacing} micrometers.').replace('{density}', grooveDensity.toFixed(0)).replace('{spacing}', (dGrating * 1e6).toFixed(2)),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 40, textAlign: 'right' } }, grooveDensity.toFixed(0))
@@ -8642,7 +8634,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'diffGratingDuty',
             onChange: function(e) { upd('diffGratingDuty', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_grating_open_fraction', 'Grating open fraction'),
-            'aria-valuetext': gratingDuty.toFixed(0) + ' percent open; opening width ' + (gratingGeometry.openingM * 1e6).toFixed(2) + ' micrometers; the opening envelope controls relative order brightness.',
+            'aria-valuetext': __alloT('stem.optics.a11y_grating_duty_vt', '{pct} percent open; opening width {width} micrometers; the opening envelope controls relative order brightness.').replace('{pct}', gratingDuty.toFixed(0)).replace('{width}', (gratingGeometry.openingM * 1e6).toFixed(2)),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 40, textAlign: 'right' } }, gratingDuty.toFixed(0) + '%')
@@ -8654,7 +8646,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'diffScreenL',
             onChange: function(e) { upd('diffScreenL', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_screen_distance', 'Screen distance'),
-            'aria-valuetext': L_m.toFixed(1) + ' meters; ' + (mode === 'single' ? diffMinSpoken : 'grating orders are measured on the screen.'),
+            'aria-valuetext': __alloT('stem.optics.a11y_screen_dist_vt', '{dist} meters; {detail}').replace('{dist}', L_m.toFixed(1)).replace('{detail}', mode === 'single' ? function () { return diffMinSpoken; } : __alloT('stem.optics.a11y_grating_orders_screen', 'grating orders are measured on the screen.')),
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, L_m.toFixed(1))
@@ -8665,13 +8657,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H,
         className: 'opticslab-core-svg',
         role: 'group', 'aria-roledescription': __alloT('stem.optics.interactive_diffraction_bench','interactive diffraction bench'),
-        'aria-label': 'Diffraction pattern: ' + mode + ' using '
-          + (_opticsWaveModel('diffraction', state) === 'fresnel' ? 'Fresnel near-field' : 'Fraunhofer far-field')
-          + ' propagation at λ=' + lambdaNm + ' nm.' + (mode === 'grating'
-          ? ' ' + grooveDensity.toFixed(0) + ' lines per millimeter, ' + gratingDuty.toFixed(0) + ' percent open; '
-            + (diffHide ? 'the orders on the screen are ' + OPTICS_MASKED_SPOKEN + '.' : visibleGratingOrders.filter(function(entry) { return !entry.missing; }).length + ' labeled orders are on screen'
-              + (visibleGratingOrders.some(function(entry) { return entry.missing; }) ? ', plus missing orders where the opening envelope is zero.' : '.'))
-          : ''),
+        'aria-label': __alloT('stem.optics.a11y_diffraction_aria', 'Diffraction pattern: {mode} using {model} propagation at \u03BB={lambda} nm.{grating}').replace('{mode}', function () { return mode; }).replace('{model}', _opticsWaveModel('diffraction', state) === 'fresnel' ? __alloT('stem.optics.a11y_wave_fresnel', 'Fresnel near-field') : __alloT('stem.optics.a11y_wave_fraunhofer', 'Fraunhofer far-field')).replace('{lambda}', lambdaNm).replace('{grating}', mode === 'grating' ? __alloT('stem.optics.a11y_diff_grating_part', ' {density} lines per millimeter, {duty} percent open; {orders}').replace('{density}', grooveDensity.toFixed(0)).replace('{duty}', gratingDuty.toFixed(0)).replace('{orders}', diffHide ? __alloT('stem.optics.a11y_diff_orders_masked', 'the orders on the screen are {masked}.').replace('{masked}', function () { return OPTICS_MASKED_SPOKEN; }) : __alloT('stem.optics.a11y_diff_orders_shown', '{count} labeled orders are on screen{missing}').replace('{count}', visibleGratingOrders.filter(function(entry) { return !entry.missing; }).length).replace('{missing}', visibleGratingOrders.some(function(entry) { return entry.missing; }) ? __alloT('stem.optics.a11y_diff_missing_orders', ', plus missing orders where the opening envelope is zero.') : '.')) : ''),
         style: { background: '#000', borderRadius: 8, maxWidth: 460 }
       },
         // Source
@@ -8687,7 +8673,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 cx: barX + 3, cy: midY - slitHeightPx / 2, r: 8, fill: 'rgba(251,191,36,.14)', stroke: OP_RAY.incident, strokeWidth: 1.5,
                 role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'slit-width', 'data-op-variable': 'diffSlitWidth',
                 'aria-label': __alloT('stem.optics.a11y_slit_width_handle', 'Slit width handle'), 'aria-valuemin': 5, 'aria-valuemax': 100, 'aria-valuenow': slitWidth_um,
-                'aria-valuetext': slitWidth_um.toFixed(0) + ' micrometers',
+                'aria-valuetext': __alloT('stem.optics.a11y_um_only', '{um} micrometers').replace('{um}', slitWidth_um.toFixed(0)),
                 onPointerDown: function(event) { startDiffractionDrag('slit-width', event); }, onPointerMove: updateDiffractionDrag,
                 onPointerUp: stopDiffractionDrag, onPointerCancel: stopDiffractionDrag,
                 onKeyDown: function(event) { adjustDiffractionValue('slit-width', event); }
@@ -8794,7 +8780,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           cx: screenX + 4, cy: screenBot + 7, r: 7, fill: OP_RAY.output, stroke: '#e0f2fe', strokeWidth: 1.5,
           role: 'slider', tabIndex: 0, 'data-op-focusable': 'true', 'data-op-direct-handle': 'screen-distance', 'data-op-variable': 'diffScreenL',
           'aria-label': __alloT('stem.optics.a11y_screen_distance_handle', 'Screen distance handle'), 'aria-valuemin': 0.3, 'aria-valuemax': 3.0, 'aria-valuenow': L_m,
-          'aria-valuetext': L_m.toFixed(1) + ' meters',
+          'aria-valuetext': __alloT('stem.optics.a11y_m_only', '{m} meters').replace('{m}', L_m.toFixed(1)),
           onPointerDown: function(event) { startDiffractionDrag('screen-distance', event); }, onPointerMove: updateDiffractionDrag,
           onPointerUp: stopDiffractionDrag, onPointerCancel: stopDiffractionDrag,
           onKeyDown: function(event) { adjustDiffractionValue('screen-distance', event); }
@@ -8847,7 +8833,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           className: 'opticslab-screen-detector', role: 'slider', tabIndex: 0,
           'data-op-focusable': 'true', 'data-op-direct-handle': 'screen-detector', 'data-op-screen-detector': 'diffraction',
           'aria-label': __alloT('stem.optics.a11y_diffraction_screen_detector_position', 'Diffraction screen detector position'), 'aria-valuemin': -detectorHalfMm, 'aria-valuemax': detectorHalfMm, 'aria-valuenow': detectorMm,
-          'aria-valuetext': detectorMm.toFixed(0) + ' millimeters; relative intensity ' + (detectorIntensity * 100).toFixed(1) + ' percent; ' + detectorClass
+          'aria-valuetext': __alloT('stem.optics.a11y_detector_pos_vt', '{pos} millimeters; relative intensity {pct} percent; {cls}').replace('{pos}', detectorMm.toFixed(0)).replace('{pct}', (detectorIntensity * 100).toFixed(1)).replace('{cls}', function () { return detectorClass; })
             + '; ' + (detectorSample.widthMm > .001 ? detectorSample.widthMm.toFixed(1) + ' millimeter aperture average' : 'ideal point detector')
             + (detectorSample.noisePercent > 0 ? '; uncertainty plus or minus ' + detectorSample.noisePercent.toFixed(1) + ' percentage points' : ''),
           'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight Home End 0',
@@ -9701,10 +9687,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         role: isClickable ? 'slider' : undefined, tabIndex: isClickable ? 0 : undefined,
         'data-op-focusable': isClickable ? 'true' : undefined,
         'data-op-variable': isClickable || undefined,
-        'aria-label': isClickable ? label + ' polarizer axis' : undefined,
+        'aria-label': isClickable ? __alloT('stem.optics.a11y_polarizer_axis', '{label} polarizer axis').replace('{label}', label) : undefined,
         'aria-valuemin': isClickable ? 0 : undefined, 'aria-valuemax': isClickable ? 180 : undefined,
         'aria-valuenow': isClickable ? axisDeg : undefined,
-        'aria-valuetext': isClickable ? axisDeg.toFixed(0) + ' degrees. Drag the disk or use arrow keys to rotate.' : undefined,
+        'aria-valuetext': isClickable ? __alloT('stem.optics.a11y_deg_drag_rotate', '{deg} degrees. Drag the disk or use arrow keys to rotate.').replace('{deg}', axisDeg.toFixed(0)) : undefined,
         onPointerDown: isClickable ? function(event) { startPolarizerDrag(isClickable, cx, event); } : undefined,
         onPointerMove: isClickable ? movePolarizerDrag : undefined,
         onPointerUp: isClickable ? endPolarizerDrag : undefined,
@@ -9903,7 +9889,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             role: 'progressbar', 'aria-label': __alloT('stem.optics.a11y_final_transmitted_intensity', 'Final transmitted intensity'),
             'aria-valuemin': 0, 'aria-valuemax': 100,
             'aria-valuenow': polHide ? undefined : Number((finalIntensity * 100).toFixed(1)),
-            'aria-valuetext': polHide ? OPTICS_MASKED_SPOKEN : (finalIntensity * 100).toFixed(1) + ' percent of original intensity',
+            'aria-valuetext': polHide ? OPTICS_MASKED_SPOKEN : __alloT('stem.optics.a11y_pct_original_intensity', '{pct} percent of original intensity').replace('{pct}', (finalIntensity * 100).toFixed(1)),
             'data-op-polarization-throughput': 'true',
             style: {
               height: 4, marginTop: 4, overflow: 'hidden', borderRadius: 999,
@@ -9981,7 +9967,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'polTheta2',
             onChange: function(e) { upd('polTheta2', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_p2_polarizer_axis', 'P2 polarizer axis'),
-            'aria-valuetext': theta2.toFixed(0) + ' degrees; transmitted intensity after P2 ' + (polHide ? OPTICS_MASKED_SPOKEN + '.' : (afterP2 * 100).toFixed(1) + ' percent of I0.'),
+            'aria-valuetext': __alloT('stem.optics.a11y_pol_p2_vt', '{angle} degrees; transmitted intensity after P2 {intensity}').replace('{angle}', theta2.toFixed(0)).replace('{intensity}', polHide ? OPTICS_MASKED_SPOKEN + '.' : __alloT('stem.optics.a11y_pol_pct_i0', '{pct} percent of I0.').replace('{pct}', (afterP2 * 100).toFixed(1))),
             style: { width: 130 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36 } }, theta2.toFixed(0) + '°')
@@ -10004,7 +9990,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             'data-op-variable': 'polTheta3',
             onChange: function(e) { upd('polTheta3', parseFloat(e.target.value)); },
             'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_p3_polarizer_axis', 'P3 polarizer axis'),
-            'aria-valuetext': theta3.toFixed(0) + ' degrees; final intensity ' + (polHide ? OPTICS_MASKED_SPOKEN + '.' : (afterP3 * 100).toFixed(1) + ' percent of I0.'),
+            'aria-valuetext': __alloT('stem.optics.a11y_pol_p3_vt', '{angle} degrees; final intensity {intensity}').replace('{angle}', theta3.toFixed(0)).replace('{intensity}', polHide ? OPTICS_MASKED_SPOKEN + '.' : __alloT('stem.optics.a11y_pol_pct_i0', '{pct} percent of I0.').replace('{pct}', (afterP3 * 100).toFixed(1))),
             style: { width: 130 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', fontWeight: 700, minWidth: 36 } }, theta3.toFixed(0) + '°')
@@ -10014,7 +10000,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H,
         className: 'opticslab-core-svg opticslab-svg-themed-ground opticslab-pol-flat',
         role: 'group',
-        'aria-label': 'Polarizer chain. P1 axis 0°' + (useQwp ? ', then a quarter-wave plate at 45° that makes the light circular' : '') + ', P2 axis ' + theta2 + '°' + (useP3 ? ', P3 axis ' + theta3 + '°' : '') + '. Final intensity ' + (polHide ? OPTICS_MASKED_SPOKEN + '.' : ((useP3 ? afterP3 : afterP2) * 100).toFixed(1) + '% of I₀.'),
+        'aria-label': __alloT('stem.optics.a11y_polarizer_chain', 'Polarizer chain. P1 axis 0°{qwp}, P2 axis {theta2}°{p3}. Final intensity {final}').replace('{qwp}', useQwp ? __alloT('stem.optics.a11y_polarizer_qwp_part', ', then a quarter-wave plate at 45° that makes the light circular') : '').replace('{theta2}', theta2).replace('{p3}', useP3 ? __alloT('stem.optics.a11y_polarizer_p3_part', ', P3 axis {theta3}°').replace('{theta3}', theta3) : '').replace('{final}', polHide ? OPTICS_MASKED_SPOKEN + '.' : __alloT('stem.optics.a11y_polarizer_final_pct', '{pct}% of I₀.').replace('{pct}', ((useP3 ? afterP3 : afterP2) * 100).toFixed(1))),
         style: { background: 'var(--allo-stem-deeper, #0b1220)', borderRadius: 8, maxWidth: 460 }
       },
         // Light source label
@@ -10899,7 +10885,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('span', { style: { color: 'var(--allo-stem-text-soft,#94a3b8)', fontWeight: 700 } }, all.length + ' trial' + (all.length === 1 ? '' : 's'))
       ),
       _renderOpticsSeriesSvg(name, model, config, color, h),
-      model.edgeCases.length > 0 && h('ul', { className: 'opticslab-trial-categorical', 'aria-label': name + ' edge-case outcomes' },
+      model.edgeCases.length > 0 && h('ul', { className: 'opticslab-trial-categorical', 'aria-label': __alloT('stem.optics.a11y_edge_case_outcomes', '{name} edge-case outcomes').replace('{name}', name) },
         model.edgeCases.map(function(trial) {
           var run = config.trials.indexOf(trial) + 1;
           return h('li', { key: trial.id }, h('button', {
@@ -10955,7 +10941,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           trials.length > 0 && h('button', {
             type: 'button', className: 'opticslab-journal-button',
             'data-op-focusable': 'true', onClick: config.onClear,
-            'aria-label': 'Clear all ' + tab + ' evidence trials'
+            'aria-label': __alloT('stem.optics.a11y_clear_trials_aria', 'Clear all {tab} evidence trials').replace('{tab}', function () { return tab; })
           }, 'Clear')
         )
       ),
@@ -10966,7 +10952,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('strong', { style: { color: 'var(--op-green-text,#86efac)' } }, 'Latest comparison: '), config.comparison
       ),
       _renderOpticsTrialPlots(config, h),
-      trials.length > 0 && h('div', { className: 'opticslab-trial-list', 'data-op-trial-list': tab, 'aria-label': tab + ' captured trials' },
+      trials.length > 0 && h('div', { className: 'opticslab-trial-list', 'data-op-trial-list': tab, 'aria-label': __alloT('stem.optics.a11y_captured_trials', '{tab} captured trials').replace('{tab}', tab) },
         visibleTrials.map(function(trial) {
           var runNumber = trials.indexOf(trial) + 1;
           return h('div', { key: trial.id, className: 'opticslab-trial-row' },
@@ -10977,7 +10963,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ),
             h('button', {
               type: 'button', className: 'opticslab-journal-button', 'data-op-focusable': 'true',
-              onClick: function() { config.onRestore(trial); }, 'aria-label': 'Restore trial ' + runNumber + ' setup'
+              onClick: function() { config.onRestore(trial); }, 'aria-label': __alloT('stem.optics.a11y_restore_trial_aria', 'Restore trial {num} setup').replace('{num}', runNumber)
             }, 'Restore')
           );
         }),
@@ -12796,7 +12782,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               ),
               h('label', null,
                 h('div', { style: { fontSize: 12, marginBottom: 2, display: 'flex', justifyContent: 'space-between' } }, h('span', null, t('stem.optics.incidence_angle', 'Incidence angle θ₁')), h('span', { style: { color: smView.color, fontFamily: 'monospace', fontWeight: 700 } }, iq.angle + '°')),
-                h('input', { type: 'range', min: 0, max: 89, step: 1, value: iq.angle, onChange: function(e) { setKey('angle', parseInt(e.target.value, 10)); }, 'data-op-focusable': 'true', 'aria-valuetext': iq.angle.toFixed(0) + ' degrees incidence; ' + (!iqPredicted ? t('stem.optics.a11y_iq_outcome_hidden', 'outcome hidden until you call it.') : isTIR ? 'total internal reflection.' : 'refracted angle ' + theta2.toFixed(1) + ' degrees.'), style: { width: '100%' } })
+                h('input', { type: 'range', min: 0, max: 89, step: 1, value: iq.angle, onChange: function(e) { setKey('angle', parseInt(e.target.value, 10)); }, 'data-op-focusable': 'true', 'aria-valuetext': __alloT('stem.optics.a11y_iq_angle_slider_vt', '{angle} degrees incidence; {outcome}').replace('{angle}', iq.angle.toFixed(0)).replace('{outcome}', !iqPredicted ? t('stem.optics.a11y_iq_outcome_hidden', 'outcome hidden until you call it.') : isTIR ? __alloT('stem.optics.a11y_iq_tir', 'total internal reflection.') : __alloT('stem.optics.a11y_iq_refracted_angle', 'refracted angle {angle} degrees.').replace('{angle}', theta2.toFixed(1))), style: { width: '100%' } })
               ),
               h('label', null,
                 h('div', { style: { fontSize: 12, marginBottom: 2, display: 'flex', justifyContent: 'space-between' } }, h('span', null, t('stem.optics.wavelength', 'Wavelength λ')), h('span', { style: { color: smView.color, fontFamily: 'monospace', fontWeight: 700 } }, iq.wavelength + ' nm')),
@@ -12904,7 +12890,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // yet attempted a quiz with a "start here" CTA instead.
       h('button', { type: 'button',
         onClick: function () { upd('mode', 'mastery'); },
-        'aria-label': 'Open AP concept mastery — ' + _hMasteredCount + ' of ' + _hTotal + ' questions mastered',
+        'aria-label': __alloT('stem.optics.a11y_ap_mastery_aria', 'Open AP concept mastery \u2014 {done} of {total} questions mastered').replace('{done}', _hMasteredCount).replace('{total}', _hTotal),
         style: {
           width: '100%', textAlign: 'left', cursor: 'pointer',
           padding: 14, marginBottom: 16, borderRadius: 12,
@@ -13822,7 +13808,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('div', { style: { position: 'relative', width: 88, height: 88, flexShrink: 0 } },
                 h('svg', { viewBox: '0 0 100 100', width: 88, height: 88,
                   role: 'img',
-                  'aria-label': 'Score: ' + d.quizCorrect + ' out of ' + d.quizQuestions.length
+                  'aria-label': __alloT('stem.optics.a11y_quiz_score_aria', 'Score: {correct} out of {total}').replace('{correct}', d.quizCorrect).replace('{total}', d.quizQuestions.length)
                 },
                   h('circle', { cx: 50, cy: 50, r: rad, fill: 'none', stroke: 'rgba(148,163,184,0.25)', strokeWidth: 9 }),
                   h('circle', { cx: 50, cy: 50, r: rad, fill: 'none', stroke: tierColor, strokeWidth: 9, strokeLinecap: 'round',
@@ -13851,7 +13837,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   // on red-vs-green discrimination. aria-label below
                   // already covered the screen-reader case.
                   return h('div', { key: qi,
-                    title: 'Q' + (qi + 1) + (isCorrect ? ' correct ✓' : ' incorrect ✗'),
+                    title: (isCorrect ? __alloT('stem.optics.a11y_q_correct', 'Q{n} correct ✓') : __alloT('stem.optics.a11y_q_incorrect', 'Q{n} incorrect ✗')).replace('{n}', qi + 1),
                     style: {
                       width: 16, height: 16, borderRadius: 3,
                       background: isCorrect ? '#22c55e' : '#ef4444',
@@ -13860,7 +13846,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       color: '#fff', fontSize: 12, fontWeight: 800, lineHeight: 1
                     },
-                    'aria-label': 'Q' + (qi + 1) + (isCorrect ? ' correct' : ' incorrect')
+                    'aria-label': (isCorrect ? __alloT('stem.optics.a11y_q_correct_aria', 'Q{num} correct') : __alloT('stem.optics.a11y_q_incorrect_aria', 'Q{num} incorrect')).replace('{num}', qi + 1)
                   }, isCorrect ? '✓' : '✗');
                 })
               )
@@ -14195,7 +14181,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         style: { marginBottom: 10 }
       },
         h('summary', null, '⚡ Quick setups & Reset experiment (' + ((OPTICS_TOPIC_PRESETS[tab] || []).length) + ' presets)'),
-        h('div', { className: 'opticslab-preset-bar', role: 'group', 'aria-label': tab + ' experiment setups', style: { marginTop: 8, marginBottom: 0 } },
+        h('div', { className: 'opticslab-preset-bar', role: 'group', 'aria-label': __alloT('stem.optics.a11y_experiment_setups', '{tab} experiment setups').replace('{tab}', tab), style: { marginTop: 8, marginBottom: 0 } },
           h('span', { className: 'opticslab-preset-label' }, 'Quick setups'),
           (OPTICS_TOPIC_PRESETS[tab] || []).map(function(preset) {
             return h('button', {
@@ -14256,7 +14242,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             upd('opPredictionDrafts', nextDrafts);
           },
           'data-op-focusable': 'true',
-          'aria-label': 'Your prediction for the ' + tab + ' experiment',
+          'aria-label': __alloT('stem.optics.a11y_exp_prediction_aria', 'Your prediction for the {tab} experiment').replace('{tab}', function () { return tab; }),
           placeholder: __alloT('stem.optics.i_predict_that','I predict that ...'),
           style: { display: 'block', width: '100%', minHeight: 48, boxSizing: 'border-box', resize: 'vertical', padding: '7px 8px', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12, lineHeight: 1.45 }
         }),
@@ -14351,7 +14337,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             nextDrafts[tab] = e.target.value;
             upd('opObservationDrafts', nextDrafts);
           },
-          'data-op-focusable': 'true', 'aria-label': 'Your observation for the ' + tab + ' experiment',
+          'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_exp_observation_aria', 'Your observation for the {tab} experiment').replace('{tab}', function () { return tab; }),
           placeholder: __alloT('stem.optics.i_observed_that_because_the_diagram_calculat','I observed that ... because the diagram/calculation showed ...'),
           style: { width: '100%', minHeight: 48, boxSizing: 'border-box', resize: 'vertical', padding: '7px 8px', background: 'var(--allo-stem-deeper, #0b1220)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12, lineHeight: 1.45 }
         }),
@@ -15004,7 +14990,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('span', { style: { color: color, fontWeight: 700, minWidth: 14 } }, label),
         h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: val,
           onChange: function(e) { upd(key, parseFloat(e.target.value)); },
-          'data-op-focusable': 'true', 'aria-label': label + ' channel intensity',
+          'data-op-focusable': 'true', 'aria-label': __alloT('stem.optics.a11y_channel_intensity', '{label} channel intensity').replace('{label}', label),
           'aria-valuetext': (val * 100).toFixed(0) + '%',
           style: { flex: 1, minHeight: 24 } }),
         h('span', { style: { fontFamily: 'monospace', minWidth: 28, color: '#fbbf24' } }, (val * 100).toFixed(0) + '%')
@@ -22373,7 +22359,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Log scale: on a linear 100-10 000 nm track the whole visible band was
         // 3.7% of the width (12 px on a phone). The stored value stays in nm.
         h('input', { type: 'range', 'aria-label': __alloT('stem.optics.a11y_photon_wavelength', 'Photon wavelength'), min: 2, max: 4, step: 0.002, value: Math.log10(lambdaNm),
-          'aria-valuetext': Math.round(lambdaNm).toLocaleString() + ' nm, ' + band, 'data-op-photon-log-slider': 'true',
+          'aria-valuetext': __alloT('stem.optics.a11y_nm_band_vt', '{nm} nm, {band}').replace('{nm}', Math.round(lambdaNm).toLocaleString()).replace('{band}', band), 'data-op-photon-log-slider': 'true',
           onChange: function(e) { var nm = Math.pow(10, parseFloat(e.target.value)); upd('photonLambdaNm', nm < 1000 ? Math.round(nm * 10) / 10 : Math.round(nm)); },
           style: { width: '100%' } }),
         h('div', { 'aria-hidden': 'true', 'data-op-photon-visible-strip': ((Math.log10(380) - 2) / 2 * 100).toFixed(2) + '-' + ((Math.log10(750) - 2) / 2 * 100).toFixed(2),
@@ -22595,7 +22581,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { style: { fontSize: 18, fontWeight: 900, color: '#a5b4fc', fontFamily: 'monospace' } }, P.toFixed(2) + ' D')),
         h('div', { style: { gridColumn: '1 / -1', background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(99,102,241,0.30)', borderRadius: 10, padding: 14 } },
           h('div', { style: { fontSize: 12, fontWeight: 800, color: '#a5b4fc', marginBottom: 8 } }, 'Cross-section'),
-          h('svg', { role: 'img', 'aria-label': shapeName + ' lens cross-section. ' + (noPower ? 'Parallel rays stay parallel.' : (f > 0 ? 'Parallel rays converge to a focus ' : 'Parallel rays spread as if from a focus ') + Math.abs(f).toFixed(1) + ' cm ' + (f > 0 ? 'past' : 'before') + ' the lens.'),
+          h('svg', { role: 'img', 'aria-label': __alloT('stem.optics.a11y_lens_xsec_diagram', '{shape} lens cross-section. {behavior}').replace('{shape}', function () { return shapeName; }).replace('{behavior}', noPower ? __alloT('stem.optics.a11y_lens_xsec_parallel', 'Parallel rays stay parallel.') : __alloT('stem.optics.a11y_lens_xsec_focus', '{verb} {f} cm {side} the lens.').replace('{verb}', f > 0 ? __alloT('stem.optics.a11y_lens_xsec_converge', 'Parallel rays converge to a focus') : __alloT('stem.optics.a11y_lens_xsec_spread', 'Parallel rays spread as if from a focus')).replace('{f}', Math.abs(f).toFixed(1)).replace('{side}', f > 0 ? __alloT('stem.optics.a11y_lens_xsec_past', 'past') : __alloT('stem.optics.a11y_lens_xsec_before', 'before'))),
             'data-op-lens-focal-cm': noPower ? 'inf' : f.toFixed(3), viewBox: '0 0 400 200', style: { width: '100%', height: 170, background: 'rgba(15,23,42,0.4)', borderRadius: 6, marginBottom: 10 } },
             h('line', { x1: 0, y1: oy, x2: 400, y2: oy, stroke: '#64748b', strokeWidth: 1, strokeDasharray: '4,4' }),
             lensRays.map(function(ray, i) {

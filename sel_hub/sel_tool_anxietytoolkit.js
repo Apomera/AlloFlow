@@ -740,6 +740,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
     _engine: _ANX_PURE,
     cleanup: _anxCleanup,
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _anxT = (ctx && ctx.theme) || {};
       var _anxHC = !!_anxT.isContrast, _anxL = !_anxHC && !_anxT.isDark;
@@ -1020,7 +1021,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Anxiety Toolkit sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.anxietytoolkit.a11y_anxiety_toolkit_sections', "Anxiety Toolkit sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -1120,7 +1121,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
         var planStatus = d.copingPlan ? 'Ready' : (d.catastrophe || d.worstCase || d.mostLikely ? 'In progress' : 'Not started');
         return h('section', {
           role: 'region',
-          'aria-label': 'Anxiety Toolkit quick start dashboard',
+          'aria-label': __alloT('sel.anxietytoolkit.a11y_anxiety_toolkit_quick_start_dashboard', "Anxiety Toolkit quick start dashboard"),
           style: {
             marginBottom: 16,
             padding: 14,
@@ -1138,7 +1139,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('button', {
               type: 'button',
               onClick: function() { goto('print'); },
-              'aria-label': 'Open printable anxiety toolkit summary',
+              'aria-label': __alloT('sel.anxietytoolkit.a11y_open_printable_anxiety_toolkit_summary', "Open printable anxiety toolkit summary"),
               style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 14px', borderRadius: 8, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 12.5, fontWeight: 800 }
             }, 'Print summary')
           ),
@@ -1248,7 +1249,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
               h('button', {
                 type: 'button',
                 onClick: skipTriage,
-                'aria-label': 'Skip this triage — I have used this tool before',
+                'aria-label': __alloT('sel.anxietytoolkit.a11y_skip_this_triage_i_have_used_this_tool_before', "Skip this triage — I have used this tool before"),
                 style: { background: 'none', border: 'none', padding: '4px 2px', color: _anxFg('#7dd3fc'), textDecoration: 'underline', cursor: 'pointer', fontSize: 13.5, fontFamily: 'inherit', fontWeight: 700 }
               }, 'skip this'),
               '.'
@@ -1317,13 +1318,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('p', { style: { margin: '0 0 12px', color: _anxFg('#fee2e2'), fontSize: 13, lineHeight: 1.65 } },
               'Opening the Crisis Companion tool in this app is also a good step — it has a safety plan template and grounding skills designed for right now.'),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: openCrisisCompanion, 'aria-label': 'Open Crisis Companion tool',
+              h('button', { type: 'button', onClick: openCrisisCompanion, 'aria-label': __alloT('sel.anxietytoolkit.a11y_open_crisis_companion_tool', "Open Crisis Companion tool"),
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: _anxHC ? '1px solid #ffff00' : 'none', background: _anxHC ? '#000000' : 'linear-gradient(135deg, #b91c1c 0%, #dc2626 100%)', color: _anxFg('#fff'), cursor: 'pointer', fontSize: 14, fontWeight: 800 } },
                 'Open Crisis Companion'),
-              h('button', { type: 'button', onClick: openTipp, 'aria-label': 'Open TIPP tool',
+              h('button', { type: 'button', onClick: openTipp, 'aria-label': __alloT('sel.anxietytoolkit.a11y_open_tipp_tool', "Open TIPP tool"),
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _anxBd('#fca5a5'), background: _anxSoftBg('rgba(239,68,68,0.18)', '#fee2e2'), color: _anxFg('#fee2e2'), cursor: 'pointer', fontSize: 14, fontWeight: 700 } },
                 'Open TIPP'),
-              h('button', { type: 'button', onClick: continueToToolkit, 'aria-label': 'I am not in crisis — continue to toolkit',
+              h('button', { type: 'button', onClick: continueToToolkit, 'aria-label': __alloT('sel.anxietytoolkit.a11y_i_am_not_in_crisis_continue_to_toolkit', "I am not in crisis — continue to toolkit"),
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _anxBd('#475569'), background: _anxBg('#1e293b'), color: _anxFg('#cbd5e1'), cursor: 'pointer', fontSize: 13, fontWeight: 700 } },
                 'I am not in crisis — continue to toolkit')
             )
@@ -1337,10 +1338,10 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('p', { style: { margin: '0 0 12px', color: _anxFg('#fef3c7'), fontSize: 13.5, lineHeight: 1.7 } },
               'This toolkit can help, AND it is worth thinking about getting human support too — a counselor, a trusted adult, or 24/7 free support (call or text 988, or text HOME to 741741). You do not have to handle this alone.'),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: openCrisisCompanion, 'aria-label': 'Open Crisis Companion tool',
+              h('button', { type: 'button', onClick: openCrisisCompanion, 'aria-label': __alloT('sel.anxietytoolkit.a11y_open_crisis_companion_tool', "Open Crisis Companion tool"),
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _anxBd('#fcd34d'), background: _anxSoftBg('rgba(245,158,11,0.22)', '#fef3c7'), color: _anxFg('#fef3c7'), cursor: 'pointer', fontSize: 14, fontWeight: 700 } },
                 'Open Crisis Companion'),
-              h('button', { type: 'button', onClick: continueToToolkit, 'aria-label': 'Continue to toolkit',
+              h('button', { type: 'button', onClick: continueToToolkit, 'aria-label': __alloT('sel.anxietytoolkit.a11y_continue_to_toolkit', "Continue to toolkit"),
                 style: { minHeight: 44, padding: '10px 16px', borderRadius: 8, border: _anxHC ? '1px solid #ffff00' : 'none', background: _anxHC ? '#000000' : 'linear-gradient(135deg, #155e75 0%, #0e7490 100%)', color: _anxFg('#fff'), cursor: 'pointer', fontSize: 14, fontWeight: 800 } },
                 'Continue to toolkit')
             )
@@ -1352,7 +1353,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
           },
             h('div', { style: { flex: 1, minWidth: 200, fontSize: 13, color: _anxFg('#bbf7d0'), lineHeight: 1.6 } },
               'Thanks for the check-in. The toolkit is a good fit for what you described.'),
-            h('button', { type: 'button', onClick: continueToToolkit, 'aria-label': 'Continue to toolkit',
+            h('button', { type: 'button', onClick: continueToToolkit, 'aria-label': __alloT('sel.anxietytoolkit.a11y_continue_to_toolkit', "Continue to toolkit"),
               style: { minHeight: 44, padding: '10px 18px', borderRadius: 8, border: _anxHC ? '1px solid #ffff00' : 'none', background: _anxHC ? '#000000' : 'linear-gradient(135deg, #166534 0%, #15803d 100%)', color: _anxFg('#fff'), cursor: 'pointer', fontSize: 14, fontWeight: 800 } },
               'Continue to toolkit →')
           ) : null,
@@ -1440,7 +1441,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
           h('div', { style: { padding: 14, borderRadius: 10, background: _anxBg('#0f172a'), borderTop: '1px solid ' + _anxBd('#1e293b'), borderRight: '1px solid ' + _anxBd('#1e293b'), borderBottom: '1px solid ' + _anxBd('#1e293b'), borderLeft: '3px solid ' + _anxBd('#22c55e'), marginBottom: 10 } },
             h('label', { htmlFor: 'a-worry', style: { display: 'block', fontSize: 12, color: _anxFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, 'What is the worry?'),
             h('textarea', { id: 'a-worry', value: d.worryItem || '',
-              placeholder: 'Be specific. Not "school," but "the math test on Tuesday."',
+              placeholder: __alloT('sel.anxietytoolkit.a11y_be_specific_not_school_but_the_math_test_on_tuesday', "Be specific. Not \"school,\" but \"the math test on Tuesday.\""),
               onChange: function(e) { setA({ worryItem: e.target.value }); },
               onBlur: function(e) { scanAnxietyText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 70, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -1463,7 +1464,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
               h('label', { htmlFor: 'a-worry-action', style: { display: 'block', fontSize: 13, fontWeight: 800, color: _anxFg('#bbf7d0'), marginBottom: 8 } }, '✓ Make a plan'),
               h('div', { style: { fontSize: 12, color: _anxFg('#94a3b8'), marginBottom: 8, fontStyle: 'italic', lineHeight: 1.55 } }, 'What is the next concrete step? Not "study more"; "spend 20 minutes on practice problems #5-10 after dinner tonight."'),
               h('textarea', { id: 'a-worry-action', value: d.worryAction || '',
-                placeholder: 'The next concrete step is...',
+                placeholder: __alloT('sel.anxietytoolkit.a11y_the_next_concrete_step_is', "The next concrete step is..."),
                 onChange: function(e) { setA({ worryAction: e.target.value }); },
                 onBlur: function(e) { scanAnxietyText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 90, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } }),
@@ -1478,7 +1479,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
               h('label', { htmlFor: 'a-worry-redirect', style: { display: 'block', fontSize: 13, fontWeight: 800, color: _anxFg('#e9d5ff'), marginBottom: 8 } }, '⤴ Let it go (for now)'),
               h('div', { style: { fontSize: 12, color: _anxFg('#94a3b8'), marginBottom: 8, fontStyle: 'italic', lineHeight: 1.55 } }, 'If there is nothing you can do RIGHT NOW, more worrying will not make you safer or smarter; it will just make you exhausted. The move is to redirect. Park it for worry time later (if you want), or use a grounding skill.'),
               h('textarea', { id: 'a-worry-redirect', value: d.worryLetGoNotes || '',
-                placeholder: 'What will you redirect to? A specific activity, a coping skill, a person to text.',
+                placeholder: __alloT('sel.anxietytoolkit.a11y_what_will_you_redirect_to_a_specific_activity_a_coping_s', "What will you redirect to? A specific activity, a coping skill, a person to text."),
                 onChange: function(e) { setA({ worryLetGoNotes: e.target.value }); },
                 onBlur: function(e) { scanAnxietyText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 70, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } }),
@@ -1492,7 +1493,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
                     if (addToast) addToast('Worry parked. Use worry time later.', 'info');
                   }
                 }, style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 14px', borderRadius: 6, border: '1px solid ' + _anxBd('#f59e0b'), background: _anxSoftBg('rgba(245,158,11,0.18)', '#fef3c7'), color: _anxFg('#fde68a'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 } }, '🅿️ Park it for worry time'),
-                h('button', { type: 'button', onClick: function() { goto('ground'); }, 'aria-label': 'Use a grounding skill',
+                h('button', { type: 'button', onClick: function() { goto('ground'); }, 'aria-label': __alloT('sel.anxietytoolkit.a11y_use_a_grounding_skill', "Use a grounding skill"),
                   style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 14px', borderRadius: 6, border: '1px solid ' + _anxBd('#0ea5e9'), background: _anxSoftBg('rgba(14,165,233,0.18)', '#e0f2fe'), color: _anxFg('#bae6fd'), cursor: 'pointer', fontSize: 12.5, fontWeight: 700 } }, '🌍 Use a grounding skill')
               )
             ) : null
@@ -1511,14 +1512,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             var px = scored.matrixPoint.x;
             var py = scored.matrixPoint.y;
             return h('section', {
-              'aria-label': 'Worry-Actionability and Uncertainty-Tolerance Sorter',
+              'aria-label': __alloT('sel.anxietytoolkit.a11y_worry_actionability_and_uncertainty_tolerance_sorter', "Worry-Actionability and Uncertainty-Tolerance Sorter"),
               style: { marginTop: 16, padding: 14, borderRadius: 12, background: _anxBg('#0f172a'), borderTop: '1px solid ' + _anxBd('#1e293b'), borderRight: '1px solid ' + _anxBd('#1e293b'), borderBottom: '1px solid ' + _anxBd('#1e293b'), borderLeft: '4px solid ' + _anxBd('#22c55e') }
             },
               h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 900, color: _anxFg('#bbf7d0') } }, 'Worry-Actionability & Uncertainty-Tolerance Sorter'),
               h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _anxFg('#cbd5e1'), lineHeight: 1.6 } },
                 'Practice sorting fictional worries with the Butler & Hope (2007) CBT Worry Tree. Predict the best route before revealing the model.'
               ),
-              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }, role: 'group', 'aria-label': 'Practice worry scenarios' },
+              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }, role: 'group', 'aria-label': __alloT('sel.anxietytoolkit.a11y_practice_worry_scenarios', "Practice worry scenarios") },
                 _ANX_WORRY_SCENARIOS.map(function(s, idx) {
                   var active = b1.scenarioIdx === idx;
                   return h('button', {
@@ -1641,7 +1642,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
                     id: 'a-tree-coach-input',
                     type: 'text',
                     value: b1.coachDraft,
-                    placeholder: 'Type a worry thought (e.g., "What if I ruin my presentation?")...',
+                    placeholder: __alloT('sel.anxietytoolkit.a11y_type_a_worry_thought_e_g_what_if_i_ruin_my_presentation', "Type a worry thought (e.g., \"What if I ruin my presentation?\")..."),
                     onChange: function(e) { var val = e.target.value; setB1(function(prev) { return _anxSafeAssign(prev, { coachDraft: val }); }); },
                     onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_tree_coach'); },
                     onKeyDown: function(e) {
@@ -1738,7 +1739,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('div', { style: { fontSize: 12, color: _anxFg('#fde68a'), fontWeight: 800, marginBottom: 8 } }, '+ Park a worry'),
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'a-park-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Park a worry'),
-              h('input', { id: 'a-park-input', type: 'text', placeholder: 'The thing my brain wants to keep thinking about...',
+              h('input', { id: 'a-park-input', type: 'text', placeholder: __alloT('sel.anxietytoolkit.a11y_the_thing_my_brain_wants_to_keep_thinking_about', "The thing my brain wants to keep thinking about..."),
                 onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_park'); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -1746,7 +1747,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
                   else if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, boxSizing: 'border-box', padding: '10px 12px', borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: parkInput, 'aria-label': 'Park worry',
+              h('button', { type: 'button', onClick: parkInput, 'aria-label': __alloT('sel.anxietytoolkit.a11y_park_worry', "Park worry"),
                 style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 16px', borderRadius: 6, border: _anxHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _anxBtnFill('#f59e0b'), color: _anxFg('#fff'), fontWeight: 700, fontSize: 12.5 } }, '+ Park')
             )
           ),
@@ -1794,7 +1795,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
           h('div', { style: { padding: 14, borderRadius: 10, background: _anxBg('#0f172a'), borderTop: '1px solid ' + _anxBd('#1e293b'), borderRight: '1px solid ' + _anxBd('#1e293b'), borderBottom: '1px solid ' + _anxBd('#1e293b'), borderLeft: '3px solid ' + _anxBd('#a855f7'), marginBottom: 10 } },
             h('label', { htmlFor: 'a-catastrophe', style: { display: 'block', fontSize: 12, color: _anxFg('#c4b5fd'), fontWeight: 800, marginBottom: 6 } }, 'The worry'),
             h('textarea', { id: 'a-catastrophe', value: d.catastrophe || '',
-              placeholder: 'What is the catastrophe you are worried about?',
+              placeholder: __alloT('sel.anxietytoolkit.a11y_what_is_the_catastrophe_you_are_worried_about', "What is the catastrophe you are worried about?"),
               onChange: function(e) { setA({ catastrophe: e.target.value }); },
               onBlur: function(e) { scanAnxietyText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 70, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -1804,7 +1805,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('label', { htmlFor: 'a-worst', style: { display: 'block', fontSize: 12, color: _anxFg('#fca5a5'), fontWeight: 800, marginBottom: 6 } }, '⬇ Worst case: if EVERYTHING went wrong'),
             h('div', { style: { fontSize: 11, color: _anxFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'Be specific. Often the "worst case" in your head is vague; spelling it out actually makes it less scary.'),
             h('textarea', { id: 'a-worst', value: d.worstCase || '',
-              placeholder: 'If everything went wrong, what would specifically happen?',
+              placeholder: __alloT('sel.anxietytoolkit.a11y_if_everything_went_wrong_what_would_specifically_happen', "If everything went wrong, what would specifically happen?"),
               onChange: function(e) { setA({ worstCase: e.target.value }); },
               onBlur: function(e) { scanAnxietyText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 70, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -1814,7 +1815,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('label', { htmlFor: 'a-best', style: { display: 'block', fontSize: 12, color: _anxFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, '⬆ Best case: if it went GREAT'),
             h('div', { style: { fontSize: 11, color: _anxFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'Useful to consider for balance. The mind has been stuck on worst-case; expanding the range helps.'),
             h('textarea', { id: 'a-best', value: d.bestCase || '',
-              placeholder: 'If it went great, what would happen?',
+              placeholder: __alloT('sel.anxietytoolkit.a11y_if_it_went_great_what_would_happen', "If it went great, what would happen?"),
               onChange: function(e) { setA({ bestCase: e.target.value }); },
               onBlur: function(e) { scanAnxietyText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 60, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -1824,7 +1825,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('label', { htmlFor: 'a-likely', style: { display: 'block', fontSize: 12, color: _anxFg('#7dd3fc'), fontWeight: 800, marginBottom: 6 } }, '➡ MOST LIKELY: realistic, honest'),
             h('div', { style: { fontSize: 11, color: _anxFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'This is the key one. Most of the time, the most-likely outcome is somewhere in the messy middle — not great, not terrible, manageable.'),
             h('textarea', { id: 'a-likely', value: d.mostLikely || '',
-              placeholder: 'Realistically, what is most likely to actually happen?',
+              placeholder: __alloT('sel.anxietytoolkit.a11y_realistically_what_is_most_likely_to_actually_happen', "Realistically, what is most likely to actually happen?"),
               onChange: function(e) { setA({ mostLikely: e.target.value }); },
               onBlur: function(e) { scanAnxietyText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 70, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -1834,7 +1835,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             h('label', { htmlFor: 'a-cope', style: { display: 'block', fontSize: 12, color: _anxFg('#fde68a'), fontWeight: 800, marginBottom: 6 } }, '🛠 If the worst case did happen — what would I actually DO?'),
             h('div', { style: { fontSize: 11, color: _anxFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'The most powerful question in decatastrophizing. The brain catastrophizes by imagining the bad thing — and stopping there. The work is to keep going: if it happened, what would I do next?'),
             h('textarea', { id: 'a-cope', value: d.copingPlan || '',
-              placeholder: 'If the worst case happened, my next steps would be...',
+              placeholder: __alloT('sel.anxietytoolkit.a11y_if_the_worst_case_happened_my_next_steps_would_be', "If the worst case happened, my next steps would be..."),
               onChange: function(e) { setA({ copingPlan: e.target.value }); },
               onBlur: function(e) { scanAnxietyText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 100, padding: 10, borderRadius: 6, border: '1px solid ' + _anxBd('#334155'), background: _anxBg('#1e293b'), color: _anxFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -1861,14 +1862,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
             }).join(' ');
             var coachOut = b2.coachResult;
             return h('section', {
-              'aria-label': 'Anxiety Wave and Body-First Grounding Matcher',
+              'aria-label': __alloT('sel.anxietytoolkit.a11y_anxiety_wave_and_body_first_grounding_matcher', "Anxiety Wave and Body-First Grounding Matcher"),
               style: { marginTop: 16, padding: 14, borderRadius: 12, background: _anxBg('#0f172a'), borderTop: '1px solid ' + _anxBd('#1e293b'), borderRight: '1px solid ' + _anxBd('#1e293b'), borderBottom: '1px solid ' + _anxBd('#1e293b'), borderLeft: '4px solid ' + _anxBd('#a855f7') }
             },
               h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 900, color: _anxFg('#e9d5ff') } }, 'Anxiety Wave & Body-First Grounding Matcher'),
               h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _anxFg('#cbd5e1'), lineHeight: 1.6 } },
                 'Compare an avoidance/reassurance spike against riding a sympathetic arousal wave with a body-first anchor. Breathing cues are always optional — choose whatever feels steadier for your body.' + (reduceMotion ? ' Reduced motion is active.' : '')
               ),
-              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }, role: 'group', 'aria-label': 'Anxiety wave practice scenarios' },
+              h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }, role: 'group', 'aria-label': __alloT('sel.anxietytoolkit.a11y_anxiety_wave_practice_scenarios', "Anxiety wave practice scenarios") },
                 _ANX_WAVE_SCENARIOS.map(function(s, idx) {
                   var active = b2.scenarioIdx === idx;
                   return h('button', {
@@ -1987,7 +1988,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
                     id: 'a-decat-coach-input',
                     type: 'text',
                     value: b2.coachDraft,
-                    placeholder: 'Type a worst-case thought or body cue (e.g., "My heart is racing, I will fail everything")...',
+                    placeholder: __alloT('sel.anxietytoolkit.a11y_type_a_worst_case_thought_or_body_cue_e_g_my_heart_is_ra', "Type a worst-case thought or body cue (e.g., \"My heart is racing, I will fail everything\")..."),
                     onChange: function(e) { var val = e.target.value; setB2(function(prev) { return _anxSafeAssign(prev, { coachDraft: val }); }); },
                     onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_decat_coach'); },
                     onKeyDown: function(e) {
@@ -2137,7 +2138,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
 
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' } },
               h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, title),
-              h('input', { id: inputId, type: 'text', placeholder: 'Type and Enter to add...',
+              h('input', { id: inputId, type: 'text', placeholder: __alloT('sel.anxietytoolkit.a11y_type_and_enter_to_add', "Type and Enter to add..."),
                 onBlur: function(e) { scanAnxietyText(e.target.value, 'sel_anxietyToolkit_pattern'); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -2269,7 +2270,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
               h('strong', null, '🖨 Print preview. '),
               'Patterns + decatastrophizing + parked worries — useful for a therapist or counselor conversation.'),
             h('button', { type: 'button', onClick: printNow, style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 18px', borderRadius: 8, border: _anxHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _anxHC ? '#000000' : 'linear-gradient(135deg, #155e75 0%, #0e7490 100%)', color: _anxFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.anxietytoolkit.a11y_back', "Back"),
               style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 18px', borderRadius: 8, border: '1px solid ' + _anxBd('#475569'), background: _anxBg('#1e293b'), color: _anxFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -2380,7 +2381,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('anxietyToolkit')
       var showCrisisBanner = view !== 'triage' && ((activeCrisis && crisisState.tier >= 3) || persistedCrisis);
       var showNudgeBanner = view !== 'triage' && !showCrisisBanner && activeCrisis && crisisState.tier === 2;
 
-      return h('div', { className: 'selh-anxiety', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Anxiety Toolkit' },
+      return h('div', { className: 'selh-anxiety', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.anxietytoolkit.a11y_anxiety_toolkit', "Anxiety Toolkit") },
         header(),
         showCrisisBanner
           ? h('div', { role: 'alert', style: { marginBottom: 12, padding: 14, borderRadius: 10, background: _anxSoftBg('rgba(239,68,68,0.16)', '#fef2f2'), border: '2px solid ' + _anxBd('#ef4444'), color: _anxFg('#fee2e2') } },

@@ -2017,5 +2017,6 @@
     "outline_download_study": "Download an offline-safe HTML study sheet of this graphic organizer using your active reading theme.",
     "outline_view_3d": "Open an orbitable 3D Concept Space view of this graphic organizer where depth separates conceptual strands.",
     "outline_freeforms_copy": "Open a separate editable copy of this organizer in Free Forms so teachers or students can remix wording and layout freely.",
-    "outline_edit_text": "Toggle inline text editing to customize branch titles and bullet items directly inside the graphic organizer."
+    "outline_edit_text": "Toggle inline text editing to customize branch titles and bullet items directly inside the graphic organizer.",
+    "header_command_palette": "Opens the Command Palette (Ctrl+K or Cmd+K) so you can search and jump directly to any AlloFlow tool, setting, or action without browsing menus."
 }

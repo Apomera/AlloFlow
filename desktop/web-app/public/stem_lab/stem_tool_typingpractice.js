@@ -8207,7 +8207,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     className: 'tp-theme-quick-choice',
                     onClick: function() { upd('theme', opt.id); },
                     'aria-pressed': isActive ? 'true' : 'false',
-                    'aria-label': 'Switch to ' + opt.label.replace(/^\S+\s/, '') + ' theme (' + opt.sub + ')' + (isActive ? ', currently active' : ''),
+                    'aria-label': (isActive ? __alloT('stem.typingpractice.a11y_switch_theme_active', 'Switch to {label} theme ({sub}), currently active') : __alloT('stem.typingpractice.a11y_switch_theme', 'Switch to {label} theme ({sub})')).replace('{label}', opt.label.replace(/^\S+\s/, '')).replace('{sub}', opt.sub),
                     title: opt.label + ' — ' + opt.sub,
                     style: {
                       minHeight: '44px',
@@ -8260,8 +8260,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     : undefined,
                   onClick: function() { upd('festivalMode', !state.festivalMode); },
                   'aria-pressed': state.festivalMode ? 'true' : 'false',
-                  'aria-label': state.festivalMode ? 'Celebration mode is on. Click to turn off.' : 'Turn on theme-matched celebration mode.',
-                  title: state.festivalMode ? 'Celebration ON — click to turn off' : 'Celebration OFF — click for themed rewards'
+                  'aria-label': state.festivalMode ? __alloT('stem.typingpractice.a11y_celebration_on_aria', 'Celebration mode is on. Click to turn off.') : __alloT('stem.typingpractice.a11y_celebration_off_aria', 'Turn on theme-matched celebration mode.'),
+                  title: state.festivalMode ? __alloT('stem.typingpractice.a11y_celebration_on_title', 'Celebration ON — click to turn off') : __alloT('stem.typingpractice.a11y_celebration_off_title', 'Celebration OFF — click for themed rewards')
                 }, state.festivalMode ? '✨ ' + ((state.festivalIntensity || 'themed') === 'max' ? 'Maximum ON' : 'Themed ON') : '✨ Celebration')
               ),
               // Active theme name + keyboard hint — the text label is the
@@ -9745,7 +9745,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0 } },
                     h('button', {
                       type: 'button',
-                      'aria-label': 'Open ' + (entry.label || 'untitled custom drill') + ' preparation',
+                      'aria-label': __alloT('stem.typingpractice.a11y_open_drill_prep_aria', 'Open {label} preparation').replace('{label}', function () { return entry.label || __alloT('stem.typingpractice.a11y_untitled_custom_drill', 'untitled custom drill'); }),
                       onClick: function() {
                         updMulti({
                           activeCustomDrillId: entry.id,
@@ -9778,7 +9778,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       type: 'button',
                       onClick: async function() {
                         if (!(await askTypingPracticeConfirmation('Remove "' + (entry.label || 'this custom drill') + '" from the library?', {
-                          title: 'Remove custom drill', confirmText: 'Remove drill'
+                          title: __alloT('stem.typingpractice.a11y_remove_custom_drill', 'Remove custom drill'), confirmText: 'Remove drill'
                         }))) return;
                         var filtered = library.filter(function(x) { return x.id !== entry.id; });
                         var updates = { customDrillLibrary: filtered };
@@ -11395,7 +11395,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           addToast(importMessage);
                         },
                         disabled: allPresent || libraryFull,
-                        'aria-label': allPresent ? pack.label + ' already imported' : (libraryFull ? 'Saved passage library full. Cannot import ' + pack.label : 'Import ' + importableCount + ' passage' + (importableCount === 1 ? '' : 's') + ' from ' + pack.label),
+                        'aria-label': allPresent ? __alloT('stem.typingpractice.a11y_pack_imported_aria', '{label} already imported').replace('{label}', function () { return pack.label; }) : (libraryFull ? __alloT('stem.typingpractice.a11y_pack_full_aria', 'Saved passage library full. Cannot import {label}').replace('{label}', function () { return pack.label; }) : (importableCount === 1 ? __alloT('stem.typingpractice.a11y_pack_import_one_aria', 'Import {count} passage from {label}') : __alloT('stem.typingpractice.a11y_pack_import_many_aria', 'Import {count} passages from {label}')).replace('{count}', importableCount).replace('{label}', function () { return pack.label; })),
                         style: Object.assign({}, primaryBtnStyle(palette), {
                           minHeight: '44px',
                           fontSize: '11px',
@@ -11494,7 +11494,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         type: 'button',
                         onClick: async function() {
                           if (!(await askTypingPracticeConfirmation('Remove this passage from the library?', {
-                            title: 'Remove saved passage', confirmText: 'Remove passage'
+                            title: __alloT('stem.typingpractice.a11y_remove_saved_passage', 'Remove saved passage'), confirmText: 'Remove passage'
                           }))) return;
                           var filtered = (state.aiPassageLibrary || []).filter(function(x) { return x.id !== p.id; });
                           var updates = { aiPassageLibrary: filtered };
@@ -12008,7 +12008,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var current = Math.min(typedWords + (inWord ? 1 : 0), totalWords);
                 if (current === 0) current = 1; // before-first-keystroke state
                 return h('span', {
-                  'aria-label': 'Word ' + current + ' of ' + totalWords,
+                  'aria-label': __alloT('stem.typingpractice.a11y_word_of_aria', 'Word {cur} of {total}').replace('{cur}', current).replace('{total}', totalWords),
                   style: {
                     fontSize: '11px',
                     color: palette.textMute,
@@ -12165,7 +12165,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   if (etaSec < 60) etaLabel = '~' + etaSec + 's';
                   else etaLabel = '~' + Math.round(etaSec / 60) + 'm';
                   return h('span', {
-                    'aria-label': 'Estimated ' + etaSec + ' seconds remaining',
+                    'aria-label': __alloT('stem.typingpractice.a11y_eta_sec_aria', 'Estimated {sec} seconds remaining').replace('{sec}', etaSec),
                     style: {
                       color: palette.textMute,
                       fontSize: '11px',
@@ -12402,7 +12402,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               type: 'button',
               className: 'tp-touch-keyboard-action',
               'aria-controls': 'tp-typing-capture',
-              'aria-label': captureNeedsTap ? 'Open the on-screen keyboard after it was dismissed' : 'Open the on-screen keyboard',
+              'aria-label': captureNeedsTap ? __alloT('stem.typingpractice.a11y_open_osk_dismissed', 'Open the on-screen keyboard after it was dismissed') : __alloT('stem.typingpractice.a11y_open_osk', 'Open the on-screen keyboard'),
               onClick: function() {
                 if (!captureRef.current) return;
                 if (typeof document !== 'undefined' && document.activeElement === captureRef.current && captureRef.current.blur) captureRef.current.blur();
@@ -12486,7 +12486,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-valuemin': 0,
                 'aria-valuemax': targetLength,
                 'aria-valuenow': typedLength,
-                'aria-valuetext': typedLength + ' of ' + targetLength + ' characters complete',
+                'aria-valuetext': __alloT('stem.typingpractice.a11y_chars_complete_vt', '{done} of {total} characters complete').replace('{done}', typedLength).replace('{total}', targetLength),
                 style: {
                   marginTop: '6px',
                   height: tm === 'steampunk' ? '4px' : '3px',
@@ -13329,7 +13329,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       return h('span', {
                         key: 'pb-' + i,
                         'aria-hidden': 'true',
-                        title: 'Seconds ' + item.start + '-' + item.end + ': about ' + item.wpm + ' WPM',
+                        title: __alloT('stem.typingpractice.a11y_seconds_wpm_title', 'Seconds {start}-{end}: about {wpm} WPM').replace('{start}', item.start).replace('{end}', item.end).replace('{wpm}', item.wpm),
                         style: {
                           flex: 1,
                           height: barHeight + 'px',
@@ -13594,7 +13594,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   (!imgLoading && existing && existing.base64) ? h('div', null,
                     h('img', {
                       src: existing.base64,
-                      alt: 'Generated ' + (mode === 'story' ? 'illustration' : 'image') + ' based on the drill text',
+                      alt: mode === 'story' ? __alloT('stem.typingpractice.a11y_generated_illustration', 'Generated illustration based on the drill text') : __alloT('stem.typingpractice.a11y_generated_image', 'Generated image based on the drill text'),
                       style: {
                         maxWidth: '100%',
                         height: 'auto',
@@ -13672,7 +13672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               upd('lastGeneratedImage', g);
                               addToast('Restored prior image. Refine works from here now.');
                             },
-                            'aria-label': 'Restore earlier image from ' + new Date(g.sessionDate).toLocaleString(),
+                            'aria-label': __alloT('stem.typingpractice.a11y_restore_earlier_image', 'Restore earlier image from {date}').replace('{date}', new Date(g.sessionDate).toLocaleString()),
                             title: new Date(g.sessionDate).toLocaleString() +
                                    (g.refinedCount ? ' · refined ' + g.refinedCount + '×' : ''),
                             style: {
@@ -13733,7 +13733,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     gap: '8px'
                   },
                   role: 'note',
-                  'aria-label': 'Top error this session: ' + keyDisplay + ', ' + topCount + ' times' + fingerStr
+                  'aria-label': __alloT('stem.typingpractice.a11y_top_error_session', 'Top error this session: {key}, {count} times{finger}').replace('{key}', keyDisplay).replace('{count}', topCount).replace('{finger}', fingerStr)
                 },
                   h('span', { 'aria-hidden': 'true', style: { fontSize: '15px' } }, '🎯'),
                   h('span', null,
@@ -13774,7 +13774,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     flexWrap: 'wrap'
                   },
                   role: 'note',
-                  'aria-label': 'Coach suggests practicing ' + recDrill.name + '. ' + analysis.recommendedDrill.reason
+                  'aria-label': __alloT('stem.typingpractice.a11y_coach_suggests_drill', 'Coach suggests practicing {name}. {reason}').replace('{name}', recDrill.name).replace('{reason}', analysis.recommendedDrill.reason)
                 },
                   h('span', null,
                     h('span', { 'aria-hidden': 'true', style: { fontSize: '15px', marginRight: '6px' } }, '💡'),
@@ -13793,7 +13793,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       textAlign: 'center',
                       overflowWrap: 'anywhere'
                     }),
-                    title: 'Open ' + recDrill.name
+                    title: __alloT('stem.typingpractice.a11y_open_drill', 'Open {name}').replace('{name}', recDrill.name)
                   }, __alloT('stem.typingpractice.try_this_drill', 'Try this drill →'))
                 );
               })(),
@@ -13810,7 +13810,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: primaryBtnStyle(palette)
                 }, __alloT('stem.typingpractice.see_benchmark_progress', 'See benchmark progress')) : h('button', { type: 'button',
                   onClick: function() { beginPreparedDrill({ view: 'drill', currentDrill: s.drillId }); },
-                  'aria-label': 'Retry ' + s.drillName + ' with the same text',
+                  'aria-label': __alloT('stem.typingpractice.a11y_retry_same_aria', 'Retry {name} with the same text').replace('{name}', function () { return s.drillName; }),
                   style: primaryBtnStyle(palette),
                   title: __alloT('stem.typingpractice.retry_the_same_text_to_beat_your_score', 'Retry the same text to beat your score')
                 }, __alloT('stem.typingpractice.drill_again', 'Drill again')),
@@ -13858,12 +13858,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         drillRunId: (state.drillRunId || 0) + 1
                       });
                     },
-                    'aria-label': 'Practice the ' + uniqueErrKeys.length + ' keys missed in this session',
+                    'aria-label': __alloT('stem.typingpractice.a11y_practice_missed_aria', 'Practice the {count} keys missed in this session').replace('{count}', uniqueErrKeys.length),
                     style: Object.assign({}, secondaryBtnStyle(palette), {
                       borderColor: palette.accent,
                       color: palette.accent
                     }),
-                    title: 'Auto-build a short drill from the ' + uniqueErrKeys.length + ' keys you missed this session'
+                    title: __alloT('stem.typingpractice.a11y_autobuild_missed_keys', 'Auto-build a short drill from the {count} keys you missed this session').replace('{count}', uniqueErrKeys.length)
                   }, label);
                 })(),
                 // Discard: lets the student undo an accidental session. Removes
@@ -13873,7 +13873,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 (state.sessions && state.sessions.length > 0 && state.sessions[state.sessions.length - 1].date === s.date) ? h('button', { type: 'button',
                   onClick: async function() {
                     if (!(await askTypingPracticeConfirmation('Session results, notes, and error history from this run will be removed. Baseline, personal-best, goal, and mastery records will be recalculated. This cannot be undone.', {
-                      title: 'Discard this session?', confirmText: 'Discard session'
+                      title: __alloT('stem.typingpractice.a11y_discard_session_title', 'Discard this session?'), confirmText: 'Discard session'
                     }))) return;
                     var updates = typingPracticeDiscardSessionUpdates(state, s);
                     setAnnounceText(__alloTPT('stem.typingpractice.sr_session_discarded_returning_to_typing_practice_ho', 'Session discarded. Returning to Typing Practice home.'));
@@ -14738,7 +14738,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'button',
                     onClick: function() { upd('theme', opt.id); setAnnounceText('Visual theme set to ' + opt.label + '.'); },
                     'aria-pressed': isActive ? 'true' : 'false',
-                    'aria-label': opt.label + ' theme — ' + opt.sub,
+                    'aria-label': __alloT('stem.typingpractice.a11y_theme_label_sub', '{label} theme — {sub}').replace('{label}', opt.label).replace('{sub}', opt.sub),
                     style: {
                       display: 'flex',
                       alignItems: 'center',
@@ -14812,7 +14812,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'button',
                     onClick: function() { upd('accentColor', opt.id); setAnnounceText('Accent color set to ' + opt.label + '.'); },
                     title: opt.label,
-                    'aria-label': opt.label + ' accent',
+                    'aria-label': __alloT('stem.typingpractice.a11y_label_accent', '{label} accent').replace('{label}', opt.label),
                     'aria-pressed': isActive ? 'true' : 'false',
                     style: {
                       display: 'inline-flex',
@@ -15300,7 +15300,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 type: 'button',
                 onClick: async function() {
                   if (!(await askTypingPracticeConfirmation('Clear the IEP goal and notes? This cannot be undone.', {
-                    title: 'Clear IEP goal?', confirmText: 'Clear goal'
+                    title: __alloT('stem.typingpractice.a11y_clear_iep_goal', 'Clear IEP goal?'), confirmText: 'Clear goal'
                   }))) return;
                   upd('iepGoal', null);
                   clearGoalDraft('iepWpm');
@@ -15421,7 +15421,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           }
                           if (typeof parsed.studentName === 'string') updates.studentName = parsed.studentName.slice(0, 60);
                           if (!(await askTypingPracticeConfirmation('Current accommodations, IEP goal, audio theme, and keyboard layout will be replaced. Session history will not be affected.', {
-                            title: 'Apply imported profile?', confirmText: 'Apply profile'
+                            title: __alloT('stem.typingpractice.a11y_apply_imported_profile', 'Apply imported profile?'), confirmText: 'Apply profile'
                           }))) return;
                           updMulti(updates);
                           setGoalNumberDrafts({});
@@ -15540,7 +15540,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             var draftNotice = parsed.state.interruptedDrill ? ' It also contains a private unfinished resume draft.' : '';
                             var restorePreview = 'This replaces the current student\'s data with the backup (' + n + ' sessions). It also contains ' + backupSummary.passages + ' saved passages, ' + backupSummary.customDrills + ' custom drills, and ' + backupSummary.visualImages + ' visual images. Keyboard layout: ' + layoutLabel + '.' + draftNotice + ' You cannot undo this.';
                             if (!(await askTypingPracticeConfirmation(restorePreview, {
-                              title: 'Restore full backup?', confirmText: 'Replace current data'
+                              title: __alloT('stem.typingpractice.a11y_restore_full_backup', 'Restore full backup?'), confirmText: 'Replace current data'
                             }))) return;
                             // One functional host update replaces the whole learner
                             // record, including fields absent from a legacy backup.
@@ -15569,10 +15569,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'button',
                     onClick: async function() {
                       if (!(await askTypingPracticeConfirmation('This erases sessions, personal best, mastery, error heatmap, both libraries, IEP goal, and motivation — everything. This cannot be undone. Export a backup first if you may want the data back.', {
-                        title: 'Clear all typing practice data?', confirmText: 'Continue to final check'
+                        title: __alloT('stem.typingpractice.a11y_clear_all_data', 'Clear all typing practice data?'), confirmText: 'Continue to final check'
                       }))) return;
                       if (!(await askTypingPracticeConfirmation('This is the last chance to keep this student\'s typing practice data.', {
-                        title: 'Are you absolutely sure?', confirmText: 'Permanently clear all data'
+                        title: __alloT('stem.typingpractice.a11y_are_you_sure', 'Are you absolutely sure?'), confirmText: 'Permanently clear all data'
                       }))) return;
                       var wiped = typingPracticeNormalizeBackupState({});
                       replaceTypingPracticeState(wiped);
@@ -16082,7 +16082,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     return h('span', {
                       key: 'ghr-' + i,
                       className: 'tp-goal-hit-dot ' + (s.goalMet ? 'tp-goal-hit-dot-met' : 'tp-goal-hit-dot-not-met'),
-                      title: new Date(s.date).toLocaleDateString() + ': ' + s.wpm + ' WPM / ' + s.accuracy + '% - ' + (s.goalMet ? 'met' : 'not met'),
+                      title: (s.goalMet ? __alloT('stem.typingpractice.a11y_session_goal_met', '{date}: {wpm} WPM / {acc}% - met') : __alloT('stem.typingpractice.a11y_session_goal_not_met', '{date}: {wpm} WPM / {acc}% - not met')).replace('{date}', new Date(s.date).toLocaleDateString()).replace('{wpm}', s.wpm).replace('{acc}', s.accuracy),
                       style: {
                         width: '16px',
                         height: '16px',
@@ -16389,7 +16389,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var y = Math.min(90, Math.round((state.baseline.wpm / Math.max(trendMax, 1)) * 90));
                   return h('div', {
                     'aria-hidden': 'true',
-                    title: 'Baseline · ' + state.baseline.wpm + ' WPM',
+                    title: __alloT('stem.typingpractice.a11y_baseline_wpm_title', 'Baseline · {wpm} WPM').replace('{wpm}', state.baseline.wpm),
                     style: {
                       position: 'absolute',
                       left: 0, right: 0,
@@ -16419,7 +16419,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var y = Math.min(90, Math.round((state.iepGoal.targetWpm / Math.max(trendMax, 1)) * 90));
                   return h('div', {
                     'aria-hidden': 'true',
-                    title: 'IEP goal · ' + state.iepGoal.targetWpm + ' WPM',
+                    title: __alloT('stem.typingpractice.a11y_iep_goal_wpm_title', 'IEP goal · {wpm} WPM').replace('{wpm}', state.iepGoal.targetWpm),
                     style: {
                       position: 'absolute',
                       left: 0, right: 0,
@@ -16478,7 +16478,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-expanded': compareMode ? undefined : (isSelected ? 'true' : 'false'),
                     'aria-controls': (!compareMode && isSelected) ? 'tp-session-detail' : undefined,
                     tabIndex: (isSelected || isComparePick || (selectedDetailIdx === null && compareSelections.length === 0 && i === 0)) ? 0 : -1,
-                    title: s.drillName + ': ' + s.wpm + ' WPM / ' + s.accuracy + '%',
+                    title: __alloT('stem.typingpractice.a11y_drill_wpm_acc', '{name}: {wpm} WPM / {acc}%').replace('{name}', s.drillName).replace('{wpm}', s.wpm).replace('{acc}', s.accuracy),
                     style: {
                       flex: '1 0 24px',
                       minWidth: '24px',
@@ -16961,7 +16961,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, 'These sessions measure characters per minute. They remain separate from WPM baselines and comparisons, but your practice progress still counts.'),
               h('div', {
                 role: 'img',
-                'aria-label': 'Character-rate progress chart for the last ' + cpmTrend.length + ' CPM sessions',
+                'aria-label': __alloT('stem.typingpractice.a11y_cpm_chart_aria', 'Character-rate progress chart for the last {count} CPM sessions').replace('{count}', cpmTrend.length),
                 style: { display: 'flex', alignItems: 'flex-end', gap: '4px', height: '90px', padding: '6px 2px 10px', borderBottom: '1px solid ' + palette.border }
               },
                 cpmTrend.map(function(s, i) {
@@ -16970,7 +16970,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('span', {
                     key: 'cpm-bar-' + i,
                     'aria-hidden': 'true',
-                    title: new Date(s.date).toLocaleDateString() + ': ' + metric.value + ' CPM, ' + s.accuracy + '% accuracy',
+                    title: __alloT('stem.typingpractice.a11y_date_cpm_acc', '{date}: {cpm} CPM, {acc}% accuracy').replace('{date}', new Date(s.date).toLocaleDateString()).replace('{cpm}', metric.value).replace('{acc}', s.accuracy),
                     style: { flex: '1 0 18px', minWidth: '18px', maxWidth: '56px', height: barHeight + 'px', background: palette.accent, borderRadius: '4px 4px 0 0', opacity: 0.75 + (i / Math.max(cpmTrend.length - 1, 1)) * 0.25 }
                   });
                 })
@@ -17114,7 +17114,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           opacity: recUnlocked ? 1 : 0.5,
                           cursor: recUnlocked ? 'pointer' : 'not-allowed'
                         }),
-                        title: recUnlocked ? 'Start this drill now' : 'Unlock it by clearing earlier tiers first'
+                        title: recUnlocked ? __alloT('stem.typingpractice.a11y_start_drill_now', 'Start this drill now') : __alloT('stem.typingpractice.a11y_unlock_earlier_tiers', 'Unlock it by clearing earlier tiers first')
                       }, recUnlocked ? 'Try it' : '🔒 Locked');
                     })()
                   ) : null
@@ -17339,7 +17339,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Right: badges + reflection + note preview
                     h('div', { style: { flex: 1, minWidth: 0, overflowWrap: 'anywhere', color: palette.textDim, lineHeight: '1.5' } },
                       badges.length > 0 ? h('div', { style: { fontSize: '12px', color: palette.success, marginBottom: '2px' } }, badges.join(' · ')) : null,
-                      reflectionEmoji ? h('span', { style: { marginRight: '4px' }, title: 'felt: ' + s.reflection }, reflectionEmoji) : null,
+                      reflectionEmoji ? h('span', { style: { marginRight: '4px' }, title: __alloT('stem.typingpractice.a11y_felt_reflection', 'felt: {reflection}').replace('{reflection}', s.reflection) }, reflectionEmoji) : null,
                       s.note ? h('span', { style: { fontStyle: 'italic', color: palette.textMute } },
                         '"' + (s.note.length > 70 ? s.note.slice(0, 70) + '…' : s.note) + '"') : null,
                       (!badges.length && !reflectionEmoji && !s.note) ? h('span', { style: { color: palette.textMute, fontStyle: 'italic' } }, '—') : null
@@ -17488,7 +17488,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + palette.border
                 },
                 role: 'region',
-                'aria-label': 'Accommodation efficacy chart, ' + efficacy.length + ' accommodation' + (efficacy.length === 1 ? '' : 's') + ' compared'
+                'aria-label': (efficacy.length === 1 ? __alloT('stem.typingpractice.a11y_acc_efficacy_one', 'Accommodation efficacy chart, {count} accommodation compared') : __alloT('stem.typingpractice.a11y_acc_efficacy_many', 'Accommodation efficacy chart, {count} accommodations compared')).replace('{count}', efficacy.length)
               },
                 h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_efficacy', 'Accommodation efficacy')),
                 h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
@@ -17518,7 +17518,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', {
                         style: { flex: 1, height: '14px', background: palette.bg, borderRadius: '4px', overflow: 'hidden', position: 'relative' },
                         role: 'img',
-                        'aria-label': 'With ' + row.label + ': average ' + row.avgWpmWith + ' WPM'
+                        'aria-label': __alloT('stem.typingpractice.a11y_with_avg_wpm_aria', 'With {label}: average {wpm} WPM').replace('{label}', function () { return row.label; }).replace('{wpm}', row.avgWpmWith)
                       },
                         h('div', { style: { width: withBarPct + '%', height: '100%', background: palette.accent, transition: 'width 240ms ease', borderRadius: '4px' } })
                       ),
@@ -17531,7 +17531,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', {
                         style: { flex: 1, height: '14px', background: palette.bg, borderRadius: '4px', overflow: 'hidden' },
                         role: 'img',
-                        'aria-label': 'Without ' + row.label + ': average ' + row.avgWpmWithout + ' WPM'
+                        'aria-label': __alloT('stem.typingpractice.a11y_without_avg_wpm_aria', 'Without {label}: average {wpm} WPM').replace('{label}', function () { return row.label; }).replace('{wpm}', row.avgWpmWithout)
                       },
                         h('div', { style: { width: withoutBarPct + '%', height: '100%', background: palette.textMute, opacity: 0.65, borderRadius: '4px' } })
                       ),
@@ -17965,7 +17965,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                       return h('span', {
                         key: 'up-' + m.id,
-                        title: prog ? prog.current + ' of ' + prog.target : '',
+                        title: prog ? __alloT('stem.typingpractice.a11y_prog_of_target', '{current} of {target}').replace('{current}', prog.current).replace('{target}', prog.target) : '',
                         style: chipStyle
                       }, m.label + progText);
                     });
@@ -18990,8 +18990,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Per-column pressure gauge
               h('div', {
                 role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': BATTLE_STACK_LIMIT, 'aria-valuenow': s.length,
-                'aria-valuetext': s.length + ' of ' + BATTLE_STACK_LIMIT + ' rows in stack',
-                'aria-label': opts.label + ' stack: ' + s.length + ' of ' + BATTLE_STACK_LIMIT + ' rows',
+                'aria-valuetext': __alloT('stem.typingpractice.a11y_rows_in_stack_vt', '{count} of {limit} rows in stack').replace('{count}', s.length).replace('{limit}', BATTLE_STACK_LIMIT),
+                'aria-label': __alloT('stem.typingpractice.a11y_stack_rows_aria', '{label} stack: {count} of {limit} rows').replace('{label}', function () { return opts.label; }).replace('{count}', s.length).replace('{limit}', BATTLE_STACK_LIMIT),
                 style: { width: '100%', height: 4, background: palette.surface, borderRadius: 2, marginBottom: 8, overflow: 'hidden' }
               },
                 h('div', { style: {
@@ -19045,7 +19045,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   autoCapitalize: 'none',
                   autoCorrect: 'off',
                   spellCheck: false,
-                  'aria-label': (battleSt.paused ? 'Battle paused. ' : 'Battle typing target. ') + 'Type ' + top + '. Physical keyboards, touch keyboards, switch input, paste, dictation, and input methods are supported.',
+                  'aria-label': __alloT('stem.typingpractice.a11y_battle_type_aria', '{lead} Type {target}. Physical keyboards, touch keyboards, switch input, paste, dictation, and input methods are supported.').replace('{lead}', battleSt.paused ? __alloT('stem.typingpractice.a11y_battle_paused', 'Battle paused. ') : __alloT('stem.typingpractice.a11y_battle_target', 'Battle typing target. ')).replace('{target}', function () { return top; }),
                   'aria-describedby': 'tp-battle-play-help tp-battle-current-key' + (battleSt.paused ? ' tp-battle-pause-status' : ''),
                   'aria-errormessage': battleSt.feedback ? 'tp-battle-mistake-feedback' : undefined,
                   'aria-invalid': battleSt.feedback ? 'true' : 'false',
@@ -19106,7 +19106,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ref: battlePauseButtonRef,
                 type: 'button',
                 'aria-keyshortcuts': 'Escape',
-                'aria-label': battleSt.paused ? 'Resume Battle Mode' : 'Pause Battle Mode',
+                'aria-label': battleSt.paused ? __alloT('stem.typingpractice.a11y_resume_battle_mode', 'Resume Battle Mode') : __alloT('stem.typingpractice.a11y_pause_battle_mode', 'Pause Battle Mode'),
                 onClick: function() {
                   if (battleSt.paused && battleCaptureRef.current) battleCaptureRef.current.focus();
                   setBattlePaused(!battleSt.paused);
@@ -21012,7 +21012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('div', null,
       h('div', {
         role: 'img',
-        'aria-label': 'Errors by finger: ' + segments.map(function(s) { return fingerLabel(s.finger) + ' ' + Math.round(s.pct) + ' percent'; }).join(', '),
+        'aria-label': __alloTPT('stem.typingpractice.a11y_errors_by_finger_aria', 'Errors by finger: {items}').replace('{items}', function () { return segments.map(function(s) { return fingerLabel(s.finger) + ' ' + Math.round(s.pct) + ' percent'; }).join(', '); }),
         style: {
           display: 'flex',
           height: '18px',
@@ -23296,7 +23296,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       className: unlocked ? 'tp-drill-card' : undefined,
       onClick: unlocked ? function() { startDrill(drill.id); } : null,
       disabled: !unlocked,
-      'aria-label': drill.name + (unlocked ? '' : ' (locked: ' + (unlockHint || 'reach required mastery tier') + ')') + (isFavorite ? ' (favorite)' : ''),
+      'aria-label': drill.name + (unlocked ? '' : __alloTPT('stem.typingpractice.a11y_drill_locked_part', ' (locked: {hint})').replace('{hint}', function () { return unlockHint || __alloTPT('stem.typingpractice.a11y_unlock_required_tier', 'reach required mastery tier'); })) + (isFavorite ? __alloTPT('stem.typingpractice.a11y_drill_favorite_part', ' (favorite)') : ''),
       style: {
         width: '100%',
         textAlign: 'left',
@@ -23460,7 +23460,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         type: 'button',
         className: 'tp-favorite-toggle',
         'data-favorite-drill': drill.id,
-        'aria-label': (isFavorite ? 'Unpin' : 'Pin') + ' ' + drill.name + ' as favorite',
+        'aria-label': (isFavorite ? __alloTPT('stem.typingpractice.a11y_drill_unpin_aria', 'Unpin {name} as favorite') : __alloTPT('stem.typingpractice.a11y_drill_pin_aria', 'Pin {name} as favorite')).replace('{name}', function () { return drill.name; }),
         'aria-pressed': isFavorite ? 'true' : 'false',
         onClick: toggleFavorite,
         title: isFavorite ? 'Unpin from favorites' : 'Pin as favorite',

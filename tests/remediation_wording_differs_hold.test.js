@@ -8,8 +8,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const V = createRequire(import.meta.url)(resolve(process.cwd(), 'desktop/mcp/remediation_verification.cjs'));
+import { sliceBetween } from './helpers/anchored_slice.js';
 const PIPE = readFileSync(resolve('doc_pipeline_source.jsx'), 'utf8');
-const body = (start) => { const a = PIPE.indexOf(start); expect(a, start).toBeGreaterThan(-1); return PIPE.slice(a, PIPE.indexOf('\n}', a) + 3); };
+const body = (start) => sliceBetween(PIPE, start, '\n}', { file: 'doc_pipeline_source.jsx' }) + '\n}';
 const { diff, verdict } = new Function(body('var _alloReadingNotation = function') + '\n' + body('var _alloWordingFlat = function') + '\n' + body('var _alloWordingDifference = function') + '\n'
   + body('function _alloOcrTextLayerVerdict(') + '\n' + body('function _alloTaggedPdfDeliveryVerdict(')
   + '\nreturn { diff: _alloWordingDifference, verdict: _alloTaggedPdfDeliveryVerdict };')();

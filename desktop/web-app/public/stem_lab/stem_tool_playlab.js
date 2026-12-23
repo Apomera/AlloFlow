@@ -5940,12 +5940,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         h('div', { className: 'playlab-hero-deck' + (isSoccer ? ' is-soccer' : ''), 'data-playlab-hero': 'true' },
           h('div', { className: 'playlab-hero-row' },
             h('div', { className: 'playlab-hero-main' },
-              ArrowLeft && h('button', {
+              ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-pl-focusable': 'true', 'aria-label': __alloT('stem.playlab.back_to_stem_lab', 'Back to STEAM Lab'),
                 style: playLabSecondaryButtonStyle({ padding: '6px 10px', minHeight: 44 })
-              }, __alloT('stem.playlab.back', '← Back')),
+              }, __alloT('stem.playlab.back', '← Back'))) : null),
               h('svg', { width: 46, height: 46, viewBox: '0 0 64 64', style: { flexShrink: 0 }, 'aria-hidden': 'true', focusable: 'false' },
                 !ctx.isContrast && h('defs', null,
                   h('radialGradient', { id: 'pl-hero-emblem-bg', cx: '35%', cy: '30%', r: '72%' },
@@ -6456,7 +6456,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                             loadCoverage(c.id);
                           }
                         },
-                        'aria-label': r.label + ' vs ' + c.label + (m ? ': ' + m.label : (known ? '' : ': not run yet')),
+                        'aria-label': m ? __alloT('stem.playlab.a11y_vs_result_aria', '{r} vs {c}: {m}').replace('{r}', function () { return r.label; }).replace('{c}', function () { return c.label; }).replace('{m}', function () { return m.label; }) : (known ? __alloT('stem.playlab.a11y_vs_plain_aria', '{r} vs {c}') : __alloT('stem.playlab.a11y_vs_not_run', '{r} vs {c}: not run yet')).replace('{r}', function () { return r.label; }).replace('{c}', function () { return c.label; }),
                         title: r.label + ' vs ' + c.label + (m ? ' — ' + m.label : (known ? '' : ' — not run yet')),
                         'data-pl-focusable': 'true',
                         style: {
@@ -6884,7 +6884,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                             return h('button', {
                               type: 'button', key: 'ssug-' + c.id, 'data-pl-focusable': 'true',
                               onClick: function() { setSoccerSetup({ conceptId: c.id }, 'Move: ' + c.label + '.'); },
-                              'aria-label': 'Try ' + c.label + ' instead',
+                              'aria-label': __alloT('stem.playlab.a11y_try_instead_aria', 'Try {label} instead').replace('{label}', function () { return c.label; }),
                               className: 'playlab-goal-btn'
                             }, (c.icon || '') + ' ' + c.label);
                           })) : null)
@@ -7018,7 +7018,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                           return h('button', {
                             type: 'button', key: 'sug-' + s.id, 'data-pl-focusable': 'true',
                             onClick: function() { loadPlay(s.id); },
-                            'aria-label': 'Try ' + s.label + ' instead',
+                            'aria-label': __alloT('stem.playlab.a11y_try_instead_aria', 'Try {label} instead').replace('{label}', function () { return s.label; }),
                             className: 'playlab-goal-btn'
                           }, (s.icon || '') + ' ' + s.label);
                         })) : null)

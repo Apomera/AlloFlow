@@ -1,5 +1,6 @@
 // Phase R2 regression suite — P0/P1 semantic & STEM fidelity, fix-loop retention, and extraction.
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -26,11 +27,7 @@ beforeAll(() => {
 });
 
 function extractPureFn(name, stopMarker) {
-  const start = dpSource.indexOf(name);
-  if (start < 0) throw new Error('Could not locate ' + name);
-  const end = dpSource.indexOf(stopMarker, start);
-  if (end < 0) throw new Error('Could not locate stop marker ' + stopMarker);
-  return dpSource.slice(start, end);
+  return sliceBetween(dpSource, name, stopMarker, { file: 'doc_pipeline_source.jsx' });
 }
 
 describe('Phase R2 · P0-5 Polarity, link-anchor, ARIA, and STEM/Arabic fidelity', () => {

@@ -7031,12 +7031,17 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             var a = document.createElement('a');
             a.href = url;
             a.download = 'CONFIDENTIAL-self-advocacy-studio-' + (new Date().toISOString().slice(0, 10)) + '.json';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(function() {
-              try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
-              try { URL.revokeObjectURL(url); } catch (_) {}
-            }, 1500);
+            var okD = false;
+            try {
+              document.body.appendChild(a);
+              a.click();
+              okD = true;
+            } finally {
+              setTimeout(function() {
+                try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+                try { URL.revokeObjectURL(url); } catch (_) {}
+              }, okD ? 1500 : 0);
+            }
             addToast('Exported. Save the file somewhere safe.', 'success');
             announceSR('Your data has been exported as a JSON file.');
           } catch (e) {

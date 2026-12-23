@@ -4514,7 +4514,7 @@ window.StemLab = window.StemLab || {
               if (!badges.layerMaster) checkBadges({ layerMaster: true });
             },
             'aria-label': __alloT('stem.volume.visible_layers', 'Visible layers'),
-            'aria-valuetext': (showLayers != null ? showLayers : dims.h) + ' of ' + dims.h + ' layers',
+            'aria-valuetext': __alloT('stem.volume.a11y_layers_of_vt', '{count} of {total} layers').replace('{count}', showLayers != null ? showLayers : dims.h).replace('{total}', dims.h),
             className: 'flex-1 h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-600'
           }),
           h('span', { className: 'text-xs font-mono text-emerald-700' },
@@ -4750,7 +4750,7 @@ window.StemLab = window.StemLab || {
                   max: String(VOLUME_DIM_MAX),
                   step: _v.allowFractional ? '0.5' : '1',
                   value: dims[dim],
-                  'aria-valuetext': label + ' ' + dims[dim] + ' units',
+                  'aria-valuetext': __alloT('stem.volume.a11y_label_units_vt', '{label} {value} units').replace('{label}', label).replace('{value}', dims[dim]),
                   onChange: function(e) {
                     var nd = _volSafeAssignPlain(dims);
                     nd[dim] = parseFloat(e.target.value);
@@ -5707,9 +5707,9 @@ window.StemLab = window.StemLab || {
               if (!next) { setTimeout(function() { playSound('place'); }, 0); }
               announceToSR(next ? 'Sound muted' : 'Sound on');
             },
-            'aria-label': muted ? 'Unmute sound effects' : 'Mute sound effects',
+            'aria-label': muted ? __alloT('stem.volume.a11y_unmute_sfx', 'Unmute sound effects') : __alloT('stem.volume.a11y_mute_sfx', 'Mute sound effects'),
             'aria-pressed': muted,
-            title: muted ? 'Unmute (sounds are off)' : 'Mute (sounds are on)',
+            title: muted ? __alloT('stem.volume.a11y_unmute_title', 'Unmute (sounds are off)') : __alloT('stem.volume.a11y_mute_title', 'Mute (sounds are on)'),
             className: 'p-1 ml-2 rounded-md text-base hover:bg-slate-100 transition-colors motion-reduce:transition-none ' + (muted ? 'text-slate-400' : 'text-emerald-700')
           }, muted ? '\uD83D\uDD07' : '\uD83D\uDD0A'),
           // Reset
@@ -5811,7 +5811,7 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'pb-3 text-sm text-slate-700' },
                 h('p', null, headerDescription),
                 h('p', { className: 'mt-1' }, meta.hint),
-                h('ol', { className: 'mt-2 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? 'Displacement investigation pathway' : 'Volume reasoning pathway' },
+                h('ol', { className: 'mt-2 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? __alloT('stem.volume.a11y_displacement_pathway', 'Displacement investigation pathway') : __alloT('stem.volume.a11y_volume_pathway', 'Volume reasoning pathway') },
                   volumePathway.map(function(step) {
                     return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
                       h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-300 font-black text-slate-950' }, step.n),
@@ -5951,7 +5951,7 @@ window.StemLab = window.StemLab || {
                   'data-volume-cell': cellKey,
                   'data-volume-cell-layer': String(activeBuildLayer),
                   'data-volume-target': isTarget ? 'true' : undefined,
-                  'aria-label': (occupied ? 'Remove' : 'Place') + ' cube at column ' + (cellX + 1) + ', row ' + (cellY + 1) + ', layer ' + (activeBuildLayer + 1)
+                  'aria-label': (occupied ? __alloT('stem.volume.a11y_cube_remove_aria', 'Remove cube at column {col}, row {row}, layer {layer}') : __alloT('stem.volume.a11y_cube_place_aria', 'Place cube at column {col}, row {row}, layer {layer}')).replace('{col}', cellX + 1).replace('{row}', cellY + 1).replace('{layer}', activeBuildLayer + 1)
                     + (isTarget ? __alloT('stem.volume.a11y_cell_part_of_target', ', part of the target shape') : ''),
                   'aria-pressed': occupied,
                   onClick: function() { toggleFreeformCube(cellX, cellY, activeBuildLayer); },
@@ -6011,27 +6011,27 @@ window.StemLab = window.StemLab || {
               )
             ),
             h('p', { className: 'text-xs font-semibold text-indigo-800' }, 'The grid is a top-down view. The 3D preview updates immediately; click a 3D cube to remove it or an outlined top face to stack.'),
-            h('div', { className: 'grid grid-cols-8 gap-1', role: 'group', 'aria-label': 'Block placement grid for layer ' + (activeBuildLayer + 1) }, placementCells),
+            h('div', { className: 'grid grid-cols-8 gap-1', role: 'group', 'aria-label': __alloT('stem.volume.a11y_block_grid_layer', 'Block placement grid for layer {n}').replace('{n}', activeBuildLayer + 1) }, placementCells),
             h('div', { className: 'flex flex-wrap justify-end gap-2' },
               h('button', {
                 type: 'button', onClick: fillActiveBuildLayer, disabled: activeLayerCount === 64,
-                'aria-label': 'Fill every square on layer ' + (activeBuildLayer + 1),
+                'aria-label': __alloT('stem.volume.a11y_fill_layer', 'Fill every square on layer {n}').replace('{n}', activeBuildLayer + 1),
                 className: 'px-3 py-1.5 text-xs font-bold bg-indigo-700 text-white rounded-lg hover:bg-indigo-600 disabled:opacity-40'
               }, 'Fill layer'),
               h('button', {
                 type: 'button', onClick: duplicateActiveBuildLayer, disabled: activeLayerCount === 0 || activeBuildLayer >= 9,
-                'aria-label': 'Duplicate layer ' + (activeBuildLayer + 1) + ' to layer ' + (activeBuildLayer + 2),
+                'aria-label': __alloT('stem.volume.a11y_duplicate_layer_aria', 'Duplicate layer {from} to layer {to}').replace('{from}', activeBuildLayer + 1).replace('{to}', activeBuildLayer + 2),
                 className: 'px-3 py-1.5 text-xs font-bold bg-violet-100 text-violet-800 rounded-lg hover:bg-violet-200 disabled:opacity-40 border border-violet-300'
               }, 'Duplicate up'),
               h('button', {
                 type: 'button', onClick: clearActiveBuildLayer, disabled: activeLayerCount === 0,
-                'aria-label': 'Clear every block from layer ' + (activeBuildLayer + 1),
+                'aria-label': __alloT('stem.volume.a11y_clear_layer', 'Clear every block from layer {n}').replace('{n}', activeBuildLayer + 1),
                 className: 'px-3 py-1.5 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 disabled:opacity-40 border border-rose-200'
               }, 'Clear layer'),
               h('button', { type: 'button', 'aria-label': __alloT('stem.volume.undo_last_placement_u', 'Undo last placement (U)'),
                 onClick: doUndo,
                 disabled: !undoStack.length,
-                title: 'Undo (U) - ' + undoStack.length + ' step' + (undoStack.length === 1 ? '' : 's') + ' available',
+                title: (undoStack.length === 1 ? __alloT('stem.volume.a11y_undo_one_step', 'Undo (U) - {n} step available') : __alloT('stem.volume.a11y_undo_many_steps', 'Undo (U) - {n} steps available')).replace('{n}', undoStack.length),
                 className: 'px-3 py-1.5 text-xs font-bold bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 disabled:opacity-40 border border-amber-300'
               }, '\u21B6 Undo (' + undoStack.length + ')'),
               h('button', { type: 'button', 'aria-label': __alloT('stem.volume.clear_all', 'Clear All'),
@@ -6055,7 +6055,7 @@ window.StemLab = window.StemLab || {
           id: 'volume-3d-workspace',
           'data-volume-workspace': 'true',
           role: 'region',
-          'aria-label': isSlider ? 'Rectangular prism model and dimension controls' : '3D volume model workspace',
+          'aria-label': isSlider ? __alloT('stem.volume.a11y_prism_model_controls', 'Rectangular prism model and dimension controls') : __alloT('stem.volume.a11y_3d_volume_workspace', '3D volume model workspace'),
           className: 'rounded-2xl'
         },
           h('style', null,

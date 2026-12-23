@@ -686,7 +686,7 @@ function OnboardingCoach(props) {
       var label = t(titleKey);
       if (!label || label === titleKey) {
         var fallback = {
-          full: 'Full AlloFlow', guided: 'Guided Mode',
+          full: 'Full Workspace', guided: 'Guided Mode',
           learning_tools: 'Learning Tools', educator: 'Educator Tools',
         };
         label = Object.prototype.hasOwnProperty.call(fallback, chip.key) ? fallback[chip.key] : chip.key;

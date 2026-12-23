@@ -5496,7 +5496,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('span', { className: 'text-sm font-bold text-white' }, dest.name),
                   recommended && h('span', { className: 'ml-auto rounded-md border border-green-400 bg-green-950 px-2 py-0.5 text-[0.6875rem] font-bold text-green-100' }, t('stem.spaceexplorer.recommended', 'Recommended'))
                 ),
-                h('div', { className: 'flex gap-1 mb-1', 'aria-label': 'Difficulty ' + dest.difficulty + ' of 5' },
+                h('div', { className: 'flex gap-1 mb-1', 'aria-label': __alloT('stem.spaceexplorer.a11y_difficulty_aria', 'Difficulty {diff} of 5').replace('{diff}', dest.difficulty) },
                   Array.from({ length: 5 }, function(_, i) {
                     return h('span', { key: i, className: 'text-[0.6875rem]', 'aria-hidden': 'true' }, i < dest.difficulty ? '\u2B50' : '\u2606');
                   })
@@ -5545,7 +5545,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 !owned && h('button', {
                   type: 'button',
                   disabled: !canBuy,
-                  'aria-label': (canBuy ? 'Unlock ' + tech.name + ' for ' + tech.cost + ' science points.' : 'Cannot unlock ' + tech.name + '. Requires ' + tech.cost + ' science points; ' + totalScience + ' available.'),
+                  'aria-label': (canBuy ? __alloT('stem.spaceexplorer.a11y_tech_unlock_aria', 'Unlock {name} for {cost} science points.').replace('{name}', function () { return tech.name; }).replace('{cost}', tech.cost) : __alloT('stem.spaceexplorer.a11y_tech_locked_aria', 'Cannot unlock {name}. Requires {cost} science points; {avail} available.').replace('{name}', function () { return tech.name; }).replace('{cost}', tech.cost).replace('{avail}', totalScience)),
                   onClick: function() {
                     var nt = unlockedTech.slice(); nt.push(tech.id);
                     updAll({ unlockedTech: nt, totalScience: totalScience - tech.cost });
@@ -5580,7 +5580,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('canvas', { 
                 role: 'img',
                 style: { width: '100%', height: '100%', display: 'block' },
-                'aria-label': 'View of ' + destination.name + ' from approach trajectory',
+                'aria-label': __alloT('stem.spaceexplorer.a11y_view_dest_aria', 'View of {name} from approach trajectory').replace('{name}', function () { return destination.name; }),
                 ref: function(cvEl) {
                   if (!cvEl || cvEl._briefInit) return;
                   cvEl._briefInit = true;
@@ -6021,18 +6021,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         type: 'button',
                         onClick: function() { bumpAlloc(sys.key, -1); },
                         disabled: val <= 0,
-                        'aria-label': 'Decrease ' + sys.label + '. Currently ' + val + ' pips.',
+                        'aria-label': __alloT('stem.spaceexplorer.a11y_decrease_sys_aria', 'Decrease {label}. Currently {val} pips.').replace('{label}', function () { return sys.label; }).replace('{val}', val),
                         className: 'w-7 h-7 rounded-md bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-white font-bold focus:ring-2 focus:ring-indigo-400 focus:outline-none'
                       }, '\u2212'),
                       h('div', {
-                        'aria-label': sys.label + ': ' + val + ' of ' + allocPool + ' pips',
+                        'aria-label': __alloT('stem.spaceexplorer.a11y_sys_pips_aria', '{label}: {val} of {pool} pips').replace('{label}', function () { return sys.label; }).replace('{val}', val).replace('{pool}', allocPool),
                         className: 'w-10 text-center text-sm font-mono font-bold text-white'
                       }, val),
                       h('button', {
                         type: 'button',
                         onClick: function() { bumpAlloc(sys.key, 1); },
                         disabled: allocRemaining <= 0,
-                        'aria-label': 'Increase ' + sys.label + '. Currently ' + val + ' pips; ' + allocRemaining + ' unallocated.',
+                        'aria-label': __alloT('stem.spaceexplorer.a11y_increase_sys_aria', 'Increase {label}. Currently {val} pips; {rem} unallocated.').replace('{label}', function () { return sys.label; }).replace('{val}', val).replace('{rem}', allocRemaining),
                         className: 'w-7 h-7 rounded-md bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-white font-bold focus:ring-2 focus:ring-indigo-400 focus:outline-none'
                       }, '+')
                     )
@@ -6264,9 +6264,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               role: 'img',
               style: { width: '100%', height: '120px', display: 'block' },
               'aria-roledescription': 'illustration',
-              'aria-label': 'Approaching ' + destination.name + '. Turn ' + turn + ' of ' + maxTurns + '. ' +
-                Object.keys(RESOURCES).map(function(k) { return RESOURCES[k].label + ' ' + (resources[k] || 0) + (RESOURCES[k].max !== 999 ? '%' : ''); }).join(', ') + '. ' +
-                (turn < maxTurns * 0.3 ? 'Arrival phase.' : turn < maxTurns * 0.7 ? 'Exploration phase.' : 'Departure phase.'),
+              'aria-label': __alloT('stem.spaceexplorer.a11y_approaching_aria', 'Approaching {dest}. Turn {turn} of {maxTurns}. {resources}. {phase}').replace('{dest}', function () { return destination.name; }).replace('{turn}', turn).replace('{maxTurns}', maxTurns).replace('{resources}', function () { return Object.keys(RESOURCES).map(function(k) { return RESOURCES[k].label + ' ' + (resources[k] || 0) + (RESOURCES[k].max !== 999 ? '%' : ''); }).join(', '); }).replace('{phase}', turn < maxTurns * 0.3 ? __alloT('stem.spaceexplorer.a11y_phase_arrival', 'Arrival phase.') : turn < maxTurns * 0.7 ? __alloT('stem.spaceexplorer.a11y_phase_explore', 'Exploration phase.') : __alloT('stem.spaceexplorer.a11y_phase_depart', 'Departure phase.')),
               ref: function(cvEl) {
                 if (!cvEl) return;
                 var ctx = cvEl._seCtx || (cvEl._seCtx = cvEl.getContext && cvEl.getContext('2d'));
@@ -6618,7 +6616,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   disabled: locked,
                   type: 'button',
                   'aria-keyshortcuts': String(ci + 1),
-                  'aria-label': (isHidden ? 'Specialist option: ' : 'Option ' + (ci + 1) + ': ') + choice.label + (showHints && choice.effects ? '. ' + Object.keys(choice.effects).map(function(k) { var v = choice.effects[k]; return RESOURCES[k] ? RESOURCES[k].label + ' ' + (v > 0 ? '+' : '') + v : ''; }).join(', ') : '') + (locked ? '. Complete spectral analysis first.' : ''),
+                  'aria-label': __alloT('stem.spaceexplorer.a11y_choice_aria', '{prefix}{label}{effects}{locked}').replace('{prefix}', isHidden ? __alloT('stem.spaceexplorer.a11y_specialist_opt', 'Specialist option: ') : __alloT('stem.spaceexplorer.a11y_numbered_opt', 'Option {num}: ').replace('{num}', ci + 1)).replace('{label}', function () { return choice.label; }).replace('{effects}', showHints && choice.effects ? '. ' + Object.keys(choice.effects).map(function(k) { var v = choice.effects[k]; return RESOURCES[k] ? RESOURCES[k].label + ' ' + (v > 0 ? '+' : '') + v : ''; }).join(', ') : '').replace('{locked}', locked ? __alloT('stem.spaceexplorer.a11y_spectral_locked', '. Complete spectral analysis first.') : ''),
                   onClick: function() { if (!locked) resolveEvent(activeEvent, choice); },
                   ref: ci === 0 ? function(el) {
                     if (!el || locked || el._seInitialFocusQueued) return;

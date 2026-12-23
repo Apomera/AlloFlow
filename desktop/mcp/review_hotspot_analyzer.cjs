@@ -899,12 +899,12 @@ function renderSpeechWalkthroughHtml(walkthrough) {
   footer.wt-foot{border-top:1px solid var(--border);margin-top:1.5rem;padding-top:0.75rem;font-size:0.84rem;color:var(--muted);}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}
   @media (forced-colors:active){.wt-chapter,.kpi,nav.ch-nav a{border:2px solid CanvasText;}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid Highlight;}}
-  @media print{.search-bar,nav.ch-nav,.skip-link{display:none!important;}}
+  @media print{.search-bar,nav.ch-nav,.skip-nav,.skip-link{display:none!important;}}
 </style>
 </head>
 <body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header class="wt-head">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
   <h1>Screen-Reader Speech Walkthrough</h1>
   <p>${escapeHtml(wt.title)} · lang="${escapeHtml(wt.lang)}" · ${wt.wordCount} document words</p>
 </header>

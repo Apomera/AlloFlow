@@ -136,6 +136,7 @@
     color: 'blue',
     category: 'relationship-skills',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _deT = (ctx && ctx.theme) || {};
       var _deHC = !!_deT.isContrast, _deL = !_deHC && !_deT.isDark;
@@ -275,7 +276,7 @@
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'DEAR MAN sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.dearman.a11y_dear_man_sections', "DEAR MAN sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t) {
             var active = view === t.id;
@@ -354,7 +355,7 @@
               h('div', null,
                 h('label', { htmlFor: 'dm-ask', style: { display: 'block', fontSize: 11, color: _deFg('#93c5fd'), fontWeight: 800, marginBottom: 4 } }, 'What am I asking for, in one sentence?'),
                 h('input', { id: 'dm-ask', type: 'text', value: safeStr(d.ask),
-                  placeholder: 'e.g. I want my mom to let me ride my bike to school.',
+                  placeholder: __alloT('sel.dearman.a11y_e_g_i_want_my_mom_to_let_me_ride_my_bike_to_school', "e.g. I want my mom to let me ride my bike to school."),
                   onChange: function(e) { setDM({ ask: e.target.value }); },
                   onBlur: function(e) { scanDearManText(e.target.value); },
                   style: { width: '100%', minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _deBg('#1e293b'), color: _deFg('#e2e8f0'), fontSize: 13 } })
@@ -362,7 +363,7 @@
               h('div', null,
                 h('label', { htmlFor: 'dm-audience', style: { display: 'block', fontSize: 11, color: _deFg('#93c5fd'), fontWeight: 800, marginBottom: 4 } }, 'Who am I asking?'),
                 h('input', { id: 'dm-audience', type: 'text', value: safeStr(d.audience),
-                  placeholder: 'e.g. Mom, Coach Smith, Mr. Patel',
+                  placeholder: __alloT('sel.dearman.a11y_e_g_mom_coach_smith_mr_patel', "e.g. Mom, Coach Smith, Mr. Patel"),
                   onChange: function(e) { setDM({ audience: e.target.value }); },
                   onBlur: function(e) { scanDearManText(e.target.value); },
                   style: { width: '100%', minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _deBg('#1e293b'), color: _deFg('#e2e8f0'), fontSize: 13 } })
@@ -379,7 +380,7 @@
                     ? 'Focus on one part at a time. You can skip ahead or come back whenever you need.'
                     : 'Review or edit all seven parts together on one page.')
               ),
-              h('div', { role: 'group', 'aria-label': 'Drafting layout', style: { display: 'inline-flex', padding: 3, borderRadius: 9, background: _deBg('#1e293b'), border: '1px solid #334155' } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.dearman.a11y_drafting_layout', "Drafting layout"), style: { display: 'inline-flex', padding: 3, borderRadius: 9, background: _deBg('#1e293b'), border: '1px solid #334155' } },
                 ['guided', 'all'].map(function(mode) {
                   var selected = buildMode === mode;
                   return h('button', {
@@ -436,7 +437,7 @@
               ),
               h('label', { htmlFor: 'dm-' + L.id, style: { display: 'block', fontSize: 11, color: _deFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, L.prompt),
               h('textarea', { id: 'dm-' + L.id, value: v,
-                placeholder: 'In your own words...',
+                placeholder: __alloT('sel.dearman.a11y_in_your_own_words', "In your own words..."),
                 onChange: function(e) { setResponse(L.id, e.target.value); },
                 onBlur: function(e) { scanDearManText(e.target.value); },
                 style: { width: '100%', minHeight: 60, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _deBg('#1e293b'), color: _deFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' } })
@@ -459,7 +460,7 @@
           ) : null,
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('script'); }, 'aria-label': 'See my full script',
+            h('button', { type: 'button', onClick: function() { goto('script'); }, 'aria-label': __alloT('sel.dearman.a11y_see_my_full_script', "See my full script"),
               style: { minHeight: 44, padding: '10px 22px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)', color: _deFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '📜 See my full script')
           ),
@@ -483,7 +484,7 @@
               h('div', { 'aria-hidden': 'true', style: { fontSize: 36, marginBottom: 8 } }, '📜'),
               h('div', { style: { color: _deFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'No script yet'),
               h('div', { style: { color: _deFg('#94a3b8'), fontSize: 12 } }, 'Draft any DEAR MAN step and your script will assemble here. Every step is optional.'),
-              h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Build script',
+              h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.dearman.a11y_build_script', "Build script"),
                 style: { minHeight: 44, marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid #3b82f6', background: 'rgba(59,130,246,0.18)', color: _deFg('#bfdbfe'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Build a script')
             )
           );
@@ -504,6 +505,7 @@
             if (announceToSR) announceToSR('DEAR MAN script copied to clipboard.');
           }
           function fallbackCopy() {
+            var prevFocus = (typeof document === 'object' && document) ? document.activeElement : null;
             var copyField = null;
             try {
               if (typeof document !== 'object' || !document || !document.body) {
@@ -519,7 +521,7 @@
               copyField.style.opacity = '0';
               document.body.appendChild(copyField);
               copyField.select();
-              var didCopy = document.execCommand('copy');
+              var didCopy = !!(document.execCommand && document.execCommand('copy'));
               if (didCopy) copied();
               else if (addToast) addToast('Copy is unavailable. Select the script text instead.', 'info');
             } catch (e) {
@@ -527,6 +529,13 @@
             } finally {
               if (copyField && copyField.parentNode) {
                 try { copyField.parentNode.removeChild(copyField); } catch (_) {}
+              }
+              try {
+                if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') {
+                  prevFocus.focus({ preventScroll: true });
+                }
+              } catch (_f) {
+                try { prevFocus.focus(); } catch (_f2) {}
               }
             }
           }
@@ -565,7 +574,7 @@
           h('div', { style: { padding: 18, borderRadius: 12, background: 'linear-gradient(135deg, rgba(59,130,246,0.10) 0%, rgba(15,23,42,0.4) 60%)', border: '1px solid rgba(59,130,246,0.4)', marginBottom: 12 } },
             h('div', { style: { fontSize: 11, color: _deFg('#93c5fd'), fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 } }, '📜 Your full script'),
             h('p', { style: { margin: 0, color: _deFg('#e2e8f0'), fontSize: 15, lineHeight: 1.8, whiteSpace: 'pre-wrap' } }, script),
-            h('button', { type: 'button', 'data-dearman-copy-script': 'true', onClick: copyScriptToClipboard, 'aria-label': 'Copy full DEAR MAN script',
+            h('button', { type: 'button', 'data-dearman-copy-script': 'true', onClick: copyScriptToClipboard, 'aria-label': __alloT('sel.dearman.a11y_copy_full_dear_man_script', "Copy full DEAR MAN script"),
               style: { minHeight: 44, marginTop: 10, padding: '8px 14px', borderRadius: 7, border: '1px solid #3b82f6', background: 'rgba(59,130,246,0.12)', color: _deFg('#bfdbfe'), cursor: 'pointer', fontSize: 11, fontWeight: 800 } }, 'Copy script')
           ),
 
@@ -591,7 +600,7 @@
           // Practice prompts
           h('div', { style: { padding: 14, borderRadius: 10, background: 'rgba(59,130,246,0.10)', borderTop: '1px solid rgba(59,130,246,0.3)', borderRight: '1px solid rgba(59,130,246,0.3)', borderBottom: '1px solid rgba(59,130,246,0.3)', borderLeft: '3px solid #3b82f6', marginTop: 12, marginBottom: 8 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _deFg('#bfdbfe'), marginBottom: 6 } }, '🪞 Practice before you do it for real'),
-            h('button', { type: 'button', 'data-dearman-start-practice': 'true', onClick: function() { scanDearManText([safeStr(d.ask), safeStr(d.audience), script].join(' ').trim()); setDM({ view: 'practice', practiceStep: 0, practiceSupport: 'full', practiceReveal: false }); }, 'aria-label': 'Start guided rehearsal',
+            h('button', { type: 'button', 'data-dearman-start-practice': 'true', onClick: function() { scanDearManText([safeStr(d.ask), safeStr(d.audience), script].join(' ').trim()); setDM({ view: 'practice', practiceStep: 0, practiceSupport: 'full', practiceReveal: false }); }, 'aria-label': __alloT('sel.dearman.a11y_start_guided_rehearsal', "Start guided rehearsal"),
               style: { width: '100%', minHeight: 44, marginBottom: 10, padding: '9px 12px', borderRadius: 8, border: '1px solid #3b82f6', background: 'rgba(59,130,246,0.18)', color: _deFg('#bfdbfe'), cursor: 'pointer', fontSize: 12, fontWeight: 800 } }, 'Start guided rehearsal'),
             h('div', { style: { fontSize: 12.5, color: _deFg('#dbeafe'), lineHeight: 1.7 } },
               h('div', null, '• Read your script out loud in private. Hear yourself say it.'),
@@ -599,15 +608,15 @@
               h('div', null, '• Rehearse your "broken record" phrase: what you say if they try to derail.'),
               h('div', null, '• Notice if your voice gets small. Practice it again at full volume.'),
               h('div', null, '• Practice count: ', h('strong', { style: { color: _deFg('#bfdbfe') } }, d.practiceCount || 0), '  ',
-                h('button', { type: 'button', onClick: logPractice, 'aria-label': 'Log a practice',
+                h('button', { type: 'button', onClick: logPractice, 'aria-label': __alloT('sel.dearman.a11y_log_a_practice', "Log a practice"),
                   style: { minHeight: 44, padding: '8px 12px', borderRadius: 6, border: '1px solid #3b82f6', background: 'transparent', color: _deFg('#bfdbfe'), cursor: 'pointer', fontSize: 11, fontWeight: 700, marginLeft: 4 } }, '+ Practiced once'))
             )
           ),
 
           h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Edit script',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.dearman.a11y_edit_script', "Edit script"),
               style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid #475569', background: _deBg('#1e293b'), color: _deFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '✏️ Edit'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print script',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.dearman.a11y_print_script', "Print script"),
               style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid #475569', background: _deBg('#1e293b'), color: _deFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '🖨 Print')
           ),
 
@@ -684,7 +693,7 @@
               style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid #475569', background: _deBg('#1e293b'), color: _deFg('#cbd5e1'), cursor: 'pointer', fontSize: 11, fontWeight: 800 } }, 'Back to script')
           ),
 
-          h('div', { role: 'navigation', 'aria-label': 'Rehearsal steps', style: { display: 'grid', gridTemplateColumns: 'repeat(' + practiceParts.length + ', minmax(30px, 1fr))', gap: 5, marginBottom: 12 } },
+          h('div', { role: 'navigation', 'aria-label': __alloT('sel.dearman.a11y_rehearsal_steps', "Rehearsal steps"), style: { display: 'grid', gridTemplateColumns: 'repeat(' + practiceParts.length + ', minmax(30px, 1fr))', gap: 5, marginBottom: 12 } },
             practiceParts.map(function(part, index) {
               var current = index === practiceIndex;
               return h('button', { key: part.letter.id, type: 'button', 'data-dearman-practice-step': index, 'data-dearman-practice-step-state': current ? 'current' : (index < practiceIndex ? 'complete' : 'upcoming'), 'aria-current': current ? 'step' : undefined,
@@ -766,7 +775,7 @@
               'Print or save as PDF; carry it in your pocket if it helps.'
             ),
             h('button', { type: 'button', onClick: printNow, style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)', color: _deFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('script'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('script'); }, 'aria-label': __alloT('sel.dearman.a11y_back', "Back"),
               style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid #475569', background: _deBg('#1e293b'), color: _deFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -920,7 +929,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'DEAR MAN script builder' },
+      return h('div', { style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.dearman.a11y_dear_man_script_builder', "DEAR MAN script builder") },
         header(),
         navTabs(),
         d._crisisTier >= 3
@@ -930,12 +939,12 @@
                   'You do not have to carry this alone. Call or text 988 (Suicide and Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in immediate danger.'))
           : null,
         h('div', { id: 'dearman-panel-' + view, role: 'tabpanel', 'aria-labelledby': 'dearman-tab-' + view, tabIndex: 0 },
-          h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-label': 'DEAR MAN progress', style: { marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.22)', color: _deFg('#bfdbfe'), fontSize: 11, lineHeight: 1.5 } },
+          h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-label': __alloT('sel.dearman.a11y_dear_man_progress', "DEAR MAN progress"), style: { marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.22)', color: _deFg('#bfdbfe'), fontSize: 11, lineHeight: 1.5 } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' } },
               h('span', null, dearManProgressText),
               h('span', { 'aria-hidden': 'true', style: { color: _deFg('#94a3b8'), fontWeight: 800, whiteSpace: 'nowrap' } }, draftedSteps + ' / ' + LETTERS.length)
             ),
-            h('div', { role: 'progressbar', 'aria-label': 'Drafting progress', 'aria-valuemin': 0, 'aria-valuemax': LETTERS.length, 'aria-valuenow': draftedSteps, 'aria-valuetext': dearManProgressText, 'data-dearman-progress': draftedSteps,
+            h('div', { role: 'progressbar', 'aria-label': __alloT('sel.dearman.a11y_drafting_progress', "Drafting progress"), 'aria-valuemin': 0, 'aria-valuemax': LETTERS.length, 'aria-valuenow': draftedSteps, 'aria-valuetext': dearManProgressText, 'data-dearman-progress': draftedSteps,
               style: { height: 5, borderRadius: 999, background: 'rgba(148,163,184,0.18)', overflow: 'hidden', marginTop: 7 } },
               h('div', { 'aria-hidden': 'true', style: { width: ((draftedSteps / LETTERS.length) * 100) + '%', height: '100%', borderRadius: 999, background: 'linear-gradient(90deg, #2563eb 0%, #22c55e 100%)', transition: _deReducedMotion ? 'none' : 'width 180ms ease' } })
             )

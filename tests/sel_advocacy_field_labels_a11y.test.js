@@ -39,8 +39,8 @@ describe('Advocacy field labeling accessibility', () => {
     expect(text).toContain("'aria-label': 'Champion role'");
     expect(text).toContain("'aria-label': 'How did it feel?'");
     expect(text).toContain("'aria-valuetext': form.felt + ' out of 10'");
-    expect(text).toContain("'aria-label': 'Search advocacy phrases'");
-    expect(text).toContain("'aria-label': 'Search accommodations'");
+    expect(text).toContain(`'aria-label': __alloT('sel.advocacy.a11y_search_advocacy_phrases', "Search advocacy phrases")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.advocacy.a11y_search_accommodations', "Search accommodations")`);
     expect(text).toContain("'aria-label': 'Editable ' + lt.title + ' letter template'");
     expect(text).toContain("h('input', { 'aria-label': currentQ.q");
   });

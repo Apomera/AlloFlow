@@ -677,7 +677,7 @@
         return;
       }
       if (Number(f.size) > 20 * 1024 * 1024) {
-        setErr(_t('stem.accessLens.err_photo', 'That photo exceeds the 20 MB limit. Please choose a smaller photo.'));
+        setErr(_t('stem.accessLens.err_photo_too_large', 'That photo exceeds the 20 MB limit. Please choose a smaller photo.'));
         return;
       }
       var heic = isHeicFile(f);

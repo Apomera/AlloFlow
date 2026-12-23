@@ -69,6 +69,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       '.theme-contrast .oratory-tab-band h3{color:#ffff00 !important;}',
       '.theme-contrast .oratory-tab-band p{color:#ffffff !important;}',
       '.theme-contrast .oratory-prosody-stage{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}',
+      '[data-stem-tool-shell="oratory"], [data-stem-tool-shell="oratory"] :is(main, section, article, div, label, form, fieldset) { box-sizing: border-box; min-width: 0; max-width: 100%; }',
+      '[data-stem-tool-shell="oratory"] :is(select, input, textarea) { box-sizing: border-box; max-width: 100%; min-width: 0; }',
+      '@media (max-width: 480px) { [data-stem-tool-shell="oratory"] :is(h1, h2, h3, button, [role="tab"], .oratory-pill) { max-width: 100%; overflow-wrap: anywhere; white-space: normal; } }',
       '@media (forced-colors: active) { [data-stem-tool-shell="oratory"] [role="tab"], [id^="oratory-tab-"] { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-stem-tool-shell="oratory"] :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]), [id^="oratory-tab-"][aria-selected="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -9061,7 +9064,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           // Acoustic & Rhetoric Studio Hero Header
           h('div', { className: 'oratory-hero rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap' },
             h('div', { className: 'flex items-center gap-3 min-w-0 flex-1' },
-              !isEmbedded && h('button', {
+              !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 className: 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-violet-300',
                 style: { background: 'rgba(15,23,42,0.55)', borderColor: 'rgba(196,181,253,0.45)', color: '#f8fafc' },
@@ -9072,7 +9075,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 'aria-label': t('stem.oratory.go_back_to_stem_lab_tool_list', 'Go back to STEAM Lab tool list')
               },
                 ArrowLeft && h(ArrowLeft, { size: 14 }),
-                t('stem.oratory.back_3', 'Back')),
+                t('stem.oratory.back_3', 'Back'))) : null),
               renderOratoryEmblem(h),
               h('div', { className: 'min-w-0' },
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },

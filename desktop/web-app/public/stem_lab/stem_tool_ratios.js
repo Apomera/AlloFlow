@@ -72,7 +72,7 @@
     if (!document.getElementById('allo-ratio-a11y-css')) {
       var ratioA11yStyle = document.createElement('style');
       ratioA11yStyle.id = 'allo-ratio-a11y-css';
-      ratioA11yStyle.textContent = '[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      ratioA11yStyle.textContent = '[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}[data-stem-tool-shell="ratioLab"],[data-stem-tool-shell="ratioLab"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="ratioLab"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}@media (max-width:480px){[data-stem-tool-shell="ratioLab"] :is(h1,h2,h3,button,a,[role="tab"],span){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="ratioLab"] button{white-space:normal}}';
       document.head.appendChild(ratioA11yStyle);
     }
     if (!document.getElementById('allo-live-ratio-lab')) {
@@ -7108,7 +7108,7 @@
           }
         },
           h('div', { className: 'flex items-start gap-3', style: { minWidth: 0, flex: '1 1 200px' } },
-            h('button', {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function() {
                 // Only the tool closes: the Lab has one tab ('explore'), and 'tools' blanked it.
@@ -7119,7 +7119,7 @@
                 ? { background: '#000000', color: '#ffff00', border: '1px solid #ffff00', minHeight: 44 }
                 : { background: 'rgba(15,23,42,0.46)', color: '#ffffff', border: '1px solid rgba(199,210,254,0.38)', minHeight: 44 },
               'aria-label': t('stem.ratios.back_to_stem_tools', "Back to STEM tools")
-            }, t('stem.ratios.back', "← Back")),
+            }, t('stem.ratios.back', "← Back"))) : null),
             ratioEmblem,
             h('div', { style: { minWidth: 0 } },
               h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-1' },

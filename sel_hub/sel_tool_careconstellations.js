@@ -82,6 +82,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
     color: 'rose',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _cnsT = (ctx && ctx.theme) || {};
       var _cnsHC = !!_cnsT.isContrast, _cnsL = !_cnsHC && !_cnsT.isDark;
@@ -179,7 +180,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About: Care of Self', icon: '📜' }
         ];
-        return h('div', { role: 'tablist', 'aria-label': 'Care Constellations sections',
+        return h('div', { role: 'tablist', 'aria-label': __alloT('sel.careconstellations.a11y_care_constellations_sections', "Care Constellations sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t) {
             var active = view === t.id;
@@ -278,7 +279,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
 
           // SVG map
           h('div', { style: { background: _cnsBg('#0f172a'), borderRadius: 12, padding: 8, marginBottom: 14, border: '1px solid ' + _cnsBd('#1e293b') } },
-            h('svg', { viewBox: '0 0 ' + W + ' ' + Hgt, style: { width: '100%', height: 'auto', display: 'block', maxHeight: 560 }, 'aria-label': 'Care constellation map. You are at the center; the people, practices, and places that care for you orbit at distances based on the strength you set.' },
+            h('svg', { viewBox: '0 0 ' + W + ' ' + Hgt, style: { width: '100%', height: 'auto', display: 'block', maxHeight: 560 }, 'aria-label': __alloT('sel.careconstellations.a11y_care_constellation_map_you_are_at_the_center_the_people', "Care constellation map. You are at the center; the people, practices, and places that care for you orbit at distances based on the strength you set.") },
               // Background gradient
               h('rect', { x: 0, y: 0, width: W, height: Hgt, fill: _cnsHC ? '#000000' : '#0a0a14', rx: 6 }),
 
@@ -394,10 +395,10 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
             role: 'status',
             'aria-live': 'polite',
             'aria-atomic': 'true',
-            'aria-label': 'Care Pulse summary',
+            'aria-label': __alloT('sel.careconstellations.a11y_care_pulse_summary', "Care Pulse summary"),
             style: { padding: 12, borderRadius: 10, background: _cnsBg('#0f172a'), border: '1px solid #1e293b', marginBottom: 14, color: _cnsFg('#e2e8f0'), fontSize: 13, lineHeight: 1.6 }
           }, flowMessage),
-          h('div', { role: 'list', 'aria-label': 'Care flow summary', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginBottom: 14 } },
+          h('div', { role: 'list', 'aria-label': __alloT('sel.careconstellations.a11y_care_flow_summary', "Care flow summary"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginBottom: 14 } },
             [
               { label: 'Care received', value: received, detail: 'connections flowing toward you' },
               { label: 'Care given', value: given, detail: 'connections flowing from you' },
@@ -415,7 +416,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
             h('h4', { style: { margin: '0 0 8px', color: _cnsFg('#e9d5ff'), fontSize: 14, fontWeight: 800 } }, 'Where care is showing up'),
             activeCategories.length === 0
               ? h('p', { style: { margin: 0, color: _cnsFg('#94a3b8'), fontSize: 12, fontStyle: 'italic' } }, 'Your categories will appear here as you add connections.')
-              : h('div', { role: 'list', 'aria-label': 'Mapped care categories', style: { display: 'flex', flexWrap: 'wrap', gap: 7 } },
+              : h('div', { role: 'list', 'aria-label': __alloT('sel.careconstellations.a11y_mapped_care_categories', "Mapped care categories"), style: { display: 'flex', flexWrap: 'wrap', gap: 7 } },
                 activeCategories.map(function(cat) {
                   return h('div', { key: cat.id, role: 'listitem', style: { padding: '7px 9px', borderRadius: 8, background: cat.color + '22', border: '1px solid ' + cat.color + '66', color: _cnsFg('#e2e8f0'), fontSize: 11 } },
                     cat.icon + ' ' + cat.label + ': ' + categoriesUsed[cat.id]
@@ -431,13 +432,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
             h('button', {
               type: 'button',
               onClick: function() { goto('add'); announceCC('Add a connection to explore the next care question.'); },
-              'aria-label': 'Add a connection from Care Pulse',
+              'aria-label': __alloT('sel.careconstellations.a11y_add_a_connection_from_care_pulse', "Add a connection from Care Pulse"),
               style: { padding: '10px 16px', minHeight: 44, borderRadius: 8, border: _cnsHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _cnsBg('#f43f5e'), color: _cnsFg('#fff'), fontWeight: 800, fontSize: 12 }
             }, 'Add a connection'),
             h('button', {
               type: 'button',
               onClick: function() { goto('reflect'); announceCC('Reflection prompts opened from Care Pulse.'); },
-              'aria-label': 'Open reflections from Care Pulse',
+              'aria-label': __alloT('sel.careconstellations.a11y_open_reflections_from_care_pulse', "Open reflections from Care Pulse"),
               style: { padding: '10px 16px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _cnsBd('#475569'), cursor: 'pointer', background: _cnsBg('#1e293b'), color: _cnsFg('#cbd5e1'), fontWeight: 800, fontSize: 12 }
             }, 'Open reflections')
           )
@@ -515,7 +516,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
                   if (e.key === 'Escape' && drafts.name) { e.preventDefault(); update('name', ''); }
                 },
                 onBlur: function(e) { scanCareText(e.target.value); },
-                placeholder: 'e.g. Mom, Ms. Carter, the river trail, my dog Lupin, mindful breathing, my future 22-year-old self',
+                placeholder: __alloT('sel.careconstellations.a11y_e_g_mom_ms_carter_the_river_trail_my_dog_lupin_mindful_b', "e.g. Mom, Ms. Carter, the river trail, my dog Lupin, mindful breathing, my future 22-year-old self"),
                 style: { width: '100%', minHeight: 44, padding: 10, borderRadius: 6, border: '1px solid ' + _cnsBd('#334155'), background: _cnsBg('#1e293b'), color: _cnsFg('#e2e8f0'), fontSize: 13.5 }
               })
             ),
@@ -523,7 +524,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
             // Category
             h('div', null,
               h('div', { style: { fontSize: 11, color: _cnsFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, marginBottom: 6 } }, 'Category'),
-              h('div', { role: 'group', 'aria-label': 'Connection category', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 6 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.careconstellations.a11y_connection_category', "Connection category"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 6 } },
                 CARE_CATEGORIES.map(function(c) {
                   var picked = drafts.categoryId === c.id;
                   return h('button', { key: c.id, type: 'button', onClick: function() { update('categoryId', c.id); }, 'aria-pressed': picked,
@@ -541,7 +542,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
             // Direction
             h('div', null,
               h('div', { style: { fontSize: 11, color: _cnsFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, marginBottom: 6 } }, 'Direction of care'),
-              h('div', { role: 'group', 'aria-label': 'Direction of care', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 6 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.careconstellations.a11y_direction_of_care', "Direction of care"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 6 } },
                 [
                   { id: 'to-me', label: 'Care flows TO me', desc: 'This is something/someone that cares for me. I receive from them.' },
                   { id: 'from-me', label: 'Care flows FROM me', desc: 'This is something/someone I care for. I give to them.' },
@@ -564,7 +565,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
               h('label', { htmlFor: 'cc-strength', style: { display: 'block', fontSize: 11, color: _cnsFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, marginBottom: 6 } }, 'Strength: ' + safeStrength + ' / 5'),
               h('input', { id: 'cc-strength', type: 'range', min: 1, max: 5, step: 1, value: safeStrength,
                 onChange: function(e) { update('strength', clampStrength(e.target.value)); },
-                style: { width: '100%', minHeight: 44 }, 'aria-label': 'Strength of connection 1 to 5', 'aria-valuetext': safeStrength + ' out of 5'
+                style: { width: '100%', minHeight: 44 }, 'aria-label': __alloT('sel.careconstellations.a11y_strength_of_connection_1_to_5', "Strength of connection 1 to 5"), 'aria-valuetext': safeStrength + ' out of 5'
               }),
               h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, color: _cnsFg('#94a3b8'), marginTop: 2 } },
                 h('span', null, 'Newer / distant'),
@@ -577,7 +578,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
               h('label', { htmlFor: 'cc-notes', style: { display: 'block', fontSize: 11, color: _cnsFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, marginBottom: 6 } }, 'How does this care show up? (optional)'),
               h('textarea', { id: 'cc-notes', value: drafts.notes, onChange: function(e) { update('notes', e.target.value); },
                 onBlur: function(e) { scanCareText(e.target.value); },
-                placeholder: 'Specific examples: "always asks how I am and waits for the real answer." Or: "walking by the river clears my head when nothing else does."',
+                placeholder: __alloT('sel.careconstellations.a11y_specific_examples_always_asks_how_i_am_and_waits_for_the', "Specific examples: \"always asks how I am and waits for the real answer.\" Or: \"walking by the river clears my head when nothing else does.\""),
                 style: { width: '100%', minHeight: 80, padding: 8, borderRadius: 6, border: '1px solid ' + _cnsBd('#334155'), background: _cnsBg('#1e293b'), color: _cnsFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' }
               })
             )
@@ -611,7 +612,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
                   setCC({ reflectionAnswers: ra });
                 },
                 onBlur: function(e) { scanCareText(e.target.value); },
-                placeholder: 'Write what comes up, or leave blank.',
+                placeholder: __alloT('sel.careconstellations.a11y_write_what_comes_up_or_leave_blank', "Write what comes up, or leave blank."),
                 style: { width: '100%', minHeight: 60, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _cnsBg('#1e293b'), color: _cnsFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' }
               })
             );
@@ -817,7 +818,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
       else if (view === 'about') body = renderAbout();
       else body = renderMap();
 
-      return h('div', { 'data-sel-careconstellations': 'true', style: { maxWidth: 860, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Care Constellations' },
+      return h('div', { 'data-sel-careconstellations': 'true', style: { maxWidth: 860, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.careconstellations.a11y_care_constellations', "Care Constellations") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-careconstellations], [data-sel-careconstellations] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

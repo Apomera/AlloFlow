@@ -11,6 +11,9 @@
  *   (f) 0 local host path leaks (Windows/macOS user-home or file-URI paths)
  *   (g) 0 premature legal certification claims (negative disclosures allowed)
  *   (h) 0 unsafe CSV formula cells in root *.csv manifests
+ *   (i) 0 inline on*= event handlers inside HTML declaring script-src 'none' CSP (blocker)
+ *   (j) Advisory: static .table-wrap role="region" tabindex="0" or bare .skip-link outside <nav>/<header>
+ *   (k) Advisory: missing custom 404.html (prevents Cloudflare Pages SPA 200 fallback on unknown routes)
  *
  * Usage:
  *   node dev-tools/validate_showcase_package.cjs --dir <showcase-dir> [--json] [--max-file-bytes <n>]
@@ -147,8 +150,97 @@ function findPrematureCertClaims(text) {
   return hits;
 }
 
+function hasScriptSrcNoneCsp(html) {
+  const metaRe = /<meta\b[^>]*>/gi;
+  let m;
+  while ((m = metaRe.exec(String(html || ''))) !== null) {
+    const tag = m[0];
+    if (!/\bhttp-equiv\s*=\s*(?:"content-security-policy"|'content-security-policy'|content-security-policy(?:\s|\/?>))/i.test(tag)) continue;
+    const cm = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const csp = (cm && (cm[1] ?? cm[2])) || '';
+    if (!csp) continue;
+    const parts = csp.split(';').map((p) => p.trim()).filter(Boolean);
+    const scriptDir = parts.find((p) => /^script-src\b/i.test(p))
+      || parts.find((p) => /^default-src\b/i.test(p));
+    if (scriptDir && /'none'/i.test(scriptDir) && !/'unsafe-inline'/i.test(scriptDir)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function findInlineEventHandlers(html) {
+  const stripped = String(html || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+  const tagRe = /<[a-zA-Z][a-zA-Z0-9:-]*\b([^>]*)>/g;
+  const hits = [];
+  let m;
+  while ((m = tagRe.exec(stripped)) !== null) {
+    // Blank quoted attribute values so text like aria-label="uses onclick=" never false-positives.
+    const attrs = m[1].replace(/=\s*(?:"[^"]*"|'[^']*')/g, '=""');
+    const hm = attrs.match(/(?:^|\s)(on[a-z]{3,20})\s*=/i);
+    if (hm) {
+      hits.push(hm[1].toLowerCase());
+      if (hits.length >= 5) break;
+    }
+  }
+  return hits;
+}
+
+function findA11yMarkupAdvisories(html) {
+  const stripped = String(html || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+  let staticTableWraps = 0;
+  let bareSkipLinks = 0;
+  let navDepth = 0;
+  let headerDepth = 0;
+  const tokRe = /<\/?(nav|header|div|a)\b([^>]*)>/gi;
+  let m;
+  while ((m = tokRe.exec(stripped)) !== null) {
+    const raw = m[0];
+    const tag = m[1].toLowerCase();
+    const attrs = m[2] || '';
+    const isClose = raw[1] === '/';
+    const isSelfClose = /\/\s*>$/.test(raw);
+    if (tag === 'nav') {
+      if (isClose) navDepth = Math.max(0, navDepth - 1);
+      else if (!isSelfClose) navDepth += 1;
+      continue;
+    }
+    if (tag === 'header') {
+      if (isClose) headerDepth = Math.max(0, headerDepth - 1);
+      else if (!isSelfClose) headerDepth += 1;
+      continue;
+    }
+    if (isClose) continue;
+    if (tag === 'div') {
+      const clsMatch = attrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i);
+      const cls = (clsMatch && (clsMatch[1] ?? clsMatch[2] ?? clsMatch[3])) || '';
+      const hasTableWrap = /\btable-wrap\b/i.test(cls);
+      const hasRegion = /\brole\s*=\s*(?:"region"|'region'|region(?:\s|$))/i.test(attrs);
+      const hasTabZero = /\btabindex\s*=\s*(?:"0"|'0'|0(?:\s|$))/i.test(attrs);
+      if (hasTableWrap && hasRegion && hasTabZero) staticTableWraps += 1;
+    } else if (tag === 'a') {
+      const clsMatch = attrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i);
+      const cls = (clsMatch && (clsMatch[1] ?? clsMatch[2] ?? clsMatch[3])) || '';
+      if (/\bskip-link\b/i.test(cls) && navDepth === 0 && headerDepth === 0) {
+        bareSkipLinks += 1;
+      }
+    }
+  }
+  return { staticTableWraps, bareSkipLinks };
+}
+
+function isRootOrHubHtml(rel) {
+  return !rel.includes('/') || /(?:^|\/)(?:00_START_HERE|index)\.html?$/i.test(rel);
+}
+
 /**
- * Run all 8 fail-closed pre-deploy validation checks on a showcase directory.
+ * Run pre-deploy validation checks (8 blockers + CSP dead-handler blocker + 2 advisories) on a showcase directory.
  * @param {object} opts
  * @param {string} opts.dir Showcase directory path
  * @param {number} [opts.maxFileBytes] Max single file size (default 25 MiB)
@@ -224,6 +316,11 @@ function validateShowcasePackage(opts = {}) {
   const oversizedFiles = [];
   const pathLeaks = [];
   const certClaims = [];
+  const cspInlineHandlers = [];
+  const hubStaticTableWraps = [];
+  const hubBareSkipLinks = [];
+  let totalStaticTableWrapFiles = 0;
+  let totalBareSkipLinkFiles = 0;
   let textFilesScanned = 0;
 
   for (const full of files) {
@@ -248,6 +345,19 @@ function validateShowcasePackage(opts = {}) {
       const claimHits = findPrematureCertClaims(visible);
       if (claimHits.length > 0) {
         certClaims.push({ file: rel, claims: claimHits });
+      }
+      if (hasScriptSrcNoneCsp(raw)) {
+        const inlineHits = findInlineEventHandlers(raw);
+        if (inlineHits.length > 0) {
+          cspInlineHandlers.push({ file: rel, handlers: inlineHits });
+        }
+      }
+      const adv = findA11yMarkupAdvisories(raw);
+      if (adv.staticTableWraps > 0) totalStaticTableWrapFiles += 1;
+      if (adv.bareSkipLinks > 0) totalBareSkipLinkFiles += 1;
+      if (isRootOrHubHtml(rel)) {
+        if (adv.staticTableWraps > 0) hubStaticTableWraps.push({ file: rel, count: adv.staticTableWraps });
+        if (adv.bareSkipLinks > 0) hubBareSkipLinks.push({ file: rel, count: adv.bareSkipLinks });
       }
     }
   }
@@ -359,6 +469,41 @@ function validateShowcasePackage(opts = {}) {
     blockers.push(`${unsafeCells.length} unsafe CSV formula cell(s) in root CSV manifests (e.g., ${unsafeCells[0].file} r${unsafeCells[0].row}c${unsafeCells[0].col})`);
   }
 
+  // (i) Dead inline event handlers under script-src 'none' CSP (blocker)
+  checks.cspInlineHandlers = {
+    pass: cspInlineHandlers.length === 0,
+    hitFileCount: cspInlineHandlers.length,
+    hits: cspInlineHandlers.slice(0, 20),
+  };
+  if (cspInlineHandlers.length > 0) {
+    blockers.push(`${cspInlineHandlers.length} HTML file(s) with script-src 'none' CSP contain inline event handler(s) (e.g., ${cspInlineHandlers[0].file}: ${cspInlineHandlers[0].handlers[0]})`);
+  }
+
+  // (j) Accessibility markup advisories (IBM Equal Access regression guards — non-blocking warnings)
+  const hubAdvisoryCount = hubStaticTableWraps.length + hubBareSkipLinks.length;
+  checks.a11yMarkupAdvisories = {
+    pass: hubAdvisoryCount === 0,
+    hubStaticTableWrapCount: hubStaticTableWraps.length,
+    hubStaticTableWraps: hubStaticTableWraps.slice(0, 20),
+    hubBareSkipLinkCount: hubBareSkipLinks.length,
+    hubBareSkipLinks: hubBareSkipLinks.slice(0, 20),
+    totalStaticTableWrapFiles,
+    totalBareSkipLinkFiles,
+  };
+  if (hubStaticTableWraps.length > 0) {
+    warnings.push(`${hubStaticTableWraps.length} hub HTML file(s) use static .table-wrap role="region" tabindex="0" (switch to dynamic scrollWidth check; e.g., ${hubStaticTableWraps[0].file})`);
+  }
+  if (hubBareSkipLinks.length > 0) {
+    warnings.push(`${hubBareSkipLinks.length} hub HTML file(s) have a bare .skip-link outside <nav>/<header> (wrap in <nav class="skip-nav" aria-label="Skip link">; e.g., ${hubBareSkipLinks[0].file})`);
+  }
+
+  // (k) Custom 404.html advisory (prevents Cloudflare Pages SPA 200 fallback on unknown routes)
+  const notFoundExists = fs.existsSync(path.join(dir, '404.html'));
+  checks.customNotFoundPage = { pass: notFoundExists, exists: notFoundExists };
+  if (!notFoundExists) {
+    warnings.push('Missing custom 404.html (Cloudflare Pages serves SPA 200 fallback on unknown or retired routes)');
+  }
+
   return {
     schema: 'alloflow.showcase_package_validation.v1',
     generatedAt: new Date().toISOString(),
@@ -456,6 +601,9 @@ module.exports = {
   parseCsv,
   isUnsafeFormulaCell,
   findPrematureCertClaims,
+  hasScriptSrcNoneCsp,
+  findInlineEventHandlers,
+  findA11yMarkupAdvisories,
   parseArgs,
   MAX_CLOUDFLARE_FILE_BYTES,
 };

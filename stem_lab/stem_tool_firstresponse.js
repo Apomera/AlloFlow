@@ -4838,7 +4838,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'firstresponse-menu-tile' + (compact ? ' firstresponse-menu-tile--compact' : ''),
               'data-fr-focusable': true,
               disabled: !tile.ready,
-              'aria-label': tile.label + (visited ? ' (visited)' : '') + (core ? ' - core response step' : ''),
+              'aria-label': tile.label + (visited ? __alloT('stem.firstresponse.a11y_tile_visited', ' (visited)') : '') + (core ? __alloT('stem.firstresponse.a11y_tile_core', ' - core response step') : ''),
               onClick: function() { openTile(tile); },
               style: btn({
                 display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6,
@@ -5077,7 +5077,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Score donut
               h('div', { style: { position: 'relative', width: 96, height: 96, flexShrink: 0 } },
                 h('svg', { viewBox: '0 0 100 100', width: 96, height: 96,
-                  'aria-label': 'Score: ' + qs.score + ' out of ' + RECOGNIZE_QUIZ.length
+                  'aria-label': __alloT('stem.firstresponse.a11y_quiz_score_aria', 'Score: {score} out of {total}').replace('{score}', qs.score).replace('{total}', RECOGNIZE_QUIZ.length)
                 },
                   h('circle', { cx: 50, cy: 50, r: rad, fill: 'none', stroke: 'rgba(148,163,184,0.25)', strokeWidth: 9 }),
                   h('circle', { cx: 50, cy: 50, r: rad, fill: 'none', stroke: tierColor, strokeWidth: 9, strokeLinecap: 'round',
@@ -5142,7 +5142,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               else if (answered && isPicked && !isCorrect) { bg = '#7f1d1d'; border = T.danger; color = '#fde2e2'; }
               return h('button', { type: 'button', key: i, 'data-fr-focusable': true,
                 disabled: answered,
-                'aria-label': 'Choice ' + (i + 1) + ': ' + choice + (answered && isCorrect ? ' (correct answer)' : '') + (answered && isPicked && !isCorrect ? ' (your choice, incorrect)' : ''),
+                'aria-label': __alloT('stem.firstresponse.a11y_choice_aria', 'Choice {num}: {choice}{correct}{wrong}').replace('{num}', i + 1).replace('{choice}', function () { return choice; }).replace('{correct}', answered && isCorrect ? __alloT('stem.firstresponse.a11y_choice_correct', ' (correct answer)') : '').replace('{wrong}', answered && isPicked && !isCorrect ? __alloT('stem.firstresponse.a11y_choice_wrong', ' (your choice, incorrect)') : ''),
                 onClick: function() {
                   if (answered) return;
                   var correct = i === q.correct;
@@ -5157,7 +5157,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('strong', { style: { color: T.text } }, 'Why: '), q.why),
           h('div', { style: { marginTop: 12, display: 'flex', justifyContent: 'flex-end' } },
             answered && h('button', { type: 'button', 'data-fr-focusable': true,
-              'aria-label': qs.idx + 1 >= RECOGNIZE_QUIZ.length ? 'See results' : 'Next question',
+              'aria-label': qs.idx + 1 >= RECOGNIZE_QUIZ.length ? __alloT('stem.firstresponse.a11y_see_results', 'See results') : __alloT('stem.firstresponse.a11y_next_question', 'Next question'),
               onClick: function() {
                 updMulti({ quizState: { idx: qs.idx + 1, score: qs.score, answered: false, lastChoice: null } });
                 frAnnounce(qs.idx + 1 >= RECOGNIZE_QUIZ.length ? 'Showing results.' : 'Question ' + (qs.idx + 2) + ' of ' + RECOGNIZE_QUIZ.length);
@@ -9980,7 +9980,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       onKeyDown: session.mode === 'scenario' ? function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) recordScenarioCompressionDown(); } : undefined,
                       onKeyUp: session.mode === 'scenario' ? function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === ' ' || e.key === 'Enter') recordScenarioCompressionUp(); } : undefined,
                       'aria-keyshortcuts': 'Space',
-                      'aria-label': session.phase === 'resume' ? 'Resume compressions now' : (session.mode === 'scenario' ? 'Press and release compression ' + (session.compressionCount + 1) + ' of 30' : 'Record compression ' + (session.compressionCount + 1) + ' of 30'),
+                      'aria-label': session.phase === 'resume' ? __alloT('stem.firstresponse.a11y_resume_comp', 'Resume compressions now') : (session.mode === 'scenario' ? __alloT('stem.firstresponse.a11y_press_comp_aria', 'Press and release compression {num} of 30') : __alloT('stem.firstresponse.a11y_record_comp_aria', 'Record compression {num} of 30')).replace('{num}', session.compressionCount + 1),
                       style: { display: 'block', width: 190, height: 190, margin: '0 auto 10px', borderRadius: '50%',
                         border: '4px solid ' + (session.phase === 'resume' ? '#fecaca' : '#fca5a5'),
                         background: session.phase === 'resume' ? '#b91c1c' : 'radial-gradient(circle at 35% 30%, #ef4444, #991b1b)',
@@ -9989,7 +9989,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     session.phase === 'breaths' && session.breathCount < CPR_COACH_SPEC.breathsPerCycle && h('button', { type: 'button',
                       'aria-disabled': breathReady ? 'false' : 'true',
                       onClick: recordCoachBreath,
-                      'aria-label': 'Give simulated breath ' + (session.breathCount + 1) + ' of 2',
+                      'aria-label': __alloT('stem.firstresponse.a11y_give_breath_aria', 'Give simulated breath {num} of 2').replace('{num}', session.breathCount + 1),
                       style: btn({ width: '100%', padding: 14, textAlign: 'center', fontSize: 16,
                         cursor: breathReady ? 'pointer' : 'not-allowed',
                         opacity: breathReady ? 1 : 0.55, background: '#075985', color: '#fff', border: '2px solid #38bdf8' })

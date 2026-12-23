@@ -3655,7 +3655,7 @@ ${companionInstruction}`;
           .find(value => typeof value === 'string' && value.trim() && !/^(auto|off)$/i.test(value.trim()));
       const glossaryDerivedKeys = ['termAudio', 'termAudioUrl', 'definitionAudio', 'definitionAudioUrl', 'wordAudio', 'wordAudioProvenance',
           'audio', 'audioUrl', 'defAudio', 'phonics', 'phonicsData', 'phonetics', 'phonemes', 'ipa', 'syllables',
-          'dictionary', 'dictionaryData', 'dictionaryEvidence', 'etymology', 'etymologyByLang', 'roots', 'relatedWords', 'translationSource'];
+          'dictionary', 'dictionaryData', 'dictionaryEvidence', 'etymology', 'etymologyByLang', 'exampleByLang', 'roots', 'relatedWords', 'translationSource'];
       const cleanNativeGlossaryRow = row => {
           const clean = { ...row };
           glossaryDerivedKeys.forEach(key => { delete clean[key]; });

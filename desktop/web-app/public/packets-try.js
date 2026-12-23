@@ -19,6 +19,48 @@
   var lastSave = 0;
   var lastPrint = 0;
   var busyTimer = null;
+  function copyTextOffline(text, onOk, onFail) {
+    var fallback = function () {
+      var prevFocus = doc.activeElement;
+      var ta = null;
+      var ok = false;
+      try {
+        if (doc.body && typeof doc.execCommand === 'function') {
+          ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.className = 'sr-only';
+          doc.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
+          ta.select();
+          ok = !!doc.execCommand('copy');
+        }
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try {
+          if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') {
+            prevFocus.focus({ preventScroll: true });
+          }
+        } catch (_) {
+          try { prevFocus.focus(); } catch (__) {}
+        }
+      }
+      if (ok) onOk();
+      else onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        var cp = window.navigator.clipboard.writeText(text);
+        if (cp && typeof cp.then === 'function') {
+          cp.then(onOk, fallback);
+          return;
+        }
+      }
+    } catch (_) {}
+    fallback();
+  }
   var fail = function () {
     clearBusyTimer();
     stopSpeech();
@@ -447,26 +489,11 @@
           });
         var summaryText = diDeck.title + ' \u2014 Got it: ' + okCount + ', Ask again: ' + missCount
           + (missedNums.length ? (' (' + missedNums.join(', ') + ')') : '') + '.';
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(summaryText).then(function () {
-            copyBtn.textContent = 'Tally copied';
-          }, function () {
-            copyBtn.textContent = 'Copy unavailable';
-          });
-        } else {
-          var okFb1 = false;
-          try {
-            var ta1 = doc.createElement('textarea');
-            ta1.value = summaryText;
-            ta1.setAttribute('readonly', '');
-            ta1.className = 'sr-only';
-            doc.body.appendChild(ta1);
-            ta1.select();
-            okFb1 = doc.execCommand('copy');
-            ta1.remove();
-          } catch (_) {}
-          copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';
-        }
+        copyTextOffline(summaryText, function () {
+          copyBtn.textContent = 'Tally copied';
+        }, function () {
+          copyBtn.textContent = 'Copy unavailable';
+        });
       });
       head.appendChild(copyBtn);
     }
@@ -875,26 +902,11 @@
       copyTryBtn.addEventListener('click', function () {
         var txt = (diDeck.title || 'Teach together') + ' \u2014 Got it: ' + okCount + ', Ask again: ' + missedList.length
           + (missedList.length ? (' (' + missedList.join(', ') + ')') : '') + '.';
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(txt).then(function () {
-            copyTryBtn.textContent = 'Copied tally';
-          }, function () {
-            copyTryBtn.textContent = 'Copy unavailable';
-          });
-        } else {
-          var okFb2 = false;
-          try {
-            var ta2 = doc.createElement('textarea');
-            ta2.value = txt;
-            ta2.setAttribute('readonly', '');
-            ta2.className = 'sr-only';
-            doc.body.appendChild(ta2);
-            ta2.select();
-            okFb2 = doc.execCommand('copy');
-            ta2.remove();
-          } catch (_) {}
-          copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';
-        }
+        copyTextOffline(txt, function () {
+          copyTryBtn.textContent = 'Copied tally';
+        }, function () {
+          copyTryBtn.textContent = 'Copy unavailable';
+        });
       });
       mBar.appendChild(doc.createTextNode(' '));
       mBar.appendChild(copyTryBtn);
@@ -928,13 +940,20 @@
           a.href = u;
           var slug = String(titleStr).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'teach-together';
           a.download = slug + '-tally-' + day + '.csv';
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          if (typeof window.setTimeout === 'function') {
-            window.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 5000);
+          var okClick = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okClick = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            if (typeof window.setTimeout === 'function') {
+              window.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okClick ? 5000 : 0);
+            } else {
+              try { UrlApi.revokeObjectURL(u); } catch (_) {}
+            }
           }
-          csvTryBtn.textContent = 'Downloaded CSV';
+          if (okClick) csvTryBtn.textContent = 'Downloaded CSV';
         }
       });
       mBar.appendChild(doc.createTextNode(' '));
@@ -1087,10 +1106,13 @@
     a.href = url;
     a.download = name;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { revokeDlUrl(url); }, 60000);
+    try {
+      doc.body.appendChild(a);
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { revokeDlUrl(url); }, 60000);
+    }
   }
   function sanitizePrintHtml(rawHtml) {
     if (typeof rawHtml !== 'string' || !rawHtml.trim() || rawHtml.length > MAX_PRINT_HTML) return '';

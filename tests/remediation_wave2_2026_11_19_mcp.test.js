@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -187,9 +188,7 @@ describe('W2-M2: remediation_narration & narration_plan hardening', () => {
     expect(parsed.querySelector('parsererror')).toBeNull();
 
     const auditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-    const start = auditSrc.indexOf('function validateEpubStructure(files) {');
-    const end = auditSrc.indexOf('\n// _buildDocxBlobFromSpec:', start);
-    const { validateEpubStructure } = new Function(auditSrc.slice(start, end) + '; return { validateEpubStructure };')();
+    const { validateEpubStructure } = new Function(sliceBetween(auditSrc, 'function validateEpubStructure(files) {', '\n// _buildDocxBlobFromSpec:', { file: 'view_pdf_audit_source.jsx' }) + '; return { validateEpubStructure };')();
     const res = validateEpubStructure({
       mimetype: 'application/epub+zip',
       'META-INF/container.xml': '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',

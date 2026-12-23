@@ -2486,9 +2486,15 @@ window.StemLab = window.StemLab || {
         var blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = 'angle_explorer_' + (hideNumbers ? 'estimate' : angleValue + 'deg') + '_' + Date.now() + '.svg'; a.click();
-        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 1000);
-        if (addToast) addToast(t('stem.angles.svg_exported', '📐 SVG exported!'), 'success');
+        a.href = url; a.download = 'angle_explorer_' + (hideNumbers ? 'estimate' : angleValue + 'deg') + '_' + Date.now() + '.svg';
+        var okD = false;
+        try {
+          a.click();
+          okD = true;
+        } finally {
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, okD ? 1000 : 0);
+        }
+        if (okD && addToast) addToast(t('stem.angles.svg_exported', '📐 SVG exported!'), 'success');
       };
 
       // ══════════════════════════════════════════════════════════════

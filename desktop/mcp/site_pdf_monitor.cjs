@@ -8,6 +8,7 @@
  * HTML link, and discovered PDF URL. Rejects XML DTD/ENTITY (XXE).
  */
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const CmsAdapters = require('./cms_adapters.cjs');
@@ -427,9 +428,17 @@ function enqueueDeltaToDay2Queue(opts = {}) {
       advisoryOnly: true,
       complianceClaim: false,
     };
-    const tmp = `${safe.resolvedTarget}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
-    fs.renameSync(tmp, safe.resolvedTarget);
+    const tmp = `${safe.resolvedTarget}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+    let renamed = false;
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+      fs.renameSync(tmp, safe.resolvedTarget);
+      renamed = true;
+    } finally {
+      if (!renamed) {
+        try { fs.unlinkSync(tmp); } catch (_) {}
+      }
+    }
     manifestPath = safe.resolvedTarget;
   }
 

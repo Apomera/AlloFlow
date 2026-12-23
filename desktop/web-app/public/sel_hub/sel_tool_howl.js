@@ -12479,6 +12479,7 @@ var EXPEDITION_CONNECTIONS = [
     color: 'indigo',
     category: 'self-direction',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _howT = (ctx && ctx.theme) || {};
       var _howHC = !!_howT.isContrast, _howL = !_howHC && !_howT.isDark;
@@ -12635,17 +12636,17 @@ var EXPEDITION_CONNECTIONS = [
         return h('div', null,
           // A tab list may own only tabs, so the leader toggle sits beside the list, not in it.
           h('div', { style: { display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' } },
-            h('div', { role: 'tablist', 'aria-label': 'HOWL Tracker sections',
+            h('div', { role: 'tablist', 'aria-label': __alloT('sel.howl.a11y_howl_tracker_sections', "HOWL Tracker sections"),
               style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               studentTabs.map(tabButton)
             ),
             h('button', { key: '__leader', type: 'button', onClick: function() { upd({ showLeaderTabs: !showLeader }); },
               'aria-expanded': showLeader ? 'true' : 'false', 'aria-controls': 'howl-leader-tabs',
-              title: 'Prompts, protocols, climate, rituals and libraries for the adult who runs Crew',
+              title: __alloT('sel.howl.a11y_prompts_protocols_climate_rituals_and_libraries_for_the', "Prompts, protocols, climate, rituals and libraries for the adult who runs Crew"),
               style: { padding: '6px 14px', borderRadius: 8, border: '1px dashed ' + _howBd('#475569'), background: 'transparent', color: _howFg('#94a3b8'), cursor: 'pointer', fontSize: 12, fontWeight: 700 } },
               (showLeader ? '\u25BE ' : '\u25B8 ') + 'For Crew leaders (' + leaderTabs.length + ')')
           ),
-          showLeader ? h('div', { id: 'howl-leader-tabs', role: 'tablist', 'aria-label': 'HOWL Tracker sections for Crew leaders',
+          showLeader ? h('div', { id: 'howl-leader-tabs', role: 'tablist', 'aria-label': __alloT('sel.howl.a11y_howl_tracker_sections_for_crew_leaders', "HOWL Tracker sections for Crew leaders"),
             style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap', padding: 8, borderRadius: 8, border: '1px dashed ' + _howBd('#475569') } },
             leaderTabs.map(tabButton)
           ) : h('div', { style: { marginBottom: 8 } })
@@ -12778,7 +12779,7 @@ var EXPEDITION_CONNECTIONS = [
             h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', fontSize: 12, fontWeight: 700, color: _howFg('#5eead4') } },
               'Coaching moves (' + moves.length + ')'),
             h('div', { style: { marginTop: 10 } },
-              h('div', { role: 'group', 'aria-label': 'Coaching move category', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.howl.a11y_coaching_move_category', "Coaching move category"), style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
                 cats.map(function(c) {
                   var on = cat === c;
                   return h('button', { type: 'button', key: c, onClick: function() { setHowl({ coachCategory: c }); }, 'aria-pressed': on ? 'true' : 'false',
@@ -13066,7 +13067,7 @@ var EXPEDITION_CONNECTIONS = [
                 id: inputId,
                 value: current,
                 onChange: function(e) { setGoal(hw.id, e.target.value); },
-                placeholder: 'Example: I will ask one question per class period instead of waiting to be called on.',
+                placeholder: __alloT('sel.howl.a11y_example_i_will_ask_one_question_per_class_period_instead', "Example: I will ask one question per class period instead of waiting to be called on."),
                 style: { width: '100%', minHeight: 70, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _howBg('#1e293b'), color: _howFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               }),
               // ── Goal-to-action bridge ──
@@ -13095,17 +13096,17 @@ var EXPEDITION_CONNECTIONS = [
                         background: a.doneOn ? hw.color : 'transparent', color: _howFg('#fff'), cursor: 'pointer', fontSize: 12, flexShrink: 0, padding: 0 }
                     }, a.doneOn ? '✓' : ''),
                     h('input', {
-                      'aria-label': 'Micro-action text',
+                      'aria-label': __alloT('sel.howl.a11y_micro_action_text', "Micro-action text"),
                       type: 'text', value: a.text || '',
                       onChange: function(e) { updateAction(a.id, { text: e.target.value }); },
-                      placeholder: 'e.g., Ask one question in math each day this week',
+                      placeholder: __alloT('sel.howl.a11y_e_g_ask_one_question_in_math_each_day_this_week', "e.g., Ask one question in math each day this week"),
                       style: { flex: 1, padding: '6px 8px', borderRadius: 4, border: '1px solid #334155', background: _howBg('#0f172a'), color: _howFg('#e2e8f0'), fontSize: 12, fontFamily: 'inherit',
                         textDecoration: a.doneOn ? 'line-through' : 'none', opacity: a.doneOn ? 0.6 : 1 }
                     }),
                     a.doneOn && h('span', { style: { fontSize: 9, color: _howFg('#86efac'), fontFamily: 'ui-monospace, Menlo, monospace' } }, a.doneOn),
                     h('button', {
                       type: 'button',
-                      onClick: function() { removeAction(a.id); }, 'aria-label': 'Remove action',
+                      onClick: function() { removeAction(a.id); }, 'aria-label': __alloT('sel.howl.a11y_remove_action', "Remove action"),
                       style: { background: 'transparent', border: 'none', color: _howFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 2 }
                     }, '×')
                   );
@@ -13240,7 +13241,7 @@ var EXPEDITION_CONNECTIONS = [
                 id: 'howl-evidence-' + hw.id,
                 value: entry.evidence || '',
                 onChange: function(e) { updateEntry(hw.id, 'evidence', e.target.value); },
-                placeholder: 'What happened? Where? Who? When did you notice this in yourself?',
+                placeholder: __alloT('sel.howl.a11y_what_happened_where_who_when_did_you_notice_this_in_your', "What happened? Where? Who? When did you notice this in yourself?"),
                 style: { width: '100%', minHeight: 50, padding: 6, borderRadius: 6, border: '1px solid #334155', background: _howBg('#1e293b'), color: _howFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical', marginBottom: 8 }
               }),
               // Intention
@@ -13249,7 +13250,7 @@ var EXPEDITION_CONNECTIONS = [
                 id: 'howl-intention-' + hw.id,
                 value: entry.intention || '',
                 onChange: function(e) { updateEntry(hw.id, 'intention', e.target.value); },
-                placeholder: 'One concrete thing you will try next week.',
+                placeholder: __alloT('sel.howl.a11y_one_concrete_thing_you_will_try_next_week', "One concrete thing you will try next week."),
                 style: { width: '100%', minHeight: 40, padding: 6, borderRadius: 6, border: '1px solid #334155', background: _howBg('#1e293b'), color: _howFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               }),
               // ── Alt-evidence capture: voice + sketch ──
@@ -13305,7 +13306,7 @@ var EXPEDITION_CONNECTIONS = [
           // Chart
           h('div', { style: { background: _howBg('#0f172a'), borderRadius: 12, padding: 12, marginBottom: 14, border: '1px solid #1e293b' } },
             h('div', { style: { fontSize: 12, fontWeight: 700, color: _howFg('#e2e8f0'), marginBottom: 8 } }, '📈 ' + quarterLabel(qid) + ' trends'),
-            h('svg', { viewBox: '0 0 ' + w + ' ' + hgt, style: { width: '100%', height: 'auto', display: 'block' }, 'aria-label': 'HOWL rating trend chart' },
+            h('svg', { viewBox: '0 0 ' + w + ' ' + hgt, style: { width: '100%', height: 'auto', display: 'block' }, 'aria-label': __alloT('sel.howl.a11y_howl_rating_trend_chart', "HOWL rating trend chart") },
               // Y gridlines (1, 2, 3, 4)
               [1, 2, 3, 4].map(function(g, gi) {
                 var y = padT + iy - ((g - 1) / 3) * iy;
@@ -13422,9 +13423,9 @@ var EXPEDITION_CONNECTIONS = [
           ),
 
           h('div', { style: { display: 'flex', gap: 8 } },
-            h('button', { type: 'button', onClick: prevPrompt, 'aria-label': 'Previous prompt',
+            h('button', { type: 'button', onClick: prevPrompt, 'aria-label': __alloT('sel.howl.a11y_previous_prompt', "Previous prompt"),
               style: { padding: '8px 14px', borderRadius: 8, border: '1px solid #334155', cursor: 'pointer', background: _howBg('#1e293b'), color: _howFg('#cbd5e1'), fontWeight: 700, fontSize: 12 } }, '← Previous'),
-            h('button', { type: 'button', onClick: nextPrompt, 'aria-label': 'Next prompt',
+            h('button', { type: 'button', onClick: nextPrompt, 'aria-label': __alloT('sel.howl.a11y_next_prompt', "Next prompt"),
               style: { padding: '8px 14px', borderRadius: 8, border: '1px solid ' + focusHowl.color, cursor: 'pointer', background: focusHowl.color + '22', color: focusHowl.color, fontWeight: 700, fontSize: 12 } }, 'Next →')
           ),
 
@@ -13635,7 +13636,7 @@ var EXPEDITION_CONNECTIONS = [
               id: 'howl-pulse-note', type: 'text',
               value: (todaysPulse && todaysPulse.note) || '',
               onChange: function(e) { setPulseNote(e.target.value); },
-              placeholder: 'One thing I want to remember about today.',
+              placeholder: __alloT('sel.howl.a11y_one_thing_i_want_to_remember_about_today', "One thing I want to remember about today."),
               style: { width: '100%', padding: 8, borderRadius: 6, border: '1px solid #334155', background: _howBg('#1e293b'), color: _howFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box' }
             }),
             todaysPulse && h('div', { style: { marginTop: 10, fontSize: 11, color: _howFg('#86efac') } }, '✓ Pulse saved for today.')
@@ -14010,7 +14011,7 @@ var EXPEDITION_CONNECTIONS = [
                 byQ[qid][coachHowlId] = e.target.value;
                 setHowl({ goalsByQuarter: byQ });
               },
-              placeholder: 'Example: "When I notice I have drifted in class, I will write one word about what the teacher is saying as my way back in."',
+              placeholder: __alloT('sel.howl.a11y_example_when_i_notice_i_have_drifted_in_class_i_will_wri', "Example: \"When I notice I have drifted in class, I will write one word about what the teacher is saying as my way back in.\""),
               style: { width: '100%', minHeight: 80, padding: 10, borderRadius: 8, border: '1px solid #334155', background: _howBg('#1e293b'), color: _howFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.55, resize: 'vertical', boxSizing: 'border-box' }
             }),
 
@@ -14171,7 +14172,7 @@ var EXPEDITION_CONNECTIONS = [
                 id: 'slc-' + currentStep.field,
                 value: slcDraft[currentStep.field] || '',
                 onChange: function(e) { setSlc(currentStep.field, e.target.value); },
-                placeholder: 'Write a draft. You will refine before the actual conference.',
+                placeholder: __alloT('sel.howl.a11y_write_a_draft_you_will_refine_before_the_actual_conferen', "Write a draft. You will refine before the actual conference."),
                 style: { width: '100%', minHeight: 80, padding: 10, borderRadius: 8, border: '1px solid #334155', background: _howBg('#1e293b'), color: _howFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.55, resize: 'vertical', boxSizing: 'border-box' }
               }),
               currentStep.example && h('details', { style: { marginTop: 8, padding: 8, background: 'rgba(15,23,42,0.5)', borderRadius: 6 } },
@@ -14456,7 +14457,7 @@ if (activeTab === 'goal_lab') {
     h('div', { style: { padding: 12, borderRadius: 10, background: _howBg('#1e293b'), marginBottom: 12 } },
       h('label', { style: { color: _howFg('#cbd5e1'), fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 } }, 'Write your goal here:'),
       h('textarea', { value: glText, rows: 4,
-        placeholder: 'e.g., "By the end of this quarter, I will ask at least one question in math class on 3 out of 5 days."',
+        placeholder: __alloT('sel.howl.a11y_e_g_by_the_end_of_this_quarter_i_will_ask_at_least_one_q', "e.g., \"By the end of this quarter, I will ask at least one question in math class on 3 out of 5 days.\""),
         onChange: function(e) { _howlCheckCrisis(e.target.value); upd({ glText: e.target.value }); },
         style: { width: '100%', padding: 10, borderRadius: 6, border: '1px solid #475569', background: _howBg('#0f172a'), color: _howFg('#e2e8f0'), fontSize: 14, lineHeight: 1.5, fontFamily: 'inherit', resize: 'vertical' }
       })
@@ -14799,7 +14800,7 @@ if (activeTab === 'opener_random') {
         ),
         h('div', { style: { padding: 10, borderRadius: 10, background: _howBg('#1e293b') } },
           h('div', { style: { color: _howFg('#fbbf24'), fontSize: 10, fontWeight: 700, textTransform: 'uppercase', marginBottom: 6 } }, 'Max duration: ' + (orDur === 0 ? 'any' : orDur + ' min')),
-          h('input', { 'aria-label': 'Maximum opener duration', 'aria-valuetext': orDur === 0 ? 'Any duration' : orDur + ' minutes', type: 'range', min: 0, max: 15, value: orDur,
+          h('input', { 'aria-label': __alloT('sel.howl.a11y_maximum_opener_duration', "Maximum opener duration"), 'aria-valuetext': orDur === 0 ? 'Any duration' : orDur + ' minutes', type: 'range', min: 0, max: 15, value: orDur,
             onChange: function(e) { upd({ orDur: parseInt(e.target.value, 10) }); },
             style: { width: '100%' }
           })
@@ -14904,7 +14905,7 @@ if (activeTab === 'timeline') {
     ),
     h('div', { style: { marginTop: 14, padding: 10, borderRadius: 10, background: _howBg('#1e293b'), textAlign: 'center' } },
       h('div', { style: { color: _howFg('#fbbf24'), fontSize: 11, fontWeight: 700, marginBottom: 6 } }, 'Reset quarter start'),
-      h('input', { 'aria-label': 'Quarter start date', type: 'date', value: quarterStartStr,
+      h('input', { 'aria-label': __alloT('sel.howl.a11y_quarter_start_date', "Quarter start date"), type: 'date', value: quarterStartStr,
         onChange: function(e) { upd({ quarterStart: e.target.value }); },
         style: { padding: 6, borderRadius: 6, border: '1px solid #475569', background: _howBg('#0f172a'), color: _howFg('#e2e8f0') }
       })
@@ -15446,7 +15447,7 @@ if (activeTab === 'portrait') {
         } catch (_) { _howToast('Could not download file', 'warning'); }
       };
       var _howUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _howBd('#475569'), background: _howBg('#1e293b'), color: _howFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
-      return h('div', { className: 'selh-howl', style: { maxWidth: 820, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'HOWL Tracker' },
+      return h('div', { className: 'selh-howl', style: { maxWidth: 820, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.howl.a11y_howl_tracker', "HOWL Tracker") },
         header(null, subtitle),
         d.howlCrisisAlert ? h('div', { role: 'alert', 'data-howl-crisis-alert': 'true', style: { padding: 12, borderRadius: 10, background: 'rgba(185,28,28,0.2)', border: '2px solid #f87171', color: _howFg('#fecaca'), marginBottom: 12, fontSize: 13, lineHeight: 1.55 } },
           (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
@@ -15454,7 +15455,7 @@ if (activeTab === 'portrait') {
             : h('div', null, 'Your safety matters right now. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.')
         ) : null,
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('howlTracker', h, ctx) : null),
-        h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export HOWL summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+        h('div', { className: 'no-print', role: 'group', 'aria-label': __alloT('sel.howl.a11y_read_aloud_and_export_howl_summary', "Read aloud and export HOWL summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _howSpeak, style: _howUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _howCopy, style: _howUdlBtn }, '📋 Copy summary'),
           h('button', { type: 'button', onClick: _howDownload, style: _howUdlBtn }, '⬇ Download .txt')

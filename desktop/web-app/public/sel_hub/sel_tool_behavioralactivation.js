@@ -163,6 +163,7 @@
     color: 'emerald',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _beaT = (ctx && ctx.theme) || {};
       var _beaHC = !!_beaT.isContrast, _beaL = !_beaHC && !_beaT.isDark;
@@ -279,7 +280,7 @@
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Behavioral Activation sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.behavioralactivation.a11y_behavioral_activation_sections', "Behavioral Activation sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -368,13 +369,13 @@
 
           activities.length > 0 ? h('div', { style: { padding: 14, borderRadius: 10, background: _beaBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #f59e0b', marginBottom: 10 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _beaFg('#fde68a'), marginBottom: 8 } }, '⭐ Log what you have done and how it went'),
-            h('button', { type: 'button', onClick: function() { goto('log'); }, 'aria-label': 'Log + rate completed activities',
+            h('button', { type: 'button', onClick: function() { goto('log'); }, 'aria-label': __alloT('sel.behavioralactivation.a11y_log_rate_completed_activities', "Log + rate completed activities"),
               style: { padding: '10px 16px', minHeight: 44, borderRadius: 8, border: 'none', cursor: 'pointer', background: _beaBg('#b45309'), color: _beaFg('#fff'), fontWeight: 800, fontSize: 13 } }, '→ Log + rate')
           ) : null,
 
           doneCount >= 3 ? h('div', { style: { padding: 14, borderRadius: 10, background: _beaBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #a855f7', marginBottom: 10 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _beaFg('#e9d5ff'), marginBottom: 8 } }, '📈 You have enough data to see patterns'),
-            h('button', { type: 'button', onClick: function() { goto('patterns'); }, 'aria-label': 'See patterns',
+            h('button', { type: 'button', onClick: function() { goto('patterns'); }, 'aria-label': __alloT('sel.behavioralactivation.a11y_see_patterns', "See patterns"),
               style: { padding: '10px 16px', minHeight: 44, borderRadius: 8, border: 'none', cursor: 'pointer', background: _beaBg(_beaSolid('#a855f7')), color: _beaFg('#fff'), fontWeight: 800, fontSize: 13 } }, '→ See patterns')
           ) : null,
 
@@ -441,7 +442,7 @@
           return h('div', { style: { marginBottom: 14 } },
             h('section', { 'aria-labelledby': 'ba-loop-title', style: { padding: 14, borderRadius: 14, background: _beaBg('#0f172a'), border: '1px solid ' + _beaBd('#334155'), marginBottom: 10 } },
               h('div', { id: 'ba-loop-title', style: { color: _beaFg('#94a3b8'), fontSize: 10.5, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 9 } }, 'One-action loop'),
-              h('div', { role: 'list', 'aria-label': 'Behavioral activation action loop', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 7 } },
+              h('div', { role: 'list', 'aria-label': __alloT('sel.behavioralactivation.a11y_behavioral_activation_action_loop', "Behavioral activation action loop"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 7 } },
                 steps.map(function(step) {
                   return h('div', { key: step.n, role: 'listitem', style: { minHeight: 76, padding: 9, borderRadius: 9, background: step.done ? 'rgba(16,185,129,0.12)' : _beaBg('#1e293b'), border: '1px solid ' + (step.done ? (_beaHC ? '#ffff00' : '#10b981') : _beaBd('#334155')) } },
                     h('div', { style: { color: step.done ? _beaFg('#a7f3d0') : _beaFg('#94a3b8'), fontSize: 10, fontWeight: 900, textTransform: 'uppercase', marginBottom: 5 } }, (step.done ? '✓ ' : step.n + '. ') + step.label),
@@ -453,7 +454,7 @@
             h('section', { 'aria-labelledby': 'ba-energy-title', style: { padding: 14, borderRadius: 12, background: 'rgba(56,189,248,0.07)', border: '1px solid ' + (_beaHC ? '#ffff00' : 'rgba(56,189,248,0.32)'), marginBottom: 10 } },
               h('div', { id: 'ba-energy-title', style: { color: _beaFg('#bfdbfe'), fontSize: 14, fontWeight: 900, marginBottom: 3 } }, '1. What energy is actually available?'),
               h('div', { style: { color: _beaFg('#94a3b8'), fontSize: 11, lineHeight: 1.5, marginBottom: 9 } }, 'Choose the closest fit right now. This is a capacity check, not a score.'),
-              h('div', { role: 'group', 'aria-label': 'Available energy', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: 7 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.behavioralactivation.a11y_available_energy', "Available energy"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))', gap: 7 } },
                 ENERGY_LEVELS.map(function(item) {
                   var selected = d.energyLevel === item.id;
                   return h('button', { key: item.id, type: 'button', onClick: function() { setBA({ energyLevel: item.id }); if (announceToSR) announceToSR(item.label + ' energy selected.'); }, 'aria-pressed': selected,
@@ -569,7 +570,7 @@
             h('div', { style: { padding: 20, borderRadius: 12, background: _beaBg('#0f172a'), border: '1px solid #1e293b', textAlign: 'center' } },
               h('div', { 'aria-hidden': 'true', style: { fontSize: 36, marginBottom: 8 } }, '➕'),
               h('div', { style: { color: _beaFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'No activities planned yet'),
-              h('button', { type: 'button', onClick: function() { goto('plan'); }, 'aria-label': 'Plan activities',
+              h('button', { type: 'button', onClick: function() { goto('plan'); }, 'aria-label': __alloT('sel.behavioralactivation.a11y_plan_activities', "Plan activities"),
                 style: { marginTop: 12, padding: '10px 16px', minHeight: 44, borderRadius: 8, border: '1px solid #10b981', background: 'rgba(16,185,129,0.18)', color: _beaFg('#a7f3d0'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Plan activities')
             )
           );
@@ -644,7 +645,7 @@
               h('div', { 'aria-hidden': 'true', style: { fontSize: 36, marginBottom: 8 } }, '📈'),
               h('div', { style: { color: _beaFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Need more rated activities'),
               h('div', { style: { color: _beaFg('#94a3b8'), fontSize: 12 } }, 'Complete and rate at least 3 activities to see patterns.'),
-              h('button', { type: 'button', onClick: function() { goto('log'); }, 'aria-label': 'Log + rate',
+              h('button', { type: 'button', onClick: function() { goto('log'); }, 'aria-label': __alloT('sel.behavioralactivation.a11y_log_rate', "Log + rate"),
                 style: { marginTop: 12, padding: '10px 16px', minHeight: 44, borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.18)', color: _beaFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Log + rate')
             )
           );
@@ -726,7 +727,7 @@
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _beaHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _beaHC ? '#000000' : 'linear-gradient(135deg, #065f46 0%, #047857 100%)', color: _beaFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.behavioralactivation.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid #475569', background: _beaBg('#1e293b'), color: _beaFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -849,7 +850,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { 'data-sel-behavioralactivation': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Behavioral Activation' },
+      return h('div', { 'data-sel-behavioralactivation': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.behavioralactivation.a11y_behavioral_activation', "Behavioral Activation") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-behavioralactivation], [data-sel-behavioralactivation] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

@@ -164,6 +164,10 @@ describe('Wave 23: Day-2 Intake Queue, 3-Stage Sign-Off & Turnkey Runner', () =>
     expect(html1).toContain('prefers-reduced-motion');
     expect(html1).toContain('#0b57d0');
     expect(html1).toContain('Automated checks never certify conformance');
+    expect(html1).toContain('<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to review queue</a></nav>');
+    expect(html1).toContain('class="table-wrap" data-scroll-label="Day-2 intake review queue table"');
+    expect(html1).not.toMatch(/<div[^>]*class="table-wrap"[^>]*tabindex="0"/i);
+    expect(html1).toContain('<script data-allo-scroll-tabindex="1">');
   });
 
   it('invalidates stale derived artifacts, reverts legal approval, and blocks re-approval', async () => {

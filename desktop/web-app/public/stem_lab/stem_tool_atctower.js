@@ -4077,11 +4077,16 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
               a.href = url;
               a.download = 'atc-shift-debrief.txt';
               a.rel = 'noopener noreferrer';
-              if (document.body) document.body.appendChild(a);
-              a.click();
-              if (a.parentNode) a.parentNode.removeChild(a);
-              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-              ok = true;
+              var okD = false;
+              try {
+                if (document.body) document.body.appendChild(a);
+                a.click();
+                okD = true;
+              } finally {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+              }
+              ok = okD;
             }
           } catch (_) {}
           var msg = ok ? t('stem.atctower.debrief_downloaded', 'Shift debrief downloaded.') : t('stem.atctower.debrief_download_failed', 'Download unavailable in this browser.');

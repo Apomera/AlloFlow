@@ -997,6 +997,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     color: 'amber',
     category: 'relationship-skills',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       var React = ctx.React;
       var h = React.createElement;
       var addToast = ctx.addToast;
@@ -1156,7 +1157,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       },
         h('div', {
           role: 'progressbar',
-          'aria-label': 'Friendship sections explored',
+          'aria-label': __alloT('sel.friendship.a11y_friendship_sections_explored', "Friendship sections explored"),
           'aria-valuenow': exploredCount,
           'aria-valuemin': 0,
           'aria-valuemax': TABS.length,
@@ -1168,7 +1169,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         h('div', {
           style: { display: 'flex', gap: '4px', padding: '8px 12px 6px', overflowX: 'auto', alignItems: 'center' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Friendship sections', style: { display: 'flex', gap: '4px' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.friendship.a11y_friendship_sections', "Friendship sections"), style: { display: 'flex', gap: '4px' } },
             TABS.map(function(t, tabIndex) {
             var active = activeTab === t.id;
             var explored = !!exploredTabs[t.id];
@@ -1298,7 +1299,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
 
       var friendshipLaunchPanel = h('section', {
         role: 'region',
-        'aria-label': 'Friendship launch panel',
+        'aria-label': __alloT('sel.friendship.a11y_friendship_launch_panel', "Friendship launch panel"),
         style: {
           marginBottom: 18,
           padding: 16,
@@ -1369,7 +1370,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           .concat(careFields.map(function(field) { return field.label + '\n' + (careNote(field.id).trim() || '(No note yet)'); })).join('\n\n');
         var earlierStyle = typeof myStyle === 'string' ? FRIEND_STYLES.find(function(item) { return item.id === myStyle; }) : null;
         compassContent = h('div', { style: { maxWidth: '720px', margin: '0 auto' } },
-          h('section', { role: 'region', 'aria-label': 'Ways to care practice', style: { padding: '16px', background: careSurface, color: careInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
+          h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_ways_to_care_practice', "Ways to care practice"), style: { padding: '16px', background: careSurface, color: careInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
             h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'Different ways to show care'),
             h('p', null, careBand === 'elementary' ? 'You can care in lots of ways. What helps depends on the person and the moment. You do not have to choose one kind of friend to be.' : 'Explore practices you can combine, adapt or decline. A useful approach in one situation may not fit another; these are not fixed friendship types.'),
             h('p', null, 'Choose something to explore, not a label for yourself. Reading, thinking or practising with a trusted person is enough; every note is optional.'),
@@ -1447,7 +1448,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         };
         var startPreview = ['My conversation practice — not a prediction of friendship.', 'Context: ' + (startOwn ? 'My own example' : startExample.title), 'Fictional response explored: ' + (startResponse ? startResponse.label : 'Not chosen')]
           .concat(startFields.map(function(field) { return field.label + '\n' + (startNote(field.id).trim() || '(No note yet)'); })).join('\n\n');
-        startContent = h('section', { role: 'region', 'aria-label': 'Starting friendship practice', style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: startSurface, color: startInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
+        startContent = h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_starting_friendship_practice', "Starting friendship practice"), style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: startSurface, color: startInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
           h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'Start a conversation, leave room for choice'),
           h('p', null, startBand === 'elementary' ? 'Try an opening and practise what could happen next. You can choose to wait, and the other person can say no.' : 'Practise an invitation, a response and a respectful exit. No opening line guarantees connection, and you do not have to start a conversation.'),
           h('p', null, 'Use words and communication methods that fit you. You can read, think or practise with a trusted person; every note is optional.'),
@@ -1532,7 +1533,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           return h('li', { key: index, style: { margin: '12px 0', padding: '12px 0', borderBottom: '1px solid ' + keepEdge, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } },
             h('div', { style: { fontWeight: 700 } }, typeof note.date === 'string' && note.date ? note.date : 'Saved note'), h('p', { style: { margin: '6px 0' } }, note.text));
         };
-        keepContent = h('section', { role: 'region', 'aria-label': 'Keeping friendship practice', style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: keepSurface, color: keepInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
+        keepContent = h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_keeping_friendship_practice', "Keeping friendship practice"), style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: keepSurface, color: keepInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
           h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'Care that works for both people'),
           h('p', null, keepBand === 'elementary' ? 'Friends can care in different ways. You can enjoy time together and still need quiet, help or a different plan.' : 'Explore care, shared effort and boundaries without measuring friendship by messages, constant availability or keeping everyone happy.'),
           h('p', null, 'Use a fictional example or your own. Thinking through the choices is enough; every note is optional.'),
@@ -1561,7 +1562,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             h('summary', { style: keepSummary }, 'Friendship journal (optional)'),
             h('p', null, 'Your journal is shared across this tool\'s examples and grade levels. You can record a welcome moment, a difficulty, a boundary or a fictional reflection. It does not need to be positive or grateful. Notes are not monitored and do not request help.'),
             h('label', { htmlFor: 'fr-keep-journal', style: { display: 'block', fontWeight: 700 } }, 'Friendship journal entry'),
-            h('input', { 'aria-label': 'Friendship journal entry', id: 'fr-keep-journal', type: 'text', value: newNote,
+            h('input', { 'aria-label': __alloT('sel.friendship.a11y_friendship_journal_entry', "Friendship journal entry"), id: 'fr-keep-journal', type: 'text', value: newNote,
               onChange: function(ev) { upd({ newNote: ev.target.value, keepingJournalNotice: '' }); },
               onKeyDown: function(ev) {
                 if (isImeComposing(ev)) return;
@@ -1569,7 +1570,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 else if (ev.key === 'Escape' && newNote) { ev.preventDefault(); upd({ newNote: '', keepingJournalNotice: '' }); }
               },
               placeholder: keepBand === 'elementary' ? 'Something I want to remember or think about...' : 'A real or fictional friendship reflection...', style: keepControl }),
-            h('button', { type: 'button', 'aria-label': 'Add friendship journal entry', onClick: keepAddJournal, disabled: !newNote.trim(),
+            h('button', { type: 'button', 'aria-label': __alloT('sel.friendship.a11y_add_friendship_journal_entry', "Add friendship journal entry"), onClick: keepAddJournal, disabled: !newNote.trim(),
               style: Object.assign({}, keepControl, { width: 'auto', marginTop: '10px', fontWeight: 700, cursor: newNote.trim() ? 'pointer' : 'not-allowed', opacity: newNote.trim() ? 1 : 0.7 }) }, 'Save journal note'),
             h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, typeof d.keepingJournalNotice === 'string' ? d.keepingJournalNotice : ''),
             keepJournalNotes.length > 0 ? h('div', null,
@@ -1634,7 +1635,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         };
         var repairPreview = ['My possible repair plan — a draft, not proof of reconciliation.', 'Context: ' + (repairOwn ? 'My own example' : repairExample.title), 'Route: ' + (repairRoute ? repairRoute.label : 'Not chosen')]
           .concat(repairFields.map(function(field) { return field.label + '\n' + (repairNote(field.id).trim() || '(No note yet)'); })).join('\n\n');
-        repairContent = h('section', { role: 'region', 'aria-label': 'Friendship repair choices', style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: repairSurface, color: repairInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
+        repairContent = h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_friendship_repair_choices', "Friendship repair choices"), style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: repairSurface, color: repairInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
           h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'Repair, boundaries and next steps'),
           h('p', null, repairBand === 'elementary' ? 'You can care about a friend and still need space or help. Practise with a made-up example, or use your own.' : 'Explore what repair could involve without assuming shared blame, forgiveness or renewed friendship.'),
           h('p', null, 'You can be upset and still deserve to be heard. Choose a pace and way to communicate that work for you. Every note is optional; you can use an example without sharing personal details.'),
@@ -1709,7 +1710,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         };
         var endingPreview = ['My changing-friendship notes — possibilities, not a final decision.', 'Context: ' + (endingOwn ? 'My own example' : endingExample.title)]
           .concat(endingFields.map(function(field) { return field.label + '\n' + (endingNote(field.id).trim() || '(No note yet)'); })).join('\n\n');
-        endingsContent = h('section', { role: 'region', 'aria-label': 'Changing friendship practice', style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: endingSurface, color: endingInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
+        endingsContent = h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_changing_friendship_practice', "Changing friendship practice"), style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: endingSurface, color: endingInk, lineHeight: 1.6, overflowWrap: 'anywhere' } },
           h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'When friendships change'),
           h('p', null, endingBand === 'elementary' ? 'You can miss someone, need space, feel relieved or feel more than one thing. You do not have to decide everything today.' : 'A change in closeness does not require a final verdict. Explore uncertainty, boundaries and support without having to feel grateful, forgive or reconnect.'),
           h('p', null, 'Start with a fictional example or your own. Reading and thinking are enough; every note is optional.'),
@@ -1837,7 +1838,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             'Fictional example: I shared a joke that hurt someone. How could I take responsibility without expecting forgiveness?',
             'Fictional example: Our usual activity does not work for both of us. How could I suggest a change?'
           ];
-          coachContent = h('section', { role: 'region', 'aria-label': 'Friendship coach practice', style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: coachSurface, color: coachInk, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
+          coachContent = h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_friendship_coach_practice', "Friendship coach practice"), style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: coachSurface, color: coachInk, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
             h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'Explore a possible next step'),
             h('p', null, 'Use an everyday or fictional situation. You decide what to share; names and identifying details are not needed. The AI offers suggestions, not a prediction of how someone will respond.'),
             window.SelHub && window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode),
@@ -1845,7 +1846,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               h('p', null, 'What happened that you could observe? What are you unsure about? What would you like help with: words to try, a boundary, a pause or support from someone you trust?'),
               h('p', null, 'You can think privately or use Ways to Care without sending anything to the AI.')),
             (d._lastTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),
-            coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': 'Friendship practice conversation', 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '400px', overflowY: 'auto', margin: '16px 0' } },
+            coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': __alloT('sel.friendship.a11y_friendship_practice_conversation', "Friendship practice conversation"), 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '400px', overflowY: 'auto', margin: '16px 0' } },
               coachHistory.map(function(msg, i) {
                 if (!msg || typeof msg.text !== 'string') return null;
                 return h('div', { key: i, style: coachCard },
@@ -1856,7 +1857,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             typeof d.coachError === 'string' && d.coachError && h('p', { role: 'alert', style: { whiteSpace: 'pre-wrap' } }, d.coachError),
             h('label', { htmlFor: 'fr-coach-message', style: { display: 'block', fontWeight: 700 } }, 'Situation or question for the coach'),
             h('p', { id: 'fr-coach-hint', style: { margin: '6px 0' } }, 'Sending shares this message with the AI service. You can use a fictional example. Enter and Send do the same thing.'),
-            h('input', { 'aria-label': 'Friendship practice message', id: 'fr-coach-message', 'aria-describedby': 'fr-coach-hint', type: 'text', value: coachInput,
+            h('input', { 'aria-label': __alloT('sel.friendship.a11y_friendship_practice_message', "Friendship practice message"), id: 'fr-coach-message', 'aria-describedby': 'fr-coach-hint', type: 'text', value: coachInput,
               onChange: function(ev) { upd({ coachInput: ev.target.value, coachError: '' }); },
               onKeyDown: function(ev) {
                 if (isImeComposing(ev)) return;
@@ -1919,7 +1920,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         var chosenDigital = curD.options.find(function(option) { return option.id === digitalNote('choice'); });
         var revisedDigital = curD.options.find(function(option) { return option.id === digitalNote('revisedChoice'); });
         var oldDigitalDraft = typeof d.digitalDraft === 'string' ? d.digitalDraft : '';
-        digitalContent = h('section', { 'aria-label': 'Digital friendship choices', style: { padding: '16px', maxWidth: '760px', margin: '0 auto', background: digitalSurface, color: digitalInk, fontSize: '14px', lineHeight: 1.65, overflowWrap: 'anywhere' } },
+        digitalContent = h('section', { 'aria-label': __alloT('sel.friendship.a11y_digital_friendship_choices', "Digital friendship choices"), style: { padding: '16px', maxWidth: '760px', margin: '0 auto', background: digitalSurface, color: digitalInk, fontSize: '14px', lineHeight: 1.65, overflowWrap: 'anywhere' } },
           h('h3', { style: { fontSize: '22px', margin: '0 0 8px' } }, 'Digital Friendship: choose with context'),
           h('p', null, 'Practice with fictional messages and situations. A receipt, photo or silence rarely gives the whole context. Notice what is known, whose needs matter, and what a response might expose.'),
           h('p', null, 'All writing and choices are optional. Think, draw or discuss instead. You can choose not to contact anyone. These examples are for rehearsal; nothing here sends a message.'),
@@ -2210,7 +2211,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         var rpKey = rpBand + ':' + fRpScenarioId;
         var rpDraft = rpDrafts[rpKey] && typeof rpDrafts[rpKey] === 'object' && !Array.isArray(rpDrafts[rpKey]) ? rpDrafts[rpKey] : {};
         var rpFields = [{ id: 'notice', label: 'What did I observe, and what is still uncertain?' }, { id: 'choice', label: 'What choice or boundary matters to me?' }, { id: 'next', label: 'What might I adapt, pause or seek support with?' }];
-        rehearseContent = h('section', { role: 'region', 'aria-label': 'Friendship rehearsal practice', style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: rpSurface, color: rpInk, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
+        rehearseContent = h('section', { role: 'region', 'aria-label': __alloT('sel.friendship.a11y_friendship_rehearsal_practice', "Friendship rehearsal practice"), style: { padding: '16px', maxWidth: '720px', margin: '0 auto', background: rpSurface, color: rpInk, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
           h('h3', { style: { margin: '0 0 8px', fontSize: '22px' } }, 'Practise choices, not perfect outcomes'),
           h('p', null, 'Explore a fictional conversation. A clear request may still receive a no. You can pause and reflect without sending a message or getting the other person to agree.'),
           window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode),
@@ -2223,7 +2224,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             h('h4', { style: { fontSize: '18px', marginBottom: '6px' } }, fCfg.label),
             h('p', null, 'Simulated response: ' + rpModes[rpMode].label),
             h('div', { style: rpCard }, h('strong', null, 'Fictional scene'), h('p', null, sceneTxt), h('p', null, fCfg.limit)),
-            h('div', { role: 'log', 'aria-label': 'Friendship role-play conversation', 'aria-live': 'polite', 'aria-busy': rpBusy ? 'true' : 'false', style: { maxHeight: '400px', overflowY: 'auto' } },
+            h('div', { role: 'log', 'aria-label': __alloT('sel.friendship.a11y_friendship_role_play_conversation', "Friendship role-play conversation"), 'aria-live': 'polite', 'aria-busy': rpBusy ? 'true' : 'false', style: { maxHeight: '400px', overflowY: 'auto' } },
               fRpHistory.map(function(turn, ti) {
                 if (!turn || typeof turn.text !== 'string') return null;
                 if (turn.speaker === '_crisis') return h('div', { key: ti }, window.SelHub.renderCrisisResources && window.SelHub.renderCrisisResources(h, band));
@@ -2234,12 +2235,12 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             !fRpEnded && !rpBlocked && h('div', null,
               h('label', { htmlFor: 'f-rp-input', style: { display: 'block', fontWeight: 700 } }, 'Words I might try'),
               h('p', { id: 'fr-rp-hint' }, 'You can ask, clarify, decline or end the conversation. Enter adds a new line; use Send when ready. Sending shares the conversation with the AI service.'),
-              h('textarea', { id: 'f-rp-input', value: fRpInput, 'aria-label': 'Your friendship role-play response', 'aria-describedby': 'fr-rp-hint', rows: 3, disabled: rpBusy, onChange: function(ev) { upd({ fRpInput: ev.target.value, fRpError: '' }); }, style: Object.assign({}, rpControl, { resize: 'vertical' }) }),
+              h('textarea', { id: 'f-rp-input', value: fRpInput, 'aria-label': __alloT('sel.friendship.a11y_your_friendship_role_play_response', "Your friendship role-play response"), 'aria-describedby': 'fr-rp-hint', rows: 3, disabled: rpBusy, onChange: function(ev) { upd({ fRpInput: ev.target.value, fRpError: '' }); }, style: Object.assign({}, rpControl, { resize: 'vertical' }) }),
               h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' } },
                 _frAiOn && h('button', { type: 'button', onClick: fSendTurn, disabled: rpBusy || !fRpInput.trim(), 'aria-label': fRpLoading ? 'Friendship role-play is responding' : 'Send role-play response', 'aria-busy': rpBusy ? 'true' : 'false', style: rpButton }, rpBusy ? 'Waiting…' : 'Send'),
                 _frAiOn && h('button', { type: 'button', onClick: fCoachBreak, disabled: rpBusy, style: rpButton }, 'Ask for a coaching idea'),
                 h('button', { type: 'button', onClick: fEndRp, style: rpButton }, 'Pause and reflect'))),
-            (fRpEnded || rpBlocked) && h('div', { role: 'region', 'aria-live': 'polite', 'aria-label': 'Role-play reflection', style: rpCard },
+            (fRpEnded || rpBlocked) && h('div', { role: 'region', 'aria-live': 'polite', 'aria-label': __alloT('sel.friendship.a11y_role_play_reflection', "Role-play reflection"), style: rpCard },
               h('h4', { style: { fontSize: '18px', margin: '0 0 8px' } }, 'Reflect on choices and limits'),
               h('p', null, 'The simulated response does not measure your worth or tell you what a real person will do. Reading or stopping is enough; there is no required number of turns.'),
               h('p', null, 'Optional notes stay with this scenario and grade. They are not sent with AI requests, are not monitored and do not ask for help.'),

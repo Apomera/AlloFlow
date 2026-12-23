@@ -198,10 +198,15 @@ export function WordwrightCottagePanel({
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      let okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1200 : 0);
+      }
       setNotice(okMsg);
     } catch (_) {
       setNotice(failMsg);
@@ -294,10 +299,15 @@ export function WordwrightCottagePanel({
       const a = document.createElement('a');
       a.href = url;
       a.download = 'AlloFlow-cottage-postcard.html';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      let okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1200 : 0);
+      }
       setNotice('Downloaded cottage keepsake postcard.');
     } catch (_) {
       setNotice('Postcard download unavailable in this browser.');
@@ -313,10 +323,15 @@ export function WordwrightCottagePanel({
       const a = document.createElement('a');
       a.href = url;
       a.download = 'AlloFlow-cottage-backup.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      let okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1200 : 0);
+      }
       setNotice('Saved cottage backup JSON.');
     } catch (_) {
       setNotice('Backup download unavailable in this browser.');
@@ -332,10 +347,15 @@ export function WordwrightCottagePanel({
       const a = document.createElement('a');
       a.href = url;
       a.download = 'AlloFlow-trail-worksheet.html';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      let okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1200 : 0);
+      }
       setNotice('Downloaded printable Trail Map & Cards worksheet.');
     } catch (_) {
       setNotice('Worksheet download unavailable in this browser.');
@@ -422,10 +442,15 @@ export function WordwrightCottagePanel({
         const a = document.createElement('a');
         a.href = url;
         a.download = 'AlloFlow-story-trail-student.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+        let okD = false;
+        try {
+          document.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1200 : 0);
+        }
         setNotice(hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices).' : 'Downloaded 1-file Student Story Trail (.html).');
       } catch (_) {
         setNotice('Standalone Story Trail export unavailable in this browser.');

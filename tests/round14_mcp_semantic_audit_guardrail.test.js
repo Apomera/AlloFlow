@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,10 +10,7 @@ const MCP_PATH = path.join(ROOT, 'desktop', 'mcp', 'alloflow-remediation-mcp-std
 
 function extractHelpers() {
   const src = fs.readFileSync(MCP_PATH, 'utf8');
-  const start = src.indexOf('function validateAgentSemanticAuditReply(');
-  const end = src.indexOf('// An accessible HTML file for the outline and edit tools:', start);
-  if (start < 0 || end < 0) throw new Error('Could not locate guardrail helpers in MCP stdio file');
-  return new Function(src.slice(start, end) + '\nreturn { validateAgentSemanticAuditReply, buildSemanticAuditActionRequired };')();
+  return new Function(sliceBetween(src, 'function validateAgentSemanticAuditReply(', '// An accessible HTML file for the outline and edit tools:', { file: MCP_PATH }) + '\nreturn { validateAgentSemanticAuditReply, buildSemanticAuditActionRequired };')();
 }
 
 function runMcpRpc(calls, allowedRoot) {

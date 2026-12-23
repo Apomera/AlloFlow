@@ -12,8 +12,9 @@
  *      parity, target-script Unicode integrity, RTL/logical CSS readiness, and untranslated
  *      source leakage, plus optional blind back-translation negation/clause checks.
  *   3. WCAG 2.1 AA Native-Script Language Switcher Bar (`injectLanguageSwitcherBar`)
- *      with `<select>` dropdown + zero-JS `<details>` link fallback + matching PDF/UA-2
- *      download button (automatically hidden in `@media print` so printed PDFs stay clean).
+ *      with pure-HTML, zero-JS `<details class="allo-lang-menu">` link menu (CSP
+ *      `script-src 'none'` & WCAG 3.2.2 safe) + matching PDF/UA-2 download button
+ *      (automatically hidden in `@media print` so printed PDFs stay clean).
  *
  * Honesty & Scope: Automated fidelity checks verify structural, numeric, link, script,
  * and RTL integrity; they do NOT certify translation accuracy or cultural fluency.
@@ -582,8 +583,10 @@ function verifyBackTranslationEquivalence(sourceEnglish, backTranslatedEnglish) 
  * Injects a WCAG 2.1 AA Native-Script Language Switcher Bar + per-language PDF/UA-2
  * download link into an accessible HTML page.
  *
- * - Lists every available language in its OWN native script with proper `lang` & `hreflang`.
- * - Works BOTH with a compact `<select>` dropdown AND with a zero-JS `<details>` link menu.
+ * - Lists every available language in its OWN native script with proper `lang`, `hreflang`, and `dir`.
+ * - Uses a pure-HTML, zero-JS `<details class="allo-lang-menu">` link menu (`0` `onchange=` handlers,
+ *   compatible with strict `script-src 'none'` CSP and WCAG 3.2.2 On Input).
+ * - Inserts after `<nav class="skip-nav">...</nav>` when present (avoiding nested `<nav>` elements).
  * - Automatically hidden in `@media print` so printed PDF/UA-2 outputs stay clean.
  * - For non-English drafts, shows a clear unsigned bilingual-review notice.
  */
@@ -612,16 +615,22 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
   const switcherCss = [
     '<style data-allo-lang-switcher-css="1">',
     '.allo-lang-switcher{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:0.65rem 0.9rem;margin:0 auto 1.15rem;max-width:960px;display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem 1rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:0.9rem;color:#0f172a;direction:ltr;}',
-    '.allo-lang-switcher label{font-weight:700;color:#0f172a;margin:0;}',
-    '.allo-lang-switcher select{font-size:0.92rem;padding:0.35rem 0.6rem;border:1.5px solid #475569;border-radius:6px;background:#ffffff;color:#0f172a;font-weight:600;min-height:36px;}',
-    '.allo-lang-switcher select:focus-visible,.allo-lang-switcher a:focus-visible,.allo-lang-switcher summary:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}',
-    '.allo-lang-pdf-btn{display:inline-flex;align-items:center;padding:0.4rem 0.8rem;border-radius:6px;background:#0f172a;color:#ffffff!important;text-decoration:none;font-weight:700;font-size:0.86rem;}',
+    '.allo-lang-menu{min-width:0;max-width:100%;}',
+    '.allo-lang-menu[open]{flex:1 1 100%;}',
+    '.allo-lang-menu summary{cursor:pointer;font-size:0.92rem;font-weight:700;color:#0f172a;background:#ffffff;border:1.5px solid #475569;border-radius:6px;padding:0.4rem 0.78rem;min-height:36px;display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.35rem;list-style:none;}',
+    '.allo-lang-menu summary::-webkit-details-marker{display:none;}',
+    '.allo-lang-menu summary::after{content:"\\25BE";font-size:0.82rem;color:#1e3a8a;margin-inline-start:0.18rem;}',
+    '.allo-lang-menu[open] summary{border-color:#1e3a8a;background:#eff6ff;}',
+    '.allo-lang-menu[open] summary::after{content:"\\25B4";}',
+    '.allo-lang-menu-k,.allo-lang-menu-count{color:#334155;font-weight:600;font-size:0.85rem;}',
+    '.allo-lang-menu-list{list-style:none;margin:0.55rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0.45rem;}',
+    '.allo-lang-menu-list li{margin:0;}',
+    '.allo-lang-menu-list a{display:inline-flex;align-items:center;min-height:36px;padding:0.32rem 0.68rem;border:1.5px solid #64748b;border-radius:6px;background:#ffffff;color:#0f172a;text-decoration:none;font-size:0.85rem;font-weight:600;}',
+    '.allo-lang-menu-list a:hover{background:#eff6ff;border-color:#1e3a8a;color:#0f172a;}',
+    '.allo-lang-menu-list a[aria-current="page"]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a;}',
+    '.allo-lang-switcher a:focus-visible,.allo-lang-switcher summary:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}',
+    '.allo-lang-pdf-btn{display:inline-flex;align-items:center;min-height:36px;padding:0.4rem 0.8rem;border-radius:6px;background:#0f172a;color:#ffffff!important;text-decoration:none;font-weight:700;font-size:0.86rem;margin-inline-start:auto;}',
     '.allo-lang-pdf-btn:hover{background:#1e293b;}',
-    '.allo-lang-list{margin-inline-start:auto;}',
-    '.allo-lang-list summary{cursor:pointer;font-weight:600;color:#1e3a8a;padding:0.2rem 0.35rem;}',
-    '.allo-lang-list ul{list-style:none;margin:0.45rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0.4rem;}',
-    '.allo-lang-list a{display:inline-block;padding:0.22rem 0.55rem;border:1px solid #94a3b8;border-radius:5px;background:#ffffff;color:#0f172a;text-decoration:none;font-size:0.84rem;font-weight:600;}',
-    '.allo-lang-list a[aria-current="page"]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a;}',
     '.allo-translation-draft-banner{max-width:960px;margin:0 auto 1rem;padding:0.65rem 0.9rem;border-radius:6px;background:#fffbeb;border:1px solid #d97706;border-inline-start:4px solid #b45309;color:#451a03;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:0.88rem;line-height:1.45;}',
     '@media print{.allo-lang-switcher,.allo-translation-draft-banner{display:none!important;}}',
     ...(cur.dir === 'rtl'
@@ -633,18 +642,16 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
     '</style>',
   ].join('');
 
-  const optionsHtml = items
-    .map((it) => {
-      const sel = it.code === cur.code ? ' selected' : '';
-      const label = it.nativeName === it.name ? it.nativeName : `${it.nativeName} (${it.name})`;
-      return `<option value="${escapeHtml(it.href)}" lang="${escapeHtml(it.code)}"${sel}>${escapeHtml(label)}</option>`;
-    })
-    .join('');
+  const formatLabel = (it) => (it.nativeName === it.name ? it.nativeName : `${it.nativeName} (${it.name})`);
+  const curEntry = items.find((it) => it.code === cur.code) || cur;
+  const curLabel = formatLabel(curEntry);
+  const curDirAttr = curEntry.dir === 'rtl' ? ' dir="rtl"' : '';
 
   const listItemsHtml = items
     .map((it) => {
       const ariaCur = it.code === cur.code ? ' aria-current="page"' : '';
-      return `<li><a href="${escapeHtml(it.href)}" hreflang="${escapeHtml(it.code)}" lang="${escapeHtml(it.code)}"${ariaCur}>${escapeHtml(it.nativeName)}</a></li>`;
+      const dirAttr = it.dir === 'rtl' ? ' dir="rtl"' : '';
+      return `<li><a href="${escapeHtml(it.href)}" hreflang="${escapeHtml(it.code)}" lang="${escapeHtml(it.code)}"${dirAttr}${ariaCur}>${escapeHtml(formatLabel(it))}</a></li>`;
     })
     .join('');
 
@@ -654,10 +661,11 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
 
   const navHtml = [
     '<nav class="allo-lang-switcher" data-allo-lang-switcher="1" aria-label="Document language selector">',
-    '  <label for="allo-lang-select">Language:</label>',
-    `  <select id="allo-lang-select" onchange="if(this.value)window.location.href=this.value;">${optionsHtml}</select>`,
-    `  ${pdfBtnHtml}`,
-    `  <details class="allo-lang-list"><summary>All languages (${items.length})</summary><ul>${listItemsHtml}</ul></details>`,
+    '  <details class="allo-lang-menu">',
+    `    <summary><span class="allo-lang-menu-k">Language:</span> <span lang="${escapeHtml(curEntry.code)}"${curDirAttr}>${escapeHtml(curLabel)}</span> <span class="allo-lang-menu-count">(${items.length})</span></summary>`,
+    `    <ul class="allo-lang-menu-list">${listItemsHtml}</ul>`,
+    '  </details>',
+    ...(pdfBtnHtml ? [`  ${pdfBtnHtml}`] : []),
     '</nav>',
   ].join('\n');
 
@@ -676,8 +684,11 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
   }
 
   const block = navHtml + (draftBanner ? '\n' + draftBanner : '');
-  // Place right after .skip-link if present, else right after <body>
-  if (/(<a\b[^>]*class="[^"]*skip-link[^"]*"[^>]*>[\s\S]*?<\/a>)/i.test(out)) {
+  // Place right after <nav class="skip-nav">...</nav> if present (avoid nested <nav>),
+  // else after a legacy bare .skip-link, else right after <body>.
+  if (/(<nav\b[^>]*class="[^"]*\bskip-nav\b[^"]*"[^>]*>[\s\S]*?<\/nav>)/i.test(out)) {
+    out = out.replace(/(<nav\b[^>]*class="[^"]*\bskip-nav\b[^"]*"[^>]*>[\s\S]*?<\/nav>)/i, '$1\n' + block);
+  } else if (/(<a\b[^>]*class="[^"]*skip-link[^"]*"[^>]*>[\s\S]*?<\/a>)/i.test(out)) {
     out = out.replace(/(<a\b[^>]*class="[^"]*skip-link[^"]*"[^>]*>[\s\S]*?<\/a>)/i, '$1\n' + block);
   } else if (/<body\b[^>]*>/i.test(out)) {
     out = out.replace(/(<body\b[^>]*>)/i, '$1\n' + block);
@@ -1010,7 +1021,10 @@ if(enBtn&&enPane){
               }
             }
           }
-          enBody.innerHTML=m.innerHTML;
+          var frag=document.createDocumentFragment();
+          var child=m.firstChild;
+          while(child){frag.appendChild(document.importNode(child,true));child=child.nextSibling;}
+          enBody.replaceChildren(frag);
           enReady=true;
           var imgs=enBody.querySelectorAll('img');
           for(var im=0;im<imgs.length;im++){imgs[im].addEventListener('load',scheduleSync,{once:true});}
@@ -1019,7 +1033,14 @@ if(enBtn&&enPane){
       }).catch(function(){
         enReady=false;
         updateSyncNote('Open English in new tab to compare locally');
-        enBody.innerHTML='<p>Inline English preview requires HTTP/HTTPS hosting. <a href="'+esc(EN_HREF)+'" target="_blank" rel="noopener noreferrer">Open English source in a new tab</a>.</p>';
+        var fbP=document.createElement('p');
+        fbP.appendChild(document.createTextNode('Inline English preview requires HTTP/HTTPS hosting. '));
+        var fbA=document.createElement('a');
+        if(!/^(?:javascript|vbscript|data:text\\/html):/i.test(String(EN_HREF||'').trim())){fbA.setAttribute('href',EN_HREF);}
+        fbA.setAttribute('target','_blank');fbA.setAttribute('rel','noopener noreferrer');
+        fbA.textContent='Open English source in a new tab';
+        fbP.appendChild(fbA);fbP.appendChild(document.createTextNode('.'));
+        enBody.replaceChildren(fbP);
       });
     }else if(show&&enReady){
       scheduleSync();
@@ -1046,12 +1067,54 @@ if(dlHtml)dlHtml.addEventListener('click',function(){
   var att=document.createElement('section');
   att.id='allo-bilingual-attestation';att.setAttribute('data-allo-bilingual-signed','1');att.setAttribute('dir','ltr');att.setAttribute('aria-label','Bilingual review attestation');
   att.style.cssText='max-width:960px;margin:1.5rem auto;padding:1rem 1.2rem;background:#ecfdf5;border:2px solid #0f766e;border-radius:8px;font-family:system-ui,sans-serif;font-size:0.9rem;color:#0f172a;';
-  var rows=diffs.map(function(d,idx){return '<tr><td>'+(idx+1)+' ('+esc(d.tag)+')</td><td>'+esc(d.before)+'</td><td>'+esc(d.after)+'</td></tr>';}).join('');
-  att.innerHTML='<h2 style="margin:0 0 0.5rem;color:#115e59;font-size:1.05rem;">Bilingual Review Record ('+esc(LANG_NAME)+')</h2>'+
-    '<p style="margin:0 0 0.45rem;"><strong>Reviewer:</strong> '+esc(name)+' ('+esc(role)+') | <strong>Status:</strong> '+esc(outcome)+' | <strong>Timestamp:</strong> '+esc(ts)+' | <strong>Wording edits:</strong> '+diffs.length+'</p>'+
-    (notes?'<p style="margin:0 0 0.45rem;"><strong>Notes:</strong> '+esc(notes)+'</p>':'')+
-    '<p style="margin:0 0 0.6rem;font-size:0.84rem;color:#334155;">Return this file to PPS Communications / Multilingual &amp; Multicultural Center to regenerate and re-validate the paired Tagged PDF/UA-2 before final public release.</p>'+
-    (diffs.length?'<details open><summary><strong>Exact Wording Changes ('+diffs.length+')</strong></summary><table style="width:100%;border-collapse:collapse;margin-top:0.5rem;font-size:0.84rem;"><thead><tr><th scope="col" style="text-align:left;border-bottom:1px solid #94a3b8;padding:4px;">Block</th><th scope="col" style="text-align:left;border-bottom:1px solid #94a3b8;padding:4px;">Before</th><th scope="col" style="text-align:left;border-bottom:1px solid #94a3b8;padding:4px;">After</th></tr></thead><tbody>'+rows+'</tbody></table></details>':'');
+  function addMetaPair(parent,label,val,suffix){
+    var st=document.createElement('strong');st.textContent=label;parent.appendChild(st);
+    parent.appendChild(document.createTextNode(' '+val+(suffix||'')));
+  }
+  var attH=document.createElement('h2');
+  attH.style.cssText='margin:0 0 0.5rem;color:#115e59;font-size:1.05rem;';
+  attH.textContent='Bilingual Review Record ('+LANG_NAME+')';
+  att.appendChild(attH);
+  var attMeta=document.createElement('p');
+  attMeta.style.cssText='margin:0 0 0.45rem;';
+  addMetaPair(attMeta,'Reviewer:',name+' ('+role+')',' | ');
+  addMetaPair(attMeta,'Status:',outcome,' | ');
+  addMetaPair(attMeta,'Timestamp:',ts,' | ');
+  addMetaPair(attMeta,'Wording edits:',String(diffs.length),'');
+  att.appendChild(attMeta);
+  if(notes){
+    var attNotes=document.createElement('p');
+    attNotes.style.cssText='margin:0 0 0.45rem;';
+    addMetaPair(attNotes,'Notes:',notes,'');
+    att.appendChild(attNotes);
+  }
+  var attRet=document.createElement('p');
+  attRet.style.cssText='margin:0 0 0.6rem;font-size:0.84rem;color:#334155;';
+  attRet.textContent='Return this file to PPS Communications / Multilingual & Multicultural Center to regenerate and re-validate the paired Tagged PDF/UA-2 before final public release.';
+  att.appendChild(attRet);
+  if(diffs.length){
+    var det=document.createElement('details');det.setAttribute('open','');
+    var sum=document.createElement('summary');var sumSt=document.createElement('strong');
+    sumSt.textContent='Exact Wording Changes ('+diffs.length+')';sum.appendChild(sumSt);det.appendChild(sum);
+    var tbl=document.createElement('table');
+    tbl.style.cssText='width:100%;border-collapse:collapse;margin-top:0.5rem;font-size:0.84rem;';
+    var thead=document.createElement('thead'),hrow=document.createElement('tr');
+    ['Block','Before','After'].forEach(function(lbl){
+      var th=document.createElement('th');th.setAttribute('scope','col');
+      th.style.cssText='text-align:left;border-bottom:1px solid #94a3b8;padding:4px;';
+      th.textContent=lbl;hrow.appendChild(th);
+    });
+    thead.appendChild(hrow);tbl.appendChild(thead);
+    var tbody=document.createElement('tbody');
+    diffs.forEach(function(d,idx){
+      var tr=document.createElement('tr');
+      [(idx+1)+' ('+d.tag+')',d.before,d.after].forEach(function(val){
+        var td=document.createElement('td');td.textContent=val;tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);det.appendChild(tbl);att.appendChild(det);
+  }
   var b=clone.querySelector('body');if(b)b.appendChild(att);
   triggerDownload(SLUG+'_'+LANG+'_BILINGUAL_REVIEWED.html','<!DOCTYPE html>\\n'+clone.outerHTML,'text/html;charset=utf-8');
 });

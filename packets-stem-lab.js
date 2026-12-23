@@ -3048,10 +3048,15 @@
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    var ok = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 60000 : 0);
+    }
   }
 
   function saveFile() {

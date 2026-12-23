@@ -1799,7 +1799,7 @@ describe('Fisher Lab simulator safeguards', () => {
     expect(source).toContain('getCoreManeuverWindow');
     expect(source).toContain('Maneuver window: 10 seconds remain before review.');
     expect(source).toContain('Maneuver window: 5 seconds remain before review.');
-    expect(source).toContain("'Maneuver window. ' + maneuverWindow.remaining.toFixed(1)");
+    expect(source).toContain("a11y_maneuver_window_aria");
     expect(source).toContain('maneuverWindowState.expired');
     expect(source).not.toContain('trafficManeuverSeconds >= 20');
     expect(source).toContain("'Radar call: ' + (hud.radarCallCorrect ? 'correct' : 'review')");

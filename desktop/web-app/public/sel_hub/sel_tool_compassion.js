@@ -866,6 +866,7 @@ window.SelHub = window.SelHub || {
     _engine: COMPASSION_PURE,
     cleanup: function() { _coStopAudio(); },
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       var React = ctx.React;
       var h = React.createElement;
       var addToast = ctx.addToast;
@@ -1072,7 +1073,7 @@ window.SelHub = window.SelHub || {
         h('div', {
           style: { display: 'flex', gap: '3px', padding: '8px 12px 6px', overflowX: 'auto', alignItems: 'center' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Self-Compassion sections', style: { display: 'flex', gap: '4px' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.compassion.a11y_self_compassion_sections', "Self-Compassion sections"), style: { display: 'flex', gap: '4px' } },
             TABS.map(function(t, idx) {
             var a = activeTab === t.id;
             var explored = !!effExplored[t.id];
@@ -1163,7 +1164,7 @@ window.SelHub = window.SelHub || {
               : 'Kristin Neff\u2019s framework: the science of treating yourself like someone you love.')
           ),
           // Pillar selector
-          h('div', { role: 'tablist', 'aria-label': 'Self-compassion pillars', style: { display: 'flex', gap: '8px', justifyContent: 'center', marginBottom: '16px' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.compassion.a11y_self_compassion_pillars', "Self-compassion pillars"), style: { display: 'flex', gap: '8px', justifyContent: 'center', marginBottom: '16px' } },
             pillars.map(function(p, i) {
               var active = i === pillarIdx % pillars.length;
               return h('button', {
@@ -1234,7 +1235,7 @@ window.SelHub = window.SelHub || {
           // Student input
           !criticShow && h('div', { style: { marginBottom: '10px' } },
             h('label', { htmlFor: 'comp-critic-input', style: { fontSize: '12px', fontWeight: 600, color: _coC('#374151'), display: 'block', marginBottom: '4px' } }, '\uD83D\uDC9C What would your Inner Friend say instead?'),
-            h('textarea', { id: 'comp-critic-input', value: criticInput, onChange: function(ev) { upd('criticInput', ev.target.value); }, onBlur: function(ev) { scanCompassionText(ev.target.value); }, 'aria-label': 'Write what your inner friend would say', placeholder: 'Speak to yourself the way you\u2019d speak to someone you love...', style: { background: _coC('#fff'), color: _coC('#0f172a'), width: '100%', border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '10px', padding: '12px', fontSize: '14px', fontFamily: 'inherit', resize: 'vertical', minHeight: '60px', boxSizing: 'border-box' } }),
+            h('textarea', { id: 'comp-critic-input', value: criticInput, onChange: function(ev) { upd('criticInput', ev.target.value); }, onBlur: function(ev) { scanCompassionText(ev.target.value); }, 'aria-label': __alloT('sel.compassion.a11y_write_what_your_inner_friend_would_say', "Write what your inner friend would say"), placeholder: __alloT('sel.compassion.a11y_speak_to_yourself_the_way_you_d_speak_to_someone_you_lov', "Speak to yourself the way you’d speak to someone you love..."), style: { background: _coC('#fff'), color: _coC('#0f172a'), width: '100%', border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '10px', padding: '12px', fontSize: '14px', fontFamily: 'inherit', resize: 'vertical', minHeight: '60px', boxSizing: 'border-box' } }),
             h('div', { style: { display: 'flex', gap: '8px', marginTop: '8px', alignItems: 'center', flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: function() { var blocked = scanCompassionText(criticInput, 'sel_compassion_critic'); upd({ criticShow: true, criticScore: (!blocked && criticInput.trim()) ? criticScore + 1 : criticScore }); if (soundOn) sfxHeart(); if (!blocked && criticInput.trim() && awardXP) awardXP(10); announceComp('Compassionate reframe shown.'); }, style: { minHeight: '44px', padding: '10px 20px', background: PURPLE_FILL, color: BTN_FG, border: BTN_BD, borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' } }, '\uD83D\uDC9C Show Inner Friend'),
               h('p', { style: { fontSize: '11px', color: _coC('#475569'), margin: 0 } }, curC.note)
@@ -1266,7 +1267,7 @@ window.SelHub = window.SelHub || {
             ];
             var b1Locked = _coIsXpLocked(profileId, 'critic_reframe_bench');
             var b1Correct = b1.forecastId === sc.correctForecastId;
-            return h('section', { 'aria-label': 'Inner-Critic to Three-Pillar Reframe Builder', style: { marginTop: '24px', background: _coC('#faf5ff'), border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '16px', padding: '18px' } },
+            return h('section', { 'aria-label': __alloT('sel.compassion.a11y_inner_critic_to_three_pillar_reframe_builder', "Inner-Critic to Three-Pillar Reframe Builder"), style: { marginTop: '24px', background: _coC('#faf5ff'), border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '16px', padding: '18px' } },
               h('h4', { style: { fontSize: '16px', fontWeight: 800, color: PD, margin: '0 0 4px' } }, '\uD83E\uDDE9 Three-Pillar Reframe Builder (Kristin Neff, 2003)'),
               h('p', { style: { fontSize: '12px', color: _coC('#475569'), margin: '0 0 12px', lineHeight: 1.55 } }, 'Practice spotting the harsh-criticism myth, balancing Neff\u2019s three pillars against their opposite traps, and testing an offline reframe. Formative skill practice only \u2014 not clinical assessment.'),
 
@@ -1441,7 +1442,7 @@ window.SelHub = window.SelHub || {
                     setB1(function(prev) { return _coSafeAssign(prev, { coachDraft: v }); });
                   },
                   onBlur: function(ev) { scanCompassionText(ev.target.value, 'sel_compassion_b1_coach'); },
-                  placeholder: 'Example: I always mess up presentations and everyone else handles it easily.',
+                  placeholder: __alloT('sel.compassion.a11y_example_i_always_mess_up_presentations_and_everyone_else', "Example: I always mess up presentations and everyone else handles it easily."),
                   style: { width: '100%', minHeight: '60px', padding: '10px', borderRadius: '8px', border: '1px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), background: _coC('#fff'), color: _coC('#0f172a'), fontSize: '13px', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' }
                 }),
                 h('div', { style: { marginTop: '8px', display: 'flex', gap: '8px', flexWrap: 'wrap' } },
@@ -1488,7 +1489,7 @@ window.SelHub = window.SelHub || {
           ),
           h('div', { style: { background: _coC('#faf5ff'), borderRadius: '16px', padding: '20px', border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), marginBottom: '16px' } },
             h('div', { style: { fontSize: '13px', color: PURPLE_INK, fontStyle: 'italic', marginBottom: '8px' } }, 'Dear Me,'),
-            h('textarea', { value: letterDraft, onChange: function(ev) { upd('letterDraft', ev.target.value); }, 'aria-label': 'Write a compassionate letter to yourself', placeholder: 'I know you\u2019re going through a hard time right now...', onFocus: function(e) { e.target.style.boxShadow = '0 0 0 3px rgba(124,58,237,0.4)'; }, onBlur: function(e) { e.target.style.boxShadow = 'none'; scanCompassionText(e.target.value); }, style: { width: '100%', border: 'none', background: 'transparent', fontSize: '14px', fontFamily: 'Georgia, serif', lineHeight: 1.8, color: _coC('#374151'), resize: 'vertical', minHeight: '120px', boxSizing: 'border-box', outline: '2px solid transparent', borderRadius: '6px' } }),
+            h('textarea', { value: letterDraft, onChange: function(ev) { upd('letterDraft', ev.target.value); }, 'aria-label': __alloT('sel.compassion.a11y_write_a_compassionate_letter_to_yourself', "Write a compassionate letter to yourself"), placeholder: __alloT('sel.compassion.a11y_i_know_you_re_going_through_a_hard_time_right_now', "I know you’re going through a hard time right now..."), onFocus: function(e) { e.target.style.boxShadow = '0 0 0 3px rgba(124,58,237,0.4)'; }, onBlur: function(e) { e.target.style.boxShadow = 'none'; scanCompassionText(e.target.value); }, style: { width: '100%', border: 'none', background: 'transparent', fontSize: '14px', fontFamily: 'Georgia, serif', lineHeight: 1.8, color: _coC('#374151'), resize: 'vertical', minHeight: '120px', boxSizing: 'border-box', outline: '2px solid transparent', borderRadius: '6px' } }),
             h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '8px' } },
               h('button', { type: 'button', onClick: function() {
                 if (!letterDraft.trim()) return;
@@ -1541,7 +1542,7 @@ window.SelHub = window.SelHub || {
             h('p', { style: { fontSize: '13px', color: _coC('#475569'), margin: 0 } }, 'Share what your inner critic is saying.'),
             window.SelHub && window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode)
           ),
-          coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': 'Compassion coach conversation', 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
+          coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': __alloT('sel.compassion.a11y_compassion_coach_conversation', "Compassion coach conversation"), 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
             coachHistory.map(function(msg, i) {
               var isUser = msg.role === 'user';
               return h('div', { key: i, style: { display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' } },
@@ -1554,7 +1555,7 @@ window.SelHub = window.SelHub || {
             })
           ),
           h('div', { style: { display: 'flex', gap: '8px' } },
-            h('input', { 'aria-label': 'Share your inner critic thought', type: 'text', value: coachInput, onChange: function(ev) { upd('coachInput', ev.target.value); }, onBlur: function(ev) { scanCompassionText(ev.target.value, 'sel_compassion_coach'); },
+            h('input', { 'aria-label': __alloT('sel.compassion.a11y_share_your_inner_critic_thought', "Share your inner critic thought"), type: 'text', value: coachInput, onChange: function(ev) { upd('coachInput', ev.target.value); }, onBlur: function(ev) { scanCompassionText(ev.target.value, 'sel_compassion_coach'); },
               onKeyDown: function(ev) {
                 if (isImeComposing(ev)) return;
                 if (ev.key === 'Escape' && coachInput) { ev.preventDefault(); upd('coachInput', ''); return; }
@@ -1748,7 +1749,7 @@ window.SelHub = window.SelHub || {
                   return x + ',' + y;
                 }).join(' ');
               };
-              return h('section', { 'aria-label': 'Somatic Warmth and Self-Compassion Pause Pacer', style: { marginTop: '24px', background: _coC('#faf5ff'), border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '16px', padding: '18px' } },
+              return h('section', { 'aria-label': __alloT('sel.compassion.a11y_somatic_warmth_and_self_compassion_pause_pacer', "Somatic Warmth and Self-Compassion Pause Pacer"), style: { marginTop: '24px', background: _coC('#faf5ff'), border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '16px', padding: '18px' } },
                 h('h4', { style: { fontSize: '16px', fontWeight: 800, color: PD, margin: '0 0 4px' } }, '\uD83E\uDEC2 Somatic Warmth & Pause Pacer'),
                 h('p', { style: { fontSize: '12px', color: _coC('#475569'), margin: '0 0 12px', lineHeight: 1.55 } }, 'Choose a sensory anchor that feels safe right now. Eyes open or closed is always your choice \u2014 no chest touch or forced breathing required.' + (reduceMotion ? ' Reduced-motion mode detected: static calm pacing active.' : '')),
 
@@ -1929,7 +1930,7 @@ window.SelHub = window.SelHub || {
                       setB2(function(prev) { return _coSafeAssign(prev, { coachDraft: v }); });
                     },
                     onBlur: function(ev) { scanCompassionText(ev.target.value, 'sel_compassion_b2_coach'); },
-                    placeholder: 'Example: My chest feels tight before math class and I feel like I am the only one struggling.',
+                    placeholder: __alloT('sel.compassion.a11y_example_my_chest_feels_tight_before_math_class_and_i_fee', "Example: My chest feels tight before math class and I feel like I am the only one struggling."),
                     style: { width: '100%', minHeight: '60px', padding: '10px', borderRadius: '8px', border: '1px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), background: _coC('#fff'), color: _coC('#0f172a'), fontSize: '13px', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' }
                   }),
                   h('div', { style: { marginTop: '8px' } },
@@ -1972,7 +1973,7 @@ window.SelHub = window.SelHub || {
               h('button', {
                 type: 'button',
                 onClick: function() { upd({ practiceId: null, practiceStep: 0, practiceReflection: '' }); },
-                'aria-label': 'Back to practice list',
+                'aria-label': __alloT('sel.compassion.a11y_back_to_practice_list', "Back to practice list"),
                 style: { minHeight: '44px', padding: '10px 14px', background: 'transparent', border: '1px solid #ddd6fe', borderRadius: '8px', color: PURPLE_INK, fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
               }, '\u2190 All practices'),
               h('span', { style: { fontSize: '14px', fontWeight: 800, color: PD } }, activePractice.icon + ' ' + activePractice.title),
@@ -1995,7 +1996,7 @@ window.SelHub = window.SelHub || {
               window.speechSynthesis && h('button', {
                 type: 'button',
                 onClick: function() { speakLine(curStep.voiceover); if (soundOn) sfxWarm(); },
-                'aria-label': 'Hear this step read aloud',
+                'aria-label': __alloT('sel.compassion.a11y_hear_this_step_read_aloud', "Hear this step read aloud"),
                 style: { marginTop: '14px', minHeight: '44px', padding: '10px 14px', background: 'transparent', border: '1px solid ' + PURPLE, color: PURPLE_INK, borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
               }, '\uD83D\uDD0A Read aloud')
             ),
@@ -2012,8 +2013,8 @@ window.SelHub = window.SelHub || {
                   value: practiceReflection,
                   onChange: function(ev) { upd('practiceReflection', ev.target.value); },
                   onBlur: function(ev) { scanCompassionText(ev.target.value); },
-                  'aria-label': 'Reflection on the practice',
-                  placeholder: 'Even if nothing big shifted, what is one small thing you noticed?',
+                  'aria-label': __alloT('sel.compassion.a11y_reflection_on_the_practice', "Reflection on the practice"),
+                  placeholder: __alloT('sel.compassion.a11y_even_if_nothing_big_shifted_what_is_one_small_thing_you', "Even if nothing big shifted, what is one small thing you noticed?"),
                   style: { background: _coC('#fff'), color: _coC('#0f172a'), width: '100%', border: '1px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '8px', padding: '10px', fontSize: '13px', fontFamily: 'inherit', minHeight: '60px', boxSizing: 'border-box', resize: 'vertical' }
                 })
               )
@@ -2023,7 +2024,7 @@ window.SelHub = window.SelHub || {
               practiceStep > 0 ? h('button', {
                 type: 'button',
                 onClick: function() { upd('practiceStep', practiceStep - 1); if (soundOn) sfxClick(); },
-                'aria-label': 'Previous step',
+                'aria-label': __alloT('sel.compassion.a11y_previous_step', "Previous step"),
                 style: { minHeight: '44px', padding: '10px 18px', background: 'transparent', border: '1.5px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), color: PURPLE_INK, borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
               }, '\u2190 Back') : h('div'),
               !atClosing ? h('button', {
@@ -2043,7 +2044,7 @@ window.SelHub = window.SelHub || {
                   if (addToast) addToast('You finished ' + activePractice.title + '. Well done.', 'success');
                   announceComp('Completed ' + activePractice.title + '.');
                 },
-                'aria-label': 'Mark practice complete',
+                'aria-label': __alloT('sel.compassion.a11y_mark_practice_complete', "Mark practice complete"),
                 style: { minHeight: '44px', padding: '10px 22px', background: _coHC ? '#000000' : '#15803d', color: BTN_FG, border: BTN_BD, borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
               }, '\uD83D\uDC9C Mark complete')
             )

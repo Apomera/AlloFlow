@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Tuntunin ng Suporta ng Kapwa: kung may sinuman sa eksena na hindi ligtas (sinasaktan, sinasaktan ang sarili, o pinagbabantaan), bawat landas ay dapat humantong sa pagsasabi sa isang pinagkakatiwalaang nasa hustong gulang, at walang wakas ang maaaring maglihim nito. Hindi ito masusuri ng app para sa iyo, kaya pakisuri ito mismo bago mag-save.",
         "check_adult": "Kung may sinuman sa eksenang ito na hindi ligtas, bawat landas ay humahantong sa pagsasabi sa isang pinagkakatiwalaang nasa hustong gulang."
-      }
+      },
+      "a11y_offline_oars_coach": "Offline na OARS Peer Coach",
+      "a11y_placeholder_oars_draft": "Halimbawa: \"Mukhang naging napakabigat ng linggong ito para sa iyo. Ano ang naging pinakamahirap para sa iyo?\"",
+      "a11y_rapport_bench": "OARS Listening Response at Rapport Dynamics Bench",
+      "a11y_choose_rapport_scenario": "Pumili ng senaryo ng rapport",
+      "a11y_forecast_rapport": "Hulaan kung aling tugon ang bubuo ng pinakamataas na rapport",
+      "a11y_warmth_pacing_level": "Antas ng warmth at pacing sa pakikinig",
+      "a11y_handoff_bench": "Safe-Secret laban sa Trusted-Adult Handoff Decision Bench",
+      "a11y_choose_boundary_scenario": "Pumili ng senaryo ng hangganan",
+      "a11y_chat_response": "Ang iyong tugon gamit ang mga kasanayan sa OARS",
+      "a11y_placeholder_chat_oars": "Ano ang sasabihin mo? Gamitin ang iyong mga kasanayan sa OARS...",
+      "a11y_voice_input": "Voice input",
+      "a11y_send_oars_response": "Ipadala ang tugon sa OARS",
+      "aria_forecast_boundary": "Hulaan ang desisyon sa hangganan",
+      "aria_warm_bridge_step": "Antas ng hakbang sa warm-bridge handoff",
+      "aria_choose_response": "Piliin ang iyong tugon",
+      "aria_response_choice": "Tugon {letter}: {text}",
+      "aria_exercise_progress": "Pagsasanay {n} ng {total}. {score} ng {attempts} ang tama.",
+      "aria_choose_open_question": "Piliin ang bukas na tanong",
+      "aria_choose_reflection": "Piliin ang repleksyon",
+      "aria_oars_feedback": "Puna sa pag-uusap gamit ang OARS"
     },
     "teacherScenes": {
       "station_hint": "Para mabigyan ang mga mag-aaral ng sarili mong mga eksena na gumagana kahit walang AI, magsimula ng SEL Station na kasama ang kasangkapang ito, saka buksan ito dito.",
@@ -2800,7 +2820,8 @@
         "inhale": "Paglanghap",
         "movement": "Paggalaw",
         "sensory": "Pandama"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Basahin nang malakas at kopyahin ang buod ng suporta"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — i-text ang HOME sa 741741",
@@ -31826,7 +31847,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Tuklasin",
+      "operation": "Operasyon",
+      "difficulty": "antas ng hirap",
+      "volume": "Bolyum",
+      "surface_area": "Surface lugar",
+      "enter_volume": "Ipasok volume...",
+      "back_to_tools": "Bumalik sa mga tool"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31871,7 +31899,6 @@
       "rocks_minerals": "Mga Bato at Mineral",
       "interactive_rock_cycle_mineral_properties": "Interaktibong siklo ng bato, mga katangian ng mineral at heolohiya",
       "water_cycle": "Siklo ng Tubig",
-      "rock_cycle": "Siklo ng Bato",
       "decomposer": "Tagabulok",
       "break_materials_into_elements": "Break mga materyales sa loob elements",
       "human_anatomy": "Anatomiya ng Tao",

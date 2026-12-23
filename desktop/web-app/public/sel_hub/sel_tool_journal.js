@@ -684,6 +684,7 @@
     color: 'pink',
     category: 'responsible-decision-making',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _jouT = (ctx && ctx.theme) || {};
       var _jouHC = !!_jouT.isContrast, _jouL = !_jouHC && !_jouT.isDark;
@@ -942,7 +943,7 @@
         }
 
         var tabBar = h('div', { style: { display: 'flex', borderBottom: '1px solid ' + _jouBd('#1e293b'), padding: '0 8px', alignItems: 'center', flexShrink: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch' } },
-          h('div', { role: 'tablist', 'aria-label': 'Feelings Journal tabs', style: { display: 'flex' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.journal.a11y_feelings_journal_tabs', "Feelings Journal tabs"), style: { display: 'flex' } },
             TABS.map(function(t, ti) {
             var isActive = activeTab === t.id;
             return h('button', { type: 'button', 'aria-label': t.icon + ' ' + t.label,
@@ -1061,7 +1062,7 @@
           var checkedToday = checkIns.some(function(ci) { return dateKey(ci.timestamp) === todayKey; });
           return h('section', {
             role: 'region',
-            'aria-label': 'Feelings Journal quick start dashboard',
+            'aria-label': __alloT('sel.journal.a11y_feelings_journal_quick_start_dashboard', "Feelings Journal quick start dashboard"),
             style: {
               margin: '0 12px 14px',
               padding: 14,
@@ -1146,7 +1147,7 @@
 
           var energyLabels = ['Exhausted', 'Tired', 'Okay', 'Energized', 'Supercharged'];
 
-          checkinContent = h('div', { role: 'region', 'aria-label': 'Mood check-in', style: { padding: 20, maxWidth: 520, margin: '0 auto', overflowWrap: 'anywhere' } },
+          checkinContent = h('div', { role: 'region', 'aria-label': __alloT('sel.journal.a11y_mood_check_in', "Mood check-in"), style: { padding: 20, maxWidth: 520, margin: '0 auto', overflowWrap: 'anywhere' } },
             h('h3', { style: { textAlign: 'center', marginBottom: 4, color: _jouFg('#f1f5f9'), fontSize: 18 } },
               band === 'elementary' ? '\uD83D\uDE42 How Are You Feeling?' : '\uD83D\uDE42 Daily Mood Check-In'
             ),
@@ -1165,7 +1166,7 @@
               h('div', { style: { fontSize: 12, color: _jouFg('#94a3b8'), marginBottom: 8, fontWeight: 600 } },
                 'Choose a mood to record, or skip above:'
               ),
-              h('div', { role: 'group', 'aria-label': 'Mood choices', style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.journal.a11y_mood_choices', "Mood choices"), style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 } },
                 MOODS.map(function(m) {
                   var isSelected = ciMood === m.id;
                   return h('button', { type: 'button', 
@@ -1276,7 +1277,7 @@
               h('p', { id: 'sel-checkin-energy-help', style: { fontSize: 14, lineHeight: 1.5, color: _jouFg('#cbd5e1') } }, 'Energy is separate from mood. Leaving this blank will not count as a middle rating.')
             ),
 
-            h('details', { 'aria-label': 'Optional check-in context', style: { marginBottom: 18, border: '1px solid ' + _jouBd('#475569'), borderRadius: 12, padding: 12 } },
+            h('details', { 'aria-label': __alloT('sel.journal.a11y_optional_check_in_context', "Optional check-in context"), style: { marginBottom: 18, border: '1px solid ' + _jouBd('#475569'), borderRadius: 12, padding: 12 } },
               h('summary', { style: { minHeight: 44, fontSize: 14, fontWeight: 700, cursor: 'pointer', color: _jouFg('#e2e8f0') } }, 'Add optional context'),
               h('p', { style: { fontSize: 14, lineHeight: 1.5, color: _jouFg('#cbd5e1') } }, 'Include only what you want to record. Closing this section keeps any details you entered. Avoid identifying details about yourself or others.'),
             // Thoughts input
@@ -1286,7 +1287,7 @@
               ),
               h('textarea', {
                 id: 'sel-checkin-thoughts', value: ciThoughts,
-                'aria-label': 'Check-in thoughts',
+                'aria-label': __alloT('sel.journal.a11y_check_in_thoughts', "Check-in thoughts"),
                 onChange: function(e) { upd('ciThoughts', e.target.value); },
                 onBlur: function(e) { checkCrisisText(e.target.value); },
                 placeholder: band === 'elementary' ? 'I feel this way because... Don\'t share personal info (like your full name).' : 'Describe what\u2019s going on... Don\'t share personal info (names, school, etc.).',
@@ -1327,7 +1328,7 @@
               ),
               h('input', {
                 id: 'sel-checkin-gratitude', type: 'text', value: ciGratitude,
-                'aria-label': 'Gratitude entry',
+                'aria-label': __alloT('sel.journal.a11y_gratitude_entry', "Gratitude entry"),
                 onChange: function(e) { upd('ciGratitude', e.target.value); },
                 onBlur: function(e) { checkCrisisText(e.target.value); },
                 onKeyDown: function(e) { if (!isImeComposing(e) && e.key === 'Escape' && ciGratitude) { e.preventDefault(); upd('ciGratitude', ''); } },
@@ -1394,7 +1395,7 @@
                   showCoping <= 2 ? '\uD83E\uDDE1 Suggested Coping Strategies' :
                   '\u2728 Keep the Momentum Going'
                 ),
-                h('button', { type: 'button', 'aria-label': 'Hide suggested activities',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_hide_suggested_activities', "Hide suggested activities"),
                   onClick: function() { upd('showCoping', false); },
                   style: journalButton
                 }, '\u2715')
@@ -1514,7 +1515,7 @@
           ];
 
           var journalSubTabs = h('div', { style: { display: 'flex', gap: 6, marginBottom: 16, justifyContent: 'center', flexWrap: 'wrap' } },
-            h('button', { type: 'button', 'aria-label': 'Free Write', 'aria-pressed': !letterMode && !letterViewingPast,
+            h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_free_write', "Free Write"), 'aria-pressed': !letterMode && !letterViewingPast,
               onClick: function() { upd({ letterMode: null, letterViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1523,7 +1524,7 @@
                 color: _jouFg('#e2e8f0')
               }
             }, '\u270D\uFE0F Free Write'),
-            h('button', { type: 'button', 'aria-label': 'Letter to Future Self', 'aria-pressed': letterMode === 'future',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_letter_to_future_self', "Letter to Future Self"), 'aria-pressed': letterMode === 'future',
               onClick: function() { upd({ letterMode: 'future', jViewingPast: false, letterViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1532,7 +1533,7 @@
                 color: _jouFg('#e2e8f0')
               }
             }, '\uD83D\uDD2E Letter to Future Self'),
-            h('button', { type: 'button', 'aria-label': 'Letter to Past Self', 'aria-pressed': letterMode === 'past',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_letter_to_past_self', "Letter to Past Self"), 'aria-pressed': letterMode === 'past',
               onClick: function() { upd({ letterMode: 'past', jViewingPast: false, letterViewingPast: false }); if (soundEnabled) sfxClick(); },
               style: {
                 minHeight: 44, padding: '6px 14px', borderRadius: 20, fontSize: 14, fontWeight: 600, cursor: 'pointer',
@@ -1597,7 +1598,7 @@
               // Letter text area
               h('textarea', {
                 value: letterText,
-                'aria-label': 'Letter to self',
+                'aria-label': __alloT('sel.journal.a11y_letter_to_self', "Letter to self"),
                 onChange: function(e) { upd('letterText', e.target.value); },
                 onBlur: function(e) { checkCrisisText(e.target.value); },
                 placeholder: isFuture ? 'Dear future me,... (Tip: keep it general — don\'t share personal info like full names, addresses, or your school)' : 'Dear younger me,... (Tip: keep it general — don\'t share personal info like full names, addresses, or your school)',
@@ -1678,7 +1679,7 @@
             );
           }
 
-          journalContent = h('div', { role: 'region', 'aria-label': 'Journal writing and saved entries', style: { padding: 20, maxWidth: 520, margin: '0 auto', overflowWrap: 'anywhere' } },
+          journalContent = h('div', { role: 'region', 'aria-label': __alloT('sel.journal.a11y_journal_writing_and_saved_entries', "Journal writing and saved entries"), style: { padding: 20, maxWidth: 520, margin: '0 auto', overflowWrap: 'anywhere' } },
             h('h3', { style: { textAlign: 'center', marginBottom: 16, color: _jouFg('#f1f5f9'), fontSize: 18 } },
               band === 'elementary' ? '\u270D\uFE0F Write About Your Feelings' : '\u270D\uFE0F Free-Write Journal'
             ),
@@ -1697,7 +1698,7 @@
             // Standard journal mode
             (!jViewingPast ? h('div', null,
 
-              h('details', { 'aria-label': 'Help with reflection', style: { marginBottom: 16, border: '1px solid ' + _jouBd('#475569'), borderRadius: 12, padding: 12, color: _jouFg('#e2e8f0'), fontSize: 14, lineHeight: 1.6 } },
+              h('details', { 'aria-label': __alloT('sel.journal.a11y_help_with_reflection', "Help with reflection"), style: { marginBottom: 16, border: '1px solid ' + _jouBd('#475569'), borderRadius: 12, padding: 12, color: _jouFg('#e2e8f0'), fontSize: 14, lineHeight: 1.6 } },
                 h('summary', { style: { minHeight: 44, cursor: 'pointer', fontWeight: 700 } }, 'Help with reflection'),
                 h('p', null, 'Try any one step. You do not need to answer every question or feel differently afterward.'),
                 h('ol', { style: { paddingLeft: 22 } },
@@ -1715,11 +1716,11 @@
                 h('div', { style: { fontSize: 12, color: _jouFg('#e2e8f0'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8, fontWeight: 700 } }, 'Writing Prompt'),
                 h('p', { id: 'sel-journal-prompt', 'aria-live': 'polite', style: { fontSize: 14, color: _jouFg('#e2e8f0'), lineHeight: 1.5, marginBottom: 12, fontStyle: 'italic' } }, '\u201C' + currentPrompt + '\u201D'),
                 h('div', { style: { display: 'flex', justifyContent: 'center', gap: 8 } },
-                  h('button', { type: 'button', 'aria-label': 'Previous writing prompt',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_previous_writing_prompt', "Previous writing prompt"),
                     onClick: function() { upd({ jPromptIdx: (jPromptIdx - 1 + prompts.length) % prompts.length, jDraftPrompt: jText.trim() ? draftPrompt : '' }); if (soundEnabled) sfxClick(); },
                     style: journalButton
                   }, '\u2190 Prev'),
-                  h('button', { type: 'button', 'aria-label': 'Next writing prompt',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_next_writing_prompt', "Next writing prompt"),
                     onClick: function() { upd({ jPromptIdx: (jPromptIdx + 1) % prompts.length, jDraftPrompt: jText.trim() ? draftPrompt : '' }); if (soundEnabled) sfxClick(); },
                     style: journalButton
                   }, 'Next \u2192')
@@ -1728,7 +1729,7 @@
                   h('p', { style: { fontSize: 14, color: _jouFg('#e2e8f0') } }, 'Your draft is still linked to: ' + draftPrompt),
                   h('button', { type: 'button', style: journalButton, onClick: function() { upd({ jDraftPrompt: currentPrompt, jNotice: 'The draft now uses the displayed prompt. Your writing is unchanged.' }); } }, 'Use this prompt for my draft')
                 ),
-                callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
+                callTTS && h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_read_aloud', "Read aloud"),
                   onClick: function() { speak(currentPrompt); },
                   style: Object.assign({}, journalButton, { marginTop: 8 })
                 }, '\uD83D\uDD0A Read aloud')
@@ -1740,7 +1741,7 @@
               h('textarea', {
                 id: 'sel-journal-entry', 'aria-describedby': 'sel-journal-entry-help',
                 value: jText,
-                'aria-label': 'Journal entry',
+                'aria-label': __alloT('sel.journal.a11y_journal_entry', "Journal entry"),
                 onChange: function(e) { upd({ jText: e.target.value, jDraftPrompt: jText.trim() ? draftPrompt : currentPrompt, jNotice: '' }); },
                 onBlur: function(e) { checkCrisisText(e.target.value); },
                 placeholder: band === 'elementary' ? 'Start writing here... You can use the prompt above or write about anything! Don\'t share personal info (like your full name).' : 'Write freely. Use the prompt above as a starting point, or write about whatever is on your mind... Don\'t share personal info (names, school, etc.).',
@@ -1749,7 +1750,7 @@
               }),
 
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 } },
-                h('button', { type: 'button', 'aria-label': 'Save Entry',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_save_entry', "Save Entry"),
                   onClick: function() {
                     if (!jText.trim()) { addToast('Write something first!', 'warning'); return; }
                     var jCrisis = checkCrisisText(jText);
@@ -1782,7 +1783,7 @@
             // Past entries viewer
             h('div', null,
               h('div', { style: { display: 'flex', alignItems: 'center', marginBottom: 16 } },
-                h('button', { type: 'button', 'aria-label': 'Back to journal writing',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_back_to_journal_writing', "Back to journal writing"),
                   onClick: function() { upd('jViewingPast', false); journalFocus('sel-journal-history-button'); if (soundEnabled) sfxClick(); },
                   style: { minHeight: 44, minWidth: 44, background: 'none', border: 'none', color: _jouFg('#e2e8f0'), fontSize: 14, cursor: 'pointer', marginRight: 8 }
                 }, '\u2190'),
@@ -1870,12 +1871,12 @@
           // Weekly Summary
           var weeklySummary = getWeeklySummary(checkIns);
 
-          calendarContent = h('div', { role: 'region', 'aria-label': 'Journal calendar and summaries', style: { padding: 16, maxWidth: 520, margin: '0 auto', overflowWrap: 'anywhere' } },
+          calendarContent = h('div', { role: 'region', 'aria-label': __alloT('sel.journal.a11y_journal_calendar_and_summaries', "Journal calendar and summaries"), style: { padding: 16, maxWidth: 520, margin: '0 auto', overflowWrap: 'anywhere' } },
             h('h3', { style: { textAlign: 'center', marginBottom: 16, color: _jouFg('#f1f5f9'), fontSize: 18 } }, '\uD83D\uDCC5 Mood Calendar'),
 
             // Month navigation
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 } },
-              h('button', { type: 'button', 'aria-label': 'Previous month',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_previous_month', "Previous month"),
                 onClick: function() {
                   var nm = calMonth - 1;
                   var ny = calYear;
@@ -1886,7 +1887,7 @@
                 style: journalButton
               }, '\u2190'),
               h('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: 16, fontWeight: 700, color: _jouFg('#f1f5f9'), textAlign: 'center' } }, MONTH_NAMES[calMonth] + ' ' + calYear),
-              h('button', { type: 'button', 'aria-label': 'Next month',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_next_month', "Next month"),
                 onClick: function() {
                   var nm = calMonth + 1;
                   var ny = calYear;
@@ -1904,7 +1905,7 @@
               h('thead', null, h('tr', null, DAY_HEADERS.map(function(day) { return h('th', { key: day, scope: 'col', style: { padding: '8px 0', fontSize: 12, color: _jouFg('#cbd5e1') } }, day); }))),
               h('tbody', null, calendarRows)
             ),
-            h('details', { 'aria-label': 'Daily check-in records', style: { marginBottom: 16, border: '1px solid ' + _jouBd('#475569'), borderRadius: 12, padding: 12, color: _jouFg('#e2e8f0') } },
+            h('details', { 'aria-label': __alloT('sel.journal.a11y_daily_check_in_records', "Daily check-in records"), style: { marginBottom: 16, border: '1px solid ' + _jouBd('#475569'), borderRadius: 12, padding: 12, color: _jouFg('#e2e8f0') } },
               h('summary', { style: { minHeight: 44, fontSize: 14, fontWeight: 700, cursor: 'pointer' } }, 'Daily records (' + monthEntries.length + ')'),
               monthEntries.length === 0 ? h('p', null, 'No check-ins recorded in this month.') : h('ol', { style: { paddingLeft: 22, fontSize: 14, lineHeight: 1.6 } }, monthEntries.map(function(entry, index) {
                 var mood = MOODS.find(function(item) { return item.id === entry.mood; });
@@ -1991,7 +1992,7 @@
             weeklySummary ? h('div', { style: { marginTop: 16, textAlign: 'center' } },
               h('button', {
                 type: 'button',
-                'aria-label': 'Print my weekly summary',
+                'aria-label': __alloT('sel.journal.a11y_print_my_weekly_summary', "Print my weekly summary"),
                 onClick: function() {
                   if (!window.SelHub || !window.SelHub.printDoc) return;
                   var sections = [
@@ -2009,7 +2010,7 @@
                     sections.push({ heading: 'A note to myself', paragraphs: [weeklySummary.encouragement] });
                   }
                   window.SelHub.printDoc({
-                    title: 'My Weekly Mood Summary',
+                    title: __alloT('sel.journal.a11y_my_weekly_mood_summary', "My Weekly Mood Summary"),
                     subtitle: 'These are selected records, not an assessment. You choose whether and with whom to share.',
                     sections: sections
                   });
@@ -2165,7 +2166,7 @@
                     '\u2605 Emotion Wordsmith! You\u2019ve used 10+ feeling words.'
                   ),
                   vocabCount < 10 && h('div', { style: { marginTop: 8 } },
-                    h('div', { role: 'progressbar', 'aria-label': 'Emotion vocabulary badge progress', 'aria-valuenow': vocabCount, 'aria-valuemin': 0, 'aria-valuemax': 10, 'aria-valuetext': vocabCount + ' of 10 feeling words used', style: { width: '100%', height: 6, borderRadius: 3, background: _jouBg('#1e293b'), overflow: 'hidden' } },
+                    h('div', { role: 'progressbar', 'aria-label': __alloT('sel.journal.a11y_emotion_vocabulary_badge_progress', "Emotion vocabulary badge progress"), 'aria-valuenow': vocabCount, 'aria-valuemin': 0, 'aria-valuemax': 10, 'aria-valuetext': vocabCount + ' of 10 feeling words used', style: { width: '100%', height: 6, borderRadius: 3, background: _jouBg('#1e293b'), overflow: 'hidden' } },
                       h('div', { style: { width: Math.round(vocabCount / 10 * 100) + '%', height: '100%', borderRadius: 3, background: ACCENT, transition: 'width 0.3s' } })
                     ),
                     h('div', { style: { fontSize: 10, color: _jouFg('#94a3b8'), textAlign: 'center', marginTop: 4 } },
@@ -2176,12 +2177,12 @@
               })(),
 
               // AI Insight (hidden without usable AI unless it holds a saved insight or crisis resources)
-              (_jrAiOn || aiInsight || _journalTier >= 3) && h('div', { role: 'region', 'aria-label': 'AI-powered mood insight', 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false', style: { padding: 16, borderRadius: 14, background: ACCENT_DIM, border: '1px solid ' + ACCENT_MED, marginBottom: 16 } },
+              (_jrAiOn || aiInsight || _journalTier >= 3) && h('div', { role: 'region', 'aria-label': __alloT('sel.journal.a11y_ai_powered_mood_insight', "AI-powered mood insight"), 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false', style: { padding: 16, borderRadius: 14, background: ACCENT_DIM, border: '1px solid ' + ACCENT_MED, marginBottom: 16 } },
                 h('div', { style: { fontSize: 12, color: _jouFg(ACCENT), fontWeight: 700, marginBottom: 8 } }, '\uD83E\uDD16 AI-Powered Insight'),
                 (_journalTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) ? window.SelHub.renderCrisisResources(h, band) : null,
                 aiInsight ? h('div', null,
                   h('p', { style: { fontSize: 13, color: _jouFg('#e2e8f0'), lineHeight: 1.6 } }, aiInsight),
-                  callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
+                  callTTS && h('button', { type: 'button', 'aria-label': __alloT('sel.journal.a11y_read_aloud', "Read aloud"),
                     onClick: function() { speak(aiInsight); },
                     style: { marginTop: 6, background: 'none', border: '1px solid ' + ACCENT_MED, borderRadius: 8, padding: '8px 12px', minHeight: 44, color: _jouFg(ACCENT), fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                   }, '\uD83D\uDD0A Read aloud')
@@ -2294,7 +2295,7 @@
               earnedCount + ' of ' + shownBadges.length + ' earned'
             ),
             h('div', { style: { textAlign: 'center', marginBottom: 20 } },
-              h('div', { role: 'progressbar', 'aria-label': 'Badges earned progress', 'aria-valuenow': earnedCount, 'aria-valuemin': 0, 'aria-valuemax': shownBadges.length, 'aria-valuetext': earnedCount + ' of ' + shownBadges.length + ' badges earned', style: { width: '100%', height: 8, borderRadius: 4, background: _jouBg('#1e293b'), overflow: 'hidden' } },
+              h('div', { role: 'progressbar', 'aria-label': __alloT('sel.journal.a11y_badges_earned_progress', "Badges earned progress"), 'aria-valuenow': earnedCount, 'aria-valuemin': 0, 'aria-valuemax': shownBadges.length, 'aria-valuetext': earnedCount + ' of ' + shownBadges.length + ' badges earned', style: { width: '100%', height: 8, borderRadius: 4, background: _jouBg('#1e293b'), overflow: 'hidden' } },
                 h('div', { style: { width: badgePct + '%', height: '100%', borderRadius: 4, background: ACCENT, transition: 'width 0.3s' } })
               )
             ),
@@ -2391,13 +2392,13 @@
               } catch (_) { addToast('Could not download file', 'warning'); }
             };
             var bStyle = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _jouBd('#475569'), background: _jouBg('#1e293b'), color: _jouFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
-            return h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Reflection Journal', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 12px 10px' } },
+            return h('div', { className: 'no-print', role: 'group', 'aria-label': __alloT('sel.journal.a11y_read_aloud_and_export_reflection_journal', "Read aloud and export Reflection Journal"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 12px 10px' } },
               h('button', { type: 'button', onClick: speak, style: bStyle }, '🔊 Listen'),
               h('button', { type: 'button', onClick: copy, style: bStyle }, '📋 Copy journal'),
               h('button', { type: 'button', onClick: dl, style: bStyle }, '⬇ Download .txt')
             );
           })(),
-          activeTab === 'checkin' && h('details', { 'aria-label': 'Journal overview and shortcuts' },
+          activeTab === 'checkin' && h('details', { 'aria-label': __alloT('sel.journal.a11y_journal_overview_and_shortcuts', "Journal overview and shortcuts") },
             h('summary', { style: Object.assign({}, journalButton, { margin: '0 12px 14px' }) }, 'Journal overview and shortcuts'),
             journalCommandPanel()
           ),

@@ -7,6 +7,7 @@
  *   - index.html (searchable KPI hub with before/after badges, category filter & format pills)
  *   - BEFORE_AFTER_DEMO.html (universal Side-by-Side + full live NVDA/VoiceOver transcript viewer)
  *   - REQUEST_ACCESSIBLE_COPY.html (28 CFR § 35.160 accessible format request template)
+ *   - 404.html (WCAG 2.2 AA zero-JS custom not-found page for Cloudflare Pages)
  *   - showcase_summary.json (machine-readable audit manifest)
  */
 
@@ -123,6 +124,77 @@ function sanitizeResultEntry(r) {
   };
 }
 
+function computeImpactScore(r) {
+  const item = r && typeof r === 'object' ? r : {};
+  const widgets = finiteNonNeg(item.livePdfWidgets ?? item.acroFormWidgets ?? item.widgets ?? 0);
+  const ocr = Boolean(item.isOcr === true || item.ocrDraft === true || (item.ocr && typeof item.ocr === 'object'));
+  const math = finiteNonNeg(item.mathMlAfCount ?? item.mathMlCount ?? item.htmlMathCount ?? 0);
+  const nemeth = finiteNonNeg(item.nemethBlocks ?? 0);
+  const tables = finiteNonNeg(item.tables ?? item.tablesRecovered ?? 0);
+  const pages = finiteNonNeg(item.pages ?? 0);
+  const passed = finiteNonNeg(item.newPassedChecks ?? 0);
+  const origFails = finiteNonNeg(item.origFailedChecks ?? 0);
+  const afterFailNum = parseOptionalNonNeg(item.newFailedChecks);
+  const hasAfterFail = afterFailNum !== null;
+  const mlCount = finiteNonNeg(item.translationCount ?? 0);
+  const isMl = Boolean(item.multilingual === true || mlCount > 0);
+  const hasAudio = Boolean(item.relAudio);
+  const penalized = Boolean(
+    item.requiresReExtraction === true ||
+    item.archived === true ||
+    (hasAfterFail && afterFailNum > 0)
+  );
+  const base =
+    (widgets > 0 ? 320 + Math.min(widgets, 200) : 0) +
+    (ocr ? 460 : 0) +
+    (isMl ? 340 : 0) +
+    (math > 0 ? Math.min(280, 70 + math * 2) + (nemeth > 0 ? 40 : 0) : 0) +
+    (tables > 0 ? Math.min(180, 20 + tables * 4) : 0) +
+    Math.min(120, Math.round(pages * 0.8)) +
+    (passed >= 1000000 ? 120 : passed >= 250000 ? 60 : passed >= 100000 ? 25 : 0) +
+    (hasAudio ? 45 : 0) +
+    (origFails >= 10000 ? 35 : origFails >= 1000 ? 15 : 0);
+  if (penalized) return base - 2000;
+  if (!hasAfterFail && item.needsReview === true) return base - 500;
+  return base;
+}
+
+function computeFeatureScore(r) {
+  const item = r && typeof r === 'object' ? r : {};
+  const widgets = finiteNonNeg(item.livePdfWidgets ?? item.acroFormWidgets ?? item.widgets ?? 0);
+  const ocr = Boolean(item.isOcr === true || item.ocrDraft === true || (item.ocr && typeof item.ocr === 'object'));
+  const math = finiteNonNeg(item.mathMlAfCount ?? item.mathMlCount ?? item.htmlMathCount ?? 0);
+  const nemeth = finiteNonNeg(item.nemethBlocks ?? 0);
+  const tables = finiteNonNeg(item.tables ?? item.tablesRecovered ?? 0);
+  const isMl = Boolean(item.multilingual === true || finiteNonNeg(item.translationCount ?? 0) > 0);
+  return (
+    (widgets > 0 ? 120 + Math.min(widgets, 300) : 0) +
+    (ocr ? 220 : 0) +
+    (isMl ? 110 : 0) +
+    (math > 0 ? 50 + Math.min(math * 3, 250) : 0) +
+    (nemeth > 0 ? 35 : 0) +
+    (tables > 0 ? 15 + Math.min(tables * 3, 90) : 0) +
+    (item.relAudio ? 40 : 0) +
+    (item.relDocx ? 10 : 0) +
+    (item.relEpub ? 5 : 0) +
+    (item.relBrf ? 5 : 0) +
+    (item.relLargePrint ? 5 : 0)
+  );
+}
+
+function compareImpactResults(a, b) {
+  const ia = computeImpactScore(a);
+  const ib = computeImpactScore(b);
+  if (ib !== ia) return ib - ia;
+  const fa = computeFeatureScore(a);
+  const fb = computeFeatureScore(b);
+  if (fb !== fa) return fb - fa;
+  const pa = finiteNonNeg(a.newPassedChecks ?? 0);
+  const pb = finiteNonNeg(b.newPassedChecks ?? 0);
+  if (pb !== pa) return pb - pa;
+  return String(a.title || a.id || '').toLowerCase().localeCompare(String(b.title || b.id || '').toLowerCase());
+}
+
 function buildOrganizationShowcasePortal(opts = {}) {
   const outputDir = opts.outputDir;
   if (!outputDir) throw new Error('buildOrganizationShowcasePortal requires outputDir.');
@@ -149,8 +221,8 @@ function buildOrganizationShowcasePortal(opts = {}) {
   const verifiedAfterCount = results.filter((r) => parseOptionalNonNeg(r.newFailedChecks) !== null).length;
   const unverifiedAfterCount = results.length - verifiedAfterCount;
   const hasAnyOrigChecks = results.some((r) => parseOptionalNonNeg(r.origFailedChecks) !== null);
-  const hasPagesData = results.some((r) => parseOptionalNonNeg(r.pages) !== null);
   const categories = Array.from(new Set(results.map((r) => String(r.category || '').trim()).filter(Boolean))).sort();
+  const indexResults = results.slice().sort(compareImpactResults);
 
   const summary = {
     schema: 'alloflow.showcase_portal.v1',
@@ -183,6 +255,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
   a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   header a:focus-visible,.skip-link:focus{outline:3px solid var(--focus-dark);outline-offset:2px}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:0.6rem 1rem;font-weight:700;z-index:10}
   .skip-link:focus{left:0.5rem;top:0.5rem}
   header{background:var(--brand);color:#fff;padding:1.75rem 1.25rem}
@@ -219,7 +292,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <header><div class="wrap">
   <h1>${escHtml(orgName)} — Accessible Document Pilot</h1>
   <p style="margin:0;color:#ffffff">${escHtml(tagline)}</p>
@@ -238,26 +311,28 @@ function buildOrganizationShowcasePortal(opts = {}) {
     <label for="docFilter"><strong>Filter documents:</strong></label>
     <input id="docFilter" type="search" placeholder="Search by title or category...">
     ${categories.length > 1 ? `<label for="catFilter"><strong>Category:</strong></label><select id="catFilter"><option value="">All categories</option>${categories.map((c) => `<option value="${escHtml(c.toLowerCase())}">${escHtml(c)}</option>`).join('')}</select>` : ''}
-    <label for="sortFilter"><strong>Sort:</strong></label>
+    <label for="sortFilter"><strong>Sort by:</strong></label>
     <select id="sortFilter">
-      <option value="default">Default order</option>
-      <option value="title">Title (A–Z)</option>
-      <option value="before_desc">Baseline fails (high → low)</option>
-      <option value="after_desc">Remaining fails (high → low)</option>
-      ${hasPagesData ? '<option value="pages_desc">Pages (high → low)</option>' : ''}
+      <option value="impact" selected>Featured / Highest Impact (Default)</option>
+      <option value="pages-desc">Length: Longest First (Pages &darr;)</option>
+      <option value="pages-asc">Length: Shortest First (Pages &uarr;)</option>
+      <option value="features-desc">Most Technical Features</option>
+      <option value="title">Title (A&ndash;Z)</option>
+      <option value="before_desc">Baseline fails (high &rarr; low)</option>
+      <option value="after_desc">Remaining fails (high &rarr; low)</option>
       <option value="review_first">Needs review first</option>
     </select>
     <button type="button" id="resetFilter" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer" hidden>Reset filters</button>
     <button type="button" id="exportCsvBtn" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer">Export CSV</button>
-    <span id="filterCount" role="status" aria-live="polite" style="font-size:0.86rem;color:#475569">Showing ${results.length} of ${results.length}</span>
+    <span id="filterCount" role="status" aria-live="polite" style="font-size:0.86rem;color:#475569">Showing ${indexResults.length} of ${indexResults.length}</span>
     <span id="audioStatus" class="sr-only" role="status" aria-live="polite"></span>
   </div>
-  <div class="table-wrap" role="region" tabindex="0" aria-label="Pilot documents and accessible formats">
+  <div class="table-wrap" data-scroll-label="Pilot documents and accessible formats">
   <table>
-    <caption>Accessible document pilot catalog (${results.length} documents)</caption>
+    <caption>Accessible document pilot catalog (${indexResults.length} documents)</caption>
     <thead><tr><th scope="col" aria-sort="none" data-sort-col="title"><button type="button" class="sort-th-btn" data-sort-target="title">Document <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col" aria-sort="none" data-sort-col="before_desc"><button type="button" class="sort-th-btn" data-sort-target="before_desc">Before <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col" aria-sort="none" data-sort-col="after_desc"><button type="button" class="sort-th-btn" data-sort-target="after_desc">After <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col">Formats</th></tr></thead>
     <tbody id="docRows">
-      ${results
+      ${indexResults
         .map(
           (r, rowIdx) => {
             const docLabel = escHtml(r.title || r.id);
@@ -269,13 +344,15 @@ function buildOrganizationShowcasePortal(opts = {}) {
             const afterPassNum = parseOptionalNonNeg(r.newPassedChecks);
             const hasAfterPass = afterPassNum !== null;
             const pagesNum = parseOptionalNonNeg(r.pages);
+            const impactScore = computeImpactScore(r);
+            const featureScore = computeFeatureScore(r);
             const needsReviewFlag = (!hasAfterFail || afterFailNum > 0 || r.needsReview === true) ? '1' : '0';
             const afterCls = !hasAfterFail ? 'unverified' : (afterFailNum > 0 ? 'fail' : 'pass');
             const afterText = !hasAfterFail
               ? (hasAfterPass ? `Unverified fails / ${afterPassNum.toLocaleString()} passed` : 'Validator result unavailable')
               : (hasAfterPass ? `${afterFailNum} failed / ${afterPassNum.toLocaleString()} passed` : `${afterFailNum} failed (passed count unrecorded)`);
             const slotId = `audio-slot-${rowIdx}`;
-            return `<tr data-q="${escHtml(`${r.title || r.id} ${r.category || ''}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}" data-title="${escHtml(String(r.title || r.id || '').toLowerCase())}" data-orig-fails="${hasOrigFail ? origFailNum : ''}" data-after-fails="${hasAfterFail ? afterFailNum : ''}" data-pages="${pagesNum !== null ? pagesNum : ''}" data-needs-review="${needsReviewFlag}">
+            return `<tr data-q="${escHtml(`${r.title || r.id} ${r.category || ''}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}" data-title="${escHtml(String(r.title || r.id || '').toLowerCase())}" data-orig-fails="${hasOrigFail ? origFailNum : ''}" data-after-fails="${hasAfterFail ? afterFailNum : ''}" data-after-passed="${hasAfterPass ? afterPassNum : ''}" data-pages="${pagesNum !== null ? pagesNum : ''}" data-impact="${impactScore}" data-features="${featureScore}" data-needs-review="${needsReviewFlag}">
         <th scope="row"><strong>${docLabel}</strong>${r.category ? `<br><span style="color:#475569;font-size:0.82rem">${escHtml(r.category)}</span>` : ''}</th>
         <td><span class="pill ${hasOrigFail ? 'fail' : 'unverified'}">${hasOrigFail ? `${origFailNum.toLocaleString()} fails` : 'Baseline unavailable'}</span></td>
         <td><span class="pill ${afterCls}">${afterText}</span></td>
@@ -348,30 +425,54 @@ function buildOrganizationShowcasePortal(opts = {}) {
     var n = Number(v);
     return isFinite(n) && n >= 0 ? n : -1;
   }
+  function normalizeSort(raw) {
+    var legacy = { 'default': 'impact', 'orig': 'impact', 'title-asc': 'title', 'pages_desc': 'pages-desc', 'pages_asc': 'pages-asc' };
+    var v = String(raw || 'impact');
+    if (legacy[v]) v = legacy[v];
+    if (sEl && sEl.options && Array.prototype.some.call(sEl.options, function (o) { return o.value === v; })) return v;
+    return 'impact';
+  }
   function syncUrl() {
     try {
       if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
       var p = new URLSearchParams(window.location.search);
       var q = (qEl ? qEl.value : '').trim();
       var c = cEl ? cEl.value : '';
-      var s = sEl ? sEl.value : 'default';
+      var s = normalizeSort(sEl ? sEl.value : 'impact');
       if (q) p.set('q', q); else p.delete('q');
       if (c) p.set('cat', c); else p.delete('cat');
-      if (s && s !== 'default') p.set('sort', s); else p.delete('sort');
+      if (s && s !== 'impact') p.set('sort', s); else p.delete('sort');
       var qs = p.toString();
       window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
     } catch (_) {}
   }
   function sortRows() {
     if (!tbody || !sEl) return;
-    var mode = sEl.value || 'default';
+    var mode = normalizeSort(sEl.value);
+    if (sEl.value !== mode) sEl.value = mode;
     var sorted = rows.slice().sort(function (a, b) {
       var cmp = 0;
-      if (mode === 'title') cmp = (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
-      else if (mode === 'before_desc') cmp = numAttrOrMissing(b, 'data-orig-fails') - numAttrOrMissing(a, 'data-orig-fails');
-      else if (mode === 'after_desc') cmp = numAttrOrMissing(b, 'data-after-fails') - numAttrOrMissing(a, 'data-after-fails');
-      else if (mode === 'pages_desc') cmp = numAttrOrMissing(b, 'data-pages') - numAttrOrMissing(a, 'data-pages');
-      else if (mode === 'review_first') cmp = Number(b.getAttribute('data-needs-review') || 0) - Number(a.getAttribute('data-needs-review') || 0);
+      if (mode === 'title') {
+        cmp = (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
+      } else if (mode === 'before_desc') {
+        cmp = numAttrOrMissing(b, 'data-orig-fails') - numAttrOrMissing(a, 'data-orig-fails');
+      } else if (mode === 'after_desc') {
+        cmp = numAttrOrMissing(b, 'data-after-fails') - numAttrOrMissing(a, 'data-after-fails');
+      } else if (mode === 'pages-desc') {
+        cmp = numAttrOrMissing(b, 'data-pages') - numAttrOrMissing(a, 'data-pages');
+      } else if (mode === 'pages-asc') {
+        var ap = numAttrOrMissing(a, 'data-pages');
+        var bp = numAttrOrMissing(b, 'data-pages');
+        cmp = (ap < 0 ? Number.MAX_SAFE_INTEGER : ap) - (bp < 0 ? Number.MAX_SAFE_INTEGER : bp);
+      } else if (mode === 'features-desc') {
+        cmp = (Number(b.getAttribute('data-features') || 0) - Number(a.getAttribute('data-features') || 0));
+      } else if (mode === 'review_first') {
+        cmp = Number(b.getAttribute('data-needs-review') || 0) - Number(a.getAttribute('data-needs-review') || 0);
+      } else {
+        cmp = Number(b.getAttribute('data-impact') || 0) - Number(a.getAttribute('data-impact') || 0);
+        if (cmp === 0) cmp = Number(b.getAttribute('data-features') || 0) - Number(a.getAttribute('data-features') || 0);
+        if (cmp === 0) cmp = numAttrOrMissing(b, 'data-after-passed') - numAttrOrMissing(a, 'data-after-passed');
+      }
       if (cmp !== 0) return cmp;
       return Number(a.getAttribute('data-orig-idx') || 0) - Number(b.getAttribute('data-orig-idx') || 0);
     });
@@ -383,8 +484,8 @@ function buildOrganizationShowcasePortal(opts = {}) {
     sortRows();
     var q = (qEl ? qEl.value : '').trim().toLowerCase();
     var c = cEl ? cEl.value : '';
-    var s = sEl ? sEl.value : 'default';
-    var sLabel = (sEl && sEl.options && sEl.selectedIndex >= 0) ? sEl.options[sEl.selectedIndex].text : 'Default order';
+    var s = normalizeSort(sEl ? sEl.value : 'impact');
+    var sLabel = (sEl && sEl.options && sEl.selectedIndex >= 0) ? sEl.options[sEl.selectedIndex].text : 'Featured / Highest Impact (Default)';
     var shown = 0;
     rows.forEach(function (tr) {
       var okQ = !q || (tr.dataset.q || '').includes(q);
@@ -393,10 +494,11 @@ function buildOrganizationShowcasePortal(opts = {}) {
       tr.hidden = !vis;
       if (vis) shown += 1;
     });
-    if (rEl) rEl.hidden = !(q || c || s !== 'default');
+    if (rEl) rEl.hidden = !(q || c || s !== 'impact');
     if (emptyRow) emptyRow.hidden = shown > 0;
-    if (stEl) stEl.textContent = 'Showing ' + shown + ' of ' + rows.length + (s !== 'default' ? ' (sorted by ' + sLabel + ')' : '');
+    if (stEl) stEl.textContent = 'Showing ' + shown + ' of ' + rows.length + (s !== 'impact' ? ' (sorted by ' + sLabel + ')' : '');
     if (!skipUrl) syncUrl();
+    if (typeof window.__alloSyncScrollRegions === 'function') window.__alloSyncScrollRegions();
   }
   try {
     if (window.URLSearchParams) {
@@ -404,7 +506,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
       var iq = initP.get('q'), ic = initP.get('cat'), is = initP.get('sort');
       if (iq && qEl) qEl.value = iq;
       if (ic && cEl && Array.prototype.some.call(cEl.options, function (o) { return o.value === ic; })) cEl.value = ic;
-      if (is && sEl && Array.prototype.some.call(sEl.options, function (o) { return o.value === is; })) sEl.value = is;
+      if (is && sEl) sEl.value = normalizeSort(is);
       if (iq || ic || is) apply(true);
     }
   } catch (_) {}
@@ -484,15 +586,15 @@ function buildOrganizationShowcasePortal(opts = {}) {
   sortThBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (!sEl) return;
-      var target = btn.getAttribute('data-sort-target') || 'default';
-      sEl.value = (sEl.value === target) ? 'default' : target;
+      var target = btn.getAttribute('data-sort-target') || 'impact';
+      sEl.value = (sEl.value === target) ? 'impact' : target;
       apply();
     });
   });
   function resetAll() {
     if (qEl) qEl.value = '';
     if (cEl) cEl.value = '';
-    if (sEl) sEl.value = 'default';
+    if (sEl) sEl.value = 'impact';
     apply();
     if (qEl) qEl.focus();
   }
@@ -554,6 +656,30 @@ function buildOrganizationShowcasePortal(opts = {}) {
   });
 })();
 </script>
+<script data-allo-scroll-tabindex="1">
+(function () {
+  function sync() {
+    var els = document.querySelectorAll('.table-wrap[data-scroll-label]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.scrollWidth > el.clientWidth) {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'group');
+        el.setAttribute('aria-label', el.getAttribute('data-scroll-label') || 'Scrollable table');
+      } else {
+        el.removeAttribute('tabindex');
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+      }
+    }
+  }
+  window.__alloSyncScrollRegions = sync;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
+  window.addEventListener('load', sync);
+  window.addEventListener('resize', sync);
+})();
+</script>
 </body>
 </html>`;
     indexPath = path.join(outputDir, 'index.html');
@@ -571,6 +697,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;color:#0f172a;background:#f8fafc}
   a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:${accentColor};color:#fff;padding:0.6rem 1rem;font-weight:700}
   .skip-link:focus{left:0.5rem;top:0.5rem}
   main{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:1.5rem}
@@ -586,7 +713,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <main id="main-content">
   <p><a href="${escHtml(backHref)}">&larr; Back to ${escHtml(orgName)} Pilot Hub</a></p>
   <h1>Request an Accessible Copy (28 CFR &sect; 35.160)</h1>
@@ -709,6 +836,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <title>Side-by-Side Viewer — ${escHtml(orgName)}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:1.5rem;background:#f8fafc;color:#0f172a;line-height:1.55}
+  nav.skip-nav{position:relative}
   .skip-link{position:absolute;left:-9999px;top:0;background:${accentColor};color:#fff;padding:0.6rem 1rem;font-weight:700;z-index:10}
   .skip-link:focus{left:0.5rem;top:0.5rem}
   a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
@@ -729,7 +857,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <main id="main-content">
   <p><a href="${escHtml(backHref)}">&larr; Back to ${escHtml(orgName)} Pilot Hub</a></p>
   <h1>Side-by-Side &amp; Full Screen-Reader Viewer — ${escHtml(orgName)}</h1>
@@ -887,6 +1015,63 @@ loadShowcaseSummary().then(function (d) {
   const comparePath = path.join(outputDir, 'BEFORE_AFTER_DEMO.html');
   fs.writeFileSync(comparePath, compareHtml, 'utf8');
 
+  const homeHref = writeIndexHtml ? 'index.html' : backHref;
+  const notFoundHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Page Not Found (404) — ${escHtml(orgName)}</title>
+<style>
+  :root{--brand:${accentColor};--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;--focus:#0b57d0;--focus-dark:#ffd166;}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.6}
+  a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  header a:focus-visible,.skip-link:focus{outline:3px solid var(--focus-dark);outline-offset:2px}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:0.6rem 1rem;font-weight:700;z-index:10;text-decoration:none}
+  .skip-link:focus{left:0.5rem;top:0.5rem}
+  header{background:var(--brand);color:#fff;padding:1.75rem 1.25rem}
+  header .wrap,main,footer .wrap{max-width:760px;margin:0 auto}
+  header h1{margin:0.2rem 0 0.35rem;font-size:1.75rem;line-height:1.2}
+  .kicker{margin:0;font-size:0.82rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#fde68a}
+  main{padding:1.5rem 1.25rem 2.5rem}
+  .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
+  .btn-row{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem}
+  .btn{display:inline-flex;align-items:center;min-height:40px;padding:0.5rem 1rem;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid var(--brand);background:var(--brand);color:#fff}
+  .btn.secondary{background:#fff;color:var(--brand)}
+  footer{border-top:1px solid var(--border);padding:1rem 1.25rem;color:var(--muted);font-size:0.86rem}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header>
+  <div class="wrap">
+    <p class="kicker">${escHtml(orgName)} &middot; AlloFlow Accessibility Pilot</p>
+    <h1>Page Not Found (404)</h1>
+  </div>
+</header>
+<main id="main-content">
+  <section class="card" aria-labelledby="not-found-h">
+    <h2 id="not-found-h" style="margin-top:0">This link is unavailable or has been retired</h2>
+    <p>The requested resource could not be found in the <strong>${escHtml(orgName)}</strong> accessibility showcase. It may have been renamed, moved, or removed from this package.</p>
+    <div class="btn-row">
+      <a class="btn" href="${escHtml(homeHref)}">Return to ${escHtml(orgName)} Accessibility Pilot</a>
+      <a class="btn secondary" href="REQUEST_ACCESSIBLE_COPY.html">Request an Accessible Copy</a>
+    </div>${contactEmail ? `\n    <p style="margin-top:1rem;font-size:0.9rem;color:#334155">Need assistance? Contact <a href="mailto:${escHtml(contactEmail)}">${escHtml(contactEmail)}</a>.</p>` : ''}
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Automated checks never certify legal WCAG, Section 508, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required before publication.</p>
+  </div>
+</footer>
+</body>
+</html>`;
+  const notFoundPath = path.join(outputDir, '404.html');
+  fs.writeFileSync(notFoundPath, notFoundHtml, 'utf8');
+
   let headersPath = null;
   let robotsPath = null;
   if (writeDeployHeaders) {
@@ -907,10 +1092,12 @@ loadShowcaseSummary().then(function (d) {
     }
   }
 
-  return { indexPath, comparePath, requestPath, summaryPath, headersPath, robotsPath, totalDocs: results.length, totalOrigFailed, totalPassed, totalFailed };
+  return { indexPath, comparePath, requestPath, notFoundPath, summaryPath, headersPath, robotsPath, totalDocs: results.length, totalOrigFailed, totalPassed, totalFailed };
 }
 
 module.exports = {
   sanitizePortalHref,
+  computeImpactScore,
+  computeFeatureScore,
   buildOrganizationShowcasePortal,
 };

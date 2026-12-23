@@ -122,9 +122,17 @@ let hostText = fs.readFileSync(hostPath, 'utf8');
 if (syncSet) {
   const { next, updated } = syncPins(hostText);
   if (next !== hostText) {
-    const tmp = hostPath + '.pins-' + process.pid + '.tmp';
-    fs.writeFileSync(tmp, next, 'utf8');
-    fs.renameSync(tmp, hostPath);
+    const tmp = `${hostPath}.pins-${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+    let renamed = false;
+    try {
+      fs.writeFileSync(tmp, next, { encoding: 'utf8', flag: 'wx' });
+      fs.renameSync(tmp, hostPath);
+      renamed = true;
+    } finally {
+      if (!renamed) {
+        try { fs.unlinkSync(tmp); } catch (_) {}
+      }
+    }
     hostText = next;
   }
   const verify = scanAndCheck(hostText);

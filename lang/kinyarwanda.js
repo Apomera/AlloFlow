@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Itegeko ry'Ubufasha bw'Urungano: niba hari umuntu uwo ari we wese mu gice udafite umutekano (ugirirwa nabi, wigirira nabi, cyangwa ukangishwa), buri nzira igomba kugeza ku kubwira umuntu mukuru wizewe, kandi nta maherezo na rimwe yemerewe kubigira ibanga. Porogaramu ntishobora kukugenzurira ibi, bityo turakwinginze ubigenzure ubwawe mbere yo kubika.",
         "check_adult": "Niba hari umuntu uwo ari we wese muri iki gice udafite umutekano, buri nzira igeza ku kubwira umuntu mukuru wizewe."
-      }
+      },
+      "a11y_offline_oars_coach": "Umutoza w'urungano muri OARS udakoresha interineti",
+      "a11y_placeholder_oars_draft": "Urugero: \"Birasa n'aho iki cyumweru cyakugoye cyane. Ni iki cyakubereye kitoroshye kurusha ibindi?\"",
+      "a11y_rapport_bench": "Umwanya w'imyitozo yo gutega amatwi no kubaka umubano muri OARS",
+      "a11y_choose_rapport_scenario": "Hitamo urugero rw'ubwumvikane",
+      "a11y_forecast_rapport": "Teganya igisubizo cyubaka ubwumvikane bukomeye cyane",
+      "a11y_warmth_pacing_level": "Urwego rw'ubwuzu bwo gutega amatwi n'umuvuduko",
+      "a11y_handoff_bench": "Umwanya w'ibyemezo: Ibanga ritekanye cyangwa guhererekanya n'umuntu mukuru wizewe",
+      "a11y_choose_boundary_scenario": "Hitamo urugero rw'imbibi",
+      "a11y_chat_response": "Igisubizo cyawe ukoresheje ubumenyi bwa OARS",
+      "a11y_placeholder_chat_oars": "Wavuga iki? Koresha ubumenyi bwawe bwa OARS...",
+      "a11y_voice_input": "Ijwi ryinjira",
+      "a11y_send_oars_response": "Ohereza igisubizo cya OARS",
+      "aria_forecast_boundary": "Teganya icyemezo cy'imbibi",
+      "aria_warm_bridge_step": "Urwego rw'intambwe yo guhererekanya mu bwuzu",
+      "aria_choose_response": "Hitamo igisubizo cyawe",
+      "aria_response_choice": "Igisubizo {letter}: {text}",
+      "aria_exercise_progress": "Umwitozo wa {n} kuri {total}. {score} kuri {attempts} bikozwe neza.",
+      "aria_choose_open_question": "Hitamo ikibazo gifunguye",
+      "aria_choose_reflection": "Hitamo igisubizo kigarura ibyumviswe",
+      "aria_oars_feedback": "Ibitekerezo ku kiganiro cya OARS"
     },
     "teacherScenes": {
       "station_hint": "Kugira ngo uhe abanyeshuri ibice wiyandikiye bikora nta AI, tangiza Iposita ya SEL irimo iki gikoresho, hanyuma uyifungurire hano.",
@@ -2800,7 +2820,8 @@
         "inhale": "Kwinjiza umwuka",
         "movement": "Kunyeganyega",
         "sensory": "Ibyiyumviro"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Soma mu ijwi riranguruye kandi ukoporore incamake y'ubufasha"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — ohereza SMS HOME kuri 741741",
@@ -31826,7 +31847,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Sesengura",
+      "operation": "Igikorwa",
+      "difficulty": "ingorane",
+      "volume": "ingano",
+      "surface_area": "Surface ubuso",
+      "enter_volume": "Injiza ingano...",
+      "back_to_tools": "Subira ku bikoresho"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31871,7 +31899,6 @@
       "rocks_minerals": "Amabuye n'Amabuye y'Agaciro",
       "interactive_rock_cycle_mineral_properties": "Uruziga rw'amabuye rukorana n'umukoresha, imiterere y'amabuye y'agaciro & ubumenyi bw'isi",
       "water_cycle": "Uruziga rw'amazi",
-      "rock_cycle": "Uruziga rw'amabuye",
       "decomposer": "Iborabora",
       "break_materials_into_elements": "Break ibikoresho mu elements",
       "human_anatomy": "Imiterere y'Umubiri w'Umuntu",

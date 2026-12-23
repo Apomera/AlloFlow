@@ -2985,8 +2985,8 @@
               var blob = new Blob([text], { type: mime || 'text/plain' });
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a'); a.href = url; a.download = filename;
-              document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              setTimeout(function () { try { URL.revokeObjectURL(url); } catch (eR) { } }, 1000);
+              var okD = false;
+              try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (eR) { } }, okD ? 1000 : 0); }
             } catch (eD) { upd('exportMsg', 'Export failed: ' + (eD && eD.message)); }
           };
           var exportHtml = async function () {

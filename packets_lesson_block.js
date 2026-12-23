@@ -167,7 +167,13 @@
     return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 220);
   }
 
+  function _studioHelpers() {
+    return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) || null;
+  }
+
   function escHtml(v) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.escHtml === 'function') return sh.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -184,6 +190,8 @@
   }
 
   function safeParseJson(raw) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback: null });
     try {
       return JSON.parse(String(raw || ''), function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
@@ -973,7 +981,11 @@
   }
 
   function downloadBlob(doc, win, fileName, text, mime) {
+    var sh = _studioHelpers();
     var blobParts = Array.isArray(text) ? text : [text];
+    if (sh && typeof sh.downloadBlob === 'function' && win && typeof win.Blob === 'function') {
+      return sh.downloadBlob(doc, win, fileName, new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' }), mime || 'text/plain;charset=utf-8');
+    }
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
       ? win.URL.createObjectURL(new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' })) : '';
     if (!url) return false;
@@ -982,8 +994,7 @@
     a.download = fileName;
     a.hidden = true;
     doc.body.appendChild(a);
-    a.click();
-    a.remove();
+    try { a.click(); } finally { a.remove(); }
     setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
     return true;
   }
@@ -994,6 +1005,8 @@
   }
 
   function safeLocalStorage(win) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.safeLocalStorage === 'function') return sh.safeLocalStorage(win);
     try { return win && win.localStorage ? win.localStorage : null; } catch (_) { return null; }
   }
 
@@ -1026,6 +1039,10 @@
   }
 
   function copyTextOffline(doc, win, text, onOk, onFail) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.copyTextSafe === 'function') {
+      return sh.copyTextSafe(text, doc, win, { onOk: onOk, onFail: onFail });
+    }
     var payload = String(text == null ? '' : text);
     var fallback = function () {
       if (copyTextViaTextarea(doc, payload)) {

@@ -28,10 +28,10 @@ describe('HOWL visual and control accessibility', () => {
 
   it('names dynamic text, range, and date controls and exposes range value text', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Micro-action text'");
+    expect(text).toContain(`'aria-label': __alloT('sel.howl.a11y_micro_action_text', "Micro-action text")`);
     expect(text).toContain("'aria-valuetext': cgMyScore + ' out of 10'");
-    expect(text).toContain("'aria-label': 'Maximum opener duration'");
+    expect(text).toContain(`'aria-label': __alloT('sel.howl.a11y_maximum_opener_duration', "Maximum opener duration")`);
     expect(text).toContain("'aria-valuetext': orDur === 0 ? 'Any duration' : orDur + ' minutes'");
-    expect(text).toContain("'aria-label': 'Quarter start date'");
+    expect(text).toContain(`'aria-label': __alloT('sel.howl.a11y_quarter_start_date', "Quarter start date")`);
   });
 });

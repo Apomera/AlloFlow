@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -121,7 +122,7 @@ describe('W3-C2: createTaggedPdf _buildOutlineStructElems PDF/UA-1 list, leaf & 
     const fn = new Function(
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
       'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', 'HEADING_LEVEL', '_alloFigureCrop', 'meta',
-      DP_SRC.slice(DP_SRC.indexOf('var _alloOrderedLabel = function'), DP_SRC.indexOf('\n};\n', DP_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      sliceBetween(DP_SRC, 'var _alloOrderedLabel = function', '\n};\n', { file: 'doc_pipeline_source.jsx' }) + '\n};\n' // list-label helper (2026-12-09)
       + outlineCode + '\n    };\n; return _buildOutlineStructElems;'
     )(htmlDoc, [], TAG_TO_PDF_ROLE, mkName, mkStr, mkHex, mkNum, context, structRootRef, unifiable, [], () => {},
       { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 }, () => null, {} /* meta: default PDF/UA-1 export */);

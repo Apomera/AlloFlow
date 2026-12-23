@@ -89,6 +89,8 @@ jobs:
       # which parses workflow YAML with dev-tools/security/node_modules/yaml.
       - name: Install the security tool dependencies (YAML parser)
         run: npm ci --prefix dev-tools/security --ignore-scripts --no-audit --no-fund
+      - name: Install React 18 for Story Trail React bridge test
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app
       - name: Verify Packets HTML/CSP/links/menu consistency gate
         run: node dev-tools/check_packets_consistency.cjs --check
       - name: Verify take-home player adapters and loader parity

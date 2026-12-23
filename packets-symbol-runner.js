@@ -648,9 +648,12 @@
           var a = doc.createElement('a');
           a.href = url;
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          doc.body.removeChild(a);
+          try {
+            doc.body.appendChild(a);
+            a.click();
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+          }
         }
         var h = root.AlloPacketHandoff || handoff;
         var targetHash = linkInfo.href === 'packets-results.html'
@@ -1518,10 +1521,15 @@
     var a = doc.createElement('a');
     a.href = url;
     a.download = filename;
-    doc.body.appendChild(a);
-    a.click();
-    doc.body.removeChild(a);
-    setTimeout(function () { root.URL.revokeObjectURL(url); }, 15000);
+    var okDl = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okDl = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 15000 : 0);
+    }
   }
 
   function slug(textVal, fallback) {
@@ -2939,9 +2947,12 @@
     var a = doc.createElement('a');
     a.href = 'packets-present-export.html#words=' + encodeURIComponent(words.join(','));
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    doc.body.removeChild(a);
+    try {
+      doc.body.appendChild(a);
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }
     return true;
   }
 

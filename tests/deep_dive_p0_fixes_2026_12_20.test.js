@@ -206,7 +206,10 @@ describe('Deep-dive P0 fixes (2026-12-20)', () => {
         expect(page).toContain('@media print');
       }
       expect(indexHtml).toContain('<caption>');
-      expect(indexHtml).toContain('role="region" tabindex="0"');
+      expect(indexHtml).toContain('<nav class="skip-nav" aria-label="Skip link">');
+      expect(indexHtml).toContain('data-scroll-label="Pilot documents and accessible formats"');
+      expect(indexHtml).toContain('data-allo-scroll-tabindex="1"');
+      expect(indexHtml).not.toContain('class="table-wrap" role="region" tabindex="0"');
       expect(indexHtml).toContain('<th scope="row"><strong>Passed Doc</strong>');
       expect(indexHtml).toContain('class="pill unverified">Validator result unavailable</span>');
       expect(indexHtml).toContain('class="pill fail">3 failed / 97 passed</span>');

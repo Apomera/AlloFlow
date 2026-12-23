@@ -132,6 +132,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
     color: 'pink',
     category: 'relationship-skills',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _hreT = (ctx && ctx.theme) || {};
       var _hreHC = !!_hreT.isContrast, _hreL = !_hreHC && !_hreT.isDark;
@@ -220,7 +221,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { role: 'tablist', 'aria-label': 'Healthy Relationships sections',
+        return h('div', { role: 'tablist', 'aria-label': __alloT('sel.healthyrelationships.a11y_healthy_relationships_sections', "Healthy Relationships sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -332,7 +333,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
         var concernCount = Object.keys(check).filter(function(k) { return check[k] === 'unhealthy' || check[k] === 'abusive'; }).length;
         return h('section', {
           role: 'region',
-          'aria-label': 'Healthy relationships launch panel',
+          'aria-label': __alloT('sel.healthyrelationships.a11y_healthy_relationships_launch_panel', "Healthy relationships launch panel"),
           style: {
             marginBottom: 14,
             padding: 16,
@@ -483,7 +484,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
           h('div', { style: { padding: 14, borderRadius: 10, background: _hreBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #0ea5e9', marginBottom: 12 } },
             h('label', { htmlFor: 'hr-context', style: { display: 'block', fontSize: 11, color: _hreFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Which relationship am I checking? (optional, private)'),
             h('input', { id: 'hr-context', type: 'text', value: d.checkContext || '',
-              placeholder: 'e.g. me and Sam (friend), me and my partner, me and my mom',
+              placeholder: __alloT('sel.healthyrelationships.a11y_e_g_me_and_sam_friend_me_and_my_partner_me_and_my_mom', "e.g. me and Sam (friend), me and my partner, me and my mom"),
               onChange: function(e) { setHR({ checkContext: e.target.value }); },
               onBlur: function(e) { scanRelationshipText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: 8, borderRadius: 6, border: inputEdge, background: _hreBg('#1e293b'), color: _hreFg('#e2e8f0'), fontSize: 13 } })
@@ -536,7 +537,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
           h('div', { style: { padding: 14, borderRadius: 10, background: _hreBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #a855f7', marginTop: 12 } },
             h('label', { htmlFor: 'hr-notes', style: { display: 'block', fontSize: 11, color: _hreFg('#d8b4fe'), fontWeight: 700, marginBottom: 4 } }, 'Private notes (optional — stays on this device)'),
             h('textarea', { id: 'hr-notes', value: d.notes || '',
-              placeholder: 'What patterns stood out? Questions you want to bring to a trusted adult or counselor...',
+              placeholder: __alloT('sel.healthyrelationships.a11y_what_patterns_stood_out_questions_you_want_to_bring_to_a', "What patterns stood out? Questions you want to bring to a trusted adult or counselor..."),
               onChange: function(e) { setHR({ notes: e.target.value }); },
               onBlur: function(e) { scanRelationshipText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 72, padding: 8, borderRadius: 6, border: inputEdge, background: _hreBg('#1e293b'), color: _hreFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' } })
@@ -906,7 +907,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
       else if (view === 'print') body = renderPrintView();
       else body = renderHome();
 
-      return h('div', { className: 'selh-relationships', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Healthy Relationships' },
+      return h('div', { className: 'selh-relationships', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.healthyrelationships.a11y_healthy_relationships', "Healthy Relationships") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

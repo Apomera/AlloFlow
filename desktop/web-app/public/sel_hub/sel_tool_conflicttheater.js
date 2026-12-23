@@ -1777,6 +1777,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     },
 
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _cftT = (ctx && ctx.theme) || {};
       var _cftHC = !!_cftT.isContrast, _cftL = !_cftHC && !_cftT.isDark;
@@ -2511,7 +2512,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         return h('section', { 'data-ct-fallback-player': 'true', 'aria-label': story.title, style: Object.assign({}, _cftCard, { padding: 18 }) },
           h('h3', { style: { margin: '0 0 10px', fontSize: 16, fontWeight: 800, color: _cftFg('#f1f5f9') } }, cur.ending ? 'The end' : 'Step ' + path.length),
           h('div', { style: { whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6, color: _cftFg('#e2e8f0') } }, cur.text),
-          !cur.ending && h('div', { role: 'group', 'aria-label': 'Choices', style: { display: 'grid', gap: 8, marginTop: 14 } },
+          !cur.ending && h('div', { role: 'group', 'aria-label': __alloT('sel.conflicttheater.a11y_choices', "Choices"), style: { display: 'grid', gap: 8, marginTop: 14 } },
             (Array.isArray(cur.choices) ? cur.choices : []).map(function(c, i) {
               return h('button', { type: 'button', key: i, 'data-ct-choice': c.to, onClick: function() { go(c.to); }, style: Object.assign({}, _cftBtn, { textAlign: 'left', fontWeight: 600 }) }, c.label);
             })
@@ -2541,7 +2542,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       function renderOfflineCoach(modeKey) {
         var draftId = 'cft-coach-draft-' + modeKey;
         var showSingleCrisisBanner = !_cftCrisis && coachCrisisActive;
-        return h('section', { 'data-ct-offline-coach': modeKey, 'aria-label': 'Offline restorative mediation coach', style: Object.assign({}, _cftCard, { borderColor: _cftBd('#0891b2') }) },
+        return h('section', { 'data-ct-offline-coach': modeKey, 'aria-label': __alloT('sel.conflicttheater.a11y_offline_restorative_mediation_coach', "Offline restorative mediation coach"), style: Object.assign({}, _cftCard, { borderColor: _cftBd('#0891b2') }) },
           h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: _cftFg('#f1f5f9') } }, '🧭 Offline Restorative Mediation Coach'),
           h('p', { style: { margin: '0 0 8px', fontSize: 12, color: _cftFg('#cbd5e1'), lineHeight: 1.5 } }, 'Works 100% offline with zero AI calls. Practice phrasing for low-stakes everyday peer disagreements only — never self-mediate coercion, bullying, threats, or abuse (loop in a trusted adult).'),
           showSingleCrisisBanner ? h('div', {
@@ -2558,7 +2559,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             value: coachDraft,
             rows: 3,
             maxLength: 1000,
-            placeholder: 'Example: When the slides changed before we talked, I felt stressed because I care about our project. Can we review them together?',
+            placeholder: __alloT('sel.conflicttheater.a11y_example_when_the_slides_changed_before_we_talked_i_felt', "Example: When the slides changed before we talked, I felt stressed because I care about our project. Can we review them together?"),
             onChange: function(e) {
               setCoachDraft(e.target.value);
               if (!e.target.value.trim()) setCoachResult(null);
@@ -2608,10 +2609,10 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         var needsAW = Math.round((sim.needsMetA / 100) * 200);
         var needsBW = Math.round((sim.needsMetB / 100) * 200);
         var defW = Math.round((sim.defensivenessRisk / 100) * 200);
-        return h('section', { 'data-ct-bench': 'restorative-builder', 'aria-label': 'Restorative I-Statement and Repair-Move Builder', style: _cftCard },
+        return h('section', { 'data-ct-bench': 'restorative-builder', 'aria-label': __alloT('sel.conflicttheater.a11y_restorative_i_statement_and_repair_move_builder', "Restorative I-Statement and Repair-Move Builder"), style: _cftCard },
           h('h3', { style: { margin: '0 0 4px', fontSize: 16, fontWeight: 800, color: _cftFg('#f1f5f9') } }, '🔧 Restorative I-Statement & Repair-Move Builder'),
           h('p', { style: { margin: '0 0 10px', fontSize: 12, color: _cftFg('#cbd5e1'), lineHeight: 1.5 } }, 'Forecast before you reveal: compare accusatory "You always..." phrasing against a 4-part restorative request (observation, feeling, need, concrete repair). Safety boundary: low-stakes peer disagreements only — never self-mediate coercion, threats, or abuse.'),
-          h('div', { role: 'group', 'aria-label': 'Practice conflict cases', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.conflicttheater.a11y_practice_conflict_cases', "Practice conflict cases"), style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
             RESTORATIVE_CASES.map(function(c, idx) {
               var sel = idx === rbCaseIdx;
               return h('button', {
@@ -2624,7 +2625,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             })
           ),
           h('p', { style: { margin: '0 0 10px', padding: 10, borderRadius: 8, background: _cftBg('#0f172a'), border: '1px solid ' + _cftBd('#334155'), fontSize: 12.5, color: _cftFg('#e2e8f0'), lineHeight: 1.5 } }, curCase.situation),
-          h('div', { role: 'group', 'aria-label': 'Forecast which response best protects harmony and needs', style: { display: 'grid', gap: 8, marginBottom: 12 } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.conflicttheater.a11y_forecast_which_response_best_protects_harmony_and_needs', "Forecast which response best protects harmony and needs"), style: { display: 'grid', gap: 8, marginBottom: 12 } },
             curCase.choices.map(function(ch) {
               var picked = rbChoice === ch.id;
               return h('button', {
@@ -2731,10 +2732,10 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         var sep = Math.round(92 - (res.overlapPct * 0.56));
         var cxA = 160 - Math.round(sep / 2);
         var cxB = 160 + Math.round(sep / 2);
-        return h('section', { 'data-ct-bench': 'perspective-comparator', 'aria-label': 'Perspective-Map and Escalation-Trap Comparator', style: _cftCard },
+        return h('section', { 'data-ct-bench': 'perspective-comparator', 'aria-label': __alloT('sel.conflicttheater.a11y_perspective_map_and_escalation_trap_comparator', "Perspective-Map and Escalation-Trap Comparator"), style: _cftCard },
           h('h3', { style: { margin: '0 0 4px', fontSize: 16, fontWeight: 800, color: _cftFg('#f1f5f9') } }, '🔎 Perspective-Map & Escalation-Trap Comparator'),
           h('p', { style: { margin: '0 0 10px', fontSize: 12, color: _cftFg('#cbd5e1'), lineHeight: 1.5 } }, 'Compare common escalation traps (mind-reading, scorekeeping, public call-outs) against curiosity and cool-down pauses across both people\'s underlying needs.'),
-          h('div', { role: 'group', 'aria-label': 'Perspective conflict cases', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.conflicttheater.a11y_perspective_conflict_cases', "Perspective conflict cases"), style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
             PERSPECTIVE_CASES.map(function(c, idx) {
               var sel = idx === pmCaseIdx;
               return h('button', {
@@ -2756,7 +2757,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
               h('div', { style: { fontSize: 11.5, color: _cftFg('#cbd5e1') } }, 'Needs: ' + curCase.personB.needs.join(', '))
             )
           ),
-          h('div', { role: 'group', 'aria-label': 'Forecast which move reveals shared needs', style: { display: 'grid', gap: 8, marginBottom: 10 } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.conflicttheater.a11y_forecast_which_move_reveals_shared_needs', "Forecast which move reveals shared needs"), style: { display: 'grid', gap: 8, marginBottom: 10 } },
             curCase.moves.map(function(mv) {
               var picked = pmChoice === mv.id;
               return h('button', {
@@ -2853,7 +2854,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           tsPlaying ? (tsPlaying.intro ? h('p', { 'data-ct-teacher-intro': 'true', style: Object.assign({}, _cftCard, { fontSize: 13, color: _cftFg('#e2e8f0'), lineHeight: 1.6, whiteSpace: 'pre-wrap' }) }, tsPlaying.intro) : null)
             : h('div', { role: 'img', 'aria-label': scene.label + ' scene', style: { marginBottom: 12 } }, scene.svg(h)),
           h('p', { style: { fontSize: 12, color: _cftFg('#94a3b8'), margin: '0 0 10px', lineHeight: 1.5, textAlign: 'center' } }, 'Choose what you say. Each choice shows how they react. There is more than one ending; replay to find the others.'),
-          h('section', { 'data-ct-script-player': tsPlaying ? scriptKey : scenario.id, 'aria-label': 'Scripted conflict scene player', onClick: onScriptClick }, playerEl),
+          h('section', { 'data-ct-script-player': tsPlaying ? scriptKey : scenario.id, 'aria-label': __alloT('sel.conflicttheater.a11y_scripted_conflict_scene_player', "Scripted conflict scene player"), onClick: onScriptClick }, playerEl),
           h('p', { style: { fontSize: 11, color: _cftFg('#94a3b8'), textAlign: 'center', margin: '10px 0' } }, 'Endings found: ' + foundCount + ' of ' + endCount),
           d.scriptEnding ? renderReflectBox({
             id: 'script', title: '✍️ Reflect', draftKey: 'scriptReflectDraft', value: d.scriptReflectDraft, saved: !!d.scriptReflectSaved,
@@ -2952,7 +2953,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           // ── Early-preview banner (Tier 1 #7: beta-gate ConflictTheater) ──
           h('div', {
             role: 'note',
-            'aria-label': 'Early preview notice',
+            'aria-label': __alloT('sel.conflicttheater.a11y_early_preview_notice', "Early preview notice"),
             style: { padding: 12, borderRadius: 10, background: _cftHC ? '#000000' : (_cftL ? '#fffbeb' : 'rgba(245,158,11,0.12)'), borderLeft: '3px solid ' + _cftBd('#f59e0b'), marginBottom: 14, fontSize: 12.5, color: _cftFg('#fef3c7'), lineHeight: 1.6 }
           },
             h('strong', null, '🚧 Early preview. '),
@@ -2971,7 +2972,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           renderTeacherSceneList(),
           renderTeacherAuthorCard(),
           // Scenario grid
-          h('div', { role: 'list', 'aria-label': 'Available scenarios', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10, marginBottom: 14 } },
+          h('div', { role: 'list', 'aria-label': __alloT('sel.conflicttheater.a11y_available_scenarios', "Available scenarios"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10, marginBottom: 14 } },
             scenarioList.map(function(sc) {
               var sceneObj = SCENES[sc.sceneId] || SCENES.cafeteria;
               var charsInScenario = sc.characterIds.map(function(cid) { return CAST[cid]; }).filter(Boolean);
@@ -3013,7 +3014,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           // ── Conflict Replay launch card (camera wave; hidden when AI/vision is off) ──
           _cftVisionAiOn ? h('button', {
             type: 'button',
-            'aria-label': 'Open Conflict Replay: act a scene, record it, and watch the tagged replay',
+            'aria-label': __alloT('sel.conflicttheater.a11y_open_conflict_replay_act_a_scene_record_it_and_watch_the', "Open Conflict Replay: act a scene, record it, and watch the tagged replay"),
             onClick: function() { upd('mode', 'replay'); announceSR('Conflict Replay opened.'); },
             style: { width: '100%', textAlign: 'left', marginTop: 14, padding: 12, borderRadius: 12, border: '1px dashed #f59e0b', background: _cftBg('#1e293b'), color: _cftFg('#e2e8f0'), cursor: 'pointer' }
           },
@@ -3046,7 +3047,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           h('div', { style: { textAlign: 'center', marginBottom: 16 } },
             h('button', {
               type: 'button',
-              'aria-label': 'Back to scenario list',
+              'aria-label': __alloT('sel.conflicttheater.a11y_back_to_scenario_list', "Back to scenario list"),
               onClick: function() { upd({ mode: 'select' }); },
               style: { minHeight: 44, padding: '10px 14px', background: 'transparent', color: _cftFg('#94a3b8'), border: '1px solid ' + _cftBd('#334155'), borderRadius: 8, fontSize: 12, cursor: 'pointer', marginBottom: 12 }
             }, '← All scenarios'),
@@ -3097,7 +3098,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           h('div', { style: { textAlign: 'center', display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' } },
             h('button', {
               type: 'button',
-              'aria-label': 'Start scenario',
+              'aria-label': __alloT('sel.conflicttheater.a11y_start_scenario', "Start scenario"),
               autoFocus: true,
               // Without AI, Start plays the scripted version of the same scenario.
               onClick: function() { if (!_cftAiOn) { startScript(scenario.id); return; } upd({ mode: 'scene' }); announceSR('Scene started. ' + charsInPlay.map(function(c){ return c.name; }).join(' and ') + ' appear.'); },
@@ -3136,7 +3137,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           // Harmony final
           h('div', { style: { padding: 14, background: _cftBg('#1e293b'), border: '1px solid ' + _cftBd('#334155'), borderRadius: 12, marginBottom: 16 } },
             h('div', { style: { fontSize: 11, color: _cftFg('#94a3b8'), fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Final harmony'),
-            h('div', { className: 'ct-meter-track', role: 'progressbar', 'aria-label': 'Final harmony', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(harmony), 'aria-valuetext': Math.round(harmony) + ' out of 100' },
+            h('div', { className: 'ct-meter-track', role: 'progressbar', 'aria-label': __alloT('sel.conflicttheater.a11y_final_harmony', "Final harmony"), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(harmony), 'aria-valuetext': Math.round(harmony) + ' out of 100' },
               h('div', { className: 'ct-meter-fill', style: { width: Math.round(harmony) + '%', background: harmony >= 75 ? _cftFg('#22c55e') : harmony >= 40 ? _cftFg('#eab308') : _cftFg('#ef4444') } })
             ),
             h('div', { style: { fontSize: 11, color: _cftFg('#94a3b8'), marginTop: 6 } }, Math.round(harmony) + ' / 100')
@@ -3189,7 +3190,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } },
             h('button', {
               type: 'button',
-              'aria-label': 'Try again with different choices',
+              'aria-label': __alloT('sel.conflicttheater.a11y_try_again_with_different_choices', "Try again with different choices"),
               onClick: resetScenario,
               style: { minHeight: 44, padding: '10px 20px', background: _cftHC ? _cftBg('#14b8a6') : '#0f766e', color: _cftFg('#fff'), border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer' }
             }, '↺ Try again'),
@@ -3205,7 +3206,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             })(),
             h('button', {
               type: 'button',
-              'aria-label': 'Print transcript',
+              'aria-label': __alloT('sel.conflicttheater.a11y_print_transcript', "Print transcript"),
               onClick: function() {
                 if (!window.SelHub || !window.SelHub.printDoc) return;
                 var transcriptItems = dialogue.map(function(m) {
@@ -3227,7 +3228,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             }, '🖨 Print transcript'),
             h('button', {
               type: 'button',
-              'aria-label': 'Back to opt-in',
+              'aria-label': __alloT('sel.conflicttheater.a11y_back_to_opt_in', "Back to opt-in"),
               onClick: function() { upd({ mode: 'select' }); },
               style: { minHeight: 44, padding: '10px 20px', background: 'transparent', color: _cftFg('#94a3b8'), border: '1px solid ' + _cftBd('#475569'), borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: 'pointer' }
             }, '← Exit')
@@ -3295,7 +3296,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             ),
             h('button', {
               type: 'button',
-              'aria-label': 'Back to outcome',
+              'aria-label': __alloT('sel.conflicttheater.a11y_back_to_outcome', "Back to outcome"),
               onClick: function() { upd('mode', 'ending'); },
               style: { minHeight: 44, padding: '10px 14px', background: 'transparent', color: _cftFg('#94a3b8'), border: '1px solid ' + _cftBd('#334155'), borderRadius: 8, fontSize: 12, cursor: 'pointer' }
             }, '← Back to outcome')
@@ -3398,7 +3399,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       );
 
       // Dialogue history
-      var dialogueView = h('div', { role: 'log', 'aria-label': 'Conflict conversation', 'aria-live': 'polite', 'aria-busy': loading ? 'true' : 'false', style: { display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12, maxHeight: 240, overflowY: 'auto', padding: 8 } },
+      var dialogueView = h('div', { role: 'log', 'aria-label': __alloT('sel.conflicttheater.a11y_conflict_conversation', "Conflict conversation"), 'aria-live': 'polite', 'aria-busy': loading ? 'true' : 'false', style: { display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12, maxHeight: 240, overflowY: 'auto', padding: 8 } },
         dialogue.length === 0
           ? h('div', { style: { fontSize: 12, color: _cftFg('#64748b'), fontStyle: 'italic', textAlign: 'center', padding: 20 } }, 'Open the conversation. What would you say?')
           : dialogue.map(function(m, i) {
@@ -3410,11 +3411,11 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                 h('div', { className: bubbleClass }, m.text)
               );
             }),
-        loading && h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Characters are responding' }, 'Characters are responding...')
+        loading && h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.conflicttheater.a11y_characters_are_responding', "Characters are responding") }, 'Characters are responding...')
       );
 
       // Coach hint card (dismissible)
-      var coachHintCard = (coachHint && !coachHintDismissed) ? h('div', { role: 'note', 'aria-label': 'Coach hint', style: { padding: '10px 14px', marginBottom: 8, background: _cftBg('#0c4a6e'), border: '1px solid ' + _cftBd('#0369a1'), borderRadius: 10, display: 'flex', alignItems: 'flex-start', gap: 10 } },
+      var coachHintCard = (coachHint && !coachHintDismissed) ? h('div', { role: 'note', 'aria-label': __alloT('sel.conflicttheater.a11y_coach_hint', "Coach hint"), style: { padding: '10px 14px', marginBottom: 8, background: _cftBg('#0c4a6e'), border: '1px solid ' + _cftBd('#0369a1'), borderRadius: 10, display: 'flex', alignItems: 'flex-start', gap: 10 } },
         h('span', { 'aria-hidden': 'true', style: { fontSize: 18, lineHeight: 1, flexShrink: 0 } }, '💡'),
         h('div', { style: { flex: 1 } },
           h('div', { style: { fontSize: 10, color: _cftFg('#7dd3fc'), fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 } }, 'Coach has a thought'),
@@ -3422,7 +3423,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         ),
         h('button', {
           type: 'button',
-          'aria-label': 'Dismiss coach hint',
+          'aria-label': __alloT('sel.conflicttheater.a11y_dismiss_coach_hint', "Dismiss coach hint"),
           onClick: function() { upd('coachHintDismissed', true); },
           style: { minHeight: 44, padding: '8px 12px', background: 'transparent', color: _cftFg('#7dd3fc'), border: '1px solid ' + _cftBd('#0369a1'), borderRadius: 8, fontSize: 12, cursor: 'pointer', flexShrink: 0 }
         }, 'Got it')
@@ -3431,7 +3432,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       // Addressing toggle (radiogroup + separate Voice checkbox outside radiogroup)
       var addrOpts = characters.concat([{ id: 'both', name: 'Mediate (both)' }]);
       var addrToggle = h('div', { style: { display: 'flex', gap: 6, marginBottom: 8, alignItems: 'center', flexWrap: 'wrap' } },
-        h('div', { role: 'radiogroup', 'aria-label': 'Address', style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+        h('div', { role: 'radiogroup', 'aria-label': __alloT('sel.conflicttheater.a11y_address', "Address"), style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
           addrOpts.map(function(opt, optIdx) {
             var on = addressing === opt.id;
             return h('button', { type: 'button', key: opt.id,
@@ -3459,14 +3460,14 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           })
         ),
         h('label', { style: { marginLeft: 'auto', minHeight: 44, padding: '0 6px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: _cftFg('#94a3b8'), cursor: 'pointer' } },
-          h('input', { type: 'checkbox', checked: ttsEnabled, onChange: function(e) { upd('ttsEnabled', e.target.checked); }, 'aria-label': 'Enable voice' }),
+          h('input', { type: 'checkbox', checked: ttsEnabled, onChange: function(e) { upd('ttsEnabled', e.target.checked); }, 'aria-label': __alloT('sel.conflicttheater.a11y_enable_voice', "Enable voice") }),
           'Voice'
         )
       );
 
       // Input + send
       var inputRow = h('div', { style: { display: 'flex', gap: 8 } },
-        h('textarea', { 'aria-label': 'Your message',
+        h('textarea', { 'aria-label': __alloT('sel.conflicttheater.a11y_your_message', "Your message"),
           value: studentInput,
           onChange: function(e) { upd('studentInput', e.target.value); },
           onBlur: function(e) { var v = String((e && e.target && e.target.value) || '').trim(); if (v) _cftLocalSafety(v); },
@@ -3488,7 +3489,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       var exitBtn = h('div', { style: { textAlign: 'center', marginTop: 10 } },
         h('button', {
           type: 'button',
-          'aria-label': 'Exit scene',
+          'aria-label': __alloT('sel.conflicttheater.a11y_exit_scene', "Exit scene"),
           onClick: function() { upd({ mode: 'opt-in' }); },
           style: { minHeight: 44, padding: '10px 16px', background: 'transparent', color: _cftFg('#64748b'), border: '1px solid ' + _cftBd('#334155'), borderRadius: 8, fontSize: 12, cursor: 'pointer' }
         }, '← Exit')

@@ -2327,12 +2327,17 @@ window.SelHub = window.SelHub || {
                   var a = document.createElement('a');
                   a.href = url;
                   a.download = 'CONFIDENTIAL-peersupport-' + safeId + '.txt';
-                  document.body.appendChild(a);
-                  a.click();
-                  setTimeout(function() {
-                    try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
-                    try { URL.revokeObjectURL(url); } catch (_) {}
-                  }, 1500);
+                  var okD = false;
+                  try {
+                    document.body.appendChild(a);
+                    a.click();
+                    okD = true;
+                  } finally {
+                    setTimeout(function() {
+                      try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+                      try { URL.revokeObjectURL(url); } catch (_) {}
+                    }, okD ? 1500 : 0);
+                  }
                   if (typeof addToast === 'function') addToast('Saved Peer Support transcript.', 'success');
                   announceToSR('Peer Support transcript downloaded.');
                 } catch (e) {

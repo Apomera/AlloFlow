@@ -38809,12 +38809,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var mission = rrScenarioMission(s.id);
                 var rideAlongSupported = rideAlongSupportsScenario(s.id, false);
                 return h('button', { key: s.id, type: 'button', className: 'rr-lesson-card', onClick: function() { updMulti({ view: s.id === 'parking' ? 'parkingMenu' : 'scenarioBriefing', pendingScenario: s.id }); },
-                  'aria-label': s.name + '. ' + mission.title + '. Difficulty ' + s.difficulty + ' of 5. ' +
-                    (d.rideAlong ? (rideAlongSupported ? 'Ride-Along available. ' : 'Hands-on maneuver; Ride-Along unavailable. ') : '') + 'Open briefing.' },
+                  'aria-label': __alloT('stem.roadready.a11y_lesson_card_aria', '{name}. {title}. Difficulty {diff} of 5. {rideAlong}Open briefing.').replace('{name}', function () { return s.name; }).replace('{title}', function () { return mission.title; }).replace('{diff}', s.difficulty).replace('{rideAlong}', d.rideAlong ? (rideAlongSupported ? __alloT('stem.roadready.a11y_ridealong_avail', 'Ride-Along available. ') : __alloT('stem.roadready.a11y_ridealong_unavail', 'Hands-on maneuver; Ride-Along unavailable. ')) : '') },
                   h('span', { className: 'rr-lesson-card-top' },
                     h('span', { 'aria-hidden': 'true', style: { fontSize: '27px' } }, s.icon),
                     h('span', { className: 'rr-lesson-difficulty' }, 'Difficulty ' + s.difficulty + ' / 5'),
-                    h('span', { className: 'rr-limit-sign', 'aria-label': 'Posted limit ' + s.speedLimit + ' mph' }, h('small', null, 'LIMIT'), h('strong', null, s.speedLimit), h('em', null, 'MPH'))
+                    h('span', { className: 'rr-limit-sign', 'aria-label': __alloT('stem.roadready.a11y_posted_limit_aria', 'Posted limit {limit} mph').replace('{limit}', s.speedLimit) }, h('small', null, 'LIMIT'), h('strong', null, s.speedLimit), h('em', null, 'MPH'))
                   ),
                   h('span', null, h('span', { className: 'rr-lesson-name' }, s.name), h('span', { className: 'rr-lesson-skill', style: { display: 'block' } }, mission.title)),
                   h('span', { className: 'rr-lesson-description' }, __alloT('stem.roadready.' + s.id + '_desc', s.desc)),
@@ -38872,7 +38871,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h2', { id: 'rr-briefing-title' }, briefingScenario.name),
                 h('p', null, 'Main skill: ' + briefingMission.title)
               ),
-              h('span', { className: 'rr-limit-sign', 'aria-label': 'Posted limit ' + briefingScenario.speedLimit + ' mph' }, h('small', null, 'LIMIT'), h('strong', null, briefingScenario.speedLimit), h('em', null, 'MPH'))
+              h('span', { className: 'rr-limit-sign', 'aria-label': __alloT('stem.roadready.a11y_posted_limit_aria', 'Posted limit {limit} mph').replace('{limit}', briefingScenario.speedLimit) }, h('small', null, 'LIMIT'), h('strong', null, briefingScenario.speedLimit), h('em', null, 'MPH'))
             ),
             h('div', { className: 'rr-briefing-body' },
               h('div', { className: 'rr-briefing-vehicle' },
@@ -39091,7 +39090,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return [
               h('div', { key: 'dock', className: 'rr-drive-dock', style: { position: 'absolute', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '5px', zIndex: 21, whiteSpace: 'nowrap' } },
                 h('button', { type: 'button', onClick: exitDriving, 'aria-label': __alloT('stem.roadready.a11y_end_drive_and_open_debrief', 'End drive and open debrief'), 'aria-keyshortcuts': 'Escape', 'data-rr-focusable': 'true', style: Object.assign({}, dockButton, { background: 'rgba(185,28,28,0.9)', borderColor: '#fca5a5' }) }, 'End'),
-                rideAlongActiveUi ? h('span', { className: 'rr-ridealong-state' + (driveControlsOpen ? ' rr-more-open' : ''), role: 'status', 'aria-label': rideAlongEmergencyUi ? 'Ride-Along yielding to an emergency vehicle' : rideAlongPreparingUi ? 'Ride-Along active; safety scan in progress' : 'Ride-Along active; automatic driving in progress', style: { minHeight: '34px', padding: '0 9px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', background: rideAlongEmergencyUi ? 'rgba(185,28,28,0.94)' : rideAlongPreparingUi ? 'rgba(30,64,175,0.9)' : 'rgba(21,128,61,0.9)', color: '#fff', border: '1px solid ' + (rideAlongEmergencyUi ? '#fca5a5' : rideAlongPreparingUi ? '#93c5fd' : '#86efac'), fontSize: '11px', fontWeight: 900, letterSpacing: '0.02em' } },
+                rideAlongActiveUi ? h('span', { className: 'rr-ridealong-state' + (driveControlsOpen ? ' rr-more-open' : ''), role: 'status', 'aria-label': rideAlongEmergencyUi ? __alloT('stem.roadready.a11y_ridealong_emergency', 'Ride-Along yielding to an emergency vehicle') : rideAlongPreparingUi ? __alloT('stem.roadready.a11y_ridealong_preparing', 'Ride-Along active; safety scan in progress') : __alloT('stem.roadready.a11y_ridealong_auto', 'Ride-Along active; automatic driving in progress'), style: { minHeight: '34px', padding: '0 9px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', background: rideAlongEmergencyUi ? 'rgba(185,28,28,0.94)' : rideAlongPreparingUi ? 'rgba(30,64,175,0.9)' : 'rgba(21,128,61,0.9)', color: '#fff', border: '1px solid ' + (rideAlongEmergencyUi ? '#fca5a5' : rideAlongPreparingUi ? '#93c5fd' : '#86efac'), fontSize: '11px', fontWeight: 900, letterSpacing: '0.02em' } },
                   rideAlongEmergencyUi ? '🚨 Yield' : rideAlongPreparingUi ? '🎧 Scan' : '🎧 Auto') : null,
                 h('button', { type: 'button', onClick: function() { togglePause(); }, 'aria-label': isPaused ? 'Resume drive' : 'Pause drive', 'aria-pressed': !!isPaused, 'aria-keyshortcuts': 'Space', 'data-rr-focusable': 'true', style: dockButton }, isPaused ? '▶ Resume' : '⏸ Pause'),
                 h('button', { type: 'button', onClick: function() {
@@ -39296,7 +39295,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   key: touchGear, type: 'button',
                   onClick: function() { attemptDriveGear(touchGear, true); },
                   disabled: touchControlsLockedUi,
-                  'aria-label': 'Shift to ' + (touchGear === 'P' ? 'Park' : touchGear === 'D' ? 'Drive' : 'Reverse'),
+                  'aria-label': __alloT('stem.roadready.a11y_shift_to_aria', 'Shift to {gear}').replace('{gear}', touchGear === 'P' ? __alloT('stem.roadready.a11y_shift_park', 'Park') : touchGear === 'D' ? __alloT('stem.roadready.a11y_shift_drive', 'Drive') : __alloT('stem.roadready.a11y_shift_reverse', 'Reverse')),
                   'aria-pressed': driveGearUi === touchGear,
                   'data-rr-focusable': 'true',
                   style: { minWidth: '44px', minHeight: '44px', padding: '5px 8px', borderRadius: '8px', border: '2px solid ' + (driveGearUi === touchGear ? '#fbbf24' : '#64748b'), background: driveGearUi === touchGear ? 'rgba(251,191,36,0.38)' : 'rgba(15,23,42,0.76)', color: '#fff', fontSize: '13px', fontWeight: 900, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
@@ -39423,7 +39422,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           !startupOverlayVisibleUi && d.freeExplore && (challengeRef.current.offered || challengeRef.current.active) ? h('div', {
             className: 'rr-drive-overlay rr-challenge-card',
             style: { position: 'absolute', top: tripRef.current ? 'clamp(210px, 42%, 300px)' : 'clamp(78px, 24%, 172px)', left: '50%', transform: 'translateX(-50%)', padding: '12px 16px', borderRadius: '12px', background: 'rgba(0,0,0,0.92)', border: '2px solid ' + (challengeRef.current.active ? '#22d3ee' : '#fbbf24'), zIndex: 25, minWidth: 'min(280px, calc(100% - 20px))', maxWidth: 'min(420px, calc(100% - 20px))', boxSizing: 'border-box', color: '#fff', boxShadow: '0 4px 14px rgba(0,0,0,0.6)' },
-            role: 'region', 'aria-label': challengeRef.current.active ? 'Active driving challenge' : 'Driving challenge offer'
+            role: 'region', 'aria-label': challengeRef.current.active ? __alloT('stem.roadready.a11y_active_driving_challenge', 'Active driving challenge') : __alloT('stem.roadready.a11y_driving_challenge_offer', 'Driving challenge offer')
           },
             (function() {
               var ch = challengeRef.current;
@@ -39805,7 +39804,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           updMulti({ signsQuizAnswered: ci, signsQuizScore: quizScore + (correct ? 1 : 0) });
                         },
                         style: { padding: '14px', borderRadius: '8px', border: '2px solid ' + bd, background: bg, cursor: answered ? 'default' : 'pointer', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' },
-                        'aria-label': 'Option ' + String.fromCharCode(65 + ci) + ': ' + signLibrary[idx].name
+                        'aria-label': __alloT('stem.roadready.a11y_option_letter_name', 'Option {letter}: {name}').replace('{letter}', String.fromCharCode(65 + ci)).replace('{name}', signLibrary[idx].name)
                       },
                         h('div', null, signLibrary[idx].svg()),
                         h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, String.fromCharCode(65 + ci))
@@ -39919,7 +39918,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', { type: 'button',
                 onClick: function() { startTest(buildWeakTest(permitStats, __alloT), 'weak'); },
                 disabled: weakCats.length === 0,
-                'aria-label': weakCats.length === 0 ? 'Review weak areas: not enough data yet' : 'Review weak areas (' + weakCats.length + ' categories below 70%)',
+                'aria-label': weakCats.length === 0 ? __alloT('stem.roadready.a11y_weak_areas_empty', 'Review weak areas: not enough data yet') : __alloT('stem.roadready.a11y_weak_areas_count', 'Review weak areas ({count} categories below 70%)').replace('{count}', weakCats.length),
                 'data-rr-focusable': true,
                 style: { padding: '14px 10px', borderRadius: '10px', border: '1px solid ' + (weakCats.length === 0 ? '#475569' : '#ef4444'), background: weakCats.length === 0 ? '#0f172a' : '#1e293b', color: weakCats.length === 0 ? '#94a3b8' : '#fca5a5', fontSize: '13px', fontWeight: 800, cursor: weakCats.length === 0 ? 'not-allowed' : 'pointer', lineHeight: '1.3' }
               },
@@ -39984,7 +39983,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   onClick: function() {
                     updMulti({ view: 'permit', permit: { questions: buildCategoryTest(cat.id, __alloT), index: 0, answers: [], score: 0, done: false, mode: 'category' } });
                   },
-                  'aria-label': 'Practice ' + cat.label + ', ' + testCount + ' question test, ' + bankCount + ' questions in this category' + (pct !== null ? ', current mastery ' + pct + '%' : ''),
+                  'aria-label': (pct !== null ? __alloT('stem.roadready.a11y_practice_cat_mastery', 'Practice {label}, {testCount} question test, {bankCount} questions in this category, current mastery {pct}%').replace('{pct}', pct) : __alloT('stem.roadready.a11y_practice_cat', 'Practice {label}, {testCount} question test, {bankCount} questions in this category')).replace('{label}', cat.label).replace('{testCount}', testCount).replace('{bankCount}', bankCount),
                   'data-rr-focusable': true,
                   style: { padding: '12px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px' }
                 },
@@ -40504,7 +40503,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('svg', {
                     role: 'img', focusable: 'false',
-                    'aria-label': __alloT('stem.roadready.cinematic_drive_path_replay_label', 'Cinematic drive-path replay from start to end') + '. ' + events.length + ' logged events.',
+                    'aria-label': __alloT('stem.roadready.a11y_cinematic_replay_logged', '{replay}. {count} logged events.').replace('{replay}', __alloT('stem.roadready.cinematic_drive_path_replay_label', 'Cinematic drive-path replay from start to end')).replace('{count}', events.length),
                     viewBox: '0 0 ' + W + ' ' + H,
                     width: '100%', height: '200',
                     style: { background: 'linear-gradient(135deg, #0a1628, #0f172a)', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' }
@@ -40783,7 +40782,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Coaching debrief button — annotated incident-by-incident review with weather-aware advice.
               drivingStats.events && drivingStats.events.length > 0 ? h('button', { type: 'button',
                 onClick: function() { upd('view', 'driveDebrief'); },
-                'aria-label': 'View detailed coaching debrief, ' + drivingStats.events.length + ' moments to review',
+                'aria-label': __alloT('stem.roadready.a11y_view_coaching_debrief', 'View detailed coaching debrief, {count} moments to review').replace('{count}', drivingStats.events.length),
                 'data-rr-focusable': true,
                 style: { padding: '10px 20px', borderRadius: '8px', border: '1px solid #22d3ee', background: 'rgba(34,211,238,0.15)', color: '#67e8f9', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }
               }, '🎓 Coaching (' + drivingStats.events.length + ')') : null,
@@ -45535,7 +45534,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('input', { type: 'range', min: 15, max: 85, step: 5, value: dlSpeed,
                 'aria-label': __alloT('stem.roadready.your_speed_in_miles_per_hour', 'Your speed in miles per hour'),
-                'aria-valuetext': dlSpeed + ' miles per hour',
+                'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', dlSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('distractedSpeed', parseInt(e.target.value)); },
                 style: { width: '100%' }
@@ -45554,7 +45553,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('input', { type: 'range', min: 1, max: 8, step: 0.5, value: dlGlance,
                 'aria-label': __alloT('stem.roadready.glance_away_duration_in_seconds', 'Glance away duration in seconds'),
-                'aria-valuetext': dlGlance + ' seconds',
+                'aria-valuetext': __alloT('stem.roadready.a11y_seconds', '{sec} seconds').replace('{sec}', dlGlance),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('distractedGlance', parseFloat(e.target.value)); },
                 style: { width: '100%' }
@@ -46335,7 +46334,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('input', { type: 'range', min: 15, max: 90, step: 5, value: labSpeed,
               'aria-label': __alloT('stem.roadready.speed_in_miles_per_hour', 'Speed in miles per hour'),
-              'aria-valuetext': labSpeed + ' miles per hour',
+              'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', labSpeed),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('labSpeed', parseInt(e.target.value, 10)); },
               style: { width: '100%', accentColor: '#22d3ee' }
@@ -46349,7 +46348,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('input', { type: 'range', min: 0.5, max: 3, step: 0.1, value: labReaction,
               'aria-label': __alloT('stem.roadready.reaction_time_in_seconds', 'Reaction time in seconds'),
-              'aria-valuetext': labReaction.toFixed(1) + ' seconds',
+              'aria-valuetext': __alloT('stem.roadready.a11y_seconds', '{sec} seconds').replace('{sec}', labReaction.toFixed(1)),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('labReaction', parseFloat(e.target.value)); },
               style: { width: '100%', accentColor: '#22d3ee' }
@@ -46874,7 +46873,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('button', {
             key: viewKey, type: 'button',
             onClick: function() { upd('view', viewKey); },
-            'aria-label': label + ' (' + difficulty + ')' + (best !== null ? ', best score ' + best : ''),
+            'aria-label': best !== null ? __alloT('stem.roadready.a11y_item_difficulty_best', '{label} ({difficulty}), best score {best}').replace('{label}', label).replace('{difficulty}', difficulty).replace('{best}', best) : label + ' (' + difficulty + ')',
             'data-rr-focusable': true,
             // minWidth 0: a grid track's `1fr` is minmax(auto, 1fr), and `auto`
             // is the item's min-content. Without this the name + difficulty pill
@@ -46930,7 +46929,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.annual_miles', 'ANNUAL MILES')),
               h('input', { type: 'range', min: 3000, max: 30000, step: 1000, value: fcMiles,
-                'aria-label': __alloT('stem.roadready.annual_miles_driven', 'Annual miles driven'), 'aria-valuetext': fcMiles + ' miles per year',
+                'aria-label': __alloT('stem.roadready.annual_miles_driven', 'Annual miles driven'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_year', '{miles} miles per year').replace('{miles}', fcMiles),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fcMiles', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#f97316' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, fcMiles.toLocaleString())
@@ -46938,7 +46937,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_gal', 'GAS $/GAL')),
               h('input', { type: 'range', min: 2, max: 6, step: 0.10, value: fcGasPrice,
-                'aria-label': __alloT('stem.roadready.gas_price_per_gallon_in_dollars', 'Gas price per gallon in dollars'), 'aria-valuetext': '$' + fcGasPrice.toFixed(2) + ' per gallon',
+                'aria-label': __alloT('stem.roadready.gas_price_per_gallon_in_dollars', 'Gas price per gallon in dollars'), 'aria-valuetext': __alloT('stem.roadready.a11y_dollars_per_gallon', '${price} per gallon').replace('{price}', fcGasPrice.toFixed(2)),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fcGasPrice', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#f97316' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, '$' + fcGasPrice.toFixed(2))
@@ -47468,7 +47467,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // A reaction-time exercise reachable only by mouse cannot be attempted
               // at all without one — not merely awkward, excluded. a11yClick adds the
               // Enter/Space handler alongside the click.
-              'aria-label': htState.responded ? 'Hazard response recorded' : 'Hazard spotted — press Enter or Space, or click, as fast as you can',
+              'aria-label': htState.responded ? __alloT('stem.roadready.a11y_hazard_response_recorded', 'Hazard response recorded') : __alloT('stem.roadready.a11y_hazard_spotted_prompt', 'Hazard spotted — press Enter or Space, or click, as fast as you can'),
               onKeyDown: function(e) {
                 if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
                 if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -47562,7 +47561,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'AGE'),
               h('input', { type: 'range', min: 16, max: 75, value: insAge,
-                'aria-label': __alloT('stem.roadready.driver_age_in_years', 'Driver age in years'), 'aria-valuetext': insAge + ' years old',
+                'aria-label': __alloT('stem.roadready.driver_age_in_years', 'Driver age in years'), 'aria-valuetext': __alloT('stem.roadready.a11y_years_old', '{age} years old').replace('{age}', insAge),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('insAge', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#06b6d4' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, insAge + ' years old'),
@@ -47637,7 +47636,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', marginBottom: '4px' } }, __alloT('stem.roadready.your_current_mileage', 'YOUR CURRENT MILEAGE')),
             h('input', { type: 'range', min: 0, max: 150000, step: 5000, value: mileage,
-              'aria-label': __alloT('stem.roadready.vehicle_odometer_mileage', 'Vehicle odometer mileage'), 'aria-valuetext': mileage.toLocaleString() + ' miles',
+              'aria-label': __alloT('stem.roadready.vehicle_odometer_mileage', 'Vehicle odometer mileage'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_vt', '{miles} miles').replace('{miles}', mileage.toLocaleString()),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('mileage', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#a3a3a3' } }),
             h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, mileage.toLocaleString() + ' miles')
@@ -47793,7 +47792,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.distance_miles', 'DISTANCE (miles)')),
               h('input', { type: 'range', min: 50, max: 3000, step: 50, value: tripDist,
-                'aria-label': __alloT('stem.roadready.trip_distance_in_miles', 'Trip distance in miles'), 'aria-valuetext': tripDist + ' miles',
+                'aria-label': __alloT('stem.roadready.trip_distance_in_miles', 'Trip distance in miles'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_vt', '{miles} miles').replace('{miles}', tripDist),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripDist', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripDist.toLocaleString() + ' mi')
@@ -47801,7 +47800,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.your_mpg', 'YOUR MPG')),
               h('input', { type: 'range', min: 15, max: 55, step: 1, value: tripMPG,
-                'aria-label': __alloT('stem.roadready.vehicle_fuel_efficiency_in_miles_per_g', 'Vehicle fuel efficiency in miles per gallon'), 'aria-valuetext': tripMPG + ' miles per gallon',
+                'aria-label': __alloT('stem.roadready.vehicle_fuel_efficiency_in_miles_per_g', 'Vehicle fuel efficiency in miles per gallon'), 'aria-valuetext': __alloT('stem.roadready.a11y_mpg_vt', '{mpg} miles per gallon').replace('{mpg}', tripMPG),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripMPG', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripMPG + ' MPG')
@@ -47809,7 +47808,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_price', 'GAS PRICE')),
               h('input', { type: 'range', min: 2, max: 6, step: 0.10, value: tripGasPrice,
-                'aria-label': __alloT('stem.roadready.gas_price_per_gallon', 'Gas price per gallon'), 'aria-valuetext': '$' + tripGasPrice.toFixed(2) + ' per gallon',
+                'aria-label': __alloT('stem.roadready.gas_price_per_gallon', 'Gas price per gallon'), 'aria-valuetext': __alloT('stem.roadready.a11y_dollars_per_gallon', '${price} per gallon').replace('{price}', tripGasPrice.toFixed(2)),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripGasPrice', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, '$' + tripGasPrice.toFixed(2) + '/gal')
@@ -47817,7 +47816,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.avg_speed', 'AVG SPEED')),
               h('input', { type: 'range', min: 45, max: 80, step: 5, value: tripSpeed,
-                'aria-label': __alloT('stem.roadready.cruising_speed_in_miles_per_hour', 'Cruising speed in miles per hour'), 'aria-valuetext': tripSpeed + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.cruising_speed_in_miles_per_hour', 'Cruising speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', tripSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripSpeed', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripSpeed + ' mph')
@@ -47879,7 +47878,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SPEED'),
               h('input', { type: 'range', min: 0, max: 85, step: 5, value: fdSpeed,
-                'aria-label': __alloT('stem.roadready.vehicle_speed_in_miles_per_hour', 'Vehicle speed in miles per hour'), 'aria-valuetext': fdSpeed + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.vehicle_speed_in_miles_per_hour', 'Vehicle speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', fdSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fdSpeed', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#818cf8' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, fdSpeed + ' mph')
@@ -47887,7 +47886,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'THROTTLE'),
               h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: fdThrottle,
-                'aria-label': __alloT('stem.roadready.throttle_position_from_0_to_1', 'Throttle position from 0 to 1'), 'aria-valuetext': Math.round(fdThrottle * 100) + ' percent throttle',
+                'aria-label': __alloT('stem.roadready.throttle_position_from_0_to_1', 'Throttle position from 0 to 1'), 'aria-valuetext': __alloT('stem.roadready.a11y_percent_throttle', '{pct} percent throttle').replace('{pct}', Math.round(fdThrottle * 100)),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fdThrottle', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#818cf8' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, Math.round(fdThrottle * 100) + '%')
@@ -48012,7 +48011,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid #4ade80' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)' } }, __alloT('stem.roadready.speed_a', 'SPEED A')),
               h('input', { type: 'range', min: 15, max: 80, step: 5, value: sc1,
-                'aria-label': __alloT('stem.roadready.first_comparison_speed_in_miles_per_ho', 'First comparison speed in miles per hour'), 'aria-valuetext': sc1 + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.first_comparison_speed_in_miles_per_ho', 'First comparison speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', sc1),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('scSpeed1', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#4ade80' } }),
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', textAlign: 'center' } }, sc1 + ' mph')
@@ -48020,7 +48019,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid #ef4444' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)' } }, __alloT('stem.roadready.speed_b', 'SPEED B')),
               h('input', { type: 'range', min: 15, max: 80, step: 5, value: sc2,
-                'aria-label': __alloT('stem.roadready.second_comparison_speed_in_miles_per_h', 'Second comparison speed in miles per hour'), 'aria-valuetext': sc2 + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.second_comparison_speed_in_miles_per_h', 'Second comparison speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', sc2),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('scSpeed2', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#ef4444' } }),
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', textAlign: 'center' } }, sc2 + ' mph')
@@ -48438,7 +48437,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', textAlign: 'center' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'SPEED'),
             h('input', { type: 'range', min: 25, max: 75, step: 5, value: wcSpeed,
-              'aria-label': __alloT('stem.roadready.wind_chill_test_speed_in_miles_per_hou', 'Wind chill test speed in miles per hour'), 'aria-valuetext': wcSpeed + ' miles per hour',
+              'aria-label': __alloT('stem.roadready.wind_chill_test_speed_in_miles_per_hou', 'Wind chill test speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', wcSpeed),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('wcSpeed', parseInt(e.target.value)); }, style: { width: '60%', accentColor: '#38bdf8' } }),
             h('div', { style: { fontSize: '18px', fontWeight: 900 } }, wcSpeed + ' mph')
@@ -48764,7 +48763,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, 'SPEED'),
               h('input', { type: 'range', min: 25, max: 80, step: 5, value: nvSpeed,
-                'aria-label': __alloT('stem.roadready.night_driving_speed_in_miles_per_hour', 'Night driving speed in miles per hour'), 'aria-valuetext': nvSpeed + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.night_driving_speed_in_miles_per_hour', 'Night driving speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', nvSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('nvSpeed', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#a78bfa' } }),
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, nvSpeed + ' mph')

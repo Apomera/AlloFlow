@@ -132,10 +132,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return Promise.resolve().then(function () {
       if (typeof window.alloCopyText === 'function') return window.alloCopyText(text);
       if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; });
-      var ta = document.createElement('textarea'); ta.id = 'allo-zg-copy-buffer'; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('tabindex', '-1'); ta.value = text; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-      ta.remove(); return ok;
+      var prevFocus = document.activeElement;
+      var ta = null;
+      var ok = false;
+      try {
+        ta = document.createElement('textarea'); ta.id = 'allo-zg-copy-buffer'; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('tabindex', '-1'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
+        ok = !!(document.execCommand && document.execCommand('copy'));
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} }
+      }
+      return ok;
     }).then(function (r) { return r !== false; }, function () { return false; });
   }
   function companionUrl(path, cdnUrl) {
@@ -1372,7 +1382,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           clearTimeout(copiedTimerRef.current);
           copiedTimerRef.current = setTimeout(function () { if (mountedRef.current) setCopied(''); }, 2200);
         };
-        var legacy = function () { try { var ta = document.createElement('textarea'); ta.id = 'allo-zg-legacy-copy-buffer'; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('tabindex', '-1'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); return !!ok; } catch (_) { return false; } };
+        var legacy = function () {
+          var prevFocus = document.activeElement;
+          var ta = null;
+          try { ta = document.createElement('textarea'); ta.id = 'allo-zg-legacy-copy-buffer'; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('tabindex', '-1'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); return !!(document.execCommand && document.execCommand('copy')); } catch (_) { return false; } finally { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} } }
+        };
         if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function (r) { done(r !== false); }, function () { done(legacy()); }); return; }
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacy()); }); return; }
         done(legacy());

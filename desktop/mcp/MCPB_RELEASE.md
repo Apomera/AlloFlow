@@ -16,6 +16,127 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.19.0
+
+- **Mode-independent `v5` shared-clip TTS deduplication (`remediation_narration.cjs`):**
+  Made `clipCachePath()` mode-independent (`{ text, provider, model, language, voice, style }`)
+  so identical body segments synthesize once and share across both `natural` and `accessible`
+  narration modes (preserving backward-safe read-only fallback to legacy `v4` mode-scoped clips).
+- **Gemini Batch API JSONL builder & parser (`remediation_gemini_tts.cjs`):**
+  Added offline-testable `buildGeminiTtsBatchJsonl()` and `parseGeminiTtsBatchOutput()` for 50%-off
+  Gemini Batch TTS on `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts` with fail-closed
+  `FERPA_CLOUD_TTS_BLOCKED` checks enforced at both batch and per-row scope, plus prototype-safe
+  JSONL parsing and automatic PCM16 → WAV wrapping.
+- **Dual-track `Natural` / `Screen-Reader` Karaoke & a11y fixes (`remediation_udl_reader_bar.cjs`):**
+  Upstreamed exact cue-boundary highlighting (`t >= s && (i === cues.length - 1 ? t <= e : t < e)`),
+  switched the outer karaoke container to `role="group"` (clearing IBM `aria_attribute_valid`), and
+  added an optional zero-`innerHTML` dual-track switcher (`opts.tracks`) preserving playback rate.
+- **Zero-`innerHTML` fact-review core (`fact_review_core.cjs`):**
+  Eliminated all remaining raw-HTML DOM sinks (`outerHTML` / `insertAdjacentHTML`) in `markReviewed()`
+  using pure DOM (`createElement`, `textContent`, `replaceChild`, `insertBefore`).
+- **2-click Gemini Canvas Free-Quota TTS Studio & local importer (`dev-tools/import_canvas_tts_pack.cjs`):**
+  Added a standalone Gemini Canvas batch TTS studio (`AlloFlow_Canvas_TTS_Studio.jsx`) with IndexedDB
+  checkpointing and mode-independent clip deduplication, paired with an offline importer populating the
+  `v5` shared clip cache and stitching `ffmpeg` `loudnorm` MP3 + WebVTT karaoke outputs for both modes.
+
+## What's new in 0.18.0
+
+- **AlloFlow UDL Reading Tools Bar & Synced WebVTT Karaoke (`remediation_udl_reader_bar.cjs`):**
+  Added zero-`innerHTML`, WCAG 2.2 AA `injectUdlReaderToolbar()` (Text Size `100%/125%/150%/200% XL`,
+  Contrast Themes `Standard / Warm Sepia / Yellow on Black / White on Black`, Wide Dyslexia-Friendly
+  Spacing, pointer/keyboard Reading Ruler with `Escape` dismiss) and `injectSyncedReadAlongPlayer()`
+  (safe WebVTT cue parser, clickable seek-to-cue buttons, `aria-current="true"` active highlight,
+  `0.85×/1×/1.25×/1.5×` speed control, hidden in `@media print`).
+- **Dual-Engine Gemini TTS FERPA Guard & 2-Speaker Dialogue (`remediation_gemini_tts.cjs`):**
+  Added fail-closed `assertCloudTtsPermitted()` (`FERPA_CLOUD_TTS_BLOCKED` whenever
+  `containsStudentRecords === true`), exported `GEMINI_TTS_MODELS`
+  (`gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`), added optional `languageHint` metadata
+  for low-resource multilingual preview audio, and added `synthesizeGeminiDialogueWav()` for
+  2-speaker executive audio briefings.
+- **1-Click DOJ Title II Good-Faith Evidence Binder (`compliance_evidence_binder.cjs`, `dev-tools/day2_review_server.cjs`):**
+  Added printable, zero-JS, zero-`innerHTML` `TITLE_II_EVIDENCE_BINDER.html` + JSON manifest generator
+  capturing `89 FR 31320` / `91 FR 20902` (April 26, 2027) framing, triage inventory, `SHA256SUMS.txt`
+  digest, `validate_showcase_package.cjs` preflight verdict, audit-log chain receipts, and explicit
+  `complianceClaim: false` scope disclosure — wired into Studio via CSRF/RBAC/root-confined
+  `POST /api/evidence-binder` and the 1-click "Export Title II Binder" button.
+- **Visual X-Ray Reading-Order & Defect Overlay Generator (`dev-tools/build_xray_reading_order_overlay.cjs`):**
+  Pure Node + Python (`pypdfium2`, `pypdf`, `Pillow`) deterministic generator rendering alpha-composited
+  Before/After X-Ray WebP pairs exposing real PDF binary facts (`/Lang`, `/Title`, `/StructTreeRoot`,
+  `/Widget` `/TU` tooltips, sibling `veraPDF` pass counts, and image-only scan callouts).
+
+## What's new in 0.17.0
+
+- **Zero-`innerHTML` bilingual review editor (`multilingual_translation_kit.cjs`):** Eliminated all
+  remaining `.innerHTML` sinks in `injectBilingualReviewEditor()` using pure DOM APIs
+  (`document.importNode`, `replaceChildren`, `createElement`, `textContent`, `createTextNode`),
+  preserving scroll-sync side-by-side comparison, words-only editing, and signed HTML/diff exports.
+- **Fail-closed on-demand non-Latin OCR language-pack manager (`ocr_tessdata_manager.cjs`,
+  `ocr_routing_policy.cjs`):** Added allowlisted (`eng`, `ara`, `khm`, `fas`, `urd`, `vie`, `spa`,
+  `fra`, `por`, `som`, `heb`, `chi_sim`) offline-first `tessdata_fast` pack resolution
+  (`ALLOFLOW_TESSDATA_DIR` → bundled `vendor/tessdata/` → `~/.alloflow/tessdata/`), strictly zero-egress
+  by default (`allowDownload: false`, hard-blocked when `containsStudentRecords === true`), with pinned
+  GitHub host allowlist, `20 MiB` cap, symlink rejection, binary/gzip header checks, and atomic writes.
+- **Studio 1-click S-Tier Preflight drawer & full HTTP E2E lifecycle suite (`dev-tools/day2_review_server.cjs`):**
+  Added CSRF/RBAC/root-confined `POST /api/preflight-doc` running 8 structured advisory HTML checks
+  (plus optional symlink-safe package validation) and wired an accessible `aria-live="polite"` drawer
+  (`0` `innerHTML`) into the browser review workbench, verified by a localhost HTTP end-to-end lifecycle
+  integration test (`upload` → `html-ops` → `preflight-doc` → `validate-package` → rubric approval →
+  tamper-evident SHA-256 receipt → `backup-bundle`).
+
+## What's new in 0.16.3
+
+- **UEB-preserving STEM Braille footnote & Latin normalization (`remediation_node_exporters.cjs`):**
+  Preserved all native UEB Grade-1 braille encodings for Greek/math symbols (`α–Ω`, `± ≤ ≥ ≈ ≠ × ÷ ° ∞ ² ³ − ·`,
+  already emitting `dropped: 0`) while cleanly normalizing STEM footnote and Latin diacritic symbols
+  (`´`, `†`, `‡`, `∗`, `˚`, `¨`, `¸`, `ø`, `Ø`, `ß`, `ı`) and continuing to flag non-Latin scripts honestly.
+- **Remediation Studio package preflight endpoint (`dev-tools/day2_review_server.cjs`):** Added
+  root-confined `POST /api/validate-package` with CSRF, opt-in reverse-proxy RBAC, `Queue.resolveSafeChild`,
+  symlink rejection, and `isInsideRealDir` containment, reusing `dev-tools/validate_showcase_package.cjs`
+  programmatically with `advisoryOnly: true, complianceClaim: false` and `0` `innerHTML` sinks.
+
+## What's new in 0.16.2
+
+- **EPUB 3 & UEB Braille `.brf` rich-content normalization (`remediation_node_exporters.cjs`):**
+  Hardened HTML-to-EPUB/BRF text normalization and punctuation/entity handling across dense STEM,
+  table, and multi-column institutional remediations for consistent `EPUBCheck 5.3.0` + `DAISY Ace`
+  validity and transparent dropped-character reporting.
+- **PDF/UA-2 table ARIA & empty-header hardening (`remediation_pdf_core.cjs`):** Strengthened
+  table-header normalization (`<th>` empty-header handling and non-conflicting ARIA/scope attributes)
+  and ensured Chromium-generated PDF/UA-2 tables avoid both `veraPDF` and `IBM Equal Access` defects.
+- **Auto-generated WCAG 2.2 AA `404.html` & AcroForm truncation report pass-through
+  (`remediation_showcase_builder.cjs`, `remediation_acroform_overlay.cjs`):** Showcases now emit
+  zero-JS WCAG 2.2 AA `404.html` pages (`noindex, nofollow`, `<nav class="skip-nav">`) so Cloudflare
+  Pages returns true HTTP `404` on unknown routes instead of root SPA fallback, and AcroForm widget
+  cap disclosures (`sourceWidgetCount`, `preservedWidgetCount`, `truncatedWidgetsCount`,
+  `truncationDisclosure`) pass cleanly through to accessibility check reports.
+- **Showcase package validator CSP, a11y & `404.html` guards (`dev-tools/validate_showcase_package.cjs`):**
+  Added automated checks for custom `404.html`, strict CSP / zero-`innerHTML` / zero-inline-`on*=`
+  hygiene, and landmark/accessibility markup invariants.
+
+## What's new in 0.16.1
+
+- **Zero-JS `<details>` multilingual switcher & non-nested skip-nav (`multilingual_translation_kit.cjs`):**
+  Replaced inline `<select id="allo-lang-select" onchange="...">` (blocked under strict `script-src 'none'`
+  CSP and a WCAG 3.2.2 On Input hazard) with a pure-HTML, zero-JS `<details class="allo-lang-menu">`
+  menu of plain `<a href hreflang lang [aria-current="page"]>` links, and fixed insertion so
+  `<nav class="allo-lang-switcher">` is placed after `</nav>` when `<nav class="skip-nav">` exists.
+- **IBM Equal Access 3.1.83 landmark & dynamic scroll-region parity (`remediation_showcase_builder.cjs`,
+  `review_workbench_builder.cjs`, `day2_intake_queue.cjs`, `review_hotspot_analyzer.cjs`,
+  `accessible_html_edit.cjs`):** Wrapped bare `.skip-link` anchors in `<nav class="skip-nav" aria-label="Skip link">`
+  (eliminating `aria_content_in_landmark`), replaced static `role="region" tabindex="0"` `.table-wrap`
+  attributes with pure-DOM dynamic `scrollWidth > clientWidth` (`role="group"` + `tabindex="0"` only
+  when overflowing, eliminating `element_tabbable_role_valid`), and updated skip-link deduplication
+  to recognize both `<nav class="skip-nav">` and legacy bare `.skip-link`.
+- **Showcase Builder deterministic Impact + Length sorting (`remediation_showcase_builder.cjs`):**
+  Upstreamed `computeImpactScore` / `computeFeatureScore`, pre-sorted initial catalog DOM rows by
+  highest impact, upgraded `Sort by:` (`impact`, `pages-desc`, `pages-asc`, `features-desc`, `title`,
+  plus legacy URL normalization and `#resetFilter` visibility), using pure DOM APIs (`0` `innerHTML`).
+- **PDF core noncharacter sanitization & honest AcroForm cap disclosure (`remediation_pdf_core.cjs`,
+  `remediation_acroform_overlay.cjs`):** Stripped Unicode noncharacters (`[\uFDD0-\uFDEF\uFFFE\uFFFF]`)
+  before Chromium PDF print (preventing PDFium `U+FFFE` → `.notdef` `veraPDF` failures) and exposed
+  `sourceWidgetCount`, `preservedWidgetCount`, `truncatedWidgetsCount`, and `truncationDisclosure`
+  when a source PDF exceeds `MAX_ACROFORM_WIDGETS` (`400`).
+
 ## What's new in 0.16.0
 
 - **Live verification, companions & auto-wired pipeline (`day2_intake_queue.cjs` + `remediation_headless_driver.cjs`):**

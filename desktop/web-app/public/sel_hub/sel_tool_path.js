@@ -109,6 +109,7 @@
     color: 'indigo',
     category: 'self-direction',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       if (!ctx || typeof ctx !== 'object' || !ctx.React || typeof ctx.React.createElement !== 'function') return null;
       var _paT = (ctx && ctx.theme) || {};
@@ -235,7 +236,7 @@
             }, 0);
           }
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'PATH sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.path.a11y_path_sections', "PATH sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, ti) {
             var active = view === t.id;
@@ -295,7 +296,7 @@
               ),
               h('button', { type: 'button', onClick: function() { goto('edit'); }, style: { padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _paBd('#818cf8'), background: _paSoftBg('rgba(129,140,248,0.18)', '#e0e7ff'), color: _paFg('#e0e7ff'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '✏️ Work on it')
             ),
-            h('div', { style: { marginTop: 12, height: 8, borderRadius: 4, background: _paBg('#1e293b'), border: _paHC ? '1px solid #ffff00' : 'none', overflow: 'hidden' }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': doneCount + ' of ' + STAGES.length + ' stages filled (' + pct + '%)', 'aria-label': 'PATH completion' },
+            h('div', { style: { marginTop: 12, height: 8, borderRadius: 4, background: _paBg('#1e293b'), border: _paHC ? '1px solid #ffff00' : 'none', overflow: 'hidden' }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': doneCount + ' of ' + STAGES.length + ' stages filled (' + pct + '%)', 'aria-label': __alloT('sel.path.a11y_path_completion', "PATH completion") },
               h('div', { style: { height: '100%', width: pct + '%', background: _paHC ? '#ffff00' : 'linear-gradient(90deg, #4f46e5, #fbbf24)', transition: 'width 240ms ease' } })
             )
           ),
@@ -331,7 +332,7 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print my PATH',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.path.a11y_print_my_path', "Print my PATH"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _paBtnBd(), cursor: 'pointer', background: _paGradBtn('linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)'), color: _paFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '🖨 Print my PATH')
           ),
@@ -389,7 +390,7 @@
           h('div', { style: { padding: 10, borderRadius: 8, background: _paBg('#0f172a'), border: '1px solid ' + _paBd('#1e293b'), marginBottom: 12 } },
             h('label', { htmlFor: 'path-name', style: { display: 'block', fontSize: 12, color: _paFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Whose PATH is this?'),
             h('input', { id: 'path-name', type: 'text', value: safeStr(d.name),
-              placeholder: 'Your name',
+              placeholder: __alloT('sel.path.a11y_your_name', "Your name"),
               onChange: function(e) { setPATH({ name: e.target.value }); },
               onKeyDown: function(e) {
                 if (isImeComposing(e)) return;
@@ -403,7 +404,7 @@
               style: { width: '100%', minHeight: 44, padding: '8px 10px', boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _paBd('#334155'), background: _paBg('#1e293b'), color: _paFg('#e2e8f0'), fontSize: 13 } })
           ),
 
-          h('div', { role: 'tablist', 'aria-label': 'PATH stages', style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 12 } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.path.a11y_path_stages', "PATH stages"), style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 12 } },
             STAGES.map(function(s, i) {
               var act = s.key === active.key;
               var done = safeStr(responses[s.key]).trim().length > 0;
@@ -436,16 +437,16 @@
             h('textarea', { id: 'path-resp', value: resp,
               onChange: function(e) { setActiveResponse(e.target.value); },
               onBlur: function(e) { scanPathText(e.target.value); },
-              placeholder: 'Write here. Take as much room as you need.',
+              placeholder: __alloT('sel.path.a11y_write_here_take_as_much_room_as_you_need', "Write here. Take as much room as you need."),
               style: { width: '100%', minHeight: 180, padding: 12, boxSizing: 'border-box', borderRadius: 8, border: '1px solid ' + _paBd('#334155'), background: _paBg('#1e293b'), color: _paFg('#e2e8f0'), fontSize: 14, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
           ),
 
           h('div', { style: { display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: goPrev, disabled: activeIdx === 0, 'aria-label': 'Previous stage',
+            h('button', { type: 'button', onClick: goPrev, disabled: activeIdx === 0, 'aria-label': __alloT('sel.path.a11y_previous_stage', "Previous stage"),
               style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _paBd('#475569'), background: _paBg('#1e293b'), color: activeIdx === 0 ? _paFg('#475569') : _paFg('#cbd5e1'), cursor: activeIdx === 0 ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: 13 } }, '← Previous'),
             h('div', { style: { flex: 1 } }),
             h('button', { type: 'button', onClick: function() { goto('overview'); }, style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _paBd('#475569'), background: _paBg('#1e293b'), color: _paFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '✓ Done for now'),
-            h('button', { type: 'button', onClick: goNext, disabled: activeIdx === STAGES.length - 1, 'aria-label': 'Next stage',
+            h('button', { type: 'button', onClick: goNext, disabled: activeIdx === STAGES.length - 1, 'aria-label': __alloT('sel.path.a11y_next_stage', "Next stage"),
               style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _paBtnBd(), background: activeIdx === STAGES.length - 1 ? _paBg('#1e293b') : _paSolid(active.color), color: activeIdx === STAGES.length - 1 ? _paFg('#475569') : _paFg('#fff'), cursor: activeIdx === STAGES.length - 1 ? 'not-allowed' : 'pointer', fontWeight: 800, fontSize: 13 } }, 'Next →')
           ),
 
@@ -467,7 +468,7 @@
               'Use your browser\'s print dialog to print or save as PDF.'
             ),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _paBtnBd(), cursor: 'pointer', background: _paGradBtn('linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)'), color: _paFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('overview'); }, 'aria-label': 'Back to overview',
+            h('button', { type: 'button', onClick: function() { goto('overview'); }, 'aria-label': __alloT('sel.path.a11y_back_to_overview', "Back to overview"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _paBd('#475569'), background: _paBg('#1e293b'), color: _paFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -582,7 +583,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderOverview();
 
-      return h('div', { className: 'selh-path', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'PATH' },
+      return h('div', { className: 'selh-path', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.path.a11y_path', "PATH") },
         header(),
         navTabs(),
         d._crisisTier >= 3

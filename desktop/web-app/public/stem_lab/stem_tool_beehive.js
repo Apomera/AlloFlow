@@ -16729,7 +16729,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   onKeyDown: function(event) { handleBeeTabKey(event, visibleSections.map(function(item) { return item.id; }), s.id, 'data-beehive-guide-tab', function(nextId) { selectGuideSection(nextId); }); },
                   className: 'min-h-[44px] shrink-0 px-2.5 py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' +
                     (active ? (dk ? 'bg-amber-700 text-white' : 'bg-amber-700 text-white') : (dk ? 'bg-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-700' : 'bg-white text-slate-600 hover:text-slate-800 border border-slate-200')),
-                  title: s.title + (s.teacher ? ' (teacher resource)' : '') },
+                  title: s.teacher ? __alloT('stem.beehive.a11y_title_teacher_resource', '{title} (teacher resource)').replace('{title}', s.title) : s.title },
                   h('span', { 'aria-hidden': 'true' }, s.icon), ' ', s.title);
               })),
             !(ctx && ctx.isTeacherMode) && h('button', { type: 'button', 'data-beehive-guide-teacher-toggle': 'true', 'aria-pressed': guideTeacher ? 'true' : 'false', onClick: function() { upd('guideShowTeacher', !guideTeacher); }, className: 'min-h-[44px] rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold ' + (dk ? 'border-slate-600 text-slate-200' : 'border-slate-300 text-slate-700') }, (guideTeacher ? 'Hide' : 'Show') + ' teacher resources (' + teacherCount + ')'),
@@ -17948,7 +17948,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 420 112',
                   role: 'img',
                   focusable: 'false',
-                  'aria-label': 'Metamorphosis developmental timeline comparing Queen (16 days), Worker (21 days), and Drone (24 days) across egg, larva, and capped pupa stages. Live colony brood: ' + fmtPop(brood) + ', workers: ' + fmtPop(workers) + ', drones: ' + fmtPop(drones) + ', queen health: ' + queenHealth + ' percent.',
+                  'aria-label': __alloT('stem.beehive.a11y_metamorphosis_timeline', 'Metamorphosis developmental timeline comparing Queen (16 days), Worker (21 days), and Drone (24 days) across egg, larva, and capped pupa stages. Live colony brood: {brood}, workers: {workers}, drones: {drones}, queen health: {queenHealth} percent.').replace('{brood}', fmtPop(brood)).replace('{workers}', fmtPop(workers)).replace('{drones}', fmtPop(drones)).replace('{queenHealth}', queenHealth),
                   className: 'w-full h-auto block rounded-lg border border-amber-700/40 bg-amber-950/60 mb-2'
                 },
                   h('text', { x: 10, y: 15, fill: '#fef3c7', fontSize: 9, fontWeight: 'bold' }, 'Caste Development (Days)'),
@@ -18022,7 +18022,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     viewBox: '0 0 420 112',
                     role: 'img',
                     focusable: 'false',
-                    'aria-label': 'Waggle dance symbolic translation showing a figure-8 comb dance oriented at ' + danceDeg + ' degrees from vertical corresponding to a meadow foraging vector ' + danceDeg + ' degrees relative to the sun, with ' + fmtPop(foragerCount) + ' active foragers and ' + fmtPop(scoutCount) + ' scouts.',
+                    'aria-label': __alloT('stem.beehive.a11y_waggle_dance_translation', 'Waggle dance symbolic translation showing a figure-8 comb dance oriented at {deg} degrees from vertical corresponding to a meadow foraging vector {deg} degrees relative to the sun, with {foragers} active foragers and {scouts} scouts.').replace('{deg}', danceDeg).replace('{deg}', danceDeg).replace('{foragers}', fmtPop(foragerCount)).replace('{scouts}', fmtPop(scoutCount)),
                     className: 'w-full h-auto block rounded-lg border border-amber-700/40 bg-amber-950/60 mb-2'
                   },
                     h('rect', { x: 8, y: 8, width: 196, height: 80, rx: 6, fill: 'rgba(120,53,15,0.42)', stroke: 'rgba(217,119,6,0.45)', strokeWidth: 1 }),
@@ -18073,7 +18073,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     viewBox: '0 0 420 98',
                     role: 'img',
                     focusable: 'false',
-                    'aria-label': (season === 3 ? 'Winter shivering cluster thermal gradient with insulating outer mantle and ' + coreTempLabel : 'Warm-season brood nest thermoregulation at ' + coreTempLabel + ' with ' + fmtPop(fannerCount) + ' entrance fanner bees driving evaporative cooling') + '.',
+                    'aria-label': season === 3 ? __alloT('stem.beehive.a11y_winter_cluster_aria', 'Winter shivering cluster thermal gradient with insulating outer mantle and {temp}.').replace('{temp}', function () { return coreTempLabel; }) : __alloT('stem.beehive.a11y_warm_nest_aria', 'Warm-season brood nest thermoregulation at {temp} with {fanners} entrance fanner bees driving evaporative cooling.').replace('{temp}', function () { return coreTempLabel; }).replace('{fanners}', function () { return fmtPop(fannerCount); }),
                     className: 'w-full h-auto block rounded-lg border border-amber-700/40 bg-amber-950/60 mb-2'
                   },
                     thermoMode === 'cluster'
@@ -18138,7 +18138,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 420 106',
                   role: 'img',
                   focusable: 'false',
-                  'aria-label': 'Chemical communication hub across 170 plus antennal odor receptors: QMP cohesion at ' + qmpPct + ' percent, brood ester stimulus at ' + broodSignalPct + ' percent, alarm signal at ' + alarmPct + ' percent, and Nasonov homing signal at ' + nasonovPct + ' percent.',
+                  'aria-label': __alloT('stem.beehive.a11y_chemical_communication_hub', 'Chemical communication hub across 170 plus antennal odor receptors: QMP cohesion at {qmp} percent, brood ester stimulus at {brood} percent, alarm signal at {alarm} percent, and Nasonov homing signal at {nasonov} percent.').replace('{qmp}', qmpPct).replace('{brood}', broodSignalPct).replace('{alarm}', alarmPct).replace('{nasonov}', nasonovPct),
                   className: 'w-full h-auto block rounded-lg border border-amber-700/40 bg-amber-950/60 mb-2'
                 },
                   h('line', { x1: 168, y1: 28, x2: 210, y2: 53, stroke: 'rgba(216,180,254,0.45)', strokeWidth: 1.2, strokeDasharray: '3 2' }),
@@ -32998,7 +32998,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ].map(function(diff) {
                 var budget = droneLaunchReadout(diff.id);
                 var budgetVis = bhDroneLaunchBudgetVisual(budget);
-                return h('button', { key: diff.id, type: 'button', className: 'bee-flight-launch', 'data-flight-launch': diff.id, 'aria-label': 'Launch ' + diff.label + ' flight', 'aria-describedby': 'bee-flight-launch-description-' + diff.id + ' bee-flight-launch-budget-' + diff.id,
+                return h('button', { key: diff.id, type: 'button', className: 'bee-flight-launch', 'data-flight-launch': diff.id, 'aria-label': __alloT('stem.beehive.a11y_launch_flight_aria', 'Launch {label} flight').replace('{label}', function () { return diff.label; }), 'aria-describedby': 'bee-flight-launch-description-' + diff.id + ' bee-flight-launch-budget-' + diff.id,
                   onClick: function() { startDroneFlight(diff.id); } },
                   h('strong', null, diff.label), h('small', { id: 'bee-flight-launch-description-' + diff.id }, diff.desc),
                   h('span', { id: 'bee-flight-launch-budget-' + diff.id, className: 'bee-flight-budget' },
@@ -38591,7 +38591,7 @@ var i = 0;
             var sourceData = held ? comparison.held.data : d;
             var lens = closeup ? bhHiveInteriorLens(sourceData, hive3dFrame, hiveInteriorCell.row, hiveInteriorCell.col) : null;
             var drawn = lens ? renderCells(sourceData, held, lens) : held ? renderCells(sourceData, true) : currentCells;
-            var props = { viewBox: '0 0 610 325', role: 'img', 'aria-label': (held ? 'Held reference. ' : 'Current colony. ') + 'Frame ' + (hive3dFrame + 1) + ' of 6, ' + study.frameKind.toLowerCase() + ' frame. ' + (!drawn.patternKnown ? 'Pattern unavailable. ' : '') + 'Schematic comb pattern. Plus signs mark food, slashes pollen, hollow circles open brood, small filled circles capped brood, and larger circles drone brood. Blank cells group empty comb and foundation. Use the labeled cell key for the same selection.', preserveAspectRatio: 'xMidYMid meet' };
+            var props = { viewBox: '0 0 610 325', role: 'img', 'aria-label': __alloT('stem.beehive.a11y_comb_pattern_aria', '{lead} Frame {frame} of 6, {kind} frame. {unavail}Schematic comb pattern. Plus signs mark food, slashes pollen, hollow circles open brood, small filled circles capped brood, and larger circles drone brood. Blank cells group empty comb and foundation. Use the labeled cell key for the same selection.').replace('{lead}', held ? __alloT('stem.beehive.a11y_held_ref_lead', 'Held reference.') : __alloT('stem.beehive.a11y_current_colony_lead', 'Current colony.')).replace('{frame}', hive3dFrame + 1).replace('{kind}', function () { return study.frameKind.toLowerCase(); }).replace('{unavail}', !drawn.patternKnown ? __alloT('stem.beehive.a11y_pattern_unavail_lead', 'Pattern unavailable. ') : ''), preserveAspectRatio: 'xMidYMid meet' };
             props[lens ? held ? 'data-interior-held-lens' : 'data-interior-current-lens' : held ? 'data-interior-held-diagram' : 'data-hive-interior-diagram'] = 'true';
             if (lens) { props.viewBox = lens.viewBox; props['aria-label'] = (held ? 'Held reference' : 'Current colony') + ' close-up. Frame ' + (hive3dFrame + 1) + ' of 6. Illustration row ' + (lens.row + 1) + ', column ' + (lens.col + 1) + '. ' + lens.label + '. Diagram coordinates are not measured cell locations. Use the row and column controls to inspect another position.'; }
             if (lens && !lens.available) props['aria-label'] += ' The question mark means missing readings, not empty comb.';
@@ -38652,7 +38652,7 @@ var i = 0;
                 h('figure', { 'data-interior-lens-map': 'true', className: 'bee-interior-lens-map' },
                   h('h5', null, 'Where this close-up sits'),
                   h('p', { className: 'bee-interior-map-axis' }, 'Columns: 1 at left → 21 at right'),
-                  h('svg', { 'data-lens-map-diagram': 'true', viewBox: '-20 -10 650 345', role: 'img', 'aria-label': 'Frame ' + (hive3dFrame + 1) + ' of 6. Row ' + (hiveInteriorCell.row + 1) + ' of 11. Column ' + (hiveInteriorCell.col + 1) + ' of 21. The rectangle shows the close-up area; the dashed ring marks the selected illustration position. Position guide only, without biological cell marks.', preserveAspectRatio: 'xMidYMid meet', style: canNavigate ? { cursor: 'pointer' } : undefined, onClick: selectFromLensMapClick },
+                  h('svg', { 'data-lens-map-diagram': 'true', viewBox: '-20 -10 650 345', role: 'img', 'aria-label': __alloT('stem.beehive.a11y_lens_map_aria', 'Frame {frame} of 6. Row {row} of 11. Column {col} of 21. The rectangle shows the close-up area; the dashed ring marks the selected illustration position. Position guide only, without biological cell marks.').replace('{frame}', hive3dFrame + 1).replace('{row}', hiveInteriorCell.row + 1).replace('{col}', hiveInteriorCell.col + 1), preserveAspectRatio: 'xMidYMid meet', style: canNavigate ? { cursor: 'pointer' } : undefined, onClick: selectFromLensMapClick },
                     h('rect', { x: 12, y: 12, width: 586, height: 290, rx: 12, className: 'bee-interior-map-frame' }),
                     h('rect', { x: 27, y: 31, width: 556, height: 256, rx: 4, className: 'bee-interior-map-comb' }),
                     h('path', { 'data-lens-map-crosshair': 'true', d: 'M27 ' + lens.y + 'H583 M' + lens.x + ' 31V287', className: 'bee-interior-map-crosshair' }),
@@ -38737,7 +38737,7 @@ var i = 0;
               h('div', { className: 'bee-interior-position-layout' },
                 h('div', { className: 'bee-interior-position' },
                   h('div', { className: 'bee-interior-position-ends', 'aria-hidden': 'true' }, h('span', null, 'Front · 1'), h('span', null, '6 · Back')),
-                  h('svg', { 'data-interior-position': 'true', viewBox: '0 0 360 145', role: 'img', 'aria-label': 'Model brood box, top view. Frame ' + (hive3dFrame + 1) + ' of 6 selected. Frames run from front, 1, to back, 6. Choose a labeled frame button to change the selection. ' + (frameGuide.available && frameGuide.mapped ? 'Current ' + frameGuide.label.toLowerCase() + ' pattern: dots mean matching marks are drawn; dashes mean no matching marks are drawn.' : frameGuide.available ? 'Queen location is not mapped.' : 'Question marks mean the current pattern is unavailable.') },
+                  h('svg', { 'data-interior-position': 'true', viewBox: '0 0 360 145', role: 'img', 'aria-label': __alloT('stem.beehive.a11y_brood_box_top_view', 'Model brood box, top view. Frame {frame} of 6 selected. Frames run from front, 1, to back, 6. Choose a labeled frame button to change the selection. {note}').replace('{frame}', hive3dFrame + 1).replace('{note}', frameGuide.available && frameGuide.mapped ? __alloT('stem.beehive.a11y_brood_box_pattern_mapped', 'Current {pattern} pattern: dots mean matching marks are drawn; dashes mean no matching marks are drawn.').replace('{pattern}', frameGuide.label.toLowerCase()) : frameGuide.available ? __alloT('stem.beehive.a11y_brood_box_pattern_unmapped', 'Queen location is not mapped.') : __alloT('stem.beehive.a11y_brood_box_pattern_unavailable', 'Question marks mean the current pattern is unavailable.')) },
                     h('rect', { x: 12, y: 10, width: 336, height: 125, rx: 10, className: 'bee-interior-position-box' }),
                     h('g', { 'aria-hidden': 'true' }, frameGuide.frames.map(function(item) {
                       var index = item.frame, x = 51 + index * 48;
@@ -38878,7 +38878,7 @@ var i = 0;
                   return h('button', {
                     key: part.id, type: 'button',
                     'aria-pressed': on ? 'true' : 'false',
-                    'aria-label': bee3dPartText(part, 'label') + ' details',
+                    'aria-label': __alloT('stem.beehive.a11y_part_details', '{label} details').replace('{label}', bee3dPartText(part, 'label')),
                     onClick: function() {
                       var next = on ? null : part.id;
                       upd(cfg.partKey, next);
@@ -39556,7 +39556,7 @@ var i = 0;
           var frontlineAdvice = 'Game score, not land ownership.';
           return h('div', { id: 'beehive-queen-playfield', tabIndex: -1, 'data-beehive-focus-panel': 'playfield', role: 'region', 'aria-label': __alloFill(__alloT('stem.beehive.a11y_colony_network_playfield_forage_frontline_your', 'Colony Network construction board. RTS advantage: your colony {value1} out of 100; rival {value2} out of 100. {value3}'), { value1: frontlinePct, value2: rivalFrontlinePct, value3: frontlineAdvice }), 'data-beehive-stage': 'queen', 'data-rts-state': queenResult ? 'complete' : queenPaused ? 'paused' : 'live', className: 'relative rounded-xl overflow-hidden border-2 ' + (dk ? 'border-purple-500/60' : 'border-purple-400'), style: { height: 'clamp(380px, 48vw, 470px)', background: dk ? 'radial-gradient(circle at 50% 44%, rgba(168,85,247,0.22), rgba(15,23,42,0.96) 68%)' : 'radial-gradient(circle at 50% 44%, rgba(245,208,254,0.62), rgba(255,251,235,0.95) 70%)', boxShadow: dk ? '0 18px 42px rgba(15,23,42,0.45), 0 0 0 1px rgba(192,132,252,0.22)' : '0 18px 38px rgba(168,85,247,0.18), 0 0 0 1px rgba(192,132,252,0.24)' } },
             h('canvas', { ref: _queenCvRef, 'data-beehive-queen-canvas': 'true', role: 'img', 'data-a11y-static': 'true', 'aria-describedby': 'beehive-queen-canvas-description',
-              'aria-label': 'Fictional RTS construction board. Your colony health ' + queenHiveHealth + ' percent, rival hive health ' + queenRival.health + ' percent, RTS advantage ' + frontlinePct + ' out of 100, game status ' + frontlineState.toLowerCase() + '.' + (queenBuildMode ? ' Placement mode active for ' + QUEEN_STRUCTURE_TYPES[queenBuildMode].label + '.' : ''),
+              'aria-label': __alloT('stem.beehive.a11y_rts_construction_board', 'Fictional RTS construction board. Your colony health {colonyHealth} percent, rival hive health {rivalHealth} percent, RTS advantage {advantage} out of 100, game status {status}.{placement}').replace('{colonyHealth}', queenHiveHealth).replace('{rivalHealth}', queenRival.health).replace('{advantage}', frontlinePct).replace('{status}', frontlineState.toLowerCase()).replace('{placement}', queenBuildMode ? __alloT('stem.beehive.a11y_rts_placement_active', ' Placement mode active for {label}.').replace('{label}', QUEEN_STRUCTURE_TYPES[queenBuildMode].label) : ''),
               onMouseMove: function(e) {
                 var rect = e.currentTarget.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
@@ -39765,7 +39765,7 @@ var i = 0;
                   var preview = queenActionPreview(action);
                   var unavailableReason = readiness.reason;
                   var isRecommended = suggestedActionId === action.id;
-                  return h('button', { key: action.id, type: 'button', onClick: function() { if (!ready) { explainBeeUnavailable(action.label, unavailableReason); return; } queenAction(action.id); }, 'aria-disabled': ready ? undefined : 'true', 'data-unavailable-reason': ready ? undefined : unavailableReason, 'data-quick-command': action.id, 'data-command-ready': ready ? 'true' : 'false', 'data-rts-recommended': isRecommended ? 'true' : undefined, 'aria-label': action.label + '. ' + action.desc + '. Effect: ' + preview + '. Cost: ' + cost + '. ' + (ready ? 'Ready' : 'Unavailable. ' + unavailableReason), className: 'min-h-[64px] rounded-lg border px-2 py-2 text-center transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-purple-100 ring-1 ring-amber-400/70 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-50 text-purple-950 ring-1 ring-purple-500/40 hover:bg-purple-100') : (dk ? 'border-purple-700 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-100')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-500 opacity-60' : 'border-slate-200 bg-slate-50 text-slate-600 opacity-70')) },
+                  return h('button', { key: action.id, type: 'button', onClick: function() { if (!ready) { explainBeeUnavailable(action.label, unavailableReason); return; } queenAction(action.id); }, 'aria-disabled': ready ? undefined : 'true', 'data-unavailable-reason': ready ? undefined : unavailableReason, 'data-quick-command': action.id, 'data-command-ready': ready ? 'true' : 'false', 'data-rts-recommended': isRecommended ? 'true' : undefined, 'aria-label': __alloT('stem.beehive.a11y_rts_action_summary', '{label}. {desc}. Effect: {effect}. Cost: {cost}. {suggested}{status}').replace('{label}', function () { return action.label; }).replace('{desc}', function () { return action.desc; }).replace('{effect}', function () { return preview; }).replace('{cost}', function () { return cost; }).replace('{suggested}', '').replace('{status}', ready ? __alloT('stem.beehive.a11y_rts_ready', 'Ready') : __alloT('stem.beehive.a11y_rts_unavailable_reason', 'Unavailable. {reason}').replace('{reason}', function () { return unavailableReason; })), className: 'min-h-[64px] rounded-lg border px-2 py-2 text-center transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-purple-100 ring-1 ring-amber-400/70 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-50 text-purple-950 ring-1 ring-purple-500/40 hover:bg-purple-100') : (dk ? 'border-purple-700 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-100')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-500 opacity-60' : 'border-slate-200 bg-slate-50 text-slate-600 opacity-70')) },
                     h('span', { className: 'inline-flex items-center justify-center gap-1 text-base leading-none', 'aria-hidden': 'true' },
                       (function() {
                         var gKind = dockVis.glyphByCommand[action.id] || 'radar';
@@ -39796,7 +39796,7 @@ var i = 0;
                     'data-command-ready': ready ? 'true' : 'false',
                     'data-rts-recommended': isRecommended ? 'true' : undefined,
                     'aria-disabled': ready ? undefined : 'true',
-                    'aria-label': action.label + '. ' + action.desc + '. Effect: ' + preview + '. Cost: ' + cost + '. ' + (isRecommended ? 'Suggested now. ' : '') + (ready ? 'Ready' : 'Unavailable. ' + unavailableReason),
+                    'aria-label': __alloT('stem.beehive.a11y_rts_action_summary', '{label}. {desc}. Effect: {effect}. Cost: {cost}. {suggested}{status}').replace('{label}', function () { return action.label; }).replace('{desc}', function () { return action.desc; }).replace('{effect}', function () { return preview; }).replace('{cost}', function () { return cost; }).replace('{suggested}', isRecommended ? __alloT('stem.beehive.a11y_rts_suggested_now', 'Suggested now. ') : '').replace('{status}', ready ? __alloT('stem.beehive.a11y_rts_ready', 'Ready') : __alloT('stem.beehive.a11y_rts_unavailable_reason', 'Unavailable. {reason}').replace('{reason}', function () { return unavailableReason; })),
                     title: action.label + ' — ' + preview + ' (' + (ready ? cost : unavailableReason) + ')',
                     onClick: function() { if (!ready) { explainBeeUnavailable(action.label, unavailableReason); return; } queenAction(action.id); },
                     className: 'min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ' + (ready ? (isRecommended ? (dk ? 'border-amber-400 bg-purple-950/70 text-amber-100 hover:bg-purple-900/70' : 'border-purple-600 bg-purple-100 text-purple-950 hover:bg-purple-200') : (dk ? 'border-purple-700/70 bg-slate-900 text-purple-100 hover:bg-slate-800' : 'border-purple-200 bg-white text-purple-900 hover:bg-purple-50')) : (dk ? 'border-slate-700 bg-slate-900/50 text-slate-400 opacity-65' : 'border-slate-200 bg-slate-100 text-slate-600 opacity-75'))
@@ -39821,7 +39821,7 @@ var i = 0;
                     'data-quick-build': stId,
                     'aria-pressed': isSelected,
                     'aria-disabled': canBuild || isSelected ? undefined : 'true',
-                    'aria-label': st.label + ': ' + costStr + (isSelected ? '. Selected for placement. Activate to cancel.' : canBuild ? '. Ready.' : '. Unavailable. ' + gap + '.'),
+                    'aria-label': __alloT('stem.beehive.a11y_struct_cost_card_aria', '{label}: {cost}{status}').replace('{label}', function () { return st.label; }).replace('{cost}', function () { return costStr; }).replace('{status}', isSelected ? __alloT('stem.beehive.a11y_struct_cancel_tag', '. Selected for placement. Activate to cancel.') : canBuild ? __alloT('stem.beehive.a11y_struct_ready', '. Ready.') : __alloT('stem.beehive.a11y_struct_unavail', '. Unavailable. {reason}.').replace('{reason}', function () { return gap; })),
                     title: st.label + ' — ' + st.desc + ' (' + (canBuild ? costStr : gap) + ')',
                     onClick: function() {
                       if (isSelected) {
@@ -39944,7 +39944,7 @@ var i = 0;
                 var isImpactPct = metric.suffix === '%' || metric.label === 'QMP' || metric.label === 'Alarm' || metric.label === 'Hive health';
                 var lowerBetterImpact = metric.label === 'Rival pressure' || metric.label === 'Threat';
                 var impactTone = metric.delta === 0 ? 'neutral' : ((lowerBetterImpact ? metric.delta < 0 : metric.delta > 0) ? 'beneficial' : 'adverse');
-                return h('div', { key: metric.label + '-' + index, 'data-rts-impact-metric': metric.label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), role: 'listitem', 'aria-label': metric.label + ' changed from ' + metric.before + metric.suffix + ' to ' + metric.after + metric.suffix + ', ' + queenSignedValue(metric.delta, metric.suffix), className: 'rounded-lg border px-2.5 py-2 ' + (dk ? 'border-white/10 bg-slate-900/70' : 'border-slate-200 bg-slate-50') },
+                return h('div', { key: metric.label + '-' + index, 'data-rts-impact-metric': metric.label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), role: 'listitem', 'aria-label': __alloT('stem.beehive.a11y_metric_changed_aria', '{label} changed from {before}{suffix} to {after}{suffix}, {delta}').replace('{label}', function () { return metric.label; }).replace('{before}', metric.before).replace('{after}', metric.after).replace('{suffix}', function () { return metric.suffix; }).replace('{suffix}', function () { return metric.suffix; }).replace('{delta}', function () { return queenSignedValue(metric.delta, metric.suffix); }), className: 'rounded-lg border px-2.5 py-2 ' + (dk ? 'border-white/10 bg-slate-900/70' : 'border-slate-200 bg-slate-50') },
                   h('div', { className: 'flex items-baseline justify-between gap-1' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide ' + (dk ? 'text-slate-300' : 'text-slate-600') }, metric.label), h('span', { className: 'text-[0.625rem] font-black text-fuchsia-600' }, queenSignedValue(metric.delta, metric.suffix))),
                   h('div', { className: 'mt-1 text-[0.625rem] font-bold tabular-nums ' + (dk ? 'text-slate-300' : 'text-slate-700') }, metric.before + metric.suffix + ' \u2192 ' + metric.after + metric.suffix),
                   bhRenderDeltaBars({ before: metric.before, after: metric.after, scaleMax: isImpactPct ? 100 : null, rootAttr: 'data-rts-impact-bars', toneAttr: 'data-delta-tone', tone: impactTone, barAttr: 'data-rts-impact-bar' }));
@@ -39981,7 +39981,7 @@ var i = 0;
                     'data-rts-queue-order': orderId,
                     'data-command-ready': orderReadiness.ready ? 'true' : 'false',
                     'aria-disabled': orderReadiness.ready ? undefined : 'true',
-                    'aria-label': orderAction.label + '. ' + (orderReadiness.ready ? 'Costs ' + queenCostText(orderAction.cost) + '. Ready.' : 'Unavailable. ' + orderReadiness.reason),
+                    'aria-label': __alloT('stem.beehive.a11y_order_action_aria', '{label}. {status}').replace('{label}', function () { return orderAction.label; }).replace('{status}', orderReadiness.ready ? __alloT('stem.beehive.a11y_order_costs_ready', 'Costs {cost}. Ready.').replace('{cost}', function () { return queenCostText(orderAction.cost); }) : __alloT('stem.beehive.a11y_order_unavail', 'Unavailable. {reason}').replace('{reason}', function () { return orderReadiness.reason; })),
                     onClick: function() {
                       if (!orderReadiness.ready) { explainBeeUnavailable(orderAction.label, orderReadiness.reason); return; }
                       queenAction(orderId);
@@ -39999,7 +39999,7 @@ var i = 0;
                     'data-rts-doctrine-scout': 'true',
                     'data-command-ready': doctrineScoutReadiness.ready ? 'true' : 'false',
                     'aria-disabled': doctrineScoutReadiness.ready ? undefined : 'true',
-                    'aria-label': (rivalIntelKnown ? 'Refresh rival intelligence' : 'Scout rival hive') + '. ' + (doctrineScoutReadiness.ready ? 'Costs ' + queenCostText(doctrineScoutAction.cost) + '. Ready.' : 'Unavailable. ' + doctrineScoutReadiness.reason),
+                    'aria-label': __alloT('stem.beehive.a11y_rts_scout_action', '{action}. {status}').replace('{action}', rivalIntelKnown ? __alloT('stem.beehive.a11y_rts_refresh_intel', 'Refresh rival intelligence') : __alloT('stem.beehive.a11y_rts_scout_rival', 'Scout rival hive')).replace('{status}', doctrineScoutReadiness.ready ? __alloT('stem.beehive.a11y_rts_costs_ready', 'Costs {cost}. Ready.').replace('{cost}', function () { return queenCostText(doctrineScoutAction.cost); }) : __alloT('stem.beehive.a11y_rts_scout_status_unavailable', 'Unavailable. {reason}').replace('{reason}', function () { return doctrineScoutReadiness.reason; })),
                     onClick: function() {
                       if (!doctrineScoutReadiness.ready) { explainBeeUnavailable(doctrineScoutAction.label, doctrineScoutReadiness.reason); return; }
                       queenAction('scout_rival');
@@ -40506,7 +40506,7 @@ var i = 0;
           }
           function dial(outside) {
             return h('figure', null,
-              h('svg', { viewBox: '-8 -26 216 236', role: 'img', 'aria-label': outside ? 'Outdoor compass. Sun bearing ' + angles.sun + ' degrees. Food bearing ' + angles.food + ' degrees clockwise from north.' : 'Vertical comb. ' + directionText + '.' },
+              h('svg', { viewBox: '-8 -26 216 236', role: 'img', 'aria-label': outside ? __alloT('stem.beehive.a11y_outdoor_compass_aria', 'Outdoor compass. Sun bearing {sun} degrees. Food bearing {food} degrees clockwise from north.').replace('{sun}', angles.sun).replace('{food}', angles.food) : __alloT('stem.beehive.a11y_vertical_comb_aria', 'Vertical comb. {dir}.').replace('{dir}', function () { return directionText; }) },
                 h('circle', { cx: 100, cy: 100, r: 74, fill: 'var(--bd-paper)', stroke: 'var(--bd-line)', strokeWidth: 2 }),
                 Array.from({ length: 12 }, function(_, i) { return h('path', { key: i, d: 'M100 26V32', transform: 'rotate(' + i * 30 + ' 100 100)', stroke: 'var(--bd-muted)', strokeWidth: 1.5 }); }),
                 h('path', { d: 'M100 36V174M26 100H174', stroke: 'var(--bd-line)', strokeDasharray: '3 5' }),
@@ -40712,7 +40712,7 @@ var i = 0;
                 ].map(function(item) { return h('div', { key: item[0] }, h('dt', null, item[0]), h('dd', null, item[1])); })),
                 h('p', { 'data-worker-balance-net': 'true' }, h('strong', null, 'Net change: ' + (practice.delta > 0 ? '+' : '') + practice.delta + ' adult workers.'), beeGradeBand === '9–12' ? ' That is ' + (practice.percentChange > 0 ? '+' : '') + practice.percentChange + '% of the starting count.' : ''),
                 h('figure', null,
-                  h('div', { role: 'img', 'aria-label': 'Hypothetical adult worker counts on a shared scale: before ' + practice.start + '; after ' + practice.after + '.' },
+                  h('div', { role: 'img', 'aria-label': __alloT('stem.beehive.a11y_worker_counts_scale_aria', 'Hypothetical adult worker counts on a shared scale: before {before}; after {after}.').replace('{before}', practice.start).replace('{after}', practice.after) },
                     ['before', 'after'].map(function(moment) { var value = moment === 'before' ? practice.start : practice.after; return h('div', { key: moment, className: 'bee-balance-total-row', 'aria-hidden': 'true' },
                       h('span', null, (moment === 'before' ? 'Before · ' : 'After · ') + value + ' adults'),
                       h('div', { className: 'bee-balance-total-track', 'data-after': String(moment === 'after') }, h('span', { style: { width: value / Math.max(practice.start, practice.after) * 100 + '%' } }))); })),
@@ -40989,7 +40989,7 @@ var i = 0;
               h('div', { 'data-inspection-bottom-bar-content': 'true', className: 'bee-inspection-bottom-bar-content' },
                 h('p', { 'data-inspection-bottom-bar-context': 'true' }, h('strong', null, 'Current model · Day ' + day + ' · Frame ' + (hive3dFrame + 1) + ' of 6')),
                 h('figure', null,
-                  h('svg', { 'data-inspection-bottom-bar-diagram': 'true', 'data-shown': shown ? 'true' : 'false', viewBox: '0 0 400 150', role: 'img', 'aria-label': 'Current model bottom-bar observation. ' + observation + ' Hanging shapes represent queen cells in this illustration. Their number and size are illustrative.', preserveAspectRatio: 'xMidYMid meet' },
+                  h('svg', { 'data-inspection-bottom-bar-diagram': 'true', 'data-shown': shown ? 'true' : 'false', viewBox: '0 0 400 150', role: 'img', 'aria-label': __alloT('stem.beehive.a11y_bottom_bar_obs_aria', 'Current model bottom-bar observation. {obs} Hanging shapes represent queen cells in this illustration. Their number and size are illustrative.').replace('{obs}', function () { return observation; }), preserveAspectRatio: 'xMidYMid meet' },
                     h('g', { 'aria-hidden': 'true' },
                       h('path', { d: 'M30 12H370V38H30Z M60 12V38 M100 12V38 M140 12V38 M180 12V38 M220 12V38 M260 12V38 M300 12V38 M340 12V38', className: 'bee-inspection-cue-comb' }),
                       h('rect', { x: 20, y: 38, width: 360, height: 20, rx: 3, className: 'bee-inspection-cue-bar' }),
@@ -41139,7 +41139,7 @@ var i = 0;
                   h('p', { 'data-reserve-origin': 'true' }, row.origin),
                   h('p', { 'data-reserve-status': 'true' }, status),
                   h('div', { className: 'bee-colony-reserve-meter', 'data-reserve-meter': row.id, role: 'meter', 'aria-label': __alloAriaFill(__alloT('stem.beehive.a11y_compared_with_seasonal_reserve', '{name} compared with seasonal reserve'), { name: row.name }), 'aria-valuemin': 0, 'aria-valuemax': reserveScale, 'aria-valuenow': row.amount,
-                    'aria-valuetext': 'About ' + reserveReading(row.amount) + ' lb. ' + status + ' of ' + currentReserve + ' lb. ' + row.origin },
+                    'aria-valuetext': __alloT('stem.beehive.a11y_reserve_row_vt', 'About {amount} lb. {status} of {reserve} lb. {origin}').replace('{amount}', function () { return reserveReading(row.amount); }).replace('{status}', function () { return status; }).replace('{reserve}', function () { return currentReserve; }).replace('{origin}', function () { return row.origin; }) },
                     h('span', { 'data-reserve-fill': 'true', style: { width: (row.amount / reserveScale * 100) + '%' } }),
                     h('span', { 'data-reserve-marker': 'true', 'aria-hidden': 'true', style: { left: (currentReserve / reserveScale * 100) + '%' } })),
                   h('div', { className: 'bee-colony-reserve-scale', 'aria-hidden': 'true' }, h('span', null, '0 lb'), h('span', null, reserveReading(reserveScale) + ' lb')));
@@ -41446,7 +41446,7 @@ var i = 0;
                   className: 'bee-command-skip',
                   'data-command-speed': String(spd),
                   title: __alloT('stem.beehive.title_cycle_auto_advance_speed_1x_slow_2x_medium_3x_fa', 'Cycle auto-advance speed (1x slow, 2x medium, 3x fast)'),
-                  'aria-label': 'Auto speed ' + spd + 'x. Click for ' + nextSpd + 'x.',
+                  'aria-label': __alloT('stem.beehive.a11y_auto_speed_aria', 'Auto speed {speed}x. Click for {next}x.').replace('{speed}', spd).replace('{next}', nextSpd),
                   onClick: function() { upd('autoSpeed', nextSpd); }
                 }, spd + 'x');
               })()),
@@ -41501,7 +41501,7 @@ var i = 0;
               h('small', null, critRisk ? '7-day forecast alert' : inDearthNow ? 'Summer dearth active' : 'Dearth in ' + dearthDaysLeft + (dearthDaysLeft === 1 ? ' day' : ' days')),
               h('strong', null, critRisk ? critRisk.label + ' — inspect 7-day outlook' : inDearthNow ? 'Low nectar flow (' + dearthRemDays + 'd to goldenrod) — check food & outlook' : 'Nectar pauses around day ' + dearthStart + ' — check stores in outlook'));
             })(),
-            suggest && h('button', { type: 'button', className: 'bee-command-suggest', 'data-command-suggest': suggest.id, 'aria-label': (actReady ? 'Suggested move: ' : 'Check availability: ') + suggest.label, disabled: !actReady, onClick: suggest.onClick, 'aria-keyshortcuts': actReady ? suggest.shortcut || undefined : undefined },
+            suggest && h('button', { type: 'button', className: 'bee-command-suggest', 'data-command-suggest': suggest.id, 'aria-label': (actReady ? __alloT('stem.beehive.a11y_suggested_move_aria', 'Suggested move: {label}') : __alloT('stem.beehive.a11y_check_avail_aria', 'Check availability: {label}')).replace('{label}', function () { return suggest.label; }), disabled: !actReady, onClick: suggest.onClick, 'aria-keyshortcuts': actReady ? suggest.shortcut || undefined : undefined },
               h('small', null, actReady ? 'Suggested move' : 'Check availability'), h('strong', null, suggest.label)));
         }
         function renderBeeTopicExplorer() {
@@ -41534,7 +41534,7 @@ var i = 0;
                 'aria-label': tab.label, 'aria-describedby': 'beehive-topic-' + tab.id + '-description beehive-topic-' + tab.id + '-visit',
                 onClick: function() { selectBeeView(tab.id); },
                 onKeyDown: function(event) { handleBeeTabKey(event, visibleBeeViews.map(function(item) { return item.id; }), tab.id, 'data-beehive-view-tab', function(nextId) { selectBeeView(nextId); }); },
-                title: 'View: ' + tab.shortDesc + (shortcut ? ' (' + shortcut + ')' : '') },
+                title: shortcut ? __alloT('stem.beehive.a11y_view_desc_shortcut', 'View: {desc} ({shortcut})').replace('{desc}', tab.shortDesc).replace('{shortcut}', shortcut) : __alloT('stem.beehive.a11y_view_desc', 'View: {desc}').replace('{desc}', tab.shortDesc) },
                 h('span', { className: 'bee-topic-card-top' }, h('span', { 'aria-hidden': 'true' }, tab.icon), h('strong', { 'data-topic-label': 'true' }, tab.label), active && h('span', { 'data-topic-viewing': 'true' }, 'Viewing')),
                 h('span', { id: 'beehive-topic-' + tab.id + '-description', 'data-topic-description': 'true' }, 'Inspect ' + tab.shortDesc + '.'),
                 h('span', { id: 'beehive-topic-' + tab.id + '-visit', 'data-topic-visit': 'true' }, opened ? 'Opened' : 'Not opened'));
@@ -41565,7 +41565,7 @@ var i = 0;
                 droneFlightActive: droneFlightActive, dronePaused: dronePaused, dronePhase: curFlight.phase, droneEnergy: curFlight.energy, droneMaxEnergy: droneMaxEnergy(curFlight.difficulty || droneDifficulty), droneLastRun: droneLastRun
               });
               return h('button', { key: perspective.id, type: 'button', id: 'beehive-mode-tab-' + perspective.id, role: 'radio', 'aria-checked': selected ? 'true' : 'false', tabIndex: selected ? 0 : -1, 'data-beehive-mode-tab': perspective.id,
-                'aria-label': perspective.label + '. ' + perspective.purpose + '. ' + status + (selected ? '. Current perspective.' : '. Select this perspective.'),
+                'aria-label': __alloT('stem.beehive.a11y_persp_aria', '{label}. {purpose}. {status}{action}').replace('{label}', function () { return perspective.label; }).replace('{purpose}', function () { return perspective.purpose; }).replace('{status}', function () { return status; }).replace('{action}', selected ? __alloT('stem.beehive.a11y_persp_current', '. Current perspective.') : __alloT('stem.beehive.a11y_persp_select', '. Select this perspective.')),
                 onClick: function() { upd('viewMode', perspective.id); },
                 onKeyDown: function(event) { handleBeeTabKey(event, ['beekeeper', 'queen', 'drone'], perspective.id, 'data-beehive-mode-tab', function(nextId) { upd('viewMode', nextId); }); } },
                 h('span', { className: 'bee-perspective-top' },
@@ -42390,7 +42390,7 @@ var i = 0;
                     h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] ' + (reviewCompleted === 3 ? (dk ? 'text-emerald-300' : 'text-emerald-700') : (dk ? 'text-indigo-300' : 'text-indigo-600')) }, reviewCompleted === 3 ? 'Role reflection ready' : 'Next revision'),
                     h('div', { className: 'mt-0.5 text-xs font-black ' + (dk ? 'text-white' : 'text-slate-900') }, nextReviewItem ? (nextReviewItem.available ? 'Review your ' + nextReviewItem.id + ' against the cue.' : 'Write your ' + nextReviewItem.id + ' first.') : 'All three CER checks are ready.'),
                     h('p', { className: 'mt-0.5 text-[0.625rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, nextReviewItem ? nextReviewItem.cue : 'Use the synthesis to connect this role with the other two perspectives.')),
-                  h('button', { type: 'button', 'data-beehive-review-next': nextReviewItem ? nextReviewItem.id : 'synthesis', onClick: function() { focusBeeNotebookWriting(nextReviewItem ? nextReviewItem.id : 'synthesis'); }, className: 'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': nextReviewItem ? 'Focus ' + nextReviewItem.id + ' writing area' : 'Focus cross-perspective synthesis writing area' }, nextReviewItem ? (nextReviewItem.available ? 'Review ' + nextReviewItem.id : 'Write ' + nextReviewItem.id) : 'Focus synthesis'))),
+                  h('button', { type: 'button', 'data-beehive-review-next': nextReviewItem ? nextReviewItem.id : 'synthesis', onClick: function() { focusBeeNotebookWriting(nextReviewItem ? nextReviewItem.id : 'synthesis'); }, className: 'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-indigo-700 px-3 py-2 text-[0.625rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400', 'aria-label': nextReviewItem ? __alloT('stem.beehive.a11y_focus_writing_area_aria', 'Focus {id} writing area').replace('{id}', function () { return nextReviewItem.id; }) : __alloT('stem.beehive.a11y_focus_synthesis_aria', 'Focus cross-perspective synthesis writing area') }, nextReviewItem ? (nextReviewItem.available ? 'Review ' + nextReviewItem.id : 'Write ' + nextReviewItem.id) : 'Focus synthesis'))),
               h('section', { 'data-beehive-notebook-portfolio': 'true', 'data-notebook-portfolio-complete': portfolioCompleted === 10 ? 'true' : 'false', className: 'bee-portfolio', 'aria-labelledby': 'beehive-notebook-portfolio-title' },
                 h('header', { className: 'bee-portfolio-heading' },
                   h('h3', { id: 'beehive-notebook-portfolio-title' }, 'Connect the three perspectives'),
@@ -42545,7 +42545,7 @@ var i = 0;
           var next = milestones.find(function(item) { return !item.done; });
           var journeyOpen = d.journeyOpen === true;
           return h('details', { key: 'beehive-journey', className: 'bee-journey', 'data-beehive-journey-disclosure': 'true', open: journeyOpen, onToggle: function(e) { var nextOpen = e.currentTarget.open; if (nextOpen !== (d.journeyOpen === true)) upd('journeyOpen', nextOpen); } },
-            h('summary', { id: 'beehive-journey-summary', 'aria-label': (journeyOpen ? 'Collapse' : 'Expand') + ' Experience path. ' + completed + ' of 3 game milestones reached.' },
+            h('summary', { id: 'beehive-journey-summary', 'aria-label': __alloT('stem.beehive.a11y_exp_path_aria', '{action} Experience path. {done} of 3 game milestones reached.').replace('{action}', journeyOpen ? __alloT('stem.beehive.a11y_exp_path_collapse', 'Collapse') : __alloT('stem.beehive.a11y_exp_path_expand', 'Expand')).replace('{done}', completed) },
               h('span', { className: 'bee-journey-symbol', 'aria-hidden': 'true' }, '◇'),
               h('span', { className: 'bee-journey-summary-text' }, h('span', { className: 'bee-journey-kicker' }, 'Experience path'), h('span', { className: 'bee-journey-summary-title' }, completed === 3 ? 'Milestones reached · connect your evidence' : 'Explore three perspectives'), h('span', { className: 'bee-journey-summary-next' }, next ? 'Try next: ' + next.role : 'Next: Notebook synthesis')),
               h('span', { className: 'bee-journey-count-group', 'aria-hidden': 'true' }, renderJourneyMilestonePips(milestones, 'summary'), h('span', { className: 'bee-journey-count' }, completed + ' / 3')), h('span', { className: 'bee-journey-arrow', 'aria-hidden': 'true' }, '⌄')),
@@ -42863,7 +42863,7 @@ var i = 0;
               h('li', { style: { color: 'var(--bf-observed)' } }, h('span', { className: 'bee-forecast-sample', 'data-series': 'observations', 'aria-hidden': 'true' }), 'Observed readings')),
             h('div', { className: 'bee-forecast-plot' },
               h('div', { className: 'bee-forecast-y-axis', 'data-forecast-axis': 'true', 'aria-hidden': 'true' }, ticks.map(function(tick, index) { return h('span', { key: index, style: { top: tick.top + '%' }, title: tick.value + metric.suffix }, tick.label); })),
-              h('svg', { 'data-forecast-study-chart': 'true', role: 'img', 'aria-label': metric.label + ' forecast and observations. Vertical range ' + low + ' to ' + high + metric.suffix + '. Day ' + study.startDay + ' to ' + study.targetDay + '. Exact readings are in the daily table.', viewBox: '0 0 520 190', preserveAspectRatio: 'none' },
+              h('svg', { 'data-forecast-study-chart': 'true', role: 'img', 'aria-label': __alloT('stem.beehive.a11y_forecast_obs_chart_aria', '{metric} forecast and observations. Vertical range {low} to {high}{suffix}. Day {start} to {end}. Exact readings are in the daily table.').replace('{metric}', function () { return metric.label; }).replace('{low}', low).replace('{high}', high).replace('{suffix}', function () { return metric.suffix; }).replace('{start}', study.startDay).replace('{end}', study.targetDay), viewBox: '0 0 520 190', preserveAspectRatio: 'none' },
                 ticks.map(function(tick, index) { return h('line', { key: index, x1: 16, y1: y(tick.value), x2: 504, y2: y(tick.value), stroke: 'var(--bf-line)', strokeDasharray: '3 5', vectorEffect: 'non-scaling-stroke' }); }),
                 h('line', { x1: 16, y1: 18, x2: 16, y2: bottom, stroke: 'var(--bf-muted)', vectorEffect: 'non-scaling-stroke' }),
                 h('line', { x1: 16, y1: bottom, x2: 504, y2: bottom, stroke: 'var(--bf-muted)', vectorEffect: 'non-scaling-stroke' }), paths),
@@ -43118,7 +43118,7 @@ var i = 0;
               h('figcaption', null, timeline.metric.label + ' · Same scale for both scenarios'),
               h('div', { className: 'bee-management-timing-range', 'data-preview-timeline-bound': 'top' }, h('span', null, 'Top: ' + reading(timeline.max))),
               h('div', { className: 'bee-management-timing-plot' },
-                h('svg', { 'data-management-preview-chart': 'true', role: 'img', focusable: 'false', 'aria-label': 'Event-free projection of ' + timeline.metric.label + ' from Day ' + first.day + ' to Day ' + last.day + '. Do nothing is dashed with a circle; ' + preview.action.label + ' is solid with a square. Both use the same scale. Vertical scale from ' + reading(timeline.min) + ' to ' + reading(timeline.max) + '. Exact projected values for Day ' + selected.day + ' are below.', style: { cursor: 'pointer' }, onClick: selectFromPreviewChartClick },
+                h('svg', { 'data-management-preview-chart': 'true', role: 'img', focusable: 'false', 'aria-label': __alloT('stem.beehive.a11y_management_preview_chart', 'Event-free projection of {metric} from Day {firstDay} to Day {lastDay}. Do nothing is dashed with a circle; {actionLabel} is solid with a square. Both use the same scale. Vertical scale from {minVal} to {maxVal}. Exact projected values for Day {selectedDay} are below.').replace('{metric}', function () { return timeline.metric.label; }).replace('{firstDay}', first.day).replace('{lastDay}', last.day).replace('{actionLabel}', function () { return preview.action.label; }).replace('{minVal}', function () { return reading(timeline.min); }).replace('{maxVal}', function () { return reading(timeline.max); }).replace('{selectedDay}', selected.day), style: { cursor: 'pointer' }, onClick: selectFromPreviewChartClick },
                   h('g', { 'aria-hidden': 'true' },
                     h('svg', { 'data-preview-timeline-plot': 'true', viewBox: '0 0 600 240', preserveAspectRatio: 'none', width: '100%', height: '100%', focusable: 'false' },
                       [16, 120, 224].map(function(at) { return h('path', { key: at, d: 'M16 ' + at + 'H584', className: 'bee-timing-grid' }); }),
@@ -43293,7 +43293,7 @@ var i = 0;
                 function reading(value) { return Number.isFinite(value) ? value.toLocaleString('en-US') + suffix : typeof value === 'string' ? value + suffix : typeof value === 'boolean' ? value ? 'Yes' : 'No' : 'Not recorded'; }
                 var isMgmtPct = change.label === 'Varroa' || change.label === 'Disease risk' || change.label === 'Pesticide exposure' || change.label === 'Queen health' || change.label === 'Morale';
                 var mgmtTone = !numeric || change.delta === 0 ? 'neutral' : good ? 'good' : 'cost';
-                return h('div', { key: change.label + '-' + index, role: 'listitem', 'aria-label': change.label + ' changed from ' + reading(change.before) + ' to ' + reading(change.after) + (numeric ? ', ' + (change.delta > 0 ? '+' : '') + change.delta + suffix : ''), className: 'rounded-lg border p-3 ' + (dk ? 'border-white/10 bg-slate-950/35' : 'border-emerald-100 bg-white/80') },
+                return h('div', { key: change.label + '-' + index, role: 'listitem', 'aria-label': (numeric ? __alloT('stem.beehive.a11y_metric_delta_aria', '{label} changed from {before} to {after}, {delta}{suffix}').replace('{delta}', (change.delta > 0 ? '+' : '') + change.delta).replace('{suffix}', function () { return suffix; }) : __alloT('stem.beehive.a11y_metric_plain_aria', '{label} changed from {before} to {after}')).replace('{label}', function () { return change.label; }).replace('{before}', function () { return reading(change.before); }).replace('{after}', function () { return reading(change.after); }), className: 'rounded-lg border p-3 ' + (dk ? 'border-white/10 bg-slate-950/35' : 'border-emerald-100 bg-white/80') },
                   h('div', { className: 'text-xs font-bold ' + (dk ? 'text-slate-300' : 'text-slate-600') }, change.label),
                   h('div', { className: 'bee-evidence-value mt-1 ' + color }, reading(change.after)),
                   h('div', { className: 'mt-1 text-xs ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Before: ' + reading(change.before)),
@@ -44155,7 +44155,7 @@ var i = 0;
                   h('div', { className: 'min-w-0 flex-1' },
                     h('p', { className: 'text-xs font-bold ' + (dk ? 'text-slate-100' : 'text-slate-900') }, 'Day ' + row.day + ': ' + row.label + (row.cost ? ' · ' + row.cost : '')),
                     h('p', { className: 'mt-1 text-xs leading-relaxed ' + bodyTone }, row.statusLabel))),
-                canLocate && row.status !== 'matched' && h('button', { type: 'button', 'data-experiment-schedule-locate': row.id, onClick: function(event) { focusExperimentGuideTarget(row.target, event); }, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ' + (dk ? 'border-indigo-600 text-indigo-100 hover:bg-indigo-950/50' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-50'), 'aria-label': 'Locate controls for ' + row.label + '. This only moves focus; it does not apply the action.' }, 'Locate control'));
+                canLocate && row.status !== 'matched' && h('button', { type: 'button', 'data-experiment-schedule-locate': row.id, onClick: function(event) { focusExperimentGuideTarget(row.target, event); }, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ' + (dk ? 'border-indigo-600 text-indigo-100 hover:bg-indigo-950/50' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-50'), 'aria-label': __alloT('stem.beehive.a11y_locate_control_aria', 'Locate controls for {label}. This only moves focus; it does not apply the action.').replace('{label}', function () { return row.label; }) }, 'Locate control'));
             }
             var todayVisible = schedule.today.slice(0, 4);
             return h('section', { 'data-experiment-action-schedule': 'true', 'data-schedule-history-complete': schedule.historyComplete ? 'true' : 'false', 'data-schedule-run-state': schedule.distinctRuns ? 'run-b' : 'preview', className: 'mt-3 rounded-xl border p-3 ' + cardTone, 'aria-labelledby': 'beehive-experiment-schedule-title' },
@@ -44272,7 +44272,7 @@ var i = 0;
                   return h('li', { key: record.pairId, className: 'rounded-lg border p-2 ' + (dk ? 'border-slate-700' : 'border-slate-200') },
                     h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
                       h('p', { className: 'text-[0.625rem] font-bold' }, 'Pair ' + (index + 1) + ': Seed ' + record.baseline.simulationSeed + ' · Runs ' + record.baseline.runSerial + ' / ' + record.current.runSerial + ' · Day ' + record.baseline.capturedDay + ' · ' + metric.label + ' ' + difference(delta, metric.suffix)),
-                      h('button', { type: 'button', 'data-experiment-archive-remove': record.pairId, 'aria-label': 'Remove saved pair ' + (index + 1) + ' with seed ' + record.baseline.simulationSeed, onClick: function() { updFn(function(b) { b.experimentArchive = bhRemoveExperimentArchivePair(b.experimentArchive, record.pairId); }); announceBee('Saved pair removed from the archive.', false); }, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-[0.625rem] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-slate-600' : 'border-slate-300') }, 'Remove pair')),
+                      h('button', { type: 'button', 'data-experiment-archive-remove': record.pairId, 'aria-label': __alloT('stem.beehive.a11y_remove_pair_aria', 'Remove saved pair {num} with seed {seed}').replace('{num}', index + 1).replace('{seed}', record.baseline.simulationSeed), onClick: function() { updFn(function(b) { b.experimentArchive = bhRemoveExperimentArchivePair(b.experimentArchive, record.pairId); }); announceBee('Saved pair removed from the archive.', false); }, className: 'min-h-[44px] rounded-lg border px-3 py-2 text-[0.625rem] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ' + (dk ? 'border-slate-600' : 'border-slate-300') }, 'Remove pair')),
                     Number.isFinite(pairBase) && Number.isFinite(pairCurr) && bhRenderDeltaBars({
                       before: pairBase,
                       after: pairCurr,
@@ -44484,7 +44484,7 @@ var i = 0;
                   h('line', { className: 'bee-outlook-channel-tick', x1: ch.thresholdX, y1: 3, x2: ch.thresholdX, y2: 17 }));
               })),
             h('h4', null, 'Projected at Day ' + forecast.end.day),
-            h('div', { className: 'bee-outlook-metrics', role: 'list', 'aria-label': forecast.daysProjected + '-day projected colony metrics at Day ' + forecast.end.day },
+            h('div', { className: 'bee-outlook-metrics', role: 'list', 'aria-label': __alloT('stem.beehive.a11y_projected_metrics_day', '{days}-day projected colony metrics at Day {day}').replace('{days}', forecast.daysProjected).replace('{day}', forecast.end.day) },
               metrics.map(function(metric) {
                 var direction = metric.delta > 0 ? 'Increased' : metric.delta < 0 ? 'Decreased' : 'Unchanged';
                 var rawSeries = [forecast.start && forecast.start[metric.field]].concat((forecast.timeline || []).map(function(pt) { return pt && pt[metric.field]; })).filter(Number.isFinite);
@@ -44861,13 +44861,13 @@ var i = 0;
             style: isContrast ? { backgroundColor: '#000000', backgroundImage: 'none', border: '2px solid #ffff00', color: '#ffffff' } : undefined
           },
             h('div', { className: 'bee-hero-heading flex items-center gap-3 min-w-0' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
                 className: 'grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-xl border transition-colors motion-reduce:transition-none ' + (dk ? 'border-slate-700 hover:bg-slate-700' : 'border-slate-200 hover:bg-slate-100'),
                 style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined,
                 'aria-label': __alloT('stem.beehive.back', 'Back')
-              }, ArrowLeft ? h(ArrowLeft, { size: 18, className: dk ? 'text-slate-200' : 'text-slate-600' }) : '\u2190'),
+              }, ArrowLeft ? h(ArrowLeft, { size: 18, className: dk ? 'text-slate-200' : 'text-slate-600' }) : '\u2190')) : null),
               // Bespoke inline SVG Honeycomb + Worker Bee Emblem
               h('svg', { width: 46, height: 46, viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0 } },
                 h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: isContrast ? '#000000' : (dk ? '#1c1406' : '#fef3c7'), stroke: isContrast ? '#ffff00' : '#d97706', strokeWidth: 1.6 }),
@@ -44906,7 +44906,7 @@ var i = 0;
                 className: 'beehive-telemetry-svg w-full h-auto block',
                 style: { maxHeight: 38, margin: '0 auto' },
                 role: 'img',
-                'aria-label': 'Colony telemetry: ' + (seasonNames[season] || 'Spring') + ' Day ' + day + ', ' + Math.round(workers).toLocaleString() + ' workers, ' + Math.round(honey) + ' pounds food stores, ' + Math.round(colonyHealth) + ' percent colony stability'
+                'aria-label': __alloT('stem.beehive.a11y_colony_telemetry_summary', 'Colony telemetry: {season} Day {day}, {workers} workers, {honey} pounds food stores, {health} percent colony stability').replace('{season}', function () { return seasonNames[season] || 'Spring'; }).replace('{day}', day).replace('{workers}', Math.round(workers).toLocaleString()).replace('{honey}', Math.round(honey)).replace('{health}', Math.round(colonyHealth))
               },
                 h('text', { x: 12, y: 16, fill: isContrast ? '#ffff00' : '#fde68a', fontSize: 12, fontWeight: 800 }, (seasonNames[season] || 'Spring') + ' · Day ' + day),
                 h('text', { x: 300, y: 16, fill: '#f8fafc', fontSize: 12, fontWeight: 700 }, 'Workers: ' + Math.round(workers).toLocaleString()),
@@ -45353,7 +45353,7 @@ var i = 0;
                 { key: 'clearance', icon: '\u26A0', label: 'Clearance', value: instrumentClearance, tone: 'from-rose-500 to-red-500' },
                 { key: 'traffic', icon: '\u27F3', label: 'Traffic', value: instrumentTraffic, tone: 'from-orange-500 to-amber-500' }
               ];
-              return h('section', { 'data-beehive-flight-instruments': 'true', 'data-flight-state': dronePaused ? 'paused' : 'live', 'data-flight-phase': instrumentState.phase || 'launch', className: 'rounded-xl border p-3 ' + (dk ? 'border-indigo-700/45 bg-slate-900/75' : 'border-indigo-200 bg-white'), 'aria-label': 'Live flight instruments. ' + (dronePaused ? 'Paused' : instrumentPhase.label) + '. Energy ' + Math.round(instrumentState.energy || 0) + ' of ' + instrumentMaxEnergy + '. Altitude ' + instrumentAltitude + ' feet. Distance ' + instrumentDistance + ' meters. Time remaining ' + Math.max(0, Math.ceil(instrumentState.timer || 0)) + ' seconds. Route markers ' + instrumentBoosts + ' of ' + instrumentBoostGoal + '. Closest obstacle clearance ' + instrumentClearance + '. Nearest drone traffic ' + instrumentTraffic + '. DCA ' + (instrumentDcaStatus.inVolume ? 'inside volume' : Math.round(instrumentDcaStatus.planarDistance) + ' meters to center') + '.' },
+              return h('section', { 'data-beehive-flight-instruments': 'true', 'data-flight-state': dronePaused ? 'paused' : 'live', 'data-flight-phase': instrumentState.phase || 'launch', className: 'rounded-xl border p-3 ' + (dk ? 'border-indigo-700/45 bg-slate-900/75' : 'border-indigo-200 bg-white'), 'aria-label': __alloT('stem.beehive.a11y_flight_instruments', 'Live flight instruments. {phase}. Energy {energy} of {maxEnergy}. Altitude {altitude} feet. Distance {distance} meters. Time remaining {time} seconds. Route markers {boosts} of {boostGoal}. Closest obstacle clearance {clearance}. Nearest drone traffic {traffic}. DCA {dca}.').replace('{phase}', function () { return dronePaused ? __alloT('stem.beehive.a11y_flight_paused', 'Paused') : instrumentPhase.label; }).replace('{energy}', Math.round(instrumentState.energy || 0)).replace('{maxEnergy}', instrumentMaxEnergy).replace('{altitude}', instrumentAltitude).replace('{distance}', instrumentDistance).replace('{time}', Math.max(0, Math.ceil(instrumentState.timer || 0))).replace('{boosts}', instrumentBoosts).replace('{boostGoal}', instrumentBoostGoal).replace('{clearance}', function () { return instrumentClearance; }).replace('{traffic}', function () { return instrumentTraffic; }).replace('{dca}', instrumentDcaStatus.inVolume ? __alloT('stem.beehive.a11y_flight_dca_inside', 'inside volume') : __alloT('stem.beehive.a11y_flight_dca_distance', '{distance} meters to center').replace('{distance}', Math.round(instrumentDcaStatus.planarDistance))) },
                 h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
                   h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] ' + (dk ? 'text-indigo-300' : 'text-indigo-700') }, 'Live flight instruments'), h('div', { 'data-flight-readout': 'state', className: 'mt-0.5 text-sm font-black ' + (dk ? 'text-white' : 'text-slate-900') }, dronePaused ? 'Paused' : instrumentPhase.label), h('div', { 'data-flight-live-status': 'true', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'sr-only' }, dronePaused ? 'Flight paused. Telemetry is frozen while you plan.' : instrumentPhase.label + '. Energy ' + Math.round(instrumentState.energy || 0) + '. Altitude ' + instrumentAltitude + ' feet.')) ,
                   h('span', { className: 'rounded-full px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-wide ' + (dronePaused ? 'bg-amber-500 text-slate-950' : 'bg-emerald-700 text-white') }, dronePaused ? 'Clock stopped' : 'Telemetry live')),
@@ -45609,10 +45609,10 @@ var i = 0;
                       h('span', { className: 'rounded-full border px-2 py-1 text-[0.625rem] font-black uppercase ' + (dk ? 'border-purple-700 text-purple-300' : 'border-purple-200 text-purple-700') }, queenDifficultyCfg.label + ' / ' + queenOpeningCfg.label + ' vs ' + queenRival.name),
                       h('span', { className: 'text-[0.6875rem] ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Next cycle: ' + (queenSpeed === 2 ? '1.2s' : '2.4s')),
                       h('div', { className: 'ml-auto flex gap-1', role: 'group', 'aria-label': __alloT('stem.beehive.a11y_colony_network_time_controls', 'Colony Network time controls') },
-                        h('button', { type: 'button', onClick: toggleQueenPause, 'aria-label': queenPaused ? 'Resume Colony Network simulation' : 'Pause Colony Network simulation', 'aria-keyshortcuts': 'P', className: 'rounded-lg px-3 py-1.5 text-[0.6875rem] font-black ' + (queenPaused ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-white') }, queenPaused ? 'Resume' : 'Pause'),
+                        h('button', { type: 'button', onClick: toggleQueenPause, 'aria-label': queenPaused ? __alloT('stem.beehive.a11y_resume_cn_sim', 'Resume Colony Network simulation') : __alloT('stem.beehive.a11y_pause_cn_sim', 'Pause Colony Network simulation'), 'aria-keyshortcuts': 'P', className: 'rounded-lg px-3 py-1.5 text-[0.6875rem] font-black ' + (queenPaused ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-white') }, queenPaused ? 'Resume' : 'Pause'),
                         [1, 2].map(function(speedOption) { return h('button', { type: 'button', key: speedOption, onClick: function() { updAll({ queen: Object.assign({}, queenData, { speed: speedOption }) }); }, 'aria-pressed': queenSpeed === speedOption, className: 'rounded-lg px-2.5 py-1.5 text-[0.6875rem] font-black ' + (queenSpeed === speedOption ? 'bg-purple-600 text-white' : (dk ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600')) }, speedOption + 'x'); }))
                     ),
-                    h('div', { key: 'queen-cycle-clock-' + queenDay + '-' + queenSpeed, 'data-beehive-cycle-clock': 'true', 'data-cycle-state': queenPaused ? 'paused' : 'live', role: 'timer', 'aria-label': queenPaused ? 'Automatic cycle clock paused' : 'Automatic cycle ' + (queenDay + 1) + ' arrives every ' + (queenSpeed === 2 ? '1.2 seconds' : '2.4 seconds'), style: { '--bee-cycle-duration': queenSpeed === 2 ? '1.2s' : '2.4s' } },
+                    h('div', { key: 'queen-cycle-clock-' + queenDay + '-' + queenSpeed, 'data-beehive-cycle-clock': 'true', 'data-cycle-state': queenPaused ? 'paused' : 'live', role: 'timer', 'aria-label': queenPaused ? __alloT('stem.beehive.a11y_cycle_paused', 'Automatic cycle clock paused') : __alloT('stem.beehive.a11y_cycle_tick_aria', 'Automatic cycle {cycle} arrives every {interval}').replace('{cycle}', queenDay + 1).replace('{interval}', queenSpeed === 2 ? __alloT('stem.beehive.a11y_cycle_fast', '1.2 seconds') : __alloT('stem.beehive.a11y_cycle_slow', '2.4 seconds')), style: { '--bee-cycle-duration': queenSpeed === 2 ? '1.2s' : '2.4s' } },
                       h('span', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] ' + (dk ? 'text-purple-300' : 'text-purple-700') }, queenPaused ? 'Clock stopped' : 'Cycle ' + (queenDay + 1) + ' incoming'),
                       h('span', { 'data-beehive-cycle-track': 'true', 'aria-hidden': 'true' }, h('span', { 'data-beehive-cycle-fill': 'true' })),
                       h('span', { className: 'text-[0.625rem] font-black tabular-nums ' + (dk ? 'text-slate-300' : 'text-slate-600') }, queenPaused ? 'Press P' : (queenSpeed === 2 ? '1.2 sec' : '2.4 sec'))),
@@ -45709,7 +45709,7 @@ var i = 0;
                               type: 'button',
                               'data-strategic-advisor-act': suggestedAction.id,
                               'aria-disabled': suggestedReady ? undefined : 'true',
-                              'aria-label': suggestedAction.label + ' (' + queenCostText(suggestedAction.cost) + '). ' + (suggestedReady ? 'Suggested by strategic advisor. Ready.' : 'Unavailable. ' + (suggestedGap || 'Resources needed') + '.'),
+                              'aria-label': __alloT('stem.beehive.a11y_suggested_action_aria', '{label} ({cost}). {status}').replace('{label}', function () { return suggestedAction.label; }).replace('{cost}', function () { return queenCostText(suggestedAction.cost); }).replace('{status}', suggestedReady ? __alloT('stem.beehive.a11y_suggested_ready', 'Suggested by strategic advisor. Ready.') : __alloT('stem.beehive.a11y_suggested_unavail', 'Unavailable. {reason}.').replace('{reason}', function () { return suggestedGap || __alloT('stem.beehive.a11y_resources_needed', 'Resources needed'); })),
                               onClick: function() {
                                 if (!suggestedReady) { explainBeeUnavailable(suggestedAction.label, suggestedGap || queenCommandReadiness(suggestedAction).reason); return; }
                                 queenAction(suggestedAction.id);
@@ -45810,7 +45810,7 @@ var i = 0;
                         var canBuild = !queenResult && hasQueenResources(st.cost);
                         var structureUnavailable = queenResult ? 'Scenario complete' : queenResourceGapText(st.cost);
                         return h('button', { key: stId, type: 'button', onClick: function() { if (!canBuild) { explainBeeUnavailable(st.label, structureUnavailable); return; } selectQueenBuild(stId); }, 'aria-disabled': canBuild ? undefined : 'true', 'data-unavailable-reason': canBuild ? undefined : structureUnavailable, 'aria-pressed': queenBuildMode === stId, title: st.desc + ' (Cost: ' + costStr + ')' + (canBuild ? '' : ' — ' + structureUnavailable),
-                          'aria-label': st.label + ': ' + st.desc + '. Effect: ' + queenStructurePreview(stId) + '. Cost: ' + costStr + (queenBuildMode === stId ? '. Selected for placement.' : canBuild ? '. Ready.' : '. Unavailable. ' + structureUnavailable + '.'),
+                          'aria-label': __alloT('stem.beehive.a11y_struct_card_aria', '{label}: {desc}. Effect: {effect}. Cost: {cost}{status}').replace('{label}', function () { return st.label; }).replace('{desc}', function () { return st.desc; }).replace('{effect}', function () { return queenStructurePreview(stId); }).replace('{cost}', function () { return costStr; }).replace('{status}', queenBuildMode === stId ? __alloT('stem.beehive.a11y_struct_selected', '. Selected for placement.') : canBuild ? __alloT('stem.beehive.a11y_struct_ready', '. Ready.') : __alloT('stem.beehive.a11y_struct_unavail', '. Unavailable. {reason}.').replace('{reason}', function () { return structureUnavailable; })),
                           'data-structure-ready': canBuild ? 'true' : 'false', 'data-structure-selected': queenBuildMode === stId ? 'true' : 'false', className: 'group min-h-[96px] snap-center text-left p-3 rounded-xl border sm:snap-none transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' + (queenBuildMode === stId ? 'ring-2 ring-amber-500 bg-amber-100 text-slate-900 ' : '') + (canBuild ? (dk ? 'bg-slate-800 border-amber-700/30 hover:border-amber-500/50 hover:bg-slate-700' : 'bg-white border-amber-100 hover:border-amber-400 hover:shadow-sm') : (dk ? 'bg-slate-900/60 border-slate-700 text-slate-500 cursor-not-allowed opacity-65' : 'bg-slate-50 border-slate-400 text-slate-600 cursor-not-allowed opacity-70')) },
                           h('div', { className: 'flex items-center gap-1' },
                             h('span', null, st.icon),
@@ -45833,7 +45833,7 @@ var i = 0;
                         h('div', { className: 'mt-2 grid grid-cols-3 gap-1.5', role: 'group', 'aria-label': __alloT('stem.beehive.a11y_keyboard_and_touch_placement_shortcuts', 'Keyboard and touch placement shortcuts') }, [{ label: 'Inner core', x: 0.18, y: 0.5 }, { label: 'Mid comb', x: 0.31, y: 0.38 }, { label: 'Outer edge', x: 0.44, y: 0.68 }].map(function(place) { return h('button', { key: place.label, type: 'button', 'data-placement-zone': place.label.toLowerCase().replace(/ /g, '-'), onClick: function() { buildQueenStructure(queenBuildMode, place.x, place.y); }, 'aria-label': __alloFill(__alloT('stem.beehive.a11y_place_in', 'Place {value1} in {value2}'), { value1: QUEEN_STRUCTURE_TYPES[queenBuildMode].label, value2: place.label }), className: 'min-h-[44px] rounded-lg border px-2 py-2 text-[0.625rem] font-black transition-all motion-reduce:transition-none active:scale-95 ' + (dk ? 'border-amber-700 bg-amber-950/35 text-amber-200 hover:bg-amber-900/40' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100') }, place.label); }))))),
                   // RTS controls replace the old turn-based Next Day button.
                   h('div', { className: 'flex flex-wrap gap-2' },
-                    h('button', { type: 'button', onClick: toggleQueenPause, 'aria-label': queenPaused ? 'Resume Colony Network simulation' : 'Pause Colony Network simulation', 'aria-keyshortcuts': 'P',
+                    h('button', { type: 'button', onClick: toggleQueenPause, 'aria-label': queenPaused ? __alloT('stem.beehive.a11y_resume_cn_sim', 'Resume Colony Network simulation') : __alloT('stem.beehive.a11y_pause_cn_sim', 'Pause Colony Network simulation'), 'aria-keyshortcuts': 'P',
                       className: 'flex-1 py-2.5 rounded-xl font-bold text-sm text-white shadow-sm ' + (queenPaused ? 'bg-emerald-600' : 'bg-purple-700') }, queenPaused ? 'Resume real-time simulation' : 'Pause simulation'),
                     h('button', { type: 'button', onClick: endQueenGame,
                       className: 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all motion-reduce:transition-none ' + (dk ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') }, __alloT('stem.beehive.end_game', 'End Game'))),
@@ -46409,7 +46409,7 @@ var i = 0;
                 h('strong', { 'data-badges-earned-count': 'true' }, badgeCount + ' of ' + BADGE_DEFS.length + ' earned'),
                 h('span', { 'data-badges-remaining-count': 'true' }, (BADGE_DEFS.length - badgeCount) + ' not yet earned')),
               h('div', { 'data-badges-progress': 'true', role: 'progressbar', 'aria-label': __alloT('stem.beehive.a11y_badges_earned', 'Badges earned'), 'aria-valuemin': 0, 'aria-valuemax': BADGE_DEFS.length, 'aria-valuenow': badgeCount,
-                'aria-valuetext': badgeCount + ' of ' + BADGE_DEFS.length + ' badges earned; ' + (BADGE_DEFS.length - badgeCount) + ' not yet earned.' },
+                'aria-valuetext': __alloT('stem.beehive.a11y_badges_progress_vt', '{earned} of {total} badges earned; {remaining} not yet earned.').replace('{earned}', badgeCount).replace('{total}', BADGE_DEFS.length).replace('{remaining}', BADGE_DEFS.length - badgeCount) },
                 h('span', { 'data-badges-progress-fill': 'true', style: { width: (100 * badgeCount / BADGE_DEFS.length) + '%' } }))),
             h('p', { 'data-badges-history': 'true' }, 'Earned badges remain saved when you start a new colony. A recorded model day may belong to an earlier colony.'),
             h('ul', { role: 'list', 'data-badges-grid': 'true', 'aria-label': __alloT('stem.beehive.a11y_badge_requirements_and_saved_achievements', 'Badge requirements and saved achievements') },
@@ -46583,7 +46583,7 @@ var i = 0;
                 h('p', { className: 'bee-event-note' }, 'Acknowledging saves this event below and unlocks time controls. It uses no action points and does not advance the day.'),
                 h('div', { className: 'bee-forecast-actions' },
                   h('button', { type: 'button', onClick: function() { _beeEventTargetRef.current = null; dismissEvent(); }, 'data-event-acknowledge': 'true', 'data-primary': 'true', 'aria-label': 'Acknowledge ' + (activeEvent.label || 'colony event') + ' and return to time controls', className: 'bee-forecast-button' }, __alloT('stem.beehive.acknowledge', '✓ Acknowledge')),
-                  eventResponseMove && h('button', { type: 'button', 'data-event-respond': eventResponseMove.id, className: 'bee-forecast-button', style: { textAlign: 'start', whiteSpace: 'normal', overflowWrap: 'anywhere' }, 'aria-label': 'Acknowledge ' + (activeEvent.label || 'colony event') + ' and jump to ' + eventResponseMove.label, onClick: function() { _beeEventTargetRef.current = eventResponseMove; dismissEvent(); } }, '→ Acknowledge & go to ' + eventResponseMove.label))));
+                  eventResponseMove && h('button', { type: 'button', 'data-event-respond': eventResponseMove.id, className: 'bee-forecast-button', style: { textAlign: 'start', whiteSpace: 'normal', overflowWrap: 'anywhere' }, 'aria-label': __alloT('stem.beehive.a11y_ack_jump_aria', 'Acknowledge {event} and jump to {target}').replace('{event}', function () { return activeEvent.label || __alloT('stem.beehive.a11y_colony_event_default', 'colony event'); }).replace('{target}', function () { return eventResponseMove.label; }), onClick: function() { _beeEventTargetRef.current = eventResponseMove; dismissEvent(); } }, '→ Acknowledge & go to ' + eventResponseMove.label))));
           })(),
           viewMode === 'beekeeper' && renderBeeEventHistory(),
 
@@ -46605,7 +46605,7 @@ var i = 0;
             // Current varietal preview (what the next harvest would produce)
             harvestableSurplus > 0 && (function() {
               var vp = identifyVarietal();
-              return h('span', { 'data-harvest-surplus': 'true', title: vp.note + ' — Surplus ready to harvest: ' + harvestableSurplus + ' lbs of nectar honey; fed syrup is excluded',
+              return h('span', { 'data-harvest-surplus': 'true', title: __alloT('stem.beehive.a11y_harvest_surplus_title', '{note} — Surplus ready to harvest: {lbs} lbs of nectar honey; fed syrup is excluded').replace('{note}', vp.note).replace('{lbs}', harvestableSurplus),
                 className: 'px-3 py-1 rounded-full cursor-help ' + (dk ? 'bg-orange-900/40 text-orange-300 border border-orange-600/40' : 'bg-orange-50 text-orange-800 border border-orange-200') },
                 vp.emoji + ' ' + vp.name + ' · ' + harvestableSurplus.toLocaleString() + ' lbs ready' + (actionPoints < 1 ? ' · Need 1 AP' : ' · Nectar honey'));
             })()),
@@ -46661,7 +46661,7 @@ var i = 0;
                       h('p', { 'data-score-reading': 'true' }, 'Current reading: ' + input.value),
                       h('span', { 'data-score-value': 'true' }, points + '/100 input points'),
                       h('div', { className: 'bee-colony-score-meter', 'data-score-meter': input.id, role: 'meter', 'aria-label': input.label + ' input score', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': input.score,
-                        'aria-valuetext': points + ' of 100 input points. ' + input.weight + '% weight. Adds about ' + contribution + ' of ' + input.weight + ' possible score points.' }, h('span', { style: { width: input.score + '%' } })),
+                        'aria-valuetext': __alloT('stem.beehive.a11y_score_input_vt', '{points} of 100 input points. {weight}% weight. Adds about {contribution} of {weight} possible score points.').replace('{points}', points).replace('{weight}', input.weight).replace('{weight}', input.weight).replace('{contribution}', contribution) }, h('span', { style: { width: input.score + '%' } })),
                       h('div', { className: 'bee-colony-score-scale', 'aria-hidden': 'true' }, h('span', null, '0'), h('span', null, '100')),
                       h('p', { 'data-score-contribution': 'true' }, 'Adds about ' + contribution + ' of ' + input.weight + ' possible score points'),
                       h('p', { 'data-score-method': 'true' }, input.method + '.'));
@@ -46717,7 +46717,7 @@ var i = 0;
                       h('span', { 'data-queen-condition-unit': 'true' }, 'condition points'))),
                   h('p', { 'data-queen-condition-basis': 'true' }, 'A model condition score, not a population count.'),
                   h('div', { className: 'bee-colony-queen-meter', 'data-queen-condition-meter': 'true', role: 'meter', 'aria-label': __alloT('stem.beehive.a11y_queen_condition_model_score', 'Queen condition model score'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': queenHealth,
-                    'aria-valuetext': queenHealth + ' of 100 condition points. Higher values indicate better modeled condition.' }, h('span', { style: { width: queenHealth + '%' } })),
+                    'aria-valuetext': __alloT('stem.beehive.a11y_queen_health_vt', '{health} of 100 condition points. Higher values indicate better modeled condition.').replace('{health}', queenHealth) }, h('span', { style: { width: queenHealth + '%' } })),
                   h('svg', {
                     viewBox: '0 0 240 16', width: 240, height: 16,
                     className: 'bee-queen-condition-scale',
@@ -46819,7 +46819,7 @@ var i = 0;
                       h('span', { 'data-workforce-count': 'true' }, 'About ' + count.toLocaleString() + ' workers'),
                       pct === 0 && h('span', { 'data-workforce-zero-share': 'true' }, 'Not allocated in this seasonal illustration.'),
                       h('div', { className: 'bee-colony-workforce-meter', 'data-workforce-meter': r.id, role: 'meter', 'aria-label': r.label + ' seasonal share', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct,
-                        'aria-valuetext': pct + ' of every 100 workers in this seasonal illustration. About ' + count.toLocaleString() + ' workers from the current workforce.' }, h('span', { style: { width: pct + '%' } })),
+                        'aria-valuetext': __alloT('stem.beehive.a11y_workers_per_100_vt', '{pct} of every 100 workers in this seasonal illustration. About {count} workers from the current workforce.').replace('{pct}', pct).replace('{count}', function () { return count.toLocaleString(); }) }, h('span', { style: { width: pct + '%' } })),
                       h('div', { className: 'bee-colony-workforce-scale', 'aria-hidden': 'true' }, h('span', null, '0%'), h('span', null, '100%')),
                       h('p', { 'data-workforce-role-note': 'true' }, r.note));
                   })),
@@ -46848,7 +46848,7 @@ var i = 0;
                     onClick: function() { toggle(id); },
                     'aria-expanded': isOpen ? 'true' : 'false',
                     'aria-controls': 'beehive-stat-explanation-' + id,
-                    'aria-label': label + ' — ' + valueStr + '. ' + explainer.status + (isOpen ? '. Hide explanation' : '. Show explanation'),
+                    'aria-label': __alloT('stem.beehive.a11y_expl_status_aria', '{label} \u2014 {val}. {status}{action}').replace('{label}', function () { return label; }).replace('{val}', function () { return valueStr; }).replace('{status}', function () { return explainer.status; }).replace('{action}', isOpen ? __alloT('stem.beehive.a11y_hide_expl_tag', '. Hide explanation') : __alloT('stem.beehive.a11y_show_expl_tag', '. Show explanation')),
                     title: isOpen ? __alloAriaFill(__alloT('stem.beehive.a11y_hide_term_explanation', 'Hide {label} explanation'), { label: label.toLowerCase() }) : __alloAriaFill(__alloT('stem.beehive.a11y_what_is_term', 'What is {label}?'), { label: label.toLowerCase() }),
                     className: 'bee-colony-meter transition-colors motion-reduce:transition-none ' + (dk ? 'hover:bg-slate-800/60' : 'hover:bg-slate-100')
                   },
@@ -46864,7 +46864,7 @@ var i = 0;
                   h('div', {
                     id: 'beehive-stat-explanation-' + id, 'data-colony-stat-explanation': id, hidden: !isOpen,
                     className: 'bee-colony-explainer',
-                    role: 'region', 'aria-label': label + ' explanation'
+                    role: 'region', 'aria-label': __alloT('stem.beehive.a11y_label_explanation', '{label} explanation').replace('{label}', label)
                   },
                     h('div', { className: 'bee-colony-stat-current', 'data-stat-current': 'true' },
                       h('span', null, 'Current reading'),
@@ -47480,7 +47480,7 @@ var i = 0;
                     h('button', {
                       type: 'button',
                       'data-next-badge-jump': bd.id,
-                      'aria-label': 'Jump to ' + bd.label + ' action',
+                      'aria-label': __alloT('stem.beehive.a11y_jump_action_aria', 'Jump to {label} action').replace('{label}', function () { return bd.label; }),
                       onClick: function() {
                         if (jump.run) { jump.run(); return; }
                         if (jump.selector && typeof document !== 'undefined') {
@@ -47766,7 +47766,7 @@ var i = 0;
                     return h('button', { type: 'button',
                       key: L.id,
                       onClick: function () { upd2('aiLevel', L.id); },
-                      'aria-label': 'Reading level: ' + L.label + (active ? ' (selected)' : ''),
+                      'aria-label': (active ? __alloT('stem.beehive.a11y_read_lvl_sel_aria', 'Reading level: {label} (selected)') : __alloT('stem.beehive.a11y_read_lvl_aria', 'Reading level: {label}')).replace('{label}', function () { return L.label; }),
                       'aria-pressed': active,
                       className: 'px-2.5 py-1 rounded text-[0.6875rem] font-bold ' + (active ? 'bg-purple-600 text-white' : (dk ? 'bg-slate-800 text-purple-300 border border-purple-500/40' : 'transition-colors motion-reduce:transition-none bg-white text-purple-700 border border-purple-200 hover:bg-purple-100'))
                     }, L.label);
@@ -47775,7 +47775,7 @@ var i = 0;
                 h('button', { type: 'button',
                   onClick: explain,
                   disabled: aiLoading,
-                  'aria-label': 'Generate AI explanation for ' + viewLabel + ' at ' + ((LEVELS.find(function (L) { return L.id === aiLevel; }) || {}).label || 'Grade 5') + ' level',
+                  'aria-label': __alloT('stem.beehive.a11y_gen_ai_expl_aria', 'Generate AI explanation for {view} at {level} level').replace('{view}', function () { return viewLabel; }).replace('{level}', function () { return (LEVELS.find(function (L) { return L.id === aiLevel; }) || {}).label || 'Grade 5'; }),
                   className: 'transition-colors motion-reduce:transition-none px-3 py-1 rounded-lg text-[0.6875rem] font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50'
                 }, aiLoading ? '\u23F3 Thinking...' : (aiText ? '\uD83D\uDD04 Re-explain' : '\uD83E\uDDE0 Explain'))
               ),

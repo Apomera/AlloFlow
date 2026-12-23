@@ -21889,6 +21889,7 @@ var VISUAL_ANCHORS = [
     category: 'inner-work',
     cleanup: function() { stopBreathTimer(); stopScanTimer(); stopBoxTimer(); },
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _minT = (ctx && ctx.theme) || {};
       var _minHC = !!_minT.isContrast, _minL = !_minHC && !_minT.isDark;
@@ -22185,7 +22186,7 @@ var VISUAL_ANCHORS = [
       var tabBar = h('div', {
         style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch', alignItems: 'center' }
       },
-        h('div', { role: 'tablist', 'aria-label': 'Mindfulness tabs', style: { display: 'flex', gap: 2 } },
+        h('div', { role: 'tablist', 'aria-label': __alloT('sel.mindfulness.a11y_mindfulness_tabs', "Mindfulness tabs"), style: { display: 'flex', gap: 2 } },
           visibleMinTabs.map(function(tab) {
           var isActive = activeTab === tab.id;
           return h('button', { type: 'button', 'aria-label': tab.label,
@@ -22211,7 +22212,7 @@ var VISUAL_ANCHORS = [
           onClick: function() { upd('showMoreTabs', !showMoreMinTabs); },
           style: { padding: '7px 12px', borderRadius: 8, border: '1px dashed #475569', cursor: 'pointer', background: 'transparent', color: _minFg('#cbd5e1'), fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }
         }, showMoreMinTabs ? '\u25BE Fewer tabs' : '\u25B8 More (' + extraMinTabs.length + ')'),
-        h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
+        h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_sound_effects', "Sound effects"), 'aria-pressed': !!soundEnabled,
           onClick: function() { upd('soundEnabled', !soundEnabled); },
           title: soundEnabled ? 'Mute sounds' : 'Enable sounds',
           style: { marginLeft: 'auto', padding: '7px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'transparent', color: _minFg('#94a3b8'), fontSize: 14, flexShrink: 0 }
@@ -22371,7 +22372,7 @@ var VISUAL_ANCHORS = [
 
       var mindfulnessLaunchPanel = h('section', {
         role: 'region',
-        'aria-label': 'Mindfulness launch panel',
+        'aria-label': __alloT('sel.mindfulness.a11y_mindfulness_launch_panel', "Mindfulness launch panel"),
         style: {
           marginBottom: 18,
           padding: 16,
@@ -22546,7 +22547,7 @@ var VISUAL_ANCHORS = [
                 );
               })
             ),
-            h('button', { type: 'button', 'aria-label': 'Close',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_close', "Close"),
               onClick: function() { upd('showBadgesPanel', false); },
               style: { display: 'block', margin: '16px auto 0', padding: '8px 20px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
             }, 'Close')
@@ -22601,7 +22602,7 @@ var VISUAL_ANCHORS = [
           ),
 
           // Start button
-          !breathActive && h('button', { type: 'button', 'aria-label': 'Begin Breathing exercise',
+          !breathActive && h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_begin_breathing_exercise', "Begin Breathing exercise"),
             onClick: function() {
               stopBreathTimer();
               upd({ breathActive: true, breathPhase: 'inhale', breathTimeLeft: bp.inhale, breathCycle: 1 });
@@ -22680,7 +22681,7 @@ var VISUAL_ANCHORS = [
             ),
 
             // Stop button
-            h('button', { type: 'button', 'aria-label': 'Stop',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_stop', "Stop"),
               onClick: function() {
                 stopBreathTimer();
                 upd({ breathActive: false, breathPhase: null });
@@ -22794,7 +22795,7 @@ var VISUAL_ANCHORS = [
 
             // Stop button
             h('div', { style: { textAlign: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Stop Scan',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_stop_scan', "Stop Scan"),
                 onClick: function() {
                   stopScanTimer();
                   upd({ scanStep: -1, scanActive: false });
@@ -22883,7 +22884,7 @@ var VISUAL_ANCHORS = [
               ),
 
               // Next sense button
-              h('button', { type: 'button', 'aria-label': 'Next sense button',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_next_sense_button', "Next sense button"),
                 onClick: function() {
                   var nextStep = groundStep + 1;
                   upd('groundStep', nextStep);
@@ -22917,7 +22918,7 @@ var VISUAL_ANCHORS = [
               band === 'elementary' ? 'You used all 5 senses to come back to the present moment. You\'re a grounding superstar!'
               : 'You\'ve re-anchored yourself to the present moment through sensory awareness. Notice how you feel compared to before.'
             ),
-            h('button', { type: 'button', 'aria-label': 'Do Another Round',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_do_another_round', "Do Another Round"),
               onClick: function() { upd({ groundStep: 0, groundInputs: ['','','','',''] }); if (soundEnabled) sfxClick(); },
               style: { padding: '12px 24px', borderRadius: 10, border: 'none', background: _minBg('#3b82f6'), color: _minFg('#fff'), fontWeight: 700, fontSize: 14, cursor: 'pointer' }
             }, '\uD83D\uDD04 Do Another Round'),
@@ -22947,7 +22948,7 @@ var VISUAL_ANCHORS = [
 
           // Prompt inspiration
           h('div', { style: { marginBottom: 16 } },
-            h('button', { type: 'button', 'aria-label': 'Give Me a Prompt',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_give_me_a_prompt', "Give Me a Prompt"),
               onClick: function() {
                 var idx = Math.floor(Math.random() * prompts.length);
                 upd('gratPrompt', prompts[idx]);
@@ -22964,7 +22965,7 @@ var VISUAL_ANCHORS = [
           h('div', { style: { padding: 16, borderRadius: 14, background: _minBg('#1e293b'), border: '1px solid #334155', marginBottom: 16 } },
             h('textarea', {
               value: gratDraft,
-              'aria-label': 'Gratitude journal entry',
+              'aria-label': __alloT('sel.mindfulness.a11y_gratitude_journal_entry', "Gratitude journal entry"),
               onChange: function(e) { upd('gratDraft', e.target.value); },
               placeholder: band === 'elementary'
                 ? 'I am thankful for...'
@@ -22974,7 +22975,7 @@ var VISUAL_ANCHORS = [
             }),
 
             h('div', { style: { display: 'flex', gap: 8 } },
-              gratDraft.trim() && h('button', { type: 'button', 'aria-label': 'Save Entry',
+              gratDraft.trim() && h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_save_entry', "Save Entry"),
                 onClick: function() {
                   var gSaveSafety = (window.SelHub && window.SelHub.safeRehearseCheck)
                     ? window.SelHub.safeRehearseCheck(gratDraft, { toolId: 'mindfulness', onSafetyFlag: (ctx && ctx.onSafetyFlag) || null })
@@ -23095,7 +23096,7 @@ var VISUAL_ANCHORS = [
             var steps = act.steps[band] || act.steps.elementary;
 
             return h('div', null,
-              h('button', { type: 'button', 'aria-label': 'All Activities',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_all_activities', "All Activities"),
                 onClick: function() { upd({ activeActivity: null, activityStep: 0 }); if (soundEnabled) sfxClick(); },
                 style: { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#94a3b8'), cursor: 'pointer', fontSize: 12, marginBottom: 16 }
               }, '\u2190 All Activities'),
@@ -23279,7 +23280,7 @@ var VISUAL_ANCHORS = [
                       h('span', { style: { fontSize: 11, color: _minFg('#94a3b8') } }, 'Goal:'),
                       h('select', {
                         value: weeklyGoal,
-                        'aria-label': 'Weekly mindfulness goal in minutes',
+                        'aria-label': __alloT('sel.mindfulness.a11y_weekly_mindfulness_goal_in_minutes', "Weekly mindfulness goal in minutes"),
                         onChange: function(e) { upd('weeklyGoal', parseInt(e.target.value) || 3); },
                         style: { padding: '2px 6px', borderRadius: 6, border: '1px solid #334155', background: _minBg('#0f172a'), color: _minFg('#f1f5f9'), fontSize: 11 }
                       },
@@ -23384,7 +23385,7 @@ var VISUAL_ANCHORS = [
                   return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' — ' + (typeLabels[e.type] || e.type) + (e.id ? ' (' + e.id + ')' : '');
                 });
                 window.SelHub.printDoc({
-                  title: 'My Mindfulness Practice Log',
+                  title: __alloT('sel.mindfulness.a11y_my_mindfulness_practice_log', "My Mindfulness Practice Log"),
                   subtitle: 'Bring this to a counselor, parent, or coach to talk through what is helping.',
                   sections: [
                     { heading: 'Totals', items: [
@@ -23474,7 +23475,7 @@ var VISUAL_ANCHORS = [
           meditationIdx >= 0 && meditationIdx < scripts.length && (function() {
             var sc = scripts[meditationIdx];
             return h('div', null,
-              h('button', { type: 'button', 'aria-label': 'All Scripts',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_all_scripts', "All Scripts"),
                 onClick: function() { upd({ meditationIdx: -1, meditationPlaying: false }); if (soundEnabled) sfxClick(); },
                 style: { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#94a3b8'), cursor: 'pointer', fontSize: 12, marginBottom: 16 }
               }, '\u2190 All Scripts'),
@@ -23511,7 +23512,7 @@ var VISUAL_ANCHORS = [
                   style: { flex: 1, padding: '12px 0', borderRadius: 10, border: 'none', background: _minBg('#8b5cf6'), color: _minFg('#fff'), fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }
                 }, meditationPlaying ? '\uD83D\uDD0A Reading...' : '\uD83D\uDD0A Read Aloud'),
 
-                h('button', { type: 'button', 'aria-label': 'Mark Complete',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_mark_complete', "Mark Complete"),
                   onClick: function() {
                     var newDone = meditationsDone + 1;
                     upd('meditationsDone', newDone);
@@ -23575,7 +23576,7 @@ var VISUAL_ANCHORS = [
             var isDone = !!movementsDone[ex.id];
 
             return h('div', null,
-              h('button', { type: 'button', 'aria-label': 'All Exercises',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_all_exercises', "All Exercises"),
                 onClick: function() { upd({ movementActiveId: null, movementStep: 0 }); if (soundEnabled) sfxClick(); },
                 style: { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#94a3b8'), cursor: 'pointer', fontSize: 12, marginBottom: 16 }
               }, '\u2190 All Exercises'),
@@ -23701,7 +23702,7 @@ var VISUAL_ANCHORS = [
             var tech = GROUNDING_TECHNIQUES.find(function(t) { return t.id === techActiveId; });
             if (!tech) return null;
 
-            var backBtn = h('button', { type: 'button', 'aria-label': 'All Techniques',
+            var backBtn = h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_all_techniques', "All Techniques"),
               onClick: function() { upd({ techActiveId: null, techStep: 0, techBoxActive: false, techBoxPhase: 0, techBoxRound: 0, techRainStep: 0, techRainInputs: ['','','',''], techButterflyDone: false }); if (soundEnabled) sfxClick(); },
               style: { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#94a3b8'), cursor: 'pointer', fontSize: 12, marginBottom: 16 }
             }, '\u2190 All Techniques');
@@ -23757,7 +23758,7 @@ var VISUAL_ANCHORS = [
 
                 // Start / Stop button
                 h('div', { style: { textAlign: 'center' } },
-                  !techBoxActive && h('button', { type: 'button', 'aria-label': 'Start box breathing',
+                  !techBoxActive && h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_start_box_breathing', "Start box breathing"),
                     onClick: function() {
                       stopBoxTimer();
                       upd({ techBoxActive: true, techBoxPhase: 0, techBoxRound: 0, techBoxTimer: 4 });
@@ -23796,7 +23797,7 @@ var VISUAL_ANCHORS = [
                     },
                     style: { padding: '14px 32px', borderRadius: 10, border: 'none', background: tech.color, color: _minFg('#fff'), fontWeight: 700, fontSize: 15, cursor: 'pointer' }
                   }, '\u25B6 Start Box Breathing'),
-                  techBoxActive && h('button', { type: 'button', 'aria-label': 'Stop',
+                  techBoxActive && h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_stop', "Stop"),
                     onClick: function() { stopBoxTimer(); upd({ techBoxActive: false }); },
                     style: { padding: '10px 24px', borderRadius: 8, border: '1px solid #334155', background: _minBg('#1e293b'), color: _minFg('#94a3b8'), fontWeight: 600, fontSize: 12, cursor: 'pointer' }
                   }, '\u25A0 Stop')
@@ -23841,7 +23842,7 @@ var VISUAL_ANCHORS = [
                   h('p', { style: { fontSize: 12, color: _minFg('#94a3b8'), lineHeight: 1.6, marginBottom: 12, fontStyle: 'italic' } }, currentRainStep.guidance[band]),
                   h('textarea', {
                     value: techRainInputs[techRainStep] || '',
-                    'aria-label': 'RAIN technique response',
+                    'aria-label': __alloT('sel.mindfulness.a11y_rain_technique_response', "RAIN technique response"),
                     onChange: function(e) {
                       var newInputs = techRainInputs.slice();
                       newInputs[techRainStep] = e.target.value;
@@ -23906,7 +23907,7 @@ var VISUAL_ANCHORS = [
                     band === 'elementary' ? 'Great job! You used all four steps to work through a big feeling.' :
                     'You have processed an emotional experience using the RAIN framework. This skill strengthens with practice.'
                   ),
-                  h('button', { type: 'button', 'aria-label': 'Back to Techniques',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_back_to_techniques', "Back to Techniques"),
                     onClick: function() { upd({ techRainStep: 0, techRainInputs: ['','','',''], techActiveId: null }); },
                     style: { padding: '10px 24px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
                   }, '\u2190 Back to Techniques')
@@ -24076,7 +24077,7 @@ var VISUAL_ANCHORS = [
                   h('p', { style: { color: _minFg('#94a3b8'), fontSize: 13, lineHeight: 1.6 } },
                     'You brought yourself back to the present moment using all five senses.'
                   ),
-                  h('button', { type: 'button', 'aria-label': 'Back to Techniques',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.mindfulness.a11y_back_to_techniques', "Back to Techniques"),
                     onClick: function() { upd({ techStep: 0, techRainInputs: ['','','',''], techActiveId: null }); },
                     style: { marginTop: 12, padding: '10px 24px', borderRadius: 8, border: 'none', background: _minBg('#334155'), color: _minFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
                   }, '\u2190 Back to Techniques')
@@ -24297,7 +24298,7 @@ if (activeTab === 'body_scan_studio') {
     ),
     h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(220px, 1fr) 2fr', gap: 16 } },
       h('div', { style: { padding: 12, borderRadius: 10, background: _minBg('#0f172a') } },
-        h('svg', { role: 'group', 'aria-label': 'Body scan regions', width: 220, height: 380, viewBox: '0 0 200 360', style: { display: 'block', margin: '0 auto' } },
+        h('svg', { role: 'group', 'aria-label': __alloT('sel.mindfulness.a11y_body_scan_regions', "Body scan regions"), width: 220, height: 380, viewBox: '0 0 200 360', style: { display: 'block', margin: '0 auto' } },
           // body outline
           h('path', { d: 'M 100 30 Q 80 30 80 50 Q 80 70 95 80 L 95 90 L 70 95 Q 50 100 45 130 L 50 200 Q 55 230 65 235 L 60 320 Q 60 340 75 345 L 90 345 Q 95 345 95 340 L 95 250 Q 100 245 105 250 L 105 340 Q 105 345 110 345 L 125 345 Q 140 340 140 320 L 135 235 Q 145 230 150 200 L 155 130 Q 150 100 130 95 L 105 90 L 105 80 Q 120 70 120 50 Q 120 30 100 30 Z',
             fill: _minBg('#1e293b'), stroke: _minFg('#475569'), strokeWidth: 1.5 }),
@@ -24853,7 +24854,7 @@ if (activeTab === 'trataka') {
     ),
     h('div', { style: { padding: 0, borderRadius: 12, background: trBg === 'dark' ? '#000' : (trBg === 'dawn' ? '#3b0764' : _minBg('#7c2d12')), textAlign: 'center', minHeight: 360, position: 'relative', overflow: 'hidden' } },
       // candle
-      h('svg', { role: 'img', 'aria-label': 'Candle-gazing focus image', width: 200, height: 360, viewBox: '0 0 200 360', style: { margin: '0 auto', display: 'block' } },
+      h('svg', { role: 'img', 'aria-label': __alloT('sel.mindfulness.a11y_candle_gazing_focus_image', "Candle-gazing focus image"), width: 200, height: 360, viewBox: '0 0 200 360', style: { margin: '0 auto', display: 'block' } },
         // wax body
         h('rect', { x: 80, y: 200, width: 40, height: 130, fill: '#fef3c7', stroke: '#d97706', strokeWidth: 1 }),
         h('rect', { x: 75, y: 195, width: 50, height: 10, fill: '#fbbf24' }),
@@ -25074,7 +25075,7 @@ if (activeTab === 'ground5421') {
       // input
       h('form', { onSubmit: function(e) { e.preventDefault(); var t = e.target.querySelector('input').value; _addItem(t); e.target.reset(); } },
         h('div', { style: { display: 'flex', gap: 6 } },
-          h('input', { type: 'text', 'aria-label': currentGround.prompt, autoFocus: true, placeholder: 'Type and press Enter...',
+          h('input', { type: 'text', 'aria-label': currentGround.prompt, autoFocus: true, placeholder: __alloT('sel.mindfulness.a11y_type_and_press_enter', "Type and press Enter..."),
             style: { flex: 1, padding: 10, borderRadius: 6, border: '1px solid ' + currentGround.color, background: _minBg('#1e293b'), color: _minFg('#e2e8f0'), fontSize: 14 }
           }),
           h('button', { type: 'submit',
@@ -25242,7 +25243,7 @@ if (activeTab === 'clouds') {
       // sun
       h('div', { style: { position: 'absolute', top: 20, right: 30, width: 60, height: 60, borderRadius: '50%', background: _minBg('#fde047'), boxShadow: '0 0 40px #fbbf24' } }),
       // clouds drifting
-      h('svg', { role: 'img', 'aria-label': 'Clouds drifting across the sky to represent thoughts passing', width: '100%', height: 280, viewBox: '0 0 800 280', style: { display: 'block' } },
+      h('svg', { role: 'img', 'aria-label': __alloT('sel.mindfulness.a11y_clouds_drifting_across_the_sky_to_represent_thoughts_pas', "Clouds drifting across the sky to represent thoughts passing"), width: '100%', height: 280, viewBox: '0 0 800 280', style: { display: 'block' } },
         Array.from({ length: 5 }, function(_, i) {
           var dur = 30 + i * 8;
           var topY = 40 + i * 30;
@@ -25399,7 +25400,7 @@ if (activeTab === 'beforeafter') {
       ),
       h('div', { style: { marginTop: 14 } },
         h('label', { style: { color: _minFg('#cbd5e1'), fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 } }, 'Practice name (optional)'),
-        h('input', { type: 'text', value: baLabel, placeholder: 'e.g., "Box breath 5 min"',
+        h('input', { type: 'text', value: baLabel, placeholder: __alloT('sel.mindfulness.a11y_e_g_box_breath_5_min', "e.g., \"Box breath 5 min\""),
           onChange: function(e) { upd({ baLabel: e.target.value }); },
           style: { width: '100%', padding: 8, borderRadius: 6, border: '1px solid #475569', background: _minBg('#0f172a'), color: _minFg('#e2e8f0'), fontSize: 13 }
         })
@@ -25618,7 +25619,7 @@ if (activeTab === 'scripts_lib') {
           }, c);
         })
       ),
-      h('input', { type: 'search', 'aria-label': 'Search guided meditation scripts', placeholder: '🔎 Search scripts...', value: d.slSearch || '',
+      h('input', { type: 'search', 'aria-label': __alloT('sel.mindfulness.a11y_search_guided_meditation_scripts', "Search guided meditation scripts"), placeholder: __alloT('sel.mindfulness.a11y_search_scripts', "🔎 Search scripts..."), value: d.slSearch || '',
         onChange: function(e) { upd({ slSearch: e.target.value }); },
         style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _minBg('#0f172a'), color: _minFg('#e2e8f0'), fontSize: 13, marginBottom: 14 }
       }),
@@ -25688,7 +25689,7 @@ if (activeTab === 'mantras') {
           }, c);
         })
       ),
-      h('input', { type: 'search', 'aria-label': 'Search mantras and focal phrases', placeholder: '🔎 Search...', value: d.mtSearch || '',
+      h('input', { type: 'search', 'aria-label': __alloT('sel.mindfulness.a11y_search_mantras_and_focal_phrases', "Search mantras and focal phrases"), placeholder: __alloT('sel.mindfulness.a11y_search', "🔎 Search..."), value: d.mtSearch || '',
         onChange: function(e) { upd({ mtSearch: e.target.value }); },
         style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _minBg('#0f172a'), color: _minFg('#e2e8f0'), fontSize: 13, marginBottom: 14 }
       }),
@@ -25749,7 +25750,7 @@ if (activeTab === 'living') {
           }, s);
         })
       ),
-      h('input', { type: 'search', 'aria-label': 'Search mindful living scenarios', placeholder: '🔎 Search scenarios...', value: d.lvSearch || '',
+      h('input', { type: 'search', 'aria-label': __alloT('sel.mindfulness.a11y_search_mindful_living_scenarios', "Search mindful living scenarios"), placeholder: __alloT('sel.mindfulness.a11y_search_scenarios', "🔎 Search scenarios..."), value: d.lvSearch || '',
         onChange: function(e) { upd({ lvSearch: e.target.value }); },
         style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _minBg('#0f172a'), color: _minFg('#e2e8f0'), fontSize: 13, marginBottom: 14 }
       }),
@@ -25819,7 +25820,7 @@ if (activeTab === 'research') {
           }, f);
         })
       ),
-      h('input', { type: 'search', 'aria-label': 'Search mindfulness research', placeholder: '🔎 Search...', value: d.rsSearch || '',
+      h('input', { type: 'search', 'aria-label': __alloT('sel.mindfulness.a11y_search_mindfulness_research', "Search mindfulness research"), placeholder: __alloT('sel.mindfulness.a11y_search', "🔎 Search..."), value: d.rsSearch || '',
         onChange: function(e) { upd({ rsSearch: e.target.value }); },
         style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _minBg('#0f172a'), color: _minFg('#e2e8f0'), fontSize: 13, marginBottom: 14 }
       }),
@@ -26231,7 +26232,7 @@ if (activeTab === 'gratitude_lib') {
         return _minPanel('anchors', 'More anchors for your senses',
           'An anchor is one steady thing to come back to. Pick a sense, open an anchor, try it for thirty seconds. Eyes can stay open for every one of these.',
           h('div', null,
-            senses.length ? h('div', { role: 'group', 'aria-label': 'Sense', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+            senses.length ? h('div', { role: 'group', 'aria-label': __alloT('sel.mindfulness.a11y_sense', "Sense"), style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
               ['all'].concat(senses).map(function(sn) {
                 var on = pick === sn;
                 return h('button', { type: 'button', key: sn, onClick: function() { upd({ anchorSense: sn }); if (soundEnabled) sfxClick(); }, 'aria-pressed': on ? 'true' : 'false',
@@ -26335,7 +26336,7 @@ if (activeTab === 'gratitude_lib') {
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('mindfulness', h, ctx) : null),
         tabBar,
         heroBand,
-        h('div', { role: 'group', 'aria-label': 'Read aloud and export practice summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.mindfulness.a11y_read_aloud_and_export_practice_summary', "Read aloud and export practice summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _minSpeak, style: _minUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _minCopy, style: _minUdlBtn }, '📋 Copy summary'),
           h('button', { type: 'button', onClick: _minDownload, style: _minUdlBtn }, '⬇ Download .txt')

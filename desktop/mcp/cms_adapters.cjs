@@ -1603,10 +1603,18 @@ function sha256Text(text) {
 function writeFileAtomic(targetPath, content) {
   const dir = path.dirname(targetPath);
   fs.mkdirSync(dir, { recursive: true });
-  const stamp = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
   const tmpPath = `${targetPath}.${stamp}.tmp`;
-  fs.writeFileSync(tmpPath, content, 'utf8');
-  fs.renameSync(tmpPath, targetPath);
+  let renamed = false;
+  try {
+    fs.writeFileSync(tmpPath, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    fs.renameSync(tmpPath, targetPath);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmpPath); } catch (_) {}
+    }
+  }
 }
 
 function sanitizeLedgerPath(ledgerPath) {

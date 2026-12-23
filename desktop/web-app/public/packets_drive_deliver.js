@@ -382,9 +382,8 @@
       '  var url=URL.createObjectURL(blob);',
       '  var safeFile=out.code.replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"Student";',
       '  var a=document.createElement("a");a.href=url;a.download="Packets-quiz-"+safeFile+"-"+isoLocal(Date.now()).slice(0,10)+".csv";a.hidden=true;',
-      '  document.body.appendChild(a);a.click();a.remove();',
-      '  setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},10000);',
-      '  statusEl.textContent="Saved CSV results for "+out.code+". Turn in that file to your teacher.";',
+      '  var okD=false;try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?10000:0);}',
+      '  if(okD)statusEl.textContent="Saved CSV results for "+out.code+". Turn in that file to your teacher.";',
       '});',
       '})();'
     ].join('\n');
@@ -1308,9 +1307,9 @@
         if (!url) { $('drive-form-status').textContent = 'Could not start download in this browser.'; return; }
         var a = doc.createElement('a');
         a.href = url; a.download = fname; a.hidden = true;
-        doc.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-        $('drive-form-status').textContent = 'Saved reusable draft ' + fname + ' (' + items.length + ' question(s), zero PII).';
+        var okD = false;
+        try { doc.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0); }
+        if (okD) $('drive-form-status').textContent = 'Saved reusable draft ' + fname + ' (' + items.length + ' question(s), zero PII).';
       });
     }
     if ($('form-load-json') && $('form-json-file')) {
@@ -1423,11 +1422,16 @@
           a.href = url;
           a.download = fname;
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-          $('drive-form-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' self-grading offline questions, SHA-256 CSP, exports Results CSV' + (qrOpts.qrPublicKey ? ' & Sealed QR' : '') + ' — zero mailbox needed).';
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+          }
+          if (okD) $('drive-form-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' self-grading offline questions, SHA-256 CSP, exports Results CSV' + (qrOpts.qrPublicKey ? ' & Sealed QR' : '') + ' — zero mailbox needed).';
         });
       });
     }
@@ -1459,11 +1463,16 @@
         a.href = url;
         a.download = fname;
         a.hidden = true;
-        doc.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-        $('drive-form-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' questions' + (formB ? ', Form B shuffled' : '') + ' + detached teacher answer key; works offline with zero mailbox needed).';
+        var okD = false;
+        try {
+          doc.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+        }
+        if (okD) $('drive-form-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' questions' + (formB ? ', Form B shuffled' : '') + ' + detached teacher answer key; works offline with zero mailbox needed).';
       });
     }
     if ($('form-download-docx')) {
@@ -1529,11 +1538,16 @@
           a.href = url;
           a.download = kit.filename;
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-          $('drive-form-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' files: Form A + Form B student HTML' + (qrOpts.qrPublicKey ? ' with Sealed QR' : '') + ', paper backups, editable Word .docx & README; works offline with zero mailbox needed).';
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+          }
+          if (okD) $('drive-form-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' files: Form A + Form B student HTML' + (qrOpts.qrPublicKey ? ' with Sealed QR' : '') + ', paper backups, editable Word .docx & README; works offline with zero mailbox needed).';
         });
       });
     }
@@ -1604,11 +1618,16 @@
           a.href = url;
           a.download = kit.filename;
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-          $('drive-form-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.studentCount + ' personalized student HTML quizzes' + (alternateForms ? ', alternating Form A / Form B' : '') + (qrOpts.qrPublicKey ? ', Sealed QR enabled' : '') + ' + paper backups, Word .docx & assignment map CSV; works offline with zero mailbox needed).';
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+          }
+          if (okD) $('drive-form-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.studentCount + ' personalized student HTML quizzes' + (alternateForms ? ', alternating Form A / Form B' : '') + (qrOpts.qrPublicKey ? ', Sealed QR enabled' : '') + ' + paper backups, Word .docx & assignment map CSV; works offline with zero mailbox needed).';
         });
       });
     }
@@ -1718,11 +1737,16 @@
           a.href = url;
           a.download = 'AlloFlow-Domain-Portal-Setup.txt';
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-          if (st) st.textContent = 'Downloaded AlloFlow-Domain-Portal-Setup.txt (contains appsscript.json, Code.gs, Index.html, and README).';
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+          }
+          if (okD && st) st.textContent = 'Downloaded AlloFlow-Domain-Portal-Setup.txt (contains appsscript.json, Code.gs, Index.html, and README).';
         });
       });
     }
@@ -1798,11 +1822,16 @@
           a.href = url;
           a.download = 'AlloFlow-Mailbox-Lite-Setup.txt';
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-          if (st) st.textContent = 'Downloaded AlloFlow-Mailbox-Lite-Setup.txt (contains zero-scope appsscript.json, DOMAIN manifest, Code.gs, and README).';
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+          }
+          if (okD && st) st.textContent = 'Downloaded AlloFlow-Mailbox-Lite-Setup.txt (contains zero-scope appsscript.json, DOMAIN manifest, Code.gs, and README).';
         });
       });
     }
@@ -1874,11 +1903,16 @@
         a.href = url;
         a.download = 'AlloFlow-Packets-IT-Readiness.txt';
         a.hidden = true;
-        doc.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-        if (st) st.textContent = 'Downloaded AlloFlow-Packets-IT-Readiness.txt.';
+        var okD = false;
+        try {
+          doc.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+        }
+        if (okD && st) st.textContent = 'Downloaded AlloFlow-Packets-IT-Readiness.txt.';
       });
     }
   }

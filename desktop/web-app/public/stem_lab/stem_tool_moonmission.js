@@ -13343,7 +13343,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // Header — Bespoke Apollo Flight Control Workbench Bar
         h('div', { className: 'mm-hero-bar flex items-center justify-between mb-3 p-3 gap-2 flex-wrap' },
           h('div', { className: 'flex items-center gap-2.5 min-w-0' },
-            h('button', { type: 'button', onClick: function() {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() {
                 // Tear down the EVA WebGL loop + looping mission audio before leaving — neither stops itself
                 // on unmount, so exiting mid-EVA used to leak a forever-running render loop + ambient sound.
                 var evaCanvas = document.querySelector('[data-eva-canvas]');
@@ -13352,7 +13352,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 setStemLabTool(null);
               }, className: 'inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg border border-white/15 bg-white/10 hover:bg-slate-700 transition-colors motion-reduce:transition-none shrink-0', 'aria-label': t('stem.moonmission.back_to_stem_lab', 'Back to STEAM Lab') },
               h(ArrowLeft, { size: 18 })
-            ),
+            )) : null),
             h('svg', { width: 44, height: 44, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
               h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? '#000000' : '#020617', stroke: isContrast ? '#00ff00' : 'rgba(125,211,252,0.55)', strokeWidth: 1.8 }),
               h('circle', { cx: 19, cy: 36, r: 9, fill: isContrast ? '#000000' : '#0284c7', stroke: isContrast ? '#00ff00' : '#7dd3fc', strokeWidth: 1.5 }),

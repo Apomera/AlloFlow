@@ -12,6 +12,6 @@ describe('Compassion coach field accessibility', () => {
   });
 
   it('defines the coach input with its accessible name at the control', () => {
-    expect(source()).toContain("h('input', { 'aria-label': 'Share your inner critic thought', type: 'text'");
+    expect(source()).toContain(`h('input', { 'aria-label': __alloT('sel.compassion.a11y_share_your_inner_critic_thought', "Share your inner critic thought"), type: 'text'`);
   });
 });

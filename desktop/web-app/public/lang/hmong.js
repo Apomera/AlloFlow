@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Txoj cai Kev Txhawb Nqa Phooj Ywg: yog muaj ib tug twg hauv ntu no tsis muaj kev nyab xeeb (raug ua mob, ua mob rau nws tus kheej, los yog raug hem), txhua txoj kev yuav tsum coj mus rau kev qhia ib tug neeg laus uas ntseeg tau, thiab tsis pub muaj qhov xaus twg khaws qhov no zais cia. Lub app kuaj tsis tau qhov no rau koj, yog li thov koj kuaj nws koj tus kheej ua ntej koj khaws.",
         "check_adult": "Yog muaj ib tug twg hauv ntu no tsis muaj kev nyab xeeb, txhua txoj kev coj mus rau kev qhia ib tug neeg laus uas ntseeg tau."
-      }
+      },
+      "a11y_offline_oars_coach": "Tus Khub Cob Qhia OARS Offline",
+      "a11y_placeholder_oars_draft": "Piv txwv: \"Zoo li lub lim tiam no nyuaj heev rau koj. Qhov twg yog qhov nyuaj tshaj plaws rau koj?\"",
+      "a11y_rapport_bench": "Qhov Chaw Xyaum Kev Mloog Teb OARS Thiab Kev Sib Raug Zoo",
+      "a11y_choose_rapport_scenario": "Xaiv ib zaj xwm txheej txog kev sib raug zoo",
+      "a11y_forecast_rapport": "Kwv yees seb cov lus teb twg tsim tau kev sib raug zoo tshaj plaws",
+      "a11y_warmth_pacing_level": "Qib kev mloog zoo siab thiab ceev/qeeb",
+      "a11y_handoff_bench": "Qhov Chaw Xyaum Txiav Txim Siab Txog Kev Khaws Lus Ceev Zoo Nrog Kev Qhia Rau Tus Neeg Loj Uas Ntseeg Tau",
+      "a11y_choose_boundary_scenario": "Xaiv ib zaj xwm txheej txog ciam teb",
+      "a11y_chat_response": "Koj cov lus teb uas siv cov kev txawj OARS",
+      "a11y_placeholder_chat_oars": "Koj yuav hais li cas? Siv koj cov kev txawj OARS...",
+      "a11y_voice_input": "Siv suab hais",
+      "a11y_send_oars_response": "Xa cov lus teb OARS",
+      "aria_forecast_boundary": "Kwv yees qhov kev txiav txim siab txog ciam teb",
+      "aria_warm_bridge_step": "Qib theem kev muab hla mus rau lwm tus yam muaj kev txhawb siab",
+      "aria_choose_response": "Xaiv koj cov lus teb",
+      "aria_response_choice": "Cov lus teb {letter}: {text}",
+      "aria_exercise_progress": "Kev xyaum {n} ntawm {total}. Yog {score} ntawm {attempts}.",
+      "aria_choose_open_question": "Xaiv cov lus nug qhib",
+      "aria_choose_reflection": "Xaiv cov lus mloog teb rov qab",
+      "aria_oars_feedback": "Kev tawm tswv yim txog kev sib tham OARS"
     },
     "teacherScenes": {
       "station_hint": "Yog xav muab koj cov ntu uas siv tau yam tsis muaj AI rau cov tub ntxhais kawm ntawv, pib ib lub SEL Station uas muaj lub cuab yeej no, ces qhib nws ntawm no.",
@@ -2780,7 +2800,16 @@
         "your_friend_has_hurt_themselves_even": "Koj tus phooj ywg tau ua phem rau nws tus kheej lawm, txawm tias me ntsis xwb",
         "your_friend_mentioned_wanting_to_die": "Koj tus phooj ywg hais txog kev xav tuag, ua phem rau tus kheej, lossis xaus nws txoj sia — txawm tias hais zoo li tsis tseem ceeb",
         "your_job_ended_when_you_connected": "Koj txoj hauj lwm tiav lawm thaum koj txuas koj tus phooj ywg mus rau ib tug neeg laus. Txij no mus, koj lub luag hauj lwm rov los ua phooj ywg xwb — thiab ntawd yog qhov tsim nyog. Kev kho mob, kev npaj kev nyab xeeb, kev taug qab mus ntev — cov ntawd yog cov kws tshaj lij txoj hauj lwm. Koj txoj hauj lwm yog nyob ntawm ib sab, kev ua phooj ywg, thiab tsis ploj mus.",
-        "your_pattern": "📊 Koj tus qauv"
+        "your_pattern": "📊 Koj tus qauv",
+        "safety_plan_text_title": "Kuv daim phiaj xwm kev nyab xeeb (Stanley-Brown)",
+        "safety_plan_downloaded": "Rub tawm daim qauv ntawv phiaj xwm kev nyab xeeb tiav lawm.",
+        "safety_plan_download_failed": "Rub tawm daim phiaj xwm kev nyab xeeb tsis tau. Thov luam koj cov ntawv los sis sim dua tshiab.",
+        "print_downloaded_fallback": "Qhov rai tshiab (pop-up) raug thaiv — hloov mus rub tawm daim phiaj xwm kev nyab xeeb HTML uas luam tau ntawv.",
+        "shared_device_tab_only_notice": "Kev ceev ntiag tug thaum sib koom cuab yeej: hom rau ib leeg yuav khaws koj daim phiaj xwm kev nyab xeeb thiab cov cuab yeej pab tiv thaiv rau hauv lub browser tab no xwb, thiab yuav muab tshem tawm thaum kaw lub tab. Rub tawm ib daim qauv ntawv hauv qab no yog tias koj xav khaws tseg.",
+        "download_text_copy": "Rub tawm daim qauv ntawv",
+        "crisis_hotlines_aria": "Xov tooj kub pab thaum muaj xwm txheej kub ntxhov",
+        "intensity_aria": "Qib kev ceeb toom hnyav npaum li cas, 1 txog 10",
+        "remove_entry": "Tshem tawm"
       },
       "value": {
         "cognitive": "Kev xav",
@@ -2791,7 +2820,8 @@
         "inhale": "Nqus pa",
         "movement": "Kev txav cev",
         "sensory": "Kev hnov ntawm lub cev"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Nyeem nrov nrov thiab luam cov ntsiab lus pab txhawb"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — sau ntawv HOME xa rau 741741",
@@ -31770,7 +31800,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Nrhiav xyuas",
+      "operation": "Ua",
+      "difficulty": "kev nyuaj",
+      "volume": "Ntim",
+      "surface_area": "Surface thaj av",
+      "enter_volume": "Sau volume...",
+      "back_to_tools": "Rov qab mus rau cov cuab yeej"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31815,7 +31852,6 @@
       "rocks_minerals": "Cov Pob Zeb & Cov Av Tsuas",
       "interactive_rock_cycle_mineral_properties": "Rock cycle sib cuam tshuam, cov yam ntxwv ntawm pob zeb ntxhia & geology",
       "water_cycle": "Dej Ncig",
-      "rock_cycle": "Pob Zeb Ncig",
       "decomposer": "Lwj",
       "break_materials_into_elements": "Break cov khoom siv rau elements",
       "human_anatomy": "Tib Neeg Lub Cev",

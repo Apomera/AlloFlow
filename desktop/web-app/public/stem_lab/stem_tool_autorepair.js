@@ -13403,7 +13403,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('button', { type: 'button',
                   'data-ar-focusable': true,
                   'data-ar-category-toggle': cat.id,
-                  'aria-label': (collapsed ? 'Expand' : 'Collapse') + ' ' + cat.name,
+                  'aria-label': (collapsed ? __alloT('stem.autorepair.a11y_expand_aria', 'Expand {name}') : __alloT('stem.autorepair.a11y_collapse_aria', 'Collapse {name}')).replace('{name}', function () { return cat.name; }),
                   'aria-expanded': collapsed ? 'false' : 'true',
                   'aria-controls': panelId,
                   onClick: function() {
@@ -13468,7 +13468,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'data-ar-focusable': true,
                       'data-ar-module-card': m.id,
                       key: m.id,
-                      'aria-label': 'Open ' + m.label + ' module' + (progressInfo ? ' — progress ' + progressText : ''),
+                      'aria-label': progressInfo ? __alloT('stem.autorepair.a11y_open_module_progress_aria', 'Open {label} module \u2014 progress {progress}').replace('{label}', function () { return m.label; }).replace('{progress}', function () { return progressText; }) : __alloT('stem.autorepair.a11y_open_module_aria', 'Open {label} module').replace('{label}', function () { return m.label; }),
                       onClick: function() { setView(m.id); },
                       className: 'ar-menu-module-card',
                       style: {
@@ -13506,7 +13506,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           role: 'progressbar',
                           'data-ar-progress': m.id,
                           'data-ar-progress-kind': isDecisionLab ? 'worksheet' : 'module',
-                          'aria-label': m.label + (isDecisionLab ? ' worksheet preparation' : ' progress'),
+                          'aria-label': (isDecisionLab ? __alloT('stem.autorepair.a11y_worksheet_prep_aria', '{label} worksheet preparation') : __alloT('stem.autorepair.a11y_module_progress_aria', '{label} progress')).replace('{label}', function () { return m.label; }),
                           'aria-valuemin': 0,
                           'aria-valuemax': progressInfo.maximum,
                           'aria-valuenow': progressInfo.current,
@@ -14095,7 +14095,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               scoreHeader(false),
               h('section', {
                 role: 'region',
-                'aria-label': (isCorrect ? 'Correct diagnosis: ' : 'Review the evidence: ') + current.name,
+                'aria-label': (isCorrect ? __alloT('stem.autorepair.a11y_correct_diag_aria', 'Correct diagnosis: {name}') : __alloT('stem.autorepair.a11y_review_evidence_aria', 'Review the evidence: {name}')).replace('{name}', function () { return current.name; }),
                 tabIndex: -1,
                 className: 'ar-diagnose-feedback',
                 'data-ar-diagnose-feedback': isCorrect ? 'correct' : 'review',
@@ -14542,7 +14542,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('div', { key: code, role: 'listitem' },
                     h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-safety-item': code,
                       'aria-pressed': checked,
-                      'aria-label': (checked ? 'Unconfirm' : 'Confirm') + ' safety item: ' + label,
+                      'aria-label': (checked ? __alloT('stem.autorepair.a11y_safety_unconfirm_aria', 'Unconfirm safety item: {label}') : __alloT('stem.autorepair.a11y_safety_confirm_aria', 'Confirm safety item: {label}')).replace('{label}', function () { return label; }),
                       onClick: function() { toggleRepairSafety(code); },
                       className: 'ar-workflow-step-card',
                       style: {
@@ -14580,11 +14580,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', {
                 role: 'progressbar',
                 'data-ar-repair-progress': pickedRepair.id,
-                'aria-label': pickedRepair.name + ' reviewed steps',
+                'aria-label': __alloFill(__alloT('stem.autorepair.a11y_reviewed_steps', '{name} reviewed steps'), { name: pickedRepair.name }),
                 'aria-valuemin': 0,
                 'aria-valuemax': totalSteps,
                 'aria-valuenow': doneSteps,
-                'aria-valuetext': doneSteps + ' of ' + totalSteps + ' reviewed',
+                'aria-valuetext': __alloT('stem.autorepair.a11y_steps_reviewed_vt', '{done} of {total} reviewed').replace('{done}', doneSteps).replace('{total}', totalSteps),
                 className: 'ar-workflow-progress-track',
                 style: { marginTop: 0, marginBottom: 9, background: T.borderSoft }
               },
@@ -14729,7 +14729,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { role: 'group', 'aria-label': __alloT('stem.autorepair.a11y_tool_reference_choices', 'Tool reference choices'), className: 'ar-tools-picker', 'data-ar-tools-picker': 'library', style: { marginTop: pickedTool ? 9 : 0 } },
                 TOOLS_LIBRARY.map(function(tool) {
                   var selected = picked === tool.id;
-                  return h('button', { key: tool.id, type: 'button', 'data-ar-focusable': true, className: 'ar-tools-option', 'data-ar-tool-option': tool.id, 'data-ar-option-state': selected ? 'selected' : 'available', 'aria-label': tool.name + '. Cost ' + tool.cost + '. ' + (selected ? 'Selected' : 'Inspect'), 'aria-pressed': selected ? 'true' : 'false', 'aria-controls': 'autorepair-tools-detail', onClick: function() { toggleTool(tool, selected); }, style: Object.assign({}, btnSecondary(), { background: selected ? T.accent : T.cardAlt, color: selected ? onStrongFill : T.text, borderColor: selected ? T.accent : T.border, fontWeight: selected ? 800 : 650 }) },
+                  return h('button', { key: tool.id, type: 'button', 'data-ar-focusable': true, className: 'ar-tools-option', 'data-ar-tool-option': tool.id, 'data-ar-option-state': selected ? 'selected' : 'available', 'aria-label': __alloT('stem.autorepair.a11y_tool_cost_aria', '{name}. Cost {cost}. {state}').replace('{name}', function () { return tool.name; }).replace('{cost}', function () { return tool.cost; }).replace('{state}', selected ? __alloT('stem.autorepair.a11y_tool_selected', 'Selected') : __alloT('stem.autorepair.a11y_tool_inspect', 'Inspect')), 'aria-pressed': selected ? 'true' : 'false', 'aria-controls': 'autorepair-tools-detail', onClick: function() { toggleTool(tool, selected); }, style: Object.assign({}, btnSecondary(), { background: selected ? T.accent : T.cardAlt, color: selected ? onStrongFill : T.text, borderColor: selected ? T.accent : T.border, fontWeight: selected ? 800 : 650 }) },
                     h('span', { className: 'ar-tools-option-icon', 'aria-hidden': 'true', style: { background: T.card, color: T.text, border: '1px solid ' + T.border } }, tool.icon),
                     h('span', { className: 'ar-tools-option-copy' }, h('span', { className: 'ar-tools-option-name' }, tool.name), h('span', { className: 'ar-tools-option-foot' }, h('span', { className: 'ar-tools-cost', style: { background: T.card, color: T.text, border: '1px solid ' + T.border } }, tool.cost), h('span', { className: 'ar-tools-option-state', 'data-ar-tools-state-label': selected ? 'selected' : 'available', style: { background: T.card, color: T.text, border: '1px solid ' + T.border } }, selected ? 'Selected' : 'Inspect')))
                   );
@@ -14780,14 +14780,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var stateLabel = feedback === 'correct' ? 'Correct' : feedback === 'missed' ? 'Missed · required' : feedback === 'wrong' ? 'Not needed' : feedback === 'not-needed' ? 'Not selected' : isPicked ? 'Selected' : 'Available';
                 var tone = feedback === 'correct' ? T.good : feedback === 'missed' ? T.warn : feedback === 'wrong' ? T.bad : null;
                 var activePick = isPicked && !submitted, chipBackground = tone || T.card, chipColor = tone ? onStrongFill : T.text;
-                return h('button', { key: tid, type: 'button', 'data-ar-focusable': true, className: 'ar-tools-game-option', 'data-ar-tool-game-option': tid, 'data-ar-game-state': feedback || (isPicked ? 'selected' : 'available'), 'data-ar-tool-feedback': feedback || 'none', 'aria-label': tool.name + '. ' + stateLabel, 'aria-pressed': isPicked ? 'true' : 'false', disabled: submitted, onClick: function() { togglePick(tid); }, style: { background: activePick ? T.accent : T.cardAlt, color: activePick ? onStrongFill : T.text, border: '2px solid ' + (tone || (activePick ? T.accent : T.border)), cursor: submitted ? 'default' : 'pointer', fontFamily: 'inherit', fontWeight: isPicked ? 750 : 600 } },
+                return h('button', { key: tid, type: 'button', 'data-ar-focusable': true, className: 'ar-tools-game-option', 'data-ar-tool-game-option': tid, 'data-ar-game-state': feedback || (isPicked ? 'selected' : 'available'), 'data-ar-tool-feedback': feedback || 'none', 'aria-label': __alloT('stem.autorepair.a11y_tool_name_state_aria', '{name}. {state}').replace('{name}', function () { return tool.name; }).replace('{state}', function () { return stateLabel; }), 'aria-pressed': isPicked ? 'true' : 'false', disabled: submitted, onClick: function() { togglePick(tid); }, style: { background: activePick ? T.accent : T.cardAlt, color: activePick ? onStrongFill : T.text, border: '2px solid ' + (tone || (activePick ? T.accent : T.border)), cursor: submitted ? 'default' : 'pointer', fontFamily: 'inherit', fontWeight: isPicked ? 750 : 600 } },
                   h('span', { className: 'ar-tools-game-marker', 'aria-hidden': 'true', style: { background: T.card, color: T.text, border: '1px solid ' + T.border } }, tool.icon),
                   h('span', { className: 'ar-tools-game-copy' }, h('span', { className: 'ar-tools-game-name' }, tool.name), h('span', { className: 'ar-tools-game-state', 'data-ar-tools-game-state-label': feedback || (isPicked ? 'selected' : 'available'), style: { background: chipBackground, color: chipColor, border: '1px solid ' + (tone || T.border) } }, stateLabel))
                 );
               })
             ),
             h('div', { className: 'ar-tools-game-footer' }, h('span', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'ar-tools-selection-count', 'data-ar-tools-selection-count': picked.length, style: { color: T.muted } }, picked.length + ' selected · ' + question.correct.length + ' required'), !submitted && h('button', { 'data-ar-focusable': true, 'data-ar-print-hide': 'true', type: 'button', 'aria-label': __alloT('stem.autorepair.submit_toolset_selection', 'Submit toolset selection'), disabled: picked.length === 0, onClick: submit, style: Object.assign({}, btnPrimary(), { opacity: picked.length === 0 ? 0.55 : 1 }) }, __alloT('stem.autorepair.lock_in_toolset', '✓ Lock in toolset'))),
-            submitted && h('section', { role: 'region', 'aria-label': allCorrect ? 'Correct toolset explanation' : 'Review toolset explanation', tabIndex: -1, className: 'ar-tools-feedback', 'data-ar-tools-feedback': allCorrect ? 'correct' : 'review', style: { background: T.card, border: '2px solid ' + (allCorrect ? T.good : T.warn) } }, h('h3', { style: { color: allCorrect ? T.good : T.warn } }, allCorrect ? '✓ Correct toolset' : '↻ Review the job card'), h('p', { style: { color: T.text } }, question.why), h('div', { className: 'ar-tools-feedback-summary' }, h('span', { style: { background: T.cardAlt, color: T.text, border: '1px solid ' + T.border } }, picked.length + ' selected'), h('span', { style: { background: T.cardAlt, color: T.text, border: '1px solid ' + T.border } }, question.correct.length + ' required')), h('button', { 'data-ar-focusable': true, 'data-ar-print-hide': 'true', type: 'button', onClick: next, style: Object.assign({}, btnPrimary(), { marginTop: 11 }) }, qIdx + 1 < TOOL_GAME.length ? 'Next question →' : 'Finish 🎉'))
+            submitted && h('section', { role: 'region', 'aria-label': allCorrect ? __alloT('stem.autorepair.a11y_correct_toolset_explanation', 'Correct toolset explanation') : __alloT('stem.autorepair.a11y_review_toolset_explanation', 'Review toolset explanation'), tabIndex: -1, className: 'ar-tools-feedback', 'data-ar-tools-feedback': allCorrect ? 'correct' : 'review', style: { background: T.card, border: '2px solid ' + (allCorrect ? T.good : T.warn) } }, h('h3', { style: { color: allCorrect ? T.good : T.warn } }, allCorrect ? '✓ Correct toolset' : '↻ Review the job card'), h('p', { style: { color: T.text } }, question.why), h('div', { className: 'ar-tools-feedback-summary' }, h('span', { style: { background: T.cardAlt, color: T.text, border: '1px solid ' + T.border } }, picked.length + ' selected'), h('span', { style: { background: T.cardAlt, color: T.text, border: '1px solid ' + T.border } }, question.correct.length + ' required')), h('button', { 'data-ar-focusable': true, 'data-ar-print-hide': 'true', type: 'button', onClick: next, style: Object.assign({}, btnPrimary(), { marginTop: 11 }) }, qIdx + 1 < TOOL_GAME.length ? 'Next question →' : 'Finish 🎉'))
           );
         }
 
@@ -15552,7 +15552,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'data-ar-estimate-item-id': it.id,
                       'data-ar-estimate-verdict': it.verdict,
                       'data-ar-option-state': sel ? 'active' : 'inactive',
-                      'aria-label': it.name + ', ' + verdictLabel(it.verdict) + (sel ? ', viewing' : ', open item'),
+                      'aria-label': __alloFill(__alloT('stem.autorepair.a11y_item_verdict_state', '{name}, {verdict}, {state}'), { name: it.name, verdict: verdictLabel(it.verdict), state: sel ? __alloT('stem.autorepair.a11y_state_viewing', 'viewing') : __alloT('stem.autorepair.a11y_state_open_item', 'open item') }),
                       'aria-controls': 'autorepair-estimate-detail',
                       'aria-expanded': sel ? 'true' : 'false',
                       'aria-pressed': sel ? 'true' : 'false',
@@ -15662,7 +15662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('button', { type: 'button', 'data-ar-focusable': true, className: 'ar-inspection-check-action',
                 'data-ar-inspection-check-action': pickedItem.id,
-                'aria-label': (isChecked ? 'Unmark ' : 'Mark ') + pickedItem.area + ' as self-checked',
+                'aria-label': (isChecked ? __alloT('stem.autorepair.a11y_selfcheck_unmark_aria', 'Unmark {area} as self-checked') : __alloT('stem.autorepair.a11y_selfcheck_mark_aria', 'Mark {area} as self-checked')).replace('{area}', function () { return pickedItem.area; }),
                 'aria-pressed': isChecked ? 'true' : 'false',
                 onClick: function() {
                   var nextValue = !isChecked;
@@ -15730,7 +15730,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-valuemin': '0',
               'aria-valuemax': String(totalCount),
               'aria-valuenow': String(doneCount),
-              'aria-valuetext': doneCount + ' of ' + totalCount + ' inspection areas self-checked',
+              'aria-valuetext': __alloT('stem.autorepair.a11y_areas_selfchecked_vt', '{done} of {total} inspection areas self-checked').replace('{done}', doneCount).replace('{total}', totalCount),
               style: { background: T.cardAlt, border: '1px solid ' + T.border }
             },
               h('div', { className: 'ar-inspection-progress-fill', style: { width: pct + '%', background: T.good } })
@@ -15755,7 +15755,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'data-ar-inspection-item-id': item.id,
                       'data-ar-inspection-item-state': sel ? 'viewing' : (itemChecked ? 'checked' : 'todo'),
                       'data-ar-option-state': sel ? 'active' : 'inactive',
-                      'aria-label': item.area + ', ' + (itemChecked ? 'self-check complete' : 'not self-checked') + (sel ? ', viewing' : ', open guide'),
+                      'aria-label': __alloFill(__alloT('stem.autorepair.a11y_area_selfcheck_state', '{area}, {status}, {state}'), { area: item.area, status: itemChecked ? __alloT('stem.autorepair.a11y_status_selfcheck_complete', 'self-check complete') : __alloT('stem.autorepair.a11y_status_not_selfchecked', 'not self-checked'), state: sel ? __alloT('stem.autorepair.a11y_state_viewing', 'viewing') : __alloT('stem.autorepair.a11y_state_open_guide', 'open guide') }),
                       'aria-controls': 'autorepair-inspection-detail',
                       'aria-expanded': sel ? 'true' : 'false',
                       'aria-pressed': sel ? 'true' : 'false',
@@ -15911,7 +15911,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               USED_CAR_CHECK.walkaround.map(function(s) {
                 var isChecked = !!checked[s.step];
                 return h('div', { key: s.step, role: 'listitem' }, h('button', { type: 'button', 'data-ar-focusable': true,
-                  'aria-label': 'Step ' + s.step + (isChecked ? ' (done)' : ''),
+                  'aria-label': (isChecked ? __alloT('stem.autorepair.a11y_step_done_aria', 'Step {step} (done)') : __alloT('stem.autorepair.a11y_step_plain_aria', 'Step {step}')).replace('{step}', s.step),
                   'aria-pressed': isChecked ? 'true' : 'false',
                   onClick: function() {
                     var nv = Object.assign({}, checked); nv[s.step] = !nv[s.step];
@@ -16057,7 +16057,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         className: 'ar-usedcar-flag',
                         'data-ar-usedcar-flag-id': f.id,
                         'data-ar-option-state': sel ? 'active' : 'inactive',
-                        'aria-label': f.flag + ', ' + f.area + (sel ? ', viewing' : ', open flag'),
+                        'aria-label': __alloFill(__alloT('stem.autorepair.a11y_flag_area_state', '{flag}, {area}, {state}'), { flag: f.flag, area: f.area, state: sel ? __alloT('stem.autorepair.a11y_state_viewing', 'viewing') : __alloT('stem.autorepair.a11y_state_open_flag', 'open flag') }),
                         'aria-controls': 'autorepair-usedcar-flag-detail',
                         'aria-expanded': sel ? 'true' : 'false',
                         'aria-pressed': sel ? 'true' : 'false',
@@ -16144,7 +16144,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-valuemin': 0,
               'aria-valuemax': total,
               'aria-valuenow': done,
-              'aria-valuetext': done + ' of ' + total + ' steps checked',
+              'aria-valuetext': __alloT('stem.autorepair.a11y_steps_checked_vt', '{done} of {total} steps checked').replace('{done}', done).replace('{total}', total),
               style: { background: T.card, border: '1px solid ' + T.border }
             },
               h('div', { className: 'ar-usedcar-progress-head' },
@@ -16170,7 +16170,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     className: 'ar-usedcar-walk-step',
                     'data-ar-usedcar-walk-step': s.step,
                     'data-ar-usedcar-walk-state': stepState,
-                    'aria-label': 'Step ' + s.step + ': ' + s.do + '. ' + (isChecked ? 'Checked.' : (isCurrent ? 'Next step, not checked.' : 'Not checked.')),
+                    'aria-label': __alloT('stem.autorepair.a11y_step_do_aria', 'Step {step}: {text}. {status}').replace('{step}', s.step).replace('{text}', function () { return s.do; }).replace('{status}', isChecked ? __alloT('stem.autorepair.a11y_step_checked', 'Checked.') : (isCurrent ? __alloT('stem.autorepair.a11y_step_next_unchecked', 'Next step, not checked.') : __alloT('stem.autorepair.a11y_step_unchecked', 'Not checked.'))),
                     'aria-pressed': isChecked ? 'true' : 'false',
                     'aria-current': isCurrent ? 'step' : undefined,
                     onClick: function() {
@@ -16353,7 +16353,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         className: 'ar-ev-option ar-ev-choice',
                         'data-ar-ev-safety-id': s.id,
                         'data-ar-option-state': sel ? 'active' : 'inactive',
-                        'aria-label': s.name + (sel ? ', viewing' : ', open rule'),
+                        'aria-label': __alloFill(__alloT('stem.autorepair.a11y_rule_state', '{name}, {state}'), { name: s.name, state: sel ? __alloT('stem.autorepair.a11y_state_viewing', 'viewing') : __alloT('stem.autorepair.a11y_state_open_rule', 'open rule') }),
                         'aria-controls': 'autorepair-ev-safety-detail',
                         'aria-expanded': sel ? 'true' : 'false',
                         'aria-pressed': sel ? 'true' : 'false',
@@ -16421,7 +16421,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         className: 'ar-ev-option ar-ev-choice',
                         'data-ar-ev-diff-index': i,
                         'data-ar-option-state': sel ? 'active' : 'inactive',
-                        'aria-label': d2.topic + (sel ? ', viewing' : ', open service shift'),
+                        'aria-label': __alloFill(__alloT('stem.autorepair.a11y_service_shift_state', '{topic}, {state}'), { topic: d2.topic, state: sel ? __alloT('stem.autorepair.a11y_state_viewing', 'viewing') : __alloT('stem.autorepair.a11y_state_open_service_shift', 'open service shift') }),
                         'aria-controls': 'autorepair-ev-diff-detail',
                         'aria-expanded': sel ? 'true' : 'false',
                         'aria-pressed': sel ? 'true' : 'false',
@@ -16640,7 +16640,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-valuemin': '0',
               'aria-valuemax': String(total),
               'aria-valuenow': String(done),
-              'aria-valuetext': done + ' of ' + total + ' winter-prep tasks complete',
+              'aria-valuetext': __alloT('stem.autorepair.a11y_winter_tasks_vt', '{done} of {total} winter-prep tasks complete').replace('{done}', done).replace('{total}', total),
               style: { background: T.cardAlt, border: '1px solid ' + T.border }
             },
               h('div', { className: 'ar-cold-progress-fill', style: { width: pct + '%', background: T.good } })
@@ -16670,7 +16670,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'data-ar-cold-item-id': item.id,
                     'data-ar-cold-urgency': item.urgency,
                     'data-ar-cold-item-state': isChecked ? 'checked' : 'todo',
-                    'aria-label': item.task + ', ' + item.urgency + (isChecked ? ', complete' : ', not complete'),
+                    'aria-label': __alloFill(__alloT('stem.autorepair.a11y_task_urgency_state', '{task}, {urgency}, {status}'), { task: item.task, urgency: item.urgency, status: isChecked ? __alloT('stem.autorepair.a11y_status_complete', 'complete') : __alloT('stem.autorepair.a11y_status_not_complete', 'not complete') }),
                     'aria-pressed': isChecked ? 'true' : 'false',
                     onClick: function() {
                       var nextValue = !isChecked;
@@ -16788,7 +16788,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               TRUNK_KIT.map(function(it) {
                 var isPacked = !!packed[it.id];
                 return h('button', { type: 'button', key: it.id, 'data-ar-focusable': true,
-                  'aria-label': it.name + (isPacked ? ' (packed)' : ''),
+                  'aria-label': isPacked ? __alloFill(__alloT('stem.autorepair.a11y_item_packed', '{name} (packed)'), { name: it.name }) : it.name,
                   'aria-pressed': isPacked ? 'true' : 'false',
                   onClick: function() {
                     var nv = Object.assign({}, packed); nv[it.id] = !nv[it.id];
@@ -17373,7 +17373,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'ar-firstcar-action', href: task.action.url, target: '_blank', rel: 'noopener noreferrer',
               'data-ar-firstcar-link': task.id, 'data-ar-firstcar-link-kind': 'official',
               style: { '--week-tone': tone },
-              'aria-label': task.action.label + ', opens in a new tab'
+              'aria-label': __alloFill(__alloT('stem.autorepair.a11y_opens_new_tab', '{label}, opens in a new tab'), { label: task.action.label })
             }, task.action.label + ' ↗');
           }
           return h('button', {
@@ -17402,7 +17402,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   className: 'ar-firstcar-progress-dial', role: 'progressbar',
                   'data-ar-firstcar-progress': true,
                   'aria-label': __alloT('stem.autorepair.a11y_first_month_setup_progress', 'First-month setup progress'), 'aria-valuemin': 0, 'aria-valuemax': totalTasks,
-                  'aria-valuenow': doneCount, 'aria-valuetext': doneCount + ' of ' + totalTasks + ' items marked reviewed or complete'
+                  'aria-valuenow': doneCount, 'aria-valuetext': __alloT('stem.autorepair.a11y_items_reviewed_vt', '{done} of {total} items marked reviewed or complete').replace('{done}', doneCount).replace('{total}', totalTasks)
                 }, h('span', { className: 'ar-firstcar-progress-number' }, pct + '%', h('small', null, doneCount + ' of ' + totalTasks))),
                 h('div', { className: 'ar-firstcar-progress-copy' },
                   h('strong', null, overallState === 'complete' ? 'First-month setup reviewed' : ('Current route: Week ' + currentWeek)),
@@ -17523,7 +17523,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('h2', { className: 'ar-firstcar-week-title', id: 'ar-firstcar-week-title-' + week.week }, week.title),
                       h('p', { className: 'ar-firstcar-week-focus' }, week.focus)
                     ),
-                    h('div', { role: 'group', className: 'ar-firstcar-week-score', 'aria-label': summary.count + ' of ' + summary.total + ' week tasks marked' }, summary.count + '/' + summary.total, h('small', null, 'marked'))
+                    h('div', { role: 'group', className: 'ar-firstcar-week-score', 'aria-label': __alloT('stem.autorepair.a11y_week_tasks_marked_aria', '{count} of {total} week tasks marked').replace('{count}', summary.count).replace('{total}', summary.total) }, summary.count + '/' + summary.total, h('small', null, 'marked'))
                   ),
                   h('p', { className: 'ar-firstcar-outcome' }, h('strong', null, 'Week outcome: '), week.outcome),
                   h('ol', { className: 'ar-firstcar-task-list' },
@@ -17734,7 +17734,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-valuemin': 0,
                 'aria-valuemax': LAB_SCENARIOS.length,
                 'aria-valuenow': labsCompleted,
-                'aria-valuetext': labsCompleted + ' of ' + LAB_SCENARIOS.length + ' cases complete',
+                'aria-valuetext': __alloT('stem.autorepair.a11y_cases_complete_vt', '{done} of {total} cases complete').replace('{done}', labsCompleted).replace('{total}', LAB_SCENARIOS.length),
                 style: { background: T.cardAlt, border: '1px solid ' + T.border }
               },
                 h('div', { className: 'ar-lab-progress-fill', style: { width: completionPct + '%', background: T.good } })
@@ -17910,7 +17910,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-valuemin': 0,
                     'aria-valuemax': 100,
                     'aria-valuenow': visualPct,
-                    'aria-valuetext': (pct < 0 ? '0 percent toward completion; raw diagnostic score ' + Math.abs(pct) + ' percent below zero' : pct + ' percent toward completion') + '; ' + masteryLabel,
+                    'aria-valuetext': __alloT('stem.autorepair.a11y_diag_pct_vt', '{pctText}; {mastery}').replace('{pctText}', pct < 0 ? __alloT('stem.autorepair.a11y_diag_pct_neg', '0 percent toward completion; raw diagnostic score {raw} percent below zero').replace('{raw}', Math.abs(pct)) : __alloT('stem.autorepair.a11y_diag_pct_pos', '{pct} percent toward completion').replace('{pct}', pct)).replace('{mastery}', function () { return masteryLabel; }),
                     style: { background: T.cardAlt, border: '1px solid ' + T.border }
                   },
                     h('div', { className: 'ar-lab-progress-fill', style: { width: visualPct + '%', background: gradeColor } })
@@ -18108,7 +18108,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-valuemin': 0,
                 'aria-valuemax': totalSteps,
                 'aria-valuenow': stepIdx,
-                'aria-valuetext': stepIdx + ' of ' + totalSteps + ' decisions complete; decision ' + (stepIdx + 1) + ' active',
+                'aria-valuetext': __alloT('stem.autorepair.a11y_decisions_vt', '{done} of {total} decisions complete; decision {active} active').replace('{done}', stepIdx).replace('{total}', totalSteps).replace('{active}', stepIdx + 1),
                 style: { background: T.cardAlt, border: '1px solid ' + T.border }
               },
                 h('div', { className: 'ar-lab-progress-fill', style: { width: progressPct + '%', background: T.accent } })
@@ -18323,7 +18323,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('p', { className: 'ar-vin-kicker' }, 'Identity station 02'),
                   h('h2', { className: 'ar-vin-console-title', id: 'ar-vin-console-title' }, 'Transcribe the plate')
                 ),
-                h('div', { role: 'group', className: 'ar-vin-counter', id: 'ar-vin-count', 'data-ar-vin-count': true, 'aria-label': input.length + ' of 17 characters entered' },
+                h('div', { role: 'group', className: 'ar-vin-counter', id: 'ar-vin-count', 'data-ar-vin-count': true, 'aria-label': __alloT('stem.autorepair.a11y_vin_chars_entered', '{count} of 17 characters entered').replace('{count}', input.length) },
                   input.length + '/17', h('small', null, 'characters')
                 )
               ),
@@ -18360,7 +18360,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'ar-vin-plate-stage', 'data-ar-vin-scene': 'identity-plate' },
                 h('div', {
                   className: 'ar-vin-plate', role: 'img',
-                  'aria-label': input ? ('Stamped VIN plate showing ' + input.split('').join(' ')) : 'Blank 17-position VIN plate',
+                  'aria-label': input ? __alloT('stem.autorepair.a11y_vin_stamped_aria', 'Stamped VIN plate showing {vin}').replace('{vin}', function () { return input.split('').join(' '); }) : __alloT('stem.autorepair.a11y_vin_blank_aria', 'Blank 17-position VIN plate'),
                   'data-ar-vin-object': 'plate'
                 },
                   [0, 1, 2, 3].map(function(i) { return h('span', { key: 'rivet-' + i, className: 'ar-vin-rivet', 'aria-hidden': 'true', 'data-ar-vin-object': 'rivet' }); }),
@@ -19053,7 +19053,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       className: 'ar-scams-item',
                       'data-ar-scams-item-id': s.id,
                       'data-ar-option-state': sel ? 'active' : 'inactive',
-                      'aria-label': s.name + (sel ? ', viewing' : ', open guide'),
+                      'aria-label': __alloFill(__alloT('stem.autorepair.a11y_name_state_guide', '{name}, {state}'), { name: s.name, state: sel ? __alloT('stem.autorepair.a11y_state_viewing', 'viewing') : __alloT('stem.autorepair.a11y_state_open_guide', 'open guide') }),
                       'aria-controls': 'autorepair-scams-detail',
                       'aria-expanded': sel ? 'true' : 'false',
                       'aria-pressed': sel ? 'true' : 'false',
@@ -19200,7 +19200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         border: '1.5px solid ' + (q.correct ? T.good : T.bad),
                         boxShadow: '0 1px 1px rgba(0,0,0,0.3)'
                       },
-                      'aria-label': q.caseId + ' ' + q.kind + (q.correct ? ' correct' : ' incorrect')
+                      'aria-label': (q.correct ? __alloT('stem.autorepair.a11y_q_call_correct_aria', '{caseId} {kind} correct') : __alloT('stem.autorepair.a11y_q_call_incorrect_aria', '{caseId} {kind} incorrect')).replace('{caseId}', function () { return q.caseId; }).replace('{kind}', function () { return q.kind; })
                     });
                   })
                 )
@@ -19414,7 +19414,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('div', { role: 'progressbar', className: 'ar-damage-progress-track', 'data-ar-damage-progressbar': true,
                 'aria-valuemin': '0', 'aria-valuemax': String(totalQuestions), 'aria-valuenow': String(answeredCount),
-                'aria-valuetext': answeredCount + ' of ' + totalQuestions + ' diagnostic calls complete',
+                'aria-valuetext': __alloT('stem.autorepair.a11y_diag_calls_vt', '{done} of {total} diagnostic calls complete').replace('{done}', answeredCount).replace('{total}', totalQuestions),
                 style: { background: T.card, border: '1px solid ' + T.border } },
                 h('div', { className: 'ar-damage-progress-fill', style: { width: progressPct + '%', background: T.good } })
               )
@@ -19538,7 +19538,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('div', { className: 'ar-roi-meter', 'data-ar-roi-meter': id },
             h('div', { className: 'ar-roi-meter-label' }, h('strong', { style: { color: '#f8fafc' } }, label), h('span', { style: { color: '#cbd5e1' } }, detail)),
             h('div', { className: 'ar-roi-rail', role: 'meter', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': drawn,
-              'aria-valuetext': percent + '% of entered vehicle value' + (percent > 100 ? '; drawing capped at 100%' : ''),
+              'aria-valuetext': (percent > 100 ? __alloT('stem.autorepair.a11y_pct_vehicle_capped_vt', '{pct}% of entered vehicle value; drawing capped at 100%') : __alloT('stem.autorepair.a11y_pct_vehicle_val_vt', '{pct}% of entered vehicle value')).replace('{pct}', percent),
               'data-ar-roi-object': 'value-rail', style: { background: '#111827', border: '1px solid #64748b', color: '#cbd5e1' } },
               [30, 50, 70].map(function(gate) { return h('span', { key: gate, className: 'ar-roi-gate', style: { left: gate + '%' }, 'aria-hidden': 'true' }); }),
               h('span', { className: 'ar-roi-bar', 'data-ar-roi-object': objectName, style: { width: drawn + '%', background: color } }),
@@ -19708,7 +19708,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', null,
                 h('h2', { id: 'ar-roi-evidence-title', style: { color: T.text } }, 'Evidence before authorization'),
                 h('p', { style: { color: T.muted } }, 'These checks improve the inputs; they do not mark a repair safe, complete, or approved.')),
-              h('span', { role: 'note', className: 'ar-roi-chip', 'aria-label': n.evidenceCount + ' of 4 evidence checks complete',
+              h('span', { role: 'note', className: 'ar-roi-chip', 'aria-label': __alloT('stem.autorepair.a11y_evidence_checks_of_4', '{count} of 4 evidence checks complete').replace('{count}', n.evidenceCount),
                 style: { color: n.evidenceCount === 4 ? T.good : T.accentHi, background: T.cardAlt, border: '1px solid ' + T.border } }, n.evidenceCount + ' of 4 checked')),
             h('div', { className: 'ar-roi-evidence-list' },
               checks.map(function(check) {
@@ -20157,7 +20157,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('h3', { className: 'ar-log-entry-title', style: { color: T.accentHi } }, entry.service),
                         !confirming && h('button', {
                           type: 'button', 'data-ar-focusable': true, 'data-ar-print-hide': 'true',
-                          'aria-label': 'Delete ' + entry.service + ' from ' + (entry.date || 'unknown date'),
+                          'aria-label': __alloT('stem.autorepair.a11y_delete_service_aria', 'Delete {service} from {date}').replace('{service}', function () { return entry.service; }).replace('{date}', function () { return entry.date || __alloT('stem.autorepair.a11y_unknown_date', 'unknown date'); }),
                           onClick: function() { requestDelete(entry); },
                           style: Object.assign({}, btnGhost(), { color: T.bad, fontSize: 11 })
                         }, '\uD83D\uDDD1\uFE0F Delete')
@@ -20579,7 +20579,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var key = pickedPhase.id + '-' + i;
                   var isDone = !!done[key];
                   return h('div', { key: key, role: 'listitem' }, h('button', { type: 'button', 'data-ar-focusable': true,
-                    'aria-label': taskItem.do + (isDone ? ' (done)' : ''),
+                    'aria-label': isDone ? __alloT('stem.autorepair.a11y_task_done', '{task} (done)').replace('{task}', taskItem.do) : taskItem.do,
                     'aria-pressed': isDone ? 'true' : 'false',
                     onClick: function() {
                       var nv = Object.assign({}, done); nv[key] = !nv[key];
@@ -21062,7 +21062,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           ),
                           h('p', { className: 'ar-path-module-why', style: { color: T.muted } }, h('strong', { style: { display: 'block', marginBottom: 4, color: T.text } }, 'Why this module'), m.why),
                           h('div', { className: 'ar-path-module-actions', 'data-ar-path-print-hide': 'true' },
-                            h('button', { type: 'button', className: 'ar-path-toggle', 'data-ar-path-toggle': key, 'data-ar-focusable': true, 'aria-pressed': isDone ? 'true' : 'false', 'aria-label': (isDone ? 'Undo visited: ' : 'Mark visited: ') + label, onClick: function() {
+                            h('button', { type: 'button', className: 'ar-path-toggle', 'data-ar-path-toggle': key, 'data-ar-focusable': true, 'aria-pressed': isDone ? 'true' : 'false', 'aria-label': (isDone ? __alloT('stem.autorepair.a11y_undo_visited_aria', 'Undo visited: {label}') : __alloT('stem.autorepair.a11y_mark_visited_aria', 'Mark visited: {label}')).replace('{label}', function () { return label; }), onClick: function() {
                               var nv = Object.assign({}, done);
                               var nextValue = !isDone;
                               nv[key] = nextValue;
@@ -21872,7 +21872,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', {
               className: 'ar-walk-hero-progress', 'data-ar-walk-progress': 'true',
               role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total),
-              'aria-valuenow': String(done), 'aria-valuetext': done + ' of ' + total + ' inspection stations recorded',
+              'aria-valuenow': String(done), 'aria-valuetext': __alloT('stem.autorepair.a11y_inspection_stations_recorded', '{done} of {total} inspection stations recorded').replace('{done}', done).replace('{total}', total),
               style: { background: T.card, border: '1px solid ' + T.border }
             },
               h('div', {
@@ -22215,11 +22215,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h4', { style: { fontSize: 14, margin: '0 0 8px' } }, card.title),
                 h('p', { style: { fontSize: 12, fontWeight: 700 } }, labels[card.status] + (card.current ? ' · Current job' : '')),
                 h('p', { style: { fontSize: 12, lineHeight: 1.6 } }, card.skills),
-                h('progress', { value: card.completed, max: card.total, 'aria-label': card.title + ' saved task progress', style: { width: '100%', height: 12, accentColor: T.accent } }),
+                h('progress', { value: card.completed, max: card.total, 'aria-label': __alloT('stem.autorepair.a11y_saved_task_progress', '{title} saved task progress').replace('{title}', card.title), style: { width: '100%', height: 12, accentColor: T.accent } }),
                 h('p', { style: { fontSize: 12, lineHeight: 1.5 } }, card.completed + '/' + card.total + ' task steps completed'),
                 h('p', { 'data-ar-practice-next': true, style: { fontSize: 12, lineHeight: 1.6 } }, (card.status === 'complete' || card.status === 'review' ? '' : 'Next: ') + card.next),
                 control(card.current ? 'Return to current job' : card.status === 'complete' || card.status === 'review' ? 'Review work order' : card.completed ? 'Resume job' : 'Start job', function () { selectJob(card.id, true); },
-                  { 'data-ar-practice-open': card.id, 'aria-label': (card.current ? 'Return to ' : card.status === 'complete' || card.status === 'review' ? 'Review ' : card.completed ? 'Resume ' : 'Start ') + card.title }));
+                  { 'data-ar-practice-open': card.id, 'aria-label': (card.current ? __alloT('stem.autorepair.a11y_card_return', 'Return to {title}') : card.status === 'complete' || card.status === 'review' ? __alloT('stem.autorepair.a11y_card_review', 'Review {title}') : card.completed ? __alloT('stem.autorepair.a11y_card_resume', 'Resume {title}') : __alloT('stem.autorepair.a11y_card_start', 'Start {title}')).replace('{title}', function () { return card.title; }) }));
             })),
             open && h('p', { style: { fontSize: 12, lineHeight: 1.5, marginBottom: 0 } }, 'Progress tracks this saved training attempt. It is not a proficiency score. Opening a job keeps its measurements, adjustments and handoff draft.'));
         }
@@ -23298,7 +23298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 extra: [
                   h('button', { type: 'button', key: 'lbl', 'data-ar-focusable': true,
                     'aria-pressed': showAllLabels ? 'true' : 'false',
-                    'aria-label': showAllLabels ? 'Hide the labels on every part' : 'Show a label on every part',
+                    'aria-label': showAllLabels ? __alloT('stem.autorepair.a11y_hide_all_part_labels', 'Hide the labels on every part') : __alloT('stem.autorepair.a11y_show_all_part_labels', 'Show a label on every part'),
                     onClick: function () {
                       upd('uhAllLabels', !showAllLabels);
                       arAnnounce(showAllLabels ? 'Part labels hidden' : 'All parts labelled');
@@ -23333,7 +23333,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('li', { key: p.id },
                     h('button', { type: 'button', 'data-ar-focusable': true,
                       'aria-pressed': active ? 'true' : 'false',
-                      'aria-label': p.label + (seen[p.id] ? ' — already explored' : ''),
+                      'aria-label': seen[p.id] ? __alloT('stem.autorepair.a11y_part_already_explored', '{label} — already explored').replace('{label}', p.label) : p.label,
                       onClick: function () { pick(p.id); },
                       style: {
                         width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8,
@@ -23355,7 +23355,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Detail panel ──
           selPart
-            ? h('div', { role: 'region', 'aria-label': selPart.label + ' details',
+            ? h('div', { role: 'region', 'aria-label': __alloT('stem.autorepair.a11y_part_details', '{label} details').replace('{label}', selPart.label),
                 style: { marginTop: 16, padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.accent } },
                 h('h2', { style: { margin: '0 0 2px', fontSize: 17, color: T.accentHi } },
                   h('span', { 'aria-hidden': 'true' }, selPart.icon + ' '), selPart.label),
@@ -23451,7 +23451,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ? (rec.verified === true ? 'Verified' : 'Diagnosed')
                   : (rec ? 'Revisit' : 'Not started');
                 return h('button', { type: 'button', key: c.id, 'data-ar-focusable': true,
-                  'aria-label': 'Open case: ' + c.title + (rec ? ' — ' + recState + ', grade ' + rec.grade : ''),
+                  'aria-label': rec ? __alloT('stem.autorepair.a11y_open_case_graded', 'Open case: {title} — {state}, grade {grade}').replace('{title}', c.title).replace('{state}', recState).replace('{grade}', rec.grade) : __alloT('stem.autorepair.a11y_open_case', 'Open case: {title}').replace('{title}', c.title),
                   onClick: function () { updMulti({
                     rbCase: c.id, rbEngine: 'off', rbFound: {}, rbSel: null,
                     rbOpenPart: null, rbVerdict: null, rbViolations: [], rbNotes: '',
@@ -23944,7 +23944,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', { 'aria-hidden': 'true' }, engine === 'running' ? '🔊 ' : '🔇 '),
               __alloT('stem.autorepair.rb_engine', 'Engine: '), engine === 'running' ? __alloT('stem.autorepair.rb_running', 'RUNNING') : __alloT('stem.autorepair.rb_off', 'OFF')),
             h('button', { type: 'button', 'data-ar-focusable': true, disabled: !!verdict,
-              'aria-label': engine === 'running' ? 'Shut the engine off' : 'Start the engine',
+              'aria-label': engine === 'running' ? __alloT('stem.autorepair.a11y_shut_engine_off', 'Shut the engine off') : __alloT('stem.autorepair.a11y_start_engine', 'Start the engine'),
               onClick: function () {
                 var next = engine === 'running' ? 'off' : 'running';
                 updMulti({
@@ -24061,7 +24061,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var got = !!found['p:' + pid];
                   var risky = engine === 'running' && !!RB_RUNNING_HAZARD[pid];
                   return h('button', { type: 'button', key: pid, 'data-ar-focusable': true, disabled: !!verdict,
-                    'aria-label': 'Inspect ' + lbl + (got ? ' — already inspected' : '') + (risky ? ' — unsafe with the engine running' : ''),
+                    'aria-label': __alloT('stem.autorepair.a11y_inspect_part_aria', 'Inspect {label}{got}{risky}').replace('{label}', function () { return lbl; }).replace('{got}', got ? __alloT('stem.autorepair.a11y_already_inspected', ' \u2014 already inspected') : '').replace('{risky}', risky ? __alloT('stem.autorepair.a11y_unsafe_engine_running', ' \u2014 unsafe with the engine running') : ''),
                     'aria-pressed': sel === pid,
                     onClick: function () { inspect(pid); },
                     style: { padding: '6px 10px', borderRadius: 999, fontSize: 12, cursor: verdict ? 'not-allowed' : 'pointer', opacity: verdict ? 0.55 : 1,
@@ -24079,7 +24079,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('button', { type: 'button', 'data-ar-focusable': true, disabled: !!verdict,
                       'aria-disabled': (!!verdict || !avail) ? 'true' : 'false',
                       'data-ar-meter-test-trigger': testItem.meter ? testItem.id : undefined,
-                      'aria-label': testItem.label + (avail ? '' : ' — requires the engine ' + testItem.needs),
+                      'aria-label': avail ? testItem.label : __alloT('stem.autorepair.a11y_requires_engine_state', '{label} — requires the engine {state}').replace('{label}', testItem.label).replace('{state}', testItem.needs),
                       onClick: function () { runTest(testItem); },
                       style: { width: '100%', textAlign: 'left', padding: '8px 10px', borderRadius: 8, fontSize: 12.5,
                         cursor: (verdict || !avail) ? 'not-allowed' : 'pointer', opacity: (verdict || !avail) ? 0.5 : 1,

@@ -765,9 +765,8 @@
       '  var blob=new Blob([out.csv],{type:"text/csv;charset=utf-8"});',
       '  var url=URL.createObjectURL(blob);',
       '  var a=document.createElement("a");a.href=url;a.download=fname;a.hidden=true;',
-      '  document.body.appendChild(a);a.click();a.remove();',
-      '  setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},10000);',
-      '  statusEl.textContent="Saved CSV results for "+out.code+". Turn in that file to your teacher.";',
+      '  var okD=false;try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?10000:0);}',
+      '  if(okD)statusEl.textContent="Saved CSV results for "+out.code+". Turn in that file to your teacher.";',
       '});',
       readAloudOn ? 'window.addEventListener("pagehide",function(){try{if(window.speechSynthesis&&typeof window.speechSynthesis.cancel==="function")window.speechSynthesis.cancel();}catch(_){}});' : '',
       readAloudOn ? 'document.addEventListener("keydown",function(e){if(!e||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Escape"){try{if(window.speechSynthesis&&window.speechSynthesis.speaking&&typeof window.speechSynthesis.cancel==="function"){e.preventDefault();window.speechSynthesis.cancel();}}catch(_){}}});' : '',
@@ -1420,10 +1419,15 @@
     a.href = url;
     a.download = fileName;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    var okD = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+    }
     return true;
   }
 

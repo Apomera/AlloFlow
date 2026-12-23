@@ -4737,7 +4737,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('input', { type: 'range', min: 32, max: 220, step: 1, value: curTemp,
                 onChange: function(e) { setKL({ safetyTemp: parseInt(e.target.value, 10) }); },
                 'aria-label': units === 'C' ? __alloT('stem.kitchenlab.food_temperature_in_celsius', 'Food temperature in Celsius') : __alloT('stem.kitchenlab.food_temperature_in_fahrenheit', 'Food temperature in Fahrenheit'),
-                'aria-valuetext': curTemp + '°F (' + Math.round((curTemp - 32) * 5 / 9) + '°C)',
+                'aria-valuetext': __alloT('stem.kitchenlab.a11y_f_c_vt', '{f}\u00b0F ({c}\u00b0C)').replace('{f}', curTemp).replace('{c}', Math.round((curTemp - 32) * 5 / 9)),
                 style: { width: '100%', minHeight: 44, accentColor: zone.color } }),
               h('div', { role: 'group', 'aria-label': __alloT('stem.kitchenlab.a11y_temp_presets', 'Quick food temperature presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
                 [
@@ -5014,7 +5014,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { color: '#fde68a', fontFamily: 'ui-monospace, Menlo, monospace' } }, panF + '°F')),
               h('input', { type: 'range', min: 250, max: 450, step: 10, value: panF, onChange: function(e) { setKL({ knifePanTempF: parseInt(e.target.value, 10) }); },
                 'aria-label': units === 'C' ? __alloT('stem.kitchenlab.pan_temperature_in_celsius', 'Pan temperature in Celsius') : __alloT('stem.kitchenlab.pan_temperature_in_fahrenheit', 'Pan temperature in Fahrenheit'),
-                'aria-valuetext': panF + '°F (' + Math.round((panF - 32) * 5 / 9) + '°C)',
+                'aria-valuetext': __alloT('stem.kitchenlab.a11y_f_c_vt', '{f}\u00b0F ({c}\u00b0C)').replace('{f}', panF).replace('{c}', Math.round((panF - 32) * 5 / 9)),
                 style: { width: '100%', minHeight: 44, accentColor: '#fb923c', marginBottom: 12 } }),
               h('div', { 'data-kl-cut-times': rows.map(function(r) { return Math.round(r.sec); }).join(','), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 12 } },
                 rows.map(function(r) {
@@ -5227,7 +5227,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 onChange: function(e) { setKL({ heatPanTempF: parseInt(e.target.value, 10) }); },
                 'aria-label': water ? (units === 'C' ? __alloT('stem.kitchenlab.water_temperature_in_celsius', 'Water temperature in Celsius') : __alloT('stem.kitchenlab.water_temperature_in_fahrenheit', 'Water temperature in Fahrenheit'))
                   : units === 'C' ? __alloT('stem.kitchenlab.pan_temperature_in_celsius', 'Pan temperature in Celsius') : __alloT('stem.kitchenlab.pan_temperature_in_fahrenheit', 'Pan temperature in Fahrenheit'),
-                'aria-valuetext': panTemp + '°F (' + Math.round((panTemp - 32) * 5 / 9) + '°C)',
+                'aria-valuetext': __alloT('stem.kitchenlab.a11y_f_c_vt', '{f}\u00b0F ({c}\u00b0C)').replace('{f}', panTemp).replace('{c}', Math.round((panTemp - 32) * 5 / 9)),
                 style: { width: '100%', minHeight: 44, accentColor: heatVerdict.color } })),
             h('div', { style: { background: heatVerdict.color + '18', border: '1px solid ' + heatVerdict.color + '55', borderLeft: '4px solid ' + heatVerdict.color, padding: '10px 12px', borderRadius: 10 } },
               h('div', { style: { fontSize: 13, fontWeight: 800, color: heatVerdict.ink || heatVerdict.color, marginBottom: 4 } }, heatVerdict.label),
@@ -5389,7 +5389,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('input', { type: 'range', min: 100, max: 500, step: 5, value: surfF,
                 onChange: function(e) { setKL({ maillardSurfaceF: parseInt(e.target.value, 10) }); },
                 'aria-label': units === 'C' ? __alloT('stem.kitchenlab.food_surface_temperature_in_celsius', 'Food surface temperature in Celsius') : __alloT('stem.kitchenlab.food_surface_temperature_in_fahrenheit', 'Food surface temperature in Fahrenheit'),
-                'aria-valuetext': surfF + '°F (' + surfC + '°C)',
+                'aria-valuetext': __alloT('stem.kitchenlab.a11y_f_c_vt', '{f}\u00b0F ({c}\u00b0C)').replace('{f}', surfF).replace('{c}', surfC),
                 style: { width: '100%', minHeight: 44, accentColor: '#fb923c' } })),
             // Visual swatch
             h('div', { style: { display: 'flex', gap: 16, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' } },
@@ -6469,7 +6469,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var text = portfolioText(d, units);
                   var done = function(ok) { setKL({ klPortfolioCopied: ok ? 'ok' : 'fail', klPortfolioText: ok ? null : text }); klAnnounce(ok ? 'Portfolio copied as text.' : 'Could not copy. Select the text below and copy it.'); };
                   var legacyCopy = function(t) {
-                    try { var area = document.createElement('textarea'); area.value = t; area.setAttribute('readonly', 'readonly'); area.style.position = 'fixed'; area.style.top = '-1000px'; document.body.appendChild(area); area.select(); var ok = document.execCommand && document.execCommand('copy'); document.body.removeChild(area); return !!ok; } catch (e) { return false; }
+                    var prevFocus = document.activeElement;
+                    var area = null;
+                    try { area = document.createElement('textarea'); area.value = t; area.setAttribute('readonly', 'readonly'); area.setAttribute('aria-hidden', 'true'); area.tabIndex = -1; area.style.position = 'fixed'; area.style.top = '-1000px'; area.style.opacity = '0'; document.body.appendChild(area); area.select(); return !!(document.execCommand && document.execCommand('copy')); } catch (e) { return false; } finally { if (area && area.parentNode) area.parentNode.removeChild(area); try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} } }
                   };
                   if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function(ok) { done(ok !== false); }).catch(function() { done(legacyCopy(text)); }); return; }
                   if (legacyCopy(text)) { done(true); return; }
@@ -6669,7 +6671,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 isPlayable ? h('button', { type: 'button',
                   onClick: function() { startRecipe(r.id); },
                   // twelve identical "Start cooking" buttons need the recipe in their names
-                  'aria-label': (isCompleted ? 'Cook again: ' : 'Start cooking: ') + r.name,
+                  'aria-label': (isCompleted ? __alloT('stem.kitchenlab.a11y_cook_again_aria', 'Cook again: {name}') : __alloT('stem.kitchenlab.a11y_start_cook_aria', 'Start cooking: {name}')).replace('{name}', function () { return r.name; }),
                   style: { width: '100%', padding: '10px 14px', minHeight: 44, background: '#fb923c', color: '#1c1410',
                     border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer' } },
                   isCompleted ? '🍳 Cook again' : '▶ Start cooking') :
@@ -6886,7 +6888,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var text = detectiveWorksheet(seed, 5, recId, units);
                 var done = function(ok) { setKL({ klWorksheetCopied: ok ? 'ok' : 'fail', klWorksheetText: ok ? null : text }); klAnnounce(ok ? 'Class set of five cases copied as text, answer key at the end.' : 'Could not copy. Select the text below and copy it.'); };
                 var legacyCopy = function(t) {
-                  try { var area = document.createElement('textarea'); area.value = t; area.setAttribute('readonly', 'readonly'); area.style.position = 'fixed'; area.style.top = '-1000px'; document.body.appendChild(area); area.select(); var ok = document.execCommand && document.execCommand('copy'); document.body.removeChild(area); return !!ok; } catch (e) { return false; }
+                  var prevFocus = document.activeElement;
+                  var area = null;
+                  try { area = document.createElement('textarea'); area.value = t; area.setAttribute('readonly', 'readonly'); area.setAttribute('aria-hidden', 'true'); area.tabIndex = -1; area.style.position = 'fixed'; area.style.top = '-1000px'; area.style.opacity = '0'; document.body.appendChild(area); area.select(); return !!(document.execCommand && document.execCommand('copy')); } catch (e) { return false; } finally { if (area && area.parentNode) area.parentNode.removeChild(area); try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} } }
                 };
                 if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function(ok) { done(ok !== false); }).catch(function() { done(legacyCopy(text)); }); return; }
                 if (legacyCopy(text)) { done(true); return; }
@@ -7652,7 +7656,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var refs = [{ t: boilingPointF(d), label: __alloT('stem.kitchenlab.boil', 'Boil'), c: '#38bdf8' }, { t: 310, label: __alloT('stem.kitchenlab.maillard_4', 'Maillard'), c: '#f97316' }];
         var marks = (opts.marks || []).filter(function(m) { return m.t >= t0 && m.t <= t1; });
         return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'data-kl-trace': compact ? 'live' : 'full',
-            'aria-label': (compact ? 'Live temperature trace. ' : 'Pan and food internal temperature over the cook. ') + 'Pan peaked at ' + fmtT(panPeak) + (hasTime ? ' over ' + klClock(t1 - t0) + ' of cook time.' : '.') },
+            'aria-label': __alloT('stem.kitchenlab.a11y_trace_aria', '{lead} Pan peaked at {peak}{time}').replace('{lead}', compact ? __alloT('stem.kitchenlab.a11y_trace_live', 'Live temperature trace.') : __alloT('stem.kitchenlab.a11y_trace_cook', 'Pan and food internal temperature over the cook.')).replace('{peak}', function () { return fmtT(panPeak); }).replace('{time}', hasTime ? __alloT('stem.kitchenlab.a11y_trace_time', ' over {dur} of cook time.').replace('{dur}', function () { return klClock(t1 - t0); }) : '.') },
           refs.filter(function(r) { return r.t < maxT; }).map(function(r) {
             return h('g', { key: 'r' + r.t },
               h('line', { x1: pl, y1: sy(r.t), x2: W - pr, y2: sy(r.t), stroke: r.c, strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.5 }),
@@ -8077,8 +8081,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   klAnnounce(ok ? __alloT('stem.kitchenlab.sr_report_copied', 'Cook report copied as text.') : __alloT('stem.kitchenlab.sr_report_copy_failed', 'Could not copy. Select the report text below and press Ctrl+C.'));
                 };
                 var legacyCopy = function(t) {
-                  try { var area = document.createElement('textarea'); area.value = t; area.setAttribute('readonly', 'readonly'); area.style.position = 'fixed'; area.style.top = '-1000px'; area.style.opacity = '0';
-                    document.body.appendChild(area); area.select(); var ok = document.execCommand && document.execCommand('copy'); document.body.removeChild(area); return !!ok; } catch (e) { return false; }
+                  var prevFocus = document.activeElement;
+                  var area = null;
+                  try { area = document.createElement('textarea'); area.value = t; area.setAttribute('readonly', 'readonly'); area.setAttribute('aria-hidden', 'true'); area.tabIndex = -1; area.style.position = 'fixed'; area.style.top = '-1000px'; area.style.opacity = '0';
+                    document.body.appendChild(area); area.select(); return !!(document.execCommand && document.execCommand('copy')); } catch (e) { return false; } finally { if (area && area.parentNode) area.parentNode.removeChild(area); try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} } }
                 };
                 if (typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(text)).then(function(ok) { done(ok !== false); }).catch(function() { done(legacyCopy(text)); }); return; }
                 if (legacyCopy(text)) { done(true); return; }

@@ -11472,7 +11472,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
             React.createElement("div", { className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3", "data-rocks-header": "responsive" },
 
-              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" }))) : null),
 
               React.createElement("h3", { className: "rk-brand min-w-0 flex-1 text-lg font-bold text-slate-800 tracking-tight leading-tight" + onHostInk },
                 React.createElement('span', { className: 'rk-brand-mark', 'aria-hidden': true }, rkActivityIcon(h, 'rocks', 28)),

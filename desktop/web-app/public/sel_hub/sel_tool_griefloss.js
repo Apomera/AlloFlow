@@ -261,6 +261,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
     color: 'rose',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _griT = (ctx && ctx.theme) || {};
       var _griHC = !!_griT.isContrast, _griL = !_griHC && !_griT.isDark;
@@ -372,7 +373,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
             if (el && el.focus) el.focus();
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Grief and Loss sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.griefloss.a11y_grief_and_loss_sections', "Grief and Loss sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -487,7 +488,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
           h('div', { style: { padding: 14, borderRadius: 10, background: _griBg('#0f172a'), borderTop: '1px solid ' + _griBd('#1e293b'), borderRight: '1px solid ' + _griBd('#1e293b'), borderBottom: '1px solid ' + _griBd('#1e293b'), borderLeft: '3px solid ' + _griBd('#fb7185'), marginBottom: 10 } },
             h('label', { htmlFor: 'g-who', style: { display: 'block', fontSize: 12, color: _griFg('#fda4af'), fontWeight: 800, marginBottom: 6 } }, 'Who or what (a name, a relationship, a place — whatever fits)'),
             h('input', { id: 'g-who', type: 'text', value: d.whoOrWhat || '',
-              placeholder: 'e.g. My grandma. My dog Rex. My friend group.',
+              placeholder: __alloT('sel.griefloss.a11y_e_g_my_grandma_my_dog_rex_my_friend_group', "e.g. My grandma. My dog Rex. My friend group."),
               onChange: function(e) { setG({ whoOrWhat: e.target.value }); },
               onKeyDown: function(e) { if (!isImeComposing(e) && e.key === 'Escape' && d.whoOrWhat) { e.preventDefault(); setG({ whoOrWhat: '' }); } },
               onBlur: function(e) { scanGriefText(e.target.value); },
@@ -506,7 +507,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
           ),
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('tasks'); }, 'aria-label': 'Continue to the four tasks',
+            h('button', { type: 'button', onClick: function() { goto('tasks'); }, 'aria-label': __alloT('sel.griefloss.a11y_continue_to_the_four_tasks', "Continue to the four tasks"),
               style: { padding: '10px 22px', minHeight: 44, borderRadius: 10, border: _griHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _griHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _griHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 14 } },
               '→ Continue to the four tasks')
           ),
@@ -589,7 +590,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
             // Notes
             h('label', { htmlFor: 'g-task-' + active.id, style: { display: 'block', fontSize: 12, color: _griFg('#cbd5e1'), fontWeight: 700, marginBottom: 6 } }, 'Your reflection (optional)'),
             h('textarea', { id: 'g-task-' + active.id, value: (d.taskNotes || {})[active.id] || '',
-              placeholder: 'Whatever is on this task right now. You can come back.',
+              placeholder: __alloT('sel.griefloss.a11y_whatever_is_on_this_task_right_now_you_can_come_back', "Whatever is on this task right now. You can come back."),
               onChange: function(e) { setTaskNotes(active.id, e.target.value); },
               onBlur: function(e) { scanGriefText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 110, padding: 10, borderRadius: 6, border: '1px solid #334155', background: _griBg('#1e293b'), color: _griFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.75, resize: 'vertical' } })
@@ -632,7 +633,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
           h('div', { style: { padding: 14, borderRadius: 10, background: _griBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #a855f7' } },
             h('label', { htmlFor: 'g-letter', style: { display: 'block', fontSize: 12, color: _griFg('#c4b5fd'), fontWeight: 800, marginBottom: 6 } }, 'Your letter'),
             h('textarea', { id: 'g-letter', value: d.letter || '',
-              placeholder: 'Dear...',
+              placeholder: __alloT('sel.griefloss.a11y_dear', "Dear..."),
               onChange: function(e) { setG({ letter: e.target.value }); },
               onBlur: function(e) { scanGriefText(e.target.value); },
               style: { width: '100%', minHeight: 280, padding: 12, borderRadius: 6, border: '1px solid #334155', background: _griBg('#1e293b'), color: _griFg('#e2e8f0'), fontSize: 14, fontFamily: 'inherit', lineHeight: 1.85, resize: 'vertical' } })
@@ -675,7 +676,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
             h('label', { htmlFor: 'g-rituals', style: { display: 'block', fontSize: 12, color: _griFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, 'My ritual plan'),
             h('div', { style: { fontSize: 11, color: _griFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'What rituals do you want to keep, build, or invent? What dates matter? What objects? What places?'),
             h('textarea', { id: 'g-rituals', value: d.ritualPlan || '',
-              placeholder: 'Once a year on...   On their birthday I want to...   I want to carry...',
+              placeholder: __alloT('sel.griefloss.a11y_once_a_year_on_on_their_birthday_i_want_to_i_want_to_car', "Once a year on...   On their birthday I want to...   I want to carry..."),
               onChange: function(e) { setG({ ritualPlan: e.target.value }); },
               onBlur: function(e) { scanGriefText(e.target.value); },
               style: { width: '100%', minHeight: 180, padding: 12, borderRadius: 6, border: '1px solid #334155', background: _griBg('#1e293b'), color: _griFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.75, resize: 'vertical' } })
@@ -700,7 +701,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
               'This is your private work. Print only if you want a paper copy; nothing is shared anywhere.'
             ),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _griHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _griHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _griHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.griefloss.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _griBd('#475569'), background: _griBg('#1e293b'), color: _griFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -857,7 +858,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('griefLoss'))) {
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-griefloss', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Grief and Loss Companion' },
+      return h('div', { className: 'selh-griefloss', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.griefloss.a11y_grief_and_loss_companion', "Grief and Loss Companion") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

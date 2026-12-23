@@ -13914,7 +13914,7 @@ if (!window._galaxyHasLoadedOnce) {
 
             React.createElement("div", { "data-galaxy-header": "true", className: "gx-hero-deck flex flex-wrap items-center gap-3 mb-3" },
 
-              React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" }))) : null),
 
               React.createElement("svg", { width: 42, height: 42, viewBox: "0 0 64 64", className: "shrink-0", "aria-hidden": "true", focusable: "false" },
                 React.createElement("rect", { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? "#000000" : "#030712", stroke: isContrast ? "#00ff00" : "rgba(165,180,252,0.55)", strokeWidth: 1.8 }),
@@ -14565,9 +14565,9 @@ if (!window._galaxyHasLoadedOnce) {
               // ── Layer toggles ──
 
               !d.webglError && React.createElement("section", { "data-galaxy-view-angles": "true", "aria-labelledby": "galaxy-view-angles-title", className: "rounded-xl border border-slate-200 bg-white p-3 shadow-sm" },
-                React.createElement("div", { className: "flex items-center justify-between gap-2" },
+                React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
                 React.createElement("h3", { id: "galaxy-view-angles-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.view_angles_title', 'Viewing angle')),
-                  React.createElement("div", { className: "flex shrink-0 items-center gap-1" },
+                  React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-1" },
                     React.createElement("button", { type: "button", "data-galaxy-undo-reset": "true", disabled: !galaxySceneReady || !galaxyResetUndo, title: __alloT('stem.galaxy.view_undo_hint', 'Restore the angle and zoom from before the latest reset'), "aria-label": __alloT('stem.galaxy.view_undo_hint', 'Restore the angle and zoom from before the latest reset'), onClick: function (event) { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyUndoReset) cv._galaxyUndoReset(); var resetButton = event.currentTarget.parentElement.querySelector('[data-galaxy-overview-reset]'); if (resetButton) resetButton.focus(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:text-slate-400 disabled:hover:bg-transparent" }, __alloT('stem.galaxy.view_undo', 'Undo reset')),
                   React.createElement("button", { type: "button", "data-galaxy-overview-reset": "true", disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyResetView) cv._galaxyResetView(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:text-slate-600 disabled:hover:bg-transparent" }, __alloT('stem.galaxy.view_overview', 'Reset view'))
                   )

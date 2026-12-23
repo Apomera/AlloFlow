@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "د همزولو د ملاتړ قاعده: که په صحنه کې هر څوک په خطر کې وي (ورته زیان رسېږي، ځان ته زیان رسوي، یا ګواښل کېږي)، هره لاره باید یو د باور وړ لوی کس ته په ویلو پای ته ورسېږي، او هېڅ پای باید دا پټ ونه ساتي. اپلیکیشن دا ستاسو پر ځای نشي کتلی، نو مهرباني وکړئ د خوندي کولو مخکې یې پخپله وګورئ.",
         "check_adult": "که په دې صحنه کې هر څوک په خطر کې وي، هره لاره یو د باور وړ لوی کس ته په ویلو پای ته رسېږي."
-      }
+      },
+      "a11y_offline_oars_coach": "د آفلاین OARS همځولی روزونکی",
+      "a11y_placeholder_oars_draft": "بېلګه: \"داسې ښکاري چې دا اونۍ ډېره درنه وه. ستاسو لپاره څه شی تر ټولو سخت و؟\"",
+      "a11y_rapport_bench": "د OARS د اورېدلو ځواب او د اړیکو جوړولو ډینامیک مېز",
+      "a11y_choose_rapport_scenario": "د اړیکو جوړولو یوه سناریو وټاکئ",
+      "a11y_forecast_rapport": "وړاندوینه وکړئ چې کوم ځواب غوره اړیکه جوړوي",
+      "a11y_warmth_pacing_level": "د اورېدلو تودوخه او د سرعت کچه",
+      "a11y_handoff_bench": "د خوندي راز پر وړاندې باوري بالغ ته د سپارلو د پرېکړې مېز",
+      "a11y_choose_boundary_scenario": "د حدودو سناریو وټاکئ",
+      "a11y_chat_response": "د OARS مهارتونو په کارولو سره ستاسو ځواب",
+      "a11y_placeholder_chat_oars": "تاسو به څه ووایاست؟ خپل د OARS مهارتونه وکاروئ...",
+      "a11y_voice_input": "غږیز داخلول",
+      "a11y_send_oars_response": "د OARS ځواب واستوئ",
+      "aria_forecast_boundary": "د حدودو د پرېکړې وړاندوینه وکړئ",
+      "aria_warm_bridge_step": "د تود پل له لارې د سپارلو د ګام کچه",
+      "aria_choose_response": "خپل ځواب وټاکئ",
+      "aria_response_choice": "ځواب {letter}: {text}",
+      "aria_exercise_progress": "له {total} څخه {n} تمرین. له {attempts} څخه {score} سم.",
+      "aria_choose_open_question": "پرانیستې پوښتنه وټاکئ",
+      "aria_choose_reflection": "انعکاس وټاکئ",
+      "aria_oars_feedback": "د OARS خبرو اترو فیډبیک"
     },
     "teacherScenes": {
       "station_hint": "زده کوونکو ته د خپلو داسې صحنو د ورکولو لپاره چې پرته له AI کار کوي، د SEL یو تمځای پیل کړئ چې دا وسیله پکې وي، بیا یې دلته پرانیزئ.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "که همدا اوس په بحران کې یې:",
         "crisis_body": "{call} ته زنګ ووهه یا پیغام ولېږه (24/7). پیغام: {text}. یو د باور وړ لوی کس ته ووایه.",
         "created": "جوړ شوی: {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "په لوړ غږ ولولئ او د ملاتړ لنډیز کاپي کړئ"
     },
     "hub": {
       "framework": {
@@ -32713,7 +32734,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "استکشاف",
+      "operation": "عملیه",
+      "difficulty": "ستونزه",
+      "volume": "حجم",
+      "surface_area": "د سطحې مساحت",
+      "enter_volume": "أدخل حجم...",
+      "back_to_tools": "بېرته وسایلو ته"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32758,7 +32786,6 @@
       "rocks_minerals": "ډبرې او کانونه",
       "interactive_rock_cycle_mineral_properties": "تعاملي د ډبرو دوران، د منرالونو خواص او جیولوژي",
       "water_cycle": "د اوبو دوران",
-      "rock_cycle": "د ډبرو دوران",
       "decomposer": "مفکِّک",
       "break_materials_into_elements": "فکِّک ماواد پورې عناصر",
       "human_anatomy": "د انسان اناټومي",

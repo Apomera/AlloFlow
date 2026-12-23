@@ -13,7 +13,7 @@ describe('Sleep diary table accessibility', () => {
 
   it('names the table and associates each value with column and date headers', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Sleep diary entries'");
+    expect(text).toContain(`'aria-label': __alloT('sel.sleep.a11y_sleep_diary_entries', "Sleep diary entries")`);
     expect((text.match(/h\('th', \{ scope: 'col'/g) || []).length).toBe(6);
     expect(text).toContain("h('th', { scope: 'row'");
     expect(text).not.toContain("h('td', { style: { padding: 5, fontFamily: 'ui-monospace, monospace' } }, e.date)");
@@ -25,7 +25,7 @@ describe('Sleep diary table accessibility', () => {
     expect(text).toContain('elementary:');
     expect(text).toContain('minHours: 9');
     expect(text).toContain("var _sleBand = (ctx && ctx.gradeBand) || 'high';");
-    expect(text).toContain("'aria-label': 'Sleep check observations'");
+    expect(text).toContain(`'aria-label': __alloT('sel.sleep.a11y_sleep_check_observations', "Sleep check observations")`);
     expect(text).toContain("id: 'sl-experiment'");
     expect(text).toContain('experiment: experiment');
     expect(text).toContain("'Tried: ' + e.experiment");

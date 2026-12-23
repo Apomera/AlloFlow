@@ -99,8 +99,13 @@
           const href = URL.createObjectURL(new Blob([m.text], { type: 'application/octet-stream' }));
           a.href = href;
           a.download = outName;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(href), 30000);
+          let ok = false;
+          try {
+            a.click();
+            ok = true;
+          } finally {
+            setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, ok ? 30000 : 0);
+          }
         }
       }
     });

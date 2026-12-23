@@ -13,8 +13,8 @@ describe('Cost-Benefit grid table accessibility', () => {
 
   it('names the table and associates column and row headers', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Short-term and long-term pros and cons'");
-    expect(text).toContain("scope: 'col', 'aria-label': 'Time frame'");
+    expect(text).toContain(`'aria-label': __alloT('sel.costbenefit.a11y_short_term_and_long_term_pros_and_cons', "Short-term and long-term pros and cons")`);
+    expect(text).toContain(`scope: 'col', 'aria-label': __alloT('sel.costbenefit.a11y_time_frame', "Time frame")`);
     expect((text.match(/h\('th', \{ scope: 'col'/g) || []).length).toBe(3);
     expect((text.match(/h\('th', \{ scope: 'row'/g) || []).length).toBe(2);
   });

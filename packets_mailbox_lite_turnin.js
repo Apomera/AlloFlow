@@ -645,10 +645,15 @@
       a.href = url;
       a.download = filename;
       a.hidden = true;
-      d.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 30000);
+      var okD = false;
+      try {
+        d.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 30000 : 0);
+      }
     }
 
     async function pollOnce() {
@@ -852,11 +857,17 @@
           var a = d.createElement('a');
           a.href = href;
           a.download = 'mailbox-lite-connection.json';
-          d.body.appendChild(a);
-          a.click();
-          a.remove();
-          if (root && typeof root.setTimeout === 'function') root.setTimeout(function () { try { UrlApi.revokeObjectURL(href); } catch (_) {} }, 5000);
-          say('Saved your connection file. It holds your token, so keep it where you would keep a password, and never share it with students.');
+          var okD = false;
+          try {
+            d.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            if (root && typeof root.setTimeout === 'function') root.setTimeout(function () { try { UrlApi.revokeObjectURL(href); } catch (_) {} }, okD ? 5000 : 0);
+            else { try { UrlApi.revokeObjectURL(href); } catch (_) {} }
+          }
+          if (okD) say('Saved your connection file. It holds your token, so keep it where you would keep a password, and never share it with students.');
         } catch (_) {
           say('Could not save the connection file on this device.');
         }

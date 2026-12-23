@@ -173,9 +173,9 @@ describe('Wave 3: WCAG-by-construction edit_accessible_html ops & DocBuilder bri
   });
 
   it('keeps edit_accessible_html MCP tool schema valid and tools/list compact (<65KB)', () => {
-    const stdioSrc = fs.readFileSync(path.join(MCP_DIR, 'alloflow-remediation-mcp-stdio.cjs'), 'utf8');
-    expect(stdioSrc).toContain("landmark: { type: 'string', enum: ['main', 'nav', 'header', 'footer', 'aside', 'section'] }");
-    expect(stdioSrc).toContain("semantic: { type: 'string', enum: ['blockquote', 'callout', 'footnote', 'endnote', 'div', 'p'] }");
+    const catalogSrc = fs.readFileSync(path.join(MCP_DIR, 'mcp_tool_catalog.cjs'), 'utf8');
+    expect(catalogSrc).toContain("landmark: { type: 'string', enum: ['main', 'nav', 'header', 'footer', 'aside', 'section'] }");
+    expect(catalogSrc).toContain("semantic: { type: 'string', enum: ['blockquote', 'callout', 'footnote', 'endnote', 'div', 'p'] }");
     expect(Edit.OPERATION_NAMES).toHaveLength(18);
     for (const op of Edit.OPERATION_NAMES) {
       expect(Array.isArray(Edit.OPERATION_KEYS[op])).toBe(true);

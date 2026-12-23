@@ -151,8 +151,10 @@
       files.forEach((f, i) => { report += (i + 1) + '. ' + f.dataset.name + '\n   ' + f.dataset.url + '\n'; });
       report += '\nAudit these at: ' + ALLOFLOW_URL;
       const fallbackCopy = () => {
+        const prevFocus = document.activeElement;
+        let ta = null;
         try {
-          const ta = document.createElement('textarea');
+          ta = document.createElement('textarea');
           ta.value = report;
           ta.readOnly = true;
           ta.setAttribute('aria-hidden', 'true');
@@ -160,10 +162,19 @@
           document.body.appendChild(ta);
           ta.focus();
           ta.select();
-          const ok = !!(document.execCommand && document.execCommand('copy'));
-          ta.remove();
-          return ok;
-        } catch (_) { return false; }
+          return !!(document.execCommand && document.execCommand('copy'));
+        } catch (_) {
+          return false;
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try {
+            if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') {
+              prevFocus.focus({ preventScroll: true });
+            }
+          } catch (_f) {
+            try { prevFocus.focus(); } catch (_f2) {}
+          }
+        }
       };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(report)

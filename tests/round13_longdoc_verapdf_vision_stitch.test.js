@@ -201,6 +201,15 @@ describe('Round 13 Track A3 — Section-chunked HTML stitcher, wide-table CSS, R
     expect(stitched.html).toContain('.skip-link');
 
     const doc = new DOMParser().parseFromString(stitched.html, 'text/html');
+    expect(doc.querySelectorAll('nav.skip-nav').length).toBe(1);
+    expect(doc.querySelectorAll('a.skip-link').length).toBe(1);
+    expect(doc.querySelector('nav.skip-nav a.skip-link')).not.toBeNull();
+    // Deduplicating <nav class="skip-nav"> wrappers across stitched parts produces exactly one skip landmark
+    const wrappedPart = '<!doctype html><html lang="en"><body><nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main">Skip</a></nav><main id="main"><p>Part content.</p></main></body></html>';
+    const stitchedWrapped = AccessibleHtmlEdit.stitchRemediatedHtmlSections([wrappedPart, part2], { title: 'Wrapped Skip' }, DOMParser);
+    const wrappedDoc = new DOMParser().parseFromString(stitchedWrapped.html, 'text/html');
+    expect(wrappedDoc.querySelectorAll('nav.skip-nav').length).toBe(1);
+    expect(wrappedDoc.querySelectorAll('a.skip-link').length).toBe(1);
     // Exactly one H1
     const h1s = doc.querySelectorAll('h1');
     expect(h1s.length).toBe(1);

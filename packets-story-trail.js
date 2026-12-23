@@ -663,6 +663,9 @@
         (Array.isArray(scene.trials) ? scene.trials : []).forEach(function (tr) {
           var li = document.createElement('li');
           var mask = tr.contextLine ? tr.contextLine + ' · ' : tr.masked && tr.prompt.indexOf(tr.masked) === -1 ? tr.masked + ' · ' : '';
+          if (!mask && scene.id === 'crates' && tr.word && String(tr.prompt || '').toLowerCase().indexOf(String(tr.word).toLowerCase()) === -1) {
+            mask = 'Crate "' + tr.word + '" · ';
+          }
           li.appendChild(document.createTextNode(mask + tr.prompt));
           var previewTag = '';
           if (runObj.subject === 'phonics' && typeof api.detectPhonicsPattern === 'function') {
@@ -1079,6 +1082,14 @@
         if (restoreFocus && typeof showQrBtn.focus === 'function') showQrBtn.focus();
       }
     }
+    if (qrPanel) {
+      qrPanel.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !qrPanel.hidden) {
+          ev.preventDefault();
+          closeQrPanel(true);
+        }
+      });
+    }
     function escPosterHtml(val) {
       return String(val == null ? '' : val).replace(/[&<>"']/g, function (ch) {
         return ch === '&' ? '&amp;' : (ch === '<' ? '&lt;' : (ch === '>' ? '&gt;' : (ch === '"' ? '&quot;' : '&#39;')));
@@ -1092,7 +1103,8 @@
       '.roster-table{width:100%;border-collapse:collapse;margin:12px 0 10px;font-family:system-ui,sans-serif;font-size:0.82rem;}' +
       '.roster-table th,.roster-table td{border:1px solid #b9c8be;padding:6px 8px;text-align:left;vertical-align:top;}' +
       '.roster-table th{background:#e7f0ea;color:#193f35;font-weight:700;}' +
-      '.roster-table code{background:#eef4f0;padding:1px 4px;border-radius:3px;color:#193f35;}' +
+      '.roster-table code{background:#eef4f0;padding:1px 4px;border-radius:3px;color:#193f35;white-space:nowrap;}' +
+      '.roster-table td:nth-child(4){white-space:nowrap;}' +
       '.pin-tag{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:999px;background:#f7dfb0;border:1px solid #8c5a18;color:#3b281b;font-size:0.7rem;font-weight:700;}' +
       '.eyebrow{margin:0 0 4px;font-family:system-ui,sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#146153;}' +
       'h1,h2.poster-title{margin:0 0 6px;font-size:1.75rem;line-height:1.15;color:#193f35;}' +
@@ -1108,8 +1120,8 @@
       '.url-box{margin:8px auto 0;padding:6px 10px;border:1px solid #c9d2cc;border-radius:6px;background:#f9faf8;font-family:ui-monospace,Consolas,monospace;font-size:0.7rem;color:#3c5247;word-break:break-all;text-align:left;max-width:100%;}' +
       '.foot{margin:12px 0 0;font-family:system-ui,sans-serif;font-size:0.76rem;color:#505b50;border-top:1px solid #d2d9d4;padding-top:8px;}' +
       '@media print{body{background:#fff;padding:0;max-width:none;}.poster,.roster{box-shadow:none;margin-bottom:0;}}' +
-      '@media screen and (max-width:520px){body{padding:10px;}.poster,.roster{padding:14px;}h1,h2.poster-title,.roster-title{font-size:1.35rem;}.roster-table,.roster-table thead,.roster-table tbody,.roster-table tr,.roster-table td{display:block;}.roster-table thead{display:none;}.roster-table tr{border:1px solid #b9c8be;border-radius:6px;margin-bottom:8px;padding:4px 6px;}.roster-table td{border:0;padding:2px 0;}}' +
-      '@media (forced-colors:active){.poster,.roster,.roster-table th,.roster-table td,.pin-tag,.qr-frame,.qr-miss,.chip,.bilingual-note,.url-box{border-color:CanvasText;}}';
+      '@media screen and (max-width:520px){body{padding:10px;}.poster,.roster{padding:14px;}h1,h2.poster-title,.roster-title{font-size:1.35rem;}.roster-table,.roster-table thead,.roster-table tbody,.roster-table tr,.roster-table td{display:block;}.roster-table thead{display:none;}.roster-table tr{border:1px solid #b9c8be;border-radius:6px;margin-bottom:8px;padding:4px 6px;}.roster-table td{border:0;padding:2px 0;}.roster-table td:nth-child(4),.roster-table code{white-space:normal;}}' +
+      '@media (forced-colors:active){.poster,.roster,.roster-table th,.roster-table td,.pin-tag,.qr-frame,.qr-miss,.chip,.bilingual-note,.url-box{border-color:CanvasText;}.qr-frame svg{forced-color-adjust:none;}}';
     function buildQrPosterArticleHtml(cfg, svgMarkup, url, eyebrowText, useH2) {
       var subjLabel = cfg.subject === 'math' ? 'Math facts' : (cfg.subject === 'vocab' ? 'Vocabulary' : 'Phonics & words');
       var items = api.lessonItems(cfg.subject, cfg.words);
@@ -1433,7 +1445,7 @@
         '.dense-note{margin:8px 0 0;padding:5px 10px;border:1px dashed #8c5a18;border-radius:6px;background:#fcf5e4;font-family:system-ui,sans-serif;font-size:0.76rem;color:#3b281b;}' +
         '.foot{margin-top:9px;font-family:system-ui,sans-serif;font-size:0.72rem;color:#505b50;border-top:1px solid #d2d9d4;padding-top:5px;}' +
         '@media screen and (max-width:760px){.strip{grid-template-columns:1fr;}.qr-box svg{max-width:200px;}}' +
-        '@media (forced-colors:active){.day,.qr-box,.qr-miss,.chip,.bilingual-note,.dense-note{border-color:CanvasText;}}' +
+        '@media (forced-colors:active){.day,.qr-box,.qr-miss,.chip,.bilingual-note,.dense-note{border-color:CanvasText;}.qr-box svg{forced-color-adjust:none;}}' +
         '</style></head><body><main><header>' +
         '<h1>5-Day QR Station Strip: ' + escPosterHtml(titleStr) + '</h1>' +
         '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; Scan each day\'s code and check it off after finishing your trail</p>' +
@@ -1749,7 +1761,50 @@
     }
 
     if (resetBtn) {
+      var resetArmed = false;
+      var resetTimer = null;
+      var resetCancelBtn = null;
+      var disarmReset = function () {
+        resetArmed = false;
+        if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+        resetBtn.removeAttribute('data-st-reset-armed');
+        resetBtn.textContent = 'Reset cottage';
+        if (resetCancelBtn && resetCancelBtn.parentNode) resetCancelBtn.parentNode.removeChild(resetCancelBtn);
+        resetCancelBtn = null;
+      };
+      resetBtn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && resetArmed) {
+          ev.preventDefault();
+          disarmReset();
+          setStatus('Cancelled cottage reset.');
+        }
+      });
       resetBtn.addEventListener('click', function () {
+        var stNow = trail.getCottageState();
+        var placedCount = stNow && stNow.placed ? Object.keys(stNow.placed).length : 0;
+        var hasProgress = !!(stNow && (stNow.day > 1 || placedCount > 0 || (stNow.unlockedIds && stNow.unlockedIds.length > 0) || (stNow.log && stNow.log.length > 0)));
+        if (hasProgress && !resetArmed) {
+          resetArmed = true;
+          resetBtn.setAttribute('data-st-reset-armed', '1');
+          resetBtn.textContent = 'Confirm reset to Day 1';
+          if (resetBtn.parentNode && !resetCancelBtn) {
+            resetCancelBtn = document.createElement('button');
+            resetCancelBtn.type = 'button';
+            resetCancelBtn.id = 'st-reset-cancel';
+            resetCancelBtn.className = 'btn';
+            resetCancelBtn.textContent = 'Cancel';
+            resetCancelBtn.addEventListener('click', function () {
+              disarmReset();
+              setStatus('Cancelled cottage reset.');
+              if (typeof resetBtn.focus === 'function') resetBtn.focus();
+            });
+            resetBtn.parentNode.insertBefore(resetCancelBtn, resetBtn.nextSibling);
+          }
+          resetTimer = setTimeout(function () { disarmReset(); }, 8000);
+          setStatus('Cottage has saved progress (Day ' + stNow.day + ', ' + placedCount + ' placed piece(s)). Click “Confirm reset to Day 1” to erase, or click Cancel.');
+          return;
+        }
+        disarmReset();
         trail.resetCottage();
         renderPreviewStops(trail.getCurrentRun());
         setStatus('Reset cottage furniture to Day 1.');
@@ -2215,10 +2270,10 @@
         acts.appendChild(cpSavedBtn);
         acts.appendChild(posterSavedBtn);
         acts.appendChild(weekQrSavedBtn);
-        acts.appendChild(moreDetails);
         acts.appendChild(dupBtn);
         acts.appendChild(renBtn);
         acts.appendChild(delBtn);
+        acts.appendChild(moreDetails);
         li.appendChild(acts);
         savedListEl.appendChild(li);
       });

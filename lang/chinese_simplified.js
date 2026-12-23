@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "同伴支持规则：如果场景中有任何人处于不安全的状况（正在受到伤害、正在伤害自己或正在受到威胁），每条路径都必须通向告诉可信任的成年人，并且任何结局都不得对此保密。本应用无法替你检查这一点，因此请在保存前亲自检查。",
         "check_adult": "如果这个场景中有任何人处于不安全的状况，每条路径都通向告诉可信任的成年人。"
-      }
+      },
+      "a11y_offline_oars_coach": "离线 OARS 同伴教练",
+      "a11y_placeholder_oars_draft": "示例：“听起来这周让你感到压力很大。对你来说最难的是什么？”",
+      "a11y_rapport_bench": "OARS 倾听回应与融洽关系动态工作台",
+      "a11y_choose_rapport_scenario": "选择一个融洽关系场景",
+      "a11y_forecast_rapport": "预测哪种回应能建立最高的融洽度",
+      "a11y_warmth_pacing_level": "倾听温度与节奏级别",
+      "a11y_handoff_bench": "“安全秘密”与“向信任成人转介”决策工作台",
+      "a11y_choose_boundary_scenario": "选择一个边界场景",
+      "a11y_chat_response": "运用 OARS 技能给出你的回应",
+      "a11y_placeholder_chat_oars": "你会说什么？运用你的 OARS 技能……",
+      "a11y_voice_input": "语音输入",
+      "a11y_send_oars_response": "发送 OARS 回应",
+      "aria_forecast_boundary": "预测边界决策",
+      "aria_warm_bridge_step": "温暖衔接转交步骤级别",
+      "aria_choose_response": "选择你的回应",
+      "aria_response_choice": "回应 {letter}：{text}",
+      "aria_exercise_progress": "第 {n} 题，共 {total} 题。已答对 {score} / {attempts}。",
+      "aria_choose_open_question": "选择开放式提问",
+      "aria_choose_reflection": "选择反映式回应",
+      "aria_oars_feedback": "OARS 对话反馈"
     },
     "teacherScenes": {
       "station_hint": "要给学生提供你自己编写、不需要 AI 的场景，请启动一个包含此工具的 SEL 学习站，然后在这里打开它。",
@@ -1715,7 +1735,8 @@
         "crisis_head": "如果你现在正处于危机中：",
         "crisis_body": "拨打电话或发短信给 {call}（24/7 全天候）。发短信 {text}。告诉一位可信任的成年人。",
         "created": "创建于 {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "朗读并复制支持摘要"
     },
     "hub": {
       "framework": {
@@ -34371,7 +34392,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "探索",
+      "operation": "运算",
+      "difficulty": "难度",
+      "volume": "体积",
+      "surface_area": "表面积",
+      "enter_volume": "输入体积……",
+      "back_to_tools": "返回工具",
+      "exit_fullscreen": "退出全屏（Esc）",
+      "fullscreen": "全屏",
+      "study_reset": "重置视图",
+      "study_retry": "重试 3D",
+      "study_keys": "拖动或使用方向键旋转。加号和减号缩放。Home 键重置视图。",
+      "study_3d": "3D 视图",
+      "study_controls": "视角控制",
+      "study_left": "向左转",
+      "study_right": "向右转",
+      "study_up": "向上倾斜",
+      "study_down": "向下倾斜",
+      "study_minus": "缩小",
+      "study_plus": "放大",
+      "study_loading": "正在加载 3D…",
+      "study_legend": "模型图例",
+      "study_front": "正面",
+      "study_front_aria": "前视角",
+      "study_top": "顶面",
+      "study_top_aria": "俯视角"
     },
     "fluency": {
       "mixed_blocks_note": "注意：口算流畅度模块不包含在生成的文档中。请在数学面板的“流畅度测验”模式下运行。",
@@ -34416,7 +34463,6 @@
       "rocks_minerals": "岩石与矿物",
       "interactive_rock_cycle_mineral_properties": "互动岩石循环、矿物属性和地质学",
       "water_cycle": "水循环",
-      "rock_cycle": "岩石循环",
       "decomposer": "分解者",
       "break_materials_into_elements": "将材料分解为元素",
       "human_anatomy": "人体解剖",

@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Xeerka Taageerada Asxaabta: haddii qof uun oo muuqaalka ku jira uusan badbaado qabin (la dhaawacayo, naftiisa dhaawacayo, ama loo hanjabayo), waddo kastaa waa inay u horseeddaa in loo sheego qof weyn oo la isku halleyn karo, dhammaad kastana waa in aanu arrinta sir ka dhigin. App-ku idiin ma hubin karo tan, markaa fadlan idinku hubiya ka hor intaydaan kaydin.",
         "check_adult": "Haddii qof uun oo muuqaalkan ku jira uusan badbaado qabin, waddo kastaa waxay u horseeddaa in loo sheego qof weyn oo la isku halleyn karo."
-      }
+      },
+      "a11y_offline_oars_coach": "Tababaraha Asxaabta ee OARS ee Khadka Ka Maqan",
+      "a11y_placeholder_oars_draft": "Tusaale: \"Waxay u egtahay in toddobaadkani aad u cuslaa. Maxaa kuugu adkaa?\"",
+      "a11y_rapport_bench": "Goobta Jawaabta Dhageysiga iyo Dhaqdhaqaaqa Xiriir-dhisidda ee OARS",
+      "a11y_choose_rapport_scenario": "Dooro xaalad xiriir-dhisid ah",
+      "a11y_forecast_rapport": "Saadaali jawaabta dhista xiriirka ugu sarreeya",
+      "a11y_warmth_pacing_level": "Heerka kalgacalka iyo xawaaraha dhageysiga",
+      "a11y_handoff_bench": "Goobta Go'aan-qaadashada ee Sirta-Aammin ah iyo Ku-wareejinta Qofka Weyn ee La Aamminsan yahay",
+      "a11y_choose_boundary_scenario": "Dooro xaalad xad ah",
+      "a11y_chat_response": "Jawaabtaada adigoo adeegsanaya xirfadaha OARS",
+      "a11y_placeholder_chat_oars": "Maxaad dhihi lahayd? Isticmaal xirfadahaaga OARS...",
+      "a11y_voice_input": "Cod ku gelinta",
+      "a11y_send_oars_response": "Dir jawaabta OARS",
+      "aria_forecast_boundary": "Saadaali go'aanka xadka",
+      "aria_warm_bridge_step": "Heerka tallaabada ku-wareejinta ee xiriirka diirran",
+      "aria_choose_response": "Dooro jawaabtaada",
+      "aria_response_choice": "Jawaabta {letter}: {text}",
+      "aria_exercise_progress": "Layliga {n} ee {total}. {score} ee {attempts} sax ah.",
+      "aria_choose_open_question": "Dooro su'aasha furan",
+      "aria_choose_reflection": "Dooro milicsiga",
+      "aria_oars_feedback": "Ra'yi-celinta wadahadalka OARS"
     },
     "teacherScenes": {
       "station_hint": "Si aad ardayda u siisaan muuqaalladiinna oo AI la'aan shaqeeya, bilaaba Saldhig SEL oo uu ku jiro qalabkan, kadibna halkan ka fura.",
@@ -2800,7 +2820,8 @@
         "inhale": "Neef qaado",
         "movement": "Dhaqdhaqaaq",
         "sensory": "Dareeme"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Kor u akhri oo koobi garayso koobidda taageerada"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — farriin qoraal ah HOME u dir 741741",
@@ -32813,7 +32834,33 @@
       "sr_note": "Ma isticmaashaa akhriyaha shaashadda? Ha shidin Dhageyso."
     },
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Sahmi",
+      "operation": "Hawl",
+      "difficulty": "Adkaanta",
+      "volume": "Mug",
+      "surface_area": "Aagga Korka",
+      "enter_volume": "Geli mugga...",
+      "back_to_tools": "Ku noqo qalabka",
+      "exit_fullscreen": "Ka bax shaashadda buuxda (Esc)",
+      "fullscreen": "Shaashad buuxda",
+      "study_reset": "Dib-u-deji muuqaalka",
+      "study_retry": "Dib u tijaabi 3D",
+      "study_keys": "Jiid ama isticmaal falaadhaha si aad u wareejiso. Kudar iyo kayar si aad u weynayso ama u yarayso. Home waxay dib u dejisaa muuqaalka.",
+      "study_3d": "Muuqaalka 3D",
+      "study_controls": "Xakamaynta muuqaalka",
+      "study_left": "U leexo bidix",
+      "study_right": "U leexo midig",
+      "study_up": "U foorarso kor",
+      "study_down": "U foorarso hoos",
+      "study_minus": "Yaree",
+      "study_plus": "Weynee",
+      "study_loading": "Soo rarayaa 3D…",
+      "study_legend": "Furaha qaabka",
+      "study_front": "Hore",
+      "study_front_aria": "Xagasha hore",
+      "study_top": "Korka",
+      "study_top_aria": "Xagasha sare"
     },
     "fluency": {
       "mixed_blocks_note": "Ogeysiis: qaybaha xawaaraha xisaabtu kama mid aha dukumiintiga la sameeyay. Ka socodsii habka Baaritaannada Xawaaraha ee guddiga Xisaabta.",
@@ -32858,7 +32905,6 @@
       "rocks_minerals": "Dhagaxyada & Macdanta",
       "interactive_rock_cycle_mineral_properties": "Wareegga dhagaxyada is-dhexgal ah, sifooyinka macdanta & geology",
       "water_cycle": "Wareegga Biyaha",
-      "rock_cycle": "Wareegga Dhagaxyada",
       "decomposer": "Qudhun-sameeye",
       "break_materials_into_elements": "U kala jajab walxaha walxaha aasaasiga ah",
       "human_anatomy": "Qaab-dhismeedka Jirka Aadanaha",

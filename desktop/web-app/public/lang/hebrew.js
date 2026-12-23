@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "כלל תמיכת עמיתים: אם מישהו בסצנה אינו בטוח (פוגעים בו, הוא פוגע בעצמו או מאיימים עליו), כל מסלול חייב להוביל לכך שמספרים למבוגר שסומכים עליו, ואף סיום לא יכול להשאיר את זה בסוד. האפליקציה לא יכולה לבדוק זאת עבורכם, לכן בדקו זאת בעצמכם לפני השמירה.",
         "check_adult": "אם מישהו בסצנה הזו אינו בטוח, כל מסלול מוביל לכך שמספרים למבוגר שסומכים עליו."
-      }
+      },
+      "a11y_offline_oars_coach": "חונך עמיתים OARS במצב לא מקוון",
+      "a11y_placeholder_oars_draft": "דוגמה: \"נשמע שהשבוע הזה הרגיש ממש כבד. מה היה הכי קשה עבורך?\"",
+      "a11y_rapport_bench": "עמדת תרגול לתגובות הקשבה ודינמיקת קשר ב-OARS",
+      "a11y_choose_rapport_scenario": "בחרו תרחיש ליצירת קשר",
+      "a11y_forecast_rapport": "שערו איזו תגובה בונה את הקשר הטוב ביותר",
+      "a11y_warmth_pacing_level": "רמת חום וקצב בהקשבה",
+      "a11y_handoff_bench": "עמדת החלטה: סוד בטוח לעומת העברה למבוגר מהימן",
+      "a11y_choose_boundary_scenario": "בחרו תרחיש גבולות",
+      "a11y_chat_response": "התגובה שלכם באמצעות מיומנויות OARS",
+      "a11y_placeholder_chat_oars": "מה הייתם אומרים? השתמשו במיומנויות ה-OARS שלכם...",
+      "a11y_voice_input": "קלט קולי",
+      "a11y_send_oars_response": "שליחת תגובת OARS",
+      "aria_forecast_boundary": "שערו את החלטת הגבולות",
+      "aria_warm_bridge_step": "רמת שלב העברה עם גשר חם",
+      "aria_choose_response": "בחרו את התגובה שלכם",
+      "aria_response_choice": "תגובה {letter}: {text}",
+      "aria_exercise_progress": "תרגיל {n} מתוך {total}. {score} מתוך {attempts} נכונים.",
+      "aria_choose_open_question": "בחרו את השאלה הפתוחה",
+      "aria_choose_reflection": "בחרו בשיקוף",
+      "aria_oars_feedback": "משוב על שיחת OARS"
     },
     "teacherScenes": {
       "station_hint": "כדי לתת לתלמידים סצנות משלכם שעובדות בלי בינה מלאכותית, הפעילו תחנת SEL שכוללת את הכלי הזה, ואז פתחו אותה כאן.",
@@ -2800,7 +2820,8 @@
         "inhale": "שאיפה",
         "movement": "תנועה",
         "sensory": "חושי"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "הקראה בקול והעתקת סיכום התמיכה"
     },
     "safety": {
       "banner_741741": "קו הסיוע במסרונים למצבי משבר — שלחו HOME למספר 741741",
@@ -36771,7 +36792,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "חקור",
+      "operation": "פעולה",
+      "difficulty": "רמת קושי",
+      "volume": "נפח",
+      "surface_area": "שטח פנים",
+      "enter_volume": "הזן נפח...",
+      "back_to_tools": "חזרה לכלים"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -36798,7 +36826,6 @@
       "rocks_minerals": "סלעים ומינרלים",
       "interactive_rock_cycle_mineral_properties": "מחזור סלעים אינטראקטיבי, תכונות מינרלים וגיאולוגיה",
       "water_cycle": "מחזור המים",
-      "rock_cycle": "מחזור סלעים",
       "decomposer": "מפרק",
       "break_materials_into_elements": "פרק חומרים ליסודות",
       "human_anatomy": "אנטומיה אנושית",

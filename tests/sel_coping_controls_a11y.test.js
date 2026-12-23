@@ -13,10 +13,10 @@ describe('Coping Skills control accessibility', () => {
 
   it('names both searches and the role-play response', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Search coping skills library'");
+    expect(text).toContain(`'aria-label': __alloT('sel.coping.a11y_search_coping_skills_library', "Search coping skills library")`);
     // Localizable now, with the same English as its fallback.
     expect(text).toContain("'aria-label': __alloT('sel.coping.search_plans_aria', 'Search sample plans and guided scripts')");
-    expect(text).toContain("'aria-label': 'Your coping role-play response'");
+    expect(text).toContain(`'aria-label': __alloT('sel.coping.a11y_your_coping_role_play_response', "Your coping role-play response")`);
   });
 
   it('accurately names remove actions and provides 24-pixel targets', () => {

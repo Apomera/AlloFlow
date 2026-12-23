@@ -152,12 +152,17 @@ window.SelHub = window.SelHub || {
       var a = document.createElement('a');
       a.href = url;
       a.download = 'CONFIDENTIAL-my-safety-plan.txt';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () {
-        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
-        try { URL.revokeObjectURL(url); } catch (e) {}
-      }, 1500);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        setTimeout(function () {
+          try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (e) {}
+        }, okD ? 1500 : 0);
+      }
       if (typeof announceFn === 'function') {
         announceFn(__alloT('sel.crisiscompanion.ui.safety_plan_downloaded', 'Safety plan text copy downloaded.'));
       }

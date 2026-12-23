@@ -5874,9 +5874,10 @@ function __alloAST(k, fb) {
       var bundle = buildArchStl();
       if (!bundle) { if (blocks.length && ctx.addToast) ctx.addToast('\u26A0\uFE0F 3D engine is not ready for STL export', 'error'); return; }
       var blob = new Blob([bundle.buffer], { type: 'application/octet-stream' }), url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = 'architecture_studio_' + Date.now() + '.stl'; a.click();
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (ctx.addToast) ctx.addToast('\uD83C\uDFD7\uFE0F Exported as STL!', 'success');
+      var a = document.createElement('a'); a.href = url; a.download = 'architecture_studio_' + Date.now() + '.stl';
+      var okD = false;
+      try { a.click(); okD = true; } finally { setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+      if (okD && ctx.addToast) ctx.addToast('\uD83C\uDFD7\uFE0F Exported as STL!', 'success');
     };
     // Continue in Print Lab: hand the same STL over locally, the way Geometry
     // World does, instead of asking the student to download and re-open it.
@@ -5952,9 +5953,9 @@ function __alloAST(k, fb) {
       svg += '</svg>';
       var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob);
       var a = document.createElement('a'); a.href = url; a.download = 'blueprint_top_' + Date.now() + '.svg';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-      if (ctx.addToast) ctx.addToast('\uD83D\uDCD0 Top-down blueprint exported!', 'success');
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+      if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCD0 Top-down blueprint exported!', 'success');
     };
 
     // ══════════════════════════════════════════════════════════════
@@ -6009,9 +6010,9 @@ function __alloAST(k, fb) {
       svg += '</svg>';
       var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob);
       var a = document.createElement('a'); a.href = url; a.download = 'blueprint_side_' + Date.now() + '.svg';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-      if (ctx.addToast) ctx.addToast('\uD83C\uDFD7\uFE0F Side elevation exported!', 'success');
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+      if (okD && ctx.addToast) ctx.addToast('\uD83C\uDFD7\uFE0F Side elevation exported!', 'success');
     };
 
     // ── Coach tips ──

@@ -13,7 +13,7 @@ describe('Strengths Finder coach and chart accessibility', () => {
 
   it('names the coach field and its loading-aware action', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Ask the strengths coach'");
+    expect(text).toContain(`'aria-label': __alloT('sel.strengths.a11y_ask_the_strengths_coach', "Ask the strengths coach")`);
     expect(text).toContain("'aria-label': aiLoading ? 'Strengths coach is responding' : 'Send question to strengths coach'");
   });
 
@@ -25,7 +25,7 @@ describe('Strengths Finder coach and chart accessibility', () => {
 
   it('provides named roving tabs linked to one tab panel', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Strengths Finder activities'");
+    expect(text).toContain(`'aria-label': __alloT('sel.strengths.a11y_strengths_finder_activities', "Strengths Finder activities")`);
     expect(text).toContain("'data-strength-tab': t.id");
     expect(text).toContain("'tabIndex': active ? 0 : -1");
     expect(text).toContain("onKeyDown: function(e)");
@@ -38,7 +38,7 @@ describe('Strengths Finder coach and chart accessibility', () => {
     expect(text).toContain("'aria-pressed': sel");
     expect(text).toContain("'aria-label': s.label + (sel ? ' selected' : ' not selected')");
     expect(text).toContain("announceToSR(strength.label + (exists ? ' deselected' : ' selected')");
-    expect(text).toContain("'aria-label': 'Show strengths badges'");
+    expect(text).toContain(`'aria-label': __alloT('sel.strengths.a11y_show_strengths_badges', "Show strengths badges")`);
     expect(text).toContain("'aria-expanded': showBadges");
   });
 });

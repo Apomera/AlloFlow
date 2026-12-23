@@ -1,13 +1,5 @@
 {
   "spacestation": {
-    "val_minutes": "{minutes} min",
-    "val_review_time": "{time} seconds, {gap} metres to the plane",
-    "val_flight_look_cmp": "{seconds} seconds ahead, offset {offset} metres, comparison {cmp} metres",
-    "val_flight_look": "{seconds} seconds ahead, offset {offset} metres",
-    "val_seconds": "{seconds} seconds",
-    "val_degrees": "{deg} degrees",
-    "val_coast_time": "{min} min, {phase}",
-    "lowg_svg_aria": "{phase} at {pos} m. The rail starts at 2.5 m and ends at 2.75 m.",
     "a11y_milestone_of": "Milestone {step} of {total}, {year}. {event}",
     "a11y_degrees_reaching_degrees_north_and_south": "{inc} degrees, reaching {inc} degrees north and south",
     "a11y_list_join_and": " and ",
@@ -1188,6 +1180,14 @@
     "header_period": "Period",
     "header_shift": "Crew shift",
     "dock_forecast_time_initial": "+60.0 s",
-    "map_light_arm_preview_time_initial": "+30.00 s"
+    "map_light_arm_preview_time_initial": "+30.00 s",
+    "val_minutes": "{minutes} min",
+    "val_review_time": "{time} seconds, {gap} metres to the plane",
+    "val_flight_look_cmp": "{seconds} seconds ahead, offset {offset} metres, comparison {cmp} metres",
+    "val_flight_look": "{seconds} seconds ahead, offset {offset} metres",
+    "val_seconds": "{seconds} seconds",
+    "val_degrees": "{deg} degrees",
+    "val_coast_time": "{min} min, {phase}",
+    "lowg_svg_aria": "{phase} at {pos} m. The rail starts at 2.5 m and ends at 2.75 m."
   }
 }

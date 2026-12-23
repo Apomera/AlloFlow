@@ -1,15 +1,6 @@
 {
   "spacecolony": {
     "4": "⛽ +4",
-    "colony_3d_aria": "3D colony. Installed systems: {systems}. Scenario restoration {progress} percent.",
-    "central_habitat_only": "central habitat only",
-    "colony_alarm_reserve_empty": "Alarm: {alarms} reserve empty.",
-    "and_conjunction": "and",
-    "colony_offline_power": "Switched off last sol for lack of power: {names}.",
-    "habitat_systems_aria": "Habitat systems: {systems}. {summary}.",
-    "status_online": "online",
-    "status_planned": "planned",
-    "water_recovery_valuetext": "{pct} percent recovered, {shipped} liters shipped per year",
     "map_tile_keys": "Enter selects the tile in the middle of the view. Shift plus an arrow key moves the selection one tile.",
     "sr_tile_unexplored": "Not explored yet.",
     "sr_tile_selected": "Selected {name} at {x}, {y}.",
@@ -495,6 +486,15 @@
     "sandbox_struggling_v2": "The average is below 50%. Several subsystems are weak.",
     "sandbox_stable_v2": "Nothing is critical, but the weakest subsystem is under 60% or the average is under 70%. Little margin for surprises.",
     "sandbox_optimal_v2": "🟢 Optimal (every subsystem 60%+)",
-    "sandbox_thriving_v2": "Every subsystem is at least 60% and the average is 85% or more."
+    "sandbox_thriving_v2": "Every subsystem is at least 60% and the average is 85% or more.",
+    "colony_3d_aria": "3D colony. Installed systems: {systems}. Scenario restoration {progress} percent.",
+    "central_habitat_only": "central habitat only",
+    "colony_alarm_reserve_empty": "Alarm: {alarms} reserve empty.",
+    "and_conjunction": "and",
+    "colony_offline_power": "Switched off last sol for lack of power: {names}.",
+    "habitat_systems_aria": "Habitat systems: {systems}. {summary}.",
+    "status_online": "online",
+    "status_planned": "planned",
+    "water_recovery_valuetext": "{pct} percent recovered, {shipped} liters shipped per year"
   }
 }

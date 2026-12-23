@@ -774,11 +774,11 @@ function renderReviewQueueHtml(state) {
   footer a { color: #fde68a; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
   @media (forced-colors: active) { .filter-btn[aria-pressed="true"], .badge { border: 1px solid CanvasText; } a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
-  @media print { .skip-link, .controls-card { display: none !important; } header { background: #fff; color: #000; border-bottom: 2px solid #000; } header p, .kicker { color: #000; } tr { break-inside: avoid; } }
+  @media print { .skip-nav, .skip-link, .controls-card { display: none !important; } header { background: #fff; color: #000; border-bottom: 2px solid #000; } header p, .kicker { color: #000; } tr { break-inside: avoid; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to review queue</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to review queue</a></nav>
 <header><div class="inner">
   <p class="kicker">AlloFlow Local-First Day-2 Operations &middot; 3-Stage Role-Gated Intake Queue</p>
   <h1>Day-2 Accessibility Intake &amp; Human Review Queue</h1>
@@ -834,7 +834,7 @@ function renderReviewQueueHtml(state) {
 
   <section aria-labelledby="table-h">
     <h2 id="table-h" style="margin-top:0;">Queued Documents</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Day-2 intake review queue table">
+    <div class="table-wrap" data-scroll-label="Day-2 intake review queue table">
       <table>
         <caption>Day-2 intake documents (fail-closed until 3-stage sign-off completes)</caption>
         <thead>
@@ -988,6 +988,7 @@ ${rowsHtml}
   });
 })();
 </script>
+<script data-allo-scroll-tabindex="1">(function(){function sync(){document.querySelectorAll('.table-wrap').forEach(function(w){if(w.scrollWidth>w.clientWidth+1){w.setAttribute('tabindex','0');w.setAttribute('role','group');w.setAttribute('aria-label',w.getAttribute('data-scroll-label')||'Scrollable data table');}else{w.removeAttribute('tabindex');w.removeAttribute('role');w.removeAttribute('aria-label');}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',sync,{once:true});}else{sync();}window.addEventListener('resize',sync,{passive:true});})();</script>
 </body>
 </html>
 `;

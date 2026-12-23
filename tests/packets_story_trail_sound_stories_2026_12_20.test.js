@@ -717,6 +717,7 @@ describe('Listening to questions separately from answering them',()=>{
     hear('hear-endings',story.choice,...story.endings.map(p=>p.label+'.'));
     use('choose-ending');use('show-swap');use('sound-next');
     const choices=all('[data-st-practice=reason]');
+    expect(q('[data-st-practice=hear-question]').textContent).toBe('Hear question and choices');
     hear('hear-question',story.ask,...choices.map(x=>x.textContent));
     expect(q('[data-st-practice=hear-feedback]')).toBeNull();
     use('hear-question');
@@ -726,7 +727,9 @@ describe('Listening to questions separately from answering them',()=>{
     choices.find(x=>x.textContent===story.answers[2]).click();
     hear('hear-feedback',story.why,'Try again.');
     choices.find(x=>x.textContent===story.answers[0]).click();
+    expect(q('[data-st-practice=hear-question]').textContent).toBe('Hear question');
     hear('hear-question',story.ask);
+    expect(q('[data-st-practice=hear-question]').textContent).toBe('Hear question');
     hear('hear-feedback',story.why);
     expect(q('[data-st-practice=sound-transfer]').hidden).toBe(false);
   });

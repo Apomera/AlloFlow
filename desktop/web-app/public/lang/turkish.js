@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Akran Desteği kuralı: bir sahnede herhangi biri güvende değilse (zarar görüyorsa, kendine zarar veriyorsa veya tehdit ediliyorsa), her yol güvenilen bir yetişkine anlatmaya çıkmalıdır ve hiçbir son bunu gizli tutamaz. Uygulama bunu sizin yerinize kontrol edemez, bu yüzden lütfen kaydetmeden önce kendiniz kontrol edin.",
         "check_adult": "Bu sahnede herhangi biri güvende değilse, her yol güvenilen bir yetişkine anlatmaya çıkar."
-      }
+      },
+      "a11y_offline_oars_coach": "Çevrim Dışı OARS Akran Koçu",
+      "a11y_placeholder_oars_draft": "Örnek: \"Bu hafta senin için gerçekten çok ağır geçmiş gibi görünüyor. Seni en çok ne zorladı?\"",
+      "a11y_rapport_bench": "OARS Dinleme Yanıtı ve Uyum Dinamikleri Çalışma Alanı",
+      "a11y_choose_rapport_scenario": "Bir uyum senaryosu seçin",
+      "a11y_forecast_rapport": "Hangi yanıtın en yüksek uyumu oluşturacağını tahmin edin",
+      "a11y_warmth_pacing_level": "Dinleme sıcaklığı ve hız düzeyi",
+      "a11y_handoff_bench": "Güvenli Sır ile Güvenilir Yetişkine Yönlendirme Karar Alanı",
+      "a11y_choose_boundary_scenario": "Bir sınır senaryosu seçin",
+      "a11y_chat_response": "OARS becerilerini kullanan yanıtınız",
+      "a11y_placeholder_chat_oars": "Ne söylerdiniz? OARS becerilerinizi kullanın...",
+      "a11y_voice_input": "Sesli giriş",
+      "a11y_send_oars_response": "OARS yanıtını gönder",
+      "aria_forecast_boundary": "Sınır kararını tahmin edin",
+      "aria_warm_bridge_step": "Güvenli yönlendirme köprüsü adım düzeyi",
+      "aria_choose_response": "Yanıtınızı seçin",
+      "aria_response_choice": "Yanıt {letter}: {text}",
+      "aria_exercise_progress": "Alıştırma {n} / {total}. Doğru: {score} / {attempts}.",
+      "aria_choose_open_question": "Açık uçlu soruyu seçin",
+      "aria_choose_reflection": "Yansıtmayı seçin",
+      "aria_oars_feedback": "OARS konuşma geri bildirimi"
     },
     "teacherScenes": {
       "station_hint": "Öğrencilere AI olmadan çalışan kendi sahnelerinizi vermek için bu aracı içeren bir SEL İstasyonu başlatın, ardından burada açın.",
@@ -2800,7 +2820,8 @@
         "inhale": "Nefes al",
         "movement": "Hareket",
         "sensory": "Duyusal"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Destek özetini sesli oku ve kopyala"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — 741741 numarasına HOME yazıp mesaj gönderin",
@@ -33409,7 +33430,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Keşfet",
+      "operation": "İşlem",
+      "difficulty": "Zorluk",
+      "volume": "Hacim",
+      "surface_area": "Yüzey Alanı",
+      "enter_volume": "Hacim girin...",
+      "back_to_tools": "Araçlara dön"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33454,7 +33482,6 @@
       "rocks_minerals": "Kayaçlar ve Mineraller",
       "interactive_rock_cycle_mineral_properties": "Etkileşimli kayaç döngüsü, mineral özellikleri ve jeoloji",
       "water_cycle": "Su Döngüsü",
-      "rock_cycle": "Kayaç Döngüsü",
       "decomposer": "Ayrıştırıcı",
       "break_materials_into_elements": "Malzemeleri elementlere ayırın",
       "human_anatomy": "İnsan Anatomisi",

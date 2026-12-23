@@ -39,7 +39,7 @@ describe('SEL Hub · toolbar toggles are named for what they do', () => {
         //   (a) a stable name about sound plus aria-pressed, or
         //   (b) a name that itself changes with the state (Mute / Unmute).
         // What is NOT acceptable: a name about something else (badges), or no name.
-        const stable = /'aria-label':\s*'[^']*(sound|mute)[^']*'/i.test(win) && /'aria-pressed':\s*(!!)?soundEnabled/.test(win);
+        const stable = /'aria-label':\s*(?:__alloT\(\s*['"][^'"]+['"]\s*,\s*)?['"][^'"]*(sound|mute)[^'"]*['"]/i.test(win) && /'aria-pressed':\s*(!!)?soundEnabled/.test(win);
         const stateful = /'aria-label':\s*soundEnabled\s*\?\s*'[^']*(mute|sound)[^']*'\s*:\s*'[^']*(mute|sound)[^']*'/i.test(win);
         if (!stable && !stateful) missing.push(f + ':' + (i + 1));
       }

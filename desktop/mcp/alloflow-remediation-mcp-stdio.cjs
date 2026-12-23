@@ -5055,6 +5055,7 @@ const TOOL_HANDLERS = {
           ? { aiReviewTriage: audit.aiReviewTriage } : {},
         (audit && audit.contentCoverage && typeof audit.contentCoverage === 'object') ? { contentCoverage: audit.contentCoverage } : {},
         (audit && Array.isArray(audit.fidelityNotes)) ? { fidelityNotes: audit.fidelityNotes } : {},
+        (audit && audit.acroFormOverlay && typeof audit.acroFormOverlay === 'object') ? { acroFormOverlay: audit.acroFormOverlay } : {},
         (audit && typeof audit.taggedPdfExportMode === 'string')
           ? { taggedPdfExportMode: audit.taggedPdfExportMode }
           : (audit && audit.heldTaggedPdf && typeof audit.heldTaggedPdf.exportMode === 'string' ? { taggedPdfExportMode: audit.heldTaggedPdf.exportMode } : {}),

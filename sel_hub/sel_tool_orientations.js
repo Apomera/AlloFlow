@@ -326,6 +326,7 @@
     color: 'purple',
     category: 'inner-work',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _oriT = (ctx && ctx.theme) || {};
       var _oriHC = !!_oriT.isContrast, _oriL = !_oriHC && !_oriT.isDark;
@@ -404,7 +405,7 @@
             } catch (_) {}
           }, 0);
         }
-        return h('div', { role: 'tablist', 'aria-label': 'Orientations sections',
+        return h('div', { role: 'tablist', 'aria-label': __alloT('sel.orientations.a11y_orientations_sections', "Orientations sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = (view === t.id) || (t.id === 'library' && view === 'detail');
@@ -463,7 +464,7 @@
         var t = (traditionOrId && typeof traditionOrId === 'object') ? traditionOrId : TRADITIONS.find(function(x) { return x.id === traditionOrId; });
         if (!t) return null;
         return h('div', null,
-          h('button', { type: 'button', onClick: function() { setOR({ view: 'library', detailId: null }); }, 'aria-label': 'Back to traditions',
+          h('button', { type: 'button', onClick: function() { setOR({ view: 'library', detailId: null }); }, 'aria-label': __alloT('sel.orientations.a11y_back_to_traditions', "Back to traditions"),
             style: { marginBottom: 12, background: 'transparent', border: '1px solid ' + _oriBd('#334155'), color: _oriFg('#cbd5e1'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', fontSize: 12 } }, '← Traditions'),
 
           // Hero
@@ -707,7 +708,7 @@
       else body = renderLibrary();
 
       var activeTabId = view === 'detail' ? 'library' : view;
-      return h('div', { className: 'selh-orientations', style: { maxWidth: 860, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Orientations: comparative philosophy' },
+      return h('div', { className: 'selh-orientations', style: { maxWidth: 860, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.orientations.a11y_orientations_comparative_philosophy', "Orientations: comparative philosophy") },
         header(),
         navTabs(),
         h('div', { id: 'ori-panel', role: 'tabpanel', 'aria-labelledby': 'ori-tab-' + activeTabId }, body)

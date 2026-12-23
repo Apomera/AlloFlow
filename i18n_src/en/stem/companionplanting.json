@@ -1,9 +1,13 @@
 {
   "companionplanting": {
-    "plant_portrait_aria": "{plant} plant portrait. {form} above ground with {roots} below ground.",
-    "plot_growth_form_aria": "{plant} shown as a {form} growth form at the {stage} stage.",
-    "replay_empty_snapshot_aria": "{side} snapshot: empty plot",
-    "replay_snapshot_aria": "{side} snapshot of {plant} at {growth} percent growth, health {health}, pests {pests}",
+    "study_leg_canopy": "Canopy / foliage",
+    "study_leg_pollinator": "Pollinator bloom / ready",
+    "study_leg_moisture": "Soil moisture zone",
+    "study_leg_nodules": "N-fixing root nodules",
+    "study_25d": "2.5D garden",
+    "study_views": "Garden cutaway views",
+    "study_3d": "3D bed cutaway",
+    "study_compare": "Compare",
     "a11y_planning_mode": "Planning mode",
     "a11y_increase_moisture_by_25_percent": "Increase moisture by 25 percent",
     "a11y_soil_is_already_saturated": "Soil is already saturated",
@@ -997,13 +1001,9 @@
     "pairs_evidence_intro": "Many companion planting charts are garden tradition. Each pair below is graded: Tested, Mixed results, or Garden tradition.",
     "rotate_families_3_to_4_years_v2": "Wait 3 to 4 years before a plant family goes back in the same spot. Many plant diseases live in the soil for years, so rotating keeps them from building up.",
     "pests_sources_note": "Sources: UC IPM and university extension guides. Some controls only help a little, and the cards say so.",
-    "study_leg_canopy": "Canopy / foliage",
-    "study_leg_pollinator": "Pollinator bloom / ready",
-    "study_leg_moisture": "Soil moisture zone",
-    "study_leg_nodules": "N-fixing root nodules",
-    "study_25d": "2.5D garden",
-    "study_views": "Garden cutaway views",
-    "study_3d": "3D bed cutaway",
-    "study_compare": "Compare"
+    "plant_portrait_aria": "{plant} plant portrait. {form} above ground with {roots} below ground.",
+    "plot_growth_form_aria": "{plant} shown as a {form} growth form at the {stage} stage.",
+    "replay_empty_snapshot_aria": "{side} snapshot: empty plot",
+    "replay_snapshot_aria": "{side} snapshot of {plant} at {growth} percent growth, health {health}, pests {pests}"
   }
 }

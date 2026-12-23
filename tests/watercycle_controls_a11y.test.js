@@ -40,14 +40,14 @@ describe('Water Cycle control accessibility', () => {
       // rejects NaN and a numeric string. The spoken result is unchanged, and
       // the spoken result is what a screen-reader user depends on, so that is
       // what this suite should hold.
-      expect(source).toMatch(/"aria-valuetext":[^\n]*climSolar[^\n]*toFixed\(0\) \+ "% solar intensity"/);
-      expect(source).toMatch(/"aria-valuetext":[^\n]*climTemp[^\n]*\+ " degrees Celsius"/);
+      expect(source).toContain('a11y_solar_intensity_vt');
+      expect(source).toContain('a11y_degrees_celsius');
       expect(source).toMatch(/"aria-valuetext":[^\n]*climWind[^\n]*toFixed\(1\) \+ " times reference wind"/);
       expect(source).toContain('"aria-valuetext": landRainIntensity + " out of 100 rainfall intensity"');
       expect(source).toContain('"aria-valuetext": landSaturation + " out of 100 soil saturation"');
       expect(source).toContain('var wcClimateInterpretation = evaporationIndex >= 1.35');
       expect(source).toContain('"aria-pressed": gradeBand === gb');
-      expect(source).toContain('"aria-label": "Set grade band " + gb + (gradeBand === gb ? " (selected)" : "")');
+      expect(source).toContain('a11y_set_grade_band_sel_aria');
       expect(source).toContain('gradeBand === gb ?');
       expect(source).toContain('className: "wc-climate-interpretation"');
       expect(source).toContain('wind changes how vapor is transported.');
@@ -78,7 +78,7 @@ describe('Water Cycle control accessibility', () => {
       const source = readFileSync(filePath, 'utf8');
 
       expect(source).toContain('"data-tooltip": ch.name + ": " + ch.desc + " (" + ch.rp + " RP)"');
-      expect(source).toContain('"aria-label": ch.name + (done ? " completed" : " not yet completed") + ". Goal: " + ch.desc + ". Reward: " + ch.rp + " research points."');
+      expect(source).toContain('"aria-label": __alloT(\'stem.watercycle.a11y_challenge_aria\', \'{name}{status}. Goal: {desc}. Reward: {rp} research points.\')');
       expect(source).toContain('className: "wc-challenge-status"');
       expect(source).toContain('.wc-challenge-item.is-complete .wc-challenge-status');
       expect(source).toContain('@media(forced-colors:active)');

@@ -6769,7 +6769,7 @@ window.StemLab = window.StemLab || {
             arr.push(h('button', { type: 'button',
               key: kind + '-' + i,
               onClick: function() { atSub(kind); },
-              'aria-label': 'Remove a ' + kind + ' tile',
+              'aria-label': __alloT('stem.manipulatives.a11y_remove_tile', 'Remove a {kind} tile').replace('{kind}', kind),
               title: __alloT('stem.manipulatives.click_to_remove_2', 'Click to remove'),
               style: {
                 width: w + 'px', height: ht + 'px',

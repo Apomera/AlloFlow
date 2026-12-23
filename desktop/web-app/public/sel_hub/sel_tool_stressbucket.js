@@ -1016,6 +1016,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
     _engine: _SBK_PURE,
     cleanup: _sbkCleanup,
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _sbkT = (ctx && ctx.theme) || {};
       var _sbkHC = !!_sbkT.isContrast, _sbkL = !_sbkHC && !_sbkT.isDark;
@@ -1275,7 +1276,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
           { id: 'print', label: 'Print view', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Stress Bucket sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_sections', "Stress Bucket sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -1350,7 +1351,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
               h('h3', { style: { margin: '0 0 8px', color: _sbkFg('#99f6e4'), fontSize: 18 } }, 'Your bucket is empty'),
               h('p', { style: { margin: '0 0 14px', color: _sbkFg('#cbd5e1'), fontSize: 13.5, lineHeight: 1.65 } },
                 'Add what is currently pouring INTO your bucket (stressors) and what is draining it OUT (the practices, people, and time that help). The visual will show whether you are net-filling or net-draining.'),
-              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Start filling my bucket',
+              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.stressbucket.a11y_start_filling_my_bucket', "Start filling my bucket"),
                 style: { padding: '10px 22px', minHeight: 44, borderRadius: 10, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkHC ? '#000000' : 'linear-gradient(135deg, #115e59 0%, #0f766e 100%)', color: _sbkFg('#fff'), fontWeight: 800, fontSize: 14 } },
                 '+ Start filling my bucket')
             ),
@@ -1422,7 +1423,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
 
         return h('div', null,
           // Summary line
-          h('section', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Stress bucket balance', style: { padding: 14, borderRadius: 14, background: 'linear-gradient(135deg, ' + balanceTone.accent + '1a, ' + _sbkBg('#0f172a') + ')', border: '1px solid ' + _sbkBd(balanceTone.accent), boxShadow: '0 14px 34px rgba(2,6,23,0.18)', marginBottom: 12 } },
+          h('section', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_balance', "Stress bucket balance"), style: { padding: 14, borderRadius: 14, background: 'linear-gradient(135deg, ' + balanceTone.accent + '1a, ' + _sbkBg('#0f172a') + ')', border: '1px solid ' + _sbkBd(balanceTone.accent), boxShadow: '0 14px 34px rgba(2,6,23,0.18)', marginBottom: 12 } },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 11, flexWrap: 'wrap' } },
               h('span', { 'aria-hidden': 'true', style: { width: 42, height: 42, borderRadius: 12, display: 'grid', placeItems: 'center', background: balanceTone.accent + '22', border: '1px solid ' + _sbkBd(balanceTone.accent), color: _sbkFg(balanceTone.text), fontSize: 21, fontWeight: 900, flexShrink: 0 } }, balanceTone.icon),
               h('div', { style: { flex: '1 1 230px' } },
@@ -1437,7 +1438,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
                 h('span', null, Math.max(0, 100 - capacityUsed) + '% room')
               ),
               h('div', {
-                role: 'progressbar', 'aria-label': 'Stress bucket capacity used',
+                role: 'progressbar', 'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_capacity_used', "Stress bucket capacity used"),
                 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': capacityUsed,
                 'aria-valuetext': capacityUsed + ' percent used. ' + balanceTone.title + '.',
                 style: { height: 10, borderRadius: 999, background: _sbkBg('#1e293b'), border: '1px solid ' + _sbkBd('#334155'), overflow: 'hidden' }
@@ -1445,7 +1446,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
                 h('div', { style: { width: capacityUsed + '%', height: '100%', borderRadius: 999, background: 'linear-gradient(90deg, ' + fillColor + ', ' + balanceTone.accent + ')', transition: 'width 220ms ease' } })
               )
             ),
-            h('div', { role: 'group', 'aria-label': 'Stress bucket totals', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(132px, 1fr))', gap: 8, marginTop: 12 } },
+            h('div', { role: 'group', 'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_totals', "Stress bucket totals"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(132px, 1fr))', gap: 8, marginTop: 12 } },
               balanceStat('Inflow', inflow, stressors.length + ' stressor' + (stressors.length === 1 ? '' : 's'), '#fb7185'),
               balanceStat('Outflow', outflow, taps.length + ' support tap' + (taps.length === 1 ? '' : 's'), '#a78bfa'),
               balanceStat('Net balance', (net > 0 ? '+' : '') + net, net > 0 ? 'more coming in' : net < 0 ? 'more draining out' : 'even right now', balanceTone.text)
@@ -1596,12 +1597,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
           ) : null,
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Edit bucket',
+            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.stressbucket.a11y_edit_bucket', "Edit bucket"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkHC ? '#000000' : 'linear-gradient(135deg, #115e59 0%, #0f766e 100%)', color: _sbkFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✏️ Edit'),
-            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': __alloT('sel.stressbucket.a11y_reflect', "Reflect"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: '1px solid ' + _sbkBd('#475569'), background: _sbkBg('#1e293b'), color: _sbkFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '💭 Reflect'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.stressbucket.a11y_print', "Print"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: '1px solid ' + _sbkBd('#475569'), background: _sbkBg('#1e293b'), color: _sbkFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -1705,14 +1706,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
             ) : null,
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sb-stressor-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add stressor'),
-              h('input', { id: 'sb-stressor-input', type: 'text', placeholder: 'A stressor...',
+              h('input', { id: 'sb-stressor-input', type: 'text', placeholder: __alloT('sel.stressbucket.a11y_a_stressor', "A stressor..."),
                 onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_stressor_blur'); },
                 onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); addStressor(); } },
                 style: { flex: 2, minWidth: 180, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } }),
-              h('select', { id: 'sb-stressor-weight', defaultValue: '2', 'aria-label': 'Weight for new stressor',
+              h('select', { id: 'sb-stressor-weight', defaultValue: '2', 'aria-label': __alloT('sel.stressbucket.a11y_weight_for_new_stressor', "Weight for new stressor"),
                 style: { minHeight: 44, padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } },
                 WEIGHTS.map(function(w) { return h('option', { key: w.value, value: w.value }, w.label); })),
-              h('button', { type: 'button', onClick: addStressor, 'aria-label': 'Add stressor',
+              h('button', { type: 'button', onClick: addStressor, 'aria-label': __alloT('sel.stressbucket.a11y_add_stressor', "Add stressor"),
                 style: { padding: '8px 14px', minHeight: 44, borderRadius: 6, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkSolid('#fb7185'), color: _sbkFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             ),
             h('details', null,
@@ -1742,14 +1743,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
             ) : null,
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sb-tap-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add tap'),
-              h('input', { id: 'sb-tap-input', type: 'text', placeholder: 'A practice or person that drains the bucket...',
+              h('input', { id: 'sb-tap-input', type: 'text', placeholder: __alloT('sel.stressbucket.a11y_a_practice_or_person_that_drains_the_bucket', "A practice or person that drains the bucket..."),
                 onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_tap_blur'); },
                 onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); addTap(); } },
                 style: { flex: 2, minWidth: 180, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } }),
-              h('select', { id: 'sb-tap-capacity', defaultValue: '2', 'aria-label': 'Capacity for new tap',
+              h('select', { id: 'sb-tap-capacity', defaultValue: '2', 'aria-label': __alloT('sel.stressbucket.a11y_capacity_for_new_tap', "Capacity for new tap"),
                 style: { minHeight: 44, padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } },
                 CAPACITIES.map(function(c) { return h('option', { key: c.value, value: c.value }, c.label); })),
-              h('button', { type: 'button', onClick: addTap, 'aria-label': 'Add tap',
+              h('button', { type: 'button', onClick: addTap, 'aria-label': __alloT('sel.stressbucket.a11y_add_tap', "Add tap"),
                 style: { padding: '8px 14px', minHeight: 44, borderRadius: 6, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkSolid('#7c3aed'), color: _sbkFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             ),
             h('details', null,
@@ -1780,11 +1781,11 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
               : null,
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sb-overflow-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add overflow sign'),
-              h('input', { id: 'sb-overflow-input', type: 'text', placeholder: 'How does overflow show up in YOU?',
+              h('input', { id: 'sb-overflow-input', type: 'text', placeholder: __alloT('sel.stressbucket.a11y_how_does_overflow_show_up_in_you', "How does overflow show up in YOU?"),
                 onBlur: function(e) { scanStressText(e && e.target ? e.target.value : '', 'sel_stressBucket_overflow_blur'); },
                 onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Enter') { e.preventDefault(); addOverflowFromInput(); } },
                 style: { flex: 1, minWidth: 180, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: inputEdge, background: _sbkBg('#1e293b'), color: _sbkFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: addOverflowFromInput, 'aria-label': 'Add overflow sign',
+              h('button', { type: 'button', onClick: addOverflowFromInput, 'aria-label': __alloT('sel.stressbucket.a11y_add_overflow_sign', "Add overflow sign"),
                 style: { padding: '8px 14px', minHeight: 44, borderRadius: 6, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkSolid('#ef4444'), color: _sbkFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             ),
             h('details', null,
@@ -1840,7 +1841,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
         }
 
         return h('section', {
-          'aria-label': 'Deterministic Stress-Capacity and Pacing Coach',
+          'aria-label': __alloT('sel.stressbucket.a11y_deterministic_stress_capacity_and_pacing_coach', "Deterministic Stress-Capacity and Pacing Coach"),
           style: { padding: 14, borderRadius: 12, background: _sbkBg('#0f172a'), borderTop: '1px solid ' + _sbkBd('#1e293b'), borderRight: '1px solid ' + _sbkBd('#1e293b'), borderBottom: '1px solid ' + _sbkBd('#1e293b'), borderLeft: '3px solid ' + _sbkBd('#14b8a6'), marginBottom: 12 }
         },
           h('div', { style: { fontSize: 14, fontWeight: 800, color: _sbkFg('#5eead4'), marginBottom: 4 } }, '🧭 Stress-Capacity & Pacing Coach (Offline)'),
@@ -1853,7 +1854,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
               id: inputId,
               type: 'text',
               value: coach.draft,
-              placeholder: 'Optional note (e.g. heavy family stress + headaches by Wednesday)...',
+              placeholder: __alloT('sel.stressbucket.a11y_optional_note_e_g_heavy_family_stress_headaches_by_wedne', "Optional note (e.g. heavy family stress + headaches by Wednesday)..."),
               onChange: function(e) {
                 var val = e && e.target ? e.target.value : '';
                 setCoach(function(prev) { return { draft: val, result: prev.result }; });
@@ -1933,7 +1934,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
         }
 
         return h('section', {
-          'aria-label': 'Dynamic Inflow Outflow and Structural vs Controllable Stress Lab',
+          'aria-label': __alloT('sel.stressbucket.a11y_dynamic_inflow_outflow_and_structural_vs_controllable_st', "Dynamic Inflow Outflow and Structural vs Controllable Stress Lab"),
           style: { padding: 14, borderRadius: 12, background: _sbkBg('#0f172a'), borderTop: '1px solid ' + _sbkBd('#1e293b'), borderRight: '1px solid ' + _sbkBd('#1e293b'), borderBottom: '1px solid ' + _sbkBd('#1e293b'), borderLeft: '3px solid ' + _sbkBd('#f59e0b'), marginBottom: 12 }
         },
           h('div', { style: { fontSize: 14, fontWeight: 800, color: _sbkFg('#fcd34d'), marginBottom: 4 } }, '🔬 Structural vs. Controllable Stress Lab (7-Day Bucket Dynamics)'),
@@ -2104,7 +2105,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
         }
 
         return h('section', {
-          'aria-label': 'Energy Pacing and Early Overflow Catch Planner',
+          'aria-label': __alloT('sel.stressbucket.a11y_energy_pacing_and_early_overflow_catch_planner', "Energy Pacing and Early Overflow Catch Planner"),
           style: { padding: 14, borderRadius: 12, background: _sbkBg('#0f172a'), borderTop: '1px solid ' + _sbkBd('#1e293b'), borderRight: '1px solid ' + _sbkBd('#1e293b'), borderBottom: '1px solid ' + _sbkBd('#1e293b'), borderLeft: '3px solid ' + _sbkBd('#a78bfa'), marginBottom: 12 }
         },
           h('div', { style: { fontSize: 14, fontWeight: 800, color: _sbkFg('#c4b5fd'), marginBottom: 4 } }, '⏱️ Energy-Pacing & Early-Overflow Catch Planner'),
@@ -2329,7 +2330,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '8px 18px', minHeight: 44, borderRadius: 8, border: _sbkHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sbkHC ? '#000000' : 'linear-gradient(135deg, #115e59 0%, #0f766e 100%)', color: _sbkFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('bucket'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('bucket'); }, 'aria-label': __alloT('sel.stressbucket.a11y_back', "Back"),
               style: { padding: '8px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _sbkBd('#475569'), background: _sbkBg('#1e293b'), color: _sbkFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -2480,7 +2481,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('stressBucket')))
           : rawCrEl;
       }
 
-      return h('div', { className: 'selh-stressbucket', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Stress Bucket' },
+      return h('div', { className: 'selh-stressbucket', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket', "Stress Bucket") },
         header(),
         showCrisisBanner
           ? h('div', { role: 'alert', style: { marginBottom: 12, padding: 14, borderRadius: 10, background: _sbkSoftBg('rgba(239,68,68,0.16)', '#fef2f2'), border: '2px solid ' + _sbkBd('#ef4444'), color: _sbkFg('#fecaca') } },

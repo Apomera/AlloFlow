@@ -6335,17 +6335,371 @@ function GlossaryView(props) {
       className: "block text-start"
     }, glossaryLanguageAttrs(language)), bt(sentence, language)));
   }
+  function glossaryLocalizedMapValue(map, language) {
+    if (!map || typeof map !== 'object' || Array.isArray(map) || !language) return undefined;
+    if (Object.prototype.hasOwnProperty.call(map, language)) {
+      var direct = map[language];
+      if (typeof direct === 'string' ? direct.trim() : Array.isArray(direct) ? direct.length > 0 : direct != null) return direct;
+    }
+    var targetTag = glossaryLanguageInfo(language).tag.toLowerCase() || String(language).trim().toLowerCase();
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var v = map[k];
+      if (typeof v === 'string' ? !v.trim() : Array.isArray(v) ? v.length === 0 : v == null) continue;
+      var kTag = glossaryLanguageInfo(k).tag.toLowerCase() || String(k).trim().toLowerCase();
+      if (kTag && kTag === targetTag) return v;
+    }
+    return undefined;
+  }
+  function glossaryTranslatedTermHead(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return '';
+    var match = text.match(/^([^:：\n]{1,120})\s*[:：]/);
+    return match ? match[1].trim() : '';
+  }
+  var GLOSSARY_EXAMPLE_LABELS = {
+    English: 'Example sentence',
+    Spanish: 'Oración de ejemplo',
+    French: 'Phrase d’exemple',
+    German: 'Beispielsatz',
+    Italian: 'Frase di esempio',
+    Portuguese: 'Frase de exemplo',
+    Dutch: 'Voorbeeldzin',
+    Russian: 'Пример предложения',
+    Polish: 'Przykładowe zdanie',
+    Ukrainian: 'Приклад речення',
+    Arabic: 'جملة مثال',
+    Hebrew: 'משפט לדוגמה',
+    Hindi: 'उदाहरण वाक्य',
+    Chinese: '例句',
+    Japanese: '例文',
+    Korean: '예문',
+    Vietnamese: 'Câu ví dụ',
+    Turkish: 'Örnek cümle',
+    Swahili: 'Sentensi ya mfano',
+    Somali: 'Tusaale jumlad',
+    Tagalog: 'Halimbawang pangungusap'
+  };
+  var GLOSSARY_ORIGIN_LANG_LOCALIZED = {
+    Spanish: {
+      Latin: 'latín',
+      Greek: 'griego',
+      'Old English': 'inglés antiguo',
+      French: 'francés',
+      'Old French': 'francés antiguo',
+      Germanic: 'germánico',
+      'Proto-Germanic': 'protogermánico',
+      Sanskrit: 'sánscrito',
+      Arabic: 'árabe',
+      Hebrew: 'hebreo',
+      Norse: 'nórdico',
+      'Old Norse': 'nórdico antiguo'
+    },
+    French: {
+      Latin: 'latin',
+      Greek: 'grec',
+      'Old English': 'vieil anglais',
+      French: 'français',
+      'Old French': 'ancien français',
+      Germanic: 'germanique',
+      'Proto-Germanic': 'proto-germanique',
+      Sanskrit: 'sanskrit',
+      Arabic: 'arabe',
+      Hebrew: 'hébreu',
+      Norse: 'norrois',
+      'Old Norse': 'vieux norrois'
+    },
+    German: {
+      Latin: 'lateinisch',
+      Greek: 'griechisch',
+      'Old English': 'altenglisch',
+      French: 'französisch',
+      'Old French': 'altfranzösisch',
+      Germanic: 'germanisch',
+      'Proto-Germanic': 'urgermanisch',
+      Sanskrit: 'sanskrit',
+      Arabic: 'arabisch',
+      Hebrew: 'hebräisch',
+      Norse: 'nordisch',
+      'Old Norse': 'altnordisch'
+    },
+    Italian: {
+      Latin: 'latino',
+      Greek: 'greco',
+      'Old English': 'inglese antico',
+      French: 'francese',
+      'Old French': 'francese antico',
+      Germanic: 'germanico',
+      'Proto-Germanic': 'protogermanico',
+      Sanskrit: 'sanscrito',
+      Arabic: 'arabo',
+      Hebrew: 'ebraico',
+      Norse: 'norreno',
+      'Old Norse': 'norreno antico'
+    },
+    Portuguese: {
+      Latin: 'latim',
+      Greek: 'grego',
+      'Old English': 'inglês antigo',
+      French: 'francês',
+      'Old French': 'francês antigo',
+      Germanic: 'germânico',
+      'Proto-Germanic': 'protogermânico',
+      Sanskrit: 'sânscrito',
+      Arabic: 'árabe',
+      Hebrew: 'hebraico',
+      Norse: 'nórdico',
+      'Old Norse': 'nórdico antigo'
+    },
+    Dutch: {
+      Latin: 'Latijn',
+      Greek: 'Grieks',
+      'Old English': 'Oudengels',
+      French: 'Frans',
+      'Old French': 'Oudfrans',
+      Germanic: 'Germaans',
+      'Proto-Germanic': 'Proto-Germaans',
+      Sanskrit: 'Sanskriet',
+      Arabic: 'Arabisch',
+      Hebrew: 'Hebreeuws',
+      Norse: 'Noors',
+      'Old Norse': 'Oudnoors'
+    },
+    Russian: {
+      Latin: 'латинский',
+      Greek: 'греческий',
+      'Old English': 'древнеанглийский',
+      French: 'французский',
+      'Old French': 'старофранцузский',
+      Germanic: 'германский',
+      'Proto-Germanic': 'прагерманский',
+      Sanskrit: 'санскрит',
+      Arabic: 'арабский',
+      Hebrew: 'иврит',
+      Norse: 'норвежский',
+      'Old Norse': 'древнескандинавский'
+    },
+    Polish: {
+      Latin: 'łaciński',
+      Greek: 'grecki',
+      'Old English': 'staroangielski',
+      French: 'francuski',
+      'Old French': 'starofrancuski',
+      Germanic: 'germański',
+      'Proto-Germanic': 'pragermański',
+      Sanskrit: 'sanskryt',
+      Arabic: 'arabski',
+      Hebrew: 'hebrajski',
+      Norse: 'nordycki',
+      'Old Norse': 'staronordycki'
+    },
+    Ukrainian: {
+      Latin: 'латинська',
+      Greek: 'грецька',
+      'Old English': 'давньоанглийська',
+      French: 'французька',
+      'Old French': 'старофранцузька',
+      Germanic: 'германська',
+      'Proto-Germanic': 'прагерманська',
+      Sanskrit: 'санскрит',
+      Arabic: 'арабська',
+      Hebrew: 'іврит'
+    },
+    Arabic: {
+      Latin: 'اللاتينية',
+      Greek: 'اليونانية',
+      'Old English': 'الإنجليزية القديمة',
+      French: 'الفرنسية',
+      'Old French': 'الفرنسية القديمة',
+      Germanic: 'الجرمانية',
+      Sanskrit: 'السنسكريتية',
+      Arabic: 'العربية',
+      Hebrew: 'العبرية',
+      Norse: 'الإسكندنافية'
+    },
+    Hebrew: {
+      Latin: 'לטינית',
+      Greek: 'יוונית',
+      'Old English': 'אנגלית עתיקה',
+      French: 'צרפתית',
+      'Old French': 'צרפתית עתיקה',
+      Germanic: 'גרמאנית',
+      Sanskrit: 'סנסקריט',
+      Arabic: 'ערבית',
+      Hebrew: 'עברית',
+      Norse: 'נורדית'
+    },
+    Hindi: {
+      Latin: 'लैटिन',
+      Greek: 'ग्रीक',
+      'Old English': 'पुरानी अंग्रेज़ी',
+      French: 'फ्रेंच',
+      Germanic: 'जर्मेनिक',
+      Sanskrit: 'संस्कृत',
+      Arabic: 'अरबी',
+      Hebrew: 'हिब्रू',
+      Norse: 'नॉर्स'
+    },
+    Chinese: {
+      Latin: '拉丁语',
+      Greek: '希腊语',
+      'Old English': '古英语',
+      French: '法语',
+      'Old French': '古法语',
+      Germanic: '日耳曼语',
+      'Proto-Germanic': '原始日耳曼语',
+      Sanskrit: '梵语',
+      Arabic: '阿拉伯语',
+      Hebrew: '希伯来语',
+      Norse: '北欧语',
+      'Old Norse': '古诺尔斯语'
+    },
+    Japanese: {
+      Latin: 'ラテン語',
+      Greek: 'ギリシャ語',
+      'Old English': '古英語',
+      French: 'フランス語',
+      'Old French': '古フランス語',
+      Germanic: 'ゲルマン語',
+      Sanskrit: 'サンスクリット語',
+      Arabic: 'アラビア語',
+      Hebrew: 'ヘブライ語',
+      Norse: 'ノルド語',
+      'Old Norse': '古ノルド語'
+    },
+    Korean: {
+      Latin: '라틴어',
+      Greek: '그리스어',
+      'Old English': '고대 영어',
+      French: '프랑스어',
+      'Old French': '고대 프랑스어',
+      Germanic: '게르만어',
+      Sanskrit: '산스크리트어',
+      Arabic: '아랍어',
+      Hebrew: '히브리어',
+      Norse: '노르드어',
+      'Old Norse': '고대 노르드어'
+    },
+    Vietnamese: {
+      Latin: 'tiếng La-tinh',
+      Greek: 'tiếng Hy Lạp',
+      'Old English': 'tiếng Anh cổ',
+      French: 'tiếng Pháp',
+      'Old French': 'tiếng Pháp cổ',
+      Germanic: 'tiếng Giéc-manh',
+      Sanskrit: 'tiếng Phạn',
+      Arabic: 'tiếng Ả Rập',
+      Hebrew: 'tiếng Hê-brơ'
+    },
+    Turkish: {
+      Latin: 'Latince',
+      Greek: 'Yunanca',
+      'Old English': 'Eski İngilizce',
+      French: 'Fransızca',
+      'Old French': 'Eski Fransızca',
+      Germanic: 'Germence',
+      Sanskrit: 'Sanskritçe',
+      Arabic: 'Arapça',
+      Hebrew: 'İbranice',
+      Norse: 'Norsça',
+      'Old Norse': 'Eski Norsça'
+    },
+    Swahili: {
+      Latin: 'Kilatini',
+      Greek: 'Kigiriki',
+      'Old English': 'Kiingereza cha Kale',
+      French: 'Kifaransa',
+      Germanic: 'Kijerumani',
+      Arabic: 'Kiarabu',
+      Hebrew: 'Kiebrania'
+    },
+    Somali: {
+      Latin: 'Laatiin',
+      Greek: 'Giriig',
+      'Old English': 'Ingiriisi qadiim ah',
+      French: 'Faransiis',
+      Arabic: 'Carabi',
+      Hebrew: 'Cibraani'
+    },
+    Tagalog: {
+      Latin: 'Latin',
+      Greek: 'Griyego',
+      'Old English': 'Lumang Ingles',
+      French: 'Pranses',
+      Germanic: 'Germaniko',
+      Arabic: 'Arabe',
+      Hebrew: 'Hebreo'
+    }
+  };
+  function resolveCanonicalOriginLang(rawOrigin) {
+    var val = String(rawOrigin || '').trim();
+    if (!val) return '';
+    var lower = val.toLowerCase();
+    var enKeys = Object.keys(GLOSSARY_ORIGIN_LANG_LOCALIZED.French);
+    for (var i = 0; i < enKeys.length; i++) {
+      if (enKeys[i].toLowerCase() === lower) return enKeys[i];
+    }
+    var localeNames = Object.keys(GLOSSARY_ORIGIN_LANG_LOCALIZED);
+    for (var j = 0; j < localeNames.length; j++) {
+      var map = GLOSSARY_ORIGIN_LANG_LOCALIZED[localeNames[j]];
+      var keys = Object.keys(map);
+      for (var k = 0; k < keys.length; k++) {
+        if (String(map[keys[k]] || '').toLowerCase() === lower) return keys[k];
+      }
+    }
+    return '';
+  }
+  function localizeGlossaryRootForLang(r, targetLang, primaryLang) {
+    var sameAsPrimary = glossarySameLanguage(targetLang, primaryLang);
+    var exactLang = glossaryLocalizedMapValue(r.langByLocale, targetLang);
+    var langLocalized = typeof exactLang === 'string' ? exactLang.trim() : '';
+    if (!langLocalized && r.lang) {
+      var canonOrigin = resolveCanonicalOriginLang(r.lang);
+      if (canonOrigin) {
+        if (glossarySameLanguage(targetLang, 'English')) {
+          langLocalized = canonOrigin;
+        } else {
+          var localeTable = glossaryLocalizedMapValue(GLOSSARY_ORIGIN_LANG_LOCALIZED, targetLang);
+          if (localeTable && localeTable[canonOrigin]) langLocalized = localeTable[canonOrigin];
+        }
+      }
+    }
+    if (!langLocalized && (sameAsPrimary || glossarySameLanguage(targetLang, 'English'))) {
+      langLocalized = String(r.lang || '').trim();
+    }
+    var exactMeaning = glossaryLocalizedMapValue(r.meaningByLang, targetLang);
+    var meaningLocalized = typeof exactMeaning === 'string' ? exactMeaning.trim() : '';
+    if (!meaningLocalized && sameAsPrimary) {
+      meaningLocalized = String(r.meaning || '').trim();
+    }
+    var exactRelated = glossaryLocalizedMapValue(r.relatedByLang, targetLang);
+    var relatedLocalized = Array.isArray(exactRelated) ? exactRelated.filter(function (w) {
+      return typeof w === 'string' && w.trim();
+    }) : sameAsPrimary && Array.isArray(r.related) ? r.related.filter(function (w) {
+      return typeof w === 'string' && w.trim();
+    }) : [];
+    return {
+      langLocalized: langLocalized,
+      meaningLocalized: meaningLocalized,
+      relatedLocalized: relatedLocalized
+    };
+  }
   function renderGlossaryExampleSentence(item, idx, entryKey, className, labelClassName, options) {
     var opts = options || {};
-    var sentence = item && typeof item.example === 'string' ? item.example.trim() : '';
     var defLang = glossaryFieldLanguage(generatedContent, item, 'definition');
-    var audioId = 'example-' + idx;
+    var targetLang = opts.language || defLang;
+    var isCompanion = !!opts.language && !glossarySameLanguage(targetLang, defLang);
+    var rawLocalized = glossaryLocalizedMapValue(item && item.exampleByLang, targetLang);
+    var sentence = isCompanion ? typeof rawLocalized === 'string' ? rawLocalized.trim() : '' : item && typeof item.example === 'string' && item.example.trim() ? item.example.trim() : typeof rawLocalized === 'string' ? rawLocalized.trim() : '';
+    var audioId = isCompanion ? 'example-' + idx + '-' + targetLang : 'example-' + idx;
     if (sentence) {
-      var rawLabel = glossaryText('glossary.example_sentence_label', 'Example sentence:');
+      var companionLabel = isCompanion ? glossaryLocalizedMapValue(GLOSSARY_EXAMPLE_LABELS, targetLang) : null;
+      var rawLabel = companionLabel || glossaryText('glossary.example_sentence_label', 'Example sentence:');
       var displayLabel = String(rawLabel || '').replace(/[:：]\s*$/, '');
       return /*#__PURE__*/React.createElement("div", {
-        "data-glossary-example-sentence": true,
-        dir: "auto",
+        "data-glossary-example-sentence": isCompanion ? targetLang : 'true',
+        dir: isRtlLang(targetLang) ? 'rtl' : 'ltr',
         className: className
       }, /*#__PURE__*/React.createElement("span", {
         "data-glossary-section-label": opts.onCard ? undefined : 'true',
@@ -6354,13 +6708,13 @@ function GlossaryView(props) {
         className: "flex items-start justify-between gap-2"
       }, /*#__PURE__*/React.createElement("span", _extends({
         className: "block min-w-0 flex-1 text-start"
-      }, glossaryLanguageAttrs(defLang)), bt(sentence)), /*#__PURE__*/React.createElement("button", {
+      }, glossaryLanguageAttrs(targetLang)), bt(sentence, targetLang)), /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-glossary-icon-btn": opts.onCard ? undefined : 'true',
         "data-glossary-single-audio": opts.onCard ? undefined : 'true',
         onClick: function (e) {
           e.stopPropagation();
-          handleUncachedGlossarySpeak(sentence, audioId, defLang);
+          handleUncachedGlossarySpeak(sentence, audioId, targetLang);
         },
         disabled: isGeneratingAudio && playingContentId !== audioId,
         "aria-label": glossaryText('glossary.read_example_aria', 'Read example sentence for {term}', {
@@ -8184,13 +8538,22 @@ function GlossaryView(props) {
       value: "za"
     }, glossaryText('glossary.sort_za', 'Z to A')), isTeacherMode && /*#__PURE__*/React.createElement("option", {
       value: "tier"
-    }, glossaryText('glossary.sort_tier', 'By vocabulary tier')))), /*#__PURE__*/React.createElement("button", {
+    }, glossaryText('glossary.sort_tier', 'By vocabulary tier')))), isTeacherMode && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-help-key": "glossary_edit",
+      onClick: handleToggleIsEditingGlossary,
+      "aria-pressed": isEditingGlossary,
+      className: toolButton + ' shrink-0 ' + (isEditingGlossary ? 'bg-blue-700 text-white border-blue-700 hover:bg-blue-800' : 'bg-white text-blue-800 border-blue-300 hover:bg-blue-50')
+    }, /*#__PURE__*/React.createElement(Pencil, {
+      size: 16,
+      "aria-hidden": "true"
+    }), " ", isEditingGlossary ? t('common.done') : t('common.edit')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-tools-toggle": true,
       onClick: toggleGlossaryToolbarTools,
       "aria-expanded": glossaryToolbarToolsOpen,
       "aria-controls": "glossary-toolbar-tools",
-      className: toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen || isEditingGlossary ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')
+      className: toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')
     }, isTeacherMode ? glossaryText('glossary.tools_toggle', 'Tools') : glossaryText('glossary.tools_toggle_student', 'Practice'), " ", /*#__PURE__*/React.createElement(ChevronDown, {
       size: 16,
       "aria-hidden": "true",
@@ -8480,15 +8843,6 @@ function GlossaryView(props) {
       "aria-hidden": "true",
       className: glossaryToolsOpen.games ? 'rotate-180' : ''
     })), isTeacherMode && /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      "data-help-key": "glossary_edit",
-      onClick: handleToggleIsEditingGlossary,
-      "aria-pressed": isEditingGlossary,
-      className: toolButton + (isEditingGlossary ? ' bg-blue-700 text-white border-blue-700' : ' bg-white text-blue-800 border-blue-300 hover:bg-blue-50')
-    }, /*#__PURE__*/React.createElement(Pencil, {
-      size: 16,
-      "aria-hidden": "true"
-    }), " ", isEditingGlossary ? t('common.done') : t('common.edit')), isTeacherMode && /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => toggleGlossaryToolPanel('teacher'),
       "aria-expanded": glossaryToolsOpen.teacher,
@@ -10112,7 +10466,7 @@ function GlossaryView(props) {
     const rowStudyMark = glossaryStudyActive ? glossaryStudyMarks[entryKey] || undefined : undefined;
     const isTermPlaying = playingContentId === `term-${idx}`;
     const isDefPlaying = playingContentId === `def-${idx}` || playingContentId === `example-${idx}` || playingContentId === `etym-${idx}`;
-    const isAnyTransPlaying = displayLanguages.some(l => playingContentId === `trans-${idx}-${l}` || playingContentId === `etym-${idx}-${l}`);
+    const isAnyTransPlaying = displayLanguages.some(l => playingContentId === `trans-${idx}-${l}` || playingContentId === `example-${idx}-${l}` || playingContentId === `etym-${idx}-${l}`);
     const isRowPlaying = isTermPlaying || isDefPlaying || isAnyTransPlaying;
     // Vocabulary type (Academic, Subject) is planning information, so only teachers see it.
     const termTierLabel = !isTeacherMode || !item.tier ? '' : item.tier === 'Academic' ? glossaryText('glossary.label_tier2', 'Academic') : item.tier === 'Domain-Specific' ? glossaryText('glossary.label_tier3', 'Subject') : item.tier === 'Core' ? glossaryText('glossary.label_tier1', 'Core') : String(item.tier);
@@ -10784,6 +11138,7 @@ function GlossaryView(props) {
       }))), (() => {
         const validRoots = Array.isArray(item.roots) ? item.roots.filter(r => r && typeof r.root === 'string' && r.root.trim()) : [];
         if (validRoots.length === 0) return null;
+        const primaryDefLang = glossaryFieldLanguage(generatedContent, item, 'definition');
         return /*#__PURE__*/React.createElement("div", {
           role: "group",
           className: "space-y-1.5",
@@ -10791,33 +11146,37 @@ function GlossaryView(props) {
         }, /*#__PURE__*/React.createElement("div", {
           className: "flex flex-wrap gap-1.5 justify-start"
         }, validRoots.map((r, ri) => {
-          const related = Array.isArray(r.related) ? r.related.filter(w => typeof w === 'string' && w.trim()) : [];
+          const _locP = localizeGlossaryRootForLang(r, primaryDefLang, primaryDefLang);
+          const related = _locP.relatedLocalized;
+          const _langP = _locP.langLocalized;
+          const _meaningP = _locP.meaningLocalized;
           return /*#__PURE__*/React.createElement("button", {
             key: ri,
             type: "button",
             "data-glossary-root-chip": "true",
-            onClick: () => handleUncachedGlossarySpeak(glossaryRootText(r.root, r.meaning, related, '. '), `root-${idx}-${ri}`),
-            title: [r.lang || '', related.length > 0 ? glossaryText('glossary.root_related_short', 'Related: {words}', {
+            onClick: () => handleUncachedGlossarySpeak(glossaryRootText(r.root, _meaningP, related, '. '), `root-${idx}-${ri}`, primaryDefLang),
+            title: [_langP || '', related.length > 0 ? glossaryText('glossary.root_related_short', 'Related: {words}', {
               words: related.join(', ')
             }) : ''].filter(Boolean).join(' · '),
             className: "inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900",
-            "aria-label": glossaryRootText(r.root + (r.lang ? ' (' + r.lang + ')' : ''), r.meaning, related, '; ')
+            "aria-label": glossaryRootText(r.root + (_langP ? ' (' + _langP + ')' : ''), _meaningP, related, '; ')
           }, /*#__PURE__*/React.createElement(Volume2, {
             size: 12,
             className: "shrink-0 text-indigo-700",
             "aria-hidden": "true"
           }), /*#__PURE__*/React.createElement("span", {
             className: "font-bold"
-          }, r.root), r.lang && /*#__PURE__*/React.createElement("span", {
+          }, r.root), _langP && /*#__PURE__*/React.createElement("span", {
             className: "text-xs text-indigo-700 uppercase tracking-wide"
-          }, r.lang), r.meaning && /*#__PURE__*/React.createElement("span", {
+          }, _langP), _meaningP && /*#__PURE__*/React.createElement("span", {
             className: "text-slate-600"
-          }, "= ", r.meaning));
+          }, "= ", _meaningP));
         })), (() => {
           const allRelated = [];
           const seen = new Set();
           validRoots.forEach(r => {
-            if (Array.isArray(r.related)) r.related.forEach(w => {
+            const _relP = localizeGlossaryRootForLang(r, primaryDefLang, primaryDefLang).relatedLocalized;
+            _relP.forEach(w => {
               const k = String(w || '').trim();
               if (k && !seen.has(k.toLowerCase())) {
                 seen.add(k.toLowerCase());
@@ -10884,6 +11243,8 @@ function GlossaryView(props) {
       const canRetryTranslation = !!translationStatus && typeof props.handleRetryGlossaryTranslation === 'function';
       const retryState = glossaryRetryState[entryKey + '|' + lang];
       const translationRaw = glossaryTranslationText(item.translations?.[lang]) || "";
+      const companionExampleRaw = glossaryLocalizedMapValue(item.exampleByLang, lang);
+      const companionExampleText = typeof companionExampleRaw === 'string' ? companionExampleRaw : '';
       const translationActionsBar = translationRaw || canRetryTranslation ? /*#__PURE__*/React.createElement("div", {
         role: "toolbar",
         "aria-label": glossaryText('glossary.translation_actions_aria', '{lang} actions for {term}', {
@@ -10937,7 +11298,7 @@ function GlossaryView(props) {
         "data-glossary-trans-col": langIdx % 2 === 0 ? 'right' : 'left',
         "data-glossary-trans-dir": glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr',
         "data-glossary-trans-span": displayLanguages.length >= 2 && displayLanguages.length % 2 === 0 && langIdx === displayLanguages.length - 1 ? 'full' : undefined,
-        "data-glossary-pane-playing": playingContentId === `trans-${idx}-${lang}` || playingContentId === `etym-${idx}-${lang}` ? 'true' : undefined,
+        "data-glossary-pane-playing": playingContentId === `trans-${idx}-${lang}` || playingContentId === `example-${idx}-${lang}` || playingContentId === `etym-${idx}-${lang}` ? 'true' : undefined,
         key: lang,
         "aria-busy": retryState && retryState.busy ? 'true' : undefined,
         className: "p-4 text-slate-800 border-l border-slate-200 align-top text-start"
@@ -10956,7 +11317,26 @@ function GlossaryView(props) {
         onChange: e => handleGlossaryChange(idx, 'translations', e.target.value, lang),
         rows: getRows(translationRaw, 30),
         className: "w-full bg-white border border-blue-300 rounded px-2 py-1  focus:ring-2 focus:ring-blue-200 resize-y text-sm text-start"
-      })), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState), translationActionsBar) : isEntryHiddenInStudy && translationRaw ? /*#__PURE__*/React.createElement("button", {
+      })), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState), translationActionsBar, (includeExampleSentence || !!companionExampleText.trim() || !!(item.example && String(item.example).trim())) && /*#__PURE__*/React.createElement("div", {
+        className: "mt-1 w-full space-y-1 text-start",
+        dir: isRtlLang(lang) ? 'rtl' : 'ltr'
+      }, /*#__PURE__*/React.createElement("label", {
+        htmlFor: `glossary-example-${idx}-${lang}`,
+        className: "block text-xs font-bold text-slate-600"
+      }, glossaryLocalizedMapValue(GLOSSARY_EXAMPLE_LABELS, lang) || glossaryText('glossary.example_sentence_label', 'Example sentence'), " (", glossaryLanguageLabel(lang), ")"), /*#__PURE__*/React.createElement("textarea", _extends({
+        id: `glossary-example-${idx}-${lang}`,
+        "data-glossary-edit-example-lang": lang
+      }, glossaryLanguageAttrs(lang), {
+        "aria-label": glossaryText('glossary.edit_example_lang_aria', 'Edit {lang} example sentence for {term}', {
+          lang: glossaryLanguageLabel(lang),
+          term: item.term
+        }),
+        value: companionExampleText,
+        placeholder: glossaryLocalizedMapValue(GLOSSARY_EXAMPLE_LABELS, lang) || glossaryText('glossary.example_sentence_placeholder', 'Write a sentence using this word…'),
+        onChange: e => handleGlossaryChange(idx, 'exampleByLang', e.target.value, lang),
+        rows: getRows(companionExampleText, 30),
+        className: "w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-200 resize-y"
+      })))) : isEntryHiddenInStudy && translationRaw ? /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-glossary-reveal-translation": entryKey,
         onClick: () => toggleGlossaryReveal(entryKey),
@@ -10973,10 +11353,12 @@ function GlossaryView(props) {
         "data-glossary-translation-text": true
       }, glossaryLanguageAttrs(lang), {
         className: "min-w-0 flex-1 text-lg text-slate-800 whitespace-pre-wrap text-start leading-relaxed"
-      }), renderGlossaryFormattedTranslation(translationRaw, lang, bt, activeGlossarySearchQuery)), translationActionsBar), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)), !isEditingGlossary && !isEntryHiddenInStudy && !glossarySameLanguage(lang, glossaryFieldLanguage(generatedContent, item, 'definition')) && renderGlossaryContextSentence(item, 'w-full border-t border-slate-200 pt-3 text-base text-slate-600 text-start leading-relaxed', 'text-slate-600', lang, {
+      }), renderGlossaryFormattedTranslation(translationRaw, lang, bt, activeGlossarySearchQuery)), translationActionsBar), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)), !isEditingGlossary && !isEntryHiddenInStudy && translationRaw && renderGlossaryExampleSentence(item, idx, entryKey, 'w-full border-t border-slate-200 pt-3 text-base text-slate-700 text-start leading-relaxed', 'text-indigo-700', {
+        language: lang
+      }), !isEditingGlossary && !isEntryHiddenInStudy && !glossarySameLanguage(lang, glossaryFieldLanguage(generatedContent, item, 'definition')) && renderGlossaryContextSentence(item, 'w-full border-t border-slate-200 pt-3 text-base text-slate-600 text-start leading-relaxed', 'text-slate-600', lang, {
         eyebrow: true
       }), translationRaw && !isEntryHiddenInStudy && (() => {
-        const etyLangProse = item.etymologyByLang && typeof item.etymologyByLang === 'object' ? item.etymologyByLang[lang] : null;
+        const etyLangProse = glossaryLocalizedMapValue(item.etymologyByLang, lang);
         const hasOwnProse = typeof etyLangProse === 'string' && etyLangProse.trim() && etyLangProse.trim() !== 'NONE';
         const hasEnglishEty = !!(item.etymology || item.etymologyByLang && (item.etymologyByLang.English || Object.keys(item.etymologyByLang).length > 0));
         const ETYMOLOGY_LABELS = {
@@ -11101,269 +11483,18 @@ function GlossaryView(props) {
             related: 'Mga kaugnay na salita:'
           }
         };
-        const langLabels = ETYMOLOGY_LABELS[lang] || null;
+        const langLabels = glossaryLocalizedMapValue(ETYMOLOGY_LABELS, lang) || null;
         const rootsLabel = langLabels?.roots || t('glossary.etymology_label') || 'Word roots';
+        const transHead = glossaryTranslatedTermHead(translationRaw);
+        const primaryTermText = String(item.term || '').trim();
+        const showOriginTermHint = !!(primaryTermText && transHead && transHead.toLowerCase() !== primaryTermText.toLowerCase());
+        const rootsHeading = showOriginTermHint ? `${rootsLabel} (${primaryTermText})` : rootsLabel;
         const showLabel = langLabels?.show || t('glossary.actions.show_etymology') || 'Show word roots';
         const loadingLabel = langLabels?.loading || t('glossary.actions.generating_etymology') || 'Finding roots…';
         const relatedLabel = langLabels?.related || t('glossary.related_words_label') || 'Related words:';
-        const ORIGIN_LANG_LOCALIZED = {
-          Spanish: {
-            Latin: 'latín',
-            Greek: 'griego',
-            'Old English': 'inglés antiguo',
-            French: 'francés',
-            'Old French': 'francés antiguo',
-            Germanic: 'germánico',
-            'Proto-Germanic': 'protogermánico',
-            Sanskrit: 'sánscrito',
-            Arabic: 'árabe',
-            Hebrew: 'hebreo',
-            Norse: 'nórdico',
-            'Old Norse': 'nórdico antiguo'
-          },
-          French: {
-            Latin: 'latin',
-            Greek: 'grec',
-            'Old English': 'vieil anglais',
-            French: 'français',
-            'Old French': 'ancien français',
-            Germanic: 'germanique',
-            'Proto-Germanic': 'proto-germanique',
-            Sanskrit: 'sanskrit',
-            Arabic: 'arabe',
-            Hebrew: 'hébreu',
-            Norse: 'norrois',
-            'Old Norse': 'vieux norrois'
-          },
-          German: {
-            Latin: 'lateinisch',
-            Greek: 'griechisch',
-            'Old English': 'altenglisch',
-            French: 'französisch',
-            'Old French': 'altfranzösisch',
-            Germanic: 'germanisch',
-            'Proto-Germanic': 'urgermanisch',
-            Sanskrit: 'sanskrit',
-            Arabic: 'arabisch',
-            Hebrew: 'hebräisch',
-            Norse: 'nordisch',
-            'Old Norse': 'altnordisch'
-          },
-          Italian: {
-            Latin: 'latino',
-            Greek: 'greco',
-            'Old English': 'inglese antico',
-            French: 'francese',
-            'Old French': 'francese antico',
-            Germanic: 'germanico',
-            'Proto-Germanic': 'protogermanico',
-            Sanskrit: 'sanscrito',
-            Arabic: 'arabo',
-            Hebrew: 'ebraico',
-            Norse: 'norreno',
-            'Old Norse': 'norreno antico'
-          },
-          Portuguese: {
-            Latin: 'latim',
-            Greek: 'grego',
-            'Old English': 'inglês antigo',
-            French: 'francês',
-            'Old French': 'francês antigo',
-            Germanic: 'germânico',
-            'Proto-Germanic': 'protogermânico',
-            Sanskrit: 'sânscrito',
-            Arabic: 'árabe',
-            Hebrew: 'hebraico',
-            Norse: 'nórdico',
-            'Old Norse': 'nórdico antigo'
-          },
-          Dutch: {
-            Latin: 'Latijn',
-            Greek: 'Grieks',
-            'Old English': 'Oudengels',
-            French: 'Frans',
-            'Old French': 'Oudfrans',
-            Germanic: 'Germaans',
-            'Proto-Germanic': 'Proto-Germaans',
-            Sanskrit: 'Sanskriet',
-            Arabic: 'Arabisch',
-            Hebrew: 'Hebreeuws',
-            Norse: 'Noors',
-            'Old Norse': 'Oudnoors'
-          },
-          Russian: {
-            Latin: 'латинский',
-            Greek: 'греческий',
-            'Old English': 'древнеанглийский',
-            French: 'французский',
-            'Old French': 'старофранцузский',
-            Germanic: 'германский',
-            'Proto-Germanic': 'прагерманский',
-            Sanskrit: 'санскрит',
-            Arabic: 'арабский',
-            Hebrew: 'иврит',
-            Norse: 'норвежский',
-            'Old Norse': 'древнескандинавский'
-          },
-          Polish: {
-            Latin: 'łaciński',
-            Greek: 'grecki',
-            'Old English': 'staroangielski',
-            French: 'francuski',
-            'Old French': 'starofrancuski',
-            Germanic: 'germański',
-            'Proto-Germanic': 'pragermański',
-            Sanskrit: 'sanskryt',
-            Arabic: 'arabski',
-            Hebrew: 'hebrajski',
-            Norse: 'nordycki',
-            'Old Norse': 'staronordycki'
-          },
-          Ukrainian: {
-            Latin: 'латинська',
-            Greek: 'грецька',
-            'Old English': 'давньоанглійська',
-            French: 'французька',
-            'Old French': 'старофранцузька',
-            Germanic: 'германська',
-            'Proto-Germanic': 'прагерманська',
-            Sanskrit: 'санскрит',
-            Arabic: 'арабська',
-            Hebrew: 'іврит'
-          },
-          Arabic: {
-            Latin: 'اللاتينية',
-            Greek: 'اليونانية',
-            'Old English': 'الإنجليزية القديمة',
-            French: 'الفرنسية',
-            'Old French': 'الفرنسية القديمة',
-            Germanic: 'الجرمانية',
-            Sanskrit: 'السنسكريتية',
-            Arabic: 'العربية',
-            Hebrew: 'العبرية',
-            Norse: 'الإسكندنافية'
-          },
-          Hebrew: {
-            Latin: 'לטינית',
-            Greek: 'יוונית',
-            'Old English': 'אנגלית עתיקה',
-            French: 'צרפתית',
-            'Old French': 'צרפתית עתיקה',
-            Germanic: 'גרמאנית',
-            Sanskrit: 'סנסקריט',
-            Arabic: 'ערבית',
-            Hebrew: 'עברית',
-            Norse: 'נורדית'
-          },
-          Hindi: {
-            Latin: 'लैटिन',
-            Greek: 'ग्रीक',
-            'Old English': 'पुरानी अंग्रेज़ी',
-            French: 'फ्रेंच',
-            Germanic: 'जर्मेनिक',
-            Sanskrit: 'संस्कृत',
-            Arabic: 'अरबी',
-            Hebrew: 'हिब्रू',
-            Norse: 'नॉर्स'
-          },
-          Chinese: {
-            Latin: '拉丁语',
-            Greek: '希腊语',
-            'Old English': '古英语',
-            French: '法语',
-            'Old French': '古法语',
-            Germanic: '日耳曼语',
-            'Proto-Germanic': '原始日耳曼语',
-            Sanskrit: '梵语',
-            Arabic: '阿拉伯语',
-            Hebrew: '希伯来语',
-            Norse: '北欧语',
-            'Old Norse': '古诺尔斯语'
-          },
-          Japanese: {
-            Latin: 'ラテン語',
-            Greek: 'ギリシャ語',
-            'Old English': '古英語',
-            French: 'フランス語',
-            'Old French': '古フランス語',
-            Germanic: 'ゲルマン語',
-            Sanskrit: 'サンスクリット語',
-            Arabic: 'アラビア語',
-            Hebrew: 'ヘブライ語',
-            Norse: 'ノルド語',
-            'Old Norse': '古ノルド語'
-          },
-          Korean: {
-            Latin: '라틴어',
-            Greek: '그리스어',
-            'Old English': '고대 영어',
-            French: '프랑스어',
-            'Old French': '고대 프랑스어',
-            Germanic: '게르만어',
-            Sanskrit: '산스크리트어',
-            Arabic: '아랍어',
-            Hebrew: '히브리어',
-            Norse: '노르드어',
-            'Old Norse': '고대 노르드어'
-          },
-          Vietnamese: {
-            Latin: 'tiếng La-tinh',
-            Greek: 'tiếng Hy Lạp',
-            'Old English': 'tiếng Anh cổ',
-            French: 'tiếng Pháp',
-            'Old French': 'tiếng Pháp cổ',
-            Germanic: 'tiếng Giéc-manh',
-            Sanskrit: 'tiếng Phạn',
-            Arabic: 'tiếng Ả Rập',
-            Hebrew: 'tiếng Hê-brơ'
-          },
-          Turkish: {
-            Latin: 'Latince',
-            Greek: 'Yunanca',
-            'Old English': 'Eski İngilizce',
-            French: 'Fransızca',
-            'Old French': 'Eski Fransızca',
-            Germanic: 'Germence',
-            Sanskrit: 'Sanskritçe',
-            Arabic: 'Arapça',
-            Hebrew: 'İbranice',
-            Norse: 'Norsça',
-            'Old Norse': 'Eski Norsça'
-          },
-          Swahili: {
-            Latin: 'Kilatini',
-            Greek: 'Kigiriki',
-            'Old English': 'Kiingereza cha Kale',
-            French: 'Kifaransa',
-            Germanic: 'Kijerumani',
-            Arabic: 'Kiarabu',
-            Hebrew: 'Kiebrania'
-          },
-          Somali: {
-            Latin: 'Laatiin',
-            Greek: 'Giriig',
-            'Old English': 'Ingiriisi qadiim ah',
-            French: 'Faransiis',
-            Arabic: 'Carabi',
-            Hebrew: 'Cibraani'
-          },
-          Tagalog: {
-            Latin: 'Latin',
-            Greek: 'Griyego',
-            'Old English': 'Lumang Ingles',
-            French: 'Pranses',
-            Germanic: 'Germaniko',
-            Arabic: 'Arabe',
-            Hebrew: 'Hebreo'
-          }
-        };
+        const primaryDefLangL = glossaryFieldLanguage(generatedContent, item, 'definition');
         const localizeRoot = function (r) {
-          var langLocalized = r.langByLocale && r.langByLocale[lang] || ORIGIN_LANG_LOCALIZED[lang] && ORIGIN_LANG_LOCALIZED[lang][r.lang] || r.lang || '';
-          var meaningLocalized = r.meaningByLang && r.meaningByLang[lang] || r.meaning || '';
-          return {
-            langLocalized: langLocalized,
-            meaningLocalized: meaningLocalized
-          };
+          return localizeGlossaryRootForLang(r, lang, primaryDefLangL);
         };
         const validRootsL = Array.isArray(item.roots) ? item.roots.filter(r => r && typeof r.root === 'string' && r.root.trim()) : [];
         if (isEditingGlossary && (includeEtymology || hasOwnProse || hasEnglishEty)) {
@@ -11373,7 +11504,7 @@ function GlossaryView(props) {
           }, /*#__PURE__*/React.createElement("label", {
             htmlFor: `glossary-ety-${idx}-${lang}`,
             className: "block text-xs font-bold text-indigo-800"
-          }, rootsLabel, " (", glossaryLanguageLabel(lang), ")"), /*#__PURE__*/React.createElement("textarea", _extends({
+          }, rootsHeading, " (", glossaryLanguageLabel(lang), ")"), /*#__PURE__*/React.createElement("textarea", _extends({
             id: `glossary-ety-${idx}-${lang}`,
             "data-glossary-edit-etymology-lang": lang
           }, glossaryLanguageAttrs(lang), {
@@ -11382,7 +11513,7 @@ function GlossaryView(props) {
               term: item.term
             }),
             value: hasOwnProse ? etyLangProse : '',
-            placeholder: rootsLabel,
+            placeholder: rootsHeading,
             onChange: e => handleGlossaryChange(idx, 'etymologyByLang', e.target.value, lang),
             rows: getRows(hasOwnProse ? etyLangProse : '', 30),
             className: "w-full rounded border border-indigo-300 bg-white px-2 py-1 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-300 resize-y"
@@ -11403,20 +11534,20 @@ function GlossaryView(props) {
           }, /*#__PURE__*/React.createElement("summary", {
             "data-glossary-section-label": "true",
             className: "cursor-pointer text-indigo-700 hover:text-indigo-900 select-none text-start"
-          }, rootsLabel), /*#__PURE__*/React.createElement("div", {
+          }, rootsHeading), /*#__PURE__*/React.createElement("div", {
             className: "mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2"
           }, /*#__PURE__*/React.createElement("div", {
             className: "flex items-start gap-2"
-          }, /*#__PURE__*/React.createElement("p", {
+          }, /*#__PURE__*/React.createElement("p", _extends({}, glossaryLanguageAttrs(lang), {
             className: "text-sm text-slate-700 leading-relaxed flex-1"
-          }, etyLangProse), /*#__PURE__*/React.createElement("button", {
+          }), etyLangProse), /*#__PURE__*/React.createElement("button", {
             type: "button",
             "data-glossary-etymology-speak": "true",
             "data-glossary-single-audio": "true",
             onClick: () => handleUncachedGlossarySpeak(etyLangProse, `etym-${idx}-${lang}`, lang),
             disabled: isGeneratingAudio && playingContentId !== `etym-${idx}-${lang}`,
             className: `min-h-11 min-w-11 -mt-1.5 inline-flex items-center justify-center rounded-full bg-transparent transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`,
-            "aria-label": rootsLabel
+            "aria-label": rootsHeading
           }, playingContentId === `etym-${idx}-${lang}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
             size: 14,
             className: "animate-spin motion-reduce:animate-none",
@@ -11432,8 +11563,8 @@ function GlossaryView(props) {
           }, /*#__PURE__*/React.createElement("div", {
             className: "flex flex-wrap gap-1.5 justify-start"
           }, validRootsL.map((r, ri) => {
-            const relatedL = Array.isArray(r.related) ? r.related.filter(w => typeof w === 'string' && w.trim()) : [];
             const _loc = localizeRoot(r);
+            const relatedL = _loc.relatedLocalized;
             const _langLoc = _loc.langLocalized;
             const _meaningLoc = _loc.meaningLocalized;
             return /*#__PURE__*/React.createElement("button", {
@@ -11459,7 +11590,8 @@ function GlossaryView(props) {
             const allRelL = [];
             const seenL = new Set();
             validRootsL.forEach(r => {
-              if (Array.isArray(r.related)) r.related.forEach(w => {
+              const relList = localizeRoot(r).relatedLocalized;
+              relList.forEach(w => {
                 const k = String(w || '').trim();
                 if (k && !seenL.has(k.toLowerCase())) {
                   seenL.add(k.toLowerCase());
@@ -11496,14 +11628,14 @@ function GlossaryView(props) {
           }, /*#__PURE__*/React.createElement("summary", {
             "data-glossary-section-label": "true",
             className: "cursor-pointer text-indigo-700 hover:text-indigo-900 select-none text-start"
-          }, rootsLabel), /*#__PURE__*/React.createElement("div", {
+          }, rootsHeading), /*#__PURE__*/React.createElement("div", {
             className: "mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2",
             dir: "ltr"
           }, /*#__PURE__*/React.createElement("div", {
             className: "flex flex-wrap gap-1.5 justify-start"
           }, validRootsL.map((r, ri) => {
-            const relatedL = Array.isArray(r.related) ? r.related.filter(w => typeof w === 'string' && w.trim()) : [];
             const _loc = localizeRoot(r);
+            const relatedL = _loc.relatedLocalized;
             const _langLoc = _loc.langLocalized;
             const _meaningLoc = _loc.meaningLocalized;
             return /*#__PURE__*/React.createElement("button", {
@@ -11535,7 +11667,7 @@ function GlossaryView(props) {
             disabled: isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx] || !!glossaryTextDoor?.disabled,
             "aria-busy": !!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]),
             className: "mt-1 text-xs text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1",
-            title: glossaryTextDoor?.title || rootsLabel
+            title: glossaryTextDoor?.title || rootsHeading
           }, isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx] ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
             size: 10,
             className: "animate-spin motion-reduce:animate-none"
@@ -11552,7 +11684,7 @@ function GlossaryView(props) {
             disabled: isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx] || !!glossaryTextDoor?.disabled,
             "aria-busy": !!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]),
             className: "mt-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1 justify-start",
-            title: glossaryTextDoor?.title || rootsLabel,
+            title: glossaryTextDoor?.title || rootsHeading,
             dir: isRtlLang(lang) ? 'rtl' : 'ltr'
           }, isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx] ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(RefreshCw, {
             size: 12,

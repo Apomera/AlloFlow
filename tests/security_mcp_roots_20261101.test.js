@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -16,8 +17,8 @@ beforeAll(() => {
   fs.writeFileSync(path.join(outside, 'private.pdf'), '%PDF-synthetic outside');
 });
 function boundary(roots = [allowed], filesystem = fs) {
-  const start = source.indexOf('const ALLOWED_ROOTS =');
-  const end = source.indexOf('\nfunction requirePdfPath(', start);
+  const start = indexOfOrThrow(source, 'const ALLOWED_ROOTS =', { file: 'mcp_stdio' });
+  const end = indexOfOrThrow(source, '\nfunction requirePdfPath(', { from: start, file: 'mcp_stdio' });
   // Native junction creation is denied in this execution environment (EPERM).
   // Model reparse-point metadata, while ordinary files use the actual filesystem.
   const link = path.join(allowed, 'linked');
@@ -91,8 +92,7 @@ describe('MCP configured folder boundary', () => {
       readFileSync(name, encoding) { if (names.includes(name)) { reads++; return '{}'; } return fs.readFileSync(name, encoding); },
     };
     const b = boundary([allowed], injected);
-    const start = source.indexOf('async function validateCompletionManifest('), end = source.indexOf('\n}', start) + 2;
-    vm.runInContext(source.slice(start, end), b);
+    vm.runInContext(sliceBetween(source, 'async function validateCompletionManifest(', '\n}', { file: 'mcp_stdio' }) + '\n}', b);
     expect(await b.validateCompletionManifest(names[0], path.join(allowed, 'ok.pdf'), allowed, {})).toBeNull();
     expect(() => b.authorizedReadFileSync(names[1], 'utf8')).toThrow();
     expect(reads).toBe(0);
@@ -100,7 +100,7 @@ describe('MCP configured folder boundary', () => {
 });
 describe('optional MCP HTTP authentication parsing without a listener', () => {
   function transport() {
-    const start = source.indexOf('function startHttpTransport('), end = source.indexOf('\n}', start) + 2;
+    const start = indexOfOrThrow(source, 'function startHttpTransport(', { file: 'mcp_stdio' }), end = indexOfOrThrow(source, '\n}', { from: start, file: 'mcp_stdio' }) + 2;
     let callback;
     const context = vm.createContext({ crypto, Buffer, URL, process: { env: { ALLOFLOW_MCP_HTTP_TOKEN: 'synthetic-token' } },
       log() {}, STDIO_KEEPALIVE: false, HTTP_STATE: {},
@@ -136,8 +136,8 @@ describe('headless driver security integration without browser or network', () =
       classifySelfTestFailure: () => ({ stage: 'run', hint: 'synthetic' }),
       selfTestReply() {}, pdfPath,
     });
-    const setupStart = driver.indexOf('  const o = options || {};', driver.indexOf('function createDriver(options)'));
-    const setupEnd = driver.indexOf('  const log =', setupStart);
+    const setupStart = indexOfOrThrow(driver, '  const o = options || {};', { from: indexOfOrThrow(driver, 'function createDriver(options)', { file: 'driver' }), file: 'driver' });
+    const setupEnd = indexOfOrThrow(driver, '  const log =', { from: setupStart, file: 'driver' });
     vm.runInContext(driver.slice(setupStart, setupEnd), context);
     vm.runInContext(`async function remediate(opts) {
       const first = readInputFile(opts.filePath);
@@ -150,8 +150,7 @@ describe('headless driver security integration without browser or network', () =
         taggedPdfExportMode: 'original_layout', verificationHtmlBound: true,
         activeContentScanVerified: true, activeContentDetected: false };
     }`, context);
-    const start = driver.indexOf('  async function selfTest('), end = driver.indexOf('\n  }', start) + 4;
-    vm.runInContext(driver.slice(start, end), context);
+    vm.runInContext(sliceBetween(driver, '  async function selfTest(', '\n  }', { file: 'driver' }) + '\n  }', context);
     expect((await context.selfTest({})).ok).toBe(true);
     expect(callerReads).toBe(0);
     expect(writes).toBe(1);

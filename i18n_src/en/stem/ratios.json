@@ -1,13 +1,9 @@
 {
   "ratios": {
-    "w43_val_a": "{n} units for first part a",
-    "w43_val_b": "{n} units for second part b",
-    "w43_val_k": "Scale factor {n} times",
-    "w43_val_delta": "Additive shift plus {n} to both parts",
-    "w43_val_v1": "{n} liters of Mix A",
-    "w43_val_c1": "{n} percent concentration for Mix A",
-    "w43_val_v2": "{n} liters of Mix B",
-    "w43_val_c2": "{n} percent concentration for Mix B",
+    "study_2d": "2D tape",
+    "study_3d": "3D unit blocks",
+    "study_compare": "Compare",
+    "study_views": "Ratio tape diagram views",
     "unit_want_named_got_percent": "Check the unit: this question asks for {unit}, not a percent.",
     "unit_want_named_got_dollars": "Check the unit: this question asks for {unit}, not dollars.",
     "unit_want_number_got_percent": "Check the unit: this question asks for a plain number, not a percent.",
@@ -1381,9 +1377,13 @@
     "export_study_note": "Save or share your Ratios & Proportions progress summary.",
     "copy_summary": "Copy study summary",
     "download_summary": "Download .txt",
-    "study_2d": "2D tape",
-    "study_3d": "3D unit blocks",
-    "study_compare": "Compare",
-    "study_views": "Ratio tape diagram views"
+    "w43_val_a": "{n} units for first part a",
+    "w43_val_b": "{n} units for second part b",
+    "w43_val_k": "Scale factor {n} times",
+    "w43_val_delta": "Additive shift plus {n} to both parts",
+    "w43_val_v1": "{n} liters of Mix A",
+    "w43_val_c1": "{n} percent concentration for Mix A",
+    "w43_val_v2": "{n} liters of Mix B",
+    "w43_val_c2": "{n} percent concentration for Mix B"
   }
 }

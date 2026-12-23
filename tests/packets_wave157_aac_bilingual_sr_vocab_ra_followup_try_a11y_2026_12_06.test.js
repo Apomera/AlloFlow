@@ -591,7 +591,7 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
       ['packets-compile.html', 'about 2.8 MB.'],
       ['packets-stem-lab.html', 'about 2.7 MB.'],
       ['packets-vocab.html', 'about 5.3 MB.'],
-      ['packets-check.html', 'about 3.9 MB.'],
+      ['packets-check.html', 'about 4.0 MB.'],
       ['packets-math-practice.html', 'about 2.5 MB.'],
     ];
     for (const [page, label] of mbChecks) {

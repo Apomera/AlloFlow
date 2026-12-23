@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>1-Page Executive Brief — Proposed Local Accessibility Concept for Portland Public Schools</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --bg: #eef2f6;
+    --tint: #f8fafc;
+    --green: #14532d;
+    --green-bg: #f0fdf4;
+    --amber: #78350f;
+    --amber-bg: #fffbeb;
+    --blue-bg: #eff6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    font-size: 13px;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  a { color: #005082; font-weight: 600; }
+  a:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .sheet {
+    max-width: 820px;
+    margin: 18px auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.08);
+    overflow: hidden;
+  }
+  header.banner {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 16px 24px 14px;
+    border-bottom: 4px solid #f4c44e;
+  }
+  .kicker {
+    margin: 0 0 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.38rem; line-height: 1.18; }
+  header p { margin: 0; font-size: 0.87rem; color: #e2e8f0; max-width: 72ch; }
+  main { padding: 14px 24px 15px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 6px;
+    padding: 7px 9px;
+    background: var(--tint);
+  }
+  .kpi strong { display: block; font-size: 1.04rem; color: var(--navy); line-height: 1.18; }
+  .kpi span { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 2px; line-height: 1.24; }
+  .value-bar {
+    background: var(--blue-bg);
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--navy);
+    border-radius: 6px;
+    padding: 8px 11px;
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    color: var(--navy);
+  }
+  .value-bar strong { color: var(--navy); }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 14px;
+    margin-bottom: 11px;
+  }
+  h2 {
+    margin: 0 0 5px;
+    font-size: 0.88rem;
+    color: var(--navy);
+    border-bottom: 2px solid var(--teal);
+    padding-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  p { margin: 0 0 6px; }
+  ul { margin: 0 0 6px; padding-left: 1.1rem; }
+  li { margin-bottom: 2.5px; }
+  .box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: var(--tint);
+  }
+  .box.ask {
+    background: var(--green-bg);
+    border-color: #86efac;
+    border-left: 4px solid #15803d;
+    color: var(--green);
+    font-size: 0.81rem;
+  }
+  .box.grants {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    border-left: 4px solid var(--teal);
+    font-size: 0.78rem;
+  }
+  .box.note code { background: rgba(180, 83, 9, 0.08); color: #78350f; padding: 0 2px; border-radius: 2px; }
+  .box.note {
+    background: var(--amber-bg);
+    border-color: #fcd34d;
+    border-left: 4px solid #b45309;
+    color: var(--amber);
+    font-size: 0.72rem;
+    margin-top: 8px;
+    line-height: 1.32;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.77rem; margin: 4px 0 8px; }
+  th, td { border: 1px solid var(--border); padding: 4.5px 6px; text-align: left; vertical-align: top; }
+  thead th { background: var(--navy); color: #ffffff; font-size: 0.72rem; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tr.rec { background: #ecfdf5 !important; }
+  .tag {
+    display: inline-block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #14532d;
+    margin-left: 3px;
+  }
+  .foot {
+    border-top: 1px solid var(--border);
+    padding: 8px 24px 10px;
+    background: var(--tint);
+    font-size: 0.71rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 5px 12px;
+  }
+  @media (max-width: 680px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    main, header.banner, .foot { padding-left: 16px; padding-right: 16px; }
+  }
+  @page { size: letter portrait; margin: 0.22in; }
+  @media print {
+    body { background: #ffffff; font-size: 7.75pt; line-height: 1.2; }
+    .sheet { margin: 0; border: none; box-shadow: none; max-width: none; overflow: visible; }
+    header.banner { background: #0f2942 !important; padding: 8px 14px 7px; border-bottom-width: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header h1 { font-size: 12.6pt; margin-bottom: 2px; }
+    header p { font-size: 7.7pt; }
+    .kicker { font-size: 6.3pt; margin-bottom: 1px; }
+    main { padding: 7px 14px 5px; }
+    .kpis { gap: 5px; margin-bottom: 6px; }
+    .kpi { padding: 4px 6px; }
+    .kpi strong { font-size: 9pt; }
+    .kpi span { font-size: 6.5pt; }
+    .value-bar { padding: 5px 8px; margin-bottom: 6px; font-size: 7.4pt; }
+    .cols { gap: 9px; margin-bottom: 6px; }
+    h2 { font-size: 7.9pt; margin: 0 0 2.5px; padding-bottom: 1px; }
+    p { margin: 0 0 3px; }
+    ul { margin: 0 0 3px; padding-left: 0.95rem; }
+    li { margin-bottom: 1.4px; }
+    .box { padding: 4.5px 7px; }
+    .box.ask, .box.grants { font-size: 7.05pt; line-height: 1.2; }
+    .box.note { margin-top: 4px; font-size: 6.55pt; line-height: 1.2; padding: 4px 7px; }
+    table { font-size: 7.0pt; margin: 2.5px 0 4.5px; }
+    th, td { padding: 2.8px 4.5px; }
+    thead th { font-size: 6.7pt; }
+    .foot { padding: 4px 14px 5px; font-size: 6.5pt; }
+    tr.rec { background: #ecfdf5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .skip-link { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="sheet">
+  <header class="banner">
+    <p class="kicker">Proposed Local Accessibility Concept (Draft &middot; Dec 21, 2026)</p>
+    <h1>Accessible Public Documents for Portland Families &mdash; Paying Local People, Not Software Vendors</h1>
+    <p>Free, ready-to-review document drafts donated by AlloFlow, paired with paid Portland students, assistive-tech testers, and native-language reviewers ahead of the April 26, 2027 federal accessibility deadline.</p>
+  </header>
+
+  <main id="main-content">
+    <div class="kpis" role="region" aria-label="Headline pilot facts">
+      <div class="kpi"><strong>$0 Software Fee</strong><span>Open-source tools &amp; drafts donated; zero vendor lock-in</span></div>
+      <div class="kpi"><strong>April 26, 2027</strong><span>Federal ADA Title II deadline for Portland&rsquo;s active public web docs</span></div>
+      <div class="kpi"><strong>$27K&ndash;$60K Net</strong><span>Est. Year 1 net value after full review ($70K&ndash;$169K multi-year)*</span></div>
+      <div class="kpi"><strong>100% Local Pay</strong><span>Dollars fund Portland reviewers &amp; fellows, not out-of-state firms</span></div>
+    </div>
+
+    <div class="value-bar">
+      <strong>The Value Proposition in One Sentence:</strong> Instead of paying an out-of-state vendor <strong>$52K&ndash;$122K+</strong> to start from scratch (or risking non-compliance), Portland starts with <strong>990 pre-built drafts donated at $0</strong> &mdash; shifting every grant dollar to <strong>paid local human review</strong> so families can actually read, fill out, and trust district documents in English and 11 home languages.
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>What Is Ready Today (Donated at $0)</h2>
+        <ul>
+          <li><strong>807 active public documents</strong> (plus 156 archived, 24 third-party, and 3 FPPS files separated out) pre-converted into accessible web pages and tagged PDFs, with <strong>zero student data</strong>.</li>
+          <li><strong>24 fillable forms</strong> (enrollment, health, transfer, permission) preserved for keyboard and screen-reader review.</li>
+          <li><strong>25 priority family documents in 12 languages</strong> ready for Year 1 review (calendars, meals, health, special education, safety) &mdash; plus 57 additional multilingual drafts staged for Year 2 or on-demand pull-forward.</li>
+          <li><strong>Built-in quality safeguards:</strong> 900 drafts pass automated checks; 8 scanned drafts and 2 non-English scans are transparently flagged for specialist/proofreading review.</li>
+          <li><strong>Turnkey team tools:</strong> Reviewer checklist, school glossary seed, accessible request form, and Finalsite link matcher.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Prospective Partners &amp; Proposed Roles (Not Yet Confirmed)</h2>
+        <div class="box">
+          <ul>
+            <li><strong>PPS (Comms / Multilingual Center):</strong> Chooses Year 1 priorities, confirms archive tags, and keeps <strong>sole final approval</strong>.</li>
+            <li><strong>FPPS (Prospective Fiscal Sponsor):</strong> Could host grant funds (~6% fee) <code>[CONFIRM]</code>.</li>
+            <li><strong>USM / SMCC / Roux (Prospective Fellows):</strong> Potential student fellows &amp; research <code>[CONFIRM]</code>.</li>
+            <li><strong>Community &amp; Disability Reviewers:</strong> Paid native-language speakers + blind/low-vision testers on flagship forms.</li>
+            <li><strong>AlloFlow (Author):</strong> Donates software and technical setup free.</li>
+          </ul>
+        </div>
+        <div class="box ask" style="margin-top:7px;">
+          <strong>Simple 30-Minute Kickoff:</strong> (1) Confirm the 25 Year 1 priority family docs, (2) export one Finalsite file list to link live URLs, and (3) pick a review tier below.
+        </div>
+      </div>
+    </div>
+
+    <h2>Cost Comparison: 4 Ways to Meet the Deadline (Active Year 1 Scope)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" style="width:23%">Approach</th>
+          <th scope="col" style="width:17%">Est. Year 1 Cost</th>
+          <th scope="col" style="width:36%">Who Does the Work</th>
+          <th scope="col" style="width:24%">Risk &amp; Fit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">1. Out-of-State Vendor<br><span style="font-weight:400">(Start from scratch)</span></th>
+          <td><strong>$52,000 &ndash; $122,000+</strong></td>
+          <td>Commercial remediation + translation agencies (English + 25 vital docs &times; 11 langs).</td>
+          <td>High cost; Spring 2027 vendor backlogs; dollars leave Maine.</td>
+        </tr>
+        <tr>
+          <th scope="row">2. AI-Only Auto Tool<br><span style="font-weight:400">(No human review)</span></th>
+          <td><strong>Low upfront</strong></td>
+          <td>Software only &mdash; no native speakers or screen-reader testing.</td>
+          <td><strong>High legal/trust risk.</strong> DOJ warns AI alone cannot reliably remediate at scale.</td>
+        </tr>
+        <tr>
+          <th scope="row">3. AlloFlow + Lean Sprint<br><span style="font-weight:400">(English Core Only)</span></th>
+          <td><strong>$5,000 &ndash; $10,000</strong><br><span style="font-weight:400;font-size:0.68rem">($18K&ndash;$32K w/ 25 multilingual docs)</span></td>
+          <td>Paid student fellows + screen-reader testers (24 forms) + optional light bilingual check.</td>
+          <td>Lowest cash entry; fast Spring 2027 win. Leaves deep non-English review for Year 2.</td>
+        </tr>
+        <tr class="rec">
+          <th scope="row">4. AlloFlow + Full Local Review <span class="tag">Recommended</span></th>
+          <td><strong>$30,000 &ndash; $50,000</strong><br><span style="font-weight:400;font-size:0.68rem">(~$55K&ndash;$110K multi-yr w/ 82 translated sets)</span></td>
+          <td>Paid fellows, blind/low-vision testers &amp; native-language community reviewers across all 25 priority docs.</td>
+          <td>Best equity &amp; compliance posture. <strong>100% of dollars stay in Portland.</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cols" style="margin-bottom:4px;">
+      <div class="box grants">
+        <h2 style="margin-bottom:4px;">Viable Grant &amp; Non-Budget Funding Pathways</h2>
+        <ul>
+          <li><strong>Sam L. Cohen Foundation (Portland):</strong> Pre-K&ndash;college equity grants up to $50K (avg &lt;$15K). <em>Initial inquiry window typically <strong>Jan 15</strong> &amp; July 15</em> <code>[CONFIRM 2027 CYCLE]</code>.</li>
+          <li><strong>Maine Community Foundation (MaineCF):</strong> Greater Portland funds supporting youth, education &amp; immigrant-family partners.</li>
+          <li><strong>Federal Work-Study / AmeriCorps:</strong> Potential offset for student-fellow wages via local campuses (not yet confirmed).</li>
+          <li><strong>ESEA Title IV-A (Tech) / Title III:</strong> Explore staff training &amp; tech workflow alignment; verify strict <em>supplement-not-supplant</em> rules first <code>[CONFIRM WITH PPS/DOE]</code>.</li>
+          <li><strong>Multi-Year Research (FY28+):</strong> Potential <strong>NSF</strong> or <strong>NIDILRR</strong> proposals with local universities once Year 1 yields real outcomes <code>[CONFIRM]</code>.</li>
+        </ul>
+      </div>
+      <div class="box grants">
+        <h2 style="margin-bottom:4px;">Why Start Now (Not Wait for Full Budget)</h2>
+        <ul>
+          <li><strong>Legal exposure is asymmetric:</strong> Missing the April 26, 2027 ADA Title II deadline exposes Portland to lawsuits, injunctions, and prevailing-party legal fees &mdash; far exceeding an $18K&ndash;$50K pilot.</li>
+          <li><strong>Built for busy teams:</strong> Pre-staged drafts cut setup dramatically, and short 1&ndash;2 page flyers can convert to simple web pages instead of PDFs &mdash; saving <strong>~$8K&ndash;$25K/yr</strong> ongoing.</li>
+          <li><strong>Zero lock-in:</strong> District keeps open-standard HTML5, tagged PDFs, glossary, and workflows permanently &mdash; independent of AlloFlow.</li>
+          <li><strong>Replicable model:</strong> Potential multi-partner template for Portland — unconfirmed pending outreach &amp; district sign-off.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box note" role="note">
+      <p style="margin:0;"><strong>Scope, Legal &amp; Transparency Notes:</strong>
+      <strong>*</strong> Net value compares against commercial vendor pricing ($25K&ndash;$62K active English + $27K&ndash;$60K+ for 25 vital docs &times; 11 langs w/ layout; $120K&ndash;$273K across all 82 multilingual sets), subtracting realistic local review costs (full line-by-line review of 25 docs: ~$19.8K&ndash;$45.1K; light read-through: ~$6.4K&ndash;$13.2K; commercial post-editing: ~$17.7K&ndash;$31.4K). Automated checks verify file structure &mdash; <em>not</em> legal compliance or translation accuracy; all drafts remain unsigned until human review. Read-along audio (7 of 12 languages) is a $0 bonus generated after wording approval.
+      <strong>Citations &amp; Guardrails:</strong> ADA Title II (<code>28 CFR &sect; 35.200(b)(1)</code>; archive <code>&sect; 35.201</code>; on-request <code>&sect; 35.160</code>; attorneys&rsquo; fees <code>42 U.S.C. &sect; 12205</code>; DOJ extension rule <code>91 FR 20902</code>, Fn. 62 citing Northeastern Univ.). Honors PPS&ndash;FPPS MOU &sect; 1.0, &sect; 2.0, <strong>&sect; 7.0 (written District approval before paying any PPS employee stipends)</strong>, and &sect; 9.0. Public docs only; zero student data.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Links: <a href="00_START_HERE.html">Showcase Hub</a> &middot; <a href="03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html">Triage &amp; Roadmap</a> &middot; <a href="REVIEWER_CHECKLIST_AND_RUBRIC.html">Reviewer Checklist</a></span>
+    <span>Contact: <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a> &middot; <code>github.com/Apomera/AlloFlow</code></span>
+    <span>Draft v9 Executive Brief &middot; Unsigned</span>
+  </footer>
+</div>
+</body>
+</html>

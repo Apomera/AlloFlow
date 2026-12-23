@@ -14220,6 +14220,14 @@ const handleGlossaryChange = (index, field, value, lang = null) => {
             ...(updatedItem.etymologyByLang && typeof updatedItem.etymologyByLang === 'object' && !Array.isArray(updatedItem.etymologyByLang) ? updatedItem.etymologyByLang : {}),
             [lang]: value
         };
+    } else if (field === 'exampleByLang' && lang) {
+        const nextEx = {
+            ...(updatedItem.exampleByLang && typeof updatedItem.exampleByLang === 'object' && !Array.isArray(updatedItem.exampleByLang) ? updatedItem.exampleByLang : {})
+        };
+        if (value === undefined || value === '') delete nextEx[lang];
+        else nextEx[lang] = value;
+        if (Object.keys(nextEx).length > 0) updatedItem.exampleByLang = nextEx;
+        else delete updatedItem.exampleByLang;
     } else if (lang) {
         updatedItem.translations = {
             ...updatedItem.translations,

@@ -3258,11 +3258,16 @@
                     var a = doc.createElement('a');
                     a.href = url;
                     a.download = fileName;
-                    doc.body.appendChild(a);
-                    a.click();
-                    if (a.parentNode) a.parentNode.removeChild(a);
-                    win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 60000);
-                    saved = true;
+                    var okDl = false;
+                    try {
+                      doc.body.appendChild(a);
+                      a.click();
+                      okDl = true;
+                    } finally {
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 60000 : 0);
+                    }
+                    saved = okDl;
                   }
                 } catch (_) { saved = false; }
               }

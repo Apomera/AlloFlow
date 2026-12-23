@@ -25971,7 +25971,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               role: "region",
               "aria-labelledby": "diss-next-action-title"
             },
-              React.createElement("div", { className: "diss-next-action__step", role: "group", "aria-label": "Workflow step " + nextActionModel.step + " of " + workflowSteps.length }, 'Step ' + nextActionModel.step + '\n' + 'of ' + workflowSteps.length),
+              React.createElement("div", { className: "diss-next-action__step", role: "group", "aria-label": __alloT('stem.dissection.a11y_workflow_step_aria', 'Workflow step {step} of {total}').replace('{step}', nextActionModel.step).replace('{total}', workflowSteps.length) }, 'Step ' + nextActionModel.step + '\n' + 'of ' + workflowSteps.length),
               React.createElement("div", { className: "diss-next-action__body" },
                 React.createElement("span", { className: "diss-next-action__eyebrow" }, 'Next best action \u00B7 ' + nextActionModel.phase),
                 React.createElement("h3", { id: "diss-next-action-title", tabIndex: -1 }, nextActionModel.title),
@@ -25985,7 +25985,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               ),
               React.createElement("div", { className: "diss-next-action__actions" },
                 React.createElement("button", { id: "diss-next-action-primary", type: "button", className: "diss-next-action__primary", disabled: !!(d._incisionAnim && d._incisionAnim.active), onClick: performPrimaryNextAction }, d._incisionAnim && d._incisionAnim.active ? 'Technique in progress...' : nextActionModel.label),
-                nextInspectionTarget ? React.createElement('button', { type: 'button', className: 'diss-next-action__secondary', 'data-inspection-directory-action': true, 'aria-label': 'Find ' + nextInspectionTarget.name + ' in structure directory', 'aria-controls': 'diss-structure-directory', 'aria-describedby': 'diss-next-inspection-cue', onClick: function () { previewStructureInDirectory(nextInspectionTarget); } }, 'Find in directory')
+                nextInspectionTarget ? React.createElement('button', { type: 'button', className: 'diss-next-action__secondary', 'data-inspection-directory-action': true, 'aria-label': __alloT('stem.dissection.a11y_find_in_directory_aria', 'Find {name} in structure directory').replace('{name}', function () { return nextInspectionTarget.name; }), 'aria-controls': 'diss-structure-directory', 'aria-describedby': 'diss-next-inspection-cue', onClick: function () { previewStructureInDirectory(nextInspectionTarget); } }, 'Find in directory')
                   : nextActionModel.action !== 'canvas' && React.createElement("button", { type: "button", className: "diss-next-action__secondary", onClick: function () { focusDissectionTarget('diss-canvas', 'Interactive specimen focused.'); } }, __alloT('stem.dissection.go_specimen', 'Go to specimen'))
               )
             );
@@ -26247,7 +26247,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   var timelineSelected = selectedTechniqueActionIndex === idx;
                   var isLatest = idx === procedureTimelineEntries.length - 1;
                   var timelineInput = procedureReviewInputData(entry);
-                  return React.createElement('button', { type: 'button', id: 'diss-procedure-record-' + idx, className: 'diss-procedure__timeline-entry', key: idx + ':' + String(entry.at != null ? entry.at : 'legacy') + ':' + entry.action, 'data-tone': entry.tone || 'success', 'data-selected': timelineSelected ? 'true' : 'false', 'aria-pressed': timelineSelected, 'aria-controls': 'diss-layer-review-response', 'aria-describedby': timelineInput.tone !== 'unknown' ? 'diss-procedure-record-input-' + idx : undefined, 'aria-label': 'Review ' + timelineLabel + ': ' + timelineOutcome + (entry.outcomeDetail ? '. ' + entry.outcomeDetail : ''), onClick: function () { selectProcedureTimelineEntry(entry); } },
+                  return React.createElement('button', { type: 'button', id: 'diss-procedure-record-' + idx, className: 'diss-procedure__timeline-entry', key: idx + ':' + String(entry.at != null ? entry.at : 'legacy') + ':' + entry.action, 'data-tone': entry.tone || 'success', 'data-selected': timelineSelected ? 'true' : 'false', 'aria-pressed': timelineSelected, 'aria-controls': 'diss-layer-review-response', 'aria-describedby': timelineInput.tone !== 'unknown' ? 'diss-procedure-record-input-' + idx : undefined, 'aria-label': entry.outcomeDetail ? __alloT('stem.dissection.a11y_review_timeline_detail_aria', 'Review {label}: {outcome}. {detail}').replace('{label}', function () { return timelineLabel; }).replace('{outcome}', function () { return timelineOutcome; }).replace('{detail}', function () { return entry.outcomeDetail; }) : __alloT('stem.dissection.a11y_review_timeline_aria', 'Review {label}: {outcome}').replace('{label}', function () { return timelineLabel; }).replace('{outcome}', function () { return timelineOutcome; }), onClick: function () { selectProcedureTimelineEntry(entry); } },
                     React.createElement('b', { className: 'diss-procedure__timeline-index', 'aria-hidden': 'true' }, idx + 1),
                     React.createElement('span', { className: 'diss-procedure__timeline-label' }, timelineLabel),
                     React.createElement('span', { className: 'diss-layer-review__markers', 'aria-hidden': 'true' }, timelineSelected && React.createElement('span', null, 'Reviewing'), isLatest && React.createElement('span', null, 'Latest')),
@@ -28103,7 +28103,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   key: route.id,
                   id: "diss-route-" + route.id,
                   disabled: routeLocked,
-                  "aria-label": route.label + (routeLocked ? ', locked during timed practical' : ''),
+                  "aria-label": routeLocked ? __alloT('stem.dissection.a11y_route_locked_practical', '{label}, locked during timed practical').replace('{label}', route.label) : route.label,
                   className: "diss-route-button",
                   "data-active": active ? "true" : "false",
                   "aria-pressed": active,
@@ -28142,7 +28142,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                     id: 'diss-specimen-tab-' + sk,
                     role: "tab",
                     disabled: !!d.quizMode,
-                    "aria-label": d.quizMode ? "Specimen locked during assessment: " + sp.name : "Select specimen: " + sp.name,
+                    "aria-label": (d.quizMode ? __alloT('stem.dissection.a11y_specimen_locked_aria', 'Specimen locked during assessment: {name}') : __alloT('stem.dissection.a11y_select_specimen_aria', 'Select specimen: {name}')).replace('{name}', function () { return sp.name; }),
                     "aria-selected": isActive,
                     "aria-controls": "diss-workspace",
                     tabIndex: isActive ? 0 : -1,
@@ -28256,7 +28256,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_selected_structure_focus_isolation', 'Toggle selected-structure focus isolation'), "aria-pressed": focusMode, onClick: function () { upd('focusMode', !focusMode); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold " + (focusMode ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, '\u25CE Focus mode ' + (focusMode ? 'on' : 'off')),
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_toggle_subtle_pointer_responsive_specimen_depth', 'Toggle subtle pointer-responsive specimen depth'), "aria-pressed": parallaxDepth, onClick: function () { upd('parallaxDepth', !parallaxDepth); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold " + (parallaxDepth ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, 'Depth motion ' + (parallaxDepth ? 'on' : 'off'))), null), !d.quizMode && React.createElement("section", { className: "diss-view-subgroup", "data-diss-view-subgroup": "reference", role: "group", "aria-labelledby": "diss-view-subgroup-reference" }, React.createElement("h5", { id: "diss-view-subgroup-reference", className: "diss-view-subgroup__title" }, 'Reference and variation'), React.createElement("p", { id: "diss-view-reference-help", className: "diss-view-help" }, !advancedWorkspace ? 'Saved-frame split comparison is available in Advanced workspace. Capture a frame in Lab tools to choose a reference.' : (referenceEvidence ? 'Compare the live specimen with Frame ' + evidenceFrameNumber(referenceEvidence) + ' from ' + evidenceLayerLabel(referenceEvidence) + '.' : 'Capture a frame in Lab tools to enable the live/reference split.')), React.createElement("div", { className: "diss-view-control-grid" }, React.createElement("button", { type: "button", "aria-describedby": "diss-view-reference-help", "aria-label": __alloT('stem.dissection.a11y_toggle_live_and_reference_split_comparison', 'Toggle live and reference split comparison'), "aria-pressed": splitComparison && !!referenceEvidence, disabled: !referenceEvidence, onClick: function () { upd('splitComparison', !splitComparison); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold " + (splitComparison && referenceEvidence ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') + (!referenceEvidence ? ' opacity-50 cursor-not-allowed' : '') }, 'Split compare ' + (splitComparison && referenceEvidence ? 'on' : 'off')),
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_generate_another_deterministic_specimen_variati', 'Generate another deterministic specimen variation'), onClick: function () { upd('variationSeed', variationSeed + 1); setProcedureFeedback('Loaded specimen variation ' + (variationSeed + 1) + '. Landmark shifts are small and deterministic.'); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-blue-700 border border-blue-200" }, '\u21BB Variation ' + variationSeed),
-                  React.createElement("button", { type: "button", "aria-describedby": "diss-view-tissue-help", "aria-label": 'Tissue: ' + (d.beforeTechniqueView ? 'before' : 'after') + ' technique. Activate to show the tissue ' + (d.beforeTechniqueView ? 'after' : 'before') + ' the technique.', onClick: function () { upd('beforeTechniqueView', !d.beforeTechniqueView); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold " + (d.beforeTechniqueView ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, d.beforeTechniqueView ? '\u25C0 Tissue: before' : '\u25B6 Tissue: after')), React.createElement("p", { id: "diss-view-tissue-help", className: "diss-view-help diss-view-help--after" }, 'Tissue before/after changes the displayed technique overlay. Your recorded technique stays saved.')))),
+                  React.createElement("button", { type: "button", "aria-describedby": "diss-view-tissue-help", "aria-label": __alloT('stem.dissection.a11y_tissue_toggle_aria', 'Tissue: {current} technique. Activate to show the tissue {next} the technique.').replace('{current}', d.beforeTechniqueView ? __alloT('stem.dissection.a11y_tissue_before', 'before') : __alloT('stem.dissection.a11y_tissue_after', 'after')).replace('{next}', d.beforeTechniqueView ? __alloT('stem.dissection.a11y_tissue_after', 'after') : __alloT('stem.dissection.a11y_tissue_before', 'before')), onClick: function () { upd('beforeTechniqueView', !d.beforeTechniqueView); }, className: "px-2.5 py-1 rounded-lg text-xs font-semibold " + (d.beforeTechniqueView ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 border border-blue-200') }, d.beforeTechniqueView ? '\u25C0 Tissue: before' : '\u25B6 Tissue: after')), React.createElement("p", { id: "diss-view-tissue-help", className: "diss-view-help diss-view-help--after" }, 'Tissue before/after changes the displayed technique overlay. Your recorded technique stays saved.')))),
               React.createElement("section", { className: "diss-view-group", "data-diss-view-group": "lighting", role: "group", "aria-label": __alloT('stem.dissection.view_group_lighting', 'Lighting and motion') },
                 React.createElement("h4", { className: "diss-view-group__title" }, __alloT('stem.dissection.view_group_lighting', 'Lighting and motion')),
                 React.createElement("div", { className: "diss-view-control-grid" },
@@ -28267,7 +28267,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                 React.createElement("output", { htmlFor: "diss-light-intensity-range" }, lightIntensity + '%'),
                 React.createElement("input", {
                   disabled: !!d.practicalMode, id: "diss-light-intensity-range", type: "range", min: 20, max: 100, step: 2, value: lightIntensity,
-                  "aria-valuetext": lightIntensity + ' percent, ' + currentIllumination.label + ', glare risk ' + currentIllumination.glareRisk + ' percent',
+                  "aria-valuetext": __alloT('stem.dissection.a11y_illumination_valuetext', '{intensity} percent, {label}, glare risk {glare} percent').replace('{intensity}', lightIntensity).replace('{label}', currentIllumination.label).replace('{glare}', currentIllumination.glareRisk),
                   onChange: function (event) { upd('lightIntensity', Number(event.target.value)); },
                   onBlur: function () { var result = illuminationAssessmentData(currentProcedure, lightIntensity); setProcedureFeedback('Illumination ' + lightIntensity + ' percent: ' + result.label + '. ' + result.suggestion, result.score >= 72 ? 'success' : 'caution'); }
                 })
@@ -28293,15 +28293,15 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                 React.createElement("p", { className: "diss-lab-tool-note" }, 'Choose a tool, then use the specimen canvas.'),
                 React.createElement("div", { className: "diss-lab-tool-actions" }, React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_ruler', 'Ruler'), "aria-pressed": !!d.rulerMode,
                 onClick: function () { setObservationPointMode(d.rulerMode ? null : 'measure'); },
-                title: 'Ruler' + ' — Measure distances on the specimen',
+                title: __alloT('stem.dissection.a11y_title_ruler_measure', 'Ruler — Measure distances on the specimen'),
                 className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.rulerMode ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.97]')
               }, '\uD83D\uDCCF ' + 'Ruler'), React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_annotate', 'Annotate'), "aria-pressed": !!d.annotateMode,
                 onClick: function () { setObservationPointMode(d.annotateMode ? null : 'annotate'); },
-                title: 'Annotate' + ' — Draw annotations on the canvas',
+                title: __alloT('stem.dissection.a11y_title_annotate_draw', 'Annotate — Draw annotations on the canvas'),
                 className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.annotateMode ? 'bg-emerald-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.97]')
               }, '\u270F ' + 'Annotate'), React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_clear_annotations', 'Clear annotations'), disabled: !(d.annotations || []).length,
                 onClick: clearObservationMarks,
-                title: 'Clear annotations \u2014 Remove annotation marks from the current specimen',
+                title: __alloT('stem.dissection.a11y_title_clear_annotations', 'Clear annotations — Remove annotation marks from the current specimen'),
                 className: "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-emerald-700 border border-emerald-200 disabled:opacity-50 disabled:cursor-not-allowed"
               }, '\u232B Clear annotations'))
               ),
@@ -28412,11 +28412,11 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                 className: "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-blue-700 border border-blue-200"
               }, '3D eye study'), React.createElement("p", { id: "diss-study-eye-help" }, 'Explore the eye schematic from different viewpoints.')), React.createElement("div", { className: "diss-study-activity", "data-study-activity": "flashcards" }, React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_flashcard', 'Flashcard'), "aria-describedby": "diss-study-flashcard-help", "aria-pressed": !!d.flashcardMode,
                 onClick: function () { if (d.flashcardMode) updMany({ flashcardMode: false, _flashcardPractice: null }); else openFlashcardPractice(); },
-                title: 'Flashcard' + ' — Review organs with flip cards',
+                title: __alloT('stem.dissection.a11y_title_flashcard_review', 'Flashcard — Review organs with flip cards'),
                 className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.flashcardMode ? 'bg-violet-600 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-[0.97]')
               }, 'Flashcard'), React.createElement("p", { id: "diss-study-flashcard-help" }, 'Recall functions, reveal the reference answer, and mark cards to review.')), React.createElement("div", { className: "diss-study-activity", "data-study-activity": "compare" }, React.createElement("button", { type: "button", "aria-label": __alloT('stem.dissection.a11y_compare', 'Compare'), "aria-describedby": "diss-study-compare-help", "aria-pressed": !!d.compareMode,
                 onClick: function () { if (d.compareMode) upd('compareMode', false); else { closeTimedPractical(); upd('eyeStudyMode', false); upd('guidedMode', false); upd('quizMode', false); upd('flashcardMode', false); upd('compareMode', true); } },
-                title: 'Compare' + ' — Compare organs across specimens',
+                title: __alloT('stem.dissection.a11y_title_compare_organs', 'Compare — Compare organs across specimens'),
                 className: "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.compareMode ? 'bg-cyan-700 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-[0.97]')
               }, 'Compare'), React.createElement("p", { id: "diss-study-compare-help" }, sel ? (dissectionComparisonGroup(specimen, sel.id) ? 'Compare ' + sel.name + ' across reference specimens.' : 'No cross-specimen comparison is mapped for ' + sel.name + '. Select another structure to compare.') : 'Choose a structure to see whether reference comparisons are available.')))
               ),
@@ -28445,7 +28445,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       practicalEndsAt: practicalEndsAt, practicalTargetIds: practicalIds });
                   } else closeTimedPractical();
                 },
-                title: 'Practical — timed identification with a specimen hotspot and accessible answer choices',
+                title: __alloT('stem.dissection.a11y_title_practical_timed', 'Practical — timed identification with a specimen hotspot and accessible answer choices'),
                 className: "diss-advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold transition-all motion-reduce:transition-none " + (d.practicalMode ? 'bg-red-600 text-white' + (!reducedMotionEnabled ? ' motion-safe:animate-pulse' : '') : 'transition-colors motion-reduce:transition-none bg-white text-orange-700 border border-orange-200 hover:bg-orange-100 active:scale-[0.97]')
               }, d.practicalMode ? 'End timed practical' : 'Start 2-minute timed practical'),
                 d.practicalMode && React.createElement("output", { id: "diss-practical-time-status", className: "diss-study-time", role: "timer", "aria-live": "off", "aria-atomic": "true" }, 'Timed practical: ' + formatAccessibleDuration(d.practicalTimer || 0))
@@ -28490,7 +28490,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                     className: "diss-stage__handoff",
                     "data-tone": stageHandoffTone,
                     role: "group",
-                    "aria-label": "Current action: " + stageHandoffLabel + ". " + stageHandoffDetail + ". Workflow step " + nextActionModel.step + " of " + workflowSteps.length
+                    "aria-label": __alloT('stem.dissection.a11y_current_action_aria', 'Current action: {label}. {detail}. Workflow step {step} of {total}').replace('{label}', function () { return stageHandoffLabel; }).replace('{detail}', function () { return stageHandoffDetail; }).replace('{step}', nextActionModel.step).replace('{total}', workflowSteps.length)
                   },
                     React.createElement("span", { className: "diss-stage__handoff-glyph", "aria-hidden": "true" }, stageHandoffGlyph),
                     React.createElement("strong", null, 'Next \u00B7 ' + stageHandoffHeadline),
@@ -28649,7 +28649,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           React.createElement("input", { type: "range", min: 20, max: 100, step: 2, value: lightIntensity, disabled: !!d.practicalMode, onChange: function (event) { upd('lightIntensity', Number(event.target.value)); }, "aria-label": d.practicalMode ? __alloT('stem.dissection.a11y_fullscreen_illumination_locked_during_timed_practical', 'Fullscreen illumination locked during timed practical') : __alloT('stem.dissection.a11y_fullscreen_illumination_intensity', 'Fullscreen illumination intensity'), "aria-valuetext": lightIntensity + ' percent, ' + currentIllumination.label })
                         ),
                         React.createElement("button", { type: "button", className: "diss-advanced-only", onClick: function () { var directions = ['overhead', 'left', 'right', 'raking']; upd('lightDirection', directions[(directions.indexOf(lightDirection) + 1) % directions.length]); }, "aria-label": __alloT('stem.dissection.a11y_fullscreen_light_direction_cycle_overhead_left', 'Fullscreen light direction: cycle overhead, left, right, and raking') }, 'Angle: ' + lightDirection),
-                        React.createElement("button", { type: "button", className: "diss-advanced-only", "aria-label": 'Tissue: ' + (d.beforeTechniqueView ? 'before' : 'after') + ' technique. Activate to show the tissue ' + (d.beforeTechniqueView ? 'after' : 'before') + ' the technique.', onClick: function () { upd('beforeTechniqueView', !d.beforeTechniqueView); } }, d.beforeTechniqueView ? 'Tissue: before' : 'Tissue: after'),
+                        React.createElement("button", { type: "button", className: "diss-advanced-only", "aria-label": __alloT('stem.dissection.a11y_tissue_toggle_aria', 'Tissue: {current} technique. Activate to show the tissue {next} the technique.').replace('{current}', d.beforeTechniqueView ? __alloT('stem.dissection.a11y_tissue_before', 'before') : __alloT('stem.dissection.a11y_tissue_after', 'after')).replace('{next}', d.beforeTechniqueView ? __alloT('stem.dissection.a11y_tissue_after', 'after') : __alloT('stem.dissection.a11y_tissue_before', 'before')), onClick: function () { upd('beforeTechniqueView', !d.beforeTechniqueView); } }, d.beforeTechniqueView ? 'Tissue: before' : 'Tissue: after'),
                         React.createElement("button", { type: "button", className: "diss-advanced-only", onClick: function () { var speed = d.animSpeed === 'fast' ? 'normal' : (d.animSpeed === 'normal' ? 'slow' : 'fast'); upd('animSpeed', speed); }, "aria-label": __alloT('stem.dissection.a11y_fullscreen_animation_speed_cycle_normal_slow_an', 'Fullscreen animation speed: cycle normal, slow, and fast') }, 'Speed: ' + (d.animSpeed === 'slow' ? 'slow' : d.animSpeed === 'fast' ? 'fast' : 'normal')),
                         !d.quizMode && React.createElement("label", null,
                           React.createElement("span", null, 'Tool'),
@@ -28663,7 +28663,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         React.createElement("span", {
                           className: "diss-fullscreen-dock__handoff",
                           "data-tone": stageHandoffTone,
-                          "aria-label": "Fullscreen next action: " + stageHandoffLabel + ". " + stageHandoffDetail
+                          "aria-label": __alloT('stem.dissection.a11y_fullscreen_next_action', 'Fullscreen next action: {action}. {detail}').replace('{action}', stageHandoffLabel).replace('{detail}', stageHandoffDetail)
                         }, 'Next: ' + stageHandoffLabel + ' \u00B7 ' + stageHandoffDetail)
                       )
                       ),
@@ -28920,7 +28920,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                   }, '\u21BA Reset specimen view to 100%'),
                   sel ? React.createElement("button", {
                     type: "button",
-                    "aria-label": "Frame selected structure " + sel.name,
+                    "aria-label": __alloT('stem.dissection.a11y_frame_selected_structure', 'Frame selected structure {name}').replace('{name}', sel.name),
                     onClick: frameSelectedStructure,
                     className: "transition-colors motion-reduce:transition-none px-2 py-0.5 rounded text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300 hover:bg-teal-200 active:scale-[0.97]"
                   }, '\u25CE Frame ' + sel.name) : null
@@ -29064,7 +29064,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         React.createElement("div", { className: "diss-evidence__actions", onKeyDown: removalPending ? function (event) { handleEvidenceConfirmationKey(event, evidence.id); } : undefined },
                           removalPending
                             ? React.createElement("button", { id: "diss-evidence-confirm-remove-" + evidenceToken, type: "button", "data-confirm": "true", "data-evidence-confirm-remove-id": String(evidence.id), onClick: function () { confirmEvidenceRemoval(evidence.id); } }, 'Confirm remove')
-                            : React.createElement("button", { id: "diss-evidence-compare-" + evidenceToken, type: "button", "aria-label": (!advancedWorkspace ? 'Open comparison in Advanced for frame ' : 'Compare frame ') + (evidenceIndex + 1) + ': ' + evidenceLayerName, "aria-pressed": isReferenceEvidence, onClick: function () { selectEvidenceReference(evidence.id); } }, !advancedWorkspace ? 'Open comparison in Advanced' : (isReferenceEvidence && splitComparison && !d.quizMode ? 'View comparison' : 'Compare with live view')),
+                            : React.createElement("button", { id: "diss-evidence-compare-" + evidenceToken, type: "button", "aria-label": (!advancedWorkspace ? __alloT('stem.dissection.a11y_open_compare_adv_aria', 'Open comparison in Advanced for frame {num}: {layer}') : __alloT('stem.dissection.a11y_compare_frame_aria', 'Compare frame {num}: {layer}')).replace('{num}', evidenceIndex + 1).replace('{layer}', function () { return evidenceLayerName; }), "aria-pressed": isReferenceEvidence, onClick: function () { selectEvidenceReference(evidence.id); } }, !advancedWorkspace ? 'Open comparison in Advanced' : (isReferenceEvidence && splitComparison && !d.quizMode ? 'View comparison' : 'Compare with live view')),
                           removalPending
                             ? React.createElement("button", { type: "button", onClick: function () { cancelEvidenceRemoval(evidence.id); } }, 'Cancel')
                             : React.createElement("button", { type: "button", onClick: function () { downloadEvidence(evidence); }, "aria-label": "Download frame " + (evidenceIndex + 1) + ": " + evidenceLayerName }, 'Download'),
@@ -29130,7 +29130,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           React.createElement("button", { id: "diss-protocol-align", type: "button", className: "diss-protocol__align", onClick: alignProcedureView,
                             "aria-disabled": anatomicalView === procedureProtocol.recommendedView,
                             "aria-describedby": "diss-protocol-view-state diss-protocol-view-help",
-                            "aria-label": anatomicalView === procedureProtocol.recommendedView ? 'Specimen aligned to recommended ' + procedureProtocol.recommendedView + ' view' : 'Align specimen to recommended ' + procedureProtocol.recommendedView + ' view'
+                            "aria-label": anatomicalView === procedureProtocol.recommendedView ? __alloT('stem.dissection.a11y_align_done_aria', 'Specimen aligned to recommended {view} view').replace('{view}', function () { return procedureProtocol.recommendedView; }) : __alloT('stem.dissection.a11y_align_action_aria', 'Align specimen to recommended {view} view').replace('{view}', function () { return procedureProtocol.recommendedView; })
                           }, anatomicalView === procedureProtocol.recommendedView ? 'View aligned' : 'Align to ' + procedureProtocol.recommendedView + ' view'),
                           React.createElement("p", { id: "diss-protocol-view-help", className: "diss-protocol__help" }, 'Aligning the view does not record the Inspect step.')
                         )
@@ -29164,7 +29164,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           "aria-current": toolIsNext ? 'step' : undefined,
                           "aria-label": (toolIsNext ? 'Next required instrument. ' : '') + tool.label + ', ' + toolState.label + '. Interaction: ' + (tool.inputHint || 'canvas gesture') + '. ' + toolState.instruction,
                           "aria-describedby": activeInstrument === tool.id ? "diss-active-tool-help" : undefined,
-                          title: toolState.label + '. Interaction: ' + (tool.inputHint || 'canvas gesture') + '. ' + toolState.instruction,
+                          title: __alloT('stem.dissection.a11y_tool_interaction_title', '{label}. Interaction: {hint}. {instruction}').replace('{label}', toolState.label).replace('{hint}', tool.inputHint || __alloT('stem.dissection.a11y_canvas_gesture', 'canvas gesture')).replace('{instruction}', toolState.instruction),
                           onKeyDown: function (e) { onInstrumentKeyDown(e, tool.id); },
                           onClick: function () { selectProcedureInstrument(tool.id, 'pointer or keyboard activation'); }
                         },
@@ -29271,7 +29271,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       )
                     ),
                     ),
-                    React.createElement("div", { className: "diss-procedure__steps", role: "group", "aria-label": procedureStageIdx + ' of ' + PROCEDURE_STEPS.length + ' actions performed' },
+                    React.createElement("div", { className: "diss-procedure__steps", role: "group", "aria-label": __alloT('stem.dissection.a11y_actions_performed_aria', '{done} of {total} actions performed').replace('{done}', procedureStageIdx).replace('{total}', PROCEDURE_STEPS.length) },
                       PROCEDURE_STEPS.map(function (step, idx) {
                         return React.createElement("span", { key: step.id, className: "diss-procedure__step", "data-complete": procedureStageIdx > idx ? "true" : "false", "data-current": procedureStageIdx === idx ? "true" : "false" }, (procedureStageIdx > idx ? '\u2713 ' : '') + step.label);
                       })
@@ -29320,7 +29320,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                           ].map(function (metric) {
                             return React.createElement("div", { className: "diss-tissue-meter", "data-risk": metric.risk ? "true" : "false", key: metric.label },
                               React.createElement("span", null, React.createElement("span", null, metric.label), React.createElement("b", null, metric.value + '%')),
-                              React.createElement("progress", { max: 100, value: metric.value, "aria-label": metric.label + ' ' + metric.value + ' percent' })
+                              React.createElement("progress", { max: 100, value: metric.value, "aria-label": __alloT('stem.dissection.a11y_metric_percent', '{label} {value} percent').replace('{label}', metric.label).replace('{value}', metric.value) })
                             );
                           })
                         ),
@@ -29330,7 +29330,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         id: "diss-observation-field", className: "diss-advanced-card diss-field-quality",
                         "data-tone": currentObservationField.tone,
                         role: "group",
-                        "aria-label": "Observation field quality " + currentObservationField.quality + " percent"
+                        "aria-label": __alloT('stem.dissection.a11y_obs_quality_aria', 'Observation field quality {pct} percent').replace('{pct}', currentObservationField.quality)
                       },
                         React.createElement("div", { className: "diss-field-quality__header" },
                           React.createElement("div", null,
@@ -29367,7 +29367,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         id: "diss-optical-inspection", className: "diss-advanced-card diss-optics",
                         "data-tone": currentOpticalInspection.tone,
                         role: "group",
-                        "aria-label": "Optical inspection quality " + currentOpticalInspection.quality + " percent"
+                        "aria-label": __alloT('stem.dissection.a11y_optical_quality_aria', 'Optical inspection quality {pct} percent').replace('{pct}', currentOpticalInspection.quality)
                       },
                         React.createElement("div", { className: "diss-optics__header" },
                         React.createElement("strong", null, 'Optical inspection \u00B7 ' + currentOpticalInspection.label),
@@ -29388,7 +29388,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         ),
                         React.createElement("p", { id: "diss-optics-suggestion" }, currentOpticalInspection.suggestion),
                         React.createElement("div", { className: "diss-optics__meter" },
-                          React.createElement("progress", { max: 100, value: currentOpticalInspection.quality, "aria-label": "Optical focus quality " + currentOpticalInspection.quality + " percent" })
+                          React.createElement("progress", { max: 100, value: currentOpticalInspection.quality, "aria-label": __alloT('stem.dissection.a11y_optical_focus_quality_aria', 'Optical focus quality {pct} percent').replace('{pct}', currentOpticalInspection.quality) })
                         ),
                         opticalPlaneMapActive && React.createElement("div", { className: "diss-optics__plane-key", role: "group", "aria-label": "Optical plane visual key: " + opticalPlaneCounts.resolved + " resolved, " + opticalPlaneCounts.soft + " soft, and " + opticalPlaneCounts.unresolved + " unresolved structures" },
                           React.createElement("strong", null, 'Focus plane'),
@@ -29685,7 +29685,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         var available = systemOverlayAvailable(overlay.key);
                         var directional = ['traceCirculation', 'traceDigestion', 'traceRespiration', 'traceExcretory'].indexOf(overlay.key) >= 0;
                         return React.createElement("button", {
-                          type: "button", key: overlay.key, "aria-label": "Toggle " + overlay.label + " system overlay", "aria-pressed": overlay.active,
+                          type: "button", key: overlay.key, "aria-label": __alloT('stem.dissection.a11y_toggle_overlay_aria', 'Toggle {label} system overlay').replace('{label}', function () { return overlay.label; }), "aria-pressed": overlay.active,
                           disabled: !available && !overlay.active, "aria-describedby": 'diss-overlay-help',
                           onClick: function () {
                             if (!available && !overlay.active) return;
@@ -29817,10 +29817,10 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       : 'Pause this card to check the specimen or your existing notes. Resume flashcards keeps your draft and place in the round; it does not copy recall text into your evidence.'),
                     React.createElement("div", { className: 'diss-recall__actions' },
                       React.createElement("button", { type: 'button', 'data-flashcard-handoff': 'find', disabled: flashcardHandoffBlocked,
-                        'aria-label': 'Find on specimen: ' + flashcardCurrent.name, 'aria-describedby': 'diss-flashcard-handoff-help',
+                        'aria-label': __alloT('stem.dissection.a11y_find_on_specimen', 'Find on specimen: {name}').replace('{name}', flashcardCurrent.name), 'aria-describedby': 'diss-flashcard-handoff-help',
                         onClick: function () { pauseFlashcardsForSpecimen(false); } }, 'Find on specimen'),
                       structureEvidenceData(flashcardCurrent).inspected && React.createElement("button", { type: 'button', 'data-flashcard-handoff': 'record', disabled: flashcardHandoffBlocked,
-                        'aria-label': 'Review my evidence for ' + flashcardCurrent.name, 'aria-describedby': 'diss-flashcard-handoff-help',
+                        'aria-label': __alloT('stem.dissection.a11y_review_my_evidence', 'Review my evidence for {name}').replace('{name}', flashcardCurrent.name), 'aria-describedby': 'diss-flashcard-handoff-help',
                         onClick: function () { pauseFlashcardsForSpecimen(true); } }, 'Review my evidence')
                     )
                   )
@@ -29997,7 +29997,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       React.createElement("h4", { id: "diss-selection-title", tabIndex: -1, className: "text-base font-black text-slate-800" }, sel.name),
                       React.createElement("span", {
                         className: "diss-selection-position", role: "status", "aria-live": "polite", "aria-atomic": "true",
-                        "aria-label": sel.name + ', structure ' + (selectedOrganIndex + 1) + ' of ' + organs.length
+                        "aria-label": __alloT('stem.dissection.a11y_structure_n_of_total', '{name}, structure {n} of {total}').replace('{name}', sel.name).replace('{n}', selectedOrganIndex + 1).replace('{total}', organs.length)
                       }, (selectedOrganIndex + 1) + ' of ' + organs.length)
                     ),
 
@@ -30237,7 +30237,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                               React.createElement("input", {
                                 type: "radio", id: 'diss-confidence-' + sel.id + '-' + choice.level, name: 'diss-confidence-' + evidenceKey, value: choice.level,
                                 checked: confidenceValue === choice.level, "data-confidence-level": choice.level,
-                                "aria-label": 'Confidence ' + choice.level + ' of 3: ' + choice.label,
+                                "aria-label": __alloT('stem.dissection.a11y_confidence_level_aria', 'Confidence {level} of 3: {label}').replace('{level}', choice.level).replace('{label}', function () { return choice.label; }),
                                 onChange: function () { var confidence = Object.assign({}, d.organConfidence || {}); confidence[evidenceKey] = choice.level; upd('organConfidence', confidence); }
                               }),
                               React.createElement("span", null, choice.level + ' \u00B7 ' + choice.label)
@@ -30305,7 +30305,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       inspectionTarget && React.createElement('div', { className: 'diss-record-handoff__next', 'data-next-inspection': inspectionTarget.id },
                         React.createElement('strong', null, 'Next inspection: ' + inspectionTarget.name),
                         React.createElement('p', { id: 'diss-record-inspection-cue' }, 'Preview the target in the directory, then activate its result when visible to inspect it.'),
-                        React.createElement('button', { type: 'button', 'data-record-inspection-action': true, 'aria-label': 'Find ' + inspectionTarget.name + ' in structure directory', 'aria-controls': 'diss-structure-directory', 'aria-describedby': 'diss-record-inspection-cue', onClick: function () { previewStructureInDirectory(inspectionTarget); } }, 'Find in directory: ' + inspectionTarget.name)
+                        React.createElement('button', { type: 'button', 'data-record-inspection-action': true, 'aria-label': __alloT('stem.dissection.a11y_find_in_directory_aria', 'Find {name} in structure directory').replace('{name}', function () { return inspectionTarget.name; }), 'aria-controls': 'diss-structure-directory', 'aria-describedby': 'diss-record-inspection-cue', onClick: function () { previewStructureInDirectory(inspectionTarget); } }, 'Find in directory: ' + inspectionTarget.name)
                       ),
                       !d.flashcardMode && !d.compareMode && !d.eyeStudyMode && observationReviewEntries.length > 0 && React.createElement('button', { type: 'button', className: 'diss-record-handoff__secondary', onClick: openObservationReview }, 'Review all observations'),
                       specimen === 'sheepEye' && d._eyeStudyReturnPart === sel.id && React.createElement('button', { type: 'button', className: 'diss-record-handoff__secondary', onClick: function () { updMany({ eyeStudyMode: true, flashcardMode: false, compareMode: false, guidedMode: false, selectedOrgan: null }); focusDissectionTarget('diss-eye-study-title'); } }, 'Return to 3D study: ' + sel.name)
@@ -30348,7 +30348,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                       },
 
-                      "aria-label": "Copy " + sel.name + " information to clipboard",
+                      "aria-label": __alloT('stem.dissection.a11y_copy_info_aria', 'Copy {name} information to clipboard').replace('{name}', function () { return sel.name; }),
 
                       className: "transition-colors motion-reduce:transition-none px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-[0.97]"
 
@@ -30746,7 +30746,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                   React.createElement("div", { className: "w-full h-2 bg-blue-100 rounded-full overflow-hidden" },
 
-                    React.createElement("div", { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progressPct, "aria-label": "Observation: structures viewed " + exploredCount + " of " + totalOrgansInSpecimen, className: "h-full rounded-full transition-all motion-reduce:transition-none duration-500 " + (progressPct >= 100 ? 'bg-green-700' : 'bg-blue-500'), style: { width: progressPct + '%' } })
+                    React.createElement("div", { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progressPct, "aria-label": __alloT('stem.dissection.a11y_obs_viewed_aria', 'Observation: structures viewed {done} of {total}').replace('{done}', exploredCount).replace('{total}', totalOrgansInSpecimen), className: "h-full rounded-full transition-all motion-reduce:transition-none duration-500 " + (progressPct >= 100 ? 'bg-green-700' : 'bg-blue-500'), style: { width: progressPct + '%' } })
 
                   ),
 
@@ -30806,7 +30806,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
 
                       },
 
-                      "aria-label": masteryComplete ? "Copy verified completion summary to clipboard" : "Copy practice log to clipboard",
+                      "aria-label": masteryComplete ? __alloT('stem.dissection.a11y_copy_completion_summary', 'Copy verified completion summary to clipboard') : __alloT('stem.dissection.a11y_copy_practice_log', 'Copy practice log to clipboard'),
 
                       className: "mt-1 px-2 py-1 rounded-lg text-xs font-bold bg-gradient-to-r from-green-700 to-emerald-700 text-white"
 
@@ -30978,15 +30978,15 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                       ),
                       React.createElement("div", { className: "text-xs" },
                         React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("label", { htmlFor: "diss-inquiry-depth" }, 'Dissection depth'), React.createElement("output", { htmlFor: "diss-inquiry-depth", className: "font-mono font-bold", style: { color: sm.color } }, iq.layerDepth + '/5')),
-                        React.createElement("input", { id: "diss-inquiry-depth", type: 'range', min: 1, max: 5, step: 1, value: iq.layerDepth, "aria-valuetext": 'level ' + iq.layerDepth + ' of 5', "aria-describedby": "diss-inquiry-disclaimer", onChange: function(e) { setKey('layerDepth', parseInt(e.target.value, 10)); }, className: "w-full min-h-11" })
+                        React.createElement("input", { id: "diss-inquiry-depth", type: 'range', min: 1, max: 5, step: 1, value: iq.layerDepth, "aria-valuetext": __alloT('stem.dissection.a11y_level_of_vt', 'level {val} of {max}').replace('{val}', iq.layerDepth).replace('{max}', 5), "aria-describedby": "diss-inquiry-disclaimer", onChange: function(e) { setKey('layerDepth', parseInt(e.target.value, 10)); }, className: "w-full min-h-11" })
                       ),
                       React.createElement("div", { className: "text-xs" },
                         React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("label", { htmlFor: "diss-inquiry-care" }, 'Care level'), React.createElement("output", { htmlFor: "diss-inquiry-care", className: "font-mono font-bold", style: { color: sm.color } }, iq.careLevel + '/10')),
-                        React.createElement("input", { id: "diss-inquiry-care", type: 'range', min: 1, max: 10, step: 1, value: iq.careLevel, "aria-valuetext": 'level ' + iq.careLevel + ' of 10', "aria-describedby": "diss-inquiry-disclaimer", onChange: function(e) { setKey('careLevel', parseInt(e.target.value, 10)); }, className: "w-full min-h-11" })
+                        React.createElement("input", { id: "diss-inquiry-care", type: 'range', min: 1, max: 10, step: 1, value: iq.careLevel, "aria-valuetext": __alloT('stem.dissection.a11y_level_of_vt', 'level {val} of {max}').replace('{val}', iq.careLevel).replace('{max}', 10), "aria-describedby": "diss-inquiry-disclaimer", onChange: function(e) { setKey('careLevel', parseInt(e.target.value, 10)); }, className: "w-full min-h-11" })
                       ),
                       React.createElement("div", { className: "text-xs" },
                         React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("label", { htmlFor: "diss-inquiry-time" }, 'Time pressure'), React.createElement("output", { htmlFor: "diss-inquiry-time", className: "font-mono font-bold", style: { color: sm.color } }, iq.timePress + '/10')),
-                        React.createElement("input", { id: "diss-inquiry-time", type: 'range', min: 1, max: 10, step: 1, value: iq.timePress, "aria-valuetext": 'level ' + iq.timePress + ' of 10', "aria-describedby": "diss-inquiry-disclaimer", onChange: function(e) { setKey('timePress', parseInt(e.target.value, 10)); }, className: "w-full min-h-11" })
+                        React.createElement("input", { id: "diss-inquiry-time", type: 'range', min: 1, max: 10, step: 1, value: iq.timePress, "aria-valuetext": __alloT('stem.dissection.a11y_level_of_vt', 'level {val} of {max}').replace('{val}', iq.timePress).replace('{max}', 10), "aria-describedby": "diss-inquiry-disclaimer", onChange: function(e) { setKey('timePress', parseInt(e.target.value, 10)); }, className: "w-full min-h-11" })
                       )
                     ),
                     React.createElement("div", { className: "flex gap-2 mb-2" },

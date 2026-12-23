@@ -3431,6 +3431,7 @@ Title: ${JSON.stringify(sourceTitle)}`);
     "dictionaryEvidence",
     "etymology",
     "etymologyByLang",
+    "exampleByLang",
     "roots",
     "relatedWords",
     "translationSource"

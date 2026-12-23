@@ -353,7 +353,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       '@media (prefers-reduced-motion: reduce) { .ln-path-flow, .ln-halo-drift, .ln-scale-poise, .ln-milestone-pulse, .ln-glint-sweep { animation: none !important; transform: none !important; } .ln-glint-sweep { opacity: 0 !important; } .ln-milestone-pulse { opacity: 0.25 !important; } }',
       '.theme-contrast .ln-deco-glow, .theme-contrast .ln-glint-sweep, [data-lawnav-contrast="true"] .ln-deco-glow, [data-lawnav-contrast="true"] .ln-glint-sweep { display: none !important; }',
       '.theme-contrast .ln-path-flow, .theme-contrast .ln-halo-drift, .theme-contrast .ln-scale-poise, .theme-contrast .ln-milestone-pulse, [data-lawnav-contrast="true"] .ln-path-flow, [data-lawnav-contrast="true"] .ln-halo-drift, [data-lawnav-contrast="true"] .ln-scale-poise, [data-lawnav-contrast="true"] .ln-milestone-pulse { animation: none !important; transform: none !important; }',
-      '@media (forced-colors: active) { .ln-deco-glow, .ln-glint-sweep { display: none !important; } .ln-path-flow, .ln-halo-drift, .ln-scale-poise, .ln-milestone-pulse { animation: none !important; transform: none !important; } }'
+      '@media (forced-colors: active) { .ln-deco-glow, .ln-glint-sweep { display: none !important; } .ln-path-flow, .ln-halo-drift, .ln-scale-poise, .ln-milestone-pulse { animation: none !important; transform: none !important; } }',
+      '[data-stem-tool-shell="lawNavigator"], [data-stem-tool-shell="lawNavigator"] :is(main, section, article, div, label, form, fieldset, nav) { box-sizing: border-box; min-width: 0; max-width: 100%; }',
+      '[data-stem-tool-shell="lawNavigator"] :is(select, input, textarea) { box-sizing: border-box; max-width: 100%; min-width: 0; }',
+      '@media (max-width: 480px) { [data-stem-tool-shell="lawNavigator"] :is(h1, h2, h3, button, a, [role="tab"], span) { max-width: 100%; overflow-wrap: anywhere; } [data-stem-tool-shell="lawNavigator"] button { white-space: normal; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();

@@ -4184,11 +4184,16 @@
           var a = doc.createElement('a');
           a.href = u;
           a.download = 'read-along-tally-' + day + '.csv';
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          win.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 5000);
-          if (statusNode) statusNode.textContent = 'Downloaded live tally CSV.';
+          var okDl = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okDl = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, okDl ? 5000 : 0);
+          }
+          if (okDl && statusNode) statusNode.textContent = 'Downloaded live tally CSV.';
         }
       });
       missedBar.appendChild(doc.createTextNode(' '));

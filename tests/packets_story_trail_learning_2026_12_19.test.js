@@ -1020,6 +1020,448 @@ describe('Story Trail reading and listening activities', () => {
       expect(ctx.q('.st-listen-retell')).toBeTruthy();
     }
   });
+
+  it('M199: reads Listening Library questions, choices, and feedback word-by-word offline and honors Auto-read questions', () => {
+    // 1. Standalone export bundles ONLY the assigned listening activity's question recordings and omits them when unassigned
+    const unassigned = exportData({ subject:'phonics', words:'ship, chip' });
+    expect(unassigned.voices.listeningQuestions).toBeUndefined();
+
+    const assignedRead = exportData({ subject:'phonics', words:'ship, chip', listening:'read1' });
+    expect(assignedRead.voices.listeningQuestions['Where was the frog before the splash?']).toBe(bank.listeningQuestions['Where was the frog before the splash?']);
+    expect(assignedRead.voices.listeningQuestions['What does the scout collect on her legs?']).toBeUndefined();
+    expect(Object.keys(assignedRead.voices.listeningQuestionsAt).sort()).toEqual(Object.keys(assignedRead.voices.listeningQuestions).sort());
+
+    // 2. Live Listening Library (Read together): manual Hear question, dynamic Hear feedback, Slower rate, and Auto-read on passage end & Next question
+    const ctx = lesson({ words:'ship' }), use = practice(ctx);
+    const { win, q, played } = ctx;
+    ctx.act('listen-library');
+    pick(ctx, 'read1');
+    expect(played).toHaveLength(0); // Never talks over opening the story
+    expect(q('[data-st-practice="listen-auto"]').getAttribute('aria-pressed')).toBe('false');
+    expect(q('[data-st-practice="hear-feedback"]')).toBeNull();
+
+    // Hear question manually with word-by-word highlight
+    use('hear-question');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Where was the frog before the splash?']);
+    expect(q('.st-listen-question .st-line-spoken').textContent).toBe('Where');
+
+    // Wrong answer stops active speech and exposes Hear feedback
+    q('[data-st-listen-line="0"]').click();
+    expect(played.at(-1).paused).toBe(true);
+    expect(q('[data-st-practice="hear-feedback"]')).toBeTruthy();
+    use('hear-feedback');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Look for a place to sit near the shore.']);
+    expect(q('.st-book-evidence .st-line-spoken').textContent).toBe('Look');
+
+    // Turn on Auto-read questions + Slower -> ending the passage auto-reads Q1 at 0.8x, and Next question auto-reads Q2!
+    use('listen-auto');
+    expect(q('[data-st-practice="listen-auto"]').getAttribute('aria-pressed')).toBe('true');
+    use('listen-slow');
+    use('listen-read1');
+    const storyClip = played.at(-1);
+    expect(storyClip.uri).toBe(bank.listening.read1);
+    storyClip.dispatchEvent(new win.Event('ended'));
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Where was the frog before the splash?']);
+    expect(played.at(-1).playbackRate).toBe(0.8);
+
+    // Answer Q1 -> Next question automatically reads Q2
+    q('[data-st-listen-line="2"]').click();
+    use('listen-next');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Which sentence describes what the splash did to the surface of the pond?']);
+
+    // 3. Sentences mode: Hear question and choices keeps choice labels inside <span> and highlights cleanly
+    pick(ctx, 'sentence1');
+    expect(q('[data-st-practice="hear-question"]').textContent).toBe('Hear question and choices');
+    use('hear-question');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Choose a reason frogs live near ponds.']);
+    expect(q('.st-listen-question .st-line-spoken').textContent).toBe('Choose');
+    expect(q('[data-st-practice="listen-choice"] > span')).toBeTruthy();
+
+    // 4. Math stories mode: Hear question reads step-1 prompt cleanly
+    pick(ctx, 'math1');
+    use('hear-question');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Which calculation finds the missing amount?']);
+    expect(q('.st-listen-question .st-line-spoken').textContent).toBe('Which');
+    use('close');
+  });
+
+  it('M203: reads Math Stories feedback, strategy hints, and retell prompts offline with word-and-number highlighting and scoped standalone bundling', () => {
+    // 1. All 12 Math Stories prompts, feedback, retries, strategies, and retells exist with exact word+number cue counts
+    const allMathLines = [];
+    for (let i = 1; i <= 12; i++) {
+      const lines = trail.listeningQuestionScripts('math' + i);
+      expect(lines.length).toBeGreaterThanOrEqual(8);
+      for (const line of lines) {
+        allMathLines.push(line);
+        expect(bank.listeningQuestions[line]).toBeTruthy();
+        expect(bank.listeningQuestionsAt[line]).toHaveLength(line.split(/\s+/).length);
+      }
+    }
+    expect(new Set(allMathLines).size).toBeGreaterThanOrEqual(70);
+
+    // 2. Standalone export bundles ONLY math11's listeningQuestions (and omits other stories)
+    const math11Export = exportData({ subject:'math', words:'6 + 8', listening:'math11' });
+    expect(math11Export.voices.listeningQuestions['Start at 78 and count to 80, then 100, then 125.']).toBe(bank.listeningQuestions['Start at 78 and count to 80, then 100, then 125.']);
+    expect(math11Export.voices.listeningQuestions['Explain what 47 tulips means in this story.']).toBe(bank.listeningQuestions['Explain what 47 tulips means in this story.']);
+    expect(math11Export.voices.listeningQuestions['Where was the frog before the splash?']).toBeUndefined();
+    expect(math11Export.voices.listeningQuestions['Explain what 155 pencils means in this story.']).toBeUndefined();
+    expect(Object.keys(math11Export.voices.listeningQuestionsAt).sort()).toEqual(Object.keys(math11Export.voices.listeningQuestions).sort());
+
+    // 3. Live Math11 interactive audio flow: Step-1 feedback -> Step-2 strategy & retry -> Solved retell prompt
+    const ctx = lesson({ words:'ship' }), use = practice(ctx);
+    const { q, all, played } = ctx;
+    ctx.act('listen-library');
+    pick(ctx, 'math11');
+    expect(q('[data-st-practice="hear-feedback"]')).toBeNull();
+
+    // Wrong Step-1 choice -> Hear feedback reads retry hint
+    const eqBtns = all('[data-st-practice="listen-choice"]');
+    eqBtns.find(b => b.textContent.includes('×')).click();
+    expect(q('[data-st-practice="hear-feedback"]')).toBeTruthy();
+    use('hear-feedback');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Are there equal groups?']);
+
+    // Right Step-1 choice -> Step-2 appears with Show a strategy inside horizontal .st-question-controls row
+    eqBtns.find(b => b.textContent.includes('−')).click();
+    const hintBtn = q('[data-st-practice="listen-tip"]');
+    expect(hintBtn.closest('.st-question-controls')).toBeTruthy();
+    expect(q('[data-st-practice="hear-strategy"]')).toBeNull();
+
+    // Show a strategy -> Hear strategy appears beside Show a strategy and tokenizes multi-digit numbers (78, 80, 100, 125)
+    hintBtn.click();
+    const hearStrat = q('[data-st-practice="hear-strategy"]');
+    expect(hearStrat).toBeTruthy();
+    expect(hearStrat.parentNode).toBe(hintBtn.parentNode);
+    use('hear-strategy');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Start at 78 and count to 80, then 100, then 125.']);
+    const stratTokens = all('.st-listen-work .st-book-evidence .st-line-word').map(n => n.textContent);
+    expect(stratTokens).toEqual(expect.arrayContaining(['Start', '78', '80', '100', '125']));
+
+    // Non-numeric submission -> Hear strategy reads "Enter a whole number."
+    const input = q('.st-listen-solve input');
+    input.value = 'abc'; q('.st-listen-solve button').click();
+    use('hear-strategy');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Enter a whole number.']);
+
+    // Wrong number submission -> Hear strategy queues strategy + "Check the number again."
+    input.value = '40'; q('.st-listen-solve button').click();
+    use('hear-strategy');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Start at 78 and count to 80, then 100, then 125.']);
+
+    // Solve Step-2 -> Hear strategy hides, Your turn pairs Hear prompt and Finish horizontally, tokenizing "47"
+    input.value = '47'; q('.st-listen-solve button').click();
+    expect(hearStrat.parentNode.hidden).toBe(true);
+    const hearRetell = q('[data-st-practice="hear-retell"]');
+    const doneBtn = q('[data-st-practice="listen-done"]');
+    expect(hearRetell).toBeTruthy();
+    expect(hearRetell.parentNode).toBe(doneBtn.parentNode);
+    use('hear-retell');
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Point to the missing part on the bars.']);
+    const retellTokens = all('.st-listen-retell .st-line-word').map(n => n.textContent);
+    expect(retellTokens).toEqual(expect.arrayContaining(['Point', '47', 'tulips']));
+    use('close');
+  });
+
+  it('M210: reads Storybook Act-it-out prediction prompts, quiz questions, choices, feedback, and transfer prompts offline with word highlighting', () => {
+    // 1. All moment scripts exist in bank.moments + bank.momentsAt with exact word cue counts
+    const scripts = trail.narrationScripts().moments;
+    expect(scripts.length).toBeGreaterThanOrEqual(44);
+    for (const line of scripts) {
+      expect(bank.moments[line]).toBeTruthy();
+      expect(bank.momentsAt[line]).toHaveLength(line.split(/\s+/).length);
+    }
+
+    // 2. Standalone student HTML always bundles Storybook Act-it-out + Retell voices.moments even when no Listening Library or Sound Story is assigned
+    const exported = exportData({ subject:'phonics', words:'ship, chip' });
+    expect(exported.voices.listeningQuestions).toBeUndefined();
+    expect(exported.voices.moments['The path is dark.']).toBe(bank.moments['The path is dark.']);
+    expect(exported.voices.moments['How did the lights help?']).toBe(bank.moments['How did the lights help?']);
+    expect(exported.voices.moments['Tell the story in your own words.']).toBe(bank.moments['Tell the story in your own words.']);
+    expect(exported.voices.moments['Which ending would you choose now?']).toBeUndefined();
+    expect(Object.keys(exported.voices.momentsAt).sort()).toEqual(Object.keys(exported.voices.moments).sort());
+
+    // 3. Live Storybook Page-2 Act-it-out interactive audio flow (The twilight picnic)
+    const ctx = lesson({ words:'ship', story:'oren' }), use = practice(ctx);
+    const { q, all, played } = ctx;
+    ctx.act('bookshelf');
+    q('[data-st-book="oren"]').click();
+    use('forward'); // Page 1 -> Page 2
+    use('act-it-out');
+
+    // Before state: Hear prompt reads prediction prompt word-by-word
+    expect(q('[data-st-practice="hear-predict"]')).toBeTruthy();
+    use('hear-predict');
+    expect(played.at(-1).uri).toBe(bank.moments['The path is dark.']);
+    expect(q('.st-practice-instruction .st-line-spoken').textContent).toBe('The');
+
+    // Light the path -> After state hides Hear prompt, shows Hear question and choices, wraps choices in <span>
+    use('change-scene');
+    expect(q('[data-st-practice="hear-predict"]').parentNode.hidden).toBe(true);
+    expect(q('[data-st-practice="hear-question"]').textContent).toBe('Hear question and choices');
+    expect(q('[data-st-practice="explain"] > span')).toBeTruthy();
+    expect(q('[data-st-practice="hear-feedback"]')).toBeNull();
+    use('hear-question');
+    expect(played.at(-1).uri).toBe(bank.moments['How did the lights help?']);
+    expect(q('.st-moment-quiz strong .st-line-spoken').textContent).toBe('How');
+
+    // Wrong choice exposes Hear feedback; toggling See before -> Light the path clears it when unsolved
+    const opts = all('[data-st-practice="explain"]');
+    opts[1].click();
+    expect(q('[data-st-practice="hear-feedback"]')).toBeTruthy();
+    use('hear-feedback');
+    expect(played.at(-1).uri).toBe(bank.moments['The friends already knew about the picnic.']);
+    use('change-scene'); // See before
+    use('change-scene'); // Light the path
+    expect(q('[data-st-practice="hear-feedback"]')).toBeNull();
+
+    // Right choice exposes Hear feedback covering both plan.why and plan.tryIt and flips Hear question caption
+    opts[0].click();
+    expect(q('[data-st-practice="hear-question"]').textContent).toBe('Hear question');
+    expect(q('[data-st-practice="hear-feedback"]')).toBeTruthy();
+    use('hear-feedback');
+    expect(played.at(-1).uri).toBe(bank.moments['The lights marked the path from town to the picnic.']);
+    expect(q('.st-book-evidence .st-line-spoken').textContent).toBe('The');
+    use('close');
+  });
+
+  it('M218–M221: voices Storybook Retell feedback and Sound Stories sequence/clue/compare reflections offline with scoped standalone bundling and clears solved hint outlines', () => {
+    // 1. All 98 moment scripts exist with exact word timing counts
+    const scripts = trail.narrationScripts().moments;
+    expect(scripts).toHaveLength(98);
+    for (const line of scripts) {
+      expect(bank.moments[line]).toBeTruthy();
+      expect(bank.momentsAt[line]).toHaveLength(line.split(/\s+/).length);
+    }
+
+    // 2. Standalone student HTML scopes Sound Story moment clips strictly to the assigned Sound Story
+    const trainExport = exportData({ subject:'phonics', words:'ship, chip', soundBook:'train' });
+    expect(trainExport.voices.moments['Which ending would you choose now?']).toBe(bank.moments['Which ending would you choose now?']);
+    expect(trainExport.voices.moments['Find the picture where you hear “train”.']).toBe(bank.moments['Find the picture where you hear “train”.']);
+    expect(trainExport.voices.moments['Find the picture where you hear “seal”.']).toBeUndefined();
+    expect(Object.keys(trainExport.voices.momentsAt).sort()).toEqual(Object.keys(trainExport.voices.moments).sort());
+
+    // 3. Original Storybooks Retell exposes Hear feedback for initial prompt, wrong-order retry, and completion
+    const ctx = lesson({ words:'ship', story:'tessa' }), use = practice(ctx);
+    const { q, all, played } = ctx;
+    ctx.act('bookshelf');
+    q('[data-st-book="tessa"]').click();
+    use('forward'); use('forward'); use('forward'); // Retell screen
+    expect(q('[data-st-practice="hear-retell-feedback"]')).toBeTruthy();
+    use('hear-retell-feedback');
+    expect(played.at(-1).uri).toBe(bank.moments['Think about the problem at the start.']);
+    q('[data-st-event="2"]').click(); // Wrong order retry
+    use('hear-retell-feedback');
+    expect(played.at(-1).uri).toBe(bank.moments['That comes later.']);
+    q('[data-st-event="0"]').click(); q('[data-st-event="1"]').click(); q('[data-st-event="2"]').click();
+    use('hear-retell-feedback');
+    expect(played.at(-1).uri).toBe(bank.moments['Tell the story in your own words.']);
+    use('close');
+
+    // 4. Sound Stories Worked Example arrow class + Sequence Hear feedback + Find Clue clears .st-point-here on solve + Compare Endings Hear prompt
+    ctx.act('sound-stories');
+    q('[data-st-sound-book="train"]').click();
+    use('lesson-model');
+    expect(q('.st-model-arrow')).toBeTruthy();
+    use('model-done');
+    use('story-time');
+    for (let i = 0; i < 12 && !q('[data-st-practice="choose-ending"]'); i++) {
+      const next = q('[data-st-practice="line-next"]');
+      if (next) next.click(); else break;
+    }
+    q('[data-st-practice="choose-ending"]').click();
+    for (let i = 0; i < 10 && !q('[data-st-practice="sequence-story"]'); i++) {
+      const next = q('[data-st-practice="line-next"]');
+      if (next) next.click(); else break;
+    }
+    use('sequence-story');
+    expect(q('[data-st-practice="hear-sequence-feedback"]').hidden).toBe(true);
+    q('[data-st-part="2"]').click(); // Wrong picture reveals Hear feedback
+    expect(q('[data-st-practice="hear-sequence-feedback"]').hidden).toBe(false);
+    use('hear-sequence-feedback');
+    expect(played.at(-1).uri).toBe(bank.moments['That happens later.']);
+    use('model-sequence');
+    use('find-clue');
+    // Force misses >= 2 to trigger .st-point-here hint ring, then click correct clue and verify ring is removed
+    const clues = all('[data-st-practice="choose-clue"]');
+    const wrongClues = clues.filter(b => b.getAttribute('data-st-clue') !== '1');
+    wrongClues.forEach(b => b.click());
+    const rightClue = q('[data-st-clue="1"]');
+    expect(rightClue.classList.contains('st-point-here')).toBe(true);
+    rightClue.click();
+    expect(rightClue.getAttribute('data-st-correct')).toBe('1');
+    expect(rightClue.classList.contains('st-point-here')).toBe(false);
+    use('compare-endings');
+    expect(q('[data-st-practice="hear-choose-now"]')).toBeTruthy();
+    use('hear-choose-now');
+    expect(played.at(-1).uri).toBe(bank.moments['Which ending would you choose now?']);
+    use('close');
+  });
+
+  it('M222–M225: unifies Listening Library Your turn Hear prompt across Read together and Sentences and wires Echo Reading ArrowRight/ArrowLeft/H shortcuts', () => {
+    const ctx = lesson({ words:'ship' }), use = practice(ctx);
+    const { win, q, all, played } = ctx;
+    ctx.act('listen-library');
+
+    // 1. Echo Reading keyboard shortcuts: ArrowRight advances, ArrowLeft returns, H replays, cleaned up on Whole passage
+    pick(ctx, 'read1');
+    use('listen-echo');
+    expect(q('.st-echo-page').getAttribute('data-st-echo-line')).toBe('0');
+    expect(q('[data-st-practice="echo-next"]').getAttribute('aria-keyshortcuts')).toBe('ArrowRight');
+    expect(q('[data-st-practice="echo-play"]').getAttribute('aria-keyshortcuts')).toBe('H');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(q('.st-echo-page').getAttribute('data-st-echo-line')).toBe('1');
+    expect(q('[data-st-practice="echo-back"]').getAttribute('aria-keyshortcuts')).toBe('ArrowLeft');
+    const playsBeforeH = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThanOrEqual(playsBeforeH);
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(q('.st-echo-page').getAttribute('data-st-echo-line')).toBe('0');
+    use('echo-passage');
+    expect(q('.st-echo-page')).toBeNull();
+
+    // 2. Read together (read1) Your turn exposes Hear prompt beside Finish using pre-generated listeningQuestions
+    q('[data-st-listen-line="2"]').click(); use('listen-next');
+    q('[data-st-listen-line="4"]').click(); use('listen-next');
+    q('[data-st-listen-line="5"]').click(); use('listen-next');
+    const readRetellBtn = q('.st-listen-retell [data-st-practice="hear-retell"]');
+    const readDoneBtn = q('.st-listen-retell [data-st-practice="listen-done"]');
+    expect(readRetellBtn).toBeTruthy();
+    expect(readRetellBtn.parentNode).toBe(readDoneBtn.parentNode);
+    readRetellBtn.click();
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Read it again.']);
+
+    // 3. Sentences (sentence1) Your turn exposes Hear prompt beside Finish using pre-generated listeningQuestions
+    pick(ctx, 'sentence1');
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes('water')).click();
+    const sentRetellBtn = q('.st-listen-retell [data-st-practice="hear-retell"]');
+    const sentDoneBtn = q('.st-listen-retell [data-st-practice="listen-done"]');
+    expect(sentRetellBtn).toBeTruthy();
+    expect(sentRetellBtn.parentNode).toBe(sentDoneBtn.parentNode);
+    sentRetellBtn.click();
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Use “because” to connect two new ideas of your own.']);
+    use('close');
+  });
+
+  it('M226–M229: enables spoken Hear task inside Word pairs sound swaps in live cottage and guards it when Sound Story prompts are omitted offline', () => {
+    const ctx = lesson({ words:'hop, ship' }), use = practice(ctx);
+    const { win, q, played } = ctx;
+    const shelf = q('.st-sound-shelf');
+    shelf.open = true;
+    shelf.dispatchEvent(new win.Event('toggle'));
+    const search = q('.st-sound-search');
+    search.value = 'hop'; search.dispatchEvent(new win.Event('input', { bubbles: true }));
+    q('[data-st-study="hop"]').click();
+    q('[data-st-practice="word-pairs"]').click();
+    use('practice-partner');
+    const hearTask = q('[data-st-practice="hear-task"]');
+    expect(hearTask).toBeTruthy();
+    hearTask.click();
+    expect(played.at(-1).uri).toBe(bank.questions['Which sound changes?']);
+    use('close');
+  });
+
+  it('M242–M245: removes duplicate retell audio in Read together, flips Sentences Hear question caption on solve, inherits HUD 0.8x pace in readers, and persists Auto-read questions', () => {
+    const ctx = lesson({ words:'ship, chip' }), use = practice(ctx);
+    const { win, q, all, played } = ctx;
+
+    // 1. Turning on HUD 0.8x pace sets Slower active in Listening Library and One-line Story Reader
+    q('[data-st-udl="slowAudio"]').click();
+    ctx.act('listen-library');
+    pick(ctx, 'read1');
+    expect(q('[data-st-practice="listen-slow"]').getAttribute('aria-pressed')).toBe('true');
+
+    // 2. Toggling Auto-read questions persists in UDL_STORE_KEY across dialog close/reopen
+    expect(q('[data-st-practice="listen-auto"]').getAttribute('aria-pressed')).toBe('false');
+    use('listen-auto');
+    expect(q('[data-st-practice="listen-auto"]').getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(win.localStorage.getItem(trail.UDL_STORE_KEY)).autoAsk).toBe(true);
+    use('close');
+
+    // Reopen Listening Library -> Auto-read questions stays ON!
+    ctx.act('listen-library');
+    pick(ctx, 'read1');
+    expect(q('[data-st-practice="listen-auto"]').getAttribute('aria-pressed')).toBe('true');
+
+    // 3. Finishing all 3 Read together clues hides duplicate Hear question above Your turn and auto-reads retell prompt
+    q('[data-st-listen-line="2"]').click(); use('listen-next');
+    q('[data-st-listen-line="4"]').click(); use('listen-next');
+    q('[data-st-listen-line="5"]').click(); use('listen-next');
+    expect(q('[data-st-practice="hear-question"]').parentNode.hidden).toBe(true);
+    expect(q('.st-listen-retell [data-st-practice="hear-retell"]')).toBeTruthy();
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Read it again.']);
+
+    // 4. Sentences mode flips Hear question and choices -> Hear question after solving
+    pick(ctx, 'sentence1');
+    expect(q('[data-st-practice="hear-question"]').textContent).toBe('Hear question and choices');
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes('water')).click();
+    expect(q('[data-st-practice="hear-question"]').textContent).toBe('Hear question');
+    use('close');
+
+    // 5. Sound Stories Story time inherits HUD 0.8x pace into narration-slow
+    ctx.act('sound-stories');
+    q('[data-st-sound-book="train"]').click();
+    use('story-time');
+    expect(q('[data-st-practice="narration-slow"]').getAttribute('aria-pressed')).toBe('true');
+    use('close');
+  });
+
+  it('M246–M249: wires two-step Escape in Sound Bank search, Escape close on Trail map and Make it yours, and H audio shortcuts in Listening Library and One-Line Reader', () => {
+    const ctx = lesson({ words:'ship, chip' }), use = practice(ctx);
+    const { win, q, played } = ctx;
+    const doc = win.document;
+
+    // 1. Two-step Escape inside Sound Bank search clears query first, then closes drawer and focuses summary
+    const shelf = q('.st-sound-shelf');
+    shelf.open = true;
+    shelf.dispatchEvent(new win.Event('toggle'));
+    const search = q('.st-sound-search');
+    search.value = 'butterfly';
+    search.dispatchEvent(new win.Event('input', { bubbles: true }));
+    search.focus();
+    search.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(shelf.open).toBe(true);
+    expect(search.value).toBe('');
+    search.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(shelf.open).toBe(false);
+    expect(doc.activeElement).toBe(shelf.querySelector('summary'));
+
+    // 2. Escape closes Trail map and Make it yours drawers and returns focus to each summary
+    for (const sel of ['.st-travel-fold', '.st-custom-drawer']) {
+      const drawer = q(sel);
+      drawer.open = true;
+      drawer.dispatchEvent(new win.Event('toggle'));
+      drawer.querySelector('summary').focus();
+      drawer.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(drawer.open).toBe(false);
+      expect(doc.activeElement).toBe(drawer.querySelector('summary'));
+    }
+
+    // 3. Listening Library H shortcut reads question (and retell prompt on Your turn), ignoring input fields
+    ctx.act('listen-library');
+    pick(ctx, 'read1');
+    expect(q('[data-st-practice="hear-question"]').getAttribute('aria-keyshortcuts')).toBe('H');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Where was the frog before the splash?']);
+    // Solve all 3 clues -> H triggers Your turn Hear prompt cleanly
+    q('[data-st-listen-line="2"]').click(); use('listen-next');
+    q('[data-st-listen-line="4"]').click(); use('listen-next');
+    q('[data-st-listen-line="5"]').click(); use('listen-next');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'H', bubbles: true, cancelable: true }));
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Read it again.']);
+    use('close');
+
+    // 4. One-Line Story Reader H shortcut toggles narration playback without enabling ArrowRight in Book view
+    ctx.act('sound-stories');
+    q('[data-st-sound-book="train"]').click();
+    use('story-time');
+    const narrBtn = q('[data-st-practice="narrate"]');
+    expect(narrBtn.getAttribute('aria-keyshortcuts')).toBe('H');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+    expect(narrBtn.textContent).toBe('Continue');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+    expect(narrBtn.textContent).toBe('Pause');
+    use('close');
+  });
 });
 
 describe('Story Trail word families', () => {

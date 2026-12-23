@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "قاعدهٔ حمایت همسالان: اگر کسی در یک صحنه در خطر باشد (آسیب می‌بیند، به خودش آسیب می‌رساند یا تهدید می‌شود)، هر مسیر باید به گفتن موضوع به یک بزرگسال قابل اعتماد برسد و هیچ پایانی نباید آن را پنهان نگه دارد. برنامه نمی‌تواند این را به جای شما بررسی کند، پس لطفاً پیش از ذخیره خود تان آن را بررسی کنید.",
         "check_adult": "اگر کسی در این صحنه در خطر باشد، هر مسیر به گفتن موضوع به یک بزرگسال قابل اعتماد می‌رسد."
-      }
+      },
+      "a11y_offline_oars_coach": "مربی همتای OARS آفلاین",
+      "a11y_placeholder_oars_draft": "مثال: «به نظر می‌رسد این هفته واقعاً دشوار بوده است. سخت‌ترین بخش برای شما چه بوده است؟»",
+      "a11y_rapport_bench": "میز کار پویایی ایجاد صمیمیت و پاسخ شنیداری OARS",
+      "a11y_choose_rapport_scenario": "یک سناریوی ایجاد صمیمیت را انتخاب کنید",
+      "a11y_forecast_rapport": "پیش‌بینی کنید کدام پاسخ بیشترین صمیمیت را ایجاد می‌کند",
+      "a11y_warmth_pacing_level": "سطح گرمی گوش‌دادن و سرعت کلام",
+      "a11y_handoff_bench": "میز تصمیم‌گیری: راز امن در برابر ارجاع به بزرگ‌سال مورد اعتماد",
+      "a11y_choose_boundary_scenario": "یک سناریوی مرزبندی را انتخاب کنید",
+      "a11y_chat_response": "پاسخ شما با استفاده از مهارت‌های OARS",
+      "a11y_placeholder_chat_oars": "شما چه می‌گویید؟ از مهارت‌های OARS خود استفاده کنید...",
+      "a11y_voice_input": "ورودی صوتی",
+      "a11y_send_oars_response": "ارسال پاسخ OARS",
+      "aria_forecast_boundary": "پیش‌بینی تصمیم مرزبندی",
+      "aria_warm_bridge_step": "سطح مرحلهٔ ارجاع حمایتی (پل گرم)",
+      "aria_choose_response": "پاسخ خود را انتخاب کنید",
+      "aria_response_choice": "پاسخ {letter}: {text}",
+      "aria_exercise_progress": "تمرین {n} از {total}. {score} از {attempts} درست.",
+      "aria_choose_open_question": "پرسش باز را انتخاب کنید",
+      "aria_choose_reflection": "بازتاب را انتخاب کنید",
+      "aria_oars_feedback": "بازخورد گفتگوی OARS"
     },
     "teacherScenes": {
       "station_hint": "برای دادن صحنه‌های خود تان بدون هوش مصنوعی به شاگردان، یک ایستگاه SEL که این ابزار را دارد آغاز کنید و بعد آن را اینجا باز کنید.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "اگر همین حالا در بحران هستی:",
         "crisis_body": "به {call} زنگ بزن یا پیام کوتاه بفرست (24/7). پیام کوتاه: {text}. به یک بزرگسال قابل اعتماد بگو.",
         "created": "ساخته‌شده در {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "خلاصه حمایتی را با صدای بلند بخوانید و کاپی کنید"
     },
     "hub": {
       "framework": {
@@ -32720,7 +32741,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "استکشاف",
+      "operation": "عملیه",
+      "difficulty": "سختی",
+      "volume": "حجم",
+      "surface_area": "مساحت سطح",
+      "enter_volume": "أدخل حجم...",
+      "back_to_tools": "بازگشت به ابزارها"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32765,7 +32793,6 @@
       "rocks_minerals": "سنگ‌ها و منرال‌ها",
       "interactive_rock_cycle_mineral_properties": "چرخهٔ سنگ تعاملی، خواص کانی‌ها و زمین‌شناسی",
       "water_cycle": "چرخهٔ آب",
-      "rock_cycle": "چرخهٔ سنگ",
       "decomposer": "مفکِّک",
       "break_materials_into_elements": "فکِّک مواد به دربارهاصر",
       "human_anatomy": "آناتومی بدن انسان",

@@ -5591,7 +5591,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             }, _activeNudgeDetail.message || _MUS_NUDGE_MSG),
             // ── Header ──
             React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1.5", style: { minWidth: 0 } },
-              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); stopSequencer(); stopMetronome(); stopArpeggiator(); stopRhythm(); stopAllNotes(); }, className: "mus-back-btn p-1.5 hover:bg-slate-100 rounded-lg transition-colors", 'aria-label': __alloT('stem.music.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); stopSequencer(); stopMetronome(); stopArpeggiator(); stopRhythm(); stopAllNotes(); }, className: "mus-back-btn p-1.5 hover:bg-slate-100 rounded-lg transition-colors", 'aria-label': __alloT('stem.music.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" }))) : null),
               React.createElement("h3", { className: "text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r " + (isDark ? "from-purple-400 to-pink-400" : "from-purple-700 to-pink-700") }, __alloT('stem.music.music_synthesizer', "\uD83C\uDFB9 Music Synthesizer")),
               React.createElement("span", { className: "px-2 py-0.5 bg-purple-100 text-purple-700 text-[0.6875rem] font-bold rounded-full" },
                 synthEngine === 'supersaw' ? '\u26A1 SUPERSAW' : synthEngine === 'fm' ? '\uD83C\uDF1F FM' : synthEngine === 'sub' ? '\uD83C\uDF0A SUB' : synthEngine === 'pad' ? '\u2601\uFE0F PAD' : synthEngine === 'plucked' ? '\uD83C\uDFB8 PLUCKED' : '\u223F ' + (["sine","square","sawtooth","triangle"].indexOf(d.waveType) !== -1 ? d.waveType : 'sine').toUpperCase()
@@ -8579,7 +8579,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-1" },
                   INTERVALS.map(function (intv) {
                     var qColors = { perfect: 'bg-green-50 border-green-200 text-green-700', consonant: 'bg-blue-50 border-blue-200 text-blue-700', dissonant: 'bg-red-50 border-red-200 text-red-700' };
-                    return React.createElement("button", { type: 'button', "aria-label": intv.name + " interval",
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.a11y_interval_button', '{name} interval').replace('{name}', intv.name),
                       key: intv.name,
                       onClick: function () {
                         var base = noteFreq(selectedRoot, d.octave || 4);
@@ -9481,7 +9481,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     return h('div', { key: s.key },
                       h('label', { htmlFor: 'th-' + s.key, className: 'block text-[0.6875rem] font-bold text-slate-700' },
                         s.label + ': ', h('span', { className: 'font-mono text-purple-700' }, s.val)),
-                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': (s.val + ' percent'), min: 0, max: 100, step: 1, value: s.val,
+                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': __alloT('stem.music.a11y_percent_vt', '{val} percent').replace('{val}', s.val), min: 0, max: 100, step: 1, value: s.val,
                         onChange: function(e) { var p = {}; p[s.key] = parseInt(e.target.value, 10); setIQ(p); },
                         className: 'w-full', 'aria-label': s.label }));
                   })

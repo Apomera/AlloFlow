@@ -1,0 +1,547 @@
+'use strict';
+
+/**
+ * AlloFlow — 1-Click DOJ Title II Good-Faith Evidence Binder Generator (Wave 56).
+ *
+ * Produces a self-contained, printable, zero-JS, zero-innerHTML, WCAG 2.2 AA
+ * `TITLE_II_EVIDENCE_BINDER.html` plus a structured JSON manifest documenting:
+ *   - Regulatory framing (DOJ 28 CFR Part 35, 89 FR 31320 + 91 FR 20902, April 26, 2027)
+ *   - Package inventory & triage summary (vital documents prioritized, holds disclosed)
+ *   - Cryptographic package integrity (`SHA256SUMS.txt` entry count & SHA-256 digest)
+ *   - Live `validate_showcase_package.cjs` preflight verdict
+ *   - Human / AT reviewer sign-off receipts & hash-chained audit log verification
+ *   - Day-2 monitoring cadence & ongoing staff workflow
+ *
+ * Zero external npm dependencies, zero Chromium, zero network calls.
+ *
+ * Honesty contract: Advisory evidence binder only. Automated checks never certify
+ * legal WCAG 2.2 AA, Section 508, PDF/UA, Title VI, or ADA Title II conformance.
+ * Only authorized human/AT review and legal counsel can evaluate conformance.
+ */
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let ValidateShowcasePackage = null;
+try {
+  ValidateShowcasePackage = require(path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs'));
+} catch (_) {
+  ValidateShowcasePackage = null;
+}
+
+let Day2Queue = null;
+try {
+  Day2Queue = require(path.join(__dirname, 'day2_intake_queue.cjs'));
+} catch (_) {
+  Day2Queue = null;
+}
+
+const BINDER_SCHEMA = 'alloflow.title_ii_evidence_binder.v1';
+const ADVISORY_DISCLAIMER = 'Advisory good-faith evidence binder generated offline by AlloFlow. Automated checks never certify legal WCAG 2.2 AA, Section 508, EN 301 549, PDF/UA, Title VI, or ADA Title II conformance. Qualified human assistive-technology testing and legal review remain mandatory.';
+
+function escHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
+
+function sha256Buffer(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function sanitizeEmail(raw) {
+  const s = String(raw || '').trim();
+  return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s) ? s : '';
+}
+
+function writeFileAtomic(targetPath, content) {
+  const dir = path.dirname(targetPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const stamp = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const tmpPath = `${targetPath}.${stamp}.tmp`;
+  fs.writeFileSync(tmpPath, content, 'utf8');
+  fs.renameSync(tmpPath, targetPath);
+}
+
+function readJsonSafe(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'), safeReviver);
+  } catch (_) {
+    return null;
+  }
+}
+
+function inspectSha256Sums(packageDir) {
+  const sumsPath = path.join(packageDir, 'SHA256SUMS.txt');
+  if (!fs.existsSync(sumsPath)) {
+    return { present: false, entryCount: 0, fileDigestSha256: null, bytes: 0, note: 'No root SHA256SUMS.txt found.' };
+  }
+  const buf = fs.readFileSync(sumsPath);
+  const text = buf.toString('utf8');
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const validLines = lines.filter((l) => /^[a-fA-F0-9]{64}\s+\*?(.+)$/.test(l));
+  return {
+    present: true,
+    entryCount: validLines.length,
+    totalNonEmptyLines: lines.length,
+    fileDigestSha256: sha256Buffer(buf),
+    bytes: buf.length,
+    note: `${validLines.length} cryptographic SHA-256 entry line(s) recorded.`,
+  };
+}
+
+function inspectPackageInventory(packageDir) {
+  const mfPath = path.join(packageDir, 'showcase_manifest.json');
+  const sumPath = path.join(packageDir, 'showcase_summary.json');
+  const mf = readJsonSafe(mfPath);
+  if (mf && typeof mf === 'object') {
+    const docs = Array.isArray(mf.docs) ? mf.docs : [];
+    const tierCounts = {};
+    const gateCounts = {};
+    let totalPassed = 0;
+    let totalFailed = 0;
+    const heldDocs = [];
+    for (const d of docs) {
+      if (!d || typeof d !== 'object') continue;
+      const tier = String(d.triageTier || d.tier || 'UNCLASSIFIED');
+      const gate = String(d.qualityGate || 'UNSPECIFIED');
+      tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+      gateCounts[gate] = (gateCounts[gate] || 0) + 1;
+      if (Number.isFinite(Number(d.afterPassed))) totalPassed += Number(d.afterPassed);
+      if (Number.isFinite(Number(d.afterFailed))) totalFailed += Number(d.afterFailed);
+      if (gate === 'REQUIRES_RE_EXTRACTION' || gate === 'OCR_DRAFT_NEEDS_PROOFREAD') {
+        heldDocs.push({
+          id: String(d.id || ''),
+          title: String(d.title || d.id || ''),
+          triageTier: tier,
+          qualityGate: gate,
+          reasons: Array.isArray(d.gateReasons) ? d.gateReasons.map((r) => String(r)) : [],
+        });
+      }
+    }
+    const totals = (mf.totals && typeof mf.totals === 'object') ? mf.totals : {};
+    return {
+      sourceFile: 'showcase_manifest.json',
+      orgName: String(mf.orgName || mf.organization || ''),
+      totalDocs: docs.length || Number(totals.totalDocs || 0),
+      tierCounts,
+      gateCounts: (mf.qualityGates && typeof mf.qualityGates === 'object') ? mf.qualityGates : gateCounts,
+      afterPassed: Number.isFinite(Number(totals.afterPassed)) ? Number(totals.afterPassed) : totalPassed,
+      afterFailed: Number.isFinite(Number(totals.afterFailed)) ? Number(totals.afterFailed) : totalFailed,
+      activeEpubBrfCount: Number.isFinite(Number(totals.activeEpubBrfCount)) ? Number(totals.activeEpubBrfCount) : null,
+      nativeHtmlDropInCount: Number.isFinite(Number(totals.nativeHtmlDropInCount)) ? Number(totals.nativeHtmlDropInCount) : null,
+      heldDocs: heldDocs.slice(0, 50),
+      heldCountTotal: heldDocs.length,
+    };
+  }
+
+  const sum = readJsonSafe(sumPath);
+  if (sum && typeof sum === 'object') {
+    const results = Array.isArray(sum.results) ? sum.results : [];
+    return {
+      sourceFile: 'showcase_summary.json',
+      orgName: String(sum.orgName || ''),
+      totalDocs: Number.isFinite(Number(sum.totalDocs)) ? Number(sum.totalDocs) : results.length,
+      tierCounts: {},
+      gateCounts: {},
+      afterPassed: Number.isFinite(Number(sum.totalPassed)) ? Number(sum.totalPassed) : 0,
+      afterFailed: Number.isFinite(Number(sum.totalFailed)) ? Number(sum.totalFailed) : 0,
+      activeEpubBrfCount: null,
+      nativeHtmlDropInCount: null,
+      heldDocs: [],
+      heldCountTotal: 0,
+    };
+  }
+
+  return {
+    sourceFile: null,
+    orgName: '',
+    totalDocs: 0,
+    tierCounts: {},
+    gateCounts: {},
+    afterPassed: 0,
+    afterFailed: 0,
+    activeEpubBrfCount: null,
+    nativeHtmlDropInCount: null,
+    heldDocs: [],
+    heldCountTotal: 0,
+  };
+}
+
+function inspectQueueEvidence(queueDir) {
+  const absQueue = path.resolve(queueDir);
+  if (!fs.existsSync(absQueue) || !fs.statSync(absQueue).isDirectory()) {
+    return { present: false, queueDirName: path.basename(absQueue), totalItems: 0, gateCounts: {}, approvedItems: [], auditChain: { valid: false, count: 0, tailSha256: null, note: 'Queue directory not found.' } };
+  }
+  const state = readJsonSafe(path.join(absQueue, 'queue_state.json'));
+  const items = state && Array.isArray(state.items) ? state.items : [];
+  const gateCounts = {};
+  const approvedItems = [];
+  for (const it of items) {
+    if (!it || typeof it !== 'object') continue;
+    const gate = String(it.qualityGate || 'UNSPECIFIED');
+    gateCounts[gate] = (gateCounts[gate] || 0) + 1;
+    const so = (it.signOff && typeof it.signOff === 'object') ? it.signOff : {};
+    const rub = (it.rubric && typeof it.rubric === 'object') ? it.rubric : {};
+    const rubDone = ['readingOrder', 'tableHeaders', 'imageAlt', 'acroformKeyboard', 'numbersDatesUrls']
+      .filter((k) => rub[k] === true).length;
+    if (gate === 'APPROVED_FOR_PUBLISH' || so.drafter || so.reviewer || so.legal_approver) {
+      const last = so.legal_approver || so.reviewer || so.drafter || null;
+      approvedItems.push({
+        id: String(it.id || ''),
+        title: String(it.title || it.id || ''),
+        qualityGate: gate,
+        triageTier: String(it.triageTier || ''),
+        sourceSha256: it.sha256 ? String(it.sha256) : null,
+        rubricCompleted: `${rubDone}/5`,
+        lastActor: last && last.actor ? String(last.actor) : null,
+        lastRole: last && (last.reviewerRole || last.role) ? String(last.reviewerRole || last.role) : null,
+        lastAt: last && last.at ? String(last.at) : null,
+      });
+    }
+  }
+
+  let auditChain = { valid: false, count: 0, tailSha256: null, note: 'No audit_log.jsonl found.' };
+  const logPath = path.join(absQueue, 'audit_log.jsonl');
+  if (fs.existsSync(logPath)) {
+    const rawLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter((l) => l.trim());
+    let tailSha256 = null;
+    if (rawLines.length > 0) {
+      try {
+        const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
+        tailSha256 = last && last.entrySha256 ? String(last.entrySha256) : null;
+      } catch (_) {}
+    }
+    if (Day2Queue && typeof Day2Queue.verifyAuditLogChain === 'function') {
+      try {
+        const v = Day2Queue.verifyAuditLogChain(absQueue);
+        auditChain = {
+          valid: Boolean(v && v.valid),
+          count: Number((v && v.count) || rawLines.length),
+          tailSha256,
+          note: v && v.valid ? 'Hash-chained audit log verified intact.' : `Audit chain check reported failure: ${(v && v.error) || 'invalid chain'}`,
+        };
+      } catch (err) {
+        auditChain = { valid: false, count: rawLines.length, tailSha256, note: `Audit chain verification error: ${err.message}` };
+      }
+    } else {
+      auditChain = { valid: false, count: rawLines.length, tailSha256, note: 'Queue verifier unavailable; raw line count recorded.' };
+    }
+  }
+
+  return {
+    present: Boolean(state || fs.existsSync(logPath)),
+    queueDirName: path.basename(absQueue),
+    totalItems: items.length,
+    gateCounts,
+    approvedItems: approvedItems.slice(0, 100),
+    approvedCountTotal: approvedItems.length,
+    auditChain,
+  };
+}
+
+function renderKeyValueRows(mapObj, emptyLabel) {
+  const keys = Object.keys(mapObj || {}).sort();
+  if (!keys.length) return `<tr><td colspan="2">${escHtml(emptyLabel)}</td></tr>`;
+  return keys.map((k) => `<tr><th scope="row">${escHtml(k)}</th><td>${escHtml(Number(mapObj[k]).toLocaleString('en-US'))}</td></tr>`).join('\n');
+}
+
+function renderBinderHtml(manifest) {
+  const org = manifest.organization.name || 'Organization';
+  const email = manifest.organization.contactEmail;
+  const pkg = manifest.package;
+  const val = pkg && pkg.validation ? pkg.validation : null;
+  const sums = pkg && pkg.sha256Sums ? pkg.sha256Sums : null;
+  const inv = pkg && pkg.inventory ? pkg.inventory : null;
+  const q = manifest.humanReview;
+
+  const valChecksRows = val && val.checks
+    ? Object.keys(val.checks).map((k) => {
+      const c = val.checks[k] || {};
+      const ok = c.pass === true;
+      return `<tr><th scope="row">${escHtml(k)}</th><td><span class="badge ${ok ? 'badge-ok' : 'badge-warn'}">${ok ? 'PASS' : 'CHECK'}</span></td><td>${escHtml(ok ? 'No issues detected' : 'See validation details below')}</td></tr>`;
+    }).join('\n')
+    : '<tr><td colspan="3">No showcase package directory was supplied for preflight validation.</td></tr>';
+
+  const heldRows = inv && inv.heldDocs && inv.heldDocs.length
+    ? inv.heldDocs.map((d) => `<tr><th scope="row">${escHtml(d.title)}</th><td>${escHtml(d.triageTier)}</td><td><span class="badge badge-warn">${escHtml(d.qualityGate)}</span></td><td>${escHtml(d.reasons.join('; ') || 'Manual review / source verification required')}</td></tr>`).join('\n')
+    : '<tr><td colspan="4">No OCR-draft or re-extraction holds listed in package manifest.</td></tr>';
+
+  const receiptRows = q && q.approvedItems && q.approvedItems.length
+    ? q.approvedItems.map((it) => `<tr><th scope="row">${escHtml(it.title)}</th><td><span class="badge ${it.qualityGate === 'APPROVED_FOR_PUBLISH' ? 'badge-ok' : 'badge-info'}">${escHtml(it.qualityGate)}</span></td><td>${escHtml(it.rubricCompleted)}</td><td>${escHtml(it.lastActor || 'Pending')} (${escHtml(it.lastRole || 'unspecified')})</td><td><code>${escHtml((it.sourceSha256 || '').slice(0, 12) || 'n/a')}</code></td></tr>`).join('\n')
+    : '<tr><td colspan="5">No human sign-off records present yet in the supplied queue directory.</td></tr>';
+
+  const blockersBlock = val && val.blockers && val.blockers.length
+    ? `<h3>Blockers (${val.blockers.length})</h3><ul>${val.blockers.map((b) => `<li>${escHtml(b)}</li>`).join('')}</ul>`
+    : '';
+  const warningsBlock = val && val.warnings && val.warnings.length
+    ? `<h3>Advisories / Warnings (${val.warnings.length})</h3><ul>${val.warnings.map((w) => `<li>${escHtml(w)}</li>`).join('')}</ul>`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>DOJ Title II Good-Faith Evidence Binder — ${escHtml(org)}</title>
+<style>
+  :root{--navy:#0b2545;--teal:#0d6e6e;--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;--surface:#ffffff;--focus:#0b57d0;--ok-bg:#dcfce7;--ok-fg:#14532d;--warn-bg:#fef3c7;--warn-fg:#78350f;--info-bg:#e0f2fe;--info-fg:#0c4a6e;}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--navy);color:#fff;padding:0.6rem 1rem;font-weight:700;text-decoration:none;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid #ffd166;outline-offset:2px}
+  a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  header{background:linear-gradient(135deg,var(--navy) 0%,#0d4a6b 100%);color:#fff;padding:1.75rem 1.25rem;border-bottom:4px solid #f4c44e}
+  .wrap{max-width:980px;margin:0 auto}
+  .kicker{margin:0 0 0.35rem;font-size:0.8rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#fde68a}
+  header h1{margin:0 0 0.35rem;font-size:clamp(1.45rem,3vw,2rem);line-height:1.2}
+  header p{margin:0;color:#e2e8f0}
+  main{max-width:980px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
+  .notice{background:#fffbeb;border:1px solid #d97706;border-left:5px solid #b45309;border-radius:8px;padding:0.9rem 1rem;margin-bottom:1.1rem;color:#451a03}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1rem;break-inside:avoid}
+  .card h2{margin:0 0 0.65rem;font-size:1.2rem;color:var(--navy);border-bottom:1px solid #e2e8f0;padding-bottom:0.35rem}
+  .card h3{margin:0.85rem 0 0.35rem;font-size:1rem;color:var(--navy)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:0.75rem;margin:0.5rem 0 0.25rem}
+  .kpi{background:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:0.75rem 0.9rem}
+  .kpi .val{display:block;font-size:1.35rem;font-weight:800;color:var(--navy);line-height:1.2}
+  .kpi .lbl{display:block;font-size:0.82rem;color:var(--muted);margin-top:0.15rem}
+  table{width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:0.4rem}
+  caption{text-align:start;font-weight:700;color:var(--muted);margin-bottom:0.35rem;font-size:0.86rem}
+  th,td{border:1px solid var(--border);padding:0.45rem 0.6rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  thead th{background:#f1f5f9;color:var(--navy)}
+  .badge{display:inline-block;padding:0.1rem 0.5rem;border-radius:999px;font-size:0.78rem;font-weight:700}
+  .badge-ok{background:var(--ok-bg);color:var(--ok-fg)}
+  .badge-warn{background:var(--warn-bg);color:var(--warn-fg)}
+  .badge-info{background:var(--info-bg);color:var(--info-fg)}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:0.82em;background:#e2e8f0;color:#0f172a;padding:0.08rem 0.3rem;border-radius:3px;word-break:break-all}
+  ul{margin:0.35rem 0 0;padding-left:1.2rem}
+  li{margin-bottom:0.25rem}
+  footer{border-top:1px solid var(--border);background:#fff;padding:1rem 1.25rem;font-size:0.85rem;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+  @media (forced-colors:active){.card,.kpi,.badge{border:1px solid CanvasText}}
+  @media print{
+    body{background:#fff;color:#000}
+    .skip-nav{display:none!important}
+    header{background:#fff;color:#000;border-bottom:2px solid #000;padding:0.75rem 0}
+    header p,.kicker{color:#000}
+    main{padding:0.75rem 0}
+    .card{border:1px solid #000;break-inside:avoid}
+    footer{border-top:1px solid #000}
+  }
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to binder contents</a></nav>
+<header>
+  <div class="wrap">
+    <p class="kicker">AlloFlow &middot; ADA Title II Good-Faith Evidence Record</p>
+    <h1>DOJ Title II Good-Faith Evidence Binder</h1>
+    <p><strong>${escHtml(org)}</strong> &middot; Generated: ${escHtml(manifest.generatedAt)} &middot; Schema: ${escHtml(manifest.schema)}</p>
+  </div>
+</header>
+<main id="main-content">
+  <div class="notice" role="note">
+    <strong>Honest Scope Disclosure (Not a Compliance Certification):</strong> ${escHtml(ADVISORY_DISCLAIMER)}
+  </div>
+
+  <section class="card" aria-labelledby="sec-reg">
+    <h2 id="sec-reg">1. Regulatory Framing &amp; Compliance Timeline</h2>
+    <ul>
+      <li><strong>DOJ ADA Title II Final Rule:</strong> 28 CFR Part 35, <strong>89 FR 31320</strong> (technical standard: WCAG 2.1 Level AA; superseded/tested with WCAG 2.2 AA automated &amp; manual checks where applicable).</li>
+      <li><strong>Extended Enforcement Timeline (Public Entities &ge; 50,000 Population):</strong> <strong>91 FR 20902</strong> &mdash; compliance date <strong>April 26, 2027</strong>.</li>
+      <li><strong>Conventional Electronic Documents Exception (28 CFR &sect; 35.201):</strong> Archive exemptions depend on strict legal conditions and cease if a historical document is actively reused for current programs, services, or activities. Counsel confirmation is required.</li>
+      <li><strong>Good-Faith Posture:</strong> This binder documents systematic prioritization, automated pre-screening, cryptographic integrity, transparent holds, and human review workflows.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="sec-inv">
+    <h2 id="sec-inv">2. Package Inventory &amp; Triage Summary</h2>
+    ${inv ? `
+    <div class="kpi-grid">
+      <div class="kpi"><span class="val">${escHtml(inv.totalDocs.toLocaleString('en-US'))}</span><span class="lbl">Documented Items (${escHtml(inv.sourceFile || 'none')})</span></div>
+      <div class="kpi"><span class="val">${escHtml(inv.afterPassed.toLocaleString('en-US'))}</span><span class="lbl">Automated Checks Passed</span></div>
+      <div class="kpi"><span class="val">${escHtml(inv.afterFailed.toLocaleString('en-US'))}</span><span class="lbl">Automated Checks Failed</span></div>
+      <div class="kpi"><span class="val">${escHtml(inv.heldCountTotal.toLocaleString('en-US'))}</span><span class="lbl">Disclosed OCR / Re-Extraction Holds</span></div>
+    </div>
+    ${(inv.activeEpubBrfCount !== null || inv.nativeHtmlDropInCount !== null) ? `<p style="margin:0.65rem 0 0;font-size:0.9rem">${inv.activeEpubBrfCount !== null ? `<strong>Active EPUB 3 / UEB Braille (.brf):</strong> ${escHtml(inv.activeEpubBrfCount.toLocaleString('en-US'))} &nbsp;&middot;&nbsp; ` : ''}${inv.nativeHtmlDropInCount !== null ? `<strong>Native HTML CMS Drop-Ins:</strong> ${escHtml(inv.nativeHtmlDropInCount.toLocaleString('en-US'))}` : ''}</p>` : ''}
+    <h3>Triage Tiers (Vital Documents Prioritized)</h3>
+    <table>
+      <caption>Document counts by triage tier</caption>
+      <thead><tr><th scope="col">Triage Tier</th><th scope="col">Count</th></tr></thead>
+      <tbody>${renderKeyValueRows(inv.tierCounts, 'No triage tier breakdown recorded.')}</tbody>
+    </table>
+    <h3>Quality Gates</h3>
+    <table>
+      <caption>Document counts by quality gate</caption>
+      <thead><tr><th scope="col">Quality Gate</th><th scope="col">Count</th></tr></thead>
+      <tbody>${renderKeyValueRows(inv.gateCounts, 'No quality gate breakdown recorded.')}</tbody>
+    </table>
+    <h3>Transparent Holds &amp; Human Proofreading Queue</h3>
+    <table>
+      <caption>Documents held for OCR proofreading or manual re-extraction</caption>
+      <thead><tr><th scope="col">Document</th><th scope="col">Tier</th><th scope="col">Gate</th><th scope="col">Reason / Required Action</th></tr></thead>
+      <tbody>${heldRows}</tbody>
+    </table>
+    ` : '<p>No showcase package directory was supplied when generating this binder.</p>'}
+  </section>
+
+  <section class="card" aria-labelledby="sec-integrity">
+    <h2 id="sec-integrity">3. Cryptographic Package Integrity (SHA-256)</h2>
+    ${sums ? `
+    <p>${sums.present ? '<span class="badge badge-ok">PRESENT</span>' : '<span class="badge badge-warn">ABSENT</span>'} ${escHtml(sums.note)}</p>
+    ${sums.present ? `<p><strong>SHA-256 of <code>SHA256SUMS.txt</code>:</strong> <code>${escHtml(sums.fileDigestSha256)}</code> (${escHtml(sums.bytes.toLocaleString('en-US'))} bytes)</p>` : ''}
+    ` : '<p>No package directory supplied for SHA-256 manifest inspection.</p>'}
+  </section>
+
+  <section class="card" aria-labelledby="sec-val">
+    <h2 id="sec-val">4. Live Pre-Deploy Package Validation Verdict</h2>
+    ${val ? `
+    <p><span class="badge ${val.ok ? 'badge-ok' : 'badge-warn'}">${val.ok ? 'PASS' : 'FAIL'}</span> <strong>${escHtml(val.dirName)}</strong> &mdash; ${escHtml(val.summary.totalFiles.toLocaleString('en-US'))} file(s), ${escHtml(val.summary.totalMiB)} MiB, ${escHtml(val.summary.linksChecked.toLocaleString('en-US'))} root hub link(s) checked, <strong>${escHtml(val.summary.blockerCount)}</strong> blocker(s), <strong>${escHtml(val.summary.warningCount)}</strong> warning(s).</p>
+    <table>
+      <caption>Automated pre-deploy validation checks</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Summary</th></tr></thead>
+      <tbody>${valChecksRows}</tbody>
+    </table>
+    ${blockersBlock}
+    ${warningsBlock}
+    ` : '<p>Live showcase validation was not executed (no showcase package directory supplied).</p>'}
+  </section>
+
+  <section class="card" aria-labelledby="sec-human">
+    <h2 id="sec-human">5. Human / AT Reviewer Sign-Off Receipts &amp; Audit Chain</h2>
+    ${q && q.present ? `
+    <p><span class="badge ${q.auditChain.valid ? 'badge-ok' : 'badge-warn'}">${q.auditChain.valid ? 'CHAIN VERIFIED' : 'CHAIN UNVERIFIED'}</span> ${escHtml(q.auditChain.note)} Entries: <strong>${escHtml(q.auditChain.count)}</strong>${q.auditChain.tailSha256 ? ` &middot; Tail SHA-256: <code>${escHtml(q.auditChain.tailSha256.slice(0, 16))}&hellip;</code>` : ''}</p>
+    <p>Total queued items: <strong>${escHtml(q.totalItems)}</strong> &middot; Signed / reviewed records shown: <strong>${escHtml(q.approvedItems.length)}</strong> of ${escHtml(q.approvedCountTotal)}.</p>
+    <table>
+      <caption>Recorded human sign-off receipts (source SHA-256 prefix)</caption>
+      <thead><tr><th scope="col">Document</th><th scope="col">Gate</th><th scope="col">Rubric</th><th scope="col">Last Signer (Role)</th><th scope="col">SHA-256</th></tr></thead>
+      <tbody>${receiptRows}</tbody>
+    </table>
+    ` : '<p>No Day-2 human review queue directory was supplied; record AT, bilingual, and legal sign-offs via AlloFlow Studio before publication.</p>'}
+  </section>
+
+  <section class="card" aria-labelledby="sec-day2">
+    <h2 id="sec-day2">6. Day-2 Monitoring &amp; Continuous Governance Cadence</h2>
+    <ul>
+      <li><strong>Authoring at the Source:</strong> Train staff to publish accessible native HTML or structured Word/Google Docs instead of untagged print-to-PDF exports.</li>
+      <li><strong>Weekly Intake &amp; CMS Drift Check:</strong> Scan newly posted PDFs and CMS resource URLs (read-only delta monitor), routing vital updates into the 3-stage human review queue (<code>drafter</code> &rarr; <code>reviewer</code> &rarr; <code>legal_approver</code>).</li>
+      <li><strong>Fail-Closed Re-Approval:</strong> Any wording edit invalidates derived tagged PDFs/audio and automatically reverts legal approval until regenerated and re-checked.</li>
+      <li><strong>Accessible Alternative Request Path:</strong> Maintain a published 28 CFR &sect; 35.160 accessible-copy request page${email ? ` (contact: <a href="mailto:${escHtml(email)}">${escHtml(email)}</a>)` : ''} for prompt individual accommodation.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Generated offline by AlloFlow (<code>${escHtml(manifest.schema)}</code>). <code>complianceClaim: false</code> &mdash; automated evidence never substitutes for human assistive-technology testing or legal counsel.</p>
+  </div>
+</footer>
+</body>
+</html>
+`;
+}
+
+/**
+ * Generate a DOJ Title II Good-Faith Evidence Binder HTML + JSON manifest.
+ * @param {object} opts
+ * @param {string} [opts.packageDir] Optional showcase directory to inventory, hash-inspect, and validate
+ * @param {string} [opts.queueDir] Optional Day-2 queue directory for human sign-off receipts & audit chain
+ * @param {string} [opts.orgName] Organization display name
+ * @param {string} [opts.contactEmail] Optional accessible-format contact email
+ * @param {string} [opts.outputPath] Optional HTML output path (writes matching .json alongside it)
+ * @param {string} [opts.nowIso] Optional ISO timestamp override for deterministic tests
+ * @returns {object} { ok, html, manifest, htmlPath, manifestPath }
+ */
+function generateTitleIIEvidenceBinder(opts = {}) {
+  const generatedAt = opts.nowIso ? String(opts.nowIso) : new Date().toISOString();
+  const contactEmail = sanitizeEmail(opts.contactEmail);
+
+  let pkgSection = null;
+  let inferredOrg = '';
+  if (opts.packageDir) {
+    const absPkg = path.resolve(String(opts.packageDir));
+    if (!fs.existsSync(absPkg) || !fs.statSync(absPkg).isDirectory()) {
+      throw new Error(`Showcase package directory not found: ${opts.packageDir}`);
+    }
+    const inventory = inspectPackageInventory(absPkg);
+    inferredOrg = inventory.orgName || path.basename(absPkg);
+    const sha256Sums = inspectSha256Sums(absPkg);
+    let validation = null;
+    if (ValidateShowcasePackage && typeof ValidateShowcasePackage.validateShowcasePackage === 'function') {
+      validation = ValidateShowcasePackage.validateShowcasePackage({ dir: absPkg });
+    }
+    pkgSection = {
+      dirName: path.basename(absPkg),
+      inventory,
+      sha256Sums,
+      validation,
+    };
+  }
+
+  const queueSection = opts.queueDir
+    ? inspectQueueEvidence(String(opts.queueDir))
+    : { present: false, queueDirName: null, totalItems: 0, gateCounts: {}, approvedItems: [], approvedCountTotal: 0, auditChain: { valid: false, count: 0, tailSha256: null, note: 'No queue directory supplied.' } };
+
+  const orgName = String(opts.orgName || inferredOrg || 'Organization').trim() || 'Organization';
+
+  const manifest = {
+    schema: BINDER_SCHEMA,
+    generatedAt,
+    organization: {
+      name: orgName,
+      contactEmail: contactEmail || null,
+    },
+    regulatoryFraming: {
+      rule: 'DOJ ADA Title II Final Rule (28 CFR Part 35, 89 FR 31320)',
+      extensionRule: '91 FR 20902',
+      complianceDeadline: '2027-04-26',
+      archiveExceptionCitation: '28 CFR § 35.201',
+    },
+    package: pkgSection,
+    humanReview: queueSection,
+    advisoryOnly: true,
+    complianceClaim: false,
+    disclaimer: ADVISORY_DISCLAIMER,
+  };
+
+  const html = renderBinderHtml(manifest);
+  let htmlPath = null;
+  let manifestPath = null;
+  if (opts.outputPath) {
+    htmlPath = path.resolve(String(opts.outputPath));
+    manifestPath = htmlPath.replace(/\.html?$/i, '') + '.manifest.json';
+    writeFileAtomic(htmlPath, html);
+    writeFileAtomic(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  }
+
+  return {
+    ok: true,
+    html,
+    manifest,
+    htmlPath,
+    manifestPath,
+  };
+}
+
+module.exports = {
+  BINDER_SCHEMA,
+  ADVISORY_DISCLAIMER,
+  generateTitleIIEvidenceBinder,
+  inspectSha256Sums,
+  inspectPackageInventory,
+  inspectQueueEvidence,
+  renderBinderHtml,
+};

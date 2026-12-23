@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regra do Apoio entre Pares: se alguém numa cena não estiver em segurança (a ser magoado, a magoar-se ou a ser ameaçado), todos os caminhos devem levar a contar a um adulto de confiança, e nenhum final pode manter isso em segredo. A aplicação não pode verificar isto por si, por isso, por favor, verifique-o antes de guardar.",
         "check_adult": "Se alguém nesta cena não estiver em segurança, todos os caminhos levam a contar a um adulto de confiança."
-      }
+      },
+      "a11y_offline_oars_coach": "Treinador de Pares OARS Offline",
+      "a11y_placeholder_oars_draft": "Exemplo: \"Parece que esta semana tem sido muito difícil. O que foi mais complicado para ti?\"",
+      "a11y_rapport_bench": "Bancada de Dinâmica de Escuta e Empatia OARS",
+      "a11y_choose_rapport_scenario": "Escolhe um cenário de empatia",
+      "a11y_forecast_rapport": "Prevê qual resposta gera maior empatia",
+      "a11y_warmth_pacing_level": "Nível de calidez na escuta e ritmo",
+      "a11y_handoff_bench": "Bancada de Decisão: Segredo Seguro vs. Encaminhamento para Adulto de Confiança",
+      "a11y_choose_boundary_scenario": "Escolhe um cenário de limites",
+      "a11y_chat_response": "A tua resposta usando as competências OARS",
+      "a11y_placeholder_chat_oars": "O que dirias? Usa as tuas competências OARS...",
+      "a11y_voice_input": "Entrada de voz",
+      "a11y_send_oars_response": "Enviar resposta OARS",
+      "aria_forecast_boundary": "Prever decisão sobre limites",
+      "aria_warm_bridge_step": "Nível da etapa de encaminhamento com ponte acolhedora",
+      "aria_choose_response": "Escolhe a tua resposta",
+      "aria_response_choice": "Resposta {letter}: {text}",
+      "aria_exercise_progress": "Exercício {n} de {total}. {score} de {attempts} certos.",
+      "aria_choose_open_question": "Escolhe a pergunta aberta",
+      "aria_choose_reflection": "Escolhe a reflexão",
+      "aria_oars_feedback": "Comentários sobre a conversa OARS"
     },
     "teacherScenes": {
       "station_hint": "Para dar aos alunos as suas próprias cenas que funcionam sem IA, inicie uma Estação SEL que inclua esta ferramenta e abra-a aqui.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Se estás em crise neste momento:",
         "crisis_body": "Liga ou envia mensagem para o {call} (24/7). Envia {text}. Conta a um adulto de confiança.",
         "created": "Criado em {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Ler em voz alta e copiar o resumo de apoio"
     },
     "hub": {
       "framework": {
@@ -31728,25 +31749,32 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Explorar",
+      "operation": "Operação",
+      "difficulty": "dificuldade",
+      "volume": "Volume",
+      "surface_area": "Área de Superfície",
+      "enter_volume": "Introduzir volume...",
+      "back_to_tools": "Voltar às ferramentas"
     },
     "fluency": {
-      "mixed_blocks_note": "Nota: blocos de fluência não fazem parte do documento gerado. Execute-os pelo modo Sondas de Fluência do painel de Matemática.",
-      "panel_opened": "Sondas de Fluência está aberto no painel de Matemática. Defina a operação e pressione Iniciar.",
-      "probe_button": "Sonda de Fluência",
-      "probe_button_aria": "Abrir a sonda cronometrada de fluência no painel de Matemática"
+      "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
+      "panel_opened": "Fluency Probes is open in the Math panel. Set the operation and press Start.",
+      "probe_button": "Fluency Probe",
+      "probe_button_aria": "Open the timed fluency probe in the Math panel"
     },
     "physics": {
       "label_show_work": "Mostrar Trabalho "
     },
     "solver": {
       "manipulatives": "Ferramentas interativas e laboratórios",
-      "stepbystep": "Passo a Passo",
+      "stepbystep": "passo-by-passo",
       "conceptual": "Conceitual",
       "realworld": "Mundo Real",
-      "content_source_attached": "📎 O conteúdo atual da sua aula é anexado automaticamente. Descreva em que focar; não precisa colar.",
-      "content_source_none": "Nenhum conteúdo de aula foi carregado ainda. Adicione texto-fonte primeiro ou descreva o conteúdo aqui.",
-      "content_source_off": "O anexo de fonte está desativado nas definições do painel de Matemática, então somente o que você digitar aqui será usado."
+      "content_source_attached": "📎 Your current lesson content is attached automatically. Describe what to focus on; no need to paste it.",
+      "content_source_none": "No lesson content is loaded yet. Add source text first, or describe the content here.",
+      "content_source_off": "Source attachment is turned off in the Math panel settings, so only what you type here is used."
     },
     "assessment": {
       "volume_explorer": "Explorador de Volume",
@@ -31759,7 +31787,7 @@
       "coordinate_grid": "Grade Coordenada",
       "plot_points_draw_lines_and": "Marque pontos, desenhe linhas e explore o plano cartesiano.",
       "angle_explorer": "Explorador de Ângulos",
-      "multiplication_table": "Tabuada",
+      "multiplication_table": "multiplicação tabela",
       "advanced_math": "Matemática Avançada",
       "function_grapher": "Traçador de Funções",
       "inequality_grapher": "Traçador de Inequações",
@@ -31773,7 +31801,6 @@
       "rocks_minerals": "Rochas e Minerais",
       "interactive_rock_cycle_mineral_properties": "Ciclo das rochas interativo, propriedades minerais e geologia",
       "water_cycle": "Ciclo da Água",
-      "rock_cycle": "Ciclo Rochas",
       "decomposer": "Decompositor",
       "break_materials_into_elements": "Quebre materiais em elementos",
       "human_anatomy": "Anatomia Humana",
@@ -32036,7 +32063,7 @@
       "coral_reef_survey_lab_desc": "Faz o levantamento de um recife ao longo de uma fita de 20 m com os métodos de interceção por pontos e de transecto em faixa usados por quem monitoriza recifes; depois modela como as ondas de calor, os peixes herbívoros e o escoamento superficial o alteram ao longo de 30 anos. Mergulho 3D opcional."
     },
     "layers_slider": "Camadas",
-    "surface_area": "Área de superfície",
+    "surface_area": "Surface área",
     "geometryworld": {
       "tool_name": "Mundo da Geometria"
     },
@@ -32146,13 +32173,13 @@
       "titration_lab": "Laboratório de titulação"
     },
     "climateExplorer": {
-      "climate_explorer": "Explorador Climático"
+      "climate_explorer": "Climate Explorer"
     },
     "llm_literacy": {
       "ai_literacy_lab": "Laboratório de Letramento em IA"
     },
     "anatomy": {
-      "scale_more": "Mais formas de explorar"
+      "scale_more": "More ways to explore"
     },
     "allobotsage": {
       "space_explorer": "Explorador Espacial",
@@ -32174,85 +32201,85 @@
       "title": "Explorador AlphaFold"
     },
     "astronomy": {
-      "night_sky_astronomy": "Céu Noturno e Astronomia"
+      "night_sky_astronomy": "Night Sky & Astronomy"
     },
     "autorepair": {
-      "auto_repair_shop": "Oficina Mecânica"
+      "auto_repair_shop": "Auto Repair Shop"
     },
     "bridgelab": {
-      "bridge_engineering_lab": "Laboratório de Engenharia de Pontes"
+      "bridge_engineering_lab": "Bridge Engineering Lab"
     },
     "cephalopodlab": {
-      "cephalopod_lab": "Laboratório de Cefalópodes"
+      "cephalopod_lab": "Cephalopod Lab"
     },
     "companionplanting": {
-      "companion_planting_lab_2": "Laboratório de Cultivo Consorciado"
+      "companion_planting_lab_2": "Companion Planting Lab"
     },
     "echolocation": {
-      "echolocation_lab": "Laboratório de Ecolocalização"
+      "echolocation_lab": "Echolocation Lab"
     },
     "fireecology": {
-      "fire_ecology_indigenous_stewardship": "Ecologia do Fogo e Manejo Indígena"
+      "fire_ecology_indigenous_stewardship": "Fire Ecology & Indigenous Stewardship"
     },
     "firstresponse": {
-      "responder_mastery": "Domínio do Socorrista"
+      "responder_mastery": "Responder Mastery"
     },
     "geo": {
-      "geography_explorer": "Explorador de Geografia"
+      "geography_explorer": "Geography Explorer"
     },
     "geology": {
       "title": "Explorador geológico"
     },
     "kitchenlab": {
-      "kitchen_lab": "Laboratório de Cozinha"
+      "kitchen_lab": "Kitchen Lab"
     },
     "microbiology": {
-      "microbiology_lab": "Laboratório de Microbiologia"
+      "microbiology_lab": "Microbiology Lab"
     },
     "platetectonics": {
-      "plate_tectonics": "Tectónica de Placas"
+      "plate_tectonics": "Plate Tectonics"
     },
     "playlab": {
-      "play_catalog": "Catálogo de Jogadas"
+      "play_catalog": "Play Catalog"
     },
     "raptorhunt": {
-      "raptor_hunt_predator_physics_biology": "Caça de Aves de Rapina: Física + Biologia"
+      "raptor_hunt_predator_physics_biology": "Raptor Hunt: Predator Physics + Biology"
     },
     "renewables": {
-      "energy_mastery": "Domínio de Energia"
+      "energy_mastery": "Energy Mastery"
     },
     "roadready": {
       "permit_mastery": "Domínio da licença"
     },
     "schoolbehaviortoolkit": {
-      "school_behavior_toolkit": "Kit de Comportamento Escolar"
+      "school_behavior_toolkit": "School Behavior Toolkit"
     },
     "throwlab": {
-      "pitch_locker": "Armário de Arremessos"
+      "pitch_locker": "Pitch Locker"
     },
     "trajectorycomputing": {
-      "trajectory_computing_lab": "Laboratório de Cálculo de Trajetórias"
+      "trajectory_computing_lab": "Trajectory Computing Lab"
     },
     "lawNav": {
-      "title": "Navegador de Direito Educacional"
+      "title": "Education Law Navigator"
     },
     "machinelab": {
-      "title": "Laboratório de Máquinas"
+      "title": "Machine Lab"
     },
     "organismid": {
-      "title": "Explorador de Taxonomia"
+      "title": "Taxonomy Explorer"
     },
     "paperTrail": {
-      "title": "PaperTrail: Documentos Oficiais"
+      "title": "PaperTrail: Official Documents"
     },
     "parentingLab": {
-      "title": "Laboratório Ciência da Parentalidade"
+      "title": "Science of Parenting Lab"
     },
     "treelab": {
-      "title": "Laboratório Vida das Árvores"
+      "title": "Tree Life Lab"
     },
     "gisstudio": {
-      "title": "Estúdio SIG"
+      "title": "GIS Studio"
     },
     "volume_label": "Volume",
     "tutorial": {

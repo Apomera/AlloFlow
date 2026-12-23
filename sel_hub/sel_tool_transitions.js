@@ -168,6 +168,7 @@
     color: 'sky',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (consumes ctx.theme) — canonical SEL light-base pattern ──
       var _trCTheme = (ctx && ctx.theme) || {};
       var _trCHC = !!_trCTheme.isContrast, _trCDark = !_trCHC && !!_trCTheme.isDark;
@@ -328,7 +329,7 @@
         style: { display: 'flex', flexDirection: 'column', borderBottom: '2px solid ' + (_trCHC ? '#ffff00' : '#bae6fd'), background: _trCHC ? '#000000' : (_trCDark ? '#0c2840' : 'linear-gradient(180deg, #f0f9ff, #e0f2fe)'), flexShrink: 0 }
       },
         h('div', {
-          role: 'progressbar', 'aria-label': 'Transitions sections explored',
+          role: 'progressbar', 'aria-label': __alloT('sel.transitions.a11y_transitions_sections_explored', "Transitions sections explored"),
           'aria-valuemin': 0, 'aria-valuemax': TABS.length, 'aria-valuenow': exploredCount,
           'aria-valuetext': exploredCount + ' of ' + TABS.length + ' sections explored',
           style: { height: '3px', background: _trC('#e2e8f0'), position: 'relative', overflow: 'hidden' }
@@ -338,7 +339,7 @@
         h('div', {
           style: { display: 'flex', gap: '3px', padding: '8px 12px 6px', overflowX: 'auto', alignItems: 'center' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Transitions sections', style: { display: 'flex', gap: '4px' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.transitions.a11y_transitions_sections', "Transitions sections"), style: { display: 'flex', gap: '4px' } },
             TABS.map(function(t, idx) {
             var active = activeTab === t.id;
             var explored = !!effExplored[t.id];
@@ -385,7 +386,7 @@
               : 'Naming what\u2019s changing is the first step toward navigating it.')
           ),
           // Change type selection
-          h('div', { role: 'radiogroup', 'aria-label': 'What is changing', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px', marginBottom: '16px' } },
+          h('div', { role: 'radiogroup', 'aria-label': __alloT('sel.transitions.a11y_what_is_changing', "What is changing"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px', marginBottom: '16px' } },
             CHANGE_TYPES.map(function(ct, ctIdx) {
               var isSelected = selectedChange === ct.id;
               var isTabStop = isSelected || (!selectedChange && ctIdx === 0);
@@ -440,7 +441,7 @@
               value: myChangeNote,
               onChange: function(ev) { upd('myChangeNote', ev.target.value); },
               onBlur: function(ev) { scanTransitionsText(ev.target.value); },
-              'aria-label': 'Describe your change',
+              'aria-label': __alloT('sel.transitions.a11y_describe_your_change', "Describe your change"),
               placeholder: band === 'elementary' ? 'I feel... because...' : 'What happened, how it affects you, what\u2019s hardest about it...',
               style: { background: _trC('#fff'), color: _trC('#0f172a'), width: '100%', border: '1px solid ' + (_trCHC ? '#ffff00' : '#bae6fd'), borderRadius: '8px', padding: '10px', fontSize: '13px', fontFamily: 'inherit', resize: 'vertical', minHeight: '80px', boxSizing: 'border-box' }
             }),
@@ -511,7 +512,7 @@
                 if (awardXP) awardXP(10, 'Identified your place on the Change Curve');
                 announceTR('Marked: I am in the ' + currentPhase.phase + ' phase');
               },
-              'aria-label': 'Mark this as where I am on the Change Curve',
+              'aria-label': __alloT('sel.transitions.a11y_mark_this_as_where_i_am_on_the_change_curve', "Mark this as where I am on the Change Curve"),
               style: {
                 padding: '10px 24px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', borderRadius: '20px', cursor: 'pointer', fontWeight: 700, fontSize: '13px',
                 background: myPhase === curvePhaseIdx % phases.length ? SKY_FILL : _trC('#fff'),
@@ -557,7 +558,7 @@
                 upd({ storyIdx: prev, storiesRead: Object.assign({}, storiesRead, (function() { var o = {}; o[prev] = true; return o; })()) });
                 announceTR('Story ' + (prev + 1) + ' of ' + stories.length + ': ' + stories[prev].name);
               },
-              'aria-label': 'Previous story',
+              'aria-label': __alloT('sel.transitions.a11y_previous_story', "Previous story"),
               style: { padding: '10px 16px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', background: _trC('#fff'), border: '2px solid #e5e7eb', borderRadius: '10px', cursor: 'pointer', fontWeight: 600, fontSize: '13px', color: _trC('#374151') }
             }, '\u2190 Previous'), // a11y: label set via visible text
             h('span', { style: { display: 'flex', alignItems: 'center', fontSize: '12px', color: _trC('#94a3b8') } },
@@ -573,7 +574,7 @@
                 announceTR('Story ' + (next + 1) + ' of ' + stories.length + ': ' + stories[next].name);
                 if (Object.keys(newRead).length >= stories.length && awardXP) awardXP(15, 'Read all Change Stories!');
               },
-              'aria-label': 'Next story',
+              'aria-label': __alloT('sel.transitions.a11y_next_story', "Next story"),
               style: { padding: '10px 16px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', background: SKY_FILL, border: BTN_BD, borderRadius: '10px', cursor: 'pointer', fontWeight: 600, fontSize: '13px', color: BTN_FG }
             }, 'Next \u2192')
           )
@@ -610,7 +611,7 @@
           ),
           // Input
           h('div', { style: { display: 'flex', gap: '8px', marginBottom: '16px' } },
-            h('input', { 'aria-label': 'Add an anchor',
+            h('input', { 'aria-label': __alloT('sel.transitions.a11y_add_an_anchor', "Add an anchor"),
               type: 'text', value: newAnchor,
               onChange: function(ev) { upd('newAnchor', ev.target.value); },
               onBlur: function(ev) { scanTransitionsText(ev.target.value); },
@@ -656,7 +657,7 @@
                     h('button', {
                       type: 'button',
                       onClick: function() { upd('anchors', anchors.filter(function(a, i) { return (a && typeof a === 'object' && a.id) ? a.id !== aId : i !== aIdx; })); announceTR('Removed anchor.'); },
-                      'aria-label': 'Remove anchor',
+                      'aria-label': __alloT('sel.transitions.a11y_remove_anchor', "Remove anchor"),
                       style: { minWidth: 24, minHeight: 24, background: _trC('#fee2e2'), border: '1px solid #fca5a5', borderRadius: '4px', cursor: 'pointer', color: _trC('#991b1b'), fontSize: '10px', padding: '2px 6px' }
                     }, '\u2715')
                   );
@@ -682,7 +683,7 @@
               : 'You can\u2019t control the change, but you can choose your response. What\u2019s your plan?')
           ),
           h('div', { style: { display: 'flex', gap: '8px', marginBottom: '16px' } },
-            h('input', { 'aria-label': 'Add a plan step',
+            h('input', { 'aria-label': __alloT('sel.transitions.a11y_add_a_plan_step', "Add a plan step"),
               type: 'text', value: newStep,
               onChange: function(ev) { upd('newStep', ev.target.value); },
               onBlur: function(ev) { scanTransitionsText(ev.target.value); },
@@ -864,7 +865,7 @@
             phaseContext && h('span', null, phaseContext.emoji + ' Currently in: ' + phaseContext.phase + ' phase')
           ),
           // Chat
-          coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': 'Conversation with transition support coach', 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
+          coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': __alloT('sel.transitions.a11y_conversation_with_transition_support_coach', "Conversation with transition support coach"), 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
             coachHistory.map(function(msg, i) {
               var isUser = msg.role === 'user';
               return h('div', { key: i, style: { display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' } },
@@ -882,7 +883,7 @@
             })
           ),
           h('div', { style: { display: 'flex', gap: '8px' } },
-            h('input', { 'aria-label': 'Message the transition coach',
+            h('input', { 'aria-label': __alloT('sel.transitions.a11y_message_the_transition_coach', "Message the transition coach"),
               type: 'text', value: coachInput,
               onChange: function(ev) { upd('coachInput', ev.target.value); },
               onKeyDown: function(ev) {

@@ -32,7 +32,7 @@ describe('word supports in reading themes', () => {
     // text rule: [data-reading-theme="dark"] span. The gloss rule adds an
     // element to the same four parts, so it wins both.
     expect(CSS).toContain(THEMED + ' .bg-indigo-50');
-    expect(CSS).toContain('[data-reading-theme="dark"] h1, [data-reading-theme="dark"] h2, [data-reading-theme="dark"] h3, [data-reading-theme="dark"] p, [data-reading-theme="dark"] span');
+    expect(CSS).toContain('[data-reading-theme="dark"] :is(h1,h2,h3,p,span,li,div,summary):where(');
     expect(CSS.indexOf(THEMED + ' span[data-reading-gloss]')).toBeGreaterThan(CSS.indexOf(THEMED + ' .bg-indigo-50'));
   });
   it('the reading card accent follows the theme, and high contrast uses its text colour', () => {

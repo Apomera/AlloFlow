@@ -837,7 +837,7 @@ async function issueIceServers(env, settings, fetchImpl = fetch) {
     if (!resp || !resp.ok) return [];
     const payload = await readBoundedText(resp, 16_384);
     if (!payload.ok || !payload.text) return [];
-    return cleanIceServerList(JSON.parse(payload.text)?.iceServers);
+    return cleanIceServerList(JSON.parse(payload.text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)?.iceServers);
   }
   // Standard time-limited TURN credentials: username "<expiry>:alloflow", password = base64(HMAC-SHA1(secret, username)).
   const username = Math.floor(Date.now() / 1000) + settings.ttl + ':' + randomHex(12);

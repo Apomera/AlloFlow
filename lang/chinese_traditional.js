@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "同儕支持規則：如果場景中有任何人處於不安全的狀況（正在受到傷害、正在傷害自己或正在受到威脅），每條路徑都必須通向告訴可信任的大人，而且任何結局都不得對此保密。本應用程式無法替你檢查這一點，因此請在儲存前親自檢查。",
         "check_adult": "如果這個場景中有任何人處於不安全的狀況，每條路徑都通向告訴可信任的大人。"
-      }
+      },
+      "a11y_offline_oars_coach": "離線 OARS 同儕教練",
+      "a11y_placeholder_oars_draft": "範例：「聽起來這週讓你感到很沉重。對你來說最困難的是什麼呢？」",
+      "a11y_rapport_bench": "OARS 傾聽回應與融洽關係動態工作台",
+      "a11y_choose_rapport_scenario": "選擇融洽關係情境",
+      "a11y_forecast_rapport": "預測哪種回應最能建立融洽關係",
+      "a11y_warmth_pacing_level": "傾聽溫暖度與節奏層級",
+      "a11y_handoff_bench": "安全秘密與信任成人交接決策工作台",
+      "a11y_choose_boundary_scenario": "選擇界線情境",
+      "a11y_chat_response": "你運用 OARS 技巧的回應",
+      "a11y_placeholder_chat_oars": "你會怎麼說？運用你的 OARS 技巧……",
+      "a11y_voice_input": "語音輸入",
+      "a11y_send_oars_response": "傳送 OARS 回應",
+      "aria_forecast_boundary": "預測界線決策",
+      "aria_warm_bridge_step": "溫暖橋接交接步驟層級",
+      "aria_choose_response": "選擇你的回應",
+      "aria_response_choice": "回應 {letter}：{text}",
+      "aria_exercise_progress": "第 {n} / {total} 題練習。答對 {score} / {attempts} 題。",
+      "aria_choose_open_question": "選擇開放式提問",
+      "aria_choose_reflection": "選擇反映式回應",
+      "aria_oars_feedback": "OARS 對話回饋"
     },
     "teacherScenes": {
       "station_hint": "要給學生提供你自己撰寫、不需要 AI 的場景，請啟動一個包含此工具的 SEL 工作站，然後在這裡開啟它。",
@@ -1715,7 +1735,8 @@
         "crisis_head": "如果你現在正處於危機中：",
         "crisis_body": "撥打電話或傳簡訊給 {call}（24/7 全天候）。傳簡訊 {text}。告訴一位可信任的大人。",
         "created": "建立於 {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "大聲朗讀並複製支援摘要"
     },
     "hub": {
       "framework": {
@@ -34371,7 +34392,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "探索",
+      "operation": "運算",
+      "difficulty": "難度",
+      "volume": "體積",
+      "surface_area": "表面積",
+      "enter_volume": "輸入體積……",
+      "back_to_tools": "返回工具"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -34416,7 +34444,6 @@
       "rocks_minerals": "岩石與矿物",
       "interactive_rock_cycle_mineral_properties": "互動岩石循環、矿物屬性和地質學",
       "water_cycle": "水循環",
-      "rock_cycle": "岩石循環",
       "decomposer": "分解器",
       "break_materials_into_elements": "將材料分解為元素",
       "human_anatomy": "人體解剖",

@@ -18,6 +18,6 @@ describe('Executive Function control accessibility', () => {
   });
 
   it('names the coach input at its definition', () => {
-    expect(source()).toContain("h('input', { 'aria-label': 'Tell the coach what is hard',");
+    expect(source()).toContain(`h('input', { 'aria-label': __alloT('sel.execfunction.a11y_tell_the_coach_what_is_hard', "Tell the coach what is hard"),`);
   });
 });

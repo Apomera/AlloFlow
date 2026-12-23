@@ -10157,10 +10157,15 @@
       var a = doc.createElement('a');
       a.href = url;
       a.download = (filenameBase || 'packets-report') + '.html';
-      doc.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+      var okDl = false;
+      try {
+        doc.body.appendChild(a);
+        a.click();
+        okDl = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 2000 : 0);
+      }
       return true;
     } catch (_) { return false; }
   }

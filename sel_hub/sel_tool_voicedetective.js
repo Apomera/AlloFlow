@@ -262,6 +262,7 @@ window.SelHub = window.SelHub || {
     ready: true,
 
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       var h = ctx.React.createElement;
       var useState = ctx.React.useState;
       var useCallback = ctx.React.useCallback;
@@ -623,7 +624,7 @@ window.SelHub = window.SelHub || {
               'Listen carefully to how people say things — not just what they say. Can you tell how someone feels just from their voice?')
           ),
           // Difficulty selector
-          h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '20px' }, role: 'radiogroup', 'aria-label': 'Difficulty level' },
+          h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center', marginBottom: '20px' }, role: 'radiogroup', 'aria-label': __alloT('sel.voicedetective.a11y_difficulty_level', "Difficulty level") },
             [['basic', '4 Emotions', '😊😢😠😨'], ['intermediate', '6 Emotions', '+ 😮🤢'], ['advanced', '10 Emotions', '+ 😏😰🤩😑']].map(function(d) {
               return h('button', { key: d[0], type: 'button', onClick: function() { setDifficulty(d[0]); },
                 role: 'radio', 'aria-checked': difficulty === d[0], 'aria-label': d[1] + ' difficulty',
@@ -682,7 +683,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { fontSize: '12px', fontWeight: 700, color: _vdC('#374151'), marginBottom: '8px' } }, '📊 Your Emotion Confusion Patterns'),
             h('p', { style: { fontSize: '10px', color: _vdC('#94a3b8'), marginBottom: '8px' } }, 'Shows which emotions you mix up most often. Brighter = more frequent.'),
             h('div', { style: { overflowX: 'auto' } },
-              h('table', { 'aria-label': 'Emotion confusion matrix: target emotion by picked emotion', style: { borderCollapse: 'collapse', fontSize: '10px', width: '100%' } },
+              h('table', { 'aria-label': __alloT('sel.voicedetective.a11y_emotion_confusion_matrix_target_emotion_by_picked_emotio', "Emotion confusion matrix: target emotion by picked emotion"), style: { borderCollapse: 'collapse', fontSize: '10px', width: '100%' } },
                 h('thead', null,
                   h('tr', null,
                     h('th', { scope: 'col', style: { padding: '4px 6px', border: '1px solid ' + _vdC('#e5e7eb'), background: _vdC('#f8fafc'), fontSize: '9px' } }, 'Target ↓ / Picked →'),
@@ -780,7 +781,7 @@ window.SelHub = window.SelHub || {
           // Audio prompt
           h('div', { style: { textAlign: 'center', padding: '24px', background: _vdHC ? '#000000' : 'linear-gradient(135deg, ' + _vdC('#f5f3ff') + ', ' + _vdC('#ede9fe') + ')', borderRadius: '16px', border: '2px solid ' + (_vdHC ? '#ffff00' : '#c4b5fd'), marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 600, color: _vdC('#94a3b8'), marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Listen carefully...'),
-            h('button', { type: 'button', onClick: function() { speakEmotion(target.sentence, target.emotion.id, target.voice); }, disabled: speaking, 'aria-label': 'Play voice clip',
+            h('button', { type: 'button', onClick: function() { speakEmotion(target.sentence, target.emotion.id, target.voice); }, disabled: speaking, 'aria-label': __alloT('sel.voicedetective.a11y_play_voice_clip', "Play voice clip"),
               style: { padding: '16px 32px', fontSize: '28px', background: _vdHC ? '#000000' : (speaking ? _vdC('#e5e7eb') : PURPLE), color: _vdHC ? '#ffff00' : (speaking ? _vdC('#475569') : '#fff'), border: _vdHC ? '2px solid #ffff00' : 'none', borderRadius: '50%', cursor: speaking ? 'wait' : 'pointer', boxShadow: (speaking || _vdHC) ? 'none' : '0 4px 16px rgba(124,58,237,0.3)', width: '80px', height: '80px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }
             }, speaking ? '🔊' : '▶'),
             h('p', { style: { marginTop: '10px', fontSize: '12px', color: _vdInk('#7c3aed'), fontWeight: 600 } }, speaking ? 'Playing...' : 'Tap to hear again'),
@@ -795,7 +796,7 @@ window.SelHub = window.SelHub || {
           ),
           feedbackBar,
           // Emotion choices
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '10px' }, role: 'group', 'aria-label': 'Choose the emotion you hear' },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '10px' }, role: 'group', 'aria-label': __alloT('sel.voicedetective.a11y_choose_the_emotion_you_hear', "Choose the emotion you hear") },
             options.map(function(em) {
               var isCorrect = feedback && feedback.ok && em.id === target.emotion.id;
               var isWrong = feedback && !feedback.ok && em.id !== target.emotion.id;

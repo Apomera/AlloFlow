@@ -2012,7 +2012,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
   }
   @media print {
     body { background: #fff; color: #000; }
-    .skip-link, .no-print, .panes-grid, .queue-panel, #decision-form { display: none !important; }
+    .skip-nav, .skip-link, .no-print, .panes-grid, .queue-panel, #decision-form { display: none !important; }
     header { background: #fff; color: #000; border-bottom: 2px solid #000; padding: 12px 0; }
     header p, .kicker { color: #000; }
     main { max-width: none; padding: 10px 0; }
@@ -2025,7 +2025,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to review workbench</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to review workbench</a></nav>
 <header>
   <div class="inner">
     <p class="kicker">AlloFlow Offline Review Workbench &middot; Zero-Egress Local App</p>
@@ -2162,7 +2162,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
   <section id="print-summary" class="card" aria-labelledby="print-summary-h">
     <h2 id="print-summary-h">Printable Review Summary</h2>
     <p id="print-summary-meta" class="doc-meta">Documents: ${counts.all} &middot; Updated: ${escapeHtml(state.updatedAt || 'Loaded locally')}</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Summary of queued documents and recorded decisions">
+    <div class="table-wrap" data-scroll-label="Summary of queued documents and recorded decisions">
       <table>
         <caption>AlloFlow review summary (automated checks never certify conformance; human AT review required)</caption>
         <thead>
@@ -2194,6 +2194,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
 <script>
 ${buildClientScript()}
 </script>
+<script data-allo-scroll-tabindex="1">(function(){function sync(){document.querySelectorAll('.table-wrap').forEach(function(w){if(w.scrollWidth>w.clientWidth+1){w.setAttribute('tabindex','0');w.setAttribute('role','group');w.setAttribute('aria-label',w.getAttribute('data-scroll-label')||'Scrollable data table');}else{w.removeAttribute('tabindex');w.removeAttribute('role');w.removeAttribute('aria-label');}});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',sync,{once:true});}else{sync();}window.addEventListener('resize',sync,{passive:true});})();</script>
 </body>
 </html>
 `;

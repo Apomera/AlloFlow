@@ -1,5 +1,6 @@
 // Open findings from the 2026-11-29 replay recordings, fixed the same night.
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -8,11 +9,7 @@ const Driver = require('../desktop/mcp/remediation_headless_driver.cjs');
 const { assessSourceCoverage } = require('../desktop/mcp/remediation_narration_plan.cjs');
 
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
-const between = (start, end) => {
-  const a = SRC.indexOf(start), b = SRC.indexOf(end, a + start.length);
-  if (a < 0 || b < 0) throw new Error('Missing source anchor: ' + start);
-  return SRC.slice(a, b);
-};
+const between = (start, end) => sliceBetween(SRC, start, end, { file: 'doc_pipeline_source.jsx' });
 
 describe('OCR page-reading requests name their pages in the wording the MCP image lane reads', () => {
   // The image lane attached every page image to "Extract ALL text content from pages 5 through 6 of this document"

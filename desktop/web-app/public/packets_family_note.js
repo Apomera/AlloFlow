@@ -249,10 +249,15 @@
     a.href = url;
     a.download = fileName || ('Packets-family-note-' + todayIso() + '.html');
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    var okD = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+    }
     return { ok: true, html: html };
   }
 
@@ -710,11 +715,16 @@
               a.href = url;
               a.download = 'Packets-session-note-' + todayIso() + '.txt';
               a.hidden = true;
-              doc.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-              if (statusEl) statusEl.textContent = 'Downloaded session summary (.txt, code names only).';
+              var okD = false;
+              try {
+                doc.body.appendChild(a);
+                a.click();
+                okD = true;
+              } finally {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+              }
+              if (okD && statusEl) statusEl.textContent = 'Downloaded session summary (.txt, code names only).';
               return;
             }
             if (statusEl) statusEl.textContent = 'Session summary ready (code names only).';
@@ -742,11 +752,16 @@
               a.href = url;
               a.download = 'Packets-session-summary-' + todayIso() + '.html';
               a.hidden = true;
-              doc.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-              if (statusEl) statusEl.textContent = 'Downloaded 1-page printable session summary (.html, code names only).';
+              var okD = false;
+              try {
+                doc.body.appendChild(a);
+                a.click();
+                okD = true;
+              } finally {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+              }
+              if (okD && statusEl) statusEl.textContent = 'Downloaded 1-page printable session summary (.html, code names only).';
             }
           });
           if (btn.nextSibling) btn.parentNode.insertBefore(printBtn, btn.nextSibling);
@@ -1002,10 +1017,15 @@
           a.href = url;
           a.download = 'Packets-group-family-slips-' + todayIso() + '.html';
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+          }
         }
       });
       batchWrap.appendChild(batchBtn);

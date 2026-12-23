@@ -2,21 +2,33 @@
     'use strict';
 
     function fallbackCopy(text) {
-        var area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.left = '-9999px';
-        area.style.top = '0';
-        document.body.appendChild(area);
-        area.select();
+        var prevFocus = document.activeElement;
+        var area = null;
         var copied = false;
         try {
+            area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.setAttribute('aria-hidden', 'true');
+            area.tabIndex = -1;
+            area.style.position = 'fixed';
+            area.style.left = '-9999px';
+            area.style.top = '0';
+            document.body.appendChild(area);
+            area.select();
             copied = Boolean(document.execCommand && document.execCommand('copy'));
         } catch (_err) {
             copied = false;
+        } finally {
+            if (area && area.parentNode) area.parentNode.removeChild(area);
+            try {
+                if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') {
+                    prevFocus.focus({ preventScroll: true });
+                }
+            } catch (_f) {
+                try { prevFocus.focus(); } catch (_f2) {}
+            }
         }
-        area.remove();
         return copied;
     }
 

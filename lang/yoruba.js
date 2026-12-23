@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Òfin Àtìlẹ́yìn Ẹlẹgbẹ́: bí ẹnikẹ́ni nínú ìran kan kò bá wà ní ààbò (tí wọ́n ń pa á lára, tí ó ń pa ara rẹ̀ lára, tàbí tí wọ́n ń halẹ̀ mọ́ ọn), gbogbo ọ̀nà gbọ́dọ̀ yọrí sí sísọ fún àgbàlagbà tí a gbẹ́kẹ̀lé, kò sì sí ìparí tó gbọ́dọ̀ fi í pamọ́ ní àṣírí. Ìṣàfilọ́lẹ̀ kò lè yẹ èyí wò fún ọ, nítorí náà jọ̀wọ́ yẹ̀ ẹ́ wò fúnra rẹ kí o tó pamọ́.",
         "check_adult": "Bí ẹnikẹ́ni nínú ìran yìí kò bá wà ní ààbò, gbogbo ọ̀nà ń yọrí sí sísọ fún àgbàlagbà tí a gbẹ́kẹ̀lé."
-      }
+      },
+      "a11y_offline_oars_coach": "Olùkọ́ Ẹlẹgbẹ́ OARS Láìlo Íńtánẹ́ẹ̀tì",
+      "a11y_placeholder_oars_draft": "Àpẹẹrẹ: \"Ó jọ pé ọ̀sẹ̀ yìí le gan-an fún ọ. Kí ló ti nira jùlọ fún ọ?\"",
+      "a11y_rapport_bench": "Ibùdó Ìdáhùn Ìfetísílẹ̀ àti Ìbáṣepọ̀ OARS",
+      "a11y_choose_rapport_scenario": "Yan àkàwé ìbáṣepọ̀ kan",
+      "a11y_forecast_rapport": "Sọ tẹ́lẹ̀ ìdáhùn tí yóò kọ́ ìbáṣepọ̀ tó ga jùlọ",
+      "a11y_warmth_pacing_level": "Ìwọ̀n ìfẹ́ àti ìrìn ìfetísílẹ̀",
+      "a11y_handoff_bench": "Ibùdó Ìpinnu fún Àṣírí-Tó-Wà-Láàbò tàbí Ìfàṣẹlọ́wọ́ fún Àgbàlagbà-Tó-Ṣe-É-Gbẹ́kẹ̀lé",
+      "a11y_choose_boundary_scenario": "Yan àkàwé ààlà kan",
+      "a11y_chat_response": "Ìdáhùn rẹ nípa lílo àwọn ọgbọ́n OARS",
+      "a11y_placeholder_chat_oars": "Kí ni ìwọ yóò sọ? Lo àwọn ọgbọ́n OARS rẹ...",
+      "a11y_voice_input": "Ìtẹ̀wọlé ohùn",
+      "a11y_send_oars_response": "Fi ìdáhùn OARS ránṣẹ́",
+      "aria_forecast_boundary": "Sọ tẹ́lẹ̀ ìpinnu ààlà",
+      "aria_warm_bridge_step": "Ìwọ̀n ìgbésẹ̀ ìfàṣẹlọ́wọ́ pẹ̀lú ìfẹ́",
+      "aria_choose_response": "Yan ìdáhùn rẹ",
+      "aria_response_choice": "Ìdáhùn {letter}: {text}",
+      "aria_exercise_progress": "Ìdánrawò {n} nínú {total}. {score} nínú {attempts} tọ̀nà.",
+      "aria_choose_open_question": "Yan ìbéèrè gbígbòòrò náà",
+      "aria_choose_reflection": "Yan àṣàrò náà",
+      "aria_oars_feedback": "Èsì ìbánisọ̀rọ̀ OARS"
     },
     "teacherScenes": {
       "station_hint": "Láti fún àwọn akẹ́kọ̀ọ́ ní ìran tìrẹ tó ń ṣiṣẹ́ láìsí AI, bẹ̀rẹ̀ Ìbùdó SEL kan tí irinṣẹ́ yìí wà nínú rẹ̀, lẹ́yìn náà ṣí i níbí.",
@@ -2780,7 +2800,16 @@
         "your_friend_has_hurt_themselves_even": "Ọ̀rẹ́ rẹ ti ṣe ara rẹ̀ léṣe, kódà díẹ̀",
         "your_friend_mentioned_wanting_to_die": "Ọ̀rẹ́ rẹ mẹ́nuba fífẹ́ láti kú, ṣíṣe ara rẹ̀ léṣe, tàbí fífòpin sí ẹ̀mí rẹ̀ — kódà lásán",
         "your_job_ended_when_you_connected": "Iṣẹ́ rẹ parí nígbà tí o so ọ̀rẹ́ rẹ mọ́ àgbàlagbà kan. Láti ibí, ipa rẹ dín padà sí jíjẹ́ ọ̀rẹ́ — ìyẹn sì ni ìwọ̀n tó tọ́. Ìtọ́jú, ètò ààbò, àtẹ̀lé tí ń bá a lọ — iṣẹ́ àwọn akọ́ṣẹ́mọṣẹ́ tí a kọ́ lẹ́kọ̀ọ́ ni wọ̀nyẹn. Iṣẹ́ rẹ ni wíwà níbẹ̀, ìbáṣepọ̀ ọ̀rẹ́, àti àìpòórá.",
-        "your_pattern": "📊 Ìlànà rẹ"
+        "your_pattern": "📊 Ìlànà rẹ",
+        "safety_plan_text_title": "Ètò ààbò mi (Stanley-Brown)",
+        "safety_plan_downloaded": "A ti ṣe ìgbàsílẹ̀ ẹ̀dà ọ̀rọ̀ ètò ààbò.",
+        "safety_plan_download_failed": "Ìgbàsílẹ̀ ètò ààbò kùnà. Jọ̀wọ́ ṣe ẹ̀dà ọ̀rọ̀ rẹ tàbí kí o tún gbìyànjú lẹ́ẹ̀kan sí i.",
+        "print_downloaded_fallback": "A dènà fèrèsé tó yọ jáde — a ṣe ìgbàsílẹ̀ ètò ààbò tó ṣe é tẹ̀ jáde HTML dípò rẹ̀.",
+        "shared_device_tab_only_notice": "Àṣírí ẹ̀rọ àjọlò: ipò ẹnì-kan ń fi ètò ààbò àti àwọn ohun èlò ìfaradà rẹ pamọ́ sínú táàbù burausà yìí nìkan, yóò sì pa wọ́n rẹ́ nígbà tí táàbù náà bá tì. Ṣe ìgbàsílẹ̀ ẹ̀dà ọ̀rọ̀ rẹ̀ ní ìsàlẹ̀ bí o bá fẹ́ láti tọ́jú rẹ̀.",
+        "download_text_copy": "Gba ẹ̀dà ọ̀rọ̀ sílẹ̀",
+        "crisis_hotlines_aria": "Àwọn nọ́mbà ìpè pàjáwìrì fún ìrànwọ́",
+        "intensity_aria": "Bí àmì ìkìlọ̀ ṣe le tó, 1 sí 10",
+        "remove_entry": "Mú kúrò"
       },
       "value": {
         "cognitive": "Ìmọ̀-ọpọlọ",
@@ -2791,7 +2820,8 @@
         "inhale": "Mí sí inú",
         "movement": "Ìṣíkiri",
         "sensory": "Ìmọ̀lára ara"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Ka kíkankíkan kí o sì ṣe ẹ̀dà àkópọ̀ ìrànwọ́"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — fi ọ̀rọ̀ HOME ránṣẹ́ sí 741741",
@@ -31777,7 +31807,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Wadii",
+      "operation": "Iṣẹ́",
+      "difficulty": "iṣoro",
+      "volume": "iwọn",
+      "surface_area": "Surface agbegbe",
+      "enter_volume": "Wọle iwọn...",
+      "back_to_tools": "Padà sí àwọn irinṣẹ́"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31822,7 +31859,6 @@
       "rocks_minerals": "Àpáta & Ohun Àlùmọ́nì",
       "interactive_rock_cycle_mineral_properties": "Ìyípo àpáta tí a lè bá ṣiṣẹ́, àwọn àbùdá ohun àlùmọ́nì & ìmọ̀ nípa ilẹ̀",
       "water_cycle": "Ìyípo Omi",
-      "rock_cycle": "Ìyípo Òkúta",
       "decomposer": "Olùpapòdà",
       "break_materials_into_elements": "Break materials into elements",
       "human_anatomy": "Ẹ̀kọ́ Ara Ènìyàn",

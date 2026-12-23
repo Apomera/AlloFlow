@@ -3753,19 +3753,140 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
       var displayLabel = opts.eyebrow ? String(rawLabel || '').replace(/[:：]\s*$/, '') : rawLabel;
       return <p data-glossary-context-sentence hidden={!showGlossaryContext} dir="auto" className={className}><span data-glossary-section-label={opts.eyebrow ? 'true' : undefined} className={'block mb-1 ' + (labelClassName || '')}>{displayLabel}</span> <q className="block text-start" {...glossaryLanguageAttrs(language)}>{bt(sentence, language)}</q></p>;
     }
+    function glossaryLocalizedMapValue(map, language) {
+      if (!map || typeof map !== 'object' || Array.isArray(map) || !language) return undefined;
+      if (Object.prototype.hasOwnProperty.call(map, language)) {
+        var direct = map[language];
+        if (typeof direct === 'string' ? direct.trim() : Array.isArray(direct) ? direct.length > 0 : direct != null) return direct;
+      }
+      var targetTag = glossaryLanguageInfo(language).tag.toLowerCase() || String(language).trim().toLowerCase();
+      var keys = Object.keys(map);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var v = map[k];
+        if (typeof v === 'string' ? !v.trim() : Array.isArray(v) ? v.length === 0 : v == null) continue;
+        var kTag = glossaryLanguageInfo(k).tag.toLowerCase() || String(k).trim().toLowerCase();
+        if (kTag && kTag === targetTag) return v;
+      }
+      return undefined;
+    }
+    function glossaryTranslatedTermHead(raw) {
+      var text = String(raw || '').trim();
+      if (!text) return '';
+      var match = text.match(/^([^:：\n]{1,120})\s*[:：]/);
+      return match ? match[1].trim() : '';
+    }
+    var GLOSSARY_EXAMPLE_LABELS = {
+      English: 'Example sentence',
+      Spanish: 'Oración de ejemplo',
+      French: 'Phrase d’exemple',
+      German: 'Beispielsatz',
+      Italian: 'Frase di esempio',
+      Portuguese: 'Frase de exemplo',
+      Dutch: 'Voorbeeldzin',
+      Russian: 'Пример предложения',
+      Polish: 'Przykładowe zdanie',
+      Ukrainian: 'Приклад речення',
+      Arabic: 'جملة مثال',
+      Hebrew: 'משפט לדוגמה',
+      Hindi: 'उदाहरण वाक्य',
+      Chinese: '例句',
+      Japanese: '例文',
+      Korean: '예문',
+      Vietnamese: 'Câu ví dụ',
+      Turkish: 'Örnek cümle',
+      Swahili: 'Sentensi ya mfano',
+      Somali: 'Tusaale jumlad',
+      Tagalog: 'Halimbawang pangungusap'
+    };
+    var GLOSSARY_ORIGIN_LANG_LOCALIZED = {
+      Spanish: { Latin: 'latín', Greek: 'griego', 'Old English': 'inglés antiguo', French: 'francés', 'Old French': 'francés antiguo', Germanic: 'germánico', 'Proto-Germanic': 'protogermánico', Sanskrit: 'sánscrito', Arabic: 'árabe', Hebrew: 'hebreo', Norse: 'nórdico', 'Old Norse': 'nórdico antiguo' },
+      French: { Latin: 'latin', Greek: 'grec', 'Old English': 'vieil anglais', French: 'français', 'Old French': 'ancien français', Germanic: 'germanique', 'Proto-Germanic': 'proto-germanique', Sanskrit: 'sanskrit', Arabic: 'arabe', Hebrew: 'hébreu', Norse: 'norrois', 'Old Norse': 'vieux norrois' },
+      German: { Latin: 'lateinisch', Greek: 'griechisch', 'Old English': 'altenglisch', French: 'französisch', 'Old French': 'altfranzösisch', Germanic: 'germanisch', 'Proto-Germanic': 'urgermanisch', Sanskrit: 'sanskrit', Arabic: 'arabisch', Hebrew: 'hebräisch', Norse: 'nordisch', 'Old Norse': 'altnordisch' },
+      Italian: { Latin: 'latino', Greek: 'greco', 'Old English': 'inglese antico', French: 'francese', 'Old French': 'francese antico', Germanic: 'germanico', 'Proto-Germanic': 'protogermanico', Sanskrit: 'sanscrito', Arabic: 'arabo', Hebrew: 'ebraico', Norse: 'norreno', 'Old Norse': 'norreno antico' },
+      Portuguese: { Latin: 'latim', Greek: 'grego', 'Old English': 'inglês antigo', French: 'francês', 'Old French': 'francês antigo', Germanic: 'germânico', 'Proto-Germanic': 'protogermânico', Sanskrit: 'sânscrito', Arabic: 'árabe', Hebrew: 'hebraico', Norse: 'nórdico', 'Old Norse': 'nórdico antigo' },
+      Dutch: { Latin: 'Latijn', Greek: 'Grieks', 'Old English': 'Oudengels', French: 'Frans', 'Old French': 'Oudfrans', Germanic: 'Germaans', 'Proto-Germanic': 'Proto-Germaans', Sanskrit: 'Sanskriet', Arabic: 'Arabisch', Hebrew: 'Hebreeuws', Norse: 'Noors', 'Old Norse': 'Oudnoors' },
+      Russian: { Latin: 'латинский', Greek: 'греческий', 'Old English': 'древнеанглийский', French: 'французский', 'Old French': 'старофранцузский', Germanic: 'германский', 'Proto-Germanic': 'прагерманский', Sanskrit: 'санскрит', Arabic: 'арабский', Hebrew: 'иврит', Norse: 'норвежский', 'Old Norse': 'древнескандинавский' },
+      Polish: { Latin: 'łaciński', Greek: 'grecki', 'Old English': 'staroangielski', French: 'francuski', 'Old French': 'starofrancuski', Germanic: 'germański', 'Proto-Germanic': 'pragermański', Sanskrit: 'sanskryt', Arabic: 'arabski', Hebrew: 'hebrajski', Norse: 'nordycki', 'Old Norse': 'staronordycki' },
+      Ukrainian: { Latin: 'латинська', Greek: 'грецька', 'Old English': 'давньоанглийська', French: 'французька', 'Old French': 'старофранцузька', Germanic: 'германська', 'Proto-Germanic': 'прагерманська', Sanskrit: 'санскрит', Arabic: 'арабська', Hebrew: 'іврит' },
+      Arabic: { Latin: 'اللاتينية', Greek: 'اليونانية', 'Old English': 'الإنجليزية القديمة', French: 'الفرنسية', 'Old French': 'الفرنسية القديمة', Germanic: 'الجرمانية', Sanskrit: 'السنسكريتية', Arabic: 'العربية', Hebrew: 'العبرية', Norse: 'الإسكندنافية' },
+      Hebrew: { Latin: 'לטינית', Greek: 'יוונית', 'Old English': 'אנגלית עתיקה', French: 'צרפתית', 'Old French': 'צרפתית עתיקה', Germanic: 'גרמאנית', Sanskrit: 'סנסקריט', Arabic: 'ערבית', Hebrew: 'עברית', Norse: 'נורדית' },
+      Hindi: { Latin: 'लैटिन', Greek: 'ग्रीक', 'Old English': 'पुरानी अंग्रेज़ी', French: 'फ्रेंच', Germanic: 'जर्मेनिक', Sanskrit: 'संस्कृत', Arabic: 'अरबी', Hebrew: 'हिब्रू', Norse: 'नॉर्स' },
+      Chinese: { Latin: '拉丁语', Greek: '希腊语', 'Old English': '古英语', French: '法语', 'Old French': '古法语', Germanic: '日耳曼语', 'Proto-Germanic': '原始日耳曼语', Sanskrit: '梵语', Arabic: '阿拉伯语', Hebrew: '希伯来语', Norse: '北欧语', 'Old Norse': '古诺尔斯语' },
+      Japanese: { Latin: 'ラテン語', Greek: 'ギリシャ語', 'Old English': '古英語', French: 'フランス語', 'Old French': '古フランス語', Germanic: 'ゲルマン語', Sanskrit: 'サンスクリット語', Arabic: 'アラビア語', Hebrew: 'ヘブライ語', Norse: 'ノルド語', 'Old Norse': '古ノルド語' },
+      Korean: { Latin: '라틴어', Greek: '그리스어', 'Old English': '고대 영어', French: '프랑스어', 'Old French': '고대 프랑스어', Germanic: '게르만어', Sanskrit: '산스크리트어', Arabic: '아랍어', Hebrew: '히브리어', Norse: '노르드어', 'Old Norse': '고대 노르드어' },
+      Vietnamese: { Latin: 'tiếng La-tinh', Greek: 'tiếng Hy Lạp', 'Old English': 'tiếng Anh cổ', French: 'tiếng Pháp', 'Old French': 'tiếng Pháp cổ', Germanic: 'tiếng Giéc-manh', Sanskrit: 'tiếng Phạn', Arabic: 'tiếng Ả Rập', Hebrew: 'tiếng Hê-brơ' },
+      Turkish: { Latin: 'Latince', Greek: 'Yunanca', 'Old English': 'Eski İngilizce', French: 'Fransızca', 'Old French': 'Eski Fransızca', Germanic: 'Germence', Sanskrit: 'Sanskritçe', Arabic: 'Arapça', Hebrew: 'İbranice', Norse: 'Norsça', 'Old Norse': 'Eski Norsça' },
+      Swahili: { Latin: 'Kilatini', Greek: 'Kigiriki', 'Old English': 'Kiingereza cha Kale', French: 'Kifaransa', Germanic: 'Kijerumani', Arabic: 'Kiarabu', Hebrew: 'Kiebrania' },
+      Somali: { Latin: 'Laatiin', Greek: 'Giriig', 'Old English': 'Ingiriisi qadiim ah', French: 'Faransiis', Arabic: 'Carabi', Hebrew: 'Cibraani' },
+      Tagalog: { Latin: 'Latin', Greek: 'Griyego', 'Old English': 'Lumang Ingles', French: 'Pranses', Germanic: 'Germaniko', Arabic: 'Arabe', Hebrew: 'Hebreo' }
+    };
+    function resolveCanonicalOriginLang(rawOrigin) {
+      var val = String(rawOrigin || '').trim();
+      if (!val) return '';
+      var lower = val.toLowerCase();
+      var enKeys = Object.keys(GLOSSARY_ORIGIN_LANG_LOCALIZED.French);
+      for (var i = 0; i < enKeys.length; i++) {
+        if (enKeys[i].toLowerCase() === lower) return enKeys[i];
+      }
+      var localeNames = Object.keys(GLOSSARY_ORIGIN_LANG_LOCALIZED);
+      for (var j = 0; j < localeNames.length; j++) {
+        var map = GLOSSARY_ORIGIN_LANG_LOCALIZED[localeNames[j]];
+        var keys = Object.keys(map);
+        for (var k = 0; k < keys.length; k++) {
+          if (String(map[keys[k]] || '').toLowerCase() === lower) return keys[k];
+        }
+      }
+      return '';
+    }
+    function localizeGlossaryRootForLang(r, targetLang, primaryLang) {
+      var sameAsPrimary = glossarySameLanguage(targetLang, primaryLang);
+      var exactLang = glossaryLocalizedMapValue(r.langByLocale, targetLang);
+      var langLocalized = typeof exactLang === 'string' ? exactLang.trim() : '';
+      if (!langLocalized && r.lang) {
+        var canonOrigin = resolveCanonicalOriginLang(r.lang);
+        if (canonOrigin) {
+          if (glossarySameLanguage(targetLang, 'English')) {
+            langLocalized = canonOrigin;
+          } else {
+            var localeTable = glossaryLocalizedMapValue(GLOSSARY_ORIGIN_LANG_LOCALIZED, targetLang);
+            if (localeTable && localeTable[canonOrigin]) langLocalized = localeTable[canonOrigin];
+          }
+        }
+      }
+      if (!langLocalized && (sameAsPrimary || glossarySameLanguage(targetLang, 'English'))) {
+        langLocalized = String(r.lang || '').trim();
+      }
+      var exactMeaning = glossaryLocalizedMapValue(r.meaningByLang, targetLang);
+      var meaningLocalized = typeof exactMeaning === 'string' ? exactMeaning.trim() : '';
+      if (!meaningLocalized && sameAsPrimary) {
+        meaningLocalized = String(r.meaning || '').trim();
+      }
+      var exactRelated = glossaryLocalizedMapValue(r.relatedByLang, targetLang);
+      var relatedLocalized = Array.isArray(exactRelated)
+        ? exactRelated.filter(function (w) { return typeof w === 'string' && w.trim(); })
+        : (sameAsPrimary && Array.isArray(r.related) ? r.related.filter(function (w) { return typeof w === 'string' && w.trim(); }) : []);
+      return { langLocalized: langLocalized, meaningLocalized: meaningLocalized, relatedLocalized: relatedLocalized };
+    }
     function renderGlossaryExampleSentence(item, idx, entryKey, className, labelClassName, options) {
       var opts = options || {};
-      var sentence = item && typeof item.example === 'string' ? item.example.trim() : '';
       var defLang = glossaryFieldLanguage(generatedContent, item, 'definition');
-      var audioId = 'example-' + idx;
+      var targetLang = opts.language || defLang;
+      var isCompanion = !!opts.language && !glossarySameLanguage(targetLang, defLang);
+      var rawLocalized = glossaryLocalizedMapValue(item && item.exampleByLang, targetLang);
+      var sentence = isCompanion
+        ? (typeof rawLocalized === 'string' ? rawLocalized.trim() : '')
+        : (item && typeof item.example === 'string' && item.example.trim() ? item.example.trim() : (typeof rawLocalized === 'string' ? rawLocalized.trim() : ''));
+      var audioId = isCompanion ? ('example-' + idx + '-' + targetLang) : ('example-' + idx);
       if (sentence) {
-        var rawLabel = glossaryText('glossary.example_sentence_label', 'Example sentence:');
+        var companionLabel = isCompanion ? glossaryLocalizedMapValue(GLOSSARY_EXAMPLE_LABELS, targetLang) : null;
+        var rawLabel = companionLabel || glossaryText('glossary.example_sentence_label', 'Example sentence:');
         var displayLabel = String(rawLabel || '').replace(/[:：]\s*$/, '');
-        return <div data-glossary-example-sentence dir="auto" className={className}>
+        return <div data-glossary-example-sentence={isCompanion ? targetLang : 'true'} dir={isRtlLang(targetLang) ? 'rtl' : 'ltr'} className={className}>
           <span data-glossary-section-label={opts.onCard ? undefined : 'true'} className={'block mb-1 ' + (labelClassName || '')}>{displayLabel}</span>
           <div className="flex items-start justify-between gap-2">
-            <span className="block min-w-0 flex-1 text-start" {...glossaryLanguageAttrs(defLang)}>{bt(sentence)}</span>
-            <button type="button" data-glossary-icon-btn={opts.onCard ? undefined : 'true'} data-glossary-single-audio={opts.onCard ? undefined : 'true'} onClick={function (e) { e.stopPropagation(); handleUncachedGlossarySpeak(sentence, audioId, defLang); }} disabled={isGeneratingAudio && playingContentId !== audioId} aria-label={glossaryText('glossary.read_example_aria', 'Read example sentence for {term}', { term: item.term || '' })} className={'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full transition-colors ' + (opts.onCard ? 'text-white/90 hover:bg-white/15' : ('-mt-1.5 ' + (playingContentId === audioId ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50')))}>{playingContentId === audioId && isGeneratingAudio ? <RefreshCw size={opts.onCard ? 12 : 14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : playingContentId === audioId ? <StopCircle size={opts.onCard ? 12 : 14} aria-hidden="true" /> : <Volume2 size={opts.onCard ? 12 : 14} aria-hidden="true" />}</button>
+            <span className="block min-w-0 flex-1 text-start" {...glossaryLanguageAttrs(targetLang)}>{bt(sentence, targetLang)}</span>
+            <button type="button" data-glossary-icon-btn={opts.onCard ? undefined : 'true'} data-glossary-single-audio={opts.onCard ? undefined : 'true'} onClick={function (e) { e.stopPropagation(); handleUncachedGlossarySpeak(sentence, audioId, targetLang); }} disabled={isGeneratingAudio && playingContentId !== audioId} aria-label={glossaryText('glossary.read_example_aria', 'Read example sentence for {term}', { term: item.term || '' })} className={'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full transition-colors ' + (opts.onCard ? 'text-white/90 hover:bg-white/15' : ('-mt-1.5 ' + (playingContentId === audioId ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50')))}>{playingContentId === audioId && isGeneratingAudio ? <RefreshCw size={opts.onCard ? 12 : 14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : playingContentId === audioId ? <StopCircle size={opts.onCard ? 12 : 14} aria-hidden="true" /> : <Volume2 size={opts.onCard ? 12 : 14} aria-hidden="true" />}</button>
           </div>
         </div>;
       }
@@ -4877,7 +4998,8 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
             <option value="za">{glossaryText('glossary.sort_za', 'Z to A')}</option>
             {isTeacherMode && <option value="tier">{glossaryText('glossary.sort_tier', 'By vocabulary tier')}</option>}
           </select></label>}
-          <button type="button" data-glossary-tools-toggle onClick={toggleGlossaryToolbarTools} aria-expanded={glossaryToolbarToolsOpen} aria-controls="glossary-toolbar-tools" className={toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen || isEditingGlossary ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}>{isTeacherMode ? glossaryText('glossary.tools_toggle', 'Tools') : glossaryText('glossary.tools_toggle_student', 'Practice')} <ChevronDown size={16} aria-hidden="true" className={'motion-safe:transition-transform ' + (glossaryToolbarToolsOpen ? 'rotate-180' : '')} /></button>
+          {isTeacherMode && <button type="button" data-help-key="glossary_edit" onClick={handleToggleIsEditingGlossary} aria-pressed={isEditingGlossary} className={toolButton + ' shrink-0 ' + (isEditingGlossary ? 'bg-blue-700 text-white border-blue-700 hover:bg-blue-800' : 'bg-white text-blue-800 border-blue-300 hover:bg-blue-50')}><Pencil size={16} aria-hidden="true" /> {isEditingGlossary ? t('common.done') : t('common.edit')}</button>}
+          <button type="button" data-glossary-tools-toggle onClick={toggleGlossaryToolbarTools} aria-expanded={glossaryToolbarToolsOpen} aria-controls="glossary-toolbar-tools" className={toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}>{isTeacherMode ? glossaryText('glossary.tools_toggle', 'Tools') : glossaryText('glossary.tools_toggle_student', 'Practice')} <ChevronDown size={16} aria-hidden="true" className={'motion-safe:transition-transform ' + (glossaryToolbarToolsOpen ? 'rotate-180' : '')} /></button>
           {isTeacherMode && <button type="button" data-glossary-export-toggle onClick={toggleGlossaryExportTools} aria-expanded={isGlossaryExportsOpen} aria-controls="glossary-export-tools" className={toolButton + (isGlossaryExportsOpen ? ' bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : ' bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}><Download size={16} aria-hidden="true" /> {glossaryText('glossary.practice_present_export', 'Present & Export')} <ChevronDown size={16} aria-hidden="true" className={'motion-safe:transition-transform ' + (isGlossaryExportsOpen ? 'rotate-180' : '')} /></button>}
         </div>
         {isTeacherMode && <div id="glossary-export-tools" data-glossary-export-tools role="group" aria-label={glossaryText('glossary.practice_present_export', 'Present & Export')} hidden={!isGlossaryExportsOpen} style={{ display: isGlossaryExportsOpen ? undefined : 'none' }} className="grid gap-4 rounded-lg border border-indigo-200 bg-white p-3 lg:grid-cols-2">
@@ -4941,7 +5063,7 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
           </div>
           <div className="flex flex-wrap items-start gap-2">
             <button type="button" onClick={() => toggleGlossaryToolPanel('games')} aria-expanded={glossaryToolsOpen.games} aria-controls="glossary-games-tools" className={toolButton + (glossaryToolsOpen.games ? ' bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : ' bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}><Gamepad2 size={16} aria-hidden="true" /> {t('common.start_game')} <ChevronDown size={16} aria-hidden="true" className={glossaryToolsOpen.games ? 'rotate-180' : ''} /></button>
-            {isTeacherMode && <button type="button" data-help-key="glossary_edit" onClick={handleToggleIsEditingGlossary} aria-pressed={isEditingGlossary} className={toolButton + (isEditingGlossary ? ' bg-blue-700 text-white border-blue-700' : ' bg-white text-blue-800 border-blue-300 hover:bg-blue-50')}><Pencil size={16} aria-hidden="true" /> {isEditingGlossary ? t('common.done') : t('common.edit')}</button>}{isTeacherMode && <button type="button" onClick={() => toggleGlossaryToolPanel('teacher')} aria-expanded={glossaryToolsOpen.teacher} aria-controls="glossary-teacher-tools" className={toolButton + (glossaryToolsOpen.teacher ? ' bg-slate-800 text-white border-slate-800 hover:bg-slate-900' : ' bg-white text-slate-800 border-slate-300 hover:bg-slate-50')}><Settings size={16} aria-hidden="true" /> {t('glossary.more_tools')} <ChevronDown size={16} aria-hidden="true" className={glossaryToolsOpen.teacher ? 'rotate-180' : ''} /></button>}
+            {isTeacherMode && <button type="button" onClick={() => toggleGlossaryToolPanel('teacher')} aria-expanded={glossaryToolsOpen.teacher} aria-controls="glossary-teacher-tools" className={toolButton + (glossaryToolsOpen.teacher ? ' bg-slate-800 text-white border-slate-800 hover:bg-slate-900' : ' bg-white text-slate-800 border-slate-300 hover:bg-slate-50')}><Settings size={16} aria-hidden="true" /> {t('glossary.more_tools')} <ChevronDown size={16} aria-hidden="true" className={glossaryToolsOpen.teacher ? 'rotate-180' : ''} /></button>}
           </div>
         </div>
           {isTeacherMode && <p id="glossary-tier-help" className="text-xs text-blue-800">{glossaryText('glossary.tier_help', 'Academic vocabulary appears across subjects; subject vocabulary is specific to this topic.')}</p>}
@@ -5142,7 +5264,7 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                   const rowStudyMark = glossaryStudyActive ? (glossaryStudyMarks[entryKey] || undefined) : undefined;
                   const isTermPlaying = playingContentId === `term-${idx}`;
                   const isDefPlaying = playingContentId === `def-${idx}` || playingContentId === `example-${idx}` || playingContentId === `etym-${idx}`;
-                  const isAnyTransPlaying = displayLanguages.some(l => playingContentId === `trans-${idx}-${l}` || playingContentId === `etym-${idx}-${l}`);
+                  const isAnyTransPlaying = displayLanguages.some(l => playingContentId === `trans-${idx}-${l}` || playingContentId === `example-${idx}-${l}` || playingContentId === `etym-${idx}-${l}`);
                   const isRowPlaying = isTermPlaying || isDefPlaying || isAnyTransPlaying;
                   // Vocabulary type (Academic, Subject) is planning information, so only teachers see it.
                   const termTierLabel = !isTeacherMode || !item.tier ? '' : item.tier === 'Academic' ? glossaryText('glossary.label_tier2', 'Academic') : item.tier === 'Domain-Specific' ? glossaryText('glossary.label_tier3', 'Subject') : item.tier === 'Core' ? glossaryText('glossary.label_tier1', 'Core') : String(item.tier);
@@ -5222,14 +5344,19 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                             return <div className="mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2">{etyMap && Object.keys(etyMap).length > 1 && !glossarySameLanguage(displayLang, glossaryFieldLanguage(generatedContent, item, 'definition')) && <div className="text-xs uppercase tracking-wide text-indigo-700 font-bold">{displayLang}</div>}<div className="flex items-start gap-2"><p {...glossaryLanguageAttrs(displayLang)} className="text-sm text-slate-700 leading-relaxed flex-1">{bt(etymologyProse)}</p><button type="button" data-glossary-etymology-speak="true" data-glossary-single-audio="true" onClick={() => handleUncachedGlossarySpeak(etymologyProse, `etym-${idx}`, displayLang)} disabled={isGeneratingAudio && playingContentId !== `etym-${idx}`} className={`min-h-11 min-w-11 -mt-1.5 inline-flex items-center justify-center rounded-full bg-transparent transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`} aria-label={(t('glossary.etymology_label') || 'Word roots') + ': ' + item.term}>{playingContentId === `etym-${idx}` && isGeneratingAudio ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}</button></div>{(() => {
                                 const validRoots = Array.isArray(item.roots) ? item.roots.filter(r => r && typeof r.root === 'string' && r.root.trim()) : [];
                                 if (validRoots.length === 0) return null;
+                                const primaryDefLang = glossaryFieldLanguage(generatedContent, item, 'definition');
                                 return <div role="group" className="space-y-1.5" aria-label={t('glossary.etymology_roots_label') || 'Source roots'}><div className="flex flex-wrap gap-1.5 justify-start">{validRoots.map((r, ri) => {
-                                      const related = Array.isArray(r.related) ? r.related.filter(w => typeof w === 'string' && w.trim()) : [];
-                                      return <button key={ri} type="button" data-glossary-root-chip="true" onClick={() => handleUncachedGlossarySpeak(glossaryRootText(r.root, r.meaning, related, '. '), `root-${idx}-${ri}`)} title={[r.lang || '', related.length > 0 ? glossaryText('glossary.root_related_short', 'Related: {words}', { words: related.join(', ') }) : ''].filter(Boolean).join(' · ')} className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900" aria-label={glossaryRootText(r.root + (r.lang ? ' (' + r.lang + ')' : ''), r.meaning, related, '; ')}><Volume2 size={12} className="shrink-0 text-indigo-700" aria-hidden="true" /><span className="font-bold">{r.root}</span>{r.lang && <span className="text-xs text-indigo-700 uppercase tracking-wide">{r.lang}</span>}{r.meaning && <span className="text-slate-600">= {r.meaning}</span>}</button>;
+                                      const _locP = localizeGlossaryRootForLang(r, primaryDefLang, primaryDefLang);
+                                      const related = _locP.relatedLocalized;
+                                      const _langP = _locP.langLocalized;
+                                      const _meaningP = _locP.meaningLocalized;
+                                      return <button key={ri} type="button" data-glossary-root-chip="true" onClick={() => handleUncachedGlossarySpeak(glossaryRootText(r.root, _meaningP, related, '. '), `root-${idx}-${ri}`, primaryDefLang)} title={[_langP || '', related.length > 0 ? glossaryText('glossary.root_related_short', 'Related: {words}', { words: related.join(', ') }) : ''].filter(Boolean).join(' · ')} className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900" aria-label={glossaryRootText(r.root + (_langP ? ' (' + _langP + ')' : ''), _meaningP, related, '; ')}><Volume2 size={12} className="shrink-0 text-indigo-700" aria-hidden="true" /><span className="font-bold">{r.root}</span>{_langP && <span className="text-xs text-indigo-700 uppercase tracking-wide">{_langP}</span>}{_meaningP && <span className="text-slate-600">= {_meaningP}</span>}</button>;
                                     })}</div>{(() => {
                                     const allRelated = [];
                                     const seen = new Set();
                                     validRoots.forEach(r => {
-                                      if (Array.isArray(r.related)) r.related.forEach(w => {
+                                      const _relP = localizeGlossaryRootForLang(r, primaryDefLang, primaryDefLang).relatedLocalized;
+                                      _relP.forEach(w => {
                                         const k = String(w || '').trim();
                                         if (k && !seen.has(k.toLowerCase())) {
                                           seen.add(k.toLowerCase());
@@ -5241,8 +5368,8 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                                     return <div data-glossary-related-words="true" className="text-xs text-slate-600 leading-snug ps-1"><span className="font-semibold text-slate-700">{t('glossary.related_words_label') || 'Related words:'}</span> {allRelated.slice(0, 6).map((w, wi) => <span key={wi}>{wi > 0 && <span className="text-slate-600">, </span>}<span className="font-medium text-indigo-800">{w}</span></span>)}</div>;
                                   })()}</div>;
                               })()}</div>;
-                          })()}</details> : includeEtymology ? <button type="button" hidden={!canEditGlossary} style={{ display: canEditGlossary ? undefined : 'none' }} onClick={() => handleGenerateTermEtymology(idx, item.term)} disabled={(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) || !!glossaryTextDoor?.disabled} aria-busy={!!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx])} aria-live="polite" className="mt-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1" data-help-key="glossary_etymology_info" title={glossaryTextDoor?.title || t('glossary.etymology_label') || 'Word roots'}>{(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" /> {t('glossary.actions.generating_etymology') || 'Finding roots…'}</> : <>+ {t('glossary.actions.show_etymology') || 'Show word roots'}</>}</button> : null}{glossaryStudyActive && !isEntryHiddenInStudy && !isEditingGlossary && <div data-glossary-study-actions className="print:hidden w-full border-t border-slate-200 pt-3 flex flex-wrap items-center justify-start gap-2">{(() => { var mark = glossaryStudyMarks[entryKey]; return <><button type="button" data-glossary-mark-got-it={entryKey} aria-pressed={mark === 'got-it'} onClick={() => markGlossaryStudy(entryKey, 'got-it')} className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-emerald-600 ' + (mark === 'got-it' ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100')}>✓ {glossaryText('glossary.study_got_it', 'Got it')}</button><button type="button" data-glossary-mark-review={entryKey} aria-pressed={mark === 'review'} onClick={() => markGlossaryStudy(entryKey, 'review')} className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-700 ' + (mark === 'review' ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100')}>↺ {glossaryText('glossary.study_review', 'Review again')}</button><button type="button" data-glossary-hide-term={entryKey} onClick={() => toggleGlossaryReveal(entryKey)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600">{glossaryText('glossary.hide_meaning', 'Hide')}</button></>; })()}</div>}</div></td>{displayLanguages.map((lang, langIdx) => { const translationStatus = isTeacherMode ? glossaryTranslationStatus(item, lang) : ''; const canRetryTranslation = !!translationStatus && typeof props.handleRetryGlossaryTranslation === 'function'; const retryState = glossaryRetryState[entryKey + '|' + lang]; const translationRaw = glossaryTranslationText(item.translations?.[lang]) || ""; const translationActionsBar = (translationRaw || canRetryTranslation) ? <div role="toolbar" aria-label={glossaryText('glossary.translation_actions_aria', '{lang} actions for {term}', { lang: glossaryLanguageLabel(lang), term: item.term || '' })} className={isEditingGlossary ? "flex items-center gap-1 justify-start" : "flex shrink-0 items-center gap-0.5 -mt-1.5"}>{translationRaw && <><button type="button" data-glossary-icon-btn="true" aria-label={glossaryAudioActionLabel(`trans-${idx}-${lang}`, 'translation', item.term, lang)} title={glossaryAudioActionLabel(`trans-${idx}-${lang}`, 'translation', item.term, lang)} onClick={() => handleGlossarySpeak(item, 'translation', glossaryTranslationText(item.translations[lang]), `trans-${idx}-${lang}`, lang)} disabled={isGeneratingAudio && playingContentId !== `trans-${idx}-${lang}`} className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `trans-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`}>{playingContentId === `trans-${idx}-${lang}` && isGeneratingAudio ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : playingContentId === `trans-${idx}-${lang}` ? <StopCircle size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}</button><button type="button" data-glossary-icon-btn="true" aria-label={glossaryText('glossary.download_translation_audio_aria', 'Download {lang} translation audio for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} title={glossaryText('glossary.download_translation_audio_aria', 'Download {lang} translation audio for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} onClick={() => downloadGlossaryFieldAudio(item, 'translation', glossaryTranslationText(item.translations[lang]), `trans-${idx}-${lang}-audio`, `dl-trans-${idx}-${lang}`, lang)} disabled={downloadingContentId === `dl-trans-${idx}-${lang}`} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-full transition-colors">{downloadingContentId === `dl-trans-${idx}-${lang}` ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}</button></>}{canRetryTranslation && renderGlossaryRetryButton(item, idx, lang, retryState)}</div> : null; return <td role="cell" data-glossary-translation data-glossary-trans-col={langIdx % 2 === 0 ? 'right' : 'left'} data-glossary-trans-dir={glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr'} data-glossary-trans-span={displayLanguages.length >= 2 && displayLanguages.length % 2 === 0 && langIdx === displayLanguages.length - 1 ? 'full' : undefined} data-glossary-pane-playing={(playingContentId === `trans-${idx}-${lang}` || playingContentId === `etym-${idx}-${lang}`) ? 'true' : undefined} key={lang} aria-busy={retryState && retryState.busy ? 'true' : undefined} className="p-4 text-slate-800 border-l border-slate-200 align-top text-start"><span data-glossary-mobile-label aria-hidden="true">{glossaryLanguageLabel(lang)}</span><div className="flex w-full min-w-0 flex-col items-stretch gap-3">{isEditingGlossary ? <><textarea {...glossaryLanguageAttrs(lang)} aria-label={glossaryText('glossary.edit_translation_aria', 'Edit {lang} translation for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} value={translationRaw} placeholder={glossaryText('glossary.translation_cell_placeholder', 'Word: meaning')} onChange={e => handleGlossaryChange(idx, 'translations', e.target.value, lang)} rows={getRows(translationRaw, 30)} className="w-full bg-white border border-blue-300 rounded px-2 py-1  focus:ring-2 focus:ring-blue-200 resize-y text-sm text-start" />{translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)}{translationActionsBar}</> : isEntryHiddenInStudy && translationRaw ? <button type="button" data-glossary-reveal-translation={entryKey} onClick={() => toggleGlossaryReveal(entryKey)} className="min-h-11 self-start inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">👁</span><span>{glossaryText('glossary.reveal_translation', 'Reveal {lang}', { lang: glossaryLanguageLabel(lang) })}</span></button> : <><div dir={glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr'} className="flex w-full items-start justify-between gap-2"><div data-glossary-prose data-glossary-translation-text {...glossaryLanguageAttrs(lang)} className="min-w-0 flex-1 text-lg text-slate-800 whitespace-pre-wrap text-start leading-relaxed">{renderGlossaryFormattedTranslation(translationRaw, lang, bt, activeGlossarySearchQuery)}</div>{translationActionsBar}</div>{translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)}</>}{!isEditingGlossary && !isEntryHiddenInStudy && !glossarySameLanguage(lang, glossaryFieldLanguage(generatedContent, item, 'definition')) && renderGlossaryContextSentence(item, 'w-full border-t border-slate-200 pt-3 text-base text-slate-600 text-start leading-relaxed', 'text-slate-600', lang, { eyebrow: true })}{translationRaw && !isEntryHiddenInStudy && (() => {
-                          const etyLangProse = item.etymologyByLang && typeof item.etymologyByLang === 'object' ? item.etymologyByLang[lang] : null;
+                          })()}</details> : includeEtymology ? <button type="button" hidden={!canEditGlossary} style={{ display: canEditGlossary ? undefined : 'none' }} onClick={() => handleGenerateTermEtymology(idx, item.term)} disabled={(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) || !!glossaryTextDoor?.disabled} aria-busy={!!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx])} aria-live="polite" className="mt-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1" data-help-key="glossary_etymology_info" title={glossaryTextDoor?.title || t('glossary.etymology_label') || 'Word roots'}>{(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" /> {t('glossary.actions.generating_etymology') || 'Finding roots…'}</> : <>+ {t('glossary.actions.show_etymology') || 'Show word roots'}</>}</button> : null}{glossaryStudyActive && !isEntryHiddenInStudy && !isEditingGlossary && <div data-glossary-study-actions className="print:hidden w-full border-t border-slate-200 pt-3 flex flex-wrap items-center justify-start gap-2">{(() => { var mark = glossaryStudyMarks[entryKey]; return <><button type="button" data-glossary-mark-got-it={entryKey} aria-pressed={mark === 'got-it'} onClick={() => markGlossaryStudy(entryKey, 'got-it')} className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-emerald-600 ' + (mark === 'got-it' ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100')}>✓ {glossaryText('glossary.study_got_it', 'Got it')}</button><button type="button" data-glossary-mark-review={entryKey} aria-pressed={mark === 'review'} onClick={() => markGlossaryStudy(entryKey, 'review')} className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-700 ' + (mark === 'review' ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100')}>↺ {glossaryText('glossary.study_review', 'Review again')}</button><button type="button" data-glossary-hide-term={entryKey} onClick={() => toggleGlossaryReveal(entryKey)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600">{glossaryText('glossary.hide_meaning', 'Hide')}</button></>; })()}</div>}</div></td>{displayLanguages.map((lang, langIdx) => { const translationStatus = isTeacherMode ? glossaryTranslationStatus(item, lang) : ''; const canRetryTranslation = !!translationStatus && typeof props.handleRetryGlossaryTranslation === 'function'; const retryState = glossaryRetryState[entryKey + '|' + lang]; const translationRaw = glossaryTranslationText(item.translations?.[lang]) || ""; const companionExampleRaw = glossaryLocalizedMapValue(item.exampleByLang, lang); const companionExampleText = typeof companionExampleRaw === 'string' ? companionExampleRaw : ''; const translationActionsBar = (translationRaw || canRetryTranslation) ? <div role="toolbar" aria-label={glossaryText('glossary.translation_actions_aria', '{lang} actions for {term}', { lang: glossaryLanguageLabel(lang), term: item.term || '' })} className={isEditingGlossary ? "flex items-center gap-1 justify-start" : "flex shrink-0 items-center gap-0.5 -mt-1.5"}>{translationRaw && <><button type="button" data-glossary-icon-btn="true" aria-label={glossaryAudioActionLabel(`trans-${idx}-${lang}`, 'translation', item.term, lang)} title={glossaryAudioActionLabel(`trans-${idx}-${lang}`, 'translation', item.term, lang)} onClick={() => handleGlossarySpeak(item, 'translation', glossaryTranslationText(item.translations[lang]), `trans-${idx}-${lang}`, lang)} disabled={isGeneratingAudio && playingContentId !== `trans-${idx}-${lang}`} className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `trans-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`}>{playingContentId === `trans-${idx}-${lang}` && isGeneratingAudio ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : playingContentId === `trans-${idx}-${lang}` ? <StopCircle size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}</button><button type="button" data-glossary-icon-btn="true" aria-label={glossaryText('glossary.download_translation_audio_aria', 'Download {lang} translation audio for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} title={glossaryText('glossary.download_translation_audio_aria', 'Download {lang} translation audio for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} onClick={() => downloadGlossaryFieldAudio(item, 'translation', glossaryTranslationText(item.translations[lang]), `trans-${idx}-${lang}-audio`, `dl-trans-${idx}-${lang}`, lang)} disabled={downloadingContentId === `dl-trans-${idx}-${lang}`} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-full transition-colors">{downloadingContentId === `dl-trans-${idx}-${lang}` ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}</button></>}{canRetryTranslation && renderGlossaryRetryButton(item, idx, lang, retryState)}</div> : null; return <td role="cell" data-glossary-translation data-glossary-trans-col={langIdx % 2 === 0 ? 'right' : 'left'} data-glossary-trans-dir={glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr'} data-glossary-trans-span={displayLanguages.length >= 2 && displayLanguages.length % 2 === 0 && langIdx === displayLanguages.length - 1 ? 'full' : undefined} data-glossary-pane-playing={(playingContentId === `trans-${idx}-${lang}` || playingContentId === `example-${idx}-${lang}` || playingContentId === `etym-${idx}-${lang}`) ? 'true' : undefined} key={lang} aria-busy={retryState && retryState.busy ? 'true' : undefined} className="p-4 text-slate-800 border-l border-slate-200 align-top text-start"><span data-glossary-mobile-label aria-hidden="true">{glossaryLanguageLabel(lang)}</span><div className="flex w-full min-w-0 flex-col items-stretch gap-3">{isEditingGlossary ? <><textarea {...glossaryLanguageAttrs(lang)} aria-label={glossaryText('glossary.edit_translation_aria', 'Edit {lang} translation for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} value={translationRaw} placeholder={glossaryText('glossary.translation_cell_placeholder', 'Word: meaning')} onChange={e => handleGlossaryChange(idx, 'translations', e.target.value, lang)} rows={getRows(translationRaw, 30)} className="w-full bg-white border border-blue-300 rounded px-2 py-1  focus:ring-2 focus:ring-blue-200 resize-y text-sm text-start" />{translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)}{translationActionsBar}{(includeExampleSentence || !!companionExampleText.trim() || !!(item.example && String(item.example).trim())) && <div className="mt-1 w-full space-y-1 text-start" dir={isRtlLang(lang) ? 'rtl' : 'ltr'}><label htmlFor={`glossary-example-${idx}-${lang}`} className="block text-xs font-bold text-slate-600">{(glossaryLocalizedMapValue(GLOSSARY_EXAMPLE_LABELS, lang) || glossaryText('glossary.example_sentence_label', 'Example sentence'))} ({glossaryLanguageLabel(lang)})</label><textarea id={`glossary-example-${idx}-${lang}`} data-glossary-edit-example-lang={lang} {...glossaryLanguageAttrs(lang)} aria-label={glossaryText('glossary.edit_example_lang_aria', 'Edit {lang} example sentence for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} value={companionExampleText} placeholder={glossaryLocalizedMapValue(GLOSSARY_EXAMPLE_LABELS, lang) || glossaryText('glossary.example_sentence_placeholder', 'Write a sentence using this word…')} onChange={e => handleGlossaryChange(idx, 'exampleByLang', e.target.value, lang)} rows={getRows(companionExampleText, 30)} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-200 resize-y" /></div>}</> : isEntryHiddenInStudy && translationRaw ? <button type="button" data-glossary-reveal-translation={entryKey} onClick={() => toggleGlossaryReveal(entryKey)} className="min-h-11 self-start inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">👁</span><span>{glossaryText('glossary.reveal_translation', 'Reveal {lang}', { lang: glossaryLanguageLabel(lang) })}</span></button> : <><div dir={glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr'} className="flex w-full items-start justify-between gap-2"><div data-glossary-prose data-glossary-translation-text {...glossaryLanguageAttrs(lang)} className="min-w-0 flex-1 text-lg text-slate-800 whitespace-pre-wrap text-start leading-relaxed">{renderGlossaryFormattedTranslation(translationRaw, lang, bt, activeGlossarySearchQuery)}</div>{translationActionsBar}</div>{translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)}</>}{!isEditingGlossary && !isEntryHiddenInStudy && translationRaw && renderGlossaryExampleSentence(item, idx, entryKey, 'w-full border-t border-slate-200 pt-3 text-base text-slate-700 text-start leading-relaxed', 'text-indigo-700', { language: lang })}{!isEditingGlossary && !isEntryHiddenInStudy && !glossarySameLanguage(lang, glossaryFieldLanguage(generatedContent, item, 'definition')) && renderGlossaryContextSentence(item, 'w-full border-t border-slate-200 pt-3 text-base text-slate-600 text-start leading-relaxed', 'text-slate-600', lang, { eyebrow: true })}{translationRaw && !isEntryHiddenInStudy && (() => {
+                          const etyLangProse = glossaryLocalizedMapValue(item.etymologyByLang, lang);
                           const hasOwnProse = typeof etyLangProse === 'string' && etyLangProse.trim() && etyLangProse.trim() !== 'NONE';
                           const hasEnglishEty = !!(item.etymology || item.etymologyByLang && (item.etymologyByLang.English || Object.keys(item.etymologyByLang).length > 0));
                           const ETYMOLOGY_LABELS = {
@@ -5367,282 +5494,31 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                               related: 'Mga kaugnay na salita:'
                             }
                           };
-                          const langLabels = ETYMOLOGY_LABELS[lang] || null;
+                          const langLabels = glossaryLocalizedMapValue(ETYMOLOGY_LABELS, lang) || null;
                           const rootsLabel = langLabels?.roots || t('glossary.etymology_label') || 'Word roots';
+                          const transHead = glossaryTranslatedTermHead(translationRaw);
+                          const primaryTermText = String(item.term || '').trim();
+                          const showOriginTermHint = !!(primaryTermText && transHead && transHead.toLowerCase() !== primaryTermText.toLowerCase());
+                          const rootsHeading = showOriginTermHint ? `${rootsLabel} (${primaryTermText})` : rootsLabel;
                           const showLabel = langLabels?.show || t('glossary.actions.show_etymology') || 'Show word roots';
                           const loadingLabel = langLabels?.loading || t('glossary.actions.generating_etymology') || 'Finding roots…';
                           const relatedLabel = langLabels?.related || t('glossary.related_words_label') || 'Related words:';
-                          const ORIGIN_LANG_LOCALIZED = {
-                            Spanish: {
-                              Latin: 'latín',
-                              Greek: 'griego',
-                              'Old English': 'inglés antiguo',
-                              French: 'francés',
-                              'Old French': 'francés antiguo',
-                              Germanic: 'germánico',
-                              'Proto-Germanic': 'protogermánico',
-                              Sanskrit: 'sánscrito',
-                              Arabic: 'árabe',
-                              Hebrew: 'hebreo',
-                              Norse: 'nórdico',
-                              'Old Norse': 'nórdico antiguo'
-                            },
-                            French: {
-                              Latin: 'latin',
-                              Greek: 'grec',
-                              'Old English': 'vieil anglais',
-                              French: 'français',
-                              'Old French': 'ancien français',
-                              Germanic: 'germanique',
-                              'Proto-Germanic': 'proto-germanique',
-                              Sanskrit: 'sanskrit',
-                              Arabic: 'arabe',
-                              Hebrew: 'hébreu',
-                              Norse: 'norrois',
-                              'Old Norse': 'vieux norrois'
-                            },
-                            German: {
-                              Latin: 'lateinisch',
-                              Greek: 'griechisch',
-                              'Old English': 'altenglisch',
-                              French: 'französisch',
-                              'Old French': 'altfranzösisch',
-                              Germanic: 'germanisch',
-                              'Proto-Germanic': 'urgermanisch',
-                              Sanskrit: 'sanskrit',
-                              Arabic: 'arabisch',
-                              Hebrew: 'hebräisch',
-                              Norse: 'nordisch',
-                              'Old Norse': 'altnordisch'
-                            },
-                            Italian: {
-                              Latin: 'latino',
-                              Greek: 'greco',
-                              'Old English': 'inglese antico',
-                              French: 'francese',
-                              'Old French': 'francese antico',
-                              Germanic: 'germanico',
-                              'Proto-Germanic': 'protogermanico',
-                              Sanskrit: 'sanscrito',
-                              Arabic: 'arabo',
-                              Hebrew: 'ebraico',
-                              Norse: 'norreno',
-                              'Old Norse': 'norreno antico'
-                            },
-                            Portuguese: {
-                              Latin: 'latim',
-                              Greek: 'grego',
-                              'Old English': 'inglês antigo',
-                              French: 'francês',
-                              'Old French': 'francês antigo',
-                              Germanic: 'germânico',
-                              'Proto-Germanic': 'protogermânico',
-                              Sanskrit: 'sânscrito',
-                              Arabic: 'árabe',
-                              Hebrew: 'hebraico',
-                              Norse: 'nórdico',
-                              'Old Norse': 'nórdico antigo'
-                            },
-                            Dutch: {
-                              Latin: 'Latijn',
-                              Greek: 'Grieks',
-                              'Old English': 'Oudengels',
-                              French: 'Frans',
-                              'Old French': 'Oudfrans',
-                              Germanic: 'Germaans',
-                              'Proto-Germanic': 'Proto-Germaans',
-                              Sanskrit: 'Sanskriet',
-                              Arabic: 'Arabisch',
-                              Hebrew: 'Hebreeuws',
-                              Norse: 'Noors',
-                              'Old Norse': 'Oudnoors'
-                            },
-                            Russian: {
-                              Latin: 'латинский',
-                              Greek: 'греческий',
-                              'Old English': 'древнеанглийский',
-                              French: 'французский',
-                              'Old French': 'старофранцузский',
-                              Germanic: 'германский',
-                              'Proto-Germanic': 'прагерманский',
-                              Sanskrit: 'санскрит',
-                              Arabic: 'арабский',
-                              Hebrew: 'иврит',
-                              Norse: 'норвежский',
-                              'Old Norse': 'древнескандинавский'
-                            },
-                            Polish: {
-                              Latin: 'łaciński',
-                              Greek: 'grecki',
-                              'Old English': 'staroangielski',
-                              French: 'francuski',
-                              'Old French': 'starofrancuski',
-                              Germanic: 'germański',
-                              'Proto-Germanic': 'pragermański',
-                              Sanskrit: 'sanskryt',
-                              Arabic: 'arabski',
-                              Hebrew: 'hebrajski',
-                              Norse: 'nordycki',
-                              'Old Norse': 'staronordycki'
-                            },
-                            Ukrainian: {
-                              Latin: 'латинська',
-                              Greek: 'грецька',
-                              'Old English': 'давньоанглійська',
-                              French: 'французька',
-                              'Old French': 'старофранцузька',
-                              Germanic: 'германська',
-                              'Proto-Germanic': 'прагерманська',
-                              Sanskrit: 'санскрит',
-                              Arabic: 'арабська',
-                              Hebrew: 'іврит'
-                            },
-                            Arabic: {
-                              Latin: 'اللاتينية',
-                              Greek: 'اليونانية',
-                              'Old English': 'الإنجليزية القديمة',
-                              French: 'الفرنسية',
-                              'Old French': 'الفرنسية القديمة',
-                              Germanic: 'الجرمانية',
-                              Sanskrit: 'السنسكريتية',
-                              Arabic: 'العربية',
-                              Hebrew: 'العبرية',
-                              Norse: 'الإسكندنافية'
-                            },
-                            Hebrew: {
-                              Latin: 'לטינית',
-                              Greek: 'יוונית',
-                              'Old English': 'אנגלית עתיקה',
-                              French: 'צרפתית',
-                              'Old French': 'צרפתית עתיקה',
-                              Germanic: 'גרמאנית',
-                              Sanskrit: 'סנסקריט',
-                              Arabic: 'ערבית',
-                              Hebrew: 'עברית',
-                              Norse: 'נורדית'
-                            },
-                            Hindi: {
-                              Latin: 'लैटिन',
-                              Greek: 'ग्रीक',
-                              'Old English': 'पुरानी अंग्रेज़ी',
-                              French: 'फ्रेंच',
-                              Germanic: 'जर्मेनिक',
-                              Sanskrit: 'संस्कृत',
-                              Arabic: 'अरबी',
-                              Hebrew: 'हिब्रू',
-                              Norse: 'नॉर्स'
-                            },
-                            Chinese: {
-                              Latin: '拉丁语',
-                              Greek: '希腊语',
-                              'Old English': '古英语',
-                              French: '法语',
-                              'Old French': '古法语',
-                              Germanic: '日耳曼语',
-                              'Proto-Germanic': '原始日耳曼语',
-                              Sanskrit: '梵语',
-                              Arabic: '阿拉伯语',
-                              Hebrew: '希伯来语',
-                              Norse: '北欧语',
-                              'Old Norse': '古诺尔斯语'
-                            },
-                            Japanese: {
-                              Latin: 'ラテン語',
-                              Greek: 'ギリシャ語',
-                              'Old English': '古英語',
-                              French: 'フランス語',
-                              'Old French': '古フランス語',
-                              Germanic: 'ゲルマン語',
-                              Sanskrit: 'サンスクリット語',
-                              Arabic: 'アラビア語',
-                              Hebrew: 'ヘブライ語',
-                              Norse: 'ノルド語',
-                              'Old Norse': '古ノルド語'
-                            },
-                            Korean: {
-                              Latin: '라틴어',
-                              Greek: '그리스어',
-                              'Old English': '고대 영어',
-                              French: '프랑스어',
-                              'Old French': '고대 프랑스어',
-                              Germanic: '게르만어',
-                              Sanskrit: '산스크리트어',
-                              Arabic: '아랍어',
-                              Hebrew: '히브리어',
-                              Norse: '노르드어',
-                              'Old Norse': '고대 노르드어'
-                            },
-                            Vietnamese: {
-                              Latin: 'tiếng La-tinh',
-                              Greek: 'tiếng Hy Lạp',
-                              'Old English': 'tiếng Anh cổ',
-                              French: 'tiếng Pháp',
-                              'Old French': 'tiếng Pháp cổ',
-                              Germanic: 'tiếng Giéc-manh',
-                              Sanskrit: 'tiếng Phạn',
-                              Arabic: 'tiếng Ả Rập',
-                              Hebrew: 'tiếng Hê-brơ'
-                            },
-                            Turkish: {
-                              Latin: 'Latince',
-                              Greek: 'Yunanca',
-                              'Old English': 'Eski İngilizce',
-                              French: 'Fransızca',
-                              'Old French': 'Eski Fransızca',
-                              Germanic: 'Germence',
-                              Sanskrit: 'Sanskritçe',
-                              Arabic: 'Arapça',
-                              Hebrew: 'İbranice',
-                              Norse: 'Norsça',
-                              'Old Norse': 'Eski Norsça'
-                            },
-                            Swahili: {
-                              Latin: 'Kilatini',
-                              Greek: 'Kigiriki',
-                              'Old English': 'Kiingereza cha Kale',
-                              French: 'Kifaransa',
-                              Germanic: 'Kijerumani',
-                              Arabic: 'Kiarabu',
-                              Hebrew: 'Kiebrania'
-                            },
-                            Somali: {
-                              Latin: 'Laatiin',
-                              Greek: 'Giriig',
-                              'Old English': 'Ingiriisi qadiim ah',
-                              French: 'Faransiis',
-                              Arabic: 'Carabi',
-                              Hebrew: 'Cibraani'
-                            },
-                            Tagalog: {
-                              Latin: 'Latin',
-                              Greek: 'Griyego',
-                              'Old English': 'Lumang Ingles',
-                              French: 'Pranses',
-                              Germanic: 'Germaniko',
-                              Arabic: 'Arabe',
-                              Hebrew: 'Hebreo'
-                            }
-                          };
+                          const primaryDefLangL = glossaryFieldLanguage(generatedContent, item, 'definition');
                           const localizeRoot = function (r) {
-                            var langLocalized = r.langByLocale && r.langByLocale[lang] || ORIGIN_LANG_LOCALIZED[lang] && ORIGIN_LANG_LOCALIZED[lang][r.lang] || r.lang || '';
-                            var meaningLocalized = r.meaningByLang && r.meaningByLang[lang] || r.meaning || '';
-                            return {
-                              langLocalized: langLocalized,
-                              meaningLocalized: meaningLocalized
-                            };
+                            return localizeGlossaryRootForLang(r, lang, primaryDefLangL);
                           };
                           const validRootsL = Array.isArray(item.roots) ? item.roots.filter(r => r && typeof r.root === 'string' && r.root.trim()) : [];
                           if (isEditingGlossary && (includeEtymology || hasOwnProse || hasEnglishEty)) {
                             return <div className="mt-1 w-full space-y-1 text-start" dir={isRtlLang(lang) ? 'rtl' : 'ltr'}>
-                              <label htmlFor={`glossary-ety-${idx}-${lang}`} className="block text-xs font-bold text-indigo-800">{rootsLabel} ({glossaryLanguageLabel(lang)})</label>
-                              <textarea id={`glossary-ety-${idx}-${lang}`} data-glossary-edit-etymology-lang={lang} {...glossaryLanguageAttrs(lang)} aria-label={glossaryText('glossary.edit_etymology_lang_aria', 'Edit {lang} word roots for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} value={hasOwnProse ? etyLangProse : ''} placeholder={rootsLabel} onChange={e => handleGlossaryChange(idx, 'etymologyByLang', e.target.value, lang)} rows={getRows(hasOwnProse ? etyLangProse : '', 30)} className="w-full rounded border border-indigo-300 bg-white px-2 py-1 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-300 resize-y" />
+                              <label htmlFor={`glossary-ety-${idx}-${lang}`} className="block text-xs font-bold text-indigo-800">{rootsHeading} ({glossaryLanguageLabel(lang)})</label>
+                              <textarea id={`glossary-ety-${idx}-${lang}`} data-glossary-edit-etymology-lang={lang} {...glossaryLanguageAttrs(lang)} aria-label={glossaryText('glossary.edit_etymology_lang_aria', 'Edit {lang} word roots for {term}', { lang: glossaryLanguageLabel(lang), term: item.term })} value={hasOwnProse ? etyLangProse : ''} placeholder={rootsHeading} onChange={e => handleGlossaryChange(idx, 'etymologyByLang', e.target.value, lang)} rows={getRows(hasOwnProse ? etyLangProse : '', 30)} className="w-full rounded border border-indigo-300 bg-white px-2 py-1 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-300 resize-y" />
                             </div>;
                           }
                           const defaultTransEtyOpen = glossaryDensity !== 'compact' && displayLanguages.length <= 1;
                           if (hasOwnProse) {
-                            return <details key={'ety-lang-' + entryKey + '-' + lang + '-' + (defaultTransEtyOpen ? 'open' : 'compact')} data-glossary-etymology-read="true" open={defaultTransEtyOpen || undefined} onToggle={e => { var tr = e.currentTarget.closest('tr'); if (tr) syncGlossaryRowTabStop(tr, glossaryRowFocusRef.current); }} className="w-full border-t border-slate-200 pt-3 text-sm" dir={isRtlLang(lang) ? 'rtl' : 'ltr'}><summary data-glossary-section-label="true" className="cursor-pointer text-indigo-700 hover:text-indigo-900 select-none text-start">{rootsLabel}</summary><div className="mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2"><div className="flex items-start gap-2"><p className="text-sm text-slate-700 leading-relaxed flex-1">{etyLangProse}</p><button type="button" data-glossary-etymology-speak="true" data-glossary-single-audio="true" onClick={() => handleUncachedGlossarySpeak(etyLangProse, `etym-${idx}-${lang}`, lang)} disabled={isGeneratingAudio && playingContentId !== `etym-${idx}-${lang}`} className={`min-h-11 min-w-11 -mt-1.5 inline-flex items-center justify-center rounded-full bg-transparent transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`} aria-label={rootsLabel}>{playingContentId === `etym-${idx}-${lang}` && isGeneratingAudio ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}</button></div>{validRootsL.length > 0 && <div role="group" className="space-y-1.5" aria-label={t('glossary.etymology_roots_label') || 'Source roots'} dir="ltr"><div className="flex flex-wrap gap-1.5 justify-start">{validRootsL.map((r, ri) => {
-                                      const relatedL = Array.isArray(r.related) ? r.related.filter(w => typeof w === 'string' && w.trim()) : [];
+                            return <details key={'ety-lang-' + entryKey + '-' + lang + '-' + (defaultTransEtyOpen ? 'open' : 'compact')} data-glossary-etymology-read="true" open={defaultTransEtyOpen || undefined} onToggle={e => { var tr = e.currentTarget.closest('tr'); if (tr) syncGlossaryRowTabStop(tr, glossaryRowFocusRef.current); }} className="w-full border-t border-slate-200 pt-3 text-sm" dir={isRtlLang(lang) ? 'rtl' : 'ltr'}><summary data-glossary-section-label="true" className="cursor-pointer text-indigo-700 hover:text-indigo-900 select-none text-start">{rootsHeading}</summary><div className="mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2"><div className="flex items-start gap-2"><p {...glossaryLanguageAttrs(lang)} className="text-sm text-slate-700 leading-relaxed flex-1">{etyLangProse}</p><button type="button" data-glossary-etymology-speak="true" data-glossary-single-audio="true" onClick={() => handleUncachedGlossarySpeak(etyLangProse, `etym-${idx}-${lang}`, lang)} disabled={isGeneratingAudio && playingContentId !== `etym-${idx}-${lang}`} className={`min-h-11 min-w-11 -mt-1.5 inline-flex items-center justify-center rounded-full bg-transparent transition-colors flex-shrink-0 ${playingContentId === `etym-${idx}-${lang}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`} aria-label={rootsHeading}>{playingContentId === `etym-${idx}-${lang}` && isGeneratingAudio ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}</button></div>{validRootsL.length > 0 && <div role="group" className="space-y-1.5" aria-label={t('glossary.etymology_roots_label') || 'Source roots'} dir="ltr"><div className="flex flex-wrap gap-1.5 justify-start">{validRootsL.map((r, ri) => {
                                       const _loc = localizeRoot(r);
+                                      const relatedL = _loc.relatedLocalized;
                                       const _langLoc = _loc.langLocalized;
                                       const _meaningLoc = _loc.meaningLocalized;
                                       return <button key={ri} type="button" data-glossary-root-chip="true" onClick={() => handleUncachedGlossarySpeak(`${r.root}${_meaningLoc ? ', ' + _meaningLoc : ''}${relatedL.length > 0 ? '. ' + relatedLabel + ' ' + relatedL.join(', ') : ''}`, `root-${idx}-${lang}-${ri}`, lang)} title={`${_langLoc || ''}${relatedL.length > 0 ? (_langLoc ? ' · ' : '') + relatedLabel + ' ' + relatedL.join(', ') : ''}`.trim()} className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900" aria-label={`${r.root}${_langLoc ? ' (' + _langLoc + ')' : ''}${_meaningLoc ? ', ' + _meaningLoc : ''}${relatedL.length > 0 ? ', ' + relatedLabel + ' ' + relatedL.join(', ') : ''}`}><Volume2 size={12} className="shrink-0 text-indigo-700" aria-hidden="true" /><span className="font-bold">{r.root}</span>{_langLoc && <span className="text-xs text-indigo-700 uppercase tracking-wide">{_langLoc}</span>}{_meaningLoc && <span className="text-slate-600">= {_meaningLoc}</span>}</button>;
@@ -5650,7 +5526,8 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                                     const allRelL = [];
                                     const seenL = new Set();
                                     validRootsL.forEach(r => {
-                                      if (Array.isArray(r.related)) r.related.forEach(w => {
+                                      const relList = localizeRoot(r).relatedLocalized;
+                                      relList.forEach(w => {
                                         const k = String(w || '').trim();
                                         if (k && !seenL.has(k.toLowerCase())) {
                                           seenL.add(k.toLowerCase());
@@ -5663,16 +5540,16 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                                   })()}</div>}</div></details>;
                           }
                           if (validRootsL.length > 0) {
-                            return <details key={'ety-roots-' + entryKey + '-' + lang + '-' + (defaultTransEtyOpen ? 'open' : 'compact')} data-glossary-etymology-read="true" open={defaultTransEtyOpen || undefined} onToggle={e => { var tr = e.currentTarget.closest('tr'); if (tr) syncGlossaryRowTabStop(tr, glossaryRowFocusRef.current); }} className="w-full border-t border-slate-200 pt-3 text-sm" dir={isRtlLang(lang) ? 'rtl' : 'ltr'}><summary data-glossary-section-label="true" className="cursor-pointer text-indigo-700 hover:text-indigo-900 select-none text-start">{rootsLabel}</summary><div className="mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2" dir="ltr"><div className="flex flex-wrap gap-1.5 justify-start">{validRootsL.map((r, ri) => {
-                                    const relatedL = Array.isArray(r.related) ? r.related.filter(w => typeof w === 'string' && w.trim()) : [];
+                            return <details key={'ety-roots-' + entryKey + '-' + lang + '-' + (defaultTransEtyOpen ? 'open' : 'compact')} data-glossary-etymology-read="true" open={defaultTransEtyOpen || undefined} onToggle={e => { var tr = e.currentTarget.closest('tr'); if (tr) syncGlossaryRowTabStop(tr, glossaryRowFocusRef.current); }} className="w-full border-t border-slate-200 pt-3 text-sm" dir={isRtlLang(lang) ? 'rtl' : 'ltr'}><summary data-glossary-section-label="true" className="cursor-pointer text-indigo-700 hover:text-indigo-900 select-none text-start">{rootsHeading}</summary><div className="mt-1.5 ps-3.5 border-s-2 border-indigo-200 space-y-2" dir="ltr"><div className="flex flex-wrap gap-1.5 justify-start">{validRootsL.map((r, ri) => {
                                     const _loc = localizeRoot(r);
+                                    const relatedL = _loc.relatedLocalized;
                                     const _langLoc = _loc.langLocalized;
                                     const _meaningLoc = _loc.meaningLocalized;
                                     return <button key={ri} type="button" data-glossary-root-chip="true" onClick={() => handleUncachedGlossarySpeak(`${r.root}${_meaningLoc ? ', ' + _meaningLoc : ''}${relatedL.length > 0 ? '. ' + relatedLabel + ' ' + relatedL.join(', ') : ''}`, `root-${idx}-${lang}-${ri}`, lang)} title={`${_langLoc || ''}${relatedL.length > 0 ? (_langLoc ? ' · ' : '') + relatedLabel + ' ' + relatedL.join(', ') : ''}`.trim()} className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs hover:bg-indigo-100 hover:border-indigo-300 transition-colors text-indigo-900" aria-label={`${r.root}${_langLoc ? ' (' + _langLoc + ')' : ''}${_meaningLoc ? ', ' + _meaningLoc : ''}${relatedL.length > 0 ? ', ' + relatedLabel + ' ' + relatedL.join(', ') : ''}`}><Volume2 size={12} className="shrink-0 text-indigo-700" aria-hidden="true" /><span className="font-bold">{r.root}</span>{_langLoc && <span className="text-xs text-indigo-700 uppercase tracking-wide">{_langLoc}</span>}{_meaningLoc && <span className="text-slate-600">= {_meaningLoc}</span>}</button>;
-                                  })}</div><button type="button" hidden={!canEditGlossary} style={{ display: canEditGlossary ? undefined : 'none' }} onClick={() => handleGenerateTermEtymology(idx, item.term)} disabled={(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) || !!glossaryTextDoor?.disabled} aria-busy={!!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx])} className="mt-1 text-xs text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1" title={glossaryTextDoor?.title || rootsLabel}>{(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) ? <><RefreshCw size={10} className="animate-spin motion-reduce:animate-none" /> {loadingLabel}</> : <>+ {showLabel}</>}</button></div></details>;
+                                  })}</div><button type="button" hidden={!canEditGlossary} style={{ display: canEditGlossary ? undefined : 'none' }} onClick={() => handleGenerateTermEtymology(idx, item.term)} disabled={(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) || !!glossaryTextDoor?.disabled} aria-busy={!!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx])} className="mt-1 text-xs text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1" title={glossaryTextDoor?.title || rootsHeading}>{(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) ? <><RefreshCw size={10} className="animate-spin motion-reduce:animate-none" /> {loadingLabel}</> : <>+ {showLabel}</>}</button></div></details>;
                           }
                           if (includeEtymology || hasEnglishEty) {
-                            return <button type="button" hidden={!canEditGlossary} style={{ display: canEditGlossary ? undefined : 'none' }} onClick={() => handleGenerateTermEtymology(idx, item.term)} disabled={(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) || !!glossaryTextDoor?.disabled} aria-busy={!!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx])} className="mt-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1 justify-start" title={glossaryTextDoor?.title || rootsLabel} dir={isRtlLang(lang) ? 'rtl' : 'ltr'}>{(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" /> {loadingLabel}</> : <>+ {showLabel}</>}</button>;
+                            return <button type="button" hidden={!canEditGlossary} style={{ display: canEditGlossary ? undefined : 'none' }} onClick={() => handleGenerateTermEtymology(idx, item.term)} disabled={(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) || !!glossaryTextDoor?.disabled} aria-busy={!!(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx])} className="mt-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-wait flex items-center gap-1 justify-start" title={glossaryTextDoor?.title || rootsHeading} dir={isRtlLang(lang) ? 'rtl' : 'ltr'}>{(isGeneratingEtymology[entryKey] || isGeneratingEtymology[idx]) ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" /> {loadingLabel}</> : <>+ {showLabel}</>}</button>;
                           }
                           return null;
                         })()}</div></td>; })}</tr>;

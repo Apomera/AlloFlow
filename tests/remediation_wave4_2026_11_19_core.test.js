@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { sliceBetween as _sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -9,11 +10,7 @@ const AUDIT_REM_SRC = fs.readFileSync(path.join(ROOT, 'audit_remediator_module.j
 const AUDIT_REM_PUB = fs.readFileSync(path.join(ROOT, 'desktop/web-app/public/audit_remediator_module.js'), 'utf8');
 
 function sliceBetween(src, startMarker, endMarker, label) {
-  const s = src.indexOf(startMarker);
-  if (s < 0) throw new Error('startMarker not found for ' + label);
-  const e = src.indexOf(endMarker, s + startMarker.length);
-  if (e < 0) throw new Error('endMarker not found for ' + label);
-  return src.slice(s, e);
+  return _sliceBetween(src, startMarker, endMarker, { label });
 }
 
 // ── W4-C1: Source PDF StructTreeRoot Author-Alt / Formula / Lang / Outlines ──
@@ -170,7 +167,7 @@ describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source e
     const fn = new Function(
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'HEADING_LEVEL', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
       'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', '_alloFigureCrop', 'meta',
-      PIPE_SRC.slice(PIPE_SRC.indexOf('var _alloOrderedLabel = function'), PIPE_SRC.indexOf('\n};\n', PIPE_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      _sliceBetween(PIPE_SRC, 'var _alloOrderedLabel = function', '\n};\n', { file: 'doc_pipeline_source.jsx' }) + '\n};\n' // list-label helper (2026-12-09)
       + sliceBetween(PIPE_SRC, 'var _alloLatexToSpeakable = function (raw) {', '\n};\n', '_alloLatexToSpeakable') + '\n};\n' // spoken-math helper _resolveMathAlt calls (2026-12-14)
       + outlineCode + '\nreturn _buildOutlineStructElems;'
     )(
@@ -427,13 +424,9 @@ describe('W4-C5: fixDuplicateIds deterministic repair with collision avoidance a
 
 // ── W4-C6: <html lang> + dir="rtl" consistency ──
 describe('W4-C6: <html lang> + dir="rtl" propagation across all repair paths', () => {
-  const fixLangStart = PIPE_SRC.indexOf('    fix_lang: {');
-  const fixLangEnd = PIPE_SRC.indexOf('    fix_lang_span: {', fixLangStart);
-  const fixLangObj = new Function('return ({' + PIPE_SRC.slice(fixLangStart, fixLangEnd) + '});')();
+  const fixLangObj = new Function('return ({' + _sliceBetween(PIPE_SRC, '    fix_lang: {', '    fix_lang_span: {', { file: 'doc_pipeline_source.jsx' }) + '});')();
 
-  const landmarkStart = PIPE_SRC.indexOf('function fixLandmarkFoundations(html) {');
-  const landmarkEnd = PIPE_SRC.indexOf('\n}', landmarkStart) + 2;
-  const fixLandmarkFoundations = new Function(PIPE_SRC.slice(landmarkStart, landmarkEnd) + '\nreturn fixLandmarkFoundations;')();
+  const fixLandmarkFoundations = new Function(_sliceBetween(PIPE_SRC, 'function fixLandmarkFoundations(html) {', '\n}', { file: 'doc_pipeline_source.jsx' }) + '\n}\nreturn fixLandmarkFoundations;')();
 
   const applyDetectedCode = sliceBetween(
     PIPE_SRC,

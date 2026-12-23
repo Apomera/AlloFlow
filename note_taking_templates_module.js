@@ -2418,7 +2418,7 @@ const NotebookOverlay = React.memo((props) => {
   _useNoteDialogFocus(isOpen, notebookDialogRef, onClose);
   const noteEntries = history.filter((h) => h && h.type === "note-taking");
   const handleGenerateInsights = React.useCallback(async () => {
-    if (typeof callGemini !== "function") {
+    if (!_ntAiUsable("text", callGemini)) {
       addToast(tr("note_insights.no_ai", "AI is not available right now.", t), "warning");
       return;
     }
@@ -2634,12 +2634,12 @@ const NotebookOverlay = React.memo((props) => {
         " ",
         /* @__PURE__ */ React.createElement("span", { className: "ms-1" }, "(", count, ")")
       );
-    }), /* @__PURE__ */ React.createElement("div", { className: "ms-auto flex items-center gap-2" }, typeof callGemini === "function" && /* @__PURE__ */ React.createElement(
+    }), /* @__PURE__ */ React.createElement("div", { className: "ms-auto flex items-center gap-2" }, _ntAiUsable("text", callGemini) && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: handleGenerateInsights,
-        disabled: insightsLoading || noteEntries.length < 2 || typeof callGemini !== "function",
+        disabled: insightsLoading || noteEntries.length < 2 || !_ntAiUsable("text", callGemini),
         className: "min-h-11 px-3 py-1.5 text-xs font-bold text-violet-800 bg-violet-100 border border-violet-300 rounded-full hover:bg-violet-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1",
         "aria-label": t("note_insights.button_aria") || "Generate note-taking insights across your saved entries",
         title: noteEntries.length < 2 ? t("note_insights.need_more_entries_short") || "Save 2+ entries to unlock" : t("note_insights.button_tooltip") || "AI looks for patterns across your notes and offers growth suggestions",

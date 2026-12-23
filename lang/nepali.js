@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "साथी सहयोगको नियम: कुनै दृश्यमा कोही पनि असुरक्षित छ भने (चोट पाइरहेको, आफैँलाई चोट पुर्‍याइरहेको, वा धम्की पाइरहेको), हरेक बाटोले विश्वासिलो वयस्कलाई भन्नेतर्फ नै लैजानुपर्छ, र कुनै पनि अन्त्यले यसलाई गोप्य राख्न पाउँदैन। एपले तपाईंका लागि यो जाँच्न सक्दैन, त्यसैले कृपया सुरक्षित गर्नुअघि यो आफैँ जाँच्नुहोस्।",
         "check_adult": "यस दृश्यमा कोही पनि असुरक्षित छ भने, हरेक बाटोले विश्वासिलो वयस्कलाई भन्नेतर्फ नै लैजान्छ।"
-      }
+      },
+      "a11y_offline_oars_coach": "अफलाइन OARS साथी प्रशिक्षक",
+      "a11y_placeholder_oars_draft": "उदाहरण: \"यस्तो लाग्छ कि यो हप्ता साँच्चै गाह्रो रह्यो। तपाईंका लागि सबैभन्दा कठिन के भयो?\"",
+      "a11y_rapport_bench": "OARS सुन्ने प्रतिक्रिया र सम्बन्ध गतिशीलता बेन्च",
+      "a11y_choose_rapport_scenario": "सम्बन्धको एउटा परिदृश्य छान्नुहोस्",
+      "a11y_forecast_rapport": "कुन प्रतिक्रियाले सबैभन्दा प्रगाढ सम्बन्ध बनाउँछ भनेर अनुमान गर्नुहोस्",
+      "a11y_warmth_pacing_level": "सुन्ने आत्मीयता र गतिको स्तर",
+      "a11y_handoff_bench": "सुरक्षित-गोप्यता बनाम विश्वासिलो-वयस्कलाई हस्तान्तरण सम्बन्धी निर्णय बेन्च",
+      "a11y_choose_boundary_scenario": "सीमा सम्बन्धी परिदृश्य छान्नुहोस्",
+      "a11y_chat_response": "OARS सीपहरू प्रयोग गरेर तपाईंको प्रतिक्रिया",
+      "a11y_placeholder_chat_oars": "तपाईं के भन्नुहुन्थ्यो? आफ्ना OARS सीपहरू प्रयोग गर्नुहोस्...",
+      "a11y_voice_input": "आवाज इनपुट",
+      "a11y_send_oars_response": "OARS प्रतिक्रिया पठाउनुहोस्",
+      "aria_forecast_boundary": "सीमा सम्बन्धी निर्णयको अनुमान गर्नुहोस्",
+      "aria_warm_bridge_step": "न्यानो-पुल (वार्म-ब्रिज) हस्तान्तरण चरणको स्तर",
+      "aria_choose_response": "आफ्नो प्रतिक्रिया छान्नुहोस्",
+      "aria_response_choice": "प्रतिक्रिया {letter}: {text}",
+      "aria_exercise_progress": "{total} मध्ये अभ्यास {n}। {attempts} मध्ये {score} सही।",
+      "aria_choose_open_question": "खुला प्रश्न छान्नुहोस्",
+      "aria_choose_reflection": "परावर्तन (रिफ्लेक्सन) छान्नुहोस्",
+      "aria_oars_feedback": "OARS कुराकानी प्रतिक्रिया"
     },
     "teacherScenes": {
       "station_hint": "AI बिना चल्ने आफ्नै दृश्यहरू विद्यार्थीहरूलाई दिन, यो उपकरण समावेश भएको SEL स्टेसन सुरु गर्नुहोस्, अनि यसलाई यहाँ खोल्नुहोस्।",
@@ -2800,7 +2820,8 @@
         "inhale": "श्वास तान्नुहोस्",
         "movement": "गतिविधि",
         "sensory": "संवेदी"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "पढेर सुनाउनुहोस् र सहायता सारांश प्रतिलिपि गर्नुहोस्"
     },
     "safety": {
       "banner_741741": "क्राइसिस टेक्स्ट लाइन — 741741 मा HOME लेखेर सन्देश पठाउनुहोस्",
@@ -31720,7 +31741,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "अन्वेषण गर्नुहोस्",
+      "operation": "सञ्चालन",
+      "difficulty": "कठिनाई",
+      "volume": "आयतन",
+      "surface_area": "Surface क्षेत्रफल",
+      "enter_volume": "प्रविष्ट गर्नुहोस् आयतन...",
+      "back_to_tools": "उपकरणहरूमा फर्क"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31765,7 +31793,6 @@
       "rocks_minerals": "चट्टान र खनिज",
       "interactive_rock_cycle_mineral_properties": "अन्तरक्रियात्मक चट्टान चक्र, खनिजका गुण र भूगर्भशास्त्र",
       "water_cycle": "जलचक्र",
-      "rock_cycle": "शैलचक्र",
       "decomposer": "विघटक",
       "break_materials_into_elements": "Break सामग्रीहरू भित्र elements",
       "human_anatomy": "मानव शरीर रचना",

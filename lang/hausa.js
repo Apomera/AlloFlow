@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Ƙa'idar Tallafin Abokai: idan wani a cikin fitowa ba ya cikin aminci (ana cutar da shi, yana cutar da kansa, ko ana yi masa barazana), dole ne kowace hanya ta kai ga gaya wa amintaccen babba, kuma babu ƙarshen da zai ɓoye shi a sirri. Manhajar ba za ta iya duba maka wannan ba, don haka da fatan za ka duba shi da kanka kafin ka ajiye.",
         "check_adult": "Idan wani a wannan fitowar ba ya cikin aminci, kowace hanya tana kaiwa ga gaya wa amintaccen babba."
-      }
+      },
+      "a11y_offline_oars_coach": "Kocin Abokan Tsara na OARS a Wajen Layi",
+      "a11y_placeholder_oars_draft": "Misali: \"Kamar dai wannan makon ya yi nauyi sosai. Menene ya fi zama matsala a gare ka?\"",
+      "a11y_rapport_bench": "Teburin Amsoshin Sauraro da Ƙarfafa Dangantaka na OARS",
+      "a11y_choose_rapport_scenario": "Zaɓi yanayin gina dangantaka",
+      "a11y_forecast_rapport": "Hasashen amsar da ta fi gina kyakkyawar dangantaka",
+      "a11y_warmth_pacing_level": "Matakin ɗumi da saurin sauraro",
+      "a11y_handoff_bench": "Teburin Yanke Shawara: Sirri Mai Aminci ko Miƙa wa Babba Abin Dogaro",
+      "a11y_choose_boundary_scenario": "Zaɓi yanayin iyaka",
+      "a11y_chat_response": "Amsarka ta amfani da dabarun OARS",
+      "a11y_placeholder_chat_oars": "Me za ka ce? Yi amfani da dabarun OARS naka...",
+      "a11y_voice_input": "Shigar da murya",
+      "a11y_send_oars_response": "Aika amsar OARS",
+      "aria_forecast_boundary": "Hasashen shawarar iyaka",
+      "aria_warm_bridge_step": "Matakin mataki na miƙa hannu cikin kulawa",
+      "aria_choose_response": "Zaɓi amsarka",
+      "aria_response_choice": "Amsa {letter}: {text}",
+      "aria_exercise_progress": "Aiki {n} cikin {total}. {score} cikin {attempts} daidai.",
+      "aria_choose_open_question": "Zaɓi buɗaɗɗiyar tambaya",
+      "aria_choose_reflection": "Zaɓi kalaman nuna fahimta",
+      "aria_oars_feedback": "Sharhin tattaunawar OARS"
     },
     "teacherScenes": {
       "station_hint": "Don bai wa ɗalibai fitowarka da ke aiki ba tare da AI ba, fara Tashar SEL da ta haɗa da wannan kayan aikin, sannan ka buɗe ta nan.",
@@ -2780,7 +2800,16 @@
         "your_friend_has_hurt_themselves_even": "Abokinka ya cutar da kansa, ko da kaɗan ne",
         "your_friend_mentioned_wanting_to_die": "Abokinka ya ambaci son mutuwa, cutar da kansa, ko kawo ƙarshen rayuwarsa — ko da a sake ne",
         "your_job_ended_when_you_connected": "Aikinka ya ƙare lokacin da ka haɗa abokinka da babban mutum. Daga nan, rawarka tana komawa zama aboki kaɗai — kuma wannan shi ne girman da ya dace. Magani, tsarin tsaro, bibiya mai ci gaba — waɗannan ayyukan ƙwararru ne da aka horar. Aikinka shi ne kasancewa tare da su, abota, da rashin ɓacewa.",
-        "your_pattern": "📊 Tsarinka"
+        "your_pattern": "📊 Tsarinka",
+        "safety_plan_text_title": "Shirin tsaro na (Stanley-Brown)",
+        "safety_plan_downloaded": "An saukar da kwafin rubutun shirin tsaro.",
+        "safety_plan_download_failed": "Saukar da shirin tsaro ya gaza. Da fatan za a kwafi rubutunka ko a sake gwadawa.",
+        "print_downloaded_fallback": "An toshe pop-up — an saukar da shirin tsaro da za a iya bugawa HTML a maimakon haka.",
+        "shared_device_tab_only_notice": "Kariyar sirri a na'urar gama-gari: yanayin keɓe kai yana ajiye shirin tsaronka da kayan aikin jurewa a wannan shafin burawza kawai kuma yana share su idan an rufe shafin. Saukar da kwafin rubutu a ƙasa idan kana son adana shi.",
+        "download_text_copy": "Saukar da kwafin rubutu",
+        "crisis_hotlines_aria": "Layin taimakon gaggawa na rikici",
+        "intensity_aria": "Ƙarfin alamun gargaɗi, 1 zuwa 10",
+        "remove_entry": "Cire"
       },
       "value": {
         "cognitive": "Na tunani",
@@ -2791,7 +2820,8 @@
         "inhale": "Shaƙi iska",
         "movement": "Motsa jiki",
         "sensory": "Na hankulan jiki"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Karanta da ƙarfi kuma kwafi taƙaitaccen tallafi"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — aika saƙon HOME zuwa 741741",
@@ -31777,7 +31807,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Bincika",
+      "operation": "Aiki",
+      "difficulty": "wahala",
+      "volume": "girma",
+      "surface_area": "Surface fadin",
+      "enter_volume": "Shigar girma...",
+      "back_to_tools": "Koma zuwa kayan aiki"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31822,7 +31859,6 @@
       "rocks_minerals": "Duwatsu da Ma'adanai",
       "interactive_rock_cycle_mineral_properties": "Zagayen duwatsu mai mu'amala, siffofin ma'adanai & ilimin ƙasa",
       "water_cycle": "Zagayen Ruwa",
-      "rock_cycle": "Zagayen Dutse",
       "decomposer": "Mai Ruɓarwa",
       "break_materials_into_elements": "Break materials into elements",
       "human_anatomy": "Tsarin Jikin Mutum",

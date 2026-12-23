@@ -2795,9 +2795,6 @@ window.SelHub = window.SelHub || {
         // ── Header ──
         h('div', { className: 'flex items-center justify-between' },
           h('div', { className: 'flex items-center gap-3' },
-            h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL tools', className: 'p-2 rounded-full hover:bg-amber-100 text-amber-800 transition-colors inline-flex items-center justify-center', style: { minWidth: 44, minHeight: 44 } }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })),
-              h(ArrowLeft, { size: 20 })
-            ),
             h('div', null,
               h('h2', { className: 'text-xl font-black text-slate-100' }, '\uD83E\uDEB6 Restorative Circle'),
               h('p', { className: 'text-xs text-slate-300' }, 'Community building, repair, and the wisdom of sitting in circle')

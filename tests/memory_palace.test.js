@@ -1492,7 +1492,7 @@ describe('MemoryPalace — recall answer leaks and announcements', () => {
   it('progress-rail numerals no longer sit at 1.49:1', () => {
     const v = view();
     expect(v).not.toContain('text-[11px] font-black text-white');
-    expect(v).toContain('text-[11px] font-black text-slate-900');
+    expect(v).toContain('text-xs font-black text-slate-900');
   });
 });
 

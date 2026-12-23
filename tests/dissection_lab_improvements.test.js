@@ -4579,7 +4579,7 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
       expect(source).toContain('observationDelta: techniqueComparisonDelta(current.observationQuality, previous.observationQuality)');
       expect(source).toContain("label: 'Observation', previous:");
       expect(source).toContain("report += 'Observation field: '");
-      expect(source).toContain('"aria-label": "Observation field quality "');
+      expect(source).toContain('a11y_obs_quality_aria');
     }
 
     const html = renderTool('dissection', {
@@ -5221,7 +5221,7 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
       expect(source).toContain('canvas._interactionZoom = zoom');
       expect(source).toContain('Number(canvas._interactionZoom) || d.canvasZoom || 1');
       expect(source).toContain('canvas._cameraTransition = null;');
-      expect(source).toContain('"aria-label": "Frame selected structure " + sel.name');
+      expect(source).toContain("\"aria-label\": __alloT('stem.dissection.a11y_frame_selected_structure', 'Frame selected structure {name}').replace('{name}', sel.name)");
       expect(source).toContain("Camera framed on ' + sel.name");
       expect(source).toContain('Camera returned to the full specimen at 100 percent zoom.');
     }
@@ -5529,7 +5529,7 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
       expect(source).toContain('className: "diss-stage__handoff-glyph"');
       expect(source).toContain('className: "diss-stage__handoff-progress"');
       expect(source).toContain('className: "diss-fullscreen-dock__handoff"');
-      expect(source).toContain('"aria-label": "Fullscreen next action: "');
+      expect(source).toContain("\"aria-label\": __alloT('stem.dissection.a11y_fullscreen_next_action', 'Fullscreen next action: {action}. {detail}')");
       expect(source).toContain('function formatScenarioTime(seconds)');
       expect(source).toContain('function activateProcedureScenario(scenario, restartAttempt)');
       expect(source).toContain('function procedureScenarioGuidance(status, procedureState)');

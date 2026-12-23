@@ -3,6 +3,7 @@
 // not an atomic read/modify/write transaction or immediately consistent list.
 export const BUG_RECEIPT_PATTERN = /^bug:\d{13}:[a-z0-9]{1,32}$/;
 const STATUSES = new Set(['new', 'investigating', 'resolved']);
+const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
 const NOTE_LIMIT = 2000;
 const BODY_LIMIT = 16384;
 // 2026-11-27 (Item 3.4): match 14-day bug report retention.
@@ -22,7 +23,7 @@ function eventIdentity(name, prefix) {
 }
 
 function eventFromValue(raw, identity) {
-  const event = raw && JSON.parse(raw);
+  const event = raw && JSON.parse(raw, safeJsonReviver);
   if (!only(event, ['id', 'created_at', 'status', 'note']) || event.id !== identity.id || event.created_at !== identity.created_at
       || (has(event, 'status') && !STATUSES.has(event.status)) || (has(event, 'note') && !validNote(event.note))
       || (!has(event, 'status') && !has(event, 'note'))) throw new Error('Unavailable review event');
@@ -146,7 +147,7 @@ export async function handleBugReview(request, env, { respond, authorize }) {
         reader?.releaseLock();
       }
     }
-    try { payload = JSON.parse(raw); } catch (_) { return respond({ ok: false, error: 'Invalid JSON.' }, 400); }
+    try { payload = JSON.parse(raw, safeJsonReviver); } catch (_) { return respond({ ok: false, error: 'Invalid JSON.' }, 400); }
     const error = validatePayload(payload);
     if (error) return respond({ ok: false, error }, 400);
   } else {
@@ -157,7 +158,7 @@ export async function handleBugReview(request, env, { respond, authorize }) {
   try {
     const raw = await env.BUG_REPORTS.get(payload.id);
     if (raw == null) return respond({ ok: false, error: 'Report not found. Refresh the inbox and try again.' }, 404);
-    const report = JSON.parse(raw);
+    const report = JSON.parse(raw, safeJsonReviver);
     if (!object(report)) throw new Error('Unavailable report');
     const now = Date.now();
     const parentExpiry = report.expires_at == null ? null : Date.parse(report.expires_at);

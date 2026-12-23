@@ -3804,7 +3804,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var pct = total ? Math.max(0, Math.min(1, done / total)) : 0;
     return h('svg', {
       width: 116, height: 116, viewBox: '0 0 116 116', role: 'img',
-      'aria-label': done + ' of ' + total + ' achievements earned, ' + Math.round(pct * 100) + ' per cent.',
+      'aria-label': __alloT('stem.fisherlab.a11y_achievements_earned_pct', '{done} of {total} achievements earned, {pct} per cent.').replace('{done}', done).replace('{total}', total).replace('{pct}', Math.round(pct * 100)),
       style: { flex: '0 0 auto', display: 'block' }
     }, [
       h('circle', { key: 't', cx: 58, cy: 58, r: R, fill: 'none', stroke: 'rgba(148,163,184,0.22)', strokeWidth: 9 }),
@@ -19535,7 +19535,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         role: 'status',
         'aria-live': 'polite',
         'aria-atomic': 'true',
-        title: statusId === 'error' ? 'Recent voyage progress is not confirmed in browser storage' : label,
+        title: statusId === 'error' ? __alloT('stem.fisherlab.a11y_voyage_not_confirmed', 'Recent voyage progress is not confirmed in browser storage') : label,
         style: { padding: '6px 10px', borderRadius: 999, border: '1px solid ' + border, background: background, color: color, fontSize: 10, fontWeight: 900, whiteSpace: 'nowrap' }
       }, label);
     }
@@ -19587,7 +19587,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             type: 'button',
             className: 'fl-btn',
             disabled: !checkpoint,
-            title: checkpoint ? 'Download the newest safe paused voyage checkpoint' : 'Complete a safe voyage checkpoint before downloading',
+            title: checkpoint ? __alloT('stem.fisherlab.a11y_download_checkpoint_title', 'Download the newest safe paused voyage checkpoint') : __alloT('stem.fisherlab.a11y_complete_checkpoint_first', 'Complete a safe voyage checkpoint before downloading'),
             onClick: downloadVoyageRescue,
             style: { minHeight: 40, padding: '8px 12px', borderRadius: 7, border: '1px solid #7dd3fc', background: checkpoint ? '#075985' : '#334155', color: checkpoint ? '#f0f9ff' : '#94a3b8', fontSize: 11, fontWeight: 900, cursor: checkpoint ? 'pointer' : 'not-allowed', opacity: checkpoint ? 1 : 0.72 }
           }, 'Download rescue file'),
@@ -19722,7 +19722,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'fl-btn',
               'aria-pressed': selected,
               disabled: locked,
-              title: locked ? 'Leave the simulator to change scene motion for the next launch' : option.label,
+              title: locked ? __alloT('stem.fisherlab.a11y_leave_sim_motion_title', 'Leave the simulator to change scene motion for the next launch') : option.label,
               onClick: function() { updateAccessibilityPreference(option.key, option.label); },
               style: { minHeight: 36, padding: '6px 10px', borderRadius: 7, border: '1px solid ' + (selected ? '#7dd3fc' : 'rgba(148,163,184,0.34)'), background: selected ? '#075985' : '#1e293b', color: selected ? '#f0f9ff' : '#cbd5e1', fontSize: 10.5, fontWeight: 900, cursor: locked ? 'not-allowed' : 'pointer', opacity: locked ? 0.62 : 1 }
             }, h('span', { 'aria-hidden': 'true' }, option.icon + ' '), option.label);
@@ -19956,7 +19956,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
         !query && h('div', {
           role: 'tablist',
-          'aria-label': activeCatObj.name + ' sections',
+          'aria-label': __alloT('stem.fisherlab.a11y_category_sections', '{name} sections').replace('{name}', activeCatObj.name),
           style: { display: 'flex', flexWrap: 'wrap', gap: 5, padding: 6, background: 'rgba(15,23,42,0.35)', borderRadius: 8, border: '1px solid rgba(56,189,248,0.1)' }
         },
           activeCatObj.tabs.map(function(tId) {
@@ -20085,7 +20085,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('svg', {
           width: '100%', height: 140, viewBox: '0 0 320 140',
           role: 'img',
-          'aria-label': 'Species tolerance comparison. ' + fav[0].sp.name + ' currently matches ' + topN + ' of 5 selected conditions, the highest score in this teaching model.',
+          'aria-label': __alloT('stem.fisherlab.a11y_tolerance_comparison_aria', 'Species tolerance comparison. {name} currently matches {count} of 5 selected conditions, the highest score in this teaching model.').replace('{name}', function () { return fav[0].sp.name; }).replace('{count}', topN),
           style: { background: '#0a0a1a', borderRadius: 6, marginBottom: 10 }
         },
           [1, 2, 3, 4].map(function(g) { return h('line', { key: 'g' + g, x1: 60 + g * 50, y1: 12, x2: 60 + g * 50, y2: 122, stroke: '#1e293b', strokeDasharray: '2 3' }); }),
@@ -20849,7 +20849,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', { className: 'fl-brief-visual' },
-              h('svg', { viewBox: '0 0 340 184', role: 'img', 'aria-label': 'Schematic training sequence from ' + activeRegion.portName + ' to ' + activeMission.destination + '; not a nautical chart', style: { width: '100%', height: '100%', minHeight: 160, borderRadius: 8, background: '#082f49', border: '1px solid rgba(186,230,253,0.24)', display: 'block' } },
+              h('svg', { viewBox: '0 0 340 184', role: 'img', 'aria-label': __alloT('stem.fisherlab.a11y_training_sequence_aria', 'Schematic training sequence from {port} to {dest}; not a nautical chart').replace('{port}', function () { return activeRegion.portName; }).replace('{dest}', function () { return activeMission.destination; }), style: { width: '100%', height: '100%', minHeight: 160, borderRadius: 8, background: '#082f49', border: '1px solid rgba(186,230,253,0.24)', display: 'block' } },
                 h('rect', { x: 0, y: 0, width: 340, height: 184, fill: '#082f49' }),
                 h('path', { d: 'M0 46 H340 M0 92 H340 M0 138 H340 M68 0 V184 M136 0 V184 M204 0 V184 M272 0 V184', stroke: '#7dd3fc', strokeWidth: 0.5, opacity: 0.18, fill: 'none' }),
                 h('path', { d: 'M0 90 Q80 72 130 45 T270 0 M0 106 Q80 88 145 53 T300 0 M0 122 Q85 99 156 67 T330 0', stroke: '#38bdf8', strokeWidth: 1, opacity: 0.26, fill: 'none' }),
@@ -21335,11 +21335,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('td', { style: tdStyle },
                     row.hasProfile ? h('div', { style: { display: 'grid', gap: 6, alignItems: 'start' } },
                       h('button', { type: 'button', className: 'fl-btn', onClick: function() { openMasterySpeciesProfile(row); },
-                        'aria-label': 'Open ' + row.label + ' profile for ' + row.regionLabel,
+                        'aria-label': __alloT('stem.fisherlab.a11y_open_profile_aria', 'Open {label} profile for {region}').replace('{label}', function () { return row.label; }).replace('{region}', function () { return row.regionLabel; }),
                         style: { minHeight: 40, padding: '7px 10px', borderRadius: 7, border: '1px solid rgba(125,211,252,0.42)', background: '#0c4a6e', color: '#e0f2fe', fontSize: 10.5, fontWeight: 900, cursor: 'pointer' } }, 'Open profile'),
                       CORE_FISHING_SPECIES[row.speciesId] ? h('button', { type: 'button', className: 'fl-btn', onClick: function() { prepareMasteryPractice(row); },
                         'data-fisherlab-prepare-practice': row.speciesId,
-                        'aria-label': 'Prepare a focused simulator voyage for ' + row.label,
+                        'aria-label': __alloT('stem.fisherlab.a11y_prepare_focused_voyage', 'Prepare a focused simulator voyage for {label}').replace('{label}', row.label),
                         style: { minHeight: 40, padding: '7px 10px', borderRadius: 7, border: '1px solid rgba(134,239,172,0.45)', background: '#14532d', color: '#dcfce7', fontSize: 10.5, fontWeight: 900, cursor: 'pointer' } }, 'Prepare voyage') :
                         h('span', { style: { color: '#94a3b8', fontSize: 9.5, lineHeight: 1.35 } }, 'Profile study only in this voyage build')) :
                       h('span', { style: { color: '#94a3b8', fontSize: 9.5 } }, 'Observed record only')));
@@ -21703,7 +21703,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', { type: 'button',
                 className: 'fl-btn',
                 'aria-pressed': !!stageExpanded,
-                title: stageExpanded ? 'Return the simulator to its normal size' : 'Give the simulator the whole window',
+                title: stageExpanded ? __alloT('stem.fisherlab.a11y_return_sim_normal_size', 'Return the simulator to its normal size') : __alloT('stem.fisherlab.a11y_give_sim_whole_window', 'Give the simulator the whole window'),
                 onClick: toggleStageExpanded,
                 style: { padding: '6px 10px', background: stageExpanded ? '#0ea5e9' : 'rgba(15,23,42,0.5)', color: stageExpanded ? '#04141f' : '#cbd5e1', border: '1px solid ' + (stageExpanded ? '#38bdf8' : 'rgba(100,116,139,0.3)'), borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }
               }, stageExpanded ? '⤡ Exit full screen' : '⛶ Full screen'),
@@ -21759,7 +21759,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
               hud.trafficDecisionMade && !hud.trafficManeuverComplete ? h('div', { style: { marginTop: 7, paddingTop: 7, borderTop: '1px solid rgba(125,211,252,0.25)', display: 'grid', gap: 4, textAlign: 'left' } },
-                h('div', { 'aria-label': 'Closest point of approach watch with ' + trafficTrackDots.length + ' timed radar plots. ' + (hud.trafficRiskLabel || 'Monitoring bearing and range') + '. Bearing change ' + (hud.trafficBearingChange || 0).toFixed(1) + ' degrees. Range change ' + (hud.trafficRangeChange || 0).toFixed(1) + ' simulation units. ' + maneuverWindow.remaining.toFixed(1) + ' seconds remain before review.', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8, justifyItems: 'center', paddingBottom: 6, marginBottom: 1, borderBottom: '1px solid rgba(125,211,252,0.18)' } },
+                h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_cpa_watch_aria', 'Closest point of approach watch with {count} timed radar plots. {risk}. Bearing change {bearing} degrees. Range change {range} simulation units. {seconds} seconds remain before review.').replace('{count}', trafficTrackDots.length).replace('{risk}', function () { return hud.trafficRiskLabel || __alloT('stem.fisherlab.a11y_cpa_default_risk', 'Monitoring bearing and range'); }).replace('{bearing}', (hud.trafficBearingChange || 0).toFixed(1)).replace('{range}', (hud.trafficRangeChange || 0).toFixed(1)).replace('{seconds}', maneuverWindow.remaining.toFixed(1)), style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8, justifyItems: 'center', paddingBottom: 6, marginBottom: 1, borderBottom: '1px solid rgba(125,211,252,0.18)' } },
                   flRadarSvg(h, trafficTrackDots, { x: trafficPlotX, y: trafficPlotY }, trafficRiskColor, hud.trafficRiskLabel),
                   h('div', { style: { minWidth: 0 } },
                     h('span', { style: { display: 'block', marginBottom: 3, color: '#7dd3fc', fontSize: 9.5, fontWeight: 900, letterSpacing: '0.04em' } }, 'PLOT ' + trafficTrackDots.length + '/6 · 0.8 s interval'),
@@ -21791,7 +21791,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 (trafficIsStandOn || trafficIsRestricted) ? h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: hud.trafficObservedEnough ? '#86efac' : '#fef3c7', fontSize: 9 } },
                   h('span', null, (hud.trafficObservedEnough ? '✓ ' : '○ ') + (trafficIsRestricted ? 'Navigate cautiously 5 s' : 'Observe crossing 5 s')),
                   h('strong', null, Math.min(5, hud.trafficManeuverSeconds || 0).toFixed(1) + ' s')) : null,
-                h('div', { 'aria-label': 'Maneuver window. ' + maneuverWindow.remaining.toFixed(1) + ' seconds remain before review.', style: { display: 'grid', gap: 3, paddingTop: 3 } },
+                h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_maneuver_window_aria', 'Maneuver window. {seconds} seconds remain before review.').replace('{seconds}', maneuverWindow.remaining.toFixed(1)), style: { display: 'grid', gap: 3, paddingTop: 3 } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: maneuverWindowColor, fontSize: 9, fontWeight: 800 } },
                     h('span', null, 'Maneuver window'),
                     h('span', null, maneuverWindow.remaining.toFixed(1) + ' s left')),
@@ -21847,7 +21847,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ) : null,
               // Signed speed through water, not engine throttle or speed over ground.
-              h('div', { 'data-water-speed-gauge': navigationReadout.direction, role:'img', 'aria-label':'Through-water speed: ' + navigationReadout.speedLabel,
+              h('div', { 'data-water-speed-gauge': navigationReadout.direction, role:'img', 'aria-label': __alloT('stem.fisherlab.a11y_through_water_speed', 'Through-water speed: {speed}').replace('{speed}', navigationReadout.speedLabel),
                 style:{marginTop:10,paddingTop:8,borderTop:'1px solid #31586f'} },
                 h('div', { 'aria-hidden':'true', style:{fontSize:11,color:'#cbd5e1',marginBottom:6} }, 'Through-water speed'),
                 h('div', { 'aria-hidden':'true', style:{position:'relative',height:10,background:'#1e293b',borderRadius:5,overflow:'hidden',border:'1px solid #56819a'} },
@@ -21864,7 +21864,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { height: 5, borderRadius: 4, overflow: 'hidden', background: 'rgba(148,163,184,0.22)', marginBottom: 6 } }, h('div', { style: { width: missionProgressPct + '%', height: '100%', background: 'linear-gradient(90deg,#22c55e,#38bdf8)', transition: 'width 0.25s ease' } })),
               h('div', { style: { fontSize: 10 } }, (hud.passedRedNun ? '✓ ' : '○ ') + buoyageCheck.objectiveLabel),
               h('div', { style: { fontSize: 10, color: hud.trafficManeuverReviewed || (hud.trafficDecisionMade && !hud.trafficDecisionCorrect) ? '#fdba74' : 'inherit' } }, hud.trafficManeuverComplete ? (hud.trafficManeuverReviewed ? '△ ' + hud.trafficManeuverLabel + ' reviewed' : '✓ ' + hud.trafficManeuverLabel) : hud.trafficDecisionMade ? (trafficIsRestricted ? '○ Slow + horn + avoid port' : trafficIsStandOn ? '○ Hold course + speed for 5 s' : '○ Slow + alter 15° starboard') : '○ Resolve crossing traffic'),
-              hud.trafficManeuverComplete ? h('div', { 'aria-label': 'Traffic encounter debrief. ' + (hud.trafficGradeLabel || 'Maneuver complete') + '. Closest approach ' + (isFinite(hud.trafficClosestRange) ? hud.trafficClosestRange.toFixed(1) : 'not available') + ' simulation units. Response time ' + (hud.trafficManeuverSeconds || 0).toFixed(1) + ' seconds. Radar evidence: ' + trafficEvidence.plotCount + ' plots, bearing change ' + trafficEvidence.bearingChange.toFixed(1) + ' degrees, range change ' + trafficEvidence.rangeChange.toFixed(1) + ' simulation units. ' + trafficEvidence.label + (trafficIsRestricted ? '. Rule 35 fog signal ' + (hud.trafficFogSignalMade ? 'logged' : 'not logged') : '') + (hud.radarCallMade ? '. Radar evidence call ' + (hud.radarCallCorrect ? 'correct' : 'needs review') + ': ' + hud.radarCallLabel : '') + '.', style: { margin: '5px 0 6px', padding: '5px 0', borderTop: '1px solid rgba(125,211,252,0.22)', borderBottom: '1px solid rgba(125,211,252,0.22)' } },
+              hud.trafficManeuverComplete ? h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_debrief_aria', 'Traffic encounter debrief. {grade}. Closest approach {closest} simulation units. Response time {response} seconds. Radar evidence: {plots} plots, bearing change {bearing} degrees, range change {range} simulation units. {evidenceLabel}{fog}{radar}.').replace('{grade}', function () { return hud.trafficGradeLabel || __alloT('stem.fisherlab.a11y_debrief_default_grade', 'Maneuver complete'); }).replace('{closest}', function () { return isFinite(hud.trafficClosestRange) ? hud.trafficClosestRange.toFixed(1) : __alloT('stem.fisherlab.a11y_debrief_na', 'not available'); }).replace('{response}', (hud.trafficManeuverSeconds || 0).toFixed(1)).replace('{plots}', trafficEvidence.plotCount).replace('{bearing}', trafficEvidence.bearingChange.toFixed(1)).replace('{range}', trafficEvidence.rangeChange.toFixed(1)).replace('{evidenceLabel}', function () { return trafficEvidence.label; }).replace('{fog}', trafficIsRestricted ? __alloT('stem.fisherlab.a11y_debrief_fog_part', '. Rule 35 fog signal {status}').replace('{status}', hud.trafficFogSignalMade ? __alloT('stem.fisherlab.a11y_debrief_fog_logged', 'logged') : __alloT('stem.fisherlab.a11y_debrief_fog_missing', 'not logged')) : '').replace('{radar}', hud.radarCallMade ? __alloT('stem.fisherlab.a11y_debrief_radar_part', '. Radar evidence call {status}: {label}').replace('{status}', hud.radarCallCorrect ? __alloT('stem.fisherlab.a11y_debrief_radar_correct', 'correct') : __alloT('stem.fisherlab.a11y_debrief_radar_review', 'needs review')).replace('{label}', function () { return hud.radarCallLabel; }) : ''), style: { margin: '5px 0 6px', padding: '5px 0', borderTop: '1px solid rgba(125,211,252,0.22)', borderBottom: '1px solid rgba(125,211,252,0.22)' } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: trafficGradeColor, fontSize: 9, fontWeight: 900, textTransform: 'uppercase' } },
                   h('span', null, 'Encounter · ' + (hud.trafficGradeLabel || 'Complete')),
                   h('span', null, (hud.trafficGradeBonus || 0) ? '+' + hud.trafficGradeBonus + ' bonus' : hud.trafficGradeId === 'review' ? 'review' : 'complete')),
@@ -23027,7 +23027,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('figure', { key: 'art', style: { margin: '0 0 8px', padding: 8, background: '#f4f1e8', borderRadius: 8, border: '1px solid rgba(15,23,42,0.35)' } },
                   h('img', {
                     src: art.url,
-                    alt: 'Scientific illustration of ' + s.name + ' (' + s.sci + '). ' + s.idMarks,
+                    alt: __alloT('stem.fisherlab.a11y_species_illustration_alt', 'Scientific illustration of {name} ({sci}). {marks}').replace('{name}', s.name).replace('{sci}', s.sci).replace('{marks}', s.idMarks),
                     loading: 'lazy',
                     onError: function(e) { var f = e.target && e.target.closest && e.target.closest('figure'); if (f) f.style.display = 'none'; },
                     style: { display: 'block', width: '100%', maxWidth: 420, height: 'auto', margin: '0 auto' }
@@ -23040,7 +23040,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (function() {
                 var feats = getCoreIdFeatures(s);
                 if (!feats.length) return null;
-                return h('div', { 'aria-label': 'Features to check: ' + feats.map(function(f) { return f.label; }).join(', '), style: { display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 } },
+                return h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_features_to_check', 'Features to check: {list}').replace('{list}', feats.map(function(f) { return f.label; }).join(', ')), style: { display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 } },
                   feats.map(function(f) {
                     return h('span', { key: f.id, className: 'fl-pill', style: { background: 'rgba(56,189,248,0.14)', color: '#bae6fd' } }, '🔍 ' + f.label);
                   }));
@@ -23137,7 +23137,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 href: regulationProvenance.sourceUrl,
                 target: '_blank',
                 rel: 'noopener noreferrer',
-                'aria-label': 'Open current fishing regulations from ' + regulationProvenance.authority + ' in a new tab',
+                'aria-label': __alloT('stem.fisherlab.a11y_open_regulations_new_tab', 'Open current fishing regulations from {authority} in a new tab').replace('{authority}', regulationProvenance.authority),
                 style: {
                   display: 'inline-flex',
                   alignItems: 'center',

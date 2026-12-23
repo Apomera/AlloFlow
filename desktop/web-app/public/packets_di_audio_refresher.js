@@ -532,12 +532,19 @@
           a.href = url;
           a.download = 'word-chain-student-refresher.html';
           a.hidden = true;
-          d.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 30000);
-          var status = d.getElementById('wc-setup-status');
-          if (status) status.textContent = 'Downloaded offline student refresher + practice file (word-chain-student-refresher.html).';
+          var okDl = false;
+          try {
+            d.body.appendChild(a);
+            a.click();
+            okDl = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 30000 : 0);
+          }
+          if (okDl) {
+            var status = d.getElementById('wc-setup-status');
+            if (status) status.textContent = 'Downloaded offline student refresher + practice file (word-chain-student-refresher.html).';
+          }
         }
         var requiredDirKeys = ['di_model_intro', 'di_chain_swap', 'di_chain_blend', 'di_chain_retry'];
         var allReady = requiredDirKeys.every(function (k) { return hasLoadedClip('direction', k); })

@@ -347,7 +347,13 @@ describe('Wave 23 Bar 2 — Standalone Non-Technical Browser Review Workbench', 
     expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="${EXPECTED_CSP}">`);
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
-    expect(html).toContain('class="skip-link" href="#main-content"');
+    expect(html).toContain('<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to review workbench</a></nav>');
+    expect(html).toContain('class="table-wrap" data-scroll-label="Summary of queued documents and recorded decisions"');
+    expect(html).not.toMatch(/<div[^>]*class="table-wrap"[^>]*tabindex="0"/i);
+    expect(html).toContain('<script data-allo-scroll-tabindex="1">');
+    const scrollScriptMatch = html.match(/<script data-allo-scroll-tabindex="1">([\s\S]*?)<\/script>/);
+    expect(scrollScriptMatch).not.toBeNull();
+    expect(() => new vm.Script(scrollScriptMatch[1])).not.toThrow();
     expect(html).toContain('<header>');
     expect(html).toContain('<nav aria-label="Role review queues">');
     expect(html).toContain('<main id="main-content">');

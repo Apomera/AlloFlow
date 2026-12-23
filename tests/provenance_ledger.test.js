@@ -396,7 +396,7 @@ describe('constraints in the module text itself', () => {
       // loader + module reachable
       expect(app, f).toContain("loadModule('Provenance', 'https://alloflow-cdn.pages.dev/allo_provenance_module.js?v=prov-p1')");
       // collection hooks
-      expect(app, f).toContain('_alloNoteStudentText(resourceId, questionKey, value);');
+      expect(app, f).toContain('_alloNoteStudentText(key, questionKey, value);');
       expect(app, f).toContain('_alloWrapCallGeminiForProvenance(api.callGemini)');
       expect(app, f).toContain('_alloWrapCallGeminiForProvenance(localCallGemini)');
       // student-mode only

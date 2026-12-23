@@ -7977,7 +7977,7 @@ window.StemLab = window.StemLab || {
               }
               var currentStep = Math.min(mapViewStep, maxSteps);
               return h('div', null,
-                h('svg', { role: 'img', 'aria-label': 'Clinical map trajectories through day ' + currentStep + ', including a dashed no-additional-response infectious baseline', viewBox: '0 0 ' + w2 + ' ' + ht2, className: 'w-full', style: { maxHeight: ht2 + 'px' } },
+                h('svg', { role: 'img', 'aria-label': __alloT('stem.epidemic.a11y_clinical_map_trajectories', 'Clinical map trajectories through day {day}, including a dashed no-additional-response infectious baseline').replace('{day}', currentStep), viewBox: '0 0 ' + w2 + ' ' + ht2, className: 'w-full', style: { maxHeight: ht2 + 'px' } },
                   h('title', null, 'Spatial clinical trajectories'),
                   h('desc', null, 'Solid lines show the response run. The dashed infectious line is the same seeded starting map with quarantine and pathogen-specific interventions off. The gold marker shows the current day.'),
                   !ctx.isContrast && h('defs', null,

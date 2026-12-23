@@ -1,12 +1,13 @@
 {
   "microbiology": {
-    "vis_shape_key": "Key: three basic bacterial shapes",
-    "vis_fungus_key": "Key: two ways fungi grow",
-    "vis_protist_key": "Parts this card names",
-    "vis_abx_choose": "Choose an antibiotic class",
-    "vis_dish_group": "Model dishes at the selected hour",
-    "cell_density_valuetext": "{n} cells per area",
-    "tab_panel_content_aria": "{label} content",
+    "study_2d": "2D dish",
+    "study_3d": "3D Petri dish",
+    "study_compare": "Compare",
+    "study_views": "Petri dish culture views",
+    "study_leg_sens": "Sensitive colony (dome)",
+    "study_leg_res": "Resistant colony (crystal)",
+    "study_leg_empty": "Unoccupied site",
+    "study_leg_zone": "Exposure zone",
     "quiz_score_result": "Quiz score: {score}/{total}",
     "a11y_antibiotic_exposure_strength_in_the_teaching_mo": "Antibiotic exposure strength in the teaching model",
     "a11y_number_of_exposure_rounds_in_the_teaching_model": "Number of exposure rounds in the teaching model",
@@ -2146,13 +2147,12 @@
     "antibiotics_never_for_viral_infections_v2": "□ Antibiotics do not treat viral infections such as colds and flu. Some ear and sinus infections improve without antibiotics; ask a clinician.",
     "finish_the_full_course_exactly_as_pres_v2": "□ Take antibiotics exactly as prescribed. Do not change the dose or duration without clinical guidance.",
     "vis_logscale_alt": "Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark",
-    "study_2d": "2D dish",
-    "study_3d": "3D Petri dish",
-    "study_compare": "Compare",
-    "study_views": "Petri dish culture views",
-    "study_leg_sens": "Sensitive colony (dome)",
-    "study_leg_res": "Resistant colony (crystal)",
-    "study_leg_empty": "Unoccupied site",
-    "study_leg_zone": "Exposure zone"
+    "vis_shape_key": "Key: three basic bacterial shapes",
+    "vis_fungus_key": "Key: two ways fungi grow",
+    "vis_protist_key": "Parts this card names",
+    "vis_abx_choose": "Choose an antibiotic class",
+    "vis_dish_group": "Model dishes at the selected hour",
+    "cell_density_valuetext": "{n} cells per area",
+    "tab_panel_content_aria": "{label} content"
   }
 }

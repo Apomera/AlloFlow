@@ -1328,6 +1328,7 @@ window.SelHub = window.SelHub || {
     color: 'violet',
     category: 'social-awareness',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _pspT = (ctx && ctx.theme) || {};
       var _pspHC = !!_pspT.isContrast, _pspL = !_pspHC && !_pspT.isDark;
@@ -1546,7 +1547,7 @@ window.SelHub = window.SelHub || {
       var tabBar = h('div', {
         style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }
       },
-        h('div', { role: 'tablist', 'aria-label': 'Perspective Taking tabs', style: { display: 'flex', gap: 2 } },
+        h('div', { role: 'tablist', 'aria-label': __alloT('sel.perspective.a11y_perspective_taking_tabs', "Perspective Taking tabs"), style: { display: 'flex', gap: 2 } },
           tabs.map(function(tab, idx) {
           var isActive = activeTab === tab.id;
           return h('button', { type: 'button', 'aria-label': tab.label,
@@ -1578,7 +1579,7 @@ window.SelHub = window.SelHub || {
           }, tab.label);
           })
         ),
-        h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
+        h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_sound_effects', "Sound effects"), 'aria-pressed': !!soundEnabled,
           onClick: function() { upd('soundEnabled', !soundEnabled); },
           style: { marginLeft: 'auto', padding: '7px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'transparent', color: _pspFg('#94a3b8'), fontSize: 14, flexShrink: 0 }
         }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
@@ -1692,7 +1693,7 @@ window.SelHub = window.SelHub || {
                 );
               })
             ),
-            h('button', { type: 'button', 'aria-label': 'Close',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_close', "Close"),
               onClick: function() { upd('showBadgesPanel', false); },
               style: { display: 'block', margin: '16px auto 0', padding: '8px 20px', borderRadius: 8, border: 'none', background: _pspBg('#334155'), color: _pspFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
             }, 'Close')
@@ -1755,7 +1756,7 @@ window.SelHub = window.SelHub || {
             )
           );
         };
-        caseContent = h('section', { 'aria-label': 'Perspective case study', style: { background: _pspBg('#1e293b'), padding: '12px 16px 24px', maxWidth: 720, margin: '0 auto', color: _pspFg('#f1f5f9'), fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere' } },
+        caseContent = h('section', { 'aria-label': __alloT('sel.perspective.a11y_perspective_case_study', "Perspective case study"), style: { background: _pspBg('#1e293b'), padding: '12px 16px 24px', maxWidth: 720, margin: '0 auto', color: _pspFg('#f1f5f9'), fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere' } },
           h('label', { htmlFor: 'psp-case-select', style: { display: 'block', fontWeight: 700 } }, 'Choose a case study'),
           h('select', { id: 'psp-case-select', value: activeCase.id, style: Object.assign({}, caseButton, { fontSize: 16 }), onChange: function(event) {
             var nextIds = Object.assign({}, caseIds); nextIds[caseBand] = event.target.value; upd('caseStudyIds', nextIds);
@@ -1884,7 +1885,7 @@ window.SelHub = window.SelHub || {
           h('div', null, charCards),
           // Next scenario button
           h('div', { style: { display: 'flex', justifyContent: 'center', marginTop: 16 } },
-            h('button', { type: 'button', 'aria-label': 'Next Scenario',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_scenario', "Next Scenario"),
               onClick: function() {
                 var doneIds = Object.assign({}, d.scenCompletedIds || {});
                 var isNew = !doneIds[current.id];
@@ -1961,7 +1962,7 @@ window.SelHub = window.SelHub || {
           // Reveal insight
           !swapRevealed ?
             h('div', { style: { textAlign: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Reveal the Insight',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_reveal_the_insight', "Reveal the Insight"),
                 onClick: function() { upd('swapRevealed', true); if (soundEnabled) sfxReveal(); awardXP(10); },
                 style: { padding: '10px 24px', borderRadius: 10, border: ACCENT_BTN_BD, background: ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\uD83D\uDCA1 Reveal the Insight')
@@ -1973,7 +1974,7 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.7 } }, curSwap.insight)
               ),
               h('div', { style: { textAlign: 'center' } },
-                h('button', { type: 'button', 'aria-label': 'Next Swap',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_swap', "Next Swap"),
                   onClick: function() {
                     upd({
                       swapIdx: swapIdx + 1,
@@ -2067,7 +2068,7 @@ window.SelHub = window.SelHub || {
               disabled: emSaved,
               style: { padding: '10px 24px', borderRadius: 10, border: emSaved ? 'none' : ACCENT_BTN_BD, background: emSaved ? _pspBg('#334155') : ACCENT_BTN_BG, color: emSaved ? _pspFg('#f1f5f9') : ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: emSaved ? 'default' : 'pointer', opacity: emSaved ? 0.5 : 1 }
             }, emSaved ? '\u2705 Saved' : '\uD83D\uDCBE Save Map'),
-            h('button', { type: 'button', 'aria-label': 'Next Person',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_person', "Next Person"),
               onClick: function() {
                 upd({
                   emIdx: emIdx + 1,
@@ -2162,7 +2163,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next
           hfRevealed && h('div', { style: { textAlign: 'center' } },
-            h('button', { type: 'button', 'aria-label': 'Next',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next', "Next"),
               onClick: function() {
                 upd({ hfIdx: hfIdx + 1, hfChoice: null, hfRevealed: false });
                 if (soundEnabled) sfxClick();
@@ -2187,7 +2188,7 @@ window.SelHub = window.SelHub || {
           h('div', { style: { padding: 16, borderRadius: 14, background: _pspBg('#0f172a'), border: '1px solid ' + ACCENT_MED, marginBottom: 16 } },
             h('textarea', {
               value: aiPrompt,
-              'aria-label': 'Ask the perspective AI coach',
+              'aria-label': __alloT('sel.perspective.a11y_ask_the_perspective_ai_coach', "Ask the perspective AI coach"),
               onChange: function(e) { upd('aiPrompt', e.target.value); },
               placeholder: band === 'elementary'
                 ? 'Tell me about a time when someone didn\'t understand how you felt, or you didn\'t understand how they felt...'
@@ -2242,7 +2243,7 @@ window.SelHub = window.SelHub || {
             )
           ),
           // AI Response
-          h('div', { role: 'region', 'aria-label': 'Perspective analysis', 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false' },
+          h('div', { role: 'region', 'aria-label': __alloT('sel.perspective.a11y_perspective_analysis', "Perspective analysis"), 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false' },
             aiResponse && h('div', { style: { padding: 20, borderRadius: 12, background: _pspBg('#1e293b'), border: '1px solid ' + ACCENT_MED } },
               h('p', { style: { fontSize: 10, color: _pspFg('#a78bfa'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 10, fontWeight: 700 } }, 'Perspective Analysis'),
               h('div', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.8, whiteSpace: 'pre-wrap' } }, aiResponse)
@@ -2274,7 +2275,7 @@ window.SelHub = window.SelHub || {
             h('p', { style: { fontSize: 14, color: _pspFg('#e2e8f0'), lineHeight: 1.7, fontStyle: 'italic' } }, '\u201C' + curJournal.prompt + '\u201D'),
             // Skip button
             h('div', { style: { textAlign: 'right', marginTop: 8 } },
-              h('button', { type: 'button', 'aria-label': 'Skip to another prompt',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_skip_to_another_prompt', "Skip to another prompt"),
                 onClick: function() {
                   upd({ journalIdx: journalIdx + 1, journalText: '', journalAiResp: null, journalSaved: false });
                   if (soundEnabled) sfxClick();
@@ -2287,7 +2288,7 @@ window.SelHub = window.SelHub || {
           h('div', { style: { marginBottom: 16 } },
             h('textarea', {
               value: journalText,
-              'aria-label': 'Perspective journal entry',
+              'aria-label': __alloT('sel.perspective.a11y_perspective_journal_entry', "Perspective journal entry"),
               onChange: function(e) { upd('journalText', e.target.value); upd('journalSaved', false); },
               placeholder: band === 'elementary'
                 ? 'Write your thoughts here... Try to use feeling words and tell why you think that way.'
@@ -2305,7 +2306,7 @@ window.SelHub = window.SelHub || {
           // Action buttons
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 } },
             // Get AI feedback
-            _psAiOn && h('button', { type: 'button', 'aria-label': 'Get AI feedback',
+            _psAiOn && h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_get_ai_feedback', "Get AI feedback"),
               onClick: function() {
                 var text = journalText.trim();
                 if (text.split(/\s+/).length < 10) { addToast('Write a bit more first — at least a few sentences!', 'info'); return; }
@@ -2351,7 +2352,7 @@ window.SelHub = window.SelHub || {
               style: { padding: '10px 20px', borderRadius: 10, border: journalAiLoad ? 'none' : ACCENT_BTN_BD, background: journalAiLoad ? _pspBg('#334155') : INDIGO_BTN_BG, color: journalAiLoad ? _pspFg('#f1f5f9') : ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: journalAiLoad ? 'default' : 'pointer' }
             }, journalAiLoad ? 'Reading...' : '\u2728 Get Feedback'),
             // Save & Next
-            h('button', { type: 'button', 'aria-label': 'Save journal entry',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_save_journal_entry', "Save journal entry"),
               onClick: function() {
                 if (journalText.trim().split(/\s+/).length < 5) { addToast('Write at least a few words first!', 'info'); return; }
                 var jIds = Object.assign({}, d.journalCompletedIds || {});
@@ -2380,7 +2381,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next prompt (after saving)
           journalSaved && h('div', { style: { textAlign: 'center' } },
-            h('button', { type: 'button', 'aria-label': 'Next Prompt',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_prompt', "Next Prompt"),
               onClick: function() {
                 upd({ journalIdx: journalIdx + 1, journalText: '', journalAiResp: null, journalSaved: false });
                 if (soundEnabled) sfxClick();
@@ -2419,7 +2420,7 @@ window.SelHub = window.SelHub || {
             ),
             // Skip
             h('div', { style: { textAlign: 'right', marginTop: 8 } },
-              h('button', { type: 'button', 'aria-label': 'Skip to another scenario',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_skip_to_another_scenario', "Skip to another scenario"),
                 onClick: function() {
                   upd({ respondIdx: respondIdx + 1, respondText: '', respondAiResp: null });
                   if (soundEnabled) sfxClick();
@@ -2435,7 +2436,7 @@ window.SelHub = window.SelHub || {
             ),
             h('textarea', {
               value: respondText,
-              'aria-label': 'Your response to the scenario',
+              'aria-label': __alloT('sel.perspective.a11y_your_response_to_the_scenario', "Your response to the scenario"),
               onChange: function(e) { upd('respondText', e.target.value); },
               placeholder: band === 'elementary'
                 ? 'I would... because...'
@@ -2449,7 +2450,7 @@ window.SelHub = window.SelHub || {
           ),
           // Submit for evaluation
           h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-            h('button', { type: 'button', 'aria-label': 'Submit my response',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_submit_my_response', "Submit my response"),
               onClick: function() {
                 var text = respondText.trim();
                 if (text.split(/\s+/).length < 8) { addToast('Write a bit more about what you\'d do and why!', 'info'); return; }
@@ -2512,7 +2513,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next scenario
           respondAiResp && h('div', { style: { textAlign: 'center' } },
-            h('button', { type: 'button', 'aria-label': 'Next Scenario',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_scenario', "Next Scenario"),
               onClick: function() {
                 upd({ respondIdx: respondIdx + 1, respondText: '', respondAiResp: null });
                 if (soundEnabled) sfxClick();
@@ -2580,7 +2581,7 @@ window.SelHub = window.SelHub || {
           // Reflection reveal
           !storyReflected ?
             h('div', { style: { textAlign: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Reveal Reflection',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_reveal_reflection', "Reveal Reflection"),
                 onClick: function() {
                   upd('storyReflected', true);
                   if (soundEnabled) sfxReveal();
@@ -2596,7 +2597,7 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.7 } }, curStory.reflection)
               ),
               h('div', { style: { textAlign: 'center' } },
-                h('button', { type: 'button', 'aria-label': 'Next Story',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_story', "Next Story"),
                   onClick: function() {
                     var newDone = storyDone + 1;
                     upd({
@@ -2659,9 +2660,9 @@ window.SelHub = window.SelHub || {
             ),
             h('textarea', {
               value: walkText,
-              'aria-label': 'Perspective walk reflection',
+              'aria-label': __alloT('sel.perspective.a11y_perspective_walk_reflection', "Perspective walk reflection"),
               onChange: function(e) { upd('walkText', e.target.value); upd('walkSaved', false); },
-              placeholder: 'Write from this person\u2019s perspective. Describe their day, their feelings, their challenges...',
+              placeholder: __alloT('sel.perspective.a11y_write_from_this_person_s_perspective_describe_their_day', "Write from this person’s perspective. Describe their day, their feelings, their challenges..."),
               rows: 6,
               style: { width: '100%', padding: 14, borderRadius: 12, border: '1px solid #334155', background: _pspBg('#1e293b'), color: _pspFg('#f1f5f9'), fontSize: 13, resize: 'vertical', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6, marginBottom: 8 }
             }),
@@ -2669,7 +2670,7 @@ window.SelHub = window.SelHub || {
               (walkText.trim() ? walkText.trim().split(/\s+/).length : 0) + ' words'
             ),
             h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Save reflection',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_save_reflection', "Save reflection"),
                 onClick: function() {
                   var _pspWalkChk = (function (raw) {
                     var s = String(raw || ''); try { s = s.normalize('NFKC'); } catch (_) {}
@@ -2714,7 +2715,7 @@ window.SelHub = window.SelHub || {
                 disabled: walkSaved,
                 style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: walkSaved ? SAVED_BTN_BG : ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: walkSaved ? 'default' : 'pointer' }
               }, walkSaved ? '\u2705 Saved!' : '\uD83D\uDCBE Save'),
-              h('button', { type: 'button', 'aria-label': 'Next Person',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_person', "Next Person"),
                 onClick: function() {
                   upd({ walkIdx: walkIdx + 1, walkText: '', walkSaved: false });
                   if (soundEnabled) sfxClick();
@@ -2765,7 +2766,7 @@ window.SelHub = window.SelHub || {
               (function() {
                 var seIds = d.sameEventCompletedIds || {};
                 var alreadySavedSE = !!seIds[curSE.id];
-                return h('button', { type: 'button', 'aria-label': 'Save All Perspectives',
+                return h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_save_all_perspectives', "Save All Perspectives"),
                   disabled: alreadySavedSE,
                   onClick: function() {
                     var filled = curSE.characters.filter(function(c, ci) {
@@ -2792,7 +2793,7 @@ window.SelHub = window.SelHub || {
                   style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: alreadySavedSE ? SAVED_BTN_BG : ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: alreadySavedSE ? 'default' : 'pointer', opacity: alreadySavedSE ? 0.75 : 1 }
                 }, alreadySavedSE ? '\u2705 Saved' : '\uD83D\uDCBE Save All Perspectives');
               })(),
-              h('button', { type: 'button', 'aria-label': 'Next Event',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_event', "Next Event"),
                 onClick: function() {
                   upd({ sameEventIdx: sameEventIdx + 1 });
                   if (soundEnabled) sfxClick();
@@ -2818,7 +2819,7 @@ window.SelHub = window.SelHub || {
             ),
             !byjRevealed ?
               h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-                h('button', { type: 'button', 'aria-label': 'Reveal the Full Story',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_reveal_the_full_story', "Reveal the Full Story"),
                   onClick: function() {
                     upd('byjRevealed', true);
                     if (soundEnabled) sfxReveal();
@@ -2842,7 +2843,7 @@ window.SelHub = window.SelHub || {
                   h('p', { style: { fontSize: 13, color: _pspFg('#e2e8f0'), lineHeight: 1.7 } }, curBYJ.lesson)
                 ),
                 h('div', { style: { textAlign: 'center' } },
-                  h('button', { type: 'button', 'aria-label': 'Next Scenario',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_scenario', "Next Scenario"),
                     onClick: function() {
                       upd({ byjIdx: byjIdx + 1, byjRevealed: false });
                       if (soundEnabled) sfxClick();
@@ -2950,7 +2951,7 @@ window.SelHub = window.SelHub || {
               }, '\u2705 Mark as Explored')
             :
               h('span', { style: { padding: '10px 20px', borderRadius: 10, background: '#22c55e22', color: _pspFg('#22c55e'), fontWeight: 600, fontSize: 13, border: '1px solid #22c55e44' } }, '\u2713 Explored'),
-            h('button', { type: 'button', 'aria-label': 'Next Bias',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_bias', "Next Bias"),
               onClick: function() {
                 upd('biasIdx', biasIdx + 1);
                 if (soundEnabled) sfxClick();
@@ -2988,9 +2989,9 @@ window.SelHub = window.SelHub || {
           // Writing area
           h('textarea', {
             value: guidedJText,
-            'aria-label': 'Guided journal reflection',
+            'aria-label': __alloT('sel.perspective.a11y_guided_journal_reflection', "Guided journal reflection"),
             onChange: function(e) { upd('guidedJText', e.target.value); upd('guidedJSaved', false); },
-            placeholder: 'Write your reflection here. Be honest \u2014 this is for you...',
+            placeholder: __alloT('sel.perspective.a11y_write_your_reflection_here_be_honest_this_is_for_you', "Write your reflection here. Be honest — this is for you..."),
             rows: 7,
             style: { width: '100%', padding: 14, borderRadius: 12, border: '1px solid #334155', background: _pspBg('#1e293b'), color: _pspFg('#f1f5f9'), fontSize: 13, resize: 'vertical', boxSizing: 'border-box', fontFamily: 'inherit', lineHeight: 1.6, marginBottom: 4 }
           }),
@@ -3055,7 +3056,7 @@ window.SelHub = window.SelHub || {
               style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: guidedJSaved ? SAVED_BTN_BG : INDIGO_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: guidedJSaved ? 'default' : 'pointer' }
             }, guidedJSaved ? '\u2705 Saved!' : '\uD83D\uDCBE Save Entry'),
             !guidedJShowFU && guidedJSaved ?
-              h('button', { type: 'button', 'aria-label': 'Show Follow-Up Question',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_show_follow_up_question', "Show Follow-Up Question"),
                 onClick: function() { upd('guidedJShowFU', true); if (soundEnabled) sfxReveal(); },
                 style: { padding: '10px 20px', borderRadius: 10, border: ACCENT_BTN_BD, background: ACCENT_BTN_BG, color: ACCENT_BTN_FG, fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, '\uD83D\uDCA1 Show Follow-Up Question')
@@ -3068,7 +3069,7 @@ window.SelHub = window.SelHub || {
           ),
           // Next prompt
           guidedJSaved && h('div', { style: { textAlign: 'center', marginBottom: 16 } },
-            h('button', { type: 'button', 'aria-label': 'Next Prompt',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.perspective.a11y_next_prompt', "Next Prompt"),
               onClick: function() {
                 upd({ guidedJIdx: guidedJIdx + 1, guidedJText: '', guidedJSaved: false, guidedJShowFU: false });
                 if (soundEnabled) sfxClick();
@@ -3144,7 +3145,7 @@ window.SelHub = window.SelHub || {
               h('span', { style: { fontSize: 12, fontWeight: 700, color: _pspFg('#f1f5f9') } }, 'Hidden Feelings Accuracy'),
               h('span', { style: { fontSize: 12, fontWeight: 700, color: _pspFg('#f59e0b') } }, Math.round((hfCorrect / hfTotal) * 100) + '%')
             ),
-            h('div', { role: 'progressbar', 'aria-label': 'Hidden feelings accuracy', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round((hfCorrect / hfTotal) * 100), style: { height: 8, borderRadius: 4, background: _pspBg('#334155'), overflow: 'hidden' } },
+            h('div', { role: 'progressbar', 'aria-label': __alloT('sel.perspective.a11y_hidden_feelings_accuracy', "Hidden feelings accuracy"), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round((hfCorrect / hfTotal) * 100), style: { height: 8, borderRadius: 4, background: _pspBg('#334155'), overflow: 'hidden' } },
               h('div', { style: { height: '100%', borderRadius: 4, background: _pspHC ? '#ffff00' : '#b45309', width: Math.round((hfCorrect / hfTotal) * 100) + '%', transition: 'width 0.3s' } })
             )
           ),
@@ -3236,7 +3237,7 @@ window.SelHub = window.SelHub || {
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('perspective', h, ctx) : null),
         tabBar,
         heroBand,
-        h('div', { role: 'group', 'aria-label': 'Read aloud and export Perspective summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.perspective.a11y_read_aloud_and_export_perspective_summary', "Read aloud and export Perspective summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _pspSpeak, style: _pspUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _pspCopy, style: _pspUdlBtn }, '📋 Copy summary'),
           h('button', { type: 'button', onClick: _pspDownload, style: _pspUdlBtn }, '⬇ Download .txt')

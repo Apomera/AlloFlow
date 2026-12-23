@@ -400,9 +400,32 @@ function buildNarrationSsml(segments, { lang = 'en-US', lexicon, pauseMs = 350 }
   return Planner.buildSsmlSnippet(segments, { lang: safeLang, lexicon: entries, pauseMs });
 }
 
-function clipCachePath(stateDir,runtimeHash,mode,segment,route) {
+function clipCachePath(stateDir,runtimeHash,_mode,segment,route) {
+  // Wave 57: mode-independent shared clip cache (v5) so identical paragraphs/sentences
+  // are synthesized once and reused across both `natural` and `accessible` modes.
+  const namespace=hash(JSON.stringify({runtimeHash,implementationHash:IMPLEMENTATION_HASH,sampleRate:24000,speed:1,version:5}));
+  const key=hash(JSON.stringify({
+    text:segment&&segment.text,
+    provider:route&&route.provider,
+    model:(route&&route.model)||null,
+    language:route&&route.language,
+    voice:route&&route.voice,
+    style:(route&&route.style)||(segment&&segment.style)||null,
+  }));
+  return path.join(stateDir,'narration-cache','clips-v1',namespace,key);
+}
+function legacyClipCachePath(stateDir,runtimeHash,mode,segment,route) {
   const namespace=hash(JSON.stringify({runtimeHash,implementationHash:IMPLEMENTATION_HASH,mode,sampleRate:24000,speed:1,version:4}));
   return path.join(stateDir,'narration-cache','clips-v1',namespace,hash(JSON.stringify({text:segment.text,provider:route.provider,language:route.language,voice:route.voice})));
+}
+function resolveClipCacheHit(stateDir,runtimeHash,mode,segment,route) {
+  const sharedStem=clipCachePath(stateDir,runtimeHash,mode,segment,route);
+  const sharedInfo=readClipCache(sharedStem);
+  if(sharedInfo)return {stem:sharedStem,info:sharedInfo,legacyFallback:false};
+  const legacyStem=legacyClipCachePath(stateDir,runtimeHash,mode,segment,route);
+  const legacyInfo=readClipCache(legacyStem);
+  if(legacyInfo)return {stem:legacyStem,info:legacyInfo,legacyFallback:true};
+  return null;
 }
 function readClipCache(stem) {
   try{
@@ -461,7 +484,7 @@ async function preflight(o) {
         const usesGemini = routing.voices.some(v => v.provider === 'gemini');
         const allGemini = usesGemini && routing.voices.every(v => v.provider === 'gemini');
         const hasGeminiKey = Boolean(String(o.geminiApiKey || process.env.GEMINI_API_KEY || '').trim() || typeof o.synthesizeGeminiTts === 'function');
-        const cachedSections = o.stateDir ? plan.segments.filter((segment, index) => readClipCache(clipCachePath(o.stateDir, runtimeHash, o.mode || 'accessible', segment, routing.routes[index]))).length : null;
+        const cachedSections = o.stateDir ? plan.segments.filter((segment, index) => resolveClipCacheHit(o.stateDir, runtimeHash, o.mode || 'accessible', segment, routing.routes[index])).length : null;
         if (usesGemini && !hasGeminiKey && (cachedSections === null || cachedSections < plan.segments.length)) {
           rows.push({ file, ready: false, sourceSha256, contentCoverage: plan.contentCoverage, cachedSections, sectionsToSynthesize: cachedSections === null ? null : plan.segments.length - cachedSections, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, cloudEgressRequired: true, error: 'GEMINI_API_KEY is required when narration_provider is "gemini". Configure GEMINI_API_KEY or switch narration_provider to "auto" for local Kokoro/Piper narration.', modelsTested: false });
           continue;
@@ -505,7 +528,7 @@ async function preflight(o) {
         const usesGemini=routing.voices.some(v=>v.provider==='gemini');
         const allGemini=usesGemini&&routing.voices.every(v=>v.provider==='gemini');
         const hasGeminiKey=Boolean(String(o.geminiApiKey||process.env.GEMINI_API_KEY||'').trim()||typeof o.synthesizeGeminiTts==='function');
-        const cachedSections=o.stateDir?plan.segments.filter((segment,index)=>readClipCache(clipCachePath(o.stateDir,runtimeHash,o.mode||'accessible',segment,routing.routes[index]))).length:null;
+        const cachedSections=o.stateDir?plan.segments.filter((segment,index)=>resolveClipCacheHit(o.stateDir,runtimeHash,o.mode||'accessible',segment,routing.routes[index])).length:null;
         if(usesGemini&&!hasGeminiKey&&(cachedSections===null||cachedSections<plan.segments.length)){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,cloudEgressRequired:true,error:'GEMINI_API_KEY is required when narration_provider is "gemini". Configure GEMINI_API_KEY or switch narration_provider to "auto" for local Kokoro/Piper narration.',modelsTested:false});continue;}
         const rowWarnings=usesGemini?[...plan.warnings,'Opt-in Gemini TTS sends narration segment text to Google\'s Gemini API under your configured GEMINI_API_KEY.']:plan.warnings;
         rows.push({file,ready:true,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,estimatedSpokenMinutes:routing.estimatedSpokenMinutes,warnings:rowWarnings,modelsTested:false,downloadsMayBeRequired:!allGemini,...(usesGemini?{cloudEgressRequired:true}:{}),...(o.includePlan?{plan,routing}:{})});
@@ -554,8 +577,8 @@ async function narrate(o) {
   if(!checked.files[0].ready)throw Error(checked.files[0].error);
   const {plan,routing}=checked.files[0];
   if(sourceHash!==checked.files[0].sourceSha256)throw Error('Source changed during narration preflight; retry');
-  const needsSynthesis=plan.segments.some((seg,idx)=>!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
-  const needsLocalSynthesis=plan.segments.some((seg,idx)=>routing.routes[idx].provider!=='gemini'&&!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
+  const needsSynthesis=plan.segments.some((seg,idx)=>!resolveClipCacheHit(o.stateDir,runtimeHash,mode,seg,routing.routes[idx]));
+  const needsLocalSynthesis=plan.segments.some((seg,idx)=>routing.routes[idx].provider!=='gemini'&&!resolveClipCacheHit(o.stateDir,runtimeHash,mode,seg,routing.routes[idx]));
   const useNodeCacheFast = !needsSynthesis
     && o.preferChromium !== true
     && o.disableNodeFastPath !== true
@@ -575,10 +598,11 @@ async function narrate(o) {
     for (let i = 0; i < plan.segments.length; i++) {
       if (o.signal?.aborted) throw Error('Narration cancelled');
       const seg = plan.segments[i]; const route = routing.routes[i];
-      const stem = clipCachePath(o.stateDir, runtimeHash, mode, seg, route);
+      const hit = resolveClipCacheHit(o.stateDir, runtimeHash, mode, seg, route);
+      if (!hit) throw Error('Cached narration clip disappeared during assembly; retry');
+      const stem = hit.stem;
       const wav = stem + '.wav', mp3 = stem + '.mp3';
-      const info = readClipCache(stem);
-      if (!info) throw Error('Cached narration clip disappeared during assembly; retry');
+      const info = hit.info;
       const clipMp3Bytes = fs.readFileSync(mp3);
       const mp3Dur = mp3DurationFromBytes(clipMp3Bytes) || info.duration;
       completed.push(wav); mp3s.push(mp3); durations.push(mp3Dur);
@@ -727,8 +751,9 @@ async function narrate(o) {
       const rawSeg=plan.segments[i];const route=routing.routes[i];
       const lexRes=prepareSegmentSpeechText(rawSeg.text,{language:route.language,lexicon:o.lexicon});
       const seg=lexRes.replacements>0?{...rawSeg,text:lexRes.text}:rawSeg;
-      const stem=clipCachePath(o.stateDir,runtimeHash,mode,seg,route);fs.mkdirSync(path.dirname(stem),{recursive:true});const wav=stem+'.wav', mp3=stem+'.mp3',meta=stem+'.json';
-      let info=readClipCache(stem);const reused=!!info;
+      const hit=resolveClipCacheHit(o.stateDir,runtimeHash,mode,seg,route);
+      const stem=hit?hit.stem:clipCachePath(o.stateDir,runtimeHash,mode,seg,route);fs.mkdirSync(path.dirname(stem),{recursive:true});const wav=stem+'.wav', mp3=stem+'.mp3',meta=stem+'.json';
+      let info=hit?hit.info:readClipCache(stem);const reused=!!info;
       if(!reused) {
         let last;
         for(let attempt=0;attempt<3;attempt++) {
@@ -988,4 +1013,4 @@ async function narrate(o) {
     return result;
   } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);if(context)await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
-module.exports={narrate,preflight,prepareSegmentSpeechText,buildNarrationSsml,resolveNarrationLexicon,clipCachePath,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};
+module.exports={narrate,preflight,prepareSegmentSpeechText,buildNarrationSsml,resolveNarrationLexicon,clipCachePath,legacyClipCachePath,resolveClipCacheHit,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};

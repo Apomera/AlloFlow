@@ -9566,7 +9566,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     style: { background: 'transparent', border: isDark ? '1px solid #38bdf8' : '1px solid #0369a1', color: isDark ? '#38bdf8' : '#0369a1', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
                   }, t('stem.watercycle.re_read', '↻ Re-read')),
                   h('button', { type: 'button',
-                    'aria-label': 'Dismiss reading',
+                    'aria-label': __alloT('stem.watercycle.a11y_dismiss_reading', 'Dismiss reading'),
                     onClick: dismissStewardAIRead,
                     className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                     style: { background: 'transparent', border: isDark ? '1px solid #475569' : '1px solid #cbd5e1', color: isDark ? '#cbd5e1' : '#475569', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
@@ -10141,7 +10141,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('div', { style: { fontSize: 12, color: isDark ? '#cbd5e1' : '#475569', lineHeight: 1.5, marginBottom: 8 } }, c.desc), // already localized via wcWatershedCopy; the old computed key '<id>_desc' was registered with the pre-audit text and overrode it
                       c.deepDive ? h('button', { type: 'button',
                         onClick: function() { openStewardDeepDive(c.id); },
-                        'aria-label': 'Open deep-dive for ' + c.name,
+                        'aria-label': __alloT('stem.watercycle.a11y_open_deep_dive', 'Open deep-dive for {name}').replace('{name}', c.name),
                         className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
                           width: '100%',
@@ -10630,7 +10630,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       ),
                       def.deepDive ? h('button', { type: 'button',
                         onClick: function() { openStewardDeepDive(c.id); },
-                        'aria-label': 'Deep-dive for ' + def.name,
+                        'aria-label': __alloT('stem.watercycle.a11y_deep_dive_for', 'Deep-dive for {value1}').replace('{value1}', def.name),
                         "data-tooltip": t('stem.watercycle.watershed_deep_dive_3', 'Watershed deep-dive'),
                         className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
@@ -16985,7 +16985,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('dd', null, temperatureText(point.temperatureC)));
                 })),
                 h('svg', { className: 'wc-precip-profile-chart', viewBox: '0 0 260 208', role: 'img',
-                  'aria-label': summary + ' Horizontal axis: air temperature. Vertical positions are schematic.', preserveAspectRatio: 'xMidYMid meet' },
+                  'aria-label': __alloT('stem.watercycle.a11y_temp_schematic_axis', '{summary} Horizontal axis: air temperature. Vertical positions are schematic.').replace('{summary}', summary), preserveAspectRatio: 'xMidYMid meet' },
                   h('rect', { className: 'wc-profile-cold-zone', x: 58, y: 30, width: zeroX - 58, height: 154, rx: 4 }),
                   h('rect', { className: 'wc-profile-warm-zone', x: zeroX, y: 30, width: 228 - zeroX, height: 154, rx: 4 }),
                   [-30, 0, 30].map(function(tick) { return h('g', { key: tick },
@@ -17412,7 +17412,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     var active = lifecycle.stageKey === stageStop.key;
                     return h('button', { key: stageStop.key, type: 'button', className: 'wc-sn-stage',
                       'data-storm-stage-choice': stageStop.key, 'aria-pressed': active,
-                      'aria-label': 'Show ' + stageStop.label + ' stage at model position ' + stageStop.time,
+                      'aria-label': __alloT('stem.watercycle.a11y_show_stage_pos_aria', 'Show {label} stage at model position {pos}').replace('{label}', function () { return stageStop.label; }).replace('{pos}', stageStop.time),
                       'aria-describedby': 'wcStormStageCue-' + stageStop.key,
                       onClick: function() { setStormLifecycleTime(stageStop.time, false); } },
                       h('span', { className: 'wc-sn-stage-top' }, h('span', { className: 'wc-sn-number', 'aria-hidden': 'true' }, String(index + 1)), stageStop.label),
@@ -17428,7 +17428,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('output', { htmlFor: 'wcPrecipStormTime', 'aria-hidden': 'true' }, String(lifecycle.time), h('small', null, ' / 100'))),
                     h('input', { id: 'wcPrecipStormTime', type: 'range', min: 0, max: 100, step: 1,
                       value: precipConfig.stormTime, 'aria-describedby': 'wcStormPositionHelp',
-                      'aria-valuetext': 'Model position ' + lifecycle.time + ' of 100, ' + lifecycle.stageLabel + ' stage',
+                      'aria-valuetext': __alloT('stem.watercycle.a11y_model_position_stage', 'Model position {time} of 100, {stage} stage').replace('{time}', lifecycle.time).replace('{stage}', lifecycle.stageLabel),
                       onChange: function(event) { setStormLifecycleTime(Number(event.target.value), false); } })),
                   h('div', { className: 'wc-sn-scale', 'aria-hidden': 'true' }, h('span', null, '0 · Beginning'), h('span', null, '100 · End')),
                   h('p', { id: 'wcStormPositionHelp' }, '0–100 is an illustrative model sequence, not elapsed minutes. Stage choices jump to one point within each stage.'),
@@ -17581,7 +17581,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     var stepAvailable = isWcLightningStudyStepAvailable(precipModel, step.key);
                     return h('li', { key: step.key }, h('button', { type: 'button', className: 'wc-lightning-study-step wc-ls-step',
                       'data-lightning-study-choice': step.key,
-                      'aria-label': 'Step ' + (stepIndex + 1) + ': ' + step.label,
+                      'aria-label': __alloT('stem.watercycle.a11y_step_n_label', 'Step {n}: {label}').replace('{n}', stepIndex + 1).replace('{label}', step.label),
                       'aria-pressed': selected.key === step.key,
                       'data-ls-available': stepAvailable ? 'true' : 'false',
                       'aria-describedby': !stepAvailable ? 'wcLightningUnavailableHint' : undefined,
@@ -17658,7 +17658,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('output', { htmlFor: 'wcPrecipThunderEstimate', 'aria-hidden': 'true' }, precipConfig.thunderEstimateKm.toFixed(1), h('small', null, ' km'))),
                     h('input', { id: 'wcPrecipThunderEstimate', type: 'range', min: 0.5, max: 20, step: 0.5,
                       value: precipConfig.thunderEstimateKm,
-                      'aria-valuetext': precipConfig.thunderEstimateKm.toFixed(1) + ' kilometres; implies a ' + impliedSeconds.toFixed(1) + ' second delay',
+                      'aria-valuetext': __alloT('stem.watercycle.a11y_thunder_delay_vt', '{km} kilometres; implies a {sec} second delay').replace('{km}', precipConfig.thunderEstimateKm.toFixed(1)).replace('{sec}', impliedSeconds.toFixed(1)),
                       'aria-describedby': 'wcThunderEstimateHelp',
                       onChange: function(event) { setIQ({ thunderEstimateKm: Number(event.target.value), thunderEstimateChecked: false }); } }),
                     h('div', { className: 'wc-tm-range-ends', 'aria-hidden': 'true' }, h('span', null, '0.5 km'), h('span', null, '20 km')),
@@ -17814,7 +17814,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                             Object.keys(WC_PRECIP_PRESETS).map(function(key){return h('option',{key:key,value:key},WC_PRECIP_PRESETS[key].label);}))),
                         h('label',{htmlFor:'wcStormFieldTrack'},'Steer storm track · '+precipConfig.stormTrack.toFixed(1),
                           h('input',{id:'wcStormFieldTrack',type:'range',min:-2.5,max:2.5,step:0.1,value:precipConfig.stormTrack,
-                            'aria-valuetext':precipConfig.stormTrack < -0.1 ? 'Left of the clearing' : precipConfig.stormTrack > 0.1 ? 'Right of the clearing' : 'Across the clearing',
+                            'aria-valuetext': precipConfig.stormTrack < -0.1 ? __alloT('stem.watercycle.a11y_track_left', 'Left of the clearing') : precipConfig.stormTrack > 0.1 ? __alloT('stem.watercycle.a11y_track_right', 'Right of the clearing') : __alloT('stem.watercycle.a11y_track_across', 'Across the clearing'),
                             onChange:function(event){setIQ({stormTrack:Number(event.target.value)});}})),
                         h('label',{htmlFor:'wcStormTransition'},'Transition time · '+precipConfig.transitionSeconds+' seconds',
                           h('input',{id:'wcStormTransition',type:'range',min:1,max:20,step:1,value:precipConfig.transitionSeconds,
@@ -29299,7 +29299,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
                 activeLandPathway && onboardingComplete && h('div', {
                   className: 'wc-pilot-route is-process',
-                  'aria-label': activeLandPathway.label + '. ' + activeLandPathway.outcome + ' ' + pathwayProgressPct + ' percent complete.'
+                  'aria-label': __alloT('stem.watercycle.a11y_pathway_outcome_pct', '{label}. {outcome} {pct} percent complete.').replace('{label}', activeLandPathway.label).replace('{outcome}', activeLandPathway.outcome).replace('{pct}', pathwayProgressPct)
                 },
                   h('span', { className: 'wc-pilot-route-kicker' }, activeLandPathway.kicker),
                   h('strong', null, activeLandPathway.label),
@@ -39879,7 +39879,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     'data-current-parcel': String(isCurrent) },
                     React.createElement('button', { id: 'wcJourneyChapter-' + step.id, type: 'button',
                       'aria-pressed': chapter.id === step.id, 'aria-current': isCurrent ? 'step' : undefined, 'aria-controls': 'wcJourneyChapterCard',
-                      'aria-label': 'Inspect chapter ' + (index + 1) + ': ' + step.label + '. ' + step.cue + '. ' + timelineStepLabel + '.',
+                      'aria-label': __alloT('stem.watercycle.a11y_inspect_chapter_cue', 'Inspect chapter {n}: {label}. {cue}. {step}.').replace('{n}', index + 1).replace('{label}', step.label).replace('{cue}', step.cue).replace('{step}', timelineStepLabel),
                       onClick: function() { inspectWcJourneyChapter(step.id); } },
                       React.createElement('span', { className: 'wc-chapter-number', 'aria-hidden': 'true' }, index + 1),
                       React.createElement('span', { className: 'wc-chapter-label' },
@@ -40392,7 +40392,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     React.createElement('div', { className: 'wc-pm-detail-header' },
                       React.createElement('div', null, React.createElement('span', { className: 'wc-pm-kicker' }, 'Selected state change'), React.createElement('h4', { id: 'wcPhaseMapDetailTitle', tabIndex: -1 }, pmChange.label)),
                       React.createElement('button', { type: 'button', className: 'wc-pm-reverse', 'data-phase-reverse': 'true', onClick: function() { pmUpdate({ type: 'reverse' }, 'wcPhaseMapDetailTitle'); } }, 'Reverse to ' + WCPhaseChangeMap.descriptor(pmChange.reverse).label.toLowerCase())),
-                    React.createElement('div', { className: 'wc-pm-flow', role: 'group', 'aria-label': pmChange.fromLabel + ' changes to ' + pmChange.toLabel },
+                    React.createElement('div', { className: 'wc-pm-flow', role: 'group', 'aria-label': __alloT('stem.watercycle.a11y_changes_to', '{from} changes to {to}').replace('{from}', pmChange.fromLabel).replace('{to}', pmChange.toLabel) },
                       pmWaterNode(pmChange.from, 'from'), React.createElement('svg', { className: 'wc-pm-flow-arrow', viewBox: '0 0 32 32', 'aria-hidden': true, focusable: 'false' }, React.createElement('path', { d: 'M4 16h24M19 7l9 9-9 9' })), pmWaterNode(pmChange.to, 'to')),
                     (pmChange.id === 'sublimation' || pmChange.id === 'deposition') && React.createElement('p', { className: 'wc-pm-direct' }, 'Direct route: the liquid state is skipped.'),
                     React.createElement('p', { className: 'wc-pm-example' }, React.createElement('strong', null, 'In nature: '), pmChange.example),
@@ -41229,7 +41229,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             return React.createElement("div", {
               className: "wc-route-mix-row",
               role: "img",
-              "aria-label": rowLabel + " route shares: River runoff " + shares.runoff + " percent; Underground infiltration " + shares.infiltration + " percent; Plant uptake " + shares.plant + " percent. Relative teaching shares, not measured water volumes."
+              "aria-label": __alloT('stem.watercycle.a11y_row_route_shares_aria', '{label} route shares: River runoff {runoff} percent; Underground infiltration {infiltration} percent; Plant uptake {plant} percent. Relative teaching shares, not measured water volumes.').replace('{label}', function () { return rowLabel; }).replace('{runoff}', shares.runoff).replace('{infiltration}', shares.infiltration).replace('{plant}', shares.plant)
             },
               React.createElement("span", { className: "wc-route-mix-row-label", "aria-hidden": "true" }, rowLabel),
               React.createElement("div", { className: "wc-route-mix-track", "aria-hidden": "true" },
@@ -41277,7 +41277,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     key: option.id,
                     type: "button",
                     "aria-pressed": active,
-                    "aria-label": label + ": " + option.label + (active ? " (selected)" : ""),
+                    "aria-label": (active ? __alloT('stem.watercycle.a11y_label_option_selected', '{label}: {option} (selected)') : __alloT('stem.watercycle.a11y_label_option', '{label}: {option}')).replace('{label}', label).replace('{option}', option.label),
                     onClick: function() { adjustLand(stateKey, option.id); }
                   }, active ? "\u2713 " + option.label : option.label);
                 })
@@ -41398,7 +41398,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               ),
               React.createElement('div', { className: 'wc-land-cutaway-features', role: 'group', 'aria-label': __alloT("stem.watercycle.a11y_adjust_a_landscape_feature", "Adjust a landscape feature") }, features.map(function(feature) {
                 return React.createElement('button', { key: feature.input, type: 'button', 'data-cutaway-input': feature.input,
-                  'aria-label': 'Adjust ' + feature.title.toLowerCase() + ', currently ' + feature.value,
+                  'aria-label': __alloT('stem.watercycle.a11y_adjust_feature_value', 'Adjust {title}, currently {value}').replace('{title}', feature.title.toLowerCase()).replace('{value}', feature.value),
                   onClick: function() { openWcClimateControls(feature.input); } },
                   React.createElement('span', { className: 'wc-land-cutaway-feature-title' }, feature.title),
                   React.createElement('strong', null, feature.value, React.createElement('span', { className: 'wc-land-cutaway-link', 'aria-hidden': true }, '↗')),
@@ -42170,11 +42170,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             React.createElement("div", { className: "wc-explorer-header wc-studio-deck mb-3" },
               React.createElement("div", { className: "wc-studio-toprow" },
-                React.createElement("button", { type: 'button', 
+                (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', 
                   onClick: () => setStemLabTool(null), 
                   className: "wc-watercycle-back min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]" + (isHeaderSurfaceDark ? " is-contrast" : ""),
                   'aria-label': t('stem.watercycle.back_to_tools', 'Back to tools') 
-                }, React.createElement(ArrowLeft, { size: 18 })),
+                }, React.createElement(ArrowLeft, { size: 18 }))) : null),
 
                 React.createElement("div", { className: "wc-studio-emblem", "aria-hidden": "true" },
                   React.createElement("svg", { width: 32, height: 32, viewBox: "0 0 44 44", "aria-hidden": "true" },
@@ -42663,7 +42663,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     type: "button",
                     className: "wc-route-choice-card" + (wcRouteLeader === "runoff" ? " is-leading" : ""),
                     "data-route-choice": "runoff",
-                    "aria-label": "Choose River Runoff path. Relative route share " + wcRouteShares.runoff + " percent. Runoff tendency " + landIndexBand(runoffTendency) + (wcRouteLeader === "runoff" ? " Strongest modeled pathway." : "") + " Residence pace: " + journeyPathPaceByKey.runoff + ". Driver: " + journeyPathDriverByKey.runoff + ". Return path: " + journeyPathReturnByKey.runoff + "." + wcRouteShareAria('runoff'),
+                    "aria-label": __alloT('stem.watercycle.a11y_route_runoff_aria', 'Choose River Runoff path. Relative route share {share} percent. Runoff tendency {band}{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{share}', wcRouteShares.runoff).replace('{band}', function () { return landIndexBand(runoffTendency); }).replace('{leader}', wcRouteLeader === "runoff" ? __alloT('stem.watercycle.a11y_route_strongest', ' Strongest modeled pathway.') : '').replace('{pace}', function () { return journeyPathPaceByKey.runoff; }).replace('{driver}', function () { return journeyPathDriverByKey.runoff; }).replace('{returnPath}', function () { return journeyPathReturnByKey.runoff; }) + wcRouteShareAria('runoff'),
                     onClick: function() { chooseJourneyPath('runoff'); }
                   },
                     React.createElement("strong", null, "\uD83C\uDF0A River Runoff"),
@@ -42678,7 +42678,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     type: "button",
                     className: "wc-route-choice-card" + (wcRouteLeader === "infiltrate" ? " is-leading" : ""),
                     "data-route-choice": "infiltrate",
-                    "aria-label": "Choose Underground infiltration path. Relative route share " + wcRouteShares.infiltration + " percent. Infiltration opportunity " + landIndexBand(infiltrationOpportunity) + (wcRouteLeader === "infiltrate" ? " Strongest modeled pathway." : "") + " Residence pace: " + journeyPathPaceByKey.infiltrate + ". Driver: " + journeyPathDriverByKey.infiltrate + ". Return path: " + journeyPathReturnByKey.infiltrate + "." + wcRouteShareAria('infiltrate'),
+                    "aria-label": __alloT('stem.watercycle.a11y_route_infiltrate_aria', 'Choose Underground infiltration path. Relative route share {share} percent. Infiltration opportunity {band}{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{share}', wcRouteShares.infiltration).replace('{band}', function () { return landIndexBand(infiltrationOpportunity); }).replace('{leader}', wcRouteLeader === "infiltrate" ? __alloT('stem.watercycle.a11y_route_strongest', ' Strongest modeled pathway.') : '').replace('{pace}', function () { return journeyPathPaceByKey.infiltrate; }).replace('{driver}', function () { return journeyPathDriverByKey.infiltrate; }).replace('{returnPath}', function () { return journeyPathReturnByKey.infiltrate; }) + wcRouteShareAria('infiltrate'),
                     onClick: function() { chooseJourneyPath('infiltrate'); }
                   },
                     React.createElement("strong", null, "\uD83E\uDEB4 Underground"),
@@ -42693,7 +42693,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     type: "button",
                     className: "wc-route-choice-card" + (wcRouteLeader === "plant" ? " is-leading" : ""),
                     "data-route-choice": "plant",
-                    "aria-label": "Choose Plant absorption path. Relative route share " + wcRouteShares.plant + " percent." + (wcRouteLeader === "plant" ? " Strongest modeled pathway." : "") + " Residence pace: " + journeyPathPaceByKey.plant + ". Driver: " + journeyPathDriverByKey.plant + ". Return path: " + journeyPathReturnByKey.plant + "." + wcRouteShareAria('plant'),
+                    "aria-label": __alloT('stem.watercycle.a11y_route_plant_aria', 'Choose Plant absorption path. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{share}', wcRouteShares.plant).replace('{leader}', wcRouteLeader === "plant" ? __alloT('stem.watercycle.a11y_route_strongest', ' Strongest modeled pathway.') : '').replace('{pace}', function () { return journeyPathPaceByKey.plant; }).replace('{driver}', function () { return journeyPathDriverByKey.plant; }).replace('{returnPath}', function () { return journeyPathReturnByKey.plant; }) + wcRouteShareAria('plant'),
                     onClick: function() { chooseJourneyPath('plant'); }
                   },
                     React.createElement("strong", null, "\uD83C\uDF3F Enter Plant"),
@@ -42768,7 +42768,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       return React.createElement("button", {
                         key: 'viewport-speed-' + speedOption,
                         type: "button", className: "wc-viewport-btn",
-                        "aria-label": "Journey speed " + speedOption + " times",
+                        "aria-label": __alloT('stem.watercycle.a11y_journey_speed_aria', 'Journey speed {speed} times').replace('{speed}', speedOption),
                         "data-tooltip": "Journey speed " + speedOption + "×",
                         "aria-pressed": journeySpeed === speedOption,
                         onClick: function() {
@@ -42842,7 +42842,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 : (wc2dPaused
                 ? 'Paused on ' + wcCanvasGuideProcessLabel + '. Trace the water from its starting store to its destination. Press Space or Enter on the model to resume.'
                 : (currentStageCue || t('stem.watercycle.follow_the_moving_water_between_stores', "Follow the moving water between stores; the selected process is highlighted.")) + ' Press Space or Enter on the model to pause.')),
-              React.createElement("span", { className: "wc-canvas-guide-handoff", role: "note", "data-energy-transfer": currentMatterEnergy.energyTransfer, "aria-label": wcCanvasGuideProcessLabel + ": " + currentMatterEnergy.source + " to " + currentMatterEnergy.destination + ". " + currentMatterEnergy.phaseFrom + " to " + currentMatterEnergy.phaseTo + ". " + wcCanvasGuideEnergyText },
+              React.createElement("span", { className: "wc-canvas-guide-handoff", role: "note", "data-energy-transfer": currentMatterEnergy.energyTransfer, "aria-label": __alloT('stem.watercycle.a11y_canvas_guide_aria', '{proc}: {src} to {dest}. {phaseFrom} to {phaseTo}. {energy}').replace('{proc}', function () { return wcCanvasGuideProcessLabel; }).replace('{src}', function () { return currentMatterEnergy.source; }).replace('{dest}', function () { return currentMatterEnergy.destination; }).replace('{phaseFrom}', function () { return currentMatterEnergy.phaseFrom; }).replace('{phaseTo}', function () { return currentMatterEnergy.phaseTo; }).replace('{energy}', function () { return wcCanvasGuideEnergyText; }) },
                 React.createElement("span", { className: "wc-canvas-guide-handoff-process" }, wcCanvasGuideProcessLabel),
                 React.createElement("span", { className: "wc-canvas-guide-water-flow" },
                   React.createElement("span", { className: "wc-canvas-guide-handoff-from" },
@@ -42907,7 +42907,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 return React.createElement("button", { type: 'button',
                   key: gb,
                   "aria-pressed": gradeBand === gb,
-                  "aria-label": "Set grade band " + gb + (gradeBand === gb ? " (selected)" : ""),
+                  "aria-label": (gradeBand === gb ? __alloT('stem.watercycle.a11y_set_grade_band_sel_aria', 'Set grade band {band} (selected)') : __alloT('stem.watercycle.a11y_set_grade_band_aria', 'Set grade band {band}')).replace('{band}', gb),
                   onClick: function() {
                     upd('wcGradeOverride', gb);
                     addToast('\uD83C\uDF93 Grade set to ' + gb + ' - content complexity updated!', 'success');
@@ -43042,7 +43042,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 WATER_CYCLE_CHALLENGES.map(function(ch) {
                   var done = (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).indexOf(ch.id) !== -1;
                   return React.createElement("div", {
-                    key: ch.id, "data-tooltip": ch.name + ": " + ch.desc + " (" + ch.rp + " RP)", "aria-label": ch.name + (done ? " completed" : " not yet completed") + ". Goal: " + ch.desc + ". Reward: " + ch.rp + " research points.", role: "listitem",
+                    key: ch.id, "data-tooltip": ch.name + ": " + ch.desc + " (" + ch.rp + " RP)", "aria-label": __alloT('stem.watercycle.a11y_challenge_aria', '{name}{status}. Goal: {desc}. Reward: {rp} research points.').replace('{name}', function () { return ch.name; }).replace('{status}', done ? __alloT('stem.watercycle.a11y_challenge_done', ' completed') : __alloT('stem.watercycle.a11y_challenge_pending', ' not yet completed')).replace('{desc}', function () { return ch.desc; }).replace('{rp}', ch.rp), role: "listitem",
                     className: "wc-challenge-item text-center cursor-default transition-all motion-reduce:transition-none " + (done ? "is-complete drop-shadow-md" : "is-open opacity-25 grayscale"),
                     style: { fontSize: "18px" }
                   },
@@ -43082,7 +43082,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 "aria-valuemin": 1,
                 "aria-valuemax": STAGES.length,
                 "aria-valuenow": wcWalkthroughIndex + 1,
-                "aria-valuetext": "Step " + (wcWalkthroughIndex + 1) + " of " + STAGES.length + ": " + currentStageLabel
+                "aria-valuetext": __alloT('stem.watercycle.a11y_walkthrough_step_vt', 'Step {step} of {total}: {label}').replace('{step}', wcWalkthroughIndex + 1).replace('{total}', STAGES.length).replace('{label}', function () { return currentStageLabel; })
               }, React.createElement("span", { style: { width: (((wcWalkthroughIndex + 1) / STAGES.length) * 100) + "%" } })),
               React.createElement("div", { className: "wc-walkthrough-actions" },
                 !wcWalkthroughActive
@@ -43176,7 +43176,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     className: "wc-hydro-mission" + (mission.complete ? " is-complete" : ""),
                     "data-mission": mission.id,
                     role: "listitem",
-                    "aria-label": mission.name + (mission.complete ? " complete. " : " open. ") + mission.detail
+                    "aria-label": (mission.complete ? __alloT('stem.watercycle.a11y_mission_complete_aria', '{name} complete. {detail}') : __alloT('stem.watercycle.a11y_mission_open_aria', '{name} open. {detail}')).replace('{name}', function () { return mission.name; }).replace('{detail}', function () { return mission.detail; })
                   },
                     React.createElement("span", { className: "wc-hydro-mark", "aria-hidden": "true" }, mission.complete ? "\u2713" : "\u25cb"),
                     React.createElement("span", null,
@@ -43238,7 +43238,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var isCausalStage = wcCausalStageIds.indexOf(stage.id) >= 0;
                 var shortcut = (stageIdx + 1).toString();
                 return React.createElement("button", { type: 'button',
-                  "aria-label": "Stage " + shortcut + ": " + stage.label + (isActive ? " (selected)" : "") + (isViewed ? " (visited)" : " (not yet visited)") + (isCausalStage ? " (affected by current scenario)" : ""),
+                  "aria-label": __alloT('stem.watercycle.a11y_stage_btn_aria', 'Stage {shortcut}: {label}{selected}{visited}{causal}').replace('{shortcut}', shortcut).replace('{label}', function () { return stage.label; }).replace('{selected}', isActive ? __alloT('stem.watercycle.a11y_stage_sel_tag', ' (selected)') : '').replace('{visited}', isViewed ? __alloT('stem.watercycle.a11y_stage_visited_tag', ' (visited)') : __alloT('stem.watercycle.a11y_stage_unvisited_tag', ' (not yet visited)')).replace('{causal}', isCausalStage ? __alloT('stem.watercycle.a11y_stage_causal_tag', ' (affected by current scenario)') : ''),
                   "aria-pressed": isActive,
                   key: stage.id,
                   "data-causal-stage": isCausalStage ? "true" : "false",
@@ -43304,7 +43304,7 @@ React.createElement("div", {
                   React.createElement("div", {
                     className: "wc-science-story",
                     role: "group",
-                    "aria-label": "Science story for " + wcLiveTransfer.label
+                    "aria-label": __alloT('stem.watercycle.a11y_science_story_for', 'Science story for {value1}').replace('{value1}', wcLiveTransfer.label)
                   },
                     React.createElement("span", { className: "wc-science-story-title" }, "Read the process: cause to evidence"),
                     React.createElement("div", { className: "wc-science-story-chain" },
@@ -43555,7 +43555,7 @@ React.createElement("div", {
                     "aria-describedby": "wcClimateSolarHint wcClimateSolarEffect",
                     type: "range", min: "0", max: "2", step: "0.05",
                     "aria-label": t('stem.watercycle.solar_intensity_slider', 'Solar intensity'),
-                    "aria-valuetext": (((typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0) * 100).toFixed(0) + "% solar intensity",
+                    "aria-valuetext": __alloT('stem.watercycle.a11y_solar_intensity_vt', '{pct}% solar intensity').replace('{pct}', (((typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0) * 100).toFixed(0)),
                     value: (typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0,
                     onChange: function(e) { adjustClimate('climSolar', parseFloat(e.target.value)); },
                     className: "w-full h-1.5 rounded-full appearance-none bg-gradient-to-r from-indigo-300 via-amber-300 to-amber-500 cursor-pointer focus:ring-2 focus:ring-yellow-500 focus:outline-none",
@@ -43580,7 +43580,7 @@ React.createElement("div", {
                     "aria-describedby": "wcClimateTemperatureHint wcClimateTemperatureEffect",
                     type: "range", min: "-20", max: "45", step: "1",
                     "aria-label": t('stem.watercycle.temperature_slider_celsius', 'Temperature in degrees Celsius'),
-                    "aria-valuetext": ((typeof d.climTemp === 'number' && isFinite(d.climTemp)) ? d.climTemp : 15) + " degrees Celsius",
+                    "aria-valuetext": __alloT('stem.watercycle.a11y_degrees_celsius', '{temp} degrees Celsius').replace('{temp}', (typeof d.climTemp === 'number' && isFinite(d.climTemp)) ? d.climTemp : 15),
                     value: (typeof d.climTemp === 'number' && isFinite(d.climTemp)) ? d.climTemp : 15,
                     onChange: function(e) { adjustClimate('climTemp', parseFloat(e.target.value)); },
                     className: "w-full h-1.5 rounded-full appearance-none bg-gradient-to-r from-blue-400 via-emerald-300 to-red-400 cursor-pointer focus:ring-2 focus:ring-yellow-500 focus:outline-none",
@@ -44134,7 +44134,7 @@ React.createElement("div", {
                     className: "wc-log-entry",
                     role: "listitem",
                     "data-recorded-status": entry.matched === true ? "agrees" : entry.matched === false ? "differs" : "unknown",
-                    "aria-label": (entry.label || "Custom controls") + ". " + recordedStatus + ". Claim: " + recordedClaimLabel + ". Evidence summary: " + evidenceLabel + "."
+                    "aria-label": __alloT('stem.watercycle.a11y_recorded_entry_aria', '{label}. {status}. Claim: {claim}. Evidence summary: {evidence}.').replace('{label}', function () { return entry.label || __alloT('stem.watercycle.a11y_custom_controls_default', 'Custom controls'); }).replace('{status}', function () { return recordedStatus; }).replace('{claim}', function () { return recordedClaimLabel; }).replace('{evidence}', function () { return evidenceLabel; })
                   },
                     React.createElement("span", { className: "wc-log-entry-index", "aria-hidden": "true" }, String(wcExperimentLog.length - entryIndex)),
                     React.createElement("div", { className: "wc-log-entry-copy" },
@@ -44332,7 +44332,7 @@ React.createElement("div", {
                     step: 1,
                     value: Math.round(journeyReplayProgress * 100),
                     "aria-label": __alloT('stem.watercycle.a11y_scrub_through_the_water_droplet_journey', 'Scrub through the water droplet journey'),
-                    "aria-valuetext": journeyReplayIsScrubbed ? Math.round(journeyReplayProgress * 100) + " percent replay: " + journeyReplaySegment.label : "Replay control at " + Math.round(journeyReplayProgress * 100) + " percent of the illustrated route. Current parcel: " + journeyStateLabel + ". Move the slider to choose a replay position.",
+                    "aria-valuetext": journeyReplayIsScrubbed ? __alloT('stem.watercycle.a11y_replay_scrubbed_vt', '{pct} percent replay: {label}').replace('{pct}', Math.round(journeyReplayProgress * 100)).replace('{label}', function () { return journeyReplaySegment.label; }) : __alloT('stem.watercycle.a11y_replay_default_vt', 'Replay control at {pct} percent of the illustrated route. Current parcel: {label}. Move the slider to choose a replay position.').replace('{pct}', Math.round(journeyReplayProgress * 100)).replace('{label}', function () { return journeyStateLabel; }),
                     "aria-describedby": "wcJourneyReplayStatus",
                     onChange: function(e) { setJourneyReplayProgress(Number(e.target.value) / 100); }
                   }),
@@ -44412,7 +44412,7 @@ React.createElement("div", {
                           key: path.key,
                           className: "wc-route-ledger-item" + (explored ? " is-explored" : "") + (current ? " is-current" : "") + (isNext ? " is-next" : ""),
                           role: "listitem",
-                          "aria-label": path.label + ": " + (explored ? path.count + (path.count === 1 ? " loop explored" : " loops explored") : "not explored yet") + (current ? ". Current route." : "") + (isNext ? " Suggested next pathway." : "") + ". " + path.detail
+                          "aria-label": __alloT('stem.watercycle.a11y_route_card_aria', '{label}: {countText}{current}{suggested}. {detail}').replace('{label}', function () { return path.label; }).replace('{countText}', explored ? (path.count === 1 ? __alloT('stem.watercycle.a11y_loop_one', '{count} loop explored') : __alloT('stem.watercycle.a11y_loop_many', '{count} loops explored')).replace('{count}', path.count) : __alloT('stem.watercycle.a11y_loop_none', 'not explored yet')).replace('{current}', current ? __alloT('stem.watercycle.a11y_route_current', '. Current route.') : '').replace('{suggested}', isNext ? __alloT('stem.watercycle.a11y_route_suggested', ' Suggested next pathway.') : '').replace('{detail}', function () { return path.detail; })
                         },
                           React.createElement("span", { className: "wc-route-ledger-mark", "aria-hidden": "true" }, explored ? "✓" : "○"),
                           React.createElement("span", null,
@@ -44435,7 +44435,7 @@ React.createElement("div", {
                   wcRouteBaselineActive && React.createElement("p", { className: "wc-route-baseline-note", role: "note" }, "Saved baseline markers show each route's previous share; labels show the point change."),
                     React.createElement("button", {
                   type: "button",
-                  "aria-label": t('stem.watercycle.choose_river_runoff_path_shortcut_r', "Choose River Runoff path (shortcut: R)") + ". Relative route share " + wcRouteShares.runoff + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.runoff + ". Driver: " + journeyPathDriverByKey.runoff + ". Return path: " + journeyPathReturnByKey.runoff + "." + wcRouteShareAria('runoff'),
+                  "aria-label": __alloT('stem.watercycle.a11y_route_runoff_shortcut_aria', '{lead}. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{lead}', function () { return t('stem.watercycle.choose_river_runoff_path_shortcut_r', "Choose River Runoff path (shortcut: R)"); }).replace('{share}', wcRouteShares.runoff).replace('{leader}', function () { return wcRouteLeaderAccessibility; }).replace('{pace}', function () { return journeyPathPaceByKey.runoff; }).replace('{driver}', function () { return journeyPathDriverByKey.runoff; }).replace('{returnPath}', function () { return journeyPathReturnByKey.runoff; }) + wcRouteShareAria('runoff'),
                       onClick: function() { chooseJourneyPath('runoff'); },
                       className: "wc-route-choice-card" + (wcRouteLeader === "runoff" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-blue-950/40 border-blue-800 hover:bg-blue-900/40 text-blue-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-blue-50 border-blue-600 hover:bg-blue-100 text-blue-700 active:scale-[0.97]")
                     },
@@ -44449,7 +44449,7 @@ React.createElement("div", {
                     ),
                     React.createElement("button", {
                   type: "button",
-                  "aria-label": t('stem.watercycle.choose_underground_infiltration_path_s', "Choose Underground infiltration path (shortcut: U)") + ". Relative route share " + wcRouteShares.infiltration + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.infiltrate + ". Driver: " + journeyPathDriverByKey.infiltrate + ". Return path: " + journeyPathReturnByKey.infiltrate + "." + wcRouteShareAria('infiltrate'),
+                  "aria-label": __alloT('stem.watercycle.a11y_route_infiltrate_shortcut_aria', '{lead}. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{lead}', function () { return t('stem.watercycle.choose_underground_infiltration_path_s', "Choose Underground infiltration path (shortcut: U)"); }).replace('{share}', wcRouteShares.infiltration).replace('{leader}', function () { return wcRouteLeaderAccessibility; }).replace('{pace}', function () { return journeyPathPaceByKey.infiltrate; }).replace('{driver}', function () { return journeyPathDriverByKey.infiltrate; }).replace('{returnPath}', function () { return journeyPathReturnByKey.infiltrate; }) + wcRouteShareAria('infiltrate'),
                       onClick: function() { chooseJourneyPath('infiltrate'); },
                       className: "wc-route-choice-card" + (wcRouteLeader === "infiltrate" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-amber-950/40 border-amber-800 hover:bg-amber-900/40 text-amber-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-amber-50 border-amber-600 hover:bg-amber-100 text-amber-700 active:scale-[0.97]")
                     },
@@ -44463,7 +44463,7 @@ React.createElement("div", {
                     ),
                     React.createElement("button", {
                   type: "button",
-                  "aria-label": t('stem.watercycle.choose_plant_absorption_path_shortcut_', "Choose Plant absorption path (shortcut: P)") + ". Relative route share " + wcRouteShares.plant + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.plant + ". Driver: " + journeyPathDriverByKey.plant + ". Return path: " + journeyPathReturnByKey.plant + "." + wcRouteShareAria('plant'),
+                  "aria-label": __alloT('stem.watercycle.a11y_route_plant_shortcut_aria', '{lead}. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{lead}', function () { return t('stem.watercycle.choose_plant_absorption_path_shortcut_', "Choose Plant absorption path (shortcut: P)"); }).replace('{share}', wcRouteShares.plant).replace('{leader}', function () { return wcRouteLeaderAccessibility; }).replace('{pace}', function () { return journeyPathPaceByKey.plant; }).replace('{driver}', function () { return journeyPathDriverByKey.plant; }).replace('{returnPath}', function () { return journeyPathReturnByKey.plant; }) + wcRouteShareAria('plant'),
                       onClick: function() { chooseJourneyPath('plant'); },
                       className: "wc-route-choice-card" + (wcRouteLeader === "plant" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-emerald-950/40 border-emerald-800 hover:bg-emerald-900/40 text-emerald-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-emerald-50 border-emerald-600 hover:bg-emerald-100 text-emerald-700 active:scale-[0.97]")
                     },
@@ -44619,7 +44619,7 @@ React.createElement("div", {
                 React.createElement("span", { className: "wc-signal-focus-chip", "aria-label": journeyReplayIsScrubbed ? "Replay focus: " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focused stage: " + currentStageLabel }, journeyReplayIsScrubbed ? "Replay focus · " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focus · " + currentStageLabel)
               ),
               React.createElement("p", { className: "wc-signal-dashboard-copy" }, "Bars and lines are independent 0–100 teaching cues. Read how a cue changes when you adjust conditions; they are not measured water amounts or a forecast."),
-              React.createElement("div", { className: "wc-signal-driver", role: "note", "data-wc-signal-driver": wcSignalDriver.key, "aria-label": "Current modeled driver: " + wcSignalDriver.label + ". Teaching comparison " + wcSignalDriver.value + " out of 100. " + wcSignalDriver.detail },
+              React.createElement("div", { className: "wc-signal-driver", role: "note", "data-wc-signal-driver": wcSignalDriver.key, "aria-label": __alloT('stem.watercycle.a11y_signal_driver_aria', 'Current modeled driver: {label}. Teaching comparison {value} out of 100. {detail}').replace('{label}', function () { return wcSignalDriver.label; }).replace('{value}', wcSignalDriver.value).replace('{detail}', function () { return wcSignalDriver.detail; }) },
                 React.createElement("span", { className: "wc-signal-driver-kicker" }, "What matters most now"),
                 React.createElement("strong", null, wcSignalDriver.label),
                 React.createElement("span", { className: "wc-signal-driver-value" }, wcSignalDriver.value + "/100"),
@@ -44695,7 +44695,7 @@ React.createElement("div", {
                         className: "wc-signal-bar",
                         "data-signal-focus": reservoir.key === wcSignalDriver.key ? "true" : undefined,
                         role: "listitem",
-                        "aria-label": reservoir.label + ": teaching comparison " + reservoir.value + " out of 100; not a measured volume"
+                        "aria-label": __alloT('stem.watercycle.a11y_reservoir_comparison_aria', '{label}: teaching comparison {value} out of 100; not a measured volume').replace('{label}', reservoir.label).replace('{value}', reservoir.value)
                       },
                         React.createElement("div", { className: "wc-signal-bar-head" },
                           React.createElement("span", null, reservoir.label),
@@ -44704,11 +44704,11 @@ React.createElement("div", {
                         React.createElement("div", {
                           className: "wc-signal-track",
                           role: "progressbar",
-                          "aria-label": reservoir.label + " teaching comparison",
+                          "aria-label": __alloT('stem.watercycle.a11y_reservoir_label_comparison', '{label} teaching comparison').replace('{label}', reservoir.label),
                           "aria-valuemin": 0,
                           "aria-valuemax": 100,
                           "aria-valuenow": reservoir.value,
-                          "aria-valuetext": reservoir.value + " out of 100 teaching comparison; not a measured volume"
+                          "aria-valuetext": __alloT('stem.watercycle.a11y_reservoir_valuetext', '{value} out of 100 teaching comparison; not a measured volume').replace('{value}', reservoir.value)
                         }, React.createElement("span", { style: { width: reservoir.value + "%" } }))
                       );
                     })

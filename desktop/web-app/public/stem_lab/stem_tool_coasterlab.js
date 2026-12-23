@@ -10248,7 +10248,7 @@ function syncHistoryButtons(){
 function applyHistory(idx){
   if(idx < 0 || idx >= history.length) return;
   hIdx = idx;
-  design = normalizeDesign(JSON.parse(history[idx]));
+  design = normalizeDesign(JSON.parse(history[idx], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
   selIdx = -1;
   fullRebuild(); syncPointCard(); saveDesign(false);
 }

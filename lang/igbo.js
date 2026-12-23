@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Iwu Nkwado Ndị Ọgbọ: ọ bụrụ na onye ọ bụla nọ n'ihe nkiri anọghị na nchekwa (a na-emerụ ya ahụ, ọ na-emerụ onwe ya ahụ, ma ọ bụ a na-eyi ya egwu), ụzọ ọ bụla ga-eduru n'ịgwa okenye a tụkwasịrị obi, ọ dịghịkwa njedebe ọ bụla ga-edobe ya na nzuzo. Ngwa ahụ enweghị ike inyocha nke a maka gị, ya mere biko nyochaa ya n'onwe gị tupu ị chekwaa.",
         "check_adult": "Ọ bụrụ na onye ọ bụla nọ n'ihe nkiri a anọghị na nchekwa, ụzọ ọ bụla na-eduru n'ịgwa okenye a tụkwasịrị obi."
-      }
+      },
+      "a11y_offline_oars_coach": "Onye Nkụzi Ndị Ọgbọ OARS Na-anọghị n'Ịntanetị",
+      "a11y_placeholder_oars_draft": "Ọmụmaatụ: \"Ọ dị ka izu a ọ̀ dị arọ nke ukwuu. Gịnị kacha sie gị ike?\"",
+      "a11y_rapport_bench": "Oche Nzaghachi Ịge Ntị na Mmekọrịta OARS",
+      "a11y_choose_rapport_scenario": "Họrọ ọnọdụ mmekọrịta",
+      "a11y_forecast_rapport": "Buru amụma nzaghachi ga-ewulite mmekọrịta kachasị elu",
+      "a11y_warmth_pacing_level": "Ọkwa obiọma na ọsọ nke ige ntị",
+      "a11y_handoff_bench": "Oche Mkpebi Nyefe n'Aka Onye Toro Eto a Tụkwasịrị Obi megide Nzuzo Dị Nchebe",
+      "a11y_choose_boundary_scenario": "Họrọ ọnọdụ oke",
+      "a11y_chat_response": "Nzaghachi gị na-eji nkà OARS",
+      "a11y_placeholder_chat_oars": "Gịnị ka ị ga-ekwu? Jiri nkà OARS gị...",
+      "a11y_voice_input": "Ntinye olu",
+      "a11y_send_oars_response": "Ziga nzaghachi OARS",
+      "aria_forecast_boundary": "Buru amụma mkpebi oke",
+      "aria_warm_bridge_step": "Ọkwa nzọụkwụ nnyefe nkwado obiọma",
+      "aria_choose_response": "Họrọ nzaghachi gị",
+      "aria_response_choice": "Nzaghachi {letter}: {text}",
+      "aria_exercise_progress": "Mmega ahụ {n} n'ime {total}. {score} n'ime {attempts} ziri ezi.",
+      "aria_choose_open_question": "Họrọ ajụjụ mepere emepe",
+      "aria_choose_reflection": "Họrọ ntụgharị uche",
+      "aria_oars_feedback": "Nzaghachi mkparịta ụka OARS"
     },
     "teacherScenes": {
       "station_hint": "Iji nye ụmụ akwụkwọ ihe nkiri nke gị na-arụ ọrụ na-enweghị AI, malite Ọdụ SEL nwere ngwá ọrụ a, wee mepee ya ebe a.",
@@ -2780,7 +2800,16 @@
         "your_friend_has_hurt_themselves_even": "Enyi gị emerụọla onwe ya ahụ, ọbụna ntakịrị",
         "your_friend_mentioned_wanting_to_die": "Enyi gị kwuru banyere ịchọ ịnwụ, imerụ onwe ya ahụ, ma ọ bụ ịkwụsị ndụ ya — ọbụna n'ụzọ nkịtị",
         "your_job_ended_when_you_connected": "Ọrụ gị kwụsịrị mgbe ị jikọtara enyi gị na okenye. Site ebe a, ọrụ gị na-alaghachi n'ịbụ enyi — nke ahụ bụkwa ogo kwesịrị ekwesị. Ọgwụgwọ, atụmatụ nchekwa, nsochi na-aga n'ihu — ndị ahụ bụ ọrụ ndị ọkachamara a zụrụ azụ. Ọrụ gị bụ ọnụnọ, ọbụbụenyi, na ịghara ịpụ n'anya.",
-        "your_pattern": "📊 Usoro gị"
+        "your_pattern": "📊 Usoro gị",
+        "safety_plan_text_title": "Atụmatụ nchekwa m (Stanley-Brown)",
+        "safety_plan_downloaded": "Ebudatala otu ederede atụmatụ nchekwa.",
+        "safety_plan_download_failed": "Nbudata atụmatụ nchekwa kụrụ afọ n'ala. Biko depụtaghachi ederede gị ma ọ bụ nwaa ọzọ.",
+        "print_downloaded_fallback": "Egbochiri mpụtara — ebudatara atụmatụ nchekwa enwere ike ibipụta HTML kama.",
+        "shared_device_tab_only_notice": "Nzuzo ngwaọrụ a na-ekerịta: ọnọdụ otu onye na-edebe atụmatụ nchekwa gị na ngwaọrụ ịnagide naanị na taabụ nchọgharị a ma na-ehichapụ ha mgbe taabụ ahụ mechiri. Budata otu ederede n'okpuru ma ọ bụrụ na ị chọrọ idobe ya.",
+        "download_text_copy": "Budata otu ederede",
+        "crisis_hotlines_aria": "Ahịrị enyemaka oge nsogbu",
+        "intensity_aria": "Ike akara ịdọ aka ná ntị, 1 ruo 10",
+        "remove_entry": "Wepụ"
       },
       "value": {
         "cognitive": "Nghọta uche",
@@ -2791,7 +2820,8 @@
         "inhale": "Kuo ume banye",
         "movement": "Mmegharị ahụ",
         "sensory": "Mmetụta anụ ahụ"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Gụpụta n'olu dara ụda ma depụtaghachi nchịkọta nkwado"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — ziga ozi HOME na 741741",
@@ -31777,7 +31807,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Nyochaa",
+      "operation": "Ọrụ",
+      "difficulty": "ihe isi ike",
+      "volume": "ọtụtụ",
+      "surface_area": "Surface mpaghara",
+      "enter_volume": "Tinye ọtụtụ...",
+      "back_to_tools": "Laghachi na ngwaọrụ"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31822,7 +31859,6 @@
       "rocks_minerals": "Nkume na Mineral",
       "interactive_rock_cycle_mineral_properties": "Okirikiri nkume mmekọrịta, njirimara mineral & geology",
       "water_cycle": "Okirikiri Mmiri",
-      "rock_cycle": "Okirikiri Nkume",
       "decomposer": "Onye rebiri",
       "break_materials_into_elements": "Break materials into elements",
       "human_anatomy": "Anatomị Mmadụ",

@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "साथी सहायता का नियम: यदि किसी दृश्य में कोई भी असुरक्षित है (उसे चोट पहुँचाई जा रही हो, वह खुद को चोट पहुँचा रहा हो, या उसे धमकी दी जा रही हो), तो हर रास्ता किसी भरोसेमंद वयस्क को बताने तक ले जाना चाहिए, और कोई भी अंत इसे गुप्त नहीं रख सकता। ऐप आपके लिए इसकी जाँच नहीं कर सकता, इसलिए कृपया सहेजने से पहले इसे स्वयं जाँचें।",
         "check_adult": "यदि इस दृश्य में कोई भी असुरक्षित है, तो हर रास्ता किसी भरोसेमंद वयस्क को बताने तक ले जाता है।"
-      }
+      },
+      "a11y_offline_oars_coach": "ऑफ़लाइन OARS पीयर कोच",
+      "a11y_placeholder_oars_draft": "उदाहरण: \"लगता है कि यह हफ़्ता बहुत भारी रहा है। आपके लिए सबसे कठिन क्या रहा है?\"",
+      "a11y_rapport_bench": "OARS श्रवण प्रतिक्रिया और तालमेल गतिशीलता बेंच",
+      "a11y_choose_rapport_scenario": "तालमेल का परिदृश्य चुनें",
+      "a11y_forecast_rapport": "अनुमान लगाएं कि कौन सी प्रतिक्रिया सबसे मजबूत तालमेल बनाती है",
+      "a11y_warmth_pacing_level": "सुनने की आत्मीयता और गति का स्तर",
+      "a11y_handoff_bench": "सुरक्षित रहस्य बनाम विश्वसनीय वयस्क हैंडऑफ़ निर्णय बेंच",
+      "a11y_choose_boundary_scenario": "सीमा संबंधी परिदृश्य चुनें",
+      "a11y_chat_response": "OARS कौशल का उपयोग करके आपकी प्रतिक्रिया",
+      "a11y_placeholder_chat_oars": "आप क्या कहेंगे? अपने OARS कौशल का उपयोग करें...",
+      "a11y_voice_input": "वॉइस इनपुट",
+      "a11y_send_oars_response": "OARS प्रतिक्रिया भेजें",
+      "aria_forecast_boundary": "सीमा संबंधी निर्णय का अनुमान लगाएं",
+      "aria_warm_bridge_step": "वार्म-ब्रिज हैंडऑफ़ चरण का स्तर",
+      "aria_choose_response": "अपनी प्रतिक्रिया चुनें",
+      "aria_response_choice": "प्रतिक्रिया {letter}: {text}",
+      "aria_exercise_progress": "अभ्यास {n} / {total}। {score} / {attempts} सही।",
+      "aria_choose_open_question": "खुला प्रश्न चुनें",
+      "aria_choose_reflection": "रिफ्लेक्शन चुनें",
+      "aria_oars_feedback": "OARS बातचीत का फीडबैक"
     },
     "teacherScenes": {
       "station_hint": "छात्रों को अपने ऐसे दृश्य देने के लिए जो AI के बिना चलते हैं, यह टूल शामिल करने वाला एक SEL स्टेशन शुरू करें, फिर उसे यहाँ खोलें।",
@@ -2800,7 +2820,8 @@
         "inhale": "साँस लें",
         "movement": "गतिविधि",
         "sensory": "संवेदी"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "सहायता सारांश को बोलकर पढ़ें और कॉपी करें"
     },
     "safety": {
       "banner_741741": "क्राइसिस टेक्स्ट लाइन — 741741 पर HOME टेक्स्ट करें",
@@ -31720,7 +31741,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "अन्वेषण करें",
+      "operation": "संक्रिया",
+      "difficulty": "कठिनाई",
+      "volume": "आयतन",
+      "surface_area": "Surface क्षेत्रफल",
+      "enter_volume": "दर्ज करें आयतन...",
+      "back_to_tools": "उपकरणों पर वापस"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31765,7 +31793,6 @@
       "rocks_minerals": "चट्टानें और खनिज",
       "interactive_rock_cycle_mineral_properties": "इंटरैक्टिव चट्टान चक्र, खनिज गुण और भूविज्ञान",
       "water_cycle": "जल चक्र",
-      "rock_cycle": "शैल चक्र",
       "decomposer": "अपघटक",
       "break_materials_into_elements": "Break सामग्री में elements",
       "human_anatomy": "मानव शरीर रचना",

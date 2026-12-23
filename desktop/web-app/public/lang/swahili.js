@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Kanuni ya Msaada wa Rika: ikiwa mtu yeyote katika onyesho yuko hatarini (anaumizwa, anajiumiza, au anatishiwa), kila njia lazima iongoze kumwambia mtu mzima anayeaminika, na hakuna mwisho unaoruhusiwa kuifanya siri. Programu haiwezi kukukagulia hili, kwa hiyo tafadhali likague mwenyewe kabla ya kuhifadhi.",
         "check_adult": "Ikiwa mtu yeyote katika onyesho hili yuko hatarini, kila njia inaongoza kumwambia mtu mzima anayeaminika."
-      }
+      },
+      "a11y_offline_oars_coach": "Kocha Rika wa OARS Nje ya Mtandao",
+      "a11y_placeholder_oars_draft": "Mfano: \"Inaonekana wiki hii imekuwa ngumu sana. Ni jambo gani limekuwa gumu zaidi kwako?\"",
+      "a11y_rapport_bench": "Dawati la Majibu ya Kusikiliza na Mienendo ya Maelewano ya OARS",
+      "a11y_choose_rapport_scenario": "Chagua muktadha wa maelewano",
+      "a11y_forecast_rapport": "Tabiri jibu lipi linalojenga maelewano ya juu zaidi",
+      "a11y_warmth_pacing_level": "Kiwango cha uchangamfu na kasi ya kusikiliza",
+      "a11y_handoff_bench": "Dawati la Uamuzi wa Siri Salama dhidi ya Kukabidhi kwa Mtu Mzima Anayeaminika",
+      "a11y_choose_boundary_scenario": "Chagua muktadha wa mipaka",
+      "a11y_chat_response": "Jibu lako kwa kutumia ujuzi wa OARS",
+      "a11y_placeholder_chat_oars": "Ungesema nini? Tumia ujuzi wako wa OARS...",
+      "a11y_voice_input": "Uingizaji wa sauti",
+      "a11y_send_oars_response": "Tuma jibu la OARS",
+      "aria_forecast_boundary": "Tabiri uamuzi wa mipaka",
+      "aria_warm_bridge_step": "Kiwango cha hatua ya makabidhiano ya daraja lenye uchangamfu",
+      "aria_choose_response": "Chagua jibu lako",
+      "aria_response_choice": "Jibu {letter}: {text}",
+      "aria_exercise_progress": "Zoezi la {n} kati ya {total}. Sahihi ni {score} kati ya {attempts}.",
+      "aria_choose_open_question": "Chagua swali lililo wazi",
+      "aria_choose_reflection": "Chagua tafakari",
+      "aria_oars_feedback": "Maoni ya mazungumzo ya OARS"
     },
     "teacherScenes": {
       "station_hint": "Ili kuwapa wanafunzi maonyesho yako mwenyewe yanayofanya kazi bila AI, anzisha Kituo cha SEL chenye zana hii, kisha kifungue hapa.",
@@ -2800,7 +2820,8 @@
         "inhale": "Vuta pumzi",
         "movement": "Mwendo",
         "sensory": "Kihisi"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Soma kwa sauti na unakili muhtasari wa usaidizi"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — tuma SMS yenye neno HOME kwenda 741741",
@@ -31826,7 +31847,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Chunguza",
+      "operation": "Utendaji",
+      "difficulty": "ugumu",
+      "volume": "ujazo",
+      "surface_area": "Surface eneo",
+      "enter_volume": "Ingiza ujazo...",
+      "back_to_tools": "Rudi kwenye zana"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31871,7 +31899,6 @@
       "rocks_minerals": "Miamba na Madini",
       "interactive_rock_cycle_mineral_properties": "Mzunguko shirikishi wa miamba, sifa za madini na jiolojia",
       "water_cycle": "Mzunguko wa Maji",
-      "rock_cycle": "Mzunguko wa Mwamba",
       "decomposer": "Mtenganishi",
       "break_materials_into_elements": "Gawanya vitu kuwa elementi",
       "human_anatomy": "Anatomia ya Binadamu",

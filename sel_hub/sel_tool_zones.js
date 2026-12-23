@@ -33309,6 +33309,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
     category: 'self-awareness',
     cleanup: function() { _stopZnBreathTimer(); },
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _zoT = (ctx && ctx.theme) || {};
       var _zoHC = !!_zoT.isContrast, _zoL = !_zoHC && !_zoT.isDark;
@@ -33669,7 +33670,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
         style: { display: 'flex', alignItems: 'stretch', gap: 2, padding: '10px 12px', borderBottom: hc ? '2px solid #ffff00' : '1px solid #334155', background: hc ? '#000000' : undefined, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }
       },
         h('div', {
-          role: 'tablist', 'aria-label': 'Zones of Regulation tabs',
+          role: 'tablist', 'aria-label': __alloT('sel.zones.a11y_zones_of_regulation_tabs', "Zones of Regulation tabs"),
           style: { display: 'flex', gap: 2, minWidth: 'max-content' }
         },
           visibleTabs.map(function(tab) {
@@ -33717,7 +33718,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
         // A tab list may own only tabs, so the More toggle sits beside the list, not in it.
         moreTabsToggle,
         h('button', { type: 'button',
-          'aria-label': 'Sound effects',
+          'aria-label': __alloT('sel.zones.a11y_sound_effects', "Sound effects"),
           'aria-pressed': !!soundEnabled,
           onClick: function() {
             var nextSound = !soundEnabled;
@@ -33731,7 +33732,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
           'aria-label': 'View badges (' + Object.keys(earnedBadges).length + ' of ' + shownBadges.length + ')',
           'aria-expanded': !!showBadgesPanel,
           onClick: function() { upd('showBadgesPanel', !showBadgesPanel); },
-          title: 'View badges',
+          title: __alloT('sel.zones.a11y_view_badges', "View badges"),
           style: { padding: '7px 10px', borderRadius: 8, border: 'none', cursor: 'pointer', background: showBadgesPanel ? '#7c3aed33' : 'transparent', color: _zoFg('#94a3b8'), fontSize: 14, flexShrink: 0 }
         }, '\uD83C\uDFC5 ' + Object.keys(earnedBadges).length + '/' + shownBadges.length)
       );
@@ -33835,7 +33836,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
         var latestZone = zoneObj ? zoneObj.label : (logCount && checkInLog[logCount - 1] ? checkInLog[logCount - 1].zone : 'Not picked');
         return h('section', {
           role: 'region',
-          'aria-label': 'Emotion Zones quick start dashboard',
+          'aria-label': __alloT('sel.zones.a11y_emotion_zones_quick_start_dashboard', "Emotion Zones quick start dashboard"),
           style: {
             margin: '0 12px 14px',
             padding: 14,
@@ -33852,7 +33853,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             ),
             h('button', { type: 'button',
               onClick: function() { upd('activeTab', 'history'); if (soundEnabled) sfxClick(); },
-              'aria-label': 'View history — open zone check-in log',
+              'aria-label': __alloT('sel.zones.a11y_view_history_open_zone_check_in_log', "View history — open zone check-in log"),
               style: { padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _zoBd('#334155'), background: _zoBg('#1e293b'), color: _zoFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 800 }
             }, 'View history')
           ),
@@ -33956,7 +33957,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
               );
             })
           ),
-          h('button', { type: 'button', 'aria-label': 'Close',
+          h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_close', "Close"),
             onClick: function() { upd('showBadgesPanel', false); },
             style: { display: 'block', margin: '16px auto 0', padding: '8px 20px', borderRadius: 8, border: 'none', background: _zoBg('#334155'), color: _zoFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
           }, 'Close')
@@ -34064,7 +34065,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                 h('input', {
                   type: 'range', min: 1, max: 10, value: intensityLevel,
                   onChange: function(e) { upd('intensityLevel', parseInt(e.target.value)); },
-                  'aria-label': 'Intensity level',
+                  'aria-label': __alloT('sel.zones.a11y_intensity_level', "Intensity level"),
                   style: { flex: 1, accentColor: (ZONES.find(function(z) { return z.id === selectedZone; }) || ZONES[0]).color }
                 }),
                 h('span', { style: { fontSize: 11, color: _zoFg('#94a3b8'), minWidth: 24, textAlign: 'right' } }, '10'),
@@ -34078,7 +34079,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             ),
             // Note field
             h('textarea', {
-              'aria-label': 'Check-in notes',
+              'aria-label': __alloT('sel.zones.a11y_check_in_notes', "Check-in notes"),
               placeholder: band === 'elementary' ? 'Want to say more about how you feel? (optional)' :
                            band === 'middle' ? 'What\'s contributing to this zone? (optional)' :
                            'Reflect on the factors influencing your current state (optional)',
@@ -34144,7 +34145,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             (d._zonesCrisis && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function') ? window.SelHub.renderCrisisResources(h, band) : null,
 
             // Quick navigate to strategies
-            selectedZone !== 'green' && h('button', { type: 'button', 'aria-label': 'Need help calming down? Try a breathing exercise',
+            selectedZone !== 'green' && h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_need_help_calming_down_try_a_breathing_exercise', "Need help calming down? Try a breathing exercise"),
               onClick: function() { upd('activeTab', 'breathe'); },
               style: { marginTop: 8, width: '100%', padding: '10px 0', borderRadius: 10, border: '1px solid #334155', background: 'transparent', color: _zoFg('#94a3b8'), fontWeight: 600, fontSize: 12, cursor: 'pointer' }
             }, '\uD83C\uDF2C\uFE0F Need help calming down? Try a breathing exercise')
@@ -34153,7 +34154,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
           // v3: Post-save re-check offer \u2014 shows briefly after save (90-second window).
           // Closes the loop: did the strategy help? A re-check captures that.
           (lastSaveTs > 0 && (Date.now() - lastSaveTs) < 90000 && lastSaveZone && lastSaveZone !== 'green' && !reCheckAt) && h('div', {
-            role: 'region', 'aria-label': 'Post check-in re-check offer',
+            role: 'region', 'aria-label': __alloT('sel.zones.a11y_post_check_in_re_check_offer', "Post check-in re-check offer"),
             style: { marginTop: 16, padding: 14, borderRadius: 14, background: 'rgba(124,58,237,0.10)', borderTop: '1px solid #7c3aed', borderRight: '1px solid #7c3aed', borderBottom: '1px solid #7c3aed', borderLeft: '4px solid #7c3aed' }
           },
             h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10 } },
@@ -34175,12 +34176,12 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                       announceToSR('Re-check timer set for 10 minutes');
                     },
                     style: { padding: '8px 14px', borderRadius: 8, border: 'none', background: _zoBg('#7c3aed'), color: _zoFg('#fff'), fontSize: 12, fontWeight: 700, cursor: 'pointer' },
-                    'aria-label': 'Set 10-minute re-check timer'
+                    'aria-label': __alloT('sel.zones.a11y_set_10_minute_re_check_timer', "Set 10-minute re-check timer")
                   }, '\uD83D\uDD14 Set 10-min timer'),
                   h('button', { type: 'button',
                     onClick: function() { upd({ lastSaveTs: 0, lastSaveZone: null }); },
                     style: { padding: '8px 14px', borderRadius: 8, border: '1px solid #475569', background: 'transparent', color: _zoFg('#94a3b8'), fontSize: 12, fontWeight: 600, cursor: 'pointer' },
-                    'aria-label': 'Not this time — dismiss re-check offer'
+                    'aria-label': __alloT('sel.zones.a11y_not_this_time_dismiss_re_check_offer', "Not this time — dismiss re-check offer")
                   }, 'Not this time')
                 )
               )
@@ -34209,9 +34210,9 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                   h('p', { style: { margin: 0, fontSize: 12, color: _zoFg('#94a3b8') } }, zone.feeling)
                 ),
                 // Read aloud button (elementary)
-                band === 'elementary' && callTTS && h('button', { type: 'button', 'aria-label': 'Read aloud',
+                band === 'elementary' && callTTS && h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_read_aloud', "Read aloud"),
                   onClick: function() { readAloud(zone.label + '. This is when you feel ' + zone.feeling + '. You might feel ' + descriptors.join(', ')); },
-                  title: 'Read aloud',
+                  title: __alloT('sel.zones.a11y_read_aloud', "Read aloud"),
                   style: { padding: '6px 10px', borderRadius: 8, border: 'none', background: zone.color + '22', color: _zoFg(zone.color), cursor: 'pointer', fontSize: 16 }
                 }, '\uD83D\uDD0A')
               ),
@@ -34276,7 +34277,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                 )
               ),
               // AI advice button
-              _znAiOn && callGemini && h('button', { type: 'button', 'aria-label': 'AI advice button',
+              _znAiOn && callGemini && h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_ai_advice_button', "AI advice button"),
                 onClick: function() {
                   if (!_znAiOn) return;
                   upd({ aiLoading: true, aiAdvice: null });
@@ -34300,7 +34301,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                 Sparkles ? h(Sparkles, { size: 14 }) : '\u2728',
                 aiLoading ? 'Thinking...' : 'Get personalized advice'
               ),
-              h('div', { role: 'region', 'aria-label': 'AI counselor advice', 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false' },
+              h('div', { role: 'region', 'aria-label': __alloT('sel.zones.a11y_ai_counselor_advice', "AI counselor advice"), 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false' },
                 aiAdvice && h('div', {
                   style: { marginTop: 12, padding: 12, borderRadius: 10, background: zone.color + '11', border: '1px solid ' + zone.color + '33', fontSize: 12, color: _zoFg('#e2e8f0'), lineHeight: 1.6 }
                 },
@@ -34591,11 +34592,11 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             ),
             // Navigation
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-              bodyScanStep > 0 && h('button', { type: 'button', 'aria-label': 'Back',
+              bodyScanStep > 0 && h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_back', "Back"),
                 onClick: function() { upd('bodyScanStep', bodyScanStep - 1); },
                 style: { padding: '10px 20px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _zoFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
               }, '\u2190 Back'),
-              h('button', { type: 'button', 'aria-label': 'Body Map',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_body_map', "Body Map"),
                 onClick: function() {
                   if (scanIsLast) {
                     upd({ bodyScanActive: false, bodyScanStep: 0 });
@@ -34622,7 +34623,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
               'Emotions create physical sensations. Map where you feel them.'
             ),
             // Start guided scan button
-            h('button', { type: 'button', 'aria-label': 'Start Guided Body Scan',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_start_guided_body_scan', "Start Guided Body Scan"),
               onClick: function() {
                 upd({ bodyScanActive: true, bodyScanStep: 0, bodySelections: {} });
                 if (soundEnabled) sfxClick();
@@ -34682,7 +34683,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             ),
             h('p', { style: { fontSize: 16, color: _zoFg('#f1f5f9'), lineHeight: 1.6, fontWeight: 500 } }, currentScenario.text),
             // Read aloud (elementary)
-            band === 'elementary' && callTTS && h('button', { type: 'button', 'aria-label': 'Read Aloud',
+            band === 'elementary' && callTTS && h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_read_aloud_2', "Read Aloud"),
               onClick: function() { readAloud(currentScenario.text); },
               style: { marginTop: 10, padding: '6px 14px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _zoFg('#94a3b8'), cursor: 'pointer', fontSize: 12 }
             }, '\uD83D\uDD0A Read Aloud')
@@ -34760,7 +34761,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             ),
             h('p', { style: { fontSize: 13, color: _zoFg('#cbd5e1'), marginBottom: 16, lineHeight: 1.5 } }, currentScenario.followUp),
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Next Scenario',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_next_scenario', "Next Scenario"),
                 onClick: function() {
                   upd({
                     scenarioIdx: scenarioIdx + 1,
@@ -34776,7 +34777,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
 
           // AI scenario generation button
           _znAiOn && callGemini && !scenarioFeedback && h('div', { style: { marginTop: 20, textAlign: 'center' } },
-            h('button', { type: 'button', 'aria-label': 'Next scenario',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_next_scenario_2', "Next scenario"),
               onClick: function() {
                 if (!_znAiOn) return;
                 upd('aiScenarioLoading', true);
@@ -34843,7 +34844,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             h('h4', { style: { fontSize: 13, color: _zoFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 12 } }, 'Quick Tools'),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 } },
               // Breathing shortcut
-              h('button', { type: 'button', 'aria-label': 'Breathing',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_breathing', "Breathing"),
                 onClick: function() { upd('activeTab', 'breathe'); if (soundEnabled) sfxClick(); },
                 style: { padding: 16, borderRadius: 12, border: '1px solid #334155', background: _zoBg('#1e293b'), cursor: 'pointer', textAlign: 'center' }
               },
@@ -34852,7 +34853,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                 h('div', { style: { fontSize: 10, color: _zoFg('#94a3b8') } }, 'Guided exercises')
               ),
               // Body scan shortcut
-              h('button', { type: 'button', 'aria-label': 'Body Scan',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_body_scan', "Body Scan"),
                 onClick: function() { upd({ activeTab: 'body', bodyScanActive: true, bodyScanStep: 0 }); if (soundEnabled) sfxClick(); },
                 style: { padding: 16, borderRadius: 12, border: '1px solid #334155', background: _zoBg('#1e293b'), cursor: 'pointer', textAlign: 'center' }
               },
@@ -34873,7 +34874,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
               band === 'elementary' ? 'Use your senses to feel calm and safe!' : 'A sensory grounding technique to bring you back to the present moment.'
             ),
             !groundingActive
-              ? h('button', { type: 'button', 'aria-label': 'Start Grounding Exercise',
+              ? h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_start_grounding_exercise', "Start Grounding Exercise"),
                   onClick: function() { upd({ groundingActive: true, groundingStep: 0, groundingInputs: {} }); if (soundEnabled) sfxClick(); },
                   style: { padding: '10px 20px', borderRadius: 8, border: 'none', background: _zoBg('#7c3aed'), color: _zoFg('#fff'), fontWeight: 700, cursor: 'pointer', width: '100%' }
                 }, 'Start Grounding Exercise')
@@ -34916,7 +34917,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                       }),
                       // Navigation
                       h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', marginTop: 12 } },
-                        groundingStep > 0 && h('button', { type: 'button', 'aria-label': 'Back',
+                        groundingStep > 0 && h('button', { type: 'button', 'aria-label': __alloT('sel.zones.a11y_back', "Back"),
                           onClick: function() { upd('groundingStep', groundingStep - 1); },
                           style: { padding: '8px 16px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _zoFg('#94a3b8'), cursor: 'pointer' }
                         }, '\u2190 Back'),
@@ -34999,7 +35000,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
           // Pattern surfacing callout (v3) — gentle observation when a cluster is clear
           pattern && h('div', {
             role: 'region',
-            'aria-label': 'Recent pattern notice',
+            'aria-label': __alloT('sel.zones.a11y_recent_pattern_notice', "Recent pattern notice"),
             style: {
               marginBottom: 16, padding: 14, borderRadius: 14,
               background: pattern.color + '15',
@@ -35027,7 +35028,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
               )
             : h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
                 // Zone distribution bar chart
-                h('div', { style: { padding: 16, borderRadius: 14, background: _zoBg('#1e293b'), border: '1px solid #334155' }, role: 'figure', 'aria-label': 'Zone Distribution chart' },
+                h('div', { style: { padding: 16, borderRadius: 14, background: _zoBg('#1e293b'), border: '1px solid #334155' }, role: 'figure', 'aria-label': __alloT('sel.zones.a11y_zone_distribution_chart', "Zone Distribution chart") },
                   h('h4', { style: { margin: '0 0 12px 0', fontSize: 13, color: _zoFg('#cbd5e1') } }, 'Zone Distribution'),
                   h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 12 } },
                     ZONES.map(function(zone) {
@@ -35129,7 +35130,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
           // ── Print my self-assessment (take-home artifact) ──
           log.length > 0 ? h('div', { style: { marginTop: 16, textAlign: 'center' } },
             h('button', { type: 'button',
-              'aria-label': 'Print my zone history',
+              'aria-label': __alloT('sel.zones.a11y_print_my_zone_history', "Print my zone history"),
               onClick: function() {
                 if (!window.SelHub || !window.SelHub.printDoc) return;
                 var counts = {};
@@ -35147,7 +35148,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
                   return line;
                 });
                 window.SelHub.printDoc({
-                  title: 'My Zone Self-Assessment',
+                  title: __alloT('sel.zones.a11y_my_zone_self_assessment', "My Zone Self-Assessment"),
                   subtitle: 'Bring this to a counselor, parent, or trusted adult so they can see how your zones look across the week.',
                   sections: [
                     { heading: 'Total check-ins: ' + log.length, items: distItems },
@@ -35168,7 +35169,7 @@ var CULTURAL_ZONE_ADAPTATIONS = [
       // loop on "did the strategy I chose actually help?"
       // ══════════════════════════════════════════════════════════
       var reCheckBanner = (reCheckAt && Date.now() >= reCheckAt) ? h('div', {
-        role: 'region', 'aria-label': 'Re-check reminder',
+        role: 'region', 'aria-label': __alloT('sel.zones.a11y_re_check_reminder', "Re-check reminder"),
         style: { padding: '10px 14px', background: 'linear-gradient(90deg, #7c3aed 0%, #9333ea 100%)', color: _zoFg('#fff'), display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }
       },
         h('span', { style: { fontSize: 20 }, 'aria-hidden': 'true' }, '🔔'),
@@ -35189,12 +35190,12 @@ var CULTURAL_ZONE_ADAPTATIONS = [
             announceToSR('Opening check-in tab');
           },
           style: { padding: '7px 14px', borderRadius: 8, border: 'none', background: _zoBg('#fff'), color: _zoFg('#7c3aed'), fontSize: 12, fontWeight: 800, cursor: 'pointer' },
-          'aria-label': 'Check in now — open check-in tab'
+          'aria-label': __alloT('sel.zones.a11y_check_in_now_open_check_in_tab', "Check in now — open check-in tab")
         }, '🚦 Check in now'),
         h('button', { type: 'button',
           onClick: function() { upd({ reCheckAt: 0 }); },
           style: { padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.5)', background: 'transparent', color: _zoFg('#fff'), fontSize: 12, fontWeight: 600, cursor: 'pointer' },
-          'aria-label': 'Dismiss re-check reminder'
+          'aria-label': __alloT('sel.zones.a11y_dismiss_re_check_reminder', "Dismiss re-check reminder")
         }, 'Dismiss')
       ) : null;
 
@@ -35232,7 +35233,7 @@ if (activeTab === 'wheel') {
       )
     ),
     h('div', { style: { background: _zoBg('#0f172a'), borderRadius: 12, padding: 16, textAlign: 'center' } },
-      h('svg', { role: 'group', 'aria-label': 'Interactive four-zone wheel. Use Tab to move among Blue, Green, Yellow, and Red zone buttons, then press Enter or Space to select.', width: 400, height: 400, viewBox: '0 0 400 400', style: { maxWidth: '100%', height: 'auto', margin: '0 auto', display: 'block' } },
+      h('svg', { role: 'group', 'aria-label': __alloT('sel.zones.a11y_interactive_four_zone_wheel_use_tab_to_move_among_blue_g', "Interactive four-zone wheel. Use Tab to move among Blue, Green, Yellow, and Red zone buttons, then press Enter or Space to select."), width: 400, height: 400, viewBox: '0 0 400 400', style: { maxWidth: '100%', height: 'auto', margin: '0 auto', display: 'block' } },
         ZONE_INFO.map(function(z, i) {
           var isSel = zwSelected === z.id;
           return h('path', { key: z.id, d: _quadrantPath(i), fill: z.color, opacity: isSel ? 1 : 0.7,
@@ -36161,7 +36162,7 @@ if (activeTab === 'pulse') {
     (d._zonesPulseCrisis && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function') ? window.SelHub.renderCrisisResources(h, band) : null,
     h('div', { style: { padding: 12, borderRadius: 10, background: _zoBg('#1e293b'), marginBottom: 14 } },
       h('label', { style: { color: _zoFg('#cbd5e1'), fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 } }, 'Optional note (what triggered? what helped?)'),
-      h('input', { type: 'text', value: pulseNote, placeholder: 'e.g., "test in math, used breath"',
+      h('input', { type: 'text', value: pulseNote, placeholder: __alloT('sel.zones.a11y_e_g_test_in_math_used_breath', "e.g., \"test in math, used breath\""),
         onChange: function(e) { upd({ pulseNote: e.target.value }); },
         style: { width: '100%', padding: 10, borderRadius: 6, border: '1px solid #475569', background: _zoBg('#0f172a'), color: _zoFg('#e2e8f0'), fontSize: 13 }
       })
@@ -36228,7 +36229,7 @@ if (activeTab === 'descriptors') {
           }, i === 0 ? 'all intensities' : 'intensity ' + i);
         })
       ),
-      h('input', { 'aria-label': 'Search zone descriptors', type: 'search', placeholder: '🔎 Search descriptor...', value: d.dlSearch || '',
+      h('input', { 'aria-label': __alloT('sel.zones.a11y_search_zone_descriptors', "Search zone descriptors"), type: 'search', placeholder: __alloT('sel.zones.a11y_search_descriptor', "🔎 Search descriptor..."), value: d.dlSearch || '',
         onChange: function(e) { upd({ dlSearch: e.target.value }); },
         style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _zoBg('#0f172a'), color: _zoFg('#e2e8f0'), fontSize: 13, marginBottom: 14 }
       }),
@@ -36374,7 +36375,7 @@ if (activeTab === 'plans') {
           }, 'From ' + z);
         })
       ),
-      h('input', { 'aria-label': 'Search prevention plan scenarios', type: 'search', placeholder: '🔎 Search scenarios...', value: d.plSearch || '',
+      h('input', { 'aria-label': __alloT('sel.zones.a11y_search_prevention_plan_scenarios', "Search prevention plan scenarios"), type: 'search', placeholder: __alloT('sel.zones.a11y_search_scenarios', "🔎 Search scenarios..."), value: d.plSearch || '',
         onChange: function(e) { upd({ plSearch: e.target.value }); },
         style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _zoBg('#0f172a'), color: _zoFg('#e2e8f0'), fontSize: 13, marginBottom: 14 }
       }),
@@ -36644,7 +36645,7 @@ if (activeTab === 'parent') {
         var cuePanel = _zoPanel('body', band === 'elementary' ? 'What is your body telling you?' : 'What is your body telling you?',
           'Tap anything you notice right now. Your body often knows your zone before you do. This is a hint, not a test; you still choose.',
           h('div', null,
-            h('div', { role: 'group', 'aria-label': 'Body sensations you notice', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            h('div', { role: 'group', 'aria-label': __alloT('sel.zones.a11y_body_sensations_you_notice', "Body sensations you notice"), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
               ['blue', 'green', 'yellow', 'red'].map(function(z) {
                 return _zoByZone[z].map(function(sn) {
                   var on = _zoCues.indexOf(sn.id) !== -1;
@@ -36654,7 +36655,7 @@ if (activeTab === 'parent') {
                 });
               })
             ),
-            _zoCues.length ? h('ul', { 'aria-label': 'What the sensations you tapped can mean', style: { listStyle: 'none', margin: '10px 0 0', padding: 0 } },
+            _zoCues.length ? h('ul', { 'aria-label': __alloT('sel.zones.a11y_what_the_sensations_you_tapped_can_mean', "What the sensations you tapped can mean"), style: { listStyle: 'none', margin: '10px 0 0', padding: 0 } },
               _zoCues.map(function(id) {
                 var sn = ZONE_BODY_SENSATIONS.find(function(x) { return x.id === id; });
                 if (!sn) return null;
@@ -36779,7 +36780,7 @@ if (activeTab === 'parent') {
         reCheckBanner,
         tabBar,
         heroBand,
-        h('div', { role: 'group', 'aria-label': 'Read aloud and export summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.zones.a11y_read_aloud_and_export_summary', "Read aloud and export summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _znSpeak, style: _znUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _znCopy, style: _znUdlBtn }, '📋 Copy summary'),
           h('button', { type: 'button', onClick: _znDownload, style: _znUdlBtn }, '⬇ Download .txt')

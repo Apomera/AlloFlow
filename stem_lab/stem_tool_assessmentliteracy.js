@@ -8802,7 +8802,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('button', { type: 'button',
           onClick: function() { upd({ view: targetView, sub: targetSub }); },
           className: 'transition-colors motion-reduce:transition-none inline-flex items-center gap-1 text-xs font-bold text-indigo-300 hover:text-indigo-200 mb-3',
-          'aria-label': 'Back to ' + (label || 'previous')
+          'aria-label': __alloT('stem.assessmentliteracy.a11y_back_to_aria', 'Back to {label}').replace('{label}', function () { return label || __alloT('stem.assessmentliteracy.a11y_back_prev', 'previous'); })
         }, '← ' + (label || 'Back'));
       }
 
@@ -11897,7 +11897,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               width: '100%',
               style: { maxHeight: 600, display: 'block', borderRadius: 10 },
               role: 'img',
-              'aria-label': 'Network graph centered on ' + root.title + ' with ' + neighbors.length + ' direct neighbors and ' + twoHops.length + ' 2-hop neighbors'
+              'aria-label': __alloT('stem.assessmentliteracy.a11y_net_graph_aria', 'Network graph centered on {root} with {direct} direct neighbors and {twoHops} 2-hop neighbors').replace('{root}', function () { return root.title; }).replace('{direct}', neighbors.length).replace('{twoHops}', twoHops.length)
             },
               !hc && h('defs', null,
                 h('radialGradient', { id: 'al-net-well', cx: '50%', cy: '50%', r: '58%' },
@@ -11952,7 +11952,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateNode(); }
                   },
-                  'aria-label': p.node.title + (p.ring === 0 ? ' (root — open detail)' : ' (select to re-root the network here)')
+                  'aria-label': (p.ring === 0 ? __alloT('stem.assessmentliteracy.a11y_node_root_aria', '{title} (root \u2014 open detail)') : __alloT('stem.assessmentliteracy.a11y_node_reroot_aria', '{title} (select to re-root the network here)')).replace('{title}', function () { return p.node.title; })
                 },
                   !hc && p.ring === 0 && h('circle', { className: 'al-svg-fx al-anim-beacon', cx: p.x, cy: p.y, r: r + 10, fill: pcl.color, opacity: 0.24 }),
                   p.ring === 0 && h('circle', { cx: p.x, cy: p.y, r: r + 5, fill: 'none', stroke: hc ? '#facc15' : '#ffffff', strokeWidth: 1.2, strokeDasharray: '4 3', opacity: 0.7, className: !hc ? 'al-anim-orbit-slow' : undefined }),

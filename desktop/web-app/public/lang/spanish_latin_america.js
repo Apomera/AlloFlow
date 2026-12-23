@@ -30844,7 +30844,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Explorar",
+      "operation": "Operación",
+      "difficulty": "Dificultad",
+      "volume": "Volumen",
+      "surface_area": "Área de superficie",
+      "enter_volume": "Ingresar volumen...",
+      "back_to_tools": "Volver a las herramientas",
+      "exit_fullscreen": "Salir de pantalla completa (Esc)",
+      "fullscreen": "Pantalla completa",
+      "study_reset": "Restablecer vista",
+      "study_retry": "Reintentar 3D",
+      "study_keys": "Arrastra o usa las teclas de flecha para rotar. Más y menos para hacer zoom. Inicio restablece la vista.",
+      "study_3d": "Vista 3D",
+      "study_controls": "Controles de vista",
+      "study_left": "Girar a la izquierda",
+      "study_right": "Girar a la derecha",
+      "study_up": "Inclinar hacia arriba",
+      "study_down": "Inclinar hacia abajo",
+      "study_minus": "Alejar",
+      "study_plus": "Acercar",
+      "study_loading": "Cargando 3D…",
+      "study_legend": "Leyenda del modelo",
+      "study_front": "Frente",
+      "study_front_aria": "Ángulo frontal",
+      "study_top": "Superior",
+      "study_top_aria": "Ángulo superior"
     },
     "fluency": {
       "mixed_blocks_note": "Nota: los bloques de fluidez no forman parte del documento generado. Ejecútalos desde el modo Pruebas de fluidez del panel de Matemática.",
@@ -30889,7 +30915,6 @@
       "rocks_minerals": "Rocas y minerales",
       "interactive_rock_cycle_mineral_properties": "Ciclo de las rocas interactivo, propiedades minerales y geología",
       "water_cycle": "Ciclo del agua",
-      "rock_cycle": "Ciclo de las rocas",
       "decomposer": "Descomponedor",
       "break_materials_into_elements": "Descompone materiales en elementos",
       "human_anatomy": "Anatomía humana",
@@ -42459,7 +42484,27 @@
       "teacher": {
         "safety_note": "Regla de Apoyo entre pares: si alguien en una escena no está a salvo (le están haciendo daño, se está haciendo daño o lo están amenazando), cada camino debe llevar a contarle a una persona adulta de confianza, y ningún final puede mantenerlo en secreto. La aplicación no puede comprobar esto por ti, así que, por favor, compruébalo tú antes de guardar.",
         "check_adult": "Si alguien en esta escena no está a salvo, cada camino lleva a contarle a una persona adulta de confianza."
-      }
+      },
+      "a11y_offline_oars_coach": "Entrenador entre pares de OARS sin conexión",
+      "a11y_placeholder_oars_draft": "Ejemplo: \"Parece que esta semana ha sido muy difícil. ¿Qué ha sido lo más pesado para ti?\"",
+      "a11y_rapport_bench": "Banco de dinámicas de rapport y respuestas de escucha OARS",
+      "a11y_choose_rapport_scenario": "Elige un escenario de rapport",
+      "a11y_forecast_rapport": "Predice qué respuesta genera mayor rapport",
+      "a11y_warmth_pacing_level": "Nivel de calidez y ritmo de escucha",
+      "a11y_handoff_bench": "Banco de decisiones: secreto seguro frente a derivación a un adulto de confianza",
+      "a11y_choose_boundary_scenario": "Elige un escenario de límites",
+      "a11y_chat_response": "Tu respuesta usando las habilidades de OARS",
+      "a11y_placeholder_chat_oars": "¿Qué dirías? Usa tus habilidades de OARS...",
+      "a11y_voice_input": "Entrada de voz",
+      "a11y_send_oars_response": "Enviar respuesta de OARS",
+      "aria_forecast_boundary": "Predecir decisión de límites",
+      "aria_warm_bridge_step": "Nivel del paso de derivación con puente cálido",
+      "aria_choose_response": "Elige tu respuesta",
+      "aria_response_choice": "Respuesta {letter}: {text}",
+      "aria_exercise_progress": "Ejercicio {n} de {total}. {score} de {attempts} correctos.",
+      "aria_choose_open_question": "Elige la pregunta abierta",
+      "aria_choose_reflection": "Elige la reflexión",
+      "aria_oars_feedback": "Comentarios sobre la conversación de OARS"
     },
     "teacherScenes": {
       "station_hint": "Para dar a los estudiantes tus propias escenas que funcionen sin IA, inicia una Estación SEL que incluya esta herramienta y luego ábrela aquí.",
@@ -45184,7 +45229,8 @@
       "res_namimaine_who": "Cualquier persona en Maine que busque información, apoyo o referencias de salud mental",
       "res_namimaine_what": "No es una línea de crisis, sino un buen recurso de horario diurno para orientarte dentro de los sistemas de salud mental, el apoyo entre pares y los programas locales. También dirige el programa escolar Ending the Silence, con presentadores de edad estudiantil que enseñan sobre la enfermedad mental directamente en las aulas de secundaria y preparatoria.",
       "res_school_who": "La mayoría de las escuelas públicas cuentan con un consejero escolar, y muchas comparten psicólogo escolar, trabajador social o personal de enfermería. Si la tuya no tiene, cualquier docente o la dirección escolar puede conectarte con ayuda.",
-      "res_school_what": "Están capacitados para esto. Están obligados a mantener la confidencialidad, salvo cuando hay un riesgo para tu seguridad. Pueden conectarte con atención fuera de la escuela, hablar con tus padres contigo presente y acompañarte durante todo el proceso."
+      "res_school_what": "Están capacitados para esto. Están obligados a mantener la confidencialidad, salvo cuando hay un riesgo para tu seguridad. Pueden conectarte con atención fuera de la escuela, hablar con tus padres contigo presente y acompañarte durante todo el proceso.",
+      "a11y_read_aloud_copy_summary": "Leer en voz alta y copiar el resumen de apoyos"
     },
     "safety": {
       "crisis_988_suicide_crisis_lifeline_desc": "Apoyo gratuito y confidencial, 24/7",

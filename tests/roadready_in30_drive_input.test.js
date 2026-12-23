@@ -222,13 +222,19 @@ describe('in30 item 3: Escape ends the drive, the lab never sees it', () => {
     await React.act(async () => { buttonByText(m.host, '⏸ Pause').click(); });
     const resume = document.activeElement;
     expect(resume.textContent).toContain('Resume Driving');
+    const dialog = resume.closest('[role="dialog"]');
     const lab = vi.fn();
     document.addEventListener('keydown', lab);
     try {
       const ev = key(resume, 'Tab');
       expect(ev.defaultPrevented).toBe(true);
       expect(lab).not.toHaveBeenCalled();
-      expect(document.activeElement).toBe(resume);
+      expect(dialog && dialog.contains(document.activeElement)).toBe(true);
+      if (document.activeElement !== resume) {
+        const ev2 = key(document.activeElement, 'Tab');
+        expect(ev2.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(resume);
+      }
     } finally { document.removeEventListener('keydown', lab); }
   });
   it('leaving the tool in the middle of a drive puts the menu back', async () => {

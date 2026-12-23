@@ -252,7 +252,7 @@ describe('Optics Lab improvement regressions', () => {
 
   it('makes the inquiry reset complete and announces its computed state', () => {
     expect(source).toContain("role: 'status', 'aria-live': 'polite'");
-    expect(source).toContain("'aria-valuetext': iq.angle.toFixed(0) + ' degrees incidence;");
+    expect(source).toContain("'aria-valuetext': __alloT('stem.optics.a11y_iq_angle_slider_vt', '{angle} degrees incidence; {outcome}')");
     expect(source).toContain("hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: []");
     expect(render({ mode: 'inquiry' })).toContain('aria-valuetext');
   });

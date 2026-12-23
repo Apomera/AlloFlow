@@ -1,6 +1,7 @@
 // Regression & verification suite for 2026-11-19 Core Web/Browser Remediation Pipeline improvements:
 // C-A1..C-A18, C-B1 (H43 headers), C-B2 (PDF/UA-1 validator parity), and C-B4 (edited preview & canvas cleanup).
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -21,29 +22,18 @@ const VAL_PUB = fs.readFileSync(path.resolve(ROOT, 'desktop/web-app/public/view_
 const VAL_CLI = fs.readFileSync(path.resolve(ROOT, 'dev-tools/demo/exported_pdf_validator.cjs'), 'utf8');
 
 function extractArrow(name) {
-  const anchor = '  const ' + name + ' = ';
-  const start = DP_SRC.indexOf(anchor);
-  if (start < 0) throw new Error('Missing arrow anchor: ' + name);
-  const end = DP_SRC.indexOf('\n  };', start);
-  if (end < 0) throw new Error('Missing arrow end: ' + name);
-  return DP_SRC.slice(start, end + 5);
+  return sliceBetween(DP_SRC, '  const ' + name + ' = ', '\n  };', { file: 'doc_pipeline_source.jsx' }) + '\n  };';
 }
 
 function extractTopFn(sig) {
-  const start = DP_SRC.indexOf(sig);
-  if (start < 0) throw new Error('Missing fn sig: ' + sig);
-  const end = DP_SRC.indexOf('\n}', start);
-  if (end < 0) throw new Error('Missing fn end: ' + sig);
-  return DP_SRC.slice(start, end + 2);
+  return sliceBetween(DP_SRC, sig, '\n}', { file: 'doc_pipeline_source.jsx' }) + '\n}';
 }
 
 // ── C-A1: _alloSanitizeRemediationHtml ──
 describe('C-A1: _alloSanitizeRemediationHtml restores canonical charset & viewport meta', () => {
-  const cssStart = DP_SRC.indexOf('function _alloDecodeImportedCss');
-  const htmlEnd = DP_SRC.indexOf('function _alloSanitizeRemediationBodyFragment', cssStart);
   const sanitizeHtml = new Function(
     'DOMParser',
-    'const _ALLO_MAX_IMPORTED_HTML_CHARS = 128 * 1024 * 1024;\n' + DP_SRC.slice(cssStart, htmlEnd) + '\nreturn _alloSanitizeRemediationHtml;'
+    'const _ALLO_MAX_IMPORTED_HTML_CHARS = 128 * 1024 * 1024;\n' + sliceBetween(DP_SRC, 'function _alloDecodeImportedCss', 'function _alloSanitizeRemediationBodyFragment', { file: 'doc_pipeline_source.jsx' }) + '\nreturn _alloSanitizeRemediationHtml;'
   )(globalThis.DOMParser);
 
   it('strips untrusted meta tags (refresh, user-scalable=no) and injects canonical utf-8 charset first + viewport', () => {
@@ -51,8 +41,8 @@ describe('C-A1: _alloSanitizeRemediationHtml restores canonical charset & viewpo
     const clean = sanitizeHtml(dirty);
     expect(clean).not.toMatch(/http-equiv\s*=\s*["']?refresh/i);
     expect(clean).not.toContain('user-scalable=no');
-    const charsetIdx = clean.indexOf('<meta charset="utf-8">');
-    const vpIdx = clean.indexOf('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
+    const charsetIdx = clean.indexOf('<meta charset="utf-8">'); // allow-raw-slice: order check, not slice
+    const vpIdx = clean.indexOf('<meta name="viewport" content="width=device-width, initial-scale=1.0">'); // allow-raw-slice: order check, not slice
     expect(charsetIdx).toBeGreaterThan(0);
     expect(charsetIdx).toBeLessThan(200);
     expect(vpIdx).toBeGreaterThan(charsetIdx);
@@ -189,10 +179,8 @@ describe('C-A4 & C-A12: axe contrast targeting, 40-node cap, minor + Equal Acces
 
     // Execute real _routeViolationsToChunks to prove multi-snippet EA entries route to every matching chunk
     const normLoc = extractTopFn('function _normLocatorText(s) {');
-    const routableStart = DP_SRC.indexOf('var _ALLO_ROUTABLE_AXE =');
-    const routableEnd = DP_SRC.indexOf('function _routeViolationsToChunks', routableStart);
     const routeCode = extractTopFn('function _routeViolationsToChunks(entries, chunks) {');
-    const route = new Function(normLoc + '\n' + DP_SRC.slice(routableStart, routableEnd) + '\n' + routeCode + '\nreturn _routeViolationsToChunks;')();
+    const route = new Function(normLoc + '\n' + sliceBetween(DP_SRC, 'var _ALLO_ROUTABLE_AXE =', 'function _routeViolationsToChunks', { file: 'doc_pipeline_source.jsx' }) + '\n' + routeCode + '\nreturn _routeViolationsToChunks;')();
     const chunks = ['<section><p>Alpha first section unique copy</p></section>', '<section><p>Middle clean copy</p></section>', '<section><p>Omega fifth section unique copy</p></section>'];
     const entries = [
       { text: 'CONFIRMED FAIL (IBM Equal Access): rule1', axeId: null, nodes: 2, nodeHtmls: [], snippet: 'Alpha first section unique copy' },
@@ -206,9 +194,7 @@ describe('C-A4 & C-A12: axe contrast targeting, 40-node cap, minor + Equal Acces
 
 // ── C-A5: _neutralizeForAuditFrame CSP ──
 describe('C-A5: _neutralizeForAuditFrame CSP allows first-party alloflow-cdn and drops dead cdnjs', () => {
-  const ns = DP_SRC.indexOf('const _neutralizeForAuditFrame = (html) => {');
-  const ne = DP_SRC.indexOf('// ── axe-core Accessibility Checker', ns);
-  const neutralize = new Function('DOMParser', DP_SRC.slice(ns, ne) + '\nreturn _neutralizeForAuditFrame;')(globalThis.DOMParser);
+  const neutralize = new Function('DOMParser', sliceBetween(DP_SRC, 'const _neutralizeForAuditFrame = (html) => {', '// ── axe-core Accessibility Checker', { file: 'doc_pipeline_source.jsx' }) + '\nreturn _neutralizeForAuditFrame;')(globalThis.DOMParser);
 
   it('includes https://alloflow-cdn.pages.dev and omits cdnjs.cloudflare.com', () => {
     const out = neutralize('<html><head></head><body><script>evil()</script><p>ok</p></body></html>');
@@ -221,14 +207,12 @@ describe('C-A5: _neutralizeForAuditFrame CSP allows first-party alloflow-cdn and
 // ── C-A6: SURGICAL_TOOL_REGISTRY (all 6 tools) ──
 describe('C-A6: SURGICAL_TOOL_REGISTRY safety & boundary fixes', () => {
   const serCode = extractTopFn('function _serializeDomEdit(originalHtml, doc) {');
-  const regStart = DP_SRC.indexOf('const SURGICAL_TOOL_REGISTRY = {');
-  const regEnd = DP_SRC.indexOf('// Derive the Gemini diagnosis prompt', regStart);
   const SAFE_TAG_NAME = /^[a-z][a-z0-9-]*$/i;
   const escapeForRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const registry = new Function(
     'DOMParser', 'SAFE_TAG_NAME', 'escapeForRegex', 'warnLog',
     '_applyToAxeTargetDoc', '_applyToAxeTarget', '_mutAltText', '_mutLinkText', '_mutRemoveEmptyHeading', '_mutTableCaption', '_mutTableScope',
-    serCode + '\n' + DP_SRC.slice(regStart, regEnd) + '\nreturn SURGICAL_TOOL_REGISTRY;'
+    serCode + '\n' + sliceBetween(DP_SRC, 'const SURGICAL_TOOL_REGISTRY = {', '// Derive the Gemini diagnosis prompt', { file: 'doc_pipeline_source.jsx' }) + '\nreturn SURGICAL_TOOL_REGISTRY;'
   )(globalThis.DOMParser, SAFE_TAG_NAME, escapeForRegex, () => {}, () => false, (h) => h, () => () => {}, () => () => {}, () => () => {}, () => () => {}, () => () => {});
 
   it('fix_lang_span modifies body text nodes only and never corrupts <html lang="en">', () => {

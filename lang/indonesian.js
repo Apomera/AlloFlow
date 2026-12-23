@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Aturan Dukungan Sebaya: jika ada siapa pun dalam adegan yang tidak aman (sedang disakiti, menyakiti diri sendiri, atau diancam), setiap jalur harus mengarah pada memberi tahu orang dewasa tepercaya, dan tidak boleh ada akhir cerita yang merahasiakannya. Aplikasi tidak dapat memeriksa hal ini untuk Anda, jadi harap periksa sendiri sebelum menyimpan.",
         "check_adult": "Jika ada siapa pun dalam adegan ini yang tidak aman, setiap jalur mengarah pada memberi tahu orang dewasa tepercaya."
-      }
+      },
+      "a11y_offline_oars_coach": "Pelatih Sebaya OARS Mode Offline",
+      "a11y_placeholder_oars_draft": "Contoh: \"Sepertinya minggu ini terasa sangat berat. Apa yang paling sulit bagimu?\"",
+      "a11y_rapport_bench": "Meja Simulasi Respons Mendengarkan dan Dinamika Hubungan OARS",
+      "a11y_choose_rapport_scenario": "Pilih skenario membangun hubungan",
+      "a11y_forecast_rapport": "Perkirakan respons mana yang paling membangun hubungan baik",
+      "a11y_warmth_pacing_level": "Tingkat kehangatan dan tempo mendengarkan",
+      "a11y_handoff_bench": "Meja Keputusan Rahasia Aman versus Pengalihan ke Orang Dewasa Tepercaya",
+      "a11y_choose_boundary_scenario": "Pilih skenario batasan",
+      "a11y_chat_response": "Respons Anda menggunakan keterampilan OARS",
+      "a11y_placeholder_chat_oars": "Apa yang akan Anda katakan? Gunakan keterampilan OARS Anda...",
+      "a11y_voice_input": "Input suara",
+      "a11y_send_oars_response": "Kirim respons OARS",
+      "aria_forecast_boundary": "Perkirakan keputusan batasan",
+      "aria_warm_bridge_step": "Tingkat langkah pengalihan jembatan hangat",
+      "aria_choose_response": "Pilih respons Anda",
+      "aria_response_choice": "Respons {letter}: {text}",
+      "aria_exercise_progress": "Latihan {n} dari {total}. {score} dari {attempts} benar.",
+      "aria_choose_open_question": "Pilih pertanyaan terbuka",
+      "aria_choose_reflection": "Pilih refleksi",
+      "aria_oars_feedback": "Umpan balik percakapan OARS"
     },
     "teacherScenes": {
       "station_hint": "Untuk memberi siswa adegan buatan Anda sendiri yang berfungsi tanpa AI, mulai Stasiun SEL yang mencakup alat ini, lalu buka di sini.",
@@ -2298,7 +2318,16 @@
         "your_friend_has_hurt_themselves_even": "Temanmu sudah menyakiti dirinya sendiri, walau ringan",
         "your_friend_mentioned_wanting_to_die": "Temanmu menyebut ingin mati, menyakiti diri sendiri, atau mengakhiri hidupnya — walau secara santai",
         "your_job_ended_when_you_connected": "Tugasmu selesai saat kamu menghubungkan temanmu ke orang dewasa. Mulai dari sini, peranmu kembali menjadi teman — dan itulah porsi yang tepat. Perawatan, rencana keselamatan, tindak lanjut berkelanjutan adalah tugas tenaga terlatih. Tugasmu adalah hadir, bersahabat, dan tidak menghilang.",
-        "your_pattern": "📊 Polamu"
+        "your_pattern": "📊 Polamu",
+        "safety_plan_text_title": "Rencana keselamatan saya (Stanley-Brown)",
+        "safety_plan_downloaded": "Salinan teks rencana keselamatan telah diunduh.",
+        "safety_plan_download_failed": "Pengunduhan rencana keselamatan gagal. Silakan salin teks Anda atau coba lagi.",
+        "print_downloaded_fallback": "Pop-up diblokir — mengunduh rencana keselamatan siap cetak HTML sebagai gantinya.",
+        "shared_device_tab_only_notice": "Privasi perangkat bersama: mode mandiri menyimpan rencana keselamatan dan sarana penanganan Anda hanya di tab peramban ini dan menghapusnya saat tab ditutup. Unduh salinan teks di bawah ini jika Anda ingin menyimpannya.",
+        "download_text_copy": "Unduh salinan teks",
+        "crisis_hotlines_aria": "Saluran bantuan krisis",
+        "intensity_aria": "Intensitas tanda peringatan, 1 hingga 10",
+        "remove_entry": "Hapus"
       },
       "breath_modes": {
         "box": {
@@ -2791,7 +2820,8 @@
         "inhale": "Tarik napas",
         "movement": "Gerakan",
         "sensory": "Sensori"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Bacakan dengan lantang dan salin ringkasan dukungan"
     },
     "safety": {
       "banner_741741": "Saluran Pesan Teks Krisis — kirim SMS HOME ke 741741",
@@ -31777,7 +31807,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Jelajahi",
+      "operation": "Operasi",
+      "difficulty": "kesulitan",
+      "volume": "Volume",
+      "surface_area": "Surface luas",
+      "enter_volume": "Masukkan volume...",
+      "back_to_tools": "Kembali ke alat"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31822,7 +31859,6 @@
       "rocks_minerals": "Batuan & Mineral",
       "interactive_rock_cycle_mineral_properties": "Siklus batuan interaktif, sifat mineral & geologi",
       "water_cycle": "Siklus Air",
-      "rock_cycle": "Siklus Batuan",
       "decomposer": "Pengurai",
       "break_materials_into_elements": "Break bahan ke dalam elements",
       "human_anatomy": "Anatomi Manusia",

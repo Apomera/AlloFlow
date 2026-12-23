@@ -4,6 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const engine = require('../packets_story_trail.js');
@@ -67,9 +68,12 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
   it('deterministically converts private havenRewards into deduplicated cottage souvenirs', () => {
     // Load the helper body cleanly via dynamic Function check with minimal stubs (zero JSX transform needed)
     const src = fs.readFileSync(SRC_PATH, 'utf8');
-    const start = src.indexOf('export function convertHavenRewardToSouvenir(');
-    const end = src.indexOf('\nexport function serializeRunVocabLines(');
-    const fnSrc = src.slice(start, end).replace('export function ', 'function ');
+    const fnSrc = sliceBetween(
+      src,
+      'export function convertHavenRewardToSouvenir(',
+      '\nexport function serializeRunVocabLines(',
+      { file: 'story_trail_cottage.jsx', label: 'convertHavenRewardToSouvenir' }
+    ).replace('export function ', 'function ');
     const convert = new Function(`${fnSrc}\nreturn convertHavenRewardToSouvenir;`)();
 
     const empty = { unlockedIds: [] };
@@ -91,9 +95,12 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
 
   it('M66: reconstructs custom vocab definitions and sentence blanks from live Story Trail runs for standalone export', () => {
     const src = fs.readFileSync(SRC_PATH, 'utf8');
-    const start = src.indexOf('export function serializeRunVocabLines(');
-    const end = src.indexOf('\nexport function buildRunDiagSummary(');
-    const fnSrc = src.slice(start, end).replace('export function ', 'function ');
+    const fnSrc = sliceBetween(
+      src,
+      'export function serializeRunVocabLines(',
+      '\nexport function buildRunDiagSummary(',
+      { file: 'story_trail_cottage.jsx', label: 'serializeRunVocabLines' }
+    ).replace('export function ', 'function ');
     const serialize = new Function('PROTO_BLOCK', `${fnSrc}\nreturn serializeRunVocabLines;`)(
       { __proto__: 1, constructor: 1, prototype: 1 }
     );
@@ -120,9 +127,12 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
   it('M68: includes scaffold diagnostic summary in React Teacher Prep HTML export', () => {
     const src = fs.readFileSync(SRC_PATH, 'utf8');
     expect(src).toContain('buildRunDiagSummary(api, curRun, window)');
-    const start = src.indexOf('export function buildRunDiagSummary(');
-    const end = src.indexOf('\nexport function WordwrightCottagePanel(');
-    const fnSrc = src.slice(start, end).replace('export function ', 'function ');
+    const fnSrc = sliceBetween(
+      src,
+      'export function buildRunDiagSummary(',
+      '\nexport function WordwrightCottagePanel(',
+      { file: 'story_trail_cottage.jsx', label: 'buildRunDiagSummary' }
+    ).replace('export function ', 'function ');
     const buildDiag = new Function(`${fnSrc}\nreturn buildRunDiagSummary;`)();
 
     const mathRun = engine.createStoryRun({ subject: 'math', words: '6 + 4, 14 + 8, 35 + 18', seed: 'm68-diag' });
@@ -150,11 +160,12 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(appSrc).toContain('<AlloWordwrightCottageModal');
     expect(appSrc).toContain('function AlloWordwrightCottageModal(');
 
-    const start = appSrc.indexOf('function AlloWordwrightCottageModal(');
-    const end = appSrc.indexOf('\nfunction App() {', start);
-    expect(start).toBeGreaterThan(0);
-    expect(end).toBeGreaterThan(start);
-    const modalSrc = appSrc.slice(start, end);
+    const modalSrc = sliceBetween(
+      appSrc,
+      'function AlloWordwrightCottageModal(',
+      '\nfunction App() {',
+      { file: 'App.jsx', label: 'AlloWordwrightCottageModal' }
+    );
     expect(modalSrc).toContain('./packets_story_trail.js');
     expect(modalSrc).toContain('./packets_di_example_builder.js');
     expect(modalSrc).toContain('./packets-story-trail.css');
@@ -250,9 +261,13 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
 
       // Compile AlloWordwrightCottageModal from App.jsx
       const appSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'App.jsx'), 'utf8');
-      const mStart = appSrc.indexOf('function AlloWordwrightCottageModal(');
-      const mEnd = appSrc.indexOf('\nfunction App() {', mStart);
-      const modalCode = transformJsx(`${appSrc.slice(mStart, mEnd)}\nmodule.exports = AlloWordwrightCottageModal;`);
+      const modalSlice = sliceBetween(
+        appSrc,
+        'function AlloWordwrightCottageModal(',
+        '\nfunction App() {',
+        { file: 'App.jsx', label: 'AlloWordwrightCottageModal' }
+      );
+      const modalCode = transformJsx(`${modalSlice}\nmodule.exports = AlloWordwrightCottageModal;`);
       const modalMod = { exports: null };
       new Function('React', 'useState', 'useEffect', 'useRef', 'module', modalCode)(React, React.useState, React.useEffect, React.useRef, modalMod);
       const AlloWordwrightCottageModal = modalMod.exports;

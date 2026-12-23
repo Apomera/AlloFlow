@@ -218,7 +218,7 @@ describe('Zoom Gallery accessibility contract', () => {
       expect(src).toMatch(/showNavigationControl: false/);
     }
     for (const key of ['zoom_in', 'zoom_out', 'zoom_fit']) expect(toolWin[key], key).toBeTruthy();
-    expect(toolSrc).toMatch(/'aria-label': W\('zoom_in'\)/);
+    expect(toolSrc).toMatch(/'aria-label': (?:W\('zoom_in'\)|t\('stem\.zoomGallery\.zoom_in', WIN\.zoom_in\))/);
     expect(popupSrc).toMatch(/data-s-aria="zoom_in"/);
   });
 
@@ -503,7 +503,7 @@ describe('Zoom Gallery scale bar', () => {
     expect(fn).toMatch(/window\.__alloScaleExplorerStart = \{ exp: Math\.log\(w\) \/ Math\.LN10, from: 'zoomGallery' \}/);
     expect(fn).toMatch(/setStemLabTool\('scaleExplorer'\)/);
     // the group is named, carries its basis as a title, and is never a live region
-    expect(toolSrc).toMatch(/role: 'group', 'aria-label': W\('scale_group'\), title: I\('scale_basis_title'\) \+ ': ' \+ current\.scale\.basis/);
+    expect(toolSrc).toMatch(/role: 'group', 'aria-label': (?:W\('scale_group'\)|t\('stem\.zoomGallery\.scale_group', WIN\.scale_group\)), title: (?:I\('scale_basis_title'\)|t\('stem\.zoomGallery\.scale_basis_title', INL\.scale_basis_title\)) \+ ': ' \+ current\.scale\.basis/);
     expect(toolSrc).not.toMatch(/ref: scaleBarRef[^\n]*aria-live/);
   });
 });

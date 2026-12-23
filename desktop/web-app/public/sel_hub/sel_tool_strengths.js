@@ -1126,6 +1126,7 @@ window.SelHub = window.SelHub || {
     category: 'self-awareness',
 
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _strT = (ctx && ctx.theme) || {};
       var _strHC = !!_strT.isContrast, _strL = !_strHC && !_strT.isDark;
@@ -1400,14 +1401,14 @@ window.SelHub = window.SelHub || {
           // Header
           h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', background: 'linear-gradient(135deg, #78350f, #92400e)', borderBottom: '1px solid rgba(245,158,11,0.3)' } },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
-              h('button', { type: 'button', 'aria-label': 'Back', onClick: function() { ctx.setStemLabTool ? ctx.setStemLabTool(null) : (ctx.setSelHubTool && ctx.setSelHubTool(null)); }, style: { background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 8, padding: '6px 12px', color: _strFg('#fde68a'), cursor: 'pointer', fontSize: 12, fontWeight: 'bold' } }, '\u2190 Back'),
+              h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_back', "Back"), onClick: function() { ctx.setStemLabTool ? ctx.setStemLabTool(null) : (ctx.setSelHubTool && ctx.setSelHubTool(null)); }, style: { background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 8, padding: '6px 12px', color: _strFg('#fde68a'), cursor: 'pointer', fontSize: 12, fontWeight: 'bold' } }, '\u2190 Back'),
               h('div', { style: { fontWeight: 'bold', fontSize: 16, color: _strFg('#fde68a') } }, '\u2B50 Strengths Finder'),
               h('span', { style: { fontSize: 10, color: 'rgba(253,230,138,0.92)' } }, band === 'elementary' ? 'Elementary' : band === 'middle' ? 'Middle School' : 'High School')
             ),
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
               h('span', { style: { background: 'rgba(245,158,11,0.2)', color: _strFg('#fef3c7'), padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 'bold', border: '1px solid rgba(245,158,11,0.3)' } }, '\u2B50 ' + selectedStrengths.length + ' strengths'),
-              h('button', { type: 'button', 'aria-label': 'Show strengths badges', 'aria-expanded': showBadges, onClick: function() { upd({ showBadges: !showBadges }); }, style: { background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 8, padding: '3px 8px', color: _strFg('#ede9fe'), fontSize: 10, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83C\uDFC5 ' + badgeCount),
-              h('button', { type: 'button', 'aria-label': 'Export strengths profile', onClick: exportProfile, style: { background: 'rgba(52,211,153,0.15)', border: '1px solid rgba(52,211,153,0.3)', borderRadius: 8, padding: '3px 8px', color: _strFg('#a7f3d0'), fontSize: 10, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83D\uDCE4 Export')
+              h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_show_strengths_badges', "Show strengths badges"), 'aria-expanded': showBadges, onClick: function() { upd({ showBadges: !showBadges }); }, style: { background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 8, padding: '3px 8px', color: _strFg('#ede9fe'), fontSize: 10, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83C\uDFC5 ' + badgeCount),
+              h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_export_strengths_profile', "Export strengths profile"), onClick: exportProfile, style: { background: 'rgba(52,211,153,0.15)', border: '1px solid rgba(52,211,153,0.3)', borderRadius: 8, padding: '3px 8px', color: _strFg('#a7f3d0'), fontSize: 10, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83D\uDCE4 Export')
             )
           ),
 
@@ -1452,13 +1453,13 @@ window.SelHub = window.SelHub || {
               } catch (_) { toast('Could not download file', 'warning'); }
             };
             var bStyle = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _strBd('#475569'), background: _strBg('#1e293b'), color: _strFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
-            return h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Strengths summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', padding: '6px 14px 0' } },
+            return h('div', { className: 'no-print', role: 'group', 'aria-label': __alloT('sel.strengths.a11y_read_aloud_and_export_strengths_summary', "Read aloud and export Strengths summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', padding: '6px 14px 0' } },
               h('button', { type: 'button', onClick: speak, style: bStyle }, '🔊 Listen'),
               h('button', { type: 'button', onClick: copy, style: bStyle }, '📋 Copy summary'),
               h('button', { type: 'button', onClick: dl, style: bStyle }, '⬇ Download .txt')
             );
           })(),
-          h('div', { role: 'tablist', 'aria-label': 'Strengths Finder activities', style: { display: 'flex', overflowX: 'auto', borderBottom: '1px solid rgba(245,158,11,0.15)', background: 'rgba(15,23,42,0.8)', scrollbarWidth: 'none' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.strengths.a11y_strengths_finder_activities', "Strengths Finder activities"), style: { display: 'flex', overflowX: 'auto', borderBottom: '1px solid rgba(245,158,11,0.15)', background: 'rgba(15,23,42,0.8)', scrollbarWidth: 'none' } },
             strengthTabs.map(function(t) {
               var active = tab === t.id;
               return h('button', {
@@ -1587,7 +1588,7 @@ window.SelHub = window.SelHub || {
                           h('span', null, s.emoji),
                           h('strong', { style: { color: _strFg(cat.color) } }, s.label + ': '),
                           h('span', null, fullData.desc),
-                          callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(s.label + '. ' + fullData.desc); }, style: { marginLeft: 4, background: 'none', border: 'none', color: _strFg('#94a3b8'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A') : null
+                          callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(s.label + '. ' + fullData.desc); }, style: { marginLeft: 4, background: 'none', border: 'none', color: _strFg('#94a3b8'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A') : null
                         ) : null;
                       })
                     ) : null
@@ -1620,7 +1621,7 @@ window.SelHub = window.SelHub || {
               var legacyKeys = Object.keys(legacyAnswers).filter(function(id) { return typeof legacyAnswers[id] === 'string' && legacyAnswers[id].trim(); });
               var legacyBand = ['elementary','middle','high'].indexOf(d.interviewLegacyBand) >= 0 ? d.interviewLegacyBand : band;
               var legacyQuestions = INTERVIEW_QUESTIONS[legacyBand];
-              return h('section', { role: 'region', 'aria-label': 'Strengths interview reflection', style: { maxWidth: '760px', margin: '0 auto', padding: '16px', background: surface, color: ink, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
+              return h('section', { role: 'region', 'aria-label': __alloT('sel.strengths.a11y_strengths_interview_reflection', "Strengths interview reflection"), style: { maxWidth: '760px', margin: '0 auto', padding: '16px', background: surface, color: ink, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
                 h('h3', { style: { fontSize: '22px', margin: '0 0 8px' } }, 'Explore strengths through examples'),
                 h('p', null, band === 'elementary' ? 'Think, draw or write about an everyday or made-up example. You can do this on your own or with someone who wants to join you. You can skip any part.' : 'Explore on your own or with a willing partner. Use an everyday or fictional example, keep private details out and skip any part. There is no required answer count or strength profile to earn.'),
                 h('details', { style: card }, h('summary', { style: summary }, 'If I choose to ask someone'), h('p', null, 'Ask whether they want to take part: “Would you share one example of something you noticed me do? It is okay to say no.”'), h('p', null, 'You choose whom to ask and what to share. A partner can listen, write, draw or use another communication method. You can stop, disagree or keep the reflection private.'), h('p', null, 'Ask for the action and its context instead of a label or comparison with other people. A partner’s perspective may be useful and incomplete; it does not replace your own view.')),
@@ -1663,7 +1664,7 @@ window.SelHub = window.SelHub || {
                 { id: 'review', label: 'What would tell me to keep or change the plan?' }
               ];
               var preview = ['Strengths in context — practice notes, not a character assessment.', 'Context: ' + (own ? 'My own example' : example.title)].concat(fields.map(function(field) { return field.label + '\n' + (note(field.id).trim() || '(No note yet)'); })).join('\n\n');
-              return h('section', { role: 'region', 'aria-label': 'Strengths in context practice', style: { maxWidth: '760px', margin: '0 auto', padding: '16px', background: surface, color: ink, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
+              return h('section', { role: 'region', 'aria-label': __alloT('sel.strengths.a11y_strengths_in_context_practice', "Strengths in context practice"), style: { maxWidth: '760px', margin: '0 auto', padding: '16px', background: surface, color: ink, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
                 h('h3', { style: { fontSize: '22px', margin: '0 0 8px' } }, 'Explore strengths in context'),
                 h('p', null, band === 'elementary' ? 'Different actions can help in different moments. You can ask for help, rest or change your plan. A choice does not tell us what kind of person you are.' : 'Consider what an action makes possible, its limits and the support available. A choice in a fictional situation does not measure a fixed strength or your worth.'),
                 h('p', null, 'Read, think or discuss with someone you trust. Every note is optional; there are no stars or right-answer points in this practice.'),
@@ -1672,7 +1673,7 @@ window.SelHub = window.SelHub || {
                 h('div', { key: key, style: card }, h('h4', { style: { margin: '0 0 8px', fontSize: '18px' } }, own ? 'Consider a situation of your own' : example.title),
                   h('p', null, own ? 'Use an everyday or fictional situation. Start with what happened, what you do not know and what support might help. Personal details are not needed.' : example.setup[band]),
                   h('p', null, own ? 'Which possible actions fit the needs, access and boundaries involved? You can consider more than one.' : example.question),
-                  !own && callTTS && h('button', { type: 'button', 'aria-label': 'Read scenario aloud — strengths context', onClick: function() { speak(example.setup[band]); }, style: Object.assign({}, control, { width: 'auto', cursor: 'pointer' }) }, 'Read scenario aloud')),
+                  !own && callTTS && h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_scenario_aloud_strengths_context', "Read scenario aloud — strengths context"), onClick: function() { speak(example.setup[band]); }, style: Object.assign({}, control, { width: 'auto', cursor: 'pointer' }) }, 'Read scenario aloud')),
                 !own && h('details', { key: key + '-compare', style: card }, h('summary', { style: summary }, 'Compare possible approaches'),
                   h('p', null, 'These approaches can be combined or adapted. The strengths named are possible ways to describe an action, not labels assigned to you.'),
                   example.options.map(function(option) { return h('div', { key: option.title, style: card }, h('h4', { style: { margin: '0 0 8px', fontSize: '18px' } }, option.title), h('p', null, 'Possible strengths: ' + option.skill), h('p', null, 'When it may help: ' + option.when), h('p', null, 'Limits and support: ' + option.limit), h('p', { style: { fontWeight: 700 } }, 'Words to adapt: ' + option.words[band])); })),
@@ -1712,7 +1713,7 @@ window.SelHub = window.SelHub || {
               var summary = { minHeight: '44px', padding: '10px 0', cursor: 'pointer', fontWeight: 700 };
               var fields = [{ id: 'evidence', label: 'What did I observe, and what strength language might fit?' }, { id: 'question', label: 'What else would I need to ask or observe?' }];
               var preview = ['Spot Strengths — observation notes, not a personality assessment.', 'Context: ' + (own ? 'My own example' : example.title)].concat(fields.map(function(field) { return field.label + '\n' + (typeof draft[field.id] === 'string' && draft[field.id].trim() ? draft[field.id] : '(No note yet)'); })).join('\n\n');
-              return h('section', { role: 'region', 'aria-label': 'Spot Strengths evidence practice', style: { maxWidth: '760px', margin: '0 auto', padding: '16px', background: surface, color: ink, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
+              return h('section', { role: 'region', 'aria-label': __alloT('sel.strengths.a11y_spot_strengths_evidence_practice', "Spot Strengths evidence practice"), style: { maxWidth: '760px', margin: '0 auto', padding: '16px', background: surface, color: ink, fontSize: '16px', lineHeight: 1.6, overflowWrap: 'anywhere' } },
                 h('h3', { style: { fontSize: '22px', margin: '0 0 8px' } }, 'Notice actions and consider meaning'),
                 h('p', null, band === 'elementary' ? 'What does the story tell us? What might it mean? What do we not know yet? You can think about more than one strength without deciding what kind of person someone is.' : 'Distinguish an observed action from a possible interpretation and an unsupported conclusion. Several strengths may describe an action; one example does not establish a fixed trait.'),
                 h('details', { style: card }, h('summary', { style: summary }, 'How to compare the statements'),
@@ -1743,11 +1744,11 @@ window.SelHub = window.SelHub || {
               h('div', { style: { background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 12, padding: 16, marginBottom: 16 } },
                 h('div', { style: { fontSize: 11, color: _strFg('#fbbf24'), fontWeight: 'bold', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 } }, '\uD83D\uDCDD Reflection Prompt'),
                 h('p', { style: { fontSize: 14, color: _strFg('#fde68a'), lineHeight: 1.6, fontWeight: 600, marginBottom: 12 } }, currentPrompt),
-                callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(currentPrompt); }, style: { background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, padding: '4px 10px', color: _strFg('#fbbf24'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
-                h('textarea', { value: reflectionInput, 'aria-label': 'Reflection response', onChange: function(e) { upd({ reflectionInput: e.target.value }); }, placeholder: band === 'elementary' ? 'Write your answer here...' : 'Take your time. There\'s no right or wrong answer...', style: { width: '100%', minHeight: 100, padding: 10, borderRadius: 8, border: '1px solid rgba(245,158,11,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
+                callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(currentPrompt); }, style: { background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, padding: '4px 10px', color: _strFg('#fbbf24'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
+                h('textarea', { value: reflectionInput, 'aria-label': __alloT('sel.strengths.a11y_reflection_response', "Reflection response"), onChange: function(e) { upd({ reflectionInput: e.target.value }); }, placeholder: band === 'elementary' ? 'Write your answer here...' : 'Take your time. There\'s no right or wrong answer...', style: { width: '100%', minHeight: 100, padding: 10, borderRadius: 8, border: '1px solid rgba(245,158,11,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
                 h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
-                  h('button', { type: 'button', 'aria-label': 'Save Reflection', onClick: saveReflection, disabled: !reflectionInput.trim(), style: { padding: '8px 20px', borderRadius: 8, background: reflectionInput.trim() ? _strBg('#b45309') : _strBg('#334155'), color: reflectionInput.trim() ? (_strHC ? '#ffff00' : '#ffffff') : _strFg('#94a3b8'), border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: reflectionInput.trim() ? 'pointer' : 'default' } }, '\u2705 Save Reflection'),
-                  h('button', { type: 'button', 'aria-label': 'Next Prompt', onClick: function() { upd({ currentPromptIdx: (currentPromptIdx + 1) % prompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Prompt')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_save_reflection', "Save Reflection"), onClick: saveReflection, disabled: !reflectionInput.trim(), style: { padding: '8px 20px', borderRadius: 8, background: reflectionInput.trim() ? _strBg('#b45309') : _strBg('#334155'), color: reflectionInput.trim() ? (_strHC ? '#ffff00' : '#ffffff') : _strFg('#94a3b8'), border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: reflectionInput.trim() ? 'pointer' : 'default' } }, '\u2705 Save Reflection'),
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_next_prompt', "Next Prompt"), onClick: function() { upd({ currentPromptIdx: (currentPromptIdx + 1) % prompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Prompt')
                 )
               ),
               // ── Deep Reflection Prompts ──
@@ -1779,11 +1780,11 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 11, color: _strFg('#c4b5fd'), fontWeight: 'bold', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 } }, '\uD83E\uDDE0 Deep Reflection'),
                   h('p', { style: { fontSize: 11, color: _strFg('#94a3b8'), marginBottom: 8 } }, 'These prompts go deeper \u2014 explore how strengths really work in your life.'),
                   h('p', { style: { fontSize: 14, color: _strFg('#e0d4ff'), lineHeight: 1.6, fontWeight: 600, marginBottom: 12 } }, currentDeep),
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(currentDeep); }, style: { background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 6, padding: '4px 10px', color: _strFg('#c4b5fd'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
-                  h('textarea', { value: deepInput, 'aria-label': 'Deep reflection response', onChange: function(e) { upd({ deepInput: e.target.value }); }, placeholder: 'Go deeper... really think about this one.', style: { width: '100%', minHeight: 80, padding: 10, borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(currentDeep); }, style: { background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 6, padding: '4px 10px', color: _strFg('#c4b5fd'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
+                  h('textarea', { value: deepInput, 'aria-label': __alloT('sel.strengths.a11y_deep_reflection_response', "Deep reflection response"), onChange: function(e) { upd({ deepInput: e.target.value }); }, placeholder: __alloT('sel.strengths.a11y_go_deeper_really_think_about_this_one', "Go deeper... really think about this one."), style: { width: '100%', minHeight: 80, padding: 10, borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
                   h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
-                    h('button', { type: 'button', 'aria-label': 'Save Deep Reflection', onClick: saveDeepReflection, disabled: !deepInput.trim(), style: { padding: '8px 20px', borderRadius: 8, background: deepInput.trim() ? '#8b5cf6' : '#334155', color: deepInput.trim() ? _strFg('#fff') : _strFg('#94a3b8'), border: 'none', fontSize: 12, fontWeight: 'bold', cursor: deepInput.trim() ? 'pointer' : 'default' } }, '\u2705 Save Deep Reflection'),
-                    h('button', { type: 'button', 'aria-label': 'Next Deep Prompt', onClick: function() { upd({ deepPromptIdx: (deepPromptIdx + 1) % deepPrompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Deep Prompt')
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_save_deep_reflection', "Save Deep Reflection"), onClick: saveDeepReflection, disabled: !deepInput.trim(), style: { padding: '8px 20px', borderRadius: 8, background: deepInput.trim() ? '#8b5cf6' : '#334155', color: deepInput.trim() ? _strFg('#fff') : _strFg('#94a3b8'), border: 'none', fontSize: 12, fontWeight: 'bold', cursor: deepInput.trim() ? 'pointer' : 'default' } }, '\u2705 Save Deep Reflection'),
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_next_deep_prompt', "Next Deep Prompt"), onClick: function() { upd({ deepPromptIdx: (deepPromptIdx + 1) % deepPrompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Deep Prompt')
                   ),
                   deepReflections.length > 0 ? h('div', { style: { marginTop: 12 } },
                     h('div', { style: { fontSize: 11, fontWeight: 'bold', color: _strFg('#94a3b8'), marginBottom: 6 } }, '\uD83E\uDDE0 Deep Reflections (' + deepReflections.length + ')'),
@@ -1827,13 +1828,13 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 48, marginBottom: 12 } }, '\uD83D\uDCD6'),
                   h('p', { style: { fontSize: 14, color: _strFg('#94a3b8') } }, 'Select some strengths first!'),
                   h('p', { style: { fontSize: 12, color: _strFg('#94a3b8'), marginTop: 4 } }, 'Go to the Discover tab to identify your strengths, then come back to write stories about using them.'),
-                  h('button', { type: 'button', 'aria-label': 'Go Discover', onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_go_discover', "Go Discover"), onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
                 );
               }
 
               // Toggle between write and past stories
               var modeToggle = h('div', { style: { display: 'flex', gap: 6, marginBottom: 16 } },
-                h('button', { type: 'button', 'aria-label': 'Write Story', onClick: function() { upd({ storyViewMode: 'write' }); }, style: { padding: '6px 14px', borderRadius: 20, background: storyViewMode === 'write' ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)', border: storyViewMode === 'write' ? '2px solid #f59e0b' : '1px solid rgba(99,102,241,0.15)', color: storyViewMode === 'write' ? _strFg('#fbbf24') : _strFg('#94a3b8'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, '\u270D\uFE0F Write Story'),
+                h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_write_story', "Write Story"), onClick: function() { upd({ storyViewMode: 'write' }); }, style: { padding: '6px 14px', borderRadius: 20, background: storyViewMode === 'write' ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)', border: storyViewMode === 'write' ? '2px solid #f59e0b' : '1px solid rgba(99,102,241,0.15)', color: storyViewMode === 'write' ? _strFg('#fbbf24') : _strFg('#94a3b8'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, '\u270D\uFE0F Write Story'),
                 h('button', { type: 'button', 'aria-label': 'Past Stories (' + stories.length + ')', onClick: function() { upd({ storyViewMode: 'past' }); }, style: { padding: '6px 14px', borderRadius: 20, background: storyViewMode === 'past' ? 'rgba(167,139,250,0.2)' : 'rgba(255,255,255,0.04)', border: storyViewMode === 'past' ? '2px solid #a78bfa' : '1px solid rgba(99,102,241,0.15)', color: storyViewMode === 'past' ? _strFg('#c4b5fd') : _strFg('#94a3b8'), fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83D\uDCDA Past Stories (' + stories.length + ')')
               );
 
@@ -1844,7 +1845,7 @@ window.SelHub = window.SelHub || {
                   stories.length === 0 ?
                     h('div', { style: { textAlign: 'center', padding: 30, color: _strFg('#94a3b8') } },
                       h('p', { style: { fontSize: 13 } }, 'No stories yet. Write your first one!'),
-                      h('button', { type: 'button', 'aria-label': 'Write a Story', onClick: function() { upd({ storyViewMode: 'write' }); }, style: { marginTop: 10, padding: '8px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u270D\uFE0F Write a Story')
+                      h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_write_a_story', "Write a Story"), onClick: function() { upd({ storyViewMode: 'write' }); }, style: { marginTop: 10, padding: '8px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u270D\uFE0F Write a Story')
                     ) :
                     stories.slice().reverse().map(function(story, si) {
                       return h('div', { key: 'story' + si, style: { padding: 14, marginBottom: 12, borderRadius: 12, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.15)' } },
@@ -1960,7 +1961,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 } },
                   h('span', { style: { fontSize: 20 } }, storyStrength.emoji),
                   h('span', { style: { fontSize: 14, fontWeight: 'bold', color: _strFg('#fbbf24') } }, 'Writing about: ' + storyStrength.label),
-                  h('button', { type: 'button', 'aria-label': 'Change', onClick: function() { upd({ storyStrength: null, storyDraft: {}, storyStep: 0, storyAiResponse: '' }); }, style: { marginLeft: 'auto', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 6, padding: '3px 8px', color: _strFg('#94a3b8'), fontSize: 10, cursor: 'pointer' } }, '\u2715 Change')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_change', "Change"), onClick: function() { upd({ storyStrength: null, storyDraft: {}, storyStep: 0, storyAiResponse: '' }); }, style: { marginLeft: 'auto', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 6, padding: '3px 8px', color: _strFg('#94a3b8'), fontSize: 10, cursor: 'pointer' } }, '\u2715 Change')
                 ),
                 // Progress
                 h('div', { style: { display: 'flex', gap: 4, marginBottom: 12 } },
@@ -1976,7 +1977,7 @@ window.SelHub = window.SelHub || {
                   h('p', { style: { fontSize: 14, fontWeight: 'bold', color: _strFg('#fde68a'), lineHeight: 1.6, marginBottom: 6 } }, promptLabel),
                   h('p', { style: { fontSize: 11, color: _strFg('#94a3b8'), fontStyle: 'italic', marginBottom: 10 } }, '\uD83D\uDCA1 ' + currentStoryPrompt.hint),
                   callTTS ? h('button', { type: 'button', onClick: function() { speak(promptLabel + '. ' + currentStoryPrompt.hint); }, style: { background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, padding: '3px 8px', color: _strFg('#fbbf24'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
-                  h('textarea', { value: storyDraft[currentStoryPrompt.id] || '', 'aria-label': 'Strength story response', onChange: function(e) {
+                  h('textarea', { value: storyDraft[currentStoryPrompt.id] || '', 'aria-label': __alloT('sel.strengths.a11y_strength_story_response', "Strength story response"), onChange: function(e) {
                     var newDraft = Object.assign({}, storyDraft);
                     newDraft[currentStoryPrompt.id] = e.target.value;
                     upd({ storyDraft: newDraft });
@@ -1984,13 +1985,13 @@ window.SelHub = window.SelHub || {
                 ),
                 // Navigation
                 h('div', { style: { display: 'flex', gap: 8, justifyContent: 'space-between' } },
-                  h('button', { type: 'button', 'aria-label': 'Previous', onClick: function() { if (storyStep > 0) upd({ storyStep: storyStep - 1 }); }, disabled: storyStep === 0, style: { padding: '8px 16px', borderRadius: 8, background: storyStep > 0 ? 'rgba(255,255,255,0.05)' : 'transparent', color: storyStep > 0 ? _strFg('#94a3b8') : '#334155', border: '1px solid ' + (storyStep > 0 ? 'rgba(99,102,241,0.15)' : 'transparent'), fontSize: 12, cursor: storyStep > 0 ? 'pointer' : 'default' } }, '\u2190 Previous'),
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_previous', "Previous"), onClick: function() { if (storyStep > 0) upd({ storyStep: storyStep - 1 }); }, disabled: storyStep === 0, style: { padding: '8px 16px', borderRadius: 8, background: storyStep > 0 ? 'rgba(255,255,255,0.05)' : 'transparent', color: storyStep > 0 ? _strFg('#94a3b8') : '#334155', border: '1px solid ' + (storyStep > 0 ? 'rgba(99,102,241,0.15)' : 'transparent'), fontSize: 12, cursor: storyStep > 0 ? 'pointer' : 'default' } }, '\u2190 Previous'),
                   h('div', { style: { display: 'flex', gap: 8 } },
                     storyStep < storyPrompts.length - 1 ?
-                      h('button', { type: 'button', 'aria-label': 'Next', onClick: function() { upd({ storyStep: storyStep + 1 }); }, style: { padding: '8px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, 'Next \u2192') :
+                      h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_next', "Next"), onClick: function() { upd({ storyStep: storyStep + 1 }); }, style: { padding: '8px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, 'Next \u2192') :
                       h('div', { style: { display: 'flex', gap: 6 } },
                         _stAiOn ? h('button', { type: 'button', onClick: getAiFeedback, disabled: !allFilled || storyAiLoading, style: { padding: '8px 14px', borderRadius: 8, background: allFilled ? 'rgba(99,102,241,0.15)' : '#334155', color: allFilled ? _strFg('#a5b4fc') : _strFg('#94a3b8'), border: '1px solid ' + (allFilled ? 'rgba(99,102,241,0.3)' : 'transparent'), fontSize: 12, cursor: allFilled ? 'pointer' : 'default' } }, storyAiLoading ? '\u23F3 Getting feedback...' : '\uD83E\uDD16 Get AI Feedback') : null,
-                        h('button', { type: 'button', 'aria-label': 'Save Story', onClick: saveStory, disabled: !allFilled, style: { padding: '8px 20px', borderRadius: 8, background: allFilled ? _strBg('#15803d') : _strBg('#334155'), color: allFilled ? (_strHC ? '#ffff00' : '#ffffff') : _strFg('#94a3b8'), border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: allFilled ? 'pointer' : 'default' } }, '\uD83D\uDCBE Save Story')
+                        h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_save_story', "Save Story"), onClick: saveStory, disabled: !allFilled, style: { padding: '8px 20px', borderRadius: 8, background: allFilled ? _strBg('#15803d') : _strBg('#334155'), color: allFilled ? (_strHC ? '#ffff00' : '#ffffff') : _strFg('#94a3b8'), border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: allFilled ? 'pointer' : 'default' } }, '\uD83D\uDCBE Save Story')
                       )
                   )
                 ),
@@ -1998,7 +1999,7 @@ window.SelHub = window.SelHub || {
                 storyAiResponse ? h('div', { style: { marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)' } },
                   h('div', { style: { fontSize: 10, color: _strFg('#a5b4fc'), fontWeight: 'bold', marginBottom: 4 } }, '\uD83E\uDD16 Coach Feedback'),
                   h('div', { style: { fontSize: 12, color: _strFg('#c4b5fd'), lineHeight: 1.5 } }, storyAiResponse),
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(storyAiResponse); }, style: { marginTop: 6, background: 'none', border: 'none', color: _strFg('#a5b4fc'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(storyAiResponse); }, style: { marginTop: 6, background: 'none', border: 'none', color: _strFg('#a5b4fc'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
                 ) : null,
                 // Step dots
                 h('div', { style: { display: 'flex', justifyContent: 'center', gap: 6, marginTop: 14 } },
@@ -2021,7 +2022,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 48, marginBottom: 12 } }, '\uD83D\uDD0D'),
                   h('p', { style: { fontSize: 14, color: _strFg('#94a3b8') } }, 'Select some strengths first!'),
                   h('p', { style: { fontSize: 12, color: _strFg('#94a3b8'), marginTop: 4 } }, 'Go to the Discover tab to identify your strengths, then compare them to different roles.'),
-                  h('button', { type: 'button', 'aria-label': 'Go Discover', onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_go_discover', "Go Discover"), onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
                 );
               }
 
@@ -2096,7 +2097,7 @@ window.SelHub = window.SelHub || {
 
               return h('div', null,
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 } },
-                  h('button', { type: 'button', 'aria-label': 'Back', onClick: function() { upd({ compareRole: null }); }, style: { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 8, padding: '4px 10px', color: _strFg('#94a3b8'), fontSize: 11, cursor: 'pointer' } }, '\u2190 Back'),
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_back', "Back"), onClick: function() { upd({ compareRole: null }); }, style: { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 8, padding: '4px 10px', color: _strFg('#94a3b8'), fontSize: 11, cursor: 'pointer' } }, '\u2190 Back'),
                   h('span', { style: { fontSize: 20 } }, role.emoji),
                   h('span', { style: { fontSize: 14, fontWeight: 'bold', color: _strFg(role.color) } }, 'My Strengths vs ' + role.label)
                 ),
@@ -2105,7 +2106,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { textAlign: 'center', marginBottom: 16, padding: 14, borderRadius: 12, background: role.color + '10', border: '1px solid ' + role.color + '33' } },
                   h('div', { style: { fontSize: 28, fontWeight: 'bold', color: _strFg(role.color) } }, matchPercent + '%'),
                   h('div', { style: { fontSize: 11, color: _strFg('#94a3b8'), marginBottom: 8 } }, 'Strength Match'),
-                  h('div', { role: 'progressbar', 'aria-label': 'Strength match percentage', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': matchPercent, style: { width: '100%', height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' } },
+                  h('div', { role: 'progressbar', 'aria-label': __alloT('sel.strengths.a11y_strength_match_percentage', "Strength match percentage"), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': matchPercent, style: { width: '100%', height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' } },
                     h('div', { style: { width: matchPercent + '%', height: '100%', background: _strFg(role.color), borderRadius: 4, transition: 'width 0.5s' } })
                   )
                 ),
@@ -2151,7 +2152,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 13, fontWeight: 'bold', color: _strFg('#34d399') } }, 'Perfect match! You have all the strengths for this role!')
                 ),
 
-                h('button', { type: 'button', 'aria-label': 'Compare Another Role', onClick: function() { upd({ compareRole: null }); }, style: { marginTop: 14, width: '100%', padding: '10px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\uD83D\uDD0D Compare Another Role')
+                h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_compare_another_role', "Compare Another Role"), onClick: function() { upd({ compareRole: null }); }, style: { marginTop: 14, width: '100%', padding: '10px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\uD83D\uDD0D Compare Another Role')
               );
             })() : null,
 
@@ -2169,7 +2170,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 48, marginBottom: 12 } }, '\u26A1'),
                   h('p', { style: { fontSize: 14, color: _strFg('#94a3b8') } }, 'Select some strengths first!'),
                   h('p', { style: { fontSize: 12, color: _strFg('#94a3b8'), marginTop: 4 } }, 'Go to the Discover tab so we can give you daily challenges based on YOUR strengths.'),
-                  h('button', { type: 'button', 'aria-label': 'Go Discover', onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_go_discover', "Go Discover"), onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
                 );
               }
 
@@ -2219,7 +2220,7 @@ window.SelHub = window.SelHub || {
                   callTTS ? h('button', { type: 'button', onClick: function() { speak('Today\u0027s challenge: Use your ' + todayStrength.label + ' strength. ' + todayChallenge); }, style: { background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '6px 14px', color: _strFg('#fbbf24'), fontSize: 11, cursor: 'pointer', marginBottom: 12 } }, '\uD83D\uDD0A Read Aloud') : null,
                   todayDone ?
                     h('div', { style: { fontSize: 13, color: _strFg('#34d399'), fontWeight: 'bold' } }, '\uD83C\uDF1F Great job! Come back tomorrow for a new challenge.') :
-                    h('button', { type: 'button', 'aria-label': 'I Did It! (+10 XP)', onClick: completeChallenge, style: { padding: '12px 30px', borderRadius: 10, background: _strBg('#15803d'), color: _strHC ? '#ffff00' : '#ffffff', border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' } }, '\u2705 I Did It! (+10 XP)')
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_i_did_it_10_xp', "I Did It! (+10 XP)"), onClick: completeChallenge, style: { padding: '12px 30px', borderRadius: 10, background: _strBg('#15803d'), color: _strHC ? '#ffff00' : '#ffffff', border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 14, fontWeight: 'bold', cursor: 'pointer' } }, '\u2705 I Did It! (+10 XP)')
                 ),
 
                 // Stats
@@ -2319,7 +2320,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { textAlign: 'center', padding: 16, borderRadius: 14, background: 'linear-gradient(135deg, rgba(167,139,250,0.12), rgba(139,92,246,0.06))', border: '1px solid rgba(167,139,250,0.25)', marginBottom: 16 } },
                   h('div', { style: { fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, color: _strFg('#a78bfa'), marginBottom: 6, fontWeight: 'bold' } }, '\uD83D\uDE4F Gratitude Prompt'),
                   h('p', { style: { fontSize: 14, fontWeight: 'bold', color: _strFg('#e0d4ff'), lineHeight: 1.6, fontStyle: 'italic' } }, currentGratPrompt),
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(currentGratPrompt); }, style: { marginTop: 8, background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 6, padding: '4px 10px', color: _strFg('#c4b5fd'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(currentGratPrompt); }, style: { marginTop: 8, background: 'rgba(167,139,250,0.15)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 6, padding: '4px 10px', color: _strFg('#c4b5fd'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
                 ),
 
                 // Input form
@@ -2327,11 +2328,11 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { display: 'flex', gap: 8, marginBottom: 10 } },
                     h('div', { style: { flex: 1 } },
                       h('label', { style: { fontSize: 10, color: _strFg('#a78bfa'), fontWeight: 'bold', marginBottom: 4, display: 'block' } }, 'Person (first name or description)'),
-                      h('input', { type: 'text', value: gratPerson, 'aria-label': 'Gratitude person', onChange: function(e) { upd({ gratPerson: e.target.value }); }, placeholder: band === 'elementary' ? 'My friend, my teacher, my mom...' : 'A friend, teacher, family member...', style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12, boxSizing: 'border-box' } })
+                      h('input', { type: 'text', value: gratPerson, 'aria-label': __alloT('sel.strengths.a11y_gratitude_person', "Gratitude person"), onChange: function(e) { upd({ gratPerson: e.target.value }); }, placeholder: band === 'elementary' ? 'My friend, my teacher, my mom...' : 'A friend, teacher, family member...', style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12, boxSizing: 'border-box' } })
                     ),
                     h('div', { style: { flex: 1 } },
                       h('label', { style: { fontSize: 10, color: _strFg('#a78bfa'), fontWeight: 'bold', marginBottom: 4, display: 'block' } }, 'Their strength'),
-                      h('select', { value: gratStrength, 'aria-label': 'Their strength', onChange: function(e) { upd({ gratStrength: e.target.value }); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12, boxSizing: 'border-box' } },
+                      h('select', { value: gratStrength, 'aria-label': __alloT('sel.strengths.a11y_their_strength', "Their strength"), onChange: function(e) { upd({ gratStrength: e.target.value }); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12, boxSizing: 'border-box' } },
                         h('option', { value: '' }, 'Choose a strength...'),
                         allStrengthLabels.map(function(lbl) {
                           return h('option', { key: lbl, value: lbl }, lbl);
@@ -2340,10 +2341,10 @@ window.SelHub = window.SelHub || {
                     )
                   ),
                   h('label', { style: { fontSize: 10, color: _strFg('#a78bfa'), fontWeight: 'bold', marginBottom: 4, display: 'block' } }, 'Why are you grateful? What did they do?'),
-                  h('textarea', { value: gratInput, 'aria-label': 'Gratitude message', onChange: function(e) { upd({ gratInput: e.target.value }); }, placeholder: band === 'elementary' ? 'I\u0027m grateful because...' : 'Express your gratitude...', style: { width: '100%', minHeight: 80, padding: 10, borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
+                  h('textarea', { value: gratInput, 'aria-label': __alloT('sel.strengths.a11y_gratitude_message', "Gratitude message"), onChange: function(e) { upd({ gratInput: e.target.value }); }, placeholder: band === 'elementary' ? 'I\u0027m grateful because...' : 'Express your gratitude...', style: { width: '100%', minHeight: 80, padding: 10, borderRadius: 8, border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
                   h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
-                    h('button', { type: 'button', 'aria-label': 'Save Gratitude', onClick: saveGratitude, disabled: !gratInput.trim(), style: { padding: '8px 20px', borderRadius: 8, background: gratInput.trim() ? '#8b5cf6' : '#334155', color: gratInput.trim() ? _strFg('#fff') : _strFg('#94a3b8'), border: 'none', fontSize: 12, fontWeight: 'bold', cursor: gratInput.trim() ? 'pointer' : 'default' } }, '\uD83D\uDE4F Save Gratitude'),
-                    h('button', { type: 'button', 'aria-label': 'Next Prompt', onClick: function() { upd({ gratPromptIdx: (gratPromptIdx + 1) % gratPrompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Prompt')
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_save_gratitude', "Save Gratitude"), onClick: saveGratitude, disabled: !gratInput.trim(), style: { padding: '8px 20px', borderRadius: 8, background: gratInput.trim() ? '#8b5cf6' : '#334155', color: gratInput.trim() ? _strFg('#fff') : _strFg('#94a3b8'), border: 'none', fontSize: 12, fontWeight: 'bold', cursor: gratInput.trim() ? 'pointer' : 'default' } }, '\uD83D\uDE4F Save Gratitude'),
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_next_prompt', "Next Prompt"), onClick: function() { upd({ gratPromptIdx: (gratPromptIdx + 1) % gratPrompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Prompt')
                   )
                 ),
 
@@ -2376,7 +2377,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 48, marginBottom: 12 } }, '\uD83D\uDCCB'),
                   h('p', { style: { fontSize: 14, color: _strFg('#94a3b8') } }, 'Select some strengths first!'),
                   h('p', { style: { fontSize: 12, color: _strFg('#94a3b8'), marginTop: 4 } }, 'Go to the Discover tab to identify your strengths, then come back to plan how to use them.'),
-                  h('button', { type: 'button', 'aria-label': 'Go Discover', onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_go_discover', "Go Discover"), onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Go Discover')
                 );
               }
               return h('div', null,
@@ -2448,11 +2449,11 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 12, padding: 16, marginBottom: 20 } },
                   h('div', { style: { fontSize: 12, fontWeight: 'bold', color: _strFg('#a5b4fc'), marginBottom: 8 } }, '\uD83D\uDC41\uFE0F Strengths I See in Others'),
                   h('p', { style: { fontSize: 12, color: _strFg('#a5b4fc'), fontWeight: 600, marginBottom: 8, lineHeight: 1.5 } }, currentPeerPrompt),
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(currentPeerPrompt); }, style: { background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 6, padding: '3px 8px', color: _strFg('#a5b4fc'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
-                  h('textarea', { value: peerInput, 'aria-label': 'Peer strength observation', onChange: function(e) { upd({ peerInput: e.target.value }); }, placeholder: 'Describe the strength you noticed (no names needed)...', style: { width: '100%', minHeight: 70, padding: 10, borderRadius: 8, border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(currentPeerPrompt); }, style: { background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 6, padding: '3px 8px', color: _strFg('#a5b4fc'), fontSize: 10, cursor: 'pointer', marginBottom: 8 } }, '\uD83D\uDD0A Read aloud') : null,
+                  h('textarea', { value: peerInput, 'aria-label': __alloT('sel.strengths.a11y_peer_strength_observation', "Peer strength observation"), onChange: function(e) { upd({ peerInput: e.target.value }); }, placeholder: __alloT('sel.strengths.a11y_describe_the_strength_you_noticed_no_names_needed', "Describe the strength you noticed (no names needed)..."), style: { width: '100%', minHeight: 70, padding: 10, borderRadius: 8, border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' } }),
                   h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
-                    h('button', { type: 'button', 'aria-label': 'Save Observation', onClick: savePeerNote, disabled: !peerInput.trim(), style: { padding: '8px 16px', borderRadius: 8, background: peerInput.trim() ? _strBg('#4f46e5') : _strBg('#334155'), color: peerInput.trim() ? (_strHC ? '#ffff00' : '#ffffff') : _strFg('#94a3b8'), border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: peerInput.trim() ? 'pointer' : 'default' } }, '\u2705 Save Observation'),
-                    h('button', { type: 'button', 'aria-label': 'Next Prompt', onClick: function() { upd({ peerPromptIdx: (peerPromptIdx + 1) % peerPrompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Prompt')
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_save_observation', "Save Observation"), onClick: savePeerNote, disabled: !peerInput.trim(), style: { padding: '8px 16px', borderRadius: 8, background: peerInput.trim() ? _strBg('#4f46e5') : _strBg('#334155'), color: peerInput.trim() ? (_strHC ? '#ffff00' : '#ffffff') : _strFg('#94a3b8'), border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: peerInput.trim() ? 'pointer' : 'default' } }, '\u2705 Save Observation'),
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_next_prompt', "Next Prompt"), onClick: function() { upd({ peerPromptIdx: (peerPromptIdx + 1) % peerPrompts.length }); }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u27A1 Next Prompt')
                   )
                 ),
 
@@ -2466,7 +2467,7 @@ window.SelHub = window.SelHub || {
                     h('p', { style: { fontSize: 14, color: _strFg('#fde68a'), fontWeight: 600, lineHeight: 1.6, fontStyle: 'italic' } }, '\u201C' + ASK_FRIEND_TEMPLATES[askFriendIdx % ASK_FRIEND_TEMPLATES.length] + '\u201D')
                   ),
                   h('div', { style: { display: 'flex', gap: 8 } },
-                    h('button', { type: 'button', 'aria-label': 'Copy Question', onClick: function() {
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_copy_question', "Copy Question"), onClick: function() {
                       var text = ASK_FRIEND_TEMPLATES[askFriendIdx % ASK_FRIEND_TEMPLATES.length];
                       if (window.SelHub && typeof window.SelHub.copyText === 'function') {
                         window.SelHub.copyText(text).then(function(ok) { if (!ok) { if (typeof addToast === 'function') addToast(window.SelHub.COPY_UNAVAILABLE || 'Clipboard unavailable', 'info'); return; }
@@ -2476,7 +2477,7 @@ window.SelHub = window.SelHub || {
                         addToast((window.SelHub && window.SelHub.COPY_UNAVAILABLE) || 'Clipboard unavailable', 'info');
                       }
                     }, style: { padding: '6px 14px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? '#ffff00' : '#ffffff', border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 11, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83D\uDCCB Copy Question'),
-                    h('button', { type: 'button', 'aria-label': 'Different Question', onClick: function() { upd({ askFriendIdx: (askFriendIdx + 1) % ASK_FRIEND_TEMPLATES.length }); }, style: { padding: '6px 14px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 11, cursor: 'pointer' } }, '\u27A1 Different Question')
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_different_question', "Different Question"), onClick: function() { upd({ askFriendIdx: (askFriendIdx + 1) % ASK_FRIEND_TEMPLATES.length }); }, style: { padding: '6px 14px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 11, cursor: 'pointer' } }, '\u27A1 Different Question')
                   )
                 ),
 
@@ -2515,7 +2516,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { textAlign: 'center', padding: 20, marginBottom: 20, borderRadius: 14, background: 'linear-gradient(135deg, rgba(245,158,11,0.15), rgba(234,179,8,0.08))', border: '1px solid rgba(245,158,11,0.3)' } },
                   h('div', { style: { fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, color: _strFg('#f59e0b'), marginBottom: 8, fontWeight: 'bold' } }, '\u2728 Today\'s Affirmation'),
                   h('p', { style: { fontSize: 16, fontWeight: 'bold', color: _strFg('#fde68a'), lineHeight: 1.6, fontStyle: 'italic', maxWidth: 400, margin: '0 auto 12px' } }, '\u201C' + dailyAffirmation + '\u201D'),
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Hear It', onClick: function() { speak(dailyAffirmation); }, style: { background: 'rgba(245,158,11,0.2)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '6px 14px', color: _strFg('#fbbf24'), fontSize: 11, cursor: 'pointer' } }, '\uD83D\uDD0A Hear It') : null
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_hear_it', "Hear It"), onClick: function() { speak(dailyAffirmation); }, style: { background: 'rgba(245,158,11,0.2)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, padding: '6px 14px', color: _strFg('#fbbf24'), fontSize: 11, cursor: 'pointer' } }, '\uD83D\uDD0A Hear It') : null
                 ),
 
                 // Category selector
@@ -2535,16 +2536,16 @@ window.SelHub = window.SelHub || {
 
                 // Controls
                 h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 16 } },
-                  h('button', { type: 'button', 'aria-label': 'Previous', onClick: function() {
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_previous', "Previous"), onClick: function() {
                     var prev = affirmIdx > 0 ? affirmIdx - 1 : cards.length - 1;
                     upd({ affirmIdx: prev });
                   }, style: { padding: '8px 16px', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: _strFg('#94a3b8'), border: '1px solid rgba(99,102,241,0.15)', fontSize: 12, cursor: 'pointer' } }, '\u2190 Previous'),
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read Aloud', onClick: function() {
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud_2', "Read Aloud"), onClick: function() {
                     speak(currentAffirmation);
                     var newCount = affirmationsRead + 1;
                     upd({ affirmationsRead: newCount });
                   }, style: { padding: '8px 20px', borderRadius: 8, background: _strHC ? '#000000' : catColor, color: _strHC ? '#ffff00' : '#ffffff', border: _strHC ? '1px solid #ffff00' : 'none', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, '\uD83D\uDD0A Read Aloud') : null,
-                  h('button', { type: 'button', 'aria-label': 'Next', onClick: function() {
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_next', "Next"), onClick: function() {
                     var next = (affirmIdx + 1) % cards.length;
                     var newCount = affirmationsRead + 1;
                     upd({ affirmIdx: next, affirmationsRead: newCount });
@@ -2567,15 +2568,15 @@ window.SelHub = window.SelHub || {
                   'I\'m your AI Strengths Coach. Ask me about your strengths, how to use them, or how to grow in areas that matter to you.'
                 )
               ),
-              h('div', { role: 'region', 'aria-label': 'Strengths coach response', 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false' },
+              h('div', { role: 'region', 'aria-label': __alloT('sel.strengths.a11y_strengths_coach_response', "Strengths coach response"), 'aria-live': 'polite', 'aria-busy': aiLoading ? 'true' : 'false' },
                 aiResponse ? h('div', { style: { padding: 14, borderRadius: 12, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', marginBottom: 16, fontSize: 13, lineHeight: 1.6, color: _strFg('#fde68a') } },
                   h('div', { style: { fontSize: 10, color: _strFg('#f59e0b'), fontWeight: 'bold', marginBottom: 4 } }, '\uD83E\uDD16 Strengths Coach'),
                   aiResponse,
-                  callTTS ? h('button', { type: 'button', 'aria-label': 'Read aloud', onClick: function() { speak(aiResponse); }, style: { marginTop: 6, background: 'none', border: 'none', color: _strFg('#f59e0b'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
+                  callTTS ? h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_read_aloud', "Read aloud"), onClick: function() { speak(aiResponse); }, style: { marginTop: 6, background: 'none', border: 'none', color: _strFg('#f59e0b'), fontSize: 10, cursor: 'pointer' } }, '\uD83D\uDD0A Read aloud') : null
                 ) : null
               ),
               h('div', { style: { display: 'flex', gap: 6 } },
-                h('input', { type: 'text', 'aria-label': 'Ask the strengths coach', value: aiInput, onChange: function(e) { upd({ aiInput: e.target.value }); }, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && aiInput.trim()) askAI(); }, placeholder: band === 'elementary' ? 'Ask me about your strengths...' : 'Ask about your strengths, growth areas, or how to apply them...', style: { flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12 } }),
+                h('input', { type: 'text', 'aria-label': __alloT('sel.strengths.a11y_ask_the_strengths_coach', "Ask the strengths coach"), value: aiInput, onChange: function(e) { upd({ aiInput: e.target.value }); }, onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter' && aiInput.trim()) askAI(); }, placeholder: band === 'elementary' ? 'Ask me about your strengths...' : 'Ask about your strengths, growth areas, or how to apply them...', style: { flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.2)', background: 'rgba(15,23,42,0.6)', color: _strFg('#e2e8f0'), fontSize: 12 } }),
                 h('button', { type: 'button', 'aria-label': aiLoading ? 'Strengths coach is responding' : 'Send question to strengths coach', onClick: askAI, disabled: aiLoading, style: { padding: '10px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: aiLoading ? 'wait' : 'pointer' } }, aiLoading ? '\u23F3' : '\u2191')
               ),
               // Quick questions
@@ -2607,7 +2608,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { fontSize: 48, marginBottom: 12 } }, '\u2B50'),
                   h('p', { style: { fontSize: 14, color: _strFg('#94a3b8') } }, 'No strengths selected yet.'),
                   h('p', { style: { fontSize: 12, color: _strFg('#94a3b8'), marginTop: 4 } }, 'Go to the Discover tab to identify your strengths!'),
-                  h('button', { type: 'button', 'aria-label': 'Start Discovering', onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Start Discovering')
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.strengths.a11y_start_discovering', "Start Discovering"), onClick: function() { upd({ tab: 'discover' }); }, style: { marginTop: 12, padding: '8px 20px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: 'pointer' } }, '\u2B50 Start Discovering')
                 ) :
                 h('div', null,
                   h('div', { style: { fontSize: 14, fontWeight: 'bold', color: _strFg('#fbbf24'), marginBottom: 12 } }, '\u2B50 Your Strengths Profile'),

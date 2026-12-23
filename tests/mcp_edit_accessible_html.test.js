@@ -246,7 +246,7 @@ describe('outline_accessible_html and edit_accessible_html: the real headless pa
     expect(fin.taggedPdfDelivery).toEqual({ ok: true, code: 'verified' });
     expect(fin.contentCoverage).toMatchObject({ status: 'matched', missingTokens: 0 });
     const order = await roleOrder(fin.files.taggedPdf);
-    expect(order.slice(order.indexOf('H1'), order.indexOf('H1') + 3)).toEqual(['H1', 'P', 'Sect']); // title, the moved paragraph, then the first section
+    expect(order.slice(order.indexOf('H1'), order.indexOf('H1') + 3)).toEqual(['H1', 'P', 'Sect']); // allow-raw-slice: array of role strings
     if (cap.javaAvailable) expect(fin.pdfUa.status).toBe('passed');
   }));
 

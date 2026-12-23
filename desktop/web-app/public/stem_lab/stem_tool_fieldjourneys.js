@@ -1430,8 +1430,13 @@
       const url = URL.createObjectURL(blob), a = el("a");
       a.href = url;
       a.download = "field-journey-" + run.campaignId + "-" + run.runId + ".json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      let okD = false;
+      try {
+        a.click();
+        okD = true;
+      } finally {
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1e3 : 0);
+      }
     }
     function activate(next, focus = true) {
       cancelNarration();

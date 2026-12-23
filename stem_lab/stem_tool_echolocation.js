@@ -6554,13 +6554,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         },
           h('div', { className: 'flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between' },
             h('div', { className: 'flex flex-wrap sm:flex-nowrap items-start gap-3 min-w-0' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 'aria-label': t('stem.echolocation.back_to_stem_lab_menu', 'Back to STEAM Lab menu'),
                 onClick: function() { if (setStemLabTool) setStemLabTool(null); },
                 className: 'shrink-0 p-2 rounded-xl border border-white/20 bg-white/10 text-white transition-all motion-reduce:transition-none hover:bg-white/20',
                 style: { minWidth: 40, minHeight: 40 }
-              }, h(ArrowLeft, { size: 18 })),
+              }, h(ArrowLeft, { size: 18 }))) : null),
               h('span', { className: 'shrink-0 inline-flex items-center justify-center rounded-2xl border border-cyan-300/35 bg-white/10 p-1.5', 'aria-hidden': 'true' },
                 h('svg', { viewBox: '0 0 44 44', width: 36, height: 36, 'aria-hidden': 'true', focusable: 'false', style: { display: 'block' } },
                   h('circle', { cx: 22, cy: 22, r: 20, fill: isContrast ? '#000000' : '#0c1228', stroke: isContrast ? '#ffff00' : '#38bdf8', strokeWidth: 1.6 }),

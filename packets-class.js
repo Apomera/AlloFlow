@@ -134,10 +134,15 @@
     const href = URL.createObjectURL(blob), a = doc.createElement('a');
     a.download = name;
     a.href = href;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 30000);
+    let ok = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, ok ? 30000 : 0);
+    }
   }
   function openFile(source, handle) {
     const el = $(source);

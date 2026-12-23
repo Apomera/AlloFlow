@@ -644,11 +644,46 @@ function detectMathFontsInPdfBytes(pdfBuffer) {
  * WCAG / PDF/UA-compliant scope="col" / "colgroup" / "row" / "rowgroup" so both web screen
  * readers (NVDA/JAWS/VoiceOver) and Chromium's PDF tagger receive complete table semantics.
  */
+function normalizeTableAriaAndEmptyHeadersInHtml(html) {
+  const src = String(html || '');
+  if (!/<table\b/i.test(src)) return src;
+  return src.replace(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi, (_whole, tableAttrs, tableInner) => {
+    // 1. Strip conflicting nested role="table" / "grid" / "treegrid" inside a real semantic <table>.
+    let inner = tableInner.replace(
+      /<(?!table\b)([a-zA-Z][a-zA-Z0-9:-]*)\b([^>]*?)>/gi,
+      (tagMatch, tagName, attrs) => {
+        if (!/\brole\s*=\s*(?:"(?:table|grid|treegrid)"|'(?:table|grid|treegrid)'|(?:table|grid|treegrid)(?=[\s/>]))/i.test(attrs)) {
+          return tagMatch;
+        }
+        const cleaned = attrs.replace(/\s*\brole\s*=\s*(?:"(?:table|grid|treegrid)"|'(?:table|grid|treegrid)'|(?:table|grid|treegrid)(?=[\s/>]))/gi, '');
+        return `<${tagName}${cleaned}>`;
+      }
+    );
+    // 2. Convert empty header cells (<th></th> or whitespace/&nbsp;-only with no media/label) to <td></td>
+    //    so Chromium/PDF/UA & WCAG checkers never emit empty-table-header defects while preserving grid geometry.
+    inner = inner.replace(/<th\b([^>]*)>([\s\S]*?)<\/th>/gi, (thWhole, attrs, body) => {
+      if (/\b(?:aria-label|aria-labelledby|title)\s*=\s*(?:"[^"\s][^"]*"|'[^'\s][^']*'|[^\s>]+)/i.test(attrs)) {
+        return thWhole;
+      }
+      if (/<(?:img|svg|math|input|select|textarea|button)\b/i.test(body)) return thWhole;
+      const textOnly = body
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;|&#160;|&#x0*a0;|\u00A0/gi, '')
+        .trim();
+      if (textOnly.length > 0) return thWhole;
+      const tdAttrs = attrs.replace(/\s*\bscope\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+      return `<td${tdAttrs}>${body}</td>`;
+    });
+    return `<table${tableAttrs}>${inner}</table>`;
+  });
+}
+
 function ensureTableHeaderScopesInHtml(html) {
   const src = String(html || '');
   if (!/<th\b/i.test(src)) return src;
   const addScopeToTh = (thOpenTag, defaultScope) => {
-    if (/\b(?:scope|headers)\s*=/i.test(thOpenTag)) return thOpenTag;
+    if (/\b(?:scope|headers)\s*=\s*(?:"[^"\s][^"]*"|'[^'\s][^']*'|[^\s>"']+)/i.test(thOpenTag)) return thOpenTag;
     let scope = defaultScope;
     if (defaultScope === 'col') {
       const cs = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(thOpenTag);
@@ -656,6 +691,9 @@ function ensureTableHeaderScopesInHtml(html) {
     } else if (defaultScope === 'row') {
       const rs = /\browspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(thOpenTag);
       if (rs && Number(rs[1] || rs[2] || rs[3]) > 1) scope = 'rowgroup';
+    }
+    if (/\bscope\s*=\s*(?:""|'')/i.test(thOpenTag)) {
+      return thOpenTag.replace(/\bscope\s*=\s*(?:""|'')/i, `scope="${scope}"`);
     }
     return thOpenTag.replace(/^<th\b/i, `<th scope="${scope}"`);
   };
@@ -1181,12 +1219,11 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     }
   }
 
-  // Strip non-printable control characters, replacement char U+FFFD, and Private Use Area
+  // Strip non-printable control characters, replacement char U+FFFD, Unicode noncharacters
+  // (U+FDD0–U+FDEF, U+FFFE, U+FFFF — e.g. PDFium soft-hyphen markers), and Private Use Area
   // glyphs (U+E000–U+F8FF, e.g. Wingdings bullets from PDF text extraction) that lack font
   // glyphs in system fonts and cause Chromium to emit .notdef (ISO 14289-2 8.4.5.8 / 8.4.5.9).
-  // Strip control chars, Unicode replacement char, and Private Use Area (U+E000-U+F8FF) glyphs
-  // that trigger veraPDF ISO 14289-2 .notdef / ToUnicode failures in Chromium-printed PDFs.
-  html = html.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/g, '');
+  html = html.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFDD0-\uFDEF\uFFFD\uFFFE\uFFFF\uE000-\uF8FF]/g, '');
 
   // Prevent ISO 32005 Table 5 Document-Span failures from <dl>, nested role="note" /
   // .allo-unsigned-banner <div>s, and leaf <div>s containing bare inline text;
@@ -1198,6 +1235,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
   html = wrapBareNoteInlineContentForPdfUa(html);
   html = wrapBareDivInlineContentForPdfUa(html);
   html = unwrapDecorativeFiguresForPdfUa(html);
+  html = normalizeTableAriaAndEmptyHeadersInHtml(html);
   html = ensureTableHeaderScopesInHtml(html);
   html = enrichComplexTableHeadersInHtml(html);
 
@@ -4559,6 +4597,84 @@ function planLargeDocumentChunks(pageCount, opts = {}) {
   };
 }
 
+/**
+ * Smart Cover-Page & Vector-Artwork Preserver:
+ * Detects when Page 1 of a multi-page remediated HTML document is an executive cover page
+ * (low text density + cover artwork or supplied cropped vector graphic) and:
+ *   1. Removes any hallucinated empty-body cover table (e.g. `Col 1 | Title | Col 3`),
+ *   2. Preserves the cover artwork at the top of Page 1 with accessible alt text, and
+ *   3. Wraps the cover title/subtitles in a WCAG AAA (>=14:1 contrast) branded cover banner
+ *      so documents retain executive visual polish without sacrificing PDF/UA-2 accessibility.
+ */
+function preserveCoverPageArtworkInHtml(html, opts) {
+  const src = String(html || '');
+  const o = opts || {};
+  const page1Re = /<section\b[^>]*\bid=["']page-1["'][^>]*>([\s\S]*?)<\/section>/i;
+  const m = page1Re.exec(src);
+  if (!m) return { html: src, applied: false, reason: 'no_page_1_section' };
+  const inner = m[1];
+  if (/\bexec-cover\b/.test(m[0])) return { html: src, applied: false, reason: 'already_formatted' };
+
+  // Extract paragraphs inside page 1 (excluding table contents)
+  const withoutTables = inner.replace(/<div\b[^>]*class=["'][^"']*table-wrap[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '')
+    .replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, '');
+  const pMatches = [...withoutTables.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map((x) => decodeEntities(x[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+  // Detect fake empty-body cover tables (e.g., Col 1 | Title | Col 3)
+  const hasEmptyCoverTable = /<table\b[^>]*>[\s\S]*?<tbody\b[^>]*>\s*<\/tbody>[\s\S]*?<\/table>/i.test(inner);
+  const figImgM = /<img\b[^>]*\bsrc=["'](data:image\/[^"']+)["'][^>]*>/i.exec(inner);
+  const coverArtSrc = typeof o.coverArtworkDataUri === 'string' && o.coverArtworkDataUri.startsWith('data:image/')
+    ? o.coverArtworkDataUri
+    : (figImgM ? figImgM[1] : '');
+
+  const isCoverCandidate = (
+    pMatches.length >= 2 && pMatches.length <= 10
+    && pMatches.every((p) => p.length <= 140)
+    && (Boolean(coverArtSrc) || hasEmptyCoverTable)
+  );
+  if (!isCoverCandidate) {
+    return { html: src, applied: false, reason: 'not_a_cover_page', paragraphs: pMatches.length };
+  }
+
+  const brandBg = /^#[0-9a-f]{6}$/i.test(String(o.bannerBg || '')) ? o.bannerBg : '#0b2545';
+  const accentColor = /^#[0-9a-f]{6}$/i.test(String(o.accentColor || '')) ? o.accentColor : '#f4c44e';
+  const altText = xmlEscape(String(o.coverArtworkAlt || 'Cover illustration preserved from original document page 1 (verify description during human review).'));
+  const titleLine = xmlEscape(pMatches[0]);
+  const subLines = pMatches.slice(1, -1).map((t) => xmlEscape(t));
+  const dateLine = pMatches.length >= 3 ? xmlEscape(pMatches[pMatches.length - 1]) : '';
+
+  const coverCss = `<style data-allo-exec-cover="1">
+.exec-cover{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;margin:0 0 24px;background:#fff;break-after:page;page-break-after:always}
+.exec-cover-art{margin:0;padding:18px 20px 10px;border:0;background:#fff;text-align:center}
+.exec-cover-art img{max-width:88%;max-height:4.5in;height:auto;display:block;margin:0 auto}
+.exec-cover-banner{background:${brandBg};color:#ffffff;border-top:6px solid ${accentColor};padding:28px 28px 30px;text-align:center}
+.exec-cover-banner h1{margin:0 0 10px;font-size:2rem;line-height:1.18;color:#ffffff;border:0;padding:0}
+.exec-cover-banner .cover-sub{margin:0 0 8px;font-size:1.2rem;font-weight:700;color:#f1f5f9}
+.exec-cover-banner .cover-date{margin:0;font-size:1rem;color:#fde68a;font-weight:600}
+@media print{.exec-cover{border:0;border-radius:0;margin:0;min-height:9.2in;display:flex;flex-direction:column;justify-content:space-between}.exec-cover-banner{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-top:auto}}
+</style>`;
+
+  const artBlock = coverArtSrc
+    ? `<figure class="exec-cover-art"><img src="${coverArtSrc}" alt="${altText}"></figure>`
+    : '';
+  const coverSection = `<section class="exec-cover" id="page-1" aria-labelledby="cover-h1">${artBlock}<div class="exec-cover-banner"><h1 id="cover-h1">${titleLine}</h1>${subLines.map((s) => `<p class="cover-sub">${s}</p>`).join('')}${dateLine ? `<p class="cover-date">${dateLine}</p>` : ''}</div></section>`;
+
+  let out = src;
+  if (!out.includes('data-allo-exec-cover="1"')) {
+    out = out.replace(/<\/head>/i, `${coverCss}\n</head>`);
+  }
+  out = out.replace(/<header\b[^>]*class=["'][^"']*doc-header[^"']*["'][^>]*>[\s\S]*?<\/header>\s*/i, '');
+  out = out.replace(page1Re, coverSection);
+  return {
+    html: out,
+    applied: true,
+    removedEmptyCoverTable: hasEmptyCoverTable,
+    preservedCoverArtwork: Boolean(coverArtSrc),
+  };
+}
+
 const CHROMIUM_PRIVACY_ARGS = Object.freeze([
   '--disable-background-networking',
   '--disable-background-timer-throttling',
@@ -4600,6 +4716,7 @@ module.exports = {
   applySlideDeck16x9Preset,
   prepareHtmlForChromiumPdf,
   enrichFootnotesAndEndnotesInHtml,
+  normalizeTableAriaAndEmptyHeadersInHtml,
   ensureTableHeaderScopesInHtml,
   enrichComplexTableHeadersInHtml,
   unwrapDecorativeFiguresForPdfUa,
@@ -4614,4 +4731,5 @@ module.exports = {
   structuralMarkersFromBuffer,
   inspectPdfTagTreeMatterhorn,
   inspectPdfStructureLimits,
+  preserveCoverPageArtworkInHtml,
 };

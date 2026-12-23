@@ -81,7 +81,7 @@ describe('cell simulator canvas ref stability', () => {
       expect(source).toContain(`"aria-label": __alloT('stem.cell.a11y_clear_all_cell_types_from_petri_dish', 'Clear all cell types from petri dish')`);
       expect(source).toContain(`role: "group", "aria-label": __alloT('stem.cell.a11y_cell_type_visibility_filters', 'Cell type visibility filters')`);
       expect(source).toContain('"aria-pressed": isActive');
-      expect(source).toContain('"aria-label": (isActive ? "Hide " : "Show ") + org.label + " in petri dish"');
+      expect(source).toContain('a11y_hide_in_dish_aria');
 
       expect(source).not.toContain('updExtAndBadge({ organismsObserved');
     });
@@ -139,8 +139,8 @@ describe('cell simulator canvas ref stability', () => {
       expect(source).not.toContain('updExtAndBadge({ organellesClicked');
 
       expect(source).toContain('"aria-label": activePlayDef && activePlayTutorial && activeTargetVisual ?');
-      expect(source).toContain('"Interactive cell biology simulation. Playing as " + activePlayDef.label');
-      expect(source).toContain(': "Interactive cell biology simulation. Click or tap organisms, or use the organism buttons below, to inspect behavior and anatomy. Press Escape to dismiss an anatomy explanation."');
+      expect(source).toContain("a11y_sim_play_lead");
+      expect(source).toContain("a11y_sim_idle_aria");
     });
   });
 

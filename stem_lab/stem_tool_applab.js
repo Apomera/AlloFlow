@@ -20569,7 +20569,7 @@ test('no a11y violations', async () => {
           }
         },
           h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', minWidth: 0 } },
-            h('button', {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function() { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); },
               'aria-label': __alloT('stem.applab.back_to_stem_lab', 'Back to STEAM Lab'),
@@ -20580,7 +20580,7 @@ test('no a11y violations', async () => {
                 border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(199,210,254,0.42)'),
                 fontSize: '12px', fontWeight: 700
               }
-            }, ArrowLeft ? h(ArrowLeft, { size: 15 }) : null, h('span', null, __alloT('stem.applab.back', 'Back'))),
+            }, ArrowLeft ? h(ArrowLeft, { size: 15 }) : null, h('span', null, __alloT('stem.applab.back', 'Back')))) : null),
 
             // Bespoke inline SVG AppLab emblem (wireframe window + code brackets + luminous spark)
             h('svg', { width: 44, height: 44, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0 } },
@@ -20948,10 +20948,10 @@ test('no a11y violations', async () => {
                       // Reorder buttons
                       h('div', { style: { display: 'flex', justifyContent: 'center', gap: '2px', marginBottom: '4px' } },
                         ci > 0 && h('button', { type: 'button', onClick: function() { moveAgent(cfg.id, -1); },
-                          'aria-label': 'Move ' + agent.name + ' earlier in the pipeline',
+                          'aria-label': __alloT('stem.applab.a11y_move_earlier_aria', 'Move {name} earlier in the pipeline').replace('{name}', function () { return agent.name; }),
                           style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '◀'),
                         ci < pipelineConfig.length - 1 && h('button', { type: 'button', onClick: function() { moveAgent(cfg.id, 1); },
-                          'aria-label': 'Move ' + agent.name + ' later in the pipeline',
+                          'aria-label': __alloT('stem.applab.a11y_move_later_aria', 'Move {name} later in the pipeline').replace('{name}', function () { return agent.name; }),
                           style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '▶')
                       ),
 
@@ -20963,7 +20963,7 @@ test('no a11y violations', async () => {
                       // Toggle
                       !agent.required && h('button', { type: 'button',
                         onClick: function() { toggleAgent(cfg.id); },
-                        'aria-label': (isOn ? 'Disable ' : 'Enable ') + agent.name,
+                        'aria-label': (isOn ? __alloT('stem.applab.a11y_disable_agent_aria', 'Disable {name}') : __alloT('stem.applab.a11y_enable_agent_aria', 'Enable {name}')).replace('{name}', function () { return agent.name; }),
                         'aria-pressed': isOn,
                         style: { marginTop: '4px', padding: '2px 8px', borderRadius: '6px', border: '1px solid ' + (isOn ? '#22c55e' : '#dc2626'),
                           background: isOn ? 'rgba(34,197,94,0.18)' : 'rgba(220,38,38,0.18)',
@@ -21039,7 +21039,7 @@ test('no a11y violations', async () => {
             h('div', { style: { display: 'flex', gap: '8px', marginTop: _aiOn ? '10px' : 0, flexWrap: 'wrap' } },
               _aiOn && h('button', { type: 'button', onClick: function() { generateApp(prompt); }, disabled: isGenerating || !prompt.trim(),
                 'aria-busy': isGenerating,
-                'aria-label': isGenerating ? ('Generating app: ' + genStep) : 'Generate app',
+                'aria-label': isGenerating ? __alloT('stem.applab.a11y_generating_aria', 'Generating app: {step}').replace('{step}', function () { return genStep; }) : __alloT('stem.applab.a11y_generate_app', 'Generate app'),
                 style: Object.assign({}, btn(PURPLE, '#fff', isGenerating || !prompt.trim()), { padding: '10px 24px', fontSize: '14px' })
               }, isGenerating ? '⏳ ' + genStep : '🚀 Generate App'),
               // A multi-agent run is minutes long; there was no way out of it.
@@ -21263,7 +21263,7 @@ test('no a11y violations', async () => {
               // parent page or its storage.
               sandbox: 'allow-scripts allow-modals allow-forms',
               title: __alloT('stem.applab.applab_preview', 'AppLab preview'),
-              'aria-label': 'Interactive app preview: ' + (prompt || 'generated app'),
+              'aria-label': __alloT('stem.applab.a11y_interactive_app_preview', 'Interactive app preview: {prompt}').replace('{prompt}', prompt || __alloT('stem.applab.a11y_generated_app', 'generated app')),
               style: { flex: 1, border: '2px solid #e5e7eb', borderRadius: '12px', background: '#fff', width: '100%', boxShadow: '0 10px 30px rgba(15,23,42,0.15)' }
             }),
             // Error overlay (shows runtime errors from generated app)

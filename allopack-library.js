@@ -188,8 +188,10 @@
         setStatus('Pack link copied.');
       } catch (_) {
         var copiedFallback = false;
+        var prevFocus = document.activeElement;
+        var ta = null;
         try {
-          var ta = document.createElement('textarea');
+          ta = document.createElement('textarea');
           ta.value = copyValue;
           ta.readOnly = true;
           ta.setAttribute('aria-hidden', 'true');
@@ -198,8 +200,18 @@
           ta.focus();
           ta.select();
           copiedFallback = !!(document.execCommand && document.execCommand('copy'));
-          ta.remove();
-        } catch (_e2) { copiedFallback = false; }
+        } catch (_e2) {
+          copiedFallback = false;
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try {
+            if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') {
+              prevFocus.focus({ preventScroll: true });
+            }
+          } catch (_f) {
+            try { prevFocus.focus(); } catch (_f2) {}
+          }
+        }
         if (copiedFallback) {
           if (fallback) fallback.hidden = true;
           setStatus('Pack link copied.');

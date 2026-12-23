@@ -14769,12 +14769,12 @@ window.StemLab = window.StemLab || {
         React.createElement('div', { ref: errorRef, className: 'aquarium-3d-error', role: 'status', tabIndex: -1, 'data-aquarium-3d-error': 'true' }, React.createElement('p', null, props.fallback ? '3D is unavailable on this device right now. Your illustrated aquarium and all care controls are available.' : 'The 3D view is unavailable. Use the accessible habitat plan and object controls.'),
           React.createElement('button', { type: 'button', 'data-aquarium-3d-retry': 'true', onClick: retryViewport }, 'Retry 3D view')))
         : React.createElement(React.Fragment, null,
-          React.createElement('canvas', { ref: canvasRef, className: 'aquarium-3d-canvas', 'data-aquarium-3d-canvas': 'true', role: 'img', tabIndex: 0, 'aria-label': props.label + ' Camera: arrow keys rotate, plus and minus zoom, Home resets.', 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - Home', onKeyDown: onCameraKey }),
+          React.createElement('canvas', { ref: canvasRef, className: 'aquarium-3d-canvas', 'data-aquarium-3d-canvas': 'true', role: 'img', tabIndex: 0, 'aria-label': __alloT('stem.aquarium.a11y_canvas_camera_aria', '{label} Camera: arrow keys rotate, plus and minus zoom, Home resets.').replace('{label}', function () { return props.label; }), 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - Home', onKeyDown: onCameraKey }),
           status === 'ready' && React.createElement('div', { className: 'aquarium-stage-caption' }, React.createElement('strong', null, focused && subject ? subject.label : 'Living aquarium'), React.createElement('span', null, focused ? 'Following selected subject' : 'Drag to orbit · select to inspect')),
           status === 'loading' && React.createElement('div', { ref: loadingRef, className: 'aquarium-3d-loading', role: 'status', tabIndex: -1, 'data-aquarium-3d-loading': 'true' }, React.createElement('span', null, 'Lighting your aquarium…'), React.createElement('small', { style: { marginTop: 8, color: '#83aeb6' } }, 'Preparing the water, habitat, and residents')),
           status === 'ready' && React.createElement(React.Fragment, null,
             React.createElement('div', { className: 'aquarium-closeup-controls' },
-              React.createElement('button', { type: 'button', disabled: !subjectVisible, 'data-aquarium-3d-focus-selected': 'true', 'aria-label': subject ? 'Focus selected: inspect ' + subject.label + ' close-up' : 'Focus selected: select a subject for close-up inspection', 'aria-pressed': !!focused, onClick: inspectCloseUp }, 'Focus selected'),
+              React.createElement('button', { type: 'button', disabled: !subjectVisible, 'data-aquarium-3d-focus-selected': 'true', 'aria-label': subject ? __alloT('stem.aquarium.a11y_focus_selected_aria', 'Focus selected: inspect {label} close-up').replace('{label}', function () { return subject.label; }) : __alloT('stem.aquarium.a11y_focus_selected_empty_aria', 'Focus selected: select a subject for close-up inspection'), 'aria-pressed': !!focused, onClick: inspectCloseUp }, 'Focus selected'),
               focused && React.createElement('button', { type: 'button', 'data-aquarium-3d-whole-tank': 'true', onClick: showWholeTank }, 'Whole tank'),
               React.createElement('div', { className: 'aquarium-camera-zoom', role: 'group', 'aria-label': __alloT('stem.aquarium.camera_zoom','Camera zoom') }, React.createElement('button', { type: 'button', onClick: function() { moveCamera('in'); }, 'aria-label': __alloT('stem.aquarium.zoom_in','Zoom in') }, '+'), React.createElement('button', { type: 'button', onClick: function() { moveCamera('out'); }, 'aria-label': __alloT('stem.aquarium.zoom_out','Zoom out') }, '−')),
               React.createElement('p', { role: 'status' }, notice || (focused && subject ? 'Close-up: ' + subject.label + '. Camera follows this subject; simulation settings stay unchanged.' : subject && !subjectVisible ? 'No live foliage to inspect at zero biomass.' : 'Select a resident, plant, or habitat object, then focus to examine its details.'))),
@@ -14890,6 +14890,12 @@ window.StemLab = window.StemLab || {
 
   function AquariumPlantSizeControl(props) {
     var React = props.React, h = React.createElement, plant = props.plant, pending = React.useState(null), draft = pending[0], setDraft = pending[1];
+    var __alloT = function (key, fallback) {
+      var fn = (props && typeof props.t === 'function') ? props.t : null;
+      var value = null;
+      if (fn) { try { value = fn(key, fallback); } catch (e) { value = null; } }
+      return (value == null) ? (fallback != null ? fallback : key) : value;
+    };
     var controlId = 'aquarium-plant-sizing-' + React.useId().replace(/:/g, '');
     var value = draft === null ? Math.round(plant.biomass * 100) / 100 : draft;
     var valid = typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= plant.maxBiomass;
@@ -14899,10 +14905,10 @@ window.StemLab = window.StemLab || {
     return h('div', { className: 'aquarium-plant-sizing' },
       h('div', { className: 'aquarium-sizing-row' }, h('strong', null, plant.name), h('span', null, plant.biomass.toFixed(2) + ' / ' + plant.maxBiomass.toFixed(2) + ' current biomass')),
       h('label', { htmlFor: controlId + '-range' }, 'Plant size · ' + plant.name + ' · ' + (valid ? Math.round(value / plant.maxBiomass * 100) + '% of modeled maximum' : 'enter a valid biomass')),
-      h('input', { type: 'range', id: controlId + '-range', 'data-aquarium-plant-size': plant.id, min: 0, max: plant.maxBiomass, step: .05, value: sliderValue, onChange: change, 'aria-describedby': controlId + '-help', 'aria-valuetext': sliderValue.toFixed(2) + ' biomass index' }),
+      h('input', { type: 'range', id: controlId + '-range', 'data-aquarium-plant-size': plant.id, min: 0, max: plant.maxBiomass, step: .05, value: sliderValue, onChange: change, 'aria-describedby': controlId + '-help', 'aria-valuetext': __alloT('stem.aquarium.a11y_biomass_index_vt', '{value} biomass index').replace('{value}', sliderValue.toFixed(2)) }),
       h('div', { className: 'aquarium-sizing-row' },
         h('label', { htmlFor: controlId + '-biomass' }, 'Biomass index · ' + plant.name, h('input', { type: 'number', id: controlId + '-biomass', 'data-aquarium-plant-biomass': plant.id, min: 0, max: plant.maxBiomass, step: .01, value: value, onChange: change, 'aria-invalid': !valid, 'aria-describedby': controlId + '-help' + (!valid ? ' ' + controlId + '-error' : '') })),
-        h('button', { type: 'button', 'aria-disabled': !canApply, 'data-aquarium-apply-plant-size': plant.id, 'aria-label': 'Apply plant size for ' + plant.name, 'aria-describedby': controlId + '-help' + (!valid ? ' ' + controlId + '-error' : ''), onClick: function() { if (canApply && props.onApply(plant.id, value) !== false) setDraft(null); } }, 'Apply plant size')),
+        h('button', { type: 'button', 'aria-disabled': !canApply, 'data-aquarium-apply-plant-size': plant.id, 'aria-label': __alloT('stem.aquarium.a11y_apply_plant_size_aria', 'Apply plant size for {name}').replace('{name}', function () { return plant.name; }), 'aria-describedby': controlId + '-help' + (!valid ? ' ' + controlId + '-error' : ''), onClick: function() { if (canApply && props.onApply(plant.id, value) !== false) setDraft(null); } }, 'Apply plant size')),
       h('p', { id: controlId + '-help', className: 'aquarium-sizing-note' }, 'Biomass index: 0 to ' + plant.maxBiomass + '. Change the value, then apply it. This relative model index is not a length or mass measurement.'),
       props.count > 1 && h('p', null, props.count + ' clumps of this plant share the same modeled size.'),
       !valid && h('p', { id: controlId + '-error', role: 'status' }, 'Enter a biomass index from 0 to ' + plant.maxBiomass + '.'));
@@ -23704,11 +23710,11 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                 React.createElement("div", { className: "flex flex-wrap items-start gap-3" },
 
-                  React.createElement("button", {
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",
                     onClick: function () { stopAquariumRuntime(true); updMulti({ simRunning: false }); setStemLabTool(null); },
                     className: "aq-studio-back", 'aria-label': __alloT('stem.aquarium.back_to_tools', 'Back to tools')
-                  }, React.createElement(ArrowLeft, { size: 18 })),
+                  }, React.createElement(ArrowLeft, { size: 18 }))) : null),
 
                   React.createElement("div", { className: "aq-studio-emblem", "aria-hidden": "true" },
                     React.createElement("svg", { viewBox: "0 0 46 46", width: 36, height: 36, fill: "none" },
@@ -24071,7 +24077,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
             mode === 'tank' && tutorialDismissed && !aquariumWorkspaceOpen && React.createElement("button", {
               type: "button",
               ref: tutorialResumeRef, 'data-aquarium-tutorial-action': 'resume', onClick: resumeTutorial,
-              'aria-label': (tutorialCompletedCount === TUTORIAL_STEPS.length ? "Review completed learning path" : "Resume guided learning path") + ", " + tutorialCompletedCount + " of " + TUTORIAL_STEPS.length + " evidence checks recorded",
+              'aria-label': (tutorialCompletedCount === TUTORIAL_STEPS.length ? __alloT('stem.aquarium.a11y_path_review_aria', 'Review completed learning path, {done} of {total} evidence checks recorded') : __alloT('stem.aquarium.a11y_path_resume_aria', 'Resume guided learning path, {done} of {total} evidence checks recorded')).replace('{done}', tutorialCompletedCount).replace('{total}', TUTORIAL_STEPS.length),
               className: "mb-2 flex w-full items-center justify-between rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 text-left text-[0.6875rem] font-bold text-cyan-900 hover:bg-cyan-100"
             },
               React.createElement("span", null, "\uD83C\uDF93 " + (tutorialCompletedCount === TUTORIAL_STEPS.length ? "Review completed learning path" : "Resume guided learning path")),
@@ -25087,7 +25093,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                     React.createElement('p', null, 'Settings are locked for this trial. Replay uses the same baseline and repeatable random events. Different biological outcomes can still lead to different later events.'),
                     React.createElement('label', { htmlFor: tutorialId + '-trial-metric' }, 'Reading to graph'),
                     React.createElement('select', { id: tutorialId + '-trial-metric', 'data-aquarium-trial-field': 'metric', value: chartMetric[0], onChange: function (event) { upd('inquiryChartMetric', event.target.value); } }, AquariumInquiryCore.metrics.map(function (m) { return React.createElement('option', { key: m[0], value: m[0] }, m[1] + (m[2] ? ' (' + m[2] + ')' : '')); })),
-                    (function () { var points = exp.series, values = points.flatMap(function (point) { return [point.a[chartMetric[0]], point.b[chartMetric[0]]]; }); var low = Math.min.apply(Math, values) - .1, high = Math.max.apply(Math, values) + .1; var line = function (side) { return points.map(function (point) { return (36 + point.hour / Math.max(1,exp.elapsed) * 300).toFixed(2) + ',' + (125 - (point[side][chartMetric[0]]-low) / (high-low) * 100).toFixed(2); }).join(' '); }; return React.createElement('figure', null, React.createElement('svg', { className: 'aquarium-inquiry-chart', viewBox: '0 0 360 155', role: 'img', 'aria-describedby': tutorialId + '-trial-history-help', 'aria-label': chartMetric[1] + ' over ' + exp.elapsed + ' trial hours. A ' + exp.a.waterChem[chartMetric[0]].toFixed(3) + ', B ' + exp.b.waterChem[chartMetric[0]].toFixed(3) + ' ' + chartMetric[2] + '. Hourly readings are available in the data table.' }, React.createElement('text', { x: 6, y: 18, fontSize: 10, fill: '#214c52' }, high.toFixed(2)), React.createElement('text', { x: 6, y: 127, fontSize: 10, fill: '#214c52' }, low.toFixed(2)), React.createElement('polyline', { points: line('a'), fill: 'none', stroke: '#246375', strokeWidth: 3 }), React.createElement('polyline', { points: line('b'), fill: 'none', stroke: '#946123', strokeWidth: 3, strokeDasharray: '6 4' }), React.createElement('text', { x: 36, y: 145, fontSize: 10, fill: '#214c52' }, '0 h'), React.createElement('text', { x: 300, y: 145, fontSize: 10, fill: '#214c52' }, exp.elapsed + ' h')), React.createElement('figcaption', null, chartMetric[1] + ' (' + (chartMetric[2] || 'unitless') + ') · A solid teal · B dashed brown. The vertical scale fits this trial.')); })(),
+                    (function () { var points = exp.series, values = points.flatMap(function (point) { return [point.a[chartMetric[0]], point.b[chartMetric[0]]]; }); var low = Math.min.apply(Math, values) - .1, high = Math.max.apply(Math, values) + .1; var line = function (side) { return points.map(function (point) { return (36 + point.hour / Math.max(1,exp.elapsed) * 300).toFixed(2) + ',' + (125 - (point[side][chartMetric[0]]-low) / (high-low) * 100).toFixed(2); }).join(' '); }; return React.createElement('figure', null, React.createElement('svg', { className: 'aquarium-inquiry-chart', viewBox: '0 0 360 155', role: 'img', 'aria-describedby': tutorialId + '-trial-history-help', 'aria-label': __alloT('stem.aquarium.a11y_trial_history_chart_aria', '{metric} over {hours} trial hours. A {aVal}, B {bVal} {unit}. Hourly readings are available in the data table.').replace('{metric}', function () { return chartMetric[1]; }).replace('{hours}', exp.elapsed).replace('{aVal}', exp.a.waterChem[chartMetric[0]].toFixed(3)).replace('{bVal}', exp.b.waterChem[chartMetric[0]].toFixed(3)).replace('{unit}', function () { return chartMetric[2]; }) }, React.createElement('text', { x: 6, y: 18, fontSize: 10, fill: '#214c52' }, high.toFixed(2)), React.createElement('text', { x: 6, y: 127, fontSize: 10, fill: '#214c52' }, low.toFixed(2)), React.createElement('polyline', { points: line('a'), fill: 'none', stroke: '#246375', strokeWidth: 3 }), React.createElement('polyline', { points: line('b'), fill: 'none', stroke: '#946123', strokeWidth: 3, strokeDasharray: '6 4' }), React.createElement('text', { x: 36, y: 145, fontSize: 10, fill: '#214c52' }, '0 h'), React.createElement('text', { x: 300, y: 145, fontSize: 10, fill: '#214c52' }, exp.elapsed + ' h')), React.createElement('figcaption', null, chartMetric[1] + ' (' + (chartMetric[2] || 'unitless') + ') · A solid teal · B dashed brown. The vertical scale fits this trial.')); })(),
                     React.createElement('p', { id: tutorialId + '-trial-history-help', 'data-aquarium-trial-history-help': 'true' }, 'The hourly table contains the same ' + chartMetric[1] + ' readings as the graph, rounded to three decimal places. Trial hour 0 is the saved start at aquarium hour ' + (exp.baseline.simTick || 0) + '. On smaller screens, scroll the table sideways to compare every column.'),
                     React.createElement('details', { 'data-aquarium-trial-history': 'true' },
                       React.createElement('summary', { 'data-aquarium-trial-history-toggle': 'true' }, 'View hourly readings: ' + chartMetric[1]),
@@ -25303,7 +25309,7 @@ React.createElement(AquariumLiveDisplay, {
 
                   role: "region",
                   id: "aquarium-illustrated-tank", "data-aquarium-illustrated-tank": "true",
-                  'aria-label': tank.name + " interactive tank. " + aquariumSceneOptions.fish.length + " stocked organisms and " + tankPlants.length + " plants. Ammonia " + waterChem.ammonia.toFixed(2) + " ppm, nitrite " + waterChem.nitrite.toFixed(2) + " ppm, nitrate " + waterChem.nitrate.toFixed(1) + " ppm. Activate an organism or plant for details.",
+                  'aria-label': __alloT('stem.aquarium.a11y_interactive_tank_aria', '{name} interactive tank. {fish} stocked organisms and {plants} plants. Ammonia {nh3} ppm, nitrite {no2} ppm, nitrate {no3} ppm. Activate an organism or plant for details.').replace('{name}', function () { return tank.name; }).replace('{fish}', aquariumSceneOptions.fish.length).replace('{plants}', tankPlants.length).replace('{nh3}', waterChem.ammonia.toFixed(2)).replace('{no2}', waterChem.nitrite.toFixed(2)).replace('{no3}', waterChem.nitrate.toFixed(1)),
 
                   style: { height: '320px', transition: 'filter 0.8s ease', filter: (d.tankLight === 'blue') ? 'saturate(0.5) hue-rotate(20deg) brightness(0.55)' : (d.tankLight === 'night') ? 'saturate(0.2) brightness(0.2)' : 'none', background: selectedTank === 'reef' || selectedTank === 'invert' ? 'linear-gradient(180deg, #67e8f9 0%, #22d3ee 15%, #0891b2 40%, #155e75 70%, #164e63 100%)' : selectedTank === 'coldwater' ? 'linear-gradient(180deg, #bae6fd 0%, #7dd3fc 15%, #3b82f6 40%, #1e40af 70%, #1e3a5f 100%)' : selectedTank === 'brackish' ? 'linear-gradient(180deg, #a7f3d0 0%, #6ee7b7 15%, #059669 40%, #065f46 70%, #064e3b 100%)' : 'linear-gradient(180deg, #a5f3fc 0%, #67e8f9 15%, #22d3ee 40%, #0891b2 70%, #155e75 100%)' }
 
@@ -25416,7 +25422,7 @@ React.createElement(AquariumLiveDisplay, {
                       type: "button",
                       onClick: function() { updMulti({ habitatStudioOpen: true, selectedHabitatItemId: item.id }); },
                       'aria-label': __alloAriaFill(__alloT('stem.aquarium.a11y_open_habitat_studio_with_selected', 'Open habitat studio with {label} selected'), { label: habitatType.label }),
-                      title: habitatType.label + " \u2014 shelter " + habitatType.shelter + ", territory " + habitatType.territory,
+                      title: __alloT('stem.aquarium.a11y_habitat_shelter_territory', '{label} — shelter {shelter}, territory {territory}').replace('{label}', habitatType.label).replace('{shelter}', habitatType.shelter).replace('{territory}', habitatType.territory),
                       className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-200",
                       style: {
                         position: 'absolute', left: ((item.x + 5.5) / 11 * 100) + '%', bottom: (23 + (1 - depthRatio) * 38) + 'px',
@@ -25440,7 +25446,7 @@ React.createElement(AquariumLiveDisplay, {
                       onClick: function () { selectPlant(plantId); },
                       'aria-label': __alloAriaFill(__alloT('stem.aquarium.a11y_select_planted_health_percent_biomass', 'Select planted {name}. Health {specimenHealth} percent, biomass {specimenBiomass}.'), { name: plantedSpecies.name, specimenHealth: Math.round(specimenHealth), specimenBiomass: specimenBiomass.toFixed(1) }),
                       'aria-pressed': selectedPlantId === plantId,
-                      title: plantedSpecies.name + " \u2014 select for care profile",
+                      title: __alloT('stem.aquarium.a11y_select_care_profile', '{name} — select for care profile').replace('{name}', plantedSpecies.name),
                       className: "focus:outline-none focus:ring-2 focus:ring-emerald-300",
                       style: {
                         position: 'absolute', bottom: '23px', left: specimenLeft + '%', zIndex: 4,
@@ -25597,7 +25603,7 @@ React.createElement(AquariumLiveDisplay, {
 
                       },
 
-                      title: displayName + (isSick ? ' \u26A0\uFE0F SICK: ' + fishSickness[fishKey].disease : '') + (sp ? ': ' + sp.fact : ''),
+                      title: displayName + (isSick ? ' ' + __alloT('stem.aquarium.a11y_sick_badge', '⚠️ SICK: {disease}').replace('{disease}', fishSickness[fishKey].disease) : '') + (sp ? ': ' + sp.fact : ''),
 
                       onClick: function () {
 
@@ -25822,7 +25828,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-observe', 'data-a
                         'data-aquarium-chem-toggle': p.key,
                         ref: function (el) { chemToggleRefs.current[p.key] = el; },
                         'aria-expanded': isActive, 'aria-controls': chemExplanationId + '-panel',
-                        'aria-label': p.label + ' ' + p.val + ', status ' + st + '. ' + (comparisonText ? comparisonText + '. ' : '') + 'Show chemistry details.',
+                        'aria-label': __alloT('stem.aquarium.a11y_chem_status_details', '{label} {val}, status {status}. {cmp}Show chemistry details.').replace('{label}', p.label).replace('{val}', p.val).replace('{status}', st).replace('{cmp}', comparisonText ? comparisonText + '. ' : ''),
 
                         onClick: function () { upd('chemTooltip', isActive ? null : p.key); },
 
@@ -25951,7 +25957,7 @@ React.createElement('section', { id: workspaceA11yId + '-panel-observe', 'data-a
                   return React.createElement("div", {
                     className: "bg-white rounded-xl p-3 border border-slate-400",
                     role: "group",
-                    "aria-label": "Bioload " + bioStatus + " \u2014 " + currentLoad + " of " + maxLoad + " (" + loadPct + " percent)"
+                    "aria-label": __alloT('stem.aquarium.a11y_bioload_aria', 'Bioload {status} \u2014 {current} of {max} ({pct} percent)').replace('{status}', function () { return bioStatus; }).replace('{current}', currentLoad).replace('{max}', maxLoad).replace('{pct}', loadPct)
                   },
 
                     React.createElement("div", { className: "flex items-center justify-between mb-1" },
@@ -26246,7 +26252,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-stock-selection', 
                       return React.createElement("button", {
                         type: "button",
                         disabled: stockUnavailable,
-                        "aria-label": "Add " + sp.name + ". " + organismType + ". Role: " + ecosystemRole + ". Bioload " + sp.load + ". " + capacityLabel + ". " + compatibilityLabel + (chemistryWarnings.length ? ". Check " + chemistryWarnings.join(' and ') : "") + (mechanicLabel ? ". Mechanic: " + mechanicLabel : "") + ".",
+                        "aria-label": __alloT('stem.aquarium.a11y_add_species_aria', 'Add {name}. {type}. Role: {role}. Bioload {load}. {capacity}. {compat}{checks}{mechanic}.').replace('{name}', function () { return sp.name; }).replace('{type}', function () { return organismType; }).replace('{role}', function () { return ecosystemRole; }).replace('{load}', sp.load).replace('{capacity}', function () { return capacityLabel; }).replace('{compat}', function () { return compatibilityLabel; }).replace('{checks}', chemistryWarnings.length ? __alloT('stem.aquarium.a11y_add_species_check', '. Check {list}').replace('{list}', function () { return chemistryWarnings.join(' and '); }) : '').replace('{mechanic}', mechanicLabel ? __alloT('stem.aquarium.a11y_add_species_mechanic', '. Mechanic: {label}').replace('{label}', function () { return mechanicLabel; }) : ''),
 
                         key: sp.id,
 
@@ -26291,7 +26297,7 @@ React.createElement("div", { id: workspaceA11yId + '-aquarium-stock-selection', 
 
                         key: fishInstanceIds[idx],
                         type: "button", ref: function (node) { stockRemoveRefs.current[fishKey] = node; }, 'data-aquarium-stock-remove': fishKey,
-                        'aria-label': "Remove " + (sp ? sp.name : fId) + ": " + displayName + " from tank",
+                        'aria-label': __alloT('stem.aquarium.a11y_remove_organism_aria', 'Remove {species}: {name} from tank').replace('{species}', function () { return sp ? sp.name : fId; }).replace('{name}', function () { return displayName; }),
 
                         onClick: function (event) { removeFish(idx, event.currentTarget); },
 
@@ -26341,7 +26347,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-life-support',
                         return React.createElement("div", {
                           key: type,
                           role: "group",
-                          'aria-label': catalog.name + ": " + current.name + ". " + (fault ? "System offline. " : "") + "Condition " + Math.round(condition) + " percent. " + impact,
+                          'aria-label': __alloT('stem.aquarium.a11y_sys_status_aria', '{catalog}: {current}. {offline}Condition {cond} percent. {impact}').replace('{catalog}', function () { return catalog.name; }).replace('{current}', function () { return current.name; }).replace('{offline}', fault ? __alloT('stem.aquarium.a11y_sys_offline_part', 'System offline. ') : '').replace('{cond}', Math.round(condition)).replace('{impact}', function () { return impact; }),
                           className: "rounded-lg border bg-white p-2 " + (fault ? "border-red-500 ring-1 ring-red-200" : condition <= 25 ? "border-red-300" : condition <= 60 ? "border-amber-300" : "border-indigo-100")
                         },
                           React.createElement("div", { className: "flex items-start justify-between gap-2" },
@@ -26369,7 +26375,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-life-support',
                             type: "button", 'data-aquarium-equipment-upgrade': type,
                             'aria-disabled': !next,
                             onClick: function () { if (!next || maintenancePending.current[type]) return; if (coins >= next.cost) maintenancePending.current[type] = true; buyEquipment(type); },
-                            'aria-label': next ? "Upgrade: " + next.name + " (" + next.cost + "). " + catalog.name + "; costs " + next.cost + " coins" : "Maximum: " + catalog.name + " is fully upgraded",
+                            'aria-label': next ? __alloT('stem.aquarium.a11y_upgrade_aria', 'Upgrade: {next} ({cost}). {catalog}; costs {cost} coins').replace('{next}', function () { return next.name; }).replace('{cost}', next.cost).replace('{cost}', next.cost).replace('{catalog}', function () { return catalog.name; }) : __alloT('stem.aquarium.a11y_upgrade_max_aria', 'Maximum: {catalog} is fully upgraded').replace('{catalog}', function () { return catalog.name; }),
                             className: "min-h-[44px] w-full rounded-md border px-2 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-slate-900 " + (next ? (coins >= next.cost ? "border-indigo-500 bg-indigo-50 text-indigo-700 hover:bg-indigo-100" : "border-slate-400 bg-slate-50 text-slate-700") : "cursor-not-allowed border-emerald-500 bg-emerald-50 text-emerald-800")
                           }, next ? "Upgrade: " + next.name + " (" + next.cost + ")" : "\u2713 Maximum"),
                           React.createElement("button", {
@@ -26381,7 +26387,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-life-support',
                               if (fault) { if (coins >= repairCost) maintenancePending.current[type] = true; repairEquipment(type); }
                               else { maintenancePending.current[type] = true; serviceEquipment(type); }
                             },
-                            'aria-label': fault ? "Repair (" + repairCost + "). " + catalog.name + "; costs " + repairCost + " coins" : (type === 'filter' ? "Clean filter" : "Service system") + (condition >= 95 ? ": not needed. " : ". ") + catalog.name + (condition >= 95 ? " output is at " + Math.round(condition) + " percent; service is not needed." : "; restore full output."),
+                            'aria-label': fault ? __alloT('stem.aquarium.a11y_sys_repair_aria', 'Repair ({cost}). {catalog}; costs {cost} coins').replace('{cost}', repairCost).replace('{cost}', repairCost).replace('{catalog}', function () { return catalog.name; }) : (condition >= 95 ? __alloT('stem.aquarium.a11y_sys_not_needed', '{action}: not needed. {catalog} output is at {cond} percent; service is not needed.').replace('{cond}', Math.round(condition)) : __alloT('stem.aquarium.a11y_sys_needed', '{action}. {catalog}; restore full output.')).replace('{action}', type === 'filter' ? __alloT('stem.aquarium.a11y_sys_clean_filter', 'Clean filter') : __alloT('stem.aquarium.a11y_sys_service', 'Service system')).replace('{catalog}', function () { return catalog.name; }),
                             className: "mt-1 min-h-[44px] w-full rounded-md border px-2 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-slate-900 " + (fault ? coins < repairCost ? "cursor-not-allowed border-slate-400 bg-slate-100 text-slate-700" : "border-red-700 bg-red-700 text-white hover:bg-red-800" : condition >= 95 ? "cursor-not-allowed border-emerald-500 bg-emerald-50 text-emerald-800" : condition <= 25 ? "border-red-500 bg-red-50 text-red-700 hover:bg-red-100" : "border-amber-500 bg-amber-50 text-amber-800 hover:bg-amber-100")
                           }, fault ? "\uD83D\uDEE0\uFE0F Repair (" + repairCost + ")" : (type === 'filter' ? "\uD83E\uDDFD Clean filter" : "\uD83D\uDD27 Service system") + (condition >= 95 ? ": not needed" : ""))
                         );
@@ -26423,7 +26429,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-life-support',
                       'aria-valuemin': 0,
                       'aria-valuemax': 168,
                       'aria-valuenow': Math.min(168, hoursSinceWaterChange),
-                      'aria-valuetext': maintenanceOverdue ? 'Weekly service overdue by ' + (hoursSinceWaterChange - 168) + ' aquarium hours' : (168 - hoursSinceWaterChange) + ' aquarium hours until weekly service',
+                      'aria-valuetext': (maintenanceOverdue ? __alloT('stem.aquarium.a11y_service_overdue_vt', 'Weekly service overdue by {hours} aquarium hours').replace('{hours}', hoursSinceWaterChange - 168) : __alloT('stem.aquarium.a11y_service_until_vt', '{hours} aquarium hours until weekly service').replace('{hours}', 168 - hoursSinceWaterChange)),
                       className: "mt-2 h-2 overflow-hidden rounded-full bg-white"
                     }, React.createElement("div", { className: "h-full rounded-full " + (maintenanceOverdue ? "bg-amber-500" : "bg-emerald-500"), style: { width: Math.min(100, hoursSinceWaterChange / 168 * 100) + "%" } })),
                     React.createElement("p", { className: "mt-1 text-[0.625rem] font-semibold text-slate-700", 'aria-live': "polite" }, "Recommendation: " + recommendedWaterChangePercent + "% ? " + maintenanceRecommendation),
@@ -26454,7 +26460,7 @@ tankFish.length > 0 && React.createElement("div", { className: "bg-white rounded
                     (mainTankSickFishIds.length > 0 || hospitalFishCount > 0) && React.createElement("button", {
                       type: "button", 'data-aquarium-isolate-all': 'true', 'aria-disabled': mainTankSickFishIds.length === 0,
                       onClick: quarantineAllSickFish,
-                      'aria-label': mainTankSickFishIds.length > 0 ? "Isolate all sick (" + mainTankSickFishIds.length + "): move sick fish to the hospital tank" : (quarantinedSickCount > 0 ? "Sick fish isolated" : "No sick fish to isolate") + ": no sick fish remain in the display tank",
+                      'aria-label': mainTankSickFishIds.length > 0 ? __alloT('stem.aquarium.a11y_isolate_all_sick_aria', 'Isolate all sick ({count}): move sick fish to the hospital tank').replace('{count}', mainTankSickFishIds.length) : (quarantinedSickCount > 0 ? __alloT('stem.aquarium.a11y_sick_isolated_aria', 'Sick fish isolated: no sick fish remain in the display tank') : __alloT('stem.aquarium.a11y_no_sick_aria', 'No sick fish to isolate: no sick fish remain in the display tank')),
                       className: "min-h-[44px] min-w-[44px] rounded-lg border border-violet-500 bg-violet-50 px-3 py-2 text-[0.625rem] font-bold text-violet-800 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 aria-disabled:cursor-not-allowed"
                     }, mainTankSickFishIds.length > 0 ? "\uD83C\uDFE5 Isolate all sick (" + mainTankSickFishIds.length + ")" : quarantinedSickCount > 0 ? "Sick fish isolated" : "No sick fish to isolate")
                   ),
@@ -26549,12 +26555,12 @@ tankFish.length > 0 && React.createElement("div", { className: "bg-white rounded
                               value: fishNames[fishKey] || '',
                               placeholder: __alloT('stem.aquarium.name_this_fish','Name this fish'),
                               maxLength: 24,
-                              'aria-label': "Name for " + (sp ? sp.name : "organism") + " " + (idx + 1),
+                              'aria-label': __alloT('stem.aquarium.a11y_name_for_aria', 'Name for {species} {num}').replace('{species}', function () { return sp ? sp.name : __alloT('stem.aquarium.a11y_default_organism', 'organism'); }).replace('{num}', idx + 1),
                               onChange: function (event) { var updatedNames = Object.assign({}, fishNames); var nextName = event.target.value.slice(0, 24); if (nextName) updatedNames[fishKey] = nextName; else delete updatedNames[fishKey]; upd('fishNames', updatedNames); },
                               onBlur: function (event) { var completedName = event.target.value.trim(); if (completedName && (!lastCare || lastCare.msg !== 'Named ' + completedName)) appendFishCare(fishKey, 'Named ' + completedName); },
                               className: "mb-1 w-full rounded border border-slate-500 bg-white px-1 py-0.5 text-[0.625rem] text-slate-700"
                             }),
-                            React.createElement("div", { className: "mb-1 flex flex-wrap items-center gap-1 text-[0.625rem] text-slate-600", role: "group", 'aria-label': displayName + " vitality " + careScore + " out of 100. Limiting factor: " + limitingVitalityFactor.label + " " + limitingVitalityFactor.score + ". Time in tank " + ageLabel + (isQuarantined ? ", in hospital tank for " + quarantineHours + " hours" : "") + (lastCare ? ". Latest care: " + lastCare.msg : "") },
+                            React.createElement("div", { className: "mb-1 flex flex-wrap items-center gap-1 text-[0.625rem] text-slate-600", role: "group", 'aria-label': __alloT('stem.aquarium.a11y_vitality_aria', '{name} vitality {score} out of 100. Limiting factor: {factor} {factorScore}. Time in tank {age}{quarantine}{care}').replace('{name}', function () { return displayName; }).replace('{score}', careScore).replace('{factor}', function () { return limitingVitalityFactor.label; }).replace('{factorScore}', limitingVitalityFactor.score).replace('{age}', function () { return ageLabel; }).replace('{quarantine}', isQuarantined ? __alloT('stem.aquarium.a11y_vitality_quarantine_part', ', in hospital tank for {hours} hours').replace('{hours}', quarantineHours) : '').replace('{care}', lastCare ? __alloT('stem.aquarium.a11y_vitality_care_part', '. Latest care: {msg}').replace('{msg}', function () { return lastCare.msg; }) : '') },
                               React.createElement("span", { className: "font-bold whitespace-nowrap " + careScoreColor, title: __alloT('stem.aquarium.vitality_combines_oxygen_nitrogen_toxins_tem','Vitality combines oxygen, nitrogen toxins, temperature, pH, space, shelter, nutrition, stress, and illness') }, "Vitality " + careScore + "/100"),
                               React.createElement("span", { className: "whitespace-nowrap font-bold", title: persistentVitality && persistentVitality.lowTicks ? persistentVitality.lowTicks + " consecutive critical hours" : "Smoothed multi-hour vitality trend" }, "\u2022 " + vitalityTrendLabel),
                               React.createElement("span", { className: "whitespace-nowrap" }, "\u2022 Time in tank " + ageLabel),
@@ -26594,13 +26600,13 @@ tankFish.length > 0 && React.createElement("div", { className: "bg-white rounded
                               React.createElement("button", {
                                 type: "button",
                                 'data-aquarium-care-feed': fishKey, 'aria-disabled': hunger <= 10,
-                                'aria-label': hunger <= 10 ? displayName + " is full" : "Feed " + displayName + " individually",
+                                'aria-label': (hunger <= 10 ? __alloT('stem.aquarium.a11y_fish_full_aria', '{name} is full') : __alloT('stem.aquarium.a11y_feed_individual_aria', 'Feed {name} individually')).replace('{name}', function () { return displayName; }),
                                 onClick: function () { if (hunger <= 10 || carePending.current['feed-' + fishKey]) return; carePending.current['feed-' + fishKey] = true; feedIndividual(fishKey, fId); },
                                 className: "rounded-md border px-1.5 py-0.5 text-[0.625rem] font-bold " + (hunger <= 10 ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-600" : "border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100")
                               }, hunger <= 10 ? "Full" : "Feed"),
                               (fishSickness[fishKey] || careTreated.current[fishKey]) && React.createElement("button", {
                                 type: "button", 'data-aquarium-care-treat': fishKey, 'aria-disabled': !fishSickness[fishKey],
-                                'aria-label': fishSickness[fishKey] ? "Treat " + displayName + " for " + fishSickness[fishKey].disease : __alloT('stem.aquarium.treated', 'Treated') + ': ' + displayName,
+                                'aria-label': fishSickness[fishKey] ? __alloT('stem.aquarium.a11y_treat_fish_for', 'Treat {name} for {disease}').replace('{name}', displayName).replace('{disease}', fishSickness[fishKey].disease) : __alloT('stem.aquarium.treated', 'Treated') + ': ' + displayName,
                                 onClick: function () { if (!fishSickness[fishKey] || carePending.current['treat-' + fishKey]) return; carePending.current['treat-' + fishKey] = true; careTreated.current[fishKey] = true; medicateFish(fishKey); },
                                 className: "rounded-md border border-rose-500 bg-rose-50 px-1.5 py-0.5 text-[0.625rem] font-bold text-rose-700 hover:bg-rose-100"
                               }, fishSickness[fishKey] ? "Treat" : __alloT('stem.aquarium.treated', 'Treated')),
@@ -26609,7 +26615,7 @@ tankFish.length > 0 && React.createElement("div", { className: "bg-white rounded
                                 'aria-pressed': isQuarantined,
                                 'aria-disabled': !!quarantineReturnReason,
                                 title: quarantineReturnReason || undefined,
-                                'aria-label': quarantineReturnReason ? 'Resize to release ' + displayName + ': ' + quarantineReturnReason : isQuarantined ? (fishSickness[fishKey] ? 'Hospital: ' + displayName + " is recovering in the hospital tank" : "Release " + displayName + " from the hospital tank") : "Isolate " + displayName + " in the hospital tank",
+                                'aria-label': quarantineReturnReason ? __alloT('stem.aquarium.a11y_quarantine_resize_aria', 'Resize to release {name}: {reason}').replace('{name}', function () { return displayName; }).replace('{reason}', function () { return quarantineReturnReason; }) : isQuarantined ? (fishSickness[fishKey] ? __alloT('stem.aquarium.a11y_quarantine_recover_aria', 'Hospital: {name} is recovering in the hospital tank') : __alloT('stem.aquarium.a11y_quarantine_release_aria', 'Release {name} from the hospital tank')).replace('{name}', function () { return displayName; }) : __alloT('stem.aquarium.a11y_quarantine_isolate_aria', 'Isolate {name} in the hospital tank').replace('{name}', function () { return displayName; }),
                                 onClick: function () { if (!quarantineReturnReason) toggleFishQuarantine(fishKey); },
                                 className: "rounded-md border px-1.5 py-0.5 text-[0.625rem] font-bold " + (quarantineReturnReason ? "cursor-not-allowed opacity-60 " : "") + (isQuarantined ? "border-violet-500 bg-violet-100 text-violet-700 hover:bg-violet-200" : "border-violet-400 bg-white text-violet-700 hover:bg-violet-50")
                               }, quarantineReturnReason ? "Resize to release" : isQuarantined ? (fishSickness[fishKey] ? "Hospital" : "Release") : "Isolate"),
@@ -26624,7 +26630,7 @@ tankFish.length > 0 && React.createElement("div", { className: "bg-white rounded
                             historyExpanded && React.createElement("div", {
                               id: historyId,
                               role: "list",
-                              'aria-label': displayName + " care history",
+                              'aria-label': __alloT('stem.aquarium.a11y_care_history', '{name} care history').replace('{name}', displayName),
                               className: "mt-1 max-h-28 overflow-y-auto rounded-lg border border-sky-200 bg-white p-1"
                             },
                               careEntries.length === 0
@@ -26748,7 +26754,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
 
                           role: 'group',
 
-                          'aria-label': (pSpec.name || 'Plant') + ' — ' + hpStatus + ' (' + hp.toFixed(0) + ' percent health)'
+                          'aria-label': __alloT('stem.aquarium.a11y_plant_health_aria', '{name} \u2014 {status} ({hp} percent health)').replace('{name}', function () { return pSpec.name || __alloT('stem.aquarium.a11y_default_plant', 'Plant'); }).replace('{status}', function () { return hpStatus; }).replace('{hp}', hp.toFixed(0))
 
                         },
 
@@ -26756,7 +26762,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                             type: "button",
                             onClick: function () { selectPlant(pid); },
                             'aria-pressed': selectedPlantId === pid,
-                            'aria-label': "Learn about " + pSpec.name + ", " + hpStatus + ", " + hp.toFixed(0) + " percent health",
+                            'aria-label': __alloT('stem.aquarium.a11y_learn_about_plant_hp', 'Learn about {name}, {status}, {hp} percent health').replace('{name}', pSpec.name).replace('{status}', hpStatus).replace('{hp}', hp.toFixed(0)),
                             className: "flex min-w-0 flex-1 items-center gap-2 rounded-md text-left focus:outline-none focus:ring-2 focus:ring-emerald-500"
                           },
                             React.createElement("span", { className: "text-lg", 'aria-hidden': "true" }, pSpec.icon || '\uD83C\uDF3F'),
@@ -26804,7 +26810,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                         return React.createElement("div", {
                           key: ps.id,
                           role: "group",
-                          'aria-label': ps.name + " catalog entry",
+                          'aria-label': __alloT('stem.aquarium.a11y_catalog_entry', '{name} catalog entry').replace('{name}', ps.name),
                           className: "flex items-stretch gap-1 rounded-lg border p-1 transition-all motion-reduce:transition-none " + (selectedPlantId === ps.id ? "border-emerald-600 bg-emerald-100 ring-1 ring-emerald-300" : "border-emerald-100 bg-white/70 hover:border-emerald-300")
                         },
                           React.createElement("button", {
@@ -26823,7 +26829,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                             type: "button",
                             disabled: alreadyAdded,
                             onClick: function () { addPlant(ps.id); },
-                            'aria-label': alreadyAdded ? ps.name + " is already planted" : "Plant " + ps.name,
+                            'aria-label': (alreadyAdded ? __alloT('stem.aquarium.a11y_already_planted_aria', '{name} is already planted') : __alloT('stem.aquarium.a11y_plant_item_aria', 'Plant {name}')).replace('{name}', function () { return ps.name; }),
                             className: "shrink-0 rounded-md border px-1.5 text-[0.5625rem] font-black " + (alreadyAdded ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-600" : "border-emerald-800 bg-emerald-700 text-white hover:bg-emerald-800")
                           }, alreadyAdded ? "\u2713" : "+ Plant")
                         );
@@ -26877,7 +26883,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                         React.createElement("div", {
                           className: "relative mt-2 overflow-hidden rounded-lg border-2 border-cyan-300",
                           role: "img",
-                          'aria-label': selectedPlant.name + " placement diagram. Recommended zone: " + selectedPlantPlacementLabel + ". " + selectedPlantProfile.placement,
+                          'aria-label': __alloT('stem.aquarium.a11y_plant_placement_diagram', '{name} placement diagram. Recommended zone: {zone}. {placement}').replace('{name}', selectedPlant.name).replace('{zone}', selectedPlantPlacementLabel).replace('{placement}', selectedPlantProfile.placement),
                           style: { height: '148px', background: 'linear-gradient(180deg, #e0f2fe 0%, #67e8f9 16%, #0891b2 58%, #164e63 100%)' }
                         },
                           React.createElement("div", { style: { position: 'absolute', top: '16%', left: 0, right: 0, borderTop: '2px solid rgba(255,255,255,0.72)' } }),
@@ -26958,7 +26964,7 @@ React.createElement("div", { className: "bg-gradient-to-br from-emerald-50 via-g
                           React.createElement("div", {
                             className: "relative mt-1.5 h-3 overflow-visible rounded-full bg-slate-200",
                             role: "progressbar",
-                            'aria-label': resource.label + ". Available index " + resource.available + ", modeled need " + resource.need + ". " + resource.status + ".",
+                            'aria-label': __alloT('stem.aquarium.a11y_resource_index_need', '{label}. Available index {avail}, modeled need {need}. {status}.').replace('{label}', resource.label).replace('{avail}', resource.available).replace('{need}', resource.need).replace('{status}', resource.status),
                             'aria-valuemin': 0,
                             'aria-valuemax': 100,
                             'aria-valuenow': resource.available
@@ -27117,7 +27123,7 @@ React.createElement("section", {
                         React.createElement("div", { className: "flex items-center gap-1.5" },
                           React.createElement("span", { className: "rounded-full bg-amber-300 px-2 py-0.5 text-[0.5rem] font-black text-amber-950", role: "group", 'aria-label': habitatMissionPoints + " habitat mission points" }, "🏅 " + habitatMissionPoints + " pts"),
                           React.createElement("span", { className: "rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[0.5rem] font-bold text-white" }, Object.keys(habitatMissionCompleted).filter(function(missionId) { return habitatMissionCompleted[missionId] && habitatMissionCompleted[missionId].success; }).length + "/" + habitatMissionCatalog.length + " complete"),
-                          React.createElement("button", { type: "button", 'data-aquarium-mission-toggle': 'true', 'aria-label': habitatMissionPanelOpen ? 'Hide habitat missions' : 'Show habitat missions', 'aria-expanded': habitatMissionPanelOpen, 'aria-controls': habitatMissionA11yId + '-body', onClick: function() { upd('habitatMissionPanelOpen', !habitatMissionPanelOpen); }, className: "rounded border border-white/20 bg-white/5 px-2 py-1 text-[0.5rem] font-bold text-white" }, habitatMissionPanelOpen ? "Hide" : "Show")
+                          React.createElement("button", { type: "button", 'data-aquarium-mission-toggle': 'true', 'aria-label': habitatMissionPanelOpen ? __alloT('stem.aquarium.a11y_hide_habitat_missions', 'Hide habitat missions') : __alloT('stem.aquarium.a11y_show_habitat_missions', 'Show habitat missions'), 'aria-expanded': habitatMissionPanelOpen, 'aria-controls': habitatMissionA11yId + '-body', onClick: function() { upd('habitatMissionPanelOpen', !habitatMissionPanelOpen); }, className: "rounded border border-white/20 bg-white/5 px-2 py-1 text-[0.5rem] font-bold text-white" }, habitatMissionPanelOpen ? "Hide" : "Show")
                         )
                       ),
                       React.createElement("div", { id: habitatMissionA11yId + '-body', hidden: !habitatMissionPanelOpen, 'data-aquarium-mission-body': 'true', className: "border-t border-white/10 p-2.5" },
@@ -27133,7 +27139,7 @@ React.createElement("section", {
                                   ),
                                   React.createElement("p", { className: "mt-1 min-h-[3.3em] text-[0.4375rem] leading-relaxed text-slate-200" }, mission.brief),
                                   React.createElement("div", { className: "mt-1 text-[0.4375rem] text-slate-400" }, mission.requiredTicks + " observation ticks" + (missionRecord ? " • " + missionRecord.attempts + " attempt" + (missionRecord.attempts === 1 ? "" : "s") : "")),
-                                  React.createElement("button", { type: "button", 'data-aquarium-mission-action': 'start', 'data-aquarium-mission-start': mission.id, 'aria-label': (missionRecord ? 'Replay mission: ' : 'Start mission: ') + mission.title, disabled: tankFish.length === 0, onClick: function(event) { startHabitatMission(mission.id, event.currentTarget); }, className: "mt-1.5 w-full rounded border border-amber-200/30 bg-amber-300/15 px-2 py-1 text-[0.5rem] font-black text-amber-100 hover:bg-amber-300 hover:text-amber-950 disabled:opacity-40" }, missionRecord ? "Replay mission" : "Start mission")
+                                  React.createElement("button", { type: "button", 'data-aquarium-mission-action': 'start', 'data-aquarium-mission-start': mission.id, 'aria-label': (missionRecord ? __alloT('stem.aquarium.a11y_replay_mission_aria', 'Replay mission: {title}') : __alloT('stem.aquarium.a11y_start_mission_aria', 'Start mission: {title}')).replace('{title}', function () { return mission.title; }), disabled: tankFish.length === 0, onClick: function(event) { startHabitatMission(mission.id, event.currentTarget); }, className: "mt-1.5 w-full rounded border border-amber-200/30 bg-amber-300/15 px-2 py-1 text-[0.5rem] font-black text-amber-100 hover:bg-amber-300 hover:text-amber-950 disabled:opacity-40" }, missionRecord ? "Replay mission" : "Start mission")
                                 );
                               }))
                             )
@@ -27252,7 +27258,7 @@ React.createElement("section", {
                       React.createElement("aside", { className: "rounded-xl border border-white/10 bg-slate-950/45 p-2", 'aria-label': __alloT('stem.aquarium.a11y_habitat_object_catalog', 'Habitat object catalog') },
                         React.createElement("strong", { className: "text-[0.5625rem] uppercase tracking-wide text-teal-200" }, "Add structure"),
                         React.createElement("div", { className: "mt-1.5 space-y-1" }, habitatCatalog.map(function(type) {
-                          return React.createElement("button", { key: type.id, type: "button", disabled: habitatLayout.length >= 12, onClick: function() { addHabitatItem(type.id); }, 'aria-label': "Add " + type.label + ". Shelter " + type.shelter + ", territory " + type.territory + ", flow break " + type.flowBreak + ".", className: "w-full rounded-lg border border-white/15 bg-white/5 p-1.5 text-left hover:border-teal-300 hover:bg-white/10 disabled:opacity-40" },
+                          return React.createElement("button", { key: type.id, type: "button", disabled: habitatLayout.length >= 12, onClick: function() { addHabitatItem(type.id); }, 'aria-label': __alloT('stem.aquarium.a11y_add_habitat_item_aria', 'Add {label}. Shelter {shelter}, territory {territory}, flow break {flow}.').replace('{label}', function () { return type.label; }).replace('{shelter}', type.shelter).replace('{territory}', type.territory).replace('{flow}', type.flowBreak), className: "w-full rounded-lg border border-white/15 bg-white/5 p-1.5 text-left hover:border-teal-300 hover:bg-white/10 disabled:opacity-40" },
                             React.createElement("span", { className: "flex items-center justify-between gap-1 text-[0.5625rem] font-black text-white" }, React.createElement("span", null, type.icon + " " + type.label), React.createElement("span", { className: "text-[0.4375rem] text-teal-200" }, "+" + type.shelter + " cover")),
                             React.createElement("span", { className: "mt-0.5 block text-[0.4375rem] text-slate-300" }, "Territory " + type.territory + " \u2022 Flow " + type.flowBreak + " \u2022 Anchors " + type.plantAnchors)
                           );
@@ -27316,7 +27322,7 @@ React.createElement("section", {
                                   anchorItem && React.createElement("svg", { className: "pointer-events-none absolute inset-0 z-[4] h-full w-full", viewBox: "0 0 100 100", preserveAspectRatio: "none", 'aria-hidden': "true" }, React.createElement("line", { x1: markerLeft, y1: trailTop, x2: anchorLeft, y2: anchorTop, stroke: trailColor, strokeWidth: focused ? 0.9 : 0.45, strokeDasharray: "2 2", opacity: focused ? 0.9 : 0.45 })),
                                   React.createElement("div", { className: "pointer-events-none absolute z-[4] rounded-[50%] border border-dashed", 'aria-hidden': "true", style: { left: trailLeft + '%', top: Math.max(1, Math.min(99 - trailHeight, trailTop - trailHeight / 2)) + '%', width: trailWidth + '%', height: trailHeight + '%', borderColor: trailColor, backgroundColor: trailColor + '12', boxShadow: focused ? '0 0 0 3px ' + trailColor + '55' : 'none' } }),
                                   focused && React.createElement("div", { className: "pointer-events-none absolute z-[8] max-w-[150px] rounded bg-slate-950/90 px-1.5 py-1 text-[0.375rem] font-bold leading-tight text-white", style: { left: Math.min(72, markerLeft + 4) + '%', top: Math.max(2, trailTop - 10) + '%' } }, fitItem.behaviorLabel),
-                                  React.createElement("button", { type: "button", 'data-aquarium-habitat-resident': fitItem.id, onClick: function() { updMulti({ ecosystemFocusType: 'fish', ecosystemFocusId: fitItem.id }); }, 'aria-pressed': focused, 'aria-label': "Focus " + fitItem.name + ". " + fitItem.behaviorLabel + ". " + fitItem.zone + " water occupancy. Habitat fit " + fitItem.score + " out of 100.", title: fitItem.name + " • " + fitItem.behaviorLabel + " • fit " + fitItem.score, className: "absolute z-[7] flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/85 text-base shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", style: { left: markerLeft + '%', top: trailTop + '%', transform: 'translate(-50%, -50%)', borderColor: trailColor, boxShadow: focused ? '0 0 0 4px ' + trailColor + '66' : '0 3px 10px rgba(0,0,0,.45)' } }, fitItem.icon)
+                                  React.createElement("button", { type: "button", 'data-aquarium-habitat-resident': fitItem.id, onClick: function() { updMulti({ ecosystemFocusType: 'fish', ecosystemFocusId: fitItem.id }); }, 'aria-pressed': focused, 'aria-label': __alloT('stem.aquarium.a11y_focus_resident_aria', 'Focus {name}. {behavior}. {zone} water occupancy. Habitat fit {score} out of 100.').replace('{name}', function () { return fitItem.name; }).replace('{behavior}', function () { return fitItem.behaviorLabel; }).replace('{zone}', function () { return fitItem.zone; }).replace('{score}', fitItem.score), title: fitItem.name + " • " + fitItem.behaviorLabel + " • fit " + fitItem.score, className: "absolute z-[7] flex h-8 w-8 items-center justify-center rounded-full border bg-slate-950/85 text-base shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", style: { left: markerLeft + '%', top: trailTop + '%', transform: 'translate(-50%, -50%)', borderColor: trailColor, boxShadow: focused ? '0 0 0 4px ' + trailColor + '66' : '0 3px 10px rgba(0,0,0,.45)' } }, fitItem.icon)
                                 );
                               }),
                               habitatLayout.map(function(item) {
@@ -27324,7 +27330,7 @@ React.createElement("section", {
                                 if (!type) return null;
                                 var selected = item.id === selectedHabitatItemId;
                                 var halo = habitatOverlay === 'shelter' ? '0 0 0 ' + Math.round(8 + type.shelter * 0.55) + 'px rgba(52,211,153,.18)' : habitatOverlay === 'territory' ? '0 0 0 ' + Math.round(8 + type.territory * 0.6) + 'px rgba(245,158,11,.18)' : selected ? '0 0 0 4px rgba(240,171,252,.7)' : '0 3px 10px rgba(0,0,0,.35)';
-                                return React.createElement("button", { key: item.id, type: "button", onClick: function() { upd('selectedHabitatItemId', item.id); }, 'aria-pressed': selected, 'aria-label': "Select " + type.label + " at horizontal " + item.x.toFixed(1) + ", depth " + item.z.toFixed(1), className: "absolute flex items-center justify-center rounded-full border bg-slate-900/80 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300", style: { left: ((item.x + 5.5) / 11 * 100) + '%', top: ((item.z + 3) / 6 * 100) + '%', width: (30 * item.scale) + 'px', height: (30 * item.scale) + 'px', transform: 'translate(-50%, -50%) rotate(' + item.rotation + 'deg)', borderColor: selected ? '#f0abfc' : type.color, boxShadow: halo, zIndex: selected ? 8 : 5, fontSize: Math.max(14, 19 * item.scale) + 'px' } }, type.icon);
+                                return React.createElement("button", { key: item.id, type: "button", onClick: function() { upd('selectedHabitatItemId', item.id); }, 'aria-pressed': selected, 'aria-label': __alloT('stem.aquarium.a11y_select_habitat_item_aria', 'Select {label} at horizontal {x}, depth {z}').replace('{label}', function () { return type.label; }).replace('{x}', item.x.toFixed(1)).replace('{z}', item.z.toFixed(1)), className: "absolute flex items-center justify-center rounded-full border bg-slate-900/80 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300", style: { left: ((item.x + 5.5) / 11 * 100) + '%', top: ((item.z + 3) / 6 * 100) + '%', width: (30 * item.scale) + 'px', height: (30 * item.scale) + 'px', transform: 'translate(-50%, -50%) rotate(' + item.rotation + 'deg)', borderColor: selected ? '#f0abfc' : type.color, boxShadow: halo, zIndex: selected ? 8 : 5, fontSize: Math.max(14, 19 * item.scale) + 'px' } }, type.icon);
                               }),
                               tankPlants.map(function(plantId, plantIndex) {
                                 var plantDef = plantCatalog.find(function(candidate) { return candidate.id === plantId; });
@@ -27332,7 +27338,7 @@ React.createElement("section", {
                                 var zone = habitatPlantZones[plantId] || inferPlantHabitatZone(plantDef);
                                 var plantHabitatPoint = AquariumEcosystemCore.getPlantHabitatPosition(zone, plantIndex);
 
-                                return React.createElement("button", { key: 'habitat-plant-' + plantId + '-' + plantIndex, type: "button", onClick: function() { selectPlant(plantId); }, title: plantDef.name + " \u2022 " + zone, 'aria-label': "Select " + plantDef.name + " in the " + zone + " zone", className: "absolute z-[6] rounded-full border border-emerald-200/50 bg-emerald-950/60 p-1 text-lg focus-visible:ring-2 focus-visible:ring-emerald-200", style: { left: ((plantHabitatPoint.x + 5.5) / 11 * 100) + '%', top: ((plantHabitatPoint.z + 3) / 6 * 100) + '%', transform: 'translate(-50%, -50%)', opacity: Math.max(0.45, (plantHealth[plantId] !== undefined ? plantHealth[plantId] : 80) / 100) } }, plantDef.icon || '\uD83C\uDF3F');
+                                return React.createElement("button", { key: 'habitat-plant-' + plantId + '-' + plantIndex, type: "button", onClick: function() { selectPlant(plantId); }, title: plantDef.name + " \u2022 " + zone, 'aria-label': __alloT('stem.aquarium.a11y_select_plant_zone_aria', 'Select {name} in the {zone} zone').replace('{name}', function () { return plantDef.name; }).replace('{zone}', function () { return zone; }), className: "absolute z-[6] rounded-full border border-emerald-200/50 bg-emerald-950/60 p-1 text-lg focus-visible:ring-2 focus-visible:ring-emerald-200", style: { left: ((plantHabitatPoint.x + 5.5) / 11 * 100) + '%', top: ((plantHabitatPoint.z + 3) / 6 * 100) + '%', transform: 'translate(-50%, -50%)', opacity: Math.max(0.45, (plantHealth[plantId] !== undefined ? plantHealth[plantId] : 80) / 100) } }, plantDef.icon || '\uD83C\uDF3F');
                               }),
                               habitatLayout.length === 0 && React.createElement("div", { className: "absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-cyan-100" }, "Choose a structure or apply a habitat pattern. The grid represents tank width and front-to-back depth.")
                             ),
@@ -27571,7 +27577,7 @@ React.createElement("section", {
                     tankPlants.length > 0 && React.createElement("div", { className: "rounded-xl border border-emerald-300/20 bg-emerald-950/35 p-2" },
                       React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
                         React.createElement("div", null, React.createElement("strong", { className: "text-[0.5625rem] text-emerald-100" }, "Plant spatial placement"), React.createElement("p", { className: "text-[0.5rem] text-emerald-200" }, selectedPlant ? "Move " + selectedPlant.name + " and compare its species-informed recommendation." : "Select a planted specimen in the plan or plant panel first.")),
-                        selectedPlant && React.createElement("div", { className: "flex flex-wrap gap-1", role: "group", 'aria-label': "Place " + selectedPlant.name + " in habitat zone" }, ['foreground', 'midground', 'background', 'hardscape', 'surface', 'emergent', 'refugium'].map(function(zoneId) { var active = selectedPlantPlacementZone === zoneId; return React.createElement("button", { key: zoneId, type: "button", 'aria-pressed': active, onClick: function() { setSelectedPlantHabitatZone(zoneId); }, className: "rounded-full border px-2 py-1 text-[0.5rem] font-bold " + (active ? "border-emerald-200 bg-emerald-300 text-emerald-950" : "border-white/20 bg-white/5 text-emerald-100") }, zoneId); }))
+                        selectedPlant && React.createElement("div", { className: "flex flex-wrap gap-1", role: "group", 'aria-label': __alloT('stem.aquarium.a11y_place_plant_zone_aria', 'Place {name} in habitat zone').replace('{name}', function () { return selectedPlant.name; }) }, ['foreground', 'midground', 'background', 'hardscape', 'surface', 'emergent', 'refugium'].map(function(zoneId) { var active = selectedPlantPlacementZone === zoneId; return React.createElement("button", { key: zoneId, type: "button", 'aria-pressed': active, onClick: function() { setSelectedPlantHabitatZone(zoneId); }, className: "rounded-full border px-2 py-1 text-[0.5rem] font-bold " + (active ? "border-emerald-200 bg-emerald-300 text-emerald-950" : "border-white/20 bg-white/5 text-emerald-100") }, zoneId); }))
                       )
                     ),
                     React.createElement("div", { role: "note", className: "rounded-xl border p-2 text-[0.5625rem] leading-relaxed " + (habitatSummary.openSwimScore < 45 ? "border-rose-300/40 bg-rose-400/10 text-rose-100" : habitatSummary.shelterScore < 25 ? "border-amber-300/40 bg-amber-400/10 text-amber-100" : "border-emerald-300/30 bg-emerald-400/10 text-emerald-100") },
@@ -28282,7 +28288,7 @@ React.createElement("details", { id: workspaceA11yId + '-aquarium-systems-invest
                     )
                   ),
                   ecosystemHistoryPoints.length > 1
-                    ? React.createElement("svg", { viewBox: "0 0 640 142", className: "mt-3 w-full", role: "img", 'aria-describedby': ecosystemHistoryId + '-data-description', 'aria-label': "Last " + ecosystemHistoryPoints.length + " aquarium hours. " + ecosystemHistoryLanes.map(function (lane) { return lane.label + " " + lane.latest.toFixed(lane.id === 'vitality' ? 0 : 1) + " " + lane.unit; }).join('; ') },
+                    ? React.createElement("svg", { viewBox: "0 0 640 142", className: "mt-3 w-full", role: "img", 'aria-describedby': ecosystemHistoryId + '-data-description', 'aria-label': __alloT('stem.aquarium.a11y_history_hours_aria', 'Last {hours} aquarium hours. {lanes}').replace('{hours}', ecosystemHistoryPoints.length).replace('{lanes}', function () { return ecosystemHistoryLanes.map(function (lane) { return lane.label + " " + lane.latest.toFixed(lane.id === 'vitality' ? 0 : 1) + " " + lane.unit; }).join('; '); }) },
                       React.createElement("title", null, "Aquarium oxygen, nitrate, and vitality history"),
                       React.createElement("desc", null, "Three aligned time lanes showing recorded aquarium hours. Each lane uses its own labeled scale." + (ecosystemBaselineX !== null ? " A vertical baseline marker identifies the preregistered comparison point." : "")),
                       ecosystemHistoryLanes.map(function (lane) {
@@ -30029,7 +30035,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                    { k: 'tempC', l: 'Temp (°C)', mn: 10, mx: 35, st: 0.5 }].map(function(s) {
                     return h('div', { key: s.k },
                       h('div', { className: 'flex items-center justify-between gap-2' }, h('label', { htmlFor: designerA11yId + '-stress-' + s.k, className: 'block text-[0.6875rem] font-bold text-slate-700' }, s.l), h('span', { className: 'font-mono text-xs text-cyan-800' }, iq[s.k])),
-                      h('input', { id: designerA11yId + '-stress-' + s.k, 'data-aquarium-stress-param': s.k, 'aria-valuetext': iq[s.k] + (s.k === 'tempC' ? ' °C' : ' ppm'), type: 'range', min: s.mn, max: s.mx, step: s.st, value: iq[s.k],
+                      h('input', { id: designerA11yId + '-stress-' + s.k, 'data-aquarium-stress-param': s.k, 'aria-valuetext': (s.k === 'tempC' ? __alloT('stem.aquarium.a11y_stress_c_vt', '{val} °C') : __alloT('stem.aquarium.a11y_stress_ppm_vt', '{val} ppm')).replace('{val}', iq[s.k]), type: 'range', min: s.mn, max: s.mx, step: s.st, value: iq[s.k],
                         onChange: function(e) { var p = {}; p[s.k] = parseFloat(e.target.value); setIQ(p); },
                         className: 'w-full' }));
                   })

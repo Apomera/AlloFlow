@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "የአቻ ድጋፍ ደንብ፦ በትዕይንት ውስጥ ማንም ሰው ደህንነቱ ካልተጠበቀ (እየተጎዳ፣ ራሱን እየጎዳ ወይም እየተዛተበት ከሆነ)፣ እያንዳንዱ መንገድ ለሚታመን አዋቂ ወደ መንገር መምራት አለበት፣ እና የትኛውም ፍጻሜ ጉዳዩን በምስጢር ማቆየት የለበትም። መተግበሪያው ይህን ለእርስዎ መፈተሽ አይችልም፤ ስለዚህ እባክዎ ከማስቀመጥዎ በፊት ራስዎ ይፈትሹት።",
         "check_adult": "በዚህ ትዕይንት ውስጥ ማንም ሰው ደህንነቱ ካልተጠበቀ፣ እያንዳንዱ መንገድ ለሚታመን አዋቂ ወደ መንገር ይመራል።"
-      }
+      },
+      "a11y_offline_oars_coach": "ከመስመር ውጭ የOARS እኩያ አሰልጣኝ",
+      "a11y_placeholder_oars_draft": "ምሳሌ፦ \"ይህ ሳምንት በጣም የከበደ ይመስላል። ከሁሉ ይበልጥ የከበደው ነገር ምን ነበር?\"",
+      "a11y_rapport_bench": "የOARS የማዳመጥ ምላሽ እና የመቀራረብ ግንኙነት መድረክ",
+      "a11y_choose_rapport_scenario": "የመቀራረብ ሁኔታ ይምረጡ",
+      "a11y_forecast_rapport": "የትኛው ምላሽ የተሻለ መቀራረብን እንደሚገነባ ገምት",
+      "a11y_warmth_pacing_level": "የማዳመጥ ልባዊነት እና የፍጥነት ደረጃ",
+      "a11y_handoff_bench": "ደህንነቱ የተጠበቀ ምስጢር ከታማኝ አዋቂ ጋር የማገናኘት ውሳኔ መድረክ",
+      "a11y_choose_boundary_scenario": "የወሰን ሁኔታ ይምረጡ",
+      "a11y_chat_response": "የOARS ክህሎቶችን በመጠቀም የእርስዎ ምላሽ",
+      "a11y_placeholder_chat_oars": "ምን ትላለህ/ሽ? የOARS ክህሎቶችህን ተጠቀም...",
+      "a11y_voice_input": "የድምፅ ግቤት",
+      "a11y_send_oars_response": "የOARS ምላሽን ላክ",
+      "aria_forecast_boundary": "የወሰን ውሳኔን ገምት",
+      "aria_warm_bridge_step": "የሞቅ ያለ የማገናኛ ርክክብ ደረጃ",
+      "aria_choose_response": "ምላሽህን ምረጥ",
+      "aria_response_choice": "ምላሽ {letter}፦ {text}",
+      "aria_exercise_progress": "መልመጃ {n} ከ{total}። {score} ከ{attempts} ትክክል።",
+      "aria_choose_open_question": "ክፍት ጥያቄውን ምረጥ",
+      "aria_choose_reflection": "አንፀባራቂ ምላሹን ምረጥ",
+      "aria_oars_feedback": "የOARS ውይይት ግብረመልስ"
     },
     "teacherScenes": {
       "station_hint": "ያለ AI የሚሠሩ የራስዎን ትዕይንቶች ለተማሪዎች ለመስጠት ይህን መሣሪያ የያዘ የSEL ጣቢያ ይጀምሩ፣ ከዚያ እዚህ ይክፈቱት።",
@@ -2800,7 +2820,8 @@
         "inhale": "ወደ ውስጥ ተንፍስ",
         "movement": "እንቅስቃሴ",
         "sensory": "የስሜት ሕዋሳት"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "ድምፅ አሰምተህ አንብብ እና የድጋፍ ማጠቃለያውን ቅዳ"
     },
     "safety": {
       "banner_741741": "Crisis Text Line — HOME ብለህ ወደ 741741 የጽሑፍ መልእክት ላክ",
@@ -31720,7 +31741,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "ቃኝ",
+      "operation": "ስራ",
+      "difficulty": "ችግር",
+      "volume": "መጠን",
+      "surface_area": "Surface ስፋት",
+      "enter_volume": "አስገባ መጠን...",
+      "back_to_tools": "ወደ መሣሪያዎች ተመለስ"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31765,7 +31793,6 @@
       "rocks_minerals": "ዐለቶች እና ማዕድናት",
       "interactive_rock_cycle_mineral_properties": "መስተጋብራዊ የድንጋይ ዑደት፣ የማዕድን ባህሪያት እና ጂኦሎጂ",
       "water_cycle": "የውሃ ዑደት",
-      "rock_cycle": "የድንጋይ ዑደት",
       "decomposer": "ብታኝ",
       "break_materials_into_elements": "Break ቁሳቁሶች ወደ ውስጥ elements",
       "human_anatomy": "የሰው አካል ጥናት",

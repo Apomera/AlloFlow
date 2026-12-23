@@ -1,6 +1,5 @@
 {
   "renewables": {
-    "dispatch_valuetext": "{time}, {gen} generated, {demand} demand, {unmet} unmet",
     "a11y_trace": "Trace {value1}",
     "a11y_interval_minute": "Interval {value1} minute",
     "a11y_inspect_comparison": "Inspect {value1} comparison",
@@ -1041,6 +1040,7 @@
     "pumped_hydro_stores_electricity_by_pum_v2": "Pumped hydro stores electricity by pumping water from a low reservoir up to a high reservoir when power is cheap. When power is needed, the water flows back down through a reversible pump-turbine that drives a generator. US plants averaged 79 percent round-trip efficiency in 2019. Pumped hydro is the world’s dominant form of large-scale storage.",
     "round_trip_efficiency_75_85_95_of_the__v2": "Round trip ~79% (US, 2019, EIA). The world's main large-scale storage.",
     "renewable_energy_spans_every_level_of__v2": "Renewable energy spans every level of training: high-school cert programs, 2-year community college, apprenticeships, 4-year engineering degrees, graduate research, policy work. Pay is the BLS median for May 2025 and growth is the BLS projection for 2025–2035, where BLS tracks the job. Local Maine pipelines highlighted.",
-    "95_of_hydrogen_produced_today_is_gray__v2": "Almost all hydrogen made today comes from fossil fuels, mostly \"gray\" hydrogen from natural gas with NO carbon capture. Low-emissions hydrogen was less than 1% in 2024 (IEA). The \"hydrogen economy\" pitch usually means switching to GREEN hydrogen."
+    "95_of_hydrogen_produced_today_is_gray__v2": "Almost all hydrogen made today comes from fossil fuels, mostly \"gray\" hydrogen from natural gas with NO carbon capture. Low-emissions hydrogen was less than 1% in 2024 (IEA). The \"hydrogen economy\" pitch usually means switching to GREEN hydrogen.",
+    "dispatch_valuetext": "{time}, {gen} generated, {demand} demand, {unmet} unmet"
   }
 }

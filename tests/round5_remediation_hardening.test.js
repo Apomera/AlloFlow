@@ -21,11 +21,8 @@ const MCP_SRC = readFileSync(resolve(ROOT, 'desktop/mcp/alloflow-remediation-mcp
 const NP = requireCjs(resolve(ROOT, 'desktop/mcp/remediation_narration_plan.cjs'));
 const DOMParserImpl = new JSDOM('').window.DOMParser;
 
-const sliceVarFn = (src, name) => {
-  const a = src.indexOf('var ' + name + ' = function');
-  expect(a, name).toBeGreaterThan(-1);
-  return src.slice(a, src.indexOf('\n};\n', a) + 4);
-};
+import { sliceBetween } from './helpers/anchored_slice.js';
+const sliceVarFn = (src, name) => sliceBetween(src, 'var ' + name + ' = function', '\n};\n', { file: 'source' }) + '\n};\n';
 
 describe('Round 5 — STEM original_layout tagging & ISO 14289-1 Clause 7.9 /Note /ID', () => {
   it('suppresses duplicate wrapper <p> around <math display="block">, spaces MathML tokens, strips non-rendered SVG <title>/<desc>, and lowers Formula word floor to 2', () => {

@@ -133,7 +133,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       '.eco-tools-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}',
       '.eco-hero-more-toggle{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(148,163,184,.5);color:#f8fafc;cursor:pointer}',
       '.eco-hero-more-toggle:hover{background:rgba(255,255,255,.2)}',
-      '@media (max-width:480px){.eco-hero-deck:not([data-hero-more="open"]) .eco-mini-chart{display:none}}',
+      '@media (max-width:480px){.eco-hero-deck:not([data-hero-more="open"]) .eco-mini-chart{display:none}.economicslab-tool-shell,.economicslab-tool-shell :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}.economicslab-tool-shell :is(h1,h2,h3,button,[role="tab"],.eco-telemetry-pill,.eco-preset-chip){max-width:100%;overflow-wrap:anywhere;white-space:normal}}',
       '.eco-hero-back{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(226,232,240,.28);color:#f8fafc;font-size:16px;font-weight:800;cursor:pointer}',
       '.eco-hero-back:hover{background:rgba(255,255,255,.2)}',
       '.economicslab-tool-shell button:focus-visible,.economicslab-tool-shell select:focus-visible,.economicslab-tool-shell input:focus-visible{outline:3px solid #10b981;outline-offset:2px}',
@@ -4716,13 +4716,13 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 // Basis 18rem: on a phone the mini chart wraps BELOW the title
                 // instead of squeezing it into a sliver that the chart overlaps.
                 React.createElement('div', { className: 'flex items-start gap-3 min-w-0', style: { flex: '1 1 18rem' } },
-                  React.createElement('button', {
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement('button', {
                     type: 'button',
                     "aria-label": t('stem.economicslab.back_to_stem_tools', 'Back to STEM tools'),
                     title: t('stem.economicslab.back', 'Back'),
                     onClick: function () { setStemLabTool(null); },
                     className: 'eco-hero-back'
-                  }, '\u2190'),
+                  }, '\u2190')) : null),
                   ecoEmblemSvg,
                   React.createElement('div', { className: 'min-w-0' },
                     React.createElement('span', { className: 'eco-hero-badge' }, t('stem.economicslab.hero_badge', 'Economics · Markets, Finance & Macro Policy')),
@@ -6436,7 +6436,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdDemandShift === 0 ? 'no shift' : sdDemandShift > 0 ? ('shifted right ' + sdDemandShift) : ('shifted left ' + Math.abs(sdDemandShift))), 'aria-label': t('stem.economicslab.demand_shift_aria', 'Demand shift'), min: -5, max: 5, value: sdDemandShift,
+                    type: 'range', 'aria-valuetext': (sdDemandShift === 0 ? t('stem.economicslab.a11y_no_shift', 'no shift') : sdDemandShift > 0 ? t('stem.economicslab.a11y_shift_right', 'shifted right {val}').replace('{val}', sdDemandShift) : t('stem.economicslab.a11y_shift_left', 'shifted left {val}').replace('{val}', Math.abs(sdDemandShift))), 'aria-label': t('stem.economicslab.demand_shift_aria', 'Demand shift'), min: -5, max: 5, value: sdDemandShift,
 
                     onChange: function (e) { upd('sdDemandShift', parseInt(e.target.value)); },
 
@@ -6448,7 +6448,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdSupplyShift === 0 ? 'no shift' : sdSupplyShift > 0 ? ('shifted right ' + sdSupplyShift) : ('shifted left ' + Math.abs(sdSupplyShift))), 'aria-label': t('stem.economicslab.supply_shift_aria', 'Supply shift'), min: -5, max: 5, value: sdSupplyShift,
+                    type: 'range', 'aria-valuetext': (sdSupplyShift === 0 ? t('stem.economicslab.a11y_no_shift', 'no shift') : sdSupplyShift > 0 ? t('stem.economicslab.a11y_shift_right', 'shifted right {val}').replace('{val}', sdSupplyShift) : t('stem.economicslab.a11y_shift_left', 'shifted left {val}').replace('{val}', Math.abs(sdSupplyShift))), 'aria-label': t('stem.economicslab.supply_shift_aria', 'Supply shift'), min: -5, max: 5, value: sdSupplyShift,
 
                     onChange: function (e) { upd('sdSupplyShift', parseInt(e.target.value)); },
 
@@ -6490,7 +6490,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdPriceFloor === 0 ? 'no price floor' : '$' + sdPriceFloor + ' price floor'), 'aria-label': t('stem.economicslab.price_floor_aria', 'Price floor'), min: 0, max: 90, value: sdPriceFloor,
+                    type: 'range', 'aria-valuetext': (sdPriceFloor === 0 ? t('stem.economicslab.a11y_no_floor', 'no price floor') : t('stem.economicslab.a11y_price_floor_vt', '${val} price floor').replace('{val}', sdPriceFloor)), 'aria-label': t('stem.economicslab.price_floor_aria', 'Price floor'), min: 0, max: 90, value: sdPriceFloor,
 
                     onChange: function (e) { upd('sdPriceFloor', parseInt(e.target.value)); },
 
@@ -6502,7 +6502,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdPriceCeiling === 0 ? 'no price ceiling' : '$' + sdPriceCeiling + ' price ceiling'), 'aria-label': t('stem.economicslab.price_ceiling_aria', 'Price ceiling'), min: 0, max: 90, value: sdPriceCeiling,
+                    type: 'range', 'aria-valuetext': (sdPriceCeiling === 0 ? t('stem.economicslab.a11y_no_ceiling', 'no price ceiling') : t('stem.economicslab.a11y_price_ceiling_vt', '${val} price ceiling').replace('{val}', sdPriceCeiling)), 'aria-label': t('stem.economicslab.price_ceiling_aria', 'Price ceiling'), min: 0, max: 90, value: sdPriceCeiling,
 
                     onChange: function (e) { upd('sdPriceCeiling', parseInt(e.target.value)); },
 
@@ -6514,7 +6514,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdTax === 0 ? 'no tax or subsidy' : sdTax > 0 ? '$' + sdTax + ' per-unit tax' : '$' + (-sdTax) + ' per-unit subsidy'), 'aria-label': t('stem.economicslab.tax_subsidy_aria', 'Per-unit tax (right) or subsidy (left)'), min: -30, max: 30, value: sdTax,
+                    type: 'range', 'aria-valuetext': (sdTax === 0 ? t('stem.economicslab.a11y_no_tax_sub', 'no tax or subsidy') : sdTax > 0 ? t('stem.economicslab.a11y_tax_vt', '${val} per-unit tax').replace('{val}', sdTax) : t('stem.economicslab.a11y_subsidy_vt', '${val} per-unit subsidy').replace('{val}', -sdTax)), 'aria-label': t('stem.economicslab.tax_subsidy_aria', 'Per-unit tax (right) or subsidy (left)'), min: -30, max: 30, value: sdTax,
 
                     onChange: function (e) { upd('sdTax', parseInt(e.target.value)); },
 
@@ -6735,7 +6735,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   ),
 
-                  React.createElement('div', { className: 'grid grid-cols-3 gap-2 mt-2' },
+                  React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2' },
 
                     React.createElement('div', { className: 'bg-white rounded-lg p-2 text-center border border-cyan-100' },
 
@@ -8536,7 +8536,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('input', {
                       type: 'range', min: -3, max: 3, step: 0.5, value: mSpend,
                       'aria-label': t('stem.economicslab.spending_change_2', 'Government spending change, percent of GDP'),
-                      'aria-valuetext': (mSpend > 0 ? 'plus ' : '') + mSpend + ' percent of GDP',
+                      'aria-valuetext': (mSpend > 0 ? t('stem.economicslab.a11y_plus_gdp_vt', 'plus {val} percent of GDP') : t('stem.economicslab.a11y_gdp_vt', '{val} percent of GDP')).replace('{val}', mSpend),
                       onChange: function (e) { upd('macroSpend', parseFloat(e.target.value)); },
                       className: 'w-full accent-amber-500'
                     }),
@@ -8544,7 +8544,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('input', {
                       type: 'range', min: -3, max: 3, step: 0.5, value: mTax,
                       'aria-label': t('stem.economicslab.tax_change_2', 'Tax change, percent'),
-                      'aria-valuetext': (mTax > 0 ? 'plus ' : '') + mTax + ' percent',
+                      'aria-valuetext': (mTax > 0 ? t('stem.economicslab.a11y_plus_pct_vt', 'plus {val} percent') : t('stem.economicslab.a11y_pct_vt', '{val} percent')).replace('{val}', mTax),
                       onChange: function (e) { upd('macroTax', parseFloat(e.target.value)); },
                       className: 'w-full accent-amber-500'
                     }),

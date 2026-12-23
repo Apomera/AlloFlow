@@ -5836,7 +5836,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('p',{className:'rn-energy-pathway-context'},'Baseline: '+context(c.first)),h('p',{className:'rn-energy-pathway-context'},'Current: '+context(c.second)),
       h('div',{className:'rn-energy-pathway-cards'},second.map(function(node,i){var baseline=first[i],delta=node.value-baseline.value,max=Math.max(baseline.value,node.value),unit=node.unit==='%'?'percentage points':node.unit;
         function row(label,value,kind){return h('div',{className:'rn-energy-pathway-row','data-pathway-series':kind},h('div',null,h('span',null,label),h('strong',null,rnEnergyReading(value)+' '+node.unit)),h('div',{className:'rn-energy-pathway-track','aria-hidden':true},h('span',{style:{width:(max>0?value/max*100:0)+'%'}})));}
-        return h('article',{key:node.id,className:'rn-energy-pathway-card','aria-label':node.component+' comparison'},
+        return h('article',{key:node.id,className:'rn-energy-pathway-card','aria-label':__alloT('stem.renewables.a11y_component_comparison','{name} comparison').replace('{name}',node.component)},
           h('div',{className:'rn-energy-pathway-card-heading'},h('h5',null,h('span',{'aria-hidden':true},String(i+1).padStart(2,'0')+' · '),node.component),h('strong',{'aria-label':node.component+' difference'},delta===0?'No change':(delta>0?'+':'')+rnEnergyReading(delta)+' '+unit)),
           h('p',{className:'rn-energy-pathway-metric'},node.label),row('Baseline',baseline.value,'baseline'),row('Current',node.value,'current'),
           h('button',{type:'button','aria-label':__alloFill(__alloT('stem.renewables.a11y_inspect_comparison', 'Inspect {value1} comparison'), { value1: node.component }),onClick:function(){props.onInspect(node.id);}},'Inspect this stage →'));
@@ -8371,7 +8371,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           modeState[0]==='3d'?h('div',{className:'rn-energy-stage'},h(RenewablesEnergyScene,{React:React,t:rnT,id:id,run:run,previousRun:previousRun,adjustment:adjustment,phase:phase,selected:selected,onPick:chooseComponent,controlSettings:settings,profile:profile,onAdjust:update,discoveryState:state.discoveries&&state.discoveries[id],onDiscoveryAction:discoveryAction}),h('div',{className:'rn-energy-scene-note'},'Schematic scale · drag or swipe sideways to orbit · tap a component · gold indicates electricity')):h('div',{className:'rn-energy-panel'},h(RenewablesEnergyAdjustment,{React:React,t:rnT,run:run,previousRun:previousRun,adjustment:adjustment}),h(RenewablesEnergyPathway,{React:React,t:rnT,run:run,previousRun:previousRun,motion:false,selected:selected,onPick:chooseComponent})),
           (profile||storage)?h('div',{className:'rn-energy-time'},h('div',{className:'rn-energy-toolbar'},button(playing?'Pause timeline':'Play timeline',function(){if(!playing&&phase>=duration)props.onChange(rnEnergyPosition(state,id,0));playingState[1](!playing);},playing),button('Step forward',function(){time(Math.min(duration,phase+1));}),h('small',null,profile?profile.name:'Two-hour charge / discharge cycle')),
             h('div',{className:'rn-energy-control'},h('label',{htmlFor:uid+'phase'},profile?'Scenario minute':'Cycle minute',h('strong',null,phase+' min')),
-              h('input',{id:uid+'phase',type:'range',min:0,max:duration,step:1,value:phase,'aria-label':profile?'Scenario minute':'Cycle minute',onChange:function(e){time(Number(e.target.value));}})),
+              h('input',{id:uid+'phase',type:'range',min:0,max:duration,step:1,value:phase,'aria-label':profile?__alloT('stem.renewables.a11y_scenario_min','Scenario minute'):__alloT('stem.renewables.a11y_cycle_min','Cycle minute'),onChange:function(e){time(Number(e.target.value));}})),
             h('small',null,profile?'Synthetic conditions change with the selected minute. Playback is accelerated; energy is integrated in one-minute steps.':'0–60 min: charge. 60–120 min: discharge. Playback is accelerated; the calculation uses the labeled minutes.')):h('p',{className:'rn-energy-muted',style:{fontSize:12,marginTop:12}},'Steady conditions stay fixed until you change an input. Use the equipment animation control to inspect motion, or choose an operating scenario to explore changes over time.'),
           h(RenewablesEnergyMilestones,{React:React,t:rnT,study:study,phase:phase,onSelect:time,intervalState:intervalState,onIntervalChange:updateInterval,onExport:download}),
           h('div',{ role: 'group',className:'rn-energy-parts','aria-label':__alloT('stem.renewables.inspect_mechanism_components','Inspect mechanism components')},spec.components.map(function(c,i){return button((i+1)+'. '+c[1],function(){chooseComponent(c[0]);},selected===c[0],{key:c[0],'aria-label':__alloFill(__alloT('stem.renewables.a11y_inspect', 'Inspect {value1}'), { value1: c[1] })});})),
@@ -8913,7 +8913,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         path('grid','M655 119 V180','#add4ff',['grid','demand'],'Grid',694,153),
         path('curtailed','M300 172 H230 V374 H190','#f9e394',['curtailed'],'Unused',218,301),
         h('circle',{cx:300,cy:172,r:10,fill:'#f9e394',stroke:'#102b39',strokeWidth:3}),
-        nodes.map(function(n){var isSelected=n.id===selected;return h('g',{key:n.id,className:'rn-dispatch-node','data-dispatch-node':n.id,role:'button',tabIndex:0,focusable:true,'aria-pressed':isSelected,'aria-label':'Select '+nodeName(n)+': '+fmt(n.number)+' '+(n.unit||'kW'),onClick:function(){choose(n.id);},onKeyDown:function(e){if(e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(n.id);}}},h('rect',{x:n.x,y:n.y,width:n.w,height:84,rx:10,fill:isSelected?'#244957':'#153744',stroke:isSelected?n.color:'#4c707d',strokeWidth:isSelected?2:1}),equipment(n),h('text',{x:n.x+13,y:n.y+21,fill:'#d5e8eb',fontSize:11},n.label),h('text',{x:n.x+13,y:n.y+45,fill:n.color,fontSize:20,fontWeight:650},fmt(n.number)+' '+(n.unit||'kW')),h('text',{x:n.x+13,y:n.y+65,fill:'#bed6dc',fontSize:9},n.note),n.id==='battery'&&h('g',{'aria-hidden':true},h('rect',{x:n.x+13,y:n.y+74,width:n.w-26,height:3,rx:1.5,fill:'#52717d'}),h('rect',{x:n.x+13,y:n.y+74,width:(n.w-26)*Math.min(100,Math.max(0,soc))/100,height:3,rx:1.5,fill:n.color}),result.capacity>0&&h('line',{x1:n.x+13+(n.w-26)*floorPercent/100,x2:n.x+13+(n.w-26)*floorPercent/100,y1:n.y+71,y2:n.y+80,stroke:'#fff5c9',strokeWidth:2})));}))),
+        nodes.map(function(n){var isSelected=n.id===selected;return h('g',{key:n.id,className:'rn-dispatch-node','data-dispatch-node':n.id,role:'button',tabIndex:0,focusable:true,'aria-pressed':isSelected,'aria-label':tr('stem.renewables.a11y_select_node_aria','Select {name}: {val} {unit}').replace('{name}',function(){return nodeName(n);}).replace('{val}',function(){return fmt(n.number);}).replace('{unit}',function(){return n.unit||'kW';}),onClick:function(){choose(n.id);},onKeyDown:function(e){if(e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(n.id);}}},h('rect',{x:n.x,y:n.y,width:n.w,height:84,rx:10,fill:isSelected?'#244957':'#153744',stroke:isSelected?n.color:'#4c707d',strokeWidth:isSelected?2:1}),equipment(n),h('text',{x:n.x+13,y:n.y+21,fill:'#d5e8eb',fontSize:11},n.label),h('text',{x:n.x+13,y:n.y+45,fill:n.color,fontSize:20,fontWeight:650},fmt(n.number)+' '+(n.unit||'kW')),h('text',{x:n.x+13,y:n.y+65,fill:'#bed6dc',fontSize:9},n.note),n.id==='battery'&&h('g',{'aria-hidden':true},h('rect',{x:n.x+13,y:n.y+74,width:n.w-26,height:3,rx:1.5,fill:'#52717d'}),h('rect',{x:n.x+13,y:n.y+74,width:(n.w-26)*Math.min(100,Math.max(0,soc))/100,height:3,rx:1.5,fill:n.color}),result.capacity>0&&h('line',{x1:n.x+13+(n.w-26)*floorPercent/100,x2:n.x+13+(n.w-26)*floorPercent/100,y1:n.y+71,y2:n.y+80,stroke:'#fff5c9',strokeWidth:2})));}))),
       h('style',null,'.rn-dispatch-scale{font-size:11px;line-height:1.6;color:#bdd7dd;padding:10px 18px 0;margin:0!important}.rn-dispatch-mobile{display:none}.rn-dispatch-mobile-head{padding:12px;border:1px solid #587b86;border-radius:9px;background:#173b48}.rn-dispatch-mobile strong{font-variant-numeric:tabular-nums}.rn-dispatch-mobile-head strong{display:block;font-size:23px;color:#92e9c6}.rn-dispatch-mobile small{display:block;color:#bdd7dd!important;font-size:11px}.rn-dispatch-mobile ul{list-style:none;padding:0;margin:10px 0}.rn-dispatch-mobile li{margin:7px 0;font-size:12px}.rn-dispatch-board .rn-dispatch-mobile li button{display:block;width:100%;padding:10px;min-height:58px;border:1px solid #4f7580;border-radius:8px;background:#143340;color:#edf7f5;text-align:left;box-sizing:border-box;white-space:normal}.rn-dispatch-board .rn-dispatch-mobile li button[aria-pressed=true]{border-color:#b7e9ed;background:#214956}.rn-dispatch-board button:focus-visible{outline:3px solid #fff5c9;outline-offset:3px}.rn-dispatch-meter-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;line-height:1.4}.rn-dispatch-meter-heading strong{white-space:nowrap;color:#f9e394}.rn-dispatch-mobile li[data-inactive=true] .rn-dispatch-meter-heading,.rn-dispatch-mobile li[data-inactive=true] strong{color:#b6cdd3}.rn-dispatch-meter{display:block;height:7px;margin-top:9px;border-radius:5px;background:#405f6b;overflow:hidden}.rn-dispatch-meter-fill{display:block;position:relative;overflow:hidden;height:100%;background:#f9e394;border-radius:5px}.rn-dispatch-mobile-pulse{position:absolute;inset:0;display:block;background:repeating-linear-gradient(90deg,transparent 0,transparent 12px,#fffbea 12px,#fffbea 16px,transparent 16px,transparent 32px);animation:rn-dispatch-meter-travel 1.2s linear infinite}.rn-dispatch-mobile-demand{padding:12px;border-left:3px solid #f9e394;background:#173b48;font-size:12px}.rn-dispatch-mobile-demand strong{display:block;font-size:21px;color:#f9e394;margin:4px 0}.rn-dispatch-reserve{margin:8px 18px 14px;padding:12px;border:1px solid #587b86;border-radius:8px;background:#173b48;font-size:11px;color:#d5e8eb}.rn-dispatch-reserve p{margin:0!important;line-height:1.6}.rn-dispatch-reserve strong{color:#b7e9ed;font-variant-numeric:tabular-nums}.rn-dispatch-reserve-track{position:relative;height:8px;background:#52717d;border-radius:4px;margin:10px 2px}.rn-dispatch-reserve-fill{display:block;height:100%;background:#b7e9ed;border-radius:4px}.rn-dispatch-reserve-marker{position:absolute;top:-3px;bottom:-3px;border-left:3px solid #fff5c9;transform:translateX(-1.5px)}@keyframes rn-dispatch-meter-travel{to{background-position:32px 0}}@media(max-width:600px){.rn-dispatch-diagram{display:none}.rn-dispatch-mobile{display:block;padding:14px}.rn-dispatch-reserve{margin:0 14px 14px}.rn-dispatch-scale{padding:10px 14px 0}}'),
       h('div',{ role: 'group',className:'rn-dispatch-mobile','aria-label':tr('stem.renewables.compact_electricity_routing','Compact electricity routing')},
         h('div',{className:'rn-dispatch-mobile-head'},h('small',null,'RENEWABLE GENERATION'),h('strong',null,fmt(power('generation'))+' kW'),h('small',null,rnEnergySpec(s.source).name+' '+fmt(power('primaryGeneration'))+' kW'+(s.companion.enabled?' + '+rnEnergySpec(s.companion.source).name+' '+fmt(power('companionGeneration'))+' kW':''))),
@@ -9379,7 +9379,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ['Battery dispatch',selectedRow.charge>1e-6?'Charging '+reading(selectedRow.charge)+' GW':selectedRow.discharge>1e-6?'Discharging '+reading(selectedRow.discharge)+' GW':'Idle',selectedRow.batteryCapacity>0?'Fill shows stored energy':'No storage capacity'],
           ['Regional link',selectedRow.linkOffline?'Offline':selectedRow.imports>1e-6?'Import '+reading(selectedRow.imports)+' GW':selectedRow.exports>1e-6?'Export '+reading(selectedRow.exports)+' GW':'No transfer',selectedRow.linkOffline?'Transfers stopped':selectedRow.link===0?'Zero transfer capacity':reading(100*Math.max(selectedRow.imports,selectedRow.exports)/selectedRow.link)+'% of '+reading(selectedRow.link)+' GW link'+(selectedRow.linkCongested?' · at capacity':'')]
         ].map(function(v){return h('div',{key:v[0],style:{minWidth:0}},h('small',{style:{display:'block',color:'#b7d1df',fontSize:11}},v[0]),h('strong',{style:{display:'block',fontSize:16,lineHeight:1.5}},v[1]),h('small',{style:{display:'block',fontSize:11,color:'#d1e2e9'}},v[2]));})),
-        h('div',{'aria-label':'Selected region generation mix: '+generationMix.map(function(v){return v[0]+' '+reading(v[1])+' GW';}).join(', '),role:'img',style:{display:'flex',height:9,borderRadius:5,overflow:'hidden',background:'#48616d'}},generationMix.map(function(v){return h('span',{key:v[0],style:{width:(generationTotal?100*v[1]/generationTotal:0)+'%',background:v[2]}});})),
+        h('div',{'aria-label':__alloT('stem.renewables.a11y_region_gen_mix_aria','Selected region generation mix: {items}').replace('{items}',function(){return generationMix.map(function(v){return v[0]+' '+reading(v[1])+' GW';}).join(', ');}),role:'img',style:{display:'flex',height:9,borderRadius:5,overflow:'hidden',background:'#48616d'}},generationMix.map(function(v){return h('span',{key:v[0],style:{width:(generationTotal?100*v[1]/generationTotal:0)+'%',background:v[2]}});})),
         h('div',{style:{display:'flex',gap:'5px 14px',flexWrap:'wrap',marginTop:7,fontSize:11}},generationMix.map(function(v){return h('span',{key:v[0]},h('span',{'aria-hidden':'true',style:{display:'inline-block',width:8,height:8,marginRight:5,borderRadius:2,background:v[2]}}),v[0]+' '+reading(v[1])+' GW');})),
         h('p',{style:{fontSize:11,lineHeight:1.6,margin:'11px 0 0',color:'#c7dde7'}},'Arrows point toward the receiver: mint exports to the hub; gold imports to a region. Red × means an offline link; red ! means unserved demand. Arrow size shows link use; motion speed is illustrative. Battery fill is end-of-hour energy, and its arrow shows charge or discharge during that hour.'),
         h('p',{style:{fontSize:11,lineHeight:1.6,margin:'5px 0 0',color:'#b8d0dc'}},'Blue dam = hydro · white dome = nuclear · amber stack = fossil. Building windows brighten as local sunlight fades and dim with unserved demand. Their brightness represents the fraction of demand served, not which buildings have power. Equipment counts and terrain are illustrative. Solar panels and turbines indicate installed capacity; the mix readings report generation.')));
@@ -9571,7 +9571,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('details',{open:active?true:undefined},h('summary',null,active?'Planning challenge: '+active.title:'Try a planning challenge'),
           h('p',{className:'rn-muted'},'Start from a difficult portfolio, work within its rules, and compare measurable targets. These are classroom goals for synthetic test days. Your current plan is kept so you can return to it.'),
           h('div',{className:'rn-challenges'},RN_CHALLENGES.map(function(c){return h('div',{key:c.id,className:'rn-challenge-card'},
-            h('h3',null,c.title),h('p',null,c.description),button(active&&active.id===c.id?'Restart challenge':'Start challenge',function(){start(c);},null,{'aria-label':(active&&active.id===c.id?'Restart ':'Start ')+c.title}));})),
+            h('h3',null,c.title),h('p',null,c.description),button(active&&active.id===c.id?'Restart challenge':'Start challenge',function(){start(c);},null,{'aria-label':(active&&active.id===c.id?__alloT('stem.renewables.a11y_restart_challenge_aria','Restart {title}'):__alloT('stem.renewables.a11y_start_challenge_aria','Start {title}')).replace('{title}',function(){return c.title;})}));})),
           active&&assessment&&h('div',{className:'rn-challenge-progress'},
             h('div',{className:'rn-toolbar'},h('h3',null,assessment.passed?'Challenge targets met':'Your progress'),
               h('div',{className:'rn-toolbar'},button('Keep plan and leave challenge',function(){change({challenge:null});}),button('Return to previous plan',function(){change({settings:rnSettings(state.challenge.returnSettings),challenge:null});}))),
@@ -10040,7 +10040,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('input', { id: opts.id, 'data-rn-focusable': true, type: 'range',
             min: opts.min, max: opts.max, step: opts.step || 1, value: opts.value,
             'aria-valuemin': opts.min, 'aria-valuemax': opts.max, 'aria-valuenow': opts.value,
-            'aria-label': opts.label + ' slider, current value ' + opts.value + ' ' + (opts.unit || ''),
+            'aria-label': __alloT('stem.renewables.a11y_slider_current_value', '{label} slider, current value {value} {unit}').replace('{label}', opts.label).replace('{value}', opts.value).replace('{unit}', opts.unit || ''),
             onChange: function(e) { opts.onChange(parseFloat(e.target.value)); },
             style: { width: '100%', accentColor: T.accent, cursor: 'pointer' }
           }),
@@ -10057,7 +10057,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: 16, fontWeight: 700, color: T.accentHi, fontFamily: 'monospace' } }, valueText)
           ),
           h('div', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(pct),
-            'aria-label': label + ', ' + Math.round(pct) + ' percent of scale',
+            'aria-label': __alloT('stem.renewables.a11y_percent_of_scale', '{label}, {pct} percent of scale').replace('{label}', label).replace('{pct}', Math.round(pct)),
             style: { height: 12, borderRadius: 8, background: '#06281f', overflow: 'hidden' } },
             h('div', { style: { width: pct + '%', height: '100%', background: 'linear-gradient(90deg,' + T.accent + ',' + T.accentHi + ')', transition: 'width 0.2s ease' } })
           )
@@ -10320,7 +10320,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 !presetsLocked && h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,130px),1fr))', gap: 8 } },
                   renewablesLaunchTiles.map(function(tile) {
                     var visited = !!modulesVisited[tile.id];
-                    return h('button', { key: tile.id, type: 'button', 'aria-label': tile.label + (visited ? ' visited' : ''),
+                    return h('button', { key: tile.id, type: 'button', 'aria-label': visited ? __alloT('stem.renewables.a11y_tile_visited', '{label} visited').replace('{label}', tile.label) : tile.label,
                       onClick: function() { upd('view', tile.id); markVisited(tile.id); rnAnnounce(__alloFill(__alloT('stem.renewables.sr_opening', 'Opening {value1}'), { value1: tile.label })); },
                       style: { minWidth: 0, minHeight: 82, padding: 10, textAlign: 'left', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : (visited ? T.accent : 'rgba(134,239,172,0.28)')), background: isContrast ? '#000000' : (visited ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.62)'), color: '#ffffff', cursor: 'pointer' } },
                       h('div', { style: { fontSize: 12, fontWeight: 900, marginBottom: 3 } }, tile.icon + ' ' + tile.label),
@@ -10390,7 +10390,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             visibleRenewablesTiles.map(function(tile) {
               var visited = !!modulesVisited[tile.id];
               return h('div', { key: tile.id, role: 'listitem' }, h('button', { type: 'button', 'data-rn-focusable': true,
-                'aria-label': tile.label + (visited ? ' (visited)' : ''),
+                'aria-label': visited ? __alloT('stem.renewables.a11y_tile_visited_paren', '{label} (visited)').replace('{label}', tile.label) : tile.label,
                 onClick: function() {
                   upd('view', tile.id);
                   markVisited(tile.id);
@@ -11087,7 +11087,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else if (picked) { bg = T.cardAlt; bd = T.accentHi; }
               return h('button', { type: 'button', key: i, 'data-rn-focusable': true,
                 disabled: quizState.answered,
-                'aria-label': 'Choice ' + (i + 1) + ': ' + c + (quizState.answered && correct ? ' (correct answer)' : '') + (quizState.answered && picked && !correct ? ' (your answer, incorrect)' : ''),
+                'aria-label': __alloT('stem.renewables.a11y_quiz_choice_aria', 'Choice {num}: {text}{correct}{wrong}').replace('{num}', i + 1).replace('{text}', function () { return c; }).replace('{correct}', quizState.answered && correct ? __alloT('stem.renewables.a11y_quiz_choice_correct', ' (correct answer)') : '').replace('{wrong}', quizState.answered && picked && !correct ? __alloT('stem.renewables.a11y_quiz_choice_wrong', ' (your answer, incorrect)') : ''),
                 onClick: function() {
                   if (quizState.answered) return;
                   var isCorrect = i === q.correct;
@@ -11424,7 +11424,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('td', { style: { padding: '8px 10px', color: T.muted } }, row.water),
                     h('td', { style: { padding: '8px 10px', color: row.ref ? T.warn : T.accentHi, fontFamily: 'monospace', fontWeight: 700 } }, row.co2),
                     h('td', { style: { padding: '8px 10px', color: T.accent, fontFamily: 'monospace', letterSpacing: 2,
-                      title: row.dispatch + ' of 5' } }, dispatchDots(row.dispatch))
+                      title: __alloT('stem.renewables.a11y_dispatch_of_5', '{value} of 5').replace('{value}', row.dispatch) } }, dispatchDots(row.dispatch))
                   );
                 })
               )
@@ -11507,7 +11507,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('input', { id: 'mix-' + idKey, 'data-rn-focusable': true, type: 'range',
               min: 0, max: (max || 100), step: 1, value: value,
-              'aria-label': label + ' share, ' + value + ' percent',
+              'aria-label': __alloT('stem.renewables.a11y_share_percent', '{label} share, {value} percent').replace('{label}', label).replace('{value}', value),
               onChange: function(e) { upd(idKey, parseInt(e.target.value, 10)); },
               style: { width: '100%', accentColor: color, cursor: 'pointer' }
             }),
@@ -11703,7 +11703,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   id: 'grid-batt-soc', 'data-rn-focusable': true, type: 'range',
                   min: 0, max: 100, step: 5, value: battStartSoc,
                   'aria-label': __alloT('stem.renewables.a11y_battery_starting_state_of_charge', 'Battery starting state of charge'),
-                  'aria-valuetext': battStartSoc.toFixed(0) + ' percent charged at midnight',
+                  'aria-valuetext': __alloT('stem.renewables.a11y_charged_at_midnight', '{pct} percent charged at midnight').replace('{pct}', battStartSoc.toFixed(0)),
                   onChange: function(e) { upd('gridBattStartSoc', parseFloat(e.target.value)); },
                   style: { width: '100%', accentColor: T.accent, cursor: 'pointer' }
                 }),
@@ -12719,7 +12719,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               AI_SCENARIOS.map(function(s) {
                 var picked = aiScenarioId === s.id;
                 return h('div', { key: s.id, role: 'listitem' }, h('button', { type: 'button', 'data-rn-focusable': true,
-                  'aria-label': s.title + (picked ? ' (selected)' : ''),
+                  'aria-label': picked ? __alloT('stem.renewables.a11y_title_selected', '{title} (selected)').replace('{title}', s.title) : s.title,
                   'aria-pressed': picked ? 'true' : 'false',
                   onClick: function() { selectScenario(s.id); },
                   style: btn({
@@ -12757,7 +12757,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { marginTop: 6, fontSize: 11, color: T.dim, marginBottom: 10 } },
               aiResponse.length, __alloT('stem.renewables.characters_aim_for_300_800', ' characters. Aim for ~300–800.')),
             h('button', { type: 'button', 'data-rn-focusable': true,
-              'aria-label': aiLoadingCritique ? 'Getting critique' : 'Get critique of your design',
+              'aria-label': aiLoadingCritique ? __alloT('stem.renewables.a11y_getting_critique', 'Getting critique') : __alloT('stem.renewables.a11y_get_design_critique', 'Get critique of your design'),
               'aria-busy': aiLoadingCritique ? 'true' : 'false',
               disabled: aiLoadingCritique || !aiResponse.trim(),
               onClick: getCritique,

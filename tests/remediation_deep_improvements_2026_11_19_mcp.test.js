@@ -1,4 +1,5 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import {
   existsSync,
   mkdtempSync,
@@ -544,7 +545,7 @@ print(json.dumps(out))
   it('preserves direct integer MCIDs in mixed /LI /K arrays, wraps single-ref /LI /K, and parses single-quoted hrefs', () => {
     const src = readFileSync(PORTABLE_RENDERER, 'utf8').replace(/^#!.*\r?\n/, '');
     // Load helper functions directly from render_tagged_pdf.cjs via Function wrapper (avoiding CLI main() execution).
-    const cut = src.indexOf('async function main()');
+    const cut = indexOfOrThrow(src, 'async function main()', { file: PORTABLE_RENDERER });
     const exportsFn = new Function('require', src.slice(0, cut) + '\nreturn { extractAnchorTexts, finalizeTaggedPdf };');
     const { extractAnchorTexts, finalizeTaggedPdf } = exportsFn(requireCjs);
 
@@ -597,7 +598,7 @@ print(json.dumps(out))
     // Single-ref /LI: new LBody wraps `11 0 R` and re-parents `11 0 R`.
     expect(updated).toMatch(/\/S \/LBody[\s\S]*?\/P 10 0 R[\s\S]*?\/K 11 0 R/);
     // Inline MCR dict /LI (obj 12): bails safely — never wrapped or shredded, Page 3 untouched.
-    const incrementalTail = updated.slice(updated.indexOf('%%EOF') + 5);
+    const incrementalTail = updated.slice(indexOfOrThrow(updated, '%%EOF', { file: 'updated PDF' }) + 5);
     expect(updated).not.toMatch(/\/S \/LBody[\s\S]*?\/P 12 0 R/);
     expect(incrementalTail).not.toMatch(/(?:^|\n)3 0 obj\b/);
     // Bare-MCID /LI with /Lbl (obj 14): wrapped in /LBody preserving MCID `7` and `/Pg 3 0 R`.

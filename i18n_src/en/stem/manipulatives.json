@@ -1,13 +1,6 @@
 {
   "manipulatives": {
     "5": "+ 5",
-    "mute_sound_aria": "Mute sound",
-    "enable_sound_aria": "Enable sound",
-    "ai_tutor_thinking_aria": "AI Tutor thinking",
-    "ask_ai_tutor_aria": "Ask AI Tutor",
-    "switch_mode_aria": "Switch to {mode} mode",
-    "ten_frame_cell_filled_aria": "Cell {n}, filled. Click to remove.",
-    "ten_frame_cell_empty_aria": "Cell {n}, empty. Click to fill.",
     "webgl_lost_restart": "Restart 3D view",
     "webgl_lost_flat": "The flat blocks are showing meanwhile.",
     "webgl_lost_body": "This device ran low on graphics memory, so the 3D view stopped. Your work is saved.",
@@ -875,6 +868,13 @@
     "cr_train_cap": "The train shows the first 40 rods.",
     "cr_remove_rod": "Remove the rod of length",
     "cra_count_jumps_fwd": "Each purple arc is a \"jump\" of 1. Count the jumps from the start. Where do you land?",
-    "cra_count_jumps_back": "Each purple arc is a backward jump of 1. Count the jumps back from the start. Where do you land?"
+    "cra_count_jumps_back": "Each purple arc is a backward jump of 1. Count the jumps back from the start. Where do you land?",
+    "mute_sound_aria": "Mute sound",
+    "enable_sound_aria": "Enable sound",
+    "ai_tutor_thinking_aria": "AI Tutor thinking",
+    "ask_ai_tutor_aria": "Ask AI Tutor",
+    "switch_mode_aria": "Switch to {mode} mode",
+    "ten_frame_cell_filled_aria": "Cell {n}, filled. Click to remove.",
+    "ten_frame_cell_empty_aria": "Cell {n}, empty. Click to fill."
   }
 }

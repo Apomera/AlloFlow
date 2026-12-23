@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regra do Apoio entre pares: se alguém em uma cena não estiver em segurança (sendo machucado, machucando a si mesmo ou sendo ameaçado), todo caminho deve levar a contar a um adulto de confiança, e nenhum final pode manter isso em segredo. O aplicativo não pode verificar isso por você, então, por favor, verifique você mesmo antes de salvar.",
         "check_adult": "Se alguém nesta cena não estiver em segurança, todo caminho leva a contar a um adulto de confiança."
-      }
+      },
+      "a11y_offline_oars_coach": "Treinador de Pares OARS Offline",
+      "a11y_placeholder_oars_draft": "Exemplo: \"Parece que esta semana tem sido muito difícil. O que foi mais desafiador para você?\"",
+      "a11y_rapport_bench": "Bancada de Dinâmica de Escuta, Resposta e Rapport com OARS",
+      "a11y_choose_rapport_scenario": "Escolha um cenário de rapport",
+      "a11y_forecast_rapport": "Preveja qual resposta desenvolve o maior rapport",
+      "a11y_warmth_pacing_level": "Nível de acolhimento e ritmo da escuta",
+      "a11y_handoff_bench": "Bancada de Decisão: Segredo Seguro versus Encaminhamento a um Adulto de Confiança",
+      "a11y_choose_boundary_scenario": "Escolha um cenário de limites",
+      "a11y_chat_response": "Sua resposta usando habilidades OARS",
+      "a11y_placeholder_chat_oars": "O que você diria? Use suas habilidades OARS...",
+      "a11y_voice_input": "Entrada de voz",
+      "a11y_send_oars_response": "Enviar resposta OARS",
+      "aria_forecast_boundary": "Prever decisão de limites",
+      "aria_warm_bridge_step": "Nível da etapa de transição com acolhimento",
+      "aria_choose_response": "Escolha sua resposta",
+      "aria_response_choice": "Resposta {letter}: {text}",
+      "aria_exercise_progress": "Exercício {n} de {total}. {score} de {attempts} corretos.",
+      "aria_choose_open_question": "Escolha a pergunta aberta",
+      "aria_choose_reflection": "Escolha a reflexão",
+      "aria_oars_feedback": "Feedback da conversa com OARS"
     },
     "teacherScenes": {
       "station_hint": "Para dar aos alunos suas próprias cenas que funcionam sem IA, inicie uma Estação SEL que inclua esta ferramenta e depois abra aqui.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Se você está em crise agora:",
         "crisis_body": "Ligue ou mande mensagem para o {call} (24/7). Mande {text}. Conte a um adulto de confiança.",
         "created": "Criado em {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Ler em voz alta e copiar o resumo de apoio"
     },
     "hub": {
       "framework": {
@@ -34383,7 +34404,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Explorar",
+      "operation": "Operação",
+      "difficulty": "Dificuldade",
+      "volume": "Volume",
+      "surface_area": "Área de Superfície",
+      "enter_volume": "Digite o volume...",
+      "back_to_tools": "Voltar às ferramentas",
+      "exit_fullscreen": "Sair da tela cheia (Esc)",
+      "fullscreen": "Tela cheia",
+      "study_reset": "Redefinir visualização",
+      "study_retry": "Tentar 3D novamente",
+      "study_keys": "Arraste ou use as teclas de seta para girar. Teclas mais (+) e menos (-) ajustam o zoom. A tecla Home redefine a visualização.",
+      "study_3d": "Visualização 3D",
+      "study_controls": "Controles de visualização",
+      "study_left": "Girar para a esquerda",
+      "study_right": "Girar para a direita",
+      "study_up": "Inclinar para cima",
+      "study_down": "Inclinar para baixo",
+      "study_minus": "Diminuir zoom",
+      "study_plus": "Aumentar zoom",
+      "study_loading": "Carregando 3D…",
+      "study_legend": "Legenda do modelo",
+      "study_front": "Frente",
+      "study_front_aria": "Ângulo frontal",
+      "study_top": "Topo",
+      "study_top_aria": "Ângulo superior"
     },
     "fluency": {
       "mixed_blocks_note": "Nota: blocos de fluência não fazem parte do documento gerado. Execute-os pelo modo Sondas de Fluência do painel de Matemática.",
@@ -34430,7 +34477,6 @@
       "rocks_minerals": "Rochas e Minerais",
       "interactive_rock_cycle_mineral_properties": "Ciclo das rochas interativo, propriedades minerais e geologia",
       "water_cycle": "Ciclo da Água",
-      "rock_cycle": "Ciclo das Rochas",
       "decomposer": "Decompositor",
       "break_materials_into_elements": "Quebre materiais em elementos",
       "human_anatomy": "Anatomia Humana",

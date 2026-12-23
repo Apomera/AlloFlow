@@ -69,6 +69,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('circlesOfSupport
     color: 'rose',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _cirT = (ctx && ctx.theme) || {};
       var _cirHC = !!_cirT.isContrast, _cirL = !_cirHC && !_cirT.isDark;
@@ -175,7 +176,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('circlesOfSupport
           { id: 'print', label: 'Print view', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Circles of Support sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.circlesofsupport.a11y_circles_of_support_sections', "Circles of Support sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -335,12 +336,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('circlesOfSupport
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Add or remove people',
+            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.circlesofsupport.a11y_add_or_remove_people', "Add or remove people"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: _cirHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _cirHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _cirFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✏️ Add or remove people'),
-            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': __alloT('sel.circlesofsupport.a11y_reflect', "Reflect"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: '1px solid ' + _cirBd('#475569'), background: _cirBg('#1e293b'), color: _cirFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '💭 Reflect'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.circlesofsupport.a11y_print', "Print"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: '1px solid ' + _cirBd('#475569'), background: _cirBg('#1e293b'), color: _cirFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -521,7 +522,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('circlesOfSupport
               'Use your browser\'s print dialog to print or save as PDF.'
             ),
             h('button', { type: 'button', onClick: printNow, style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: _cirHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _cirHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _cirFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('circles'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('circles'); }, 'aria-label': __alloT('sel.circlesofsupport.a11y_back', "Back"),
               style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid ' + _cirBd('#475569'), background: _cirBg('#1e293b'), color: _cirFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -637,7 +638,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('circlesOfSupport
       else if (view === 'about') body = renderAbout();
       else body = renderCircles();
 
-      return h('div', { 'data-sel-circlesofsupport': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Circles of Support' },
+      return h('div', { 'data-sel-circlesofsupport': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.circlesofsupport.a11y_circles_of_support', "Circles of Support") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-circlesofsupport], [data-sel-circlesofsupport] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

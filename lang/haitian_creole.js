@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Règ Sipò Ant Kanmarad: si nenpòt moun nan yon sèn pa an sekirite (yo ap fè l mal, li ap fè tèt li mal, oswa yo ap menase l), chak chemen dwe mennen nan di yon granmoun ou fè konfyans, epi okenn fen pa ka kenbe sa sekrè. Aplikasyon an pa ka verifye sa pou ou, kidonk tanpri verifye l ou menm anvan ou anrejistre.",
         "check_adult": "Si nenpòt moun nan sèn sa a pa an sekirite, chak chemen mennen nan di yon granmoun ou fè konfyans."
-      }
+      },
+      "a11y_offline_oars_coach": "Kowach Kanmarad OARS San Koneksyon",
+      "a11y_placeholder_oars_draft": "Egzanp: \"Sanble semèn sa a te vrèman lou pou ou. Ki sa k te pi difisil pou ou?\"",
+      "a11y_rapport_bench": "Ban Egzèsis sou Repons Koute ak Dinamik Relasyon OARS",
+      "a11y_choose_rapport_scenario": "Chwazi yon senaryo relasyon",
+      "a11y_forecast_rapport": "Prevwa ki repons k ap bati pi bon relasyon an",
+      "a11y_warmth_pacing_level": "Nivo chalè ak ritm nan koute",
+      "a11y_handoff_bench": "Ban Desizyon ant Sekrè San Danje ak Transfè bay yon Granmoun Ou Fè Konfyans",
+      "a11y_choose_boundary_scenario": "Chwazi yon senaryo limit",
+      "a11y_chat_response": "Repons ou an avèk konpetans OARS yo",
+      "a11y_placeholder_chat_oars": "Kisa ou ta di? Sèvi ak konpetans OARS ou yo...",
+      "a11y_voice_input": "Antre vokal",
+      "a11y_send_oars_response": "Voye repons OARS la",
+      "aria_forecast_boundary": "Prevwa desizyon sou limit la",
+      "aria_warm_bridge_step": "Nivo etap transfè pon chalere a",
+      "aria_choose_response": "Chwazi repons ou an",
+      "aria_response_choice": "Repons {letter}: {text}",
+      "aria_exercise_progress": "Egzèsis {n} sou {total}. {score} sou {attempts} kòrèk.",
+      "aria_choose_open_question": "Chwazi kesyon ouvè a",
+      "aria_choose_reflection": "Chwazi refleksyon an",
+      "aria_oars_feedback": "Kòmantè sou konvèsasyon OARS la"
     },
     "teacherScenes": {
       "station_hint": "Pou bay elèv yo pwòp sèn pa w ki mache san AI, kòmanse yon Estasyon SEL ki gen zouti sa a, epi louvri l isit la.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Si ou an kriz kounye a:",
         "crisis_body": "Rele oswa voye tèks bay {call} (24/7). Voye tèks {text}. Di yon granmoun ou fè konfyans.",
         "created": "Kreye {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Li a wotvwa epi kopye rezime sipò a"
     },
     "hub": {
       "framework": {
@@ -34192,7 +34213,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Eksplore",
+      "operation": "Operasyon",
+      "difficulty": "Difikilte",
+      "volume": "Volim",
+      "surface_area": "Sifas",
+      "enter_volume": "Antre volim...",
+      "back_to_tools": "Retounen nan zouti yo",
+      "exit_fullscreen": "Soti nan plen ekran (Esc)",
+      "fullscreen": "Plen ekran",
+      "study_reset": "Reyajiste pèspektiv",
+      "study_retry": "Reyeve 3D",
+      "study_keys": "Trennen oswa itilize flèch yo pou vire l. Plis ak mwens pou rale/pouse. Home reyajiste pèspektiv la.",
+      "study_3d": "Pèspektiv 3D",
+      "study_controls": "Kontwòl pèspektiv",
+      "study_left": "Vire agoch",
+      "study_right": "Vire adwat",
+      "study_up": "Panche anwo",
+      "study_down": "Panche anba",
+      "study_minus": "Pouse dèyè",
+      "study_plus": "Rale pi pre",
+      "study_loading": "Chajman 3D…",
+      "study_legend": "Legand modèl",
+      "study_front": "Devan",
+      "study_front_aria": "Ang devan",
+      "study_top": "Anwo",
+      "study_top_aria": "Ang anwo"
     },
     "fluency": {
       "mixed_blocks_note": "Nòt: blòk flwidite yo pa fè pati dokiman ki jenere a. Kouri yo nan mòd Tès Flwidite pano Matematik la.",
@@ -34216,7 +34263,6 @@
       "universe_timelapse": "Tan Pas Inivè",
       "rocks_minerals": "Wòch ak Mineral",
       "water_cycle": "Sik Dlo a",
-      "rock_cycle": "Sik Wòch yo",
       "decomposer": "Dekonpozè",
       "human_anatomy": "Anatomi Imèn",
       "brain_atlas": "Atlas Sèvo",

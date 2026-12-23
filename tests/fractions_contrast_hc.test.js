@@ -20,7 +20,29 @@ function loadCss() {
   return { gen: css('allo-fractions-hc-css'), extra: css('allo-fractions-hc-extra-css') };
 }
 const { gen, extra } = loadCss();
-const rules = extra.split('}').filter(Boolean).flatMap((r) => r.split('{')[0].split(/,(?=\.theme-contrast)/).map((sel) => ({ sel, body: r.split('{')[1] })));
+function flattenCssRules(css) {
+  const out = [];
+  let i = 0;
+  while (i < css.length) {
+    while (i < css.length && /\s/.test(css[i])) i++;
+    const open = css.indexOf('{', i);
+    if (open === -1) break;
+    const header = css.slice(i, open).trim();
+    let depth = 1;
+    let j = open + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    const inner = css.slice(open + 1, j - 1);
+    if (header.startsWith('@media')) out.push(...flattenCssRules(inner));
+    else for (const sel of header.split(/,(?=\.theme-contrast)/)) out.push({ sel: sel.trim(), body: inner });
+    i = j;
+  }
+  return out;
+}
+const rules = flattenCssRules(extra);
 const hits = (el) => rules.filter((r) => { try { return el.matches(r.sel); } catch (e) { return false; } }).map((r) => r.body).join(';');
 function mount(shell, inner) {
   document.body.innerHTML = `<div class="theme-contrast"><div data-stem-tool-shell="${shell}">${inner}</div></div>`;

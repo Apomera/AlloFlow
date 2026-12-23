@@ -1118,6 +1118,7 @@ window.SelHub = window.SelHub || {
     color: 'lime',
     category: 'relationship-skills',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _teaT = (ctx && ctx.theme) || {};
       var _teaHC = !!_teaT.isContrast, _teaL = !_teaHC && !_teaT.isDark;
@@ -1315,7 +1316,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { fontSize: 12, color: _teaFg('#94a3b8'), marginBottom: 8 } }, 'What teamwork skill did you practice?'),
             h('select', {
               value: reflectionSkill,
-              'aria-label': 'Teamwork skill practiced',
+              'aria-label': __alloT('sel.teamwork.a11y_teamwork_skill_practiced', "Teamwork skill practiced"),
               onChange: function(e) { upd('reflectionSkill', e.target.value); },
               style: { width: '100%', padding: 8, borderRadius: 8, border: '1px solid #334155', background: _teaBg('#1e293b'), color: _teaFg('#e2e8f0'), fontSize: 12, marginBottom: 8 }
             },
@@ -1326,13 +1327,13 @@ window.SelHub = window.SelHub || {
             ),
             h('textarea', {
               value: reflectionNote,
-              'aria-label': 'Teamwork reflection note',
+              'aria-label': __alloT('sel.teamwork.a11y_teamwork_reflection_note', "Teamwork reflection note"),
               onChange: function(e) { upd('reflectionNote', e.target.value); },
-              placeholder: 'Briefly describe how you used this skill...',
+              placeholder: __alloT('sel.teamwork.a11y_briefly_describe_how_you_used_this_skill', "Briefly describe how you used this skill..."),
               rows: 2,
               style: { width: '100%', padding: 8, borderRadius: 8, border: '1px solid #334155', background: _teaBg('#1e293b'), color: _teaFg('#e2e8f0'), fontSize: 12, resize: 'vertical', boxSizing: 'border-box', marginBottom: 8 }
             }),
-            h('button', { type: 'button', 'aria-label': 'Save teamwork reflection',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_save_teamwork_reflection', "Save teamwork reflection"),
               onClick: function() {
                 if (!reflectionSkill) { addToast('Select a skill first!', 'info'); return; }
                 var entry = { skill: reflectionSkill, note: reflectionNote, activity: activityType, timestamp: Date.now() };
@@ -1376,7 +1377,7 @@ window.SelHub = window.SelHub || {
         var tabBar = h('div', {
           style: { display: 'flex', alignItems: 'center', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'hidden' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Teamwork & Collaboration tabs',
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.teamwork.a11y_teamwork_collaboration_tabs', "Teamwork & Collaboration tabs"),
             style: { display: 'flex', flex: 1, gap: 2, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }
           },
           tabs.map(function(t) {
@@ -1412,7 +1413,7 @@ window.SelHub = window.SelHub || {
           })
           ),
           // Sound toggle
-          h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
+          h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_sound_effects', "Sound effects"), 'aria-pressed': !!soundEnabled,
             onClick: function() { upd('soundEnabled', !soundEnabled); },
             style: { marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, padding: '4px 6px', color: _teaFg('#94a3b8') },
             title: soundEnabled ? 'Mute sounds' : 'Enable sounds'
@@ -1521,7 +1522,7 @@ window.SelHub = window.SelHub || {
                 );
               })
             ),
-            h('button', { type: 'button', 'aria-label': 'Close',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_close', "Close"),
               onClick: function() { upd('showBadgesPanel', false); },
               style: { display: 'block', margin: '16px auto 0', padding: '8px 20px', borderRadius: 8, border: 'none', background: _teaBg('#334155'), color: _teaFg('#f1f5f9'), cursor: 'pointer', fontSize: 12 }
             }, 'Close')
@@ -1634,7 +1635,7 @@ window.SelHub = window.SelHub || {
               h('div', { style: { fontSize: 12, color: _teaFg('#94a3b8'), marginBottom: 8 } }, '\uD83D\uDCDD My Best Team Role \u2014 Reflection:'),
               h('textarea', {
                 value: roleReflection,
-                'aria-label': 'Role reflection',
+                'aria-label': __alloT('sel.teamwork.a11y_role_reflection', "Role reflection"),
                 onChange: function(e) { upd('roleReflection', e.target.value); upd('roleReflectionSaved', false); },
                 placeholder: band === 'elementary' ? 'Why did you pick these roles? When do you act like this in a team?' : band === 'middle' ? 'Describe a time you played one of these roles. How did it affect the team?' : 'Analyze how your role preferences shape your collaboration style. What blind spots might you have?',
                 rows: 3,
@@ -1708,7 +1709,7 @@ window.SelHub = window.SelHub || {
                 }, coachLoading ? 'Thinking...' : '\u2728 AI Coach')
               ),
               // AI response \u2014 always-rendered live region so SR users get notified
-              h('div', { role: 'region', 'aria-label': 'Team role coach response', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-busy': coachLoading ? 'true' : 'false' },
+              h('div', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_team_role_coach_response', "Team role coach response"), 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-busy': coachLoading ? 'true' : 'false' },
                 coachResponse && h('div', { style: { marginTop: 12, padding: 14, borderRadius: 10, background: _teaBg('#0f172a'), border: '1px solid #6366f144' } },
                   h('p', { style: { fontSize: 10, color: _teaFg('#818cf8'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, fontWeight: 700 } }, '\u2728 Team Coach'),
                   h('div', { style: { fontSize: 13, color: _teaFg('#e2e8f0'), lineHeight: 1.7, whiteSpace: 'pre-wrap' } }, coachResponse)
@@ -1789,20 +1790,20 @@ window.SelHub = window.SelHub || {
               // Discussion notes
               h('textarea', {
                 value: challengeDiscussion,
-                'aria-label': 'Challenge discussion notes',
+                'aria-label': __alloT('sel.teamwork.a11y_challenge_discussion_notes', "Challenge discussion notes"),
                 onChange: function(e) { upd('challengeDiscussion', e.target.value); },
-                placeholder: 'Write your team\'s discussion notes here...',
+                placeholder: __alloT('sel.teamwork.a11y_write_your_team_s_discussion_notes_here', "Write your team's discussion notes here..."),
                 rows: 3,
                 style: { width: '100%', padding: 10, borderRadius: 8, border: '1px solid #334155', background: _teaBg('#0f172a'), color: _teaFg('#e2e8f0'), fontSize: 13, resize: 'vertical', boxSizing: 'border-box', marginBottom: 12 }
               }),
 
               // Navigation
               h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-                challengeIdx > 0 && h('button', { type: 'button', 'aria-label': 'Previous',
+                challengeIdx > 0 && h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_previous', "Previous"),
                   onClick: function() { upd({ challengeIdx: challengeIdx - 1, challengeDiscussion: '' }); if (soundEnabled) sfxClick(); },
                   style: { padding: '8px 16px', borderRadius: 8, border: 'none', background: _teaBg('#334155'), color: _teaFg('#f1f5f9'), fontWeight: 600, fontSize: 12, cursor: 'pointer' }
                 }, '\u2190 Previous'),
-                h('button', { type: 'button', 'aria-label': 'Complete & Next',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_complete_next', "Complete & Next"),
                   onClick: function() {
                     var doneChIds = Object.assign({}, d.completedChallengeIds || {});
                     var isNewCh = !doneChIds[curCh.id];
@@ -1906,7 +1907,7 @@ window.SelHub = window.SelHub || {
           var oldScenarioResponses = teamScenarioRecord(scenarioAnswers);
           var earlierTeamChoices = SCENARIOS.filter(function(item) { var value = oldScenarioResponses[item.id]; return Number.isInteger(value) && value >= 0 && value < item.choices.length; });
           scenariosContent = h('div', null,
-            h('section', { role: 'region', 'aria-label': 'Teamwork scenario practice', style: { padding: 16, maxWidth: 760, margin: '0 auto', background: scenarioSurface, color: scenarioInk, border: '1px solid ' + scenarioEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
+            h('section', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_teamwork_scenario_practice', "Teamwork scenario practice"), style: { padding: 16, maxWidth: 760, margin: '0 auto', background: scenarioSurface, color: scenarioInk, border: '1px solid ' + scenarioEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
               h('h2', { style: { fontSize: 22, lineHeight: 1.3, marginTop: 0 } }, 'Work through a teamwork challenge'),
               h('p', null, band === 'elementary' ? 'Read a made-up situation together. Open an idea to see how it might help and what to be careful about. You can talk, draw, write or ask an adult to help. There is no score.' : 'Explore a fictional situation, compare possible responses and rehearse a next step. You can think, talk, draw or write. There is no single best script or score.'),
               h('p', null, 'You can ask a teacher or trusted adult for help at any point. If there are threats, repeated targeting or unsafe pressure, seek support; you do not have to confront someone or mediate first.'),
@@ -1961,7 +1962,7 @@ window.SelHub = window.SelHub || {
               h('p', { style: { fontSize: 12, color: _teaFg('#94a3b8'), marginBottom: 10 } }, 'Ask the AI coach about any teamwork challenge you\'re facing.'),
               h('textarea', {
                 value: coachPrompt,
-                'aria-label': 'Describe your teamwork challenge',
+                'aria-label': __alloT('sel.teamwork.a11y_describe_your_teamwork_challenge', "Describe your teamwork challenge"),
                 onChange: function(e) { upd('coachPrompt', e.target.value); },
                 placeholder: band === 'elementary' ? 'Describe a teamwork problem you\'re having...' : band === 'middle' ? 'What teamwork challenge are you facing? Be specific...' : 'Describe the collaboration issue. Include context about your role and the team dynamics...',
                 rows: 2,
@@ -2007,7 +2008,7 @@ window.SelHub = window.SelHub || {
                 disabled: coachLoading,
                 style: { padding: '8px 18px', borderRadius: 8, border: 'none', background: coachLoading ? _teaBg('#334155') : '#6366f1', color: _teaFg('#fff'), fontWeight: 600, fontSize: 12, cursor: coachLoading ? 'default' : 'pointer' }
               }, coachLoading ? 'Thinking...' : '\u2728 Ask Coach'),
-              h('div', { role: 'region', 'aria-label': 'Teamwork challenge coach response', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-busy': coachLoading ? 'true' : 'false' },
+              h('div', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_teamwork_challenge_coach_response', "Teamwork challenge coach response"), 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-busy': coachLoading ? 'true' : 'false' },
                 coachResponse && h('div', { style: { marginTop: 12, padding: 14, borderRadius: 10, background: _teaBg('#0f172a'), border: '1px solid #6366f144' } },
                   h('p', { style: { fontSize: 10, color: _teaFg('#818cf8'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, fontWeight: 700 } }, '\u2728 Coach Says'),
                   h('div', { style: { fontSize: 13, color: _teaFg('#e2e8f0'), lineHeight: 1.7, whiteSpace: 'pre-wrap' } }, coachResponse)
@@ -2078,7 +2079,7 @@ window.SelHub = window.SelHub || {
             ),
 
             // Submit quiz
-            !quizSubmitted && h('button', { type: 'button', 'aria-label': 'Submit team skills assessment',
+            !quizSubmitted && h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_submit_team_skills_assessment', "Submit team skills assessment"),
               onClick: function() {
                 if (!quizDone) { addToast('Rate all 8 skills first!', 'info'); return; }
                 var qPatch = { quizSubmitted: true };
@@ -2152,7 +2153,7 @@ window.SelHub = window.SelHub || {
               })(),
 
               // Reset quiz
-              h('button', { type: 'button', 'aria-label': 'Retake Quiz',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.teamwork.a11y_retake_quiz', "Retake Quiz"),
                 onClick: function() { upd({ quizRatings: {}, quizSubmitted: false }); if (soundEnabled) sfxClick(); },
                 style: { display: 'block', margin: '12px auto 0', padding: '6px 14px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _teaFg('#94a3b8'), fontSize: 11, cursor: 'pointer' }
               }, 'Retake Quiz')
@@ -2220,7 +2221,7 @@ window.SelHub = window.SelHub || {
             { label: 'Earlier communication plan', items: typeof d.contractComms === 'string' && d.contractComms ? [d.contractComms] : [] },
             { label: 'Earlier accountability text', items: typeof d.contractConsequence === 'string' && d.contractConsequence ? [d.contractConsequence] : [] }
           ];
-          contractContent = h('section', { role: 'region', 'aria-label': 'Working team agreement', style: { padding: 16, maxWidth: 760, margin: '0 auto', background: agreementSurface, color: agreementInk, border: '1px solid ' + agreementEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
+          contractContent = h('section', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_working_team_agreement', "Working team agreement"), style: { padding: 16, maxWidth: 760, margin: '0 auto', background: agreementSurface, color: agreementInk, border: '1px solid ' + agreementEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
             h('h2', { style: { fontSize: 22, lineHeight: 1.3, marginTop: 0 } }, 'Draft a workable team agreement'),
             h('p', null, band === 'elementary' ? 'Make a plan people can help shape. You can talk, draw or write with an adult. Start with one useful idea; every box is optional.' : 'Turn broad expectations into a proposal people can understand, use and revise. Start with the parts that matter for your group; every field is optional.'),
             h('p', null, 'Writing or reviewing a draft does not mean the team has agreed. Use a fictional group or role labels and leave out identifying details.'),
@@ -2311,7 +2312,7 @@ window.SelHub = window.SelHub || {
             var option = question.options.find(function(item) { return item.style === oldCommAnswers[index]; });
             if (option) oldCommRecords.push({ question: question.q, answer: option.text });
           });
-          commStyleContent = h('section', { role: 'region', 'aria-label': 'Communication planning practice', style: { padding: 16, maxWidth: 760, margin: '0 auto', background: commSurface, color: commInk, border: '1px solid ' + commEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
+          commStyleContent = h('section', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_communication_planning_practice', "Communication planning practice"), style: { padding: 16, maxWidth: 760, margin: '0 auto', background: commSurface, color: commInk, border: '1px solid ' + commEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
             h('h2', { style: { fontSize: 22, lineHeight: 1.3, marginTop: 0 } }, 'Make a communication plan'),
             h('p', null, band === 'elementary' ? 'What will help people understand each other? Read an example together, then try a message or a way to show your idea. You can think, talk, draw or write. There is no score.' : 'Choose how to communicate for a purpose and a situation. Preferences can change with the task, people and setting. This practice does not assign personality types or tell you which teammates to choose.'),
             h('label', { htmlFor: 'teamwork-comm-choice', style: { display: 'block', fontWeight: 700 } }, 'Choose a communication example'),
@@ -2396,7 +2397,7 @@ window.SelHub = window.SelHub || {
           var virtualRoute = virtualCase.routes.some(function(route) { return route.id === virtualDraft.route; }) || virtualDraft.route === 'own' ? virtualDraft.route : '';
           var oldVirtualAnswers = virtualRecord(vtAnswers);
           var earlierVirtual = VIRTUAL_TEAM_SCENARIOS.filter(function(item) { var answer = oldVirtualAnswers[item.id]; return Number.isInteger(answer) && answer >= 0 && answer < item.choices.length; });
-          virtualTeamContent = h('section', { role: 'region', 'aria-label': 'Virtual teamwork practice', style: { padding: 16, maxWidth: 760, margin: '0 auto', background: virtualSurface, color: virtualInk, border: '1px solid ' + virtualEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
+          virtualTeamContent = h('section', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_virtual_teamwork_practice', "Virtual teamwork practice"), style: { padding: 16, maxWidth: 760, margin: '0 auto', background: virtualSurface, color: virtualInk, border: '1px solid ' + virtualEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
             h('h2', { style: { fontSize: 22, lineHeight: 1.3, marginTop: 0 } }, 'Plan how to work together online'),
             h('p', null, band === 'elementary' ? 'Read a made-up example together. Think about how everyone can join the work, then try a plan with help from a teacher. You can talk, draw or write. There is no score.' : 'Compare workable ways to collaborate across screens, schedules and access needs. Cameras, quick replies and social activity are not measures of trust or effort. You can discuss an example without writing.'),
             h('label', { htmlFor: 'teamwork-virtual-choice', style: { display: 'block', fontWeight: 700 } }, 'Choose a virtual teamwork situation'),
@@ -2471,7 +2472,7 @@ window.SelHub = window.SelHub || {
           var oldConflictHistory = Array.isArray(d.conflictHistory) ? d.conflictHistory.filter(function(entry) { return entry && typeof entry === 'object' && (typeof entry.input === 'string' || typeof entry.result === 'string'); }) : [];
           var oldConflictInput = typeof d.conflictInput === 'string' ? d.conflictInput : '';
           var oldConflictResult = typeof d.conflictResult === 'string' ? d.conflictResult : '';
-          conflictToolContent = h('section', { role: 'region', 'aria-label': 'Conflict planning practice', style: { padding: 16, maxWidth: 760, margin: '0 auto', background: conflictSurface, color: conflictInk, border: '1px solid ' + conflictEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
+          conflictToolContent = h('section', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_conflict_planning_practice', "Conflict planning practice"), style: { padding: 16, maxWidth: 760, margin: '0 auto', background: conflictSurface, color: conflictInk, border: '1px solid ' + conflictEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
             h('h2', { style: { fontSize: 22, lineHeight: 1.3, marginTop: 0 } }, 'Choose a supported next step'),
             h('p', null, band === 'elementary' ? 'Use a made-up example or your own. You can talk, draw or write with help. A plan is something to try, not proof that a problem is fixed.' : 'Distinguish a disagreement from pressure or repeated harm, consider the support needed and plan a possible next step. You can practice with an example without writing personal details.'),
             h('p', null, 'You can seek adult help without first confronting someone. For threats, coercion or repeated harm, prioritize support and boundaries rather than compromise. These notes are not monitored and do not request help from anyone.'),
@@ -2543,7 +2544,7 @@ window.SelHub = window.SelHub || {
           var retroReviewText = 'TEAM RETROSPECTIVE — PERSONAL WORKING NOTES\n' + retroTitle + '\n' + (retroCase ? 'Fictional practice example' : 'Own example; review private details before sharing') + '\nNot a record of team consent. Blank sections are still open.\n\n' + retroFields.map(function(field) { return field.label + ':\n' + (retroValue(field.key) || '(not recorded)'); }).join('\n\n');
           var earlierRetro = [{ label: 'What went well', value: d.retroGreen }, { label: 'What could improve', value: d.retroYellow }, { label: 'Action items for next time', value: d.retroBlue }].map(function(group) { return { label: group.label, items: Array.isArray(group.value) ? group.value.filter(function(item) { return typeof item === 'string'; }) : [] }; });
           var earlierRetroInputs = [d.retroGreenInput, d.retroYellowInput, d.retroBlueInput].filter(function(item) { return typeof item === 'string' && item; });
-          retroContent = h('section', { role: 'region', 'aria-label': 'Team retrospective practice', style: { padding: 16, maxWidth: 760, margin: '0 auto', background: retroSurface, color: retroInk, border: '1px solid ' + retroEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
+          retroContent = h('section', { role: 'region', 'aria-label': __alloT('sel.teamwork.a11y_team_retrospective_practice', "Team retrospective practice"), style: { padding: 16, maxWidth: 760, margin: '0 auto', background: retroSurface, color: retroInk, border: '1px solid ' + retroEdge, borderRadius: 12, fontSize: 14, lineHeight: 1.65, overflowWrap: 'anywhere', minWidth: 0 } },
             h('h2', { style: { fontSize: 22, lineHeight: 1.3, marginTop: 0 } }, 'Look back, try a change, check again'),
             h('p', null, band === 'elementary' ? 'Think about how the group worked. Use a made-up example or your own. You can talk, draw or write with help. You do not have to fill every box.' : 'A retrospective connects evidence about the group process to a supported change and a later check. Use an example or your own experience; all notes are optional.'),
             h('p', null, 'These are your working notes, not a statement that everyone agrees. Leave out identifying details. You can pass on sharing or ask a trusted adult for help with repeated exclusion, pressure or harm.'),
@@ -2762,7 +2763,7 @@ window.SelHub = window.SelHub || {
               } catch (_) { toast('Could not download file', 'warning'); }
             };
             var bStyle = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + _teaBd('#475569'), background: _teaBg('#1e293b'), color: _teaFg('#f1f5f9'), fontSize: 12, fontWeight: 700, cursor: 'pointer' };
-            return h('div', { className: 'no-print', role: 'group', 'aria-label': 'Read aloud and export Teamwork summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 12px 10px' } },
+            return h('div', { className: 'no-print', role: 'group', 'aria-label': __alloT('sel.teamwork.a11y_read_aloud_and_export_teamwork_summary', "Read aloud and export Teamwork summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 12px 10px' } },
               h('button', { type: 'button', onClick: speak, style: bStyle }, '🔊 Listen'),
               h('button', { type: 'button', onClick: copy, style: bStyle }, '📋 Copy summary'),
               h('button', { type: 'button', onClick: dl, style: bStyle }, '⬇ Download .txt')

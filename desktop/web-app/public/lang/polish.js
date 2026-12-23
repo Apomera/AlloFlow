@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Zasada Wsparcia rówieśniczego: jeśli ktoś w scenie jest w niebezpieczeństwie (doznaje krzywdy, krzywdzi siebie lub ktoś mu grozi), każda ścieżka musi prowadzić do powiedzenia zaufanej osobie dorosłej, a żadne zakończenie nie może zachować tego w tajemnicy. Aplikacja nie może sprawdzić tego za ciebie, więc sprawdź to, proszę, samodzielnie przed zapisaniem.",
         "check_adult": "Jeśli ktoś w tej scenie jest w niebezpieczeństwie, każda ścieżka prowadzi do powiedzenia zaufanej osobie dorosłej."
-      }
+      },
+      "a11y_offline_oars_coach": "Rówieśniczy trener OARS offline",
+      "a11y_placeholder_oars_draft": "Przykład: „Wygląda na to, że ten tydzień był dla Ciebie naprawdę trudny. Co sprawiło Ci największą trudność?”",
+      "a11y_rapport_bench": "Panel dynamiki budowania relacji i odpowiedzi słuchania OARS",
+      "a11y_choose_rapport_scenario": "Wybierz scenariusz budowania relacji",
+      "a11y_forecast_rapport": "Przewiduj, która odpowiedź najskuteczniej buduje relację",
+      "a11y_warmth_pacing_level": "Poziom ciepła słuchania i tempa",
+      "a11y_handoff_bench": "Panel decyzyjny: Bezpieczny sekret a przekazanie zaufanemu dorosłemu",
+      "a11y_choose_boundary_scenario": "Wybierz scenariusz dotyczący granic",
+      "a11y_chat_response": "Twoja odpowiedź z wykorzystaniem umiejętności OARS",
+      "a11y_placeholder_chat_oars": "Co byś powiedział(a)? Wykorzystaj swoje umiejętności OARS...",
+      "a11y_voice_input": "Wprowadzanie głosowe",
+      "a11y_send_oars_response": "Wyślij odpowiedź OARS",
+      "aria_forecast_boundary": "Przewiduj decyzję dotyczącą granic",
+      "aria_warm_bridge_step": "Poziom etapu ciepłego przekazania (warm-bridge)",
+      "aria_choose_response": "Wybierz swoją odpowiedź",
+      "aria_response_choice": "Odpowiedź {letter}: {text}",
+      "aria_exercise_progress": "Ćwiczenie {n} z {total}. Poprawne: {score} z {attempts}.",
+      "aria_choose_open_question": "Wybierz pytanie otwarte",
+      "aria_choose_reflection": "Wybierz odzwierciedlenie",
+      "aria_oars_feedback": "Informacja zwrotna do rozmowy OARS"
     },
     "teacherScenes": {
       "station_hint": "Aby dać uczniom własne sceny działające bez SI, uruchom Stację SEL z tym narzędziem, a potem otwórz ją tutaj.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Jeśli jesteś teraz w kryzysie:",
         "crisis_body": "Zadzwoń lub napisz SMS pod {call} (24/7). Wyślij SMS o treści {text}. Powiedz zaufanej osobie dorosłej.",
         "created": "Utworzono {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Przeczytaj na głos i skopiuj podsumowanie wsparcia"
     },
     "hub": {
       "framework": {
@@ -31741,7 +31762,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Odkrywaj",
+      "operation": "Operacja",
+      "difficulty": "Trudność",
+      "volume": "Objętość",
+      "surface_area": "Pole powierzchni",
+      "enter_volume": "Wprowadź objętość...",
+      "back_to_tools": "Powrót do narzędzi"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31786,7 +31814,6 @@
       "rocks_minerals": "Skały i minerały",
       "interactive_rock_cycle_mineral_properties": "Interaktywny cykl skalny, właściwości minerałów i geologia",
       "water_cycle": "Obieg wody",
-      "rock_cycle": "Cykl skalny",
       "decomposer": "Dekompozytor",
       "break_materials_into_elements": "Rozkładaj materiały na pierwiastki",
       "human_anatomy": "Anatomia człowieka",

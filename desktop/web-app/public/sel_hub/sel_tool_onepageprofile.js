@@ -133,6 +133,7 @@
     color: 'indigo',
     category: 'self-direction',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       if (!ctx || !ctx.React) return null;
       var _opT = (ctx && ctx.theme) || {};
@@ -250,7 +251,7 @@
             }, 0);
           }
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'One-Page Profile sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.onepageprofile.a11y_one_page_profile_sections', "One-Page Profile sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, ti) {
             var active = view === t.id;
@@ -302,7 +303,7 @@
               h('h3', { style: { margin: '0 0 8px', color: _opFg('#e0e7ff'), fontSize: 18 } }, 'Your profile is empty'),
               h('p', { style: { margin: '0 0 14px', color: _opFg('#cbd5e1'), fontSize: 13.5, lineHeight: 1.65 } },
                 'A One-Page Profile is three things people who work with you should know in order to support you well. It is not a list of diagnoses, scores, or things wrong with you. It is what is right with you, what matters to you, and what helps you do your best.'),
-              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Start my profile',
+              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.onepageprofile.a11y_start_my_profile', "Start my profile"),
                 style: { padding: '10px 22px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _opBtnBd(), cursor: 'pointer', background: _opGradBtn('linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)'), color: _opFg('#fff'), fontWeight: 800, fontSize: 14 } },
                 '+ Start my profile')
             ),
@@ -312,7 +313,7 @@
 
         return h('div', null,
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, padding: 18, borderRadius: 12, background: _opSoftBg('linear-gradient(135deg, rgba(129,140,248,0.14) 0%, rgba(15,23,42,0.4) 60%)', '#eef2ff'), border: '1px solid ' + _opBd('#818cf8'), marginBottom: 14, flexWrap: 'wrap' } },
-            h('div', { role: 'img', style: { fontSize: 56, lineHeight: 1, padding: 8, borderRadius: 10, background: _opBg('#1e293b'), border: '1px solid ' + _opBd('#334155') }, 'aria-label': 'Profile icon' }, photoStr),
+            h('div', { role: 'img', style: { fontSize: 56, lineHeight: 1, padding: 8, borderRadius: 10, background: _opBg('#1e293b'), border: '1px solid ' + _opBd('#334155') }, 'aria-label': __alloT('sel.onepageprofile.a11y_profile_icon', "Profile icon") }, photoStr),
             h('div', { style: { flex: 1, minWidth: 200 } },
               h('div', { style: { fontSize: 22, fontWeight: 900, color: _opFg('#e0e7ff') } }, nameStr.trim() ? nameStr : '(your name)'),
               h('div', { style: { fontSize: 12, color: _opFg('#94a3b8'), marginTop: 4 } },
@@ -322,7 +323,7 @@
               ),
               updatedStr ? h('div', { style: { fontSize: 12, color: _opFg('#64748b'), marginTop: 4, fontFamily: 'ui-monospace, monospace' } }, 'Updated ' + updatedStr) : null
             ),
-            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Edit profile',
+            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.onepageprofile.a11y_edit_profile', "Edit profile"),
               style: { padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _opBd('#818cf8'), background: _opSoftBg('rgba(129,140,248,0.18)', '#e0e7ff'), color: _opFg('#e0e7ff'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '✏️ Edit')
           ),
 
@@ -335,7 +336,7 @@
           h('div', { style: { display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' } },
             h('button', { type: 'button', onClick: function() { goto('print'); }, style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _opBtnBd(), cursor: 'pointer', background: _opGradBtn('linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)'), color: _opFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '🖨 Print or save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Edit profile',
+            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.onepageprofile.a11y_edit_profile', "Edit profile"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _opBd('#475569'), background: _opBg('#1e293b'), color: _opFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '✏️ Edit profile')
           ),
 
@@ -431,7 +432,7 @@
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add to ' + title),
               h('input', { id: inputId, type: 'text',
-                placeholder: 'Type and press Enter, or pick a starter below...',
+                placeholder: __alloT('sel.onepageprofile.a11y_type_and_press_enter_or_pick_a_starter_below', "Type and press Enter, or pick a starter below..."),
                 onBlur: function(e) { scanProfileText(e.target.value); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -443,7 +444,7 @@
                   }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, padding: '8px 10px', boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _opBd('#334155'), background: _opBg('#1e293b'), color: _opFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: submitInput, 'aria-label': 'Add item',
+              h('button', { type: 'button', onClick: submitInput, 'aria-label': __alloT('sel.onepageprofile.a11y_add_item', "Add item"),
                 style: { padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 6, border: _opBtnBd(), cursor: 'pointer', background: _opSolid(color), color: _opFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             ),
             // Starters
@@ -492,7 +493,7 @@
               h('div', null,
                 h('label', { htmlFor: 'opp-pronouns', style: { display: 'block', fontSize: 12, color: _opFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Pronouns (optional)'),
                 h('input', { id: 'opp-pronouns', type: 'text', value: safeStr(d.pronouns),
-                  placeholder: 'e.g. she/her, they/them',
+                  placeholder: __alloT('sel.onepageprofile.a11y_e_g_she_her_they_them', "e.g. she/her, they/them"),
                   onChange: function(e) { setOPP({ pronouns: e.target.value }); },
                   onKeyDown: function(e) {
                     if (isImeComposing(e)) return;
@@ -525,10 +526,10 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': 'See my profile',
+            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': __alloT('sel.onepageprofile.a11y_see_my_profile', "See my profile"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _opBtnBd(), cursor: 'pointer', background: _opGradBtn('linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)'), color: _opFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '👁 See my profile'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Open print view',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.onepageprofile.a11y_open_print_view', "Open print view"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _opBd('#475569'), background: _opBg('#1e293b'), color: _opFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print view')
           ),
 
@@ -553,7 +554,7 @@
               'This is what your profile looks like printed. Use your browser\'s print dialog (Print or Save as PDF).'
             ),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _opBtnBd(), cursor: 'pointer', background: _opGradBtn('linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)'), color: _opFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': 'Back to profile',
+            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': __alloT('sel.onepageprofile.a11y_back_to_profile', "Back to profile"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _opBd('#475569'), background: _opBg('#1e293b'), color: _opFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -690,7 +691,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderProfile();
 
-      return h('div', { className: 'selh-opp', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'One-Page Profile' },
+      return h('div', { className: 'selh-opp', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.onepageprofile.a11y_one_page_profile', "One-Page Profile") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

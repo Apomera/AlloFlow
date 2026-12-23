@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "또래 지원 규칙: 장면 속 누군가가 안전하지 않다면(다치고 있거나, 자신을 해치고 있거나, 위협받고 있다면), 모든 경로는 믿을 수 있는 어른에게 알리는 것으로 이어져야 하며, 어떤 결말도 이를 비밀로 해서는 안 됩니다. 앱은 이를 대신 확인할 수 없으므로, 저장하기 전에 직접 확인해 주세요.",
         "check_adult": "이 장면 속 누군가가 안전하지 않다면, 모든 경로는 믿을 수 있는 어른에게 알리는 것으로 이어집니다."
-      }
+      },
+      "a11y_offline_oars_coach": "오프라인 OARS 또래 코치",
+      "a11y_placeholder_oars_draft": "예시: \"이번 주는 마음이 많이 무거웠던 것 같네. 어떤 점이 가장 힘들었어?\"",
+      "a11y_rapport_bench": "OARS 경청 반응 및 라포 역동 벤치",
+      "a11y_choose_rapport_scenario": "라포 형성 시나리오 선택",
+      "a11y_forecast_rapport": "어떤 반응이 가장 깊은 라포를 형성할지 예측하기",
+      "a11y_warmth_pacing_level": "경청의 따뜻함과 속도 조절 수준",
+      "a11y_handoff_bench": "안전한 비밀 대 신뢰할 수 있는 성인 연계 결정 벤치",
+      "a11y_choose_boundary_scenario": "경계 설정 시나리오 선택",
+      "a11y_chat_response": "OARS 기술을 활용한 답변",
+      "a11y_placeholder_chat_oars": "나라면 어떻게 말할까요? OARS 기술을 활용해 보세요...",
+      "a11y_voice_input": "음성 입력",
+      "a11y_send_oars_response": "OARS 답변 전송",
+      "aria_forecast_boundary": "경계 결정 예측하기",
+      "aria_warm_bridge_step": "따뜻한 가교 연계 단계 수준",
+      "aria_choose_response": "답변 선택하기",
+      "aria_response_choice": "답변 {letter}: {text}",
+      "aria_exercise_progress": "{total}개 중 {n}번째 연습. {attempts}개 중 {score}개 정답.",
+      "aria_choose_open_question": "개방형 질문 선택하기",
+      "aria_choose_reflection": "반영적 반응 선택하기",
+      "aria_oars_feedback": "OARS 대화 피드백"
     },
     "teacherScenes": {
       "station_hint": "AI 없이 작동하는 직접 만든 장면을 학생들에게 주려면 이 도구가 포함된 SEL 스테이션을 시작한 다음 여기에서 여세요.",
@@ -2800,7 +2820,8 @@
         "inhale": "들이쉬기",
         "movement": "움직임",
         "sensory": "감각"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "지원 요약 소리 내어 읽기 및 복사"
     },
     "safety": {
       "banner_741741": "위기 문자 상담선 — 741741로 HOME 문자 전송",
@@ -31720,7 +31741,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "탐색",
+      "operation": "연산",
+      "difficulty": "난이도",
+      "volume": "부피",
+      "surface_area": "Surface 면적",
+      "enter_volume": "입력 부피...",
+      "back_to_tools": "도구로 돌아가기"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31765,7 +31793,6 @@
       "rocks_minerals": "암석과 광물",
       "interactive_rock_cycle_mineral_properties": "인터랙티브 암석 순환, 광물 성질과 지질학",
       "water_cycle": "물 순환",
-      "rock_cycle": "암석 순환",
       "decomposer": "분해자",
       "break_materials_into_elements": "Break 자료 안으로 elements",
       "human_anatomy": "인체 해부학",

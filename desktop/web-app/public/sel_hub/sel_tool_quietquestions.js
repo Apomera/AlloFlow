@@ -133,6 +133,7 @@
     color: 'purple',
     category: 'inner-work',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       if (!ctx || !ctx.React) return null;
       var _qqT = (ctx && ctx.theme) || {};
@@ -251,7 +252,7 @@
             }, 0);
           }
         }
-        return h('div', { role: 'tablist', 'aria-label': 'Quiet Questions sections',
+        return h('div', { role: 'tablist', 'aria-label': __alloT('sel.quietquestions.a11y_quiet_questions_sections', "Quiet Questions sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, ti) {
             var active = view === t.id;
@@ -352,7 +353,7 @@
             h('label', { htmlFor: draftId, style: { display: 'block', fontSize: 12, color: _qqFg('#94a3b8'), fontWeight: 700, marginBottom: 6 } }, 'Write what comes up (optional)'),
             h('div', { style: { fontSize: 12, color: _qqFg('#64748b'), marginBottom: 8, fontStyle: 'italic' } }, 'Try a starter if it helps: "' + RESPONSE_PROMPTS[currentIdx % RESPONSE_PROMPTS.length] + '"'),
             h('textarea', { id: draftId,
-              placeholder: 'What is here?',
+              placeholder: __alloT('sel.quietquestions.a11y_what_is_here', "What is here?"),
               onBlur: function(e) { scanQuietText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 130, padding: 10, borderRadius: 6, border: '1px solid ' + _qqBd('#334155'), background: _qqBg('#1e293b'), color: _qqFg('#e2e8f0'), fontSize: 14, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' }
             }),
@@ -360,19 +361,19 @@
             // Crew share opt-in
             h('div', { style: { marginTop: 12, padding: 10, borderRadius: 6, background: _qqSoftBg('rgba(22,163,74,0.06)', '#f0fdf4'), border: '1px solid ' + _qqBd('#22c55e') } },
               h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, cursor: 'pointer', fontSize: 12.5, color: _qqFg('#bbf7d0') } },
-                h('input', { type: 'checkbox', id: 'qq-share-crew', 'aria-label': 'I want to share a version of this with my Crew', style: { width: 20, height: 20, flexShrink: 0 } }),
+                h('input', { type: 'checkbox', id: 'qq-share-crew', 'aria-label': __alloT('sel.quietquestions.a11y_i_want_to_share_a_version_of_this_with_my_crew', "I want to share a version of this with my Crew"), style: { width: 20, height: 20, flexShrink: 0 } }),
                 h('span', null, 'I want to share a shorter version of this with my Crew')
               ),
               h('label', { htmlFor: 'qq-crew-version', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Shorter version to share with your Crew (optional)'),
               h('textarea', { id: 'qq-crew-version',
-                placeholder: 'A shorter version, only what you would actually want shared. Saved separately from your private response.',
+                placeholder: __alloT('sel.quietquestions.a11y_a_shorter_version_only_what_you_would_actually_want_shar', "A shorter version, only what you would actually want shared. Saved separately from your private response."),
                 onBlur: function(e) { scanQuietText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 60, padding: 8, borderRadius: 6, border: '1px solid ' + _qqBd('#334155'), background: _qqBg('#1e293b'), color: _qqFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical', marginTop: 8 }
               })
             ),
 
             h('div', { style: { marginTop: 12, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: saveResponse, 'aria-label': 'Save response',
+              h('button', { type: 'button', onClick: saveResponse, 'aria-label': __alloT('sel.quietquestions.a11y_save_response', "Save response"),
                 style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 18px', borderRadius: 8, border: _qqHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _qqHC ? '#000000' : '#6d28d9', color: _qqHC ? '#ffff00' : '#ffffff', fontWeight: 700, fontSize: 13 } }, '+ Save'),
               h('span', { style: { fontSize: 12, color: _qqFg('#64748b') } }, 'Your responses are private to this device unless you choose to share.')
             )
@@ -411,7 +412,7 @@
           var responses = safeResponses(d.responses).filter(function(r) { return r.queryId === browsed.id; });
           var browsedBorder = '1px solid ' + (_qqHC ? '#ffff00' : browsed.themeColor + '88');
           return h('div', null,
-            h('button', { type: 'button', onClick: function() { setQQ({ browseId: null }); announceQQ('Showing all questions.'); }, 'aria-label': 'Back to all questions',
+            h('button', { type: 'button', onClick: function() { setQQ({ browseId: null }); announceQQ('Showing all questions.'); }, 'aria-label': __alloT('sel.quietquestions.a11y_back_to_all_questions', "Back to all questions"),
               style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', marginBottom: 12, background: 'transparent', border: '1px solid ' + _qqBd('#334155'), color: _qqFg('#cbd5e1'), borderRadius: 8, padding: '10px 14px', cursor: 'pointer', fontSize: 12.5, fontWeight: 700 } }, '← All questions'),
             h('div', { style: { padding: 24, borderRadius: 14, background: _qqSoftBg('linear-gradient(135deg, ' + browsed.themeColor + '20 0%, rgba(15,23,42,0.4) 60%)', '#f8fafc'), borderTop: browsedBorder, borderRight: browsedBorder, borderBottom: browsedBorder, borderLeft: '4px solid ' + _qqBd(browsed.themeColor), marginBottom: 14 } },
               h('div', { style: { fontSize: 12, color: _qqFg(browsed.themeColor), fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 10 } }, browsed.themeLabel),
@@ -421,7 +422,7 @@
               var idx = QUERIES.findIndex(function(q) { return q.id === browsed.id; });
               setQQ({ manualOverride: idx, browseId: null, view: 'this-week' });
               announceQQ('Set as your current question.');
-            }, 'aria-label': 'Make this my current question',
+            }, 'aria-label': __alloT('sel.quietquestions.a11y_make_this_my_current_question', "Make this my current question"),
               style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '10px 16px', borderRadius: 8, border: '1px solid ' + _qqBd('#a78bfa'), background: _qqSoftBg('rgba(167,139,250,0.18)', '#f5f3ff'), color: _qqFg('#e9d5ff'), cursor: 'pointer', fontWeight: 700, fontSize: 13, marginBottom: 14 } }, '→ Make this my current question'),
             responses.length > 0 ? h('div', { style: { padding: 12, borderRadius: 10, background: _qqBg('#0f172a'), border: '1px solid ' + _qqBd('#1e293b') } },
               h('div', { style: { fontSize: 12, color: _qqFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, marginBottom: 8 } }, 'Your past responses to this question'),
@@ -573,7 +574,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderThisWeek();
 
-      return h('div', { className: 'selh-quietquestions', style: { maxWidth: 820, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Quiet Questions' },
+      return h('div', { className: 'selh-quietquestions', style: { maxWidth: 820, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.quietquestions.a11y_quiet_questions', "Quiet Questions") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

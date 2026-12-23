@@ -1,24 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
 const viewSource = readFileSync(resolve(root, 'view_pdf_audit_source.jsx'), 'utf8');
 const pipelineSource = readFileSync(resolve(root, 'doc_pipeline_source.jsx'), 'utf8');
 
 function extractPipelineGuardFactory() {
-  const start = pipelineSource.indexOf('var _activeSingleFixPromise = null;');
-  // '  return {' is no longer unique in this span — _getActiveRemediationRun
-  // now returns an object literal at the same indent, so the slice was cutting
-  // mid-function and the extracted body failed to parse ("Unexpected token )").
-  // Anchor on the end of _wrapFixAndVerify itself, which is what this file is
-  // actually extracting.
-  const end = pipelineSource.indexOf('  }; };', pipelineSource.indexOf('var _wrapFixAndVerify = function(fn)', start)) + '  }; };'.length;
-  if (start < 0 || end < 0) throw new Error('Could not locate the remediation guard wrapper');
-  // Module prelude: the duplicate-start toast is wrapped in _alloW2T (0a7ad5f051).
-  const preludeEnd = pipelineSource.indexOf('// BEGIN SHARED DIRECTIONS MARKDOWN');
+  const start = indexOfOrThrow(pipelineSource, 'var _activeSingleFixPromise = null;', { file: 'doc_pipeline_source.jsx' });
+  const end = indexOfOrThrow(pipelineSource, '  }; };', { from: indexOfOrThrow(pipelineSource, 'var _wrapFixAndVerify = function(fn)', { from: start, file: 'doc_pipeline_source.jsx' }), file: 'doc_pipeline_source.jsx' }) + '  }; };'.length;
+  const preludeEnd = indexOfOrThrow(pipelineSource, '// BEGIN SHARED DIRECTIONS MARKDOWN', { file: 'doc_pipeline_source.jsx' });
   const prelude = pipelineSource.slice(0, preludeEnd);
-  if (preludeEnd < 0 || !prelude.includes('function _alloW2T(')) throw new Error('Could not locate the pipeline prelude');
+  if (!prelude.includes('function _alloW2T(')) throw new Error('Could not locate the pipeline prelude');
   const body = pipelineSource.slice(start, end);
   return new Function('window', 'warnLog', 'addToast', '_bindState', `${prelude}\n${body}\nreturn _wrapFixAndVerify;`);
 }
@@ -44,11 +38,11 @@ function createGuardHarness(run) {
 
 describe('one-click remediation re-entry guard', () => {
   it('locks the whole UI operation before its first await and always releases in finally', () => {
-    const stateIndex = viewSource.indexOf('const _oneClickRemediationBusyRef = useRef(false);');
-    const handlerIndex = viewSource.indexOf('data-help-key="pdf_audit_view_make_accessible_btn"');
-    const claimIndex = viewSource.indexOf('_oneClickRemediationBusyRef.current = true;', handlerIndex);
-    const firstAwaitIndex = viewSource.indexOf('await _awaitVisibleAuditRun(_visibleRun, runPdfAccessibilityAudit(', handlerIndex);
-    const releaseIndex = viewSource.indexOf('_oneClickRemediationBusyRef.current = false;', handlerIndex);
+    const stateIndex = indexOfOrThrow(viewSource, 'const _oneClickRemediationBusyRef = useRef(false);', { file: 'view_pdf_audit_source.jsx' });
+    const handlerIndex = indexOfOrThrow(viewSource, 'data-help-key="pdf_audit_view_make_accessible_btn"', { file: 'view_pdf_audit_source.jsx' });
+    const claimIndex = indexOfOrThrow(viewSource, '_oneClickRemediationBusyRef.current = true;', { from: handlerIndex, file: 'view_pdf_audit_source.jsx' });
+    const firstAwaitIndex = indexOfOrThrow(viewSource, 'await _awaitVisibleAuditRun(_visibleRun, runPdfAccessibilityAudit(', { from: handlerIndex, file: 'view_pdf_audit_source.jsx' });
+    const releaseIndex = indexOfOrThrow(viewSource, '_oneClickRemediationBusyRef.current = false;', { from: handlerIndex, file: 'view_pdf_audit_source.jsx' });
 
     expect(stateIndex).toBeGreaterThan(0);
     expect(viewSource).toContain('disabled={_oneClickOperationBusy || remediationReady === false}');
@@ -158,11 +152,11 @@ describe('one-click remediation re-entry guard', () => {
   });
 
   it('claims the generation before awaiting the document digest and ships the guard in every module copy', () => {
-    const fixStart = pipelineSource.indexOf('const fixAndVerifyPdf = async');
-    const auditEvidence = pipelineSource.indexOf('const _auditEvidenceFailed = !_auditResult', fixStart);
-    const auditGuard = pipelineSource.indexOf('if (_auditEvidenceFailed)', auditEvidence);
-    const generationClaim = pipelineSource.indexOf('window.__alloPdfRunGen =', fixStart);
-    const digestAwait = pipelineSource.indexOf('await _documentDigest(_base64)', fixStart);
+    const fixStart = indexOfOrThrow(pipelineSource, 'const fixAndVerifyPdf = async', { file: 'doc_pipeline_source.jsx' });
+    const auditEvidence = indexOfOrThrow(pipelineSource, 'const _auditEvidenceFailed = !_auditResult', { from: fixStart, file: 'doc_pipeline_source.jsx' });
+    const auditGuard = indexOfOrThrow(pipelineSource, 'if (_auditEvidenceFailed)', { from: auditEvidence, file: 'doc_pipeline_source.jsx' });
+    const generationClaim = indexOfOrThrow(pipelineSource, 'window.__alloPdfRunGen =', { from: fixStart, file: 'doc_pipeline_source.jsx' });
+    const digestAwait = indexOfOrThrow(pipelineSource, 'await _documentDigest(_base64)', { from: fixStart, file: 'doc_pipeline_source.jsx' });
 
     expect(auditEvidence).toBeGreaterThan(fixStart);
     expect(auditGuard).toBeGreaterThan(fixStart);

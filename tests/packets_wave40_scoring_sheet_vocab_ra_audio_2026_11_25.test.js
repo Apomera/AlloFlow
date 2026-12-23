@@ -251,9 +251,10 @@ describe('Wave 40C: Read-Along Worksheet Audio Companion', () => {
     opened.push(w);
     w.scrollTo = () => {};
 
-    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js to packets-read-along.html (15 -> 16 initial head stylesheets+scripts).
+    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js (15 -> 16).
+    // 2026-12-21: packets_studio_helpers.js added to packets-read-along.html (16 -> 17 initial head stylesheets+scripts).
     const headAssets = [...d.querySelectorAll('link[rel="stylesheet"][href], script[src]')];
-    expect(headAssets).toHaveLength(16);
+    expect(headAssets).toHaveLength(17);
     expect(d.querySelector('details.proof').textContent).toContain('packets-print-cards.js');
     expect(d.getElementById('worksheet-audio')).toBeTruthy();
 

@@ -2,7 +2,7 @@
 
 Prepared December 20, 2026 alongside the v9 remediation rebuild. **Nothing here touches Desktop v8, FPPS, FPAE, `desktop/`, or `main`.** All items remain unsigned drafts with zero student data.
 
-## Quick Map (25 Files)
+## Quick Map (26 Files)
 
 ### A. Drop-In HTML / Text Pages (copy into v9 root once rebuilt)
 | File | Purpose |
@@ -10,6 +10,7 @@ Prepared December 20, 2026 alongside the v9 remediation rebuild. **Nothing here 
 | `01_EXECUTIVE_SUMMARY_FOR_PPS_LEADERSHIP.html` | Fixed exec summary (no dup `"2."`, `127 days / ~18 wks`, honest `$0` donation + human review + `$50K` Year 1 anchor). |
 | `03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html` | Legal boundary (`§ 35.200(b)(1)` vs. `§ 35.201` vs. `§ 35.160`), 6-bucket triage, on-demand pull-forward SLAs, 3-year roadmap. |
 | `04_FPPS_USM_ROUX_FUNDING_BRIEF.html` | 1-page Letter funding brief for FPPS / USM / SMCC / Roux (`$5K–$10K` / `$18K–$32K`–`$50K` / `$55K–$110K`). |
+| `04_FPPS_USM_ROUX_FUNDING_BRIEF_SIMPLIFIED.html` | Executive-friendly simplified 1-page Letter rewrite (zero internal jargon, clear 1-sentence value prop, 4-option cost table, real grant pathways incl. Jan 15 Sam L. Cohen / MaineCF / FWS / Title IV-A / NSF–NIDILRR). |
 | `REQUEST_ACCESSIBLE_COPY.html` | Fixed `§ 35.160` request form (email-**OR**-phone accessible validation, urgency selector, copy/print fallback, no `innerHTML`). |
 | `REVIEWER_CHECKLIST_AND_RUBRIC.html` | 2-page printable onboarding checklist for student fellows, AT testers & native-language reviewers. |
 | `STEM_MATH_DEMO.html` | Fixed synthetic capability demo (removes overriding `role="math"` wrappers, adds `F_net = ma`, explicit synthetic disclaimer). |

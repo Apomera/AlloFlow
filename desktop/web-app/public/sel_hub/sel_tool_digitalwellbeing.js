@@ -4075,6 +4075,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
     color: 'cyan',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (consumes ctx.theme) — canonical SEL light-base pattern ──
       var _dwCTheme = (ctx && ctx.theme) || {};
       var _dwCHC = !!_dwCTheme.isContrast, _dwCDark = !_dwCHC && !!_dwCTheme.isDark;
@@ -4225,7 +4226,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               )
             )
           ),
-          h('div', { role: 'tablist', 'aria-label': 'Digital Wellbeing sections',
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.digitalwellbeing.a11y_digital_wellbeing_sections', "Digital Wellbeing sections"),
                      style: { display: 'flex', flexWrap: 'wrap', gap: 6, borderBottom: '2px solid ' + ACCENT_MED, paddingBottom: 8 } },
             tabs.map(function(t, idx) {
               var active = activeTab === t.id;
@@ -4392,7 +4393,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('h3', { style: { margin: '16px 0 8px', color: _dwC('#0f172a') } }, 'Where it shows up most'),
             h('p', { style: { fontSize: 13, color: _dwC('#475569'), marginBottom: 10 } },
               'Each bar is one dimension of digital impact, sorted from highest to lowest. The bars near the top are where small changes will help most.'),
-            h('div', { role: 'list', 'aria-label': 'Dimension breakdown', style: { display: 'grid', gap: 6, marginBottom: 16 } },
+            h('div', { role: 'list', 'aria-label': __alloT('sel.digitalwellbeing.a11y_dimension_breakdown', "Dimension breakdown"), style: { display: 'grid', gap: 6, marginBottom: 16 } },
               rows.map(function(r) {
                 var color = r.pct >= 0.66 ? '#ef4444' : (r.pct >= 0.34 ? '#f59e0b' : '#10b981');
                 var pctText = Math.round(r.pct * 100) + '%';
@@ -4742,7 +4743,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               id: 'dw-rf-input',
               value: rfInput,
               onChange: function(e) { upd('rfInput', e.target.value); },
-              placeholder: 'Everyone at school seems to have more friends than I do...',
+              placeholder: __alloT('sel.digitalwellbeing.a11y_everyone_at_school_seems_to_have_more_friends_than_i_do', "Everyone at school seems to have more friends than I do..."),
               rows: 3,
               style: { background: _dwC('#fff'), color: _dwC('#0f172a'), width: '100%', padding: 10, border: '1px solid #f9a8d4', borderRadius: 6, fontSize: 14, boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }
             }),
@@ -4900,7 +4901,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
                 if (v >= 24) v -= 24;
                 upd('sleepStop', v);
               },
-              'aria-label': 'When you put the phone down',
+              'aria-label': __alloT('sel.digitalwellbeing.a11y_when_you_put_the_phone_down', "When you put the phone down"),
               style: { width: '100%', accentColor: '#3b82f6' }
             }),
             h('label', { htmlFor: 'dw-sleep-wake', style: { display: 'block', fontSize: 13, color: _dwC('#475569') } },
@@ -4910,7 +4911,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               id: 'dw-sleep-wake',
               type: 'range', min: 5, max: 10, step: 0.25, value: sleepWake,
               onChange: function(e) { upd('sleepWake', parseFloat(e.target.value)); },
-              'aria-label': 'Wake time',
+              'aria-label': __alloT('sel.digitalwellbeing.a11y_wake_time', "Wake time"),
               style: { width: '100%', accentColor: '#3b82f6' }
             })
           ),
@@ -5018,7 +5019,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               'Doomscroll Reset — step ' + (dsStep + 1) + ' of ' + DOOMSCROLL_RESET.length),
             h('button', {
               type: 'button',
-              'aria-label': 'Exit reset routine',
+              'aria-label': __alloT('sel.digitalwellbeing.a11y_exit_reset_routine', "Exit reset routine"),
               onClick: function() { upd({ dsActive: false, dsStep: 0, dsDone: {} }); },
               style: { background: 'transparent', border: 'none', color: _dwC('#991b1b'), cursor: 'pointer', fontSize: 18, fontWeight: 700 }
             }, '×')
@@ -5109,7 +5110,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               id: 'dw-tk-slider',
               type: 'range', min: 5, max: 180, step: 5, value: tkCutMins,
               onChange: function(e) { upd('tkCutMins', parseInt(e.target.value, 10)); },
-              'aria-label': 'Minutes per day to cut',
+              'aria-label': __alloT('sel.digitalwellbeing.a11y_minutes_per_day_to_cut', "Minutes per day to cut"),
               style: { width: '100%', accentColor: ACCENT }
             }),
             h('div', { style: { display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', marginTop: 12 } },
@@ -5129,7 +5130,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               id: 'dw-tk-activity',
               type: 'text', value: tkActivity,
               onChange: function(e) { upd('tkActivity', e.target.value); },
-              placeholder: 'learn guitar, train for a 5K, write a story, sleep more...',
+              placeholder: __alloT('sel.digitalwellbeing.a11y_learn_guitar_train_for_a_5k_write_a_story_sleep_more', "learn guitar, train for a 5K, write a story, sleep more..."),
               style: { background: _dwC('#fff'), color: _dwC('#0f172a'), width: '100%', padding: '10px 12px', border: '1px solid #67e8f9', borderRadius: 6, fontSize: 14, boxSizing: 'border-box' }
             }),
             tkActivity && tkActivity.length > 2 && h('p', { 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 13, color: _dwC('#0e7490'), fontWeight: 600 } },
@@ -5315,7 +5316,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('h3', { style: { margin: '0 0 8px', color: _dwC('#0f172a') } },
               h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, scen.icon), scen.title),
             h('p', { 'aria-live': 'polite', style: { margin: '0 0 14px', fontSize: 15, lineHeight: 1.6, color: _dwC('#1e293b') } }, scen.setup),
-            h('div', { role: 'radiogroup', 'aria-label': 'What would you do?', style: { display: 'grid', gap: 8 } },
+            h('div', { role: 'radiogroup', 'aria-label': __alloT('sel.digitalwellbeing.a11y_what_would_you_do', "What would you do?"), style: { display: 'grid', gap: 8 } },
               scen.choices.map(function(c, idx) {
                 var picked = cbChoice === idx;
                 return h('button', {
@@ -5863,7 +5864,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               h('input', {
                 value: newAdultName,
                 onChange: function(e) { upd('newAdultName', e.target.value); },
-                placeholder: 'Ms. Rodriguez',
+                placeholder: __alloT('sel.digitalwellbeing.a11y_ms_rodriguez', "Ms. Rodriguez"),
                 style: { background: _dwC('#fff'), color: _dwC('#0f172a'), padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14, marginTop: 2 }
               })
             ),
@@ -5872,7 +5873,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
               h('input', {
                 value: newAdultRole,
                 onChange: function(e) { upd('newAdultRole', e.target.value); },
-                placeholder: 'school counselor',
+                placeholder: __alloT('sel.digitalwellbeing.a11y_school_counselor', "school counselor"),
                 style: { background: _dwC('#fff'), color: _dwC('#0f172a'), padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14, marginTop: 2 }
               })
             ),
@@ -5941,7 +5942,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
         }
 
         return h('div', { id: 'dw-panel-aicompanion', role: 'tabpanel', 'aria-labelledby': 'dw-tab-aicompanion' },
-          h('div', { role: 'tablist', 'aria-label': 'AI Companions sections',
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.digitalwellbeing.a11y_ai_companions_sections', "AI Companions sections"),
             style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 } },
             sections.map(function(s, idx) {
               var active = aicSection === s.id;
@@ -6202,7 +6203,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
             h('div', { style: { fontSize: 12, color: _dwC('#991b1b'), fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 } },
               'Example ' + (aicSycIdx + 1) + ' of ' + AI_SYCOPHANCY_EXAMPLES.length),
             // Chat thread
-            h('div', { role: 'group', 'aria-label': 'Chat message thread example', style: {
+            h('div', { role: 'group', 'aria-label': __alloT('sel.digitalwellbeing.a11y_chat_message_thread_example', "Chat message thread example"), style: {
               background: _dwC('#fff'), borderRadius: 12, padding: 14,
               boxShadow: 'inset 0 0 0 1px #e2e8f0',
               display: 'flex', flexDirection: 'column', gap: 10
@@ -6500,7 +6501,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
         return h('div', { id: 'dw-panel-reference', role: 'tabpanel', 'aria-labelledby': 'dw-tab-reference' },
           h('p', { style: { fontSize: 13, color: _dwC('#475569'), marginBottom: 12, lineHeight: 1.55 } },
             'A reference layer for the rest of the tool — quick definitions, where the research came from, and a separate page for parents, teachers, and counselors who want to use what is here.'),
-          h('div', { role: 'tablist', 'aria-label': 'Reference sections', style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.digitalwellbeing.a11y_reference_sections', "Reference sections"), style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
             sections.map(function(s, idx) {
               var active = refSection === s.id;
               return h('button', {
@@ -6899,7 +6900,7 @@ var EDUCATOR_GUIDES_DIGITAL = [
       return h('div', { className: 'dw-root', style: { fontFamily: 'system-ui, -apple-system, sans-serif', color: _dwC('#0f172a') } },
         renderHeader(),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('digitalWellbeing', h, ctx) : null),
-        h('div', { role: 'group', 'aria-label': 'Read aloud and export Digital Wellbeing summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.digitalwellbeing.a11y_read_aloud_and_export_digital_wellbeing_summary', "Read aloud and export Digital Wellbeing summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _dwSpeak, style: _dwUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _dwCopy, style: _dwUdlBtn }, '📋 Copy summary'),
           h('button', { type: 'button', onClick: _dwDownload, style: _dwUdlBtn }, '⬇ Download .txt')

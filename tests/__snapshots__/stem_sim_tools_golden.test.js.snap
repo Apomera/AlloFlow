@@ -8,7 +8,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for a11yA
   "lengthBucket": 50,
   "paths": 4,
   "selects": 0,
-  "sha": "88773685f65b7df1",
+  "sha": "454f1977e22f3923",
   "svgs": 1,
 }
 `;
@@ -21,7 +21,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for anato
   "lengthBucket": 306,
   "paths": 1,
   "selects": 4,
-  "sha": "5555f6a04545e47e",
+  "sha": "47f81c7a8bdebbb3",
   "svgs": 2,
 }
 `;
@@ -31,10 +31,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for archS
   "buttons": 110,
   "canvases": 1,
   "inputs": 3,
-  "lengthBucket": 657,
+  "lengthBucket": 660,
   "paths": 16,
   "selects": 0,
-  "sha": "70d9945d66aa206d",
+  "sha": "ac953d4a36efcdac",
   "svgs": 17,
 }
 `;
@@ -47,7 +47,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for artSt
   "lengthBucket": 78,
   "paths": 1,
   "selects": 0,
-  "sha": "62611d39a6e809ec",
+  "sha": "d6d1435b335380a7",
   "svgs": 2,
 }
 `;
@@ -57,10 +57,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for astro
   "buttons": 36,
   "canvases": 0,
   "inputs": 3,
-  "lengthBucket": 207,
+  "lengthBucket": 210,
   "paths": 1,
   "selects": 1,
-  "sha": "14c3ae35cf56cff5",
+  "sha": "b322021339d6ba95",
   "svgs": 3,
 }
 `;
@@ -86,7 +86,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for bridg
   "lengthBucket": 471,
   "paths": 13,
   "selects": 1,
-  "sha": "353d123e00dbc3db",
+  "sha": "851eba6ec6ec1a4a",
   "svgs": 3,
 }
 `;
@@ -96,10 +96,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for cell 
   "buttons": 51,
   "canvases": 12,
   "inputs": 3,
-  "lengthBucket": 503,
+  "lengthBucket": 504,
   "paths": 3,
   "selects": 0,
-  "sha": "bd8b10f1b38a4bfc",
+  "sha": "02d779f811bf0f58",
   "svgs": 4,
 }
 `;
@@ -122,10 +122,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for cyber
   "buttons": 19,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 144,
+  "lengthBucket": 145,
   "paths": 6,
   "selects": 0,
-  "sha": "25290fb9daa57fae",
+  "sha": "213eed6671978573",
   "svgs": 1,
 }
 `;
@@ -138,7 +138,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for echoT
   "lengthBucket": 238,
   "paths": 16,
   "selects": 0,
-  "sha": "e41435f0e277f320",
+  "sha": "03a2b8b4f9c30665",
   "svgs": 10,
 }
 `;
@@ -177,7 +177,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for fireE
   "lengthBucket": 265,
   "paths": 8,
   "selects": 0,
-  "sha": "ca0afc78060c7c7a",
+  "sha": "02766fb7963ff1b0",
   "svgs": 4,
 }
 `;
@@ -190,7 +190,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for fligh
   "lengthBucket": 252,
   "paths": 5,
   "selects": 2,
-  "sha": "7f6b6413f9b81c4d",
+  "sha": "54cfe4c6165d49ad",
   "svgs": 11,
 }
 `;
@@ -200,10 +200,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for galax
   "buttons": 87,
   "canvases": 1,
   "inputs": 7,
-  "lengthBucket": 407,
+  "lengthBucket": 412,
   "paths": 11,
   "selects": 0,
-  "sha": "9742f0f4324d55e6",
+  "sha": "3d3fb103bcd937d7",
   "svgs": 18,
 }
 `;
@@ -229,7 +229,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for kitch
   "lengthBucket": 100,
   "paths": 4,
   "selects": 0,
-  "sha": "ff58e97ee9328461",
+  "sha": "8a9be3058ead602c",
   "svgs": 2,
 }
 `;
@@ -255,7 +255,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for molec
   "lengthBucket": 368,
   "paths": 1,
   "selects": 0,
-  "sha": "85e9d5b479761eb8",
+  "sha": "fe87925e553deff5",
   "svgs": 38,
 }
 `;
@@ -268,7 +268,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for moonM
   "lengthBucket": 165,
   "paths": 3,
   "selects": 0,
-  "sha": "586d066ff7b8e384",
+  "sha": "781521e4fdcfc9ab",
   "svgs": 2,
 }
 `;
@@ -278,10 +278,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for physi
   "buttons": 57,
   "canvases": 1,
   "inputs": 6,
-  "lengthBucket": 591,
+  "lengthBucket": 594,
   "paths": 10,
   "selects": 1,
-  "sha": "ad019d79f295ec63",
+  "sha": "063d549c2de6e037",
   "svgs": 10,
 }
 `;
@@ -294,7 +294,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for punne
   "lengthBucket": 255,
   "paths": 4,
   "selects": 2,
-  "sha": "aa48043b62901716",
+  "sha": "0a337dfd94c22ec2",
   "svgs": 2,
 }
 `;
@@ -317,10 +317,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for rocks
   "buttons": 33,
   "canvases": 1,
   "inputs": 0,
-  "lengthBucket": 400,
+  "lengthBucket": 401,
   "paths": 51,
   "selects": 1,
-  "sha": "65c5ebf485b15f8c",
+  "sha": "95a2606c29068a11",
   "svgs": 17,
 }
 `;
@@ -398,7 +398,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for water
   "lengthBucket": 445,
   "paths": 64,
   "selects": 1,
-  "sha": "771a830719ca9faa",
+  "sha": "51ad2acc3316fc22",
   "svgs": 14,
 }
 `;
@@ -411,7 +411,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for wave 
   "lengthBucket": 217,
   "paths": 3,
   "selects": 0,
-  "sha": "d183c6366e9d2b6e",
+  "sha": "3b38d7181eab8fb5",
   "svgs": 2,
 }
 `;
@@ -421,10 +421,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for weldL
   "buttons": 46,
   "canvases": 0,
   "inputs": 1,
-  "lengthBucket": 371,
+  "lengthBucket": 388,
   "paths": 201,
   "selects": 1,
-  "sha": "f64566f8043457bd",
+  "sha": "0d661d1b8e56ed47",
   "svgs": 27,
 }
 `;

@@ -3660,7 +3660,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
           // Header
           h('div', { className: 'flex items-center gap-3 mb-4' },
-            !isEmbedded && backBtn(function() { sfxClick(); setStemLabTool(null); }, t('stem.allobotsage.back_to_lab', 'Back to Lab')),
+            !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (backBtn(function() { sfxClick(); setStemLabTool(null); }, t('stem.allobotsage.back_to_lab', 'Back to Lab'))) : null),
             h('div', { className: 'flex-1' }),
             h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.spellforge', 'Spellforge'))
           ),

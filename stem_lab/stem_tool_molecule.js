@@ -5315,7 +5315,7 @@ window.StemLab = window.StemLab || {
               return React.createElement("header", { className: "mol-hero-deck", "data-molecule-hero-deck": "true" },
                 React.createElement("div", { className: "mol-hero-top" },
                   React.createElement("div", { className: "mol-hero-left" },
-                    React.createElement("button", { type: "button", onClick: () => setStemLabTool(null), className: "mol-back-btn", 'aria-label': __alloT('stem.molecule.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: () => setStemLabTool(null), className: "mol-back-btn", 'aria-label': __alloT('stem.molecule.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 }))) : null),
                     React.createElement("div", { className: "mol-emblem-box", "aria-hidden": "true" },
                       React.createElement("svg", { viewBox: "0 0 44 44", width: 34, height: 34, fill: "none" },
                         React.createElement("ellipse", { cx: 22, cy: 22, rx: 17, ry: 8, transform: "rotate(-28 22 22)", stroke: "#38bdf8", strokeWidth: 1.4, opacity: 0.78 }),
@@ -5589,7 +5589,7 @@ window.StemLab = window.StemLab || {
               ].map(function(tab) {
                 var m = tab[0], icon = tab[1], fullLabel = tab[2], shortLabel = tab[3];
                 return React.createElement("button", {
-                  "aria-label": "Switch to " + fullLabel + " mode",
+                  "aria-label": __alloT('stem.molecule.a11y_switch_mode_aria', 'Switch to {label} mode').replace('{label}', function () { return fullLabel; }),
                   "aria-pressed": mode === m ? "true" : "false",
                   "data-molecule-primary-tab": m,
                   key: m,
@@ -5638,9 +5638,9 @@ window.StemLab = window.StemLab || {
                     model.focus();
                     model.scrollIntoView({ block: 'nearest' });
                   } }, __alloT('stem.molecule.displayed_model', 'Displayed model') + ' ↓'),
-                  React.createElement('div', { className: 'mol-preset-grid', role: 'group', 'aria-label': 'Molecule presets' },
+                  React.createElement('div', { className: 'mol-preset-grid', role: 'group', 'aria-label': __alloT('stem.molecule.a11y_molecule_presets', 'Molecule presets') },
                     matchingPresets.map(p => React.createElement('button', {
-                      type: 'button', 'aria-label': 'View molecule: ' + p.name, key: p.name,
+                      type: 'button', 'aria-label': __alloT('stem.molecule.a11y_view_molecule', 'View molecule: {name}').replace('{name}', p.name), key: p.name,
                       onClick: () => updMulti({ atoms: p.atoms.map(a => ({ ...a })), bonds: [...p.bonds], formula: p.formula }),
                       'aria-pressed': viewModel.formula === p.formula, className: 'mol-preset'
                     }, presetDiagram(p), h('span', null, h('strong', null, p.formula),
@@ -5685,7 +5685,7 @@ window.StemLab = window.StemLab || {
                       key: 'mol-gl-' + webglGen,
                       ref: webglCanvasRef,
                       role: "img",
-                      "aria-label": "3D molecular model of " + ((typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : "the selected molecule") + ". Camera controls follow with front, side, top, zoom, and reset options. " + (moleculeDisplayStyle === "spheres" ? "Sphere model. " : "Ball-and-stick model. ") + (showAtomLabels ? "Atom labels shown." : "Atom labels hidden."),
+                      "aria-label": __alloT('stem.molecule.a11y_3d_model_aria', '3D molecular model of {formula}. Camera controls follow with front, side, top, zoom, and reset options. {style} {labels}').replace('{formula}', function () { return (typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : __alloT('stem.molecule.a11y_selected_molecule', 'the selected molecule'); }).replace('{style}', moleculeDisplayStyle === "spheres" ? __alloT('stem.molecule.a11y_sphere_model', 'Sphere model.') : __alloT('stem.molecule.a11y_ball_stick_model', 'Ball-and-stick model.')).replace('{labels}', showAtomLabels ? __alloT('stem.molecule.a11y_atom_labels_shown', 'Atom labels shown.') : __alloT('stem.molecule.a11y_atom_labels_hidden', 'Atom labels hidden.')),
                       className: "w-full h-full",
                       style: { display: 'block', background: 'transparent' }
                     }),
@@ -5708,7 +5708,7 @@ window.StemLab = window.StemLab || {
                       title: __alloT('vr.enter_title', 'Enter VR (needs a headset)')
                     }, '🥽 ' + __alloT('vr.enter', 'VR'))
                   ),
-                  React.createElement('div', { role: 'group', 'aria-label': 'Molecule display options', className: 'mol-toolbar mol-display-options flex flex-wrap items-center gap-2 mb-3' },
+                  React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.molecule.a11y_display_options', 'Molecule display options'), className: 'mol-toolbar mol-display-options flex flex-wrap items-center gap-2 mb-3' },
                     React.createElement('span', { className: 'text-xs font-bold text-slate-800 mr-1' }, __alloT('stem.molecule.model_style', 'Model style')),
                     [ { id: 'ball-stick', label: __alloT('stem.molecule.ball_stick', 'Ball & stick') }, { id: 'spheres', label: __alloT('stem.molecule.sphere_model', 'Sphere model') } ].map(function(option) {
                       return React.createElement('button', { key: option.id, type: 'button', 'aria-pressed': moleculeDisplayStyle === option.id, onClick: function() { upd('moleculeDisplayStyle', option.id); }, className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold' }, option.label);
@@ -5755,7 +5755,7 @@ window.StemLab = window.StemLab || {
                 )
                 : React.createElement("svg", {
                     viewBox: "0 0 " + W + " " + H, role: "group",
-                    "aria-label": "2D molecule structure with " + (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length + " atoms. Drag an atom or use the arrow keys to reposition it.",
+                    "aria-label": __alloT('stem.molecule.a11y_2d_structure_aria', '2D molecule structure with {count} atoms. Drag an atom or use the arrow keys to reposition it.').replace('{count}', (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length),
                     className: "w-full bg-gradient-to-b from-slate-50 to-white rounded-xl border border-stone-200",
                     style: { height: "clamp(300px, 44vh, 440px)", display: "block" }
                   },
@@ -5795,7 +5795,7 @@ window.StemLab = window.StemLab || {
                         style: { filter: 'drop-shadow(0 3px 6px rgba(15,23,42,0.26))', cursor: 'grab', touchAction: 'none' },
                         role: 'button',
                         tabIndex: 0,
-                        'aria-label': (a.el || 'atom') + ' at x ' + Math.round(a.x) + ', y ' + Math.round(a.y) + '. Arrow keys to move.',
+                        'aria-label': __alloT('stem.molecule.a11y_atom_pos_move_aria', '{el} at x {x}, y {y}. Arrow keys to move.').replace('{el}', function () { return a.el || __alloT('stem.molecule.a11y_atom_default', 'atom'); }).replace('{x}', Math.round(a.x)).replace('{y}', Math.round(a.y)),
                         onPointerDown: e => {
                           if (e.button !== 0) return;
                           e.currentTarget.focus();
@@ -6081,7 +6081,7 @@ window.StemLab = window.StemLab || {
 
                   { sym: 'Ag', color: '#cbd5e1', label: __alloT('stem.molecule.silver', 'Silver') },
 
-                ].map(a => React.createElement("button", { type: "button", "aria-label": "Add " + a.label + " atom to canvas",
+                ].map(a => React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_add_atom_aria', 'Add {label} atom to canvas').replace('{label}', function () { return a.label; }),
 
                   key: a.sym,
 
@@ -6107,7 +6107,7 @@ window.StemLab = window.StemLab || {
                   // element chips were near-black ink on near-black ground - 1.07:1.
                   style: { borderColor: a.color, color: isContrast ? '#ffffff' : '#0f172a', backgroundColor: a.color + (isContrast ? '40' : '18') },
 
-                  title: 'Add ' + a.label
+                  title: __alloT('stem.molecule.a11y_add_label', 'Add {label}').replace('{label}', a.label)
 
                 }, a.sym))
 
@@ -6117,7 +6117,7 @@ window.StemLab = window.StemLab || {
 
               React.createElement("svg", {
                 role: "group",
-                "aria-label": "Molecule builder workspace with " + (d.buildAtoms || []).length + " atoms and " + (d.buildBonds || []).length + " bonds. Tab to atoms and use arrow keys to move them. Bond and remove controls follow the workspace.",
+                "aria-label": __alloT('stem.molecule.a11y_builder_workspace_aria', 'Molecule builder workspace with {atoms} atoms and {bonds} bonds. Tab to atoms and use arrow keys to move them. Bond and remove controls follow the workspace.').replace('{atoms}', (d.buildAtoms || []).length).replace('{bonds}', (d.buildBonds || []).length),
                 viewBox: "0 0 " + W + " " + H,
 
                 className: "w-full bg-gradient-to-b from-slate-50 to-white rounded-xl border-2 border-dashed border-slate-300 cursor-crosshair",
@@ -6428,7 +6428,7 @@ window.StemLab = window.StemLab || {
                     key: 'remove-build-atom-' + atomIndex,
                     type: 'button',
                     'data-molecule-remove-atom': String(atomIndex),
-                    'aria-label': 'Remove atom ' + (atomIndex + 1) + ': ' + atom.el,
+                    'aria-label': __alloT('stem.molecule.a11y_remove_atom_n', 'Remove atom {n}: {el}').replace('{n}', atomIndex + 1).replace('{el}', atom.el),
                     onClick: () => removeBuildAtom(atomIndex),
                     className: 'min-h-11 rounded-lg border border-red-600 bg-white px-3 py-2 text-xs font-bold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2'
                   }, '\u2715 Remove ' + (atomIndex + 1) + ': ' + atom.el))
@@ -6446,9 +6446,7 @@ window.StemLab = window.StemLab || {
                       key: 'cycle-build-bond-' + bondIndex,
                       type: 'button',
                       'data-molecule-cycle-bond': String(bondIndex),
-                      'aria-label': 'Bond ' + (bondIndex + 1) + ' between atom ' + (bond[0] + 1) + ' ' + first.el +
-                        ' and atom ' + (bond[1] + 1) + ' ' + second.el + ' is a ' + names[currentType - 1] +
-                        ' bond. Change to ' + names[nextType - 1] + '.',
+                      'aria-label': __alloT('stem.molecule.a11y_bond_cycle_aria', 'Bond {bondNum} between atom {aNum} {aEl} and atom {bNum} {bEl} is a {cur} bond. Change to {next}.').replace('{bondNum}', bondIndex + 1).replace('{aNum}', bond[0] + 1).replace('{aEl}', function () { return first.el; }).replace('{bNum}', bond[1] + 1).replace('{bEl}', function () { return second.el; }).replace('{cur}', function () { return names[currentType - 1]; }).replace('{next}', function () { return names[nextType - 1]; }),
                       onClick: () => cycleBuildBondType(bondIndex),
                       className: 'min-h-11 rounded-lg border border-indigo-600 bg-white px-3 py-2 text-xs font-bold text-indigo-800 transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2'
                     }, first.el + '\u2013' + second.el + ': ' + names[currentType - 1] + ' \u2192 ' + names[nextType - 1]);
@@ -6488,7 +6486,7 @@ window.StemLab = window.StemLab || {
 
                 (d.buildAtoms || []).length >= 2 && d.buildBondFrom === null && React.createElement("div", { className: "flex gap-1" },
 
-                  (d.buildAtoms || []).map((a, i) => React.createElement("button", { type: "button", "aria-label": "Start bond from atom " + a.el,
+                  (d.buildAtoms || []).map((a, i) => React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_start_bond_atom', 'Start bond from atom {el}').replace('{el}', a.el),
 
                     key: 'bf' + i,
 
@@ -6498,7 +6496,7 @@ window.StemLab = window.StemLab || {
 
                     style: { backgroundColor: a.color, color: getReadableSwatchTextColor(a.color) },
 
-                    title: 'Start bond from ' + a.el
+                    title: __alloT('stem.molecule.a11y_start_bond_from', 'Start bond from {el}').replace('{el}', a.el)
 
                   }, a.el))
 
@@ -6839,7 +6837,7 @@ window.StemLab = window.StemLab || {
                       type: "button",
                       onClick: () => updateElementFilters(chip.changes),
                       className: "inline-flex min-h-8 items-center gap-1 rounded-full border border-indigo-300 bg-white px-2.5 py-1 text-[0.6875rem] font-bold text-indigo-800 shadow-sm hover:bg-indigo-50",
-                      "aria-label": "Remove filter: " + chip.label
+                      "aria-label": __alloT('stem.molecule.a11y_remove_filter', 'Remove filter: {label}').replace('{label}', chip.label)
                     },
                       React.createElement("span", null, chip.label),
                       React.createElement("span", { "aria-hidden": "true", className: "text-sm leading-none text-indigo-500" }, "×")
@@ -6886,7 +6884,7 @@ window.StemLab = window.StemLab || {
                         key: 'match-' + el.s,
                         type: "button",
                         onClick: () => selectPeriodicElement(el, true),
-                        "aria-label": "Select " + el.name + " and center it in the periodic map",
+                        "aria-label": __alloT('stem.molecule.a11y_select_center_el_aria', 'Select {name} and center it in the periodic map').replace('{name}', function () { return el.name; }),
                         "aria-pressed": isSelectedMatch ? "true" : "false",
                         "data-matching-element": el.s,
                         className: "flex min-h-11 items-center gap-2 rounded-xl border bg-white px-2.5 py-2 text-left shadow-sm transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (isSelectedMatch ? "border-indigo-500 ring-2 ring-indigo-200" : "border-slate-300"),
@@ -7124,7 +7122,7 @@ window.StemLab = window.StemLab || {
                       const isSelected = !!(d.selectedElement && d.selectedElement.s === el.s);
                       return React.createElement("button", {
                         type: "button",
-                        "aria-label": "Select element: " + el.name + " (" + el.s + "), " + el.positionLabel + ", " + el.block + "-block",
+                        "aria-label": __alloT('stem.molecule.a11y_select_element_details', 'Select element: {name} ({symbol}), {pos}, {block}-block').replace('{name}', el.name).replace('{symbol}', el.s).replace('{pos}', el.positionLabel).replace('{block}', el.block),
                         "aria-pressed": isSelected ? "true" : "false",
                         "data-element-symbol": el.s,
                         key: el.s,
@@ -7168,7 +7166,7 @@ window.StemLab = window.StemLab || {
                     key: cat,
                     onClick: () => updateElementFilters({ elementCategory: elementCategoryFilter === cat ? 'all' : cat }),
                     "aria-pressed": elementCategoryFilter === cat ? "true" : "false",
-                    "aria-label": (elementCategoryFilter === cat ? "Remove category filter: " : "Filter by category: ") + label,
+                    "aria-label": (elementCategoryFilter === cat ? __alloT('stem.molecule.a11y_remove_cat_filter_aria', 'Remove category filter: {label}') : __alloT('stem.molecule.a11y_add_cat_filter_aria', 'Filter by category: {label}')).replace('{label}', function () { return label; }),
                     className: "min-h-8 px-2 py-1 rounded text-[0.6875rem] font-bold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (catColors[cat] || '') + (elementCategoryFilter === cat ? " ring-2 ring-indigo-500 ring-offset-1" : "")
                   }, label)
 
@@ -7255,7 +7253,7 @@ window.StemLab = window.StemLab || {
                       type: "button",
                       disabled: !previousElement,
                       onClick: () => previousElement && selectPeriodicElement(previousElement, false),
-                      "aria-label": previousElement ? "Previous element: " + previousElement.name : "No previous element",
+                      "aria-label": previousElement ? __alloT('stem.molecule.a11y_prev_el_aria', 'Previous element: {name}').replace('{name}', function () { return previousElement.name; }) : __alloT('stem.molecule.a11y_no_prev_el', 'No previous element'),
                       className: "px-2 py-1 rounded-md border border-slate-300 bg-white text-[0.6875rem] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
                     }, previousElement ? "← " + previousElement.s : "← Start"),
                     React.createElement("span", { className: "text-center text-[0.6875rem] font-bold text-slate-600", "aria-live": "polite" },
@@ -7264,14 +7262,14 @@ window.StemLab = window.StemLab || {
                         type: "button",
                         onClick: () => upd('elementBrowseScope', browsingFilteredElements ? 'all' : 'filtered'),
                         className: "mt-0.5 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[0.5625rem] font-black uppercase tracking-wide text-indigo-700 hover:bg-indigo-50",
-                        "aria-label": browsingFilteredElements ? "Browse all 118 elements" : "Browse only the " + filteredElements.length + " matching elements"
+                        "aria-label": browsingFilteredElements ? __alloT('stem.molecule.a11y_browse_all_118', 'Browse all 118 elements') : __alloT('stem.molecule.a11y_browse_matching_aria', 'Browse only the {count} matching elements').replace('{count}', filteredElements.length)
                       }, browsingFilteredElements ? "Matches" : "All elements")
                     ),
                     React.createElement("button", {
                       type: "button",
                       disabled: !nextElement,
                       onClick: () => nextElement && selectPeriodicElement(nextElement, false),
-                      "aria-label": nextElement ? "Next element: " + nextElement.name : "No next element",
+                      "aria-label": nextElement ? __alloT('stem.molecule.a11y_next_el_aria', 'Next element: {name}').replace('{name}', function () { return nextElement.name; }) : __alloT('stem.molecule.a11y_no_next_el', 'No next element'),
                       className: "px-2 py-1 rounded-md border border-slate-300 bg-white text-[0.6875rem] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
                     }, nextElement ? nextElement.s + " →" : "End →")
                   ),
@@ -7351,7 +7349,7 @@ window.StemLab = window.StemLab || {
 
                       React.createElement("div", { className: "flex flex-wrap gap-1" },
 
-                        visibleRelatedCompounds.map((comp, i) => React.createElement("button", { type: "button", "aria-label": "Open " + comp.name + " in Compound Creator", key: i, onClick: () => { upd('moleculeMode', 'creator'); upd('selectedElements', { ...comp.recipe }); }, className: "min-h-11 px-3 py-1.5 bg-emerald-50 rounded-full text-xs font-bold text-emerald-800 border border-emerald-600 hover:bg-emerald-100 cursor-pointer transition-colors" }, comp.emoji + " " + comp.name + " (" + comp.formula + ")")),
+                        visibleRelatedCompounds.map((comp, i) => React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_open_creator_aria', 'Open {name} in Compound Creator').replace('{name}', function () { return comp.name; }), key: i, onClick: () => { upd('moleculeMode', 'creator'); upd('selectedElements', { ...comp.recipe }); }, className: "min-h-11 px-3 py-1.5 bg-emerald-50 rounded-full text-xs font-bold text-emerald-800 border border-emerald-600 hover:bg-emerald-100 cursor-pointer transition-colors" }, comp.emoji + " " + comp.name + " (" + comp.formula + ")")),
 
                         relatedCompounds.length > 4 && React.createElement("button", {
                           type: "button",
@@ -7377,7 +7375,7 @@ window.StemLab = window.StemLab || {
                           type: "button",
                           onClick: () => upd('calmDiagrams', !calmDiagrams),
                           "aria-pressed": calmDiagrams ? "true" : "false",
-                          "aria-label": calmDiagrams ? "Enable Bohr electron motion" : "Pause Bohr electron motion",
+                          "aria-label": calmDiagrams ? __alloT('stem.molecule.a11y_enable_bohr_motion', 'Enable Bohr electron motion') : __alloT('stem.molecule.a11y_pause_bohr_motion', 'Pause Bohr electron motion'),
                           className: "px-2 py-1 rounded-md text-[0.625rem] font-bold border transition-colors " + (calmDiagrams ? "bg-slate-100 text-slate-700 border-slate-300" : "bg-indigo-600 text-white border-indigo-600")
                         }, calmDiagrams ? "▶ Animate" : "⏸ Motion on")
                       ),
@@ -7394,7 +7392,7 @@ window.StemLab = window.StemLab || {
 
                           role: "img",
 
-                          "aria-label": "Bohr model of " + (selectedElementRecord.name || selectedElementRecord.s || "the selected element") + ": nucleus with " + selectedElementRecord.n + " protons and approximately " + Math.max(0, Math.round(selectedElementRecord.mass || (selectedElementRecord.n * 2.15)) - selectedElementRecord.n) + " neutrons; " + selectedElementRecord.n + " electrons arranged as " + getElectronConfig(selectedElementRecord.n) + ".",
+                          "aria-label": __alloT('stem.molecule.a11y_bohr_model_aria', 'Bohr model of {element}: nucleus with {protons} protons and approximately {neutrons} neutrons; {electrons} electrons arranged as {config}.').replace('{element}', function () { return selectedElementRecord.name || selectedElementRecord.s || __alloT('stem.molecule.a11y_selected_element', 'the selected element'); }).replace('{protons}', selectedElementRecord.n).replace('{neutrons}', Math.max(0, Math.round(selectedElementRecord.mass || (selectedElementRecord.n * 2.15)) - selectedElementRecord.n)).replace('{electrons}', selectedElementRecord.n).replace('{config}', function () { return getElectronConfig(selectedElementRecord.n); }),
 
                           className: "rounded-xl border border-slate-400 bg-slate-900 flex-shrink-0 shadow-md",
 
@@ -8026,7 +8024,7 @@ window.StemLab = window.StemLab || {
 
                       elQuiz.opts.map(function (opt) {
 
-                        return React.createElement("button", { type: "button", "aria-label": "Select answer: " + opt,
+                        return React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_select_answer', 'Select answer: {opt}').replace('{opt}', opt),
 
                           key: opt, onClick: function () {
 
@@ -8073,7 +8071,7 @@ window.StemLab = window.StemLab || {
 
               // Reaction selector
               React.createElement("div", { className: "flex gap-1 mb-4 flex-wrap" },
-                REACTIONS.map((r, idx) => React.createElement("button", { type: "button", "aria-label": "Select reaction: " + r.name,
+                REACTIONS.map((r, idx) => React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_select_reaction', 'Select reaction: {name}').replace('{name}', r.name),
                   key: r.id,
                   onClick: () => initReaction(idx),
                   className: "min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-all " +
@@ -8109,7 +8107,7 @@ window.StemLab = window.StemLab || {
                         i > 0 && React.createElement("span", { className: "text-lg font-bold text-slate-600 mx-1 tracking-tight" }, "+"),
                         React.createElement("div", { className: "flex flex-col items-center" },
                           React.createElement("div", {
-                            "aria-label": "Coefficient for " + term.formula + ". Current value is " + coeffs[i] + ". Use Arrow Keys to adjust.",
+                            "aria-label": __alloT('stem.molecule.a11y_coeff_aria', 'Coefficient for {formula}. Current value is {value}. Use Arrow Keys to adjust.').replace('{formula}', function () { return term.formula; }).replace('{value}', coeffs[i]),
                             tabIndex: 0,
                             onKeyDown: (e) => {
                               if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -8123,14 +8121,14 @@ window.StemLab = window.StemLab || {
                             },
                             className: "flex flex-wrap items-center justify-center gap-0.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none rounded-lg p-0.5"
                           },
-                            React.createElement("button", { type: "button", "aria-label": "Decrease coefficient for " + term.formula,
+                            React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_decrease_coefficient', 'Decrease coefficient for {formula}').replace('{formula}', term.formula),
                               onClick: () => setCoeff(i, -1),
                               tabIndex: -1,
                               style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
                               className: "transition-colors min-w-11 min-h-11 rounded-full bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 flex items-center justify-center active:scale-[0.97]"
                             }, "−"),
                             React.createElement("span", { className: "w-8 text-center text-lg font-black text-indigo-700 font-mono tracking-tight" + (isContrast ? " text-white" : "") }, coeffs[i]),
-                            React.createElement("button", { type: "button", "aria-label": "Increase coefficient for " + term.formula,
+                            React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_increase_coefficient', 'Increase coefficient for {formula}').replace('{formula}', term.formula),
                               onClick: () => setCoeff(i, 1),
                               tabIndex: -1,
                               style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
@@ -8149,7 +8147,7 @@ window.StemLab = window.StemLab || {
                         i > 0 && React.createElement("span", { className: "text-lg font-bold text-slate-600 mx-1 tracking-tight" }, "+"),
                         React.createElement("div", { className: "flex flex-col items-center" },
                           React.createElement("div", {
-                            "aria-label": "Coefficient for " + term.formula + ". Current value is " + coeffs[r.left.length + i] + ". Use Arrow Keys to adjust.",
+                            "aria-label": __alloT('stem.molecule.a11y_coeff_aria', 'Coefficient for {formula}. Current value is {value}. Use Arrow Keys to adjust.').replace('{formula}', function () { return term.formula; }).replace('{value}', coeffs[r.left.length + i]),
                             tabIndex: 0,
                             onKeyDown: (e) => {
                               if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -8163,14 +8161,14 @@ window.StemLab = window.StemLab || {
                             },
                             className: "flex flex-wrap items-center justify-center gap-0.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none rounded-lg p-0.5"
                           },
-                            React.createElement("button", { type: "button", "aria-label": "Decrease coefficient for " + term.formula,
+                            React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_decrease_coefficient', 'Decrease coefficient for {formula}').replace('{formula}', term.formula),
                               onClick: () => setCoeff(r.left.length + i, -1),
                               tabIndex: -1,
                               style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
                               className: "transition-colors min-w-11 min-h-11 rounded-full bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 flex items-center justify-center active:scale-[0.97]"
                             }, "−"),
                             React.createElement("span", { className: "w-8 text-center text-lg font-black text-indigo-700 font-mono tracking-tight" + (isContrast ? " text-white" : "") }, coeffs[r.left.length + i]),
-                            React.createElement("button", { type: "button", "aria-label": "Increase coefficient for " + term.formula,
+                            React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_increase_coefficient', 'Increase coefficient for {formula}').replace('{formula}', term.formula),
                               onClick: () => setCoeff(r.left.length + i, 1),
                               tabIndex: -1,
                               style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
@@ -8866,7 +8864,7 @@ window.StemLab = window.StemLab || {
                   ),
                   React.createElement("div", { className: "flex gap-1 mb-2 flex-wrap" },
                     ["What is an ionic bond?", "Why is water a polar molecule?", "How does rust form?", "What is pH?"].map(q =>
-                      React.createElement("button", { type: "button", "aria-label": "Ask: " + q,
+                      React.createElement("button", { type: "button", "aria-label": __alloT('stem.molecule.a11y_ask_question', 'Ask: {q}').replace('{q}', q),
                         key: q,
                         onClick: () => { upd('aiQuestion', q); askChemTutor(q); },
                         className: "min-h-11 px-3 py-1.5 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors active:scale-[0.97]"
@@ -9450,7 +9448,7 @@ window.StemLab = window.StemLab || {
               var on = s === current;
               return h('button', {
                 key: which + s, type: 'button', 'aria-pressed': on ? 'true' : 'false',
-                title: s + ' (EN ' + EN[s].toFixed(2) + ')',
+                title: __alloT('stem.molecule.a11y_en_title', '{symbol} (EN {val})').replace('{symbol}', s).replace('{val}', EN[s].toFixed(2)),
                 onClick: function () {
                   var patch = {}; patch[which] = s;
                   try { setExp(patch); } catch (e) {}
@@ -9480,7 +9478,7 @@ window.StemLab = window.StemLab || {
 
             h('svg', {
               viewBox: '0 0 ' + SW + ' ' + SH, width: '100%', style: { display: 'block' }, role: 'img',
-              'aria-label': aSym + ' bonded to ' + bSym + '. Electronegativity ' + EN[aSym].toFixed(2) + ' and ' + EN[bSym].toFixed(2) + ', difference ' + dEN.toFixed(2) + '. Classified ' + cls.label + ', about ' + Math.round(ionic) + ' percent ionic character. The scale runs from 0 (equal sharing) to 3.3 (near-total transfer); the same numbers appear in the readout below.'
+              'aria-label': __alloT('stem.molecule.a11y_bond_en_aria', '{a} bonded to {b}. Electronegativity {enA} and {enB}, difference {diff}. Classified {cls}, about {ionic} percent ionic character. The scale runs from 0 (equal sharing) to 3.3 (near-total transfer); the same numbers appear in the readout below.').replace('{a}', function () { return aSym; }).replace('{b}', function () { return bSym; }).replace('{enA}', EN[aSym].toFixed(2)).replace('{enB}', EN[bSym].toFixed(2)).replace('{diff}', dEN.toFixed(2)).replace('{cls}', function () { return cls.label; }).replace('{ionic}', Math.round(ionic))
             },
               h('defs', null,
                 h('linearGradient', { id: 'alloMolEnGrad', x1: '0', y1: '0', x2: '1', y2: '0' },
@@ -9750,7 +9748,7 @@ window.StemLab = window.StemLab || {
                     onChange: function (e) { setExp({ kaConc: e.target.value }); },
                     className: 'w-full min-h-[44px] text-[0.75rem] font-mono border border-slate-500 rounded-lg px-2 bg-white text-slate-900',
                     'aria-label': __alloT('stem.molecule.concentration_m_aria', 'Concentration in moles per litre'),
-                    'aria-valuetext': molarity + ' molar, pH ' + f(pH)
+                    'aria-valuetext': __alloT('stem.molecule.a11y_molar_ph_vt', '{molarity} molar, pH {ph}').replace('{molarity}', molarity).replace('{ph}', f(pH))
                   }))),
 
               React.createElement('div', { className: 'grid grid-cols-3 gap-2 mb-2' },
@@ -9872,7 +9870,7 @@ window.StemLab = window.StemLab || {
                   onChange: function (e) { setExp({ qnShell: parseInt(e.target.value, 10) }); },
                   className: 'w-full min-h-[44px]',
                   'aria-label': __alloT('stem.molecule.shell_n_aria', 'Principal quantum number n'),
-                  'aria-valuetext': 'n equals ' + nShell + ', ' + subs.length + ' subshells, ' + cap + ' electrons'
+                  'aria-valuetext': __alloT('stem.molecule.a11y_shell_subshells_electrons', 'n equals {n}, {subs} subshells, {cap} electrons').replace('{n}', nShell).replace('{subs}', subs.length).replace('{cap}', cap)
                 })),
 
               React.createElement('div', { 'data-testid': 'mol-qn-subshells', className: 'space-y-1 mb-2' },
@@ -11215,7 +11213,7 @@ window.StemLab = window.StemLab || {
                 id: 'allo-mol-thermoT', type: 'range', min: 200, max: 1400, step: 5, value: T,
                 // Matches the visible readout, so a screen reader hears the
                 // setting and not just the control's name.
-                'aria-valuetext': Math.round(T) + ' kelvin, ' + Math.round(T - 273.15) + ' degrees Celsius',
+                'aria-valuetext': __alloT('stem.molecule.a11y_kelvin_celsius_vt', '{k} kelvin, {c} degrees Celsius').replace('{k}', Math.round(T)).replace('{c}', Math.round(T - 273.15)),
                 onChange: function (e) {
                   var nv = numOr(e.target.value, 298);
                   try { setExp({ thermoT: nv }); } catch (er) {}
@@ -12049,7 +12047,7 @@ window.StemLab = window.StemLab || {
                     ),
                     h('input', {
                       id: inputId, type: 'range', min: meta.min, max: meta.max, step: meta.step, value: val,
-                      'aria-valuetext': fmt(val, meta.dp) + ' ' + meta.unit + (k === 'T' ? ', ' + fmt(val - 273.15, 1) + ' degrees Celsius' : ''),
+                      'aria-valuetext': k === 'T' ? __alloT('stem.molecule.a11y_val_unit_celsius', '{val} {unit}, {c} degrees Celsius').replace('{val}', fmt(val, meta.dp)).replace('{unit}', meta.unit).replace('{c}', fmt(val - 273.15, 1)) : fmt(val, meta.dp) + ' ' + meta.unit,
                       onChange: function (e) { var patch = {}; patch[meta.key] = Number(e.target.value); set(patch); },
                       className: 'w-full h-1.5 rounded-full appearance-none cursor-pointer',
                       style: { accentColor: meta.color }

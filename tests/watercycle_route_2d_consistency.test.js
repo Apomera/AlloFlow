@@ -25,9 +25,12 @@ describe('Water Cycle 2D route evidence consistency', () => {
       const source = readFileSync(filePath, 'utf8');
 
       expect(source).toContain('className: "wc-2d-route-note"');
-      expect(source).toContain('Relative route share " + wcRouteShares.runoff + " percent.');
-      expect(source).toContain('Relative route share " + wcRouteShares.infiltration + " percent.');
-      expect(source).toContain('Relative route share " + wcRouteShares.plant + " percent.');
+      expect(source).toContain("a11y_route_runoff_aria");
+      expect(source).toContain("a11y_route_infiltrate_aria");
+      expect(source).toContain("a11y_route_plant_aria");
+      expect(source).toContain(".replace('{share}', wcRouteShares.runoff)");
+      expect(source).toContain(".replace('{share}', wcRouteShares.infiltration)");
+      expect(source).toContain(".replace('{share}', wcRouteShares.plant)");
       expect(source).toContain('className: "wc-2d-route-share"');
       expect(source).toContain('className: "wc-2d-route-share-track" + trackClass');
       expect(source).toContain('@media(forced-colors:active){.wc-2d-route-note');

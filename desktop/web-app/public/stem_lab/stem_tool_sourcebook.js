@@ -11028,7 +11028,7 @@
           var totalN = Math.max(1, combinedResults.length);
           var sb2d = h('svg', {
             viewBox: '0 0 640 74', width: '100%', role: 'img',
-            'aria-label': 'Rights ledger summary: ' + pdN + ' public domain, ' + cc0N + ' CC0, ' + ccbyN + ' CC BY, palette ' + selectedItems.length + ' of ' + paletteTarget,
+            'aria-label': __alloT('stem.sourcebook.a11y_rights_ledger_summary', 'Rights ledger summary: {pd} public domain, {cc0} CC0, {ccby} CC BY, palette {count} of {target}').replace('{pd}', pdN).replace('{cc0}', cc0N).replace('{ccby}', ccbyN).replace('{count}', selectedItems.length).replace('{target}', paletteTarget),
             style: { display: 'block', width: '100%', height: 'auto', maxHeight: 88 }
           },
             h('rect', { x: 2, y: 2, width: 636, height: 70, rx: 10, fill: sbHc ? '#000000' : '#fcfaf4', stroke: sbHc ? '#ffff00' : '#a7c0b5', strokeWidth: 1.5 }),
@@ -11826,7 +11826,7 @@
                     'data-sourcebook-role-coverage': paletteRoleBoard.coveragePercent
                   }, paletteRoleBoard.coveragePercent + '% covered \u00b7 ' + paletteRoleBoard.total + '/' + paletteRoleBoard.goal + ' assets \u00b7 ' + paletteRoleBoard.planLabel)
                 ),
-                h('div', { className: 'grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3', role: 'list', 'aria-label': paletteRoleBoard.planLabel + ' visual roles' },
+                h('div', { className: 'grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3', role: 'list', 'aria-label': __alloT('stem.sourcebook.a11y_visual_roles', '{plan} visual roles').replace('{plan}', paletteRoleBoard.planLabel) },
                   paletteRoleBoard.groups.map(function (group) {
                     var roleAction = planPaletteRoleGapAction(
                       selectedItems,

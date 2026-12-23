@@ -19,8 +19,8 @@ describe('Growth Mindset field accessibility', () => {
 
   it('names the coach and future-letter fields at their definitions', () => {
     const text = source();
-    expect(text).toContain("h('input', {\n              'aria-label': 'Message the growth coach'");
-    expect(text).toContain("h('textarea', {\n              'aria-label': 'Write a letter to your future self'");
+    expect(text).toContain(`h('input', {\n              'aria-label': __alloT('sel.growthmindset.a11y_message_the_growth_coach', "Message the growth coach")`);
+    expect(text).toContain(`h('textarea', {\n              'aria-label': __alloT('sel.growthmindset.a11y_write_a_letter_to_your_future_self', "Write a letter to your future self")`);
   });
 
   it('does not suppress the future-letter textarea focus outline', () => {

@@ -973,6 +973,21 @@
   }
 
   // ---- Human-reviewed provenance line & synchronous digest ----
+  function reviewedLineText(opts) {
+    var o = opts || {};
+    var reviewed = (o.reviewedDate instanceof Date && !isNaN(o.reviewedDate.getTime())) ? o.reviewedDate : new Date();
+    var open = Math.max(0, Math.floor(Number(o.openItems) || 0));
+    var fixes = Math.max(0, Math.floor(Number(o.correctionsApplied) || 0));
+    var who = norm(o.reviewerName).slice(0, 80);
+    return 'Prepared with AlloFlow accessibility tools' +
+      (o.preparedDateText ? ' on ' + String(o.preparedDateText) : '') + '. ' +
+      'Reviewed by a person' + (who ? ' (' + who + ')' : '') + ' on ' + longDate(reviewed) + '. ' +
+      (fixes ? fixes + (fixes === 1 ? ' wording correction was' : ' wording corrections were') + ' made during review. ' : '') +
+      (open ? open + (open === 1 ? ' item was' : ' items were') + ' left open. ' : '') +
+      'This is not a certification of WCAG conformance.' +
+      (o.originalFileText ? ' Original file: ' + String(o.originalFileText) + '.' : '');
+  }
+
   function reviewedLineHtml(opts) {
     var o = opts || {};
     var reviewed = (o.reviewedDate instanceof Date && !isNaN(o.reviewedDate.getTime())) ? o.reviewedDate : new Date();
@@ -1022,16 +1037,18 @@
     var prepared = preparedAttr || ((oldText.match(/tools on ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1] || '');
     var original = (oldText.match(/Original file: (.+?)\.?$/) || [])[1] || '';
     var reviewed = (o.reviewedDate instanceof Date && !isNaN(o.reviewedDate.getTime())) ? o.reviewedDate : new Date();
-    var html = reviewedLineHtml({
+    var newP = doc.createElement('p');
+    newP.setAttribute('data-allo-review-line', '1');
+    newP.textContent = reviewedLineText({
       preparedDateText: prepared,
       reviewedDate: reviewed,
       reviewerName: o.reviewerName,
       openItems: o.openItems,
       correctionsApplied: o.correctionsApplied,
-      originalFileHtml: original ? escapeHtml(original) : '',
+      originalFileText: original,
     });
-    if (oldP) oldP.outerHTML = html;
-    else footer.insertAdjacentHTML('afterbegin', html);
+    if (oldP && oldP.parentNode) oldP.parentNode.replaceChild(newP, oldP);
+    else footer.insertBefore(newP, footer.firstChild || null);
     var digest = sha256Hex(extractReviewedDigestInput(doc));
     var reviewedOn = localIsoDate(reviewed);
     if (prepared) footer.setAttribute('data-allo-prepared-text', prepared);

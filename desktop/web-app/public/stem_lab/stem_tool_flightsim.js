@@ -33577,11 +33577,11 @@ function getFlightCityLayout(city) {
           // challenges meant scrolling blind past everything above them, and
           // nothing on screen said the challenges existed.
           h('div', { className: 'skyschool-menu-nav', style: { position: 'sticky', top: 0, zIndex: 40, minWidth: 0, boxSizing: 'border-box', padding: '10px clamp(12px,4%,16px) 8px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', background: 'linear-gradient(180deg, rgba(7,17,31,0.97) 62%, rgba(7,17,31,0))', backdropFilter: 'blur(8px)' } },
-            h('button', { type: 'button',
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
               onClick: function() { if (ctx.setStemLabTool) ctx.setStemLabTool(null); },
               'aria-label': __alloT('stem.flightsim.back_to_stem_lab', 'Back to STEAM Lab'),
               style: { background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', padding: '6px 12px', color: '#cbd5e1', fontSize: '12px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }
-            }, __alloT('stem.flightsim.stem_lab', '\u2190 STEAM Lab')),
+            }, __alloT('stem.flightsim.stem_lab', '\u2190 STEAM Lab'))) : null),
             h('nav', { 'data-flightsim-section-nav': 'true', 'aria-label': __alloT('stem.flightsim.jump_to_a_section', 'Jump to a section'), style: { display: 'flex', minWidth: 0, gap: '4px', flexWrap: 'wrap' } },
               [['plan', __alloT('stem.flightsim.nav_plan', 'Plan')],
                ['aircraft', __alloT('stem.flightsim.nav_aircraft', 'Aircraft')],

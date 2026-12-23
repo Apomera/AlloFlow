@@ -7349,18 +7349,24 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     var copyOk = function() { if (typeof addToast === 'function') addToast('Script copied to clipboard.', 'success'); };
                     var copyFail = function() { if (typeof addToast === 'function') addToast((window.SelHub && window.SelHub.COPY_UNAVAILABLE) || 'Copy unavailable — select and copy the script text.', 'info'); };
                     var execFallback = function() {
+                      var prevFocus = document.activeElement;
+                      var ta = null;
                       try {
-                        var ta = document.createElement('textarea');
+                        ta = document.createElement('textarea');
                         ta.value = String(s.script || '');
                         ta.readOnly = true;
                         ta.setAttribute('aria-hidden', 'true');
+                        ta.tabIndex = -1;
                         ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
                         document.body.appendChild(ta);
                         ta.select();
-                        var ok = !!document.execCommand('copy');
-                        document.body.removeChild(ta);
-                        return ok;
-                      } catch (_) { return false; }
+                        return !!(document.execCommand && document.execCommand('copy'));
+                      } catch (_) {
+                        return false;
+                      } finally {
+                        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                        try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} }
+                      }
                     };
                     if (window.SelHub && typeof window.SelHub.copyText === 'function') {
                       Promise.resolve(window.SelHub.copyText(s.script)).then(function(ok) {
@@ -12246,7 +12252,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
       var tabBar = h('div', {
         style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch', alignItems: 'center' }
       },
-        h('div', { role: 'tablist', 'aria-label': 'Self-Advocacy tabs', style: { display: 'flex', gap: 4 } },
+        h('div', { role: 'tablist', 'aria-label': __alloT('sel.advocacy.a11y_self_advocacy_tabs', "Self-Advocacy tabs"), style: { display: 'flex', gap: 4 } },
           visibleAdvTabs.map(function(t, idx) {
           var isActive = activeTab === t.id;
           return h('button', { type: 'button', 'aria-label': t.label,
@@ -12285,7 +12291,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
           onClick: function() { upd('showMoreTabs', !showMoreAdvTabs); },
           style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px dashed #475569', cursor: 'pointer', background: 'transparent', color: _advFg('#cbd5e1'), fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }
         }, showMoreAdvTabs ? '\u25BE Fewer tabs' : '\u25B8 More (' + extraAdvTabs.length + ')'),
-        h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled, onClick: function() { upd('soundEnabled', !soundEnabled); }, style: { marginLeft: 'auto', minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: '8px', color: _advFg('#94a3b8'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }, title: soundEnabled ? 'Mute' : 'Unmute' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
+        h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_sound_effects', "Sound effects"), 'aria-pressed': !!soundEnabled, onClick: function() { upd('soundEnabled', !soundEnabled); }, style: { marginLeft: 'auto', minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: '8px', color: _advFg('#94a3b8'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }, title: soundEnabled ? 'Mute' : 'Unmute' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
         h('button', { type: 'button', 'aria-label': Object.keys(earnedBadges).length + '/' + shownBadges.length + ' badges earned', 'aria-expanded': !!showBadgesPanel, onClick: function() { upd('showBadgesPanel', !showBadgesPanel); }, style: { minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: '8px', color: _advFg('#94a3b8'), position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } },
           '\uD83C\uDFC5',
           Object.keys(earnedBadges).length > 0 && h('span', { style: { position: 'absolute', top: 4, right: 4, background: _advSolid(ACCENT), color: _advFg('#fff'), borderRadius: '50%', width: 16, height: 16, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, Object.keys(earnedBadges).length)
@@ -12334,7 +12340,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
         if (popBadge) {
           badgePopup = h('div', { ref: advocacyBadgeDialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'advocacy-badge-earned-title', 'aria-describedby': 'advocacy-badge-earned-desc', tabIndex: -1, style: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, background: 'rgba(0,0,0,0.6)' }, onClick: function(e) { if (e.target === e.currentTarget) closeAdvocacyBadgeDialogs(); } },
             h('div', { style: { position: 'relative', background: _advBg('#1e293b'), border: '2px solid ' + ACCENT, borderRadius: 20, padding: '32px 40px', textAlign: 'center', maxWidth: 300 } },
-              h('button', { type: 'button', 'aria-label': 'Close badge announcement', onClick: closeAdvocacyBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _advBg('#334155'), color: _advFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_close_badge_announcement', "Close badge announcement"), onClick: closeAdvocacyBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _advBg('#334155'), color: _advFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
               h('div', { style: { fontSize: 56, marginBottom: 10 }, 'aria-hidden': 'true' }, popBadge.icon),
               h('h3', { id: 'advocacy-badge-earned-title', style: { fontSize: 18, fontWeight: 700, color: _advFg('#f1f5f9'), margin: '0 0 6px' } }, 'Badge earned: ' + popBadge.name),
               h('div', { id: 'advocacy-badge-earned-desc', style: { fontSize: 12, color: _advFg('#94a3b8') } }, popBadge.desc)
@@ -12345,7 +12351,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
       if (showBadgesPanel) {
         badgePopup = h('div', { ref: advocacyBadgeDialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'advocacy-badges-panel-title', tabIndex: -1, style: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9998, background: 'rgba(0,0,0,0.5)' }, onClick: function(e) { if (e.target === e.currentTarget) closeAdvocacyBadgeDialogs(); } },
           h('div', { style: { position: 'relative', background: _advBg('#1e293b'), border: '1px solid #334155', borderRadius: 16, padding: 24, width: '90%', maxWidth: 400, maxHeight: '70vh', overflow: 'auto' } },
-            h('button', { type: 'button', 'aria-label': 'Close badges panel', onClick: closeAdvocacyBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _advBg('#334155'), color: _advFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
+            h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_close_badges_panel', "Close badges panel"), onClick: closeAdvocacyBadgeDialogs, style: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, borderRadius: 22, background: _advBg('#334155'), color: _advFg('#cbd5e1'), border: 'none', cursor: 'pointer', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '×'),
             h('h3', { id: 'advocacy-badges-panel-title', style: { textAlign: 'center', color: _advFg('#f1f5f9'), marginBottom: 16, fontSize: 16 } }, '\uD83C\uDFC5 Badges (' + Object.keys(earnedBadges).length + '/' + shownBadges.length + ')'),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 } },
               shownBadges.map(function(b) {
@@ -12417,7 +12423,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             })
           ),
           scChoice != null && h('div', { style: { textAlign: 'center' } },
-            h('button', { type: 'button', 'aria-label': 'Next Scenario',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_next_scenario', "Next Scenario"),
               onClick: function() {
                 var newDone = scCompleted + 1;
                 var branch = curSc.branches[scChoice];
@@ -12490,7 +12496,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
                   return radarPoint(i, SELF_ADVOCACY_STRANDS.length, strandAvgs[s.id], 3, cx, cy, r);
                 });
                 var pathStr = verts.map(function(p, i) { return (i === 0 ? 'M' : 'L') + p.x + ',' + p.y; }).join(' ') + ' Z';
-                return h('svg', { viewBox: '0 0 ' + w + ' ' + hgt, style: { width: '100%', maxHeight: 400, display: 'block', margin: '0 auto' }, 'aria-label': 'Strengths radar chart' },
+                return h('svg', { viewBox: '0 0 ' + w + ' ' + hgt, style: { width: '100%', maxHeight: 400, display: 'block', margin: '0 auto' }, 'aria-label': __alloT('sel.advocacy.a11y_strengths_radar_chart', "Strengths radar chart") },
                   // Concentric rings
                   [1, 2, 3].map(function(lvl) {
                     var ringR = (lvl / 3) * r;
@@ -12617,10 +12623,10 @@ var TRAUMA_INFORMED_ADVOCACY = [
           h('h3', { style: { textAlign: 'center', marginBottom: 6, color: _advFg('#f1f5f9'), fontSize: 18 } }, '💬 Phrase Library'),
           h('p', { style: { textAlign: 'center', fontSize: 12, color: _advFg('#94a3b8'), marginBottom: 16 } }, ADVOCACY_PHRASES.length + ' phrases by context. Tap ⭐ to favorite. Copy any phrase to clipboard.'),
           h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
-            h('input', { 'aria-label': 'Search advocacy phrases', type: 'text', value: d.phraseQuery || '',
+            h('input', { 'aria-label': __alloT('sel.advocacy.a11y_search_advocacy_phrases', "Search advocacy phrases"), type: 'text', value: d.phraseQuery || '',
               onChange: function(e) { upd('phraseQuery', e.target.value); },
               onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Escape' && d.phraseQuery) { e.preventDefault(); upd('phraseQuery', ''); } },
-              placeholder: '🔍 Search phrases...',
+              placeholder: __alloT('sel.advocacy.a11y_search_phrases', "🔍 Search phrases..."),
               style: { flex: '1 1 200px', minHeight: 44, padding: 10, borderRadius: 8, border: '1px solid #334155', background: _advBg('#1e293b'), color: _advFg('#e2e8f0'), fontSize: 13 }
             })
           ),
@@ -12641,7 +12647,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               return h('div', { key: idx, style: { padding: 12, background: _advBg('#0f172a'), borderRadius: 10, borderLeft: '3px solid #a5b4fc' } },
                 h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 6 } },
                   h('span', { style: { fontSize: 9, color: _advFg('#94a3b8'), textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, flex: 1 } }, p.context + ' · ' + p.tone),
-                  h('button', { type: 'button', onClick: function() { toggleFav(origIdx); }, 'aria-label': 'Favorite', style: { background: 'transparent', border: 'none', color: isFav ? _advFg('#fbbf24') : _advFg('#475569'), cursor: 'pointer', fontSize: 14 } }, isFav ? '⭐' : '☆')
+                  h('button', { type: 'button', onClick: function() { toggleFav(origIdx); }, 'aria-label': __alloT('sel.advocacy.a11y_favorite', "Favorite"), style: { background: 'transparent', border: 'none', color: isFav ? _advFg('#fbbf24') : _advFg('#475569'), cursor: 'pointer', fontSize: 14 } }, isFav ? '⭐' : '☆')
                 ),
                 h('p', { style: { fontSize: 14, color: _advFg('#f1f5f9'), lineHeight: 1.55, margin: '0 0 8px', fontStyle: 'italic' } }, '"' + p.phrase + '"'),
                 h('p', { style: { fontSize: 11, color: _advFg('#94a3b8'), lineHeight: 1.5, margin: '0 0 8px' } }, p.useWhen),
@@ -12684,10 +12690,10 @@ var TRAUMA_INFORMED_ADVOCACY = [
         accomLibContent = h('div', { style: { padding: 20, maxWidth: 900, margin: '0 auto' } },
           h('h3', { style: { textAlign: 'center', marginBottom: 6, color: _advFg('#f1f5f9'), fontSize: 18 } }, '🛠 Accommodation Library'),
           h('p', { style: { textAlign: 'center', fontSize: 12, color: _advFg('#94a3b8'), marginBottom: 16 } }, ACCOMMODATIONS_LIBRARY.length + ' accommodations across 12 categories. Each includes: who it helps, why it works, when to ask, and sample request language.'),
-          h('input', { 'aria-label': 'Search accommodations', type: 'text', value: d.accomLibQuery || '',
+          h('input', { 'aria-label': __alloT('sel.advocacy.a11y_search_accommodations', "Search accommodations"), type: 'text', value: d.accomLibQuery || '',
             onChange: function(e) { upd('accomLibQuery', e.target.value); },
             onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Escape' && d.accomLibQuery) { e.preventDefault(); upd('accomLibQuery', ''); } },
-            placeholder: '🔍 Search accommodations...',
+            placeholder: __alloT('sel.advocacy.a11y_search_accommodations_2', "🔍 Search accommodations..."),
             style: { width: '100%', minHeight: 44, padding: 10, borderRadius: 8, border: '1px solid #334155', background: _advBg('#1e293b'), color: _advFg('#e2e8f0'), fontSize: 13, marginBottom: 10, boxSizing: 'border-box' }
           }),
           h('div', { style: { display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' } },
@@ -12876,14 +12882,14 @@ var TRAUMA_INFORMED_ADVOCACY = [
             h('label', { htmlFor: 'j-situation', style: { display: 'block', fontSize: 10, color: _advFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Situation (optional, brief):'),
             h('input', { id: 'j-situation', type: 'text', value: jDraft.situation || '',
               onChange: function(e) { updateDraft('situation', e.target.value); },
-              placeholder: 'e.g., "Tuesday, IEP meeting"',
+              placeholder: __alloT('sel.advocacy.a11y_e_g_tuesday_iep_meeting', "e.g., \"Tuesday, IEP meeting\""),
               style: { width: '100%', padding: 8, borderRadius: 6, border: '1px solid #334155', background: _advBg('#1e293b'), color: _advFg('#e2e8f0'), fontSize: 12, marginBottom: 8, boxSizing: 'border-box' }
             }),
             // Text
             h('label', { htmlFor: 'j-text', style: { display: 'block', fontSize: 10, color: _advFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'What happened / what you noticed:'),
             h('textarea', { id: 'j-text', value: jDraft.text || '',
               onChange: function(e) { updateDraft('text', e.target.value); },
-              placeholder: 'Write freely. Doesn\'t have to be polished.',
+              placeholder: __alloT('sel.advocacy.a11y_write_freely_doesn_t_have_to_be_polished', "Write freely. Doesn't have to be polished."),
               rows: 5,
               style: { width: '100%', padding: 10, borderRadius: 6, border: '1px solid #334155', background: _advBg('#1e293b'), color: _advFg('#e2e8f0'), fontSize: 13, lineHeight: 1.55, resize: 'vertical', boxSizing: 'border-box', marginBottom: 8 }
             }),
@@ -12891,7 +12897,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             h('label', { htmlFor: 'j-felt', style: { display: 'block', fontSize: 10, color: _advFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'How it felt:'),
             h('input', { id: 'j-felt', type: 'text', value: jDraft.felt || '',
               onChange: function(e) { updateDraft('felt', e.target.value); },
-              placeholder: 'In a word or phrase — proud, drained, surprised, etc.',
+              placeholder: __alloT('sel.advocacy.a11y_in_a_word_or_phrase_proud_drained_surprised_etc', "In a word or phrase — proud, drained, surprised, etc."),
               style: { width: '100%', padding: 8, borderRadius: 6, border: '1px solid #334155', background: _advBg('#1e293b'), color: _advFg('#e2e8f0'), fontSize: 12, marginBottom: 10, boxSizing: 'border-box' }
             }),
             h('button', { type: 'button', onClick: saveEntry, disabled: !jDraft.text || jDraft.text.trim().length < 5,
@@ -12911,7 +12917,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
                   h('span', { style: { fontSize: 11, color: _advFg(t.color), fontWeight: 800 } }, t.label),
                   h('span', { style: { fontSize: 11, color: _advFg('#94a3b8'), fontFamily: 'ui-monospace, Menlo, monospace' } }, when.toLocaleString()),
                   e.situation && h('span', { style: { fontSize: 11, color: _advFg('#cbd5e1'), fontStyle: 'italic' } }, '· ' + e.situation),
-                  h('button', { type: 'button', id: 'adv-delete-journal-' + e.id, onClick: function() { removeEntry(e.id); }, 'aria-label': 'Delete entry', style: { marginLeft: 'auto', background: 'transparent', border: 'none', color: _advFg('#94a3b8'), cursor: 'pointer', fontSize: 14 } }, '×')
+                  h('button', { type: 'button', id: 'adv-delete-journal-' + e.id, onClick: function() { removeEntry(e.id); }, 'aria-label': __alloT('sel.advocacy.a11y_delete_entry', "Delete entry"), style: { marginLeft: 'auto', background: 'transparent', border: 'none', color: _advFg('#94a3b8'), cursor: 'pointer', fontSize: 14 } }, '×')
                 ),
                 h('p', { style: { fontSize: 13, color: _advFg('#e2e8f0'), lineHeight: 1.65, margin: '0 0 6px' } }, e.text),
                 e.felt && h('div', { style: { fontSize: 11, color: _advFg('#94a3b8'), fontStyle: 'italic' } }, '↪ Felt: ' + e.felt)
@@ -14184,8 +14190,8 @@ var TRAUMA_INFORMED_ADVOCACY = [
                 id: coachId,
                 rows: 3,
                 value: coachDraft,
-                'aria-label': 'Self-advocacy coach draft',
-                placeholder: 'Example: When the room gets loud during tests, I need quieter space. Could I use headphones or test in the resource room?',
+                'aria-label': __alloT('sel.advocacy.a11y_self_advocacy_coach_draft', "Self-advocacy coach draft"),
+                placeholder: __alloT('sel.advocacy.a11y_example_when_the_room_gets_loud_during_tests_i_need_quie', "Example: When the room gets loud during tests, I need quieter space. Could I use headphones or test in the resource room?"),
                 onChange: function(e) {
                   var v = e.target.value;
                   setCoachDraft(v);
@@ -14308,12 +14314,12 @@ var TRAUMA_INFORMED_ADVOCACY = [
           ),
           // Actions
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' } },
-            h('button', { type: 'button', 'aria-label': 'Complete & Next',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_complete_next', "Complete & Next"),
               onClick: function() { upd('stRevealed', true); if (soundEnabled) sfxReveal(); },
               disabled: stRevealed,
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: stRevealed ? _advBg('#334155') : _advSolid(_advFg('#6366f1')), color: _advFg('#fff'), fontWeight: 600, fontSize: 13, cursor: stRevealed ? 'default' : 'pointer' }
             }, stRevealed ? 'Example shown \u2193' : '\uD83D\uDCA1 Show Example'),
-            h('button', { type: 'button', 'aria-label': 'Complete & Next',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_complete_next', "Complete & Next"),
               onClick: function() {
                 if (!allFilled) { addToast('Fill in all the blanks first!', 'info'); return; }
                 var combinedScript = curSt.parts.map(function(p) { return p.type === 'text' ? p.content : (stParts[p.key] || ''); }).join(' ');
@@ -14381,7 +14387,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             ),
             h('div', { style: { marginBottom: 12 } },
               h('div', { style: { fontSize: 11, fontWeight: 700, color: _advFg('#cbd5e1'), marginBottom: 6 } }, '4. Delivery Modality (choose what feels safest)'),
-              h('div', { role: 'group', 'aria-label': 'Delivery modality', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.advocacy.a11y_delivery_modality', "Delivery modality"), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
                 ADVOCACY_MODALITIES.map(function(m) {
                   var selected = b1Modality === m.id;
                   return h('button', {
@@ -14396,7 +14402,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               h('label', { htmlFor: 'adv-b1-readiness', style: { display: 'block', fontSize: 11, fontWeight: 700, color: _advFg('#cbd5e1'), marginBottom: 4 } }, 'Readiness to share this request: ' + b1Readiness + '/5'),
               h('input', {
                 id: 'adv-b1-readiness', type: 'range', min: 1, max: 5, step: 1, value: b1Readiness,
-                'aria-label': 'Readiness to share this request',
+                'aria-label': __alloT('sel.advocacy.a11y_readiness_to_share_this_request', "Readiness to share this request"),
                 'aria-valuetext': b1Readiness + ' out of 5 readiness',
                 onChange: function(e) { setB1Readiness(Number(e.target.value)); },
                 style: { width: '100%', minHeight: 44 }
@@ -14405,7 +14411,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             // Forecast-before-Reveal
             h('div', { style: { padding: 12, borderRadius: 10, background: _advBg('#0f172a'), border: '1px solid ' + _advBd('#334155'), marginBottom: 12 } },
               h('div', { style: { fontSize: 12, fontWeight: 800, color: _advFg('#fbbf24'), marginBottom: 6 } }, 'Forecast Before Reveal: Which approach makes it easiest for an adult to act on your request?'),
-              h('div', { role: 'group', 'aria-label': 'Access request forecast', style: { display: 'grid', gap: 6, marginBottom: 10 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.advocacy.a11y_access_request_forecast', "Access request forecast"), style: { display: 'grid', gap: 6, marginBottom: 10 } },
                 [
                   { id: 'vague_verbal', label: 'Say "I need help" out loud with strong eye contact and no specifics' },
                   { id: 'specific_modality', label: 'Name the barrier + specific accommodation using whichever modality feels safest (written, AAC, email, ally, or spoken)' },
@@ -14444,7 +14450,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               h('div', { style: { marginBottom: 10, padding: 10, borderRadius: 8, background: _advBg('#1e293b'), fontSize: 13, color: _advFg('#f1f5f9'), lineHeight: 1.6 } }, b1Eval.scored.script),
               h('svg', {
                 role: 'img',
-                'aria-label': 'Access-fit clarity bar chart across four self-advocacy parts',
+                'aria-label': __alloT('sel.advocacy.a11y_access_fit_clarity_bar_chart_across_four_self_advocacy_p', "Access-fit clarity bar chart across four self-advocacy parts"),
                 viewBox: '0 0 360 130',
                 style: { width: '100%', maxWidth: 360, height: 'auto', display: 'block', margin: '0 auto 8px' }
               },
@@ -14547,7 +14553,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             ),
             h('div', { style: { fontSize: 10, color: _advFg('#94a3b8'), fontStyle: 'italic' } }, '\uD83D\uDCCC Source: ' + curRt.source),
             h('div', { style: { textAlign: 'center', marginTop: 14 } },
-              h('button', { type: 'button', 'aria-label': 'Next Right',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_next_right', "Next Right"),
                 onClick: function() { upd({ rtIdx: (rtIdx + 1) % rtCards.length, rtRevealed: false }); if (soundEnabled) sfxClick(); },
                 style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _advBg('#334155'), color: _advFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, 'Next Right \u2192')
@@ -14565,7 +14571,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             ),
             h('div', { style: { marginBottom: 10 } },
               h('div', { style: { fontSize: 11, fontWeight: 700, color: _advFg('#cbd5e1'), marginBottom: 6 } }, 'Initial response received'),
-              h('div', { role: 'group', 'aria-label': 'Initial response received', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.advocacy.a11y_initial_response_received', "Initial response received"), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
                 [
                   { id: 'not_right_now', label: '"Not right now"' },
                   { id: 'maybe_later', label: '"Maybe later"' },
@@ -14584,7 +14590,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               h('label', { htmlFor: 'adv-b2-urgency', style: { display: 'block', fontSize: 11, fontWeight: 700, color: _advFg('#cbd5e1'), marginBottom: 4 } }, 'How urgently does this barrier affect learning today? ' + b2Urgency + '/5'),
               h('input', {
                 id: 'adv-b2-urgency', type: 'range', min: 1, max: 5, step: 1, value: b2Urgency,
-                'aria-label': 'Barrier urgency level',
+                'aria-label': __alloT('sel.advocacy.a11y_barrier_urgency_level', "Barrier urgency level"),
                 'aria-valuetext': b2Urgency + ' out of 5 urgency',
                 onChange: function(e) { setB2Urgency(Number(e.target.value)); },
                 style: { width: '100%', minHeight: 44 }
@@ -14605,7 +14611,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             // Forecast-before-Reveal
             h('div', { style: { padding: 12, borderRadius: 10, background: _advBg('#0f172a'), border: '1px solid ' + _advBd('#334155'), marginBottom: 12 } },
               h('div', { style: { fontSize: 12, fontWeight: 800, color: _advFg('#fbbf24'), marginBottom: 6 } }, 'Forecast Before Reveal: After hearing "not right now / maybe later", what keeps your request moving forward safely?'),
-              h('div', { role: 'group', 'aria-label': 'Escalation pathway forecast', style: { display: 'grid', gap: 6, marginBottom: 10 } },
+              h('div', { role: 'group', 'aria-label': __alloT('sel.advocacy.a11y_escalation_pathway_forecast', "Escalation pathway forecast"), style: { display: 'grid', gap: 6, marginBottom: 10 } },
                 [
                   { id: 'give_up', label: 'Drop the request completely so nobody feels bothered' },
                   { id: 'document_restate_loop_in', label: 'Document the ask, calmly restate the need with a check-in time, and loop in a counselor, case manager, or trusted adult if it stalls' },
@@ -14648,7 +14654,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               ),
               h('svg', {
                 role: 'img',
-                'aria-label': 'Four-step support escalation pathway diagram',
+                'aria-label': __alloT('sel.advocacy.a11y_four_step_support_escalation_pathway_diagram', "Four-step support escalation pathway diagram"),
                 viewBox: '0 0 420 90',
                 style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', margin: '0 auto 8px' }
               },
@@ -14771,7 +14777,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             ),
             voTurnCount >= 20 && h('div', { style: { textAlign: 'center', padding: 16, background: '#f59e0b15', borderRadius: 12, border: '1px solid #f59e0b33', marginBottom: 12 } },
               h('p', { style: { fontSize: 13, color: _advFg('#f59e0b'), fontWeight: 600 } }, 'Conversation limit reached (20 turns).'),
-              h('button', { type: 'button', 'aria-label': 'Try Another',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_try_another', "Try Another"),
                 onClick: function() {
                   var newDone = voCompleted + 1;
                   upd({ voMode: null, voChatHistory: [], voConfidence: 30, voTurnCount: 0, voCompleted: newDone, voInputText: '' });
@@ -14788,7 +14794,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             voTurnCount < 20 && h('div', { style: { display: 'flex', gap: 8 } },
               h('input', {
                 type: 'text', value: voInputText,
-                'aria-label': 'Voice practice message',
+                'aria-label': __alloT('sel.advocacy.a11y_voice_practice_message', "Voice practice message"),
                 onChange: function(e) { upd('voInputText', e.target.value); if (!e.target.value.trim()) _advEvaluateSafetyText(''); },
                 onBlur: function(e) { _advEvaluateSafetyText(e.target.value); },
                 onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'Enter' && voInputText.trim() && !voLoading) { sendVoMessage(); } },
@@ -14935,11 +14941,11 @@ var TRAUMA_INFORMED_ADVOCACY = [
               )
             ),
             h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Practice Another',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_practice_another', "Practice Another"),
                 onClick: function() { upd({ voMode: null, voChatHistory: [], voConfidence: 30, voTurnCount: 0, voInputText: '' }); if (soundEnabled) sfxClick(); },
                 style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _advSolid(ACCENT), color: _advFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, 'Practice Another \u2192'),
-              h('button', { type: 'button', 'aria-label': 'See Progress',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_see_progress', "See Progress"),
                 onClick: function() { upd('activeTab', 'progress'); },
                 style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _advBg('#334155'), color: _advFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, 'See Progress')
@@ -14978,7 +14984,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
           if (!cur) {
             return h('div', { style: { padding: 20, maxWidth: 550, margin: '0 auto' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, justifyContent: 'center' } },
-                _advAiOn ? h('button', { type: 'button', 'aria-label': 'Back to AI voice practice', onClick: function() { upd('voMode', null); }, style: { background: 'none', border: 'none', color: _advFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '←') : null,
+                _advAiOn ? h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_back_to_ai_voice_practice', "Back to AI voice practice"), onClick: function() { upd('voMode', null); }, style: { background: 'none', border: 'none', color: _advFg('#94a3b8'), cursor: 'pointer', fontSize: 14, padding: 4 } }, '←') : null,
                 h('h3', { style: { margin: 0, color: _advFg('#f1f5f9'), fontSize: 18 } }, '🎤 Voice Practice')
               ),
               h('p', { style: { textAlign: 'center', color: _advFg('#94a3b8'), fontSize: 12, marginBottom: 16 } }, 'Practice asking for what you need. Choose what to say and see how the adult responds. Replay to find every ending.'),
@@ -15033,7 +15039,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
             return h('section', { 'data-adv-fallback-player': 'true', 'aria-label': cur.story.title, style: { background: _advBg('#1e293b'), border: '1px solid #334155', borderRadius: 12, padding: 18 } },
               h('h3', { style: { margin: '0 0 10px', fontSize: 16, fontWeight: 800, color: _advFg('#f1f5f9') } }, scn.ending ? 'The end' : 'Step ' + path.length),
               h('div', { style: { whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6, color: _advFg('#e2e8f0') } }, scn.text),
-              !scn.ending && h('div', { role: 'group', 'aria-label': 'Choices', style: { display: 'grid', gap: 8, marginTop: 14 } },
+              !scn.ending && h('div', { role: 'group', 'aria-label': __alloT('sel.advocacy.a11y_choices', "Choices"), style: { display: 'grid', gap: 8, marginTop: 14 } },
                 scn.choices.map(function(c, i) { return h('button', { type: 'button', key: i, 'data-adv-choice': c.to, onClick: function() { go(c.to); }, style: Object.assign({}, btnBase, { textAlign: 'left', fontWeight: 600 }) }, c.label); })),
               h('div', { style: { display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' } },
                 h('button', { type: 'button', disabled: path.length < 2, onClick: function() { upd({ voScriptPath: path.slice(0, -1), voScriptEnding: null }); }, style: btnBase }, '← Back'),
@@ -15054,7 +15060,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               )
             ),
             cur.ts ? advTs.renderIntro(cur.ts) : null,
-            h('section', { 'data-adv-script-player': cur.key, 'aria-label': 'Scripted practice player', onClick: onPlayerClick }, player),
+            h('section', { 'data-adv-script-player': cur.key, 'aria-label': __alloT('sel.advocacy.a11y_scripted_practice_player', "Scripted practice player"), onClick: onPlayerClick }, player),
             h('p', { style: { fontSize: 11, color: _advFg('#94a3b8'), textAlign: 'center', margin: '10px 0' } }, 'Endings found: ' + foundFor(cur.key) + ' of ' + endCount(cur.story)),
             d.voScriptEnding ? h('div', { 'data-adv-reflect': 'true', style: { background: _advBg('#1e293b'), border: '1px solid #334155', borderRadius: 12, padding: 14 } },
               h('label', { htmlFor: 'adv-reflect-script', style: { display: 'block', fontSize: 13, fontWeight: 800, color: _advFg('#f1f5f9'), marginBottom: 6 } }, '✍️ Reflect'),
@@ -15243,7 +15249,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               '\u201C' + buildSasScript(curSas, sasParts) + '\u201D'
             ),
             h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 12, flexWrap: 'wrap' } },
-              h('button', { type: 'button', 'aria-label': 'Hear It Again',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_hear_it_again', "Hear It Again"),
                 onClick: function() { speakScript(buildSasScript(curSas, sasParts)); },
                 style: { padding: '8px 16px', borderRadius: 8, border: 'none', background: _advBg(_advSolid('#3b82f6')), color: _advFg('#fff'), fontWeight: 600, fontSize: 12, cursor: 'pointer' }
               }, '\uD83D\uDD0A Hear It Again'),
@@ -15337,7 +15343,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
                 h('div', { style: { padding: 16, borderRadius: 14, background: _advBg('#0f172a'), border: '1px solid ' + ACCENT_MED, marginBottom: 12 } },
                   h('div', { style: { fontSize: 15, fontWeight: 600, color: _advFg('#f1f5f9'), lineHeight: 1.5 } }, kqQ.question)
                 ),
-                h('div', { role: 'group', 'aria-label': 'Answer choices', style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+                h('div', { role: 'group', 'aria-label': __alloT('sel.advocacy.a11y_answer_choices', "Answer choices"), style: { display: 'flex', flexDirection: 'column', gap: 8 } },
                   kqQ.options.map(function(opt) {
                     var isPicked = kqPicked === opt.letter;
                     var showState = kqPicked != null;
@@ -15464,7 +15470,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               assessResults.totalScore / assessResults.totalMax < 0.4 && h('p', { style: { fontSize: 12, color: _advFg('#e2e8f0'), lineHeight: 1.6 } }, 'Advocacy is a skill that grows with practice. Start with the Power Phrases tab \u2014 memorize a few phrases and try them in low-stakes situations. Every time you speak up, you get stronger.')
             ),
             h('div', { style: { textAlign: 'center' } },
-              h('button', { type: 'button', 'aria-label': 'Retake Assessment',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_retake_assessment', "Retake Assessment"),
                 onClick: function() { upd({ assessAnswers: {}, assessDone: false }); if (soundEnabled) sfxClick(); },
                 style: { padding: '10px 24px', borderRadius: 10, border: 'none', background: _advBg('#334155'), color: _advFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
               }, 'Retake Assessment')
@@ -15505,7 +15511,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
               );
             }),
             assessAllDone && h('div', { style: { textAlign: 'center', marginTop: 16 } },
-              h('button', { type: 'button', 'aria-label': 'See My Results',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_see_my_results', "See My Results"),
                 onClick: function() {
                   upd('assessDone', true);
                   logPractice('assessment', 'advocacy_assessment');
@@ -15577,7 +15583,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
           ),
           // Actions
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 } },
-            h('button', { type: 'button', 'aria-label': 'Hide Preview',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.advocacy.a11y_hide_preview', "Hide Preview"),
               onClick: function() {
                 if (!ltAllFilled) { addToast('Fill in all fields first.', 'info'); return; }
                 upd('ltPreview', !ltPreview);

@@ -18036,13 +18036,13 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                 React.createElement("path", { d: "M142 40L142 147M60 64L98 74L119 53L142 68L175 63L188 48M55 106L83 94L111 111L142 94L173 105L199 84L221 86M88 136L111 111L123 142M142 147L173 130L176 150M173 63L173 105L173 130L217 127M98 38L98 74L83 94M119 53L111 111M199 84L209 65", stroke: "currentColor", strokeWidth: "1.2" }),
                 [[98,74],[119,53],[142,94],[111,111],[173,63],[173,105],[173,130],[199,84],[83,94]].map(function (point, i) { return React.createElement("circle", { key: i, cx: point[0], cy: point[1], r: i === 2 ? 5 : 3, fill: "currentColor" }); })
               ),
-              React.createElement("button", {
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                 type: "button",
                 onClick: function () { setStemLabTool(null); },
                 className: "brainatlas-topbar-back active:scale-[0.97]",
                 'aria-label': t('stem.brainatlas.back_to_tools', 'Back to tools'),
                 title: t('stem.brainatlas.back_to_tools', 'Back to tools')
-              }, React.createElement(ArrowLeft, { size: 18 })),
+              }, React.createElement(ArrowLeft, { size: 18 }))) : null),
               React.createElement("div", { className: "brainatlas-topbar-copy" },
                 React.createElement("div", { className: "ba-studio-head-row" },
                   React.createElement("div", { className: "ba-studio-emblem", "aria-hidden": "true" },

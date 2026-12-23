@@ -13191,7 +13191,7 @@ function updateCoreRig3d(dt3d) {
             h('div', { className: 'flex flex-col gap-2.5 sm:gap-3.5 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0 flex-1' },
                 h('div', { className: 'flex items-start gap-2.5 sm:gap-3' },
-                  setStemLabTool ? h('button', { type: 'button', onClick: function () { setStemLabTool(null); }, 'aria-label': t('stem.back', 'Back to tools'), className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-white/20 bg-slate-900 p-2 text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300' }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←') : null,
+                  setStemLabTool ? (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function () { setStemLabTool(null); }, 'aria-label': t('stem.back', 'Back to tools'), className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-white/20 bg-slate-900 p-2 text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300' }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←')) : null) : null,
                   h('div', { className: 'geo-emblem-box', 'aria-hidden': 'true' },
                     h('svg', { viewBox: '0 0 46 46', width: 36, height: 36, fill: 'none' },
                       h('path', { d: 'M5 17 Q15 13 23 17 T41 16 L41 24 Q31 27 23 24 T5 25 Z', fill: '#d9b27a', opacity: 0.9 }),

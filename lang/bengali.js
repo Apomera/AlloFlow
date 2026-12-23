@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "সহপাঠী সহায়তার নিয়ম: যদি কোনো দৃশ্যে কেউ অনিরাপদ থাকে (তাকে আঘাত করা হচ্ছে, সে নিজেকে আঘাত করছে, বা তাকে ভয় দেখানো হচ্ছে), তাহলে প্রতিটি পথকে একজন বিশ্বস্ত প্রাপ্তবয়স্ককে জানানোর দিকে নিয়ে যেতে হবে, এবং কোনো সমাপ্তিই এটি গোপন রাখতে পারবে না। অ্যাপটি আপনার হয়ে এটি যাচাই করতে পারে না, তাই সংরক্ষণের আগে অনুগ্রহ করে নিজে এটি যাচাই করুন।",
         "check_adult": "যদি এই দৃশ্যে কেউ অনিরাপদ থাকে, তাহলে প্রতিটি পথ একজন বিশ্বস্ত প্রাপ্তবয়স্ককে জানানোর দিকে নিয়ে যায়।"
-      }
+      },
+      "a11y_offline_oars_coach": "অফলাইন OARS পিয়ার কোচ",
+      "a11y_placeholder_oars_draft": "উদাহরণ: \"মনে হচ্ছে এই সপ্তাহটা তোমার বেশ কঠিন কেটেছে। তোমার কাছে সবচেয়ে বেশি কষ্টের কী ছিল?\"",
+      "a11y_rapport_bench": "OARS শোনার প্রতিক্রিয়া ও সৌহার্দ্য গতিশীলতার বেঞ্চ",
+      "a11y_choose_rapport_scenario": "একটি সৌহার্দ্যপূর্ণ পরিস্থিতি বেছে নিন",
+      "a11y_forecast_rapport": "কোন প্রতিক্রিয়াটি সবচেয়ে গভীর সৌহার্দ্য গড়ে তোলে তা অনুমান করুন",
+      "a11y_warmth_pacing_level": "শোনার আন্তরিকতা ও গতির স্তর",
+      "a11y_handoff_bench": "নিরাপদ গোপন কথা বনাম বিশ্বস্ত প্রাপ্তবয়স্কের কাছে দায়িত্ব হস্তান্তরের সিদ্ধান্ত বেঞ্চ",
+      "a11y_choose_boundary_scenario": "একটি সীমারেখার পরিস্থিতি বেছে নিন",
+      "a11y_chat_response": "OARS দক্ষতা ব্যবহার করে আপনার প্রতিক্রিয়া",
+      "a11y_placeholder_chat_oars": "আপনি কী বলবেন? আপনার OARS দক্ষতা ব্যবহার করুন...",
+      "a11y_voice_input": "ভয়েস ইনপুট",
+      "a11y_send_oars_response": "OARS প্রতিক্রিয়া পাঠান",
+      "aria_forecast_boundary": "সীমারেখার সিদ্ধান্ত অনুমান করুন",
+      "aria_warm_bridge_step": "উষ্ণ সংযোগ হস্তান্তর ধাপের স্তর",
+      "aria_choose_response": "আপনার প্রতিক্রিয়া বেছে নিন",
+      "aria_response_choice": "প্রতিক্রিয়া {letter}: {text}",
+      "aria_exercise_progress": "{total}-এর মধ্যে {n} নম্বর অনুশীলন। {attempts}-এর মধ্যে {score}টি সঠিক।",
+      "aria_choose_open_question": "উন্মুক্ত প্রশ্নটি বেছে নিন",
+      "aria_choose_reflection": "প্রতিফলনমূলক উক্তিটি বেছে নিন",
+      "aria_oars_feedback": "OARS কথোপকথনের ফিডব্যাক"
     },
     "teacherScenes": {
       "station_hint": "শিক্ষার্থীদের আপনার নিজের লেখা এমন দৃশ্য দিতে যা AI ছাড়াই চলে, এই টুল সহ একটি SEL স্টেশন শুরু করুন, তারপর সেটি এখানে খুলুন।",
@@ -2800,7 +2820,8 @@
         "inhale": "শ্বাস গ্রহণ",
         "movement": "নড়াচড়া",
         "sensory": "সংবেদনশীল"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "জোরে পড়ে শোনান এবং সহায়তার সারসংক্ষেপ কপি করুন"
     },
     "safety": {
       "banner_741741": "ক্রাইসিস টেক্সট লাইন — 741741 নম্বরে HOME লিখে মেসেজ করুন",
@@ -31729,7 +31750,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "অন্বেষণ",
+      "operation": "অপারেশন",
+      "difficulty": "কঠিনতা",
+      "volume": "শব্দ",
+      "surface_area": "পৃষ্ঠতলের ক্ষেত্রফল",
+      "enter_volume": "Enter শব্দ...",
+      "back_to_tools": "সরঞ্জামে ফিরে যাও"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31774,7 +31802,6 @@
       "rocks_minerals": "শিলা ও খনিজ",
       "interactive_rock_cycle_mineral_properties": "ইন্টারঅ্যাকটিভ শিলাচক্র, খনিজের ধর্ম ও ভূতত্ত্ব",
       "water_cycle": "জলচক্র",
-      "rock_cycle": "শিলাচক্র",
       "decomposer": "বিয়োজক",
       "break_materials_into_elements": "Break উপকরণ এ elements",
       "human_anatomy": "মানব শারীরবিদ্যা",

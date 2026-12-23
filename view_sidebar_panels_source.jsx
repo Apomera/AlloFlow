@@ -3140,11 +3140,14 @@ function SourceView(props) {
     : checkState === 'unavailable' ? say('source_view.check_unavailable', 'The source check needs AI, which isn’t set up here.')
     : say('source_view.check_none', 'Not checked yet.');
   const reviewTitle = replacement && replacement.reason === 'refine' ? say('source_view.review_refine_title', 'A suggested rewrite is ready') : say('sidebar.source_review_title', 'A new passage is ready');
+  const reviewInUseNote = inUse
+    ? ' ' + fill(say('sidebar.source_review_in_use_note', 'Existing resources keep using version {version} until you replace and use the new passage.'), { version: inUse.version })
+    : '';
   const reviewBody = !replacement ? '' : replacement.reason === 'refine' && replacement.previous !== text
     ? say('source_view.review_refine_changed', 'This rewrite is based on an earlier draft. Using it will replace your latest edits.')
     : replacement.reason === 'refine' ? say('source_view.review_refine', 'Your text has not changed. Review the suggestion below.')
-    : replacement.reason === 'edited' ? say('sidebar.source_review_edited', 'Your source text changed while AI was writing, so it was not replaced. Review the new passage below.')
-    : say('sidebar.source_review_unconfirmed', 'You already have source text, so the new passage was not put in automatically. Review it below.');
+    : replacement.reason === 'edited' ? say('sidebar.source_review_edited', 'Your source text changed while AI was writing, so it was not replaced. Review the new passage below.') + reviewInUseNote
+    : say('sidebar.source_review_unconfirmed', 'You already have source text, so the new passage was not put in automatically. Review it below.') + reviewInUseNote;
   const pending = sourceRecord && typeof sourceRecord.pending === 'string';
   // The host's player stops when asked to speak the same id again. The check's
   // detected language, when there is one, picks the voice.
@@ -6638,40 +6641,53 @@ function GeneratorActionsView(props) {
 // Change source asks first. Confirming shows the ways in again; the current
 // text stays until new text arrives (see SourceShellWatch).
 function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, setSourceReplacement, retry, busy }) {
-  const [asking, setAsking] = React.useState(false);
+  const [asking, setAsking] = React.useState(null);
   const keepRef = React.useRef(null);
   const buttonRef = React.useRef(null);
-  const restoreFocus = React.useRef(false);
+  const retryRef = React.useRef(null);
+  const restoreFocus = React.useRef(null);
   React.useEffect(() => {
     if (asking) keepRef.current?.focus();
-    else if (restoreFocus.current) buttonRef.current?.focus();
-    restoreFocus.current = false;
+    else if (restoreFocus.current === 'retry') retryRef.current?.focus();
+    else if (restoreFocus.current === 'change') buttonRef.current?.focus();
+    restoreFocus.current = null;
   }, [asking]);
   const say = (key, fallback) => { try { const value = t(key); return value && value !== key ? value : fallback; } catch (_) { return fallback; } };
   const inUse = sourceRecord && sourceRecord.inUse && sourceRecord.inUse.text === inputText ? sourceRecord.inUse : null;
-  const keep = () => { restoreFocus.current = true; setAsking(false); };
+  const keep = () => { restoreFocus.current = asking || 'change'; setAsking(null); };
   const start = () => {
-    setAsking(false);
+    setAsking(null);
     if (typeof setSourceReplacement === 'function') setSourceReplacement({
       status: 'change-pending', previous: inputText, prior: sourceReplacement || null, at: Date.now()
     });
   };
+  const onRetryClick = () => {
+    if (typeof retry !== 'function') return;
+    if (inUse) { setAsking('retry'); return; }
+    retry();
+  };
+  const confirmRetry = () => {
+    setAsking(null);
+    if (typeof retry === 'function') retry();
+  };
   return (
     <>
-      <button type="button" data-source-change data-help-key="source_change_btn" ref={buttonRef} aria-expanded={asking} onClick={() => setAsking(true)}
-        hidden={asking} style={asking ? { display: 'none' } : undefined} disabled={busy}
+      <button type="button" data-source-change data-help-key="source_change_btn" ref={buttonRef} aria-expanded={asking === 'change'} onClick={() => setAsking('change')}
+        hidden={!!asking} style={asking ? { display: 'none' } : undefined} disabled={busy}
         title={say('input.actions.change_source_hint_v2', 'Choose a different source. You are asked first, and you can undo it.')}
         className="text-xs flex items-center gap-1 bg-white border border-slate-400 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-full font-medium transition-colors motion-reduce:transition-none shadow-sm">
         {say('input.actions.change_source', 'Change source')}
       </button>
       {!asking && retry && (
-        <button type="button" data-source-retry disabled={busy} onClick={retry}
-          title={say('input.actions.retry_generation_hint', 'Generate another draft with the same settings. Review it before replacing this one.')}
+        <button type="button" data-source-retry ref={retryRef} aria-expanded={asking === 'retry'} disabled={busy} onClick={onRetryClick}
+          title={inUse
+            ? say('input.actions.retry_generation_in_use_hint', 'Generate another draft with the same settings. You are asked first, and existing resources stay on your current version until you switch.')
+            : say('input.actions.retry_generation_hint', 'Generate another draft with the same settings. Review it before replacing this one.')}
           className="flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50">
           <RefreshCw size={14} aria-hidden="true" />{say('input.actions.retry_generation', 'Retry generation')}
         </button>
       )}
-      {asking && (
+      {asking === 'change' && (
         <div data-source-change-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-change-title" aria-describedby="source-change-desc"
           onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
           style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-start text-xs text-amber-950">
@@ -6682,6 +6698,18 @@ function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, se
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" ref={keepRef} data-source-change-keep onClick={keep} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
             <button type="button" data-source-change-go onClick={start} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{say('sidebar.source_change_go', 'Choose a new source')}</button>
+          </div>
+        </div>
+      )}
+      {asking === 'retry' && (
+        <div data-source-retry-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-retry-title" aria-describedby="source-retry-desc"
+          onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
+          style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-start text-xs text-amber-950">
+          <h3 id="source-retry-title" className="text-sm font-bold">{say('sidebar.source_retry_title', 'Generate another draft of this source?')}</h3>
+          <p id="source-retry-desc" className="mt-1">{say('sidebar.source_retry_in_use', 'Your current source stays in place until you review and accept the new draft. Existing resources keep using version {version} until you switch.').replace('{version}', String(inUse ? inUse.version : 1))}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" ref={keepRef} data-source-retry-keep onClick={keep} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
+            <button type="button" data-source-retry-go onClick={confirmRetry} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{say('sidebar.source_retry_go', 'Generate new draft')}</button>
           </div>
         </div>
       )}

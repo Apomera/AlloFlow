@@ -981,7 +981,9 @@ export class RemediationContainer extends Container<PilotDeploymentEnv> {
         throw new PilotError("runner_not_ready", 503);
       }
       try {
-        return JSON.parse(body) as unknown;
+        return JSON.parse(body, (k, v) =>
+          k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v,
+        ) as unknown;
       } catch {
         throw new PilotError("runner_health_invalid", 503);
       }

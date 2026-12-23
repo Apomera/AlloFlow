@@ -139,6 +139,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
     color: 'emerald',
     category: 'stewardship',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _lanT = (ctx && ctx.theme) || {};
       var _lanHC = !!_lanT.isContrast, _lanL = !_lanHC && !_lanT.isDark;
@@ -238,7 +239,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
           { id: 'beyond', label: 'Beyond acknowledgment', icon: '🚶' },
           { id: 'journal', label: 'Reflection journal', icon: '📓' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Land & Place sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.landplace.a11y_land_place_sections', "Land & Place sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -408,7 +409,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
                 value: d.threadNotes[t.id] || '',
                 onChange: function(e) { updateNote(t.id, e.target.value); },
                 onBlur: function(e) { scanLandText(e.target.value); },
-                placeholder: 'Write what you have learned, what you do not know yet, what you want to keep finding out.',
+                placeholder: __alloT('sel.landplace.a11y_write_what_you_have_learned_what_you_do_not_know_yet_wha', "Write what you have learned, what you do not know yet, what you want to keep finding out."),
                 style: { width: '100%', minHeight: 80, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _lanBd('#334155'), background: _lanBg('#1e293b'), color: _lanFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               })
             );
@@ -455,7 +456,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
               h('label', { htmlFor: 'land-ack-where', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _lanFg('#7dd3fc'), marginBottom: 4 } }, '1. Where you are'),
               h('div', { id: 'land-ack-where-help', style: { fontSize: 12, color: _lanFg('#94a3b8'), marginBottom: 6 } }, 'Be specific. A town, a neighborhood, a building, a watershed.'),
               h('textarea', { id: 'land-ack-where', 'aria-describedby': 'land-ack-where-help', value: ack.where, onChange: function(e) { updateAck('where', e.target.value); }, onBlur: function(e) { scanLandText(e.target.value); },
-                placeholder: 'I am writing this from...',
+                placeholder: __alloT('sel.landplace.a11y_i_am_writing_this_from', "I am writing this from..."),
                 style: { width: '100%', minHeight: 44, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _lanBd('#334155'), background: _lanBg('#1e293b'), color: _lanFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               })
             ),
@@ -465,7 +466,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
               h('label', { htmlFor: 'land-ack-whose', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _lanFg('#86efac'), marginBottom: 4 } }, '2. Whose land it is'),
               h('div', { id: 'land-ack-whose-help', style: { fontSize: 12, color: _lanFg('#94a3b8'), marginBottom: 6 } }, 'Name the nation(s). For Maine: the Penobscot, Passamaquoddy, Maliseet, Mi\'kmaq, or Abenaki, depending on where you specifically are. Multiple nations may have ties to the same place.'),
               h('textarea', { id: 'land-ack-whose', 'aria-describedby': 'land-ack-whose-help', value: ack.whose, onChange: function(e) { updateAck('whose', e.target.value); }, onBlur: function(e) { scanLandText(e.target.value); },
-                placeholder: 'This is the ancestral homeland of...',
+                placeholder: __alloT('sel.landplace.a11y_this_is_the_ancestral_homeland_of', "This is the ancestral homeland of..."),
                 style: { width: '100%', minHeight: 44, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _lanBd('#334155'), background: _lanBg('#1e293b'), color: _lanFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               })
             ),
@@ -475,7 +476,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
               h('label', { htmlFor: 'land-ack-honesty', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _lanFg('#fbbf24'), marginBottom: 4 } }, '3. Honesty about what acknowledgment is'),
               h('div', { id: 'land-ack-honesty-help', style: { fontSize: 12, color: _lanFg('#94a3b8'), marginBottom: 6 } }, 'Name that an acknowledgment is not the same as returning land or honoring treaties. Refuse to use this moment to feel good without committing to anything.'),
               h('textarea', { id: 'land-ack-honesty', 'aria-describedby': 'land-ack-honesty-help', value: ack.honesty, onChange: function(e) { updateAck('honesty', e.target.value); }, onBlur: function(e) { scanLandText(e.target.value); },
-                placeholder: 'I want to be honest that an acknowledgment by itself...',
+                placeholder: __alloT('sel.landplace.a11y_i_want_to_be_honest_that_an_acknowledgment_by_itself', "I want to be honest that an acknowledgment by itself..."),
                 style: { width: '100%', minHeight: 50, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _lanBd('#334155'), background: _lanBg('#1e293b'), color: _lanFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               })
             ),
@@ -485,7 +486,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
               h('label', { htmlFor: 'land-ack-commit', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _lanFg('#c4b5fd'), marginBottom: 4 } }, '4. A specific commitment you can keep'),
               h('div', { id: 'land-ack-commit-help', style: { fontSize: 12, color: _lanFg('#94a3b8'), marginBottom: 6 } }, 'One concrete action. Follow a Wabanaki-led organization, donate, attend an event, support a policy, learn the treaty history. Specific is better than grand.'),
               h('textarea', { id: 'land-ack-commit', 'aria-describedby': 'land-ack-commit-help', value: ack.commit, onChange: function(e) { updateAck('commit', e.target.value); }, onBlur: function(e) { scanLandText(e.target.value); },
-                placeholder: 'I am committing to...',
+                placeholder: __alloT('sel.landplace.a11y_i_am_committing_to', "I am committing to..."),
                 style: { width: '100%', minHeight: 50, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _lanBd('#334155'), background: _lanBg('#1e293b'), color: _lanFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical' }
               })
             )
@@ -603,11 +604,11 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
           h('div', { style: { padding: 12, borderRadius: 10, background: _lanBg('#0f172a'), border: '1px solid ' + _lanBd('#1e293b'), marginBottom: 14 } },
             h('label', { htmlFor: 'landplace-new-entry', style: { display: 'block', fontSize: 12, color: _lanFg('#94a3b8'), fontWeight: 700, marginBottom: 6 } }, 'New entry'),
             h('textarea', { id: 'landplace-new-entry',
-              placeholder: 'What did you notice this week about the place you live? What did you learn? What are you still confused about?',
+              placeholder: __alloT('sel.landplace.a11y_what_did_you_notice_this_week_about_the_place_you_live_w', "What did you notice this week about the place you live? What did you learn? What are you still confused about?"),
               onBlur: function(e) { scanLandText(e.target.value); },
               style: { width: '100%', minHeight: 100, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _lanBd('#334155'), background: _lanBg('#1e293b'), color: _lanFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical', marginBottom: 8 }
             }),
-            h('button', { type: 'button', onClick: addEntry, 'aria-label': 'Save journal entry',
+            h('button', { type: 'button', onClick: addEntry, 'aria-label': __alloT('sel.landplace.a11y_save_journal_entry', "Save journal entry"),
               style: { padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _lanHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _lanBg(_lanSolid('#0ea5e9')), color: _lanFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Save entry')
           ),
 
@@ -641,7 +642,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
       else if (view === 'journal') body = renderJournal();
       else body = renderOverview();
 
-      return h('div', { className: 'selh-landplace', style: { maxWidth: 840, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Land and Place Stewardship Studio' },
+      return h('div', { className: 'selh-landplace', style: { maxWidth: 840, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.landplace.a11y_land_and_place_stewardship_studio', "Land and Place Stewardship Studio") },
         header(),
         (window.SelHubStandards && window.SelHubStandards.render ? window.SelHubStandards.render('landPlace', h, ctx) : null),
         navTabs(),

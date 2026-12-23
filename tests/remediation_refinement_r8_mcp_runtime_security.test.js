@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -149,7 +150,7 @@ function openSse(port, token, sessionId) {
       res.on('data', (chunk) => {
         buf += chunk;
         let idx;
-        while ((idx = buf.indexOf('\n\n')) !== -1) {
+        while ((idx = buf.indexOf('\n\n')) !== -1) { // allow-raw-slice: SSE chunk frame delimiter
           const frame = buf.slice(0, idx);
           buf = buf.slice(idx + 2);
           const dataLine = frame.split('\n').find((l) => l.startsWith('data: '));
@@ -445,11 +446,11 @@ describe('Wave R8: MCP transport, security, lifecycle, HTML editor, and launcher
   });
 
   it('rejects Windows ADS paths, reserved output names, and UNC/symlink MCP roots', () => {
-    const start = MCP_STDIO_SRC.indexOf('const ALLOWED_ROOTS =');
-    const end = MCP_STDIO_SRC.indexOf('\nfunction requirePdfPath(', start);
-    const claimStart = MCP_STDIO_SRC.indexOf('function pathOccupied(');
-    const claimFnStart = MCP_STDIO_SRC.indexOf('function claimOutputPath(', claimStart);
-    const claimEnd = MCP_STDIO_SRC.indexOf('\n}', claimFnStart) + 2;
+    const start = indexOfOrThrow(MCP_STDIO_SRC, 'const ALLOWED_ROOTS =', { file: 'mcp_stdio' });
+    const end = indexOfOrThrow(MCP_STDIO_SRC, '\nfunction requirePdfPath(', { from: start, file: 'mcp_stdio' });
+    const claimStart = indexOfOrThrow(MCP_STDIO_SRC, 'function pathOccupied(', { file: 'mcp_stdio' });
+    const claimFnStart = indexOfOrThrow(MCP_STDIO_SRC, 'function claimOutputPath(', { from: claimStart, file: 'mcp_stdio' });
+    const claimEnd = indexOfOrThrow(MCP_STDIO_SRC, '\n}', { from: claimFnStart, file: 'mcp_stdio' }) + 2;
     const rootDir = makeTempDir('alloflow-r8-win-');
     const winCtx = vm.createContext({
       fs,

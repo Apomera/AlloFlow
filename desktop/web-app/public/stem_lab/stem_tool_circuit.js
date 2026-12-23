@@ -835,7 +835,7 @@ window.StemLab = window.StemLab || {
           h('button',{type:'button',onClick:function(){props.update('rcTime',1);}},'Jump to 1τ'),
           h('button',{type:'button',onClick:function(){props.update('rcTime',5);}},'Jump to 5τ')),
         h('p',{className:'circuit-help'},discharge?'Discharge experiment: disconnect the battery and close the resistor–capacitor loop. Initial capacitor voltage equals the supply setting; negative current means charge leaves the capacitor.':'Charging experiment: connect an initially uncharged capacitor to the supply through the resistance. Current begins at V/R and falls as capacitor voltage rises.'),
-        h('svg', {viewBox:'0 0 480 200',role: 'img','aria-label':'Capacitor '+(discharge?'discharge':'charge')+' curve. At '+response.time.toPrecision(3)+' seconds, capacitor voltage is '+response.voltage.toFixed(3)+' volts and current is '+circuitCurrentText(response.current)+'.'},
+        h('svg', {viewBox:'0 0 480 200',role: 'img','aria-label':__alloT('stem.circuit.a11y_cap_curve_aria','Capacitor {mode} curve. At {time} seconds, capacitor voltage is {voltage} volts and current is {current}.').replace('{mode}',discharge?__alloT('stem.circuit.a11y_cap_discharge','discharge'):__alloT('stem.circuit.a11y_cap_charge','charge')).replace('{time}',function(){return response.time.toPrecision(3);}).replace('{voltage}',function(){return response.voltage.toFixed(3);}).replace('{current}',function(){return circuitCurrentText(response.current);})},
           h('rect',{width:480,height:200,rx:12,fill:'#071520'}),
           [0,1,2,3,4,5].map(function(n){return h('g',{key:n},
             h('line',{x1:44+n*80,x2:44+n*80,y1:20,y2:160,stroke:'#315066',strokeDasharray:'3 4'}),
@@ -850,7 +850,7 @@ window.StemLab = window.StemLab || {
           h('circle',{cx:44+multiple*80,cy:160-response.fraction*140,r:6,fill:'#fbbf24',stroke:'#071520',strokeWidth:2}),
           h('text',{x:242,y:197,textAnchor:'middle',fill:'#cbd5e1',fontSize:11},'Elapsed time in time constants (τ)')),
         h('label',{className:'circuit-time-slider',htmlFor:'circuit-rc-time'},'Explore time: '+multiple.toFixed(2)+'τ ('+response.time.toPrecision(3)+' s)',
-          h('input',{id:'circuit-rc-time',type:'range',min:0,max:5,step:0.01,value:multiple,'aria-valuetext':response.time.toPrecision(3)+' seconds; capacitor '+response.voltage.toFixed(3)+' volts',onChange:function(e){props.update('rcTime',Number(e.target.value));}})),
+          h('input',{id:'circuit-rc-time',type:'range',min:0,max:5,step:0.01,value:multiple,'aria-valuetext':__alloT('stem.circuit.a11y_rc_time_vt','{time} seconds; capacitor {voltage} volts').replace('{time}',function(){return response.time.toPrecision(3);}).replace('{voltage}',function(){return response.voltage.toFixed(3);}),onChange:function(e){props.update('rcTime',Number(e.target.value));}})),
         h('div',{className:'circuit-comparison'},
           h('div',null,h('span',null,'Capacitor voltage'),h('strong',null,response.voltage.toFixed(3)+' V')),
           h('div',null,h('span',null,'Instantaneous current'),h('strong',null,circuitCurrentText(response.current))),
@@ -2855,7 +2855,7 @@ window.StemLab = window.StemLab || {
           point&&point.value!=null&&h('circle',{'data-orbit-signal-point':true,cx:trace.x(point.time),cy:trace.y(point.value),r:4,fill:'#fff1cc'}),
           !trace.known&&h('text',{x:300,y:54,textAnchor:'middle',fill:'#d9e6ef',fontSize:16},'No determined values'))),
       h('div',{className:'circuit-network-orbit-signal-axis','aria-hidden':true},h('span',null,'0 s'),h('span',null,'Elapsed time →'),h('span',null,circuitTimeText(props.run.duration))),
-      h('div',{className:'circuit-network-orbit-signal-extrema'},[['Lowest',trace.minimum],['Highest',trace.maximum]].map(function(item){var p=item[1];return h('button',{key:item[0],type:'button',disabled:!p,'aria-label':'Go to '+item[0].toLowerCase()+' 3D signal sample'+(p?' · '+format(p.value)+' at '+stamp(p):''),title:p?stamp(p):'No determined samples',onClick:function(){seek(p);}},h('span',null,item[0]),h('strong',null,p?format(p.value):'Undetermined'));})),
+      h('div',{className:'circuit-network-orbit-signal-extrema'},[['Lowest',trace.minimum],['Highest',trace.maximum]].map(function(item){var p=item[1];return h('button',{key:item[0],type:'button',disabled:!p,'aria-label':__alloT('stem.circuit.a11y_goto_signal_sample_aria','Go to {which} 3D signal sample{detail}').replace('{which}',function(){return item[0].toLowerCase();}).replace('{detail}',p?__alloT('stem.circuit.a11y_goto_sample_at',' \u00b7 {val} at {time}').replace('{val}',function(){return format(p.value);}).replace('{time}',function(){return stamp(p);}):''),title:p?stamp(p):'No determined samples',onClick:function(){seek(p);}},h('span',null,item[0]),h('strong',null,p?format(p.value):'Undetermined'));})),
       h('details',{className:'circuit-network-orbit-signal-guide'},h('summary',null,'Read this trace'),h('p',{className:'circuit-network-orbit-signal-note'},metric==='power'?'Positive power: absorbing energy. Negative power: returning energy. ':metric==='energy'?'Stored electrical or magnetic energy in this part. ':metric==='current'?(row&&row.component.bjt?'Positive IC enters the collector; negative IC leaves it. ':'Positive current enters terminal A; negative current reverses direction. '):(row&&row.component.bjt?'Voltage at collector C minus emitter E. ':'Voltage at terminal A minus voltage at terminal B. '),'Scale stays fixed for this part and whole run; the dashed line is zero. '+(trace.known<trace.samples.length?'Gaps mark undetermined readings. ':'')+'Lowest/Highest visit the first matching calculated sample.'),
       h('p',{className:'circuit-network-orbit-signal-help'},'Click the trace to seek; arrows step samples. Amber lines mark switches. '+(held?'◇ Held '+stamp(held)+' · ':'')+'● Cursor '+(point?stamp(point):'unavailable')+'.')));
   }
@@ -3045,7 +3045,7 @@ window.StemLab = window.StemLab || {
       h('div',{className:'circuit-network-signal-title'},h('span',{className:'circuit-eyebrow'},'SHAPE THE INPUT'),h('strong',null,p.type==='voltage'?'Voltage generator':'Current generator')),
       h('label',null,'Source waveform',h('select',{id:'network-source-waveform','aria-label':__alloT('stem.circuit.network_source_waveform','Network source waveform'),value:w.shape,onChange:function(e){update({shape:e.target.value});}},Object.keys(CIRCUIT_NETWORK_WAVES).map(function(shape){return h('option',{key:shape,value:shape},shape==='pulse'?'Pulse · finite edges':CIRCUIT_NETWORK_WAVES[shape]);}))),
       w.shape!=='dc'&&h(React.Fragment,null,
-        h('div',{className:'circuit-network-signal-preview'},h('svg', {viewBox:'0 0 340 114',role: 'img','aria-label':CIRCUIT_NETWORK_WAVES[w.shape]+' source preview for one period of '+circuitTimeText(1/w.frequency)+'. Range '+format(low)+' to '+format(high)+'. Phase '+w.phase+' degrees.'},h('rect',{width:340,height:114,rx:9,fill:'#0a2031'}),[0,.25,.5,.75,1].map(function(f){return h('line',{key:f,x1:12+316*f,x2:12+316*f,y1:16,y2:100,stroke:'#405773',strokeDasharray:'3 5'});}),h('line',{x1:12,x2:328,y1:94-72*(p.value-low)/span,y2:94-72*(p.value-low)/span,stroke:'#6d7598',strokeDasharray:'4 4'}),h('path',{d:path,fill:'none',stroke:'#d3bafa',strokeWidth:2.8,strokeLinejoin:'round'})),h('div',null,h('span',null,'One period'),h('strong',null,circuitTimeText(1/w.frequency)))),
+        h('div',{className:'circuit-network-signal-preview'},h('svg', {viewBox:'0 0 340 114',role: 'img','aria-label':__alloT('stem.circuit.a11y_wave_preview_aria','{shape} source preview for one period of {period}. Range {low} to {high}. Phase {phase} degrees.').replace('{shape}',function(){return CIRCUIT_NETWORK_WAVES[w.shape];}).replace('{period}',function(){return circuitTimeText(1/w.frequency);}).replace('{low}',function(){return format(low);}).replace('{high}',function(){return format(high);}).replace('{phase}',w.phase)},h('rect',{width:340,height:114,rx:9,fill:'#0a2031'}),[0,.25,.5,.75,1].map(function(f){return h('line',{key:f,x1:12+316*f,x2:12+316*f,y1:16,y2:100,stroke:'#405773',strokeDasharray:'3 5'});}),h('line',{x1:12,x2:328,y1:94-72*(p.value-low)/span,y2:94-72*(p.value-low)/span,stroke:'#6d7598',strokeDasharray:'4 4'}),h('path',{d:path,fill:'none',stroke:'#d3bafa',strokeWidth:2.8,strokeLinejoin:'round'})),h('div',null,h('span',null,'One period'),h('strong',null,circuitTimeText(1/w.frequency)))),
         h('dl',{className:'circuit-network-signal-levels'},[['Minimum',format(low)],['Maximum',format(high)],['Now',format(circuitNetworkSourceValue(p,props.timed?props.time:null))]].map(function(row){return h('div',{key:row[0]},h('dt',null,row[0]),h('dd',null,row[1]));})),
         h(CircuitActiveControl,{React:React,t:props.t,field:'network-signal-amplitude',label:(w.shape==='pulse'?'Pulse height':'Peak amplitude')+' ('+unit+')',value:w.amplitude*factor,min:0,max:current?100:24,step:current?.1:.1,onChange:function(value){update({amplitude:value/factor});}}),
         h(CircuitActiveControl,{React:React,t:props.t,field:'network-signal-frequency',label:'Frequency (Hz)',value:w.frequency,min:.01,max:100000,step:.01,logarithmic:true,onChange:function(value){update({frequency:value});}}),
@@ -3077,7 +3077,7 @@ window.StemLab = window.StemLab || {
   function CircuitNetworkOpAmpReadout(props){
     var h=props.React.createElement,row=props.row,p=row.component,m=p.opamp,known=row.voltage!=null&&m.lower<m.upper,position=known?Math.max(0,Math.min(100,100*(row.voltage-m.lower)/(m.upper-m.lower))):0;
     var __alloT=circuitToolT(props);
-    return h('section',{className:'circuit-network-opamp-state','data-region':row.opampRegion||'unknown','aria-label':props.scope?'Op-amp scope operating point':'Op-amp operating point'},
+    return h('section',{className:'circuit-network-opamp-state','data-region':row.opampRegion||'unknown','aria-label':props.scope?__alloT('stem.circuit.a11y_opamp_scope_point','Op-amp scope operating point'):__alloT('stem.circuit.a11y_opamp_point','Op-amp operating point')},
       h('div',{className:'circuit-network-opamp-state-title'},h('strong',null,circuitNetworkOpAmpStatus(row)),h('span',null,'Output A − B')),
       h('div',{className:'circuit-network-opamp-window'},h('span',null,circuitPreciseVoltageText(m.lower)),h('strong',null,known?circuitPreciseVoltageText(row.voltage):'Undetermined'),h('span',null,circuitPreciseVoltageText(m.upper))),
       known&&h('div',{className:'circuit-network-opamp-meter',role:'meter','aria-label':__alloT('stem.circuit.op_amp_output_within_limits','Op-amp output within limits'),'aria-valuemin':m.lower,'aria-valuemax':m.upper,'aria-valuenow':row.voltage,'aria-valuetext':circuitPreciseVoltageText(row.voltage)+' · '+circuitNetworkOpAmpStatus(row)},h('span',{style:{left:position+'%'}})),
@@ -3125,7 +3125,7 @@ window.StemLab = window.StemLab || {
     return h('section',{className:'circuit-network-junction-curve','aria-label':__alloT('stem.circuit.diode_current_voltage_characteristic','Diode current-voltage characteristic')},h('div',{className:'circuit-network-junction-heading'},h('h5',null,curve.model.seriesResistance?'The diode’s terminal I–V curve':'The junction’s I–V curve'),h('span',null,'Voltage and current · not time')),
       h('div',{className:'circuit-network-junction-controls'},h('label',null,'Voltage region',h('select',{'aria-label':__alloT('stem.circuit.diode_curve_region','Diode curve region'),value:curve.view,onChange:function(e){props.change({diodeCurveView:e.target.value});}},h('option',{value:'both'},'Both directions'),h('option',{value:'forward'},'Forward only'),h('option',{value:'reverse'},'Reverse only'),curve.model.model==='zener'&&h('option',{value:'breakdown'},'Breakdown detail'))),h('label',null,'Current scale',h('select',{'aria-label':__alloT('stem.circuit.diode_curve_current_scale','Diode curve current scale'),value:curve.limit,onChange:function(e){props.change({diodeCurveLimit:Number(e.target.value)});}},[.001,.02,.2].map(function(value){return h('option',{key:value,value:value},'±'+circuitCurrentText(value));})))),
       !!curve.model.seriesResistance&&h('button',{type:'button',className:'circuit-network-bare-toggle','aria-pressed':props.bare!==false,onClick:function(){props.change({diodeCurveBare:props.bare===false});}},'Compare junction alone'),
-      h('div',{className:'circuit-network-junction-plot',ref:ref},h('svg', {viewBox:'0 0 '+width+' 215',role: 'img','aria-label':row.label+' current-voltage curve. '+circuitNetworkDiodeStatus(row)+'. Voltage A minus B '+format(row.voltage,circuitPreciseVoltageText)+', current A to B '+format(row.current,circuitCurrentText)+'. Linear axes. '+(liveVisible?'The cream circle is the circuit operating point.':'The circuit point is outside this view or undetermined.')+(heldVisible?' A cyan diamond marks the held sample.':'')},
+      h('div',{className:'circuit-network-junction-plot',ref:ref},h('svg', {viewBox:'0 0 '+width+' 215',role: 'img','aria-label':__alloT('stem.circuit.a11y_diode_iv_aria','{label} current-voltage curve. {status}. Voltage A minus B {voltage}, current A to B {current}. Linear axes. {live}{held}').replace('{label}',function(){return row.label;}).replace('{status}',function(){return circuitNetworkDiodeStatus(row);}).replace('{voltage}',function(){return format(row.voltage,circuitPreciseVoltageText);}).replace('{current}',function(){return format(row.current,circuitCurrentText);}).replace('{live}',liveVisible?__alloT('stem.circuit.a11y_diode_live_in','The cream circle is the circuit operating point.'):__alloT('stem.circuit.a11y_diode_live_out','The circuit point is outside this view or undetermined.')).replace('{held}',heldVisible?__alloT('stem.circuit.a11y_diode_held',' A cyan diamond marks the held sample.'):'')},
         h('rect',{width:width,height:215,rx:10,fill:'#071e2c'}),h('defs',null,h('clipPath',{id:clipId},h('rect',{x:left,y:top,width:right-left,height:bottom-top}))),!!curve.model.seriesResistance&&props.bare!==false&&h('g',{clipPath:'url(#'+clipId+')','data-junction-bare':true},curve.segments.map(function(segment){return h('path',{key:segment.region,d:segment.points.map(function(p,i){return (i?'L':'M')+x(p.junctionVoltage).toFixed(3)+' '+y(p.current).toFixed(3);}).join(' '),fill:'none',stroke:'#d9baf4',strokeWidth:2,strokeDasharray:'2 5'});})),knee&&h('rect',{'data-zener-breakdown-band':true,x:left,y:top,width:x(curve.kneeVoltage)-left,height:bottom-top,fill:'#f8c98d',opacity:.08}),[0,.25,.5,.75,1].map(function(f){return h('line',{key:f,x1:left,x2:right,y1:top+(bottom-top)*f,y2:top+(bottom-top)*f,stroke:'#315161',strokeDasharray:'2 5'});}),h('line',{x1:left,x2:right,y1:y(0),y2:y(0),stroke:'#8aabb8',strokeDasharray:'5 4'}),curve.min<=0&&curve.max>=0&&h('line',{'data-junction-zero-voltage':true,x1:x(0),x2:x(0),y1:top,y2:bottom,stroke:'#8aabb8',strokeDasharray:'5 4'}),knee&&h('line',{'data-zener-knee':curve.kneeVoltage,x1:x(curve.kneeVoltage),x2:x(curve.kneeVoltage),y1:top,y2:bottom,stroke:'#f8c98d',strokeDasharray:'7 3'}),curve.segments.map(function(segment){return h('path',{key:segment.region,'data-junction-curve':segment.region,d:segment.points.map(function(p,i){return (i?'L':'M')+x(p.voltage).toFixed(3)+' '+y(p.current).toFixed(3);}).join(' '),fill:'none',stroke:segment.region==='breakdown'?'#ffd096':segment.region==='forward'?'#9bf0d6':'#9ddff5',strokeWidth:2.5,strokeLinejoin:'round'});}),heldVisible&&h('path',{'data-junction-point':'held',d:'M '+x(held.voltage)+' '+(y(held.current)-6)+' l 6 6 -6 6 -6 -6 Z',fill:'#071e2c',stroke:'#9ddff5',strokeWidth:2}),liveVisible&&h('circle',{'data-junction-point':'live',cx:x(row.voltage),cy:y(row.current),r:4,fill:'#fff0bd',stroke:'#102c3b',strokeWidth:1.5}),h('text',{x:left,y:17,fontSize:11,fill:'#c5e0e9'},'+'+circuitCurrentText(curve.limit)),h('text',{x:right,y:bottom+15,textAnchor:'end',fontSize:11,fill:'#c5e0e9'},circuitCurrentText(-curve.limit)),h('text',{x:left,y:203,fontSize:11,fill:'#c5e0e9'},axisVoltage(curve.min)),h('text',{x:right,y:203,textAnchor:'end',fontSize:11,fill:'#c5e0e9'},axisVoltage(curve.max)))),
       h('p',{className:'circuit-network-junction-axis'},'↑ Current A → B · Voltage A − B →'),h('p',{className:'circuit-help'},'● Circuit point'+(held?' · ◇ Held sample':'')+(knee?' · Amber marks reverse breakdown.':'')+(curve.view==='breakdown'?' This is a close view of the knee; zero voltage is outside the chart. The horizontal dashed axis marks zero current.':' Dashed axes mark zero.')+' Reverse leakage can be too small to see on these linear scales.'),
       !!curve.model.seriesResistance&&h('p',{className:'circuit-help'},'The solid curve includes Rs = '+curve.model.seriesResistance+' Ω.'+(props.bare!==false?' The lilac dotted curve is the same junction with Rs = 0, on the same axes.':'')+' The junction alone is a model comparison, not a second circuit measurement.'),
@@ -3138,7 +3138,7 @@ window.StemLab = window.StemLab || {
     return h('details',{className:'circuit-network-diode-inside',open:open,onToggle:function(e){if(e.currentTarget.open!==open)props.change({diodeInside:e.currentTarget.open});}},h('summary',null,'Inside the diode model'),h('div',{className:'circuit-network-diode-inside-content','aria-label':__alloT('stem.circuit.diode_voltage_and_power_breakdown','Diode voltage and power breakdown'),role:'region'},
       h('p',{className:'circuit-help'},'One current, two voltage contributions. Rs represents lumped internal ohmic resistance; the drawing shows an equivalent model, not a physical chip layout.'),
       h('div',{className:'circuit-network-diode-model-parts','aria-hidden':true},h('span',null,'Rs · resistance'),h('span',null,'Junction')),
-      h('svg', {viewBox:'0 0 320 135',role: 'img','aria-label':props.row.label+' equivalent diode model. Series resistance followed by a junction between anode '+props.row.component.a+' and cathode '+props.row.component.b+'. '+(flow?'Current flows '+(reverse?'from B to A.':'from A to B.'):r.known?'Zero current.':'Current is undetermined.')},
+      h('svg', {viewBox:'0 0 320 135',role: 'img','aria-label':__alloT('stem.circuit.a11y_diode_equiv_aria','{label} equivalent diode model. Series resistance followed by a junction between anode {anode} and cathode {cathode}. {flow}').replace('{label}',function(){return props.row.label;}).replace('{anode}',function(){return props.row.component.a;}).replace('{cathode}',function(){return props.row.component.b;}).replace('{flow}',flow?(reverse?__alloT('stem.circuit.a11y_diode_flow_ba','Current flows from B to A.'):__alloT('stem.circuit.a11y_diode_flow_ab','Current flows from A to B.')):r.known?__alloT('stem.circuit.a11y_diode_zero','Zero current.'):__alloT('stem.circuit.a11y_diode_unknown','Current is undetermined.'))},
         h('defs',null,h('linearGradient',{id:id+'-metal',x2:0,y2:1},h('stop',{offset:0,stopColor:'#e6eeed'}),h('stop',{offset:.5,stopColor:'#7892a1'}),h('stop',{offset:1,stopColor:'#c5d7dc'})),h('linearGradient',{id:id+'-junction',x2:0,y2:1},h('stop',{offset:0,stopColor:'#8c709f'}),h('stop',{offset:1,stopColor:'#3a3b61'}))),
         h('path',{d:'M 28 103 L 49 62 L 282 62 L 299 106 L 271 132 L 49 129 Z',fill:'#263f50',stroke:'#64838f',opacity:.7}),h('path',{d:'M 15 102 L 61 102 M 118 102 L 185 102 M 246 102 L 305 102',fill:'none',stroke:'#b7cbd2',strokeWidth:6,strokeLinecap:'round'}),h('path',{d:'M 15 101 L 61 101 M 118 101 L 185 101 M 246 101 L 305 101',fill:'none',stroke:'#edf0e4',strokeWidth:2,strokeLinecap:'round'}),
         h('path',{d:'M 61 88 L 77 73 L 132 73 L 116 88 Z',fill:'#e5ca96',stroke:'#e6d6b4'}),h('path',{d:'M 116 88 L 132 73 L 132 105 L 116 119 Z',fill:'#76583d',stroke:'#d0b17c'}),h('rect',{x:61,y:88,width:55,height:31,rx:3,fill:'#b99060',stroke:'#e6c68e'}),[76,85,96].map(function(x){return h('path',{key:x,d:'M '+x+' 88 l 16 -15 M '+x+' 88 v 31',stroke:'#704943',strokeWidth:4,fill:'none'});}),
@@ -3202,7 +3202,7 @@ window.StemLab = window.StemLab || {
         w.mode==='custom'&&h('div',{className:'circuit-network-measure-cursors'},['start','end'].map(function(key){var label=key==='start'?'Start':'End';return h('div',{key:key},h(CircuitActiveControl,{React:React,t:props.t,field:'network-measure-'+key,label:label+' measurement time (s)',value:w[key],min:0,max:props.run.duration,step:props.run.duration/1000,onChange:function(value){var change={};change[key]=value/props.run.duration;update(change);}}),h('button',{type:'button',onClick:function(){var change={};change[key]=props.time/props.run.duration;update(change);}},'Use scope cursor as '+key));})),
         !w.ok?h('p',{className:'circuit-network-measure-notice',role:'status'},'Place the end after the start to measure a positive interval.'):
         h(React.Fragment,null,
-          h('div',{className:'circuit-network-measure-stats'},['voltage','current'].map(function(metric){var t=m[metric],f=function(value){return circuitNetworkMeasureText(value,metric);};return h('section',{key:metric,'aria-label':(metric==='voltage'?'Voltage':'Current')+' interval statistics','data-metric':metric},h('h5',null,metric==='voltage'?(props.component&&props.component.bjt?'Voltage · C − E':'Voltage · A − B'):(props.component&&props.component.bjt?'Collector current IC':'Current · A → B')),!t.ok?h('p',{className:'circuit-help'},t.reason):h(React.Fragment,null,h('dl',null,[['Mean',t.mean],['Total RMS',t.rms],['AC RMS',t.acRms],['Peak to peak',t.peakToPeak]].map(function(pair){return h('div',{key:pair[0]},h('dt',null,pair[0]),h('dd',{'data-stat':pair[0]},f(pair[1])));})),h('p',{className:'circuit-help'},'Range '+f(t.min)+' to '+f(t.max))));})),
+          h('div',{className:'circuit-network-measure-stats'},['voltage','current'].map(function(metric){var t=m[metric],f=function(value){return circuitNetworkMeasureText(value,metric);};return h('section',{key:metric,'aria-label':metric==='voltage'?__alloT('stem.circuit.a11y_voltage_stats_aria','Voltage interval statistics'):__alloT('stem.circuit.a11y_current_stats_aria','Current interval statistics'),'data-metric':metric},h('h5',null,metric==='voltage'?(props.component&&props.component.bjt?'Voltage · C − E':'Voltage · A − B'):(props.component&&props.component.bjt?'Collector current IC':'Current · A → B')),!t.ok?h('p',{className:'circuit-help'},t.reason):h(React.Fragment,null,h('dl',null,[['Mean',t.mean],['Total RMS',t.rms],['AC RMS',t.acRms],['Peak to peak',t.peakToPeak]].map(function(pair){return h('div',{key:pair[0]},h('dt',null,pair[0]),h('dd',{'data-stat':pair[0]},f(pair[1])));})),h('p',{className:'circuit-help'},'Range '+f(t.min)+' to '+f(t.max))));})),
           h('details',{className:'circuit-network-measure-delta'},h('summary',null,'Cursor differences'),h('p',{className:'circuit-help'},'Readings interpolate within each continuous segment. At a switch, S uses the after side and E uses the before side.'),h('dl',null,['voltage','current'].map(function(metric){var t=m[metric],f=function(value){return circuitNetworkMeasureText(value,metric);};return h('div',{key:metric},h('dt',null,metric==='voltage'?'Voltage change · E − S':'Current change · E − S'),h('dd',null,t.ok?f(t.first)+' → '+f(t.last)+' · Δ '+f(t.delta):'Undetermined'));}))),
           h('section',{className:'circuit-network-sine-comparison','aria-label':__alloT('stem.circuit.sine_gain_and_phase_comparison','Sine gain and phase comparison')},h('div',{className:'circuit-network-measure-heading'},h('h5',null,'Sine comparison'),c.ok&&h('span',null,number(c.frequency)+' Hz · '+props.selected.label+' / '+circuitNetworkLabel(c.source))),
             !c.ok?h('p',{className:'circuit-help'},c.reason):h(React.Fragment,null,
@@ -3248,7 +3248,7 @@ window.StemLab = window.StemLab || {
           !plot?h('p',{className:'circuit-help'},'This harmonic cannot be reconstructed from the available samples.'):h('figure',{className:'circuit-network-harmonic-rebuild','aria-label':__alloT('stem.circuit.harmonic_waveform_reconstruction','Harmonic waveform reconstruction')},
             h('figcaption',null,h('span',null,'Solid mint · calculated '+metric),h('span',null,'Dashed coral · DC + '+(all?'H1–H'+result.supported:'H'+selectedOrder))),
             h('div',{className:'circuit-network-harmonic-axis'},h('span',null,format(plot.max)),h('span',null,'Shared '+(metric==='current'?'current':'voltage')+' scale')),
-            h('svg', {viewBox:'0 0 640 160',preserveAspectRatio:'none',role: 'img','aria-label':'Last source cycle of '+props.selected.label+' '+metric+' compared with DC plus '+(all?'measured harmonics H1 through H'+result.supported:'harmonic '+selectedOrder)+'. Solid mint is the calculated trace; dashed coral is the reconstruction. Both use the same scale.'},h('rect',{width:640,height:160,fill:'#081c2b'}),[0,.25,.5,.75,1].map(function(f){return h('line',{key:f,x1:12+616*f,x2:12+616*f,y1:16,y2:144,stroke:'#315368',strokeDasharray:'3 6'});}),h('line',{x1:12,x2:628,y1:plot.mean,y2:plot.mean,stroke:'#829eac',strokeDasharray:'3 5'}),h('path',{'data-harmonic-wave':'calculated',vectorEffect:'non-scaling-stroke',d:plot.original,fill:'none',stroke:'#97edd6',strokeWidth:2.5,strokeLinejoin:'round'}),h('path',{'data-harmonic-wave':'reconstruction',vectorEffect:'non-scaling-stroke',d:plot.reconstructed,fill:'none',stroke:'#ffb5a6',strokeWidth:2.5,strokeDasharray:'6 4',strokeLinejoin:'round'})),
+            h('svg', {viewBox:'0 0 640 160',preserveAspectRatio:'none',role: 'img','aria-label':__alloT('stem.circuit.a11y_harmonic_chart_aria','Last source cycle of {label} {metric} compared with DC plus {harmonics}. Solid mint is the calculated trace; dashed coral is the reconstruction. Both use the same scale.').replace('{label}',function(){return props.selected.label;}).replace('{metric}',function(){return metric;}).replace('{harmonics}',all?__alloT('stem.circuit.a11y_harmonic_all','measured harmonics H1 through H{max}').replace('{max}',result.supported):__alloT('stem.circuit.a11y_harmonic_one','harmonic {order}').replace('{order}',selectedOrder))},h('rect',{width:640,height:160,fill:'#081c2b'}),[0,.25,.5,.75,1].map(function(f){return h('line',{key:f,x1:12+616*f,x2:12+616*f,y1:16,y2:144,stroke:'#315368',strokeDasharray:'3 6'});}),h('line',{x1:12,x2:628,y1:plot.mean,y2:plot.mean,stroke:'#829eac',strokeDasharray:'3 5'}),h('path',{'data-harmonic-wave':'calculated',vectorEffect:'non-scaling-stroke',d:plot.original,fill:'none',stroke:'#97edd6',strokeWidth:2.5,strokeLinejoin:'round'}),h('path',{'data-harmonic-wave':'reconstruction',vectorEffect:'non-scaling-stroke',d:plot.reconstructed,fill:'none',stroke:'#ffb5a6',strokeWidth:2.5,strokeDasharray:'6 4',strokeLinejoin:'round'})),
             h('div',{className:'circuit-network-harmonic-axis'},h('span',null,format(plot.min)),h('span',null,'Dotted line · DC mean')),
             h('div',{className:'circuit-network-harmonic-axis'},h('span',null,circuitTimeText(plot.start)),h('span',null,circuitTimeText(plot.end)))),
           h('p',{className:'circuit-help'},'H1 repeats once per reference cycle; H3 repeats three times. Each bar is an RMS amplitude, not power. The reconstruction includes the signed DC mean. A finite harmonic sum can overshoot sharp changes.'),
@@ -3325,7 +3325,7 @@ window.StemLab = window.StemLab || {
         (run.events||[]).length>0&&h('section',{className:'circuit-network-event-panel','aria-label':__alloT('stem.circuit.switch_event_timeline','Switch event timeline')},
           h('div',{className:'circuit-network-event-heading'},h('h4',null,'At the switch'),h('span',null,run.events.length+' timed '+(run.events.length===1?'event':'events'))),
           h('p',{className:'circuit-help'},'Before and After share one timestamp. They reveal which readings change immediately.'),
-          h('ol',{className:'circuit-network-event-list',tabIndex:0},run.events.map(function(event,i){return h('li',{key:event.time,'data-active':s.event===event},h('div',null,h('strong',null,circuitTimeText(event.time)),h('span',null,circuitNetworkSwitchText(event))),h('div',{className:'circuit-network-event-buttons'},['before','after'].map(function(side){return h('button',{key:side,type:'button','aria-label':(side==='before'?'Before':'After')+' switch event '+(i+1),'aria-pressed':s.event===event&&s.side===side,onClick:function(){props.seek(event.time,side);}},side==='before'?'Before':'After');})));})),
+          h('ol',{className:'circuit-network-event-list',tabIndex:0},run.events.map(function(event,i){return h('li',{key:event.time,'data-active':s.event===event},h('div',null,h('strong',null,circuitTimeText(event.time)),h('span',null,circuitNetworkSwitchText(event))),h('div',{className:'circuit-network-event-buttons'},['before','after'].map(function(side){return h('button',{key:side,type:'button','aria-label':(side==='before'?__alloT('stem.circuit.a11y_switch_before_aria','Before switch event {num}'):__alloT('stem.circuit.a11y_switch_after_aria','After switch event {num}')).replace('{num}',i+1),'aria-pressed':s.event===event&&s.side===side,onClick:function(){props.seek(event.time,side);}},side==='before'?'Before':'After');})));})),
           beforeRow&&afterRow&&Number.isFinite(beforeRow[carriedMetric])&&Number.isFinite(afterRow[carriedMetric])&&h('div',{className:'circuit-network-continuity'},h('strong',null,selected.label+' · '+(carriedMetric==='voltage'?'Voltage':'Current')+' carried through'),h('span',null,(carriedMetric==='voltage'?circuitPreciseVoltageText:circuitCurrentText)(beforeRow[carriedMetric])+' → '+(carriedMetric==='voltage'?circuitPreciseVoltageText:circuitCurrentText)(afterRow[carriedMetric])),h('p',{className:'circuit-help'},circuitNetworkTimedOpAmp(selected.component)?'The timed op-amp output stays continuous at the switch. Its output slope and current can change immediately.':carriedMetric==='voltage'?'The capacitor keeps its voltage and stored energy at the switch. Its current can change immediately.':'The inductor keeps its current and stored energy at the switch. Its voltage can change immediately.'))),
         h('div',{className:'circuit-network-scope-footer'} ,h('p',{className:'circuit-help'},run.frames.length+' calculated samples · cursor snaps to a sample · playback spans about 6 seconds'),h('button',{type:'button',onClick:props.download},'Export time response CSV'))),
       h('details',null,h('summary',null,'Read the response'),h('p',null,'A capacitor stores energy in an electric field: E = ½CV². Its voltage cannot change instantly. An inductor stores energy in a magnetic field: E = ½LI². Its current cannot change instantly. Positive absorbed power can increase stored energy; negative power means energy is returning to the network.'),h('p',{className:'circuit-help'},'DC equilibrium is a separate calculation: capacitors are open and inductors are shorted. A flat trace alone does not prove equilibrium. The time solver offers adaptive backward Euler or trapezoidal RLC steps. Backward Euler adds numerical damping; trapezoidal better retains ideal LC energy but can ring around abrupt changes. Startup, source corners, and switch events restart with backward Euler. Timed op-amps always use backward Euler. Very stiff networks can exceed the calculation limit. DC, sine, triangle, and finite-edge pulse sources are supported. Sources are sampled at least 256 times per period; pulse edges and triangle corners are included explicitly. This is a startup simulation, not a steady-state AC calculation. Scheduled ideal switches preserve capacitor voltage and inductor current at each event. Generic silicon and Schottky diodes use an exponential junction model. Contact bounce and arcing are not modeled.')));
@@ -3435,8 +3435,8 @@ window.StemLab = window.StemLab || {
       h('div',{className:'cm-terminals'},ports.map(t=>{
         const lead=circuitMapTermLabel(part,t),name=label+' '+lead;
         return h('div',{key:t.key,className:'cm-terminal','data-cm-new':newPart},newPart?h('span',null,lead):
-          h('button',{type:'button','aria-label':'Connect '+name,'aria-pressed':active(t.key),onClick:()=>start({id:part.id,key:t.key})},lead),
-          h('select',{'aria-label':name+' node',value:t.node,onChange:e=>update(circuitMapChangePin(part,t.key,e.target.value))},
+          h('button',{type:'button','aria-label':__alloT('stem.circuit.a11y_connect_part','Connect {name}').replace('{name}',name),'aria-pressed':active(t.key),onClick:()=>start({id:part.id,key:t.key})},lead),
+          h('select',{'aria-label':__alloT('stem.circuit.a11y_part_node','{name} node').replace('{name}',name),value:t.node,onChange:e=>update(circuitMapChangePin(part,t.key,e.target.value))},
             CIRCUIT_NETWORK_NODES.map(n=>h('option',{key:n,value:n},n+(n==='0'?' · ref':!circuitMapSpot(map,n)?' · new':'')))),
           !newPart&&h('button',{type:'button','aria-label':'Shape '+name+' wire',title:__alloT('stem.circuit.map_shape_wire_title', 'Shape this wire'),onClick:()=>shape({id:part.id,key:t.key})},'Bends'));
       })),
@@ -3469,7 +3469,7 @@ window.StemLab = window.StemLab || {
       positions.parts.map(pos=>{
         const p=owner(pos.id),name=circuitNetworkLabel(p),active=pos.id===selected;
         const row=solved.rows.find(r=>r.component.id===pos.id);
-        return h('button',{...controls(p.id),key:p.id,className:'cm-device','aria-label':'Move '+name+' · '+CIRCUIT_NETWORK_TYPES[p.type].name,
+        return h('button',{...controls(p.id),key:p.id,className:'cm-device','aria-label':__alloT('stem.circuit.a11y_move_part_type','Move {name} · {type}').replace('{name}',name).replace('{type}',CIRCUIT_NETWORK_TYPES[p.type].name),
           style:point(pos.x,pos.y),'aria-pressed':active},
           h('span',null,h('b',null,name),h('span',null,circuitNetworkValue(p,row?.closed??p.closed))));
       }),
@@ -3477,7 +3477,7 @@ window.StemLab = window.StemLab || {
         const n=solved.nodes.find(n=>n.id===pos.id),text=n?.used?circuitPreciseVoltageText(n.voltage):'unused';
         return h('button',{...controls(pos.id),key:'n'+pos.id,className:'cm-node',
           style:point(pos.x,pos.y),'data-here':hit(pos.id),'data-copper':linked(pos.id),
-          'aria-pressed':pos.id===selected,'aria-label':(pin?'Connect to node ':'Move node ')+pos.id+' · '+text},
+          'aria-pressed':pos.id===selected,'aria-label':(pin?__alloT('stem.circuit.a11y_connect_node_aria','Connect to node {id} \u00b7 {text}'):__alloT('stem.circuit.a11y_move_node_aria','Move node {id} \u00b7 {text}')).replace('{id}',function(){return pos.id;}).replace('{text}',function(){return text;})},
           h('b',null,pos.id),h('span',null,text));
       }),
       positions.parts.flatMap(pos=>{
@@ -3486,12 +3486,12 @@ window.StemLab = window.StemLab || {
           const where=circuitMapPinPoint(pos,t.key);
           return h('button',{...controls(p.id,t.key),key:'p'+p.id+t.key,className:'cm-pin',
             style:point(where.x,where.y),'data-here':hit(t.node),'data-hot':selected===p.id,
-            'aria-label':label+' '+circuitMapTermLabel(p,t)+' to node '+t.node,'aria-pressed':pin?.id===p.id&&pin.key===t.key},
+            'aria-label':__alloT('stem.circuit.a11y_term_to_node','{label} {term} to node {node}').replace('{label}',label).replace('{term}',circuitMapTermLabel(p,t)).replace('{node}',t.node),'aria-pressed':pin?.id===p.id&&pin.key===t.key},
             h('span',null,t.key==='positive'?'+':t.key==='negative'?'−':t.name));
         });
       }),
       mode?.type==='route'&&bends.map((b,i)=>h('button',{key:'corner'+i,type:'button',className:'cm-bend','data-cm-bend':i,
-        style:point(b.x,b.y),'aria-pressed':bendIndex===i,'aria-label':'Move bend '+(i+1),
+        style:point(b.x,b.y),'aria-pressed':bendIndex===i,'aria-label':__alloT('stem.circuit.a11y_move_bend','Move bend {n}').replace('{n}',i+1),
         onClick:e=>{if(!e.detail)focusBend(i);},onKeyDown:e=>arrowBend(e,i)},i+1)),
       marker&&['add','part'].includes(mode?.type)&&h('span',{className:'cm-ghost',style:point(marker.x,marker.y)},mode.type==='add'?'Node '+mode.id:circuitNetworkLabel(mode.part)));
   }
@@ -11156,7 +11156,7 @@ function CircuitActiveLessonLab(props) {
           gauge.value!=null&&h('i',{style:{left:Math.max(0,Math.min(100,38+24*(gauge.value-gauge.low)/(gauge.high-gauge.low)))+'%'}})),
         h('small',null,gauge.value==null?'Waiting for a reading':gauge.value<gauge.low-1e-10?'Below target':gauge.value>gauge.high+1e-10?'Above target':'In the target range')),
       goal.id==='house'&&goal.lights.length===2&&cfHouse(h,goal),
-      h('ul',null,checks.map((c,i)=>h('li',{key:i,'data-met':c.ok},h('b',{'aria-label':c.ok?'Pass':'Try again'},c.ok?'✓':'○'),c.detail))),
+      h('ul',null,checks.map((c,i)=>h('li',{key:i,'data-met':c.ok},h('b',{'aria-label':c.ok?__alloT('stem.circuit.a11y_pass','Pass'):__alloT('stem.circuit.a11y_try_again','Try again')},c.ok?'✓':'○'),c.detail))),
       cases.length>0&&cfEvidenceTable(h,goal,apply,current,button));
   }
   function cfEvidenceTable(h,goal,apply,current,button){
@@ -11360,7 +11360,7 @@ function CircuitActiveLessonLab(props) {
       simple?button(v?'Open switch':'Close switch',()=>change(v?0:1),{className:'cf-try-toggle','aria-label':v?'Try opening the switch':'Try closing the switch'}):
         h('label',{className:'cf-try-range'},label,h('b',null,setting),
           h('input',{type:'range',min:light?255:series?10:220,max:light?345:series?180:2200,step:light?1:series?5:10,value:v,
-            'aria-label':label+' in example','aria-valuetext':setting,onChange:e=>change(Number(e.target.value))})),
+            'aria-label':__alloT('stem.circuit.a11y_label_in_example','{label} in example').replace('{label}',label),'aria-valuetext':setting,onChange:e=>change(Number(e.target.value))})),
       h('p',null,simple&&!v?'The battery still provides voltage. Close the switch to give current a complete path.':question),
       h('div',{className:'cf-try-apply'},
         button('Edit circuit',()=>open({id,title,group,prompt,goal,sample}),{className:'cf-primary',title:'Keep these settings and edit the example on your board'}),
@@ -11386,8 +11386,8 @@ function CircuitActiveLessonLab(props) {
       ideas.map(item=>h('section',{className:'cf-mission',key:item.id},
         h('div',{className:'cf-challenge-kind'},item.group),h('h4',null,item.title),item.thumbnail,
         h('p',null,item.prompt),h('div',{className:'cf-learning-actions'},
-          h('button',{type:'button',onClick:()=>open(item),'aria-label':'Open '+item.title},'Open on board'),
-          h('button',{type:'button',onClick:()=>kit(item.sample.board,item.title),'aria-label':'Parts from '+item.title},'Parts only')))));
+          h('button',{type:'button',onClick:()=>open(item),'aria-label':__alloT('stem.circuit.a11y_open_title','Open {title}').replace('{title}',item.title)},'Open on board'),
+          h('button',{type:'button',onClick:()=>kit(item.sample.board,item.title),'aria-label':__alloT('stem.circuit.a11y_parts_from_title','Parts from {title}').replace('{title}',item.title)},'Parts only')))));
   }
 
   // Each press of Record takes only the displayed quantities. A later change
@@ -11701,7 +11701,7 @@ function CircuitActiveLessonLab(props) {
       const code='ABC'[i];
       return h('div',{key:load?'out':code,className:'cf-test-pick'},
         h('strong',null,load?'Watch':code),
-        h('select',{'aria-label':load?'Watch output':'Input '+code,value:p.id||'+'+p.type,onChange:e=>choose(e.target.value)},
+        h('select',{'aria-label':load?__alloT('stem.circuit.a11y_watch_output','Watch output'):__alloT('stem.circuit.a11y_input_code_aria','Input {code}').replace('{code}',function(){return code;}),value:p.id||'+'+p.type,onChange:e=>choose(e.target.value)},
           options.map(([v,label])=>h('option',{key:v,value:v},label))),
         !load&&inputs.length>1&&button('−',()=>{
           // Retain a reduced target only where the discarded input was
@@ -11720,7 +11720,7 @@ function CircuitActiveLessonLab(props) {
     }
     function result(row){
       const show=ready&&(shown||selectedMask===row.mask);
-      if(!show)return h('span',{'aria-label':ready?'Not tested':'Waiting for parts'},ready?'?':'—');
+      if(!show)return h('span',{'aria-label':ready?__alloT('stem.circuit.a11y_not_tested','Not tested'):__alloT('stem.circuit.a11y_waiting_for_parts','Waiting for parts')},ready?'?':'—');
       const verdict=row.tested?(row.ok?'✓ ':'× '):'';
       return h(React.Fragment,null,h('strong',{'data-bit':row.bit},verdict+row.actual),
         Number.isFinite(row.power)&&h('small',null,cfFormat(row.power,'W')));
@@ -11731,7 +11731,7 @@ function CircuitActiveLessonLab(props) {
       return h('tr',{key:r.mask,'data-current':current},
         h('th',{scope:'row'},button(setting,()=>{play(false);previewRow(r.mask);},{disabled:!ready,'aria-pressed':current,
           'aria-label':'Preview '+r.setting,title:'Show '+r.setting+' on the board'})),
-        h('td',null,h('select',{'aria-label':'Target for '+r.setting,value:r.expected,'data-want':r.expected,
+        h('td',null,h('select',{'aria-label':__alloT('stem.circuit.a11y_target_for_setting','Target for {setting}').replace('{setting}',r.setting),value:r.expected,'data-want':r.expected,
           onChange:e=>update({want:want.slice(0,r.mask)+e.target.value+want.slice(r.mask+1)},false)},
           ['-','1','0'].map(k=>h('option',{key:k,value:k},cfWanted(k))))),
         h('td',{className:'cf-test-reading'},result(r)));
@@ -12170,7 +12170,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-route-steps',role:'group',tabIndex:0,'aria-label':__alloT('stem.circuit.free_path_steps_aria', 'Path steps')},
           button('All',()=>step(null),{'aria-pressed':focus==null}),
           path.steps.map((s,i)=>button(String(i+1),()=>step(i),{key:i,'aria-pressed':focus===i,
-            'aria-label':'Step '+(i+1)+' · '+stepTitle(s)[0]+' · '+labels[s.from]+' to '+labels[s.to],title:stepTitle(s)[0]}))),
+            'aria-label':__alloT('stem.circuit.a11y_step_path_aria','Step {num} \u00b7 {title} \u00b7 {from} to {to}').replace('{num}',i+1).replace('{title}',function(){return stepTitle(s)[0];}).replace('{from}',function(){return labels[s.from];}).replace('{to}',function(){return labels[s.to];}),title:stepTitle(s)[0]}))),
         item&&h('div',{className:'cf-route-description','aria-live':'polite'},
           h('strong',null,description[0]),h('span',null,labels[item.from]+' → '+labels[item.to]),h('small',null,description[1])),
         !item&&h('small',null,'Gold follows the path. Pick a step to see where it goes.')):
@@ -12248,7 +12248,7 @@ function CircuitActiveLessonLab(props) {
           mode==='node'?'Connect two points with a wire to inspect the current at that connection.':'Find a powered load to compare energy transfers.'),
         button('Ask the lab coach',coach)):
       h(React.Fragment,null,
-        h('select',{'aria-label':'Trace '+name.toLowerCase(),value:choice.id,onChange:e=>{choose(mode,e.target.value);note('');}},
+        h('select',{'aria-label':__alloT('stem.circuit.a11y_trace_name','Trace {name}').replace('{name}',name.toLowerCase()),value:choice.id,onChange:e=>{choose(mode,e.target.value);note('');}},
           data[mode].map((v,i)=>h('option',{key:v.id,value:v.id},title(v,i)))),
         h('p',null,intro),
         choice.fault?h('p',{role:'status'},'This connection has a fault. Its current cannot be calculated.'):
@@ -12904,7 +12904,7 @@ function CircuitActiveLessonLab(props) {
     const itemMenus=sides.map((side,i)=>{
       const chosen=items[i];
       return h('div',{key:i,className:'cf-side-chooser'},
-        h('label',null,labels[i],h('select',{value:chosen?.key||'',disabled:!side.entries.size,'aria-label':labels[i]+' item',
+        h('label',null,labels[i],h('select',{value:chosen?.key||'',disabled:!side.entries.size,'aria-label':__alloT('stem.circuit.a11y_label_item','{label} item').replace('{label}',labels[i]),
           onChange:e=>choose(i,e.target.value)},
           !chosen&&h('option',{value:'',disabled:true},'Not present'),
           Array.from(side.entries,([key,item])=>h('option',{key,value:key},item.name)))),
@@ -12943,7 +12943,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{'aria-hidden':true},r!=null&&h('span',{style:{background:ink,width:Math.abs(r)*50+'%',left:(r<0?50+r*50:50)+'%'}})),
         h('strong',{style:{color:ink}},analysis.readings[i]));
     };
-    return h(CircuitFocus,{React,title:question?'Test result':copy?'Original and copy':'Compare circuits',
+    return h(CircuitFocus,{React,title:question?__alloT('stem.circuit.a11y_test_result','Test result'):copy?__alloT('stem.circuit.a11y_original_and_copy','Original and copy'):__alloT('stem.circuit.a11y_compare_circuits','Compare circuits'),
       back:question?'Change test':copy?'Back to copy':'Back to Compare',close,
       actions:question&&button(copy?'Apply to copy':'Edit test copy',edit,{className:'cf-primary',title:copy?'Apply this change as one edit':'Continue the experiment while keeping the original'})},
       h('div',{className:'cf-pair'},
@@ -12961,7 +12961,7 @@ function CircuitActiveLessonLab(props) {
         canvas,
         style.wipe&&h('div',{className:'cf-pair-range'},
           button(labels[0]+' only',()=>slide(100),{'aria-pressed':divider===100}),
-          h('input',{type:'range',min:0,max:100,step:1,'aria-label':labels[0]+' visible','aria-valuetext':divider+'% '+labels[0]+', '+(100-divider)+'% '+labels[1],
+          h('input',{type:'range',min:0,max:100,step:1,'aria-label':__alloT('stem.circuit.a11y_label_visible','{label} visible').replace('{label}',labels[0]),'aria-valuetext':__alloT('stem.circuit.a11y_divider_pct_vt','{a}% {labelA}, {b}% {labelB}').replace('{a}',divider).replace('{labelA}',labels[0]).replace('{b}',100-divider).replace('{labelB}',labels[1]),
             value:divider,onChange:e=>slide(Number(e.target.value))}),
           button(labels[1]+' only',()=>slide(0),{'aria-pressed':divider===0})),
         h('div',{className:'cf-pair-strip'},sides.map((item,i)=>h('div',{key:i},item.solved.status,
@@ -15100,8 +15100,8 @@ function CircuitActiveLessonLab(props) {
             h('small',null,v?cfLocation(v)+' · '+v.rotation+'°':'Position '+(i+1)))),()=>select(i),{
             'aria-pressed':first,className:'cf-arr-part','aria-label':'Position '+(i+1)+' · '+name,title:mark!=null?'Swap parts':'Choose a part to swap'}),
           fixed&&button('Flip',()=>rotate(i),{'aria-label':'Flip '+name,'aria-pressed':form.flips.includes(key)}),
-          button('↑',()=>swap(i,i-1),{disabled:i===0,'aria-label':'Move '+name+' earlier'}),
-          button('↓',()=>swap(i,i+1),{disabled:i===n-1,'aria-label':'Move '+name+' later'}));
+          button('↑',()=>swap(i,i-1),{disabled:i===0,'aria-label':__alloT('stem.circuit.a11y_move_earlier_aria','Move {name} earlier').replace('{name}',function(){return name;})}),
+          button('↓',()=>swap(i,i+1),{disabled:i===n-1,'aria-label':__alloT('stem.circuit.a11y_move_later_aria','Move {name} later').replace('{name}',function(){return name;})}));
       })));
     const view=h('section',{className:'cf-arr-study','aria-label':__alloT('stem.circuit.free_layout_preview_aria', 'Layout preview')},
       h('div',{className:'cf-arr-seq'},
@@ -15969,7 +15969,7 @@ function CircuitActiveLessonLab(props) {
         line.bends.map((q,i)=>h('div',{className:'cf-actions',key:i},
           h('button',{type:'button',onClick:()=>changeGrab(i,q),'aria-pressed':grab===i},'Bend '+(i+1)),
           ...['x','y'].map(axis=>cfField(h,axis.toUpperCase(),q[axis],value=>editLine(cfMoveBend(line,i,{...q,[axis]:value})),{min:0,max:axis==='x'?1000:600,step:'any','aria-label':'Bend '+(i+1)+' '+axis.toUpperCase()})),
-          h('button',{type:'button',onClick:()=>editLine(cfMoveBend(line,i,null)),'aria-label':'Remove bend '+(i+1)},'×')))
+          h('button',{type:'button',onClick:()=>editLine(cfMoveBend(line,i,null)),'aria-label':__alloT('stem.circuit.a11y_remove_bend','Remove bend {n}').replace('{n}',i+1)},'×')))
       ):h('p',null,'Select a part or wire to inspect its position and readings.'));
   }
 
@@ -16053,12 +16053,12 @@ function CircuitActiveLessonLab(props) {
       h('summary',null,'Preview a gap'),
       study&&h(React.Fragment,null,
         h('p',null,'Choose where to break the path. The red clip is on the starting side.'),
-        h('button',{className:'cf-gap-map',type:'button',onClick:()=>zoom(!whole),'aria-label':whole?'Zoom to gap':'Show whole circuit'},study.picture),
+        h('button',{className:'cf-gap-map',type:'button',onClick:()=>zoom(!whole),'aria-label':whole?__alloT('stem.circuit.a11y_zoom_to_gap','Zoom to gap'):__alloT('stem.circuit.a11y_show_whole_circuit','Show whole circuit')},study.picture),
         h('div',{className:'cf-gap-meter'},
           h('div',null,h('small',null,'Before · wire'),h('strong',null,cfFormat(steady.wireCurrents[wire.id],'A'))),
           h('div',null,h('small',null,'After · gap'),h('strong',null,cfFormat(study.voltage,'V')))),
         h('input',{type:'range',min:0,max:100,step:.1,value:percent,'aria-label':__alloT('stem.circuit.free_gap_position_along_wire_aria', 'Gap position along wire'),
-          'aria-valuetext':percent+'% from the start',onChange:e=>set(Number(e.target.value))}),
+          'aria-valuetext':__alloT('stem.circuit.a11y_pct_from_start','{pct}% from the start').replace('{pct}',percent),onChange:e=>set(Number(e.target.value))}),
         h('div',{className:'cf-actions'},cfField(h,'From start (%)',percent,set,{min:0,max:100,step:'any'}),
           cfField(h,'Gap (units)',width,span,{min:24,max:240,step:'any'})),
         h('small',null,'Actual distance between ends · '+Number(study.gap.width.toFixed(1))+' units. The tips may shift to stay easy to grab.'),
@@ -16301,7 +16301,7 @@ function CircuitActiveLessonLab(props) {
     const reading=item.y===null?'No unique reading':num(item.y*factor)+' '+unitY;
     return h('div',{className:'cf-plot cf-sweep-plot'},
       h('div',{className:'cf-plot-head'},h('span',null,xText(item.x)),h('strong',null,reading)),
-      h('div',{className:'cf-graph'},h('svg',{viewBox:'0 0 310 164',role:'img','aria-label':caption+'. Drag or use the slider to preview a point.',
+      h('div',{className:'cf-graph'},h('svg',{viewBox:'0 0 310 164',role:'img','aria-label':__alloT('stem.circuit.a11y_caption_drag_preview','{caption}. Drag or use the slider to preview a point.').replace('{caption}',caption),
         onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);aim(e);},
         onPointerMove:e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))aim(e);}},
         [bottom,(top+bottom)/2,top].map((n,i)=>h('g',{key:i},
@@ -16317,7 +16317,7 @@ function CircuitActiveLessonLab(props) {
         h('path',{d:'M'+px(index)+' 16V134',stroke:'#ffd376',strokeDasharray:'4 3',strokeWidth:1.5}),
         selected&&h('circle',{cx:selected[0],cy:selected[1],r:5.5,fill:'#ffc464',stroke:'#233747',strokeWidth:2}))),
       h('input',{type:'range',min:0,max:samples.length-1,step:1,value:index,
-        'aria-label':__alloT('stem.circuit.free_preview_sample_aria', 'Preview sample'),'aria-valuetext':xText(item.x)+' gives '+reading,onChange:e=>choose(Number(e.target.value))}));
+        'aria-label':__alloT('stem.circuit.free_preview_sample_aria', 'Preview sample'),'aria-valuetext':__alloT('stem.circuit.a11y_x_gives_reading','{x} gives {reading}').replace('{x}',xText(item.x)).replace('{reading}',reading),onChange:e=>choose(Number(e.target.value))}));
   }
 
   function CircuitFreeSweep({React,board,names,selected,probes,close,back,apply,present,save,showing}){
@@ -17372,8 +17372,8 @@ function CircuitActiveLessonLab(props) {
     const section=(field,value)=>h('span',{key:field,'data-field':field,style:{width:(peak?Math.min(100,100*value/peak):0)+'%'}});
     const labels=channels.map(([key,label,title])=>{
       const active=watch==='~energy/'+key;
-      return h('button',{type:'button',key,'data-field':key,'aria-pressed':active,'aria-label':'Graph '+title.toLowerCase(),
-        title:'Graph '+title.toLowerCase()+' over time',onClick:()=>follow('~energy/'+key)},
+      return h('button',{type:'button',key,'data-field':key,'aria-pressed':active,'aria-label':__alloT('stem.circuit.a11y_graph_title','Graph {title}').replace('{title}',title.toLowerCase()),
+        title:__alloT('stem.circuit.a11y_graph_over_time','Graph {title} over time').replace('{title}',title.toLowerCase()),onClick:()=>follow('~energy/'+key)},
         h('span',null,key==='total'&&!(electric&&magnetic)?magnetic?'Magnetic':'Electric':label),h('b',null,cfFormat(s[key],'J')));
     });
     return h('section',{className:'cf-reservoir','aria-label':__alloT('stem.circuit.free_energy_selected_time_aria', 'Energy at selected time')},
@@ -19711,7 +19711,7 @@ function CircuitActiveLessonLab(props) {
           return h('div',{key:n,className:'cf-join-color'},'Path '+(n+1)+' color',
             ...[first,last].map((w,m)=>button(h(React.Fragment,null,h('i',{style:{background:w.color}}),tag(w.id)),
               ()=>dye(colors.map((c,i)=>i===n?!!m:c)),{key:w.id,'aria-pressed':colors[n]===!!m,
-                'aria-label':'Use '+(crossed?'end '+tag(w.id):'wire '+numWire(w.id))+' color for path '+(n+1)})));
+                'aria-label':(crossed?__alloT('stem.circuit.a11y_use_end_color_aria','Use end {id} color for path {num}').replace('{id}',function(){return tag(w.id);}):__alloT('stem.circuit.a11y_use_wire_color_aria','Use wire {id} color for path {num}').replace('{id}',function(){return numWire(w.id);})).replace('{num}',n+1)})));
         }),
         clipped&&h('label',{className:'cf-rewire-origin'},'Probes at this junction',
           select('Probes at this junction',clip,[['-1','Unclip from the dot'],...option.match.map((v,i)=>
@@ -19725,14 +19725,14 @@ function CircuitActiveLessonLab(props) {
     const changed=crossed?'New paths':pairing?'After split':'After move';
     const stats=(title,result)=>h('div',{'data-lit':reading===result},h('small',null,title),
       h('strong',null,result.status),meter&&h('b',null,cfFormat(am(result,meter),'A')));
-    return h(CircuitFocus,{React,title:crossed?'Pair crossing ends':'Move wire ends',close,back:'Cancel'},
+    return h(CircuitFocus,{React,title:crossed?__alloT('stem.circuit.a11y_pair_crossing_ends','Pair crossing ends'):__alloT('stem.circuit.a11y_move_wire_ends','Move wire ends'),close,back:'Cancel'},
       h('div',{className:'cf-rewire'},
         h('div',{className:'cf-rewire-preview'},
             h('div',{className:'cf-lead-choice',role:'group','aria-label':__alloT('stem.circuit.free_compare_wiring_aria', 'Compare wiring')},
             button('Original',()=>{show(false);say('');},{'aria-pressed':!preview}),
             button(changed,()=>{show(true);say('');},{'aria-pressed':preview})),
           h('div',{className:'cf-rewire-board','data-picking':!preview||pairing,'data-original':!preview,role:'application',tabIndex:0,
-            'aria-label':pairing?'Wire pairings':'Wire end position','aria-describedby':id+'help',
+            'aria-label':pairing?__alloT('stem.circuit.a11y_wire_pairings','Wire pairings'):__alloT('stem.circuit.a11y_wire_end_position','Wire end position'),'aria-describedby':id+'help',
             onClick:preview?undefined:pickOriginal,onPointerDown:preview&&!pairing?down:undefined,onPointerMove:e=>follow(e),onPointerUp:e=>follow(e,true),
             onPointerCancel:abort,onLostPointerCapture:abort,onKeyDown:keys},picture),
             meter&&h('div',{className:'cf-rewire-mini','aria-hidden':true},h('span',null,names[meter.id]),
@@ -19760,9 +19760,9 @@ function CircuitActiveLessonLab(props) {
           pairing?pairControls():h(React.Fragment,null,
           h('div',{className:'cf-rewire-count'},h('b',null,count+' of '+wires.length+' selected'),
             wires.length>1&&button(all?'Clear selection':'Select all',()=>pick(all?[]:wires.map(w=>w.id)))),
-          h('div',{className:'cf-rewire-choices',role:'group',tabIndex:0,'aria-label':'Wire ends at '+source.label},
+          h('div',{className:'cf-rewire-choices',role:'group',tabIndex:0,'aria-label':__alloT('stem.circuit.a11y_wire_ends_at','Wire ends at {label}').replace('{label}',source.label)},
             wires.map(w=>h('label',{key:w.id,'data-checked':chosen.has(w.id)},
-              h('input',{type:'checkbox',checked:chosen.has(w.id),onChange:()=>toggle(w.id),'aria-label':'Wire '+(board.wires.indexOf(w)+1)+' to '+checked(far(w))}),
+              h('input',{type:'checkbox',checked:chosen.has(w.id),onChange:()=>toggle(w.id),'aria-label':__alloT('stem.circuit.a11y_wire_n_to_dest','Wire {n} to {dest}').replace('{n}',board.wires.indexOf(w)+1).replace('{dest}',checked(far(w)))}),
               h('i',{style:{background:w.color||'#58ddce'}}),h('span',null,checked(far(w))),
               h('small',null,'W'+(board.wires.indexOf(w)+1))))),
           h('div',{className:'cf-rewire-target'},h('b',null,'Move selected ends to'),
@@ -19917,7 +19917,7 @@ function CircuitActiveLessonLab(props) {
       viewBox:cfPairBox(board,next,readings.before),readouts:connected?readings.after:readings.before,highlight:connected?(joint?{ids:[joint.id],wire:predict?selected.id:null}:{wire:lead.id}):null}),[connected,proposal,present,schematic,branch]);
     const button=(label,act,attrs)=>h('button',{type:'button',onClick:act,...attrs},label);
     const readingPanel=(title,value,lit)=>h('div',{'data-lit':lit},h('small',null,title),h('b',null,value));
-    return h(CircuitFocus,{React,title:joint?'Test a junction':'Test a wire',back:joint?'Back to crossing':'Back to routing',close},
+    return h(CircuitFocus,{React,title:joint?__alloT('stem.circuit.a11y_test_junction','Test a junction'):__alloT('stem.circuit.a11y_test_wire','Test a wire'),back:joint?'Back to crossing':'Back to routing',close},
       h('div',{className:'cf-lead-study'},
         h('div',{className:'cf-lead-study-main'},
           h('div',{className:'cf-lead-choice',role:'group','aria-label':__alloT('stem.circuit.free_compare_connection_aria', 'Compare the connection')},
@@ -20206,7 +20206,7 @@ function CircuitActiveLessonLab(props) {
           h('p',null,index.all.length?'Try a shorter name or a terminal such as “positive”.':
             board.parts.length?'Return to the grid to finish or cancel this action.':'Place a component or draw a wire to start.'),
           index.all.length>0&&button('Clear search',()=>{change('','all');input.current?.focus();})));
-    return h(CircuitFocus,{React,title:help?'Keyboard guide':'Find on board',back:'Back to grid',close,
+    return h(CircuitFocus,{React,title:help?__alloT('stem.circuit.a11y_keyboard_guide','Keyboard guide'):__alloT('stem.circuit.a11y_find_on_board','Find on board'),back:'Back to grid',close,
       actions:button(help?'Find on board':'Keyboard guide',()=>guide(!help))},help?cfKeyboardGuide(h):find);
   }
   function CircuitFreeBench(props){
@@ -21379,7 +21379,7 @@ function CircuitActiveLessonLab(props) {
         run=()=>pin?connect(id):patch({...reset,line:id,anchor:at});
         extra=h(React.Fragment,null,
           cord&&button(cfIcon(h,'wire'),choose(()=>startBranch(w,at)),{'aria-label':'Branch from '+name+where,title:'Start a branch'}),
-          [0,1].map(i=>button(i?'−':'+',choose(()=>probe(i)),{key:i,'aria-label':(i?'Black':'Red')+' probe on '+name+where,
+          [0,1].map(i=>button(i?'−':'+',choose(()=>probe(i)),{key:i,'aria-label':(i?__alloT('stem.circuit.a11y_probe_black_aria','Black probe on {name}{where}'):__alloT('stem.circuit.a11y_probe_red_aria','Red probe on {name}{where}')).replace('{name}',function(){return name;}).replace('{where}',function(){return where;}),
             className:i?'cf-negative':'cf-positive',title:i?'Black probe':'Red probe'})));
       }
       return h('div',{key:kind+id+'@'+t,className:'cf-pick-row','data-current':ui.quick?.spot===item||undefined,onPointerEnter:show,onFocus:show},
@@ -22021,7 +22021,7 @@ function CircuitActiveLessonLab(props) {
         h('label',{title:__alloT('stem.circuit.free_wire_point_picker_title', 'Drag to choose where to add a bend, branch, part, gap or pin')},
           h('span',null,'Edit point'),
           h('input',{type:'range',min:0,max:100,step:.01,value:percentage,'aria-label':__alloT('stem.circuit.free_position_along_wire_aria', 'Position along wire'),
-            'aria-valuetext':percentage+'% from the start, position '+Math.round(wirePoint.x)+', '+Math.round(wirePoint.y),
+            'aria-valuetext':__alloT('stem.circuit.a11y_pct_start_pos','{pct}% from the start, position {x}, {y}').replace('{pct}',percentage).replace('{x}',Math.round(wirePoint.x)).replace('{y}',Math.round(wirePoint.y)),
             onChange:e=>setWirePoint(Number(e.target.value)/100)})),
         cfField(h,'%',percentage,n=>setWirePoint(n/100),{min:0,max:100,step:'any','aria-label':'Wire position in percent'}),
         button('At point',()=>quickAt(wirePoint,true),{title:'Open the parts tray at this point · Q'}));
@@ -22716,7 +22716,7 @@ function CircuitActiveLessonLab(props) {
           const name=i?'End':'Start',pin=line[end],opposite=line[i?'from':'to'];
           return h('div',{key:end,className:'cf-contact'},
             h('label',null,name,
-              h('select',{value:pin,'aria-label':'Wire '+name.toLowerCase(),onChange:e=>replace(end,e.target.value)},
+              h('select',{value:pin,'aria-label':__alloT('stem.circuit.a11y_wire_name','Wire {name}').replace('{name}',name.toLowerCase()),onChange:e=>replace(end,e.target.value)},
                 parts.filter(p=>cfEnds(p).length).map(p=>h('optgroup',{key:p.id,label:names[p.id]},cfEnds(p).map(s=>{
                   const k=p.id+':'+s;
                   return h('option',{key:k,value:k,disabled:k===opposite||!!sockets[k]&&connected.has(k)},labels[k]);
@@ -22796,7 +22796,7 @@ function CircuitActiveLessonLab(props) {
           return button(h(React.Fragment,null,h('i',null,i+1),h('span',null,items[i][0]),
             h('b',null,actual?signed(value):'—'),i===pathStep&&h('small',null,labels[from]+' → '+labels[to])),
             ()=>navigate(pathNo,i===pathStep?null:i),{key:i,'aria-pressed':pathStep===i,
-              'aria-label':'Step '+(i+1)+' · '+items[i][0]+' · '+labels[from]+' to '+labels[to]+' · '+(actual?signed(value):'unknown')});
+              'aria-label':__alloT('stem.circuit.a11y_step_transition_aria','Step {num} \u00b7 {label} \u00b7 {from} to {to} \u00b7 {val}').replace('{num}',i+1).replace('{label}',function(){return items[i][0];}).replace('{from}',function(){return labels[from];}).replace('{to}',function(){return labels[to];}).replace('{val}',function(){return actual?signed(value):__alloT('stem.circuit.a11y_step_unknown','unknown');})});
         })),
         currentStep?h(React.Fragment,null,h('p',{className:'cf-path-insight',role:'status'},items[pathStep][1]),
           button('Show whole path',()=>navigate(pathNo))):
@@ -23061,7 +23061,7 @@ function CircuitActiveLessonLab(props) {
       part?.type==='flashlight'&&button(part.value>0?'Beam off':'Full beam',()=>edit(p=>({value:p.value>0?0:100}))),
       part?.type==='photocell'&&inspector&&h('output',null,Number((100*inspector.level).toFixed(1))+'% light · '+cfPartTag(part,inspector)),
       ['rheostat','photocell','flashlight'].includes(part?.type)&&h('input',{type:'range',min:bounds[0],max:bounds[1],value:part.value,
-        'aria-label':part.type==='rheostat'?'Adjust resistance':cfValueTitle(part.type),'aria-valuetext':part.value+(part.type==='rheostat'?' ohms':' percent'),
+        'aria-label':part.type==='rheostat'?__alloT('stem.circuit.a11y_adjust_resistance','Adjust resistance'):cfValueTitle(part.type),'aria-valuetext':(part.type==='rheostat'?__alloT('stem.circuit.a11y_val_ohms','{val} ohms'):__alloT('stem.circuit.a11y_val_percent','{val} percent')).replace('{val}',part.value),
         onChange:e=>{const value=Number(e.target.value);setLive({base:board,id:part.id,values:{value}});},
         onPointerUp:finishAdjustment,onKeyUp:finishAdjustment,onBlur:finishAdjustment,onPointerCancel:()=>setLive(null)}),
       part?.type==='breadboard'&&h('span',null,'Strips run A–E and F–J. Wire the rails to a supply.'),
@@ -23641,7 +23641,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-tray'},h('div',{className:'cf-tray-header'},bookButton(false),blocks.length>0?button('Blocks · '+blocks.length,openBlocks,{'aria-label':'Browse my blocks',className:'cf-own-parts'}):h('span',null,'Drag or tap')),
           h('div',{className:'cf-compact-books'},bookButton(true),
             paged&&button(lastPage?'← First':'More →',pageParts,{className:'cf-more-parts','aria-label':lastPage?'First parts':'More parts'})),
-          h('div',{className:'cf-shelf',role:'group',ref:tray,'aria-label':'Parts',onScroll:e=>{
+          h('div',{className:'cf-shelf',role:'group',ref:tray,'aria-label':__alloT('stem.circuit.a11y_parts_shelf','Parts'),onScroll:e=>{
             const el=e.currentTarget;
             atEnd(el.scrollLeft>0&&el.clientWidth+el.scrollLeft>=el.scrollWidth-3);
           }},shelf,
@@ -25952,7 +25952,7 @@ function CircuitActiveLessonLab(props) {
                 h('input', {
                   type: 'range', 'aria-label': __alloT('stem.circuit.aria_voltage_slider', 'Voltage slider'), min: 0, max: 24, step: 0.5,
                   value: voltage,
-                  'aria-valuetext': voltage + ' volts. ' + (current === 0 ? 'No source current flows.' : ((isShort ? 'Short circuit! ' : '') + 'Total resistance ' + circuitTotalRText(totalR, current, ' ohms', 'infinite (open path)') + ', current ' + circuitCurrentText(current) + '.')),
+                  'aria-valuetext': __alloT('stem.circuit.a11y_voltage_slider_vt', '{voltage} volts. {flow}').replace('{voltage}', voltage).replace('{flow}', current === 0 ? __alloT('stem.circuit.a11y_voltage_slider_zero', 'No source current flows.') : ((isShort ? __alloT('stem.circuit.a11y_voltage_slider_short', 'Short circuit! ') : '') + __alloT('stem.circuit.a11y_voltage_slider_flowing', 'Total resistance {resistance}, current {current}.').replace('{resistance}', function () { return circuitTotalRText(totalR, current, ' ohms', 'infinite (open path)'); }).replace('{current}', function () { return circuitCurrentText(current); }))),
                   onChange: function(e) { upd('voltage', parseFloat(e.target.value)); },
                   className: 'flex-1 accent-yellow-500 bg-slate-800 rounded-lg h-1.5 appearance-none cursor-pointer'
                 }),
@@ -26006,7 +26006,7 @@ function CircuitActiveLessonLab(props) {
                 viewBox: '0 0 ' + W + ' ' + H,
                 className: 'w-full rounded-xl border transition-all ' + (isShort ? 'bg-red-950/20 border-red-500/50 shadow-lg shadow-red-500/10' : 'bg-slate-900 border-slate-800 shadow-inner'),
                 role: 'group',
-                'aria-label': 'Interactive ' + mode + ' circuit schematic. Battery ' + voltage + ' volts, ' + components.length + ' components, current ' + circuitCurrentText(current) + ', source power ' + circuitPowerText(power) + '. ' + (isShort ? 'Warning: short circuit.' : (current > 0 ? 'Current is flowing; charge markers are illustrative.' : 'No current is flowing.')),
+                'aria-label': __alloT('stem.circuit.a11y_schematic_aria', 'Interactive {mode} circuit schematic. Battery {voltage} volts, {count} components, current {current}, source power {power}. {status}').replace('{mode}', function () { return mode; }).replace('{voltage}', voltage).replace('{count}', components.length).replace('{current}', function () { return circuitCurrentText(current); }).replace('{power}', function () { return circuitPowerText(power); }).replace('{status}', isShort ? __alloT('stem.circuit.a11y_schematic_short', 'Warning: short circuit.') : (current > 0 ? __alloT('stem.circuit.a11y_schematic_flowing', 'Current is flowing; charge markers are illustrative.') : __alloT('stem.circuit.a11y_schematic_idle', 'No current is flowing.'))),
                 style: { minWidth: '600px' }
               },
                 // Definitions for gradients & patterns
@@ -26285,7 +26285,7 @@ function CircuitActiveLessonLab(props) {
                             )
 
                           : comp.type === 'switch'
-                          ? h('g', { onClick: function() { toggleSwitch(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': 'Switch, part ' + partPosition(comp.id) + ' (currently ' + (comp.closed ? 'closed/ON' : 'open/OFF') + '). Press Enter to toggle.', 'aria-pressed': !!comp.closed, onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSwitch(comp.id); } }, style: { cursor: 'pointer' } },
+                          ? h('g', { onClick: function() { toggleSwitch(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': __alloT('stem.circuit.a11y_switch_toggle_aria', 'Switch, part {part} (currently {state}). Press Enter to toggle.').replace('{part}', function () { return partPosition(comp.id); }).replace('{state}', comp.closed ? __alloT('stem.circuit.a11y_switch_closed', 'closed/ON') : __alloT('stem.circuit.a11y_switch_open', 'open/OFF')), 'aria-pressed': !!comp.closed, onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSwitch(comp.id); } }, style: { cursor: 'pointer' } },
                               h('rect', { x: cx - 14, y: 55, width: 28, height: 40, fill: comp.closed ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)', stroke: comp.closed ? '#10b981' : '#ef4444', strokeWidth: 1.5, rx: 5 }),
                               h('line', { 'data-circuit-switch-lead':'top',x1:cx,y1:55,x2:cx,y2:68,stroke:'#cbd5e1',strokeWidth:1.6 }),
                               h('line', { 'data-circuit-switch-lead':'bottom',x1:cx,y1:86,x2:cx,y2:95,stroke:'#cbd5e1',strokeWidth:1.6 }),
@@ -26296,7 +26296,7 @@ function CircuitActiveLessonLab(props) {
                             )
 
                           : comp.type === 'led'
-                          ? h('g', { transform: 'rotate(' + ((!!comp.reversed !== (i % 2 === 1)) ? 180 : 0) + ' ' + cx + ' 75)', onClick: function() { cycleLedColor(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': 'LED, part ' + partPosition(comp.id) + ' (' + (LED_COLOR_NAMES[comp.ledColor || '#ef4444'] || 'custom') + '). Press Enter to cycle color.', onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleLedColor(comp.id); } }, style: { cursor: 'pointer' } },
+                          ? h('g', { transform: 'rotate(' + ((!!comp.reversed !== (i % 2 === 1)) ? 180 : 0) + ' ' + cx + ' 75)', onClick: function() { cycleLedColor(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': __alloT('stem.circuit.a11y_led_cycle_aria', 'LED, part {part} ({color}). Press Enter to cycle color.').replace('{part}', function () { return partPosition(comp.id); }).replace('{color}', function () { return LED_COLOR_NAMES[comp.ledColor || '#ef4444'] || 'custom'; }), onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleLedColor(comp.id); } }, style: { cursor: 'pointer' } },
                               // Volumetric LED radiance halo & optical light cone
                               ledGlow > 0.1 && h('polygon', { className: 'circuit-fx-glow', points: (cx - 16) + ',78 ' + (cx + 16) + ',78 ' + cx + ',118', fill: 'url(#led-grad-' + comp.id + ')', pointerEvents: 'none' }),
                               ledGlow > 0.1 && h('circle', { className: 'circuit-fx-glow', cx: cx, cy: 75, r: 24 + ledGlow * 12, fill: getLedGlowColor(comp.ledColor || '#ef4444', (ledGlow * 0.18).toFixed(2)), filter: 'blur(5.5px)', 'aria-hidden': 'true' }),
@@ -26431,7 +26431,7 @@ function CircuitActiveLessonLab(props) {
                             )
 
                           : comp.type === 'switch'
-                          ? h('g', { onClick: function() { toggleSwitch(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': 'Switch, part ' + partPosition(comp.id) + ' (currently ' + (comp.closed ? 'closed/ON' : 'open/OFF') + '). Press Enter to toggle.', 'aria-pressed': !!comp.closed, onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSwitch(comp.id); } }, style: { cursor: 'pointer' } },
+                          ? h('g', { onClick: function() { toggleSwitch(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': __alloT('stem.circuit.a11y_switch_toggle_aria', 'Switch, part {part} (currently {state}). Press Enter to toggle.').replace('{part}', function () { return partPosition(comp.id); }).replace('{state}', comp.closed ? __alloT('stem.circuit.a11y_switch_closed', 'closed/ON') : __alloT('stem.circuit.a11y_switch_open', 'open/OFF')), 'aria-pressed': !!comp.closed, onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSwitch(comp.id); } }, style: { cursor: 'pointer' } },
                               h('rect', { x: 200, y: cy - 8, width: 40, height: 16, fill: comp.closed ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)', stroke: comp.closed ? '#10b981' : '#ef4444', strokeWidth: 1.5, rx: 3 }),
                               h('line', { 'data-circuit-switch-lead':'left',x1:200,y1:cy,x2:208,y2:cy,stroke:'#cbd5e1',strokeWidth:1.6 }),
                               h('line', { 'data-circuit-switch-lead':'right',x1:232,y1:cy,x2:240,y2:cy,stroke:'#cbd5e1',strokeWidth:1.6 }),
@@ -26442,7 +26442,7 @@ function CircuitActiveLessonLab(props) {
                             )
 
                           : comp.type === 'led'
-                          ? h('g', { transform: 'rotate(' + (comp.reversed ? 90 : -90) + ' 220 ' + cy + ')', onClick: function() { cycleLedColor(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': 'LED, part ' + partPosition(comp.id) + ' (' + (LED_COLOR_NAMES[comp.ledColor || '#ef4444'] || 'custom') + '). Press Enter to cycle color.', onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleLedColor(comp.id); } }, style: { cursor: 'pointer' } },
+                          ? h('g', { transform: 'rotate(' + (comp.reversed ? 90 : -90) + ' 220 ' + cy + ')', onClick: function() { cycleLedColor(comp.id); }, role: 'button', tabIndex: 0, 'aria-label': __alloT('stem.circuit.a11y_led_cycle_aria', 'LED, part {part} ({color}). Press Enter to cycle color.').replace('{part}', function () { return partPosition(comp.id); }).replace('{color}', function () { return LED_COLOR_NAMES[comp.ledColor || '#ef4444'] || 'custom'; }), onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleLedColor(comp.id); } }, style: { cursor: 'pointer' } },
                               ledGlow2 > 0.1 && h('circle', { className: 'circuit-fx-glow', cx: 220, cy: cy, r: 20 + ledGlow2 * 9, fill: getLedGlowColor(comp.ledColor || '#ef4444', (ledGlow2 * 0.18).toFixed(2)), filter: 'blur(4.5px)', 'aria-hidden': 'true' }),
                               ledGlow2 > 0.1 && h('circle', { className: 'circuit-fx-glow', cx: 220, cy: cy, r: 12 + ledGlow2 * 5, fill: getLedGlowColor(comp.ledColor || '#ef4444', (ledGlow2 * 0.44).toFixed(2)), filter: 'blur(2px)', 'aria-hidden': 'true' }),
                               h('polygon', { points: '212,' + (cy - 5) + ' 228,' + (cy - 5) + ' 220,' + (cy + 7), fill: ledGlow2 > 0.2 ? (comp.ledColor || '#ef4444') : '#475569', stroke: comp.ledColor || '#ef4444', strokeWidth: 1.2 }),
@@ -26851,12 +26851,12 @@ function CircuitActiveLessonLab(props) {
             // ── Electrical Engineering Studio Hero Workbench Header ──
             h('div', { className: 'ckt-hero-deck' },
               h('div', { className: 'flex items-center gap-3 flex-wrap' },
-                h('button', {
+                (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                   type: 'button',
                   onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
                   className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.97]',
                   'aria-label': __alloT('stem.circuit.back_to_tools', 'Back to tools')
-                }, h(ArrowLeft, { size: 18, className: 'text-slate-300', 'aria-hidden': 'true' })),
+                }, h(ArrowLeft, { size: 18, className: 'text-slate-300', 'aria-hidden': 'true' }))) : null),
 
                 h('div', { className: 'ckt-emblem-box', 'aria-hidden': 'true' },
                   h('svg', { width: 34, height: 34, viewBox: '0 0 44 44', 'aria-hidden': true, focusable: false },
@@ -27137,7 +27137,7 @@ function CircuitActiveLessonLab(props) {
               return h('div', { className: 'mt-3 bg-slate-900/40 border border-blue-500/20 rounded-xl p-3' },
                 h('p', { className: 'text-[0.6875rem] font-bold text-blue-400 uppercase tracking-wider mb-1' }, "⚡ " + __alloT('stem.circuit.response_curve_title', 'Circuit response: current vs voltage')),
                 h('p', { className: 'text-[0.625rem] text-slate-300 mb-2' }, (solved.hasLED ? __alloT('stem.circuit.led_curve_desc', 'LED turn-on creates a bend. This curve uses the same LED model as your live measurements.') : __alloT('stem.circuit.ohm_iv_desc', 'For a fixed resistance, current rises in a straight line with voltage (slope = 1/R). Steeper = lower resistance.'))),
-                h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': (solved.hasLED ? 'Current versus voltage includes an LED turn-on threshold; at ' : 'Current versus voltage is a straight line through the origin; at ') + voltage + ' volts the current is ' + current.toFixed(3) + ' amps.' },
+                h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': __alloT('stem.circuit.a11y_iv_chart_aria', '{lead} {voltage} volts the current is {current} amps.').replace('{lead}', solved.hasLED ? __alloT('stem.circuit.a11y_iv_led_lead', 'Current versus voltage includes an LED turn-on threshold; at') : __alloT('stem.circuit.a11y_iv_linear_lead', 'Current versus voltage is a straight line through the origin; at')).replace('{voltage}', voltage).replace('{current}', current.toFixed(3)) },
                   h('line', { x1: pl, y1: pt, x2: pl, y2: H - pb, stroke: '#334155', strokeWidth: 1 }),
                   h('line', { x1: pl, y1: H - pb, x2: W - pr, y2: H - pb, stroke: '#334155', strokeWidth: 1 }),
                   h('polyline', { points:sweep.map(function(p) {return sx(p.v)+','+sy(p.i);}).join(' '), fill:'none', stroke: '#38bdf8', strokeWidth: 2 }),

@@ -76,6 +76,7 @@
     color: 'purple',
     category: 'inner-work',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       if (!ctx || !ctx.React) return null;
       var _cobT = (ctx && ctx.theme) || {};
@@ -196,7 +197,7 @@
             }, 0);
           }
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Cost-Benefit Grid sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.costbenefit.a11y_cost_benefit_grid_sections', "Cost-Benefit Grid sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, ti) {
             var active = view === t.id;
@@ -241,7 +242,7 @@
               h('h3', { style: { margin: '0 0 8px', color: _cobFg('#e9d5ff'), fontSize: 18 } }, 'Your grid is empty'),
               h('p', { style: { margin: '0 0 14px', color: _cobFg('#cbd5e1'), fontSize: 13.5, lineHeight: 1.65 } },
                 'Name the decision you are wrestling with. Then list the pros and cons in two time horizons: short-term (the next day or week) and long-term (months and years). The 2x2 frame is built to surface what the short-term impulse leaves out.'),
-              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Start the grid',
+              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.costbenefit.a11y_start_the_grid', "Start the grid"),
                 style: { minHeight: 44, padding: '10px 22px', borderRadius: 10, border: _cobBtnBd(), cursor: 'pointer', background: _cobGradBtn('linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)'), color: _cobFg('#fff'), fontWeight: 800, fontSize: 14 } },
                 '+ Start the grid')
             ),
@@ -276,12 +277,12 @@
           ) : null,
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Edit grid',
+            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.costbenefit.a11y_edit_grid', "Edit grid"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: _cobBtnBd(), cursor: 'pointer', background: _cobGradBtn('linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)'), color: _cobFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✏️ Edit'),
-            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Make the decision',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': __alloT('sel.costbenefit.a11y_make_the_decision', "Make the decision"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: '1px solid ' + _cobBd('#475569'), background: _cobBg('#1e293b'), color: _cobFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '💭 Decide'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.costbenefit.a11y_print', "Print"),
               style: { minHeight: 44, padding: '10px 20px', borderRadius: 10, border: '1px solid ' + _cobBd('#475569'), background: _cobBg('#1e293b'), color: _cobFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -331,7 +332,7 @@
             h('label', { htmlFor: 'cb-decision', style: { display: 'block', fontSize: 12, color: _cobFg('#a78bfa'), fontWeight: 800, marginBottom: 6 } }, 'What decision am I weighing?'),
             h('div', { style: { fontSize: 12, color: _cobFg('#94a3b8'), marginBottom: 8, fontStyle: 'italic', lineHeight: 1.5 } }, 'Name it as concretely as you can. "Should I drop band class?" is more useful than "should I change my schedule?"'),
             h('input', { id: 'cb-decision', type: 'text', value: safeStr(d.decision),
-              placeholder: 'e.g. Should I tell my parents about [the thing]?',
+              placeholder: __alloT('sel.costbenefit.a11y_e_g_should_i_tell_my_parents_about_the_thing', "e.g. Should I tell my parents about [the thing]?"),
               onChange: function(e) { setCB({ decision: e.target.value }); },
               onBlur: function(e) { scanCbText(e.target.value); },
               style: { width: '100%', minHeight: 44, padding: 10, borderRadius: 6, border: '1px solid ' + _cobBd('#334155'), background: _cobBg('#1e293b'), color: _cobFg('#e2e8f0'), fontSize: 14, fontFamily: 'inherit' } })
@@ -366,7 +367,7 @@
 
                 h('div', { style: { display: 'flex', gap: 4 } },
                   h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add to ' + cell.label),
-                  h('input', { id: inputId, type: 'text', placeholder: 'Add...',
+                  h('input', { id: inputId, type: 'text', placeholder: __alloT('sel.costbenefit.a11y_add', "Add..."),
                     onBlur: function(e) { scanCbText(e.target.value); },
                     onKeyDown: function(e) {
                       if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229)) return;
@@ -428,7 +429,7 @@
             h('label', { htmlFor: 'cb-final', style: { display: 'block', fontSize: 12, color: _cobFg('#a78bfa'), fontWeight: 800, marginBottom: 6 } }, 'What I am going to do (and why)'),
             h('div', { style: { fontSize: 12, color: _cobFg('#94a3b8'), marginBottom: 8, fontStyle: 'italic', lineHeight: 1.5 } }, 'Write the decision in one sentence, with one sentence of reason. Both. The grid is the input; this is the output.'),
             h('textarea', { id: 'cb-final', value: safeStr(d.finalChoice),
-              placeholder: 'I am going to ____ because ____.',
+              placeholder: __alloT('sel.costbenefit.a11y_i_am_going_to_because', "I am going to ____ because ____."),
               onChange: function(e) { setFinal(e.target.value); },
               onBlur: function(e) { scanCbText(e.target.value); },
               style: { width: '100%', minHeight: 90, padding: 10, borderRadius: 6, border: '1px solid ' + _cobBd('#334155'), background: _cobBg('#1e293b'), color: _cobFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' } })
@@ -459,7 +460,7 @@
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: _cobBtnBd(), cursor: 'pointer', background: _cobGradBtn('linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)'), color: _cobFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('grid'); }, 'aria-label': 'Back to grid',
+            h('button', { type: 'button', onClick: function() { goto('grid'); }, 'aria-label': __alloT('sel.costbenefit.a11y_back_to_grid', "Back to grid"),
               style: { minHeight: 44, padding: '8px 18px', borderRadius: 8, border: '1px solid ' + _cobBd('#475569'), background: _cobBg('#1e293b'), color: _cobFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -483,10 +484,10 @@
             ),
 
             // 2x2 layout
-            h('table', { 'aria-label': 'Short-term and long-term pros and cons', style: { width: '100%', borderCollapse: 'collapse', marginBottom: 18 } },
+            h('table', { 'aria-label': __alloT('sel.costbenefit.a11y_short_term_and_long_term_pros_and_cons', "Short-term and long-term pros and cons"), style: { width: '100%', borderCollapse: 'collapse', marginBottom: 18 } },
               h('thead', null,
                 h('tr', null,
-                  h('th', { scope: 'col', 'aria-label': 'Time frame', style: { width: '15%', position: 'relative' } },
+                  h('th', { scope: 'col', 'aria-label': __alloT('sel.costbenefit.a11y_time_frame', "Time frame"), style: { width: '15%', position: 'relative' } },
                     h('span', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Time frame')
                   ),
                   h('th', { scope: 'col', style: { padding: 8, background: _cobHC ? '#000000' : '#15803d', color: _cobHC ? '#ffff00' : '#ffffff', fontSize: 12, fontWeight: 800, textAlign: 'left' } }, 'PROS'),
@@ -604,7 +605,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderGrid();
 
-      return h('div', { 'data-sel-costbenefit': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Cost-Benefit Grid' },
+      return h('div', { 'data-sel-costbenefit': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.costbenefit.a11y_cost_benefit_grid', "Cost-Benefit Grid") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-costbenefit], [data-sel-costbenefit] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

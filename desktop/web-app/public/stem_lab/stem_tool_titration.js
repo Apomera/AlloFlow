@@ -7440,13 +7440,13 @@ if (!safetyChecked) {
       style: { background: safetyStation === 1 ? '#101f33' : _safeOwnGet(stationBGs, String(safetyStation), stationBGs[1]), borderColor: _safeOwnGet(stationBorders, String(safetyStation), stationBorders[1]), transition:'background 0.5s ease, border-color 0.5s ease' }
     },
       React.createElement("div", { className: "titr-safety-intro" },
-        React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back', "Back"),
+        (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back', "Back"),
           onClick: function() { setStemLabTool(null); },
           className: "text-xs font-bold transition-colors motion-reduce:transition-none titr-back",
           // Fallback ink for a host without TITRATION_SUBSTRATE_CSS (white ground);
           // the substrate CSS paints the dark ground in every theme and swaps in #22d3ee.
           style: { color: ctx.isContrast ? '#ffffff' : '#0e7490' }
-        }, __alloT('stem.titration.back_2', "\u2190 Back")),
+        }, __alloT('stem.titration.back_2', "\u2190 Back"))) : null),
         React.createElement("div", { className: "titr-emblem", "aria-hidden": "true" },
           React.createElement("svg", { viewBox: "0 0 48 48", width: 42, height: 42, "aria-hidden": "true", focusable: "false" },
             React.createElement("path", { d: "M24 4L40 10V23C40 33.5 33 41 24 44C15 41 8 33.5 8 23V10L24 4Z", fill: "rgba(15,23,42,0.85)", stroke: stationDefs[safetyStation-1].color, strokeWidth: 2 }),
@@ -7475,7 +7475,7 @@ if (!safetyChecked) {
           var doneInk = reviewAttempt ? '#fde68a' : '#6ee7b7';
           return React.createElement("div", { key: st.id },
             React.createElement("button", {
-              type: "button", "aria-label": "Go to " + st.label + " station, " + st.progress + (st.complete ? ", complete" : ""),
+              type: "button", "aria-label": (st.complete ? __alloT('stem.titration.a11y_go_station_complete', 'Go to {label} station, {progress}, complete') : __alloT('stem.titration.a11y_go_station', 'Go to {label} station, {progress}')).replace('{label}', st.label).replace('{progress}', st.progress),
               "aria-current": isCurrent ? "step" : undefined,
               disabled: !canAccess,
               onClick: function() { if (canAccess) goSafetyStation(st.id); },
@@ -7535,7 +7535,7 @@ if (!safetyChecked) {
             var consequence = _safeOwnGet(ppeConsequences, item.id, null);
             return React.createElement("button", {
               key: item.id, type: "button",
-              "aria-label": (checked ? "Remove " : "Equip ") + item.label,
+              "aria-label": (checked ? __alloT('stem.titration.a11y_remove_item_aria', 'Remove {label}') : __alloT('stem.titration.a11y_equip_item_aria', 'Equip {label}')).replace('{label}', function () { return item.label; }),
               "aria-pressed": checked,
               "aria-describedby": "titration-ppe-desc-" + item.id + (!checked && consequence ? " titration-ppe-risk-" + item.id : ""),
               onClick: function() {
@@ -7766,7 +7766,7 @@ if (!safetyChecked) {
               })
             ),
             React.createElement("div", {
-              role: "timer", "aria-label": drillTimeLeft + " seconds remaining",
+              role: "timer", "aria-label": __alloT('stem.titration.a11y_seconds_remaining', '{sec} seconds remaining').replace('{sec}', drillTimeLeft),
               style: { position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center',
                 fontSize:'24px', fontWeight:900, fontFamily:'monospace',
                 color: drillTimeLeft <= 5 ? '#ef4444' : drillTimeLeft <= 10 ? '#f59e0b' : '#22c55e',
@@ -7839,7 +7839,7 @@ if (!safetyChecked) {
               return React.createElement("button", {
                 type: "button",
                 key: opt.id,
-                "aria-label": "Select response: " + opt.label,
+                "aria-label": __alloT('stem.titration.a11y_select_response', 'Select response: {label}').replace('{label}', opt.label),
                 disabled: showResult,
                 onClick: function() {
                   var result = opt.correct ? 'correct' : 'wrong';
@@ -8048,7 +8048,7 @@ return React.createElement("div", {
     React.createElement("span", { className: "text-xs font-bold text-emerald-300 flex-1" }, __alloT('stem.titration.ppe_active_lab_safety_verified', "Pre-lab briefing complete \u2022 Review exact SDS before bench work")),
     React.createElement("button", {
       type: "button", "aria-pressed": titrationReduceMotion,
-      "aria-label": titrationReduceMotion ? "Motion reduced. Restore lab motion" : "Reduce nonessential lab motion",
+      "aria-label": titrationReduceMotion ? __alloT('stem.titration.a11y_motion_reduced_restore', 'Motion reduced. Restore lab motion') : __alloT('stem.titration.a11y_reduce_lab_motion', 'Reduce nonessential lab motion'),
       onClick: function (event) {
         var nextReduced = !titrationReduceMotion;
         updMulti({
@@ -8145,10 +8145,10 @@ return React.createElement("div", {
     React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3" },
 
       React.createElement("div", { className: "flex items-center gap-3 min-w-0 flex-1" },
-        React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back_3', "Back"),
+        (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back_3', "Back"),
           onClick: function () { setStemLabTool(null); },
           className: "min-h-[44px] px-2.5 rounded-xl border border-cyan-500/30 bg-slate-900/50 text-xs font-bold text-cyan-400 hover:text-white transition-colors motion-reduce:transition-none shrink-0 titr-back"
-        }, __alloT('stem.titration.back_4', "\u2190 Back")),
+        }, __alloT('stem.titration.back_4', "\u2190 Back"))) : null),
         // Bespoke inline SVG Burette & Erlenmeyer Flask Emblem
         React.createElement("div", { "aria-hidden": "true", className: "w-11 h-11 rounded-xl border border-cyan-400/45 bg-slate-950/75 flex items-center justify-center shrink-0 shadow-md" },
           React.createElement("svg", { viewBox: "0 0 44 44", width: 38, height: 38, "aria-hidden": "true", focusable: "false" },
@@ -8241,7 +8241,7 @@ return React.createElement("div", {
       { id: 'buffers', label: __alloT('stem.titration.buffers', '\uD83D\uDEE1\uFE0F Buffers'), color: '#0891b2' }
     ].map(function(tab) {
       var active = labTab === tab.id;
-      return React.createElement("button", { type: "button", "aria-label": "Switch to " + tab.label + " tab",
+      return React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.a11y_switch_tab_aria', 'Switch to {label} tab').replace('{label}', function () { return tab.label; }),
         key: tab.id,
         id: 'titration-tab-' + tab.id,
         role: "tab",
@@ -8284,7 +8284,7 @@ return React.createElement("div", {
 
               var active = p.id === presetId;
 
-              return React.createElement("button", { type: "button", "aria-label": "Select titration preset: " + p.label, "aria-pressed": active,
+              return React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.a11y_select_preset', 'Select titration preset: {label}').replace('{label}', p.label), "aria-pressed": active,
 
                 key: p.id,
 
@@ -8325,7 +8325,7 @@ return React.createElement("div", {
 
               var active = ind.id === indicatorId;
 
-              return React.createElement("button", { type: "button", "aria-label": "Select indicator: " + ind.label, "aria-pressed": active,
+              return React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.a11y_select_indicator', 'Select indicator: {label}').replace('{label}', ind.label), "aria-pressed": active,
 
                 key: ind.id,
 
@@ -8454,7 +8454,7 @@ return React.createElement("div", {
 
             'aria-label': __alloT('stem.titration.titrant_volume_2', 'Titrant volume'),
 
-            'aria-valuetext': volumeAdded.toFixed(1) + ' milliliters, ' + yAxis.speech(currentY) + ', ' + indicatorStatus,
+            'aria-valuetext': __alloT('stem.titration.a11y_ml_axis_status', '{vol} milliliters, {axis}, {status}').replace('{vol}', volumeAdded.toFixed(1)).replace('{axis}', yAxis.speech(currentY)).replace('{status}', indicatorStatus),
 
             className: "flex-1 min-w-[160px] min-h-[44px] accent-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded",
 
@@ -8474,11 +8474,11 @@ return React.createElement("div", {
 
           [0.1, 0.5, 1, 5].map(function (amt) {
             var dropIcon = amt <= 0.1 ? '💧' : amt <= 1 ? '💧💧' : '🌊';
-            return React.createElement("button", { type: "button", "aria-label": "Add " + amt + " milliliters of titrant",
+            return React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.a11y_add_titrant_aria', 'Add {amount} milliliters of titrant').replace('{amount}', amt),
               key: amt,
               onClick: function () { addTitrantAmount(amt); },
               className: "min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg text-xs font-bold text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 bg-cyan-900/30 hover:bg-cyan-800/50 border border-cyan-800/40 transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]",
-              title: amt <= 0.5 ? 'Drop-by-drop (precise)' : 'Stream (fast)'
+              title: amt <= 0.5 ? __alloT('stem.titration.a11y_drop_by_drop', 'Drop-by-drop (precise)') : __alloT('stem.titration.a11y_stream_fast', 'Stream (fast)')
             }, React.createElement("span", { "aria-hidden": true, className: "titr-drip" }, dropIcon + " "), "+" + amt);
           }),
 
@@ -9813,7 +9813,7 @@ return React.createElement("div", {
                     React.createElement("td", { className: "px-2 py-2" }, isFinite(Number(trItem.initialEyeCm)) && isFinite(Number(trItem.finalEyeCm)) ? ('initial ' + Number(trItem.initialEyeCm).toFixed(1) + ' cm; final ' + Number(trItem.finalEyeCm).toFixed(1) + ' cm') : 'legacy trial'),
                     React.createElement("td", { className: "px-2 py-2 text-right" },
                       trItem.validForMean
-                        ? React.createElement("button", { type: "button", onClick: function () { upd('gTrials', gTrials.map(function (trial, k) { return k === i ? _safeMerge(_safePlainCopy(trial), { included: trial.included === false }) : trial; })); focusTitrationRegion('titration-trials'); }, "aria-pressed": trItem.included !== false, "aria-label": (trItem.included === false ? 'Include' : 'Exclude') + ' trial ' + (i + 1) + ' in the reported mean', className: "min-h-[44px] px-3 py-2 rounded text-xs font-bold text-slate-200 bg-slate-800 border border-slate-600 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, trItem.included === false ? 'Include' : 'Exclude')
+                        ? React.createElement("button", { type: "button", onClick: function () { upd('gTrials', gTrials.map(function (trial, k) { return k === i ? _safeMerge(_safePlainCopy(trial), { included: trial.included === false }) : trial; })); focusTitrationRegion('titration-trials'); }, "aria-pressed": trItem.included !== false, "aria-label": (trItem.included === false ? __alloT('stem.titration.a11y_include_trial_aria', 'Include trial {num} in the reported mean') : __alloT('stem.titration.a11y_exclude_trial_aria', 'Exclude trial {num} in the reported mean')).replace('{num}', i + 1), className: "min-h-[44px] px-3 py-2 rounded text-xs font-bold text-slate-200 bg-slate-800 border border-slate-600 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, trItem.included === false ? 'Include' : 'Exclude')
                         : React.createElement("span", { className: "text-xs text-amber-300" }, 'Not eligible')));
                 }))
               )),

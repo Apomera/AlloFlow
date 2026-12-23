@@ -12028,7 +12028,9 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             : (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; }) : false);
           Promise.resolve(attempt).then(function (ok) {
             if (!ok && typeof document !== 'undefined' && document.execCommand) {
-              try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (e) { ok = false; }
+              var prevFocus = document.activeElement;
+              var ta = null;
+              try { ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true'); ta.tabIndex = -1; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = !!document.execCommand('copy'); } catch (e) { ok = false; } finally { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} } }
             }
             upd('groveShare', { kind: kind, status: ok ? 'copied' : 'failed', text: text });
             srSay(ok ? (kind === 'code' ? gt('Grove code copied.') : gt('Run summary copied.')) : gt('Copy did not work here. The text is shown below; select it and press Ctrl+C.'));

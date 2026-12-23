@@ -189,6 +189,7 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
     const controls = Array.from(document.querySelectorAll('input, textarea, select'));
     const fields = [];
     let skippedCount = 0;
+    let sourceWidgetCount = 0;
     let truncated = false;
 
     for (const el of controls) {
@@ -203,6 +204,7 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       }
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) { skippedCount += 1; continue; }
+      sourceWidgetCount += 1;
       if (fields.length >= limit) {
         truncated = true;
         skippedCount += 1;
@@ -325,7 +327,20 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       ].map((d) => d + ' !important').join(';'));
       el.insertAdjacentElement('afterend', a);
     }
-    return { fields, skippedCount, truncated };
+    const preservedWidgetCount = fields.length;
+    const truncatedWidgetsCount = Math.max(0, sourceWidgetCount - preservedWidgetCount);
+    const truncationDisclosure = truncated
+      ? `Preserved ${preservedWidgetCount} of ${sourceWidgetCount} interactive form controls inside PDF/UA-2 (cap ${limit}; ${truncatedWidgetsCount} omitted from the PDF overlay — all ${sourceWidgetCount} remain in the accessible HTML5 companion).`
+      : '';
+    return {
+      fields,
+      skippedCount,
+      truncated,
+      sourceWidgetCount,
+      preservedWidgetCount,
+      truncatedWidgetsCount,
+      truncationDisclosure,
+    };
   }, { nonce, maxWidgets: cap, sentinelHost: SENTINEL_HOST });
 }
 

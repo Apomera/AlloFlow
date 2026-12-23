@@ -1630,45 +1630,60 @@ describe('AlloBot desktop header clearance (D5)', () => {
   };
   afterEach(() => { setViewport(realWidth, realHeight); });
 
-  it('rests below the desktop header in its default corner without mutating stored position', async () => {
+  it('uses the reserved desktop header slot without overlapping title-bar controls or mutating stored position', async () => {
     setViewport(1280, 800);
     addHeader(68);
     const bot = await mountBot();
-    expect(surfaceOf(bot).style.top).toBe('78px');
+    expect(surfaceOf(bot).style.top).toBe('10px');
     expect(surfaceOf(bot).style.right).toBe('24px');
+    expect(surfaceOf(bot).getAttribute('data-allobot-header-slot')).toBe('true');
     expect(surfaceOf(bot).getAttribute('data-allobot-header-clear')).toBe('true');
     expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(false);
+    expect(bot.container.textContent).toContain('body:has([data-allobot-header-slot="true"]) header.allo-premium-header');
     await advance(400);
     expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 20 });
   });
 
-  it('tracks header expansion/collapse and stays put if header exceeds mid-screen', async () => {
+  it('tracks header expansion/collapse inside the header slot and clears STEAM Lab top bar when open', async () => {
     setViewport(1280, 800);
     addHeader(68);
     const bot = await mountBot();
-    expect(surfaceOf(bot).style.top).toBe('78px');
+    expect(surfaceOf(bot).style.top).toBe('10px');
     headerBottom = 267; // expanded "Settings & more" header
     await resize();
-    expect(surfaceOf(bot).style.top).toBe('277px');
-    headerBottom = 450; // exceeds half of 800px viewport
-    await resize();
-    expect(surfaceOf(bot).style.top).toBe('20px');
+    expect(surfaceOf(bot).style.top).toBe('16px');
+    expect(surfaceOf(bot).getAttribute('data-allobot-header-slot')).toBe('true');
+    await bot.unmount();
+
+    const stemHeader = document.createElement('header');
+    stemHeader.getBoundingClientRect = () => ({ top: 0, left: 0, width: 1280, height: 64, right: 1280, bottom: 64 });
+    const stemClose = document.createElement('button');
+    stemClose.setAttribute('aria-label', 'Close STEAM Lab');
+    stemHeader.appendChild(stemClose);
+    document.body.appendChild(stemHeader);
+    const stemBot = await mountBot({ showStemLab: true });
+    expect(surfaceOf(stemBot).style.top).toBe('74px');
+    expect(surfaceOf(stemBot).getAttribute('data-allobot-header-clear')).toBe('true');
+    expect(surfaceOf(stemBot).hasAttribute('data-allobot-header-slot')).toBe(false);
+    await stemBot.unmount();
+    stemHeader.remove();
   });
 
-  it('respects a user-chosen desktop position and starts arrow-key movement from the cleared spot', async () => {
+  it('respects a user-chosen desktop position and starts arrow-key movement from the header slot', async () => {
     setViewport(1280, 800);
     addHeader(68);
     localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 40, y: 30 }));
     const customBot = await mountBot();
     expect(surfaceOf(customBot).style.top).toBe('30px');
     expect(surfaceOf(customBot).hasAttribute('data-allobot-header-clear')).toBe(false);
+    expect(surfaceOf(customBot).hasAttribute('data-allobot-header-slot')).toBe(false);
     await customBot.unmount();
 
     localStorage.clear();
     const bot = await mountBot();
-    expect(surfaceOf(bot).style.top).toBe('78px');
+    expect(surfaceOf(bot).style.top).toBe('10px');
     await dispatch(surfaceOf(bot), new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
-    expect(surfaceOf(bot).style.top).toBe('88px');
+    expect(surfaceOf(bot).style.top).toBe('20px');
     expect(surfaceOf(bot).hasAttribute('data-allobot-header-clear')).toBe(false);
   });
 });

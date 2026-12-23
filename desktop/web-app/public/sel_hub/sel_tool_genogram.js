@@ -128,6 +128,7 @@
     color: 'rose',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _genT = (ctx && ctx.theme) || {};
       var _genHC = !!_genT.isContrast, _genL = !_genHC && !_genT.isDark;
@@ -243,7 +244,7 @@
             if (el && el.focus) el.focus();
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Genogram sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.genogram.a11y_genogram_sections', "Genogram sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -432,12 +433,12 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('people'); }, 'aria-label': 'Add or edit people',
+            h('button', { type: 'button', onClick: function() { goto('people'); }, 'aria-label': __alloT('sel.genogram.a11y_add_or_edit_people', "Add or edit people"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: _genHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _genHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _genHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 14 } },
               '👥 People'),
-            h('button', { type: 'button', onClick: function() { goto('relationships'); }, 'aria-label': 'Add relationships',
+            h('button', { type: 'button', onClick: function() { goto('relationships'); }, 'aria-label': __alloT('sel.genogram.a11y_add_relationships', "Add relationships"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: '1px solid ' + _genBd('#475569'), background: _genBg('#1e293b'), color: _genFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🔗 Relationships'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.genogram.a11y_print', "Print"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: '1px solid ' + _genBd('#475569'), background: _genBg('#1e293b'), color: _genFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
           softPointer()
@@ -521,7 +522,7 @@
               h('div', null,
                 h('label', { htmlFor: 'gen-name', style: { display: 'block', fontSize: 11, color: _genFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Name or relation'),
                 h('input', { id: 'gen-name', type: 'text', defaultValue: editing ? editing.name : '',
-                  placeholder: 'e.g. Mom, Pop-pop, Aunt Lin, Me',
+                  placeholder: __alloT('sel.genogram.a11y_e_g_mom_pop_pop_aunt_lin_me', "e.g. Mom, Pop-pop, Aunt Lin, Me"),
                   onBlur: function(e) { scanGenogramText(e.target.value); },
                   style: { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: '10px 12px', borderRadius: 6, border: '1px solid ' + _genBd('#334155'), background: _genBg('#1e293b'), color: _genFg('#e2e8f0'), fontSize: 13 } })
               ),
@@ -547,14 +548,14 @@
             h('div', null,
               h('label', { htmlFor: 'gen-notes', style: { display: 'block', fontSize: 11, color: _genFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Notes (optional)'),
               h('textarea', { id: 'gen-notes', defaultValue: editing ? editing.notes : '',
-                placeholder: 'Anything you want to remember about this person, your relationship, or your family history.',
+                placeholder: __alloT('sel.genogram.a11y_anything_you_want_to_remember_about_this_person_your_rel', "Anything you want to remember about this person, your relationship, or your family history."),
                 onBlur: function(e) { scanGenogramText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 60, padding: 10, borderRadius: 6, border: '1px solid ' + _genBd('#334155'), background: _genBg('#1e293b'), color: _genFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical' } })
             ),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: saveForm, 'aria-label': editing ? 'Save' : 'Add',
                 style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _genHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _genHC ? '#000000' : '#be123c', color: _genHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, editing ? '✓ Save' : '+ Add'),
-              h('button', { type: 'button', onClick: cancel, 'aria-label': 'Cancel',
+              h('button', { type: 'button', onClick: cancel, 'aria-label': __alloT('sel.genogram.a11y_cancel', "Cancel"),
                 style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _genBd('#475569'), background: _genBg('#1e293b'), color: _genFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, 'Cancel')
             )
           );
@@ -648,7 +649,7 @@
               h('div', { style: { fontSize: 36, marginBottom: 8 }, 'aria-hidden': 'true' }, '🔗'),
               h('div', { style: { color: _genFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Add at least two people first'),
               h('div', { style: { color: _genFg('#94a3b8'), fontSize: 12 } }, 'You need at least two people on your map before you can describe relationships between them.'),
-              h('button', { type: 'button', onClick: function() { goto('people'); }, 'aria-label': 'Add people first',
+              h('button', { type: 'button', onClick: function() { goto('people'); }, 'aria-label': __alloT('sel.genogram.a11y_add_people_first', "Add people first"),
                 style: { marginTop: 12, padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _genBd('#fb7185'), background: _genHC ? '#000000' : (_genL ? '#ffe4e6' : 'rgba(251,113,133,0.18)'), color: _genFg('#fecdd3'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Add people')
             )
           );
@@ -680,7 +681,7 @@
                   RELATIONSHIP_TYPES.map(function(r) { return h('option', { key: r.id, value: r.id }, r.label); }))
               )
             ),
-            h('button', { type: 'button', onClick: addRel, 'aria-label': 'Add this relationship',
+            h('button', { type: 'button', onClick: addRel, 'aria-label': __alloT('sel.genogram.a11y_add_this_relationship', "Add this relationship"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _genHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _genHC ? '#000000' : '#be123c', color: _genHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, '+ Add relationship')
           ),
 
@@ -713,7 +714,7 @@
               'Includes a summary list (the visual is best viewed on screen).'
             ),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _genHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _genHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _genHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('tree'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('tree'); }, 'aria-label': __alloT('sel.genogram.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _genBd('#475569'), background: _genBg('#1e293b'), color: _genFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -854,7 +855,7 @@
         }
       }
 
-      return h('div', { className: 'selh-genogram', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Genogram' },
+      return h('div', { className: 'selh-genogram', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.genogram.a11y_genogram', "Genogram") },
         header(),
         navTabs(),
         crisisBanner,

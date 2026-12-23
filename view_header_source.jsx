@@ -272,6 +272,7 @@ function HeaderBar(props) {
   const Palette = (win && win.Palette) || noop;
   const RefreshCw = (win && win.RefreshCw) || noop;
   const School = (win && win.School) || noop;
+  const Search = (win && win.Search) || noop;
   const Send = (win && win.Send) || noop;
   const Share2 = (win && win.Share2) || noop;
   const Smile = (win && win.Smile) || noop;
@@ -858,6 +859,11 @@ function HeaderBar(props) {
     try { if (safeRemoveItem) safeRemoveItem('allo_wizard_completed'); } catch (_) {}
     setShowSetupPathMenu(false);
     setShowWizard(true);
+  };
+  const openCommandPaletteFromHeader = () => {
+    if (typeof window === 'undefined') return;
+    try { if (typeof window.__alloPromoteModule === 'function') window.__alloPromoteModule('AlloCommands'); } catch (_) {}
+    try { window.dispatchEvent(new window.CustomEvent('alloflow:open-command-palette')); } catch (_) {}
   };
   // Header entry used to silently reset the tour to step 0 while the LaunchPad/coach
   // entries resumed the preserved step. Now: resume when there's progress, with an
@@ -2953,6 +2959,21 @@ function HeaderBar(props) {
                   </button>
                 )}
                 <div className="flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2">
+                {headerCollapsed && isTeacherMode && (
+                  <button
+                    type="button"
+                    onClick={openCommandPaletteFromHeader}
+                    data-help-key="header_command_palette"
+                    data-header-command-palette=""
+                    aria-keyshortcuts="Control+K Meta+K"
+                    title={t('about.start_palette_desc') || 'Search commands (Ctrl+K)'}
+                    aria-label={t('palette.input_aria') || 'Search commands'}
+                    className="allo-compact-secondary relative inline-flex h-full min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
+                  >
+                    <Search size={16} aria-hidden="true" />
+                    <span className="allo-compact-help-label text-xs font-bold">{t('common.search') || 'Search'}</span>
+                  </button>
+                )}
                 {/* Help stays reachable in the compact bar; the expanded header has its own button. */}
                 {headerCollapsed && (
                   <div className="allo-compact-secondary relative shrink-0">
@@ -3066,8 +3087,8 @@ function HeaderBar(props) {
                                 onClick={() => { setShowTextSettings(!showTextSettings); setShowVoiceSettings(false); }}
                                 data-help-key="header_settings_text"
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? (showTextSettings ? 'bg-yellow-400 border-2 border-yellow-400 text-black font-bold' : 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold') : (showTextSettings ? 'allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm' : 'allo-expanded-soft-btn')}`}
-                                title={t('immersive.settings_label')}
-                                aria-label={t('immersive.settings_label')}
+                                title={t('settings.reading_settings') || t('immersive.settings_label')}
+                                aria-label={t('settings.reading_settings') || t('immersive.settings_label')}
                                 aria-haspopup="dialog"
                                 aria-expanded={showTextSettings}
                             >
@@ -3157,6 +3178,20 @@ function HeaderBar(props) {
                                     >
                                         <Sparkles size={17} aria-hidden="true" />
                                         <span className="hidden xl:inline text-xs font-semibold whitespace-nowrap">{t('student.actions') || 'Student actions'}</span>
+                                    </button>
+                                )}
+                                {isTeacherMode && (
+                                    <button type="button"
+                                        onClick={openCommandPaletteFromHeader}
+                                        data-help-key="header_command_palette"
+                                        data-header-command-palette=""
+                                        aria-keyshortcuts="Control+K Meta+K"
+                                        className="px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 allo-expanded-soft-btn"
+                                        title={t('about.start_palette_desc') || 'Search commands (Ctrl+K)'}
+                                        aria-label={t('palette.input_aria') || 'Search commands'}
+                                    >
+                                        <Search size={17} aria-hidden="true" />
+                                        <span className="allo-more-label">{t('palette.input_aria') || 'Search commands'}</span>
                                     </button>
                                 )}
                                 {latestLessonPlan && (
@@ -3616,6 +3651,7 @@ function HeaderBar(props) {
                   <span className="flex items-center gap-2 text-sm font-black"><Layout size={16} />{t('toolbar.back_to_start') || 'Back to Start'}</span>
                   <span className="block text-xs text-sky-100 mt-1 leading-relaxed">{t('toolbar.back_to_start_desc') || 'Choose another pathway from the Start page. Your current workspace stays saved.'}</span>
                 </button>
+                {!isParentMode && !isIndependentMode && (
                 <button
                   type="button"
                   onClick={openQuickStartSetup}
@@ -3625,6 +3661,7 @@ function HeaderBar(props) {
                   <span className="flex items-center gap-2 text-sm font-black"><Sparkles size={16} />{t('toolbar.rerun_wizard') || 'Re-run Setup Wizard'}</span>
                   <span className="block text-xs text-indigo-100 mt-1 leading-relaxed">{t('toolbar.quickstart_setup_desc') || 'Set grade, source material, standards, languages, and personalization.'}</span>
                 </button>
+                )}
                 {/* The app tour and its Resume row are in the Help "?" menu (both headers), not here. */}
                 {canUseTeacherGuidedMode && <>
                 <button

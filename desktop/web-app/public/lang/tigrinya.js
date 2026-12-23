@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "ሕጊ ደገፍ መዛኑ፦ ኣብ ትርኢት ዝኾነ ሰብ ውሑስ እንተዘይኮይኑ (እንተተጎድአ፣ ንርእሱ እንተጎድአ ወይ እንተተፈራርሐ)፣ ነፍሲ ወከፍ መንገዲ ንእሙን ዓቢ ሰብ ናብ ምንጋር ክመርሕ ኣለዎ፣ ዋላ ሓደ መዛዘሚ ድማ ነቲ ጉዳይ ብምስጢር ክሕዞ የብሉን። እቲ ኣፕ እዚ ኣብ ክንዳኹም ክምርምር ኣይክእልን እዩ፣ ስለዚ በጃኹም ቅድሚ ምዕቃብኩም ባዕልኹም መርምርዎ።",
         "check_adult": "ኣብዚ ትርኢት ዝኾነ ሰብ ውሑስ እንተዘይኮይኑ፣ ነፍሲ ወከፍ መንገዲ ንእሙን ዓቢ ሰብ ናብ ምንጋር ይመርሕ።"
-      }
+      },
+      "a11y_offline_oars_coach": "ካብ ኢንተርነት ወጻኢ ዝሰርሕ ናይ OARS መሳቱ ኣሰልጣኒ",
+      "a11y_placeholder_oars_draft": "ኣብነት፦ \"እዚ ሰሙን እዚ ኣዝዩ ዝኸበደ መሲሉ ይስምዕ። ንዓኻ ዝኸበደካ እንታይ ነይሩ?\"",
+      "a11y_rapport_bench": "OARS ናይ ምስማዕ ምላሽን ናይ ምቅርራብ ምንቅስቓስን መድረኽ",
+      "a11y_choose_rapport_scenario": "ናይ ምቅርራብ ኩነት ምረጽ",
+      "a11y_forecast_rapport": "ኣየናይ ምላሽ ዝለዓለ ምቅርራብ ከም ዝፈጥር ገምት",
+      "a11y_warmth_pacing_level": "ናይ ምስማዕ ሙቐትን ናይ ቅልጣፈን ደረጃ",
+      "a11y_handoff_bench": "ውሑስ-ምስጢር ምስ ናብ ዝእመኑ ዓበይቲ ናይ ምምሕልላፍ ውሳነ መድረኽ",
+      "a11y_choose_boundary_scenario": "ናይ ወሰን ኩነት ምረጽ",
+      "a11y_chat_response": "ናይ OARS ክእለታት ብምጥቃም ዝወሃብ ምላሽካ",
+      "a11y_placeholder_chat_oars": "እንታይ ምበልካ? ናይ OARS ክእለታትካ ተጠቐም...",
+      "a11y_voice_input": "ብድምጺ ምእታው",
+      "a11y_send_oars_response": "ናይ OARS ምላሽ ስደድ",
+      "aria_forecast_boundary": "ናይ ወሰን ውሳነ ገምት",
+      "aria_warm_bridge_step": "ናይ ሙቁል ድልድል ምምሕልላፍ ስጉምቲ ደረጃ",
+      "aria_choose_response": "ምላሽካ ምረጽ",
+      "aria_response_choice": "ምላሽ {letter}፦ {text}",
+      "aria_exercise_progress": "መልመዲ {n} ካብ {total}። {score} ካብ {attempts} ቅኑዕ።",
+      "aria_choose_open_question": "ክፉት ሕቶ ምረጽ",
+      "aria_choose_reflection": "ኣስተንትኖ ምረጽ",
+      "aria_oars_feedback": "ናይ OARS ዝርርብ ርእይቶ"
     },
     "teacherScenes": {
       "station_hint": "ብዘይ AI ዝሰርሑ ናይ ባዕልኹም ትርኢታት ንተማሃሮ ንምሃብ፣ እዚ መሳርሒ ዝሓዘ SEL ጣብያ ጀምሩ፣ ድሕሪኡ ኣብዚ ክፈትዎ።",
@@ -2298,7 +2318,16 @@
         "your_friend_has_hurt_themselves_even": "ዓርክኻ ነብሱ ጎዲኡ፣ ዋላ ብቐሊሉ እንተ ኾነ",
         "your_friend_mentioned_wanting_to_die": "ዓርክኻ ምሟት፣ ነብሱ ምጉዳእ ወይ ህይወቱ ምውዳእ ከም ዝደሊ ጠቒሱ — ዋላ ብቐሊሉ እንተ ኾነ",
         "your_job_ended_when_you_connected": "ንዓርክኻ ምስ ዓቢ ሰብ ምስ ኣራኸብካዮ ስራሕካ ተዛዚሙ። ካብዚ ንደሓር ተራኻ እንደገና ዓርኪ ምዃን ጥራይ ይኸውን — እዚ ድማ እቲ ቅኑዕ ዓቐን እዩ። ሕክምና፣ ምድላው መደብ ድሕንነት፣ ቀጻሊ ክትትል — እዚኣቶም ስራሕ ዝሰልጠኑ ሞያውያን እዮም። ስራሕካ ህላወ፣ ዕርክነትን ዘይምጥፋእን እዩ።",
-        "your_pattern": "📊 ቅርጽኻ"
+        "your_pattern": "📊 ቅርጽኻ",
+        "safety_plan_text_title": "ናተይ ናይ ድሕንነት መደብ (Stanley-Brown)",
+        "safety_plan_downloaded": "ናይ ድሕንነት መደብ ጽሑፍ ቅዳሕ ወሪዱ።",
+        "safety_plan_download_failed": "ናይ ድሕንነት መደብ ምውራድ ኣይተዓወተን። በጃኹም ጽሑፍኩም ቅድሑ ወይ እንደገና ፈትኑ።",
+        "print_downloaded_fallback": "ፖፕ-ኣፕ ተዓግቱ — ኣብ ክንድኡ ዝሕተም ናይ ድሕንነት መደብ HTML ወሪዱ።",
+        "shared_device_tab_only_notice": "ናይ ሓባራዊ መሳርሒ ብሕትውና፦ ናይ በይንኻ ሞድ ንናይ ድሕንነት መደብካን ናይ ምጽዋር መሳርሒታትካን ኣብዚ ናይ መቃለሲ ታብ ጥራይ ይዕቅቦ እሞ እቲ ታብ ክዕጾ ከሎ ይድምስሶ። ክትዕቅቦ እንተደሊኻ ካብዚ ታሕቲ ናይ ጽሑፍ ቅዳሕ ኣውርድ።",
+        "download_text_copy": "ናይ ጽሑፍ ቅዳሕ ኣውርድ",
+        "crisis_hotlines_aria": "ናይ ቅልውላው ሓገዝ መስመራት",
+        "intensity_aria": "ናይ መጠንቀቕታ ምልክት ጽዓት፣ ካብ 1 ክሳብ 10",
+        "remove_entry": "ኣልግስ"
       },
       "breath_modes": {
         "box": {
@@ -2791,7 +2820,8 @@
         "inhale": "ናብ ውሽጢ ኣስተንፍስ",
         "movement": "ምንቅስቓስ",
         "sensory": "ህዋሳዊ"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "ዓው ኢልካ ኣንብብን ናይ ደገፍ ጽማቝ ቅዳሕን"
     },
     "safety": {
       "banner_741741": "መስመር ጽሑፍ ቅልውላው — ናብ 741741 HOME ጽሓፍ",
@@ -31663,7 +31693,14 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "ድለ",
+      "operation": "ስራሕ",
+      "difficulty": "ኣጸጋሚ",
+      "volume": "ዓቐን",
+      "surface_area": "Surface ስፍሓት",
+      "enter_volume": "እተው ዓቐን...",
+      "back_to_tools": "ናብ መሳርሒታት ተመለስ"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -31708,7 +31745,6 @@
       "rocks_minerals": "ኣኽራንን ማዕድናትን",
       "interactive_rock_cycle_mineral_properties": "ኢንተራክቲቭ ዑደት ኣእማን፡ ባህርያት ማዕድናትን ጂኦሎጂን",
       "water_cycle": "ዑደት ማይ",
-      "rock_cycle": "ዑደት እምኒ",
       "decomposer": "ብስባሲ",
       "break_materials_into_elements": "Break ጽሑፋት ናብ ውሽጢ elements",
       "human_anatomy": "ናይ ሰብ ኣናቶሚ",

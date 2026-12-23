@@ -447,6 +447,7 @@
     color: 'sky',
     category: 'relationship-skills',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _cpT = (ctx && ctx.theme) || {};
       var _cpHC = !!_cpT.isContrast, _cpL = !_cpHC && !_cpT.isDark;
@@ -578,7 +579,7 @@
             } catch (_) {}
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Crew Protocols sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.crewprotocols.a11y_crew_protocols_sections', "Crew Protocols sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -654,7 +655,7 @@
         return h('div', null,
           // Filter chips
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 } },
-            h('button', { type: 'button', onClick: function() { setCP({ filter: null }); }, 'aria-label': 'Show all', 'aria-pressed': !activeFilter,
+            h('button', { type: 'button', onClick: function() { setCP({ filter: null }); }, 'aria-label': __alloT('sel.crewprotocols.a11y_show_all', "Show all"), 'aria-pressed': !activeFilter,
               style: { padding: '8px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 14, border: '1px solid ' + _cpBd(!activeFilter ? '#0ea5e9' : '#334155'), background: !activeFilter ? (_cpHC ? '#000000' : (_cpL ? '#e0f2fe' : 'rgba(14,165,233,0.18)')) : _cpBg('#1e293b'), color: !activeFilter ? _cpFg('#bae6fd') : _cpFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, 'All (' + PROTOCOLS.length + ')'),
             Object.keys(CATEGORIES).map(function(catId) {
               var cat = CATEGORIES[catId];
@@ -766,7 +767,7 @@
               h('div', { style: { fontSize: 36, marginBottom: 8 }, 'aria-hidden': 'true' }, '📅'),
               h('div', { style: { color: _cpFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Your Crew plan is empty'),
               h('div', { style: { color: _cpFg('#94a3b8'), fontSize: 12, marginBottom: 12 } }, 'Browse protocols and tap "Save to my Crew plan" to build your week.'),
-              h('button', { type: 'button', onClick: function() { goto('browse'); }, 'aria-label': 'Browse protocols',
+              h('button', { type: 'button', onClick: function() { goto('browse'); }, 'aria-label': __alloT('sel.crewprotocols.a11y_browse_protocols', "Browse protocols"),
                 style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _cpBd('#0ea5e9'), background: _cpHC ? '#000000' : (_cpL ? '#e0f2fe' : 'rgba(14,165,233,0.18)'), color: _cpFg('#bae6fd'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Browse protocols')
             )
           );
@@ -815,7 +816,7 @@
                 h('div', null,
                   h('label', { htmlFor: 'cp-date-' + i, style: { display: 'block', fontSize: 11, color: _cpFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'When'),
                   h('input', { id: 'cp-date-' + i, type: 'text', value: dateStr,
-                    placeholder: 'e.g. Mon Sep 15',
+                    placeholder: __alloT('sel.crewprotocols.a11y_e_g_mon_sep_15', "e.g. Mon Sep 15"),
                     onChange: function(e) { setEntry(i, { date: e.target.value }); },
                     onKeyDown: function(e) { if (!isImeComposing(e) && e.key === 'Escape' && dateStr) { e.preventDefault(); setEntry(i, { date: '' }); } },
                     onBlur: function(e) { scanCrewText(e.target.value); },
@@ -824,7 +825,7 @@
                 h('div', null,
                   h('label', { htmlFor: 'cp-notes-' + i, style: { display: 'block', fontSize: 11, color: _cpFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Notes'),
                   h('input', { id: 'cp-notes-' + i, type: 'text', value: notesStr,
-                    placeholder: 'Specific framing, who to focus on, etc.',
+                    placeholder: __alloT('sel.crewprotocols.a11y_specific_framing_who_to_focus_on_etc', "Specific framing, who to focus on, etc."),
                     onChange: function(e) { setEntry(i, { notes: e.target.value }); },
                     onKeyDown: function(e) { if (!isImeComposing(e) && e.key === 'Escape' && notesStr) { e.preventDefault(); setEntry(i, { notes: '' }); } },
                     onBlur: function(e) { scanCrewText(e.target.value); },
@@ -835,7 +836,7 @@
           }),
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print my plan',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.crewprotocols.a11y_print_my_plan', "Print my plan"),
               style: { padding: '10px 20px', minHeight: 44, borderRadius: 10, border: _cpHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _cpHC ? '#000000' : 'linear-gradient(135deg, #075985 0%, #0369a1 100%)', color: _cpHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 14 } },
               '🖨 Print my plan')
           ),
@@ -854,7 +855,7 @@
             h('div', { style: { flex: 1, minWidth: 200, fontSize: 12.5, color: _cpFg('#bae6fd'), lineHeight: 1.55 } },
               h('strong', null, '🖨 Print my Crew plan.')),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _cpHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _cpHC ? '#000000' : 'linear-gradient(135deg, #075985 0%, #0369a1 100%)', color: _cpHC ? '#ffff00' : '#ffffff', fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('planner'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('planner'); }, 'aria-label': __alloT('sel.crewprotocols.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _cpBd('#475569'), background: _cpBg('#1e293b'), color: _cpFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -975,7 +976,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-crewprotocols', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Crew Protocols Library' },
+      return h('div', { className: 'selh-crewprotocols', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.crewprotocols.a11y_crew_protocols_library', "Crew Protocols Library") },
         header(),
         navTabs(),
         d._crisisTier >= 3

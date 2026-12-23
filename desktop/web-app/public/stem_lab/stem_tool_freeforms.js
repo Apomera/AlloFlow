@@ -1024,7 +1024,7 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           var slug = String((doc && doc.title) || 'free-forms').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'free-forms';
           a.href = url; a.download = slug + '.png';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
           if (addToast) addToast('📷 ' + t('stem.freeforms.snapshot_saved', 'Snapshot saved'), 'success');
         } catch (e) { if (addToast) addToast('⚠️ ' + t('stem.freeforms.snapshot_failed', 'Could not capture the 3D view here.'), 'error'); }
       };
@@ -1042,9 +1042,9 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           var slug = String(doc.title || 'free-forms').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'free-forms';
           a.href = url; a.download = slug + '-one-pager.html';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-          if (addToast) addToast('🖨 ' + t('stem.freeforms.print_saved', 'One-pager downloaded — open it and print'), 'success');
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, okD ? 4000 : 0); }
+          if (okD && addToast) addToast('🖨 ' + t('stem.freeforms.print_saved', 'One-pager downloaded — open it and print'), 'success');
         } catch (e) { if (addToast) addToast('⚠️ ' + t('stem.freeforms.print_failed', 'Could not build the one-pager.'), 'error'); }
       };
 

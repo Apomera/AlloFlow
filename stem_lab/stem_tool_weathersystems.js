@@ -10689,7 +10689,7 @@ var geographyGroup = new THREE.Group();
                 h('button', { type: 'button', onClick: function () { update({ badgeBoardOpen: !open }); }, 'aria-expanded': open, 'aria-controls': 'meteorologist-badge-grid', className: buttonClass + ' text-xs' }, open ? 'Hide badges' : 'Show badges')
               ),
               open && h('div', { id: 'meteorologist-badge-grid', className: 'mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_meteorologist_achievement_badges', 'Meteorologist achievement badges') }, badges.map(function (badge) {
-                return h('div', { key: badge.id, role: 'listitem', 'aria-label': badge.title + (badge.complete ? ' earned' : ' in progress'), className: 'rounded-xl border p-3 transition-colors motion-reduce:transition-none ' + (badge.complete ? (dark ? 'border-amber-400/40 bg-amber-400/10' : 'border-amber-200 bg-amber-50') : (dark ? 'border-slate-700 bg-slate-900/70' : 'border-slate-200 bg-white/80')) },
+                return h('div', { key: badge.id, role: 'listitem', 'aria-label': badge.complete ? __alloT('stem.weathersystems.a11y_badge_earned_aria', '{title} earned').replace('{title}', function () { return badge.title; }) : __alloT('stem.weathersystems.a11y_badge_progress_aria', '{title} in progress').replace('{title}', function () { return badge.title; }), className: 'rounded-xl border p-3 transition-colors motion-reduce:transition-none ' + (badge.complete ? (dark ? 'border-amber-400/40 bg-amber-400/10' : 'border-amber-200 bg-amber-50') : (dark ? 'border-slate-700 bg-slate-900/70' : 'border-slate-200 bg-white/80')) },
                   h('div', { className: 'flex items-start justify-between gap-2' },
                     h('span', { className: 'text-xl ' + (badge.complete ? '' : 'grayscale opacity-60'), 'aria-hidden': true }, badge.icon),
                     h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black ' + (badge.complete ? 'bg-amber-300 text-amber-950' : (dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600')) }, badge.complete ? '\u2713 Earned' : badge.progress)
@@ -10772,7 +10772,7 @@ var geographyGroup = new THREE.Group();
                     type: 'button',
                     onClick: function () { openStage(stage); },
                     'aria-current': recommended ? 'step' : undefined,
-                    'aria-label': stage.label + '. ' + (stage.complete ? 'Complete. ' : recommended ? 'Recommended next step. ' : 'Not yet complete. ') + stage.detail,
+                    'aria-label': __alloT('stem.weathersystems.a11y_stage_aria', '{label}. {status} {detail}').replace('{label}', function () { return stage.label; }).replace('{status}', stage.complete ? __alloT('stem.weathersystems.a11y_stage_complete', 'Complete.') : recommended ? __alloT('stem.weathersystems.a11y_stage_recommended', 'Recommended next step.') : __alloT('stem.weathersystems.a11y_stage_incomplete', 'Not yet complete.')).replace('{detail}', function () { return stage.detail; }),
                     className: 'min-h-20 w-full rounded-xl border p-2.5 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-400 ' + stateClass
                   },
                     h('div', { className: 'flex items-start justify-between gap-2' },
@@ -10812,7 +10812,7 @@ var geographyGroup = new THREE.Group();
               : { backgroundColor: '#0c2340', backgroundImage: 'linear-gradient(125deg, #020617 0%, #0c2d48 54%, #1e3a5f 100%)', color: '#ffffff', borderBottom: '1px solid rgba(125,211,252,0.28)' }
           },
             h('div', { className: 'flex flex-wrap items-center gap-2 sm:gap-3' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function () { setStemLabTool(null); },
                 className: 'min-h-11 rounded-xl border px-2.5 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-3 sm:py-2',
@@ -10820,7 +10820,7 @@ var geographyGroup = new THREE.Group();
                   ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                   : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' },
                 'aria-label': __alloT('stem.weathersystems.a11y_back_to_stem_tools', 'Back to STEM tools')
-              }, '\u2190 Back'),
+              }, '\u2190 Back')) : null),
               h('svg', { width: 40, height: 40, viewBox: '0 0 48 48', 'aria-hidden': 'true', className: 'hidden sm:block', style: { flexShrink: 0 } },
                 h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: contrast ? '#000000' : '#0b1c33', stroke: contrast ? '#ffff00' : '#56b4e9', strokeWidth: 1.5 }),
                 h('circle', { cx: 24, cy: 24, r: 15, fill: 'none', stroke: contrast ? '#ffffff' : 'rgba(125,211,252,0.4)', strokeWidth: 1.2, strokeDasharray: '3 2' }),
@@ -11076,7 +11076,7 @@ var geographyGroup = new THREE.Group();
           ),
           h('svg', {
             viewBox: '0 0 720 250', className: 'mt-2 h-auto w-full', role: 'img',
-            'aria-label': 'West-to-east station transect. ' + networkSummary + (checked ? '. Strongest modeled contrast is ' + analysis.strongest.label + '.' : '. Boundary result is hidden until checked.')
+            'aria-label': __alloT('stem.weathersystems.a11y_transect_aria', 'West-to-east station transect. {summary}{result}').replace('{summary}', function () { return networkSummary; }).replace('{result}', checked ? __alloT('stem.weathersystems.a11y_transect_checked', '. Strongest modeled contrast is {label}.').replace('{label}', function () { return analysis.strongest.label; }) : __alloT('stem.weathersystems.a11y_transect_hidden', '. Boundary result is hidden until checked.'))
           },
             h('line', { x1: 70, y1: 92, x2: 650, y2: 92, stroke: chartBaseline, strokeWidth: 5, strokeLinecap: 'round' }),
             checked && analysis.hasFront && h('g', null,
@@ -12935,7 +12935,7 @@ var geographyGroup = new THREE.Group();
             h('p', { className: 'text-xs font-black uppercase tracking-widest ' + skyAccentClass }, 'Follow the evidence'),
             h('h3', { id: 'weather-replay-title', className: 'mt-1 text-lg font-black' }, 'Hour-by-hour model review'),
             h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'The curve shows the teaching model’s precipitation potential, not a measured probability. Review the first wet hour and conditions at your forecast target.'),
-            h('svg', { viewBox: '0 0 600 205', role: 'img', 'aria-label': 'Modeled precipitation potential from T+' + forecastWindow.startHour + ' to T+' + forecastWindow.endHour + ' hours. Selected T+' + point.hour + ': ' + conditions.precipPotential + ' percent.', className: 'mt-3 h-auto w-full' },
+            h('svg', { viewBox: '0 0 600 205', role: 'img', 'aria-label': __alloT('stem.weathersystems.a11y_precip_potential_aria', 'Modeled precipitation potential from T+{start} to T+{end} hours. Selected T+{selected}: {pct} percent.').replace('{start}', forecastWindow.startHour).replace('{end}', forecastWindow.endHour).replace('{selected}', point.hour).replace('{pct}', conditions.precipPotential), className: 'mt-3 h-auto w-full' },
               [0, 50, 100].map(function (value) { return h('g', { key: value }, h('line', { x1: plotLeft, x2: plotRight, y1: yFor(value), y2: yFor(value), stroke: chartGrid }), h('text', { x: plotLeft - 8, y: yFor(value) + 4, textAnchor: 'end', fontSize: 11, fill: chartMutedInk }, value + '%')); }),
               h('line', { x1: xFor(forecastWindow.targetHour), x2: xFor(forecastWindow.targetHour), y1: plotTop, y2: plotBottom, stroke: dark ? '#fdba74' : '#c2410c', strokeDasharray: '6 4' }),
               h('text', { x: xFor(forecastWindow.targetHour), y: 14, textAnchor: 'middle', fontSize: 11, fontWeight: 700, fill: chartInk }, 'Forecast target'),
@@ -13157,7 +13157,7 @@ var geographyGroup = new THREE.Group();
                 backgroundColor: weight.color,
                 marginLeft: index === 0 ? 0 : '2px'
               },
-              title: weight.label + ': ' + weight.points + ' points'
+              title: __alloT('stem.weathersystems.a11y_weight_points', '{label}: {points} points').replace('{label}', weight.label).replace('{points}', weight.points)
             });
           });
           // Each label carries its own colour key, so a segment is never matched by hue alone.
@@ -13270,7 +13270,7 @@ var geographyGroup = new THREE.Group();
               )),
               h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'Shading spans the minimum and maximum of these nine members. It is not a confidence interval. Charts and tables scroll sideways on small screens.'),
               h('label', { htmlFor: 'weather-ensemble-hour', className: 'mt-3 block text-xs font-bold' }, 'Review ensemble hour'),
-              h('input', { id: 'weather-ensemble-hour', type: 'range', min: ensemble.window.startHour, max: ensemble.window.endHour, step: 'any', value: point.hour, 'aria-valuetext': 'T+' + point.hour + ' hours', className: 'h-8 w-full accent-violet-500', onChange: function (event) { update({ ensembleReviewHour: Number(event.target.value) }); }, onKeyDown: function (event) {
+              h('input', { id: 'weather-ensemble-hour', type: 'range', min: ensemble.window.startHour, max: ensemble.window.endHour, step: 'any', value: point.hour, 'aria-valuetext': __alloT('stem.weathersystems.a11y_hours_vt', 'T+{hour} hours').replace('{hour}', point.hour), className: 'h-8 w-full accent-violet-500', onChange: function (event) { update({ ensembleReviewHour: Number(event.target.value) }); }, onKeyDown: function (event) {
                 var index = points.indexOf(point), nextIndex = null;
                 if (event.key === 'ArrowRight' || event.key === 'ArrowUp') nextIndex = Math.min(points.length - 1, index + 1);
                 if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') nextIndex = Math.max(0, index - 1);
@@ -13369,7 +13369,7 @@ var geographyGroup = new THREE.Group();
                 ),
                 h('svg', {
                   viewBox: '0 0 300 26', className: 'mt-1 h-auto w-full', role: 'img',
-                  'aria-label': axis.label + ' across the teaching ensemble. ' + describeSpread(ensemble.members.map(function (member) { return member[axis.id]; }), axis.unit)
+                  'aria-label': __alloT('stem.weathersystems.a11y_axis_ensemble_spread', '{label} across the teaching ensemble. {spread}').replace('{label}', axis.label).replace('{spread}', describeSpread(ensemble.members.map(function (member) { return member[axis.id]; }), axis.unit))
                 },
                   h('line', { x1: 8, y1: 13, x2: 292, y2: 13, stroke: chartBaseline, strokeWidth: 1 }),
                   ensemble.members.map(function (member) {
@@ -13749,7 +13749,7 @@ var geographyGroup = new THREE.Group();
                   'I took this outdoor reading at the saved forecast site.'),
                 h('div', { className: 'flex flex-wrap gap-2' },
                   h('button', { type: 'submit', className: buttonClass }, reading ? 'Update thermometer reading' : 'Save thermometer reading'),
-                  h('button', { type: 'button', className: buttonClass, 'aria-label': (reading ? 'Restore saved reading' : 'Reset entry') + ', ' + controlContext, onClick: resetReadingEntry }, reading ? 'Restore saved reading' : 'Reset entry'),
+                  h('button', { type: 'button', className: buttonClass, 'aria-label': (reading ? __alloT('stem.weathersystems.a11y_restore_reading_aria', 'Restore saved reading, {context}') : __alloT('stem.weathersystems.a11y_reset_entry_aria', 'Reset entry, {context}')).replace('{context}', function () { return controlContext; }), onClick: resetReadingEntry }, reading ? 'Restore saved reading' : 'Reset entry'),
                   reading && h('button', { type: 'button', className: buttonClass, onClick: function () { saveReading(null); } }, 'Clear thermometer reading')
                 ),
                 h('p', { className: 'text-xs ' + mutedClass }, reading ? 'Restore discards unsubmitted edits only; the saved reading and Undo are kept. Clear removes the saved reading.' : 'Reset discards the unsubmitted entry only; saved forecasts and Undo are kept.')
@@ -14003,7 +14003,7 @@ var geographyGroup = new THREE.Group();
                   h('div', { className: 'h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all motion-reduce:transition-none', style: { width: progress + '%' } })
                 )
               ),
-              h('div', { className: 'space-y-3', role: 'list', 'aria-label': band + ' weather reasoning prompts' }, questions.map(function (question, index) {
+              h('div', { className: 'space-y-3', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_band_reasoning_prompts', '{band} weather reasoning prompts').replace('{band}', band) }, questions.map(function (question, index) {
                 var selected = responses[question.id] || '';
                 var isSupported = selected === question.correct;
                 var promptId = 'weather-reasoning-prompt-' + question.id;
@@ -14658,7 +14658,7 @@ var geographyGroup = new THREE.Group();
                   function py(height) { return bottom - height / 6 * (bottom - top); }
                   function pathFor(item, key) { return item.levels.map(function (level, i) { return (i ? 'L' : 'M') + round(px(level[key]), 2) + ',' + round(py(level.altitudeKm), 2); }).join(' '); }
                   var midY = Math.round((top + bottom) / 2);
-                  return h('svg', { viewBox: '0 0 ' + frame.width + ' ' + frame.height, className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': (showingTest ? 'Test' : 'Baseline') + ' temperature profile. ' + sampleDescription, 'data-weather-atmosphere-chart': showingTest ? 'test' : 'baseline' },
+                  return h('svg', { viewBox: '0 0 ' + frame.width + ' ' + frame.height, className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': __alloT('stem.weathersystems.a11y_profile_aria', '{kind} temperature profile. {description}').replace('{kind}', showingTest ? __alloT('stem.weathersystems.a11y_profile_test', 'Test') : __alloT('stem.weathersystems.a11y_profile_baseline', 'Baseline')).replace('{description}', function () { return sampleDescription; }), 'data-weather-atmosphere-chart': showingTest ? 'test' : 'baseline' },
                     h('rect', { x: left, y: top, width: right - left, height: bottom - top, rx: 6, fill: dark ? '#0b1830' : '#f0f9ff' }),
                     profile.cloudBaseKm < 6 && h('rect', { x: left, y: top, width: right - left, height: py(profile.cloudBaseKm) - top, fill: dark ? '#164e63' : '#bae6fd', opacity: 0.35 }),
                     [0, 1, 2, 3, 4, 5, 6].map(function (height) { return h('g', { key: height }, h('line', { x1: left, x2: right, y1: py(height), y2: py(height), stroke: chartGrid }), h('text', { x: left - 10, y: py(height) + 4, textAnchor: 'end', fill: chartMutedInk, fontSize: frame.font }, height)); }),
@@ -14927,7 +14927,7 @@ var geographyGroup = new THREE.Group();
         }
 
         function experimentDataTable(points, xKey, xLabel) {
-          return h('div', { className: 'mt-3 overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': xLabel + ' comparison data' },
+          return h('div', { className: 'mt-3 overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.weathersystems.a11y_comparison_data', '{label} comparison data').replace('{label}', xLabel) },
             h('table', { className: 'w-full text-left text-xs', style: { minWidth: 420 } },
               h('caption', { className: 'pb-2 text-left font-bold' }, metric.label + ' · baseline and one-variable test'),
               h('thead', null, h('tr', { className: 'border-b ' + (dark ? 'border-slate-700' : 'border-slate-200') }, ['' + xLabel, 'Baseline', 'Test', 'Change'].map(function (label) { return h('th', { key: label, scope: 'col', className: 'px-2 py-2' }, label); }))),
@@ -15373,7 +15373,7 @@ var geographyGroup = new THREE.Group();
               update({ simHour: hour, playing: false, timeAdvanced: hour > 0 });
             },
             'aria-label': __alloT('stem.weathersystems.forecast_hour_slider', 'Forecast model hour'),
-            'aria-valuetext': 'T+' + forecastHour + ' h',
+            'aria-valuetext': __alloT('stem.weathersystems.a11y_t_plus_h_vt', 'T+{hour} h').replace('{hour}', forecastHour),
             'data-weather-forecast-hour': forecastHour,
             style: { accentColor: '#67e8f9' },
             className: 'mx-1 h-11 w-28 cursor-pointer sm:w-36'
@@ -15604,7 +15604,7 @@ var geographyGroup = new THREE.Group();
                     )
                   ),
                   h('div', { className: 'mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5' }, stageLegendItems.map(function (item) {
-                    return h('div', { key: item.id, className: 'flex min-w-0 items-center gap-1.5 text-[0.625rem] ' + (item.enabled ? 'text-slate-100' : 'text-slate-500'), 'aria-label': item.label + ': ' + (item.enabled ? 'on' : 'off') + '. ' + item.detail },
+                    return h('div', { key: item.id, className: 'flex min-w-0 items-center gap-1.5 text-[0.625rem] ' + (item.enabled ? 'text-slate-100' : 'text-slate-500'), 'aria-label': __alloT('stem.weathersystems.a11y_item_toggle_aria', '{label}: {state}. {detail}').replace('{label}', function () { return item.label; }).replace('{state}', item.enabled ? __alloT('stem.weathersystems.a11y_item_on', 'on') : __alloT('stem.weathersystems.a11y_item_off', 'off')).replace('{detail}', function () { return item.detail; }) },
                       h('span', { className: 'h-2.5 w-2.5 shrink-0 rounded-full border border-white/70', style: { backgroundColor: item.color, opacity: item.enabled ? 1 : 0.28 }, 'aria-hidden': true }),
                       h('span', { className: 'truncate' }, item.label)
                     );
@@ -15615,7 +15615,7 @@ var geographyGroup = new THREE.Group();
                       var active = immersiveFocus === option.id;
                       return h('button', { key: option.id, type: 'button', onClick: function () { applyImmersiveFocus(option.id); }, 'aria-pressed': active, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-left text-[0.625rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, option.label);
                     })),
-                    !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'stage', className: 'mt-2 flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[0.625rem] font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? 'border-cyan-300/50 bg-cyan-300/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300') }, h('span', null, 'Visual spotlight'), h('span', { 'aria-hidden': true }, immersiveFocusSpotlight ? 'On' : 'Off'))
+                    !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': immersiveFocusSpotlight ? __alloT('stem.weathersystems.a11y_spotlight_off', 'Turn off the visual focus spotlight') : __alloT('stem.weathersystems.a11y_spotlight_on', 'Turn on the visual focus spotlight'), 'data-weather-focus-spotlight-toggle': 'stage', className: 'mt-2 flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[0.625rem] font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? 'border-cyan-300/50 bg-cyan-300/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300') }, h('span', null, 'Visual spotlight'), h('span', { 'aria-hidden': true }, immersiveFocusSpotlight ? 'On' : 'Off'))
                   ),
                   h('p', { className: 'mt-2 border-t border-white/10 pt-2 text-[0.625rem] leading-relaxed text-slate-300' }, geographicMode ? 'These layers are geographic evidence or derived terrain context.' : 'Colored channels explain what the 3D scene is encoding; teaching layers are simplified, not direct measurements.')
                 );
@@ -15673,7 +15673,7 @@ var geographyGroup = new THREE.Group();
                       return h('button', {
                         key: view.id, type: 'button', disabled: !d.geographicMapReady,
                         onClick: function () { setGeographicCameraPreset(view.id); },
-                        'aria-label': view.label + ' camera view',
+                        'aria-label': __alloT('stem.weathersystems.a11y_camera_view', '{label} camera view').replace('{label}', view.label),
                         'aria-pressed': active,
                         className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:opacity-40 ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, h('span', { className: 'text-sm', 'aria-hidden': true }, view.icon), h('span', null, view.label));
@@ -15710,7 +15710,7 @@ var geographyGroup = new THREE.Group();
         var stageLegendPill = immersiveStageMode && d.immersiveStageLegendCollapsed === true && h('button', { type: 'button', onClick: function () { update({ immersiveStageLegendCollapsed: false }); }, 'aria-expanded': false, 'data-weather-stage-legend-toggle': 'expand', className: 'pointer-events-auto min-h-11 rounded-xl border border-cyan-300/30 bg-slate-950/90 px-3 py-2 text-[0.6875rem] font-black text-cyan-100 shadow-2xl backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200' }, 'Scene legend + focus \u25BE');
         if (d.immersiveStageLegendCollapsed === true) stageLegendPanel = false;
         function fullscreenToggleButton() {
-          return h('button', { type: 'button', onClick: toggleImmersiveFullscreen, 'aria-pressed': immersiveFullscreen, 'data-weather-fullscreen-toggle': true, 'aria-label': immersiveFullscreen ? 'Exit the fullscreen 3D view' : 'Open the 3D view fullscreen', className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ' + (immersiveFullscreen ? 'border-amber-300 bg-amber-300 text-amber-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, h('span', { className: 'text-sm', 'aria-hidden': true }, immersiveFullscreen ? '\u2716' : '\u26F6'), h('span', null, immersiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
+          return h('button', { type: 'button', onClick: toggleImmersiveFullscreen, 'aria-pressed': immersiveFullscreen, 'data-weather-fullscreen-toggle': true, 'aria-label': immersiveFullscreen ? __alloT('stem.weathersystems.a11y_exit_fs_3d', 'Exit the fullscreen 3D view') : __alloT('stem.weathersystems.a11y_open_fs_3d', 'Open the 3D view fullscreen'), className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ' + (immersiveFullscreen ? 'border-amber-300 bg-amber-300 text-amber-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, h('span', { className: 'text-sm', 'aria-hidden': true }, immersiveFullscreen ? '\u2716' : '\u26F6'), h('span', null, immersiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
         }
         return h('div', { className: 'mx-auto max-w-[1680px] space-y-4 p-3 sm:p-4', 'data-weather-immersive-lab': true, 'data-weather-stage-mode': immersiveStageMode ? 'on' : 'off', 'data-weather-presenter-mode': immersivePresenterMode ? 'on' : 'off', 'data-weather-scene-summary': immersiveSceneSummaryOpen ? 'on' : 'off', 'data-weather-checkpoint-runner': immersiveCheckpointRunnerOpen ? 'on' : 'off', 'data-weather-focus-spotlight': immersiveFocusSpotlight ? 'on' : 'off' },
           h('section', { className: 'overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-950 via-indigo-950/90 to-cyan-950 text-white shadow-2xl' },
@@ -15821,7 +15821,7 @@ var geographyGroup = new THREE.Group();
                         type: 'button',
                         disabled: !engineReady || !!engineError,
                         onClick: function () { setImmersiveCameraPreset(view.id); },
-                        'aria-label': view.label + ' camera view',
+                        'aria-label': __alloT('stem.weathersystems.a11y_camera_view', '{label} camera view').replace('{label}', view.label),
                         'aria-pressed': active,
                         className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:opacity-40 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, h('span', { className: 'text-sm', 'aria-hidden': true }, view.icon), h('span', null, view.label));
@@ -16096,7 +16096,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                             return h('div', { key: metric.label, className: 'rounded-lg border border-white/10 bg-white/5 px-2.5 py-2', 'data-weather-evidence-kind': metric.kind },
                               h('dt', { className: 'flex flex-wrap items-start justify-between gap-1.5 text-[0.5625rem] font-black uppercase tracking-wide text-slate-300' },
                                 h('span', null, metric.label),
-                                h('span', { className: 'rounded-full border px-1.5 py-0.5 text-[0.5rem] font-black uppercase tracking-wide ' + (evidenceKindClasses[metric.kind] || evidenceKindClasses.model), 'aria-label': (evidenceKindLabels[metric.kind] || 'Model') + ' value' }, evidenceKindLabels[metric.kind] || 'Model')
+                                h('span', { className: 'rounded-full border px-1.5 py-0.5 text-[0.5rem] font-black uppercase tracking-wide ' + (evidenceKindClasses[metric.kind] || evidenceKindClasses.model), 'aria-label': __alloT('stem.weathersystems.a11y_metric_val_aria', '{label} value').replace('{label}', function () { return evidenceKindLabels[metric.kind] || 'Model'; }) }, evidenceKindLabels[metric.kind] || 'Model')
                               ),
                               h('dd', { className: 'mt-1 text-[0.6875rem] font-black text-white' }, metric.value)
                             );
@@ -16362,7 +16362,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                     )
                   ),
                   !geographicMode && h('p', { className: 'mt-1 text-[0.6875rem] leading-relaxed text-slate-300', role: 'status', 'aria-live': 'polite', 'data-weather-focus-status': true }, focusDetail.detail),
-                  !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'controls', className: 'mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? focusSpotlightTheme.state : 'border-white/10 bg-white/5 text-slate-300') },
+                  !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': immersiveFocusSpotlight ? __alloT('stem.weathersystems.a11y_spotlight_off', 'Turn off the visual focus spotlight') : __alloT('stem.weathersystems.a11y_spotlight_on', 'Turn on the visual focus spotlight'), 'data-weather-focus-spotlight-toggle': 'controls', className: 'mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? focusSpotlightTheme.state : 'border-white/10 bg-white/5 text-slate-300') },
                     h('span', { className: 'flex min-w-0 items-center gap-2' },
                       h('span', { className: 'h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_12px_currentColor]', style: { backgroundColor: focusSpotlightTheme.color }, 'aria-hidden': true }),
                       h('span', { className: 'min-w-0' }, h('span', { className: 'block text-[0.6875rem] font-black' }, 'Visual spotlight'), h('span', { className: 'block truncate text-[0.5625rem] font-medium opacity-80' }, 'Ground halo follows analysis focus'))
@@ -16477,7 +16477,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                       h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-wide text-emerald-300' }, 'Guided field investigation'),
                       h('h4', { id: 'weather-geographic-investigation-title', className: 'mt-1 text-sm font-black' }, geographicInvestigationPaused ? 'Custom exploration' : geographicFieldStep.label)
                     ),
-                    h('span', { className: 'rounded-full px-2 py-1 text-[0.6875rem] font-black ' + (geographicInvestigationPaused ? 'bg-amber-300 text-amber-950' : 'bg-emerald-300 text-emerald-950'), 'aria-label': geographicInvestigationPaused ? 'Guided investigation paused' : 'Step ' + (geographicFieldStep.index + 1) + ' of ' + geographicFieldStep.total }, geographicInvestigationPaused ? 'Paused' : (geographicFieldStep.index + 1) + '/' + geographicFieldStep.total)
+                    h('span', { className: 'rounded-full px-2 py-1 text-[0.6875rem] font-black ' + (geographicInvestigationPaused ? 'bg-amber-300 text-amber-950' : 'bg-emerald-300 text-emerald-950'), 'aria-label': geographicInvestigationPaused ? __alloT('stem.weathersystems.a11y_investigation_paused', 'Guided investigation paused') : __alloT('stem.weathersystems.a11y_investigation_step_aria', 'Step {step} of {total}').replace('{step}', geographicFieldStep.index + 1).replace('{total}', geographicFieldStep.total) }, geographicInvestigationPaused ? 'Paused' : (geographicFieldStep.index + 1) + '/' + geographicFieldStep.total)
                   ),
                   h('p', { id: 'weather-geographic-investigation-prompt', className: 'mt-3 text-xs font-bold leading-relaxed text-white', 'data-weather-geographic-investigation-prompt': true }, geographicInvestigationPaused ? 'Camera or evidence layers were adjusted manually.' : geographicFieldStep.prompt),
                   h('p', { className: 'mt-1 text-[0.6875rem] leading-relaxed ' + (geographicInvestigationPaused ? 'text-amber-100' : 'text-emerald-100'), 'data-weather-geographic-investigation-status': geographicInvestigationPaused ? 'paused' : 'active' }, geographicInvestigationPaused ? 'Choose a numbered step or resume the previous step to restore its coordinated camera and layers.' : geographicFieldStep.evidence),
@@ -16905,7 +16905,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
               }, '\uD83D\uDCCB Copy mission brief')
             ),
             h('div', { className: 'p-4' },
-              h('div', { className: 'grid gap-2 sm:grid-cols-2', role: 'list', 'aria-label': band + ' classroom mission choices' }, missions.map(function (item) {
+              h('div', { className: 'grid gap-2 sm:grid-cols-2', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_band_mission_choices', '{band} classroom mission choices').replace('{band}', band) }, missions.map(function (item) {
                 var selected = item.id === mission.id;
                 return h('div', { key: item.id, role: 'listitem' }, h('button', {
                   type: 'button',
@@ -16963,7 +16963,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                   h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-emerald-950 text-emerald-300' : 'bg-emerald-100 text-emerald-900') }, band + ' pathway')
                 ),
                 h('p', { className: 'mt-2 text-sm leading-relaxed ' + mutedClass }, support.description),
-                h('ul', { className: 'mt-3 grid gap-2 md:grid-cols-3', 'aria-label': support.label + ' mission supports' }, support.supports.map(function (item) {
+                h('ul', { className: 'mt-3 grid gap-2 md:grid-cols-3', 'aria-label': __alloT('stem.weathersystems.a11y_mission_supports', '{label} mission supports').replace('{label}', support.label) }, support.supports.map(function (item) {
                   return h('li', { key: item, className: 'rounded-lg border p-3 text-xs font-bold leading-relaxed ' + (dark ? 'border-emerald-900 bg-slate-950/60' : 'border-emerald-100 bg-white') }, '\u2713 ' + item);
                 }))
               ),
@@ -17302,7 +17302,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
               )
             ),
             h('div', { className: 'p-4' },
-              h('div', { className: 'grid gap-3 md:grid-cols-2', role: 'list', 'aria-label': band + ' teacher conference look-fors' }, criteria.map(function (criterion, index) {
+              h('div', { className: 'grid gap-3 md:grid-cols-2', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_band_conference_lookfors', '{band} teacher conference look-fors').replace('{band}', band) }, criteria.map(function (criterion, index) {
                 var selected = ratings[criterion.id] || '';
                 return h('div', { key: criterion.id, role: 'listitem', className: 'rounded-xl border p-4 ' + (dark ? 'border-slate-700 bg-slate-950/60' : 'border-slate-200 bg-white') },
                   h('div', { className: 'flex items-start justify-between gap-3' },

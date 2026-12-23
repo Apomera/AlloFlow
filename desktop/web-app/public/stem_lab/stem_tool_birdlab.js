@@ -25521,11 +25521,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { background: 'linear-gradient(110deg, #ecfdf5 0%, #d1fae5 50%, #fef3c7 100%)' }
             },
               h('div', { className: 'p-4 flex items-center gap-4 flex-wrap' },
-                h('div', { className: 'flex-shrink-0 text-center', style: { minWidth: 86 } },
+                h('div', { className: 'min-w-0 max-w-full text-center break-words', style: { minWidth: 86 } },
                   h('div', { className: 'text-3xl font-black text-emerald-800 leading-none tracking-tight' }, spottedCount + ' / ' + allKeys.length),
-                  h('div', { className: 'text-[0.625rem] uppercase tracking-widest text-slate-700 font-bold mt-1' }, __alloT('stem.birdlab.life_list', 'Life List'))
+                  h('div', { className: 'text-[0.625rem] uppercase tracking-widest text-slate-700 font-bold mt-1 whitespace-normal break-words' }, __alloT('stem.birdlab.life_list', 'Life List'))
                 ),
-                h('div', { className: 'flex-1 min-w-0' },
+                h('div', { className: 'min-w-0', style: { flex: '1 1 160px' } },
                   h('div', { className: 'flex items-center gap-2 mb-1' },
                     h('span', { 'aria-hidden': true, className: 'text-xl' }, '📔'),
                     h('h3', { className: 'text-base font-black text-slate-800' }, __alloT('stem.birdlab.your_personal_birder_log', 'Your personal birder log'))

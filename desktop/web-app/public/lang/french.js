@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Règle de l'entraide entre pairs : si une personne dans une scène n'est pas en sécurité (on lui fait du mal, elle se fait du mal ou elle est menacée), chaque parcours doit mener à en parler à un adulte de confiance, et aucune fin ne peut garder cela secret. L'application ne peut pas le vérifier à votre place : veuillez donc le vérifier vous-même avant d'enregistrer.",
         "check_adult": "Si une personne dans cette scène n'est pas en sécurité, chaque parcours mène à en parler à un adulte de confiance."
-      }
+      },
+      "a11y_offline_oars_coach": "Coach pair OARS hors ligne",
+      "a11y_placeholder_oars_draft": "Exemple : « On dirait que cette semaine a été très lourde. Qu'est-ce qui a été le plus difficile pour toi ? »",
+      "a11y_rapport_bench": "Banc d'essai : écoute OARS et dynamique relationnelle",
+      "a11y_choose_rapport_scenario": "Choisir un scénario relationnel",
+      "a11y_forecast_rapport": "Anticiper quelle réponse crée le meilleur lien",
+      "a11y_warmth_pacing_level": "Chaleur d'écoute et niveau de rythme",
+      "a11y_handoff_bench": "Banc décisionnel : secret inoffensif ou relais vers un adulte de confiance",
+      "a11y_choose_boundary_scenario": "Choisir un scénario de limites",
+      "a11y_chat_response": "Votre réponse avec les compétences OARS",
+      "a11y_placeholder_chat_oars": "Que diriez-vous ? Utilisez vos compétences OARS...",
+      "a11y_voice_input": "Saisie vocale",
+      "a11y_send_oars_response": "Envoyer la réponse OARS",
+      "aria_forecast_boundary": "Anticiper la décision sur les limites",
+      "aria_warm_bridge_step": "Niveau d'étape du relais chaleureux",
+      "aria_choose_response": "Choisissez votre réponse",
+      "aria_response_choice": "Réponse {letter} : {text}",
+      "aria_exercise_progress": "Exercice {n} sur {total}. {score} sur {attempts} corrects.",
+      "aria_choose_open_question": "Choisir la question ouverte",
+      "aria_choose_reflection": "Choisir la reformulation",
+      "aria_oars_feedback": "Retour sur la conversation OARS"
     },
     "teacherScenes": {
       "station_hint": "Pour donner aux élèves vos propres scènes qui fonctionnent sans IA, lancez une station SEL qui inclut cet outil, puis ouvrez-la ici.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Si tu es en crise en ce moment :",
         "crisis_body": "Appelle ou envoie un SMS au {call} (24/7). Envoie par SMS {text}. Parle à un adulte de confiance.",
         "created": "Créé le {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Lire à voix haute et copier le résumé du soutien"
     },
     "hub": {
       "framework": {
@@ -36846,7 +36867,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Explorer",
+      "operation": "Opération",
+      "difficulty": "Difficulté",
+      "volume": "Volume",
+      "surface_area": "Aire de surface",
+      "enter_volume": "Saisir le volume...",
+      "back_to_tools": "Retour aux outils",
+      "exit_fullscreen": "Quitter le plein écran (Échap)",
+      "fullscreen": "Plein écran",
+      "study_reset": "Réinitialiser la vue",
+      "study_retry": "Réessayer la 3D",
+      "study_keys": "Glissez ou utilisez les touches fléchées pour faire pivoter. Plus et moins pour zoomer. Début réinitialise la vue.",
+      "study_3d": "Vue 3D",
+      "study_controls": "Commandes de vue",
+      "study_left": "Tourner à gauche",
+      "study_right": "Tourner à droite",
+      "study_up": "Incliner vers le haut",
+      "study_down": "Incliner vers le bas",
+      "study_minus": "Zoom arrière",
+      "study_plus": "Zoom avant",
+      "study_loading": "Chargement de la 3D…",
+      "study_legend": "Légende du modèle",
+      "study_front": "Face",
+      "study_front_aria": "Angle avant",
+      "study_top": "Haut",
+      "study_top_aria": "Angle supérieur"
     },
     "fluency": {
       "mixed_blocks_note": "Remarque : les blocs de fluence ne font pas partie du document généré. Lancez-les depuis le mode Sondes de fluence du panneau Maths.",
@@ -36891,7 +36938,6 @@
       "rocks_minerals": "Roches et minéraux",
       "interactive_rock_cycle_mineral_properties": "Cycle des roches interactif, propriétés minérales et géologie",
       "water_cycle": "Cycle de l'eau",
-      "rock_cycle": "Cycle des roches",
       "decomposer": "Décomposeur",
       "break_materials_into_elements": "Décompose les matériaux en éléments",
       "human_anatomy": "Anatomie humaine",

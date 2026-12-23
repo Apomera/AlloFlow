@@ -151,6 +151,7 @@
     color: 'teal',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _wtT = (ctx && ctx.theme) || {};
       var _wtHC = !!_wtT.isContrast, _wtL = !_wtHC && !_wtT.isDark;
@@ -267,7 +268,7 @@
         ];
         return h('div', { className: 'no-print', style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           h('div', {
-            role: 'tablist', 'aria-label': 'Window of Tolerance sections',
+            role: 'tablist', 'aria-label': __alloT('sel.windowoftolerance.a11y_window_of_tolerance_sections', "Window of Tolerance sections"),
             style: { display: 'flex', gap: 6, flexWrap: 'wrap' }
           },
             tabs.map(function(t) {
@@ -341,7 +342,7 @@
             label
           );
         }
-        return h('section', { className: 'no-print', 'aria-label': 'Window of Tolerance workspace summary',
+        return h('section', { className: 'no-print', 'aria-label': __alloT('sel.windowoftolerance.a11y_window_of_tolerance_workspace_summary', "Window of Tolerance workspace summary"),
           style: { padding: 14, borderRadius: 12, background: _wtHC ? '#000000' : (_wtL ? '#f8fafc' : 'linear-gradient(135deg, rgba(20,184,166,0.16) 0%, rgba(15,23,42,0.62) 70%)'), border: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.34)'), marginBottom: 14 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 } },
             h('div', { style: { flex: 1, minWidth: 220 } },
@@ -395,7 +396,7 @@
               h('h3', { style: { margin: '0 0 8px', color: _wtFg('#99f6e4'), fontSize: 18 } }, 'Your Window is empty'),
               h('p', { style: { margin: '0 0 14px', color: _wtFg('#cbd5e1'), fontSize: 13.5, lineHeight: 1.65 } },
                 'The Window of Tolerance is your body and brain\'s "regulated" zone. Above it: too activated (heart racing, snappy, overwhelmed). Below it: too shut down (foggy, numb, going through motions). Your personal signs of each zone are uniquely yours. Build the map.'),
-              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Start building my Window',
+              h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_start_building_my_window', "Start building my Window"),
                 style: { padding: '10px 22px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _wtHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _wtHC ? '#000000' : 'linear-gradient(135deg, #115e59 0%, #0f766e 100%)', color: _wtFg('#fff'), fontWeight: 800, fontSize: 14 } },
                 '+ Start building my Window')
             ),
@@ -437,12 +438,12 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': 'Edit my Window',
+            h('button', { type: 'button', onClick: function() { goto('edit'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_edit_my_window', "Edit my Window"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _wtHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _wtHC ? '#000000' : 'linear-gradient(135deg, #115e59 0%, #0f766e 100%)', color: _wtFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✏️ Edit'),
-            h('button', { type: 'button', onClick: function() { goto('checkin'); }, 'aria-label': 'Check in on my zone right now',
+            h('button', { type: 'button', onClick: function() { goto('checkin'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_check_in_on_my_zone_right_now', "Check in on my zone right now"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _wtBd('#475569'), background: _wtBg('#1e293b'), color: _wtFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '📍 Check in'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_print', "Print"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _wtBd('#475569'), background: _wtBg('#1e293b'), color: _wtFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -506,7 +507,7 @@
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add to ' + title),
               h('input', { id: inputId, type: 'text',
-                placeholder: 'Type and press Enter, or pick a starter below...',
+                placeholder: __alloT('sel.windowoftolerance.a11y_type_and_press_enter_or_pick_a_starter_below', "Type and press Enter, or pick a starter below..."),
                 onBlur: function(e) { scanWotText(e.target.value); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -596,8 +597,8 @@
               ),
               h('div', { style: { padding: '6px 9px', borderRadius: 999, background: _wtBg('#0f172a'), border: '1px solid #334155', color: _wtFg('#94a3b8'), fontSize: 10.5, fontWeight: 850, letterSpacing: 0.35 } }, '↑ MORE ACTIVATION')
             ),
-            h('div', { role: 'group', 'aria-label': 'Nervous system activation continuum', style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-              h('button', { type: 'button', onClick: function() { setZone('hyper'); }, 'aria-label': 'I am hyperaroused right now', 'aria-pressed': cur === 'hyper',
+            h('div', { role: 'group', 'aria-label': __alloT('sel.windowoftolerance.a11y_nervous_system_activation_continuum', "Nervous system activation continuum"), style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+              h('button', { type: 'button', onClick: function() { setZone('hyper'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_i_am_hyperaroused_right_now', "I am hyperaroused right now"), 'aria-pressed': cur === 'hyper',
                 'data-wot-zone': 'hyper',
                 style: { width: '100%', padding: 12, minHeight: 44, borderRadius: 12, border: '2px solid ' + (cur === 'hyper' ? _wtFg('#ef4444') : '#334155'), background: cur === 'hyper' ? 'rgba(239,68,68,0.22)' : _wtBg('#1e293b'), color: _wtFg('#fecaca'), cursor: 'pointer', textAlign: 'left', display: 'grid', gridTemplateColumns: '42px minmax(0, 1fr) auto', alignItems: 'center', gap: 11, boxShadow: cur === 'hyper' && !_wtHC ? '0 10px 28px rgba(239,68,68,0.16)' : 'none' } },
                 h('span', { 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(239,68,68,0.16)', border: '1px solid rgba(239,68,68,0.45)', fontSize: 20 } }, '⚡'),
@@ -607,7 +608,7 @@
                 ),
                 cur === 'hyper' ? h('span', { style: { padding: '5px 8px', borderRadius: 999, background: _wtHC ? '#000000' : 'rgba(239,68,68,0.2)', border: '1px solid ' + _wtInk(_wtFg('#ef4444')), color: _wtInk(_wtFg('#ef4444')), fontSize: 10.5, fontWeight: 900, whiteSpace: 'nowrap' } }, '● HERE') : h('span', { 'aria-hidden': 'true', style: { width: 8, height: 8, borderRadius: '50%', background: 'rgba(239,68,68,0.45)' } })
               ),
-              h('button', { type: 'button', onClick: function() { setZone('window'); }, 'aria-label': 'I am in the window right now', 'aria-pressed': cur === 'window',
+              h('button', { type: 'button', onClick: function() { setZone('window'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_i_am_in_the_window_right_now', "I am in the window right now"), 'aria-pressed': cur === 'window',
                 'data-wot-zone': 'window',
                 style: { width: '100%', padding: 12, minHeight: 44, borderRadius: 12, border: '2px solid ' + (cur === 'window' ? _wtFg('#14b8a6') : '#334155'), background: cur === 'window' ? 'rgba(20,184,166,0.22)' : _wtBg('#1e293b'), color: _wtFg('#99f6e4'), cursor: 'pointer', textAlign: 'left', display: 'grid', gridTemplateColumns: '42px minmax(0, 1fr) auto', alignItems: 'center', gap: 11, boxShadow: cur === 'window' && !_wtHC ? '0 10px 28px rgba(20,184,166,0.18)' : 'none' } },
                 h('span', { 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(20,184,166,0.16)', border: '1px solid rgba(20,184,166,0.45)', fontSize: 20 } }, '🪟'),
@@ -617,7 +618,7 @@
                 ),
                 cur === 'window' ? h('span', { style: { padding: '5px 8px', borderRadius: 999, background: _wtHC ? '#000000' : 'rgba(20,184,166,0.2)', border: '1px solid ' + _wtFg('#14b8a6'), color: _wtFg('#14b8a6'), fontSize: 10.5, fontWeight: 900, whiteSpace: 'nowrap' } }, '● HERE') : h('span', { 'aria-hidden': 'true', style: { width: 8, height: 8, borderRadius: '50%', background: 'rgba(20,184,166,0.45)' } })
               ),
-              h('button', { type: 'button', onClick: function() { setZone('hypo'); }, 'aria-label': 'I am hypoaroused right now', 'aria-pressed': cur === 'hypo',
+              h('button', { type: 'button', onClick: function() { setZone('hypo'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_i_am_hypoaroused_right_now', "I am hypoaroused right now"), 'aria-pressed': cur === 'hypo',
                 'data-wot-zone': 'hypo',
                 style: { width: '100%', padding: 12, minHeight: 44, borderRadius: 12, border: '2px solid ' + (cur === 'hypo' ? _wtFg('#0ea5e9') : '#334155'), background: cur === 'hypo' ? 'rgba(14,165,233,0.22)' : _wtBg('#1e293b'), color: _wtFg('#bae6fd'), cursor: 'pointer', textAlign: 'left', display: 'grid', gridTemplateColumns: '42px minmax(0, 1fr) auto', alignItems: 'center', gap: 11, boxShadow: cur === 'hypo' && !_wtHC ? '0 10px 28px rgba(14,165,233,0.16)' : 'none' } },
                 h('span', { 'aria-hidden': 'true', style: { width: 40, height: 40, borderRadius: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(14,165,233,0.16)', border: '1px solid rgba(14,165,233,0.45)', fontSize: 20 } }, '🌙'),
@@ -632,7 +633,7 @@
           ),
 
           // Show triggers + practices if outside the window
-          activeInfo && cur !== 'window' ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Return to the window guidance' },
+          activeInfo && cur !== 'window' ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.windowoftolerance.a11y_return_to_the_window_guidance', "Return to the window guidance") },
             h('div', { style: { padding: 15, borderRadius: 12, background: _wtBg('#0f172a'), borderTop: '1px solid ' + _wtBd('#1e293b'), borderRight: '1px solid ' + _wtBd('#1e293b'), borderBottom: '1px solid ' + _wtBd('#1e293b'), borderLeft: '4px solid #a78bfa', marginBottom: 10 } },
               h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
                 h('div', null,
@@ -642,7 +643,7 @@
                 h('span', { style: { padding: '5px 8px', borderRadius: 999, background: _wtHC ? '#000000' : activeInfo.color + '18', border: '1px solid ' + activeInfo.color, color: activeInfo.color, fontSize: 10.5, fontWeight: 900 } }, activeInfo.direction)
               ),
               practices.length > 0
-                ? h('div', { role: 'group', 'aria-label': 'Choose regulation practice', style: { display: 'flex', flexWrap: 'wrap', gap: 7 } },
+                ? h('div', { role: 'group', 'aria-label': __alloT('sel.windowoftolerance.a11y_choose_regulation_practice', "Choose regulation practice"), style: { display: 'flex', flexWrap: 'wrap', gap: 7 } },
                     practices.map(function(s, i) {
                       var selected = chosenPractice === s;
                       return h('button', { key: i, type: 'button', onClick: function() { choosePractice(s); }, 'aria-pressed': chosenPractice === s,
@@ -654,7 +655,7 @@
                     activeInfo.fallback + ' ',
                     h('button', { type: 'button', onClick: function() { goto('edit'); }, style: { minHeight: 44, padding: '8px 10px', display: 'inline-flex', alignItems: 'center', background: 'transparent', border: 'none', color: _wtFg('#a78bfa'), cursor: 'pointer', textDecoration: 'underline', fontSize: 12 } }, 'Add some.'))
             ),
-            h('section', { 'aria-label': 'Notice choose recheck regulation path', style: { padding: 15, borderRadius: 12, background: _wtHC ? '#000000' : (_wtL ? '#f8fafc' : 'linear-gradient(135deg, rgba(167,139,250,0.13), rgba(15,23,42,0.58))'), border: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(167,139,250,0.34)') } },
+            h('section', { 'aria-label': __alloT('sel.windowoftolerance.a11y_notice_choose_recheck_regulation_path', "Notice choose recheck regulation path"), style: { padding: 15, borderRadius: 12, background: _wtHC ? '#000000' : (_wtL ? '#f8fafc' : 'linear-gradient(135deg, rgba(167,139,250,0.13), rgba(15,23,42,0.58))'), border: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(167,139,250,0.34)') } },
               h('div', { style: { fontSize: 12, color: _wtFg('#e9d5ff'), fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 9 } }, 'Notice → Choose → Recheck'),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8 } },
                 pathStep(1, 'Notice', activeInfo.title + ': ' + activeInfo.signal, activeInfo.color),
@@ -665,7 +666,7 @@
             )
           ) : null,
 
-          cur === 'window' ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'In-window check-in result', style: { padding: 15, borderRadius: 12, background: _wtHC ? '#000000' : (_wtL ? '#f8fafc' : 'linear-gradient(135deg, rgba(20,184,166,0.16), rgba(15,23,42,0.52))'), borderTop: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.38)'), borderRight: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.38)'), borderBottom: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.38)'), borderLeft: '4px solid ' + (_wtHC ? '#ffff00' : '#14b8a6'), color: _wtFg('#99f6e4'), lineHeight: 1.65 } },
+          cur === 'window' ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.windowoftolerance.a11y_in_window_check_in_result', "In-window check-in result"), style: { padding: 15, borderRadius: 12, background: _wtHC ? '#000000' : (_wtL ? '#f8fafc' : 'linear-gradient(135deg, rgba(20,184,166,0.16), rgba(15,23,42,0.52))'), borderTop: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.38)'), borderRight: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.38)'), borderBottom: '1px solid ' + (_wtHC ? '#ffff00' : 'rgba(20,184,166,0.38)'), borderLeft: '4px solid ' + (_wtHC ? '#ffff00' : '#14b8a6'), color: _wtFg('#99f6e4'), lineHeight: 1.65 } },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 9, marginBottom: 10 } },
               h('span', { 'aria-hidden': 'true', style: { width: 38, height: 38, borderRadius: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(20,184,166,0.18)', border: '1px solid rgba(20,184,166,0.48)', fontSize: 19 } }, '🪟'),
               h('div', null,
@@ -707,7 +708,7 @@
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _wtHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _wtHC ? '#000000' : 'linear-gradient(135deg, #115e59 0%, #0f766e 100%)', color: _wtFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('window'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('window'); }, 'aria-label': __alloT('sel.windowoftolerance.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _wtBd('#475569'), background: _wtBg('#1e293b'), color: _wtFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -818,7 +819,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderWindow();
 
-      return h('div', { className: 'selh-wot', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Window of Tolerance' },
+      return h('div', { className: 'selh-wot', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.windowoftolerance.a11y_window_of_tolerance', "Window of Tolerance") },
         header(),
         navTabs(),
         d._crisisTier >= 3

@@ -1804,7 +1804,7 @@
       if (typeof rawKey !== 'string' || !rawKey.trim()) return null;
       if (rawKey.trim().charAt(0) === '{') {
         try {
-          var parsed = JSON.parse(rawKey);
+          var parsed = JSON.parse(rawKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, kind)) return parsed[kind];
         } catch (_) {}
       }
@@ -2627,7 +2627,7 @@
     var keyMap = null;
     if (typeof answer === 'string' && answer.trim().charAt(0) === '{') {
       try {
-        keyMap = JSON.parse(answer);
+        keyMap = JSON.parse(answer, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (_) {
         keyMap = null;
       }
@@ -2680,7 +2680,7 @@
         } else {
           var given = null;
           try {
-            given = JSON.parse(payload);
+            given = JSON.parse(payload, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           } catch (_) {
             given = null;
           }

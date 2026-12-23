@@ -241,7 +241,27 @@
       "teacher": {
         "safety_note": "Regla de Apoyo entre iguales: si alguien en una escena no está a salvo (le están haciendo daño, se está haciendo daño o lo están amenazando), todos los caminos deben llevar a contárselo a una persona adulta de confianza, y ningún final puede mantenerlo en secreto. La aplicación no puede comprobarlo por ti, así que, por favor, compruébalo tú antes de guardar.",
         "check_adult": "Si alguien en esta escena no está a salvo, todos los caminos llevan a contárselo a una persona adulta de confianza."
-      }
+      },
+      "a11y_offline_oars_coach": "Entrenador entre iguales OARS sin conexión",
+      "a11y_placeholder_oars_draft": "Ejemplo: \"Parece que esta semana se ha hecho muy pesada. ¿Qué ha sido lo más difícil para ti?\"",
+      "a11y_rapport_bench": "Banco de dinámicas de sintonía y respuestas de escucha OARS",
+      "a11y_choose_rapport_scenario": "Elige un escenario de sintonía",
+      "a11y_forecast_rapport": "Predice qué respuesta genera mayor sintonía",
+      "a11y_warmth_pacing_level": "Nivel de ritmo y calidez de la escucha",
+      "a11y_handoff_bench": "Banco de decisiones: secreto seguro frente a derivación a un adulto de confianza",
+      "a11y_choose_boundary_scenario": "Elige un escenario de límites",
+      "a11y_chat_response": "Tu respuesta con habilidades OARS",
+      "a11y_placeholder_chat_oars": "¿Qué dirías? Usa tus habilidades OARS...",
+      "a11y_voice_input": "Entrada de voz",
+      "a11y_send_oars_response": "Enviar respuesta OARS",
+      "aria_forecast_boundary": "Predecir la decisión sobre límites",
+      "aria_warm_bridge_step": "Nivel del paso de derivación cálida",
+      "aria_choose_response": "Elige tu respuesta",
+      "aria_response_choice": "Respuesta {letter}: {text}",
+      "aria_exercise_progress": "Ejercicio {n} de {total}. {score} de {attempts} correctos.",
+      "aria_choose_open_question": "Elige la pregunta abierta",
+      "aria_choose_reflection": "Elige el reflejo",
+      "aria_oars_feedback": "Comentarios sobre la conversación OARS"
     },
     "teacherScenes": {
       "station_hint": "Para dar a los alumnos tus propias escenas que funcionen sin IA, inicia una Estación SEL que incluya esta herramienta y ábrela aquí.",
@@ -1715,7 +1735,8 @@
         "crisis_head": "Si estás en crisis ahora mismo:",
         "crisis_body": "Llama o envía un mensaje al {call} (24/7). Envía {text}. Cuéntaselo a una persona adulta de confianza.",
         "created": "Creado el {date}"
-      }
+      },
+      "a11y_read_aloud_copy_summary": "Leer en voz alta y copiar el resumen de apoyo"
     },
     "hub": {
       "framework": {
@@ -37406,7 +37427,33 @@
   },
   "stem": {
     "common": {
-      "u2b50": "⭐ +"
+      "u2b50": "⭐ +",
+      "explore": "Explorar",
+      "operation": "Operación",
+      "difficulty": "Dificultad",
+      "volume": "Volumen",
+      "surface_area": "Área de superficie",
+      "enter_volume": "Ingresar volumen...",
+      "back_to_tools": "Volver a las herramientas",
+      "exit_fullscreen": "Salir de pantalla completa (Esc)",
+      "fullscreen": "Pantalla completa",
+      "study_reset": "Restablecer vista",
+      "study_retry": "Reintentar 3D",
+      "study_keys": "Arrastra o usa las flechas para rotar. Más y menos para el zoom. Inicio restablece la vista.",
+      "study_3d": "Vista 3D",
+      "study_controls": "Controles de vista",
+      "study_left": "Girar a la izquierda",
+      "study_right": "Girar a la derecha",
+      "study_up": "Inclinar hacia arriba",
+      "study_down": "Inclinar hacia abajo",
+      "study_minus": "Alejar",
+      "study_plus": "Acercar",
+      "study_loading": "Cargando 3D…",
+      "study_legend": "Leyenda del modelo",
+      "study_front": "Frontal",
+      "study_front_aria": "Ángulo frontal",
+      "study_top": "Superior",
+      "study_top_aria": "Ángulo superior"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -37451,7 +37498,6 @@
       "rocks_minerals": "Rocas y minerales",
       "interactive_rock_cycle_mineral_properties": "Ciclo de las rocas interactivo, propiedades minerales y geología",
       "water_cycle": "Ciclo del agua",
-      "rock_cycle": "Ciclo de las rocas",
       "decomposer": "Descomponedor",
       "break_materials_into_elements": "Descompone materiales en elementos",
       "human_anatomy": "Anatomía humana",
@@ -37711,7 +37757,18 @@
       "birdlab_life_list": "BirdLab: lista de vida",
       "petslab_decoder": "PetsLab: descifrador",
       "coral_reef_survey_lab": "Laboratorio de estudio de arrecifes de coral",
-      "coral_reef_survey_lab_desc": "Estudia un arrecife a lo largo de una cinta de 20 m con los métodos de intersección de puntos y de transecto en banda que usan quienes hacen el seguimiento de los arrecifes, y luego modela cómo lo cambian las olas de calor, los peces herbívoros y la escorrentía en 30 años. Inmersión 3D opcional."
+      "coral_reef_survey_lab_desc": "Estudia un arrecife a lo largo de una cinta de 20 m con los métodos de intersección de puntos y de transecto en banda que usan quienes hacen el seguimiento de los arrecifes, y luego modela cómo lo cambian las olas de calor, los peces herbívoros y la escorrentía en 30 años. Inmersión 3D opcional.",
+      "perception_lab": "Laboratorio de percepción",
+      "perception_lab_description": "Investiga las ilusiones ópticas con seis experimentos ajustables. Predice, compara, descubre mediciones y explica cómo el contexto altera lo que ves.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " error de carga",
+      "plugin_retry_loading_prefix": "Reintentar carga de ",
+      "plugin_back_to_all_tools": "Volver a todas las herramientas de STEAM Lab"
     },
     "layers_slider": "Capas",
     "surface_area": "Área de superficie",
@@ -37809,7 +37866,15 @@
       "mixed_recovery": "Recuperación mixta",
       "some_wins_some_gaps_real_watershed_wor": "Algunos logros, algunas carencias. El trabajo real de cuenca rara vez es uniforme; algunas partes mejoraron mientras otras se estancaron.",
       "slipping_watershed": "Cuenca en declive",
-      "average_quality_is_low_and_few_compone": "La calidad promedio es baja y pocos componentes alcanzaron los umbrales de recuperación. Así es como las cuencas se degradan silenciosamente cuando la gestión no puede seguir el ritmo de las presiones."
+      "average_quality_is_low_and_few_compone": "La calidad promedio es baja y pocos componentes alcanzaron los umbrales de recuperación. Así es como las cuencas se degradan silenciosamente cuando la gestión no puede seguir el ritmo de las presiones.",
+      "steward_decision_begin_year": "Inicia un año de campaña para utilizar esta acción.",
+      "steward_decision_insufficient": "No quedan suficientes horas de gestión ambiental.",
+      "steward_decision_choose_component": "Elige un componente de la cuenca que sea apto.",
+      "steward_decision_after_actions": "Tras tus acciones",
+      "steward_decision_routine": "Cambio anual rutinario",
+      "steward_decision_event": "Evento anual",
+      "steward_decision_difficulty": "Ajuste de dificultad",
+      "steward_decision_connected": "Efectos conectados en la cuenca"
     },
     "optics": {
       "optics_lab": "Laboratorio de Óptica"
@@ -37942,6 +38007,15 @@
       "finish": "¡Entendido!",
       "replay": "Consejos",
       "replay_aria": "Mostrar tutorial"
+    },
+    "narration": {
+      "tool_voice_title": "Esta herramienta lee en voz alta de forma predeterminada; haz clic para desactivar la narración"
+    },
+    "listen": {
+      "button": "Escuchar",
+      "hint": "Escuchar: haz clic o pulsa en el texto de una herramienta para oírlo. Alt+R lee la selección o el elemento enfocado. Pulsa Alt+R de nuevo o Esc para detenerlo.",
+      "no_voice": "No hay ninguna voz disponible para este idioma en este dispositivo",
+      "sr_note": "¿Usas lector de pantalla? Mantén la función Escuchar desactivada."
     }
   },
   "_version": "2026-05-25T0001",

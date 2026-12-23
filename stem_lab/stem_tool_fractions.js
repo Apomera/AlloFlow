@@ -5381,7 +5381,7 @@ window.StemLab = window.StemLab || {
             fractionView(h('div', {
               className: 'fraction-lab-model-stage',
               role: 'img',
-              'aria-label': 'Visual model showing ' + pn + ' of ' + pd + ' equal parts selected'
+              'aria-label': __alloT('stem.fractions.a11y_visual_model_aria', 'Visual model showing {num} of {den} equal parts selected').replace('{num}', pn).replace('{den}', pd)
             },
               mode === 'pie'
                 ? drawPie(pn, pd, 260, null, idOpen ? { unlabeled: true } : undefined)
@@ -5398,7 +5398,7 @@ window.StemLab = window.StemLab || {
                   key: i,
                   type: 'button',
                   'aria-pressed': i < pn,
-                  'aria-label': 'Set numerator to ' + nextValue + ' out of ' + pd,
+                  'aria-label': __alloT('stem.fractions.a11y_set_num_aria', 'Set numerator to {val} out of {den}').replace('{val}', nextValue).replace('{den}', pd),
                   title: 'Set to ' + nextValue + '/' + pd,
                   onClick: function() { sfxClick(); upd({ pieces: { denominator: pd, numerator: nextValue } }); },
                   className: 'fraction-lab-strip-segment ' + (i < pn ? 'is-filled' : 'is-empty')
@@ -5436,7 +5436,7 @@ window.StemLab = window.StemLab || {
                   id: numId,
                   type: 'range', min: '0', max: String(Math.max(pd, pn)), value: pn,
                   'aria-describedby': numId + '-hint',
-                  'aria-valuetext': pn + ' of ' + pd + ' parts filled',
+                  'aria-valuetext': __alloT('stem.fractions.a11y_parts_filled_vt', '{num} of {den} parts filled').replace('{num}', pn).replace('{den}', pd),
                   onChange: function(e) { sfxClick(); upd({ pieces: { denominator: pd, numerator: parseInt(e.target.value, 10) } }); }
                 }),
                 h('output', { htmlFor: numId, className: 'fraction-lab-value-chip' }, idHide(pn))
@@ -5905,7 +5905,7 @@ window.StemLab = window.StemLab || {
             h('div', null, h('p', { className: 'text-lg font-black text-emerald-300' }, signBestStreak), h('p', { className: 'text-[0.625rem] text-slate-300' }, 'Best'))
           ),
           h('div', { className: 'mt-2 flex items-center gap-2' },
-            h('progress', { max: 100, value: signAccuracy, 'aria-label': 'Sign Detective accuracy: ' + signAccuracy + ' percent', className: 'w-full h-2 accent-cyan-400' }),
+            h('progress', { max: 100, value: signAccuracy, 'aria-label': __alloT('stem.fractions.a11y_sign_accuracy_aria', 'Sign Detective accuracy: {pct} percent').replace('{pct}', signAccuracy), className: 'w-full h-2 accent-cyan-400' }),
             h('span', { className: 'text-[0.625rem] font-bold text-slate-300 w-9 text-right' }, signAccuracy + '%')
           )
         ),
@@ -5919,14 +5919,14 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'flex items-center justify-center gap-1 mt-1' },
                 h('input', {
                   type: 'number', min: signedFractions ? -20 : 0, max: 20, step:1, value: Object.prototype.hasOwnProperty.call(activeDrafts,frac.nk)?activeDrafts[frac.nk]:frac.n, 'aria-invalid':!operandReady(frac.nk,frac.n)||undefined, 'aria-describedby':!operationReady?'fraction-operation-input-help':undefined,
-                  'aria-label': 'Fraction ' + frac.label + ' numerator' + (signedFractions ? ', signed values allowed' : ''),
+                  'aria-label': (signedFractions ? __alloT('stem.fractions.a11y_frac_num_signed_aria', 'Fraction {label} numerator, signed values allowed') : __alloT('stem.fractions.a11y_frac_num_aria', 'Fraction {label} numerator')).replace('{label}', function () { return frac.label; }),
                   onChange: function(e) { editOperand(frac.nk,e.target.value); },
                   className: 'w-12 text-center text-lg font-bold border-b-2 outline-none focus:ring-2 focus:ring-blue-400', style: { borderColor: frac.color,background:opSurface,color:opInk,minHeight:44,width:64 }
                 }),
                 h('span', { className: 'text-xl font-bold text-slate-600 mx-1' }, '/'),
                 h('input', {
                   type: 'number', min: 1, max: 20, step:1, value: Object.prototype.hasOwnProperty.call(activeDrafts,frac.dk)?activeDrafts[frac.dk]:frac.d, 'aria-invalid':!operandReady(frac.dk,frac.d)||undefined, 'aria-describedby':!operationReady?'fraction-operation-input-help':undefined,
-                  'aria-label': 'Fraction ' + frac.label + ' denominator',
+                  'aria-label': __alloT('stem.fractions.a11y_frac_den_aria', 'Fraction {label} denominator').replace('{label}', function () { return frac.label; }),
                   onChange: function(e) { editOperand(frac.dk,e.target.value); },
                   className: 'w-12 text-center text-lg font-bold outline-none focus:ring-2 focus:ring-blue-400',style:{background:opSurface,color:opInk,minHeight:44,width:64}
                 })
@@ -6367,7 +6367,7 @@ window.StemLab = window.StemLab || {
                   type: 'button',
                   onClick: (function(n, d) { return function() { handleWallClick(n, d); }; })(num, den),
                   disabled: !!wallCompareB,
-                  'aria-label': 'Select ' + num + '/' + den + '; endpoint after ' + num + ' of ' + den + ' equal parts',
+                  'aria-label': __alloT('stem.fractions.a11y_select_endpoint_aria', 'Select {num}/{den}; endpoint after {num} of {den} equal parts').replace('{num}', num).replace('{num}', num).replace('{den}', den).replace('{den}', den),
                   'aria-pressed': endpointHighlighted ? 'true' : 'false',
                   title: 'Select ' + num + '/' + den,
                   'data-fraction-wall-segment': 'true',
@@ -7804,7 +7804,7 @@ window.StemLab = window.StemLab || {
                   upd({ psGame: _safeMerge(ps, { totalSlices: Math.max(2, ps.totalSlices - 1), slices: 0 }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '−'),
                 h('span', { className: 'flex-1 text-center text-lg font-bold' }, ps.totalSlices),
-                h('button', { type: 'button', 'aria-label': 'Increase total slices', onClick: function() {
+                h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.a11y_increase_total_slices', 'Increase total slices'), onClick: function() {
                   upd({ psGame: _safeMerge(ps, { totalSlices: Math.min(20, ps.totalSlices + 1) }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '+')
               )
@@ -7812,11 +7812,11 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'bg-red-50 rounded-lg p-2 border border-red-200' },
               h('p', { className: 'text-[0.6875rem] font-bold text-red-700' }, __alloT('stem.fractions.slices_to_serve', 'Slices to serve:')),
               h('div', { className: 'flex items-center gap-2 mt-1' },
-                h('button', { type: 'button', 'aria-label': 'Decrease slices to serve', onClick: function() {
+                h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.a11y_decrease_slices_to_serve', 'Decrease slices to serve'), onClick: function() {
                   upd({ psGame: _safeMerge(ps, { slices: Math.max(0, ps.slices - 1) }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '−'),
                 h('span', { className: 'flex-1 text-center text-lg font-bold' }, ps.slices),
-                h('button', { type: 'button', 'aria-label': 'Increase slices to serve', onClick: function() {
+                h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.a11y_increase_slices_to_serve', 'Increase slices to serve'), onClick: function() {
                   upd({ psGame: _safeMerge(ps, { slices: Math.min(ps.totalSlices, ps.slices + 1) }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '+')
               )
@@ -8085,7 +8085,7 @@ window.StemLab = window.StemLab || {
               key: 'card-' + i,
               onClick: function() { flipCard(i); sfxClick(); },
               disabled: isMatched || (em.flipped.length >= 2 && !isFlipped),
-              'aria-label': show ? card.n + ' over ' + card.d : 'Hidden card',
+              'aria-label': show ? __alloT('stem.fractions.a11y_fraction_over', '{n} over {d}').replace('{n}', card.n).replace('{d}', card.d) : __alloT('stem.fractions.a11y_hidden_card', 'Hidden card'),
               className: 'aspect-square rounded-xl text-lg font-bold transition-all motion-reduce:transition-none flex items-center justify-center ' +
                 (isMatched ? 'bg-green-100 text-green-800 border-2 border-green-300' :
                  show ? 'bg-purple-100 text-purple-800 border-2 border-purple-400' :
@@ -8498,7 +8498,7 @@ window.StemLab = window.StemLab || {
               if (cell.free) {
                 return h('button', { type: 'button',
                   key: 'bc-' + i,
-                  'aria-label': 'Free space',
+                  'aria-label': __alloT('stem.fractions.a11y_free_space', 'Free space'),
                   className: 'aspect-square rounded text-lg font-bold bg-yellow-700 text-white border-2 border-yellow-800'
                 }, '★');
               }
@@ -8887,7 +8887,7 @@ window.StemLab = window.StemLab || {
       };
       var tempoSlider = h('label', { className: 'flex items-center gap-2 text-[0.6875rem] font-bold text-slate-600' },
         __alloT('stem.fractions.belt_speed', 'Belt speed'),
-        h('input', { type: 'range', min: 0.25, max: 2, step: 0.25, value: g.tempo, 'aria-label': __alloT('stem.fractions.belt_speed_2', 'Belt speed'), 'aria-valuetext': g.tempo + 'x speed',
+        h('input', { type: 'range', min: 0.25, max: 2, step: 0.25, value: g.tempo, 'aria-label': __alloT('stem.fractions.belt_speed_2', 'Belt speed'), 'aria-valuetext': __alloT('stem.fractions.a11y_tempo_speed_vt', '{tempo}x speed').replace('{tempo}', g.tempo),
           onChange: function(e) { setTempo(e.target.value); }, className: 'w-28' }),
         h('span', { className: 'font-mono' }, g.tempo + 'x'));
 
@@ -9182,7 +9182,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex items-center justify-center gap-2 flex-wrap bg-amber-50 rounded-lg p-1.5 border border-amber-200' },
             h('span', { className: 'text-lg' }, '🎫'),
             h('span', { className: 'font-bold text-amber-800 text-sm' }, __alloT('stem.fractions.split_equally_for_this_table', 'Split equally for this table:')),
-            h('span', { className: 'text-xl leading-tight', 'aria-label': a.table + ' guests at the table' }, Array.apply(null, { length: a.table }).map(function(_, i) { return PR_FACES[i % PR_FACES.length]; }).join(''))
+            h('span', { className: 'text-xl leading-tight', 'aria-label': __alloT('stem.fractions.a11y_guests_at_table', '{n} guests at the table').replace('{n}', a.table) }, Array.apply(null, { length: a.table }).map(function(_, i) { return PR_FACES[i % PR_FACES.length]; }).join(''))
           ),
           h('div', { className: 'flex justify-center' }, dishVisual),
           // cuts stepper
@@ -10115,7 +10115,7 @@ window.StemLab = window.StemLab || {
         h('div', { className: 'bg-white rounded-xl border-2 border-cyan-200 p-3' },
           h('div', { className: 'grid gap-1', style: { gridTemplateColumns: 'repeat(7, 1fr)' } },
             Array.from({ length: COLS }, function(_, c) {
-              return h('button', { type: 'button', key: 'cf-col-' + c, 'aria-label': 'Drop disc in column ' + (c + 1), onClick: function() { placeDisc(c); },
+              return h('button', { type: 'button', key: 'cf-col-' + c, 'aria-label': __alloT('stem.fractions.a11y_drop_disc_column', 'Drop disc in column {col}').replace('{col}', c + 1), onClick: function() { placeDisc(c); },
                 className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-cyan-700 text-white text-xs font-bold rounded hover:bg-cyan-800' }, '↓');
             })
           ),
@@ -14939,7 +14939,7 @@ window.StemLab = window.StemLab || {
       h('header', { className: 'frac-hero-deck' },
         h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
           h('div', { className: 'flex items-start gap-3 min-w-0 flex-1' },
-            h('button', { type: 'button', onClick: function() { if (window._fracKbHandler) { window.removeEventListener('keydown', window._fracKbHandler); window._fracKbHandler = null; } setStemLabTool(null); }, className: 'frac-hero-back', 'aria-label': __alloT('stem.fractions.back', 'Back') }, h(ArrowLeft, { size: 18 })),
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() { if (window._fracKbHandler) { window.removeEventListener('keydown', window._fracKbHandler); window._fracKbHandler = null; } setStemLabTool(null); }, className: 'frac-hero-back', 'aria-label': __alloT('stem.fractions.back', 'Back') }, h(ArrowLeft, { size: 18 }))) : null),
             fracEmblemSvg,
             h('div', { className: 'min-w-0' },
               h('h2', { className: 'text-xl font-black tracking-tight mt-0.5' }, __alloT('stem.fractions.fraction_lab', '\uD83C\uDF55 Fraction Lab'))

@@ -27065,7 +27065,7 @@ if (typeof window !== 'undefined') {
       return h('section', { 'data-sp-fallback-player': 'true', 'aria-label': story.title, style: { padding: 16, borderRadius: 12, border: '1px solid ' + c.line, background: c.card } },
         h('h4', { style: { margin: '0 0 8px', fontSize: 15, fontWeight: 800, color: c.fg } }, cur.ending ? 'The end' : 'Step ' + path.length),
         h('div', { style: { whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6, color: c.fg } }, cur.text),
-        !cur.ending && h('div', { role: 'group', 'aria-label': 'Choices', style: { display: 'grid', gap: 8, marginTop: 12 } },
+        !cur.ending && h('div', { role: 'group', 'aria-label': __alloT('sel.coping.a11y_choices', "Choices"), style: { display: 'grid', gap: 8, marginTop: 12 } },
           cur.choices.map(function(ch, i) {
             return h('button', { key: i, type: 'button', 'data-sp-choice': ch.to, onClick: function() { go(ch.to); }, style: Object.assign({}, btn, { textAlign: 'left', fontWeight: 600 }) }, ch.label);
           })
@@ -27109,7 +27109,7 @@ if (typeof window !== 'undefined') {
       h('p', { style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: c.muted } }, 'Choose what you would do. Each choice shows what happens next. There is more than one ending; play again to find the others.'),
       o.introEl || null,
       (d.spCrisis && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function') ? window.SelHub.renderCrisisResources(h, o.band) : null,
-      h('section', { 'data-sp-player': id, 'aria-label': 'Scripted practice player', onClick: onPlayerClick }, player),
+      h('section', { 'data-sp-player': id, 'aria-label': __alloT('sel.coping.a11y_scripted_practice_player', "Scripted practice player"), onClick: onPlayerClick }, player),
       h('p', { style: { margin: 0, fontSize: 12, textAlign: 'center', color: c.muted } }, 'Endings found: ' + found + ' of ' + endCount),
       d.spEnding ? h('div', { 'data-sp-reflect': id, style: { padding: 14, borderRadius: 12, border: '1px solid ' + c.line, background: c.card } },
         h('label', { htmlFor: fieldId, style: { display: 'block', fontSize: 13, fontWeight: 800, color: c.fg, marginBottom: 4 } }, 'Reflect'),
@@ -27571,7 +27571,7 @@ if (typeof window !== 'undefined') {
       var tabBar = h('div', {
         style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch', alignItems: 'center' }
       },
-        h('div', { role: 'tablist', 'aria-label': 'Coping Skills tabs', style: { display: 'flex', gap: 4 } },
+        h('div', { role: 'tablist', 'aria-label': __alloT('sel.coping.a11y_coping_skills_tabs', "Coping Skills tabs"), style: { display: 'flex', gap: 4 } },
           tabs.map(function(tab, tabIdx) {
           var isActive = activeTab === tab.id;
           function selectCopTab(nextId) {
@@ -27595,7 +27595,7 @@ if (typeof window !== 'undefined') {
           }, tab.label);
           })
         ),
-        h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
+        h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_sound_effects', "Sound effects"), 'aria-pressed': !!soundEnabled,
           onClick: function() { upd('soundEnabled', !soundEnabled); },
           title: soundEnabled ? 'Mute sounds' : 'Enable sounds',
           style: { marginLeft: 'auto', padding: '8px 10px', minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'transparent', color: _copFg('#94a3b8'), fontSize: 14, flexShrink: 0 }
@@ -27694,7 +27694,7 @@ if (typeof window !== 'undefined') {
         var best = getMostEffective(practiceLog);
         return h('section', {
           role: 'region',
-          'aria-label': 'Coping Toolkit quick start dashboard',
+          'aria-label': __alloT('sel.coping.a11y_coping_toolkit_quick_start_dashboard', "Coping Toolkit quick start dashboard"),
           style: {
             margin: '0 12px 14px',
             padding: 14,
@@ -27711,7 +27711,7 @@ if (typeof window !== 'undefined') {
             ),
             favCount ? h('button', { type: 'button',
               onClick: function() { upd({ activeTab: 'library', selectedType: '_fav' }); if (soundEnabled) sfxClick(); },
-              'aria-label': 'Show favorite coping strategies',
+              'aria-label': __alloT('sel.coping.a11y_show_favorite_coping_strategies', "Show favorite coping strategies"),
               style: { padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _copBd('#334155'), background: _copBg('#1e293b'), color: _copFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 800 }
             }, 'Favorites') : null
           ),
@@ -27810,7 +27810,7 @@ if (typeof window !== 'undefined') {
                 );
               })
             ),
-            h('button', { type: 'button', 'aria-label': 'Close',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_close', "Close"),
               onClick: function() { upd('showBadgesPanel', false); },
               style: { display: 'block', margin: '16px auto 0', padding: '8px 20px', borderRadius: 8, border: 'none', background: _copBg('#334155'), color: _copFg('#f1f5f9'), fontWeight: 600, cursor: 'pointer' }
             }, 'Close')
@@ -27837,7 +27837,7 @@ if (typeof window !== 'undefined') {
 
           // Type filter chips
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 20 } },
-            h('button', { type: 'button', 'aria-label': 'All',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_all', "All"),
               onClick: function() { upd('selectedType', null); if (soundEnabled) sfxClick(); },
               style: {
                 padding: '6px 14px', borderRadius: 20, border: selectedType === null ? '2px solid #14b8a6' : '1px solid #334155',
@@ -27942,12 +27942,12 @@ if (typeof window !== 'undefined') {
                     )
                   ),
                   // Read aloud (elementary)
-                  band === 'elementary' && callTTS && h('button', { type: 'button', 'aria-label': 'Read Aloud',
+                  band === 'elementary' && callTTS && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_read_aloud', "Read Aloud"),
                     onClick: function() { readAloud(strat.name.elementary + '. ' + steps.join('. ')); },
                     style: { marginBottom: 10, padding: '6px 14px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), cursor: 'pointer', fontSize: 12 }
                   }, '\uD83D\uDD0A Read Aloud'),
                   // Practice button (if practiceable)
-                  strat.practiceable && h('button', { type: 'button', 'aria-label': 'Practice This Strategy',
+                  strat.practiceable && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_practice_this_strategy', "Practice This Strategy"),
                     onClick: function() {
                       var modeMap = {
                         'thought_flip': 'thought_flip', 'positive_self_talk': 'self_talk', 'calm_counting': 'calm_counting', 'i_statement': 'i_statement',
@@ -27965,7 +27965,7 @@ if (typeof window !== 'undefined') {
                   }, '\uD83C\uDFAF Practice This Strategy'),
                   // Log it + Favorite
                   h('div', { style: { display: 'flex', gap: 6, marginTop: 6 } },
-                    h('button', { type: 'button', 'aria-label': 'Log it',
+                    h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_log_it', "Log it"),
                       onClick: function() {
                         logPractice(strat.id, strat.type);
                         addToast('Logged to your practice history!', 'success');
@@ -28079,14 +28079,14 @@ if (typeof window !== 'undefined') {
               ),
               // Controls
               h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-                pmrPhase === 'tense' && h('button', { type: 'button', 'aria-label': 'Release',
+                pmrPhase === 'tense' && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_release', "Release"),
                   onClick: function() {
                     upd('pmrPhase', 'release');
                     if (soundEnabled) sfxRelease();
                   },
                   style: { padding: '12px 32px', borderRadius: 10, border: 'none', background: _copBg('#15803d'), color: _copFg('#fff'), fontWeight: 700, fontSize: 14, cursor: 'pointer' }
                 }, '\uD83C\uDF3F Release'),
-                pmrPhase === 'release' && h('button', { type: 'button', 'aria-label': 'Back',
+                pmrPhase === 'release' && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back', "Back"),
                   onClick: function() {
                     if (isLastGroup) {
                       upd({ pmrStep: PMR_GROUPS.length, pmrPhase: 'tense', pmrComplete: pmrComplete + 1 });
@@ -28101,7 +28101,7 @@ if (typeof window !== 'undefined') {
                   },
                   style: { padding: '12px 32px', borderRadius: 10, border: 'none', background: _copBg(_copSolid('#14b8a6')), color: _copFg('#fff'), fontWeight: 700, fontSize: 14, cursor: 'pointer' }
                 }, isLastGroup ? '\u2705 Finish' : 'Next Muscle Group \u2192'),
-                h('button', { type: 'button', 'aria-label': 'Back',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back', "Back"),
                   onClick: function() { upd({ practiceMode: null, pmrStep: 0, pmrPhase: 'tense' }); },
                   style: { padding: '12px 20px', borderRadius: 10, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
                 }, '\u2190 Back')
@@ -28128,7 +28128,7 @@ if (typeof window !== 'undefined') {
                   h('li', null, 'Talk to a school counselor, therapist, or doctor \u2014 these tools support care, not replace it')
                 )
               ),
-              h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
                 onClick: function() { upd({ practiceMode: null, pmrStep: 0, pmrPhase: 'tense' }); },
                 style: { marginTop: 16, padding: '10px 24px', borderRadius: 8, border: 'none', background: _copBg(_copSolid('#14b8a6')), color: _copFg('#fff'), fontWeight: 700, cursor: 'pointer' }
               }, '\u2190 Back to Practice Menu')
@@ -28236,7 +28236,7 @@ if (typeof window !== 'undefined') {
                   )
                 )
               ),
-              h('button', { type: 'button', 'aria-label': 'Stop',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_stop', "Stop"),
                 onClick: function() { stopBreathTimer(); upd({ breathActive: false, breathPhase: null }); },
                 style: { padding: '10px 24px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
               }, 'Stop')
@@ -28253,14 +28253,14 @@ if (typeof window !== 'undefined') {
                 'Notice how your body feels. Your heart rate has slowed and your nervous system is calmer.'
               ),
               h('p', { style: { color: _copFg('#94a3b8'), fontSize: 12 } }, 'Total sessions: ' + breathSessions),
-              h('button', { type: 'button', 'aria-label': 'Try Another Pattern',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_try_another_pattern', "Try Another Pattern"),
                 onClick: function() { upd({ breathPhase: null }); },
                 style: { marginTop: 12, padding: '10px 24px', borderRadius: 8, border: 'none', background: _copBg(_copSolid('#14b8a6')), color: _copFg('#fff'), fontWeight: 700, cursor: 'pointer' }
               }, 'Try Another Pattern')
             ),
 
             h('div', { style: { marginTop: 20 } },
-              h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
                 onClick: function() { stopBreathTimer(); upd({ practiceMode: null, breathActive: false, breathPhase: null }); },
                 style: { padding: '8px 20px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
               }, '\u2190 Back to Practice Menu')
@@ -28304,7 +28304,7 @@ if (typeof window !== 'undefined') {
                   );
                 })
               ),
-              h('button', { type: 'button', 'aria-label': 'Start Exercise',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_start_exercise', "Start Exercise"),
                 onClick: function() { upd({ moveActive: true, moveStep: 0, moveTimeLeft: null }); if (soundEnabled) sfxClick(); },
                 style: { padding: '14px 40px', borderRadius: 12, border: 'none', background: _copSolid(exercise.color), color: _copFg('#fff'), fontWeight: 700, fontSize: 16, cursor: 'pointer' }
               }, 'Start Exercise')
@@ -28335,7 +28335,7 @@ if (typeof window !== 'undefined') {
               ),
 
               h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-                curStep.timed && moveTimeLeft === null && h('button', { type: 'button', 'aria-label': 'Start Timer',
+                curStep.timed && moveTimeLeft === null && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_start_timer', "Start Timer"),
                   onClick: function() {
                     upd('moveTimeLeft', curStep.seconds);
                     if (soundEnabled) sfxTense();
@@ -28366,7 +28366,7 @@ if (typeof window !== 'undefined') {
                   },
                   style: { padding: '12px 32px', borderRadius: 10, border: _copHC ? '1px solid #ffff00' : 'none', background: isLastMoveStep ? _copBg('#15803d') : _copBg('#14b8a6'), color: _copFg('#fff'), fontWeight: 700, fontSize: 14, cursor: 'pointer' }
                 }, isLastMoveStep ? '\u2705 Finish!' : 'Next Step \u2192'),
-                h('button', { type: 'button', 'aria-label': 'Back',
+                h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back', "Back"),
                   onClick: function() { stopMoveTimer(); upd({ moveActive: false, moveStep: 0, moveTimeLeft: null }); },
                   style: { padding: '12px 20px', borderRadius: 10, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
                 }, '\u2190 Back')
@@ -28384,14 +28384,14 @@ if (typeof window !== 'undefined') {
                 'Your body has released physical tension. Notice the shift in your energy and focus.'
               ),
               h('p', { style: { color: _copFg('#94a3b8'), fontSize: 12 } }, 'Sessions completed: ' + moveSessions),
-              h('button', { type: 'button', 'aria-label': 'Try Another Exercise',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_try_another_exercise', "Try Another Exercise"),
                 onClick: function() { upd({ moveStep: 0, moveActive: false, moveTimeLeft: null }); },
                 style: { marginTop: 12, padding: '10px 24px', borderRadius: 8, border: 'none', background: _copBg(_copSolid('#14b8a6')), color: _copFg('#fff'), fontWeight: 700, cursor: 'pointer' }
               }, 'Try Another Exercise')
             ),
 
             h('div', { style: { marginTop: 20 } },
-              h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
                 onClick: function() { stopMoveTimer(); upd({ practiceMode: null, moveActive: false, moveStep: 0, moveTimeLeft: null }); },
                 style: { padding: '8px 20px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
               }, '\u2190 Back to Practice Menu')
@@ -28429,7 +28429,7 @@ if (typeof window !== 'undefined') {
 
             // Flip button or revealed flip
             !tfRevealed
-              ? h('button', { type: 'button', 'aria-label': 'Flip This Thought!',
+              ? h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_flip_this_thought', "Flip This Thought!"),
                   onClick: function() {
                     upd('tfRevealed', true);
                     if (soundEnabled) sfxCorrect();
@@ -28447,7 +28447,7 @@ if (typeof window !== 'undefined') {
                 ),
 
             // Next button
-            tfRevealed && h('button', { type: 'button', 'aria-label': 'Next Thought',
+            tfRevealed && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_next_thought', "Next Thought"),
               onClick: function() {
                 upd({ tfIdx: tfIdx + 1, tfRevealed: false });
                 logPractice('thought_flip', 'cognitive');
@@ -28462,7 +28462,7 @@ if (typeof window !== 'undefined') {
               ),
               h('input', {
                 type: 'text', value: tfCustomThought,
-                'aria-label': 'Enter a negative thought to reframe',
+                'aria-label': __alloT('sel.coping.a11y_enter_a_negative_thought_to_reframe', "Enter a negative thought to reframe"),
                 onChange: function(e) { upd('tfCustomThought', e.target.value); },
                 placeholder: band === 'elementary' ? 'Type a mean thought here... Don\'t share personal info (like your full name).' : 'Enter a negative thought... Don\'t share personal info (names, school, etc.).',
                 style: { width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 13, boxSizing: 'border-box', marginBottom: 8 }
@@ -28515,7 +28515,7 @@ if (typeof window !== 'undefined') {
               // Surface 988 / Crisis Text Line block when last thought was tier-3.
               (d._lastTier >= 3 && window.SelHub && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band)
             ),
-            h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
               onClick: function() { upd('practiceMode', null); },
               style: { display: 'block', width: '100%', padding: '8px 0', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
             }, '\u2190 Back to Practice Menu')
@@ -28557,8 +28557,8 @@ if (typeof window !== 'undefined') {
                 })
               ),
               h('input', {
-                type: 'text', value: iFeeling, 'aria-label': 'I feel...', onChange: function(e) { upd('iFeeling', e.target.value); },
-                placeholder: 'Or type your own feeling...',
+                type: 'text', value: iFeeling, 'aria-label': __alloT('sel.coping.a11y_i_feel', "I feel..."), onChange: function(e) { upd('iFeeling', e.target.value); },
+                placeholder: __alloT('sel.coping.a11y_or_type_your_own_feeling', "Or type your own feeling..."),
                 style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               })
             ),
@@ -28568,7 +28568,7 @@ if (typeof window !== 'undefined') {
               h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, color: _copFg('#cbd5e1'), marginBottom: 8 } }, '2. When...'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 6 } },
                 situations.map(function(s) {
-                  return h('button', { type: 'button', 'aria-label': 'Select situation',
+                  return h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_select_situation', "Select situation"),
                     key: s,
                     onClick: function() { upd('iSituation', s); if (soundEnabled) sfxClick(); },
                     style: {
@@ -28580,8 +28580,8 @@ if (typeof window !== 'undefined') {
                 })
               ),
               h('input', {
-                type: 'text', value: iSituation, 'aria-label': 'When...', onChange: function(e) { upd('iSituation', e.target.value); },
-                placeholder: 'Or type your own situation...',
+                type: 'text', value: iSituation, 'aria-label': __alloT('sel.coping.a11y_when', "When..."), onChange: function(e) { upd('iSituation', e.target.value); },
+                placeholder: __alloT('sel.coping.a11y_or_type_your_own_situation', "Or type your own situation..."),
                 style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               })
             ),
@@ -28590,7 +28590,7 @@ if (typeof window !== 'undefined') {
             h('div', { style: { marginBottom: 16 } },
               h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, color: _copFg('#cbd5e1'), marginBottom: 8 } }, '3. Because... (optional)'),
               h('input', {
-                type: 'text', value: iReason, 'aria-label': 'Because...', onChange: function(e) { upd('iReason', e.target.value); },
+                type: 'text', value: iReason, 'aria-label': __alloT('sel.coping.a11y_because', "Because..."), onChange: function(e) { upd('iReason', e.target.value); },
                 placeholder: band === 'elementary' ? 'Why does it make you feel that way?' : 'The impact or reason...',
                 style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               })
@@ -28600,14 +28600,14 @@ if (typeof window !== 'undefined') {
             h('div', { style: { marginBottom: 20 } },
               h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, color: _copFg('#cbd5e1'), marginBottom: 8 } }, '4. I would like... (optional)'),
               h('input', {
-                type: 'text', value: iNeed, 'aria-label': 'I need...', onChange: function(e) { upd('iNeed', e.target.value); },
+                type: 'text', value: iNeed, 'aria-label': __alloT('sel.coping.a11y_i_need', "I need..."), onChange: function(e) { upd('iNeed', e.target.value); },
                 placeholder: band === 'elementary' ? 'What do you need?' : 'Your specific request...',
                 style: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               })
             ),
 
             // Save button
-            iFeeling && iSituation && h('button', { type: 'button', 'aria-label': 'Save This I-Statement',
+            iFeeling && iSituation && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_save_this_i_statement', "Save This I-Statement"),
               onClick: function() {
                 var iSafety = (window.SelHub && window.SelHub.safeRehearseCheck)
                   ? window.SelHub.safeRehearseCheck(preview, { toolId: 'coping_istatement', onSafetyFlag: onSafetyFlag })
@@ -28638,7 +28638,7 @@ if (typeof window !== 'undefined') {
               })
             ),
 
-            h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
               onClick: function() { upd('practiceMode', null); },
               style: { display: 'block', width: '100%', padding: '8px 0', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
             }, '\u2190 Back to Practice Menu')
@@ -28673,7 +28673,7 @@ if (typeof window !== 'undefined') {
                     })
                   ),
                   band === 'high' && h('p', { style: { fontSize: 11, color: _copFg('#94a3b8'), marginBottom: 16 } }, 'Challenge: count by 3s (50, 47, 44...)'),
-                  h('button', { type: 'button', 'aria-label': 'Start',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_start', "Start"),
                     onClick: function() {
                       upd({ countCurrent: countFrom, countActive: true });
                       if (soundEnabled) sfxClick();
@@ -28698,7 +28698,7 @@ if (typeof window !== 'undefined') {
                   countCurrent > 0 && h('p', { style: { color: _copFg('#94a3b8'), fontSize: 13, marginBottom: 20 } },
                     band === 'elementary' ? 'Take a breath... then tap the number.' : 'Breathe slowly... tap to count down.'
                   ),
-                  countCurrent > 0 && h('button', { type: 'button', 'aria-label': 'Count down',
+                  countCurrent > 0 && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_count_down', "Count down"),
                     onClick: function() {
                       var next = band === 'high' && countFrom === 50 ? countCurrent - 3 : countCurrent - 1;
                       if (next <= 0) next = 0;
@@ -28735,14 +28735,14 @@ if (typeof window !== 'undefined') {
                       )
                     )
                   ),
-                  h('button', { type: 'button', 'aria-label': 'Reset',
+                  h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_reset', "Reset"),
                     onClick: function() { upd({ countCurrent: null, countActive: false }); },
                     style: { padding: '8px 20px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer', marginTop: 8 }
                   }, '\u2190 Reset')
                 ),
 
             h('div', { style: { marginTop: 20 } },
-              h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
                 onClick: function() { upd({ practiceMode: null, countCurrent: null, countActive: false }); },
                 style: { padding: '8px 20px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
               }, '\u2190 Back to Practice Menu')
@@ -28765,7 +28765,7 @@ if (typeof window !== 'undefined') {
               ),
               h('textarea', {
                 value: stInput,
-                'aria-label': 'Self-talk reframe response',
+                'aria-label': __alloT('sel.coping.a11y_self_talk_reframe_response', "Self-talk reframe response"),
                 onChange: function(e) { upd('stInput', e.target.value); },
                 placeholder: band === 'elementary' ? 'Example: I\'m so stupid... Don\'t share personal info (like your full name).' : 'Example: I always mess everything up... Don\'t share personal info (names, school, etc.).',
                 rows: 3,
@@ -28819,7 +28819,7 @@ if (typeof window !== 'undefined') {
             stGenerated && h('div', { style: { padding: 16, borderRadius: 14, background: '#ec489918', border: '1px solid #ec489944', marginBottom: 16 } },
               h('p', { style: { fontSize: 11, color: _copFg('#ec4899'), fontWeight: 700, marginBottom: 8 } }, 'Your Inner Coach Says:'),
               h('p', { style: { fontSize: 13, color: _copFg('#f1f5f9'), lineHeight: 1.7, whiteSpace: 'pre-line' } }, stGenerated),
-              h('button', { type: 'button', 'aria-label': 'Save This',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_save_this', "Save This"),
                 onClick: function() {
                   var newSaved = stSaved.concat([{ critic: stInput, coach: stGenerated, timestamp: Date.now() }]);
                   upd({ stSaved: newSaved, stInput: '', stGenerated: null });
@@ -28840,7 +28840,7 @@ if (typeof window !== 'undefined') {
               })
             ),
 
-            h('button', { type: 'button', 'aria-label': 'Back to Practice Menu',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_back_to_practice_menu', "Back to Practice Menu"),
               onClick: function() { upd('practiceMode', null); },
               style: { display: 'block', width: '100%', padding: '8px 0', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: _copFg('#94a3b8'), fontWeight: 600, cursor: 'pointer' }
             }, '\u2190 Back to Practice Menu')
@@ -29147,7 +29147,7 @@ if (typeof window !== 'undefined') {
             ),
             _copAiOn && cpRpStarting && h('p', { 'aria-live': 'polite', style: { textAlign: 'center', marginTop: 14, fontSize: 12, color: _copFg('#fdba74'), fontStyle: 'italic' } }, 'Setting the scene…'),
             // With AI on, the same triggers are also offered as scripted scenes (no AI).
-            _copAiOn && h('div', { 'data-sp-offer': 'true', role: 'group', 'aria-label': 'Scripted versions (no AI)', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 } },
+            _copAiOn && h('div', { 'data-sp-offer': 'true', role: 'group', 'aria-label': __alloT('sel.coping.a11y_scripted_versions_no_ai', "Scripted versions (no AI)"), style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 } },
               h('span', { style: { fontSize: 12, color: _copFg('#94a3b8') } }, 'Prefer no AI? Scripted versions:'),
               TRIG_ORDER.map(function(tid) {
                 return h('button', { key: tid, type: 'button', 'data-sp-start': tid, 'aria-label': 'Play scripted version: ' + CP_SCRIPTS[tid].title, title: CP_SCRIPTS[tid].title,
@@ -29204,9 +29204,9 @@ if (typeof window !== 'undefined') {
             !cpRpEnded && h('div', { style: { marginTop: 10 } },
               h('textarea', {
                 id: 'cp-rp-input', value: cpRpInput,
-                'aria-label': 'Your coping role-play response',
+                'aria-label': __alloT('sel.coping.a11y_your_coping_role_play_response', "Your coping role-play response"),
                 onChange: function(e) { upd('cpRpInput', e.target.value); },
-                placeholder: 'What would you actually say / do / notice? You can describe an action ("I take a slow breath"), say something out loud, or both. Don\'t share personal info (names, school, etc.).',
+                placeholder: __alloT('sel.coping.a11y_what_would_you_actually_say_do_notice_you_can_describe_a', "What would you actually say / do / notice? You can describe an action (\"I take a slow breath\"), say something out loud, or both. Don't share personal info (names, school, etc.)."),
                 rows: 2,
                 disabled: cpRpLoading,
                 style: { width: '100%', padding: 10, fontSize: 13, background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(148,163,184,0.4)', borderRadius: 8, color: _copFg('#f1f5f9'), fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box', marginBottom: 8 }
@@ -29517,13 +29517,13 @@ if (typeof window !== 'undefined') {
             }),
             h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
               h('input', {
-                type: 'text', id: 'cp-warning', 'aria-label': 'Warning sign',
+                type: 'text', id: 'cp-warning', 'aria-label': __alloT('sel.coping.a11y_warning_sign', "Warning sign"),
                 onChange: function(e) { copLiveField('cp-warning', e.target.value); },
                 onBlur: function(e) { copLiveField('cp-warning', e.target.value); },
                 placeholder: band === 'elementary' ? 'My fists get tight, my face gets hot...' : 'Add a warning sign...',
                 style: { flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               }),
-              h('button', { type: 'button', 'aria-label': 'Add warning sign',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_add_warning_sign', "Add warning sign"),
                 onClick: function() {
                   var input = document.getElementById('cp-warning');
                   if (input && input.value.trim()) {
@@ -29560,13 +29560,13 @@ if (typeof window !== 'undefined') {
             }),
             h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
               h('input', {
-                type: 'text', id: 'cp-step', 'aria-label': 'Coping step',
+                type: 'text', id: 'cp-step', 'aria-label': __alloT('sel.coping.a11y_coping_step', "Coping step"),
                 onChange: function(e) { copLiveField('cp-step', e.target.value); },
                 onBlur: function(e) { copLiveField('cp-step', e.target.value); },
                 placeholder: band === 'elementary' ? 'Take 5 deep breaths, go to calm corner...' : 'Add a step...',
                 style: { flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               }),
-              h('button', { type: 'button', 'aria-label': 'Add calm step',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_add_calm_step', "Add calm step"),
                 onClick: function() {
                   var input = document.getElementById('cp-step');
                   if (input && input.value.trim()) {
@@ -29622,13 +29622,13 @@ if (typeof window !== 'undefined') {
             }),
             h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
               h('input', {
-                type: 'text', id: 'cp-adult', 'aria-label': 'Trusted adult',
+                type: 'text', id: 'cp-adult', 'aria-label': __alloT('sel.coping.a11y_trusted_adult', "Trusted adult"),
                 onChange: function(e) { copLiveField('cp-adult', e.target.value); },
                 onBlur: function(e) { copLiveField('cp-adult', e.target.value); },
                 placeholder: band === 'elementary' ? 'Mom, Mr. Smith, Counselor Jones...' : 'Name and relationship...',
                 style: { flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 12, boxSizing: 'border-box' }
               }),
-              h('button', { type: 'button', 'aria-label': 'Add trusted adult',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_add_trusted_adult', "Add trusted adult"),
                 onClick: function() {
                   var input = document.getElementById('cp-adult');
                   if (input && input.value.trim()) {
@@ -29657,7 +29657,7 @@ if (typeof window !== 'undefined') {
               'Generate personalized suggestions based on your practice history and preferences.'
             ),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { type: 'button', 'aria-label': 'Suggest warning signs',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_suggest_warning_signs', "Suggest warning signs"),
                 onClick: function() {
                   if (!_copAiOn || !_copAiNow()) { addToast(__alloT('sel.coping.ai_unavailable_suggest', 'AI suggestions are not available right now. You can still add your own.'), 'info'); return; }
                   var planSeq = _copStart('plan');
@@ -29682,7 +29682,7 @@ if (typeof window !== 'undefined') {
                 disabled: planEditing,
                 style: { padding: '8px 16px', borderRadius: 8, border: 'none', background: _copBg('#eab308'), color: _copFg('#0f172a'), fontWeight: 700, cursor: planEditing ? 'wait' : 'pointer', fontSize: 12 }
               }, '\u26A0\uFE0F ' + (planEditing ? 'Generating...' : 'Suggest Warning Signs')),
-              h('button', { type: 'button', 'aria-label': 'Suggest calm-down steps',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_suggest_calm_down_steps', "Suggest calm-down steps"),
                 onClick: function() {
                   if (!_copAiOn || !_copAiNow()) { addToast(__alloT('sel.coping.ai_unavailable_suggest', 'AI suggestions are not available right now. You can still add your own.'), 'info'); return; }
                   var planSeq = _copStart('plan');
@@ -29717,7 +29717,7 @@ if (typeof window !== 'undefined') {
           // ── Print my calm plan (take-home artifact) ──
           h('div', { style: { marginTop: 16, textAlign: 'center' } },
             h('button', { type: 'button',
-              'aria-label': 'Print my calm plan',
+              'aria-label': __alloT('sel.coping.a11y_print_my_calm_plan', "Print my calm plan"),
               onClick: function() {
                 if (!window.SelHub || !window.SelHub.printDoc) return;
                 window.SelHub.printDoc({
@@ -29754,7 +29754,7 @@ if (typeof window !== 'undefined') {
           // Input
           h('textarea', {
             value: matcherFeeling,
-            'aria-label': 'Describe how you are feeling for coping matcher',
+            'aria-label': __alloT('sel.coping.a11y_describe_how_you_are_feeling_for_coping_matcher', "Describe how you are feeling for coping matcher"),
             onChange: function(e) { upd('matcherFeeling', e.target.value); },
             placeholder: band === 'elementary' ? 'I feel really mad because my brother broke my toy... Don\'t share personal info (like full names).' :
                          band === 'middle' ? 'I\'m feeling overwhelmed with homework and social drama... Don\'t share personal info (names, school, etc.).' :
@@ -29763,7 +29763,7 @@ if (typeof window !== 'undefined') {
             style: { width: '100%', padding: 12, borderRadius: 10, border: '1px solid #334155', background: _copBg('#1e293b'), color: _copFg('#f1f5f9'), fontSize: 13, resize: 'vertical', boxSizing: 'border-box', fontFamily: 'inherit', marginBottom: 12 }
           }),
 
-          _copAiOn && matcherFeeling.trim() && h('button', { type: 'button', 'aria-label': 'Match coping strategies',
+          _copAiOn && matcherFeeling.trim() && h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_match_coping_strategies', "Match coping strategies"),
             onClick: function() {
               var mGate = _copPreflight(matcherFeeling, 'coping_matcher');
               if (mGate.crisis) {
@@ -30014,7 +30014,7 @@ if (typeof window !== 'undefined') {
             h('span', { style: { fontSize: 13, fontWeight: 700, color: _copFg('#f1f5f9') } },
               band === 'elementary' ? '\uD83C\uDF24\uFE0F How are you feeling right now?' : '\uD83C\uDF24\uFE0F Quick Check-In'
             ),
-            h('button', { type: 'button', 'aria-label': 'Skip',
+            h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_skip', "Skip"),
               onClick: function() { upd({ dailyMoodDate: todayStr, dailyMood: 'skip' }); },
               style: { background: 'none', border: 'none', color: _copFg('#94a3b8'), cursor: 'pointer', fontSize: 12 }
             }, '\u2715')
@@ -30072,7 +30072,7 @@ if (typeof window !== 'undefined') {
             h('span', { style: { fontSize: 18, flexShrink: 0 } }, moodObj ? moodObj.emoji : '\u2728'),
             h('div', { style: { flex: 1 } },
               h('p', { style: { fontSize: 12, color: _copFg('#e2e8f0'), lineHeight: 1.5, margin: 0 } }, dailyRec),
-              h('button', { type: 'button', 'aria-label': 'Dismiss',
+              h('button', { type: 'button', 'aria-label': __alloT('sel.coping.a11y_dismiss', "Dismiss"),
                 onClick: function() { upd({ dailyRec: null }); },
                 style: { marginTop: 6, padding: '3px 10px', borderRadius: 6, border: 'none', background: _copBg('#334155'), color: _copFg('#94a3b8'), cursor: 'pointer', fontSize: 10 }
               }, 'Dismiss')
@@ -30105,7 +30105,7 @@ if (typeof window !== 'undefined') {
           { id: 'contemplative',label: 'Contemplative Practices', icon: '🏯' },
           { id: 'cultural',     label: 'Cultural & Identity',   icon: '🌍' }
         ];
-        var learnSubBar = h('div', { role: 'tablist', 'aria-label': 'Learn sub-sections', style: { display: 'flex', gap: 6, padding: '8px 12px 12px', flexWrap: 'wrap' } },
+        var learnSubBar = h('div', { role: 'tablist', 'aria-label': __alloT('sel.coping.a11y_learn_sub_sections', "Learn sub-sections"), style: { display: 'flex', gap: 6, padding: '8px 12px 12px', flexWrap: 'wrap' } },
           learnTabs.map(function(t, tIdx) {
             var sel = learnSection === t.id;
             return h('button', { type: 'button', key: t.id, id: 'cop-learn-tab-' + t.id, role: 'tab', 'aria-selected': sel, 'aria-controls': 'cop-learn-panel', tabIndex: sel ? 0 : -1,
@@ -30116,7 +30116,7 @@ if (typeof window !== 'undefined') {
           })
         );
         var learnSearchBar = h('div', { style: { padding: '0 12px 10px' } },
-          h('input', { type: 'search', 'aria-label': 'Search coping skills library', placeholder: '🔎 Search...', value: d.learnSearch || '',
+          h('input', { type: 'search', 'aria-label': __alloT('sel.coping.a11y_search_coping_skills_library', "Search coping skills library"), placeholder: __alloT('sel.coping.a11y_search', "🔎 Search..."), value: d.learnSearch || '',
             onChange: function(e) { upd({ learnSearch: e.target.value }); },
             onKeyDown: function(e) { if (!isImeComposing(e) && e.key === 'Escape' && d.learnSearch) { e.preventDefault(); upd({ learnSearch: '' }); } },
             style: { width: '100%', boxSizing: 'border-box', padding: '10px 12px', minHeight: 44, borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#e2e8f0'), fontSize: 13 }
@@ -30362,7 +30362,7 @@ if (typeof window !== 'undefined') {
           { id: 'plans',   label: 'Sample Plans',   icon: '📋' },
           { id: 'scripts', label: 'Guided Scripts', icon: '🎧' }
         ];
-        var scSubBar = h('div', { role: 'tablist', 'aria-label': 'Scenarios sub-sections', style: { display: 'flex', gap: 6, padding: '8px 12px 12px', flexWrap: 'wrap' } },
+        var scSubBar = h('div', { role: 'tablist', 'aria-label': __alloT('sel.coping.a11y_scenarios_sub_sections', "Scenarios sub-sections"), style: { display: 'flex', gap: 6, padding: '8px 12px 12px', flexWrap: 'wrap' } },
           scTabs.map(function(t, tIdx) {
             var sel = scSection === t.id;
             return h('button', { type: 'button', key: t.id, id: 'cop-sc-tab-' + t.id, role: 'tab', 'aria-selected': sel, 'aria-controls': 'cop-sc-panel', tabIndex: sel ? 0 : -1,
@@ -30373,7 +30373,7 @@ if (typeof window !== 'undefined') {
           })
         );
         var scSearchBar = h('div', { style: { padding: '0 12px 10px' } },
-          h('input', { type: 'search', 'aria-label': __alloT('sel.coping.search_plans_aria', 'Search sample plans and guided scripts'), placeholder: '🔎 Search...', value: d.scSearch || '',
+          h('input', { type: 'search', 'aria-label': __alloT('sel.coping.search_plans_aria', 'Search sample plans and guided scripts'), placeholder: __alloT('sel.coping.a11y_search', "🔎 Search..."), value: d.scSearch || '',
             onChange: function(e) { upd({ scSearch: e.target.value }); },
             onKeyDown: function(e) { if (!isImeComposing(e) && e.key === 'Escape' && d.scSearch) { e.preventDefault(); upd({ scSearch: '' }); } },
             style: { width: '100%', boxSizing: 'border-box', padding: '10px 12px', minHeight: 44, borderRadius: 8, border: '1px solid #334155', background: _copBg('#0f172a'), color: _copFg('#e2e8f0'), fontSize: 13 }
@@ -30562,7 +30562,7 @@ if (typeof window !== 'undefined') {
         tabBar,
         (cpTs && activeTab !== 'rehearse') ? cpTs.renderJump({ onOpen: function() { upd({ activeTab: 'rehearse', spId: '', cpRpScenarioId: '' }); } }) : null,
         heroBand,
-        h('div', { role: 'group', 'aria-label': 'Read aloud and export coping plan', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.coping.a11y_read_aloud_and_export_coping_plan', "Read aloud and export coping plan"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' } },
           h('button', { type: 'button', onClick: _copSpeak, style: _copUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _copCopy, style: _copUdlBtn }, '📋 Copy plan'),
           h('button', { type: 'button', onClick: _copDownload, style: _copUdlBtn }, '⬇ Download .txt')

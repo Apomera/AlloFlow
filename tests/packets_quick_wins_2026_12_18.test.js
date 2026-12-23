@@ -114,7 +114,8 @@ describe('Packets engineering & security Quick Wins (2026-12-18)', () => {
     const resultsJs = read('packets-results.js');
 
     expect(resultsJs).not.toMatch(/\bwindow\.prompt\s*\(/);
-    expect(resultsJs).toMatch(/unlockResultsBundleText[\s\S]{0,240}__proto__/);
+    expect(resultsJs).toMatch(/function _safeJsonParse\(raw\)[\s\S]{0,280}__proto__/);
+    expect(resultsJs).toMatch(/unlockResultsBundleText[\s\S]{0,240}_safeJsonParse\(/);
 
     const dom = new JSDOM(resultsHtml, {
       url: 'https://packets.example.test/packets-results.html',
@@ -191,10 +192,12 @@ describe('Packets engineering & security Quick Wins (2026-12-18)', () => {
     // Tightened mailbox URL regex matching packets_class_mailbox.js
     expect(classJs).toContain('const MAILBOX_URL_RE = /^https:\\/\\/script\\.google\\.com\\/(?:a\\/macros\\/([A-Za-z0-9.-]+)\\/|macros\\/)s\\/[A-Za-z0-9_-]+\\/exec$/;');
     expect(classJs).not.toContain('const keepable = (url, token) => /^https:\\/\\/script\\.google\\.com\\/\\S+\\/exec$/');
-    // Revivers present at all updated JSON.parse sites
-    expect(classJs).toContain("JSON.parse(localStorage.getItem(key) || 'null', safeJsonReviver)");
-    expect(classJs).toContain('JSON.parse(raw, safeJsonReviver)');
-    expect(rtiJs).toMatch(/JSON\.parse\(\(await file\.text\(\)\)\.replace\(\/\^\\uFEFF\/, ''\), \(k, v\) =>/);
+    // Revivers present at all updated JSON.parse sites (direct or via parseJsonSafe -> safeJsonParse/safeJsonReviver)
+    expect(classJs).toMatch(/const parseJsonSafe = [\s\S]{0,260}JSON\.parse\(raw, safeJsonReviver\)/);
+    expect(classJs).toContain("parseJsonSafe(readStorage(key, ''), null)");
+    expect(classJs).toContain('parseJsonSafe(raw, null)');
+    expect(rtiJs).toMatch(/const parseJsonStrict = [\s\S]{0,280}JSON\.parse\(String\(raw \|\| ''\)\.replace\(\/\^\\uFEFF\/, ''\), \(k, v\) =>/);
+    expect(rtiJs).toContain('parseJsonStrict(await file.text())');
     expect(draftJs).toMatch(/JSON\.parse\(raw\.trimStart\(\), \(k, v\) =>/);
 
     // Functional check: packets_class_draft.decode passes a reviver that strips __proto__ / constructor / prototype
