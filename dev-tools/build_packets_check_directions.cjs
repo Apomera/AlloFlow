@@ -24,12 +24,18 @@
 // Recording downloads the voice (about 88 MB) from Hugging Face and runs one browser for a few minutes: a heavy job.
 // A machine voice does not say a line the same way twice, so --check compares the words only, never the sound.
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
+const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'packets_check_directions.js');
 const MIRRORS = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
 const VOICE = 'af_heart';
+const VERTEX_MODEL = 'gemini-3.8-flash-tts';
+const VERTEX_VOICE = 'Kore';
+const VERTEX_STYLE = 'Read in a warm, clear, calm K-12 classroom teacher voice with crisp pronunciation and gentle pacing for students.';
+const DEFAULT_TTS_CACHE_DIR = path.join(os.homedir(), '.alloflow', 'tts-cache');
 const ACTIVITIES = ['quantity_discrimination', 'missing_number', 'math_computation'];
 
 function loaderParts() {
@@ -137,10 +143,116 @@ async function record(list) {
   }
 }
 
-function write(clips) {
+function resolveVertexPipelinePath() {
+  const candidates = [
+    process.env.ALLOFLOW_VERTEX_TTS_ROOT ? path.join(process.env.ALLOFLOW_VERTEX_TTS_ROOT, 'dev-tools', 'run_gemini_tts_pipeline.cjs') : '',
+    path.join(ROOT, 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+    path.join(os.homedir(), 'OneDrive', 'Desktop', 'UDL-Tool-Updated', 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+    path.join(os.homedir(), 'Desktop', 'UDL-Tool-Updated', 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+  ].filter(Boolean);
+  for (const c of candidates) if (fs.existsSync(c)) return c;
+  throw new Error('Could not locate dev-tools/run_gemini_tts_pipeline.cjs.');
+}
+
+function measureWavMs(wavBuf) {
+  if (wavBuf.length > 44 && wavBuf.toString('ascii', 0, 4) === 'RIFF') {
+    const sr = wavBuf.readUInt32LE(24) || 24000;
+    const ch = wavBuf.readUInt16LE(22) || 1;
+    const bps = wavBuf.readUInt16LE(34) || 16;
+    let off = 12;
+    while (off + 8 <= wavBuf.length) {
+      const id = wavBuf.toString('ascii', off, off + 4);
+      const sz = wavBuf.readUInt32LE(off + 4);
+      if (id === 'data') return Math.round((sz / (sr * ch * (bps / 8))) * 1000);
+      off += 8 + sz + (sz % 2);
+    }
+  }
+  return 0;
+}
+
+async function recordVertex(list, opts) {
+  const pipeline = require(resolveVertexPipelinePath());
+  const model = (opts && opts.model) || VERTEX_MODEL;
+  const voice = (opts && opts.voice) || VERTEX_VOICE;
+  const concurrency = Math.max(1, Math.min(6, Number(opts && opts.concurrency) || 3));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-dir-vertex-'));
+  const clips = {};
+  let cursor = 0;
+
+  async function synthRetry(text) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        return await pipeline.ensureSentenceClip({
+          text,
+          language: 'en',
+          structural: false,
+          model,
+          voice,
+          style: VERTEX_STYLE,
+          stateDir: DEFAULT_TTS_CACHE_DIR,
+          provider: 'vertex',
+          tmpDir,
+        });
+      } catch (err) {
+        lastErr = err;
+        const msg = String((err && err.message) || err || '');
+        if (!/terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg) || attempt >= 5) throw err;
+        const waitMs = Math.min(30000, Math.round(1500 * Math.pow(2, attempt - 1) + Math.random() * 800));
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+    throw lastErr;
+  }
+
+  try {
+    console.log('Vertex AI Gemini TTS Check Directions Recording (' + list.length + ' lines, voice ' + voice + ', concurrency ' + concurrency + ')');
+    async function worker() {
+      while (cursor < list.length) {
+        const idx = cursor++;
+        const text = list[idx];
+        const res = await synthRetry(text);
+        const inWav = path.join(tmpDir, 'd_' + idx + '.wav');
+        const trimWav = path.join(tmpDir, 'd_' + idx + '_trim.wav');
+        const outMp3 = path.join(tmpDir, 'd_' + idx + '.mp3');
+        fs.writeFileSync(inWav, res.buf);
+        // Trim excess silence cleanly while keeping crisp natural speech onset/tail and encode at 64 kbps mono 24 kHz MP3.
+        execFileSync('ffmpeg', [
+          '-y', '-loglevel', 'error', '-i', inWav,
+          '-af', 'silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.08:start_threshold=-45dB,areverse,apad=pad_dur=0.05',
+          '-ac', '1', '-ar', '24000', trimWav,
+        ]);
+        let ms = measureWavMs(fs.readFileSync(trimWav));
+        // Ensure ultra-short lines still meet >= 1050 ms clarity padding.
+        if (ms < 1050) {
+          const padS = ((1080 - ms) / 1000).toFixed(3);
+          const padWav = path.join(tmpDir, 'd_' + idx + '_pad.wav');
+          execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', trimWav, '-af', 'apad=pad_dur=' + padS, '-ac', '1', '-ar', '24000', padWav]);
+          ms = measureWavMs(fs.readFileSync(padWav));
+          execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', padWav, '-ac', '1', '-ar', '24000', '-b:a', '64k', outMp3]);
+        } else {
+          execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', trimWav, '-ac', '1', '-ar', '24000', '-b:a', '64k', outMp3]);
+        }
+        const mp3 = fs.readFileSync(outMp3);
+        const uri = 'data:audio/mpeg;base64,' + mp3.toString('base64');
+        clips[text] = { uri, ms: Math.round(ms) };
+        console.log('  [' + (idx + 1) + '/' + list.length + '] ' + (ms / 1000).toFixed(2) + ' s, ' + Math.round(mp3.length / 1024) + ' KB: ' + text);
+      }
+    }
+    const workers = [];
+    for (let w = 0; w < Math.min(concurrency, list.length); w++) workers.push(worker());
+    await Promise.all(workers);
+    return clips;
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
+function write(clips, voiceLabel) {
   const day = new Date();
   const made = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
-  const data = { voice: 'Kokoro-82M text-to-speech (voice ' + VOICE + '), a machine voice', made: made, humanReviewed: false, clips: {}, ms: {} };
+  const vDesc = voiceLabel || ('Kokoro-82M text-to-speech (voice ' + VOICE + '), a machine voice');
+  const data = { voice: vDesc, made: made, humanReviewed: false, clips: {}, ms: {} };
   Object.keys(clips).forEach((text) => { data.clips[text] = clips[text].uri; data.ms[text] = clips[text].ms; });
   const body = '// Generated by dev-tools/build_packets_check_directions.cjs. Do not edit.\n'
     + '// The directions of the checks (Quantity Discrimination, Missing Number, Math Fluency, Maze, Vocabulary), each line\n'
@@ -180,15 +292,17 @@ function write(clips) {
     console.log('check directions are current (' + list.length + ' lines recorded)');
     return;
   }
+  const useVertex = process.argv.includes('--record-vertex');
   const have = process.argv.includes('--all') ? null : readClips();
   const kept = {};
   if (have && have.clips) list.forEach((t) => { if (/^data:audio\/mpeg;base64,/.test(String(have.clips[t] || '')) && have.ms && have.ms[t] > 0) kept[t] = { uri: have.clips[t], ms: have.ms[t] }; });
   const todo = list.filter((t) => !kept[t]);
   if (!todo.length) { console.log('Every line already has a recording (' + list.length + ' lines). Nothing to record; --all records them again.'); return; }
   console.log('Recording ' + todo.length + ' line(s); keeping ' + Object.keys(kept).length + '.');
-  const made = await record(todo);
+  const made = useVertex ? await recordVertex(todo, { concurrency: 3 }) : await record(todo);
+  const voiceLabel = useVertex ? ('Vertex AI ' + VERTEX_MODEL + ' (voice ' + VERTEX_VOICE + '), a machine voice') : undefined;
   const clips = {};
   list.forEach((t) => { clips[t] = kept[t] || made[t]; });
-  const out = write(clips);
+  const out = write(clips, voiceLabel);
   console.log('Wrote ' + out.written.join(', ') + ' (' + out.kb + ' KB, ' + list.length + ' lines).');
 })().catch((e) => { console.error(String(e && e.message || e)); process.exitCode = 1; });

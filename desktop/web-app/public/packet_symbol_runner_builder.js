@@ -1058,7 +1058,7 @@
       teacherCode: isCheck ? (code || null) : undefined,
       labels: labels,
       attributions: attributions.length ? attributions : undefined,
-      extraCss: [viewModeCss(resolvedViewMode), typeof o.extraCss === 'string' ? o.extraCss : ''].filter(Boolean).join('\n'),
+      extraCss: [viewModeCss(resolvedViewMode), '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}', typeof o.extraCss === 'string' ? o.extraCss : ''].filter(Boolean).join('\n'),
     };
     var cleanGlossary = null;
     if (!isCheck && o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary)) {
