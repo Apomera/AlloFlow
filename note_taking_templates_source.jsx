@@ -3012,6 +3012,28 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       addToast(tr('notebook.download_failed', 'Could not download the notebook file. Try again.', t), 'error');
     }
   };
+  const [notesCopied, setNotesCopied] = React.useState(false);
+  const handleCopyAllNotes = () => {
+    if (!filtered.length) return;
+    const text = filtered.map((entry) => {
+      const head = (entry.title || entry.topic || entry.type || 'Note') + (entry.updatedAt ? (' (' + String(entry.updatedAt).slice(0, 10) + ')') : '');
+      const body = typeof entry.summary === 'string' && entry.summary.trim()
+        ? entry.summary.trim()
+        : (typeof entry.preview === 'string' && entry.preview.trim()
+          ? entry.preview.trim()
+          : JSON.stringify(entry.data || {}, null, 2).slice(0, 1200));
+      return head + '\n' + body;
+    }).join('\n\n---\n\n');
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(text)).then(() => {
+          setNotesCopied(true);
+          setTimeout(() => setNotesCopied(false), 2200);
+          if (typeof addToast === 'function') addToast(_noteText(t, 'notebook.copied_toast', 'Notebook entries copied to clipboard.'), 'success');
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  };
   const filters = [
     { id: 'all',              label: _alloW2T("note_taking.ui.all", "All"),             accent: 'slate' },
     { id: 'cornell-notes',    label: _alloW2T("note_taking.ui.cornell_notes", "Cornell Notes"),   accent: 'indigo' },
@@ -3079,6 +3101,14 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
             >
               {insightsLoading ? '⏳' : '📊'} {t('note_insights.button') || 'Insights'}
             </button>}
+            <button type="button"
+              onClick={handleCopyAllNotes}
+              disabled={filtered.length === 0}
+              className="min-h-11 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-full hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
+              aria-label={_noteText(t, 'notebook.copy_aria', 'Copy these notebook entries to your clipboard')}
+              title={_noteText(t, 'notebook.copy_title', 'Copy notes to clipboard')}
+              data-notebook-copy="true"
+            >{notesCopied ? '✓ ' + _noteText(t, 'notebook.copied_button', 'Copied!') : '📋 ' + _noteText(t, 'notebook.copy_button', 'Copy notes')}</button>
             <button type="button"
               onClick={handleDownloadStudyPack}
               disabled={filtered.length === 0}

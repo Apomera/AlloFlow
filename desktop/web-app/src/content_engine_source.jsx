@@ -2522,6 +2522,33 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
                if (i < sections.length - 1) await new Promise(r => setTimeout(r, 1000));
            }
            if (!sectionTexts.length) throw emptySourceError();
+           // Automatic shortfall continuation (prose only, ungrounded): if the model
+           // came in below 75% of the requested word count (>= 150 words), run one
+           // targeted expansion pass in the same grade level, tone, and language.
+           const _countWordsSimple = (s) => String(s || '').replace(/^#+\s*/gm, '').trim().split(/\s+/).filter(Boolean).length;
+           const _initialWords = _countWordsSimple(fullDocument);
+           if (!effIncludeCitations && !isDialogueMode && targetWords >= 150 && _initialWords > 0 && _initialWords < Math.round(targetWords * 0.75)) {
+               try {
+                   setGenerationStep(t('status_steps.expanding_draft') || 'Expanding draft to match requested length...');
+                   const shortfall = Math.max(80, targetWords - _initialWords);
+                   const expandPrompt = `You wrote a draft about "${effTopic}" that is currently ${_initialWords} words, which is shorter than the requested target of about ${targetWords} words.
+Expand this draft by adding roughly ${shortfall} words of concrete examples, explanations, and well-developed paragraphs so the full passage reaches about ${targetWords} words.
+Keep every existing heading, fact, tone (${effTone}), language (${effectiveLanguage}), and reading level (${effGrade}). Do not add meta-commentary or wrap in code blocks.
+
+CURRENT DRAFT:
+${fullDocument}`;
+                   const expandedRes = await callGemini(expandPrompt, false, false, null, effTopic, null, false, null, { intent: 'user-topic' });
+                   const expandedText = (typeof expandedRes === 'object' && expandedRes !== null)
+                       ? (typeof expandedRes.text === 'string' ? expandedRes.text : '')
+                       : (typeof expandedRes === 'string' ? expandedRes : '');
+                   const cleanedExpanded = String(expandedText || '').replace(/^```(?:markdown|md)?\s*/i, '').replace(/```\s*$/, '').trim();
+                   if (cleanedExpanded && _countWordsSimple(cleanedExpanded) > _initialWords) {
+                       fullDocument = cleanedExpanded + "\n\n";
+                   }
+               } catch (expandErr) {
+                   warnLog('[Generate] Auto-expansion pass failed; keeping original draft:', expandErr?.message);
+               }
+           }
            if (effIncludeCitations && allGroundingChunks.length > 0) {
                 // Strip any LLM-emitted bibliography trailer BEFORE we do citation
                 // repair.  Despite the prompt forbidding it, Gemini occasionally emits
@@ -2678,6 +2705,20 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
            fullDocument = finishOwnResearch(fullDocument);
            if (sourceGenerationOwners.get(generationSetter) !== generationOwner) return;
            recordGeneratedSource(fullDocument);
+           try {
+               if (typeof window !== 'undefined') {
+                   const _meta = {
+                       requestedWords: targetWords,
+                       actualWords: _countWordsSimple(fullDocument),
+                       topic: effTopic,
+                       grade: effGrade,
+                       tone: effTone,
+                       ts: Date.now(),
+                   };
+                   window.__alloLastGeneratedSourceMeta = _meta;
+                   window.dispatchEvent(new CustomEvent('alloflow:source-length-meta', { detail: _meta }));
+               }
+           } catch (_) {}
            publishSource(fullDocument);
            addToast(t('input.success_long_form'), "success");
            return;

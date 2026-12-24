@@ -515,7 +515,7 @@
             try { url = typeof input === 'string' ? input : (input && input.url) || ''; } catch (_) {}
             const method = String((init && init.method) || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase();
             const proxied = method === 'GET' && url && _MODEL_URL_RE.test(url) && _MODEL_FILE_RE.test(url);
-            const isRemoteHttps = /^https:\/\//i.test(url);
+            const isRemoteHttps = String(url || '').toLowerCase().startsWith('https://');
             const safeInit = isRemoteHttps ? Object.assign({}, init || {}, { credentials: 'omit', referrerPolicy: 'no-referrer' }) : init;
             if (!proxied) {
                 if (_workerOfflineOnly && isRemoteHttps) {

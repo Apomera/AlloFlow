@@ -8202,16 +8202,21 @@ function GlossaryView(props) {
       "data-glossary-audio-btn": "review",
       onClick: () => handleGlossarySpeak(item, field, spokenText, contentId, language),
       disabled: !isThisPlaying && (!isReady || anyAudioEditBusy || glossaryAudioPrep.busy || isGeneratingAudio),
+      "aria-busy": isThisPlaying && !!isGeneratingAudio,
       "aria-label": (isThisPlaying ? audioStopLabel : audioReviewLabel) + ': ' + fieldLabel + ' ' + (item?.term || ''),
       title: (isThisPlaying ? audioStopLabel : audioReviewLabel) + ': ' + fieldLabel + ' ' + (item?.term || ''),
       className: actionClass + ' border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
-    }, isThisPlaying ? /*#__PURE__*/React.createElement(StopCircle, {
+    }, isThisPlaying && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 12,
+      className: "animate-spin motion-reduce:animate-none",
+      "aria-hidden": "true"
+    }) : isThisPlaying ? /*#__PURE__*/React.createElement(StopCircle, {
       size: 12,
       "aria-hidden": "true"
     }) : /*#__PURE__*/React.createElement(Volume2, {
       size: 12,
       "aria-hidden": "true"
-    }), /*#__PURE__*/React.createElement("span", null, isThisPlaying ? audioStopLabel : audioReviewLabel)), /*#__PURE__*/React.createElement("button", {
+    }), /*#__PURE__*/React.createElement("span", null, isThisPlaying && isGeneratingAudio ? glossaryText('glossary.loading_audio', 'Loading…') : isThisPlaying ? audioStopLabel : audioReviewLabel)), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-audio-btn": "generate",
       onClick: () => isBusy ? cancelGlossaryClipAudio(item, field, language) : handleRegenerateGlossaryAudio(item, field, spokenText, contentId, language),
@@ -8793,11 +8798,12 @@ function GlossaryView(props) {
       "data-glossary-download-selfquiz": "true",
       disabled: !canDownloadGlossaryStudy,
       onClick: () => downloadGlossaryStudyHtml(true),
+      title: glossaryText('glossary.self_quiz_tooltip', 'Download an offline self-quiz HTML sheet (definitions hidden until tapped)'),
       className: toolButton + ' bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed'
     }, /*#__PURE__*/React.createElement(ListChecks, {
       size: 16,
       "aria-hidden": "true"
-    }), " ", glossaryText('glossary.self_quiz', 'Self-Quiz')), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
+    }), " ", glossaryText('glossary.self_quiz_download', 'Download Self-Quiz')), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-copy-list": "true",
       onClick: handleCopyGlossaryWordList,
@@ -10485,6 +10491,7 @@ function GlossaryView(props) {
       title: glossaryAudioActionLabel(`term-${idx}`, 'term', item.term),
       onClick: () => handleGlossarySpeak(item, 'term', item.term, `term-${idx}`, glossaryFieldLanguage(generatedContent, item, 'term')),
       disabled: isGeneratingAudio && playingContentId !== `term-${idx}`,
+      "aria-busy": playingContentId === `term-${idx}` && !!isGeneratingAudio,
       className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `term-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-700 hover:text-indigo-700 hover:bg-indigo-50'}`,
       "data-help-key": "glossary_speak_term"
     }, playingContentId === `term-${idx}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
@@ -11910,9 +11917,14 @@ function GlossaryView(props) {
         type: "button",
         onClick: () => handleGlossarySpeak(zoomItem, 'translation', tText, tAudioId, lang),
         disabled: isGeneratingAudio && playingContentId !== tAudioId,
+        "aria-busy": playingContentId === tAudioId && !!isGeneratingAudio,
         "aria-label": glossaryAudioActionLabel(tAudioId, 'translation', zoomItem.term, lang),
         className: `min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full transition-colors ${playingContentId === tAudioId ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`
-      }, playingContentId === tAudioId ? /*#__PURE__*/React.createElement(StopCircle, {
+      }, playingContentId === tAudioId && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
+        size: 14,
+        className: "animate-spin motion-reduce:animate-none",
+        "aria-hidden": "true"
+      }) : playingContentId === tAudioId ? /*#__PURE__*/React.createElement(StopCircle, {
         size: 14,
         "aria-hidden": "true"
       }) : /*#__PURE__*/React.createElement(Volume2, {

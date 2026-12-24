@@ -656,6 +656,15 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, studyMode ? "\u2713" : "\u{1F9E0}"),
       /* @__PURE__ */ React.createElement("span", null, studyMode ? _kcmT(t, "concept_map.exit_self_test", "Exit self-test") : _kcmT(t, "concept_map.self_test", "Self-test"))
     ), studyMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        "data-kcm-study-progress": true,
+        role: "status",
+        "aria-live": "polite",
+        className: "inline-flex min-h-9 items-center rounded-full border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900"
+      },
+      `${revealedBranches.size}/${safeBranches.length} ${_kcmT(t, "concept_map.revealed_short", "revealed")}`
+    ), /* @__PURE__ */ React.createElement(
       "select",
       {
         "data-kcm-recall-mode": true,

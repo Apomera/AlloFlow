@@ -784,6 +784,14 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                         </button>
                         {studyMode && (
                             <>
+                                <span
+                                    data-kcm-study-progress
+                                    role="status"
+                                    aria-live="polite"
+                                    className="inline-flex min-h-9 items-center rounded-full border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900"
+                                >
+                                    {`${revealedBranches.size}/${safeBranches.length} ${_kcmT(t, 'concept_map.revealed_short', 'revealed')}`}
+                                </span>
                                 <select
                                     data-kcm-recall-mode
                                     data-help-key="concept_map_recall_mode"

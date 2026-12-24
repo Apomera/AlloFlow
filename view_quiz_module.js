@@ -19126,6 +19126,16 @@ function QuizViewContent(props) {
         _quizHandleDialogKeyDown(e, reviewDialogRef, function () {
           closeReviewModal(false);
         });
+        if (!e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && activeReviewIsMcq && !reviewGameState.showAnswer && /^[1-9]$/.test(e.key)) {
+          var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+            var kIdx = Number(e.key) - 1;
+            if (kIdx >= 0 && kIdx < (activeReviewQuestion.options || []).length) {
+              e.preventDefault();
+              setReviewDiscussionPick(reviewDiscussionPick === kIdx ? null : kIdx);
+            }
+          }
+        }
       }
     }, /*#__PURE__*/React.createElement("div", {
       className: "relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-y-auto rounded-2xl border-4 border-yellow-500 bg-blue-900 p-4 text-center shadow-2xl sm:p-8"
@@ -19179,6 +19189,7 @@ function QuizViewContent(props) {
         key: optionIndex,
         type: "button",
         "data-review-mcq-option": optionIndex,
+        "aria-keyshortcuts": optionIndex < 9 ? String(optionIndex + 1) : undefined,
         "aria-pressed": picked,
         disabled: !!reviewGameState.showAnswer,
         onClick: function () {
@@ -19187,7 +19198,9 @@ function QuizViewContent(props) {
         className: 'w-full text-start rounded-xl border-2 p-4 text-lg font-medium transition-colors motion-reduce:transition-none disabled:cursor-default ' + optCls
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex items-start justify-between gap-2"
-      }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+      }, /*#__PURE__*/React.createElement("div", null, optionIndex < 9 && !reviewGameState.showAnswer && /*#__PURE__*/React.createElement("kbd", {
+        className: "me-1.5 hidden sm:inline-block rounded bg-white/15 px-1.5 py-0.5 text-xs font-bold text-blue-100"
+      }, optionIndex + 1), /*#__PURE__*/React.createElement("span", {
         className: "me-2 inline-block font-bold"
       }, String.fromCharCode(65 + optionIndex) + '.'), formatInlineText(option, false, true)), picked && !reviewGameState.showAnswer && /*#__PURE__*/React.createElement("span", {
         className: "shrink-0 rounded-full bg-yellow-300 px-2 py-0.5 text-xs font-black text-slate-950"

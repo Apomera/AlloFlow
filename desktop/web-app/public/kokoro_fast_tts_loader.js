@@ -246,6 +246,7 @@
     const INIT_STALL_TIMEOUT_MS = 35000;
     const MAX_CACHE_ENTRIES = 120;
     const CDN_ORIGIN = 'https://alloflow-cdn.pages.dev';
+    const FALLBACK_CDN_ORIGIN = 'https://apomera.github.io/AlloFlow';
 
     function resolveVoice(voice) {
         const raw = String(voice || '').trim().toLowerCase();
@@ -309,6 +310,7 @@
         } catch (_) {}
         if (!desktop && !offlineOnly) {
             urls.push(CDN_ORIGIN + '/' + relPath);
+            urls.push(FALLBACK_CDN_ORIGIN + '/' + relPath);
         }
         return Array.from(new Set(urls));
     }
@@ -316,6 +318,7 @@
     function _isAllowedCacheUrl(url) {
         if (typeof url !== 'string' || url.length > 2048 || /[\x00-\x20\x7f]/.test(url)) return false;
         if (url.indexOf(CDN_ORIGIN + '/runtime_assets/tts/') === 0) return true;
+        if (url.indexOf(FALLBACK_CDN_ORIGIN + '/runtime_assets/tts/') === 0) return true;
         try {
             const parsed = new URL(url);
             const loc = window.location;
@@ -1615,7 +1618,7 @@ function tokenize(ps) {
             }
             let lastErr = null;
             for (const url of candidates) {
-                const isRemoteHttps = /^https:\/\//i.test(url);
+                const isRemoteHttps = /^https:\\/\\//i.test(url);
                 if (offlineOnly && isRemoteHttps) {
                     try {
                         if (typeof self.location === 'object' && new URL(url).origin !== self.location.origin) continue;
@@ -1642,12 +1645,12 @@ function tokenize(ps) {
             throw lastErr || new Error('Could not load ' + spec.path);
         }
 
-        const _ABBREV = /(?:^|[\s"\u201C(])(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Rev|Gen|Gov|Sen|Rep|Capt|Lt|Col|Sgt|Adm|Mt|Ft|No|Nos|vs|etc|Inc|Ltd|Co|Corp|Bros|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z]|(?:[A-Za-z]\.)+[A-Za-z])\.$/;
-        const _END = /[.!?\u2026]["\u201D\u2019')\]]*$/;
-        const _BREAK = /\s+(?=[A-Z"\u201C(\d])/g;
+        const _ABBREV = /(?:^|[\\s"\u201C(])(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Rev|Gen|Gov|Sen|Rep|Capt|Lt|Col|Sgt|Adm|Mt|Ft|No|Nos|vs|etc|Inc|Ltd|Co|Corp|Bros|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z]|(?:[A-Za-z]\\.)+[A-Za-z])\\.$/;
+        const _END = /[.!?\u2026]["\u201D\u2019')\\]]*$/;
+        const _BREAK = /\\s+(?=[A-Z"\u201C(\\d])/g;
 
         function splitSentences(text) {
-            const t = String(text || '').replace(/\s+/g, ' ').trim();
+            const t = String(text || '').replace(/\\s+/g, ' ').trim();
             if (!t) return [];
             const pieces = [];
             let start = 0;
@@ -1884,7 +1887,7 @@ function tokenize(ps) {
             const tPh0 = performance.now();
             const barePhon = await g2p(word);
             const prefixText = (recipe && recipe.carrierPrefix) || 'Here is the word...';
-            const prefixPhon = (await g2p(prefixText)).replace(/[.…\s]+$/, '');
+            const prefixPhon = (await g2p(prefixText)).replace(/[.…\\s]+$/, '');
             timing.phonemesMs = performance.now() - tPh0;
             const sounds = _wordRecipe.soundCount(barePhon);
             const carriers = (recipe && Array.isArray(recipe.carriers) && recipe.carriers.length) ? recipe.carriers : _wordRecipe.CARRIERS;

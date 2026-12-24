@@ -680,11 +680,12 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
 
     return (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="focus-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'highContrast' ? 'high-contrast' : theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg }}>
-            <a href="#focus-reader-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('focus-reader-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
+            <a href="#focus-reader-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('focus-reader-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
-                    <button type="button" onClick={onClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: c.strong }}>
-                        <ArrowLeft size={22} aria-hidden="true" />
+                    <button type="button" onClick={onClose} aria-label={safeT(t, 'common.back', 'Back')} className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: c.strong }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span className="hidden sm:inline text-xs font-bold">{safeT(t, 'common.back', 'Back')}</span>
                     </button>
                     <div className="flex flex-col">
                         <h2 id="focus-reader-dialog-title" className="font-bold text-base" style={{ color: c.strong }}>{safeT(t, 'immersive.word_pacer', 'Word Pacer')}</h2>
@@ -2072,11 +2073,12 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
 
     return (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="perspective-crawl-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone="dark" data-help-key="perspective_crawl_overlay_panel" className="fixed inset-0 z-[300] flex flex-col" style={{ backgroundColor: p.bg, color: p.text }}>
-            <a href="#perspective-crawl-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('perspective-crawl-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
+            <a href="#perspective-crawl-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('perspective-crawl-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="p-4 flex justify-between items-center gap-3 flex-wrap backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.55)' }}>
                 <div className="flex items-center gap-3">
-                    <button type="button" data-help-key="perspective_crawl_exit_btn" onClick={onClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: p.text }}>
-                        <ArrowLeft size={22} aria-hidden="true" />
+                    <button type="button" data-help-key="perspective_crawl_exit_btn" onClick={onClose} aria-label={safeT(t, 'common.back', 'Back')} className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: p.text }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span className="hidden sm:inline text-xs font-bold">{safeT(t, 'common.back', 'Back')}</span>
                     </button>
                     <h2 id="perspective-crawl-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.teleprompter', 'Teleprompter')}</h2>
                     {crawlTimeLeft && <span data-crawl-time-left="" className="text-xs font-mono" style={{ opacity: 0.82 }}>{crawlTimeLeft}</span>}
@@ -3976,11 +3978,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
     return (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="karaoke-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'highContrast' ? 'high-contrast' : theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg, color: c.ink, overflowWrap: 'anywhere' }}>
             <style>{`@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`}</style>
-            <a href="#karaoke-reading-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
+            <a href="#karaoke-reading-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap">
                 <div className="flex min-w-0 items-center gap-3">
-                    <button type="button" ref={recordingCloseButtonRef} onClick={requestRecordingClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none" style={{ color: c.ink }}>
-                        <ArrowLeft size={22} aria-hidden="true" />
+                    <button type="button" ref={recordingCloseButtonRef} onClick={requestRecordingClose} aria-label={safeT(t, 'common.back', 'Back')} className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none" style={{ color: c.ink }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span className="hidden sm:inline text-xs font-bold">{safeT(t, 'common.back', 'Back')}</span>
                     </button>
                     <div className="flex min-w-0 flex-col">
                         <h2 id="karaoke-reader-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.audio_read_along', 'Audio Read-Along')}</h2>
@@ -4013,6 +4016,11 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
                             {captureSaveState.pending > 0 && (
                                 <span role="status" aria-live="polite" style={{ color: c.sweep }}>
                                     {safeT(t, 'immersive.saving_readaloud', 'Saving')} {captureSaveState.pending}
+                                </span>
+                            )}
+                            {captureOn && captureSaveState.pending === 0 && captureSaveState.failed === 0 && sentences.length > 0 && sentences.every((s, idx) => !!inspectSentenceAudio(s, 'reference', occurrenceForIndex(idx))?.url) && (
+                                <span role="status" aria-live="polite" data-karaoke-all-saved="true" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: c.accent, color: c.ink, border: `1px solid ${c.sweep}55` }}>
+                                    {'✓'} {safeT(t, 'immersive.all_sentences_saved', 'All sentences saved')}
                                 </span>
                             )}
                             {captureSaveState.failed > 0 && captureSaveState.limit && (

@@ -2179,9 +2179,9 @@ function HeaderBar(props) {
           }
           .allo-header-settings-dialog { max-height: calc(100dvh - 8rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
           /* Expanded Option 1 Command Tray \u2014 self-contained CSS so zero unbuilt Tailwind arbitrary classes are needed */
-          .allo-premium-header[data-header-expanded="true"] { padding-top: .75rem !important; padding-bottom: .75rem !important; }
-          .allo-expanded-shell { display: flex; flex-direction: column; gap: .5rem; width: 100%; min-width: 0; }
-          .allo-expanded-brand-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .4rem 1rem; width: 100%; min-width: 0; }
+          .allo-premium-header[data-header-expanded="true"] { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+          .allo-expanded-shell { display: flex; flex-direction: column; gap: .375rem; width: 100%; min-width: 0; }
+          .allo-expanded-brand-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .3rem .85rem; width: 100%; min-width: 0; }
           .allo-expanded-brand-copy { flex: 1 1 20rem; min-width: 0; }
           .allo-expanded-brand-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; flex-shrink: 0; }
           .allo-expanded-tagline { margin-top: .2rem; font-size: .8125rem; line-height: 1.3; }
@@ -2194,8 +2194,8 @@ function HeaderBar(props) {
           .allo-expanded-xp-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; line-height: 1; margin-bottom: .25rem; }
           .allo-expanded-xp-label { font-size: .625rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .82; }
           .allo-expanded-xp-nums { font-size: .6875rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
-          .allo-expanded-deck { gap: .45rem !important; width: 100% !important; align-items: stretch !important; }
-          .allo-expanded-utility-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: 100%; border-radius: 1rem; padding: .25rem .5rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.055); backdrop-filter: blur(16px); }
+          .allo-expanded-deck { gap: .35rem !important; width: 100% !important; align-items: stretch !important; }
+          .allo-expanded-utility-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; border-radius: .875rem; padding: .2rem .45rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.055); backdrop-filter: blur(16px); }
           .allo-expanded-utility-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .375rem .5rem; min-width: 0; }
           .allo-expanded-subbar { border: 0; background: transparent; padding: .125rem; box-shadow: none; }
           .allo-expanded-divider { width: 1px; height: 1.35rem; background: rgba(255,255,255,.16); margin: 0 .125rem; flex-shrink: 0; }
@@ -2323,10 +2323,11 @@ function HeaderBar(props) {
             .allo-expanded-lang-wrap .allo-expanded-lang-label { display: none; }
           }
           .allo-expanded-brand-copy { display: contents; }
-          .allo-expanded-brand-bar .allo-expanded-tagline { order: 2; margin-top: 0; }
-          .allo-expanded-brand-bar .allo-expanded-legal { order: 3; margin-top: 0; }
+          .allo-expanded-brand-bar .allo-expanded-tagline { order: 1; flex: 1 1 20rem; min-width: 0; margin-top: 0; }
+          .allo-expanded-brand-bar .allo-expanded-actions,
+          .allo-expanded-brand-bar .allo-expanded-brand-actions { order: 2; margin-inline-start: auto; }
+          .allo-expanded-brand-bar .allo-expanded-legal { order: 3; flex: 1 1 100%; margin-top: 0; }
           .allo-expanded-brand-bar { align-items: center; }
-          .allo-expanded-brand-actions { margin-inline-start: auto; }
           .allo-expanded-shell :is([data-help-key="header_rerun_wizard"], [data-help-key="header_about"]) {
             display: inline-flex; align-items: center; gap: .375rem;
           }
@@ -2337,9 +2338,9 @@ function HeaderBar(props) {
             background: #0f766e; color: #fff; border: 1px solid #5eead4;
           }
           @container allo-more (min-width: 72rem) {
-            .allo-expanded-brand-bar > .allo-expanded-brand-copy > :first-child { flex: 1 1 24rem; }
-            .allo-expanded-brand-bar .allo-expanded-legal { flex: 0 1 auto; }
-            .allo-expanded-brand-bar .allo-expanded-tagline { flex: 1 1 27rem; }
+            .allo-expanded-brand-bar > .allo-expanded-brand-copy > :first-child { flex: 0 0 auto; }
+            .allo-expanded-brand-bar .allo-expanded-tagline { flex: 1 1 22rem; min-width: 0; }
+            .allo-expanded-brand-bar .allo-expanded-legal { flex: 1 1 100%; }
             .allo-expanded-actions-right, .allo-expanded-actions-right > div { gap: .375rem; }
             .allo-expanded-actions-right button { padding-inline: .5rem; }
             .allo-expanded-shell .allo-expanded-deck [data-help-key="header_dashboard"] > .hidden { display: inline; }
@@ -2643,10 +2644,12 @@ function HeaderBar(props) {
       "data-help-key": "header_settings_toggle",
       "aria-expanded": !headerCollapsed,
       "aria-keyshortcuts": headerCollapsed ? void 0 : "Escape",
+      title: headerCollapsed ? t("common.more_information") || "More" : (t("common.collapse") || "Collapse") + " (Esc)",
       className: `inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black" : "border-white/25 bg-white/10 text-white hover:bg-white/20"}`
     },
     /* @__PURE__ */ React.createElement(ChevronUp, { size: 14, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", null, headerCollapsed ? t("common.more_information") || "More" : t("common.collapse") || "Less")
+    /* @__PURE__ */ React.createElement("span", null, headerCollapsed ? t("common.more_information") || "More" : t("common.collapse") || "Less"),
+    !headerCollapsed && /* @__PURE__ */ React.createElement("kbd", { className: `hidden sm:inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${theme === "contrast" ? "border border-yellow-400 text-yellow-400" : "bg-white/15 text-white/85"}` }, "Esc")
   ))), isTeacherMode && showExportMenu && _headerPortal(
     /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { ref: _exportDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-documents-dialog-title", style: popoverPos.docs, className: `allo-header-sheet fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 px-1 pb-1" }, /* @__PURE__ */ React.createElement("h2", { id: "header-documents-dialog-title", className: `text-sm font-black flex items-center gap-1.5 ${_skin.label}` }, "\u{1F4C4}", " ", t("export_menu.section_documents") || "Documents"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowExportMenuToFalse, className: `min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: "allo-sheet-scroll allo-sheet-list" }, /* @__PURE__ */ React.createElement(
       "button",
@@ -2791,6 +2794,24 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement(GraduationCap, { size: 18, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label text-xs font-bold whitespace-nowrap" }, homeToolsText("header.nav_educator_tools", "Educator tools"))
+  ), isTeacherMode && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => {
+        try {
+          window.dispatchEvent(new window.CustomEvent("alloflow:open-command-palette"));
+        } catch (_) {
+        }
+      },
+      "data-help-key": "header_quick_jump",
+      className: "hidden sm:inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-white/90 hover:bg-white/20 hover:text-white transition-colors motion-reduce:transition-none",
+      title: (t("header.quick_jump") || "Quick jump") + " (Ctrl/\u2318K)",
+      "aria-label": t("header.quick_jump") || "Quick jump"
+    },
+    /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true" }),
+    /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-bold" }, t("header.quick_jump") || "Quick jump"),
+    /* @__PURE__ */ React.createElement("kbd", { className: "hidden 2xl:inline-block rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/90" }, "\u2318K")
   ), !isTeacherMode && /* @__PURE__ */ React.createElement(
     "button",
     {

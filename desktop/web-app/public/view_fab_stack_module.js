@@ -918,6 +918,41 @@ function FabStack(props) {
     }
     setAidResetNotice(toolLabel("student_tools.aids_reset_notice", "Reading aids turned off."));
   };
+  const _fabFallbackThemeCtx = React.useMemo(() => React.createContext({}), []);
+  const _fabThemeCtx = React.useContext(_win && _win.AlloThemeContext || _fabFallbackThemeCtx) || {};
+  const { readingTheme: _fabReadingTheme, setReadingTheme: _fabSetReadingTheme, setBaseFontSize: _fabSetBaseFontSize } = _fabThemeCtx;
+  const activeReadingPreset = !readingRuler && !magnifierOn && !focusMode && !(activeView === "simplified" && isLineFocusMode) && (!_fabReadingTheme || _fabReadingTheme === "default") ? "default" : focusMode && (_fabReadingTheme === "dyslexia" || !_fabSetReadingTheme) ? "dyslexia" : magnifierSupported && magnifierOn ? "low-vision" : readingRuler && (activeView !== "simplified" || isLineFocusMode) ? "focus" : "";
+  const applyReadingPreset = (preset) => {
+    if (preset === "default") {
+      resetFocusAids();
+      if (typeof _fabSetReadingTheme === "function") _fabSetReadingTheme("default");
+      setAidResetNotice(toolLabel("student_tools.preset_default_notice", "Default reading view applied."));
+      return;
+    }
+    if (preset === "dyslexia") {
+      if (!focusMode && typeof handleToggleFocusMode === "function") handleToggleFocusMode();
+      if (magnifierOn) setMagnifierOn(false);
+      if (readingRuler && typeof handleToggleReadingRuler === "function") handleToggleReadingRuler();
+      if (typeof _fabSetReadingTheme === "function") _fabSetReadingTheme("dyslexia");
+      setAidResetNotice(toolLabel("student_tools.preset_dyslexia_notice", "Dyslexia-friendly preset applied."));
+      return;
+    }
+    if (preset === "low-vision") {
+      if (magnifierSupported && !magnifierOn) setMagnifierOn(true);
+      if (typeof _fabSetBaseFontSize === "function") _fabSetBaseFontSize(20);
+      setAidResetNotice(toolLabel("student_tools.preset_low_vision_notice", "Low-vision preset applied."));
+      return;
+    }
+    if (preset === "focus") {
+      if (!readingRuler && typeof handleToggleReadingRuler === "function") handleToggleReadingRuler();
+      if (activeView === "simplified" && !isLineFocusMode && typeof setIsLineFocusMode === "function") {
+        setIsLineFocusMode(true);
+        if (typeof setFocusedParagraphIndex === "function") setFocusedParagraphIndex(null);
+      }
+      if (magnifierOn) setMagnifierOn(false);
+      setAidResetNotice(toolLabel("student_tools.preset_focus_notice", "Focus preset applied."));
+    }
+  };
   React.useEffect(() => {
     if (activeFocusAidCount > 0 && aidResetNotice) setAidResetNotice("");
   }, [activeFocusAidCount, aidResetNotice]);
@@ -1357,7 +1392,23 @@ function FabStack(props) {
         " (",
         activeFocusAidCount,
         ")"
-      )), aidResetNotice && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, aidResetNotice), /* @__PURE__ */ React.createElement("div", { className: "alloflow-student-tools-grid" }, /* @__PURE__ */ React.createElement(
+      )), aidResetNotice && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, aidResetNotice), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": toolLabel("student_tools.presets_label", "Quick reading presets"), "data-reading-presets": "true", className: "mb-2.5 flex flex-wrap gap-1.5" }, [
+        { id: "default", label: toolLabel("student_tools.preset_default", "Default") },
+        { id: "dyslexia", label: toolLabel("student_tools.preset_dyslexia", "Dyslexia") },
+        ...magnifierSupported ? [{ id: "low-vision", label: toolLabel("student_tools.preset_low_vision", "Low vision") }] : [],
+        { id: "focus", label: toolLabel("student_tools.preset_focus", "Focus") }
+      ].map((preset) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: preset.id,
+          type: "button",
+          "data-reading-preset": preset.id,
+          "aria-pressed": activeReadingPreset === preset.id,
+          onClick: () => applyReadingPreset(preset.id),
+          className: `min-h-11 rounded-xl border px-2.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${activeReadingPreset === preset.id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"}`
+        },
+        preset.label
+      ))), /* @__PURE__ */ React.createElement("div", { className: "alloflow-student-tools-grid" }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",

@@ -2958,6 +2958,17 @@ function SourceView(props) {
   const [skipCheck, setSkipCheck] = React.useState(false);
   const [checkRun, setCheckRun] = React.useState(null);
   const [refineInstruction, setRefineInstruction] = React.useState('');
+  const [genLengthMeta, setGenLengthMeta] = React.useState(() => (
+    typeof window !== 'undefined' && window.__alloLastGeneratedSourceMeta ? window.__alloLastGeneratedSourceMeta : null
+  ));
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const onMeta = (ev) => {
+      if (ev && ev.detail && typeof ev.detail.requestedWords === 'number') setGenLengthMeta(ev.detail);
+    };
+    window.addEventListener('alloflow:source-length-meta', onMeta);
+    return () => window.removeEventListener('alloflow:source-length-meta', onMeta);
+  }, []);
   const [refining, setRefining] = React.useState(false);
   const [dictateOpen, setDictateOpen] = React.useState(() => {
     if (typeof window !== 'undefined' && window.__alloOpenSourceDictation) {
@@ -3070,8 +3081,8 @@ function SourceView(props) {
   const usePassage = () => { if (!sourceReplacement) return; setInputText(sourceReplacement.text); record({ ...sourceReplacement, previous: text, status: 'replaced' }); clearTopic(); };
   // Undo goes through setInputText, so the app-wide text history (Ctrl+Z) records it too.
   const undo = () => { if (!sourceReplacement) return; setInputText(sourceReplacement.previous); record({ ...sourceReplacement, status: 'restored' }); };
-  const suggestRewrite = () => {
-    const instruction = refineInstruction.trim();
+  const suggestRewrite = (overrideInstruction) => {
+    const instruction = (typeof overrideInstruction === 'string' ? overrideInstruction : refineInstruction).trim();
     if (!instruction || !text.trim() || typeof refineSourceSuggestion !== 'function' || refining) return;
     setRefining(true);
     const base = text;
@@ -3307,9 +3318,20 @@ function SourceView(props) {
       {pending && <p data-source-lock-pending role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">{sourceRecord.pending === text
         ? say('source_view.pending', 'A resource is being made from this text. It will be used when you leave the editor.')
         : say('source_view.pending_changed', 'You changed the text after starting a resource, so it stays a draft.')}</p>}
-      {replacement && replacement.status === 'review' && (
+      {replacement && replacement.status === 'review' && (() => {
+        const suggestedWords = replacement.text && replacement.text.trim() ? replacement.text.trim().split(/\s+/).length : 0;
+        const deltaWords = suggestedWords - words;
+        const deltaLabel = deltaWords > 0 ? `+${deltaWords}` : `${deltaWords}`;
+        return (
         <section data-source-replacement-review aria-labelledby="source-replacement-review-title" className="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950">
-          <h3 id="source-replacement-review-title" className="font-bold">{reviewTitle}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="source-replacement-review-title" className="font-bold">{reviewTitle}</h3>
+            {suggestedWords > 0 && (
+              <span data-source-review-word-delta className="rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-xs font-bold text-amber-950">
+                {`${words} → ${suggestedWords} words (${deltaLabel})`}
+              </span>
+            )}
+          </div>
           <p role="status" className="mt-1">{reviewBody}</p>
           <div className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800" data-source-review-text>{replacement.text}</div>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -3317,7 +3339,8 @@ function SourceView(props) {
             <button type="button" data-source-review-replace onClick={usePassage} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{replacement.reason === 'refine' ? say('source_view.review_use_rewrite', 'Use this rewrite') : say('sidebar.source_review_replace', 'Replace with the new passage')}</button>
           </div>
         </section>
-      )}
+        );
+      })()}
       {replacement && replacement.status === 'replaced' && (
         <div data-source-replaced-notice className="flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950">
           <p role="status" className="m-0 flex-1">{replacement.topic
@@ -3343,9 +3366,40 @@ function SourceView(props) {
         <section data-source-refine data-help-key="source_view_refine" aria-labelledby="source-refine-title" className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <h3 id="source-refine-title" className="font-bold text-slate-900">{say('source_view.refine_title', 'Ask AI to adjust this text')}</h3>
           <p className="mt-1 text-xs text-slate-600">{say('source_view.refine_desc', 'You get a suggested rewrite to review. Your text changes only if you use it.')}</p>
+          <div data-source-length-adjust className="mt-2 flex flex-wrap items-center gap-2">
+            {genLengthMeta && genLengthMeta.requestedWords > 0 && words < Math.round(genLengthMeta.requestedWords * 0.85) && (
+              <button
+                type="button"
+                data-source-refine-expand-target
+                disabled={refining}
+                onClick={() => suggestRewrite(`Expand this passage to about ${genLengthMeta.requestedWords} words by adding concrete examples and developed paragraphs while keeping the same reading level, tone, and structure.`)}
+                className="min-h-11 rounded-lg border-2 border-violet-600 bg-violet-50 px-3 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-60"
+              >
+                {fill(say('source_view.expand_to_target', 'Expand to ~{target} words (currently {words})'), { target: genLengthMeta.requestedWords, words })}
+              </button>
+            )}
+            <button
+              type="button"
+              data-source-refine-longer
+              disabled={refining}
+              onClick={() => suggestRewrite(`Make this passage longer (about ${Math.max(words + 120, Math.round(words * 1.45))} words) by adding helpful examples and fuller explanations while keeping the same reading level and tone.`)}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.make_longer', 'Make longer (+45%)')}
+            </button>
+            <button
+              type="button"
+              data-source-refine-shorter
+              disabled={refining}
+              onClick={() => suggestRewrite(`Shorten this passage to about ${Math.max(80, Math.round(words * 0.65))} words while keeping the main ideas and reading level.`)}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.make_shorter', 'Shorten (-35%)')}
+            </button>
+          </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <input type="text" data-source-refine-input value={refineInstruction} onChange={(event) => setRefineInstruction(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); suggestRewrite(); } }} aria-label={say('source_view.refine_label', 'What should change?')} placeholder={say('source_view.refine_placeholder', 'For example: shorten to about 300 words')} className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-slate-400 px-3" />
-            <button type="button" data-source-refine-go disabled={refining || !refineInstruction.trim()} onClick={suggestRewrite} className="min-h-11 rounded-lg border border-violet-700 bg-white px-3 font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60">{refining ? say('source_view.refining', 'Writing a suggestion…') : say('source_view.refine_go', 'Suggest a rewrite')}</button>
+            <button type="button" data-source-refine-go disabled={refining || !refineInstruction.trim()} onClick={() => suggestRewrite()} className="min-h-11 rounded-lg border border-violet-700 bg-white px-3 font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60">{refining ? say('source_view.refining', 'Writing a suggestion…') : say('source_view.refine_go', 'Suggest a rewrite')}</button>
           </div>
         </section>
       )}
@@ -7280,7 +7334,7 @@ function OutputAnnotationTools({
 
 function GenerationProgressView({
   SkeletonLoader, activeView, Sparkles, generationStep, processingProgress, t, localStreamActivity,
-  helpfulHint, theme, Lightbulb,
+  helpfulHint, theme, Lightbulb, onCancelGeneration,
 }) {
   return (
     <>
@@ -7295,7 +7349,7 @@ function GenerationProgressView({
                 <Sparkles className="text-indigo-600 fill-current animate-pulse motion-reduce:animate-none" size={20} />
             </div>
         </div>
-        <h3 className="text-lg font-bold text-slate-800 mb-2 animate-pulse motion-reduce:animate-none">{generationStep}</h3>
+        <h3 className={`text-lg font-bold mb-2 animate-pulse motion-reduce:animate-none ${theme === 'dark' ? 'text-slate-100' : theme === 'contrast' ? 'text-yellow-400' : 'text-slate-800'}`}>{generationStep}</h3>
         <div data-help-key="gen_loading_progress" className="w-full bg-slate-100 rounded-full h-2 mb-2 overflow-hidden border border-slate-400 relative">
              {processingProgress.total > 0 ? (
                  <div
@@ -7309,7 +7363,7 @@ function GenerationProgressView({
              )}
         </div>
         {processingProgress.total > 0 && (
-             <div className="flex justify-between w-full text-xs font-bold text-slate-600 uppercase tracking-wider">
+             <div className={`flex justify-between w-full text-xs font-bold uppercase tracking-wider ${theme === 'dark' ? 'text-slate-300' : theme === 'contrast' ? 'text-yellow-300' : 'text-slate-600'}`}>
                  <span>{t('output.step_x_of_y', { current: processingProgress.current, total: processingProgress.total }) || `Step ${processingProgress.current} of ${processingProgress.total}`}</span>
                  <span>{Math.round((processingProgress.current / processingProgress.total) * 100)}%</span>
              </div>
@@ -7324,9 +7378,25 @@ function GenerationProgressView({
                  {localStreamActivity.clamped && <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-xs">local-safe</span>}
              </div>
         )}
+        {typeof onCancelGeneration === 'function' && (
+          <button
+            type="button"
+            data-gen-cancel="true"
+            onClick={onCancelGeneration}
+            className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border px-5 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+              theme === 'contrast'
+                ? 'border-2 border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black'
+                : theme === 'dark'
+                  ? 'border-slate-500 bg-slate-800 text-slate-100 hover:bg-slate-700'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            {t('common.cancel') || 'Cancel'}
+          </button>
+        )}
     </div>
     {helpfulHint && (
-        <div data-help-key="gen_loading_hint" className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 z-20">
+        <div data-help-key="gen_loading_hint" className="mt-4 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 relative z-20">
             <div className={`
                 border rounded-xl p-4 shadow-xl flex items-start gap-4 backdrop-blur-md transition-colors motion-reduce:transition-none
                 ${theme === 'dark'
@@ -7377,7 +7447,7 @@ function EmptyWorkspaceView({
   activeSessionCode, t, studentHomeworkLoadFailed, isParentMode, setShowLearningHub, Sparkles,
   projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide, sidebarHasPaste = false,
   setIsReadingLibraryOpen, setActiveSidebarTab, setWorkspacePane, setShowUrlInput, disableAnimations,
-  setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
+  setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History, onLoadExample,
 }) {
   const copy = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
   return (
@@ -7441,6 +7511,19 @@ function EmptyWorkspaceView({
                   </summary>
                   <p className="mb-1 rounded-lg bg-indigo-50 px-3 py-2 leading-relaxed text-indigo-950">{copy('input.example_answer', 'From sunlight. The leaves capture light energy and use it to make sugar.')}</p>
                 </details>
+                {typeof onLoadExample === 'function' && (
+                  <div className="mt-4 flex justify-end border-t border-slate-200 pt-3">
+                    <button
+                      type="button"
+                      data-empty-try-example="true"
+                      onClick={onLoadExample}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                    >
+                      <Sparkles size={15} aria-hidden="true" />
+                      {copy('guided.try_example', 'Try this example')}
+                    </button>
+                  </div>
+                )}
               </section>
             )
           ) : (
