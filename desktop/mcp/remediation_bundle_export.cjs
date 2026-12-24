@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const BeforeAfter = require('./remediation_before_after.cjs');
+const ReviewCopySbs = require('./review_copy_side_by_side.cjs');
 let NodeExporters = null;
 try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) { NodeExporters = null; }
 
@@ -312,6 +313,25 @@ async function exportAccessibleBundle(opts = {}) {
       fs.writeFileSync(dest, outHtml, 'utf8');
     }
     artifacts.html = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest), lowVisionToolbar: Boolean(opts.includeLowVisionToolbar) };
+  }
+
+  if (requested.includes('review_copy') || opts.includeReviewCopy === true) {
+    const dest = path.join(outputDir, opts.reviewCopyFilename || '04_HUMAN_REVIEW_COPY_UNSIGNED.html');
+    const sourcePdfHref = opts.originalPdfHref
+      || (opts.sourcePdfPath ? path.relative(outputDir, opts.sourcePdfPath).replace(/\\/g, '/') : '');
+    const upgraded = ReviewCopySbs.upgradeUnsignedReviewCopyHtml(html, {
+      originalPdfHref: sourcePdfHref,
+      baseName: stem,
+      origTitle: title,
+    });
+    fs.writeFileSync(dest, upgraded.html, 'utf8');
+    artifacts.review_copy = {
+      path: dest,
+      bytes: fs.statSync(dest).size,
+      sha256: sha256File(dest),
+      editable: true,
+      sideBySidePdf: upgraded.hasSideBySidePdf,
+    };
   }
 
   if (requested.includes('large_print')) {
