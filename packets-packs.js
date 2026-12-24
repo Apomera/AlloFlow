@@ -569,7 +569,34 @@
     }));
   }
 
-  function ensureHsReadingBuilders() {
+  function gramZonesForPack(pack) {
+    if (!pack) return ['bridge', 'builder', 'advanced'];
+    if (pack.hsTrack || pack.msTrack) return ['bridge', 'builder', 'advanced'];
+    var stages = pack.buildConfig && Array.isArray(pack.buildConfig.stages) ? pack.buildConfig.stages : [];
+    var gramStages = stages.filter(function (st) {
+      return st && /^gram_/.test(String(st.activity || ''));
+    });
+    if (!gramStages.length) return [];
+    var bank = window.AlloGrammarBank;
+    var byId = Object.create(null);
+    if (bank && Array.isArray(bank.UNITS)) {
+      bank.UNITS.forEach(function (u) {
+        if (u && u.id && u.zone) byId[u.id] = String(u.zone).toLowerCase();
+      });
+    }
+    var seen = Object.create(null);
+    var out = [];
+    var unknown = false;
+    gramStages.forEach(function (st) {
+      var uid = st.unitId || st.gramUnitId || (st.params && st.params.unitId) || '';
+      var z = uid && byId[uid] ? byId[uid] : '';
+      if (!/^(bridge|builder|advanced)$/.test(z)) { unknown = true; return; }
+      if (!seen[z]) { seen[z] = true; out.push(z); }
+    });
+    return unknown || !out.length ? ['bridge', 'builder', 'advanced'] : out;
+  }
+
+  function ensureHsReadingBuilders(pack) {
     var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
     if (/jsdom/i.test(ua)) return null;
     var readyAll = !!(window.AlloPacketMorphology && window.AlloPacketComprehension && window.AlloPacketGrammar && window.AlloPacketHsPlacement);
@@ -585,8 +612,14 @@
       loadSeq('packets_comp_passages.js', 'data-allo-comp-bank', function () { return !!window.AlloCompPassages; },
         'packet_comprehension_builder.js', 'data-allo-comp-builder', function () { return !!window.AlloPacketComprehension; }),
       loadSeq('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; },
-        'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }),
-      loadLocalScript('packets_gram_model_audio.js', 'data-allo-gram-model-audio', function () { return !!window.AlloGramModelAudio; }).catch(function () {}),
+        'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }).then(function () {
+          var zones = gramZonesForPack(pack);
+          return Promise.all(zones.map(function (z) {
+            return loadLocalScript('packets_gram_audio_shards/' + z + '.js', 'data-allo-gram-shard-' + z, function () {
+              return !!(window.AlloGramModelAudio && window.AlloGramModelAudio.loadedZones && window.AlloGramModelAudio.loadedZones[z]);
+            }).catch(function () {});
+          }));
+        }),
       loadLocalScript('packets_morph_context_audio.js', 'data-allo-morph-ctx-audio', function () { return !!window.AlloMorphContextAudio; }).catch(function () {}),
       loadLocalScript('packet_hs_placement_builder.js', 'data-allo-hs-place', function () { return !!window.AlloPacketHsPlacement; }),
     ]);
@@ -2688,7 +2721,7 @@
         showStatus((err && err.message) || 'Could not build that starter packet.');
       }
     };
-    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders() : ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders(pack) : ensureReadAloudClipsForKinds(pack && pack.buildKind);
     if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
@@ -2979,7 +3012,7 @@
         showStatus((err && err.message) || 'Could not open preview.');
       }
     };
-    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders() : ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders(pack) : ensureReadAloudClipsForKinds(pack && pack.buildKind);
     if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
