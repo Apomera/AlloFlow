@@ -269,7 +269,8 @@ const KARAOKE_CSS = `
 .allo-karaoke-speed:focus-visible,.allo-karaoke-track:focus-visible,.allo-karaoke-cue:focus-visible{outline:3px solid #004488;outline-offset:2px}
 .allo-karaoke-audio{width:100%;max-width:100%;margin:0.25rem 0 0.65rem}
 .allo-karaoke-cues{display:flex;flex-direction:column;gap:0.35rem;max-height:15rem;overflow-y:auto;padding-inline-end:0.25rem}
-.allo-karaoke-cue{display:flex;gap:0.55rem;align-items:flex-start;text-align:start;width:100%;padding:0.42rem 0.6rem;min-height:36px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font-size:0.86rem;line-height:1.45;cursor:pointer}
+.allo-karaoke-cue{flex:0 0 auto;display:flex;gap:0.55rem;align-items:flex-start;text-align:start;width:100%;height:auto;box-sizing:border-box;padding:0.46rem 0.62rem;min-height:36px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font-size:0.86rem;line-height:1.45;white-space:normal;overflow:visible;cursor:pointer}
+.allo-karaoke-cue>span:last-child{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .allo-karaoke-cue:hover{background:#e0f2fe}
 .allo-karaoke-cue[aria-current="true"]{background:#0c4a6e;color:#fff;border-color:#0c4a6e;font-weight:600}
 .allo-karaoke-time{font-variant-numeric:tabular-nums;font-size:0.76rem;opacity:0.88;min-width:2.8rem;flex-shrink:0}
@@ -396,7 +397,7 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
   var trackMap={};
   if(dataEl){
     try{
-      var parsed=JSON.parse(dataEl.textContent||'[]');
+      var parsed=JSON.parse(dataEl.textContent||'[]',function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});
       parsed.forEach(function(t){if(t&&t.id)trackMap[t.id]=t;});
     }catch(_){}
   }

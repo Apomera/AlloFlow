@@ -89,11 +89,36 @@ function allocUniqueId(usedIds, raw, fallback) {
   return cand;
 }
 
+function humanizeFieldLabel(rawLabel, rawName) {
+  let s = String(rawLabel || rawName || '').trim();
+  const nm = String(rawName || '').trim();
+  if (!s) return 'Field';
+  // Clean Adobe Sign / Acrobat internal syntax (e.g. "Signature1 es :signer:signature")
+  if (/:signer\d*:signature/i.test(s) || /_es_:signer/i.test(nm)) {
+    const lead = s.replace(/\s*es\s*:signer\d*:signature.*/i, '').replace(/^Signature\d*$/i, '').trim();
+    s = lead ? `${lead} — Signature` : 'Signature';
+  } else if (/:signer\d*:date/i.test(s)) {
+    s = 'Signature Date';
+  }
+  // Disambiguate signature fields whose label duplicated the name field (e.g. name="Chair_Signature", label="Chair")
+  if (/_signature$/i.test(nm) && !/signature/i.test(s)) {
+    s = `${s} — Signature`;
+  }
+  // Clean "_Row_1" / "Row1" table-field artifacts
+  s = s.replace(/_+Row_?(\d+)/gi, ' (Row $1)').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  // Balance unclosed opening parenthesis (e.g. "Concentration (if applicable")
+  const opens = (s.match(/\(/g) || []).length;
+  const closes = (s.match(/\)/g) || []).length;
+  if (opens > closes) s += ')'.repeat(opens - closes);
+  return s;
+}
+
 function renderField(field, sectionIdx, fieldIdx, usedIds) {
   const fid = allocUniqueId(usedIds, field.id || field.name, `s${sectionIdx}_f${fieldIdx}`);
   const name = safeId(field.name || fid, fid);
   const type = String(field.type || 'text').toLowerCase();
-  const label = escHtml(field.label || name);
+  const cleanLabel = humanizeFieldLabel(field.label || name, field.name || name);
+  const label = escHtml(cleanLabel);
   const required = Boolean(field.required);
   const reqMark = required ? ' <span class="req" aria-hidden="true">*</span><span class="sr-only"> (required)</span>' : '';
   const hintText = field.hint ? String(field.hint) : '';
@@ -256,7 +281,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   body.allo-theme-wob .error-summary,body.allo-theme-wob .error-summary h2,body.allo-theme-wob .error-summary a,body.allo-theme-wob .status-banner{background:#0b0f19!important;color:#fff!important;border-color:#cbd5e1!important}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   @media (forced-colors:active){fieldset.form-section,fieldset.choice-group,.btn{border:1px solid CanvasText}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid Highlight}}
-  @media print{.skip-link,.actions,.error-summary,.status-banner,.allo-lv-bar{display:none!important}body{background:#fff!important}fieldset.form-section{break-inside:avoid;border-color:#94a3b8}}
+  @media print{.skip-link,.actions,.error-summary,.status-banner,.allo-lv-bar{display:none!important}body{background:#fff!important}fieldset.form-section{break-inside:auto;page-break-inside:auto;border-color:#94a3b8}.field,fieldset.choice-group{break-inside:avoid;page-break-inside:avoid}}
 </style>
 </head>
 <body>

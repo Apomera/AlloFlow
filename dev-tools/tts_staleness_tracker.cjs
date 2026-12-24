@@ -29,14 +29,31 @@ function sha256Text(text) {
   return crypto.createHash('sha256').update(String(text || ''), 'utf8').digest('hex');
 }
 
+const NAMED_HTML_ENTITIES = Object.freeze({
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“',
+  laquo: '«', raquo: '»', times: '×', middot: '·', bull: '•', hellip: '…',
+  copy: '©', reg: '®', trade: '™', deg: '°', plusmn: '±', sect: '§',
+  frac12: '½', frac14: '¼', frac34: '¾', euro: '€', pound: '£',
+  eacute: 'é', egrave: 'è', ecirc: 'ê', euml: 'ë', agrave: 'à', acirc: 'â',
+  aacute: 'á', ccedil: 'ç', icirc: 'î', iuml: 'ï', iacute: 'í', ocirc: 'ô',
+  oacute: 'ó', oelig: 'œ', ugrave: 'ù', ucirc: 'û', uuml: 'ü', uacute: 'ú',
+  ntilde: 'ñ', Eacute: 'É', Egrave: 'È', Agrave: 'À', Ccedil: 'Ç', OElig: 'Œ',
+});
+
 function decodeHtmlEntities(s) {
-  return String(s || '')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-    .replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘')
-    .replace(/&rdquo;/g, '”').replace(/&ldquo;/g, '“').replace(/&times;/g, '×').replace(/&middot;/g, '·')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)));
+  // Single-pass HTML entity decoder matching browser DOM decoding (never double-decodes &amp;middot;!)
+  return String(s || '').replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-zA-Z0-9]+));/g, (full, hex, dec, name) => {
+    if (hex) {
+      const cp = parseInt(hex, 16);
+      return Number.isFinite(cp) ? String.fromCodePoint(cp) : full;
+    }
+    if (dec) {
+      const cp = Number(dec);
+      return Number.isFinite(cp) ? String.fromCodePoint(cp) : full;
+    }
+    return Object.prototype.hasOwnProperty.call(NAMED_HTML_ENTITIES, name) ? NAMED_HTML_ENTITIES[name] : full;
+  });
 }
 
 /**
