@@ -20,19 +20,28 @@
   }
 
   function downloadBlob(filename, content, mime) {
-    var blob = new Blob([content], { type: mime });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+    var url = '';
+    var a = null;
+    try {
+      var blob = new Blob([content], { type: mime });
+      url = URL.createObjectURL(blob);
+      a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); }
+      var rev = url;
+      url = '';
+      setTimeout(function () { try { URL.revokeObjectURL(rev); } catch (_) {} }, 2500);
+    } catch (_) {
+      if (a && a.parentNode) { try { a.parentNode.removeChild(a); } catch (__) {} }
+      if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
+    }
   }
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
+    if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
@@ -367,7 +376,12 @@
       clear(host);
       host.hidden = false;
       host.setAttribute('data-drawer-student', st.code);
-      host.appendChild(el('h2', '', 'Learner Deep-Dive — ' + (st.displayAlias || st.code)));
+      var heading = el('h2', '', 'Learner Deep-Dive — ' + (st.displayAlias || st.code));
+      heading.tabIndex = -1;
+      host.appendChild(heading);
+      if (typeof heading.focus === 'function') {
+        try { heading.focus({ preventScroll: true }); } catch (_) {}
+      }
 
       var detail = null;
       if (state.liveMode && syncClient && syncClient.isConfigured()) {
@@ -377,11 +391,107 @@
         } catch (_) {}
       }
 
-      var series = (detail && detail.weeklySeries) || [Math.max(10, st.weeklyMinutes - 12), Math.max(12, st.weeklyMinutes - 6), Math.max(15, st.weeklyMinutes - 3), st.weeklyMinutes];
+      function getPaceWeeks() {
+        var inp = $('dc-pace-weeks');
+        var v = inp ? Math.round(Number(inp.value) || 3) : 3;
+        return Math.max(1, Math.min(8, v));
+      }
+
+      function computeTrendSlope(points) {
+        var dated = [];
+        for (var i = 0; i < points.length; i += 1) {
+          if (points[i] != null && Number.isFinite(Number(points[i]))) {
+            dated.push({ x: i, y: Number(points[i]) });
+          }
+        }
+        if (dated.length < 3) return { ready: false, count: dated.length, slopePerWeek: null, label: 'Need 3+ dated points before showing slope.' };
+        var n = dated.length;
+        var sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (var j = 0; j < n; j += 1) {
+          sumX += dated[j].x;
+          sumY += dated[j].y;
+          sumXY += dated[j].x * dated[j].y;
+          sumXX += dated[j].x * dated[j].x;
+        }
+        var denom = (n * sumXX) - (sumX * sumX);
+        var slope = denom ? ((n * sumXY) - (sumX * sumY)) / denom : 0;
+        var label = slope > 0.2 ? 'Accelerating' : (slope >= -0.05 ? 'Steady progress' : 'Flat / review support');
+        return { ready: true, count: n, slopePerWeek: Number(slope.toFixed(2)), label: label, first: dated[0], last: dated[n - 1] };
+      }
+
+      function buildTrendSvg(points, opts) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var w = 320, h = 110, padL = 28, padR = 12, padT = 12, padB = 22;
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+        svg.setAttribute('class', 'dc-trend-svg');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', opts.title);
+
+        var vals = [];
+        points.forEach(function (v) { if (v != null && Number.isFinite(Number(v))) vals.push(Number(v)); });
+        var targetLine = null;
+        if (opts.targetSlopePerWeek && vals.length) {
+          var firstIdx = points.findIndex(function (v) { return v != null && Number.isFinite(Number(v)); });
+          var startY = Number(points[firstIdx]);
+          var endY = startY + (opts.targetSlopePerWeek * (points.length - 1 - firstIdx));
+          targetLine = { x1: firstIdx, y1: startY, x2: points.length - 1, y2: endY };
+          vals.push(endY);
+        }
+        var minV = vals.length ? Math.floor(Math.min.apply(null, vals)) : 0;
+        var maxV = vals.length ? Math.ceil(Math.max.apply(null, vals)) : 10;
+        if (maxV <= minV) maxV = minV + 2;
+
+        function px(idx) {
+          return padL + (idx / Math.max(1, points.length - 1)) * (w - padL - padR);
+        }
+        function py(val) {
+          return padT + (1 - ((val - minV) / (maxV - minV))) * (h - padT - padB);
+        }
+        function make(tag, attrs) {
+          var n = document.createElementNS(ns, tag);
+          Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+          svg.appendChild(n);
+          return n;
+        }
+        make('line', { x1: padL, y1: h - padB, x2: w - padR, y2: h - padB, stroke: '#cbd5e1', 'stroke-width': 1 });
+        make('line', { x1: padL, y1: padT, x2: padL, y2: h - padB, stroke: '#cbd5e1', 'stroke-width': 1 });
+        var lblMin = make('text', { x: 4, y: h - padB + 4, fill: '#475569', 'font-size': 9 }); lblMin.textContent = String(minV);
+        var lblMax = make('text', { x: 4, y: padT + 4, fill: '#475569', 'font-size': 9 }); lblMax.textContent = String(maxV);
+        ['W-5', 'W-4', 'W-3', 'W-2', 'W-1', 'Now'].forEach(function (wk, idx) {
+          var t = make('text', { x: px(idx) - 8, y: h - 6, fill: '#475569', 'font-size': 8.5 });
+          t.textContent = wk;
+        });
+        if (targetLine) {
+          make('line', {
+            x1: px(targetLine.x1), y1: py(targetLine.y1),
+            x2: px(targetLine.x2), y2: py(targetLine.y2),
+            stroke: '#b45309', 'stroke-width': 1.5, 'stroke-dasharray': '4 3',
+          });
+        }
+        var dParts = [];
+        points.forEach(function (v, idx) {
+          if (v == null || !Number.isFinite(Number(v))) return;
+          dParts.push((dParts.length ? 'L' : 'M') + px(idx).toFixed(1) + ',' + py(Number(v)).toFixed(1));
+        });
+        if (dParts.length >= 2) {
+          make('path', { d: dParts.join(' '), fill: 'none', stroke: opts.color || '#0f766e', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+        }
+        points.forEach(function (v, idx) {
+          if (v == null || !Number.isFinite(Number(v))) return;
+          make('circle', { cx: px(idx).toFixed(1), cy: py(Number(v)).toFixed(1), r: 3.5, fill: opts.color || '#0f766e' });
+        });
+        return svg;
+      }
+
+      var series = (detail && detail.sixWeekMinutes) || (detail && detail.weeklySeries) || [Math.max(10, st.weeklyMinutes - 18), Math.max(10, st.weeklyMinutes - 15), Math.max(10, st.weeklyMinutes - 12), Math.max(12, st.weeklyMinutes - 6), Math.max(15, st.weeklyMinutes - 3), st.weeklyMinutes];
+      var paceWeeks = getPaceWeeks();
+      var stepSeries = (detail && Array.isArray(detail.sixWeekSteps)) ? detail.sixWeekSteps : [null, null, null, null, st.initialStep || st.currentStep, st.currentStep];
+      var wcpmSeries = (detail && Array.isArray(detail.sixWeekWcpm)) ? detail.sixWeekWcpm : [null, null, null, null, null, st.latestWcpm != null ? st.latestWcpm : null];
       var grid = el('div', 'dc-drawer-grid');
 
       var chartBox = el('div');
-      chartBox.appendChild(el('strong', '', '4-Week Active Reading Minutes (Target: ' + st.weeklyGoalMin + 'm)'));
+      chartBox.appendChild(el('strong', '', series.length + '-Week Active Reading Minutes (Target: ' + st.weeklyGoalMin + 'm)'));
       if (typeof document.createElementNS === 'function') {
         chartBox.appendChild(buildSparklineSvg(series, st.weeklyGoalMin));
       }
@@ -426,8 +536,49 @@
       goalRow.appendChild(goalSel);
       goalRow.appendChild(goalBtn);
       ovBox.appendChild(goalRow);
+
+      if (state.liveMode && syncClient && syncClient.isConfigured()) {
+        var revRow = el('div', 'dc-actions');
+        var revBtn = el('button', 'dc-btn', 'Revoke QR Sync Tokens');
+        revBtn.type = 'button';
+        revBtn.addEventListener('click', async function () {
+          try {
+            var cfg = syncClient.getConfig();
+            if (cfg && cfg.mode === 'self_hosted' && cfg.endpointUrl) {
+              var resp = await fetch(cfg.endpointUrl + '/api/v1/student/' + encodeURIComponent(st.code) + '/sync-token', {
+                method: 'DELETE',
+                headers: cfg.token ? { Authorization: 'Bearer ' + cfg.token } : {},
+              });
+              if (resp && resp.ok) setStatus('dc-connect-status', 'Revoked QR sync tokens for ' + st.code + '.');
+            }
+          } catch (_) {}
+        });
+        revRow.appendChild(revBtn);
+        ovBox.appendChild(revRow);
+      }
       grid.appendChild(ovBox);
       host.appendChild(grid);
+      var trendWrap = el('div', 'dc-trend-wrap');
+      var stepStats = computeTrendSlope(stepSeries);
+      var stepCard = el('div', 'dc-trend-card');
+      stepCard.setAttribute('data-trend-kind', 'steps');
+      stepCard.appendChild(el('strong', '', '6-Week Step Velocity (Target: 1 step / ' + paceWeeks + ' wk)'));
+      if (typeof document.createElementNS === 'function') {
+        stepCard.appendChild(buildTrendSvg(stepSeries, { title: '6-week step velocity with criterion-referenced pace target', color: '#0f766e', targetSlopePerWeek: 1 / paceWeeks }));
+      }
+      stepCard.appendChild(el('p', 'hint', stepStats.count + ' dated point(s) · ' + (stepStats.ready ? (stepStats.label + ' (' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' steps/wk)') : stepStats.label)));
+      trendWrap.appendChild(stepCard);
+
+      var wcpmStats = computeTrendSlope(wcpmSeries);
+      var wcpmCard = el('div', 'dc-trend-card');
+      wcpmCard.setAttribute('data-trend-kind', 'wcpm');
+      wcpmCard.appendChild(el('strong', '', '6-Week Oral Fluency (WCPM)'));
+      if (typeof document.createElementNS === 'function') {
+        wcpmCard.appendChild(buildTrendSvg(wcpmSeries, { title: '6-week oral WCPM trend', color: '#1d4ed8' }));
+      }
+      wcpmCard.appendChild(el('p', 'hint', wcpmStats.count + ' dated point(s) · ' + (wcpmStats.ready ? (wcpmStats.label + ' (' + (wcpmStats.slopePerWeek >= 0 ? '+' : '') + wcpmStats.slopePerWeek + ' WCPM/wk)') : wcpmStats.label)));
+      trendWrap.appendChild(wcpmCard);
+      host.appendChild(trendWrap);
 
       var actions = el('div', 'dc-actions');
       var pwA = el('a', 'dc-btn dc-btn-primary', 'Launch Student Pathway (Step ' + st.currentStep + ')');
@@ -688,8 +839,11 @@
       renderGrowthPanel(ds);
     }
 
-    function buildStudentLaunchUrl(st) {
+    function buildStudentLaunchUrl(st, syncInfo) {
       var rel = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+      if (syncInfo && syncInfo.hub && syncInfo.token) {
+        rel += '&hub=' + encodeURIComponent(syncInfo.hub) + '&syncToken=' + encodeURIComponent(syncInfo.token);
+      }
       if (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol)) {
         var dir = window.location.href.replace(/[^/]*([?#].*)?$/, '');
         return dir + rel;
@@ -697,7 +851,7 @@
       return rel;
     }
 
-    function renderCodeCards() {
+    async function renderCodeCards() {
       var host = $('dc-badges-sheet');
       if (!host || !state.dataset) return;
       var activeCls = state.dataset.classDashboards[state.activeClassId];
@@ -705,20 +859,40 @@
       clear(host);
       host.hidden = false;
       host.appendChild(el('h2', '', 'Printable QR Student Launch Cards — ' + (activeCls.classInfo ? activeCls.classInfo.name : 'Class')));
-      host.appendChild(el('p', 'hint', 'Cut out cards so early readers scan their QR badge on any Chromebook or tablet to open their exact Guided Reading Pathway step without passwords.'));
+      var includeSync = Boolean($('dc-qr-include-sync') && $('dc-qr-include-sync').checked && state.liveMode && syncClient && syncClient.isConfigured());
+      var cfg = includeSync ? syncClient.getConfig() : null;
+      host.appendChild(el('p', 'hint', includeSync
+        ? 'Cut out cards so early readers scan their QR badge to open their step with a 7-day ingest-only Hub sync token (write-only, revocable in Learner Deep-Dive).'
+        : 'Cut out cards so early readers scan their QR badge on any Chromebook or tablet to open their exact Guided Reading Pathway step without passwords.'));
       var icons = ['🦊', '🦉', '🐦', '🐻', '🐢', '🐬', '🦋', '🦌', '🐝', '🐋', '🐧', '🦝'];
       var grid = el('div', 'dc-badges-grid');
-      (activeCls.students || []).forEach(function (st, idx) {
+      var studentsList = activeCls.students || [];
+      for (var idx = 0; idx < studentsList.length; idx += 1) {
+        var st = studentsList[idx];
+        var syncInfo = null;
+        if (includeSync && cfg && cfg.mode === 'self_hosted' && cfg.endpointUrl) {
+          try {
+            var tokResp = await fetch(cfg.endpointUrl + '/api/v1/student/' + encodeURIComponent(st.code) + '/sync-token', {
+              method: 'POST',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, cfg.token ? { Authorization: 'Bearer ' + cfg.token } : {}),
+              body: JSON.stringify({ ttlDays: 7 }),
+            });
+            if (tokResp && tokResp.ok) {
+              var tokJson = await tokResp.json();
+              if (tokJson && tokJson.token) syncInfo = { hub: cfg.endpointUrl, token: tokJson.token };
+            }
+          } catch (_) {}
+        }
         var card = el('div', 'dc-code-card');
         card.setAttribute('data-qr-card', st.code);
         card.appendChild(el('strong', '', icons[idx % icons.length] + ' ' + (st.displayAlias || st.code)));
-        var launchUrl = buildStudentLaunchUrl(st);
+        var launchUrl = buildStudentLaunchUrl(st, syncInfo);
         var qrSvg = buildQrSvg(launchUrl);
         if (qrSvg) card.appendChild(qrSvg);
         card.appendChild(el('p', '', 'Code: ' + st.code));
-        card.appendChild(el('p', 'hint', 'Start: Step ' + st.currentStep + (st.currentStep >= 11 ? ' (PowerUp)' : '')));
+        card.appendChild(el('p', 'hint', 'Start: Step ' + st.currentStep + (st.currentStep >= 11 ? ' (PowerUp)' : '') + (syncInfo ? ' · Hub sync' : '')));
         grid.appendChild(card);
-      });
+      }
       host.appendChild(grid);
       var row = el('div', 'dc-actions dc-no-print');
       var pr = el('button', 'dc-btn dc-btn-primary', 'Print QR Student Cards');
@@ -732,6 +906,17 @@
       host.appendChild(row);
     }
 
+    function syncQrOptionAvailability() {
+      var cb = $('dc-qr-include-sync');
+      if (!cb) return;
+      var liveReady = Boolean(state.liveMode && syncClient && syncClient.isConfigured());
+      cb.disabled = !liveReady;
+      if (!liveReady) cb.checked = false;
+      cb.title = liveReady
+        ? 'Embed a 7-day write-only Hub sync token in each student QR card fragment.'
+        : 'Connect to a live self-hosted District Hub to issue ingest-only QR sync tokens.';
+    }
+
     function openChromebookKiosk() {
       if (!state.dataset) return;
       var activeCls = state.dataset.classDashboards[state.activeClassId];
@@ -739,7 +924,7 @@
       var rosterParam = activeCls.students.map(function (st) {
         return encodeURIComponent(st.code) + ':' + Number(st.currentStep || 1);
       }).join(',');
-      window.open('packets-pathway.html#roster=' + rosterParam, '_blank', 'noopener');
+      window.open('packets-pathway.html#zen=1&roster=' + rosterParam, '_blank', 'noopener');
     }
 
     function exportConsolidatedCsv() {
@@ -789,6 +974,7 @@
           } catch (_) {}
         }
         state.liveMode = true;
+        syncQrOptionAvailability();
         renderDataset({ source: 'live', classes: classes, classDashboards: classDashboards, schoolBoard: schBoard, districtBoard: distBoard });
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
         var clsWord = classes.length === 1 ? '1 class' : (classes.length + ' classes');
@@ -816,6 +1002,7 @@
         return;
       }
       state.liveMode = false;
+      syncQrOptionAvailability();
       state.activeClassId = 'local_drop';
       renderDataset(buildLocalBoardFromSessions(sessions));
       if (status) status.textContent = 'Loaded ' + sessions.length + ' local student sessions completely offline.';
@@ -879,12 +1066,14 @@
       $('dc-disconnect-btn').addEventListener('click', function () {
         if (syncClient) syncClient.configure(null);
         state.liveMode = false;
+        syncQrOptionAvailability();
         if ($('dc-connect-status')) $('dc-connect-status').textContent = 'Disconnected from hub.';
       });
     }
     if ($('dc-load-demo')) {
       $('dc-load-demo').addEventListener('click', function () {
         state.liveMode = false;
+        syncQrOptionAvailability();
         state.activeClassId = 'cls_rm104';
         renderDataset(buildSampleSchoolDataset());
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
@@ -962,7 +1151,8 @@
       host.setAttribute('data-mtss-packet', '1');
       host.appendChild(el('h2', '', 'MTSS Literacy Data-Team Brief — ' + pkt.schoolName));
       var genDate = String(pkt.generatedAt || new Date().toISOString()).slice(0, 10);
-      host.appendChild(el('p', 'hint dc-mtss-meta', 'Generated ' + genDate + ' · Building Scope: ' + pkt.schoolName + ' · ' + pkt.disclaimer));
+      var paceW = $('dc-pace-weeks') ? Math.max(1, Math.min(8, Math.round(Number($('dc-pace-weeks').value) || 3))) : 3;
+      host.appendChild(el('p', 'hint dc-mtss-meta', 'Generated ' + genDate + ' · Building Scope: ' + pkt.schoolName + ' · Local Seasonal Pace Target: 1 step every ' + paceW + ' weeks · ' + pkt.disclaimer));
 
       var mGrid = el('div', 'dc-mtss-grid');
       [
@@ -1004,9 +1194,36 @@
     if ($('dc-export-csv')) $('dc-export-csv').addEventListener('click', exportConsolidatedCsv);
     if ($('dc-export-rti')) $('dc-export-rti').addEventListener('click', handleExportRtiCsv);
     if ($('dc-print-mtss')) $('dc-print-mtss').addEventListener('click', renderMtssPacket);
+    if ($('dc-pace-weeks')) {
+      try {
+        var savedPace = window.sessionStorage && window.sessionStorage.getItem('alloflow-dc-pace-weeks');
+        if (savedPace && Number(savedPace) >= 1 && Number(savedPace) <= 8) $('dc-pace-weeks').value = String(Math.round(Number(savedPace)));
+      } catch (_) {}
+      var syncPaceLabel = function () {
+        var n = Math.max(1, Math.min(8, Math.round(Number($('dc-pace-weeks').value) || 3)));
+        $('dc-pace-weeks').value = String(n);
+        if ($('dc-pace-label')) $('dc-pace-label').textContent = 'Current local target: 1 step every ' + n + ' week' + (n === 1 ? '' : 's') + ' (criterion-referenced)';
+        try { if (window.sessionStorage) window.sessionStorage.setItem('alloflow-dc-pace-weeks', String(n)); } catch (_) {}
+      };
+      syncPaceLabel();
+      $('dc-pace-weeks').addEventListener('change', syncPaceLabel);
+    }
     if ($('dc-or-import-btn')) $('dc-or-import-btn').addEventListener('click', handleOneRosterImport);
     if ($('dc-open-kiosk')) $('dc-open-kiosk').addEventListener('click', openChromebookKiosk);
     if ($('dc-print-badges')) $('dc-print-badges').addEventListener('click', renderCodeCards);
+    document.addEventListener('keydown', function (e) {
+      if (!e || e.key !== 'Escape') return;
+      var drawer = $('dc-student-drawer');
+      if (drawer && !drawer.hidden) {
+        var code = drawer.getAttribute('data-drawer-student') || '';
+        drawer.hidden = true;
+        var trigger = code ? document.querySelector('[data-inspect-student="' + code.replace(/"/g, '\\"') + '"]') : null;
+        if (trigger && typeof trigger.focus === 'function') {
+          try { trigger.focus(); } catch (_) {}
+        }
+      }
+    });
+    syncQrOptionAvailability();
   }
 
   var api = {

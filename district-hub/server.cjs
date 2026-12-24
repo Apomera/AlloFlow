@@ -4,6 +4,7 @@
 'use strict';
 
 const http = require('node:http');
+const crypto = require('node:crypto');
 const { URL } = require('node:url');
 const { DistrictHubStore } = require('./store.cjs');
 const { parseOneRosterBundle } = require('./oneroster.cjs');
@@ -16,6 +17,8 @@ function sendJson(res, status, data, originHeader) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
     'Referrer-Policy': 'no-referrer',
     'Content-Length': Buffer.byteLength(body),
   };
@@ -44,7 +47,7 @@ function readJsonBody(req) {
       const raw = Buffer.concat(chunks).toString('utf8').trim();
       if (!raw) return resolve({});
       try {
-        resolve(JSON.parse(raw));
+        resolve(JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v));
       } catch (_) {
         reject(Object.assign(new Error('Invalid JSON request body.'), { status: 400 }));
       }
@@ -68,14 +71,51 @@ function createDistrictHubServer(options = {}) {
   // Map of bearer token -> { id, role: 'student'|'teacher'|'specialist'|'principal'|'district_admin', schoolId?, classIds?, studentCode? }
   const tokenMap = options.tokens && typeof options.tokens === 'object' ? options.tokens : {};
   const districtName = String(options.districtName || 'District Reading Hub');
+  const rateLimitWindowMs = Math.max(1000, Number(options.rateLimitWindowMs) || 60000);
+  const rateLimitMax = Math.max(5, Number(options.rateLimitMax) || 120);
+  const authFailMax = Math.max(3, Number(options.authFailMax) || 30);
+  const rateBuckets = new Map();
+
+  function checkRateLimit(bucketKey, maxHits) {
+    const now = Date.now();
+    if (rateBuckets.size > 5000) {
+      for (const [k, v] of rateBuckets) {
+        if (v.resetAt <= now) rateBuckets.delete(k);
+      }
+      if (rateBuckets.size > 5000) rateBuckets.clear();
+    }
+    let rec = rateBuckets.get(bucketKey);
+    if (!rec || rec.resetAt <= now) {
+      rec = { count: 0, resetAt: now + rateLimitWindowMs };
+      rateBuckets.set(bucketKey, rec);
+    }
+    rec.count += 1;
+    if (rec.count > maxHits) {
+      return { ok: false, retryAfterSec: Math.max(1, Math.ceil((rec.resetAt - now) / 1000)) };
+    }
+    return { ok: true, retryAfterSec: 0 };
+  }
+
+  const tokenEntries = Object.keys(tokenMap).map((k) => ({
+    digest: crypto.createHash('sha256').update(String(k)).digest(),
+    actor: tokenMap[k],
+  }));
 
   function authenticate(req) {
     const auth = String(req.headers.authorization || '');
     const m = /^Bearer\s+(.+)$/i.exec(auth.trim());
     if (!m) return null;
     const token = m[1].trim();
-    if (!Object.prototype.hasOwnProperty.call(tokenMap, token)) return null;
-    return tokenMap[token];
+    const candidate = crypto.createHash('sha256').update(token).digest();
+    let matched = null;
+    for (const entry of tokenEntries) {
+      if (crypto.timingSafeEqual(candidate, entry.digest)) matched = entry.actor;
+    }
+    if (matched) return matched;
+    if (typeof store.verifyStudentSyncToken === 'function') {
+      return store.verifyStudentSyncToken(token);
+    }
+    return null;
   }
 
   function canAccessClass(actor, cls) {
@@ -142,9 +182,25 @@ function createDistrictHubServer(options = {}) {
       }
 
       // All other routes require a valid district-issued RBAC token
+      const clientIp = String((req.socket && req.socket.remoteAddress) || 'unknown');
+      const genLimit = checkRateLimit('req:' + clientIp, rateLimitMax);
+      if (!genLimit.ok) {
+        res.setHeader('Retry-After', String(genLimit.retryAfterSec));
+        return sendJson(res, 429, { error: 'Too many requests. Please try again shortly.' }, corsOrigin);
+      }
       const actor = authenticate(req);
       if (!actor) {
+        const failLimit = checkRateLimit('authfail:' + clientIp, authFailMax);
+        if (!failLimit.ok) {
+          res.setHeader('Retry-After', String(failLimit.retryAfterSec));
+          return sendJson(res, 429, { error: 'Too many failed authentication attempts. Please wait before retrying.' }, corsOrigin);
+        }
         return sendJson(res, 401, { error: 'District authentication required.' }, corsOrigin);
+      }
+
+      // Ingest-only student QR sync tokens may ONLY POST /api/v1/sessions for their own code
+      if (actor.role === 'student_ingest' && !(req.method === 'POST' && path === '/api/v1/sessions')) {
+        return sendJson(res, 403, { error: 'Ingest-only student sync token cannot access this route.' }, corsOrigin);
       }
 
       // POST /api/v1/roster/import (district_admin or principal)
@@ -198,7 +254,7 @@ function createDistrictHubServer(options = {}) {
         const body = await readJsonBody(req);
         const sessionObj = body.session || body;
         const code = String(sessionObj.learner || sessionObj.learnerName || body.studentCode || '').trim();
-        if (actor.role === 'student' && actor.studentCode && actor.studentCode !== code) {
+        if ((actor.role === 'student' || actor.role === 'student_ingest') && (!actor.studentCode || actor.studentCode !== code)) {
           return sendJson(res, 403, { error: 'Students may only submit their own reading sessions.' }, corsOrigin);
         }
         const out = store.upsertSession(sessionObj, {
@@ -236,6 +292,26 @@ function createDistrictHubServer(options = {}) {
         const detail = store.getStudentDetail(code);
         if (!detail) return sendJson(res, 404, { error: 'Student not found.' }, corsOrigin);
         return sendJson(res, 200, { ok: true, detail }, corsOrigin);
+      }
+
+      // POST / DELETE /api/v1/student/:code/sync-token (educator issuing or revoking ingest-only QR sync token)
+      const tokMatch = /^\/api\/v1\/student\/([^/]+)\/sync-token$/.exec(path);
+      if (tokMatch) {
+        if (actor.role === 'student' || actor.role === 'student_ingest') {
+          return sendJson(res, 403, { error: 'Educator role required.' }, corsOrigin);
+        }
+        const code = decodeURIComponent(tokMatch[1]);
+        if (!canAccessStudent(actor, code)) {
+          return sendJson(res, 403, { error: 'Not authorized for this student record.' }, corsOrigin);
+        }
+        if (req.method === 'POST') {
+          const body = await readJsonBody(req);
+          const out = store.issueStudentSyncToken(code, { ttlDays: body.ttlDays }, actor);
+          return sendJson(res, 200, out, corsOrigin);
+        }
+        if (req.method === 'DELETE') {
+          return sendJson(res, 200, store.revokeStudentSyncTokens(code, actor), corsOrigin);
+        }
       }
 
       // POST /api/v1/student/:code/override (teacher / specialist / principal / district_admin)
@@ -371,7 +447,7 @@ if (require.main === module) {
   const allowedOrigins = String(process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   let tokens = {};
   if (process.env.DISTRICT_TOKENS_JSON) {
-    tokens = JSON.parse(process.env.DISTRICT_TOKENS_JSON);
+    tokens = JSON.parse(process.env.DISTRICT_TOKENS_JSON, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
   }
   const { server } = createDistrictHubServer({
     dbPath,

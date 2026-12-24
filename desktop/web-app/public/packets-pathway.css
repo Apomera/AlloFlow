@@ -1345,6 +1345,142 @@ body.pw-high-contrast .pw-skin-btn[aria-pressed="true"] {
   }
 }
 
+/* ==================== V3: ZEN MODE, LANTERN CELEBRATION & WARM-UP ==================== */
+
+.pw-zen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  margin-block: 0.5rem;
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 12px;
+  background: var(--paper, #ffffff);
+}
+
+.pw-zen-meta {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.pw-zen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+body.pw-zen-mode header.top,
+body.pw-zen-mode .sec-ribbon,
+body.pw-zen-mode .pw-hero,
+body.pw-zen-mode #pw-start-section,
+body.pw-zen-mode #pw-map-section,
+body.pw-zen-mode #pw-strands-section,
+body.pw-zen-mode #pw-secondary-section,
+body.pw-zen-mode #pw-teacher-tools,
+body.pw-zen-mode footer.foot {
+  display: none !important;
+}
+
+body.pw-zen-mode main .wrap {
+  padding-top: 0.35rem;
+}
+
+body.pw-zen-mode #pw-stage-section {
+  margin-top: 0.45rem;
+  padding: 0.9rem 1rem;
+}
+
+body.pw-zen-mode .pw-world-scene svg {
+  max-height: 118px;
+  width: 100%;
+}
+
+.pw-celebration-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 0.85rem;
+  border-radius: 14px;
+  border: 2px solid #d97706;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  animation: pw-lantern-glow 0.5s ease-out;
+}
+
+@keyframes pw-lantern-glow {
+  from { opacity: 0.65; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pw-lantern-svg {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+}
+
+.pw-celebration-copy {
+  flex: 1 1 14rem;
+}
+
+.pw-celebration-copy h3 {
+  margin: 0 0 0.2rem;
+  color: #92400e;
+}
+
+.pw-celebration-copy p {
+  margin: 0;
+}
+
+.pw-warmup-box {
+  border: 2px solid var(--accent, #0f766e);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  background: #f0fdfa;
+}
+
+.pw-warmup-counter {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent, #0f766e);
+  margin: 0 0 0.45rem;
+}
+
+.pw-warmup-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+}
+
+.pw-warmup-stat {
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  background: var(--paper, #ffffff);
+}
+
+.pw-warmup-stat strong {
+  display: block;
+  font-size: 1.35rem;
+}
+
+body.pw-high-contrast .pw-zen-bar,
+body.pw-high-contrast .pw-celebration-card,
+body.pw-high-contrast .pw-warmup-box,
+body.pw-high-contrast .pw-warmup-stat {
+  background: #000000;
+  color: #ffffff;
+  border-color: #ffff00;
+}
+
+body.pw-high-contrast .pw-celebration-copy h3,
+body.pw-high-contrast .pw-warmup-counter {
+  color: #ffff00;
+}
+
 @media print {
   header.top,
   footer,

@@ -1499,7 +1499,11 @@
   function importBackpack(rawText) {
     if (typeof rawText !== 'string' || !rawText.trim()) return { ok: false, error: 'Empty backpack file.' };
     var parsed;
-    try { parsed = JSON.parse(rawText); } catch (_) { return { ok: false, error: 'Could not read JSON in that backpack file.' }; }
+    try {
+      parsed = JSON.parse(rawText, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) { return { ok: false, error: 'Could not read JSON in that backpack file.' }; }
     if (!parsed || parsed.kind !== BACKPACK_KIND || !parsed.milestones) {
       return { ok: false, error: 'That file is not a Guided Reading Pathway backpack.' };
     }
@@ -1516,7 +1520,9 @@
     base.weeklyLog = parsed.weeklyLog && typeof parsed.weeklyLog === 'object' ? parsed.weeklyLog : {};
     base.capstoneCompletedSteps = Array.isArray(parsed.capstoneCompletedSteps) ? parsed.capstoneCompletedSteps.slice(0, 18) : [];
     base.oralChecks = Array.isArray(parsed.oralChecks) ? parsed.oralChecks.slice(-50) : [];
+    base.warmUpHistory = Array.isArray(parsed.warmUpHistory) ? parsed.warmUpHistory.slice(-20) : [];
     base.strictUnitGates = Boolean(parsed.strictUnitGates);
+    base.naturalVoice = Boolean(parsed.naturalVoice);
     base.strandStepMastery = parsed.strandStepMastery && typeof parsed.strandStepMastery === 'object' ? parsed.strandStepMastery : {};
     base.skillRetention = parsed.skillRetention && typeof parsed.skillRetention === 'object' ? parsed.skillRetention : {};
     base.fluencyFastCount = Math.max(0, Number(parsed.fluencyFastCount) || 0);

@@ -29,6 +29,55 @@
   margin-top: 0;
 }
 
+.dc-pace-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin-block: 0.65rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: #f8fafc;
+}
+
+.dc-pace-row label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.dc-pace-row input {
+  width: 4.5rem;
+  min-height: 40px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--line, #cbd5e1);
+  font: inherit;
+  background: var(--paper, #ffffff);
+  color: inherit;
+}
+
+.dc-trend-wrap {
+  margin-top: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.dc-trend-card {
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  background: var(--paper, #ffffff);
+}
+
+.dc-trend-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.35rem;
+}
+
 .dc-form-grid {
   display: grid;
   gap: 0.65rem;
@@ -151,6 +200,31 @@
 .dc-filter-row select {
   width: auto;
   min-width: 12rem;
+}
+
+.dc-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.25rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--paper, #ffffff);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dc-inline-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.dc-inline-check:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .dc-kpi-row {

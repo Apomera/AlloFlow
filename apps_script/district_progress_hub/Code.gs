@@ -37,25 +37,60 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function authActor_(token) {
-  var props = PropertiesService.getScriptProperties();
-  var adminTok = props.getProperty('ADMIN_TOKEN') || '';
-  if (adminTok && token === adminTok) return { id: 'district-admin', role: 'district_admin' };
+function safeJsonParse_(raw, fallback) {
   try {
-    var map = JSON.parse(props.getProperty('TEACHER_TOKENS_JSON') || '{}');
-    if (token && Object.prototype.hasOwnProperty.call(map, token)) return map[token];
-  } catch (_) {}
+    return JSON.parse(String(raw || ''), function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function sheetCell_(v) {
+  if (typeof v === 'number' || typeof v === 'boolean') return v;
+  var s = String(v == null ? '' : v);
+  if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) return "'" + s;
+  return s;
+}
+
+function constTimeEq_(a, b) {
+  var sa = String(a || '');
+  var sb = String(b || '');
+  var len = Math.max(sa.length, sb.length);
+  var diff = sa.length ^ sb.length;
+  for (var i = 0; i < len; i++) {
+    diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+  }
+  return diff === 0 && sa.length > 0;
+}
+
+function authActor_(token) {
+  var tok = String(token || '').trim();
+  if (!tok) return null;
+  var props = PropertiesService.getScriptProperties();
+  var adminTok = String(props.getProperty('ADMIN_TOKEN') || '').trim();
+  if (adminTok && constTimeEq_(tok, adminTok)) return { id: 'district-admin', role: 'district_admin' };
+  var map = safeJsonParse_(props.getProperty('TEACHER_TOKENS_JSON') || '{}', {});
+  if (map && typeof map === 'object') {
+    var keys = Object.keys(map);
+    var matched = null;
+    for (var i = 0; i < keys.length; i++) {
+      if (constTimeEq_(tok, keys[i])) matched = map[keys[i]];
+    }
+    if (matched) return matched;
+  }
   return null;
 }
 
 function logAudit_(actor, action, target, details) {
   var sh = getSheet_('AuditLog', SHEET_TABS.audit);
   sh.appendRow([
-    actor ? actor.id : 'system',
-    actor ? actor.role : 'system',
-    action,
-    target || '',
-    JSON.stringify(details || {}),
+    sheetCell_(actor ? actor.id : 'system'),
+    sheetCell_(actor ? actor.role : 'system'),
+    sheetCell_(action),
+    sheetCell_(target || ''),
+    sheetCell_(JSON.stringify(details || {})),
     new Date().toISOString()
   ]);
 }
@@ -80,13 +115,16 @@ function doGet(e) {
 
   if (route === 'backpack' && params.code) {
     var code = String(params.code).trim();
+    if (actor.role === 'student' && (!actor.studentCode || actor.studentCode !== code)) {
+      return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+    }
     var sh = getSheet_('Backpacks', SHEET_TABS.backpacks);
     var rows = sh.getDataRange().getValues();
     var bp = null;
     var updatedAt = null;
     for (var i = 1; i < rows.length; i++) {
       if (String(rows[i][0]) === code) {
-        try { bp = JSON.parse(rows[i][1]); } catch (_) {}
+        bp = safeJsonParse_(rows[i][1], null);
         updatedAt = rows[i][2];
         break;
       }
@@ -95,6 +133,12 @@ function doGet(e) {
   }
 
   if (route === 'dashboard_district' || route === 'dashboard_class') {
+    if (actor.role === 'student') {
+      return jsonOut_({ ok: false, error: 'Educator role required.' });
+    }
+    if (route === 'dashboard_district' && actor.role !== 'district_admin') {
+      return jsonOut_({ ok: false, error: 'District admin role required.' });
+    }
     return jsonOut_({ ok: true, dashboard: buildSheetDashboard_(params.classId || '') });
   }
 
@@ -105,7 +149,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var body = safeJsonParse_((e && e.postData && e.postData.contents) || '{}', {});
     var actor = authActor_(String(body.token || ''));
     if (!actor) return jsonOut_({ ok: false, error: 'District token required.' });
     var route = String(body.route || 'sessions');
@@ -113,6 +157,9 @@ function doPost(e) {
     if (route === 'sessions') {
       var session = body.session || {};
       var code = String(session.learner || session.learnerName || body.studentCode || '').trim();
+      if (actor.role === 'student' && (!actor.studentCode || actor.studentCode !== code)) {
+        return jsonOut_({ ok: false, error: 'Students may only submit their own reading sessions.' });
+      }
       var sid = String(session.sessionId || (code + '_' + Date.now()));
       var sh = getSheet_('Sessions', SHEET_TABS.sessions);
       var rows = sh.getDataRange().getValues();
@@ -131,11 +178,11 @@ function doPost(e) {
         }
       });
       sh.appendRow([
-        sid, code, body.schoolId || 'default_school', body.classId || 'default_class',
-        (session.packet && session.packet.measure) || '', session.lessonTitle || '',
-        session.finishedLocal || new Date().toISOString(), Number(session.activeMs || 0),
+        sheetCell_(sid), sheetCell_(code), sheetCell_(body.schoolId || 'default_school'), sheetCell_(body.classId || 'default_class'),
+        sheetCell_((session.packet && session.packet.measure) || ''), sheetCell_(session.lessonTitle || ''),
+        sheetCell_(session.finishedLocal || new Date().toISOString()), Number(session.activeMs || 0),
         items.length, firstTry, Number((session.score && session.score.value) || 1),
-        JSON.stringify(alerts), new Date().toISOString()
+        sheetCell_(JSON.stringify(alerts)), new Date().toISOString()
       ]);
       if (body.backpack) saveSheetBackpack_(code, body.backpack);
       logAudit_(actor, 'session_ingest', code, { sessionId: sid, items: items.length });
@@ -143,9 +190,13 @@ function doPost(e) {
     }
 
     if (route === 'backpack' && body.studentCode && body.backpack) {
-      saveSheetBackpack_(String(body.studentCode), body.backpack);
-      logAudit_(actor, 'backpack_save', String(body.studentCode), {});
-      return jsonOut_({ ok: true, studentCode: String(body.studentCode) });
+      var bpCode = String(body.studentCode).trim();
+      if (actor.role === 'student' && (!actor.studentCode || actor.studentCode !== bpCode)) {
+        return jsonOut_({ ok: false, error: 'Students may only save their own backpack.' });
+      }
+      saveSheetBackpack_(bpCode, body.backpack);
+      logAudit_(actor, 'backpack_save', bpCode, {});
+      return jsonOut_({ ok: true, studentCode: bpCode });
     }
 
     return jsonOut_({ ok: false, error: 'Unsupported POST route.' });
@@ -161,11 +212,11 @@ function saveSheetBackpack_(code, bp) {
   var now = new Date().toISOString();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) === code) {
-      sh.getRange(i + 1, 2, 1, 2).setValues([[payload, now]]);
+      sh.getRange(i + 1, 2, 1, 2).setValues([[sheetCell_(payload), now]]);
       return;
     }
   }
-  sh.appendRow([code, payload, now]);
+  sh.appendRow([sheetCell_(code), sheetCell_(payload), now]);
 }
 
 function buildSheetDashboard_(classIdFilter) {
