@@ -216,6 +216,18 @@
         <div class="dc-card">
           <h2>Classroom Usage &amp; Milestone Roster</h2>
           <p class="hint">Weekly active minutes (idle-paused), current K-12 step (Steps 1–10 Core &amp; Steps 11–16 PowerUp), first-try rate, oral WCPM, and teacher overrides.</p>
+          <div class="dc-actions dc-no-print" role="search" aria-label="Filter classroom roster">
+            <input type="search" id="dc-roster-search" class="dc-input" placeholder="Search learner code..." aria-label="Search learner code">
+            <select id="dc-roster-filter" class="dc-input" aria-label="Filter learners by status">
+              <option value="all">All learners</option>
+              <option value="di">Needs 5-Min DI</option>
+              <option value="minutes">Needs minutes</option>
+              <option value="met">Goal met</option>
+            </select>
+            <button type="button" class="dc-btn" id="dc-export-filtered-csv">Export Filtered CSV</button>
+            <button type="button" class="dc-btn" id="dc-export-class-notes">Download Class Caregiver Notes (.html)</button>
+            <span id="dc-roster-count" class="hint" aria-live="polite"></span>
+          </div>
           <div class="dc-table-wrap">
             <table class="dc-table" id="dc-student-table">
               <thead>
