@@ -207,6 +207,7 @@ function toggleSplit(forceState){
   }
 }
 if(sbsBtn){sbsBtn.addEventListener('click',function(){toggleSplit();});}
+try{var sp=new URLSearchParams(window.location.search||'');var hs=String(window.location.hash||'').toLowerCase();if(cfg.pdfHref&&(sp.get('split')==='1'||sp.get('compare')==='1'||hs==='#split'||hs==='#compare')){toggleSplit(true);}}catch(_){}
 
 // 2. Patch existing student-copy builder (if present) so exported clean HTML unwraps #allo-sbs-workspace cleanly
 var origBuilder=window.__alloReviewCopyBuildStudentHtml;

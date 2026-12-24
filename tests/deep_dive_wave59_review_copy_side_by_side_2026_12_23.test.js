@@ -19,6 +19,7 @@ describe('Universal Editable + Side-by-Side Original PDF Review Copy (Wave 59)',
     expect(res.html).toContain('id="allo-rv-edit-btn"');
     expect(res.html).toContain('id="allo-rv-save-btn"');
     expect(res.html).toContain('id="allo-rv-sbs-btn"');
+    expect(res.html).toContain("hs==='#split'");
     expect(res.html).toContain('01_ORIGINAL_budget.pdf');
     expect(res.html).toContain("frame-src 'self'");
     expect(res.html).not.toContain("default-src; img-src");
