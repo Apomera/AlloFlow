@@ -62,13 +62,13 @@ const FULL_REVIEW_AND_SBS_CSS = `<style id="allo-sbs-review-style" data-allo-rev
 #allo-review-bar .allo-rv-sub{font-size:12px;color:#fef3c7;margin:2px 0 0 0}
 #allo-review-bar .allo-rv-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 #allo-review-bar button,#allo-review-bar a.allo-rv-link{display:inline-flex;align-items:center;min-height:42px;padding:7px 13px;border-radius:8px;border:2px solid #fbbf24;background:#fffbeb;color:#451a03;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
-#allo-review-bar button:hover:not(:disabled),#allo-review-bar a.allo-rv-link:hover{background:#fef3c7}
-#allo-review-bar button[aria-pressed="true"]{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+#allo-review-bar button:hover:not(:disabled),#allo-review-bar a.allo-rv-link:hover{background:#fef3c7;color:#451a03}
+#allo-review-bar button[aria-pressed="true"],#allo-review-bar button[aria-pressed="true"]:hover:not(:disabled){background:#1d4ed8;border-color:#93c5fd;color:#fff}
 #allo-review-bar button.allo-rv-sbs-btn{background:#0f2942;border-color:#7dd3fc;color:#fff}
-#allo-review-bar button.allo-rv-sbs-btn:hover{background:#1e3a5f}
-#allo-review-bar button.allo-rv-sbs-btn[aria-pressed="true"]{background:#0369a1;border-color:#bae6fd;color:#fff}
+#allo-review-bar button.allo-rv-sbs-btn:hover{background:#1e3a5f;color:#fff}
+#allo-review-bar button.allo-rv-sbs-btn[aria-pressed="true"],#allo-review-bar button.allo-rv-sbs-btn[aria-pressed="true"]:hover{background:#0369a1;border-color:#bae6fd;color:#fff}
 #allo-review-bar button.allo-rv-save{background:#065f46;border-color:#6ee7b7;color:#fff}
-#allo-review-bar button.allo-rv-save:hover:not(:disabled){background:#047857}
+#allo-review-bar button.allo-rv-save:hover:not(:disabled){background:#047857;color:#fff}
 #allo-review-bar button:disabled{opacity:.5;cursor:not-allowed}
 #allo-review-bar button:focus-visible,#allo-review-bar input:focus-visible,#allo-review-bar a:focus-visible{outline:3px solid #fde047;outline-offset:2px}
 #allo-review-bar .allo-rv-check{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 8px;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;font-weight:600}
