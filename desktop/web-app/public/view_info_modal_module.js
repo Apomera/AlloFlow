@@ -258,7 +258,7 @@ const OSS_CREDITS = [
         blurb: "The primary on-device neural text-to-speech voice: natural narration that runs right in the browser with no cloud round-trip, and the offline fallback in the School Box.",
         repo: "https://github.com/hexgrad/kokoro"
       },
-      { name: "mesm-tts", use: "10 fast distilled on-device English ONNX voices (2.3\u20136.5 MB each) and pure-JS PLX2/misaki-lite English G2P", license: "Apache-2.0", url: "https://huggingface.co/mesmertech/mesm-tts" },
+      { name: "mesm-tts", use: "10 fast distilled on-device English ONNX voices (2.3 to 6.5 MB each) and pure-JS PLX2/misaki-lite English G2P", license: "Apache-2.0", url: "https://huggingface.co/mesmertech/mesm-tts" },
       { name: "Paradee-8M", use: "distilled Kokoro-82M af_heart architecture and training lineage for Heart Fast", license: "Apache-2.0", url: "https://github.com/sahilmahendrakar/paradee" },
       { name: "Gradium Phonon", use: "phonon-31m-en teacher voices for the 9 fast US/UK on-device English voices", license: "Apache-2.0", url: "https://huggingface.co/gradium/phonon-31m-en" },
       { name: "Kyutai Pocket TTS", use: "upstream architecture for the Gradium Phonon teacher voices", license: "Apache-2.0", url: "https://github.com/kyutai-labs/pocket-tts" },
@@ -5094,11 +5094,11 @@ const FEATURE_GUIDE = [
     ],
     "options": [
       "Speak faster or slower",
-      "Fast On-Device English: 10 compact voices (Heart Fast ~2.3 MB + 9 US/UK voices ~5.3\u20136.5 MB each, instant, saves cloud quota)",
+      "Fast On-Device English: 10 compact voices (Heart Fast ~2.3 MB + 9 US/UK voices ~5.3 to 6.5 MB each, instant, saves cloud quota)",
       "Kokoro Full Pack: 27 on-device English voices (~88 MB one-time download)",
       "On-device speech recognition"
     ],
-    "tip": "Start with Heart Fast (~2.3 MB) or any of the 9 fast US/UK voices (~5.3\u20136.5 MB each) for instant offline English speech without using cloud quota, or download the full 27-voice Kokoro pack (~88 MB). Downloads are off in Student Mode."
+    "tip": "Start with Heart Fast (~2.3 MB) or any of the 9 fast US/UK voices (~5.3 to 6.5 MB each) for instant offline English speech without using cloud quota, or download the full 27-voice Kokoro pack (~88 MB). Downloads are off in Student Mode."
   },
   {
     "id": "display-settings",
