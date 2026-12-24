@@ -451,5 +451,27 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     pwDom.window.document.dispatchEvent(new pwDom.window.Event('visibilitychange'));
     pwDom.window.document.getElementById('pw-weekly-goal').dispatchEvent(new pwDom.window.Event('change'));
     expect(pwDom.window.document.getElementById('pw-usage-text').textContent).toContain('queued for Wi-Fi');
+    expect(pwDom.window.document.getElementById('pw-retry-sync')).toBeTruthy();
+
+    dom.window.document.getElementById('dc-note-lang').value = 'es';
+    dom.window.document.getElementById('dc-export-class-notes').click();
+    expect(packetHtml).toContain('lang="es"');
+    expect(packetHtml).toContain('Ideas de 5 Minutos en Casa');
+
+    const sortSel = dom.window.document.getElementById('dc-roster-sort');
+    sortSel.value = 'minutes_asc';
+    sortSel.dispatchEvent(new dom.window.Event('change'));
+    const mins = Array.from(dom.window.document.querySelectorAll('#dc-student-tbody tr')).map((r) => parseInt(r.children[2].textContent, 10));
+    for (let i = 1; i < mins.length; i++) expect(mins[i]).toBeGreaterThanOrEqual(mins[i - 1]);
+
+    const copyBtn = dom.window.document.getElementById('dc-copy-di-summary');
+    expect(copyBtn).toBeTruthy();
+    let copied = '';
+    Object.defineProperty(dom.window.navigator, 'clipboard', {
+      value: { writeText: async (t) => { copied = t; } },
+      configurable: true,
+    });
+    copyBtn.click();
+    expect(copied).toContain('5-Min Small-Group DI Queue');
   });
 });

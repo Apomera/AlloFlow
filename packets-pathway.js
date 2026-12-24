@@ -268,6 +268,33 @@
       var qCount = getPendingSyncCount();
       var syncNote = qCount > 0 ? (' · ' + qCount + (qCount === 1 ? ' session queued for Wi-Fi' : ' sessions queued for Wi-Fi')) : '';
       textEl.textContent = 'Weekly active time: ' + u.weeklyMinutes + ' of ' + u.goalMin + ' min (' + statusNote + ' · pauses when idle' + syncNote + ')';
+      var parent = textEl.parentNode;
+      if (parent) {
+        var retryBtn = $('pw-retry-sync');
+        if (qCount > 0) {
+          if (!retryBtn) {
+            retryBtn = el('button', 'pw-btn pw-btn-quiet', 'Retry Hub Sync');
+            retryBtn.type = 'button';
+            retryBtn.id = 'pw-retry-sync';
+            retryBtn.addEventListener('click', function () {
+              if (!syncClient || !syncClient.isConfigured()) return;
+              setFeedback('Checking district hub connection to upload queued sessions...', '');
+              Promise.resolve(syncClient.flushQueue()).then(function () {
+                updateUsageStrip();
+                var left = getPendingSyncCount();
+                setFeedback(left === 0 ? 'Synced queued sessions to your district hub.' : ('Still offline — ' + left + ' session(s) remain queued on this device.'), left === 0 ? 'good' : '');
+              }).catch(function () {
+                updateUsageStrip();
+                setFeedback('Still offline — queued sessions remain saved on this device.', '');
+              });
+            });
+            parent.appendChild(retryBtn);
+          }
+          retryBtn.hidden = false;
+        } else if (retryBtn) {
+          retryBtn.hidden = true;
+        }
+      }
     }
 
     function renderBilingualNote() {
