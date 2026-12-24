@@ -4712,6 +4712,8 @@
         'data-mz-choice': String(ci),
         'data-mz-word': choiceWord,
         'aria-label': 'Choice ' + (ci + 1) + ': ' + choiceWord,
+        'aria-keyshortcuts': String(ci + 1),
+        title: 'Shortcut: ' + (ci + 1),
         on: {
           click: function () { pickChoice(ci); },
           keydown: function (ev) {
@@ -4723,6 +4725,13 @@
               ev.preventDefault();
               var n2 = buttons[(ci - 1 + buttons.length) % buttons.length];
               if (n2 && typeof n2.focus === 'function') n2.focus();
+            } else if (ev.key === 'Home') {
+              ev.preventDefault();
+              if (buttons[0] && typeof buttons[0].focus === 'function') buttons[0].focus();
+            } else if (ev.key === 'End') {
+              ev.preventDefault();
+              var last = buttons[buttons.length - 1];
+              if (last && typeof last.focus === 'function') last.focus();
             }
           },
         },

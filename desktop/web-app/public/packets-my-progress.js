@@ -13,6 +13,7 @@
   var VAULT_KEY = 'alloflow-packets-my-progress-vault/1';
   var VAULT_SCHEMA = 'alloflow-packets-my-progress-vault/1';
   var VAULT_ITERATIONS = 210000;
+  var VAULT_IDLE_MS = 15 * 60 * 1000;
   var MAX_FILES = 100;
   var MAX_STORED_SESSIONS = 250;
   var MAX_COMPACT_ITEMS = 250;
@@ -1437,9 +1438,40 @@
     var vaultStatusEl = doc.getElementById('vault-status');
     var vaultPassInput = doc.getElementById('vault-pass');
     var vaultActionBtn = doc.getElementById('vault-action');
+    var vaultRekeyBtn = doc.getElementById('vault-rekey');
     var vaultLockBtn = doc.getElementById('vault-lock');
     var vaultEraseBtn = doc.getElementById('vault-erase');
-    var vaultState = { key: null, salt: null, iterations: VAULT_ITERATIONS, confirmErase: false };
+    var vaultState = { key: null, salt: null, iterations: VAULT_ITERATIONS, confirmErase: false, idleTimer: null, lastActiveMs: 0 };
+    function clearVaultIdleTimer() {
+      if (vaultState.idleTimer && win && typeof win.clearTimeout === 'function') {
+        win.clearTimeout(vaultState.idleTimer);
+      }
+      vaultState.idleTimer = null;
+    }
+    function lockVaultInMemory(msg) {
+      clearVaultIdleTimer();
+      vaultState.key = null;
+      vaultState.salt = null;
+      vaultState.confirmErase = false;
+      vaultState.lastActiveMs = 0;
+      syncVaultUi(msg);
+    }
+    function checkVaultIdleExpired() {
+      if (!vaultState.key || !vaultState.lastActiveMs) return false;
+      if (Date.now() - vaultState.lastActiveMs >= VAULT_IDLE_MS) {
+        lockVaultInMemory('Vault auto-locked after 15 minutes of inactivity.');
+        if (vaultPassInput && !vaultPassInput.hidden && typeof vaultPassInput.focus === 'function') vaultPassInput.focus();
+        say('Encrypted vault auto-locked after inactivity.');
+        return true;
+      }
+      return false;
+    }
+    function touchVaultIdleTimer() {
+      clearVaultIdleTimer();
+      if (!vaultState.key || !win || typeof win.setTimeout !== 'function') return;
+      vaultState.lastActiveMs = Date.now();
+      vaultState.idleTimer = win.setTimeout(checkVaultIdleExpired, VAULT_IDLE_MS);
+    }
     var weeklyGoalSelect = doc.getElementById('weekly-goal-select');
     var certNameInput = doc.getElementById('cert-name');
     var downloadCertBtn = doc.getElementById('download-certificate');
@@ -1512,10 +1544,11 @@
         vaultActionBtn.textContent = unlocked ? 'Update encrypted vault' : (hasVault ? 'Unlock saved progress' : 'Save encrypted vault');
       }
       if (vaultPassInput) {
-        vaultPassInput.hidden = unlocked;
+        vaultPassInput.hidden = false;
         vaultPassInput.setAttribute('autocomplete', (hasVault && !unlocked) ? 'current-password' : 'new-password');
-        vaultPassInput.placeholder = (hasVault && !unlocked) ? 'Enter your passphrase to unlock' : 'Passphrase (8+ characters)';
+        vaultPassInput.placeholder = unlocked ? 'New passphrase (8+ characters)' : ((hasVault && !unlocked) ? 'Enter your passphrase to unlock' : 'Passphrase (8+ characters)');
       }
+      if (vaultRekeyBtn) vaultRekeyBtn.hidden = !unlocked;
       if (vaultLockBtn) vaultLockBtn.hidden = !unlocked;
       if (vaultEraseBtn) {
         vaultEraseBtn.hidden = !hasVault;
@@ -2590,6 +2623,7 @@
           var saltExisting = b64ToBytes(existing.salt);
           var iters = Number(existing.iterations) || VAULT_ITERATIONS;
           syncVaultUi('Unlocking encrypted vault...');
+          vaultActionBtn.disabled = true;
           deriveVaultKey(cryptoObj, pass, saltExisting, iters).then(function (keyObj) {
             return decryptVaultPayload(cryptoObj, keyObj, existing).then(function (decoded) {
               if (!decoded || !Array.isArray(decoded.sessions)) throw new Error('bad_payload');
@@ -2611,10 +2645,14 @@
                 restored += 1;
               });
               render();
+              vaultActionBtn.disabled = false;
+              touchVaultIdleTimer();
               syncVaultUi('Unlocked — loaded ' + countWord(restored, 'saved session') + '.');
+              if (vaultLockBtn && !vaultLockBtn.hidden && typeof vaultLockBtn.focus === 'function') vaultLockBtn.focus();
               say('Encrypted vault unlocked (' + countWord(state.sessions.length, 'session') + ' shown).');
             });
           }).catch(function () {
+            vaultActionBtn.disabled = false;
             syncVaultUi('Wrong passphrase or unreadable vault. Nothing was changed.');
           });
           return;
@@ -2624,25 +2662,91 @@
         var newSalt = new Uint8Array(16);
         cryptoObj.getRandomValues(newSalt);
         syncVaultUi('Encrypting and saving...');
+        vaultActionBtn.disabled = true;
         deriveVaultKey(cryptoObj, pass, newSalt, VAULT_ITERATIONS).then(function (keyObj) {
           vaultState.key = keyObj;
           vaultState.salt = newSalt;
           vaultState.iterations = VAULT_ITERATIONS;
           vaultState.confirmErase = false;
           if (vaultPassInput) vaultPassInput.value = '';
+          touchVaultIdleTimer();
           return saveEncryptedVaultNow();
         }).catch(function () {
           syncVaultUi('Could not create encrypted vault in this browser.');
+        }).then(function () {
+          vaultActionBtn.disabled = false;
+        });
+      });
+    }
+    if (vaultPassInput && vaultActionBtn) {
+      vaultPassInput.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        if (vaultState.key && vaultRekeyBtn && !vaultRekeyBtn.hidden && !vaultRekeyBtn.disabled && String(vaultPassInput.value || '').length) {
+          ev.preventDefault();
+          vaultRekeyBtn.click();
+          return;
+        }
+        if (!vaultActionBtn.disabled) {
+          ev.preventDefault();
+          vaultActionBtn.click();
+        }
+      });
+    }
+    if (vaultRekeyBtn) {
+      vaultRekeyBtn.addEventListener('click', function () {
+        var cryptoObj = (win && win.crypto && win.crypto.subtle) ? win.crypto : null;
+        if (!cryptoObj || !vaultState.key) return;
+        var nextPass = vaultPassInput ? String(vaultPassInput.value || '') : '';
+        if (nextPass.length < 8) {
+          syncVaultUi('Enter a new passphrase of at least 8 characters.');
+          if (vaultPassInput && typeof vaultPassInput.focus === 'function') vaultPassInput.focus();
+          return;
+        }
+        var nextSalt = new Uint8Array(16);
+        cryptoObj.getRandomValues(nextSalt);
+        vaultRekeyBtn.disabled = true;
+        syncVaultUi('Re-encrypting vault with new passphrase...');
+        deriveVaultKey(cryptoObj, nextPass, nextSalt, VAULT_ITERATIONS).then(function (nextKey) {
+          vaultState.key = nextKey;
+          vaultState.salt = nextSalt;
+          vaultState.iterations = VAULT_ITERATIONS;
+          vaultState.confirmErase = false;
+          if (vaultPassInput) vaultPassInput.value = '';
+          touchVaultIdleTimer();
+          return saveEncryptedVaultNow().then(function (ok) {
+            if (ok) {
+              syncVaultUi('Passphrase updated and vault re-encrypted.');
+              if (vaultLockBtn && !vaultLockBtn.hidden && typeof vaultLockBtn.focus === 'function') vaultLockBtn.focus();
+              say('Encrypted vault passphrase updated.');
+            }
+          });
+        }).catch(function () {
+          syncVaultUi('Could not change passphrase in this browser.');
+        }).then(function () {
+          vaultRekeyBtn.disabled = false;
         });
       });
     }
     if (vaultLockBtn) {
       vaultLockBtn.addEventListener('click', function () {
-        vaultState.key = null;
-        vaultState.salt = null;
-        vaultState.confirmErase = false;
-        syncVaultUi('Vault locked. Passphrase cleared from memory.');
+        lockVaultInMemory('Vault locked. Passphrase cleared from memory.');
+        if (vaultPassInput && !vaultPassInput.hidden && typeof vaultPassInput.focus === 'function') vaultPassInput.focus();
         say('Encrypted vault locked.');
+      });
+    }
+    if (doc && typeof doc.addEventListener === 'function') {
+      ['pointerdown', 'keydown'].forEach(function (evName) {
+        doc.addEventListener(evName, function () { if (vaultState.key && !checkVaultIdleExpired()) touchVaultIdleTimer(); }, true);
+      });
+      doc.addEventListener('visibilitychange', function () {
+        if (vaultState.key && doc.visibilityState === 'visible') {
+          if (!checkVaultIdleExpired()) touchVaultIdleTimer();
+        }
+      });
+    }
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('focus', function () {
+        if (vaultState.key && !checkVaultIdleExpired()) touchVaultIdleTimer();
       });
     }
     if (vaultEraseBtn) {
@@ -2650,7 +2754,7 @@
         if (!vaultState.confirmErase) {
           vaultState.confirmErase = true;
           vaultEraseBtn.textContent = 'Click again to erase vault';
-          syncVaultUi('Click "Erase vault" again to permanently delete the encrypted vault on this device.');
+          syncVaultUi('Click again to permanently delete the encrypted vault on this device (or press Escape to cancel).');
           return;
         }
         try { var st = getStorage(); if (st) st.removeItem(VAULT_KEY); } catch (_) {}
@@ -2658,7 +2762,21 @@
         vaultState.salt = null;
         vaultState.confirmErase = false;
         syncVaultUi('Encrypted vault erased from this device.');
+        if (vaultPassInput && !vaultPassInput.hidden && typeof vaultPassInput.focus === 'function') vaultPassInput.focus();
         say('Encrypted vault erased.');
+      });
+      vaultEraseBtn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && vaultState.confirmErase) {
+          ev.preventDefault();
+          vaultState.confirmErase = false;
+          syncVaultUi('Erase canceled.');
+        }
+      });
+      vaultEraseBtn.addEventListener('blur', function () {
+        if (vaultState.confirmErase) {
+          vaultState.confirmErase = false;
+          syncVaultUi();
+        }
       });
     }
     syncVaultUi();
@@ -2730,6 +2848,11 @@
 
     eraseBtn.addEventListener('click', function () {
       eraseStorageOnly();
+      vaultState.key = null;
+      vaultState.salt = null;
+      vaultState.confirmErase = false;
+      if (vaultPassInput) vaultPassInput.value = '';
+      syncVaultUi();
       state.remember = false;
       rememberBox.checked = false;
       state.weeklyGoalMin = DEFAULT_WEEKLY_GOAL_MIN;

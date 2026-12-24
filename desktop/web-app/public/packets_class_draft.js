@@ -56,6 +56,18 @@
     },true);
     if (people.length === 1 && !people[0].included) invalid();
     const lesson = {mode:data.mode, today:data.today, people};
+    if (data.extraActivities !== undefined) {
+      const soundFocuses = new Set(['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee']);
+      if (!soundFocuses.has(data.today) || !Array.isArray(data.extraActivities) || data.extraActivities.length > 7) invalid();
+      const seenExtra = new Set();
+      const cleanExtra = [];
+      for (const act of data.extraActivities) {
+        if (typeof act !== 'string' || !soundFocuses.has(act) || act === data.today || seenExtra.has(act)) invalid();
+        seenExtra.add(act);
+        cleanExtra.push(act);
+      }
+      if (cleanExtra.length) lesson.extraActivities = cleanExtra;
+    }
     if (data.lists !== undefined) {
       if ((!mixed && lesson.mode !== 'items') || lesson.today) invalid();
       lesson.lists = rows(data.lists,group, s => {

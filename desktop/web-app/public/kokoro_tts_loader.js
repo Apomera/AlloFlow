@@ -1544,7 +1544,7 @@
                     return init(_onProgress);
                 }
                 _stallAttempt = 0;
-                console.error('[Kokoro TTS] ❌ Initialization failed:', e);
+                console.warn('[Kokoro TTS] Initialization failed (falling back to next voice engine):', e);
                 _terminateWorker(e);
                 throw e;
             }

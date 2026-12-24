@@ -67,8 +67,10 @@ describe('1. Sound Teaching Sequences model, 46-sound coverage, L1 bridge, and o
     expect(alone.beats.turn.choices).toHaveLength(2);
     const teachR = studio.buildBeatModel('r', { contrast: 'l' });
     expect(teachR.contrast).toBe('l');
+    expect(teachR.studentPicked).toBe(false);
     expect(teachR.beats.watch.steps.some((s) => s.clipKey === 'You picked')).toBe(false);
     const pickedL = studio.buildBeatModel('r', { contrast: 'l', studentPicked: true });
+    expect(pickedL.studentPicked).toBe(true);
     expect(pickedL.beats.watch.steps.some((s) => s.clipKey === 'You picked')).toBe(true);
   });
 

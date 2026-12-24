@@ -452,10 +452,13 @@
 
     var list = el('div', { class: 'hp-choices', role: 'group', 'aria-label': 'Answer choices' });
     choices.forEach(function (ch, idx) {
+      var shortcutL = letters.charAt(idx) || '';
       var btn = el('button', {
         type: 'button',
         class: 'hp-choice',
         'data-hp-choice': String(idx),
+        'aria-keyshortcuts': shortcutL ? (shortcutL + ' ' + (idx + 1)) : String(idx + 1),
+        title: shortcutL ? ('Shortcut: ' + shortcutL + ' or ' + (idx + 1)) : ('Shortcut: ' + (idx + 1)),
         on: {
           click: function () {
             if (locked || ctx.isDone()) return;

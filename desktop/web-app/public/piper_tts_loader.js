@@ -320,7 +320,7 @@
                 return lib;
             } catch (e) {
                 if (!e || e.name !== 'AbortError') {
-                    console.error('[Piper TTS] Failed to load library:', e);
+                    _warn('[Piper TTS] Library unavailable in this environment (falling back to next voice engine):', e);
                 }
                 throw e;
             }
@@ -509,6 +509,85 @@
         return _purgePromise;
     }
 
+    // ─── Durable Device-Storage Bridge Cache Relay (2026-12-24) ──────────
+    // Mirrors Kokoro & Heart Fast: when AlloFlow's storage bridge (`model_cache`)
+    // is connected, persist downloaded Piper OPFS voice files (.onnx + .onnx.json)
+    // across ephemeral Canvas sessions so the user never has to re-download them.
+    // When the bridge is not enabled or unavailable, every call no-ops cleanly and
+    // Piper continues using standard OPFS + network download as before.
+    function _getDurableModelCache() {
+        try {
+            const mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
+            return (mc && typeof mc.match === 'function' && typeof mc.put === 'function') ? mc : null;
+        } catch (_) {
+            return null;
+        }
+    }
+    function _piperBridgeMeta(lib, voiceId) {
+        const path = _pathMap && Object.prototype.hasOwnProperty.call(_pathMap, voiceId) ? _pathMap[voiceId] : null;
+        if (!path || typeof path !== 'string') return null;
+        const base = (lib && typeof lib.HF_BASE === 'string' && lib.HF_BASE) ? lib.HF_BASE.replace(/\/+$/, '') : 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0';
+        const fileName = path.split('/').pop();
+        if (!fileName || fileName === 'undefined') return null;
+        return {
+            onnxUrl: base + '/' + path,
+            jsonUrl: base + '/' + path + '.json',
+            onnxName: fileName,
+            jsonName: fileName + '.json',
+        };
+    }
+    async function _restoreVoiceFromDurableCache(lib, voiceId) {
+        try {
+            const mc = _getDurableModelCache();
+            const meta = _piperBridgeMeta(lib, voiceId);
+            if (!mc || !meta) return false;
+            if (typeof navigator === 'undefined' || !navigator || !navigator.storage || typeof navigator.storage.getDirectory !== 'function') return false;
+            const [onnxRes, jsonRes] = await Promise.all([
+                Promise.resolve(mc.match(meta.onnxUrl)).catch(() => null),
+                Promise.resolve(mc.match(meta.jsonUrl)).catch(() => null),
+            ]);
+            if (!onnxRes || !jsonRes) return false;
+            const [onnxBuf, jsonBuf] = await Promise.all([onnxRes.arrayBuffer(), jsonRes.arrayBuffer()]);
+            if (!onnxBuf || onnxBuf.byteLength < 1024 || !jsonBuf || jsonBuf.byteLength < 64) return false;
+            const root = await navigator.storage.getDirectory();
+            const dir = await root.getDirectoryHandle('piper', { create: true });
+            const writeOpfs = async (name, buf) => {
+                const fh = await dir.getFileHandle(name, { create: true });
+                const wr = await fh.createWritable();
+                await wr.write(buf);
+                await wr.close();
+            };
+            await writeOpfs(meta.onnxName, onnxBuf);
+            await writeOpfs(meta.jsonName, jsonBuf);
+            _log('[Piper TTS] Restored cached voice from durable device storage:', voiceId);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+    function _saveVoiceToDurableCache(lib, voiceId) {
+        try {
+            const mc = _getDurableModelCache();
+            const meta = _piperBridgeMeta(lib, voiceId);
+            if (!mc || !meta) return;
+            if (typeof navigator === 'undefined' || !navigator || !navigator.storage || typeof navigator.storage.getDirectory !== 'function') return;
+            (async () => {
+                try {
+                    const root = await navigator.storage.getDirectory();
+                    const dir = await root.getDirectoryHandle('piper');
+                    const readOpfs = async (name) => {
+                        const fh = await dir.getFileHandle(name);
+                        const f = await fh.getFile();
+                        return f.arrayBuffer();
+                    };
+                    const [onnxBuf, jsonBuf] = await Promise.all([readOpfs(meta.onnxName), readOpfs(meta.jsonName)]);
+                    if (onnxBuf && onnxBuf.byteLength >= 1024) await mc.put(meta.onnxUrl, onnxBuf, 'application/octet-stream');
+                    if (jsonBuf && jsonBuf.byteLength >= 64) await mc.put(meta.jsonUrl, jsonBuf, 'application/json');
+                } catch (_) {}
+            })();
+        } catch (_) {}
+    }
+
     // ─── Download a Voice Model for a Language ──────────────────────────
     async function _ensureVoice(langCode, options) {
         const signal = options && options.signal;
@@ -560,12 +639,23 @@
                             _fireProgress('Ready', 1.0);
                             return true;
                         }
+                        // If OPFS is empty (e.g., new Canvas session), hydrate from durable storage bridge if enabled.
+                        if (await _restoreVoiceFromDurableCache(lib, voiceId)) {
+                            if (generation !== _generation) {
+                                throw _abortError('Piper TTS was disposed while restoring cached voice');
+                            }
+                            _loadedVoices.add(baseLang);
+                            _currentLang = baseLang;
+                            _ready = true;
+                            _fireProgress('Ready', 1.0);
+                            return true;
+                        }
                         return false;
                     };
 
                     if (_isTtsOffOrMuted()) return _failed('muted');
+                    if (await tryStoredVoice()) return true;
                     if (_isRemoteBlocked() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-                        if (await tryStoredVoice()) return true;
                         return _failed('offline');
                     }
 
@@ -612,6 +702,7 @@
                     if (generation !== _generation) {
                         throw _abortError('Piper TTS was disposed while downloading a voice');
                     }
+                    _saveVoiceToDurableCache(lib, voiceId);
                     _loadedVoices.add(baseLang);
                     _currentLang = baseLang;
                     _ready = true;
@@ -620,7 +711,7 @@
                     return true;
                 } catch (e) {
                     if (e && e.name === 'AbortError') throw e;
-                    _error('[Piper TTS] Failed to load voice for ' + baseLang + ':', e);
+                    _warn('[Piper TTS] Failed to load voice for ' + baseLang + ' (falling back to next voice engine):', e);
                     if (!_lastFailure) _failed('download', e && e.message);
                     return false;
                 }
@@ -819,7 +910,7 @@
             // next engine; the message stays in the console and in lastError for
             // diagnostics and is never shown to a learner.
             _lastError = String((e && e.message) || e || 'unknown');
-            _error('[Piper TTS] Generation failed:', e);
+            _warn('[Piper TTS] Generation failed (falling back to next voice engine):', e);
             return null;
         } finally {
             _finishRequest(request);

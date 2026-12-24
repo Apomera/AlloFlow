@@ -1535,6 +1535,7 @@
       doc.body.classList.toggle('try-dim-stage', presenting && tryDimStage);
       tryDimBtn.setAttribute('aria-pressed', String(tryDimStage));
       tryDimBtn.textContent = tryDimStage ? 'Spotlight frame: On' : 'Spotlight frame';
+      if (typeof syncTryToolsSummary === 'function') syncTryToolsSummary();
     });
     presentBtn.parentNode.insertBefore(tryDimBtn, presentBtn);
 
@@ -1917,6 +1918,7 @@
       var anyActive = !!(presenting && (tryDrawActive || tryDrawStrokes.length > 0 || hasAnySlideInk || tryPointerOn || trySpotOn || tryShadeOn || tryGuideOn || tryDiPhaseOn || tryThinkOpen));
       tryDockResetBtn.hidden = !anyActive;
     }
+    if (typeof syncTryToolsSummary === 'function') syncTryToolsSummary();
   }
   function resetTryOverlays() {
     setTryDrawActive(false);
@@ -2435,6 +2437,68 @@
     tryBlankBtn.hidden = true;
     tryBlankBtn.addEventListener('click', function () { setTryBlank(!tryBlankOn); });
     presentBtn.parentNode.insertBefore(tryBlankBtn, presentBtn);
+  }
+  // 2026-12-24: Group secondary stage overlays into a clean "Stage tools ▾" popover so the Present top bar fits on ONE row.
+  var tryToolsWrap = null;
+  var tryToolsBtn = null;
+  var tryToolsMenu = null;
+  var tryToolsOpen = false;
+  function syncTryToolsSummary() {
+    if (!tryToolsBtn) return;
+    var activeCount = (tryDimStage ? 1 : 0) + (tryShadeOn ? 1 : 0) + (trySpotOn ? 1 : 0) + (tryGuideOn ? 1 : 0) + (tryDiPhaseOn ? 1 : 0) + (tryThinkOpen ? 1 : 0);
+    tryToolsBtn.textContent = (activeCount > 0 ? ('Stage tools (' + activeCount + ') \u25be') : 'Stage tools \u25be');
+    tryToolsBtn.setAttribute('data-try-tools-active', activeCount > 0 ? '1' : '0');
+  }
+  function setTryToolsOpen(open) {
+    tryToolsOpen = !!(presenting && open);
+    if (tryToolsMenu) tryToolsMenu.hidden = !tryToolsOpen;
+    if (tryToolsBtn) tryToolsBtn.setAttribute('aria-expanded', String(tryToolsOpen));
+  }
+  if (presentBtn && presentBtn.parentNode) {
+    tryToolsWrap = doc.createElement('div');
+    tryToolsWrap.className = 'try-tools-wrap';
+    tryToolsWrap.setAttribute('data-try-tools-wrap', '1');
+    tryToolsWrap.hidden = true;
+    tryToolsBtn = doc.createElement('button');
+    tryToolsBtn.type = 'button';
+    tryToolsBtn.id = 'try-tools-toggle';
+    tryToolsBtn.className = 'btn btn-small try-visual-btn try-tools-btn';
+    tryToolsBtn.setAttribute('data-try-tools-toggle', '1');
+    tryToolsBtn.setAttribute('aria-expanded', 'false');
+    tryToolsBtn.setAttribute('aria-controls', 'try-tools-menu');
+    tryToolsBtn.title = 'Spotlight, Shade, Reading guide, DI phase, Think timer & Transitions';
+    tryToolsBtn.textContent = 'Stage tools \u25be';
+    tryToolsBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      setTryToolsOpen(!tryToolsOpen);
+    });
+    tryToolsMenu = doc.createElement('div');
+    tryToolsMenu.id = 'try-tools-menu';
+    tryToolsMenu.className = 'try-tools-menu';
+    tryToolsMenu.setAttribute('data-try-tools-menu', '1');
+    tryToolsMenu.setAttribute('role', 'region');
+    tryToolsMenu.setAttribute('aria-label', 'Stage presentation tools');
+    tryToolsMenu.hidden = true;
+    var mkGrpLbl = function (txt) {
+      var sp = doc.createElement('span');
+      sp.className = 'try-tools-group-lbl';
+      sp.textContent = txt;
+      return sp;
+    };
+    tryToolsMenu.appendChild(mkGrpLbl('Focus & Stage'));
+    [tryDimBtn, trySpotBtn, tryShadeBtn, tryGuideBtn].forEach(function (el) {
+      if (el) tryToolsMenu.appendChild(el);
+    });
+    tryToolsMenu.appendChild(mkGrpLbl('Pacing & Motion'));
+    [tryDiPhaseBtn, tryThinkBtn, tryMotionBtn, tryTransSelect].forEach(function (el) {
+      if (el) tryToolsMenu.appendChild(el);
+    });
+    tryToolsWrap.appendChild(tryToolsBtn);
+    tryToolsWrap.appendChild(tryToolsMenu);
+    presentBtn.parentNode.insertBefore(tryToolsWrap, tryBlankBtn || presentBtn);
+    doc.addEventListener('click', function (ev) {
+      if (tryToolsOpen && tryToolsWrap && !tryToolsWrap.contains(ev.target)) setTryToolsOpen(false);
+    });
   }
   var mainHostEl = doc.getElementById('try-main');
   if (mainHostEl && !doc.getElementById('try-blank-curtain')) {
@@ -3373,9 +3437,10 @@
     if (tryDiPhaseBtn) tryDiPhaseBtn.hidden = !presenting;
     if (tryThinkBtn) tryThinkBtn.hidden = !presenting;
     if (tryZoomBtn) tryZoomBtn.hidden = !presenting;
+    if (tryToolsWrap) tryToolsWrap.hidden = !presenting;
     if (tryBlankBtn) tryBlankBtn.hidden = !presenting;
-    if (!presenting) { stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); }
-    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); }
+    if (!presenting) { setTryToolsOpen(false); stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); syncTryToolsSummary(); }
+    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); syncTryToolsSummary(); }
     tab.hidden = !presenting;
     setOpen(false);
     if (presenting) pulseTryFrameTransition('next');
@@ -3515,6 +3580,12 @@
         return;
       }
       if (event.key !== 'Escape') return;
+      if (tryToolsOpen) {
+        event.preventDefault();
+        setTryToolsOpen(false);
+        if (tryToolsBtn) tryToolsBtn.focus();
+        return;
+      }
       if (tryDrawActive) {
         event.preventDefault();
         setTryDrawActive(false);

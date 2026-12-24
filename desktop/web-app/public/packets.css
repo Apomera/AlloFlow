@@ -737,6 +737,21 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .try-present-btn::before { content: ""; border-left: .65rem solid currentColor; border-block: .42rem solid transparent; }
 .try-present-btn[aria-pressed="true"]::before { width: .7rem; height: .7rem; border: none; background: currentColor; border-radius: 2px; }
 .try-present .try-bar p { display: none; }
+.try-present .try-bar { flex: 0 1 auto; margin-inline-end: auto; }
+.try-present .try-head { flex-wrap: nowrap; gap: 0.35rem 0.45rem; padding: 0.35rem clamp(0.75rem, 2.5vw, 1.5rem); }
+.try-present .try-visual-btn, .try-present .try-present-btn, .try-present .try-di-btn { min-height: 2.35rem; padding: 0.25rem 0.65rem; font-size: 0.875rem; white-space: nowrap; }
+.try-tools-wrap { position: relative; flex: none; display: inline-flex; align-items: center; }
+.try-tools-btn[aria-expanded="true"], .try-tools-btn[data-try-tools-active="1"] { background: var(--accent); border-color: var(--bar-ink); color: var(--on-accent); }
+.try-tools-menu { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 40; width: min(29rem, calc(100vw - 1.5rem)); padding: 0.6rem 0.7rem; border: 1.5px solid var(--line-strong); border-radius: 0.85rem; background: var(--surface); color: var(--ink); box-shadow: 0 14px 34px -10px rgb(2 6 23 / 0.55); display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.try-tools-menu[hidden] { display: none !important; }
+.try-tools-menu .try-visual-btn { min-height: 2.2rem; padding: 0.22rem 0.6rem; font-size: 0.84rem; }
+.try-tools-menu .try-visual-select { min-height: 2.2rem; padding: 0.18rem 0.45rem; font-size: 0.84rem; }
+.try-tools-group-lbl { width: 100%; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-top: 0.15rem; }
+.try-tools-group-lbl:first-child { margin-top: 0; }
+@media (max-width: 56rem) {
+  .try-present .try-head { flex-wrap: wrap; }
+  .try-tools-menu { right: auto; left: 0; }
+}
 .try-present .try-edit { padding-block: .7rem; border-bottom: 1px solid var(--line); background: var(--surface); }
 .try-present .try-edit-where { color: var(--accent); }
 .try-present .try-top .try-tab { overflow: hidden; border-radius: 0 0 .85rem .85rem; box-shadow: 0 3px 9px var(--scroll-shadow); }

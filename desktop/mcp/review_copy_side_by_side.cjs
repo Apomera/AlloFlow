@@ -1302,14 +1302,14 @@ function collectLocalTtsFlags(){
     var docKey=String(cfg.baseName||'').toLowerCase();
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i);
-      if(!k||k.indexOf('allo_tts_flags_v1:')!==0)continue;
+      if(!k||(k.indexOf('allo_tts_flags::')!==0&&k.indexOf('allo_tts_flags_v1:')!==0))continue;
       if(docKey&&k.toLowerCase().indexOf(docKey)<0&&k.indexOf(window.location.pathname)<0)continue;
       var raw=JSON.parse(localStorage.getItem(k)||'{}');
       Object.keys(raw||{}).forEach(function(idx){
         var it=raw[idx];
         if(!it||!it.reason)return;
         reasons[it.reason]=(reasons[it.reason]||0)+1;
-        flags.push({storageKey:k,cueIndex:Number(idx),reason:it.reason,note:String(it.note||''),flaggedAt:it.flaggedAt||''});
+        flags.push({storageKey:k,cueIndex:Number(idx),reason:it.reason,note:String(it.note||''),flaggedAt:it.savedAt||it.flaggedAt||''});
       });
     }
   }catch(_){}
@@ -1560,15 +1560,23 @@ if(diffBtn){diffBtn.addEventListener('click',openDiffModal);}
 var origBuilder=window.__alloReviewCopyBuildStudentHtml;
 if(typeof origBuilder==='function'){
   window.__alloReviewCopyBuildStudentHtml=function(){
+    var dm=$('allo-diff-modal');if(dm&&dm.parentNode)dm.parentNode.removeChild(dm);
     if(structMode)toggleStructMode(false);
     if(xrayMode)toggleXrayMode(false);
     var wasSplit=sbsActive;
     if(wasSplit)toggleSplit(false);
+    d.querySelectorAll('[data-allo-st-hover],[data-allo-artifact],[data-allo-xray-node],[data-allo-xray-warn]').forEach(function(el){
+      el.removeAttribute('data-allo-st-hover');el.removeAttribute('data-allo-artifact');el.removeAttribute('data-allo-xray-node');el.removeAttribute('data-allo-xray-warn');
+    });
+    d.querySelectorAll('.allo-st-selected,.allo-ro-host,.allo-xray-host').forEach(function(el){el.classList.remove('allo-st-selected','allo-ro-host','allo-xray-host');});
     var out=origBuilder();
     if(out){
       out=out.replace(/<div[^>]*id="allo-sbs-workspace"[^>]*>\\s*<div[^>]*id="allo-sbs-doc-pane"[^>]*>/i,'');
       out=out.replace(/<\\/div>\\s*<\\/div>\\s*(?=<\\/body>)/i,'');
       out=out.replace(/frame-src\\s+'self'/gi,"frame-src 'none'").replace(/object-src\\s+'self'/gi,"object-src 'none'");
+      if(structEditsCount>0&&out.indexOf('data-allo-struct-edits=')<0){
+        out=out.replace(/<footer\\b([^>]*role=["']contentinfo["'][^>]*)>/i,'<footer$1 data-allo-struct-edits="'+structEditsCount+'">');
+      }
     }
     return out;
   };

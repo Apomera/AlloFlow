@@ -515,6 +515,7 @@
       spellings: spellingsFor(k),
       articulation: articulationInfo(k, contrast),
       contrast: contrast,
+      studentPicked: o.studentPicked === true,
       contrastTile: contrast ? soundTile(contrast) : '',
       contrastDisplay: contrast ? soundDisplay(contrast) : '',
       contrastKey: contrastEntry ? contrastEntry.key : '',
@@ -832,7 +833,7 @@
       '    var b1 = el("section", "beat"); b1.setAttribute("data-beat", "watch");',
       '    var b1h = el("div", "beat-head"); b1h.append(el("span", "beat-num", "Beat 1 \u00b7 I do"), el("button", "", "Play Watch")); b1h.lastChild.type = "button"; b1h.lastChild.addEventListener("click", function(){ playSteps(m.beats.watch.steps, "watch"); });',
       '    b1.append(b1h, el("h2", "", "Watch & listen"));',
-      '    if (m.contrast) b1.appendChild(el("p", "", "\\"" + m.frame.picked + " " + m.contrastDisplay + ". " + m.frame.listen + "\\""));',
+      '    if (m.contrast && m.studentPicked) b1.appendChild(el("p", "", "\\"" + m.frame.picked + " " + m.contrastDisplay + ". " + m.frame.listen + "\\""));',
       '    b1.append(el("p", "", "\\"" + m.say + "\\""), el("p", "", m.display + " " + m.frame.like + " \\"" + m.key + "\\"."));',
       '    var b2 = el("section", "beat"); b2.setAttribute("data-beat", "together");',
       '    var b2h = el("div", "beat-head"); b2h.append(el("span", "beat-num", "Beat 2 \u00b7 We do"), el("button", "", "Play Say it with me")); b2h.lastChild.type = "button"; b2h.lastChild.addEventListener("click", function(){ playSteps(m.beats.together.steps, "together"); });',
@@ -2749,7 +2750,7 @@
     b1.append(b1Head, mk('h3', 'sts-beat-title', 'Watch & listen'));
     var b1List = mk('ol', 'sts-beat-lines');
     b1List.appendChild(mk('li', '', '\u201c' + model.frame.learnSound + '\u201d'));
-    if (model.contrast) {
+    if (model.contrast && model.studentPicked) {
       b1List.appendChild(mk('li', '', '\u201c' + model.frame.picked + ' ' + model.contrastDisplay + '. ' + model.frame.listen + '\u201d'));
     }
     b1List.appendChild(mk('li', '', 'Model ' + model.display + ': \u201c' + model.say + '\u201d'));

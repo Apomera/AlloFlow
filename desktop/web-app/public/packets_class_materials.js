@@ -399,7 +399,11 @@
     function snapshot() {
       const people = getClass().students.map(s => ({code:s.code, included:!excluded.has(s.code),
         profile:{...overrides.get(s.code)}, ...(lists.has(s.code) ? {materials:{...lists.get(s.code)}} : {})}));
-      return {mode:trial ? 'trial' : targeted ? 'items' : personal.mixed() ? 'mixed' : 'regular', today:$('today').value, people,
+      const todayVal = $('today').value;
+      const extras = !personal.active() && SOUND_FOCUSES.includes(todayVal)
+        ? Array.from(extraActivities).filter(id => id !== todayVal && SOUND_FOCUSES.includes(id)) : [];
+      return {mode:trial ? 'trial' : targeted ? 'items' : personal.mixed() ? 'mixed' : 'regular', today:todayVal, people,
+        ...(extras.length ? {extraActivities:extras} : {}),
         ...(personal.active() ? {lists:personal.snapshot()} : {})};
     }
     function restore(lesson, fromReview = false) {
@@ -407,6 +411,11 @@
       trial = lesson.mode === 'trial';
       targeted = lesson.mode === 'items';
       $('today').value = lesson.today;
+      if (SOUND_FOCUSES.includes(lesson.today) && Array.isArray(lesson.extraActivities)) {
+        for (const id of lesson.extraActivities) {
+          if (id !== lesson.today && SOUND_FOCUSES.includes(id)) extraActivities.add(id);
+        }
+      }
       for (const s of lesson.people) {
         if (!s.included) excluded.add(s.code);
         if (Object.keys(s.profile).length) overrides.set(s.code, {...s.profile});

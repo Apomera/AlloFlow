@@ -299,15 +299,23 @@
         const extraList = Array.isArray(input.extraActivities)
           ? [...new Set(input.extraActivities.filter(a => a !== id && soundFocusSet.has(a)))] : [];
         const activityList = [id].concat(extraList);
-        options.loader.lessonFromPack = (rows, opts) => loader.lessonFromPack(classRows(rows, id, level, limit), opts);
+        options.loader.lessonFromPack = (rows, opts) => {
+          const shaped = activityList.reduce((acc, actId) => {
+            const actLevel = levels.effective(actId, p.difficulty);
+            return classRows(acc, actId, actLevel, levels.limit(actId, actLevel));
+          }, rows);
+          return loader.lessonFromPack(shaped, opts);
+        };
         // The maker uses the easy or medium preset to set sound positions.
         // Stretch retains the medium positions with room for one more choice.
         const choices = level === 'guided' ? 'easy' : level === 'stretch' ? 'medium' : level || 'medium';
-        const soundCore = id === 'isolation' && level === 'stretch'
-          ? Object.create(core, { choiceLimit: { value: (_, n) => Math.min(n, limit) } }) : core;
+        const soundCore = activityList.includes('isolation') && levels.effective('isolation', p.difficulty) === 'stretch'
+          ? Object.create(core, { choiceLimit: { value: (_, n) => Math.min(n, levels.limit('isolation', 'stretch')) } }) : core;
+        const segLimit = activityList.includes('segmentation')
+          ? levels.limit('segmentation', levels.effective('segmentation', p.difficulty)) : undefined;
         packet = await ws.buildPacket({ core: soundCore, dictionary, wordlist: modules.WordSoundsWordlist, loader: options.loader,
           words: asked, activities: activityList, title: activityList.map(a => kit.focus[a] || a).join(' + '), seed: 73, choices,
-          segExtraChips: activityList.includes('segmentation') ? limit : undefined,
+          segExtraChips: segLimit,
           helpPlan: wantGuidedSoundFade ? { mode: 'practice', fadeAfter: 2 } : undefined,
           banks: await banksFor(asked), toWav, toMp3, clipsAtOnce: 3 });
       }
@@ -316,9 +324,9 @@
       ? 1 + [...new Set(input.extraActivities.filter(a => a !== id))].length : 1;
     if (!packet.html || !saved || saved.blocks.length < 1 || saved.blocks.length > expectedBlocks || saved.blocks[0].activity !== id || !saved.blocks.every(b => b.items && b.items.length))
       throw Error('These words could not make this activity. Change the words or choose another skill.');
-    const items = saved.blocks[0].items;
+    const items = saved.blocks.length === 1 ? saved.blocks[0].items : saved.blocks.flatMap(b => b.items);
     if (asked) {
-      const used = items.map(i => String(i.word || '').toLowerCase());
+      const used = [...new Set(items.map(i => String(i.word || '').toLowerCase()))];
       sample = used.join(', ');
       const omitted = asked.filter(k => !used.includes(k));
       if (omitted.length) notes.push('Unavailable for this skill or missing a recording or meaning — ' + omitted.join(', '));

@@ -223,4 +223,23 @@ describe('Private Packets lesson drafts', () => {
       expect(() => drafts.clean(bad)).toThrow();
     }
   });
+  it('round-trips valid Word Sounds extraActivities and rejects invalid or non-phonics combinations', () => {
+    const data = example();
+    data.lesson.today = 'isolation';
+    data.lesson.extraActivities = ['blending', 'segmentation'];
+    const saved = drafts.decode(drafts.encode(data).body);
+    expect(saved.lesson.extraActivities).toEqual(['blending', 'segmentation']);
+    for (const mutate of [
+      d => { d.lesson.today = 'math_ccc'; d.lesson.extraActivities = ['blending']; },
+      d => { d.lesson.today = ''; d.lesson.extraActivities = ['blending']; },
+      d => { d.lesson.today = 'isolation'; d.lesson.extraActivities = ['isolation']; },
+      d => { d.lesson.today = 'isolation'; d.lesson.extraActivities = ['blending', 'blending']; },
+      d => { d.lesson.today = 'isolation'; d.lesson.extraActivities = ['vocab_meaning']; },
+      d => { d.lesson.today = 'isolation'; d.lesson.extraActivities = 'blending'; },
+    ]) {
+      const bad = structuredClone(saved);
+      mutate(bad);
+      expect(() => drafts.clean(bad)).toThrow();
+    }
+  });
 });

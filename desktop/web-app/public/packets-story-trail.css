@@ -261,6 +261,46 @@ label.st-btn {
   transition: none;
 }
 
+.st-hud-more {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.st-hud-more-btn {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.st-hud-more-btn::-webkit-details-marker {
+  display: none;
+}
+
+.st-hud-more-btn::after {
+  content: "▾";
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.st-hud-more[open] > .st-hud-more-btn::after {
+  content: "▴";
+}
+
+.st-hud-more-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--st-line);
+  border-radius: 0.85rem;
+  background: var(--st-card);
+}
+
 .st-toggle-btn[aria-pressed="true"]::before {
   content: "✓ ";
 }

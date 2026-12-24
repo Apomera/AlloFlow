@@ -24,6 +24,8 @@ describe('Universal Editable + Side-by-Side Original PDF Review Copy (Wave 59)',
     expect(res.html).toContain('id="allo-rv-xray-btn"');
     expect(res.html).toContain('id="allo-rv-struct-btn"');
     expect(res.html).toContain('id="allo-rv-diff-btn"');
+    expect(res.html).toContain('allo_tts_flags::');
+    expect(res.html).toContain('data-allo-struct-edits=');
     expect(res.html).toContain('alloflow.human_review_telemetry.v1');
     expect(res.html).toContain('allo-struct-dock');
     expect(res.html).toContain('allo-xray-layer');

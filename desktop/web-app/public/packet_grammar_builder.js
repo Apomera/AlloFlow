@@ -477,7 +477,7 @@
         el('div', { class: 'gr-ref-grid' }, [
           el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'FANBOYS' }), 'Comma + for, and, nor, but, or, yet, so joins 2 complete clauses.']),
           el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Subordinators' }), 'After, although, as, when, while, until, before, because, if, since \u2192 comma after front clause.']),
-          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Clause Check' }), 'Every sentence needs a Subject + Verb (complete thought); fix comma splices with ; or a period.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Clause Check' }), 'Every sentence needs a Subject + Verb (complete thought); separate two complete thoughts with a period, semicolon (;), or comma + connecting word (so, and, but).']),
         ]),
       ]);
     }
@@ -992,10 +992,13 @@
 
     var list = el('div', { class: 'gr-choices', role: 'group', 'aria-label': 'Connector and clause choices' });
     options.forEach(function (opt, idx) {
+      var shortcutL = letters.charAt(idx) || '';
       var btn = el('button', {
         type: 'button',
         class: 'gr-choice',
         'data-gram-opt': String(idx),
+        'aria-keyshortcuts': shortcutL ? (shortcutL + ' ' + (idx + 1)) : String(idx + 1),
+        title: shortcutL ? ('Shortcut: ' + shortcutL + ' or ' + (idx + 1)) : ('Shortcut: ' + (idx + 1)),
         on: {
           click: function () {
             if (locked || ctx.isDone() || tried[idx]) return;
@@ -1161,9 +1164,31 @@
     wrap.appendChild(rescueSlot);
     ctx.root.appendChild(wrap);
 
+    var kbDoc = (wrap.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+    function onGramKey(e) {
+      if (locked || ctx.isDone() || e.metaKey || e.altKey || e.ctrlKey || e.repeat) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(e.key || ''), low = k.toLowerCase(), pick = -1;
+      if (low.length === 1 && letters.toLowerCase().indexOf(low) >= 0) pick = letters.toLowerCase().indexOf(low);
+      else if (/^[1-9]$/.test(k)) pick = Number(k) - 1;
+      if (pick >= 0 && pick < buttons.length && !buttons[pick].disabled && !tried[pick]) {
+        e.preventDefault(); buttons[pick].focus(); buttons[pick].click(); return;
+      }
+      if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+        var idx = kbDoc ? buttons.indexOf(kbDoc.activeElement) : -1;
+        if (idx < 0) return;
+        var step = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+        var next = k === 'Home' ? 0 : (k === 'End' ? buttons.length - 1 : ((idx + step + buttons.length) % buttons.length));
+        if (buttons[next] && !buttons[next].disabled) { e.preventDefault(); buttons[next].focus(); }
+      }
+    }
+    if (kbDoc && typeof kbDoc.addEventListener === 'function') kbDoc.addEventListener('keydown', onGramKey);
+    function cleanupGramKey() { if (kbDoc && typeof kbDoc.removeEventListener === 'function') kbDoc.removeEventListener('keydown', onGramKey); }
+
     return {
-      stop: function (lock) { if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
-      reveal: function () { locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showRuleCard(true); },
+      stop: function (lock) { cleanupGramKey(); if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
+      reveal: function () { cleanupGramKey(); locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showRuleCard(true); },
     };
   }
 
@@ -1312,10 +1337,13 @@
 
     var list = el('div', { class: 'gr-choices', role: 'group', 'aria-label': 'Revision choices' });
     choices.forEach(function (ch, idx) {
+      var shortcutL = letters.charAt(idx) || '';
       var btn = el('button', {
         type: 'button',
         class: 'gr-choice',
         'data-gram-choice-btn': String(idx),
+        'aria-keyshortcuts': shortcutL ? (shortcutL + ' ' + (idx + 1)) : String(idx + 1),
+        title: shortcutL ? ('Shortcut: ' + shortcutL + ' or ' + (idx + 1)) : ('Shortcut: ' + (idx + 1)),
         on: {
           click: function () {
             if (locked || ctx.isDone() || tried[idx]) return;
@@ -1478,9 +1506,31 @@
     wrap.appendChild(rescueSlot);
     ctx.root.appendChild(wrap);
 
+    var kbDoc = (wrap.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+    function onGramKey(e) {
+      if (locked || ctx.isDone() || e.metaKey || e.altKey || e.ctrlKey || e.repeat) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(e.key || ''), low = k.toLowerCase(), pick = -1;
+      if (low.length === 1 && letters.toLowerCase().indexOf(low) >= 0) pick = letters.toLowerCase().indexOf(low);
+      else if (/^[1-9]$/.test(k)) pick = Number(k) - 1;
+      if (pick >= 0 && pick < buttons.length && !buttons[pick].disabled && !tried[pick]) {
+        e.preventDefault(); buttons[pick].focus(); buttons[pick].click(); return;
+      }
+      if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+        var idx = kbDoc ? buttons.indexOf(kbDoc.activeElement) : -1;
+        if (idx < 0) return;
+        var step = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+        var next = k === 'Home' ? 0 : (k === 'End' ? buttons.length - 1 : ((idx + step + buttons.length) % buttons.length));
+        if (buttons[next] && !buttons[next].disabled) { e.preventDefault(); buttons[next].focus(); }
+      }
+    }
+    if (kbDoc && typeof kbDoc.addEventListener === 'function') kbDoc.addEventListener('keydown', onGramKey);
+    function cleanupGramKey() { if (kbDoc && typeof kbDoc.removeEventListener === 'function') kbDoc.removeEventListener('keydown', onGramKey); }
+
     return {
-      stop: function (lock) { if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
-      reveal: function () { locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showRuleCard(true); },
+      stop: function (lock) { cleanupGramKey(); if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
+      reveal: function () { cleanupGramKey(); locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showRuleCard(true); },
     };
   }
 
@@ -2863,10 +2913,10 @@
       answerIndex: 0,
     },
     {
-      title: 'Bridge Reset \u00b7 Fixing a Comma Splice',
+      title: 'Bridge Reset \u00b7 Joining Two Complete Sentences',
       beforeAfter: 'Before: The bus arrived late, we still made period one. -> After: The bus arrived late, so we still made period one.',
-      cue: 'Never join two complete sentences with only a comma; add a coordinating conjunction (, so / , and / , but) or a period.',
-      checkPrompt: 'Quick check before resuming: Which sentence avoids a comma splice?',
+      cue: 'Never join two complete sentences with only a comma; add a connecting word (, so / , and / , but) or a period.',
+      checkPrompt: 'Quick check before resuming: Which sentence joins the two ideas correctly?',
       choices: ['Rain soaked the field, so practice moved indoors.', 'Rain soaked the field, practice moved indoors.'],
       answerIndex: 0,
     },
@@ -3307,9 +3357,9 @@
         var fixedSemi = s.replace(conjM[0], '; ' + adv + ',');
         var wrongNoComma = s.replace(conjM[0], ' ' + adv);
         var wrongDrop = s.replace(conjM[0], ', and ' + adv);
-        findings.push({ kind: 'comma_splice', label: 'Comma splice with "' + adv + '" (Sentence ' + (idx + 1) + ')', sentenceIndex: idx });
+        findings.push({ kind: 'comma_splice', label: 'Two sentences joined by only a comma before "' + adv + '" (Sentence ' + (idx + 1) + ')', sentenceIndex: idx });
         starterLines.push(
-          'Fix the comma splice using clear academic punctuation. | ' + s + ' | ' + fixedSemi + ' | ' + s + ' | ' + wrongNoComma + ' | ' + wrongDrop + ' | Use a semicolon (or period) before conjunctive adverbs like "' + adv + '," followed by a comma.'
+          'Fix the punctuation between these two complete thoughts. | ' + s + ' | ' + fixedSemi + ' | ' + s + ' | ' + wrongNoComma + ' | ' + wrongDrop + ' | Use a semicolon (or period) before words like "' + adv + '," followed by a comma.'
         );
         return;
       }
@@ -3322,7 +3372,7 @@
         wrongLower = wrongLower ? (wrongLower.charAt(0).toUpperCase() + wrongLower.slice(1)) : s;
         findings.push({ kind: 'fragment', label: 'Subordinate fragment ("' + fragM[1] + '", Sentence ' + (idx + 1) + ')', sentenceIndex: idx });
         starterLines.push(
-          'Turn this dependent-clause fragment into a complete complex sentence. | ' + s + ' | ' + fixedFrag + ' | ' + s + ' | ' + wrongSemi + ' | ' + wrongLower + ' | A clause beginning with "' + fragM[1] + '" needs a main independent clause to complete the thought.'
+          'Turn this incomplete thought into a complete sentence. | ' + s + ' | ' + fixedFrag + ' | ' + s + ' | ' + wrongSemi + ' | ' + wrongLower + ' | A clause starting with "' + fragM[1] + '" needs a main sentence part to finish the thought.'
         );
         return;
       }
@@ -3355,7 +3405,7 @@
         var wrongRunon = aClean + ' ' + bLow;
         findings.push({ kind: 'combine', label: 'Sentence combining opportunity (Sentences ' + (ci + 1) + ' & ' + (ci + 2) + ')', sentenceIndex: ci });
         starterLines.push(
-          'Combine these two choppy sentences into one clear academic sentence. | ' + pairDraft + ' | ' + aClean + ' because ' + bLow + ' | ' + wrongSplice + ' | ' + wrongRunon + ' | ' + combined + ' | Join related ideas using a logical subordinator (because, although, while) instead of a comma splice.'
+          'Combine these two choppy sentences into one clear academic sentence. | ' + pairDraft + ' | ' + aClean + ' because ' + bLow + ' | ' + wrongSplice + ' | ' + wrongRunon + ' | ' + combined + ' | Join related ideas with a connecting word (because, although, while) instead of just a comma.'
         );
       }
     }

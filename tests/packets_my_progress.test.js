@@ -1199,9 +1199,16 @@ describe('My Reading Progress — Cumulative Snapshot & Encrypted Local Vault', 
     const erase = d.getElementById('vault-erase');
     const status = d.getElementById('vault-status');
 
+    const waitFor = async (fn, ms = 3000) => {
+      const start = Date.now();
+      while (Date.now() - start < ms) {
+        if (fn()) return;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    };
     pass.value = 'cozy-reading-2026';
     action.click();
-    await new Promise((r) => setTimeout(r, 350));
+    await waitFor(() => !!w.localStorage.getItem(tracker.VAULT_KEY));
 
     const storedRaw = w.localStorage.getItem(tracker.VAULT_KEY);
     expect(storedRaw).toBeTruthy();
@@ -1209,12 +1216,22 @@ describe('My Reading Progress — Cumulative Snapshot & Encrypted Local Vault', 
     expect(storedRaw).not.toContain('Private Passage Title');
     expect(lock.hidden).toBe(false);
 
+    // Rotate passphrase while unlocked
+    const rekey = d.getElementById('vault-rekey');
+    expect(rekey.hidden).toBe(false);
+    pass.value = 'new-cozy-pass-2027';
+    rekey.click();
+    await waitFor(() => d.getElementById('vault-status').textContent.includes('Passphrase updated'));
+    const rotatedRaw = w.localStorage.getItem(tracker.VAULT_KEY);
+    expect(rotatedRaw).toBeTruthy();
+    expect(rotatedRaw).not.toBe(storedRaw);
+
     // Lock clears key in memory while keeping encrypted envelope
     lock.click();
     expect(lock.hidden).toBe(true);
     expect(w.localStorage.getItem(tracker.VAULT_KEY)).toBeTruthy();
 
-    // Fresh tab with only encrypted vault stored
+    // Fresh tab with only rotated encrypted vault stored
     const dom2 = new JSDOM(read('packets-my-progress.html'), {
       url: 'https://packets.test/packets-my-progress.html',
       runScripts: 'outside-only',
@@ -1222,20 +1239,20 @@ describe('My Reading Progress — Cumulative Snapshot & Encrypted Local Vault', 
     const w2 = dom2.window;
     const d2 = w2.document;
     Object.defineProperty(w2, 'crypto', { value: webcrypto, configurable: true });
-    w2.localStorage.setItem(tracker.VAULT_KEY, storedRaw);
+    w2.localStorage.setItem(tracker.VAULT_KEY, rotatedRaw);
     for (const sc of d2.querySelectorAll('script[src]')) w2.eval(read(sc.getAttribute('src')));
     d2.dispatchEvent(new w2.Event('DOMContentLoaded'));
 
     expect(d2.getElementById('dashboard').hidden).toBe(true);
-    d2.getElementById('vault-pass').value = 'wrong-passphrase';
+    d2.getElementById('vault-pass').value = 'cozy-reading-2026';
     d2.getElementById('vault-action').click();
-    await new Promise((r) => setTimeout(r, 350));
+    await waitFor(() => d2.getElementById('vault-status').textContent.includes('Wrong passphrase'));
     expect(d2.getElementById('dashboard').hidden).toBe(true);
     expect(d2.getElementById('vault-status').textContent).toContain('Wrong passphrase');
 
-    d2.getElementById('vault-pass').value = 'cozy-reading-2026';
+    d2.getElementById('vault-pass').value = 'new-cozy-pass-2027';
     d2.getElementById('vault-action').click();
-    await new Promise((r) => setTimeout(r, 350));
+    await waitFor(() => !d2.getElementById('dashboard').hidden);
     expect(d2.getElementById('dashboard').hidden).toBe(false);
     expect(d2.querySelectorAll('[data-session-row="vault-s1"]')).toHaveLength(1);
 

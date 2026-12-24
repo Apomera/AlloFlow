@@ -1441,10 +1441,13 @@
 
     var list = el('div', { class: 'cp-choices', role: 'group', 'aria-label': 'Answer choices' });
     choices.forEach(function (ch, idx) {
+      var shortcutL = letters.charAt(idx) || '';
       var btn = el('button', {
         type: 'button',
         class: 'cp-choice',
         'data-comp-choice': String(idx),
+        'aria-keyshortcuts': shortcutL ? (shortcutL + ' ' + (idx + 1)) : String(idx + 1),
+        title: shortcutL ? ('Shortcut: ' + shortcutL + ' or ' + (idx + 1)) : ('Shortcut: ' + (idx + 1)),
         on: {
           click: function () {
             if (locked || ctx.isDone() || tried[idx]) return;
@@ -1507,12 +1510,36 @@
     split.appendChild(qPane);
     ctx.root.appendChild(split);
 
+    var kbDoc = (split.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+    function onCompKey(e) {
+      if (locked || ctx.isDone() || e.metaKey || e.altKey || e.ctrlKey || e.repeat) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(e.key || ''), low = k.toLowerCase(), pick = -1;
+      if (low.length === 1 && letters.toLowerCase().indexOf(low) >= 0) pick = letters.toLowerCase().indexOf(low);
+      else if (/^[1-9]$/.test(k)) pick = Number(k) - 1;
+      if (pick >= 0 && pick < buttons.length && !buttons[pick].disabled && !tried[pick]) {
+        e.preventDefault(); buttons[pick].focus(); buttons[pick].click(); return;
+      }
+      if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+        var idx = kbDoc ? buttons.indexOf(kbDoc.activeElement) : -1;
+        if (idx < 0) return;
+        var step = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+        var next = k === 'Home' ? 0 : (k === 'End' ? buttons.length - 1 : ((idx + step + buttons.length) % buttons.length));
+        if (buttons[next] && !buttons[next].disabled) { e.preventDefault(); buttons[next].focus(); }
+      }
+    }
+    if (kbDoc && typeof kbDoc.addEventListener === 'function') kbDoc.addEventListener('keydown', onCompKey);
+    function cleanupCompKey() { if (kbDoc && typeof kbDoc.removeEventListener === 'function') kbDoc.removeEventListener('keydown', onCompKey); }
+
     return {
       stop: function (lock) {
+        cleanupCompKey();
         stopReadAloud('');
         if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); }
       },
       reveal: function () {
+        cleanupCompKey();
         stopReadAloud('');
         locked = true;
         buttons.forEach(function (b) { b.disabled = true; });
