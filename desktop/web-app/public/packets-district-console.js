@@ -251,6 +251,8 @@
       activeTab: 'class',
       activeClassId: '',
       liveMode: false,
+      rosterQuery: '',
+      rosterFilter: 'all',
     };
 
     function setTab(tabName) {
@@ -590,6 +592,37 @@
       var famA = el('a', 'dc-btn', 'Print Bilingual Family Note');
       famA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=family';
       actions.appendChild(famA);
+      var careBtn = el('button', 'dc-btn', 'Download 1-Page Caregiver Summary (.html)');
+      careBtn.type = 'button';
+      careBtn.id = 'dc-detail-family-note';
+      careBtn.addEventListener('click', function () {
+        function escH(v) {
+          return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        var curStep = Number(st.currentStep || 1);
+        var tips = curStep <= 4
+          ? ['Play a 3-minute sound swap game ("Say cat — now change /c/ to /m/").', 'Point under each letter sound as your child blends short words aloud.']
+          : (curStep <= 10
+            ? ['Read a short page together: you read one paragraph smoothly, then they echo it.', 'When a longer word appears, cover the ending and spot the smaller base word first.']
+            : ['Spot prefixes and roots in everyday words (re-, un-, -tion, struct, port).', 'Ask one open question after 5 minutes of reading: "What was the strongest clue or reason?"']);
+        var trendLine = stepStats.ready
+          ? ('6-week reading growth: ' + stepStats.label + ' (' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' steps/week).')
+          : 'Building a 6-week trend line as weekly sessions accumulate.';
+        var html = [
+          '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+          '<title>Reading Progress Note — ' + escH(st.displayAlias || st.code) + '</title>',
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:44rem;margin:1.5rem auto;padding:0 1rem;color:#0f172a;line-height:1.55}h1{font-size:1.35rem;margin:0 0 .25rem}.box{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1rem;margin:.85rem 0;background:#f8fafc}ul{margin:.4rem 0 0;padding-left:1.25rem}small{color:#475569}</style>',
+          '</head><body>',
+          '<h1>Reading Progress Note — ' + escH(st.displayAlias || st.code) + '</h1>',
+          '<small>Date: ' + escH(new Date().toISOString().slice(0, 10)) + ' · Informal classroom reading update (not a standardized test).</small>',
+          '<div class="box"><strong>Current Reading Step:</strong> Step ' + escH(curStep) + '<br><strong>Weekly Active Practice:</strong> ' + escH(st.weeklyMinutes) + ' of ' + escH(st.weeklyGoalMin) + ' minutes<br><strong>Progress Note:</strong> ' + escH(trendLine) + '</div>',
+          '<div class="box"><strong>5-Minute At-Home Ideas</strong><ul><li>' + escH(tips[0]) + '</li><li>' + escH(tips[1]) + '</li></ul></div>',
+          '</body></html>',
+        ].join('\n');
+        downloadBlob('caregiver-note-' + String(st.code || 'learner').replace(/[^a-z0-9_-]/gi, '-') + '.html', html, 'text/html;charset=utf-8');
+      });
+      actions.appendChild(careBtn);
       var oralA = el('a', 'dc-btn', '1-Min Oral Reading Check');
       oralA.href = 'packets-literacy-cbm.html';
       actions.appendChild(oralA);
@@ -643,6 +676,36 @@
       if (!groups.length) {
         grpHost.appendChild(el('p', 'hint', 'No active 5-minute teacher check-in flags in this class right now.'));
       } else {
+        var sheetBar = el('div', 'dc-actions dc-no-print');
+        var sheetBtn = el('button', 'dc-btn', 'Download 1-Page Small-Group Reteach Sheet (.html)');
+        sheetBtn.type = 'button';
+        sheetBtn.id = 'dc-print-reteach-sheet';
+        sheetBtn.addEventListener('click', function () {
+          function escH(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          }
+          var rowsHtml = groups.map(function (g) {
+            var learners = g.students.map(function (x) { return escH(x.displayAlias || x.code); }).join(', ');
+            var words = (g.words && g.words.length) ? escH(g.words.join(', ')) : '—';
+            var l1 = (Array.isArray(g.l1Notes) && g.l1Notes.length) ? ('<br><small>L1 transfer: ' + escH(g.l1Notes[0]) + '</small>') : '';
+            return '<tr><td>Step ' + escH(g.step) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
+          }).join('\n');
+          var html = [
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+            '<title>5-Minute Small-Group Reteach Sheet</title>',
+            '<style>body{font-family:system-ui,-apple-system,sans-serif;margin:1.25rem;color:#0f172a}h1{font-size:1.25rem;margin:0 0 .35rem}p{color:#475569;margin:0 0 1rem;font-size:.9rem}table{width:100%;border-collapse:collapse}th,td{border:1px solid #94a3b8;padding:.45rem .6rem;text-align:left;vertical-align:top;font-size:.9rem}th{background:#f1f5f9}@media print{body{margin:.5rem}}</style>',
+            '</head><body>',
+            '<h1>5-Minute Small-Group Reteach Sheet — ' + escH(clsDash.name || 'Class') + '</h1>',
+            '<p>Generated ' + escH(new Date().toISOString().slice(0, 10)) + ' · Pseudonymous learner codes only · Offline zero-script printable sheet.</p>',
+            '<table><thead><tr><th>Step</th><th>Skill &amp; Notes</th><th>Learners</th><th>Focus Words</th><th>Done</th></tr></thead><tbody>',
+            rowsHtml,
+            '</tbody></table></body></html>',
+          ].join('\n');
+          downloadBlob('small-group-reteach-' + String(clsDash.id || 'class').replace(/[^a-z0-9_-]/gi, '-') + '.html', html, 'text/html;charset=utf-8');
+        });
+        sheetBar.appendChild(sheetBtn);
+        grpHost.appendChild(sheetBar);
         groups.forEach(function (g) {
           var card = el('div', 'dc-group-card');
           card.setAttribute('data-skill-group', g.id);
@@ -679,7 +742,24 @@
         });
       }
 
-      (clsDash.students || []).forEach(function (st) {
+      var allStudents = clsDash.students || [];
+      var qStr = String(state.rosterQuery || '').trim().toLowerCase();
+      var fMode = state.rosterFilter || 'all';
+      var filteredStudents = allStudents.filter(function (st) {
+        if (qStr) {
+          var hay = (String(st.displayAlias || '') + ' ' + String(st.code || '')).toLowerCase();
+          if (hay.indexOf(qStr) < 0) return false;
+        }
+        if (fMode === 'di') return Array.isArray(st.needsTeacherAlerts) && st.needsTeacherAlerts.length > 0;
+        if (fMode === 'minutes') return st.usageStatus === 'needs_minutes';
+        if (fMode === 'met') return st.usageStatus === 'met';
+        return true;
+      });
+      var countEl = $('dc-roster-count');
+      if (countEl) countEl.textContent = 'Showing ' + filteredStudents.length + ' of ' + allStudents.length + ' learners';
+      state.lastFilteredStudents = filteredStudents;
+
+      filteredStudents.forEach(function (st) {
         var tr = el('tr');
         tr.setAttribute('data-student-row', st.code);
         tr.appendChild(el('td', '', st.displayAlias || st.code));
@@ -1211,6 +1291,79 @@
     if ($('dc-or-import-btn')) $('dc-or-import-btn').addEventListener('click', handleOneRosterImport);
     if ($('dc-open-kiosk')) $('dc-open-kiosk').addEventListener('click', openChromebookKiosk);
     if ($('dc-print-badges')) $('dc-print-badges').addEventListener('click', renderCodeCards);
+    if ($('dc-roster-search')) {
+      $('dc-roster-search').addEventListener('input', function (e) {
+        state.rosterQuery = String(e.target.value || '');
+        if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
+          renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+        }
+      });
+    }
+    if ($('dc-roster-filter')) {
+      $('dc-roster-filter').addEventListener('change', function (e) {
+        state.rosterFilter = String(e.target.value || 'all');
+        if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
+          renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+        }
+      });
+    }
+    if ($('dc-export-filtered-csv')) {
+      $('dc-export-filtered-csv').addEventListener('click', function () {
+        var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
+        var head = ['learner_code', 'current_step', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'oral_wcpm', 'needs_5min_di'];
+        var lines = [head.join(',')];
+        rowsList.forEach(function (st) {
+          var alertsStr = (st.needsTeacherAlerts || []).map(function (a) { return 'Step ' + a.step + ' ' + (a.skillName || ''); }).join('; ');
+          lines.push([
+            st.displayAlias || st.code,
+            st.currentStep,
+            st.weeklyMinutes,
+            st.weeklyGoalMin,
+            st.usageStatus,
+            st.firstTryPct != null ? st.firstTryPct : '',
+            st.latestWcpm != null ? st.latestWcpm : '',
+            alertsStr,
+          ].map(csvCell).join(','));
+        });
+        downloadBlob('filtered-roster-' + String(state.rosterFilter || 'all') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+      });
+    }
+    if ($('dc-export-class-notes')) {
+      $('dc-export-class-notes').addEventListener('click', function () {
+        var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
+        if (!rowsList.length) return;
+        function escH(v) {
+          return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        var dateStr = new Date().toISOString().slice(0, 10);
+        var pages = rowsList.map(function (st) {
+          var curStep = Number(st.currentStep || 1);
+          var tips = curStep <= 4
+            ? ['Play a 3-minute sound swap game ("Say cat — now change /c/ to /m/").', 'Point under each letter sound as your child blends short words aloud.']
+            : (curStep <= 10
+              ? ['Read a short page together: you read one paragraph smoothly, then they echo it.', 'When a longer word appears, cover the ending and spot the smaller base word first.']
+              : ['Spot prefixes and roots in everyday words (re-, un-, -tion, struct, port).', 'Ask one open question after 5 minutes of reading: "What was the strongest clue or reason?"']);
+          return [
+            '<article class="note-page">',
+            '<h1>Reading Progress Note — ' + escH(st.displayAlias || st.code) + '</h1>',
+            '<small>Date: ' + escH(dateStr) + ' · Informal classroom reading update (not a standardized test).</small>',
+            '<div class="box"><strong>Current Reading Step:</strong> Step ' + escH(curStep) + '<br><strong>Weekly Active Practice:</strong> ' + escH(st.weeklyMinutes) + ' of ' + escH(st.weeklyGoalMin) + ' minutes</div>',
+            '<div class="box"><strong>5-Minute At-Home Ideas</strong><ul><li>' + escH(tips[0]) + '</li><li>' + escH(tips[1]) + '</li></ul></div>',
+            '</article>',
+          ].join('\n');
+        }).join('\n');
+        var html = [
+          '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+          '<title>Class Caregiver Progress Notes</title>',
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:44rem;margin:0 auto;padding:1rem;color:#0f172a;line-height:1.55}.note-page{padding:1rem 0;border-bottom:2px dashed #cbd5e1;page-break-after:always}.note-page:last-child{border-bottom:0;page-break-after:auto}h1{font-size:1.35rem;margin:0 0 .25rem}.box{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1rem;margin:.85rem 0;background:#f8fafc}ul{margin:.4rem 0 0;padding-left:1.25rem}small{color:#475569}@media print{.note-page{border-bottom:0}}</style>',
+          '</head><body>',
+          pages,
+          '</body></html>',
+        ].join('\n');
+        downloadBlob('class-caregiver-notes-' + String(state.rosterFilter || 'all') + '.html', html, 'text/html;charset=utf-8');
+      });
+    }
     document.addEventListener('keydown', function (e) {
       if (!e || e.key !== 'Escape') return;
       var drawer = $('dc-student-drawer');

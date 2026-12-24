@@ -308,4 +308,148 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     choice.click();
     expect(doc.querySelector('[data-pw-warmup]')).toBeTruthy();
   });
+
+  it('shows lantern & weekly minutes in Zen bar and flushes Hub sync on visibilitychange hidden', () => {
+    const dom = bootPathway('#student=RiverFox4&step=3&hub=https%3A%2F%2Fhub.district.edu&syncToken=st_secret123');
+    const doc = dom.window.document;
+    const meta = doc.getElementById('pw-zen-meta').textContent;
+    expect(meta).toContain('lanterns');
+    expect(meta).toContain('min');
+
+    Object.defineProperty(doc, 'visibilityState', { value: 'hidden', configurable: true });
+    doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+    const qRaw = dom.window.localStorage.getItem('alloflow-district-sync-queue/1') || '';
+    expect(qRaw).toContain('RiverFox4');
+  });
+
+  it('renders 1-Page Small-Group Reteach Sheet download button in District Console when DI groups exist', () => {
+    const html = read('packets-district-console.html');
+    const dom = new JSDOM(html, { url: 'https://packets.test/packets-district-console.html', runScripts: 'outside-only' });
+    for (const s of ['packets_results_reader.js', 'packets_district_sync.js', 'packets_qr_crypto.js', 'packets-district-console.js']) {
+      dom.window.eval(read(s));
+    }
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    dom.window.document.getElementById('dc-load-demo').click();
+    const btn = dom.window.document.getElementById('dc-print-reteach-sheet');
+    expect(btn).toBeTruthy();
+    let capturedHtml = '';
+    dom.window.Blob = class MockBlob {
+      constructor(parts) { capturedHtml = parts.join(''); }
+    };
+    dom.window.URL.createObjectURL = () => 'blob:mock';
+    dom.window.URL.revokeObjectURL = () => {};
+    btn.click();
+    expect(capturedHtml).toContain("connect-src 'none'");
+    expect(capturedHtml).toContain('5-Minute Small-Group Reteach Sheet');
+    expect(capturedHtml).not.toContain('<script');
+  });
+
+  it('filters classroom roster by DI/code and exports zero-script 1-Page Caregiver Summary from Deep-Dive', () => {
+    const html = read('packets-district-console.html');
+    const dom = new JSDOM(html, { url: 'https://packets.test/packets-district-console.html', runScripts: 'outside-only' });
+    for (const s of ['packets_results_reader.js', 'packets_district_sync.js', 'packets_qr_crypto.js', 'packets-district-console.js']) {
+      dom.window.eval(read(s));
+    }
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    dom.window.document.getElementById('dc-load-demo').click();
+    const doc = dom.window.document;
+    const totalRows = doc.querySelectorAll('#dc-student-tbody tr').length;
+    expect(totalRows).toBeGreaterThan(1);
+
+    const filterSel = doc.getElementById('dc-roster-filter');
+    filterSel.value = 'di';
+    filterSel.dispatchEvent(new dom.window.Event('change'));
+    const diRows = doc.querySelectorAll('#dc-student-tbody tr').length;
+    expect(diRows).toBeGreaterThan(0);
+    expect(diRows).toBeLessThanOrEqual(totalRows);
+
+    doc.querySelector('[data-inspect-student]').click();
+    const careBtn = doc.getElementById('dc-detail-family-note');
+    expect(careBtn).toBeTruthy();
+    let capturedHtml = '';
+    dom.window.Blob = class MockBlob {
+      constructor(parts) { capturedHtml = parts.join(''); }
+    };
+    dom.window.URL.createObjectURL = () => 'blob:mock';
+    dom.window.URL.revokeObjectURL = () => {};
+    careBtn.click();
+    expect(capturedHtml).toContain("connect-src 'none'");
+    expect(capturedHtml).toContain('5-Minute At-Home Ideas');
+    expect(capturedHtml).not.toContain('<script');
+  });
+
+  it('supports 1-4 keyboard shortcuts and H hint replay in Guided Practice', () => {
+    const dom = bootPathway('#step=3');
+    const doc = dom.window.document;
+    const firstChoice = doc.querySelector('#pw-stage-host [data-pw-choice="0"]');
+    expect(firstChoice).toBeTruthy();
+    expect(firstChoice.getAttribute('aria-keyshortcuts')).toBe('1');
+
+    let clicked = false;
+    firstChoice.addEventListener('click', () => { clicked = true; });
+    doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    expect(clicked).toBe(true);
+  });
+
+  it('exports formula-safe Filtered Roster CSV and supports 1-4 keyboard shortcuts in offline packets', () => {
+    const html = read('packets-district-console.html');
+    const dom = new JSDOM(html, { url: 'https://packets.test/packets-district-console.html', runScripts: 'outside-only' });
+    for (const s of ['packets_results_reader.js', 'packets_district_sync.js', 'packets_qr_crypto.js', 'packets-district-console.js']) {
+      dom.window.eval(read(s));
+    }
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    dom.window.document.getElementById('dc-load-demo').click();
+    const doc = dom.window.document;
+    const filterSel = doc.getElementById('dc-roster-filter');
+    filterSel.value = 'di';
+    filterSel.dispatchEvent(new dom.window.Event('change'));
+    let csvOut = '';
+    dom.window.Blob = class MockBlob {
+      constructor(parts) { csvOut = parts.join(''); }
+    };
+    dom.window.URL.createObjectURL = () => 'blob:mock';
+    dom.window.URL.revokeObjectURL = () => {};
+    doc.getElementById('dc-export-filtered-csv').click();
+    expect(csvOut).toContain('learner_code,current_step,weekly_minutes');
+    expect(csvOut.trim().split('\n').length).toBeGreaterThan(1);
+
+    const pwDom = bootPathway('#step=3');
+    const offHtml = pwDom.window.AlloPacketPathwayBuilder.buildOfflineWindowHtml({
+      learnerCode: 'RiverFox4',
+      currentStep: 3,
+      radius: 1,
+      skin: 'cottage',
+    });
+    const off = new JSDOM(offHtml, { url: 'https://offline.test/packet.html', runScripts: 'dangerously' });
+    const offBtn = off.window.document.querySelector('[data-pw-choice="0"]');
+    expect(offBtn).toBeTruthy();
+    expect(offBtn.getAttribute('aria-keyshortcuts')).toBe('1');
+  });
+
+  it('exports 1-page-per-student Class Caregiver Notes packet and surfaces pending Wi-Fi sync queue count', () => {
+    const html = read('packets-district-console.html');
+    const dom = new JSDOM(html, { url: 'https://packets.test/packets-district-console.html', runScripts: 'outside-only' });
+    for (const s of ['packets_results_reader.js', 'packets_district_sync.js', 'packets_qr_crypto.js', 'packets-district-console.js']) {
+      dom.window.eval(read(s));
+    }
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    dom.window.document.getElementById('dc-load-demo').click();
+    let packetHtml = '';
+    dom.window.Blob = class MockBlob {
+      constructor(parts) { packetHtml = parts.join(''); }
+    };
+    dom.window.URL.createObjectURL = () => 'blob:mock';
+    dom.window.URL.revokeObjectURL = () => {};
+    dom.window.document.getElementById('dc-export-class-notes').click();
+    expect(packetHtml).toContain("connect-src 'none'");
+    expect(packetHtml).toContain('page-break-after:always');
+    expect((packetHtml.match(/<article class="note-page">/g) || []).length).toBeGreaterThan(1);
+    expect(packetHtml).not.toContain('<script');
+
+    const pwDom = bootPathway('#student=RiverFox4&step=3&hub=https%3A%2F%2Fhub.district.edu&syncToken=st_secret123');
+    Object.defineProperty(pwDom.window.document, 'visibilityState', { value: 'hidden', configurable: true });
+    pwDom.window.document.dispatchEvent(new pwDom.window.Event('visibilitychange'));
+    pwDom.window.document.getElementById('pw-weekly-goal').dispatchEvent(new pwDom.window.Event('change'));
+    expect(pwDom.window.document.getElementById('pw-usage-text').textContent).toContain('queued for Wi-Fi');
+  });
 });

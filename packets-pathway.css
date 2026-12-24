@@ -410,6 +410,23 @@ body.pw-high-contrast .pw-btn-listen {
   cursor: pointer;
 }
 
+.pw-choice-btn[aria-keyshortcuts]::before {
+  content: attr(aria-keyshortcuts);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  margin-right: 0.55rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .pw-choice-btn:hover {
   border-color: var(--accent, #0f766e);
   background: #f0fdfa;

@@ -248,12 +248,26 @@
       state.lastActivityTs = Date.now();
     }
 
+    function getPendingSyncCount() {
+      if (!syncClient || !syncClient.isConfigured()) return 0;
+      try {
+        var raw = window.localStorage && window.localStorage.getItem('alloflow-district-sync-queue/1');
+        if (!raw) return 0;
+        var arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.length : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+
     function updateUsageStrip() {
       var textEl = $('pw-usage-text');
       if (!textEl || typeof engine.getWeeklyUsage !== 'function') return;
       var u = engine.getWeeklyUsage(profile);
       var statusNote = u.met ? 'Weekly goal met!' : (u.remainingMinutes + ' min left this week');
-      textEl.textContent = 'Weekly active time: ' + u.weeklyMinutes + ' of ' + u.goalMin + ' min (' + statusNote + ' · pauses when idle)';
+      var qCount = getPendingSyncCount();
+      var syncNote = qCount > 0 ? (' · ' + qCount + (qCount === 1 ? ' session queued for Wi-Fi' : ' sessions queued for Wi-Fi')) : '';
+      textEl.textContent = 'Weekly active time: ' + u.weeklyMinutes + ' of ' + u.goalMin + ' min (' + statusNote + ' · pauses when idle' + syncNote + ')';
     }
 
     function renderBilingualNote() {
@@ -818,7 +832,17 @@
       var bar = $('pw-zen-bar');
       if (bar) bar.hidden = !state.zenMode;
       var meta = $('pw-zen-meta');
-      if (meta) meta.textContent = profile.learnerCode + ' · Step ' + profile.currentStep + ' (' + getMs(profile.currentStep).name + ')';
+      if (meta) {
+        var uInfo = (typeof engine.getStepUnits === 'function')
+          ? engine.getStepUnits(profile, profile.currentStep)
+          : { unitsDone: 0, totalUnits: 5 };
+        var usage = (typeof engine.getWeeklyUsage === 'function')
+          ? engine.getWeeklyUsage(profile)
+          : null;
+        var extra = ' · ' + uInfo.unitsDone + '/' + uInfo.totalUnits + ' lanterns';
+        if (usage) extra += ' · ' + usage.weeklyMinutes + '/' + usage.goalMin + ' min';
+        meta.textContent = profile.learnerCode + ' · Step ' + profile.currentStep + ' (' + getMs(profile.currentStep).name + ')' + extra;
+      }
       var exitBtn = $('pw-toggle-zen');
       if (exitBtn) exitBtn.setAttribute('aria-expanded', state.zenMode ? 'false' : 'true');
       var enterBtn = $('pw-enter-zen');
@@ -1044,6 +1068,7 @@
             });
             if (profile.warmUpHistory.length > 20) profile.warmUpHistory = profile.warmUpHistory.slice(-20);
             persistIfEnabled();
+            flushSyncNow();
             playChime('unit');
           } else {
             ws.shownAtMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -1471,6 +1496,7 @@
               } else {
                 var passedEv = engine.recordCapstoneComplete(profile, cap.step, cs.right, cap.questions.length);
                 persistIfEnabled();
+                flushSyncNow();
                 setFeedback('Story Check finished: ' + cs.right + ' of ' + cap.questions.length + ' right.' + (passedEv ? ' Step ' + cap.step + ' Story badge earned!' : ' You can re-read and try again anytime.'), passedEv ? 'good' : '');
                 loadNextPracticeItem({ step: profile.currentStep });
               }
@@ -1498,6 +1524,7 @@
                 } else {
                   var passed = engine.recordCapstoneComplete(profile, cap.step, cs.right, cap.questions.length);
                   persistIfEnabled();
+                  flushSyncNow();
                   setFeedback('Story Check finished: ' + cs.right + ' of ' + cap.questions.length + ' right.' + (passed ? ' Step ' + cap.step + ' Story badge earned!' : ' You can re-read and try again anytime.'), passed ? 'good' : '');
                   loadNextPracticeItem({ step: profile.currentStep });
                 }
@@ -2080,6 +2107,8 @@
       list.forEach(function (ch, idx) {
         var b = el('button', 'pw-choice-btn', ch);
         b.type = 'button';
+        b.setAttribute('data-pw-choice', String(idx));
+        b.setAttribute('aria-keyshortcuts', String(idx + 1));
         b.addEventListener('click', function () { markUserActive(); handlePracticeChoice(idx); });
         grid.appendChild(b);
       });
@@ -2612,6 +2641,34 @@
       renderAll();
     }
 
+    function flushSyncNow() {
+      if (!syncClient || !syncClient.isConfigured()) return;
+      try {
+        syncClient.enqueueSession(engine.buildTakeHomeResult(profile), profile);
+        syncClient.flushQueue();
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        persistIfEnabled();
+        flushSyncNow();
+      }
+    });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', function () {
+        persistIfEnabled();
+        flushSyncNow();
+      });
+      window.addEventListener('online', function () {
+        if (syncClient && syncClient.isConfigured()) {
+          try {
+            Promise.resolve(syncClient.flushQueue()).then(function () { updateUsageStrip(); }).catch(function () {});
+          } catch (_) {}
+        }
+      });
+    }
+
     function applyPendingHubOverrides() {
       if (!syncClient || !syncClient.isConfigured()) return;
       syncClient.pullBackpack(profile.learnerCode).then(function (resp) {
@@ -2785,13 +2842,46 @@
         }
         return;
       }
+      if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        if (state.mode === 'practice' && state.branchState && state.branchState.phase === 'guided' && state.activeItem) {
+          speakText('Visual clue: ' + (state.activeItem.visualCue || '') + '. Strategy tip: ' + (state.activeItem.guidedHint || ''));
+        } else {
+          speakCurrentActivePrompt();
+        }
+        return;
+      }
       if (/^[1-4]$/.test(e.key) && state.mode === 'warmup' && state.warmUpState && !state.warmUpState.done) {
         var wuChoice = document.querySelector('#pw-stage-host [data-wu-choice="' + (Number(e.key) - 1) + '"]');
         if (wuChoice) { e.preventDefault(); wuChoice.click(); return; }
       }
       if ((e.key === '1' || e.key === '2') && state.activeItem && state.activeItem.itemType === 'pattern_sort_2bin' && state.branchState && state.branchState.phase !== 'micro_lesson') {
         var btn = document.querySelector('#pw-stage-host [data-sort-bin="' + (Number(e.key) - 1) + '"]');
-        if (btn) { e.preventDefault(); btn.click(); }
+        if (btn) { e.preventDefault(); btn.click(); return; }
+      }
+      if (/^[1-4]$/.test(e.key) && !state.celebration && (state.mode === 'practice' || state.mode === 'capstone')) {
+        var cIdx = Number(e.key) - 1;
+        var pChoice = document.querySelector('#pw-stage-host [data-pw-choice="' + cIdx + '"]')
+          || document.querySelectorAll('#pw-stage-host .pw-choices-grid .pw-choice-btn')[cIdx];
+        if (pChoice && !pChoice.disabled) { e.preventDefault(); pChoice.click(); return; }
+      }
+      if (e.key === 'Backspace' && !state.celebration && state.mode === 'practice' && state.tactileDraft) {
+        if (Array.isArray(state.tactileDraft.tiles) && state.tactileDraft.tiles.length) {
+          e.preventDefault();
+          state.tactileDraft.tiles.pop();
+          renderStage();
+          return;
+        }
+        if (Array.isArray(state.tactileDraft.chunks) && state.tactileDraft.chunks.length) {
+          e.preventDefault();
+          state.tactileDraft.chunks.pop();
+          renderStage();
+          return;
+        }
+      }
+      if (e.key === 'Enter' && !state.celebration && state.mode === 'practice' && state.tactileDraft) {
+        var subBtn = $('pw-dict-check') || $('pw-clause-check') || document.querySelector('#pw-stage-host .pw-btn-primary');
+        if (subBtn && !subBtn.disabled) { e.preventDefault(); subBtn.click(); }
       }
     });
     document.addEventListener('pointerdown', markUserActive);
