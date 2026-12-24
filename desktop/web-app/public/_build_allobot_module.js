@@ -10,14 +10,14 @@
  * 4. Writes allobot_module.js
  */
 
-const { execSync } = require('child_process');
+const { transformSync } = require('esbuild');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
 const SOURCE = path.join(ROOT, 'allobot_source.jsx');
 const OUTPUT = path.join(ROOT, 'allobot_module.js');
-const TMP = path.join(ROOT, '_tmp_allobot_entry.jsx');
+const DEPLOY_OUT = path.join(ROOT, 'desktop/web-app', 'public', 'allobot_module.js');
 
 if (!fs.existsSync(SOURCE)) {
     console.error('❌ Source not found:', SOURCE);
@@ -34,7 +34,7 @@ const entry = `
 // esbuild just needs them declared so JSX compilation succeeds.
 /* global React, useState, useEffect, useRef, useCallback, useMemo, useContext, useImperativeHandle */
 /* global LanguageContext, safeGetItem, safeSetItem, warnLog, debugLog */
-/* global getGlobalAudioContext, isGlobalMuted, Mic, Volume2, VolumeX, Settings, X */
+/* global getGlobalAudioContext, isGlobalMuted, Mic, MicOff, Volume2, VolumeX, Settings, X */
 
 ${source}
 
@@ -42,31 +42,31 @@ ${source}
 window.__alloBotExports = { SpeechBubble, AlloBot };
 `;
 
-fs.writeFileSync(TMP, entry, 'utf-8');
+// Compile from the in-memory JSX entry so the build does not depend on esbuild resolving a OneDrive path.
 
 // Compile JSX → vanilla JS
 console.log('🔨 Compiling allobot_source.jsx with esbuild...');
+let compiled;
 try {
-    execSync(`npx esbuild "${TMP}" --bundle=false --format=esm --jsx=transform --jsx-factory=React.createElement --jsx-fragment=React.Fragment --outfile="${TMP}.compiled.js" --target=es2020`, {
-        cwd: ROOT,
-        stdio: 'inherit'
+    compiled = transformSync(entry, {
+        loader: 'jsx',
+        format: 'esm',
+        jsxFactory: 'React.createElement',
+        jsxFragment: 'React.Fragment',
+        target: 'es2020',
+        sourcefile: path.basename(SOURCE)
     });
 } catch (e) {
     console.error('❌ esbuild compilation failed');
-    fs.unlinkSync(TMP);
     process.exit(1);
 }
 
-const compiled = fs.readFileSync(TMP + '.compiled.js', 'utf-8')
+const compiledSource = compiled.code
     // Remove the entry wrapper comments and export line
     .replace(/\/\/ ── Entry wrapper.*\n/g, '')
     .replace(/\/\*.*global.*\*\/\n/g, '')
     .replace(/window\.__alloBotExports\s*=\s*\{[^}]+\};?\s*/, '')
     .trim();
-
-// Clean up temp files
-fs.unlinkSync(TMP);
-fs.unlinkSync(TMP + '.compiled.js');
 
 // Build final module with IIFE wrapper
 const outputCode = `/**
@@ -80,9 +80,10 @@ const outputCode = `/**
  */
 (function() {
   'use strict';
+  if (typeof window === 'undefined') return;
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
-    if (document.getElementById('allo-live-allobot')) return;
+    if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-allobot')) return;
     var liveRegion = document.createElement('div');
     liveRegion.id = 'allo-live-allobot';
     liveRegion.setAttribute('aria-live', 'polite');
@@ -99,7 +100,6 @@ const outputCode = `/**
     console.warn('[AlloBotModule] Already loaded — skipping');
     return;
   }
-  window.__alloBotModuleLoaded = true;
 
   // ── React dependencies ──
   var React = window.React;
@@ -113,14 +113,14 @@ const outputCode = `/**
   var useImperativeHandle = React.useImperativeHandle;
 
   // ── App dependencies from window ──
-  var LanguageContext = window.AlloLanguageContext;
+  var LanguageContext = window.AlloLanguageContext || (typeof React.createContext === 'function' ? React.createContext({ t: function(k) { return k; } }) : null);
   var _shared = window.__alloShared || {};
   var safeGetItem = _shared.safeGetItem || function(k) { try { return localStorage.getItem(k); } catch(e) { return null; } };
   var safeSetItem = _shared.safeSetItem || function(k,v) { try { localStorage.setItem(k,v); } catch(e) {} };
   var warnLog = _shared.warnLog || function() { console.warn.apply(console, arguments); };
   var debugLog = window.__alloDebugLog || function() {};
   var getGlobalAudioContext = window.getGlobalAudioContext || function() { return null; };
-  var isGlobalMuted = window.__alloIsGlobalMuted || function() { return false; };
+  var isGlobalMuted = window.__alloIsGlobalMuted || function() { return !!(typeof window !== 'undefined' && (window.__alloGlobalMute || window._alloGlobalMute)); };
 
   // ── Style constants (mirrored from host app) ──
   var STYLE_ANIMATION_DELAY_HALF = { animationDelay: '0.5s' };
@@ -131,6 +131,7 @@ const outputCode = `/**
   // ── Lucide icons from host app ──
   var _icons = window.AlloIcons || {};
   var Mic = _icons.Mic || function() { return null; };
+  var MicOff = _icons.MicOff || function() { return null; };
   var Volume2 = _icons.Volume2 || function() { return null; };
   var VolumeX = _icons.VolumeX || function() { return null; };
   var Settings = _icons.Settings || function() { return null; };
@@ -140,7 +141,7 @@ const outputCode = `/**
   // COMPILED COMPONENTS
   // ═══════════════════════════════════════════════════════════════
 
-${compiled}
+${compiledSource}
 
   // ═══════════════════════════════════════════════════════════════
   // REGISTRATION
@@ -151,13 +152,18 @@ ${compiled}
   window.AlloModules.JetpackParticles = (typeof JetpackParticles !== 'undefined') ? JetpackParticles : null;
   window.AlloModules.ReactionBubble = (typeof ReactionBubble !== 'undefined') ? ReactionBubble : null;
   window.AlloModules.BotConfettiBurst = (typeof BotConfettiBurst !== 'undefined') ? BotConfettiBurst : null;
+  window.AlloModules.AlloMicMeter = (typeof AlloMicMeter !== 'undefined') ? AlloMicMeter : null;
   window.AlloModules.AlloBot = AlloBot;
 
+  // Mark the module loaded only after dependency resolution and registration
+  // complete. If React arrives after this script, a later load can retry.
+  window.__alloBotModuleLoaded = true;
   console.log('[AlloBotModule] AlloBot registered successfully');
 })();
 `;
 
 fs.writeFileSync(OUTPUT, outputCode, 'utf-8');
+fs.writeFileSync(DEPLOY_OUT, outputCode, 'utf-8');
 const lineCount = outputCode.split('\n').length;
 console.log(`✅ Built ${OUTPUT} (${lineCount} lines)`);
 console.log('   Components: SpeechBubble, LandingDust, JetpackParticles, ReactionBubble, BotConfettiBurst, AlloBot');

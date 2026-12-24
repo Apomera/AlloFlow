@@ -1329,9 +1329,10 @@
         "outputs_1": "The page read aloud",
         "outputs_2": "Voices that work on this device once downloaded",
         "options_1": "Speak faster or slower",
-        "options_2": "Kokoro: a free English voice, about 88 MB",
-        "options_3": "On-device speech recognition",
-        "tip": "Download the Kokoro voice once on a shared classroom computer. It then makes English speech on that device. Downloads are off in Student Mode."
+        "options_2": "Fast On-Device English: 10 compact voices (Heart Fast ~2.3 MB + 9 US/UK voices ~5.3 to 6.5 MB each, instant, saves cloud quota)",
+        "options_3": "Kokoro Full Pack: 27 on-device English voices (~88 MB one-time download)",
+        "options_4": "On-device speech recognition",
+        "tip": "Start with Heart Fast (~2.3 MB) or any of the 9 fast US/UK voices (~5.3 to 6.5 MB each) for instant offline English speech without using cloud quota, or download the full 27-voice Kokoro pack (~88 MB). Downloads are off in Student Mode."
       },
       "display_settings": {
         "title": "Reading & Display",
