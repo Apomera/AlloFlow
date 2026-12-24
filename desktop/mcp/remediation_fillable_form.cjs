@@ -196,6 +196,10 @@ function generateAccessibleFillableFormHtml(opts = {}) {
   const accentColor = sanitizeAccentColor(opts.accentColor);
   const backHref = sanitizeSafeHref(opts.backHref, 'index.html');
   const backLabel = String(opts.backLabel || `Back to ${orgName} Pilot Hub`);
+  const mastheadLogoDataUri = typeof opts.mastheadLogoDataUri === 'string' && /^data:image\/(?:png|jpeg|webp);base64,/i.test(opts.mastheadLogoDataUri)
+    ? opts.mastheadLogoDataUri
+    : '';
+  const mastheadLogoAlt = String(opts.mastheadLogoAlt || `${orgName} official logo`);
   const sourceUrl = opts.sourceUrl ? sanitizeSafeHref(opts.sourceUrl, '') : '';
   const sourceFindingNote = opts.sourceFindingNote ? String(opts.sourceFindingNote) : '';
   const privacyNote = String(
@@ -239,6 +243,8 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .back{color:#ffffff;font-size:0.88rem;font-weight:700;text-decoration:underline;display:inline-block;margin-bottom:0.4rem}
   header h1{margin:0 0 0.3rem;font-size:1.65rem;line-height:1.25}
   header p{margin:0;color:#ffffff;font-size:0.95rem}
+  .header-brand{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .header-logo{background:#fff;padding:0.35rem 0.6rem;border-radius:7px;max-height:54px;width:auto;display:block;flex-shrink:0}
   main{max-width:880px;margin:1.5rem auto 3rem;padding:0 1.25rem}
   .notice{background:var(--ok-bg);border:1px solid #86efac;border-inline-start:5px solid var(--ok);border-radius:8px;padding:0.85rem 1.05rem;margin-bottom:1.15rem;font-size:0.92rem;color:#14532d}
   .notice.source{background:#eff6ff;border-color:#93c5fd;border-inline-start-color:#1e3a8a;color:#1e3a8a}
@@ -289,8 +295,10 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
 <header>
   <div class="wrap">
     <a class="back" href="${escHtml(backHref)}">${backArrow} ${escHtml(backLabel)}</a>
-    <h1>${escHtml(title)}</h1>
-    <p>${escHtml(subtitle)}</p>
+    <div class="header-brand">${mastheadLogoDataUri ? `<img class="header-logo" src="${mastheadLogoDataUri}" alt="${escHtml(mastheadLogoAlt)}">` : ''}<div>
+      <h1>${escHtml(title)}</h1>
+      <p>${escHtml(subtitle)}</p>
+    </div></div>
   </div>
 </header>
 <main id="main-content">
