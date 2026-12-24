@@ -9,6 +9,7 @@
 //   - Immutable audit log + hard student deletion for district retention compliance
 'use strict';
 
+const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 
 const DI_STUDIOS_BY_STEP = {
@@ -36,6 +37,10 @@ function cleanText(value, maxLen) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen || 120);
+}
+
+function safeParseJson(raw) {
+  return JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
 }
 
 function cleanCode(value) {
@@ -196,6 +201,17 @@ class DistrictHubStore {
       CREATE INDEX IF NOT EXISTS idx_students_school ON students(school_id);
       CREATE INDEX IF NOT EXISTS idx_sessions_student ON sessions(student_code);
       CREATE INDEX IF NOT EXISTS idx_sessions_class ON sessions(class_id);
+
+      CREATE TABLE IF NOT EXISTS student_sync_tokens (
+        token_hash TEXT PRIMARY KEY,
+        student_code TEXT NOT NULL,
+        school_id TEXT NOT NULL,
+        class_id TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        revoked INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_sync_tokens_student ON student_sync_tokens(student_code);
     `);
   }
 
@@ -389,7 +405,7 @@ class DistrictHubStore {
 
     // Sync current step / secondary track onto student summary row if present
     try {
-      const parsed = typeof backpackObj === 'string' ? JSON.parse(backpackObj) : backpackObj;
+      const parsed = typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj;
       if (parsed && parsed.currentStep) {
         const st = Math.max(1, Math.min(10, Math.round(Number(parsed.currentStep) || 1)));
         const sec = parsed.secondaryHandoff && parsed.secondaryHandoff.track ? cleanText(parsed.secondaryHandoff.track, 24) : '';
@@ -416,12 +432,12 @@ class DistrictHubStore {
     ).all(code).map((r) => ({
       id: r.id,
       action: r.action,
-      payload: JSON.parse(r.payload_json || '{}'),
+      payload: safeParseJson(r.payload_json || '{}'),
       createdAt: r.created_at,
     }));
     let backpack = null;
     if (row && row.backpack_json) {
-      try { backpack = JSON.parse(row.backpack_json); } catch (_) {}
+      try { backpack = safeParseJson(row.backpack_json); } catch (_) {}
     }
     return {
       studentCode: code,
@@ -454,7 +470,7 @@ class DistrictHubStore {
       const upd = this.db.prepare('UPDATE sessions SET needs_teacher_json = ? WHERE session_id = ?');
       for (const r of rows) {
         let arr = [];
-        try { arr = JSON.parse(r.needs_teacher_json || '[]'); } catch (_) {}
+        try { arr = safeParseJson(r.needs_teacher_json || '[]'); } catch (_) {}
         const filtered = arr.filter((a) => a.id !== alertId);
         if (filtered.length !== arr.length) upd.run(JSON.stringify(filtered), r.session_id);
       }
@@ -468,17 +484,63 @@ class DistrictHubStore {
     return { ok: true, studentCode: code, action, appliedAt: now };
   }
 
+  issueStudentSyncToken(studentCode, options = {}, actor = { id: 'teacher', role: 'teacher' }) {
+    const code = cleanCode(studentCode);
+    const st = this.getStudent(code);
+    if (!st) throw new Error('Student not found.');
+    const ttlDays = Math.max(1, Math.min(30, Math.round(Number(options.ttlDays) || 7)));
+    const nowMs = Date.now();
+    const createdAt = new Date(nowMs).toISOString();
+    const expiresAt = new Date(nowMs + ttlDays * 86400000).toISOString();
+    // Opportunistically prune expired/revoked tokens so the table stays bounded all year
+    this.db.prepare('DELETE FROM student_sync_tokens WHERE revoked = 1 OR expires_at <= ?').run(createdAt);
+    const rawToken = 'st_' + crypto.randomBytes(24).toString('base64url');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    this.db.prepare(
+      'INSERT INTO student_sync_tokens (token_hash, student_code, school_id, class_id, expires_at, revoked, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)'
+    ).run(tokenHash, code, st.school_id, st.class_id, expiresAt, createdAt);
+    this.logAudit(actor.id, actor.role, 'issue_sync_token', code, { ttlDays, expiresAt });
+    return { ok: true, token: rawToken, studentCode: code, expiresAt, scope: 'ingest_only' };
+  }
+
+  verifyStudentSyncToken(rawToken, now = new Date()) {
+    const raw = String(rawToken || '').trim();
+    if (!raw || !raw.startsWith('st_')) return null;
+    const tokenHash = crypto.createHash('sha256').update(raw).digest('hex');
+    const row = this.db.prepare('SELECT * FROM student_sync_tokens WHERE token_hash = ?').get(tokenHash);
+    if (!row || Number(row.revoked) !== 0) return null;
+    const nowMs = now instanceof Date ? now.getTime() : Date.now();
+    if (Date.parse(row.expires_at) <= nowMs) return null;
+    if (!this.getStudent(row.student_code)) return null;
+    return {
+      id: row.student_code,
+      role: 'student_ingest',
+      schoolId: row.school_id,
+      classIds: [row.class_id],
+      studentCode: row.student_code,
+    };
+  }
+
+  revokeStudentSyncTokens(studentCode, actor = { id: 'teacher', role: 'teacher' }) {
+    const code = cleanCode(studentCode);
+    const res = this.db.prepare('UPDATE student_sync_tokens SET revoked = 1 WHERE student_code = ? AND revoked = 0').run(code);
+    this.logAudit(actor.id, actor.role, 'revoke_sync_tokens', code, { revokedCount: res.changes });
+    return { ok: true, studentCode: code, revokedCount: res.changes };
+  }
+
   deleteStudent(studentCode, actor = { id: 'admin', role: 'district_admin' }) {
     const code = cleanCode(studentCode);
     const s1 = this.db.prepare('DELETE FROM sessions WHERE student_code = ?').run(code);
     this.db.prepare('DELETE FROM backpacks WHERE student_code = ?').run(code);
     this.db.prepare('DELETE FROM teacher_overrides WHERE student_code = ?').run(code);
+    const sTok = this.db.prepare('DELETE FROM student_sync_tokens WHERE student_code = ?').run(code);
     const s2 = this.db.prepare('DELETE FROM students WHERE code = ?').run(code);
     this.logAudit(actor.id, actor.role, 'student_hard_delete', code, {
       sessionsRemoved: s1.changes,
+      tokensRemoved: sTok.changes,
       studentRemoved: s2.changes,
     });
-    return { ok: true, studentCode: code, deleted: s2.changes > 0, sessionsRemoved: s1.changes };
+    return { ok: true, studentCode: code, deleted: s2.changes > 0, sessionsRemoved: s1.changes, tokensRemoved: sTok.changes };
   }
 
   // ==================== CONSOLIDATED ANALYTICS (CLASS / SCHOOL / DISTRICT) ====================
@@ -502,13 +564,13 @@ class DistrictHubStore {
       if ((s.finished_local || s.received_at) > latestFinished) latestFinished = s.finished_local || s.received_at;
 
       let alerts = [];
-      try { alerts = JSON.parse(s.needs_teacher_json || '[]'); } catch (_) {}
+      try { alerts = safeParseJson(s.needs_teacher_json || '[]'); } catch (_) {}
       for (const a of alerts) {
         if (!activeAlertsMap.has(a.id)) activeAlertsMap.set(a.id, a);
       }
       if (s.payload_json && String(s.payload_json).includes('pathway_oral_wcpm')) {
         try {
-          const parsed = JSON.parse(s.payload_json);
+          const parsed = safeParseJson(s.payload_json);
           const pItems = Array.isArray(parsed && parsed.items) ? parsed.items : [];
           for (const pit of pItems) {
             if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0) {
@@ -564,16 +626,36 @@ class DistrictHubStore {
     const sessions = this.db.prepare('SELECT * FROM sessions WHERE student_code = ? ORDER BY received_at DESC LIMIT 40').all(code);
     const summary = this._buildStudentSummary(st, sessions, cutoffMs);
 
-    // 4-week rolling active minutes array [3w ago, 2w ago, last week, this week]
-    const weeklySeries = [0, 0, 0, 0];
+    // 6-week rolling active minutes, highest step, and latest Oral WCPM [5w ago ... this week]
+    const sixWeekMinutes = [0, 0, 0, 0, 0, 0];
+    const sixWeekSteps = [null, null, null, null, null, null];
+    const sixWeekWcpm = [null, null, null, null, null, null];
+    const sixWeekWcpmTs = [0, 0, 0, 0, 0, 0];
     for (const s of sessions) {
       const ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
       const ageDays = Math.floor((nowMs - ts) / 86400000);
-      if (ageDays >= 0 && ageDays < 28) {
-        const bucket = 3 - Math.floor(ageDays / 7);
-        weeklySeries[bucket] += Math.round(Number(s.active_ms || 0) / 60000);
+      if (ageDays >= 0 && ageDays < 42) {
+        const bucket = 5 - Math.floor(ageDays / 7);
+        sixWeekMinutes[bucket] += Math.round(Number(s.active_ms || 0) / 60000);
+        const hs = Number(s.highest_step || 0);
+        if (hs > 0 && (sixWeekSteps[bucket] == null || hs > sixWeekSteps[bucket])) {
+          sixWeekSteps[bucket] = hs;
+        }
+        if (s.payload_json && String(s.payload_json).includes('pathway_oral_wcpm')) {
+          try {
+            const parsed = JSON.parse(s.payload_json, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+            const items = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+            for (const pit of items) {
+              if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0 && ts >= sixWeekWcpmTs[bucket]) {
+                sixWeekWcpm[bucket] = Math.round(Number(pit.wcpm));
+                sixWeekWcpmTs[bucket] = ts;
+              }
+            }
+          } catch (_) {}
+        }
       }
     }
+    const weeklySeries = sixWeekMinutes.slice(2);
 
     const bp = this.getBackpack(code);
     const recentSessions = sessions.slice(0, 10).map((s) => ({
@@ -590,6 +672,9 @@ class DistrictHubStore {
     return {
       student: summary,
       weeklySeries,
+      sixWeekMinutes,
+      sixWeekSteps,
+      sixWeekWcpm,
       recentSessions,
       pendingOverrides: bp.pendingOverrides || [],
       hasBackpack: Boolean(bp.backpack),
@@ -645,7 +730,8 @@ class DistrictHubStore {
     const board = this.getGrowthDashboard(scope, now);
     const header = ['learner_code', 'school_id', 'class_id', 'benchmark_window', 'initial_step', 'current_step', 'steps_gained', 'weekly_minutes', 'weekly_goal_min', 'first_try_pct', 'active_alerts', 'support_group'];
     const esc = (v) => {
-      const s = String(v == null ? '' : v);
+      let s = String(v == null ? '' : v);
+      if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
       return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
     const lines = [header.join(',')];

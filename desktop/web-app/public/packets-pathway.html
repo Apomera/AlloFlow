@@ -56,6 +56,8 @@
           <a href="packets-maze.html">Maze Reading</a>
           <a href="packets-comprehension.html">Guided Comprehension</a>
           <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
           <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
@@ -63,15 +65,28 @@
           <a href="packets-vocab.html">Vocabulary</a>
           <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
           <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
           <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
           <a href="packets-sentence-teach.html">Teach Sentence Building</a>
           <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
           <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
           <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
           <a href="packets-check.html">Math Check</a>
           <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
           <a href="packets-stem-lab.html">STEM Quick Checks</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
@@ -82,17 +97,23 @@
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
           <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
           <a href="packets-packs.html">Starter Pack Library</a>
           <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
           <span class="top-menu-label" id="top-menu-g6">Results</span>
           <a href="packets-results.html">Add up results</a>
-          <a href="packets-my-progress.html">My Reading Progress</a>
+          <a href="packets-my-progress.html">My Reading Progress (Students)</a>
+          <a href="packets-district-console.html">District Progress Console</a>
           <a href="packets-rti.html">RTI studies and local norms</a>
           <a href="packets-qr.html">Collect results by QR code</a>
         </div>
-      </nav>
+            </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
@@ -149,6 +170,7 @@
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-large" aria-pressed="false">Larger text</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-hc" aria-pressed="false">High contrast</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-natural-voice" aria-pressed="false">Heart Fast voice</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-audiofirst" aria-pressed="false">Audio-First K-1</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-slow" aria-pressed="false">Calm pace (0.85x)</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-untimed" aria-pressed="false">Untimed fluency</button>
@@ -176,7 +198,9 @@
           <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-capstone">Read Step Story Check</button>
           <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-minibook">Read Mini-Book</button>
           <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-oral-check">1-Min Read-Aloud Check</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-warmup">Automaticity Warm-Up</button>
           <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-soundwall" aria-expanded="false">Sound Wall</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-enter-zen" aria-pressed="false">Student Focus View</button>
         </span>
       </div>
     </section>
@@ -209,11 +233,20 @@
 
     <section id="pw-roster-kiosk" class="pw-card pw-kiosk-card pw-no-print" aria-label="Classroom Quick Picker" hidden></section>
 
+    <div id="pw-zen-bar" class="pw-zen-bar pw-no-print" hidden>
+      <span class="pw-zen-meta" id="pw-zen-meta">Reader1 · Step 1</span>
+      <span class="pw-zen-actions">
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-chimes" aria-pressed="true">Soft chimes</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-zen" aria-expanded="false">Teacher Tools</button>
+      </span>
+    </div>
+
     <section id="pw-stage-section" class="pw-card pw-stage-card pw-no-print" aria-labelledby="pw-stage-heading">
       <div class="pw-stage-head">
         <h2 id="pw-stage-heading">Practice Stage</h2>
         <span class="pw-pill" id="pw-phase-pill">Step 1 · Standard</span>
       </div>
+      <div id="pw-celebration-host" class="pw-celebration-host" role="status" aria-live="polite" hidden></div>
       <div id="pw-world-scene" class="pw-world-scene" aria-label="Milestone visual progress"></div>
       <div id="pw-step-units" class="pw-step-units" aria-label="Unit mastery inside this step"></div>
       <div id="pw-bilingual-note" class="pw-bilingual-note" hidden></div>

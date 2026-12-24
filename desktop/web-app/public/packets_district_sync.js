@@ -13,6 +13,12 @@
   var CONFIG_STORAGE_KEY = 'alloflow-district-sync-config/1';
   var MAX_QUEUE_SIZE = 100;
 
+  function safeParseJson(raw) {
+    return JSON.parse(raw, function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
+
   function validateEndpoint(url) {
     var raw = String(url || '').trim();
     if (!raw) return { ok: false, error: 'Endpoint URL is empty.' };
@@ -37,7 +43,7 @@
       try {
         var raw = storage.getItem(CONFIG_STORAGE_KEY);
         if (raw) {
-          var parsed = JSON.parse(raw);
+          var parsed = safeParseJson(raw);
           if (parsed && parsed.endpointUrl && validateEndpoint(parsed.endpointUrl).ok) {
             config = parsed;
             return config;
@@ -78,7 +84,7 @@
     function readQueue() {
       if (!storage) return [];
       try {
-        var arr = JSON.parse(storage.getItem(QUEUE_STORAGE_KEY) || '[]');
+        var arr = safeParseJson(storage.getItem(QUEUE_STORAGE_KEY) || '[]');
         return Array.isArray(arr) ? arr : [];
       } catch (_) {
         return [];

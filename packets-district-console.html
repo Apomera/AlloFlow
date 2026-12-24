@@ -36,6 +36,12 @@
           <a href="packets-sound-check.html">Sound Skills Check</a>
           <a href="packets-cat.html">Word Reading Check</a>
           <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
           <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
@@ -43,13 +49,28 @@
           <a href="packets-vocab.html">Vocabulary</a>
           <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
           <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
           <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
           <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
           <a href="packets-check.html">Math Check</a>
           <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
           <a href="packets-stem-lab.html">STEM Quick Checks</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
@@ -60,18 +81,23 @@
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
           <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
           <a href="packets-packs.html">Starter Pack Library</a>
           <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
           <span class="top-menu-label" id="top-menu-g6">Results</span>
           <a href="packets-results.html">Add up results</a>
-          <a href="packets-my-progress.html">My Reading Progress</a>
+          <a href="packets-my-progress.html">My Reading Progress (Students)</a>
           <a href="packets-district-console.html" aria-current="page">District Progress Console</a>
           <a href="packets-rti.html">RTI studies and local norms</a>
           <a href="packets-qr.html">Collect results by QR code</a>
         </div>
-      </nav>
+            </nav>
     </details>
     <a class="top-link" href="packets-district-setup.html">District Setup</a>
   </div>
@@ -169,6 +195,10 @@
           <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
           <button type="button" class="dc-btn" id="dc-open-kiosk">Chromebook Class Picker</button>
           <button type="button" class="dc-btn" id="dc-print-badges">Print QR Student Cards</button>
+          <label class="dc-inline-check" for="dc-qr-include-sync">
+            <input type="checkbox" id="dc-qr-include-sync">
+            <span>Include one-scan Hub sync (ingest-only token)</span>
+          </label>
         </div>
       </div>
 
@@ -271,6 +301,11 @@
         <div class="dc-card">
           <h2>Instructional Support Grouping &amp; Benchmark Growth</h2>
           <p class="hint">Criterion-referenced instructional grouping across Fall, Winter, and Spring windows. Not a standardized norm or formal diagnosis.</p>
+          <div class="dc-pace-row dc-no-print">
+            <label for="dc-pace-weeks">Seasonal pace target (1 step every N weeks)</label>
+            <input type="number" id="dc-pace-weeks" min="1" max="8" step="1" value="3">
+            <span class="hint" id="dc-pace-label">Current local target: 1 step every 3 weeks (criterion-referenced)</span>
+          </div>
           <div id="dc-growth-summary" class="dc-kpi-row"></div>
           <div class="dc-actions dc-no-print">
             <button type="button" class="dc-btn dc-btn-primary" id="dc-print-mtss">Preview &amp; Print MTSS Data-Team Packet</button>
