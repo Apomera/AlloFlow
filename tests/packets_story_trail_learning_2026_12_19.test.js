@@ -384,7 +384,13 @@ describe('Story Trail errands and spelling practice', () => {
     use('done');
     expect(win.document.activeElement).toBe(q('[data-st-action=read-story]'));
     expect(JSON.stringify(ctrl.getLastResult())).toBe(result);
-    expect(ctrl.exportBackupJson().replace(/"exportedAt": "[^"]+"/, '')).toBe(cottage.replace(/"exportedAt": "[^"]+"/, ''));
+    const beforeBackup = JSON.parse(cottage);
+    const afterBackup = JSON.parse(ctrl.exportBackupJson());
+    expect(afterBackup.cottage.completedStories).toEqual(['book:' + id]);
+    delete beforeBackup.exportedAt;
+    delete afterBackup.exportedAt;
+    delete afterBackup.cottage.completedStories;
+    expect(afterBackup).toEqual(beforeBackup);
     expect(all('[data-st-action="place-pending"]')).toHaveLength(1);
   });
 });
@@ -1307,7 +1313,7 @@ describe('Story Trail reading and listening activities', () => {
     use('listen-echo');
     expect(q('.st-echo-page').getAttribute('data-st-echo-line')).toBe('0');
     expect(q('[data-st-practice="echo-next"]').getAttribute('aria-keyshortcuts')).toBe('ArrowRight');
-    expect(q('[data-st-practice="echo-play"]').getAttribute('aria-keyshortcuts')).toBe('H');
+    expect(q('[data-st-practice="echo-play"]').getAttribute('aria-keyshortcuts')).toBe('H R');
     q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
     expect(q('.st-echo-page').getAttribute('data-st-echo-line')).toBe('1');
     expect(q('[data-st-practice="echo-back"]').getAttribute('aria-keyshortcuts')).toBe('ArrowLeft');
@@ -1461,6 +1467,823 @@ describe('Story Trail reading and listening activities', () => {
     q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
     expect(narrBtn.textContent).toBe('Pause');
     use('close');
+  });
+
+  it('M250–M253: persists reading shelf completions and badges, replays single Read-together sentences without answering, wires R/H shortcuts, and bakes UDL defaults into student HTML', () => {
+    const ctx = lesson({ words: 'ship, chip' }), use = practice(ctx);
+    const { win, ctrl, q, all, played } = ctx;
+    const doc = win.document;
+
+    // --- M251: Per-sentence Kokoro replay in Read together without submitting an answer ---
+    ctx.act('listen-library');
+    pick(ctx, 'read1');
+    use('listen-slow');
+    const sentRows = all('.st-reading-row');
+    expect(sentRows).toHaveLength(6);
+    const sentBtn2 = q('[data-st-listen-sentence="2"]');
+    expect(sentBtn2.getAttribute('aria-label')).toBe('Hear sentence 3');
+    sentBtn2.click();
+    expect(played.at(-1).uri).toBe(trail.echoClip('read1', 2, bank.listening.read1));
+    expect(played.at(-1).playbackRate).toBe(0.8);
+    expect(q('.st-listen-current').dataset.stListenLine).toBe('2');
+    expect(sentBtn2.getAttribute('aria-label')).toBe('Stop sentence 3');
+    // Must NOT have answered the question or revealed feedback
+    expect(q('.st-book-evidence').textContent).toBe('');
+    expect(q('[data-st-practice="listen-next"]').hidden).toBe(true);
+    // Re-click stops single-sentence playback cleanly
+    sentBtn2.click();
+    expect(played.at(-1).paused).toBe(true);
+    expect(sentBtn2.getAttribute('aria-label')).toBe('Hear sentence 3');
+    expect(q('.st-listen-current')).toBeNull();
+
+    // --- M252: R shortcut toggles main Read aloud in Listening Library & ignores numeric Math inputs ---
+    const mainReadBtn = q('[data-st-practice="listen-read1"]');
+    expect(mainReadBtn.getAttribute('aria-keyshortcuts')).toBe('R');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(played.at(-1).uri).toBe(bank.listening.read1);
+    expect(played.at(-1).paused).toBe(false);
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'R', bubbles: true, cancelable: true }));
+    expect(played.at(-1).paused).toBe(true);
+
+    // --- M250: Complete read1 -> persists listen:read1, updates picker badge & progress pill, Next activity advances to read2 ---
+    q('[data-st-listen-line="2"]').click(); use('listen-next');
+    q('[data-st-listen-line="4"]').click(); use('listen-next');
+    q('[data-st-listen-line="5"]').click(); use('listen-next');
+    expect(ctrl.getCottageState().completedStories).toContain('listen:read1');
+    expect(q('[data-st-listen-progress]').textContent).toBe('✓ Done · 1 of 24 completed');
+    expect(q('[data-st-listening-select] option[value="read1"]').textContent).toMatch(/^✓ /);
+    const nextActBtn = q('[data-st-practice="listen-next-task"]');
+    expect(nextActBtn).toBeTruthy();
+    nextActBtn.click();
+    expect(q('dialog').dataset.stListening).toBe('read2');
+
+    // Complete sentence1 and math1 (also verifying R/H ignored while typing in math numeric input)
+    pick(ctx, 'sentence1');
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes('water')).click();
+    pick(ctx, 'math1');
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes(trail.listeningTask('math1').data[3])).click();
+    const mathInput = q('.st-listen-solve input');
+    const playsBeforeInputKeys = played.length;
+    mathInput.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    mathInput.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+    expect(played.length).toBe(playsBeforeInputKeys);
+    mathInput.value = '14';
+    q('.st-listen-solve button').click();
+    expect(q('[data-st-listen-progress]').textContent).toBe('✓ Done · 3 of 24 completed');
+    expect(ctrl.getCottageState().completedStories).toEqual(expect.arrayContaining(['listen:read1', 'listen:sentence1', 'listen:math1']));
+    use('close');
+
+    // --- M250 & M252: Sound Stories H shortcut + completion badge on Sound Stories shelf ---
+    const pup = trail.SOUND_STORIES.pup;
+    ctx.act('sound-stories');
+    q('[data-st-sound-book="pup"]').click();
+    for (const p of pup.pages) {
+      const pair = trail.storyChallenge(p.pair);
+      q('[data-st-location="' + pair.index + '"]').click();
+      q('[data-st-letter="' + (pair.letter || pair.after) + '"]').click();
+      use('sound-next');
+    }
+    const hearEndings = q('[data-st-practice="hear-endings"]');
+    expect(hearEndings.getAttribute('aria-keyshortcuts')).toBe('H');
+    const playsBeforeSoundH = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforeSoundH);
+    use('choose-ending');
+    const endPair = trail.storyChallenge(pup.endings[0].pair);
+    q('[data-st-location="' + endPair.index + '"]').click();
+    q('[data-st-letter="' + (endPair.letter || endPair.after) + '"]').click();
+    use('sound-next');
+    // On finishedStory ('sound-read') -> exposes H on hear-question, then answer reason + transfer pair -> recap records sound:pup
+    expect(q('[data-st-practice="hear-question"]').getAttribute('aria-keyshortcuts')).toBe('H');
+    all('[data-st-practice="reason"]').find(b => b.textContent === pup.answers[0]).click();
+    use('sound-transfer');
+    const trPair = trail.storyChallenge(pup.transfer);
+    q('[data-st-location="' + trPair.index + '"]').click();
+    q('[data-st-letter="' + (trPair.letter || trPair.after) + '"]').click();
+    expect(ctrl.getCottageState().completedStories).toContain('sound:pup');
+    expect(q('[data-st-practice="hear-retell"]').getAttribute('aria-keyshortcuts')).toBe('H');
+    use('close');
+    // Reopen Sound Stories shelf -> shows shelf progress count and Completed pill on pup cover
+    ctx.act('sound-stories');
+    expect(q('[data-st-sound-progress]').textContent).toContain('Completed 1 of 8');
+    expect(q('[data-st-story-done="sound:pup"]').textContent).toContain('Completed');
+    use('close');
+
+    // --- M250 & M252: Trail Storybooks H shortcut (page, act-it-out predict & quiz, retell) + completion badge ---
+    ctx.act('bookshelf');
+    q('[data-st-book="oren"]').click();
+    for (const [pageIdx, story] of trail.TRAIL_BOOKS.oren.entries()) {
+      expect(q('[data-st-practice="hear-question"]').getAttribute('aria-keyshortcuts')).toBe('H');
+      if (pageIdx === 0) {
+        const playsBeforeBookH = played.length;
+        q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+        expect(played.length).toBeGreaterThan(playsBeforeBookH);
+      }
+      all('[data-st-story-line]')[story.answer].click();
+      if (pageIdx === 1) {
+        use('act-it-out');
+        expect(q('[data-st-practice="hear-predict"]').getAttribute('aria-keyshortcuts')).toBe('H');
+        const playsBeforePredH = played.length;
+        q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+        expect(played.length).toBeGreaterThan(playsBeforePredH);
+        use('change-scene');
+        expect(q('[data-st-practice="hear-question"]').getAttribute('aria-keyshortcuts')).toBe('H');
+        use('moment-back');
+      }
+      use('forward');
+    }
+    expect(q('[data-st-practice="hear-events"]').getAttribute('aria-keyshortcuts')).toBe('H');
+    for (const i of [0, 1, 2]) q('[data-st-event="' + i + '"]').click();
+    expect(ctrl.getCottageState().completedStories).toContain('book:oren');
+    use('done');
+    ctx.act('bookshelf');
+    expect(q('[data-st-books-progress]').textContent).toContain('Completed 1 of 4');
+    expect(q('[data-st-story-done="book:oren"]').textContent).toContain('Completed');
+    use('close');
+
+    // --- M250: Badges, Backup/Restore round-trip, Certificate & Family Card reflection ---
+    const badgeIds = trail.STORY_BADGES.filter(b => b.test(ctrl.getCottageState())).map(b => b.id);
+    expect(badgeIds).toEqual(expect.arrayContaining(['listening-explorer', 'storybook-finisher']));
+    const certHtml = ctrl.getCertificateHtml();
+    expect(certHtml).toContain('data-st-cert-stories="1"');
+    expect(certHtml).toContain('<strong>5</strong><span>Reading Activities Done</span>');
+    expect(certHtml).toContain('Listening Explorer');
+    expect(certHtml).toContain('Storybook Finisher');
+    const familyHtml = ctrl.getFamilyCardHtml();
+    expect(familyHtml).toContain('data-st-fc-reading="1"');
+    expect(familyHtml).toContain('3 listening activities &amp; 2 stories');
+
+    const backupJson = ctrl.exportBackupJson();
+    const restored = lesson({ words: 'ship, chip' });
+    const importRes = restored.ctrl.importBackupJson(backupJson);
+    expect(importRes.ok).toBe(true);
+    expect(restored.ctrl.getCottageState().completedStories).toEqual(ctrl.getCottageState().completedStories);
+
+    // --- M251 + M253: Standalone 1-file student HTML carries defaultUdl AND per-sentence replay ---
+    const presetUdl = {
+      largePrint: true,
+      textSpacing: true,
+      slowAudio: true,
+      calm: false,
+      duskMode: true,
+      autoAsk: false,
+      readAloud: false
+    };
+    const { config: saCfg, voices: saVoices } = exportData({ words: 'ship, chip', listening: 'read1', defaultUdl: presetUdl });
+    expect(saCfg.defaultUdl).toEqual({
+      largePrint: true,
+      textSpacing: true,
+      slowAudio: true,
+      duskMode: true,
+      autoAsk: false
+    });
+
+    // Fresh student device (empty localStorage) inherits teacher defaultUdl
+    const freshStudent = lesson(saCfg, saVoices, { offlineStudent: true, defaultUdl: saCfg.defaultUdl });
+    expect(freshStudent.q('.st-shell').getAttribute('data-st-large-print')).toBe('1');
+    expect(freshStudent.q('.st-shell').getAttribute('data-st-text-spacing')).toBe('1');
+    expect(freshStudent.q('.st-shell').getAttribute('data-st-dusk')).toBe('1');
+    expect(freshStudent.ctrl.getUdlPrefs()).toMatchObject({ largePrint: true, textSpacing: true, slowAudio: true, duskMode: true, autoAsk: false });
+    freshStudent.act('listen-library');
+    // Offline student file hides Next activity picker jump, keeps single-sentence speaker replay!
+    expect(freshStudent.q('[data-st-listen-sentence="0"]')).toBeTruthy();
+    freshStudent.q('[data-st-listen-sentence="0"]').click();
+    expect(freshStudent.played.at(-1).uri).toBe(trail.echoClip('read1', 0, saVoices.listening.read1));
+    expect(freshStudent.played.at(-1).playbackRate).toBe(0.8);
+    expect(freshStudent.q('[data-st-practice="listen-next-task"]')).toBeNull();
+    practice(freshStudent)('close');
+
+    // Returning student with saved localStorage prefs keeps their own overrides over defaultUdl
+    const winRet = page();
+    winRet.localStorage.setItem(trail.UDL_STORE_KEY, JSON.stringify({ largePrint: false, duskMode: false, slowAudio: false, autoAsk: true }));
+    winRet.AlloPacketStoryTrailVoices = saVoices;
+    winRet.Audio = class extends winRet.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    const retCtrl = trail.mountStoryTrail(winRet.document.querySelector('main'), { initialConfig: saCfg, offlineStudent: true, defaultUdl: saCfg.defaultUdl });
+    expect(retCtrl.getUdlPrefs()).toMatchObject({ largePrint: false, duskMode: false, slowAudio: false, autoAsk: true });
+    expect(winRet.document.querySelector('.st-shell').getAttribute('data-st-large-print')).toBe('0');
+    expect(winRet.document.querySelector('.st-shell').getAttribute('data-st-dusk')).toBe('0');
+  });
+
+  it('M254–M257: replays single Storybook lines offline, wires R/S shortcuts and Sentences auto-read, syncs live home/journal reading progress, and updates live teacher export summary', () => {
+    const ctx = lesson({ words: 'ship, chip' }), use = practice(ctx);
+    const { win, ctrl, q, all, played } = ctx;
+
+    // --- M254: Trail Storybook per-sentence fluent replay without submitting + R shortcut ---
+    expect(q('[data-st-door-count="book"]').hidden).toBe(true);
+    expect(q('[data-st-door-count="listen"]').hidden).toBe(true);
+    ctx.act('bookshelf');
+    q('[data-st-book="oren"]').click();
+    const orenPage0 = trail.TRAIL_BOOKS.oren[0];
+    const bookRows = all('.st-reading-row');
+    expect(bookRows).toHaveLength(orenPage0.lines.length);
+    const sp1 = q('[data-st-story-line-audio="1"]');
+    expect(sp1.getAttribute('aria-label')).toBe('Hear sentence 2');
+    sp1.click();
+    expect(played.at(-1).uri).toBe(bank.books[orenPage0.lines[1]]);
+    expect(sp1.getAttribute('aria-label')).toBe('Stop sentence 2');
+    expect(q('[data-st-story-line="1"]').getAttribute('data-st-reading')).toBe('1');
+    // Must NOT submit sentence 2 as an answer
+    expect(q('[data-st-story-line="1"]').getAttribute('aria-pressed')).toBe('false');
+    expect(q('.st-book-evidence').textContent).toBe('Choose the sentence that gives you a clue.');
+    sp1.click();
+    expect(played.at(-1).paused).toBe(true);
+    expect(sp1.getAttribute('aria-label')).toBe('Hear sentence 2');
+
+    // R shortcut reads the whole page word by word on reading pages and Hear the line in Act it out
+    expect(q('[data-st-practice="hear-page"]').getAttribute('aria-keyshortcuts')).toBe('R');
+    const playsBeforeR = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforeR);
+    use('forward');
+    use('act-it-out');
+    expect(q('[data-st-practice="hear-moment"]').getAttribute('aria-keyshortcuts')).toBe('R');
+    const playsBeforeMomentR = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'R', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforeMomentR);
+    use('moment-back');
+    use('forward');
+    use('forward');
+    for (const i of [0, 1, 2]) q('[data-st-event="' + i + '"]').click();
+    use('close');
+
+    // --- M255: Live Cottage Home door badge updates in-place without losing opener focus ---
+    expect(q('[data-st-door-count="book"]').hidden).toBe(false);
+    expect(q('[data-st-door-count="book"]').textContent).toBe('1/4');
+    expect(win.document.activeElement).toBe(q('[data-st-action="bookshelf"]'));
+
+    // One-Line Reader also honors R to pause/resume narration
+    ctx.act('sound-stories');
+    q('[data-st-sound-book="train"]').click();
+    use('story-time');
+    const narrBtn = q('[data-st-practice="narrate"]');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(narrBtn.textContent).toBe('Continue');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'R', bubbles: true, cancelable: true }));
+    expect(narrBtn.textContent).toBe('Pause');
+    use('close');
+
+    // Open Trail Journal -> shows Reading shelf line; completing Listening Library while Journal is open refreshes Journal live!
+    ctx.act('toggle-journal');
+    expect(q('[data-st-journal-reading="1"]').textContent).toBe('Reading shelf: 1 storybook completed.');
+    ctx.act('listen-library');
+
+    // --- M256: Math Stories S shortcut + semantic bar model aria-label + Sentences auto-read ---
+    pick(ctx, 'math1');
+    const barModel = q('.st-bar-model');
+    expect(barModel.getAttribute('role')).toBe('group');
+    expect(barModel.getAttribute('aria-label')).toContain('missing amount');
+    const helpFold = q('details.st-model-help');
+    expect(helpFold.open).toBe(false);
+    expect(helpFold.querySelector('summary').getAttribute('aria-keyshortcuts')).toBe('S');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 's', bubbles: true, cancelable: true }));
+    expect(helpFold.open).toBe(true);
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes(trail.listeningTask('math1').data[3])).click();
+    const tipBtn = q('[data-st-practice="listen-tip"]');
+    expect(tipBtn.getAttribute('aria-keyshortcuts')).toBe('S');
+    q('dialog').focus();
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'S', bubbles: true, cancelable: true }));
+    expect(q('.st-listen-work').textContent).toContain(trail.listeningTask('math1').data[9]);
+    const mathInput = q('.st-listen-solve input');
+    mathInput.value = '14';
+    q('.st-listen-solve button').click();
+    expect(barModel.getAttribute('aria-label')).toContain('14 ');
+
+    // Sentences auto-read on solve when Auto-read questions is ON
+    use('listen-auto');
+    pick(ctx, 'sentence1');
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes('water')).click();
+    expect(played.at(-1).uri).toBe(bank.listeningQuestions['Use “because” to connect two new ideas of your own.']);
+    use('close');
+
+    // Trail Journal refreshed live on dialog close with both listening activities + storybook + Listening Explorer badge!
+    expect(q('[data-st-journal-reading="1"]').textContent).toBe('Reading shelf: 2 listening activities · 1 storybook completed.');
+    expect(q('[data-st-badge-btn="listening-explorer"]')).toBeTruthy();
+    expect(q('[data-st-door-count="listen"]').textContent).toBe('2/24');
+
+    // --- M257: Host page R shortcut legend, live #st-export-summary on UDL toggles, Quick-Start Card & backup restore count ---
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    let dlHtml = '';
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => { dlHtml = t; }); return 'blob:m257'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    expect(hDoc.querySelector('.st-teacher-keys').textContent).toContain('R read aloud');
+    const summaryEl = hDoc.getElementById('st-export-summary');
+    expect(summaryEl.textContent).toContain('Next offline student file:');
+    hDoc.querySelector('[data-st-udl="largePrint"]').click();
+    hDoc.querySelector('[data-st-udl="duskMode"]').click();
+    expect(summaryEl.textContent).toContain('Default supports: Large print, Warm dusk');
+
+    // Quick-Start Card mentions R shortcut & Comfort bar defaults
+    hDoc.getElementById('st-export-quickstart').click();
+    return new Promise(r => setTimeout(r, 15)).then(() => {
+      expect(dlHtml).toContain('<kbd>R</kbd>');
+      expect(dlHtml).toContain('Comfort bar defaults');
+    });
+  });
+
+  it('M258–M261: adds R trail & workshop shortcuts, Next book/sound story flow, actionable badge goals, shelf progress bars, cross-tab onUdlChange sync, and Postcard reading shelf', () => {
+    let udlEvents = 0;
+    const ctx = lesson({ words: 'hop, hopped, ship, chip', route: 'classic' }, bank, { onUdlChange: () => { udlEvents += 1; } });
+    const use = practice(ctx);
+    const { win, ctrl, q, all, played } = ctx;
+
+    // --- M258: Main 3-stop trail R shortcut plays trial audio ---
+    ctx.act('start-trail');
+    const playsBeforeTrailR = played.length;
+    q('.st-shell').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforeTrailR);
+    ctx.act('back-home');
+
+    // --- M258: Lantern Workshop H/R/S shortcuts + Change-the-word H/R & 1-3 shortcuts ---
+    const shelf = q('.st-sound-shelf');
+    shelf.open = true;
+    shelf.dispatchEvent(new win.Event('toggle'));
+    const search = q('.st-sound-search');
+    search.value = 'hopped';
+    search.dispatchEvent(new win.Event('input', { bubbles: true }));
+    q('[data-st-study="hopped"]').click();
+    q('[data-st-build="hopped"]').click();
+    expect(q('[data-st-practice="hear"]').getAttribute('aria-keyshortcuts')).toBe('H R');
+    expect(q('[data-st-practice="slow"]').getAttribute('aria-keyshortcuts')).toBe('S');
+    const playsBeforeWsS = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 's', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforeWsS);
+    use('close');
+
+    q('[data-st-verb="hopped"]').click();
+    expect(q('[data-st-practice="verb-hear"]').getAttribute('aria-keyshortcuts')).toBe('H R');
+    const playsBeforeVerbR = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforeVerbR);
+    use('close');
+
+    // --- M259: Actionable Craft Album badge goal launches Listening Library directly ---
+    ctx.act('toggle-album');
+    q('[data-st-badge-btn="listening-explorer"]').click();
+    const goListen = q('[data-st-badge-go="listen-library"]');
+    expect(goListen).toBeTruthy();
+    goListen.click();
+    expect(q('dialog[open].st-listen-room')).toBeTruthy();
+    pick(ctx, 'sentence1');
+    all('[data-st-practice="listen-choice"]').find(b => b.textContent.includes('water')).click();
+    use('close');
+    // Now listening-explorer is earned -> badge goal action button disappears
+    expect(q('[data-st-badge-go="listen-library"]')).toBeNull();
+
+    // --- M259: Sound Stories Next sound story progression + visual <progress> bar ---
+    const pup = trail.SOUND_STORIES.pup;
+    ctx.act('sound-stories');
+    q('[data-st-sound-book="pup"]').click();
+    for (const p of pup.pages) {
+      const pair = trail.storyChallenge(p.pair);
+      q('[data-st-location="' + pair.index + '"]').click();
+      q('[data-st-letter="' + (pair.letter || pair.after) + '"]').click();
+      use('sound-next');
+    }
+    use('choose-ending');
+    const endPair = trail.storyChallenge(pup.endings[0].pair);
+    q('[data-st-location="' + endPair.index + '"]').click();
+    q('[data-st-letter="' + (endPair.letter || endPair.after) + '"]').click();
+    use('sound-next');
+    all('[data-st-practice="reason"]').find(b => b.textContent === pup.answers[0]).click();
+    use('sound-transfer');
+    const trPair = trail.storyChallenge(pup.transfer);
+    q('[data-st-location="' + trPair.index + '"]').click();
+    q('[data-st-letter="' + (trPair.letter || trPair.after) + '"]').click();
+    const nextSoundBtn = q('[data-st-practice="next-sound-story"]');
+    expect(nextSoundBtn).toBeTruthy();
+    nextSoundBtn.click();
+    expect(q('.st-workshop-name h2').textContent).toBe(trail.SOUND_STORIES.kite.title);
+    use('close');
+
+    // Sound Stories shelf shows visual <progress class="st-shelf-bar">
+    ctx.act('sound-stories');
+    const sBar = q('.st-shelf-bar');
+    expect(sBar).toBeTruthy();
+    expect(sBar.value).toBe(1);
+    expect(sBar.max).toBe(8);
+    use('close');
+
+    // --- M259: Trail Storybooks Next book progression + visual <progress> bar ---
+    ctx.act('bookshelf');
+    q('[data-st-book="oren"]').click();
+    for (const story of trail.TRAIL_BOOKS.oren) {
+      all('[data-st-story-line]')[story.answer].click();
+      use('forward');
+    }
+    for (const i of [0, 1, 2]) q('[data-st-event="' + i + '"]').click();
+    const nextBookBtn = q('[data-st-practice="next-book"]');
+    expect(nextBookBtn).toBeTruthy();
+    expect(nextBookBtn.hidden).toBe(false);
+    nextBookBtn.click();
+    expect(q('.st-workshop-name h2').textContent).toBe(trail.storyTitle('mina'));
+    use('close');
+
+    ctx.act('bookshelf');
+    const bBar = q('.st-shelf-bar');
+    expect(bBar).toBeTruthy();
+    expect(bBar.value).toBe(1);
+    expect(bBar.max).toBe(4);
+    use('close');
+
+    // --- M260 & M261: Cross-tab storage sync fires onUdlChange + Postcard HTML & Preview include Reading shelf ---
+    const udlBefore = udlEvents;
+    win.localStorage.setItem(trail.UDL_STORE_KEY, JSON.stringify({ largePrint: true, duskMode: true }));
+    win.dispatchEvent(new win.StorageEvent('storage', { key: trail.UDL_STORE_KEY }));
+    expect(udlEvents).toBe(udlBefore + 1);
+
+    const pcHtml = ctrl.getPostcardHtml();
+    expect(pcHtml).toContain('data-st-postcard-reading="1"');
+    expect(pcHtml).toContain('1 listening activity &amp; 2 stories');
+
+    ctx.act('toggle-journal');
+    ctx.act('toggle-postcard-preview');
+    expect(q('[data-st-postcard-preview="1"]').textContent).toContain('3 reading activities done');
+  });
+
+  it('M262–M264: wires Echo Reading R/S and Word Pairs H/R shortcuts, includes Listening activity in Teacher Prep HTML, and renders searchable Reading Shelf chips in Trail Journal', () => {
+    const ctx = lesson({ words: 'hop, ship, chip', listening: 'read1' });
+    const use = practice(ctx);
+    const { win, q, all, played } = ctx;
+
+    // --- M262: Echo Reading R (play/pause) & S (toggle 0.8x Slower) ---
+    ctx.act('listen-library');
+    pick(ctx, 'read1');
+    use('listen-echo');
+    const echoPlay = q('[data-st-practice="echo-play"]');
+    const echoSlow = q('[data-st-practice="echo-slow"]');
+    expect(echoPlay.getAttribute('aria-keyshortcuts')).toBe('H R');
+    expect(echoSlow.getAttribute('aria-keyshortcuts')).toBe('S');
+    expect(echoSlow.getAttribute('aria-pressed')).toBe('false');
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 's', bubbles: true, cancelable: true }));
+    expect(echoSlow.getAttribute('aria-pressed')).toBe('true');
+    const playsBeforeEchoR = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThanOrEqual(playsBeforeEchoR);
+    use('echo-passage');
+    // Finish read1 so Journal has a listening chip
+    q('[data-st-listen-line="2"]').click(); use('listen-next');
+    q('[data-st-listen-line="4"]').click(); use('listen-next');
+    q('[data-st-listen-line="5"]').click(); use('listen-next');
+    use('close');
+
+    // --- M262: Word Pairs H/R shortcut ---
+    const shelf = q('.st-sound-shelf');
+    shelf.open = true;
+    shelf.dispatchEvent(new win.Event('toggle'));
+    const search = q('.st-sound-search');
+    search.value = 'hop';
+    search.dispatchEvent(new win.Event('input', { bubbles: true }));
+    q('[data-st-study="hop"]').click();
+    q('[data-st-practice="word-pairs"]').click();
+    const playsBeforePairR = played.length;
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+    expect(played.length).toBeGreaterThan(playsBeforePairR);
+    use('close');
+
+    // --- M263: Teacher Prep HTML includes attached Listening activity coaching ---
+    const prepHtml = trail.buildTeacherPrepHtml(ctx.ctrl.getCurrentRun(), { listening: 'read1' });
+    expect(prepHtml).toContain('data-st-prep-listening="1"');
+    expect(prepHtml).toContain('A splash at the pond');
+    expect(prepHtml).toContain('Echo reading');
+    const prepMath = trail.buildTeacherPrepHtml(ctx.ctrl.getCurrentRun(), { listening: 'math1' });
+    expect(prepMath).toContain('bar model');
+
+    // --- M264: Searchable Reading Shelf chips in Trail Journal ---
+    ctx.act('bookshelf');
+    q('[data-st-book="oren"]').click();
+    for (const story of trail.TRAIL_BOOKS.oren) {
+      all('[data-st-story-line]')[story.answer].click();
+      use('forward');
+    }
+    for (const i of [0, 1, 2]) q('[data-st-event="' + i + '"]').click();
+    use('close');
+
+    // Seed two errand log entries so Trail Journal search input renders
+    const curState = ctx.ctrl.getCottageState();
+    curState.log = [
+      { day: 1, title: 'Sample Errand', subject: 'phonics', firstTryPct: 100, words: ['ship'] },
+      { day: 2, title: 'Second Errand', subject: 'phonics', firstTryPct: 100, words: ['chip'] }
+    ];
+    trail.saveCottageState(win, curState);
+    win.dispatchEvent(new win.StorageEvent('storage', { key: trail.STORE_KEY }));
+
+    ctx.act('toggle-journal');
+    const chipBox = q('[data-st-journal-stories="1"]');
+    expect(chipBox).toBeTruthy();
+    expect(q('[data-st-journal-story="listen:read1"]').textContent).toContain('Listen: A splash at the pond');
+    expect(q('[data-st-journal-story="book:oren"]').textContent).toContain('Book: ' + trail.storyTitle('oren'));
+    const jSearch = q('[data-st-journal-search="1"]');
+    expect(jSearch).toBeTruthy();
+    jSearch.value = 'splash';
+    jSearch.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect(q('[data-st-journal-story="listen:read1"]').hidden).toBe(false);
+    expect(q('[data-st-journal-story="book:oren"]').hidden).toBe(true);
+    jSearch.value = 'zzzznone';
+    jSearch.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect(chipBox.hidden).toBe(true);
+    jSearch.value = '';
+    jSearch.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect(chipBox.hidden).toBe(false);
+    expect(q('[data-st-journal-story="book:oren"]').hidden).toBe(false);
+  });
+
+  it('M265–M267: makes completed Reading Shelf chips in Trail Journal clickable to reopen, shows Journal search for 2+ completed stories, and includes Reading Shelf on 5-Day Week Strip', () => {
+    const ctx = lesson({ words: 'ship, chip', listening: 'read1', soundBook: 'pup' });
+    const use = practice(ctx);
+    const { win, q, all } = ctx;
+
+    // Seed 2 completed reading activities with ZERO trail errands
+    const st = ctx.ctrl.getCottageState();
+    st.log = [];
+    st.completedStories = ['listen:read2', 'book:oren', 'sound:pup'];
+    trail.saveCottageState(win, st);
+    win.dispatchEvent(new win.StorageEvent('storage', { key: trail.STORE_KEY }));
+
+    // Search input appears even with 0 errands when 2+ reading shelf items are completed!
+    ctx.act('toggle-journal');
+    expect(q('[data-st-journal-search="1"]')).toBeTruthy();
+
+    // Clicking listen:read2 chip opens read2 directly in Listening Library
+    const lChip = q('[data-st-journal-story="listen:read2"]');
+    expect(lChip.tagName).toBe('BUTTON');
+    lChip.click();
+    expect(q('dialog[open].st-listen-room').dataset.stListening).toBe('read2');
+    use('close');
+
+    // Clicking book:oren chip opens Oren's storybook directly
+    const bChip = q('[data-st-journal-story="book:oren"]');
+    expect(bChip.tagName).toBe('BUTTON');
+    bChip.click();
+    expect(q('.st-workshop-name h2').textContent).toBe(trail.storyTitle('oren'));
+    use('close');
+
+    // Clicking sound:pup chip opens Pup sound story directly
+    const sChip = q('[data-st-journal-story="sound:pup"]');
+    expect(sChip.tagName).toBe('BUTTON');
+    sChip.click();
+    expect(q('.st-workshop-name h2').textContent).toBe(trail.SOUND_STORIES.pup.title);
+    use('close');
+
+    // Printable 5-Day Week Strip includes Reading shelf line
+    const weekHtml = trail.buildWeekStripHtml({ subject: 'phonics', words: 'ship, chip', listening: 'read1', soundBook: 'pup' }, ctx.ctrl.getCottageState());
+    expect(weekHtml).toContain('data-st-week-reading="1"');
+    expect(weekHtml).toContain('Listening: A splash at the pond');
+    expect(weekHtml).toContain('Sound story: ' + trail.SOUND_STORIES.pup.title);
+    expect(weekHtml).toContain('3 reading activities completed so far');
+    expect(all('[data-st-journal-story]')).toHaveLength(3);
+  });
+
+  it('M268–M270: bakes defaultUdl into Saved Trails offline student HTML exports and includes Reading Shelf progress on Trail Map & Cards Worksheet', () => {
+    // --- M269: Trail Worksheet reading shelf line (omitted when empty, shown when non-empty) ---
+    const run = trail.createStoryRun({ subject: 'phonics', words: 'ship, chip', seed: 'm269-ws' });
+    const wsEmpty = trail.buildTrailWorksheetHtml(run, { completedStories: [] });
+    expect(wsEmpty).not.toContain('data-st-ws-reading="1"');
+    const wsDone = trail.buildTrailWorksheetHtml(run, { completedStories: ['listen:read1', 'book:oren', 'sound:pup'] });
+    expect(wsDone).toContain('data-st-ws-reading="1"');
+    expect(wsDone).toContain('1 listening activity &amp; 2 stories');
+
+    // --- M268: Saved Trails per-row Offline student file bakes active UDL defaults ---
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    let savedHtml = '';
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => { savedHtml = t; }); return 'blob:m268'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    hDoc.querySelector('[data-st-udl="largePrint"]').click();
+    hDoc.querySelector('[data-st-udl="duskMode"]').click();
+    hDoc.getElementById('st-save-trail').click();
+    const dlSavedBtn = hDoc.querySelector('[data-st-student-saved]');
+    expect(dlSavedBtn).toBeTruthy();
+    dlSavedBtn.click();
+
+    return new Promise(r => setTimeout(r, 20)).then(() => {
+      const cfgMatch = savedHtml.match(/var cfg=(\{.*?\});var api=window\./);
+      expect(cfgMatch).toBeTruthy();
+      const parsedCfg = JSON.parse(cfgMatch[1]);
+      expect(parsedCfg.defaultUdl).toMatchObject({ largePrint: true, duskMode: true });
+      expect(hDoc.getElementById('st-saved-status').textContent).toContain('Includes default supports: Large print, Warm dusk');
+    });
+  });
+
+  it('M271–M272: displays and searches attached story, sound book, and listening activity tags on Saved Trails rows', () => {
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    // Save trail 1 with story + soundBook + listening + homeLang + pinned route
+    hDoc.getElementById('st-story').value = 'oren';
+    hDoc.getElementById('st-sound-book').value = 'pup';
+    hDoc.getElementById('st-listening').value = 'read1';
+    hDoc.getElementById('st-home-lang').value = 'es';
+    hDoc.getElementById('st-route').value = 'train-garden';
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Home language:');
+    hDoc.getElementById('st-save-trail').click();
+
+    // Save trail 2 without extras so search bar shows
+    hDoc.getElementById('st-title').value = 'Plain Trail';
+    hDoc.getElementById('st-story').value = '';
+    hDoc.getElementById('st-sound-book').value = '';
+    hDoc.getElementById('st-listening').value = '';
+    hDoc.getElementById('st-home-lang').value = '';
+    hDoc.getElementById('st-route').value = '';
+    hDoc.getElementById('st-apply-config').click();
+    hDoc.getElementById('st-save-trail').click();
+
+    const rowsText = [...hDoc.querySelectorAll('#st-saved-list .st-saved-item')].map(el => el.textContent);
+    expect(rowsText.some(t =>
+      t.includes('story: ' + trail.storyTitle('oren')) &&
+      t.includes('sound: ' + trail.SOUND_STORIES.pup.title) &&
+      t.includes('listen: A splash at the pond') &&
+      t.includes('route: Express \u2192 Orchard')
+    )).toBe(true);
+
+    const search = hDoc.getElementById('st-saved-search');
+    search.value = 'splash';
+    search.dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    expect(hDoc.querySelectorAll('#st-saved-list .st-saved-item')).toHaveLength(1);
+    expect(hDoc.querySelector('#st-saved-list .st-saved-item').textContent).toContain('listen: A splash at the pond');
+
+    search.value = 'orchard';
+    search.dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    expect(hDoc.querySelectorAll('#st-saved-list .st-saved-item')).toHaveLength(1);
+
+    search.value = 'es';
+    search.dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    expect(hDoc.querySelectorAll('#st-saved-list .st-saved-item')).toHaveLength(1);
+    expect(hDoc.querySelector('#st-saved-list .st-saved-item').textContent).toContain('es');
+
+    const filterBtns = Array.from(hDoc.querySelectorAll('#st-saved-filters [data-st-saved-subj]'));
+    expect(filterBtns.length).toBeGreaterThanOrEqual(4);
+    filterBtns[0].focus();
+    filterBtns[0].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(filterBtns[1]);
+    filterBtns[1].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(filterBtns[filterBtns.length - 1]);
+    filterBtns[filterBtns.length - 1].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(filterBtns[0]);
+  });
+
+  it('M273–M274: includes Reading shelf metadata on printable station QR posters when story, sound book, or listening activity is attached', () => {
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('qrcode.js'));
+    let posterHtml = '';
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => { posterHtml = t; }); return 'blob:m273'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    hDoc.getElementById('st-story').value = 'oren';
+    hDoc.getElementById('st-sound-book').value = 'pup';
+    hDoc.getElementById('st-listening').value = 'read1';
+    hDoc.getElementById('st-home-lang').value = 'es';
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Home language:');
+    hDoc.getElementById('st-save-trail').click();
+    hDoc.querySelector('[data-st-poster-saved]').click();
+
+    return new Promise(r => setTimeout(r, 20)).then(() => {
+      expect(posterHtml).toContain('data-st-poster-reading="1"');
+      expect(posterHtml).toContain('story: ' + trail.storyTitle('oren'));
+      expect(posterHtml).toContain('sound: ' + trail.SOUND_STORIES.pup.title);
+      expect(posterHtml).toContain('listen: A splash at the pond');
+    });
+  });
+
+  it('M275–M276: shows Reading shelf metadata in batch QR roster & 5-day QR strip and supports arrow-key navigation on Storybooks/Sound Stories shelves', () => {
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('qrcode.js'));
+    const downloads = [];
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => downloads.push(t)); return 'blob:m275'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    hDoc.getElementById('st-title').value = 'Station A';
+    hDoc.getElementById('st-story').value = 'oren';
+    hDoc.getElementById('st-sound-book').value = 'pup';
+    hDoc.getElementById('st-listening').value = 'read1';
+    hDoc.getElementById('st-home-lang').value = 'es';
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Home language:');
+    hDoc.getElementById('st-save-trail').click();
+
+    hDoc.getElementById('st-title').value = 'Station B';
+    hDoc.getElementById('st-seed').value = 'station-b';
+    hDoc.getElementById('st-apply-config').click();
+    hDoc.getElementById('st-save-trail').click();
+
+    const stationARow = Array.from(hDoc.querySelectorAll('#st-saved-list li')).find(li => li.textContent.includes('Station A'));
+    expect(stationARow).toBeTruthy();
+    stationARow.querySelector('[data-st-week-qr-saved]').click();
+    hDoc.getElementById('st-export-qr-packet').click();
+
+    // Verify arrow-key navigation on Storybooks shelf
+    const booksBtn = hDoc.querySelector('[data-st-action="bookshelf"]');
+    expect(booksBtn).toBeTruthy();
+    booksBtn.click();
+    const covers = Array.from(hDoc.querySelectorAll('.st-books-dialog .st-bookshelf .st-cover'));
+    expect(covers.length).toBeGreaterThanOrEqual(2);
+    covers[0].focus();
+    covers[0].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(covers[1]);
+    covers[1].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(covers[0]);
+    covers[0].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(covers[covers.length - 1]);
+    covers[covers.length - 1].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(covers[0]);
+    covers[0].dispatchEvent(new hostWin.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(hDoc.activeElement).toBe(covers[covers.length - 1]);
+
+    return new Promise(r => setTimeout(r, 30)).then(() => {
+      const weekHtml = downloads.find(t => t.includes('5-Day QR Station Strip:'));
+      const batchHtml = downloads.find(t => t.includes('data-st-batch-roster="1"'));
+      expect(weekHtml).toBeTruthy();
+      expect(weekHtml).toContain('data-st-qr-week-reading="1"');
+      expect(weekHtml).toContain('story: ' + trail.storyTitle('oren'));
+      expect(weekHtml).toContain('sound: ' + trail.SOUND_STORIES.pup.title);
+      expect(weekHtml).toContain('listen: A splash at the pond');
+      expect(batchHtml).toBeTruthy();
+      expect(batchHtml).toContain('data-st-roster-reading="1"');
+      expect(batchHtml).toContain('story: ' + trail.storyTitle('oren'));
+      expect(batchHtml).toContain('lang: es');
+    });
+  });
+
+  it('M282–M283: marks full Cottage Home door badges with data-st-door-full and lists shelf arrow keys on Quick-Start Card', () => {
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    const pre = { day: 2, completedStories: ['book:oren', 'book:mina', 'book:bram', 'book:tessa', 'listen:read1'] };
+    hostWin.localStorage.setItem(trail.STORE_KEY, JSON.stringify(pre));
+    let qsHtml = '';
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => { qsHtml = t; }); return 'blob:m282'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    const bookDoor = hDoc.querySelector('[data-st-door-count="book"]');
+    expect(bookDoor).toBeTruthy();
+    expect(bookDoor.textContent).toBe('\u2713 4/4');
+    expect(bookDoor.getAttribute('data-st-door-full')).toBe('1');
+    const listenDoor = hDoc.querySelector('[data-st-door-count="listen"]');
+    expect(listenDoor).toBeTruthy();
+    expect(listenDoor.getAttribute('data-st-door-full')).toBeNull();
+
+    hDoc.getElementById('st-export-quickstart').click();
+    return new Promise(r => setTimeout(r, 20)).then(() => {
+      expect(qsHtml).toContain('Browse Storybooks &amp; Sound Stories shelves');
+    });
+  });
+
+  it('M287: uses subject-aware mastered labels on printable Trail Certificate', () => {
+    const mathCert = trail.buildCertificateHtml(
+      { day: 2, log: [{ subject: 'math', title: 'Facts', masteredWords: ['3 + 4'] }] },
+      { subject: 'math' }
+    );
+    const mixedCert = trail.buildCertificateHtml(
+      { day: 2, log: [{ subject: 'math', title: 'Facts', masteredWords: ['3 + 4'] }, { subject: 'phonics', title: 'Words', masteredWords: ['ship'] }] },
+      { subject: 'phonics' }
+    );
+    const phonicsCert = trail.buildCertificateHtml(
+      { day: 2, log: [{ subject: 'phonics', title: 'Words', masteredWords: ['ship'] }] },
+      { subject: 'phonics' }
+    );
+    expect(mathCert).toContain('Math facts practiced &amp; mastered:');
+    expect(mixedCert).toContain('Items practiced &amp; mastered:');
+    expect(phonicsCert).toContain('Words practiced &amp; mastered:');
   });
 });
 

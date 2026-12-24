@@ -13635,9 +13635,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           var stu = (state.studentName || 'student').replace(/[^a-z0-9_-]/gi, '_');
                           a.download = 'typing_' + mode + '_' + stu + '_' +
                             new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.png';
-                          document.body.appendChild(a);
-                          a.click();
-                          document.body.removeChild(a);
+                          try {
+                            document.body.appendChild(a);
+                            a.click();
+                          } finally {
+                            if (a.parentNode) a.parentNode.removeChild(a);
+                          }
                           addToast('Image saved to downloads.');
                         } catch (e) {
                           addToast('⚠️ Download failed — try right-click → Save image instead.');
@@ -15358,12 +15361,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       a.href = url;
                       var stu = (state.studentName || 'student').replace(/[^a-z0-9_-]/gi, '_');
                       a.download = 'typing_profile_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.json';
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                      addToast('Profile exported.');
-                      setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_practice_profile_exported', 'Typing Practice profile exported.'));
+                      var okD = false;
+                      try {
+                        document.body.appendChild(a);
+                        a.click();
+                        okD = true;
+                      } finally {
+                        if (a.parentNode) a.parentNode.removeChild(a);
+                        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
+                      }
+                      if (okD) {
+                        addToast('Profile exported.');
+                        setAnnounceText(__alloTPT('stem.typingpractice.sr_typing_practice_profile_exported', 'Typing Practice profile exported.'));
+                      }
                     } catch (e) {
                       // Fallback: copy JSON to clipboard and report its real outcome.
                       copyTextToClipboard(json, addToast).then(function(copied) {
@@ -15481,10 +15491,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         a.href = url;
                         var stu = (state.studentName || 'student').replace(/[^a-z0-9_-]/gi, '_');
                         a.download = 'typing_backup_' + stu + '_' + new Date().toISOString().slice(0, 10) + '.json';
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                        var okD = false;
+                        try {
+                          document.body.appendChild(a);
+                          a.click();
+                          okD = true;
+                        } finally {
+                          if (a.parentNode) a.parentNode.removeChild(a);
+                          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
+                        }
                         // Record the timestamp so the menu nudge can back off
                         // until a meaningful amount of new activity accrues.
                         upd('lastBackupDate', nowIso);

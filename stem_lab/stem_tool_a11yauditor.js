@@ -2618,10 +2618,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = 'a11y-audit-' + new Date().toISOString().split('T')[0] + '.json';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        updMulti({ reportsDownloaded: reportsDownloaded + 1 });
-        if (addToast) addToast(t('stem.a11yauditor.toast_report_downloaded', 'Audit report downloaded!'), 'success');
+        var okD = false;
+        try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+        if (okD) {
+          updMulti({ reportsDownloaded: reportsDownloaded + 1 });
+          if (addToast) addToast(t('stem.a11yauditor.toast_report_downloaded', 'Audit report downloaded!'), 'success');
+        }
       };
 
       // Knowbility cards count (and earn XP) once each, not once per click.

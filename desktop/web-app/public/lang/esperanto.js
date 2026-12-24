@@ -31934,7 +31934,26 @@
       "volume": "Volumeno",
       "surface_area": "Surfaca Areo",
       "enter_volume": "Enigu volumenon...",
-      "back_to_tools": "Reen al la iloj"
+      "back_to_tools": "Reen al la iloj",
+      "exit_fullscreen": "Eliri tutekranon (Esc)",
+      "fullscreen": "Tutekrano",
+      "study_reset": "Restarigi vidon",
+      "study_retry": "Reprovi 3D",
+      "study_keys": "Trenu aŭ uzu sagoklavojn por rotacii. Pluso kaj minuso por zomi. Home-klavo restarigas la vidon.",
+      "study_3d": "3D-vido",
+      "study_controls": "Vidaj regiloj",
+      "study_left": "Turni maldekstren",
+      "study_right": "Turni dekstren",
+      "study_up": "Klinigi supren",
+      "study_down": "Klinigi suben",
+      "study_minus": "Zomi malproksimen",
+      "study_plus": "Zomi proksimen",
+      "study_loading": "Ŝargado de 3D…",
+      "study_legend": "Model-legendo",
+      "study_front": "Antaŭa",
+      "study_front_aria": "Antaŭa angulo",
+      "study_top": "Supra",
+      "study_top_aria": "Supra angulo"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32238,7 +32257,18 @@
       "birdlab_life_list": "BirdLab: vivolisto",
       "petslab_decoder": "PetsLab: konduta malĉifrilo",
       "coral_reef_survey_lab": "Laboratorio pri Esplorado de Koralrifo",
-      "coral_reef_survey_lab_desc": "Esploru rifon laŭ 20 m longa mezurrubando per la metodoj de punkta interkapto kaj zona transekto, kiujn uzas rifaj observantoj, poste modelu kiel varmondoj, paŝtantaj fiŝoj kaj forfluanta akvo ŝanĝas ĝin dum 30 jaroj. Laŭvola 3D-plonĝo."
+      "coral_reef_survey_lab_desc": "Esploru rifon laŭ 20 m longa mezurrubando per la metodoj de punkta interkapto kaj zona transekto, kiujn uzas rifaj observantoj, poste modelu kiel varmondoj, paŝtantaj fiŝoj kaj forfluanta akvo ŝanĝas ĝin dum 30 jaroj. Laŭvola 3D-plonĝo.",
+      "perception_lab": "Percept-laboratorio",
+      "perception_lab_description": "Esploru optikajn iluziojn per ses alĝustigeblaj eksperimentoj. Prognozu, komparu, malkaŝu mezurojn, kaj klarigu kiel kunteksto ŝanĝas tion, kion vi vidas.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "Presilo",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " ŝarg-eraro",
+      "plugin_retry_loading_prefix": "Reprovi ŝargadon",
+      "plugin_back_to_all_tools": "Reen al ĉiuj STEAM-laboratoriaj iloj"
     },
     "layers_slider": "Tavoloj",
     "surface_area": "Surfaca areo",
@@ -32336,7 +32366,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "Komencu kampanjan jaron por uzi ĉi tiun agon.",
+      "steward_decision_insufficient": "Ne sufiĉas da horoj de mastrumado.",
+      "steward_decision_choose_component": "Elektu elekteblan akvodisliman komponanton.",
+      "steward_decision_after_actions": "Post viaj agoj",
+      "steward_decision_routine": "Rutina jara ŝanĝo",
+      "steward_decision_event": "Jara evento",
+      "steward_decision_difficulty": "Malfacilaĵ-ĝustigo",
+      "steward_decision_connected": "Konektitaj akvodislimaj efikoj"
     },
     "optics": {
       "optics_lab": "Optika Laboratorio"
@@ -32469,6 +32507,15 @@
       "finish": "Komprenite!",
       "replay": "Konsiletoj",
       "replay_aria": "Montru lernilon"
+    },
+    "narration": {
+      "tool_voice_title": "Ĉi tiu ilo laŭtlegas defaŭlte — alklaku por malŝalti rakontadon"
+    },
+    "listen": {
+      "button": "Aŭskulti",
+      "hint": "Aŭskulti: alklaku aŭ frapetu tekston en ilo por aŭdi ĝin. Alt+R legas la elekton aŭ la fokusitan eron. Premu Alt+R denove aŭ Esc por haltigi.",
+      "no_voice": "Neniu voĉo por ĉi tiu lingvo sur ĉi tiu aparato",
+      "sr_note": "Ĉu vi uzas ekranlegilon? Lasu Aŭskulti malŝaltita."
     }
   },
   "glossary_health": {

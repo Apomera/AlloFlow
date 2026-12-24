@@ -37048,7 +37048,26 @@
       "volume": "体積",
       "surface_area": "表面積",
       "enter_volume": "体積を入力...",
-      "back_to_tools": "ツールに戻る"
+      "back_to_tools": "ツールに戻る",
+      "exit_fullscreen": "全画面表示を終了 (Esc)",
+      "fullscreen": "全画面表示",
+      "study_reset": "視点をリセット",
+      "study_retry": "3Dを再試行",
+      "study_keys": "ドラッグまたは矢印キーで回転。プラスとマイナスでズーム。Homeキーで視点をリセットします。",
+      "study_3d": "3Dビュー",
+      "study_controls": "視点コントロール",
+      "study_left": "左に回転",
+      "study_right": "右に回転",
+      "study_up": "上に傾ける",
+      "study_down": "下に傾ける",
+      "study_minus": "ズームアウト",
+      "study_plus": "ズームイン",
+      "study_loading": "3Dを読み込み中…",
+      "study_legend": "モデルの凡例",
+      "study_front": "正面",
+      "study_front_aria": "斜め前",
+      "study_top": "上",
+      "study_top_aria": "斜め上"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -37352,7 +37371,18 @@
       "birdlab_life_list": "BirdLab：ライフリスト",
       "petslab_decoder": "PetsLab：しぐさの解読",
       "coral_reef_survey_lab": "サンゴ礁調査ラボ",
-      "coral_reef_survey_lab_desc": "サンゴ礁のモニタリング調査で使われるポイントインターセプト法とベルトトランセクト法で、20 m のテープに沿ってサンゴ礁を調査し、熱波、藻を食べる魚、流出水が30年間でサンゴ礁をどう変えるかをモデル化します。3Dダイブもできます（任意）。"
+      "coral_reef_survey_lab_desc": "サンゴ礁のモニタリング調査で使われるポイントインターセプト法とベルトトランセクト法で、20 m のテープに沿ってサンゴ礁を調査し、熱波、藻を食べる魚、流出水が30年間でサンゴ礁をどう変えるかをモデル化します。3Dダイブもできます（任意）。",
+      "perception_lab": "知覚ラボ",
+      "perception_lab_description": "調整可能な6つの実験で錯視を探究します。予測し、比較し、測定値を表示して、状況によって見え方がどのように変わるかを説明してみましょう。",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " 読み込みエラー",
+      "plugin_retry_loading_prefix": "再読み込み ",
+      "plugin_back_to_all_tools": "すべてのSTEAM Labツールに戻る"
     },
     "layers_slider": "層",
     "surface_area": "表面積",
@@ -37450,7 +37480,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "このアクションを使用するには、キャンペーン年度を開始してください。",
+      "steward_decision_insufficient": "環境保全活動の残り時間が足りません。",
+      "steward_decision_choose_component": "対象となる流域の構成要素を選択してください。",
+      "steward_decision_after_actions": "アクション後",
+      "steward_decision_routine": "毎年の定期変化",
+      "steward_decision_event": "年間イベント",
+      "steward_decision_difficulty": "難易度調整",
+      "steward_decision_connected": "関連する流域への影響"
     },
     "optics": {
       "optics_lab": "光学ラボ"
@@ -37583,6 +37621,15 @@
       "finish": "わかった！",
       "replay": "ヒント",
       "replay_aria": "チュートリアルを表示"
+    },
+    "narration": {
+      "tool_voice_title": "このツールはデフォルトで読み上げます — クリックしてナレーションをオフにします"
+    },
+    "listen": {
+      "button": "聴く",
+      "hint": "聴く: ツール内のテキストをクリックまたはタップすると音声が流れます。Alt+Rで選択範囲またはフォーカスした項目を読み上げます。もう一度Alt+Rを押すかEscキーで停止します。",
+      "no_voice": "このデバイスにはこの言語用の音声がありません",
+      "sr_note": "スクリーンリーダーをご利用ですか？「聴く」はオフのままにしてください。"
     }
   },
   "placeholders": {

@@ -59,6 +59,8 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(src).toContain('saved memor');
     expect(src).toContain('dimmed light');
     expect(src).toContain('serializeRunVocabLines(curRun)');
+    expect(src).toContain('getUdlPrefs');
+    expect(src).toContain('defaultUdl:');
     expect(src).not.toContain('curRun.vocabEntries');
 
     const codeOnly = src.replace(/^\s*\/\/.*$/gm, '');
@@ -202,6 +204,8 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(modalSrc).toContain('className="sr-only"');
     expect(modalSrc).toContain('__proto__');
     expect(modalSrc).toContain('stopKokoroVoice');
+    expect(modalSrc).toContain('getUdlPrefs');
+    expect(modalSrc).toContain('defaultUdl:');
     expect(modalSrc).not.toContain('curRun.vocabEntries');
     expect(modalSrc).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\beval\s*\(|\bfetch\s*\(|window\.(?:prompt|confirm|alert)\s*\(/);
   });

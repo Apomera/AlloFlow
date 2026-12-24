@@ -4334,8 +4334,8 @@ window.StemLab = window.StemLab || {
           var url = 'data:application/json;charset=utf-8,' + encodeURIComponent(blob);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-library.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0); }
         };
         var importConstr = function(file) {
           if (!file) return;
@@ -4543,7 +4543,7 @@ window.StemLab = window.StemLab || {
           var url = 'data:application/json;charset=utf-8,' + encodeURIComponent(blob);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-progress.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
         };
 
         var exportCSV = function() {
@@ -4572,7 +4572,7 @@ window.StemLab = window.StemLab || {
           var url = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-progress.csv';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
         };
 
         var resetProgress = async function() {

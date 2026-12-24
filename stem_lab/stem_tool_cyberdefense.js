@@ -6943,9 +6943,9 @@
                             var url = URL.createObjectURL(blob);
                             var a = document.createElement('a');
                             a.href = url; a.download = 'war-room-history-' + new Date().toISOString().slice(0,10) + '.csv';
-                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                            setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-                            if (ctx.addToast) ctx.addToast('\uD83D\uDCC4 CSV downloaded', 'success');
+                            var okD = false;
+                            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+                            if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCC4 CSV downloaded', 'success');
                           } catch(e) { if (ctx.addToast) ctx.addToast('Download failed', 'info'); }
                         },
                         style: { padding: '4px 10px', borderRadius: 5, border: '1px solid rgba(34,197,94,0.35)', background: 'rgba(34,197,94,0.15)', color: '#86efac', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, '\uD83D\uDCC4 Export CSV'),
@@ -6970,9 +6970,9 @@
                             var url = URL.createObjectURL(blob);
                             var a = document.createElement('a');
                             a.href = url; a.download = 'war-room-data-' + new Date().toISOString().slice(0, 10) + '.json';
-                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                            setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-                            if (ctx.addToast) ctx.addToast('\uD83D\uDCBE Full backup downloaded', 'success');
+                            var okD = false;
+                            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+                            if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCBE Full backup downloaded', 'success');
                           } catch(e) { if (ctx.addToast) ctx.addToast('Backup failed', 'info'); }
                         },
                         'aria-label': tr('stem.cyberdefense.export_all_war_room_data_as_json', 'Export all War Room data as JSON'),
@@ -8048,9 +8048,9 @@
                           var url = URL.createObjectURL(blob);
                           var a = document.createElement('a');
                           a.href = url; a.download = 'warroom-' + (warRoomCampaignId || 'campaign') + '-' + new Date().toISOString().slice(0,10) + '.txt';
-                          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                          setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-                          if (ctx.addToast) ctx.addToast('\uD83D\uDCDD Transcript downloaded', 'success');
+                          var okD = false;
+                          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+                          if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCDD Transcript downloaded', 'success');
                         } catch(e) { if (ctx.addToast) ctx.addToast('Transcript export failed', 'info'); }
                       },
                       'aria-label': tr('stem.cyberdefense.download_plain_text_transcript_of_this', 'Download plain-text transcript of this campaign'),

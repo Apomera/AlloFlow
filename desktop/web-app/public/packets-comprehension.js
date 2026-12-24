@@ -560,10 +560,15 @@
     a.href = url;
     a.download = name;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    var okD = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+    }
   }
 
   function loadScriptOnce(src) {

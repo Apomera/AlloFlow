@@ -67,7 +67,7 @@
       for (let gi = 0; gi < glossaryHist.length && customSupports.length < 40; gi++) {
         let entries = glossaryHist[gi].data;
         if (typeof entries === 'string') {
-          try { entries = JSON.parse(entries); } catch (_) { entries = []; }
+          try { entries = JSON.parse(entries, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { entries = []; }
         }
         if (!Array.isArray(entries)) continue;
         for (let ei = 0; ei < entries.length && customSupports.length < 40; ei++) {

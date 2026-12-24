@@ -8768,9 +8768,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             var a = document.createElement('a');
             a.href = url;
             a.download = 'allo-prompt-journal-' + dateStr + '.md';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-            addToast(t('stem.llm_literacy.journal_exported_toast', 'Journal exported as Markdown.'), 'success');
+            var okD = false;
+            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+            if (okD) addToast(t('stem.llm_literacy.journal_exported_toast', 'Journal exported as Markdown.'), 'success');
           } catch (e) {
             console.warn('[llmLiteracy] Export failed:', e);
             // Fall back to copying to clipboard so students still get their work.
@@ -11076,9 +11076,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             var a = document.createElement('a');
             a.href = url;
             a.download = 'allo-ai-literacy-session-' + dateStr + '.md';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-            addToast(t('stem.llm_literacy.session_report_downloaded_toast', 'Session report downloaded.'), 'success');
+            var okD = false;
+            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+            if (okD) addToast(t('stem.llm_literacy.session_report_downloaded_toast', 'Session report downloaded.'), 'success');
           } catch (e) {
             console.warn('[llmLiteracy] Report export failed:', e);
             copyToClipboard(body, 'Session report (copied as text)');

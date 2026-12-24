@@ -4548,16 +4548,20 @@ var EDUCATOR_GUIDES_DIGITAL = [
             }
             var w = window.open('', '_blank', 'width=800,height=900');
             if (!w) {
+              var bUrl = '';
               try {
-                var bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+                bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
                 var a = document.createElement('a'); a.href = bUrl; a.download = 'CONFIDENTIAL-digital-wellbeing-packet.html';
                 document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
-                setTimeout(function() { try { URL.revokeObjectURL(bUrl); } catch (_) {} }, 1500);
+                var revokeUrl = bUrl; bUrl = '';
+                setTimeout(function() { try { URL.revokeObjectURL(revokeUrl); } catch (_) {} }, 1500);
                 if (addToast) addToast('Pop-up blocked — downloaded printable HTML packet instead.', 'info');
                 if (announceToSR) announceToSR('Printable packet downloaded');
                 tryAwardBadge('packet_made', 'Bridge Builder');
                 return;
-              } catch (_) {}
+              } catch (_) {
+                if (bUrl) { try { URL.revokeObjectURL(bUrl); } catch (__) {} }
+              }
               if (addToast) addToast('Pop-up was blocked. Allow pop-ups for this site and try again.', 'warning');
               return;
             }

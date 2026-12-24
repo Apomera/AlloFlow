@@ -31752,7 +31752,26 @@
       "volume": "Lautstärke",
       "surface_area": "Oberfläche",
       "enter_volume": "Eingeben Lautstärke...",
-      "back_to_tools": "Zurück zu den Werkzeugen"
+      "back_to_tools": "Zurück zu den Werkzeugen",
+      "exit_fullscreen": "Vollbild beenden (Esc)",
+      "fullscreen": "Vollbild",
+      "study_reset": "Ansicht zurücksetzen",
+      "study_retry": "3D erneut versuchen",
+      "study_keys": "Ziehe oder verwende die Pfeiltasten zum Drehen. Plus und Minus zum Zoomen. Home setzt die Ansicht zurück.",
+      "study_3d": "3D-Ansicht",
+      "study_controls": "Ansichtssteuerung",
+      "study_left": "Nach links drehen",
+      "study_right": "Nach rechts drehen",
+      "study_up": "Nach oben neigen",
+      "study_down": "Nach unten neigen",
+      "study_minus": "Herauszoomen",
+      "study_plus": "Hineinzoomen",
+      "study_loading": "3D wird geladen…",
+      "study_legend": "Modell-Legende",
+      "study_front": "Vorne",
+      "study_front_aria": "Vorderansicht",
+      "study_top": "Oben",
+      "study_top_aria": "Draufsicht"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32055,7 +32074,19 @@
       "birdlab_life_list": "BirdLab: Lebensliste",
       "petslab_decoder": "PetsLab: Entschlüssler",
       "coral_reef_survey_lab": "Korallenriff-Erfassungslabor",
-      "coral_reef_survey_lab_desc": "Erfasse ein Riff entlang eines 20-m-Maßbands mit der Punkt-Intercept- und der Gürteltransekt-Methode, die Riffbeobachter nutzen, und modelliere dann, wie Hitzewellen, weidende Fische und Oberflächenabfluss es über 30 Jahre verändern. Optionaler 3D-Tauchgang."
+      "coral_reef_survey_lab_desc": "Erfasse ein Riff entlang eines 20-m-Maßbands mit der Punkt-Intercept- und der Gürteltransekt-Methode, die Riffbeobachter nutzen, und modelliere dann, wie Hitzewellen, weidende Fische und Oberflächenabfluss es über 30 Jahre verändern. Optionaler 3D-Tauchgang.",
+      "perception_lab": "Wahrnehmungslabor",
+      "perception_lab_description": "Untersuchen Sie optische Täuschungen mit sechs einstellbaren Experimenten. Vorhersagen treffen, vergleichen, Messwerte aufdecken und erklären, wie Kontext die Wahrnehmung verändert.",
+      "evolab_evolution": "EvoLab: Evolution",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "Druckpresse",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": "Ladefehler",
+      "plugin_retry_loading_prefix": "Ladevorgang wiederholen",
+      "plugin_back_to_all_tools": "Zurück zu allen STEAM-Lab-Tools"
     },
     "layers_slider": "Ebenen",
     "surface_area": "Oberfläche",
@@ -32153,7 +32184,15 @@
       "mixed_recovery": "Gemischte Erholung",
       "some_wins_some_gaps_real_watershed_wor": "Einige Erfolge, einige Lücken. Echte Einzugsgebietsarbeit ist selten gleichmäßig; einige Teile verbesserten sich, während andere stagnierten.",
       "slipping_watershed": "Abrutschendes Einzugsgebiet",
-      "average_quality_is_low_and_few_compone": "Die Durchschnittsqualität ist niedrig und nur wenige Komponenten erreichten die Erholungsschwellen. So verfallen Einzugsgebiete still, wenn die Bewirtschaftung mit den Belastungen nicht Schritt halten kann."
+      "average_quality_is_low_and_few_compone": "Die Durchschnittsqualität ist niedrig und nur wenige Komponenten erreichten die Erholungsschwellen. So verfallen Einzugsgebiete still, wenn die Bewirtschaftung mit den Belastungen nicht Schritt halten kann.",
+      "steward_decision_begin_year": "Starten Sie ein Kampagnenjahr, um diese Aktion zu nutzen.",
+      "steward_decision_insufficient": "Nicht genügend Stewardship-Stunden übrig.",
+      "steward_decision_choose_component": "Wählen Sie eine geeignete Wassereinzugsgebiets-Komponente.",
+      "steward_decision_after_actions": "Nach Ihren Aktionen",
+      "steward_decision_routine": "Routinemäßige jährliche Änderung",
+      "steward_decision_event": "Jährliches Ereignis",
+      "steward_decision_difficulty": "Anpassung des Schwierigkeitsgrades",
+      "steward_decision_connected": "Zusammenhängende Auswirkungen auf das Wassereinzugsgebiet"
     },
     "optics": {
       "optics_lab": "Optik-Labor"
@@ -32284,7 +32323,17 @@
       "next": "Weiter",
       "finish": "Verstanden!",
       "replay": "Tipps",
-      "replay_aria": "Tutorial anzeigen"
+      "replay_aria": "Tutorial anzeigen",
+      "region": "Tour"
+    },
+    "narration": {
+      "tool_voice_title": "Dieses Werkzeug liest standardmäßig vor — klicken, um die Sprachausgabe auszuschalten"
+    },
+    "listen": {
+      "button": "Anhören",
+      "hint": "Anhören: Klicken oder tippen Sie auf Text im Werkzeug, um ihn zu hören. Alt+R liest die Auswahl oder das fokussierte Element. Drücken Sie erneut Alt+R oder Esc zum Stoppen.",
+      "no_voice": "Keine Stimme für diese Sprache auf diesem Gerät verfügbar",
+      "sr_note": "Verwenden Sie einen Screenreader? Lassen Sie die Funktion Anhören ausgeschaltet."
     }
   },
   "glossary_health": {

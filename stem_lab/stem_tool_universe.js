@@ -1838,7 +1838,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
         lines.push('');
       });
       var url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
-      var a=document.createElement('a');a.href=url;a.download='universe-field-notes.txt';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      var a=document.createElement('a'),okD=false;a.href=url;a.download='universe-field-notes.txt';try{a.click();okD=true;}finally{setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}
     }
     React.useEffect(function() {
       if (!props.open) { stop(); return undefined; }
@@ -5672,7 +5672,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
           function exportNotebook() {
             var contents = ['Universe learning notebook','Learner responses and provided examples are labeled separately.',''].concat(notebookEntries().map(function(n){return [n.kind+': '+n.title,n.question,n.text].concat((n.revisions||[]).map(function(r,i){return 'Saved revision '+(i+1)+' ('+r.savedAt+'):\n'+r.text;})).concat(notebookComparisonText(n)).join('\n');})).join('\n\n');
-            var url=URL.createObjectURL(new Blob([contents],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='universe-learning-notebook.txt';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+            var url=URL.createObjectURL(new Blob([contents],{type:'text/plain;charset=utf-8'})),a=document.createElement('a'),okD=false;a.href=url;a.download='universe-learning-notebook.txt';try{a.click();okD=true;}finally{setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}
           }
           function renderNotebookQuestions(entries) {
             var questions=[];

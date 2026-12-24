@@ -31854,7 +31854,26 @@
       "volume": "Bolyum",
       "surface_area": "Surface lugar",
       "enter_volume": "Ipasok volume...",
-      "back_to_tools": "Bumalik sa mga tool"
+      "back_to_tools": "Bumalik sa mga tool",
+      "exit_fullscreen": "Lumabas sa fullscreen (Esc)",
+      "fullscreen": "Fullscreen",
+      "study_reset": "I-reset ang view",
+      "study_retry": "Subukang muli ang 3D",
+      "study_keys": "I-drag o gamitin ang arrow keys para paikutin. Plus at minus para mag-zoom. Home para i-reset ang view.",
+      "study_3d": "3D view",
+      "study_controls": "Mga kontrol ng view",
+      "study_left": "Iliko pakaliwa",
+      "study_right": "Iliko pakanan",
+      "study_up": "I-tilt pataas",
+      "study_down": "I-tilt pababa",
+      "study_minus": "I-zoom out",
+      "study_plus": "I-zoom in",
+      "study_loading": "Naglo-load ng 3D…",
+      "study_legend": "Legend ng modelo",
+      "study_front": "Harap",
+      "study_front_aria": "Anggulo sa harap",
+      "study_top": "Itaas",
+      "study_top_aria": "Anggulo sa itaas"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32158,7 +32177,18 @@
       "birdlab_life_list": "BirdLab: talaan habambuhay",
       "petslab_decoder": "PetsLab: tagabasa ng kilos",
       "coral_reef_survey_lab": "Laboratoryo ng survey ng bahura",
-      "coral_reef_survey_lab_desc": "Suriin ang isang bahura sa kahabaan ng 20 m na teyp gamit ang mga paraang point-intercept at belt transect na ginagamit ng mga tagasubaybay ng bahura, pagkatapos ay imodelo kung paano ito binabago ng mga heatwave, mga isdang nanginginain, at agos mula sa lupa sa loob ng 30 taon. Opsyonal na 3D na pagsisid."
+      "coral_reef_survey_lab_desc": "Suriin ang isang bahura sa kahabaan ng 20 m na teyp gamit ang mga paraang point-intercept at belt transect na ginagamit ng mga tagasubaybay ng bahura, pagkatapos ay imodelo kung paano ito binabago ng mga heatwave, mga isdang nanginginain, at agos mula sa lupa sa loob ng 30 taon. Opsyonal na 3D na pagsisid.",
+      "perception_lab": "Perception Lab",
+      "perception_lab_description": "Siyasatin ang mga optical illusion gamit ang anim na naaayos na eksperimento. Maghula, maghambing, magpakita ng mga sukat, at ipaliwanag kung paano binabago ng konteksto ang iyong nakikita.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " error sa pagkarga",
+      "plugin_retry_loading_prefix": "Subukang ikarga muli ",
+      "plugin_back_to_all_tools": "Bumalik sa lahat ng tool ng STEAM Lab"
     },
     "layers_slider": "Layer",
     "surface_area": "Surface lugar",
@@ -32256,7 +32286,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "Magsimula ng taon ng campaign upang magamit ang aksyong ito.",
+      "steward_decision_insufficient": "Kulang ang natitirang mga oras ng pangangasiwa.",
+      "steward_decision_choose_component": "Pumili ng kwalipikadong bahagi ng watershed.",
+      "steward_decision_after_actions": "Pagkatapos ng iyong mga aksyon",
+      "steward_decision_routine": "Rutinang taunang pagbabago",
+      "steward_decision_event": "Taunang kaganapan",
+      "steward_decision_difficulty": "Pagsasaayos ng antas ng hirap",
+      "steward_decision_connected": "Mga konektadong epekto sa watershed"
     },
     "optics": {
       "optics_lab": "Optics Lab"
@@ -32387,7 +32425,17 @@
       "back": "Bumalik",
       "next": "Susunod",
       "finish": "Naintindihan!",
-      "replay_aria": "Ipakita ang tutorial"
+      "replay_aria": "Ipakita ang tutorial",
+      "replay": "Mga Tip"
+    },
+    "narration": {
+      "tool_voice_title": "Bumabasa nang malakas ang tool na ito bilang default — i-click upang i-off ang pagsasalaysay"
+    },
+    "listen": {
+      "button": "Makinig",
+      "hint": "Makinig: i-click o i-tap ang teksto sa tool upang marinig ito. Binabasa ng Alt+R ang napili o ang naka-focus na item. Pindutin muli ang Alt+R o Esc upang huminto.",
+      "no_voice": "Walang boses para sa wikang ito sa device na ito",
+      "sr_note": "Gumagamit ng screen reader? Iwanang naka-off ang Makinig."
     }
   },
   "glossary_health": {

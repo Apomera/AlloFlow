@@ -11326,8 +11326,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'my-sound-painting.png';
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+            var okD = false;
+            try { a.click(); okD = true; } finally { setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (_) {} }, okD ? 2000 : 0); }
           });
         } }, t('stem.singing.vs_save_picture', 'Save picture')),
         !prefs.explore && h('label', { className: 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700') }, t('stem.singing.vs_tuning_ref', 'Tuning'),
@@ -12022,9 +12022,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
           var a = document.createElement('a');
           a.href = url; a.download = 'sight-singing-' + codeRef.current + '.html';
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-          setNote(t('stem.singing.vs_print_downloaded', 'This browser blocked the print window, so the page was downloaded instead: open the file and it prints.'));
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+          if (okD) setNote(t('stem.singing.vs_print_downloaded', 'This browser blocked the print window, so the page was downloaded instead: open the file and it prints.'));
         }
         if (p.announce) p.announce(t('stem.singing.vs_print_ready', 'Ready to print.'));
       }).catch(function () {

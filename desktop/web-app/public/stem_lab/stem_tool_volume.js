@@ -7308,10 +7308,15 @@ window.StemLab = window.StemLab || {
         var a = document.createElement('a');
         a.href = pngUrl;
         a.download = 'alloflow-volume-' + Date.now() + '.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function() { URL.revokeObjectURL(pngUrl); }, 1000);
+        var okD = false;
+        try {
+          document.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(pngUrl); } catch (_) {} }, okD ? 1000 : 0);
+        }
       }, 'image/png');
     };
     function downloadSVG() {
@@ -7319,10 +7324,15 @@ window.StemLab = window.StemLab || {
       var a = document.createElement('a');
       a.href = url;
       a.download = 'alloflow-volume-' + Date.now() + '.svg';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
+      }
     }
     img.onerror = downloadSVG;
     img.src = url;

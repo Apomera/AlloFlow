@@ -1,6 +1,6 @@
 {
-  "version": "1.42",
-  "canvas_url": "https://share.gemini.google/dmlrHSHWREyA",
-  "released": "2026-12-19T03:52:05.376Z",
-  "notes": "MCP Matterhorn/bundle/sanitizer/chunking upgrades, updated remediation docs & whitepaper, USM 314-doc review kits, Packets & STEM updates, and 3-host parity"
+  "version": "1.43",
+  "canvas_url": "https://share.gemini.google/YghFrYmz0xfR",
+  "released": "2026-12-23T17:01:44.354Z",
+  "notes": "Heart Fast ONNX on-device voice (~2.3 MB), STEM Phases 68-94 (25 languages, 320px/360px/200% Dynamic Type, print & i18n), Packets Grades 6-12 & Vertex Kore TTS upgrades, calm UX, and CDN deploy @0a8acdeef1"
 }

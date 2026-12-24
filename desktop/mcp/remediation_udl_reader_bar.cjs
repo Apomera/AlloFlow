@@ -274,6 +274,20 @@ const KARAOKE_CSS = `
 .allo-karaoke-cue:hover{background:#e0f2fe}
 .allo-karaoke-cue[aria-current="true"]{background:#0c4a6e;color:#fff;border-color:#0c4a6e;font-weight:600}
 .allo-karaoke-time{font-variant-numeric:tabular-nums;font-size:0.76rem;opacity:0.88;min-width:2.8rem;flex-shrink:0}
+.allo-karaoke-row{flex:0 0 auto;display:flex;gap:0.35rem;align-items:stretch;width:100%}
+.allo-karaoke-row>.allo-karaoke-cue{flex:1 1 auto;min-width:0}
+.allo-karaoke-flag-btn{display:none;flex:0 0 auto;min-width:38px;min-height:36px;padding:0.25rem 0.5rem;border-radius:6px;border:1px solid #d97706;background:#fffbeb;color:#78350f;font-weight:700;font-size:0.78rem;cursor:pointer}
+.allo-karaoke.allo-k-review-on .allo-karaoke-flag-btn{display:inline-flex;align-items:center;justify-content:center}
+.allo-karaoke-flag-btn.is-flagged{background:#b45309;color:#fff;border-color:#78350f}
+.allo-karaoke-flag-btn:focus-visible,.allo-karaoke-review-btn:focus-visible{outline:3px solid #004488;outline-offset:2px}
+.allo-karaoke-review-btn{padding:0.25rem 0.55rem;min-height:36px;border-radius:6px;border:1px solid #b45309;background:#fffbeb;color:#78350f;font-weight:700;font-size:0.78rem;cursor:pointer}
+.allo-karaoke-review-btn[aria-pressed="true"]{background:#b45309;color:#fff}
+.allo-karaoke-flag-bar{margin-top:0.55rem;padding:0.55rem 0.7rem;border-radius:7px;background:#fffbeb;border:1px solid #f59e0b;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;font-size:0.82rem;color:#451a03}
+.allo-karaoke-flag-bar[hidden],.allo-karaoke-flag-editor[hidden]{display:none!important}
+.allo-karaoke-flag-bar button,.allo-karaoke-flag-editor button{min-height:34px;padding:0.25rem 0.65rem;border-radius:6px;border:1px solid #b45309;background:#fff;color:#451a03;font-weight:700;font-size:0.78rem;cursor:pointer}
+.allo-karaoke-flag-bar button.allo-k-exp,.allo-karaoke-flag-editor button.allo-k-save{background:#065f46;border-color:#065f46;color:#fff}
+.allo-karaoke-flag-editor{margin-top:0.5rem;padding:0.65rem 0.75rem;border-radius:7px;background:#fff;border:2px solid #d97706;color:#0f172a;font-size:0.84rem;display:grid;gap:0.45rem}
+.allo-karaoke-flag-editor select,.allo-karaoke-flag-editor input[type="text"]{min-height:34px;padding:0.3rem 0.5rem;border:1px solid #64748b;border-radius:6px;font:inherit;width:100%;max-width:100%}
 .allo-karaoke-stale{margin-top:0.55rem;padding:0.5rem 0.75rem;border-radius:7px;border:1px solid #d97706;border-inline-start:5px solid #b45309;background:#fffbeb;color:#451a03;font-size:0.84rem;font-weight:700}
 .allo-karaoke-stale[hidden]{display:none!important}
 .allo-karaoke-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);clip:rect(0,0,0,0);white-space:nowrap}
@@ -495,6 +509,135 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
       say('Playback speed set to '+rb.textContent);
     });
   });
+
+  // Per-sentence TTS Flagging & Reviewer Notes (opt-in "Review Audio" toggle; zero clutter for families by default)
+  var head=box.querySelector('.allo-karaoke-head');
+  if(head&&cueWrap){
+    var storeKey='allo_tts_flags::'+(window.location.pathname||'local')+'::'+(box.id||'karaoke');
+    var flagMap={};
+    try{var saved=window.localStorage.getItem(storeKey);if(saved){var parsedFlags=JSON.parse(saved);if(parsedFlags&&typeof parsedFlags==='object')flagMap=parsedFlags;}}catch(_){}
+    function persistFlags(){try{window.localStorage.setItem(storeKey,JSON.stringify(flagMap));}catch(_){}}
+    function activeTrackId(){
+      var pr=box.querySelector('[data-k-track][aria-pressed="true"]');
+      return pr?(pr.getAttribute('data-k-track')||'natural'):'natural';
+    }
+    var revBtn=head.querySelector('[data-k-review="1"]');
+    if(!revBtn){
+      revBtn=document.createElement('button');
+      revBtn.type='button';
+      revBtn.className='allo-karaoke-review-btn';
+      revBtn.setAttribute('data-k-review','1');
+      revBtn.setAttribute('aria-pressed','false');
+      revBtn.textContent='Review Audio';
+      head.appendChild(revBtn);
+    }
+    var flagBar=document.createElement('div');
+    flagBar.className='allo-karaoke-flag-bar';
+    flagBar.setAttribute('hidden','');
+    var flagCountEl=document.createElement('strong');
+    var expJsonBtn=document.createElement('button');expJsonBtn.type='button';expJsonBtn.className='allo-k-exp';expJsonBtn.textContent='Export Audio Flags (.json)';
+    var expCsvBtn=document.createElement('button');expCsvBtn.type='button';expCsvBtn.textContent='Export CSV';
+    var clrFlagsBtn=document.createElement('button');clrFlagsBtn.type='button';clrFlagsBtn.textContent='Clear Flags';
+    flagBar.appendChild(flagCountEl);flagBar.appendChild(expJsonBtn);flagBar.appendChild(expCsvBtn);flagBar.appendChild(clrFlagsBtn);
+    var flagEditor=document.createElement('div');
+    flagEditor.className='allo-karaoke-flag-editor';
+    flagEditor.setAttribute('hidden','');
+    var edPrompt=document.createElement('div');
+    var edReason=document.createElement('select');edReason.setAttribute('aria-label','Audio issue category');
+    [['pronunciation','Pronunciation / Accent'],['intonation','Wrong Intonation / Cadence'],['mismatch','Audio Does Not Match Text'],['translation','Translation Issue'],['glitch','Cut Off / Glitch / Silence']].forEach(function(it){
+      var o=document.createElement('option');o.value=it[0];o.textContent=it[1];edReason.appendChild(o);
+    });
+    var edNote=document.createElement('input');edNote.type='text';edNote.placeholder='Optional reviewer note (e.g. correct pronunciation or wording)...';edNote.setAttribute('aria-label','Reviewer note for flagged sentence');
+    var edBtns=document.createElement('div');edBtns.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+    var edSave=document.createElement('button');edSave.type='button';edSave.className='allo-k-save';edSave.textContent='Save Flag';
+    var edRemove=document.createElement('button');edRemove.type='button';edRemove.textContent='Remove Flag';
+    var edCancel=document.createElement('button');edCancel.type='button';edCancel.textContent='Cancel';
+    edBtns.appendChild(edSave);edBtns.appendChild(edRemove);edBtns.appendChild(edCancel);
+    flagEditor.appendChild(edPrompt);flagEditor.appendChild(edReason);flagEditor.appendChild(edNote);flagEditor.appendChild(edBtns);
+    cueWrap.parentNode.insertBefore(flagBar,cueWrap.nextSibling);
+    flagBar.parentNode.insertBefore(flagEditor,flagBar.nextSibling);
+    var curEditTarget=null;
+    function syncFlagCount(){
+      var n=Object.keys(flagMap).length;
+      flagCountEl.textContent='Audio QA Review Mode: '+n+' sentence'+(n===1?'':'s')+' flagged';
+      revBtn.textContent=box.classList.contains('allo-k-review-on')?('Done Audio QA'+(n?' ('+n+')':'')):('Review Audio'+(n?' ('+n+')':''));
+    }
+    function decorateCueRows(){
+      var trId=activeTrackId();
+      cues.forEach(function(btn,idx){
+        var row=btn.parentElement&&btn.parentElement.classList.contains('allo-karaoke-row')?btn.parentElement:null;
+        if(!row){
+          row=document.createElement('div');row.className='allo-karaoke-row';
+          btn.parentNode.insertBefore(row,btn);row.appendChild(btn);
+        }
+        var fb=row.querySelector('.allo-karaoke-flag-btn');
+        if(!fb){
+          fb=document.createElement('button');fb.type='button';fb.className='allo-karaoke-flag-btn';
+          fb.setAttribute('aria-label','Flag sentence '+(idx+1)+' for audio review');
+          row.appendChild(fb);
+          fb.addEventListener('click',function(){
+            var tid=activeTrackId();
+            var fkey=tid+'::'+idx;
+            var txtEl=btn.querySelector('span:last-child');
+            var sText=txtEl?String(txtEl.textContent||'').trim():String(btn.textContent||'').trim();
+            curEditTarget={fkey:fkey,trackId:tid,sentenceIndex:idx,startSec:Number(btn.getAttribute('data-start'))||0,endSec:Number(btn.getAttribute('data-end'))||0,text:sText,fb:fb};
+            var ex=flagMap[fkey];
+            edPrompt.innerHTML='';
+            var stEl=document.createElement('strong');stEl.textContent='Flag sentence #'+(idx+1)+' ('+fmtClock(curEditTarget.startSec)+'): ';
+            edPrompt.appendChild(stEl);edPrompt.appendChild(document.createTextNode(sText.slice(0,140)));
+            edReason.value=(ex&&ex.reason)||'pronunciation';
+            edNote.value=(ex&&ex.note)||'';
+            flagEditor.removeAttribute('hidden');
+            edReason.focus();
+          });
+        }
+        var isFl=Boolean(flagMap[trId+'::'+idx]);
+        fb.classList.toggle('is-flagged',isFl);
+        fb.textContent=isFl?'⚑ Flagged':'⚑';
+      });
+      syncFlagCount();
+    }
+    edSave.addEventListener('click',function(){
+      if(!curEditTarget)return;
+      flagMap[curEditTarget.fkey]={trackId:curEditTarget.trackId,sentenceIndex:curEditTarget.sentenceIndex,startSec:curEditTarget.startSec,endSec:curEditTarget.endSec,text:curEditTarget.text,reason:edReason.value,note:String(edNote.value||'').trim(),flaggedAt:new Date().toISOString()};
+      persistFlags();flagEditor.setAttribute('hidden','');decorateCueRows();
+      say('Flagged sentence #'+(curEditTarget.sentenceIndex+1)+' for audio review.');
+    });
+    edRemove.addEventListener('click',function(){
+      if(!curEditTarget)return;
+      delete flagMap[curEditTarget.fkey];
+      persistFlags();flagEditor.setAttribute('hidden','');decorateCueRows();
+      say('Removed flag on sentence #'+(curEditTarget.sentenceIndex+1)+'.');
+    });
+    edCancel.addEventListener('click',function(){flagEditor.setAttribute('hidden','');});
+    clrFlagsBtn.addEventListener('click',function(){flagMap={};persistFlags();flagEditor.setAttribute('hidden','');decorateCueRows();say('Cleared all audio flags on this page.');});
+    function triggerDl(name,mime,text){
+      var blob=new Blob([text],{type:mime}),u=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},1500);
+    }
+    expJsonBtn.addEventListener('click',function(){
+      var payload={schema:'alloflow.tts_audio_flags.v1',pagePath:window.location.pathname||'',language:document.documentElement.lang||'en',exportedAt:new Date().toISOString(),flags:Object.keys(flagMap).map(function(k){return flagMap[k];})};
+      triggerDl('audio_qa_flags_'+(document.documentElement.lang||'en')+'.json','application/json;charset=utf-8',JSON.stringify(payload,null,2));
+      say('Exported '+payload.flags.length+' audio flag(s) as JSON.');
+    });
+    expCsvBtn.addEventListener('click',function(){
+      var rows=[['trackId','sentenceIndex','startSec','endSec','reason','note','text']];
+      Object.keys(flagMap).forEach(function(k){var f=flagMap[k];rows.push([f.trackId,f.sentenceIndex,f.startSec,f.endSec,f.reason,f.note,f.text]);});
+      var csv=rows.map(function(r){return r.map(function(v){var s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(',');}).join('\\n');
+      triggerDl('audio_qa_flags_'+(document.documentElement.lang||'en')+'.csv','text/csv;charset=utf-8',csv);
+      say('Exported audio flags as CSV.');
+    });
+    revBtn.addEventListener('click',function(){
+      var on=!box.classList.contains('allo-k-review-on');
+      box.classList.toggle('allo-k-review-on',on);
+      revBtn.setAttribute('aria-pressed',on?'true':'false');
+      if(on){flagBar.removeAttribute('hidden');decorateCueRows();}
+      else{flagBar.setAttribute('hidden','');flagEditor.setAttribute('hidden','');syncFlagCount();}
+    });
+    trackBtns.forEach(function(tb){tb.addEventListener('click',function(){if(box.classList.contains('allo-k-review-on'))decorateCueRows();});});
+    syncFlagCount();
+  }
 });
 })();</script>`;
 

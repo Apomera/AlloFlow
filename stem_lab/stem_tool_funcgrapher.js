@@ -3039,7 +3039,7 @@ window.StemLab = window.StemLab || {
                   d.secantReveal?h('p',{'data-secant-derivative':true,role:'status'},study.derivative===null?'No finite derivative value is available here. Compare the one-sided evidence and check the domain and numerical range.':'Analytic derivative f′(x₀) = '+number(study.derivative)+'. Compare each side with this value; a zero derivative alone does not establish a turning point.'):null,
                   h('label',{style:{display:'block',marginTop:12}},'Explain what the two sides show',h('textarea',{rows:3,maxLength:1500,value:d.secantReflection||'',style:Object.assign({},field,{display:'block',width:'100%'}),onChange:function(e){upd('secantReflection',e.target.value);}})),
                   h('button',{type:'button',style:Object.assign({},field,{marginTop:10}),onClick:function(){
-                    var url=URL.createObjectURL(new Blob([fgSecantMarkdown(study,d.secantReflection,!!d.secantReveal)],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='secant-to-tangent-investigation.md';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+                    var url=URL.createObjectURL(new Blob([fgSecantMarkdown(study,d.secantReflection,!!d.secantReveal)],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a'),okD=false;a.href=url;a.download='secant-to-tangent-investigation.md';try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}
                   }},'Export secant investigation')):null);
             })(),
 

@@ -1452,7 +1452,7 @@
         if (/e$/.test(a) && /^[aeiouy]/.test(b)) return 'Spelling seam tip: silent-e + vowel suffix ("' + a + '" + "' + b + '") often drops the silent e.';
         if (/[^aeiou]y$/.test(a) && !/^i/.test(b)) return 'Spelling seam tip: consonant + y ("' + a + '" + "' + b + '") often shifts y to i.';
         if (a.charAt(a.length - 1) === b.charAt(0) && /[bcdfghjklmnpqrstvwxyz]/.test(b.charAt(0))) {
-          return 'Spelling seam tip: watch doubled consonant seam ("' + a + ' | ' + b + '") — assimilated prefixes keep both letters.';
+          return 'Spelling seam tip: watch the doubled consonant seam ("' + a + ' | ' + b + '") — prefixes that blend with the next letter keep both letters.';
         }
       }
       return '';

@@ -31814,7 +31814,26 @@
       "volume": "Volume",
       "surface_area": "Surface luas",
       "enter_volume": "Masukkan volume...",
-      "back_to_tools": "Kembali ke alat"
+      "back_to_tools": "Kembali ke alat",
+      "exit_fullscreen": "Keluar dari layar penuh (Esc)",
+      "fullscreen": "Layar penuh",
+      "study_reset": "Atur ulang tampilan",
+      "study_retry": "Coba 3D lagi",
+      "study_keys": "Seret atau gunakan tombol panah untuk memutar. Plus dan minus untuk memperbesar. Tombol Home mereset tampilan.",
+      "study_3d": "Tampilan 3D",
+      "study_controls": "Kontrol tampilan",
+      "study_left": "Belok kiri",
+      "study_right": "Belok kanan",
+      "study_up": "Miringkan ke atas",
+      "study_down": "Miringkan ke bawah",
+      "study_minus": "Perkecil",
+      "study_plus": "Perbesar",
+      "study_loading": "Memuat 3D…",
+      "study_legend": "Legenda model",
+      "study_front": "Depan",
+      "study_front_aria": "Sudut depan",
+      "study_top": "Atas",
+      "study_top_aria": "Sudut atas"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32347,7 +32366,17 @@
       "back": "Kembali",
       "next": "Berikutnya",
       "finish": "Mengerti!",
-      "replay_aria": "Tampilkan tutorial"
+      "replay_aria": "Tampilkan tutorial",
+      "replay": "Tips"
+    },
+    "narration": {
+      "tool_voice_title": "Alat ini membaca dengan nyaring secara default — klik untuk mematikan narasi"
+    },
+    "listen": {
+      "button": "Dengarkan",
+      "hint": "Dengarkan: klik atau ketuk teks di alat untuk mendengarnya. Alt+R membaca pilihan atau item yang difokuskan. Tekan Alt+R lagi atau Esc untuk berhenti.",
+      "no_voice": "Tidak ada suara untuk bahasa ini di perangkat ini",
+      "sr_note": "Menggunakan pembaca layar? Biarkan Dengarkan mati."
     }
   },
   "glossary_health": {

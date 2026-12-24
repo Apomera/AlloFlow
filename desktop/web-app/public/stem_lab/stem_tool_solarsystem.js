@@ -4389,9 +4389,9 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'solar_explorer_progress_' + new Date().toISOString().slice(0, 10) + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-            if (addToast) addToast('\uD83D\uDCCA Progress report exported!', 'success');
+            var okD = false;
+            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+            if (okD && addToast) addToast('\uD83D\uDCCA Progress report exported!', 'success');
           }
 
           // ── Assignment Mode ──

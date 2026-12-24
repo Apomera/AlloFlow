@@ -31748,7 +31748,26 @@
       "volume": "መጠን",
       "surface_area": "Surface ስፋት",
       "enter_volume": "አስገባ መጠን...",
-      "back_to_tools": "ወደ መሣሪያዎች ተመለስ"
+      "back_to_tools": "ወደ መሣሪያዎች ተመለስ",
+      "exit_fullscreen": "ከሙሉ ማያ ገጽ ውጣ (Esc)",
+      "fullscreen": "ሙሉ ማያ ገጽ",
+      "study_reset": "እይታውን ዳግም አስጀምር",
+      "study_retry": "3D ዳግም ሞክር",
+      "study_keys": "ለማሽከርከር ይጎትቱ ወይም የቀስት ቁልፎችን ይጠቀሙ። ሲደመር እና ሲቀነስ ለማጉላት ያገለግላሉ። ሆም (Home) እይታውን ዳግም ያስጀምራል።",
+      "study_3d": "3D እይታ",
+      "study_controls": "የእይታ መቆጣጠሪያዎች",
+      "study_left": "ወደ ግራ አዙር",
+      "study_right": "ወደ ቀኝ አዙር",
+      "study_up": "ወደ ላይ አዘንብል",
+      "study_down": "ወደ ታች አዘንብል",
+      "study_minus": "አሳንስ",
+      "study_plus": "አሳድግ",
+      "study_loading": "3D እየጫነ ነው…",
+      "study_legend": "የሞዴል መግለጫ",
+      "study_front": "ፊት ለፊት",
+      "study_front_aria": "የፊት አንግል",
+      "study_top": "ከላይ",
+      "study_top_aria": "የላይኛው አንግል"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32052,7 +32071,18 @@
       "birdlab_life_list": "BirdLab: የዕድሜ ልክ ዝርዝር",
       "petslab_decoder": "PetsLab: የባህሪ ፈታኝ",
       "coral_reef_survey_lab": "የኮራል ሪፍ ቅኝት ላብራቶሪ",
-      "coral_reef_survey_lab_desc": "በ20 m ቴፕ ላይ የሪፍ ተቆጣጣሪዎች በሚጠቀሙባቸው የነጥብ-መቋረጥ እና የቀበቶ ትራንሴክት ዘዴዎች ሪፍን ቃኝ፣ ከዚያ የሙቀት ማዕበሎች፣ ግጦሽ የሚያደርጉ ዓሦች እና ፍሳሽ በ30 ዓመታት ውስጥ እንዴት እንደሚቀይሩት ሞዴል አድርግ። አማራጭ 3D ጠልቆ መግባት።"
+      "coral_reef_survey_lab_desc": "በ20 m ቴፕ ላይ የሪፍ ተቆጣጣሪዎች በሚጠቀሙባቸው የነጥብ-መቋረጥ እና የቀበቶ ትራንሴክት ዘዴዎች ሪፍን ቃኝ፣ ከዚያ የሙቀት ማዕበሎች፣ ግጦሽ የሚያደርጉ ዓሦች እና ፍሳሽ በ30 ዓመታት ውስጥ እንዴት እንደሚቀይሩት ሞዴል አድርግ። አማራጭ 3D ጠልቆ መግባት።",
+      "perception_lab": "የአመለካከት ላብራቶሪ",
+      "perception_lab_description": "ስድስት የሚስተካከሉ ሙከራዎችን በመጠቀም የኦፕቲካል ቅዠቶችን ይመርምሩ። ይተንብዩ፣ ያወዳድሩ፣ መለኪያዎችን ይግለጡ እና ሁኔታዎች የምናየውን እንዴት እንደሚቀይሩ ያብራሩ።",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": "የመጫን ስህተት",
+      "plugin_retry_loading_prefix": "እንደገና ይሞክሩ",
+      "plugin_back_to_all_tools": "ወደ ሁሉም የSTEAM ላብራቶሪ መሳሪያዎች ተመለስ"
     },
     "layers_slider": "ንብርብሮች",
     "surface_area": "Surface ስፋት",
@@ -32150,7 +32180,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ይህንን እርምጃ ለመጠቀም የዘመቻ ዓመት ጀምር።",
+      "steward_decision_insufficient": "በቂ የሆነ የኃላፊነት ሰዓታት አልቀሩም።",
+      "steward_decision_choose_component": "ተገቢ የሆነ የውሃ ተፋሰስ ክፍል ምረጥ።",
+      "steward_decision_after_actions": "ከእርምጃዎችህ በኋላ",
+      "steward_decision_routine": "የተለመደ ዓመታዊ ለውጥ",
+      "steward_decision_event": "ዓመታዊ ክስተት",
+      "steward_decision_difficulty": "የችግር ደረጃ ማስተካከያ",
+      "steward_decision_connected": "የተገናኙ የውሃ ተፋሰስ ተፅእኖዎች"
     },
     "optics": {
       "optics_lab": "የብርሃን ጥናት ላብራቶሪ"
@@ -32283,6 +32321,15 @@
       "finish": "ገባኝ!",
       "replay": "ምክሮች",
       "replay_aria": "አጋዥ ስልጠና አሳይ"
+    },
+    "narration": {
+      "tool_voice_title": "ይህ መሳሪያ በነባሪነት ጮክ ብሎ ያነባል — ንባቡን ለማጥፋት ይጫኑ"
+    },
+    "listen": {
+      "button": "ያዳምጡ",
+      "hint": "ያዳምጡ፡ ንባቡን ለመስማት በመሳሪያው ውስጥ ያለውን ጽሑፍ ይጫኑ ወይም ይንኩ። Alt+R የተመረጠውን ወይም ትኩረት የተደረገበትን ንጥል ያነባል። ለማቆም Alt+Rን እንደገና ይጫኑ ወይም Esc ይጠቀሙ።",
+      "no_voice": "በዚህ መሳሪያ ላይ ለዚህ ቋንቋ የድምጽ አገልግሎት የለም",
+      "sr_note": "ስክሪን አንባቢ ይጠቀማሉ? 'ያዳምጡ' የሚለውን ያጥፉ።"
     }
   },
   "glossary_health": {

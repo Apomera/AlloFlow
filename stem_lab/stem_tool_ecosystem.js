@@ -7500,7 +7500,8 @@ function EcoPairMeasurement(props) {
     function download() {
       var url = URL.createObjectURL(new Blob([ecoWebNotebookText(notes)], { type: 'text/plain;charset=utf-8' }));
       var a = document.createElement('a'); a.href = url; a.download = 'ecosystem-field-notebook.txt';
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
     }
     return h('section', { className: 'efw-card efw-stack', 'data-efw-notebook': 'true', 'aria-label': t('stem.ecosystem.food_web_field_notebook','Food-web field notebook') },
       h('div', { className: 'efw-row', style: { justifyContent: 'space-between' } }, h('h4', null, 'Field notebook'), h('span', { role: 'status' }, notes.length + ' of 12 observations saved')),
@@ -7876,7 +7877,8 @@ function EcoPairMeasurement(props) {
       if (!result) return;
       var url = URL.createObjectURL(new Blob([ecoWebCSV(result)], { type: 'text/csv;charset=utf-8' }));
       var a = document.createElement('a'); a.href = url; a.download = 'meadow-food-web-comparison.csv';
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
     };
     function chart() {
       var max = 1;

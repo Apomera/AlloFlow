@@ -31748,7 +31748,26 @@
       "volume": "부피",
       "surface_area": "Surface 면적",
       "enter_volume": "입력 부피...",
-      "back_to_tools": "도구로 돌아가기"
+      "back_to_tools": "도구로 돌아가기",
+      "exit_fullscreen": "전체 화면 종료 (Esc)",
+      "fullscreen": "전체 화면",
+      "study_reset": "보기 초기화",
+      "study_retry": "3D 다시 시도",
+      "study_keys": "드래그하거나 방향키를 사용해 회전하세요. +/-로 확대/축소하고, Home 키로 보기를 초기화합니다.",
+      "study_3d": "3D 보기",
+      "study_controls": "보기 제어",
+      "study_left": "왼쪽으로 회전",
+      "study_right": "오른쪽으로 회전",
+      "study_up": "위로 기울이기",
+      "study_down": "아래로 기울이기",
+      "study_minus": "축소",
+      "study_plus": "확대",
+      "study_loading": "3D 로딩 중…",
+      "study_legend": "모델 범례",
+      "study_front": "정면",
+      "study_front_aria": "정면 각도",
+      "study_top": "상단",
+      "study_top_aria": "상단 각도"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32052,7 +32071,18 @@
       "birdlab_life_list": "BirdLab: 라이프 리스트",
       "petslab_decoder": "PetsLab: 행동 해독기",
       "coral_reef_survey_lab": "산호초 조사 실험실",
-      "coral_reef_survey_lab_desc": "산호초 감시자들이 쓰는 점 교차법과 벨트 횡단 조사법으로 20 m 줄자를 따라 산호초를 조사한 다음, 열파, 풀을 뜯는 물고기, 유출수가 30년에 걸쳐 산호초를 어떻게 바꾸는지 모델링해 보세요. 3D 잠수는 선택 사항이에요."
+      "coral_reef_survey_lab_desc": "산호초 감시자들이 쓰는 점 교차법과 벨트 횡단 조사법으로 20 m 줄자를 따라 산호초를 조사한 다음, 열파, 풀을 뜯는 물고기, 유출수가 30년에 걸쳐 산호초를 어떻게 바꾸는지 모델링해 보세요. 3D 잠수는 선택 사항이에요.",
+      "perception_lab": "지각 연구소",
+      "perception_lab_description": "6가지 조절 가능한 실험을 통해 착시를 탐구해 보세요. 예측하고, 비교하고, 측정값을 확인하며 맥락에 따라 시각이 어떻게 달라지는지 설명해 보세요.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " 로드 오류",
+      "plugin_retry_loading_prefix": "다시 로드 ",
+      "plugin_back_to_all_tools": "모든 STEAM Lab 도구로 돌아가기"
     },
     "layers_slider": "층",
     "surface_area": "Surface 면적",
@@ -32150,7 +32180,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "이 활동을 사용하려면 캠페인 연도를 시작하세요.",
+      "steward_decision_insufficient": "남은 관리 시간이 부족합니다.",
+      "steward_decision_choose_component": "조건에 맞는 유역 구성 요소를 선택하세요.",
+      "steward_decision_after_actions": "활동 적용 후",
+      "steward_decision_routine": "일상적인 연간 변화",
+      "steward_decision_event": "연간 이벤트",
+      "steward_decision_difficulty": "난이도 조정",
+      "steward_decision_connected": "연계된 유역 효과"
     },
     "optics": {
       "optics_lab": "광학 실험실"
@@ -32283,6 +32321,15 @@
       "finish": "알겠어요!",
       "replay": "도움말",
       "replay_aria": "튜토리얼 보기"
+    },
+    "narration": {
+      "tool_voice_title": "이 도구는 기본적으로 소리 내어 읽어줍니다. 낭독을 끄려면 클릭하세요"
+    },
+    "listen": {
+      "button": "듣기",
+      "hint": "듣기: 도구 안의 글자를 클릭하거나 탭하면 소리로 들을 수 있습니다. Alt+R을 누르면 선택 영역이나 초점이 맞춰진 항목을 읽습니다. 멈추려면 Alt+R을 다시 누르거나 Esc를 누르세요.",
+      "no_voice": "이 기기에는 이 언어를 지원하는 음성이 없습니다",
+      "sr_note": "화면 낭독기를 사용 중이신가요? 듣기 기능을 꺼두세요."
     }
   },
   "glossary_health": {

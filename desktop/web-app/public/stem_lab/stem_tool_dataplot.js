@@ -2178,7 +2178,7 @@ window.StemLab = window.StemLab || {
       };
       var download = function (name, text, mime) {
         if (GA && GA.downloadText) return GA.downloadText(name, text, mime);
-        try { var url = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); return true; } catch (e) { return false; }
+        try { var url = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement('a'), okD = false; a.href = url; a.download = name; try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); } return okD; } catch (e) { return false; }
       };
       var csvOf = function (rows) {
         if (GA && GA.csvText) return GA.csvText(rows);

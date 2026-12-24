@@ -27,10 +27,15 @@
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+    var okD = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2500 : 0);
+    }
   }
 
   function safeFileStem(name) {

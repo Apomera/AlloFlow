@@ -15299,9 +15299,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var a = document.createElement('a');
             a.href = url;
             a.download = 'migration-energy-investigation-' + iqStamp() + '.' + ext;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-            if (addToast) addToast(t('stem.migration.notebook_downloaded', 'Investigation notebook downloaded'), 'success');
+            var okD = false;
+            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+            if (okD && addToast) addToast(t('stem.migration.notebook_downloaded', 'Investigation notebook downloaded'), 'success');
           } catch (e) {
             if (addToast) addToast(t('stem.migration.download_failed', 'Download was blocked by this browser.'), 'error');
           }

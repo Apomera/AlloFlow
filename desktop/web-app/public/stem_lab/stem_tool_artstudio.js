@@ -12847,7 +12847,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   var a = document.createElement('a');
                   a.href = cnv._sculptExportCanvas(1600).toDataURL('image/png');
                   a.download = ((recipe && recipe.name) || 'sculpture').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.png';
-                  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                  try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
                   if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_sculpture_picture_saved', 'Sculpture picture saved.'));
                 } catch (e) {
                   if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_unable_to_save_the_sculpture_picture', 'Unable to save the sculpture picture.'));
@@ -12867,10 +12867,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonText);
                   }
                   a.download = sculptureFileStem + '.sculpture.json';
-                  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                  if (objectUrl) setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, 1500);
-                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_editable_sculpture_model_exported_as_json', 'Editable sculpture model exported as JSON.'));
-                  if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_editable_sculpture_model_exported', 'Editable sculpture model exported.'), 'success');
+                  var okD = false;
+                  try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); if (objectUrl) setTimeout(function() { try { window.URL.revokeObjectURL(objectUrl); } catch (e) {} }, okD ? 1500 : 0); }
+                  if (okD) {
+                    if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_editable_sculpture_model_exported_as_json', 'Editable sculpture model exported as JSON.'));
+                    if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_editable_sculpture_model_exported', 'Editable sculpture model exported.'), 'success');
+                  }
                 } catch (e) {
                   if (objectUrl) { try { window.URL.revokeObjectURL(objectUrl); } catch (err) {} }
                   if (typeof announceToSR === 'function') announceToSR(__alloT('stem.artstudio.sr_unable_to_export_the_sculpture_model', 'Unable to export the sculpture model.'));

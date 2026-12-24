@@ -1638,8 +1638,8 @@
               h('button',{type:'button',style:control,onClick:function(){updMulti({traceMode:true,traceX:selected.point.x});if(announceToSR)announceToSR(gcFill(__alloT('stem.graphcalc.inspect_traced','Trace moved to {label}.'),{label:selected.label}));}},__alloT('stem.graphcalc.inspect_trace','Trace selected candidate'))):null,
             h('button',{type:'button',style:control,disabled:!d._analysisContext,onClick:function(){
               var text=gcAnalysisMarkdown(d._analysisContext,d._zeros,d._intersections,d._analysis,evidence),url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');
-              a.href=url;a.download='graphcalc-numerical-evidence.md';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
-              if(announceToSR)announceToSR(__alloT('stem.graphcalc.inspect_exported','Numerical evidence exported.'));
+              a.href=url;a.download='graphcalc-numerical-evidence.md';var okD=false;try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}
+              if(okD&&announceToSR)announceToSR(__alloT('stem.graphcalc.inspect_exported','Numerical evidence exported.'));
             }},__alloT('stem.graphcalc.inspect_export','Export numerical evidence')));
         }
 

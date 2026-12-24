@@ -81,7 +81,7 @@ async function _alloMailboxFetch(execUrl, payload, timeoutMs, lastContact) {
     }
     const text = await res.text();
     let parsed = null;
-    try { parsed = JSON.parse(text); } catch (_) {}
+    try { parsed = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) {}
     if (!parsed || parsed.ok !== true) {
         const reason = parsed && parsed.e ? String(parsed.e) : ('http-' + res.status);
         const err = new Error('Mailbox error: ' + reason);

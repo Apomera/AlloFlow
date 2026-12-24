@@ -4332,7 +4332,8 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                   a.href = url; a.download = ((chartTitle || 'data').replace(/[^a-z0-9 _-]/gi, '').trim() || 'data') + '.csv';
 
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
 
                 },
 
@@ -4348,8 +4349,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                   var blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' });
                   var url = URL.createObjectURL(blob), a = document.createElement('a');
                   a.href = url; a.download = (((chartTitle || 'chart').replace(/[^a-z0-9 _-]/gi, '').trim() || 'chart') + '.svg');
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                  if (addToast) addToast(t('stem.datastudio.toast_svg_exported', 'Chart exported as SVG.'), 'success');
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                  if (okD && addToast) addToast(t('stem.datastudio.toast_svg_exported', 'Chart exported as SVG.'), 'success');
                 }, className: "px-3 py-2 rounded-xl text-xs font-bold transition-all", style: { background: _card, border: '1px solid ' + _border, color: _accent }
               }, "Export SVG"),
               React.createElement("button", { type: "button", title: t('stem.datastudio.export_analysis_as_json','Export analysis as JSON'), onClick: function() {
@@ -4367,8 +4369,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                   };
                   var blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
                   a.href = url; a.download = (((chartTitle || 'analysis').replace(/[^a-z0-9 _-]/gi, '').trim() || 'analysis') + '.json');
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                  if (addToast) addToast(t('stem.datastudio.toast_json_exported', 'Analysis report exported.'), 'success');
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                  if (okD && addToast) addToast(t('stem.datastudio.toast_json_exported', 'Analysis report exported.'), 'success');
                 }, className: "px-3 py-2 rounded-xl text-xs font-bold transition-all", style: { background: _card, border: '1px solid ' + _border, color: _accent } }, "Export JSON")
 
             ),

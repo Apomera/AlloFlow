@@ -32748,7 +32748,26 @@
       "volume": "حجم",
       "surface_area": "مساحت سطح",
       "enter_volume": "أدخل حجم...",
-      "back_to_tools": "بازگشت به ابزارها"
+      "back_to_tools": "بازگشت به ابزارها",
+      "exit_fullscreen": "خروج از تمام‌صفحه (Esc)",
+      "fullscreen": "تمام‌صفحه",
+      "study_reset": "بازنشانی نما",
+      "study_retry": "تلاش مجدد سه‌بعدی",
+      "study_keys": "برای چرخاندن بکشید یا از کلیدهای جهت‌نما استفاده کنید. مثبت و منفی برای بزرگ‌نمایی. کلید Home نما را بازنشانی می‌کند.",
+      "study_3d": "نمای سه‌بعدی",
+      "study_controls": "کنترل‌های نما",
+      "study_left": "چرخش به چپ",
+      "study_right": "چرخش به راست",
+      "study_up": "شیب به بالا",
+      "study_down": "شیب به پایین",
+      "study_minus": "کوچک‌نمایی",
+      "study_plus": "بزرگ‌نمایی",
+      "study_loading": "در حال بارگذاری سه‌بعدی…",
+      "study_legend": "راهنمای مدل",
+      "study_front": "جلو",
+      "study_front_aria": "زاویه روبه‌رو",
+      "study_top": "بالا",
+      "study_top_aria": "زاویه بالا"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33052,7 +33071,18 @@
       "birdlab_life_list": "BirdLab: سیاههٔ عمر",
       "petslab_decoder": "PetsLab: رمزگشا",
       "coral_reef_survey_lab": "آزمایشگاه بررسی آبسنگ مرجانی",
-      "coral_reef_survey_lab_desc": "با روش‌های نقطه-تقاطع و ترانسکت کمربندی که پایشگران آبسنگ به کار می‌برند، آبسنگ را در امتداد یک نوار ۲۰ متری بررسی کن، سپس مدل بساز که موج‌های گرما، ماهی‌های چرنده و رواناب آن را در طول ۳۰ سال چگونه تغییر می‌دهند. غواصی 3D اختیاری."
+      "coral_reef_survey_lab_desc": "با روش‌های نقطه-تقاطع و ترانسکت کمربندی که پایشگران آبسنگ به کار می‌برند، آبسنگ را در امتداد یک نوار ۲۰ متری بررسی کن، سپس مدل بساز که موج‌های گرما، ماهی‌های چرنده و رواناب آن را در طول ۳۰ سال چگونه تغییر می‌دهند. غواصی 3D اختیاری.",
+      "perception_lab": "آزمایشگاه ادراک",
+      "perception_lab_description": "خطاهای دید را با شش آزمایش قابل تنظیم بررسی کنید. پیش‌بینی کنید، مقایسه کنید، اندازه‌ها را آشکار کنید و توضیح دهید که چگونه زمینه چیزی را که می‌بینید تغییر می‌دهد.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " خطای بارگذاری",
+      "plugin_retry_loading_prefix": "تلاش مجدد برای بارگذاری ",
+      "plugin_back_to_all_tools": "بازگشت به همه ابزارهای آزمایشگاه STEAM"
     },
     "layers_slider": "لایه‌ها",
     "surface_area": "مساحت سطح",
@@ -33150,7 +33180,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "برای استفاده از این اقدام، یک سال پویش را آغاز کنید.",
+      "steward_decision_insufficient": "ساعات سرپرستی کافی باقی نمانده است.",
+      "steward_decision_choose_component": "یک جزء واجد شرایط حوزهٔ آبخیز را انتخاب کنید.",
+      "steward_decision_after_actions": "پس از اقدامات شما",
+      "steward_decision_routine": "تغییر سالانه معمول",
+      "steward_decision_event": "رویداد سالانه",
+      "steward_decision_difficulty": "تنظیم سطح دشواری",
+      "steward_decision_connected": "اثرات مرتبط حوزه آبخیز"
     },
     "optics": {
       "optics_lab": "آزمایشگاه اپتیک"
@@ -33283,6 +33321,15 @@
       "finish": "فهمیدم!",
       "replay": "نکته‌ها",
       "replay_aria": "نمایش آموزش"
+    },
+    "narration": {
+      "tool_voice_title": "این ابزار به‌طور پیش‌فرض متن را بلند می‌خواند — برای خاموش کردن خوانش کلیک کنید"
+    },
+    "listen": {
+      "button": "شنیدن",
+      "hint": "شنیدن: روی متن در یک ابزار کلیک کنید یا ضربه بزنید تا آن را بشنوید. Alt+R متن انتخابی یا مورد دارای فوکوس را می‌خواند. برای توقف، دوباره Alt+R یا Esc را فشار دهید.",
+      "no_voice": "صدایی برای این زبان در این دستگاه وجود ندارد",
+      "sr_note": "از صفحه‌خوان استفاده می‌کنید؟ گزینه «شنیدن» را خاموش بگذارید."
     }
   },
   "resource_builder": {

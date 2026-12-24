@@ -478,7 +478,7 @@
     var watchSteps = [
       { kind: 'line', text: frame.learnSound, clipKey: frame.learnSound }
     ];
-    if (contrast) {
+    if (contrast && o.studentPicked === true) {
       watchSteps.push({ kind: 'line', text: frame.picked, clipKey: frame.picked });
       watchSteps.push({ kind: 'sound', sound: contrast, text: soundDisplay(contrast) });
       watchSteps.push({ kind: 'line', text: frame.listen, clipKey: frame.listen });
@@ -742,7 +742,7 @@
       '  function tapNext(wm){ if (!wm || !wm.phonemes || !wm.phonemes.length) return; var nxt = null; for (var i = 0; i < wm.phonemes.length; i++){ if (!tapped[wm.phonemes[i].index]){ nxt = wm.phonemes[i]; break; } } if (nxt){ tapped[nxt.index] = true; syncTaps(wm); sayStatus("Sound " + (nxt.index + 1) + " of " + wm.phonemes.length + ": " + nxt.display); playSteps([{ sound: nxt.sound, phonemeIndex: nxt.index }], "turn"); return; } tapped = Object.create(null); markDone(wm); if (!revealWord && mode === "words"){ revealWord = true; render(); } else { syncTaps(wm); } sayStatus("Blended: \\"" + wm.word + "\\". Press T to tap through again."); playSteps([{ word: wm.wordKey, afterBlendPause: true }], "watch"); }',
       '  function el(tag, cls, txt){ var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }',
       '  function toggleMissed(){ if (mode === "words" && data.wordModels && data.wordModels.length){ var wm = data.wordModels[wordIdx] || data.wordModels[0]; if (!wm || !wm.wordKey) return; if (missedWords[wm.wordKey]){ delete missedWords[wm.wordKey]; sayStatus("Cleared ask-again flag for \\"" + wm.word + "\\"."); } else { missedWords[wm.wordKey] = wm.word; sayStatus("Flagged \\"" + wm.word + "\\" to ask again."); } render(); return; } var m = data.models[idx] || data.models[0]; if (!m || !m.target) return; if (missedSounds[m.target]){ delete missedSounds[m.target]; sayStatus("Cleared ask-again flag for " + m.display + "."); } else { missedSounds[m.target] = m.display; sayStatus("Flagged " + m.display + " to ask again."); } render(); }',
-      '  function buildOffMissedBar(){ var mwKeys = Object.keys(missedWords), msKeys = Object.keys(missedSounds), tot = mwKeys.length + msKeys.length; if (!tot) return null; var box = el("section", "missed-bar no-print"); box.setAttribute("data-off-missed-bar", "1"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); box.appendChild(el("strong", "", "Ask again before closing (" + tot + "): ")); mwKeys.forEach(function(wk){ var jb = el("button", "drill-btn", missedWords[wk] || wk); jb.type = "button"; jb.setAttribute("data-off-jump-word", wk); jb.addEventListener("click", function(){ for (var i = 0; i < data.wordModels.length; i++){ if (data.wordModels[i].wordKey === wk){ mode = "words"; wordIdx = i; tapped = Object.create(null); render(); return; } } }); box.appendChild(jb); }); msKeys.forEach(function(sk){ var sb = el("button", "drill-btn", missedSounds[sk] || sk); sb.type = "button"; sb.setAttribute("data-off-jump-sound", sk); sb.addEventListener("click", function(){ for (var i = 0; i < data.models.length; i++){ if (data.models[i].target === sk){ mode = "sounds"; idx = i; swapped = false; render(); return; } } }); box.appendChild(sb); }); var allLabels = mwKeys.map(function(k){ return missedWords[k] || k; }).concat(msKeys.map(function(k){ return missedSounds[k] || k; })); var cpBtn = el("button", "drill-btn", "Copy missed"); cpBtn.type = "button"; cpBtn.setAttribute("data-off-copy-missed", "1"); cpBtn.addEventListener("click", function(){ var s = "Sound Teaching Deck \\u2014 Ask again: " + allLabels.join(", ") + ".", onOk = function(){ sayStatus("Copied ask-again list."); }, onFail = function(){ sayStatus(s); }, viaT = function(){ try { if (!document.body || typeof document.execCommand !== "function") return false; var pr = document.activeElement, ta = document.createElement("textarea"); ta.value = s; ta.readOnly = true; ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); var c = false; try { c = !!document.execCommand("copy"); } catch(_){ c = false; } document.body.removeChild(ta); if (pr && typeof pr.focus === "function"){ try { pr.focus(); } catch(_){} } return c; } catch(_){ return false; } }, fb = function(){ if (viaT()) onOk(); else onFail(); }; if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function"){ window.navigator.clipboard.writeText(s).then(onOk, fb); } else { fb(); } }); box.appendChild(cpBtn); var cvBtn = el("button", "drill-btn", "Download tally (.csv)"); cvBtn.type = "button"; cvBtn.setAttribute("data-off-csv-missed", "1"); cvBtn.addEventListener("click", function(){ var Q = String.fromCharCode(34), cc = function(v){ var s = String(v == null ? "" : v); if (/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s)) s = "\\x27" + s; return Q + s.split(Q).join(Q + Q) + Q; }; var day = new Date().toISOString().slice(0, 10), rows = [[cc("date"), cc("studio_mode"), cc("item"), cc("status")].join(",")]; mwKeys.forEach(function(wk){ rows.push([cc(day), cc("words"), cc(missedWords[wk] || wk), cc("Ask again")].join(",")); }); Object.keys(practiced).forEach(function(wk){ if (!missedWords[wk]) rows.push([cc(day), cc("words"), cc(wk), cc("Got it")].join(",")); }); msKeys.forEach(function(sk){ rows.push([cc(day), cc("sounds"), cc(missedSounds[sk] || sk), cc("Ask again")].join(",")); }); Object.keys(practicedSounds).forEach(function(sk){ if (!missedSounds[sk]) rows.push([cc(day), cc("sounds"), cc(sk), cc("Got it")].join(",")); }); var csv = "\\ufeff" + rows.join("\\r\\n") + "\\r\\n", u = ""; try { u = (window.URL || URL).createObjectURL(new (window.Blob || Blob)([csv], { type: "text/csv;charset=utf-8" })); } catch(_){ u = ""; } if (u && document.body){ var a = document.createElement("a"); a.href = u; a.download = "sound-teach-tally-" + day + ".csv"; document.body.appendChild(a); a.click(); a.remove(); if (typeof window.setTimeout === "function") window.setTimeout(function(){ try { (window.URL || URL).revokeObjectURL(u); } catch(_){} }, 5000); sayStatus("Downloaded Sound Teaching Deck tally CSV."); } }); box.appendChild(cvBtn); var clBtn = el("button", "drill-btn", "Clear"); clBtn.type = "button"; clBtn.setAttribute("data-off-clear-missed", "1"); clBtn.addEventListener("click", function(){ missedWords = Object.create(null); missedSounds = Object.create(null); render(); }); box.appendChild(clBtn); return box; }',
+      '  function buildOffMissedBar(){ var mwKeys = Object.keys(missedWords), msKeys = Object.keys(missedSounds), tot = mwKeys.length + msKeys.length; if (!tot) return null; var box = el("section", "missed-bar no-print"); box.setAttribute("data-off-missed-bar", "1"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); box.appendChild(el("strong", "", "Ask again before closing (" + tot + "): ")); mwKeys.forEach(function(wk){ var jb = el("button", "drill-btn", missedWords[wk] || wk); jb.type = "button"; jb.setAttribute("data-off-jump-word", wk); jb.addEventListener("click", function(){ for (var i = 0; i < data.wordModels.length; i++){ if (data.wordModels[i].wordKey === wk){ mode = "words"; wordIdx = i; tapped = Object.create(null); render(); return; } } }); box.appendChild(jb); }); msKeys.forEach(function(sk){ var sb = el("button", "drill-btn", missedSounds[sk] || sk); sb.type = "button"; sb.setAttribute("data-off-jump-sound", sk); sb.addEventListener("click", function(){ for (var i = 0; i < data.models.length; i++){ if (data.models[i].target === sk){ mode = "sounds"; idx = i; swapped = false; render(); return; } } }); box.appendChild(sb); }); var allLabels = mwKeys.map(function(k){ return missedWords[k] || k; }).concat(msKeys.map(function(k){ return missedSounds[k] || k; })); var cpBtn = el("button", "drill-btn", "Copy missed"); cpBtn.type = "button"; cpBtn.setAttribute("data-off-copy-missed", "1"); cpBtn.addEventListener("click", function(){ var s = "Sound Teaching Deck \\u2014 Ask again: " + allLabels.join(", ") + ".", onOk = function(){ sayStatus("Copied ask-again list."); }, onFail = function(){ sayStatus(s); }, viaT = function(){ try { if (!document.body || typeof document.execCommand !== "function") return false; var pr = document.activeElement, ta = document.createElement("textarea"); ta.value = s; ta.readOnly = true; ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); var c = false; try { c = !!document.execCommand("copy"); } catch(_){ c = false; } document.body.removeChild(ta); if (pr && typeof pr.focus === "function"){ try { pr.focus(); } catch(_){} } return c; } catch(_){ return false; } }, fb = function(){ if (viaT()) onOk(); else onFail(); }; if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function"){ window.navigator.clipboard.writeText(s).then(onOk, fb); } else { fb(); } }); box.appendChild(cpBtn); var cvBtn = el("button", "drill-btn", "Download tally (.csv)"); cvBtn.type = "button"; cvBtn.setAttribute("data-off-csv-missed", "1"); cvBtn.addEventListener("click", function(){ var Q = String.fromCharCode(34), cc = function(v){ var s = String(v == null ? "" : v); if (/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s)) s = "\\x27" + s; return Q + s.split(Q).join(Q + Q) + Q; }; var day = new Date().toISOString().slice(0, 10), rows = [[cc("date"), cc("studio_mode"), cc("item"), cc("status")].join(",")]; mwKeys.forEach(function(wk){ rows.push([cc(day), cc("words"), cc(missedWords[wk] || wk), cc("Ask again")].join(",")); }); Object.keys(practiced).forEach(function(wk){ if (!missedWords[wk]) rows.push([cc(day), cc("words"), cc(wk), cc("Got it")].join(",")); }); msKeys.forEach(function(sk){ rows.push([cc(day), cc("sounds"), cc(missedSounds[sk] || sk), cc("Ask again")].join(",")); }); Object.keys(practicedSounds).forEach(function(sk){ if (!missedSounds[sk]) rows.push([cc(day), cc("sounds"), cc(sk), cc("Got it")].join(",")); }); var csv = "\\ufeff" + rows.join("\\r\\n") + "\\r\\n", u = ""; try { u = (window.URL || URL).createObjectURL(new (window.Blob || Blob)([csv], { type: "text/csv;charset=utf-8" })); } catch(_){ u = ""; } if (u && document.body){ var a = document.createElement("a"); a.href = u; a.download = "sound-teach-tally-" + day + ".csv"; document.body.appendChild(a); var okD = false; try { a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); if (typeof window.setTimeout === "function") window.setTimeout(function(){ try { (window.URL || URL).revokeObjectURL(u); } catch(_){} }, okD ? 5000 : 0); else { try { (window.URL || URL).revokeObjectURL(u); } catch(_){} } } if (okD) sayStatus("Downloaded Sound Teaching Deck tally CSV."); } }); box.appendChild(cvBtn); var clBtn = el("button", "drill-btn", "Clear"); clBtn.type = "button"; clBtn.setAttribute("data-off-clear-missed", "1"); clBtn.addEventListener("click", function(){ missedWords = Object.create(null); missedSounds = Object.create(null); render(); }); box.appendChild(clBtn); return box; }',
       '  function render(){',
       '    stopAudio();',
       '    syncBoard();',
@@ -1371,11 +1371,16 @@
         var slug = models.length === 1 && !wordModels.length ? ('teach-sound-' + models[0].target) : ('teach-' + models.length + '-sounds');
         a.download = slug + '.html';
         a.hidden = true;
-        d.body.appendChild(a);
-        a.click();
-        d.body.removeChild(a);
-        root.setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-        setStatus('Saved offline teaching file (' + a.download + ').');
+        var okD = false;
+        try {
+          d.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          root.setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 10000 : 0);
+        }
+        if (okD) setStatus('Saved offline teaching file (' + a.download + ').');
       } catch (_) {
         setStatus('Download unavailable in this browser; use Print.');
       }
@@ -2161,13 +2166,20 @@
         var a = d.createElement('a');
         a.href = u;
         a.download = 'sound-teach-tally-' + day + '.csv';
-        d.body.appendChild(a);
-        a.click();
-        a.remove();
-        if (root && typeof root.setTimeout === 'function') {
-          root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 5000);
+        var okD = false;
+        try {
+          d.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          if (root && typeof root.setTimeout === 'function') {
+            root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okD ? 5000 : 0);
+          } else {
+            try { UrlApi.revokeObjectURL(u); } catch (_) {}
+          }
         }
-        setStatus('Downloaded Sound Teaching Studio tally CSV.');
+        if (okD) setStatus('Downloaded Sound Teaching Studio tally CSV.');
       }
     });
     actRow.appendChild(csvBtn);

@@ -1687,11 +1687,16 @@
         var a = document.createElement('a');
         a.href = url;
         a.download = (title.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'stem-lab-print') + '.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
-        return true;
+        var okD = false;
+        try {
+          document.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0);
+        }
+        return okD;
       } catch (_) { return false; }
     }
     var __alloStemLabShim = (window.StemLab && typeof window.StemLab.ensureThree !== 'function') ? window.StemLab : null;

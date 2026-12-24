@@ -27,7 +27,7 @@ describe('DEAR MAN navigation and progress', () => {
 
   it('provides roving tabs and labelled panels', () => {
     const text = source();
-    expect(text).toContain("role: 'tablist', 'aria-label': 'DEAR MAN sections'");
+    expect(text).toContain("role: 'tablist', 'aria-label': __alloT('sel.dearman.a11y_dear_man_sections', \"DEAR MAN sections\")");
     expect(text).toContain("id: 'dearman-tab-' + t.id");
     expect(text).toContain("'aria-controls': 'dearman-panel-' + t.id");
     expect(text).toContain('tabIndex: active ? 0 : -1');
@@ -42,9 +42,9 @@ describe('DEAR MAN navigation and progress', () => {
     const text = source();
     expect(text).toContain('var draftedSteps = LETTERS.filter');
     expect(text).toContain('var dearManProgressText = draftedSteps === 0');
-    expect(text).toContain("'aria-label': 'DEAR MAN progress'");
+    expect(text).toContain("'aria-label': __alloT('sel.dearman.a11y_dear_man_progress', \"DEAR MAN progress\")");
     expect(text).toContain("draftedSteps + ' of ' + LETTERS.length + ' DEAR MAN steps drafted.'");
-    expect(text).toContain("role: 'progressbar', 'aria-label': 'Drafting progress'");
+    expect(text).toContain("role: 'progressbar', 'aria-label': __alloT('sel.dearman.a11y_drafting_progress', \"Drafting progress\")");
     expect(text).toContain("'aria-valuenow': draftedSteps");
     expect(text).toContain("'data-dearman-review-summary': reviewCount");
     expect(text).toContain("'data-dearman-review-step-state': isDrafted ? 'drafted' : 'optional'");

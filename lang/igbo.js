@@ -31814,7 +31814,26 @@
       "volume": "ọtụtụ",
       "surface_area": "Surface mpaghara",
       "enter_volume": "Tinye ọtụtụ...",
-      "back_to_tools": "Laghachi na ngwaọrụ"
+      "back_to_tools": "Laghachi na ngwaọrụ",
+      "exit_fullscreen": "Pụọ na ihuenyo zuru ezu (Esc)",
+      "fullscreen": "Ihuenyo zuru ezu",
+      "study_reset": "Tọgharịa echiche",
+      "study_retry": "Nwaa 3D ọzọ",
+      "study_keys": "Dọrọ ma ọ bụ jiri igodo akụ na-atụgharị. Ihe mgbakwunye na mwepụ maka mbugharị. Home na-eweghachi echiche ahụ.",
+      "study_3d": "Ọhụụ 3D",
+      "study_controls": "Njikwa ọhụụ",
+      "study_left": "Tụgharịa aka ekpe",
+      "study_right": "Tụgharịa aka nri",
+      "study_up": "Tụgharịa elu",
+      "study_down": "Tụgharịa ala",
+      "study_minus": "Mbugharị n'èzí (Zoom out)",
+      "study_plus": "Mbugharị n'ime (Zoom in)",
+      "study_loading": "Na-ebuba 3D…",
+      "study_legend": "Nkọwa ihe atụ",
+      "study_front": "N'ihu",
+      "study_front_aria": "Akụkụ n'ihu",
+      "study_top": "N'elu",
+      "study_top_aria": "Akụkụ n'elu"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32347,7 +32366,17 @@
       "back": "Laghachi",
       "next": "na-esote",
       "finish": "Aghọtara m!",
-      "replay_aria": "Gosi nkuzi"
+      "replay_aria": "Gosi nkuzi",
+      "replay": "Ndụmọdụ"
+    },
+    "narration": {
+      "tool_voice_title": "Ngwá ọrụ a na-agụ n'olu dara ụda site na ndabara — pịa iji gbanyụọ ntụgharị okwu"
+    },
+    "listen": {
+      "button": "Gee ntị",
+      "hint": "Gee ntị: pịa ma ọ bụ kụọ ederede na ngwá ọrụ iji nụ ya. Alt+R na-agụ nhọrọ ma ọ bụ ihe a na-elekwasị anya. Pịa Alt+R ọzọ ma ọ bụ Esc iji kwụsị.",
+      "no_voice": "Enweghị olu maka asụsụ a na ngwaọrụ a",
+      "sr_note": "Ị na-eji onye na-agụ ihuenyo? Hapụ Gee ntị ka ọ gbanyụọ."
     }
   },
   "glossary_health": {

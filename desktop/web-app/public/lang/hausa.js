@@ -31814,7 +31814,26 @@
       "volume": "girma",
       "surface_area": "Surface fadin",
       "enter_volume": "Shigar girma...",
-      "back_to_tools": "Koma zuwa kayan aiki"
+      "back_to_tools": "Koma zuwa kayan aiki",
+      "exit_fullscreen": "Fita daga cikakken allo (Esc)",
+      "fullscreen": "Cikakken allo",
+      "study_reset": "Sake saita kallo",
+      "study_retry": "Gwada 3D sake",
+      "study_keys": "Ja ko amfani da maɓallan kibiya don juyawa. Ƙari da rage don kara girma. Home don sake saita kallon.",
+      "study_3d": "Duban 3D",
+      "study_controls": "Sarrafa kallo",
+      "study_left": "Juya hagu",
+      "study_right": "Juya dama",
+      "study_up": "Karkatar da sama",
+      "study_down": "Karkatar da kasa",
+      "study_minus": "Rage girma",
+      "study_plus": "Kara girma",
+      "study_loading": "Ana loda 3D...",
+      "study_legend": "Alamar samfurin",
+      "study_front": "Gaba",
+      "study_front_aria": "Kusurwar gaba",
+      "study_top": "Sama",
+      "study_top_aria": "Kusurwar sama"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32118,7 +32137,18 @@
       "birdlab_life_list": "BirdLab: jerin rayuwa",
       "petslab_decoder": "PetsLab: mai fassara hali",
       "coral_reef_survey_lab": "Dakin Gwaji na Binciken Murjani",
-      "coral_reef_survey_lab_desc": "Yi binciken murjani a kan tef na m 20 ta hanyoyin point-intercept da belt transect da masu sa ido kan murjani ke amfani da su, sannan ka yi samfurin yadda zafin teku, kifaye masu kiwo, da ruwan da ke gudu daga ƙasa ke canza shi cikin shekaru 30. Nutsewar 3D ta zaɓi."
+      "coral_reef_survey_lab_desc": "Yi binciken murjani a kan tef na m 20 ta hanyoyin point-intercept da belt transect da masu sa ido kan murjani ke amfani da su, sannan ka yi samfurin yadda zafin teku, kifaye masu kiwo, da ruwan da ke gudu daga ƙasa ke canza shi cikin shekaru 30. Nutsewar 3D ta zaɓi.",
+      "perception_lab": "Dakin Gwajin Hangen Nesa",
+      "perception_lab_description": "Bincika yaudarar gani tare da gwaje-gwaje shida da za a iya daidaitawa. Hasashen, kwatanta, bayyana ma'auni, da bayyana yadda mahallin ke canza abin da kuke gani.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "Injin Buga",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": "kuskuren lodi",
+      "plugin_retry_loading_prefix": "Sake ƙoƙarin lodawa",
+      "plugin_back_to_all_tools": "Komawa zuwa duk kayan aikin STEAM Lab"
     },
     "layers_slider": "Leloli",
     "surface_area": "Surface fadin",
@@ -32216,7 +32246,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "Fara shekarar yaƙin neman zaɓe don amfani da wannan aikin.",
+      "steward_decision_insufficient": "Ba sa'o'in kula da muhalli da suka rage.",
+      "steward_decision_choose_component": "Zaɓi ɓangaren ruwa da ya dace.",
+      "steward_decision_after_actions": "Bayan ayyukanka",
+      "steward_decision_routine": "Canjin shekara-shekara na yau da kullum",
+      "steward_decision_event": "Lamarin shekara-shekara",
+      "steward_decision_difficulty": "Daidaita wahala",
+      "steward_decision_connected": "Tasirin ruwa mai alaƙa"
     },
     "optics": {
       "optics_lab": "Dakin Gwaje-gwajen Optics"
@@ -32347,7 +32385,17 @@
       "back": "Komawa",
       "next": "na gaba",
       "finish": "Na gane!",
-      "replay_aria": "Nuna koyarwa"
+      "replay_aria": "Nuna koyarwa",
+      "replay": "Nasihu"
+    },
+    "narration": {
+      "tool_voice_title": "Wannan kayan aiki yana karatu da ƙarfi ta tsohuwa — danna don kashe karantawa"
+    },
+    "listen": {
+      "button": "Saurara",
+      "hint": "Saurara: danna ko taɓa rubutu a cikin kayan aiki don jin shi. Alt+R yana karanta abin da aka zaɓa ko abin da aka fi maida hankali a kai. Danna Alt+R kuma ko Esc don tsayawa.",
+      "no_voice": "Babu murya don wannan yaren a wannan na'urar",
+      "sr_note": "Kuna amfani da mai karanta allo? Bar Saurara a kashe."
     }
   },
   "glossary_health": {

@@ -52007,9 +52007,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var url = URL.createObjectURL(blob);
                       var a = document.createElement('a');
                       a.href = url; a.download = 'raptor_hunt_bibliography.bib';
-                      document.body.appendChild(a); a.click();
-                      document.body.removeChild(a); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                      rhAnnounce(__alloT('stem.raptorhunt.sr_bibtex_bibliography_downloaded_as_bib_file', 'BibTeX bibliography downloaded as .bib file'));
+                      var okD = false;
+                      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                      if (okD) rhAnnounce(__alloT('stem.raptorhunt.sr_bibtex_bibliography_downloaded_as_bib_file', 'BibTeX bibliography downloaded as .bib file'));
                     };
                     try {
                       Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(bibtex)).then(function() {

@@ -754,7 +754,7 @@ window.StemLab = window.StemLab || {
       h('div',{className:'circuit-action-row'},
         h('button',{type:'button',onClick:function(){
           var url=URL.createObjectURL(new Blob([JSON.stringify(circuitDesignDocument(props.state),null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');
-          a.href=url;a.download='circuit-design.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+          var okD=false;try{a.href=url;a.download='circuit-design.json';a.click();okD=true;}finally{setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}
         }},'Download circuit'),
         h('label',{className:'circuit-file-label',htmlFor:'circuit-design-file'},'Open circuit file'),
         h('input',{ref:input,id:'circuit-design-file',type:'file',accept:'.json,application/json',onChange:readFile})),

@@ -36799,7 +36799,26 @@
       "volume": "נפח",
       "surface_area": "שטח פנים",
       "enter_volume": "הזן נפח...",
-      "back_to_tools": "חזרה לכלים"
+      "back_to_tools": "חזרה לכלים",
+      "exit_fullscreen": "יציאה ממסך מלא (Esc)",
+      "fullscreen": "מסך מלא",
+      "study_reset": "איפוס תצוגה",
+      "study_retry": "ניסיון נוסף בתלת-ממד",
+      "study_keys": "גררו או השתמשו במקצי החיצים כדי לסובב. פלוס ומינוס לזום. Home מאפס את התצוגה.",
+      "study_3d": "תצוגת תלת-ממד",
+      "study_controls": "בקרות תצוגה",
+      "study_left": "פנייה שמאלה",
+      "study_right": "פנייה ימינה",
+      "study_up": "הטיה למעלה",
+      "study_down": "הטיה למטה",
+      "study_minus": "התרחקות (זום אאוט)",
+      "study_plus": "התקרבות (זום אין)",
+      "study_loading": "טוען תלת-ממד...",
+      "study_legend": "מקרא דגם",
+      "study_front": "חזית",
+      "study_front_aria": "זווית חזית",
+      "study_top": "חלק עליון",
+      "study_top_aria": "זווית עליונה"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -37085,7 +37104,18 @@
       "birdlab_life_list": "BirdLab: רשימת חיים",
       "petslab_decoder": "PetsLab: מפענח",
       "coral_reef_survey_lab": "מעבדת סקר שונית אלמוגים",
-      "coral_reef_survey_lab_desc": "סקרו שונית לאורך סרט מדידה של 20 m בשיטות חיתוך הנקודות והחתך הרצועתי שבהן משתמשים מנטרי שוניות, ואז בנו מודל של האופן שבו גלי חום, דגים רועים ונגר משנים אותה במשך 30 שנה. צלילת 3D אופציונלית."
+      "coral_reef_survey_lab_desc": "סקרו שונית לאורך סרט מדידה של 20 m בשיטות חיתוך הנקודות והחתך הרצועתי שבהן משתמשים מנטרי שוניות, ואז בנו מודל של האופן שבו גלי חום, דגים רועים ונגר משנים אותה במשך 30 שנה. צלילת 3D אופציונלית.",
+      "perception_lab": "מעבדת תפיסה",
+      "perception_lab_description": "חקור אשליות אופטיות עם שישה ניסויים ניתנים להתאמה. נחש, השווה, חשוף מדידות, והסבר כיצד הקשר משנה את מה שאתה רואה.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": "שגיאת טעינה",
+      "plugin_retry_loading_prefix": "נסה לטעון שוב",
+      "plugin_back_to_all_tools": "חזרה לכל כלי מעבדת STEAM"
     },
     "solver": {
       "manipulatives": "כלים ומעבדות אינטראקטיביים",
@@ -37201,7 +37231,15 @@
       "mixed_recovery": "התאוששות מעורבת",
       "some_wins_some_gaps_real_watershed_wor": "כמה הצלחות, כמה פערים. עבודת אגן אמיתית לעיתים רחוקות אחידה; חלקים מסוימים השתפרו בעוד אחרים נתקעו.",
       "slipping_watershed": "אגן היקוות שמתדרדר",
-      "average_quality_is_low_and_few_compone": "האיכות הממוצעת נמוכה ומעט רכיבים הגיעו לסף ההתאוששות. כך אגני היקוות מתדרדרים בשקט כשהניהול לא עומד בקצב הלחצים."
+      "average_quality_is_low_and_few_compone": "האיכות הממוצעת נמוכה ומעט רכיבים הגיעו לסף ההתאוששות. כך אגני היקוות מתדרדרים בשקט כשהניהול לא עומד בקצב הלחצים.",
+      "steward_decision_begin_year": "התחל שנת קמפיין כדי להשתמש בפעולה זו.",
+      "steward_decision_insufficient": "לא נותרו מספיק שעות ניהול סביבתי.",
+      "steward_decision_choose_component": "בחר רכיב אגן ניקוז זכאי.",
+      "steward_decision_after_actions": "לאחר הפעולות שלך",
+      "steward_decision_routine": "שינוי שנתי שגרתי",
+      "steward_decision_event": "אירוע שנתי",
+      "steward_decision_difficulty": "התאמת קושי",
+      "steward_decision_connected": "השפעות אגן ניקוז מקושרות"
     },
     "optics": {
       "optics_lab": "מעבדת אופטיקה"
@@ -37334,6 +37372,15 @@
       "finish": "הבנתי!",
       "replay": "טיפים",
       "replay_aria": "הצג מדריך"
+    },
+    "narration": {
+      "tool_voice_title": "כלי זה מקריא טקסט כברירת מחדל — לחצו כדי לכבות את הקריינות"
+    },
+    "listen": {
+      "button": "הקשבה",
+      "hint": "הקשבה: לחצו או הקישו על טקסט בכלי כדי לשמוע אותו. Alt+R מקריא את הבחירה או את הפריט הממוקד. לחצו שוב על Alt+R או Esc כדי לעצור.",
+      "no_voice": "אין קול זמין לשפה זו במכשיר זה",
+      "sr_note": "משתמשים בקורא מסך? השאירו את 'הקשבה' כבוי."
     }
   },
   "_version": "20260526224314T1779835394838",

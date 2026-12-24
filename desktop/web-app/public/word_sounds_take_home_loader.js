@@ -16626,7 +16626,7 @@
       // the packet's own questions.
       var isFollowUp = function (e) { return !!(e && (e.transfer || e.posttest)); };
       var ownAt = 0, ownTotal = 0;
-      for (var oi = 0; oi < items.length; oi++) { if (!isFollowUp(items[oi])) { ownTotal++; if (oi <= state.index) ownAt++; } }
+      for (var oi = 0; oi < items.length; oi++) { if (!isFollowUp(items[oi]) && items[oi].activity !== 'hs_placement_summary') { ownTotal++; if (oi <= state.index) ownAt++; } }
       var render = renders[entry.activity];
       var feedback = statusLine('', '');
       feedback.setAttribute('data-feedback', '');
@@ -17067,6 +17067,12 @@
           if (!(Number(item.maxAttempts) > 0) && offered === 2) max = 1;
           rec.attempts++;
           rec.responses.push(typeof response === 'string' ? response.slice(0, 80) : JSON.stringify(response).slice(0, 200));
+          if (o.neutral) {
+            feedback.className = 'status';
+            feedback.textContent = isCorrect ? (o.correctText || L.help_check_recorded || 'Answer recorded.') : (o.missedText || L.help_check_recorded || 'Answer recorded.');
+            finishItem(!!isCorrect, false, true);
+            return isCorrect ? 'correct' : 'missed';
+          }
           if (isCorrect) {
             feedback.className = 'status ok'; feedback.textContent = o.correctText || L.correct;
             var praise = fb.correct || [];

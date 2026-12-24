@@ -31807,7 +31807,26 @@
       "volume": "Ntim",
       "surface_area": "Surface thaj av",
       "enter_volume": "Sau volume...",
-      "back_to_tools": "Rov qab mus rau cov cuab yeej"
+      "back_to_tools": "Rov qab mus rau cov cuab yeej",
+      "exit_fullscreen": "Tawm fullscreen (Esc)",
+      "fullscreen": "Fullscreen",
+      "study_reset": "Pib dua view",
+      "study_retry": "Sim dua 3D",
+      "study_keys": "Luag lossis siv cov yuam sij xub los tig. Plus thiab minus kom zoom. Home pib dua view.",
+      "study_3d": "3D view",
+      "study_controls": "View controls",
+      "study_left": "Tig sab laug",
+      "study_right": "Tig sab xis",
+      "study_up": "Tig rau saum",
+      "study_down": "Tig rau hauv",
+      "study_minus": "Zoom tawm",
+      "study_plus": "Zoom rau",
+      "study_loading": "Tab tom thauj 3D…",
+      "study_legend": "Model legend",
+      "study_front": "Pem hauv ntej",
+      "study_front_aria": "Pem hauv ntej kaum",
+      "study_top": "Saum",
+      "study_top_aria": "Saum kaum"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32111,7 +32130,18 @@
       "birdlab_life_list": "BirdLab: daim ntawv teev tag ib sim",
       "petslab_decoder": "PetsLab: tus txhais cwj pwm",
       "coral_reef_survey_lab": "Chav kuaj soj ntsuam coral reef",
-      "coral_reef_survey_lab_desc": "Soj ntsuam ib lub reef raws ib txoj hlua ntsuas 20 m siv txoj kev point-intercept thiab belt transect uas cov neeg saib xyuas reef siv, ces ua qauv seb cov nthwv kub, cov ntses noj nroj thiab dej ntws hloov nws li cas hauv 30 xyoo. Muaj kev dhia dej 3D yog koj xav tau."
+      "coral_reef_survey_lab_desc": "Soj ntsuam ib lub reef raws ib txoj hlua ntsuas 20 m siv txoj kev point-intercept thiab belt transect uas cov neeg saib xyuas reef siv, ces ua qauv seb cov nthwv kub, cov ntses noj nroj thiab dej ntws hloov nws li cas hauv 30 xyoo. Muaj kev dhia dej 3D yog koj xav tau.",
+      "perception_lab": "Qhov Kev Pom Zoo Lab",
+      "perception_lab_description": "Tshawb nrhiav qhov kev pom kev nrog rau qhov kev sim uas kho tau. Twv, piv, nthuav tawm qhov ntsuas, thiab piav qhia tias qhov chaw hloov qhov koj pom li cas.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " yuam kev thaum nqa",
+      "plugin_retry_loading_prefix": "Rov sim dua nqa ",
+      "plugin_back_to_all_tools": "Rov qab mus rau txhua yam cuab yeej STEAM Lab"
     },
     "layers_slider": "Theem",
     "surface_area": "Surface thaj av",
@@ -32209,7 +32239,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "Pib lub xyoo kev sib tw los siv qhov no.",
+      "steward_decision_insufficient": "Tsis muaj sijhawm tswj hwm txaus.",
+      "steward_decision_choose_component": "Xaiv ib qho chaw tsim nyog watershed.",
+      "steward_decision_after_actions": "Tom qab koj cov kev ua",
+      "steward_decision_routine": "Kev hloov txhua xyoo",
+      "steward_decision_event": "Xwm txheej txhua xyoo",
+      "steward_decision_difficulty": "Kev hloov nyuaj",
+      "steward_decision_connected": "Kev sib txuas ntawm watershed"
     },
     "optics": {
       "optics_lab": "Chav Kuaj Optics"
@@ -32340,7 +32378,17 @@
       "back": "Rov qab",
       "next": "tom ntej",
       "finish": "Nkag siab lawm!",
-      "replay_aria": "Qhia tutorial"
+      "replay_aria": "Qhia tutorial",
+      "replay": "Tswv yim"
+    },
+    "narration": {
+      "tool_voice_title": "Cov cuab yeej no nyeem tawm suab los ntawm lub neej ntawd — nias kom kaw qhov nyeem ntawv"
+    },
+    "listen": {
+      "button": "Mloog",
+      "hint": "Mloog: nias lossis coj tus ntiv tes kov cov ntawv hauv ib qho cuab yeej kom mloog nws. Alt+R nyeem cov uas koj xaiv lossis qhov uas koj tab tom saib. Nias Alt+R dua lossis Esc kom nres.",
+      "no_voice": "Tsis muaj suab rau hom lus no ntawm lub cuab yeej no",
+      "sr_note": "Siv tus nyeem ntawv screen reader? Cia Mloog (Listen) kaw cia."
     }
   },
   "glossary_health": {

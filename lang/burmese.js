@@ -31748,7 +31748,26 @@
       "volume": "ထုထည်",
       "surface_area": "Surface ဧရိယာ",
       "enter_volume": "ထည့်ပါ ထုထည်...",
-      "back_to_tools": "ကိရိယာများသို့ ပြန်သွားရန်"
+      "back_to_tools": "ကိရိယာများသို့ ပြန်သွားရန်",
+      "exit_fullscreen": "မျက်နှာပြင်ပြည့်မှ ထွက်ပါ (Esc)",
+      "fullscreen": "မျက်နှာပြင်ပြည့်",
+      "study_reset": "မူလမြင်ကွင်းသို့ ပြန်ထားပါ",
+      "study_retry": "3D ပြန်လည်ကြိုးစားပါ",
+      "study_keys": "လှည့်ရန် ဖိဆွဲပါ သို့မဟုတ် မြားခလုတ်များကို သုံးပါ။ အပေါင်းနှင့် အနှုတ်ဖြင့် အကြီးအသေးချဲ့ပါ။ Home ဖြင့် မူလမြင်ကွင်းသို့ ပြန်ထားပါ။",
+      "study_3d": "3D မြင်ကွင်း",
+      "study_controls": "မြင်ကွင်းထိန်းချုပ်မှုများ",
+      "study_left": "ဘယ်သို့လှည့်ပါ",
+      "study_right": "ညာသို့လှည့်ပါ",
+      "study_up": "အပေါ်သို့မော့ပါ",
+      "study_down": "အောက်သို့ငုံ့ပါ",
+      "study_minus": "အဝေးသို့ချုံ့ပါ",
+      "study_plus": "အနီးသို့ချဲ့ပါ",
+      "study_loading": "3D ကို ဖွင့်နေသည်…",
+      "study_legend": "မော်ဒယ်အညွှန်း",
+      "study_front": "အရှေ့",
+      "study_front_aria": "အရှေ့ထောင့်",
+      "study_top": "အပေါ်",
+      "study_top_aria": "အပေါ်ထောင့်"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32052,7 +32071,18 @@
       "birdlab_life_list": "BirdLab - တစ်သက်တာ စာရင်း",
       "petslab_decoder": "PetsLab - အမူအရာ ဖတ်စက်",
       "coral_reef_survey_lab": "သန္တာကျောက်တန်း စစ်တမ်း ဓာတ်ခွဲခန်း",
-      "coral_reef_survey_lab_desc": "ကျောက်တန်းစောင့်ကြည့်သူများ သုံးသည့် အမှတ်ဖြတ်နည်းနှင့် ခါးပတ်ဖြတ်နည်းတို့ဖြင့် 20 m ပေကြိုးတစ်လျှောက် သန္တာကျောက်တန်းကို စစ်တမ်းကောက်ပါ၊ ထို့နောက် အပူလှိုင်းများ၊ စားကျက်ချသည့် ငါးများနှင့် ရေစီးရေလာတို့က ၎င်းကို နှစ် 30 အတွင်း မည်သို့ ပြောင်းလဲစေသည်ကို ပုံစံတည်ဆောက်ပါ။ ရွေးချယ်နိုင်သော 3D ရေငုပ်ခြင်း။"
+      "coral_reef_survey_lab_desc": "ကျောက်တန်းစောင့်ကြည့်သူများ သုံးသည့် အမှတ်ဖြတ်နည်းနှင့် ခါးပတ်ဖြတ်နည်းတို့ဖြင့် 20 m ပေကြိုးတစ်လျှောက် သန္တာကျောက်တန်းကို စစ်တမ်းကောက်ပါ၊ ထို့နောက် အပူလှိုင်းများ၊ စားကျက်ချသည့် ငါးများနှင့် ရေစီးရေလာတို့က ၎င်းကို နှစ် 30 အတွင်း မည်သို့ ပြောင်းလဲစေသည်ကို ပုံစံတည်ဆောက်ပါ။ ရွေးချယ်နိုင်သော 3D ရေငုပ်ခြင်း။",
+      "perception_lab": "အာရုံခံမှုဆိုင်ရာ ဓာတ်ခွဲခန်း",
+      "perception_lab_description": "ချိန်ညှိနိုင်သော စမ်းသပ်ချက် ၆ ခုဖြင့် အမြင်အာရုံလှည့်စားမှုများကို စုံစမ်းလေ့လာပါ။ ခန့်မှန်းပါ၊ နှိုင်းယှဉ်ပါ၊ တိုင်းတာချက်များကို ဖော်ထုတ်ပါ၊ အခြေအနေအကြောင်းအရာများက သင်မြင်ရသောအရာကို မည်သို့ပြောင်းလဲစေကြောင်း ရှင်းပြပါ။",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " ဖွင့်ရာတွင် အမှားဖြစ်နေသည်",
+      "plugin_retry_loading_prefix": "ပြန်လည်ဖွင့်ရန် ကြိုးစားပါ ",
+      "plugin_back_to_all_tools": "STEAM Lab ကိရိယာများအားလုံးသို့ ပြန်သွားရန်"
     },
     "layers_slider": "အလွှာများ",
     "surface_area": "Surface ဧရိယာ",
@@ -32150,7 +32180,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ဤလုပ်ဆောင်ချက်ကို အသုံးပြုရန် ကမ်ပိန်းနှစ်တစ်နှစ်ကို စတင်ပါ။",
+      "steward_decision_insufficient": "ထိန်းသိမ်းစောင့်ရှောက်ရေးနာရီ မလုံလောက်တော့ပါ။",
+      "steward_decision_choose_component": "သတ်မှတ်ချက်ပြည့်မီသော ရေဝေရေလဲ အစိတ်အပိုင်းတစ်ခုကို ရွေးချယ်ပါ။",
+      "steward_decision_after_actions": "သင်၏ လုပ်ဆောင်ချက်များအပြီးတွင်",
+      "steward_decision_routine": "ပုံမှန်နှစ်စဉ်ပြောင်းလဲမှု",
+      "steward_decision_event": "နှစ်စဉ်ဖြစ်ရပ်",
+      "steward_decision_difficulty": "အခက်အခဲအဆင့် ချိန်ညှိမှု",
+      "steward_decision_connected": "ဆက်စပ်နေသော ရေဝေရေလဲ သက်ရောက်မှုများ"
     },
     "optics": {
       "optics_lab": "ရောင်ခြည်ပညာ ဓာတ်ခွဲခန်း"
@@ -32283,6 +32321,15 @@
       "finish": "နားလည်ပါပြီ!",
       "replay": "အကြံပြုချက်များ",
       "replay_aria": "သင်ခန်းစာပြ"
+    },
+    "narration": {
+      "tool_voice_title": "ဤကိရိယာသည် မူရင်းအတိုင်း စာဖတ်ပြပေးပါသည် — အသံထွက်ဖတ်ပြခြင်း ပိတ်ရန် နှိပ်ပါ"
+    },
+    "listen": {
+      "button": "နားဆင်ရန်",
+      "hint": "နားဆင်ရန် - အသံကြားရရန် ကိရိယာရှိ စာသားကို နှိပ်ပါ သို့မဟုတ် ထိပုတ်ပါ။ Alt+R သည် ရွေးချယ်ထားသော သို့မဟုတ် အာရုံစိုက်ထားသောအရာကို ဖတ်ပြပါမည်။ ရပ်ရန် Alt+R ကို ထပ်နှိပ်ပါ သို့မဟုတ် Esc ကို နှိပ်ပါ။",
+      "no_voice": "ဤစက်ပစ္စည်းတွင် ဤဘာသာစကားအတွက် အသံမရှိပါ",
+      "sr_note": "စခရင်ဖတ်စနစ် (Screen reader) ကို အသုံးပြုနေပါသလား။ နားဆင်ရန်ကို ပိတ်ထားပါ။"
     }
   },
   "glossary_health": {

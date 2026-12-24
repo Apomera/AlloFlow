@@ -19661,10 +19661,13 @@ test('no a11y violations', async () => {
         }
         var blob = new Blob([hardenedHtml], { type: 'text/html;charset=utf-8' });
         var url = URL.createObjectURL(blob);
-        var a = document.createElement('a'); a.href = url; a.download = base + '.html'; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        upd('hasExported', true);
-        addToast && addToast('Exported ' + base + '.html', 'success');
+        var a = document.createElement('a'); a.href = url; a.download = base + '.html';
+        var okD = false;
+        try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+        if (okD) {
+          upd('hasExported', true);
+          addToast && addToast('Exported ' + base + '.html', 'success');
+        }
       }, [html, prompt, addToast]);
 
       // ── Import HTML file ──

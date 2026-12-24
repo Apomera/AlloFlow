@@ -31757,7 +31757,26 @@
       "volume": "শব্দ",
       "surface_area": "পৃষ্ঠতলের ক্ষেত্রফল",
       "enter_volume": "Enter শব্দ...",
-      "back_to_tools": "সরঞ্জামে ফিরে যাও"
+      "back_to_tools": "সরঞ্জামে ফিরে যাও",
+      "exit_fullscreen": "ফুলস্ক্রিন বন্ধ করুন (Esc)",
+      "fullscreen": "ফুলস্ক্রিন",
+      "study_reset": "ভিউ রিসেট করুন",
+      "study_retry": "3D পুনরায় চেষ্টা করুন",
+      "study_keys": "ঘুরানোর জন্য ড্র্যাগ করুন বা অ্যারো কী ব্যবহার করুন। প্লাস এবং মাইনাস দিয়ে জুম করুন। হোম বাটন দিয়ে ভিউ রিসেট করুন।",
+      "study_3d": "3D ভিউ",
+      "study_controls": "ভিউ কন্ট্রোল",
+      "study_left": "বাম দিকে ঘোরান",
+      "study_right": "ডান দিকে ঘোরান",
+      "study_up": "উপরে কাত করুন",
+      "study_down": "নিচে কাত করুন",
+      "study_minus": "জুম আউট",
+      "study_plus": "জুম ইন",
+      "study_loading": "3D লোড হচ্ছে...",
+      "study_legend": "মডেল লিজেন্ড",
+      "study_front": "সামনে",
+      "study_front_aria": "সামনের কোণ",
+      "study_top": "উপরে",
+      "study_top_aria": "উপরের কোণ"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -32061,7 +32080,18 @@
       "birdlab_life_list": "BirdLab: জীবন তালিকা",
       "petslab_decoder": "PetsLab: সংকেত-পাঠক",
       "coral_reef_survey_lab": "প্রবাল প্রাচীর জরিপ গবেষণাগার",
-      "coral_reef_survey_lab_desc": "প্রবাল প্রাচীর পর্যবেক্ষকেরা যে পয়েন্ট-ইন্টারসেপ্ট ও বেল্ট ট্রানসেক্ট পদ্ধতি ব্যবহার করেন, সেই পদ্ধতিতে 20 m ফিতা ধরে একটি প্রাচীর জরিপ করো, তারপর মডেল তৈরি করে দেখো তাপপ্রবাহ, চারণকারী মাছ ও ভূপৃষ্ঠের জলপ্রবাহ 30 বছরে একে কীভাবে বদলায়। ঐচ্ছিক 3D ডুব।"
+      "coral_reef_survey_lab_desc": "প্রবাল প্রাচীর পর্যবেক্ষকেরা যে পয়েন্ট-ইন্টারসেপ্ট ও বেল্ট ট্রানসেক্ট পদ্ধতি ব্যবহার করেন, সেই পদ্ধতিতে 20 m ফিতা ধরে একটি প্রাচীর জরিপ করো, তারপর মডেল তৈরি করে দেখো তাপপ্রবাহ, চারণকারী মাছ ও ভূপৃষ্ঠের জলপ্রবাহ 30 বছরে একে কীভাবে বদলায়। ঐচ্ছিক 3D ডুব।",
+      "perception_lab": "পারসেপশন ল্যাব",
+      "perception_lab_description": "ছয়টি অ্যাডজাস্টেবল পরীক্ষার মাধ্যমে অপটিক্যাল ইলিউশন তদন্ত করুন। অনুমান করুন, তুলনা করুন, পরিমাপ প্রকাশ করুন এবং প্রেক্ষাপট কীভাবে আপনার দেখাকে বদলে দেয় তা ব্যাখ্যা করুন।",
+      "opticslab_ap": "অপটিক্সল্যাব এপি",
+      "printingpress": "প্রিন্টিংপ্রেস",
+      "skyschool": "স্কাইস্কুল",
+      "statslab_ap": "স্ট্যাটসল্যাব এপি",
+      "swimlab": "সুইমল্যাব",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " লোড ত্রুটি",
+      "plugin_retry_loading_prefix": "পুনরায় লোড করার চেষ্টা করুন",
+      "plugin_back_to_all_tools": "সব স্টিম (STEAM) ল্যাব টুলে ফিরে যান"
     },
     "layers_slider": "স্তর",
     "surface_area": "পৃষ্ঠের ক্ষেত্রফল",
@@ -32159,7 +32189,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "এই কাজটি ব্যবহার করতে একটি ক্যাম্পেইন বছর শুরু করুন।",
+      "steward_decision_insufficient": "পর্যাপ্ত স্টুয়ার্ডশিপ ঘণ্টা বাকি নেই।",
+      "steward_decision_choose_component": "একটি উপযুক্ত ওয়াটারশেড উপাদান নির্বাচন করুন।",
+      "steward_decision_after_actions": "আপনার পদক্ষেপের পরে",
+      "steward_decision_routine": "নিয়মিত বার্ষিক পরিবর্তন",
+      "steward_decision_event": "বার্ষিক ঘটনা",
+      "steward_decision_difficulty": "কঠিনতা সামঞ্জস্য",
+      "steward_decision_connected": "সংযুক্ত ওয়াটারশেড প্রভাব"
     },
     "optics": {
       "optics_lab": "আলোকবিজ্ঞান গবেষণাগার"
@@ -32292,6 +32330,15 @@
       "finish": "বুঝেছি!",
       "replay": "টিপস",
       "replay_aria": "টিউটোরিয়াল দেখান"
+    },
+    "narration": {
+      "tool_voice_title": "এই টুলটি ডিফল্টভাবে পড়ে শোনাবে — বর্ণনা বন্ধ করতে ক্লিক করুন"
+    },
+    "listen": {
+      "button": "শুনুন",
+      "hint": "শুনুন: কোনো টুল-এর লেখায় ক্লিক বা ট্যাপ করলে তা শুনতে পাবেন। Alt+R চাপলে নির্বাচিত বা ফোকাস করা অংশটি পড়া হবে। থামতে পুনরায় Alt+R বা Esc চাপুন।",
+      "no_voice": "এই ডিভাইসে এই ভাষার জন্য কোনো ভয়েস নেই",
+      "sr_note": "স্ক্রিন রিডার ব্যবহার করছেন? শুনুন অপশনটি বন্ধ রাখুন।"
     }
   },
   "glossary_health": {

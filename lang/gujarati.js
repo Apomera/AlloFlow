@@ -33373,7 +33373,26 @@
       "volume": "કદ",
       "surface_area": "સપાટી ક્ષેત્રફળ",
       "enter_volume": "કદ દાખલ કરો...",
-      "back_to_tools": "સાધનો પર પાછા"
+      "back_to_tools": "સાધનો પર પાછા",
+      "exit_fullscreen": "ફુલસ્ક્રીનમાંથી બહાર નીકળો (Esc)",
+      "fullscreen": "ફુલસ્ક્રીન",
+      "study_reset": "વ્યુ રીસેટ કરો",
+      "study_retry": "3D ફરીથી પ્રયાસ કરો",
+      "study_keys": "ફેરવવા માટે ડ્રેગ કરો અથવા એરો કીનો ઉપયોગ કરો. પ્લસ અને માઇનસ ઝૂમ માટે છે. હોમ વ્યુ રીસેટ કરે છે.",
+      "study_3d": "3D વ્યુ",
+      "study_controls": "વ્યુ કંટ્રોલ્સ",
+      "study_left": "ડાબે ફરો",
+      "study_right": "જમણે ફરો",
+      "study_up": "ઉપર નમાવો",
+      "study_down": "નીચે નમાવો",
+      "study_minus": "ઝૂમ આઉટ",
+      "study_plus": "ઝૂમ ઇન",
+      "study_loading": "3D લોડ થઈ રહ્યું છે…",
+      "study_legend": "મોડેલ લિજેન્ડ",
+      "study_front": "આગળનો ભાગ",
+      "study_front_aria": "આગળનો ખૂણો",
+      "study_top": "ઉપરનો ભાગ",
+      "study_top_aria": "ઉપરનો ખૂણો"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33677,7 +33696,18 @@
       "birdlab_life_list": "BirdLab: જીવન યાદી",
       "petslab_decoder": "PetsLab: સંકેત ઉકેલનાર",
       "coral_reef_survey_lab": "પરવાળાના ખડક સર્વેક્ષણ પ્રયોગશાળા",
-      "coral_reef_survey_lab_desc": "ખડકની દેખરેખ રાખનારા જે પોઇન્ટ-ઇન્ટરસેપ્ટ અને બેલ્ટ ટ્રાન્સેક્ટ પદ્ધતિઓ વાપરે છે તેનાથી 20 m ટેપ પર પરવાળાના ખડકનું સર્વેક્ષણ કરો, પછી મૉડેલ બનાવો કે ગરમીનાં મોજાં, ચરતી માછલીઓ અને વહી આવતું પાણી તેને 30 વર્ષમાં કેવી રીતે બદલે છે. વૈકલ્પિક 3D ડૂબકી."
+      "coral_reef_survey_lab_desc": "ખડકની દેખરેખ રાખનારા જે પોઇન્ટ-ઇન્ટરસેપ્ટ અને બેલ્ટ ટ્રાન્સેક્ટ પદ્ધતિઓ વાપરે છે તેનાથી 20 m ટેપ પર પરવાળાના ખડકનું સર્વેક્ષણ કરો, પછી મૉડેલ બનાવો કે ગરમીનાં મોજાં, ચરતી માછલીઓ અને વહી આવતું પાણી તેને 30 વર્ષમાં કેવી રીતે બદલે છે. વૈકલ્પિક 3D ડૂબકી.",
+      "perception_lab": "પર્સેપ્શન લેબ",
+      "perception_lab_description": "છ એડજસ્ટેબલ પ્રયોગો સાથે ઓપ્ટિકલ ભ્રમણાઓની તપાસ કરો. અનુમાન લગાવો, સરખામણી કરો, માપન જાહેર કરો અને સમજાવો કે સંદર્ભ તમારી દ્રષ્ટિને કેવી રીતે બદલે છે.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " લોડિંગ ભૂલ",
+      "plugin_retry_loading_prefix": "ફરીથી લોડ કરવાનો પ્રયાસ કરો",
+      "plugin_back_to_all_tools": "બધા STEAM લેબ ટૂલ્સ પર પાછા ફરો"
     },
     "layers_slider": "સ્તરો",
     "surface_area": "સપાટી ક્ષેત્રફળ",
@@ -33775,7 +33805,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "આ ક્રિયાનો ઉપયોગ કરવા માટે અભિયાન વર્ષ શરૂ કરો.",
+      "steward_decision_insufficient": "પૂરતા સ્ટેવર્ડશિપ કલાકો બાકી નથી.",
+      "steward_decision_choose_component": "યોગ્ય વોટરશેડ ઘટક પસંદ કરો.",
+      "steward_decision_after_actions": "તમારી ક્રિયાઓ પછી",
+      "steward_decision_routine": "નિયમિત વાર્ષિક ફેરફાર",
+      "steward_decision_event": "વાર્ષિક ઘટના",
+      "steward_decision_difficulty": "મુશ્કેલી ગોઠવણ",
+      "steward_decision_connected": "જોડાયેલ વોટરશેડ અસરો"
     },
     "optics": {
       "optics_lab": "પ્રકાશશાસ્ત્ર પ્રયોગશાળા"
@@ -33908,6 +33946,15 @@
       "finish": "સમજાઈ ગયું!",
       "replay": "ટિપ્સ",
       "replay_aria": "ટ્યુટોરિયલ બતાવો"
+    },
+    "narration": {
+      "tool_voice_title": "આ ટૂલ મૂળભૂત રીતે મોટેથી વાંચે છે — નેરેશન બંધ કરવા માટે ક્લિક કરો"
+    },
+    "listen": {
+      "button": "સાંભળો",
+      "hint": "સાંભળવા માટે: ટૂલમાં ટેક્સ્ટ પર ક્લિક કરો અથવા ટેપ કરો. Alt+R પસંદગી અથવા ફોકસ કરેલી આઇટમને વાંચે છે. રોકવા માટે ફરીથી Alt+R દબાવો અથવા Esc દબાવો.",
+      "no_voice": "આ ડિવાઇસ પર આ ભાષા માટે કોઈ અવાજ ઉપલબ્ધ નથી",
+      "sr_note": "સ્ક્રીન રીડરનો ઉપયોગ કરી રહ્યા છો? લિસન (Listen) બંધ રાખો."
     }
   },
   "glossary_health": {

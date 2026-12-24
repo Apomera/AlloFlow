@@ -32748,7 +32748,26 @@
       "volume": "حجم",
       "surface_area": "مساحت سطح",
       "enter_volume": "أدخل حجم...",
-      "back_to_tools": "بازگشت به ابزارها"
+      "back_to_tools": "بازگشت به ابزارها",
+      "exit_fullscreen": "خروج از حالت تمام‌صفحه (Esc)",
+      "fullscreen": "تمام‌صفحه",
+      "study_reset": "تنظیم مجدد نما",
+      "study_retry": "تلاش مجدد حالت سه‌بعدی",
+      "study_keys": "برای چرخش، ماوس را بکشید یا از کلیدهای جهت‌نما استفاده کنید. مثبت و منفی برای بزرگ‌نمایی. کلید Home نما را بازنشانی می‌کند.",
+      "study_3d": "نمای سه‌بعدی",
+      "study_controls": "کنترول‌های نما",
+      "study_left": "چرخش به چپ",
+      "study_right": "چرخش به راست",
+      "study_up": "شیب به بالا",
+      "study_down": "شیب به پایین",
+      "study_minus": "کوچک‌نمایی",
+      "study_plus": "بزرگ‌نمایی",
+      "study_loading": "در حال بارگذاری سه‌بعدی…",
+      "study_legend": "راهنمای مدل",
+      "study_front": "روبرو",
+      "study_front_aria": "زاویه روبرو",
+      "study_top": "بالا",
+      "study_top_aria": "زاویه بالا"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33052,7 +33071,18 @@
       "birdlab_life_list": "BirdLab: فهرست عمر",
       "petslab_decoder": "PetsLab: رمزگشا",
       "coral_reef_survey_lab": "لابراتوار سروی صخره‌های مرجانی",
-      "coral_reef_survey_lab_desc": "با روش‌های نقطه-تقاطع و ترانسکت کمربندی که ناظران صخره به کار می‌برند، صخرهٔ مرجانی را در امتداد یک نوار ۲۰ متری سروی کن، بعد مدل بساز که موج‌های گرما، ماهی‌های چرنده و آب‌های روان آن را در طول ۳۰ سال چگونه تغییر می‌دهند. غواصی 3D اختیاری."
+      "coral_reef_survey_lab_desc": "با روش‌های نقطه-تقاطع و ترانسکت کمربندی که ناظران صخره به کار می‌برند، صخرهٔ مرجانی را در امتداد یک نوار ۲۰ متری سروی کن، بعد مدل بساز که موج‌های گرما، ماهی‌های چرنده و آب‌های روان آن را در طول ۳۰ سال چگونه تغییر می‌دهند. غواصی 3D اختیاری.",
+      "perception_lab": "آزمایشگاه ادراک",
+      "perception_lab_description": "خطاهای دید را با شش آزمایش قابل تنظیم بررسی کنید. پیش‌بینی کنید، مقایسه کنید، اندازه‌ها را آشکار کنید و توضیح دهید که چگونه زمینه آنچه را می‌بینید تغییر می‌دهد.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "PrintingPress",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " خطای بارگذاری",
+      "plugin_retry_loading_prefix": "تلاش مجدد برای بارگذاری ",
+      "plugin_back_to_all_tools": "بازگشت به همه ابزارهای آزمایشگاه STEAM"
     },
     "layers_slider": "لایه‌ها",
     "surface_area": "مساحت سطح",
@@ -33150,7 +33180,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "برای استفاده از این اقدام، یک سال کمپاین را شروع کنید.",
+      "steward_decision_insufficient": "ساعات سرپرستی کافی باقی نمانده است.",
+      "steward_decision_choose_component": "یک جزء واجد شرایط حوزه آبریز را انتخاب کنید.",
+      "steward_decision_after_actions": "پس از اقدامات شما",
+      "steward_decision_routine": "تغییرات معمول سالانه",
+      "steward_decision_event": "رویداد سالانه",
+      "steward_decision_difficulty": "تنظیم سطح دشواری",
+      "steward_decision_connected": "اثرات متصل حوزه آبریز"
     },
     "optics": {
       "optics_lab": "لابراتوار اپتیک"
@@ -33283,6 +33321,15 @@
       "finish": "فهمیدم!",
       "replay": "نکته‌ها",
       "replay_aria": "نمایش آموزش"
+    },
+    "narration": {
+      "tool_voice_title": "این ابزار به‌طور پیش‌فرض متن را با صدای بلند می‌خواند — برای خاموش کردن گوینده کلیک کنید"
+    },
+    "listen": {
+      "button": "گوش دادن",
+      "hint": "گوش دادن: روی متنی در ابزار کلیک یا ضربه بزنید تا آن را بشنوید. Alt+R متن انتخاب‌شده یا مورد متمرکز را می‌خواند. Alt+R را دوباره فشار دهید یا Esc را برای توقف بزنید.",
+      "no_voice": "هیچ صدایی برای این زبان در این دستگاه وجود ندارد",
+      "sr_note": "آیا از صفحه‌خوان استفاده می‌کنید؟ گوش دادن را خاموش بگذارید."
     }
   },
   "resource_builder": {

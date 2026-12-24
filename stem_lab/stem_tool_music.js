@@ -2158,9 +2158,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
       var a = document.createElement('a');
       a.href = url; a.download = 'rhythm-' + codes[0] + '.html';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      return 'downloaded';
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+      return okD ? 'downloaded' : 'failed';
     }, function (e) {
       holder.remove();
       try { if (w && !w.closed) w.close(); } catch (x) { /* gone */ }
@@ -5173,9 +5173,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 var blobUrl = URL.createObjectURL(blob);
                 var a = document.createElement('a'); a.href = blobUrl;
                 a.download = 'beat_' + new Date().toISOString().slice(0, 10) + '.webm';
-                document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 1000);
-                addToast(__alloT('stem.music.beat_exported', '\uD83D\uDCE5 Beat exported!'), 'success'); upd('bpExporting', false);
+                var okD = false;
+                try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, okD ? 1000 : 0); }
+                if (okD) { addToast(__alloT('stem.music.beat_exported', '\uD83D\uDCE5 Beat exported!'), 'success'); } upd('bpExporting', false);
               };
               rec.start(); upd('bpExporting', true);
               var bpm = d.seqBPM || 120; var total = ((60000 / bpm) / 4) * 16 + 300;

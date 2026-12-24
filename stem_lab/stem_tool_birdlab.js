@@ -606,7 +606,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '<div class="cer-box"><strong>Reasoning (Explain why these structures, behaviors, or seasonal shifts help the species survive in this habitat — NGSS 4-LS1-1 / MS-LS2-1.)</strong></div>'+
         '</body></html>';
       try{var win=window.open('','_blank');if(win){try{win.opener=null;}catch(_){}win.document.open();win.document.write(html);win.document.close();if(window.StemLab&&typeof window.StemLab.bindSafePrintControls==='function')window.StemLab.bindSafePrintControls(win);else{var pb=win.document.querySelector('[data-allo-print="1"]');if(pb)pb.addEventListener('click',function(){try{win.print();}catch(_){}});}return;}}catch(ignore){}
-      try{var b=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='birdlab-cer-report.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);}catch(ignore){}
+      try{var b=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='birdlab-cer-report.html';var _okD=false;try{document.body.appendChild(a);a.click();_okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},_okD?1000:0);}}catch(ignore){}
     }
     function distanceLabel(value) { return isFinite(Number(value)) ? Number(value).toFixed(1)+t('stem.birdlab.w3d_m_away', ' m away') : t('stem.birdlab.w3d_distance_unavailable', 'Distance unavailable'); }
     function visitTime(value) { var seconds=Math.max(0,Math.floor(Number(value)||0)); return Math.floor(seconds/60)+':'+('0'+seconds%60).slice(-2); }
@@ -36053,8 +36053,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   a.href = url;
                   a.download = 'birdlab-biodiversity-' + new Date().toISOString().slice(0, 10) + '.csv';
                   document.body.appendChild(a);
-                  a.click();
-                  setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+                  var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
                   announce('Exported biodiversity tally as CSV');
                 } catch (_) {}
               }
@@ -37583,11 +37582,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               a.href = url;
               a.download = 'birdlab-field-notebook-' + stamp + '.csv';
               document.body.appendChild(a);
-              a.click();
-              setTimeout(function() {
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-              }, 100);
+              var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
               announce(__alloFill(__alloT('stem.birdlab.sr_notebook_exported_as_csv_entries', 'Notebook exported as CSV — {value1} entries'), { value1: notebook.length }));
             } catch (err) {
               announce(__alloT('stem.birdlab.sr_csv_export_failed_try_printing_instead', 'CSV export failed — try printing instead'));
@@ -37603,8 +37598,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               a.href = url;
               a.download = 'birdlab-field-notebook-' + stamp + '.json';
               document.body.appendChild(a);
-              a.click();
-              setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+              var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
               announce(__alloT('stem.birdlab.sr_notebook_exported_as_json', 'Notebook exported as JSON'));
             } catch (err) {
               announce(__alloT('stem.birdlab.sr_json_export_failed', 'JSON export failed'));
@@ -38977,8 +38971,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'birdlab-life-list-' + fileSuffix + '-' + stamp + '.csv';
             document.body.appendChild(a);
-            a.click();
-            setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+            var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
             announce('Life list exported as CSV');
           } catch (_) {
             announce('CSV export unavailable — try Print Checklist instead');
@@ -42101,8 +42094,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-physiology-' + ath.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Avian Physiology CSV');
         }
@@ -42730,8 +42722,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-winter-irruption-forecast.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Winter Irruption Forecast CSV');
         }
@@ -42965,8 +42956,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-endangered-triage.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine Endangered Species Triage CSV');
         }
@@ -45126,8 +45116,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-extinction-vortex-sim.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Extinction Vortex Simulation CSV');
         }
@@ -45613,8 +45602,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-cbc-50yr-trend.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine 50-year CBC Effort Normalization CSV');
         }
@@ -45916,8 +45904,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-hawkwatch-' + site.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Hawkwatch forecast CSV');
         }
@@ -46199,8 +46186,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-urban-acoustics-corridor.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Urban Acoustics & Corridor CSV');
         }
@@ -46759,8 +46745,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-ecosystem-services-' + curParcel.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Ecosystem Services CSV');
         }
@@ -47026,9 +47011,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'birdlab-biomagnification-' + curChain.id + '.csv';
             document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Biomagnification CSV data');
         }
@@ -47327,8 +47310,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-wind-siting-' + zone.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Wind Energy Siting CSV');
         }
@@ -47629,9 +47611,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'birdlab-mark-recapture-' + curStation.id + '.csv';
             document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Mark-Recapture CSV data');
         }
@@ -48954,8 +48934,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-bird-safe-yard-audit.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Bird-Safe Yard Audit CSV');
         }
@@ -49204,8 +49183,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-spring-phenology.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine Spring Phenology CSV');
         }
@@ -49509,8 +49487,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-nocturnal-radar.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine Nocturnal Radar CSV');
         }
@@ -49858,8 +49835,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-avian-epidemiology-sir.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported 30-day Avian SIR Epidemiology CSV');
         }

@@ -9571,11 +9571,16 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           a.href = url;
           a.download = 'fraction-lab-report-' + Date.now() + '.txt';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function() { URL.revokeObjectURL(url); }, 500);
-          addToast('💾 Report downloaded', 'success');
+          var okD = false;
+          try {
+            document.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 500 : 0);
+          }
+          if (okD) addToast('💾 Report downloaded', 'success');
         } catch (e) { addToast('Download failed', 'error'); }
       };
 

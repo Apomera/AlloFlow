@@ -149,6 +149,7 @@
           <summary>Which files work here?</summary>
           <p><strong>Weekly results files</strong> — Choose one or many <code>.csv</code> or <code>.json</code> files saved when you pressed <strong>Save my work</strong> at the end of a reading packet or Unit Playlist.</p>
           <p><strong>Placement Check</strong> — Drop your saved 3-Strand Placement Check file to see your recommended starting track for each strand.</p>
+          <p><strong>Progress snapshot (.json)</strong> — Drop a previously downloaded snapshot file alongside new weekly files to pick up right where you left off.</p>
           <p><strong>Need reading packets first?</strong> — Download a free 6-week offline bundle from the <a href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a> or the <a href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>.</p>
         </details>
       </div>
@@ -188,6 +189,7 @@
         </div>
         <div class="dashboard-tools no-print">
           <button type="button" class="btn btn-small" id="add-more">Add more files</button>
+          <button type="button" class="btn btn-small" id="export-snapshot">Download snapshot (.json)</button>
           <button type="button" class="btn btn-small" id="copy-summary">Copy plain-text summary</button>
           <button type="button" class="btn btn-small" id="print-progress">Print summary</button>
         </div>
@@ -283,6 +285,18 @@
         <button type="button" class="btn btn-small" id="erase-progress">Erase saved progress from this device</button>
         <span id="privacy-said" class="privacy-said" role="status"></span>
       </div>
+      <details class="vault-fold" id="vault-fold">
+        <summary>Password-protect saved progress (encrypted local vault)</summary>
+        <p class="hint">Uses your browser&rsquo;s built-in encryption (PBKDF2 + AES-GCM). Nothing is uploaded, and no readable scores or names are stored in browser storage. If you forget your passphrase, the vault cannot be recovered &mdash; keep a snapshot file backup.</p>
+        <p id="vault-status" class="hint vault-status" role="status">No encrypted vault saved on this device.</p>
+        <div class="vault-controls">
+          <label for="vault-pass" class="visually-hidden">Vault passphrase</label>
+          <input type="password" id="vault-pass" class="cert-name-input vault-pass" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Passphrase (8+ characters)">
+          <button type="button" class="btn btn-small btn-primary" id="vault-action">Save encrypted vault</button>
+          <button type="button" class="btn btn-small" id="vault-lock" hidden>Lock now</button>
+          <button type="button" class="btn btn-small" id="vault-erase" hidden>Erase vault</button>
+        </div>
+      </details>
     </section>
   </div>
   <p id="drop-over" class="drop-over" aria-hidden="true" hidden>Drop your results files to add them</p>

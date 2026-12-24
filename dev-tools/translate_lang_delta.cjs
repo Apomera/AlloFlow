@@ -37,7 +37,7 @@
 //   --provider=aistudio|vertex  API backend (default: aistudio; vertex uses GCP credits via dev-tools/vertex_gemini_tts.cjs)
 //   --vertex-location=<loc>     Vertex AI location (default: global)
 //   --vertex-sa=<path>          Optional explicit path to GCP service account JSON
-//   --key-file=<path>           AI Studio: read key from a local file (supports raw key or GEMINI_API_KEY=... line)
+//   --key-file=<path>           Read API key from a local file (AI Studio or Vertex AI Express Mode; supports raw key or GEMINI_API_KEY=... line)
 //   --resume                    Reuse cached chunk translations in dev-tools/.translate-cache/
 //   --export-batch=<file.jsonl> Write Batch API JSONL instead of calling generateContent
 //   --import-batch=<file.jsonl> Merge Batch API JSONL output back into pack shards
@@ -87,7 +87,9 @@ const LIMIT = arg('limit', null) ? parseInt(arg('limit', '0'), 10) : 0;
 const MODEL = String(arg('model', 'gemini-3.8-flash'));
 const THINKING = String(arg('thinking', MODEL.includes('lite') ? 'minimal' : 'low')).toLowerCase();
 const CHUNK_SIZE = Math.max(1, parseInt(arg('chunk-size', '100'), 10) || 100);
-const CONCURRENCY = Math.max(1, Math.min(16, parseInt(arg('concurrency', '4'), 10) || 4));
+const CONCURRENCY = Math.max(1, Math.min(32, parseInt(arg('concurrency', '4'), 10) || 4));
+const SPEND_LEDGER = arg('spend-ledger', null);
+const MAX_USD = arg('max-usd', null) ? parseFloat(arg('max-usd', '0')) : 0;
 const PROVIDER = String(arg('provider', 'aistudio')).toLowerCase();
 const VERTEX_LOCATION = String(arg('vertex-location', 'global'));
 const VERTEX_SA_PATH = arg('vertex-sa', '') === true ? '' : String(arg('vertex-sa', ''));
@@ -121,9 +123,16 @@ if (MODEL === 'gemini-3.8-flash' && THINKING === 'minimal') {
 
 let _vertexHelper = null;
 let _vertexSa = null;
+let _vertexUseApiKey = false;
 function initAuth() {
   if (DRY_RUN || EXPORT_BATCH || IMPORT_BATCH) return '';
   if (PROVIDER === 'vertex') {
+    if (KEY_FILE || process.env.VERTEX_API_KEY) {
+      const key = KEY_FILE ? loadApiKey() : String(process.env.VERTEX_API_KEY).trim();
+      _vertexUseApiKey = true;
+      console.log('Vertex AI API-key auth ready (Express Mode endpoint, v1beta1; key contents never logged)');
+      return key;
+    }
     _vertexHelper = require('./vertex_gemini_tts.cjs');
     _vertexSa = _vertexHelper.loadServiceAccount(VERTEX_SA_PATH || undefined);
     console.log('Vertex AI auth ready: project=' + _vertexSa.projectId + ' location=' + VERTEX_LOCATION + ' (key contents never logged)');
@@ -340,7 +349,10 @@ function extractResponseText(body) {
 async function callGemini(bodyObj, apiKey, attempt = 1) {
   let url;
   let headers;
-  if (PROVIDER === 'vertex') {
+  if (PROVIDER === 'vertex' && _vertexUseApiKey) {
+    url = 'https://aiplatform.googleapis.com/v1beta1/publishers/google/models/' + encodeURIComponent(MODEL) + ':generateContent';
+    headers = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
+  } else if (PROVIDER === 'vertex') {
     const token = await _vertexHelper.getAccessToken(_vertexSa);
     url = _vertexHelper.buildVertexEndpoint(_vertexSa.projectId, VERTEX_LOCATION, MODEL, 'v1beta1');
     headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
@@ -366,6 +378,25 @@ async function callGemini(bodyObj, apiKey, attempt = 1) {
   const finishReason = (data && data.candidates && data.candidates[0] && data.candidates[0].finishReason) || '';
   const usage = (data && data.usageMetadata) || null;
   return { text: extractResponseText(data), finishReason, usage };
+}
+
+function calcUsd(inTok, outTok, thinkTok, model) {
+  const p = PRICING[model];
+  if (!p) return 0;
+  return (inTok / 1e6) * p.std[0] + ((outTok + thinkTok) / 1e6) * p.std[1];
+}
+
+function readLedger() {
+  if (!SPEND_LEDGER || SPEND_LEDGER === true || !fs.existsSync(String(SPEND_LEDGER))) {
+    return { totalUsd: 0, runs: [] };
+  }
+  try { return JSON.parse(fs.readFileSync(String(SPEND_LEDGER), 'utf8')); } catch (_) { return { totalUsd: 0, runs: [] }; }
+}
+
+function writeLedger(ledger) {
+  if (!SPEND_LEDGER || SPEND_LEDGER === true) return;
+  fs.mkdirSync(path.dirname(path.resolve(String(SPEND_LEDGER))), { recursive: true });
+  fs.writeFileSync(path.resolve(String(SPEND_LEDGER)), JSON.stringify(ledger, null, 2) + '\n', 'utf8');
 }
 
 function estimateCost(missingCount, srcChars, chunkCount, glossaryChars, model) {
@@ -528,7 +559,14 @@ async function processLanguage(slug, allUiEntries, glossary, maskChunk, sharedSt
 
   let added = 0, rejPh = 0, rejDnt = 0, rejMiss = 0, failedChunks = 0;
   let tokIn = 0, tokCand = 0, tokThink = 0;
+  let budgetHit = false;
+  const ledger = readLedger();
   for (let w = 0; w < chunks.length; w += CONCURRENCY) {
+    if (MAX_USD > 0 && ledger.totalUsd >= MAX_USD) {
+      console.log('  [BUDGET CAP] ledger $' + ledger.totalUsd.toFixed(3) + ' >= max $' + MAX_USD.toFixed(2) + ' — stopping safely and saving progress.');
+      budgetHit = true;
+      break;
+    }
     const batch = [];
     for (let j = 0; j < CONCURRENCY && w + j < chunks.length; j++) {
       const cIdx = w + j;
@@ -537,7 +575,7 @@ async function processLanguage(slug, allUiEntries, glossary, maskChunk, sharedSt
     }
     if (!batch.length) continue;
     const pct = Math.round((w / chunks.length) * 100);
-    console.log('  [' + pct + '%] chunks ' + (batch[0].cIdx + 1) + '-' + (batch[batch.length - 1].cIdx + 1) + '/' + chunks.length);
+    console.log('  [' + pct + '%] chunks ' + (batch[0].cIdx + 1) + '-' + (batch[batch.length - 1].cIdx + 1) + '/' + chunks.length + (MAX_USD > 0 ? (' (spend=$' + ledger.totalUsd.toFixed(2) + '/$' + MAX_USD.toFixed(0) + ')') : ''));
     const results = await Promise.all(batch.map(async ({ cIdx, entries }) => {
       const { maskedObj, tokens } = maskChunk(entries);
       const prompt = buildPrompt(langName, maskedObj, glossaryPreamble);
@@ -551,11 +589,14 @@ async function processLanguage(slug, allUiEntries, glossary, maskChunk, sharedSt
         return { cIdx, ok: false, reason: err.message };
       }
     }));
+    let waveIn = 0, waveCand = 0, waveThink = 0;
     for (const r of results) {
       if (r.usage) {
-        tokIn += r.usage.promptTokenCount || 0;
-        tokCand += r.usage.candidatesTokenCount || 0;
-        tokThink += r.usage.thoughtsTokenCount || 0;
+        const uIn = r.usage.promptTokenCount || 0;
+        const uCand = r.usage.candidatesTokenCount || 0;
+        const uThink = r.usage.thoughtsTokenCount || 0;
+        tokIn += uIn; tokCand += uCand; tokThink += uThink;
+        waveIn += uIn; waveCand += uCand; waveThink += uThink;
       }
       if (!r.ok) {
         failedChunks++;
@@ -567,6 +608,8 @@ async function processLanguage(slug, allUiEntries, glossary, maskChunk, sharedSt
       rejDnt += r.res.rejectedDnt;
       rejMiss += r.res.rejectedMissing;
     }
+    ledger.totalUsd += calcUsd(waveIn, waveCand, waveThink, MODEL);
+    writeLedger(ledger);
     fs.writeFileSync(cpPath, JSON.stringify(doneMap), 'utf8');
   }
 
@@ -579,15 +622,21 @@ async function processLanguage(slug, allUiEntries, glossary, maskChunk, sharedSt
       }
     }
   }
-  const tokInfo = (tokIn || tokCand || tokThink) ? (' | tokens: in=' + tokIn + ' out=' + tokCand + ' think=' + tokThink) : '';
-  console.log('  Accepted ' + added + ' new keys | rejected: ph=' + rejPh + ', dnt=' + rejDnt + ', missing=' + rejMiss + ' | failedChunks=' + failedChunks + tokInfo);
+  const runUsd = calcUsd(tokIn, tokCand, tokThink, MODEL);
+  const tokInfo = (tokIn || tokCand || tokThink) ? (' | tokens: in=' + tokIn + ' out=' + tokCand + ' think=' + tokThink + ' | cost=$' + runUsd.toFixed(3)) : '';
+  console.log('  Accepted ' + added + ' new keys | rejected: ph=' + rejPh + ', dnt=' + rejDnt + ', missing=' + rejMiss + ' | failedChunks=' + failedChunks + tokInfo + (SPEND_LEDGER ? (' | totalSpend=$' + ledger.totalUsd.toFixed(3)) : ''));
+  if (SPEND_LEDGER && (tokIn || tokCand || tokThink)) {
+    ledger.runs.push({ slug, scope: SCOPE, model: MODEL, added, failedChunks, usd: Number(runUsd.toFixed(4)), at: new Date().toISOString() });
+    writeLedger(ledger);
+  }
   if (added > 0) {
     const written = writeSplitLangPack(slug, fullPack, { rootDir: ROOT, sharedStemSpec, shardIndex, mirror: true });
     console.log('  Wrote & mirrored ' + written.length + ' files via writeSplitLangPack.');
   }
-  if (failedChunks === 0 && fs.existsSync(cpPath)) {
+  if (failedChunks === 0 && !budgetHit && fs.existsSync(cpPath)) {
     fs.unlinkSync(cpPath);
   }
+  if (budgetHit) process.exit(3);
 }
 
 async function main() {

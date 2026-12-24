@@ -295,6 +295,10 @@
       } else {
         await soundTools();
         const modules = w.AlloModules, dictionary = modules.WordSoundsPhonemes;
+        const soundFocusSet = new Set(['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee']);
+        const extraList = Array.isArray(input.extraActivities)
+          ? [...new Set(input.extraActivities.filter(a => a !== id && soundFocusSet.has(a)))] : [];
+        const activityList = [id].concat(extraList);
         options.loader.lessonFromPack = (rows, opts) => loader.lessonFromPack(classRows(rows, id, level, limit), opts);
         // The maker uses the easy or medium preset to set sound positions.
         // Stretch retains the medium positions with room for one more choice.
@@ -302,13 +306,15 @@
         const soundCore = id === 'isolation' && level === 'stretch'
           ? Object.create(core, { choiceLimit: { value: (_, n) => Math.min(n, limit) } }) : core;
         packet = await ws.buildPacket({ core: soundCore, dictionary, wordlist: modules.WordSoundsWordlist, loader: options.loader,
-          words: asked, activities: [id], title: kit.focus[id], seed: 73, choices,
-          segExtraChips: id === 'segmentation' ? limit : undefined,
+          words: asked, activities: activityList, title: activityList.map(a => kit.focus[a] || a).join(' + '), seed: 73, choices,
+          segExtraChips: activityList.includes('segmentation') ? limit : undefined,
           helpPlan: wantGuidedSoundFade ? { mode: 'practice', fadeAfter: 2 } : undefined,
           banks: await banksFor(asked), toWav, toMp3, clipsAtOnce: 3 });
       }
     }
-    if (!packet.html || !saved || saved.blocks.length !== 1 || saved.blocks[0].activity !== id || !saved.blocks[0].items.length)
+    const expectedBlocks = (Array.isArray(input.extraActivities) && input.extraActivities.length && id !== 'vocab_meaning' && id !== 'read_along' && id !== 'math_ccc' && id !== 'math_rehearsal')
+      ? 1 + [...new Set(input.extraActivities.filter(a => a !== id))].length : 1;
+    if (!packet.html || !saved || saved.blocks.length < 1 || saved.blocks.length > expectedBlocks || saved.blocks[0].activity !== id || !saved.blocks.every(b => b.items && b.items.length))
       throw Error('These words could not make this activity. Change the words or choose another skill.');
     const items = saved.blocks[0].items;
     if (asked) {

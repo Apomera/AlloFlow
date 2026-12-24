@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Wordwright's Cottage &amp; Story Trail</title>
@@ -15,6 +15,7 @@
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_story_trail.js" defer></script>
+<script src="packets_story_trail_shard_loader.js" defer></script>
 <script src="qrcode.js" defer></script>
 <script src="packets-story-trail.js" defer></script>
 </head>
@@ -110,10 +111,10 @@
   <div class="wrap proof-body">
     <ul>
       <li>This page is a Practice-mode prototype. It is not a timed check or screening tool.</li>
-      <li>Nothing is sent anywhere. The browser enforces <code>connect-src 'none'</code> below.</li>
+      <li>Nothing is sent anywhere. The browser enforces <code>connect-src 'self'</code> below so this page can read local word-audio shards from this site only; exported student files enforce <code>connect-src 'none'</code>.</li>
       <li>Your cottage progress (placed pieces, words crafted with them, and day number) is kept only in this browser's local storage under <code>alloflow-story-trail-cottage/1</code>, reading/comfort toggles are kept under <code>alloflow-story-trail-udl/1</code>, and optional saved teacher trails (without student code names) are kept under <code>alloflow-story-trail-teacher-library/1</code>. All three sync safely across open tabs in this browser (cottage sync waits until any active trail returns home).</li>
       <li>Printable HTML exports (station QR posters, 5-day QR strips, batch QR packets, teacher prep sheets, family cards, postcards, worksheets, trail milestone certificates, and the quick-start card) include zero scripts, zero trackers, <code>connect-src 'none'</code>, <code>no-referrer</code>, high-contrast borders, and zero student code names.</li>
-      <li>This page initially loads ten files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), six scripts (<code>packets-page.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_story_trail.js</code>, <code>qrcode.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, teaching examples, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) and word recordings (<code>packets_story_trail_words_1.js</code> through <code>packets_story_trail_words_10.js</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
+      <li>This page initially loads eleven files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), seven scripts (<code>packets-page.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_story_trail.js</code>, <code>packets_story_trail_shard_loader.js</code>, <code>qrcode.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, teaching examples, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) and word recordings (<code>packets_story_trail_words_delta.js</code> plus matching shards from <code>word_audio_shards/</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -346,6 +347,7 @@
         <button type="button" id="st-show-qr" class="btn" aria-expanded="false" aria-controls="st-qr-panel">Show station QR</button>
         <button type="button" id="st-export-student-html" class="btn btn-primary">Download offline student trail</button>
       </div>
+      <p id="st-export-summary" class="hint st-export-summary" data-st-export-summary="1"></p>
       <div id="st-qr-panel" class="st-qr-panel" hidden role="region" aria-label="Station link QR code"></div>
       <div class="st-paper-options" role="group" aria-label="Printable activities">
         <strong>On paper</strong>
@@ -375,7 +377,7 @@
         <button type="button" id="st-export-backup" class="btn">Save cottage backup (.json)</button>
         <button type="button" id="st-reset-cottage" class="btn">Reset cottage</button>
       </div>
-      <p class="hint st-teacher-keys"><strong>Keyboard shortcuts</strong> &nbsp; <b>1–4</b> choose · <b>H</b> hear a clue · <b>B</b> blend · <b>S</b> math model · <b>N</b> next · <b>Esc</b> close a panel</p>
+      <p class="hint st-teacher-keys"><strong>Keyboard shortcuts</strong> &nbsp; <b>1–4</b> choose · <b>H</b> hear a clue · <b>R</b> read aloud · <b>B</b> blend · <b>S</b> math model · <b>N</b> next · <b>←→</b> shelves · <b>Esc</b> close a panel</p>
       <div class="st-import-row">
         <label for="st-import-result"><strong>Import Packet result (.json) to craft a souvenir:</strong></label>
         <input id="st-import-result" type="file" accept=".json,application/json">

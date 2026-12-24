@@ -5965,11 +5965,16 @@ window.StemLab = window.StemLab || {
               a.href = href;
               a.download = filename || 'physics-data.csv';
               a.style.display = 'none';
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              if (revoke) setTimeout(revoke, 1500);
-              return true;
+              var okD = false;
+              try {
+                document.body.appendChild(a);
+                a.click();
+                okD = true;
+              } finally {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                if (revoke) setTimeout(revoke, okD ? 1500 : 0);
+              }
+              return okD;
             } catch (e) { return false; }
           }
           function physOpenInDataStudio() {

@@ -2097,11 +2097,16 @@ window.StemLab = window.StemLab || {
     a.href = url;
     a.download = 'geometry_sandbox_' + shape + '_' + Date.now() + '.stl';
     a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-    if (typeof addToast === 'function') addToast('\uD83D\uDCE6 STL exported \u2014 ready for 3D printing!', 'success');
+    var okD = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      window.setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
+    }
+    if (okD && typeof addToast === 'function') addToast('\uD83D\uDCE6 STL exported \u2014 ready for 3D printing!', 'success');
     return true;
   }
 
@@ -4396,7 +4401,7 @@ window.StemLab = window.StemLab || {
             h('div',{className:'geo-action-row'},h('button',{type:'button',disabled:unitId!==(entry.beforeUnit||entry.unit),onClick:function(){restoreStretchStage(entry.before);}},'View before'),h('button',{type:'button',disabled:unitId!==entry.unit,onClick:function(){restoreStretchStage(entry.after);}},'View after'),h('button',{type:'button',disabled:!!edit,onClick:function(){removeStretchRecord(entry);}},'Remove entry'))));
       }
       function restoreStretchStage(stage){setLabToolData(function(p){var g=geoRememberStretchConstruction(p.geoSandbox||{},construction);return Object.assign({},p,{geoSandbox:Object.assign({},g,{construction:geoNormalizeConstruction(stage)})});});setStretchNotice('Saved construction opened. Undo returns to your previous work.');}
-      function downloadStretchText(){var blob=new Blob([geoStretchNotebookText(stretchRecords)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='geometry-stretch-notebook.txt';a.click();window.setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+      function downloadStretchText(){var blob=new Blob([geoStretchNotebookText(stretchRecords)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a'),okD=false;a.href=url;a.download='geometry-stretch-notebook.txt';try{a.click();okD=true;}finally{window.setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}}
       function importStretchFile(event){
         var file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;var request=++stretchImportRequest.current;setStretchImport(null);
         if(file.size>5*1024*1024){setStretchNotice('Choose a project smaller than 5 MB.');return;}
@@ -5618,7 +5623,7 @@ window.StemLab = window.StemLab || {
       function groundSelected(){arrangeSculptParts('ground');}
       function downloadSculptData(payload, name) {
         var blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json;charset=utf-8'});
-        var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
+        var url = URL.createObjectURL(blob), a = document.createElement('a'), okD = false; a.href=url; a.download=name; try{document.body.appendChild(a); a.click(); okD = true;}finally{if(a.parentNode)a.parentNode.removeChild(a); setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?1000:0);}
       }
       function importSculptFile(event) {
         var file = event.target.files && event.target.files[0]; event.target.value=''; if (!file) return;

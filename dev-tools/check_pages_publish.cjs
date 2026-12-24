@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = new URL('https://apomera.github.io/AlloFlow/');
 // GitHub Pages caps a published site at 1 GB; keep a margin below it.
 const BUDGET_BYTES = 950_000_000;
+const WARN_BYTES = 850_000_000;
 
 function loadConfig(root = ROOT) {
     // JSON is valid YAML; the restricted form also keeps the audit dependency-free.
@@ -170,6 +171,9 @@ function requiredPublication(root = ROOT, config = loadConfig(root), onFile = ()
             required.add(bank);
         }
     }
+    if (fs.existsSync(path.join(root, 'packets-story-trail.html')) && fs.existsSync(path.join(root, 'packets_story_trail_words_delta.js'))) {
+        required.add('packets_story_trail_words_delta.js');
+    }
     const shardIndexPath = path.join(root, 'word_audio_shards/index.json');
     if (fs.existsSync(shardIndexPath)) {
         required.add('word_audio_shards/index.json');
@@ -254,6 +258,9 @@ module.exports = { BUDGET_BYTES, loadConfig, globRegex, publicationPredicate, lo
 
 if (require.main === module) {
     const result = checkPublication(ROOT, process.argv.includes('--verbose') ? file => console.error(file) : undefined);
+    if (result.bytes >= WARN_BYTES && result.bytes <= BUDGET_BYTES) {
+        console.error(`::warning::GitHub Pages publication source is ${(result.bytes / 1e6).toFixed(2)} MB (warning threshold: ${(WARN_BYTES / 1e6).toFixed(0)} MB, hard budget: ${(BUDGET_BYTES / 1e6).toFixed(0)} MB).`);
+    }
     console.log(JSON.stringify(result, null, 2));
     process.exitCode = result.errors.length ? 1 : 0;
 }

@@ -2,6 +2,7 @@
 (function (w) {
   'use strict';
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, levels = w.AlloPacketClassLevels;
+  const SOUND_FOCUSES = ['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee'];
   const types = ['passage', 'words', 'facts'];
   const nouns = { passage:'sentence', words:'word', facts:'fact' };
   function foldCodeSearch(raw) {
@@ -14,6 +15,7 @@
   function create({ $, add, button, show, say, many, brief, fields, getClass, go, problem }) {
     const excluded = new Set(), overrides = new Map(), controls = new Map();
     const lists = new Map(), paused = new Map();
+    const extraActivities = new Set();
     const personal = w.AlloPacketClassPersonal.create({$, add, button, show, say, many, changed:refresh});
     const touched = new Set();
     let state, trial = false, targeted = false;
@@ -21,9 +23,11 @@
       if (!keepLists) { personal.clear(); targeted = false; trial = false; }
       else personal.restoreRetries();
       excluded.clear(); overrides.clear(); controls.clear(); touched.clear();
-      lists.clear(); paused.clear();
+      lists.clear(); paused.clear(); extraActivities.clear();
       state = null;
       $('pick-list').replaceChildren();
+      if ($('today-multi-list')) $('today-multi-list').replaceChildren();
+      if ($('today-multi')) show('today-multi', false);
       $('today').value = $('pick-search').value = '';
       if ($('guided-di-warmups')) $('guided-di-warmups').checked = false;
       if ($('guided-di-wrap')) show('guided-di-wrap', false);
@@ -80,7 +84,34 @@
     }
     function refresh() {
       const group = getClass();
-      state = kit.lesson(group, $('today').value, excluded, overrides);
+      const todayVal = $('today').value;
+      const canMultiSound = !personal.active() && SOUND_FOCUSES.includes(todayVal);
+      if (!canMultiSound) extraActivities.clear();
+      else extraActivities.delete(todayVal);
+      const multiBox = $('today-multi'), multiList = $('today-multi-list');
+      if (multiBox && multiList) {
+        show('today-multi', canMultiSound);
+        if (canMultiSound) {
+          multiList.replaceChildren();
+          for (const id of SOUND_FOCUSES) {
+            if (id === todayVal) continue;
+            const lbl = add(multiList, 'label', undefined, 'today-multi-chip');
+            const cb = add(lbl, 'input');
+            cb.type = 'checkbox';
+            cb.value = id;
+            cb.checked = extraActivities.has(id);
+            cb.setAttribute('data-extra-activity', id);
+            cb.addEventListener('change', () => {
+              if (cb.checked) extraActivities.add(id);
+              else extraActivities.delete(id);
+              refresh();
+            });
+            add(lbl, 'span', kit.focus[id] || id);
+          }
+        }
+      }
+      state = kit.lesson(group, todayVal, excluded, overrides);
+      state.extraActivities = canMultiSound ? Array.from(extraActivities) : [];
       state.targeted = targeted;
       state.trial = trial;
       const {rows, included} = state;
@@ -107,8 +138,10 @@
       const count = included.length + ' of ' + many(rows.length, 'student');
       const materials = [kinds.has('passage') && 'Passage', kinds.has('words') && 'English words',
         kinds.has('facts') && 'Math facts'].filter(Boolean);
+      const extraSuffix = state.extraActivities.length
+        ? (' + ' + state.extraActivities.map(id => kit.focus[id] || id).join(' + ')) : '';
       const activities = counts.size > 3 ? [counts.size + ' activities', ...materials] :
-        Array.from(counts, ([id,n]) => n + ' × ' + kit.focus[id]);
+        Array.from(counts, ([id,n]) => n + ' × ' + kit.focus[id] + (id === todayVal ? extraSuffix : ''));
       if (separate) activities.push(many(separate,'individual list'));
       say('mix',mixed ? many(retries,'retry list') + ' · Regular practice for ' + many(included.length-retries,'student') +
         (separate ? '. Open Choose or adjust to edit individual lists.' : '') :

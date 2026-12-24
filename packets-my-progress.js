@@ -9,6 +9,10 @@
 
   var VERSION = 1;
   var STORAGE_KEY = 'alloflow-packets-my-progress/1';
+  var SNAPSHOT_SCHEMA = 'alloflow-packets-progress-snapshot/1';
+  var VAULT_KEY = 'alloflow-packets-my-progress-vault/1';
+  var VAULT_SCHEMA = 'alloflow-packets-my-progress-vault/1';
+  var VAULT_ITERATIONS = 210000;
   var MAX_FILES = 100;
   var MAX_STORED_SESSIONS = 250;
   var MAX_COMPACT_ITEMS = 250;
@@ -1342,16 +1346,100 @@
   // ---------------------------------------------------------------------------
   // Browser UI wiring (pure DOM only)
   // ---------------------------------------------------------------------------
+  function buildProgressSnapshot(sessions, weeklyGoalMin) {
+    var list = (Array.isArray(sessions) ? sessions : []).slice(0, MAX_STORED_SESSIONS).map(compactSession).filter(Boolean);
+    return {
+      schema: SNAPSHOT_SCHEMA,
+      version: VERSION,
+      exportedAt: new Date().toISOString(),
+      weeklyGoalMin: normalizePresetGoal(weeklyGoalMin),
+      sessions: list,
+    };
+  }
+
+  function parseProgressSnapshot(rawText) {
+    if (!rawText || typeof rawText !== 'string') return null;
+    var parsed = null;
+    try { parsed = safeJsonParse(rawText); } catch (_) { return null; }
+    if (!parsed || typeof parsed !== 'object' || parsed.schema !== SNAPSHOT_SCHEMA || !Array.isArray(parsed.sessions)) return null;
+    return {
+      weeklyGoalMin: normalizePresetGoal(parsed.weeklyGoalMin),
+      sessions: parsed.sessions.slice(0, MAX_STORED_SESSIONS).map(compactSession).filter(Boolean),
+    };
+  }
+
+  function bytesToB64(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return (typeof btoa === 'function') ? btoa(bin) : Buffer.from(bytes).toString('base64');
+  }
+
+  function b64ToBytes(b64) {
+    var bin = (typeof atob === 'function') ? atob(String(b64 || '')) : Buffer.from(String(b64 || ''), 'base64').toString('binary');
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function deriveVaultKey(cryptoObj, passphrase, saltBytes, iterations) {
+    var enc = new TextEncoder();
+    return cryptoObj.subtle.importKey('raw', enc.encode(String(passphrase || '')), { name: 'PBKDF2' }, false, ['deriveKey'])
+      .then(function (baseKey) {
+        return cryptoObj.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: iterations || VAULT_ITERATIONS, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      });
+  }
+
+  function encryptVaultPayload(cryptoObj, keyObj, payloadObj, saltBytes, iterations) {
+    var iv = new Uint8Array(12);
+    cryptoObj.getRandomValues(iv);
+    var enc = new TextEncoder();
+    return cryptoObj.subtle.encrypt({ name: 'AES-GCM', iv: iv }, keyObj, enc.encode(JSON.stringify(payloadObj)))
+      .then(function (cipherBuf) {
+        return {
+          schema: VAULT_SCHEMA,
+          version: VERSION,
+          iterations: iterations || VAULT_ITERATIONS,
+          salt: bytesToB64(saltBytes),
+          iv: bytesToB64(iv),
+          data: bytesToB64(new Uint8Array(cipherBuf)),
+          savedAt: new Date().toISOString(),
+        };
+      });
+  }
+
+  function decryptVaultPayload(cryptoObj, keyObj, envelope) {
+    var iv = b64ToBytes(envelope.iv);
+    var data = b64ToBytes(envelope.data);
+    var dec = new TextDecoder();
+    return cryptoObj.subtle.decrypt({ name: 'AES-GCM', iv: iv }, keyObj, data)
+      .then(function (plainBuf) {
+        return safeJsonParse(dec.decode(new Uint8Array(plainBuf)));
+      });
+  }
+
   function initPage(doc, win) {
     if (!doc || !win) return null;
     var dropZone = doc.getElementById('drop');
     var fileInput = doc.getElementById('files');
     var chooseBtn = doc.getElementById('choose');
     var addMoreBtn = doc.getElementById('add-more');
+    var exportSnapshotBtn = doc.getElementById('export-snapshot');
     var copyBtn = doc.getElementById('copy-summary');
     var printBtn = doc.getElementById('print-progress');
     var rememberBox = doc.getElementById('remember-progress');
     var eraseBtn = doc.getElementById('erase-progress');
+    var vaultStatusEl = doc.getElementById('vault-status');
+    var vaultPassInput = doc.getElementById('vault-pass');
+    var vaultActionBtn = doc.getElementById('vault-action');
+    var vaultLockBtn = doc.getElementById('vault-lock');
+    var vaultEraseBtn = doc.getElementById('vault-erase');
+    var vaultState = { key: null, salt: null, iterations: VAULT_ITERATIONS, confirmErase: false };
     var weeklyGoalSelect = doc.getElementById('weekly-goal-select');
     var certNameInput = doc.getElementById('cert-name');
     var downloadCertBtn = doc.getElementById('download-certificate');
@@ -1406,7 +1494,58 @@
       } catch (_) {}
     }
 
+    function getVaultEnvelope() {
+      var st = getStorage();
+      if (!st) return null;
+      var raw = null;
+      try { raw = st.getItem(VAULT_KEY); } catch (_) { return null; }
+      if (!raw) return null;
+      var env = null;
+      try { env = safeJsonParse(raw); } catch (_) { return null; }
+      return (env && env.schema === VAULT_SCHEMA && env.salt && env.iv && env.data) ? env : null;
+    }
+
+    function syncVaultUi(msg) {
+      var hasVault = !!getVaultEnvelope();
+      var unlocked = !!vaultState.key;
+      if (vaultActionBtn) {
+        vaultActionBtn.textContent = unlocked ? 'Update encrypted vault' : (hasVault ? 'Unlock saved progress' : 'Save encrypted vault');
+      }
+      if (vaultPassInput) {
+        vaultPassInput.hidden = unlocked;
+        vaultPassInput.setAttribute('autocomplete', (hasVault && !unlocked) ? 'current-password' : 'new-password');
+        vaultPassInput.placeholder = (hasVault && !unlocked) ? 'Enter your passphrase to unlock' : 'Passphrase (8+ characters)';
+      }
+      if (vaultLockBtn) vaultLockBtn.hidden = !unlocked;
+      if (vaultEraseBtn) {
+        vaultEraseBtn.hidden = !hasVault;
+        if (!vaultState.confirmErase) vaultEraseBtn.textContent = 'Erase vault';
+      }
+      if (vaultStatusEl) {
+        vaultStatusEl.textContent = msg || (unlocked
+          ? 'Unlocked — changes save encrypted on this device.'
+          : (hasVault ? 'Encrypted vault saved and locked on this device.' : 'No encrypted vault saved on this device.'));
+      }
+    }
+
+    function saveEncryptedVaultNow() {
+      var cryptoObj = (win && win.crypto && win.crypto.subtle) ? win.crypto : null;
+      var st = getStorage();
+      if (!cryptoObj || !st || !vaultState.key || !vaultState.salt) return Promise.resolve(false);
+      var payload = buildProgressSnapshot(state.sessions, state.weeklyGoalMin);
+      return encryptVaultPayload(cryptoObj, vaultState.key, payload, vaultState.salt, vaultState.iterations)
+        .then(function (env) {
+          st.setItem(VAULT_KEY, JSON.stringify(env));
+          syncVaultUi('Saved ' + countWord(state.sessions.length, 'session') + ' in your encrypted vault.');
+          return true;
+        }).catch(function () {
+          syncVaultUi('Could not save encrypted vault in this browser.');
+          return false;
+        });
+    }
+
     function persistIfOptedIn() {
+      if (vaultState.key) saveEncryptedVaultNow();
       if (!state.remember) return;
       var st = getStorage();
       if (!st) return;
@@ -2331,6 +2470,26 @@
             problems.push(fileName + ': ' + (err && err.message === 'too_big' ? 'This file is larger than 2 MB.' : 'Could not read this file.'));
             continue;
           }
+          var snap = parseProgressSnapshot(rawText);
+          if (snap) {
+            if (!state.sessions.length && snap.weeklyGoalMin) {
+              state.weeklyGoalMin = normalizePresetGoal(snap.weeklyGoalMin);
+              if (weeklyGoalSelect) weeklyGoalSelect.value = String(state.weeklyGoalMin);
+            }
+            snap.sessions.forEach(function (sess) {
+              var compactS = compactSession(sess);
+              if (!compactS) return;
+              if (own(state.byId, compactS.sessionId)) { duplicates += 1; return; }
+              if (state.sessions.length >= MAX_STORED_SESSIONS) {
+                problems.push(fileName + ': Reached the limit of ' + MAX_STORED_SESSIONS + ' sessions on this page.');
+                return;
+              }
+              state.byId[compactS.sessionId] = true;
+              state.sessions.push(compactS);
+              added += 1;
+            });
+            continue;
+          }
           var res = await reader.read(rawText, { name: fileName, lastModified: file && file.lastModified });
           if (!res || !res.ok) {
             problems.push(fileName + ': ' + ((res && res.why) || 'Not a reading results file.'));
@@ -2389,6 +2548,120 @@
 
     if (chooseBtn) chooseBtn.addEventListener('click', openPicker);
     if (addMoreBtn) addMoreBtn.addEventListener('click', openPicker);
+    if (exportSnapshotBtn) {
+      exportSnapshotBtn.addEventListener('click', function () {
+        if (!state.sessions.length) { say('Add at least one results file before downloading a snapshot.'); return; }
+        var snap = buildProgressSnapshot(state.sessions, state.weeklyGoalMin);
+        var fileName = 'AlloFlow-reading-progress-snapshot-' + isoFromUtcMs(Date.now()) + '.json';
+        try {
+          var blob = new win.Blob([JSON.stringify(snap, null, 2)], { type: 'application/json;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fileName);
+          a.hidden = true;
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+          }
+          say('Downloaded progress snapshot (' + countWord(snap.sessions.length, 'session') + '). Drop it back here next week with new files.');
+        } catch (_) {
+          say('Snapshot download is unavailable in this browser.');
+        }
+      });
+    }
+    if (vaultActionBtn) {
+      vaultActionBtn.addEventListener('click', function () {
+        var cryptoObj = (win && win.crypto && win.crypto.subtle) ? win.crypto : null;
+        if (!cryptoObj) { syncVaultUi('Encrypted vault requires Web Crypto in this browser.'); return; }
+        var existing = getVaultEnvelope();
+        if (vaultState.key) {
+          saveEncryptedVaultNow();
+          return;
+        }
+        var pass = vaultPassInput ? String(vaultPassInput.value || '') : '';
+        if (existing) {
+          if (!pass) { syncVaultUi('Enter your passphrase to unlock your saved progress.'); return; }
+          var saltExisting = b64ToBytes(existing.salt);
+          var iters = Number(existing.iterations) || VAULT_ITERATIONS;
+          syncVaultUi('Unlocking encrypted vault...');
+          deriveVaultKey(cryptoObj, pass, saltExisting, iters).then(function (keyObj) {
+            return decryptVaultPayload(cryptoObj, keyObj, existing).then(function (decoded) {
+              if (!decoded || !Array.isArray(decoded.sessions)) throw new Error('bad_payload');
+              vaultState.key = keyObj;
+              vaultState.salt = saltExisting;
+              vaultState.iterations = iters;
+              vaultState.confirmErase = false;
+              if (vaultPassInput) vaultPassInput.value = '';
+              if (decoded.weeklyGoalMin) {
+                state.weeklyGoalMin = normalizePresetGoal(decoded.weeklyGoalMin);
+                if (weeklyGoalSelect) weeklyGoalSelect.value = String(state.weeklyGoalMin);
+              }
+              var restored = 0;
+              decoded.sessions.slice(0, MAX_STORED_SESSIONS).forEach(function (sess) {
+                var c = compactSession(sess);
+                if (!c || own(state.byId, c.sessionId) || state.sessions.length >= MAX_STORED_SESSIONS) return;
+                state.byId[c.sessionId] = true;
+                state.sessions.push(c);
+                restored += 1;
+              });
+              render();
+              syncVaultUi('Unlocked — loaded ' + countWord(restored, 'saved session') + '.');
+              say('Encrypted vault unlocked (' + countWord(state.sessions.length, 'session') + ' shown).');
+            });
+          }).catch(function () {
+            syncVaultUi('Wrong passphrase or unreadable vault. Nothing was changed.');
+          });
+          return;
+        }
+        if (pass.length < 8) { syncVaultUi('Choose a passphrase of at least 8 characters.'); return; }
+        if (!state.sessions.length) { syncVaultUi('Add at least one results file before creating an encrypted vault.'); return; }
+        var newSalt = new Uint8Array(16);
+        cryptoObj.getRandomValues(newSalt);
+        syncVaultUi('Encrypting and saving...');
+        deriveVaultKey(cryptoObj, pass, newSalt, VAULT_ITERATIONS).then(function (keyObj) {
+          vaultState.key = keyObj;
+          vaultState.salt = newSalt;
+          vaultState.iterations = VAULT_ITERATIONS;
+          vaultState.confirmErase = false;
+          if (vaultPassInput) vaultPassInput.value = '';
+          return saveEncryptedVaultNow();
+        }).catch(function () {
+          syncVaultUi('Could not create encrypted vault in this browser.');
+        });
+      });
+    }
+    if (vaultLockBtn) {
+      vaultLockBtn.addEventListener('click', function () {
+        vaultState.key = null;
+        vaultState.salt = null;
+        vaultState.confirmErase = false;
+        syncVaultUi('Vault locked. Passphrase cleared from memory.');
+        say('Encrypted vault locked.');
+      });
+    }
+    if (vaultEraseBtn) {
+      vaultEraseBtn.addEventListener('click', function () {
+        if (!vaultState.confirmErase) {
+          vaultState.confirmErase = true;
+          vaultEraseBtn.textContent = 'Click again to erase vault';
+          syncVaultUi('Click "Erase vault" again to permanently delete the encrypted vault on this device.');
+          return;
+        }
+        try { var st = getStorage(); if (st) st.removeItem(VAULT_KEY); } catch (_) {}
+        vaultState.key = null;
+        vaultState.salt = null;
+        vaultState.confirmErase = false;
+        syncVaultUi('Encrypted vault erased from this device.');
+        say('Encrypted vault erased.');
+      });
+    }
+    syncVaultUi();
 
     fileInput.addEventListener('change', function () {
       if (fileInput.files && fileInput.files.length) {
@@ -2501,11 +2774,16 @@
           a.setAttribute('href', url);
           a.setAttribute('download', fileName);
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          doc.body.removeChild(a);
-          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-          say('Downloaded 1-page offline reading study plan.');
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+          }
+          if (okD) say('Downloaded 1-page offline reading study plan.');
         }
       } catch (_) {}
       return htmlOut;
@@ -2527,11 +2805,16 @@
           a.setAttribute('href', url);
           a.setAttribute('download', fileName);
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          doc.body.removeChild(a);
-          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-          say('Downloaded printable My Words to Own flashcards.');
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+          }
+          if (okD) say('Downloaded printable My Words to Own flashcards.');
         }
       } catch (_) {}
       return htmlOut;
@@ -2641,10 +2924,15 @@
           a.setAttribute('href', url);
           a.setAttribute('download', fileName);
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          doc.body.removeChild(a);
-          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+          }
         }
         say('Downloaded your personalized 3-strand offline practice pack.');
         return fileName;
@@ -2676,12 +2964,17 @@
           a.href = url;
           a.download = fileName;
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          win.setTimeout(function () {
-            try { win.URL.revokeObjectURL(url); } catch (_) {}
-          }, 15000);
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () {
+              try { win.URL.revokeObjectURL(url); } catch (_) {}
+            }, okD ? 15000 : 0);
+          }
         }
       } catch (_) {}
       var certMsg = 'Prepared printable certificate file (' + fileName + '). Open it anytime offline to print or save as PDF.';
@@ -2966,6 +3259,10 @@
     buildStudyPlanHtml: buildStudyPlanHtml,
     buildMyWordsFlashcardsHtml: buildMyWordsFlashcardsHtml,
     buildNextPracticeDraft: buildNextPracticeDraft,
+    buildProgressSnapshot: buildProgressSnapshot,
+    parseProgressSnapshot: parseProgressSnapshot,
+    SNAPSHOT_SCHEMA: SNAPSHOT_SCHEMA,
+    VAULT_KEY: VAULT_KEY,
     summarizeSessions: summarizeSessions,
     compactSession: compactSession,
     buildPlainTextSummary: buildPlainTextSummary,

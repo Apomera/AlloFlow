@@ -75,7 +75,7 @@
                     { a: 'getpack', id: data.packRef.id, k: data.packRef.k },
                     { assertOk: assertCurrentSource }
                 );
-                const packet = JSON.parse(await _alloDecodeAlloPack(assembled) || 'null');
+                const packet = JSON.parse(await _alloDecodeAlloPack(assembled) || 'null', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
                 assertCurrentSource();
                 if (!packet || packet.kind !== 'assignment' || !Array.isArray(packet.resources)) throw new Error('Mailbox pack was not a valid assignment');
                 return _alloStudentSafeResources(packet.resources);
@@ -190,7 +190,7 @@
               let parsed;
               try {
                 const jsonMatch = response.match(/\{[\s\S]*\}/);
-                parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+                parsed = jsonMatch ? JSON.parse(jsonMatch[0], (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v) : null;
               } catch(e) { parsed = null; }
               if (bp.mode === 'translate' && !parsed) {
                 parsed = { english: bp.text, translated: response.trim(), terms: [] };

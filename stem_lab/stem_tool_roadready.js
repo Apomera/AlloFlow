@@ -38491,8 +38491,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var url = URL.createObjectURL(blob);
                     var stamp = localDayKey();
                     var a = document.createElement('a');
-                    a.href = url; a.download = 'roadready_progress_' + stamp + '.json'; a.click();
-                    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                    var _okD = false; try { a.href = url; a.download = 'roadready_progress_' + stamp + '.json'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                     addToast('💾 Progress saved');
                   } catch (saveErr) {
                     addToast('Save failed: ' + (saveErr && saveErr.message ? saveErr.message : 'unknown'));
@@ -38537,8 +38536,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var url = URL.createObjectURL(blob);
                     var stamp = localDayKey();
                     var a = document.createElement('a');
-                    a.href = url; a.download = 'roadready_journal_' + stamp + '.md'; a.click();
-                    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                    var _okD = false; try { a.href = url; a.download = 'roadready_journal_' + stamp + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                     addToast('📓 Journal exported');
                   } catch (jErr) {
                     addToast('Export failed.');
@@ -41362,8 +41360,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
-                a.href = url; a.download = 'roadready_parent_check_' + new Date().toISOString().slice(0,10) + '.md'; a.click();
-                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                var _okD = false; try { a.href = url; a.download = 'roadready_parent_check_' + new Date().toISOString().slice(0,10) + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                 addToast('📋 Report exported');
               } catch(_) { addToast('Export failed.'); }
             },
@@ -41588,8 +41585,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
-                a.href = url; a.download = 'roadready_logbook_' + localDayKey() + '.md'; a.click();
-                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                var _okD = false; try { a.href = url; a.download = 'roadready_logbook_' + localDayKey() + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                 addToast('📔 Logbook exported');
               } catch(_) { addToast('Export failed.'); }
             },
@@ -43639,8 +43635,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                   var url = URL.createObjectURL(blob);
                   var a = document.createElement('a');
-                  a.href = url; a.download = 'drivers_pledge_' + (d.driverName || 'signed').replace(/\s+/g,'_') + '.md'; a.click();
-                  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                  var _okD = false; try { a.href = url; a.download = 'drivers_pledge_' + (d.driverName || 'signed').replace(/\s+/g,'_') + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                   addToast('📜 Pledge exported');
                 } catch(_) { addToast('Export failed'); }
               },
@@ -44663,8 +44658,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a');
-              a.href = url; a.download = 'post_crash_protocol.md'; a.click();
-              setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+              var _okD = false; try { a.href = url; a.download = 'post_crash_protocol.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
               addToast('📄 Protocol exported');
             } catch(_) { addToast('Export failed.'); }
           },

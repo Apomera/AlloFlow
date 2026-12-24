@@ -3494,8 +3494,9 @@ window.StemLab = window.StemLab || {
                   var url = URL.createObjectURL(blob);
                   var a = document.createElement('a');
                   a.href = url; a.download = (projectName || 'game').replace(/[^a-zA-Z0-9]/g, '_') + '.allogame';
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                  if (addToast) addToast('\uD83D\uDCE4 Game exported!', 'success');
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                  if (okD && addToast) addToast('\uD83D\uDCE4 Game exported!', 'success');
                   // Once only: exporting again is not new learning.
                   if (!_gs.exportedOnce) { if (typeof awardStemXP === 'function') awardStemXP('gameStudio', 5, 'export game'); upd({ exportedOnce: true }); }
                 },

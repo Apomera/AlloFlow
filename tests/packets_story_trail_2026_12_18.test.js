@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const trailEngine = require('../packets_story_trail.js');
@@ -227,7 +228,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(dom.window.document.querySelector('[data-st-udl="sound"]')).toBeTruthy();
 
     const pageHtml = read('packets-story-trail.html');
-    expect(pageHtml).toContain("connect-src 'none'");
+    expect(pageHtml).toContain("connect-src 'self'");
     expect(pageHtml).toContain('packets_handoff.js');
     expect(pageHtml).toContain('id="st-home-lang"');
     expect(pageHtml).toContain('id="st-export-backup"');
@@ -987,7 +988,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
   it('M15: replaces browser TTS with pre-recorded Kokoro-82M voices, adds media-src CSP, and keeps clues leak-free', () => {
     const html = read('packets-story-trail.html');
     expect(html).toContain('media-src data: blob:;');
-    expect(html).toContain("connect-src 'none'");
+    expect(html).toContain("connect-src 'self'");
     expect(html).not.toContain('src="packets_story_trail_kokoro_bank.js"');
     expect(html).toContain('packets_story_trail_kokoro_bank.js'); // disclosed accurately in proof panel
     expect(html).toContain('Keyboard shortcuts');
@@ -1037,7 +1038,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(firstTrial.clueWord).toBeTruthy();
     expect(firstTrial.clueWord).not.toBe(firstTrial.target);
     const clueBtn = host.querySelector('[data-st-read-clue="1"]');
-    expect(clueBtn.textContent).toContain(firstTrial.clueWord);
+    expect(clueBtn.textContent).toBe('Hear clue');
+    expect(clueBtn.textContent).not.toContain(firstTrial.clueWord);
     clueBtn.click();
     expect(played[0]).toBe(kokoroBank.words[firstTrial.clueWord]);
     expect(played[0]).not.toBe(kokoroBank.words[firstTrial.target]);
@@ -7518,7 +7520,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-teaching-plan > div {');
     expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-preview-choices strong {');
     expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .foot {');
-    const printCss = css.slice(css.indexOf('@media print'));
+    const printCss = sliceBetween(css, '@media print', undefined, { file: 'packets-story-trail.css' });
     expect(printCss).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]),');
     expect(printCss).toContain('.foot,');
   });
@@ -7532,7 +7534,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-import-row');
     expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-finder');
     expect(css).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) .st-teacher-fold .btn:disabled {\n  opacity: 1;');
-    const hcCss = css.slice(css.indexOf('@media (prefers-contrast: more)'), css.indexOf('@media print'));
+    const hcCss = sliceBetween(css, '@media (prefers-contrast: more)', '@media print', { file: 'packets-story-trail.css' });
     expect(hcCss).toContain('body.st-page {');
     expect(hcCss).toContain('body.st-page:has(.st-shell[data-st-dusk="1"]) {');
 

@@ -449,13 +449,17 @@
     // Shared vocabulary alternatives must never reach spelling or sound
     // activities which happen to use the same class word list.
     const source = v => v.input || (v.profile.focus === 'vocab_meaning' && lesson.wordPool) || data;
+    const SOUND_FOCUSES = ['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee'];
+    const extraActs = Array.isArray(lesson.extraActivities) ? lesson.extraActivities.filter(a => SOUND_FOCUSES.includes(a)) : [];
+    const extrasFor = v => (SOUND_FOCUSES.includes(v.profile.focus) ? extraActs.filter(a => a !== v.profile.focus) : []);
     for (const v of lesson.variants) {
       const type = kit.material(v.profile.focus);
       const input = source(v);
+      const vExtras = extrasFor(v);
       if (input === lesson.wordPool) v.profile.count = Math.min(v.profile.count,input.count);
       v.targeted = !!(lesson.targeted || v.targeted);
       v.key = JSON.stringify([v.profile, input[type], input.choiceCount,
-        type === 'passage' ? [data.lang, reading.serial] : '', v.targeted, lesson.trial, guidedDi ? 'guided-di' : '']);
+        type === 'passage' ? [data.lang, reading.serial] : '', v.targeted, lesson.trial, guidedDi ? 'guided-di' : '', vExtras]);
       // Once shared, even an identical new assignment needs its own return checklist.
       const same = !prepared && variants.find(old => old.key === v.key && old.ready && !old.ready.notes.length);
       // The generic preview has no learner identity. Names are attached only at delivery.
@@ -479,7 +483,11 @@
       const row = add(host, 'details', undefined, 'version');
       const p = v.profile;
       const heading = add(row, 'summary');
-      const description = [kit.focus[p.focus], kit.difficulty[levels.effective(p.focus, p.difficulty)],
+      const vExtras = extrasFor(v);
+      const focusTitle = vExtras.length
+        ? [kit.focus[p.focus]].concat(vExtras.map(a => kit.focus[a] || a)).join(' + ')
+        : kit.focus[p.focus];
+      const description = [focusTitle, kit.difficulty[levels.effective(p.focus, p.difficulty)],
         v.input && !(lesson.mixed && v.targeted) && 'Individual list'].filter(Boolean);
       let title, names;
       if (lesson.mixed) {
@@ -492,7 +500,10 @@
         names = add(heading, 'span', v.codes.join(', '), 'small');
       }
       try {
-        const buildInput = guidedDi ? Object.assign({}, source(v), { guidedDi: true }) : source(v);
+        const baseInput = source(v);
+        const buildInput = Object.assign({}, baseInput,
+          guidedDi ? { guidedDi: true } : null,
+          vExtras.length ? { extraActivities: vExtras } : null);
         if (!v.ready) v.ready = await build.make(p, buildInput, returns.packetId(), v.targeted, lesson.trial);
         const r = v.ready;
         ready += v.codes.length;

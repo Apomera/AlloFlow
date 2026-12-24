@@ -33584,7 +33584,26 @@
       "volume": "Volume",
       "surface_area": "Aire de surface",
       "enter_volume": "Saisir le volume...",
-      "back_to_tools": "Retour aux outils"
+      "back_to_tools": "Retour aux outils",
+      "exit_fullscreen": "Quitter le plein écran (Échap)",
+      "fullscreen": "Plein écran",
+      "study_reset": "Réinitialiser la vue",
+      "study_retry": "Réessayer la 3D",
+      "study_keys": "Faites glisser ou utilisez les flèches du clavier pour pivoter. Plus et moins pour zoomer. Début pour réinitialiser la vue.",
+      "study_3d": "Vue 3D",
+      "study_controls": "Contrôles de la vue",
+      "study_left": "Tourner à gauche",
+      "study_right": "Tourner à droite",
+      "study_up": "Incliner vers le haut",
+      "study_down": "Incliner vers le bas",
+      "study_minus": "Zoom arrière",
+      "study_plus": "Zoom avant",
+      "study_loading": "Chargement 3D…",
+      "study_legend": "Légende du modèle",
+      "study_front": "Face",
+      "study_front_aria": "Angle de face",
+      "study_top": "Dessus",
+      "study_top_aria": "Angle de dessus"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33888,7 +33907,18 @@
       "birdlab_life_list": "BirdLab : liste de vie",
       "petslab_decoder": "PetsLab : décodeur",
       "coral_reef_survey_lab": "Labo de relevé des récifs coralliens",
-      "coral_reef_survey_lab_desc": "Fais le relevé d’un récif le long d’un ruban de 20 m avec les méthodes du point d’interception et du transect en bande qu’utilisent les observateurs de récifs, puis modélise comment les vagues de chaleur, les poissons brouteurs et le ruissellement le transforment sur 30 ans. Plongée 3D en option."
+      "coral_reef_survey_lab_desc": "Fais le relevé d’un récif le long d’un ruban de 20 m avec les méthodes du point d’interception et du transect en bande qu’utilisent les observateurs de récifs, puis modélise comment les vagues de chaleur, les poissons brouteurs et le ruissellement le transforment sur 30 ans. Plongée 3D en option.",
+      "perception_lab": "Laboratoire de perception",
+      "perception_lab_description": "Étudiez les illusions d'optique avec six expériences ajustables. Prédisez, comparez, révélez les mesures et expliquez comment le contexte modifie ce que vous voyez.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "Presse à imprimer",
+      "skyschool": "SkySchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "SwimLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " erreur de chargement",
+      "plugin_retry_loading_prefix": "Réessayer le chargement",
+      "plugin_back_to_all_tools": "Retour à tous les outils STEAM Lab"
     },
     "layers_slider": "Couches",
     "surface_area": "Aire de surface",
@@ -33986,7 +34016,15 @@
       "mixed_recovery": "Rétablissement mitigé",
       "some_wins_some_gaps_real_watershed_wor": "Des réussites, des lacunes. Le vrai travail de bassin versant est rarement uniforme ; certaines parties se sont améliorées tandis que d'autres ont stagné.",
       "slipping_watershed": "Bassin versant en déclin",
-      "average_quality_is_low_and_few_compone": "La qualité moyenne est faible et peu de composantes ont atteint les seuils de rétablissement. C'est ainsi que les bassins versants se dégradent en silence quand la gestion ne peut pas suivre les pressions."
+      "average_quality_is_low_and_few_compone": "La qualité moyenne est faible et peu de composantes ont atteint les seuils de rétablissement. C'est ainsi que les bassins versants se dégradent en silence quand la gestion ne peut pas suivre les pressions.",
+      "steward_decision_begin_year": "Commencez une année de campagne pour utiliser cette action.",
+      "steward_decision_insufficient": "Pas assez d'heures de gestion durable restantes.",
+      "steward_decision_choose_component": "Choisissez un composant de bassin versant admissible.",
+      "steward_decision_after_actions": "Après vos actions",
+      "steward_decision_routine": "Changement annuel courant",
+      "steward_decision_event": "Événement annuel",
+      "steward_decision_difficulty": "Ajustement de la difficulté",
+      "steward_decision_connected": "Effets liés au bassin versant"
     },
     "optics": {
       "optics_lab": "Labo d'Optique"
@@ -34119,6 +34157,15 @@
       "finish": "Compris !",
       "replay": "Conseils",
       "replay_aria": "Afficher le tutoriel"
+    },
+    "narration": {
+      "tool_voice_title": "Cet outil fait la lecture à voix haute par défaut — cliquez pour désactiver la narration"
+    },
+    "listen": {
+      "button": "Écouter",
+      "hint": "Écouter : cliquez ou touchez le texte dans un outil pour l'entendre. Alt+R lit la sélection ou l'élément ciblé. Appuyez à nouveau sur Alt+R ou Esc pour arrêter.",
+      "no_voice": "Aucune voix disponible pour cette langue sur cet appareil",
+      "sr_note": "Utilisez-vous un lecteur d'écran ? Laissez « Écouter » désactivé."
     }
   },
   "a11y_lab": {

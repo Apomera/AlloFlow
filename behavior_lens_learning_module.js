@@ -576,13 +576,13 @@ Generate ${entryCount} entries and ${observationCount} observations. Include a m
                     h('label', { className: 'text-xs font-bold text-slate-600 block mb-1.5' }, tt('behavior_lens.sandbox.phase_label', '🏷️ Phase Label')),
                     h('div', { className: 'flex gap-2 flex-wrap' },
                         [
-                            { id: 'intervention', label: tt('behavior_lens.learning.intervention', '💊 Intervention'), color: 'emerald' },
-                            { id: 'maintenance', label: tt('behavior_lens.learning.maintenance', '📈 Maintenance'), color: 'blue' },
-                            { id: 'return_baseline', label: tt('behavior_lens.learning.return_to_baseline', '🔄 Return to Baseline'), color: 'amber' }
-                        ].map(p => h('button', { type: 'button', key: p.id,
+                            { id: 'intervention', label: tt('behavior_lens.learning.intervention', '💊 Intervention'), activeCls: 'bg-emerald-100 text-emerald-700 border-2 border-emerald-400' },
+                            { id: 'maintenance', label: tt('behavior_lens.learning.maintenance', '📈 Maintenance'), activeCls: 'bg-blue-100 text-blue-700 border-2 border-blue-400' },
+                            { id: 'return_baseline', label: tt('behavior_lens.learning.return_to_baseline', '🔄 Return to Baseline'), activeCls: 'bg-amber-100 text-amber-700 border-2 border-amber-400' }
+                        ].map(p => h('button', { type: 'button', key: p.id, 'aria-pressed': phaseLabel === p.id ? 'true' : 'false',
                             onClick: () => setPhaseLabel(p.id),
                             className: `px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${phaseLabel === p.id
-                                ? `bg-${p.color}-100 text-${p.color}-700 border-2 border-${p.color}-400`
+                                ? p.activeCls
                                 : 'bg-slate-50 text-slate-600 border-2 border-transparent hover:border-slate-200'}`
                         }, p.label))
                     )
@@ -1549,7 +1549,12 @@ Keep it encouraging and professional. Under 300 words.`;
         const [sessionDone, setSessionDone] = useState(false);
 
         const oarsLabels = { O: 'Open Questions', A: 'Affirmations', R: 'Reflections', S: 'Summaries' };
-        const oarsColors = { O: 'indigo', A: 'green', R: 'amber', S: 'purple' };
+        const oarsStyles = {
+            O: { box: 'bg-indigo-50 border-indigo-200', val: 'text-indigo-600' },
+            A: { box: 'bg-green-50 border-green-200', val: 'text-green-600' },
+            R: { box: 'bg-amber-50 border-amber-200', val: 'text-amber-600' },
+            S: { box: 'bg-purple-50 border-purple-200', val: 'text-purple-600' }
+        };
 
         const startScenario = async (scenario) => {
             if (!_bllAiUsable(callGemini)) { if (addToast) addToast(tt('behavior_lens.toast.ai_not_available', 'AI not available'), 'error'); return; }
@@ -1709,12 +1714,13 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
             ),
             // OARS tracker
             scores.length > 0 && h('div', { className: 'grid grid-cols-4 gap-2' },
-                ...Object.entries(oarsLabels).map(([key, label]) =>
-                    h('div', { key, className: `bg-${oarsColors[key]}-50 rounded-lg border border-${oarsColors[key]}-200 p-2 text-center` },
-                        h('div', { className: `text-lg font-black text-${oarsColors[key]}-600` }, overall.oarsCounts[key]),
+                ...Object.entries(oarsLabels).map(([key, label]) => {
+                    const st = oarsStyles[key] || oarsStyles.O;
+                    return h('div', { key, className: `${st.box} rounded-lg border p-2 text-center` },
+                        h('div', { className: `text-lg font-black ${st.val}` }, overall.oarsCounts[key]),
                         h('div', { className: 'text-xs font-bold text-slate-600 uppercase' }, label)
-                    )
-                )
+                    );
+                })
             ),
             // Conversation
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm space-y-3', style: { maxHeight: 400, overflowY: 'auto' } },
@@ -2434,40 +2440,56 @@ Respond only with the student's words:`;
                     }, '⏹ End Session')
                 ),
                 // Dynamic student profile card
-                (studentAvatar || studentMood) && h('div', { className: 'mx-3 mb-3 bg-white/15 backdrop-blur-sm rounded-xl p-3 flex items-center gap-3' },
-                    h('div', { className: 'relative' },
-                        h('div', {
-                            className: 'w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl transition-all duration-500'
-                        }, studentMood.emoji || '😐'),
-                        h('div', {
-                            className: 'absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-teal-500 bg-' + (studentMood.color || 'slate') + '-400 transition-colors duration-500'
-                        })
-                    ),
-                    h('div', { className: 'flex-1 min-w-0' },
-                        h('div', { className: 'flex items-center gap-2' },
-                            h('span', { className: 'text-xs font-black text-white' }, studentName || 'Student'),
-                            h('span', {
-                                className: 'px-1.5 py-0.5 rounded-full text-xs font-bold bg-' + (studentMood.color || 'slate') + '-400/30 text-white transition-colors duration-500'
-                            }, studentMood.label || 'Neutral')
-                        ),
-                        studentAvatar && h('div', { className: 'text-xs text-white/70 mt-0.5 truncate' },
-                            (studentAvatar.expression || '') + ' • ' + (studentAvatar.body_language || '')
-                        ),
-                        studentAvatar && studentAvatar.thinking && h('div', { className: 'text-xs text-white/50 italic mt-0.5 truncate' },
-                            '💭 "' + studentAvatar.thinking + '"'
-                        )
-                    ),
-                    h('div', { className: 'w-16 flex flex-col items-center gap-0.5' },
-                        h('div', { className: 'text-xs text-white/60 font-bold uppercase' }, 'Intensity'),
-                        h('div', { className: 'w-full h-1.5 bg-white/20 rounded-full overflow-hidden' },
+                (studentAvatar || studentMood) && (() => {
+                    const moodTone = {
+                        emerald: { dot: 'bg-emerald-400', pill: 'bg-emerald-400/30', bar: 'bg-emerald-300' },
+                        green: { dot: 'bg-green-400', pill: 'bg-green-400/30', bar: 'bg-green-300' },
+                        amber: { dot: 'bg-amber-400', pill: 'bg-amber-400/30', bar: 'bg-amber-300' },
+                        yellow: { dot: 'bg-yellow-400', pill: 'bg-yellow-400/30', bar: 'bg-yellow-300' },
+                        orange: { dot: 'bg-orange-400', pill: 'bg-orange-400/30', bar: 'bg-orange-300' },
+                        red: { dot: 'bg-red-400', pill: 'bg-red-400/30', bar: 'bg-red-300' },
+                        rose: { dot: 'bg-rose-400', pill: 'bg-rose-400/30', bar: 'bg-rose-300' },
+                        blue: { dot: 'bg-blue-400', pill: 'bg-blue-400/30', bar: 'bg-blue-300' },
+                        indigo: { dot: 'bg-indigo-400', pill: 'bg-indigo-400/30', bar: 'bg-indigo-300' },
+                        purple: { dot: 'bg-purple-400', pill: 'bg-purple-400/30', bar: 'bg-purple-300' },
+                        teal: { dot: 'bg-teal-400', pill: 'bg-teal-400/30', bar: 'bg-teal-300' },
+                        slate: { dot: 'bg-slate-400', pill: 'bg-slate-400/30', bar: 'bg-slate-300' }
+                    }[studentMood.color] || { dot: 'bg-slate-400', pill: 'bg-slate-400/30', bar: 'bg-slate-300' };
+                    return h('div', { className: 'mx-3 mb-3 bg-white/15 backdrop-blur-sm rounded-xl p-3 flex items-center gap-3' },
+                        h('div', { className: 'relative' },
                             h('div', {
-                                className: 'h-full bg-' + (studentMood.color || 'slate') + '-300 rounded-full transition-all duration-700',
-                                style: { width: (studentMood.intensity || 50) + '%' }
+                                className: 'w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl transition-all duration-500'
+                            }, studentMood.emoji || '😐'),
+                            h('div', {
+                                className: 'absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-teal-500 transition-colors duration-500 ' + moodTone.dot
                             })
                         ),
-                        h('div', { className: 'text-xs text-white/50' }, (studentMood.intensity || 50) + '%')
-                    )
-                )
+                        h('div', { className: 'flex-1 min-w-0' },
+                            h('div', { className: 'flex items-center gap-2' },
+                                h('span', { className: 'text-xs font-black text-white' }, studentName || 'Student'),
+                                h('span', {
+                                    className: 'px-1.5 py-0.5 rounded-full text-xs font-bold text-white transition-colors duration-500 ' + moodTone.pill
+                                }, studentMood.label || 'Neutral')
+                            ),
+                            studentAvatar && h('div', { className: 'text-xs text-white/70 mt-0.5 truncate' },
+                                (studentAvatar.expression || '') + ' • ' + (studentAvatar.body_language || '')
+                            ),
+                            studentAvatar && studentAvatar.thinking && h('div', { className: 'text-xs text-white/50 italic mt-0.5 truncate' },
+                                '💭 "' + studentAvatar.thinking + '"'
+                            )
+                        ),
+                        h('div', { className: 'w-16 flex flex-col items-center gap-0.5' },
+                            h('div', { className: 'text-xs text-white/60 font-bold uppercase' }, 'Intensity'),
+                            h('div', { className: 'w-full h-1.5 bg-white/20 rounded-full overflow-hidden' },
+                                h('div', {
+                                    className: 'h-full rounded-full transition-all duration-700 ' + moodTone.bar,
+                                    style: { width: (studentMood.intensity || 50) + '%' }
+                                })
+                            ),
+                            h('div', { className: 'text-xs text-white/50' }, (studentMood.intensity || 50) + '%')
+                        )
+                    );
+                })()
             ),
             // Messages
             h('div', { className: 'flex-1 overflow-y-auto bg-white border-x border-slate-200 p-4 space-y-3' },
@@ -2841,17 +2863,24 @@ IMPORTANT rules for expert keys:
                 // Method selection
                 !mode ? h('div', { className: 'space-y-3' },
                     h('h3', { className: 'text-sm font-bold text-slate-700 text-center' }, '📏 Choose Your Recording Method'),
-                    METHODS.map(m => h('button', { type: 'button',
-                        key: m.id,
-                        onClick: () => setMode(m.id),
-                        className: `w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-100 hover:border-${m.color}-400 hover:bg-${m.color}-50 transition-all text-start group shadow-sm hover:shadow-md`
-                    },
-                        h('div', { className: `w-12 h-12 rounded-full bg-${m.color}-100 flex items-center justify-center text-2xl shrink-0` }, m.icon),
-                        h('div', null,
-                            h('span', { className: 'text-sm font-bold text-slate-800 block' }, m.label),
-                            h('span', { className: 'text-xs text-slate-600' }, m.desc)
-                        )
-                    ))
+                    METHODS.map(m => {
+                        const methodTone = {
+                            indigo: { btn: 'hover:border-indigo-400 hover:bg-indigo-50', icon: 'bg-indigo-100' },
+                            amber: { btn: 'hover:border-amber-400 hover:bg-amber-50', icon: 'bg-amber-100' },
+                            emerald: { btn: 'hover:border-emerald-400 hover:bg-emerald-50', icon: 'bg-emerald-100' }
+                        }[m.color] || { btn: 'hover:border-indigo-400 hover:bg-indigo-50', icon: 'bg-indigo-100' };
+                        return h('button', { type: 'button',
+                            key: m.id,
+                            onClick: () => setMode(m.id),
+                            className: `w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-100 ${methodTone.btn} transition-all text-start group shadow-sm hover:shadow-md`
+                        },
+                            h('div', { className: `w-12 h-12 rounded-full ${methodTone.icon} flex items-center justify-center text-2xl shrink-0` }, m.icon),
+                            h('div', null,
+                                h('span', { className: 'text-sm font-bold text-slate-800 block' }, m.label),
+                                h('span', { className: 'text-xs text-slate-600' }, m.desc)
+                            )
+                        );
+                    })
                 ) : h('div', { className: 'space-y-3' },
                     h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
                         h('div', { className: 'flex items-center justify-between' },
@@ -2925,17 +2954,17 @@ IMPORTANT rules for expert keys:
 
         // ── Results Screen ──
         if (phase === 'results') {
-            const badge = accuracy >= 90 ? { icon: '🏆', label: 'Expert Observer', color: 'emerald' } :
-                          accuracy >= 70 ? { icon: '🎯', label: 'Proficient', color: 'blue' } :
-                          accuracy >= 50 ? { icon: '📚', label: 'Developing', color: 'amber' } :
-                                           { icon: '🔄', label: 'Practice More', color: 'red' };
+            const badge = accuracy >= 90 ? { icon: '🏆', label: 'Expert Observer', textCls: 'text-emerald-600' } :
+                          accuracy >= 70 ? { icon: '🎯', label: 'Proficient', textCls: 'text-blue-600' } :
+                          accuracy >= 50 ? { icon: '📚', label: 'Developing', textCls: 'text-amber-600' } :
+                                           { icon: '🔄', label: 'Practice More', textCls: 'text-red-600' };
 
             return h('div', { className: 'max-w-2xl mx-auto space-y-5' },
                 // Header
                 h('div', { className: 'text-center py-4' },
                     h('div', { className: 'text-5xl mb-3' }, badge.icon),
                     h('h2', { className: 'text-2xl font-black text-slate-800' }, `${accuracy}% Accuracy`),
-                    h('p', { className: `text-sm font-bold text-${badge.color}-600 mt-1` }, badge.label),
+                    h('p', { className: `text-sm font-bold ${badge.textCls} mt-1` }, badge.label),
                     h('p', { className: 'text-xs text-slate-600 mt-1' }, `${correctCount} of ${totalIntervals} intervals correct using ${METHODS.find(m => m.id === mode)?.label}`)
                 ),
                 // Accuracy bar

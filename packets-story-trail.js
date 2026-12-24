@@ -399,6 +399,7 @@
     var copyLinkBtn = document.getElementById('st-copy-link');
     var previewBody = document.getElementById('st-preview-body');
     var studentHtmlBtn = document.getElementById('st-export-student-html');
+    var exportSummaryEl = document.getElementById('st-export-summary');
     var postcardBtn = document.getElementById('st-export-postcard');
     var worksheetBtn = document.getElementById('st-export-worksheet');
     var familyCardBtn = document.getElementById('st-export-family-card');
@@ -789,7 +790,11 @@
       onListeningChange: function (id) {
         if (listeningEl) listeningEl.value = id;
         var task = api.listeningTask(id);
+        updateExportSummary();
         setStatus(task ? 'Added “' + task.title + '” to the next student file.' : 'Removed the extra listening activity.');
+      },
+      onUdlChange: function () {
+        updateExportSummary();
       },
       onSoundList: function (words) {
         cancelClipRequest();
@@ -803,6 +808,7 @@
       },
       onRunChange: function (activeRun) {
         renderPreviewStops(activeRun);
+        updateExportSummary();
       },
       onRunComplete: function () {
         if (exportBtn) exportBtn.disabled = false;
@@ -823,6 +829,7 @@
     });
     if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
     updateWordCount();
+    updateExportSummary();
 
     if (hashStrNow === '#import-draft' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.takeDraft === 'function') {
       scrubSensitiveHash();
@@ -874,12 +881,50 @@
       return Object.assign(cfg, api.lessonMedia({ subject: subj, words: cfg.words, pictures: data.pictures, audioClips: data.audioClips }));
     }
 
+    function formatActiveUdlLabels(prefs) {
+      var labels = [];
+      if (!prefs || typeof prefs !== 'object') return labels;
+      if (prefs.largePrint) labels.push('Large print');
+      if (prefs.textSpacing) labels.push('Wide spacing');
+      if (prefs.slowAudio) labels.push('0.8× pace');
+      if (prefs.calm) labels.push('Calm paper');
+      if (prefs.reducedMotion) labels.push('Less motion');
+      if (prefs.duskMode) labels.push('Warm dusk');
+      if (prefs.sound === false) labels.push('Quiet sound');
+      if (prefs.autoAsk === true) labels.push('Auto-read questions');
+      else if (prefs.autoAsk === false) labels.push('Manual question audio');
+      if (prefs.readAloud) labels.push('Read aloud');
+      return labels;
+    }
+
+    function updateExportSummary() {
+      if (!exportSummaryEl) return;
+      var cfg = readConfigFromForm();
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(cfg.subject, cfg.words) : [];
+      var subjLabel = cfg.subject === 'math' ? 'math facts' : (cfg.subject === 'vocab' ? 'vocabulary words' : 'phonics words');
+      var parts = [items.length + ' ' + subjLabel];
+      if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
+      if (cfg.soundBook) parts.push('Sound stories: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
+      if (cfg.listening && typeof api.listeningTask === 'function') {
+        var lt = api.listeningTask(cfg.listening);
+        if (lt && lt.title) parts.push('Listening: ' + lt.title);
+      }
+      if (cfg.homeLang && homeLangEl && homeLangEl.selectedOptions && homeLangEl.selectedOptions[0]) {
+        parts.push('Home language: ' + homeLangEl.selectedOptions[0].textContent.trim());
+      }
+      var udlPrefs = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
+      var udlLabels = formatActiveUdlLabels(udlPrefs);
+      if (udlLabels.length) parts.push('Default supports: ' + udlLabels.join(', '));
+      exportSummaryEl.textContent = 'Next offline student file: ' + parts.join(' · ') + '.';
+    }
+
     function applyForm() {
       var cfg = readConfigFromForm();
       if (!checkItems(cfg)) return;
       var run = trail.updateConfig(cfg);
       renderPreviewStops(run);
       updateWordCount();
+      updateExportSummary();
       var extras = [];
       if (cfg.soundBook) extras.push('sound book: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
       if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
@@ -992,6 +1037,21 @@
       });
     }
     markStarter();
+    function wireTeacherRovingKeys(container, selector) {
+      if (!container) return;
+      container.addEventListener('keydown', function (ev) {
+        if (ev.metaKey || ev.altKey || ev.ctrlKey || ev.repeat) return;
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowUp' && k !== 'Home' && k !== 'End') return;
+        var btns = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (el) { return !el.hidden && !el.disabled; });
+        var idx = btns.indexOf(document.activeElement);
+        if (idx < 0 || btns.length < 2) return;
+        var next = k === 'Home' ? 0 : (k === 'End' ? btns.length - 1 : ((idx + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length));
+        ev.preventDefault();
+        btns[next].focus();
+      });
+    }
+    wireTeacherRovingKeys(document.querySelector('.st-preset-row'), '[data-st-preset]');
     Array.prototype.forEach.call(document.querySelectorAll('[data-st-preset]'), function (btn) {
       btn.addEventListener('click', function () {
         var key = btn.getAttribute('data-st-preset');
@@ -1016,8 +1076,8 @@
     if (storyEl) storyEl.addEventListener('change', applyForm);
     if (soundBookEl) soundBookEl.addEventListener('change', applyForm);
     if (routeEl) routeEl.addEventListener('change', applyForm);
-    if (wordsEl) wordsEl.addEventListener('input', function () { cancelClipRequest(); updateWordCount(); markStarter(); });
-    if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); });
+    if (wordsEl) wordsEl.addEventListener('input', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
+    if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
     if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
       updateWordCount();
       if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
@@ -1122,6 +1182,21 @@
       '@media print{body{background:#fff;padding:0;max-width:none;}.poster,.roster{box-shadow:none;margin-bottom:0;}}' +
       '@media screen and (max-width:520px){body{padding:10px;}.poster,.roster{padding:14px;}h1,h2.poster-title,.roster-title{font-size:1.35rem;}.roster-table,.roster-table thead,.roster-table tbody,.roster-table tr,.roster-table td{display:block;}.roster-table thead{display:none;}.roster-table tr{border:1px solid #b9c8be;border-radius:6px;margin-bottom:8px;padding:4px 6px;}.roster-table td{border:0;padding:2px 0;}.roster-table td:nth-child(4),.roster-table code{white-space:normal;}}' +
       '@media (forced-colors:active){.poster,.roster,.roster-table th,.roster-table td,.pin-tag,.qr-frame,.qr-miss,.chip,.bilingual-note,.url-box{border-color:CanvasText;}.qr-frame svg{forced-color-adjust:none;}}';
+    function formatReadingExtras(it) {
+      var tags = [];
+      if (it && it.story && typeof api.storyTitle === 'function') {
+        var stT = api.storyTitle(it.story);
+        if (stT) tags.push('story: ' + stT);
+      }
+      if (it && it.soundBook) {
+        tags.push('sound: ' + (it.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[it.soundBook] && api.SOUND_STORIES[it.soundBook].title) || it.soundBook)));
+      }
+      if (it && it.listening && typeof api.listeningTask === 'function') {
+        var ltT = api.listeningTask(it.listening);
+        if (ltT && ltT.title) tags.push('listen: ' + ltT.title);
+      }
+      return tags;
+    }
     function buildQrPosterArticleHtml(cfg, svgMarkup, url, eyebrowText, useH2) {
       var subjLabel = cfg.subject === 'math' ? 'Math facts' : (cfg.subject === 'vocab' ? 'Vocabulary' : 'Phonics & words');
       var items = api.lessonItems(cfg.subject, cfg.words);
@@ -1139,6 +1214,10 @@
         : '';
       var titleStr = cfg.title || 'Story Trail Station';
       var headingTag = useH2 ? ('<h2 class="poster-title">' + escPosterHtml(titleStr) + '</h2>') : ('<h1>' + escPosterHtml(titleStr) + '</h1>');
+      var readTags = formatReadingExtras(cfg);
+      var readHtml = readTags.length
+        ? ('<p class="meta" data-st-poster-reading="1"><strong>Reading shelf:</strong> ' + escPosterHtml(readTags.join(' \u00b7 ')) + '</p>')
+        : '';
       var qrBlock = svgMarkup
         ? ('<div class="qr-frame" data-st-poster-qr="1">' + svgMarkup + '</div>')
         : '<p class="qr-miss" data-st-poster-qr-miss="1">This trail link is too long for a single QR code. Use the URL below or shorten the list.</p>';
@@ -1146,6 +1225,7 @@
         '<p class="eyebrow">' + escPosterHtml(eyebrowText) + '</p>' +
         headingTag +
         '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; ' + items.length + ' item' + (items.length === 1 ? '' : 's') + ' &middot; Seed <code>' + escPosterHtml(cfg.seed) + '</code>' + (routeLabel ? (' &middot; ' + escPosterHtml(routeLabel)) : '') + '</p>' +
+        readHtml +
         greetHtml +
         qrBlock +
         '<p class="scan-note">Scan with a tablet or camera to open this exact trail on the same site. No student names, accounts, or audio files are stored in this code.</p>' +
@@ -1199,10 +1279,12 @@
         '<div class="grid">' +
         '<section class="box"><h2>Keyboard shortcuts</h2><ul>' +
         '<li><kbd>1</kbd>–<kbd>4</kbd> Select an answer choice</li>' +
-        '<li><kbd>H</kbd> Hear a clue, definition, or word audio</li>' +
+        '<li><kbd>H</kbd> Hear a clue, question, definition, or word audio</li>' +
+        '<li><kbd>R</kbd> Read passage, page, or story aloud (pause/resume)</li>' +
         '<li><kbd>B</kbd> Play the sound-by-sound blend wave</li>' +
-        '<li><kbd>S</kbd> Show the math visual strategy model</li>' +
+        '<li><kbd>S</kbd> Math visual model, bar-model tip, or 0.8&times; slower replay (Echo Reading &amp; Workshop)</li>' +
         '<li><kbd>N</kbd> Advance to the next trial or stop</li>' +
+        '<li><kbd>&larr;</kbd><kbd>&rarr;</kbd> / <kbd>Home</kbd> <kbd>End</kbd> Browse Storybooks &amp; Sound Stories shelves</li>' +
         '<li><kbd>Esc</kbd> Close open dialogs/QR or clear search</li>' +
         '</ul></section>' +
         '<section class="box"><h2>Reading &amp; comfort toggles</h2><ul>' +
@@ -1219,8 +1301,8 @@
         '<li>Choose a starter preset (57 built-in) or enter custom items.</li>' +
         '<li>Save, pin, filter, or share favorites in <strong>My saved trails</strong> (up to 20; export single trails or print right from any row).</li>' +
         '<li>Click <strong>Show station QR</strong> for a live code, SVG, wall poster, or 5-day QR strip.</li>' +
-        '<li>Or click <strong>Download offline student trail</strong> for a single self-contained file with Kokoro audio built in.</li>' +
-        '<li>Print <strong>Prep sheet</strong> for the key, <strong>Family card</strong> to send home, or <strong>Certificate</strong> (cumulative mastered words) to celebrate effort.</li>' +
+        '<li>Or click <strong>Download offline student trail</strong> for a single self-contained file with Kokoro audio and active Comfort bar defaults built in.</li>' +
+        '<li>Print <strong>Prep sheet</strong> for the key &amp; listening tip, <strong>Family card</strong> to send home, <strong>Week strip</strong> for 5-day plans, or <strong>Certificate</strong> (reading shelf + cumulative mastered words) to celebrate effort.</li>' +
         '</ol></section>' +
         '<section class="box"><h2>Privacy &amp; offline guarantees</h2><ul>' +
         '<li>Zero network calls (<code>connect-src \'none\'</code>); zero AI.</li>' +
@@ -1269,7 +1351,10 @@
           var rPrevI = api.createStoryRun(Object.assign({}, rCfgI, { previousRoute: trail.getCottageState().lastRoute }));
           var subjI = item.subject === 'math' ? 'Math facts' : (item.subject === 'vocab' ? 'Vocabulary' : 'Phonics');
           var cntI = api.lessonItems(item.subject, item.words).length;
-          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI.scenes)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
+          var rTagsI = formatReadingExtras(item);
+          if (item.homeLang && Object.prototype.hasOwnProperty.call(homePackMap, item.homeLang)) rTagsI.push('lang: ' + item.homeLang);
+          var extrasSub = rTagsI.length ? ('<br><span data-st-roster-reading="1">' + escPosterHtml(rTagsI.join(' \u00b7 ')) + '</span>') : '';
+          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + extrasSub + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI.scenes)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
         }
         return buildQrPosterArticleHtml(item, markup, url, "Wordwright's Cottage & Story Trail · Station " + (idx + 1) + ' of ' + list.length, true);
       });
@@ -1422,6 +1507,10 @@
       var denseNote = denseFound
         ? '<p class="dense-note" data-st-qr-dense="1">Tip: These vocabulary definitions create dense QR codes. Zoom in when printing, or print one Station QR Poster per day if a tablet camera needs a larger square.</p>'
         : '';
+      var wkReadTags = formatReadingExtras(cfg);
+      var wkReadHtml = wkReadTags.length
+        ? ('<p class="meta" data-st-qr-week-reading="1"><strong>Reading shelf:</strong> ' + escPosterHtml(wkReadTags.join(' \u00b7 ')) + '</p>')
+        : '';
       return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
         '<meta name="referrer" content="no-referrer">' +
@@ -1449,6 +1538,7 @@
         '</style></head><body><main><header>' +
         '<h1>5-Day QR Station Strip: ' + escPosterHtml(titleStr) + '</h1>' +
         '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; Scan each day\'s code and check it off after finishing your trail</p>' +
+        wkReadHtml +
         '</header>' + greetHtml + '<div class="strip" data-st-qr-week-strip="1">' + dayCards.join('') + '</div>' + denseNote +
         '<p class="foot">Offline weekly QR strip made with zero AI, zero accounts, and zero student identifiers. Audio clips are omitted.</p>' +
         '</main></body></html>';
@@ -1561,12 +1651,14 @@
         var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
         var name = 'Packets-story-trail-' + slug + '-' + todayIso() + '.html';
         cfg.previousRoute = trail.getCottageState().lastRoute;
+        if (typeof trail.getUdlPrefs === 'function') cfg.defaultUdl = trail.getUdlPrefs();
         var exportNow = function () {
           var html = api.buildStandaloneStoryTrailHtml(cfg);
           var hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
+          var udlLabels = formatActiveUdlLabels(cfg.defaultUdl);
           var ok = downloadText(name, html, 'text/html;charset=utf-8');
           setStatus(ok
-            ? ('Saved standalone offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices and narration).' : '.'))
+            ? ('Saved standalone offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices and narration).' : '.') + (udlLabels.length ? ' Includes default supports: ' + udlLabels.join(', ') + '.' : ''))
             : 'Download unavailable in this browser.');
         };
         var need = api.lessonRecordings(cfg);
@@ -1673,7 +1765,7 @@
         var diagNode = previewBody && previewBody.querySelector('[data-st-diag="1"]');
         var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
         var name = 'Packets-teacher-prep-' + slug + '-' + todayIso() + '.html';
-        var html = api.buildTeacherPrepHtml(current, { soundBook: soundBookEl && soundBookEl.value, diagText: diagNode ? diagNode.textContent : '' });
+        var html = api.buildTeacherPrepHtml(current, { soundBook: soundBookEl && soundBookEl.value, listening: listeningEl && listeningEl.value, diagText: diagNode ? diagNode.textContent : '' });
         var ok = downloadText(name, html, 'text/html;charset=utf-8');
         setStatus(ok ? ('Saved printable prep sheet ' + name + '.') : 'Download unavailable in this browser.');
       });
@@ -1740,9 +1832,11 @@
             renderPreviewStops(trail.getCurrentRun());
             var memCount = res.cottage.memories ? Object.keys(res.cottage.memories).length : 0;
             var dimCount = Array.isArray(res.cottage.dimmedIds) ? res.cottage.dimmedIds.length : 0;
+            var readCount = Array.isArray(res.cottage.completedStories) ? res.cottage.completedStories.length : 0;
             var extras = [];
             if (memCount) extras.push(memCount + ' saved memor' + (memCount === 1 ? 'y' : 'ies'));
             if (dimCount) extras.push(dimCount + ' dimmed light' + (dimCount === 1 ? '' : 's'));
+            if (readCount) extras.push(readCount + ' completed reading activit' + (readCount === 1 ? 'y' : 'ies'));
             setStatus('Restored cottage backup (Day ' + res.cottage.day + ', ' + Object.keys(res.cottage.placed || {}).length + ' placed piece(s)' + (extras.length ? (', ' + extras.join(', ')) : '') + ').');
           } else {
             setStatus('Could not restore that file. Choose a valid Cottage Backup (.json) file.');
@@ -1892,10 +1986,18 @@
       }
       var q = savedQuery.trim().toLowerCase();
       var isFiltered = !!q || savedSubjFilter !== 'all';
+      function formatSavedExtras(it) {
+        var tags = formatReadingExtras(it);
+        if (it.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, it.route)) {
+          var rs = ROUTE_CHOICES[it.route];
+          tags.push('route: ' + (SHORT_STOP_LABELS[rs.stop1] || rs.stop1) + ' \u2192 ' + (SHORT_STOP_LABELS[rs.stop2] || rs.stop2));
+        }
+        return tags;
+      }
       var shown = isFiltered ? list.filter(function (it) {
         if (savedSubjFilter !== 'all' && it.subject !== savedSubjFilter) return false;
         if (!q) return true;
-        return (it.title + ' ' + it.subject + ' ' + it.seed + ' ' + it.words).toLowerCase().indexOf(q) >= 0;
+        return (it.title + ' ' + it.subject + ' ' + it.seed + ' ' + (it.homeLang || '') + ' ' + it.words + ' ' + formatSavedExtras(it).join(' ')).toLowerCase().indexOf(q) >= 0;
       }) : list;
       if (savedCountEl) {
         savedCountEl.textContent = !list.length
@@ -1997,9 +2099,10 @@
         }
         meta.appendChild(titleRow);
         var cnt = api.lessonItems(item.subject, item.words).length;
+        var extraTags = formatSavedExtras(item);
         var sub = document.createElement('span');
         sub.className = 'hint';
-        sub.textContent = item.subject + ' · ' + cnt + ' items · seed ' + item.seed + (item.homeLang ? (' · ' + item.homeLang) : '');
+        sub.textContent = item.subject + ' · ' + cnt + ' items · seed ' + item.seed + (item.homeLang ? (' · ' + item.homeLang) : '') + (extraTags.length ? (' · ' + extraTags.join(' · ')) : '');
         meta.appendChild(sub);
         li.appendChild(meta);
         var acts = document.createElement('div');
@@ -2106,7 +2209,7 @@
           if (typeof api.buildTeacherPrepHtml !== 'function') return;
           var savedRun = buildSavedRun();
           var name = 'Packets-teacher-prep-' + itemSlug + '-' + todayIso() + '.html';
-          var ok = downloadText(name, api.buildTeacherPrepHtml(savedRun, { soundBook: item.soundBook }), 'text/html;charset=utf-8');
+          var ok = downloadText(name, api.buildTeacherPrepHtml(savedRun, { soundBook: item.soundBook, listening: item.listening }), 'text/html;charset=utf-8');
           setSavedStatus(ok ? ('Saved printable prep sheet ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
         });
         var familySavedBtn = document.createElement('button');
@@ -2163,15 +2266,17 @@
             learner: 'Explorer',
             stop1: rSpecS ? rSpecS.stop1 : '',
             stop2: rSpecS ? rSpecS.stop2 : '',
-            previousRoute: stNow.lastRoute
+            previousRoute: stNow.lastRoute,
+            defaultUdl: typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : undefined
           });
           var name = 'Packets-story-trail-' + itemSlug + '-' + todayIso() + '.html';
           var exportSavedStudent = function () {
             var html = api.buildStandaloneStoryTrailHtml(saCfg);
             var hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
+            var udlLabels = formatActiveUdlLabels(saCfg.defaultUdl);
             var ok = downloadText(name, html, 'text/html;charset=utf-8');
             setSavedStatus(ok
-              ? ('Saved offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices; no student code name).' : ' (no student code name).'))
+              ? ('Saved offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices; no student code name).' : ' (no student code name).') + (udlLabels.length ? ' Includes default supports: ' + udlLabels.join(', ') + '.' : ''))
               : 'Download unavailable in this browser.');
           };
           var need = typeof api.lessonRecordings === 'function' ? api.lessonRecordings(saCfg) : null;
@@ -2279,6 +2384,7 @@
       });
     }
     if (savedFiltersEl) {
+      wireTeacherRovingKeys(savedFiltersEl, '[data-st-saved-subj]');
       Array.prototype.forEach.call(savedFiltersEl.querySelectorAll('[data-st-saved-subj]'), function (btn) {
         btn.addEventListener('click', function () {
           var subj = btn.getAttribute('data-st-saved-subj') || 'all';

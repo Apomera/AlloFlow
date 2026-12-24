@@ -13087,13 +13087,20 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           a.href = url;
           a.download = 'interview-prep-packet.txt';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function() { URL.revokeObjectURL(url); }, 500);
-          updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Interview prep packet downloaded as a text file.', interviewPacketSavedAt: Date.now() });
-          checkBadge('interviewPacketBuilder');
-          announceToSR(__alloT('stem.lifeskills.sr_interview_prep_packet_downloaded', 'Interview prep packet downloaded'));
+          var okD = false;
+          try {
+            document.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 500 : 0);
+          }
+          if (okD) {
+            updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Interview prep packet downloaded as a text file.', interviewPacketSavedAt: Date.now() });
+            checkBadge('interviewPacketBuilder');
+            announceToSR(__alloT('stem.lifeskills.sr_interview_prep_packet_downloaded', 'Interview prep packet downloaded'));
+          }
         } catch(e) {
           updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Download was blocked. Use Copy packet or the preview text instead.', interviewPacketSavedAt: Date.now() });
           announceToSR(__alloT('stem.lifeskills.sr_download_blocked', 'Download blocked'));

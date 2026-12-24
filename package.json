@@ -41,6 +41,7 @@
     "verify:blockly-build": "node dev-tools/build_blockly_runtime.cjs --check",
     "test:e2e": "playwright test",
     "test:e2e:gl": "playwright test tests/e2e/17-memory-palace-gl.spec.ts tests/e2e/18-geometry-world-gl.spec.ts tests/e2e/19-solar-system-gl.spec.ts tests/e2e/20-galaxy-gl.spec.ts tests/e2e/21-moon-mission-gl.spec.ts tests/e2e/22-stem-gl-conformance.spec.ts tests/e2e/raptor-flight-continuity.spec.ts --workers=1",
+    "check:pages": "node dev-tools/check_pages_publish.cjs",
     "check:packets-a11y": "node dev-tools/check_packets_a11y.cjs",
     "check:packets-consistency": "node dev-tools/check_packets_consistency.cjs --check",
     "check:packets-plan": "node dev-tools/check_packets_consistency.cjs --check && node dev-tools/build_word_sounds_take_home.cjs --check && node dev-tools/build_packets_site.cjs --plan && node dev-tools/build_packets_site.cjs --plan --offline-only && node dev-tools/generate_packets_rti_math.cjs --check",

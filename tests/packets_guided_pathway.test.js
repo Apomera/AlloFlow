@@ -47,7 +47,7 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cspMeta).toBeTruthy();
     expect(cspMeta.getAttribute('content')).toBe(EXPECTED_CSP);
     const headChildren = [...doc.head.children];
-    expect(headChildren.slice(0, headChildren.indexOf(cspMeta)).every((el) => el.tagName === 'META')).toBe(true);
+    expect(headChildren.slice(0, headChildren.indexOf(cspMeta)).every((el) => el.tagName === 'META')).toBe(true); // allow-raw-slice: array of DOM elements, not string slicing
 
     // Product name appears once in #product-name only
     expect(htmlSrc.split('AlloFlow Packets').length - 1).toBe(1);

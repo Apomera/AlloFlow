@@ -67,6 +67,8 @@ jobs:
         run: npm run audit:docs
       - name: Promotional-site accuracy, accessibility, and local links
         run: npm run audit:promo
+      - name: GitHub Pages publication budget and required dependencies
+        run: npm run check:pages
 
   packets-gate:
     name: Packets delivery, standalone plan & security checks
@@ -95,6 +97,8 @@ jobs:
         run: node dev-tools/check_packets_consistency.cjs --check
       - name: Verify take-home player adapters and loader parity
         run: node dev-tools/build_word_sounds_take_home.cjs --check
+      - name: Verify Story Trail word-audio delta parity
+        run: node dev-tools/build_story_trail_words_delta.cjs --check
       - name: Verify standalone Packets site plan and Cloudflare budget
         run: node dev-tools/build_packets_site.cjs --plan
       - name: Verify offline-only district Packets plan

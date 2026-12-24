@@ -6687,11 +6687,10 @@ dataRef.current = d;
 
                     a.href = url; a.download = 'abc_log_level' + blLevel + '.csv';
 
-                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                    var okD = false;
+                    try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
 
-                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-
-                    if (addToast) addToast(__alloT('stem.behaviorlab.toast_abc_exported', '\uD83D\uDCE5 ABC log exported as CSV.'), 'success');
+                    if (okD && addToast) addToast(__alloT('stem.behaviorlab.toast_abc_exported', '\uD83D\uDCE5 ABC log exported as CSV.'), 'success');
 
                   },
 

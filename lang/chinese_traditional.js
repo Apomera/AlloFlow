@@ -34399,7 +34399,26 @@
       "volume": "體積",
       "surface_area": "表面積",
       "enter_volume": "輸入體積……",
-      "back_to_tools": "返回工具"
+      "back_to_tools": "返回工具",
+      "exit_fullscreen": "退出全螢幕 (Esc)",
+      "fullscreen": "全螢幕",
+      "study_reset": "重置視圖",
+      "study_retry": "重試 3D",
+      "study_keys": "拖曳或使用方向鍵進行旋轉。使用加號與減號進行縮放。Home 鍵可重置視圖。",
+      "study_3d": "3D 視圖",
+      "study_controls": "視圖控制項",
+      "study_left": "向左轉",
+      "study_right": "向右轉",
+      "study_up": "向上傾斜",
+      "study_down": "向下傾斜",
+      "study_minus": "縮小",
+      "study_plus": "放大",
+      "study_loading": "正在載入 3D…",
+      "study_legend": "模型圖例",
+      "study_front": "正面",
+      "study_front_aria": "正面角度",
+      "study_top": "頂部",
+      "study_top_aria": "頂部角度"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -34703,7 +34722,18 @@
       "birdlab_life_list": "BirdLab：終身鳥種名錄",
       "petslab_decoder": "PetsLab：行為解讀器",
       "coral_reef_survey_lab": "珊瑚礁調查實驗室",
-      "coral_reef_survey_lab_desc": "沿 20 m 捲尺，用珊瑚礁監測人員使用的點截法和帶狀穿越線法調查珊瑚礁，然後模擬熱浪、草食性魚類和地表逕流在 30 年間如何改變它。可選 3D 潛水。"
+      "coral_reef_survey_lab_desc": "沿 20 m 捲尺，用珊瑚礁監測人員使用的點截法和帶狀穿越線法調查珊瑚礁，然後模擬熱浪、草食性魚類和地表逕流在 30 年間如何改變它。可選 3D 潛水。",
+      "perception_lab": "感知實驗室",
+      "perception_lab_description": "透過六個可調整的實驗探索光學錯覺。預測、比較、揭示測量結果，並解釋情境如何改變您的視覺感受。",
+      "opticslab_ap": "光學實驗室 AP",
+      "printingpress": "印刷機",
+      "skyschool": "天空學校",
+      "statslab_ap": "統計實驗室 AP",
+      "swimlab": "游泳實驗室",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " 載入錯誤",
+      "plugin_retry_loading_prefix": "重試載入 ",
+      "plugin_back_to_all_tools": "回到所有 STEAM 實驗工具"
     },
     "layers_slider": "層",
     "surface_area": "表面積",
@@ -34801,7 +34831,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "開始一個活動年度以使用此動作。",
+      "steward_decision_insufficient": "剩餘的管理時數不足。",
+      "steward_decision_choose_component": "選擇一個合適的分水嶺組件。",
+      "steward_decision_after_actions": "您的動作之後",
+      "steward_decision_routine": "年度例行變動",
+      "steward_decision_event": "年度事件",
+      "steward_decision_difficulty": "難度調整",
+      "steward_decision_connected": "相關的分水嶺影響"
     },
     "optics": {
       "optics_lab": "光學實驗室"
@@ -34934,6 +34972,15 @@
       "finish": "明白了！",
       "replay": "提示",
       "replay_aria": "顯示教學"
+    },
+    "narration": {
+      "tool_voice_title": "此工具預設開啟朗讀功能 — 點擊以關閉語音敘述"
+    },
+    "listen": {
+      "button": "收聽",
+      "hint": "收聽：在工具中點擊或輕按文字即可聆聽。Alt+R 可讀取所選內容或聚焦項目。再次按下 Alt+R 或 Esc 可停止。",
+      "no_voice": "此裝置沒有此語言的語音",
+      "sr_note": "使用螢幕助讀程式？請保持「收聽」關閉。"
     }
   },
   "behavior_lens": {

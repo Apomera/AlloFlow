@@ -33437,7 +33437,26 @@
       "volume": "Volume",
       "surface_area": "Oppervlakte",
       "enter_volume": "Voer volume in...",
-      "back_to_tools": "Terug naar hulpmiddelen"
+      "back_to_tools": "Terug naar hulpmiddelen",
+      "exit_fullscreen": "Volledig scherm afsluiten (Esc)",
+      "fullscreen": "Volledig scherm",
+      "study_reset": "Weergave herstellen",
+      "study_retry": "3D opnieuw proberen",
+      "study_keys": "Sleep of gebruik de pijltjestoetsen om te draaien. Gebruik plus en min om in en uit te zoomen. Home herstelt de weergave.",
+      "study_3d": "3D-weergave",
+      "study_controls": "Weergavebediening",
+      "study_left": "Draai naar links",
+      "study_right": "Draai naar rechts",
+      "study_up": "Kantel omhoog",
+      "study_down": "Kantel omlaag",
+      "study_minus": "Uitzoomen",
+      "study_plus": "Inzoomen",
+      "study_loading": "3D wordt geladen...",
+      "study_legend": "Modellegenda",
+      "study_front": "Voorkant",
+      "study_front_aria": "Vooraanzicht",
+      "study_top": "Bovenkant",
+      "study_top_aria": "Bovenaanzicht"
     },
     "fluency": {
       "mixed_blocks_note": "Note: fluency blocks are not part of the generated document. Run them from the Math panel's Fluency Probes mode.",
@@ -33741,7 +33760,18 @@
       "birdlab_life_list": "BirdLab: levenslijst",
       "petslab_decoder": "PetsLab: ontcijferaar",
       "coral_reef_survey_lab": "Koraalrif-onderzoekslab",
-      "coral_reef_survey_lab_desc": "Onderzoek een rif langs een meetlint van 20 m met de point-intercept- en belttransectmethoden die rifmonitors gebruiken, en modelleer daarna hoe hittegolven, grazende vissen en afstromend water het rif in 30 jaar veranderen. Optionele 3D-duik."
+      "coral_reef_survey_lab_desc": "Onderzoek een rif langs een meetlint van 20 m met de point-intercept- en belttransectmethoden die rifmonitors gebruiken, en modelleer daarna hoe hittegolven, grazende vissen en afstromend water het rif in 30 jaar veranderen. Optionele 3D-duik.",
+      "perception_lab": "Perceptie Lab",
+      "perception_lab_description": "Onderzoek optische illusies met zes aanpasbare experimenten. Voorspel, vergelijk, toon metingen en leg uit hoe context verandert wat je ziet.",
+      "opticslab_ap": "OpticsLab AP",
+      "printingpress": "Drukpers",
+      "skyschool": "LuchtSchool",
+      "statslab_ap": "StatsLab AP",
+      "swimlab": "ZwemLab",
+      "writecraft": "WriteCraft",
+      "plugin_load_error_suffix": " laadfout",
+      "plugin_retry_loading_prefix": "Probeer laden opnieuw ",
+      "plugin_back_to_all_tools": "Terug naar alle STEAM Lab-tools"
     },
     "layers_slider": "Lagen",
     "surface_area": "Oppervlakte",
@@ -33839,7 +33869,15 @@
       "mixed_recovery": "Gemengd herstel",
       "some_wins_some_gaps_real_watershed_wor": "Sommige winsten, sommige lacunes. Echt stroomgebiedwerk is zelden uniform; sommige delen verbeterden terwijl andere stagneerden.",
       "slipping_watershed": "Afglijdend stroomgebied",
-      "average_quality_is_low_and_few_compone": "De gemiddelde kwaliteit is laag en weinig componenten bereikten de hersteldrempels. Zo degraderen stroomgebieden stilletjes wanneer het beheer de druk niet kan bijbenen."
+      "average_quality_is_low_and_few_compone": "De gemiddelde kwaliteit is laag en weinig componenten bereikten de hersteldrempels. Zo degraderen stroomgebieden stilletjes wanneer het beheer de druk niet kan bijbenen.",
+      "steward_decision_begin_year": "Begin een campagnejaar om deze actie te gebruiken.",
+      "steward_decision_insufficient": "Niet genoeg beheeruren over.",
+      "steward_decision_choose_component": "Kies een geschikte stroomgebiedcomponent.",
+      "steward_decision_after_actions": "Na je acties",
+      "steward_decision_routine": "Jaarlijkse routineverandering",
+      "steward_decision_event": "Jaarlijkse gebeurtenis",
+      "steward_decision_difficulty": "Moeilijkheidsaanpassing",
+      "steward_decision_connected": "Verbonden effecten op het stroomgebied"
     },
     "optics": {
       "optics_lab": "Optica-lab"
@@ -33970,7 +34008,17 @@
       "back": "Terug",
       "next": "Volgende",
       "finish": "Begrepen!",
-      "replay_aria": "Tutorial tonen"
+      "replay_aria": "Tutorial tonen",
+      "replay": "Tips"
+    },
+    "narration": {
+      "tool_voice_title": "Deze tool leest standaard voor — klik om de vertelling uit te schakelen"
+    },
+    "listen": {
+      "button": "Luisteren",
+      "hint": "Luisteren: klik of tik op tekst in een tool om deze te horen. Alt+R leest de selectie of het geselecteerde item voor. Druk nogmaals op Alt+R of op Esc om te stoppen.",
+      "no_voice": "Geen stem voor deze taal op dit apparaat",
+      "sr_note": "Gebruik je een schermlezer? Laat 'Luisteren' uitgeschakeld."
     }
   },
   "glossary_health": {

@@ -62,9 +62,14 @@ describe('1. Sound Teaching Sequences model, 46-sound coverage, L1 bridge, and o
 
     const alone = studio.buildBeatModel('sh', { contrast: '' });
     expect(alone.contrast).toBe('');
-    // Beat 1 skips "You picked ..." when teaching the sound alone, while Beat 3 still keeps a 2-choice ear check.
+    // Beat 1 skips "You picked ..." when teaching the sound alone or before a student picks anything, while Beat 3 still keeps a 2-choice ear check.
     expect(alone.beats.watch.steps.some((s) => s.clipKey === 'You picked')).toBe(false);
     expect(alone.beats.turn.choices).toHaveLength(2);
+    const teachR = studio.buildBeatModel('r', { contrast: 'l' });
+    expect(teachR.contrast).toBe('l');
+    expect(teachR.beats.watch.steps.some((s) => s.clipKey === 'You picked')).toBe(false);
+    const pickedL = studio.buildBeatModel('r', { contrast: 'l', studentPicked: true });
+    expect(pickedL.beats.watch.steps.some((s) => s.clipKey === 'You picked')).toBe(true);
   });
 
   it('builds a strict-CSP, offline standalone teaching HTML file with only needed clips and working ear check', () => {

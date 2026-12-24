@@ -1509,13 +1509,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                       var a = document.createElement('a');
                       a.href = url;
                       a.download = (activeSlug || 'regulation') + '-' + String(activeSection || 'section').replace(/[^a-zA-Z0-9._-]+/g, '_') + '.txt';
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-                      var msg = __alloT('stem.lawNav.downloaded_sr', 'Verbatim section downloaded (.txt).');
-                      if (mountedRef.current) setExportNotice(msg);
-                      announceToSR(msg);
+                      var okD = false;
+                      try {
+                        document.body.appendChild(a);
+                        a.click();
+                        okD = true;
+                      } finally {
+                        if (a.parentNode) a.parentNode.removeChild(a);
+                        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+                      }
+                      if (okD) {
+                        var msg = __alloT('stem.lawNav.downloaded_sr', 'Verbatim section downloaded (.txt).');
+                        if (mountedRef.current) setExportNotice(msg);
+                        announceToSR(msg);
+                      }
                       return;
                     }
                   } catch (_) {}

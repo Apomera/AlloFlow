@@ -157,6 +157,53 @@ export function buildRunDiagSummary(api, curRun, win) {
   return `${supports.join(' \u00b7 ')}.${d.spellingCount ? ` Add a definition for ${d.spellingCount} ${d.spellingCount === 1 ? 'spelling-only item.' : 'spelling-only items.'}` : ''}`;
 }
 
+function formatReactUdlLabels(du) {
+  const labels = [];
+  if (!du || typeof du !== 'object') return labels;
+  if (du.largePrint) labels.push('Large print');
+  if (du.textSpacing) labels.push('Wide spacing');
+  if (du.slowAudio) labels.push('0.8× pace');
+  if (du.calm) labels.push('Calm paper');
+  if (du.reducedMotion) labels.push('Less motion');
+  if (du.duskMode) labels.push('Warm dusk');
+  if (du.sound === false) labels.push('Quiet sound');
+  if (du.autoAsk === true) labels.push('Auto-read questions');
+  else if (du.autoAsk === false) labels.push('Manual question audio');
+  if (du.readAloud) labels.push('Read aloud');
+  return labels;
+}
+
+function buildReactExportSummary(api, ctrl) {
+  if (!api || !ctrl || typeof ctrl.getCurrentRun !== 'function') return '';
+  const curRun = ctrl.getCurrentRun();
+  const liveCfg = typeof ctrl.getCurrentConfig === 'function' ? ctrl.getCurrentConfig() : null;
+  const subj = (curRun && curRun.subject) || (liveCfg && liveCfg.subject) || 'phonics';
+  const count = (curRun && Array.isArray(curRun.words)) ? curRun.words.length : 0;
+  const subjLabel = subj === 'math' ? 'math facts' : (subj === 'vocab' ? 'vocabulary words' : 'phonics words');
+  const parts = [`${count} ${subjLabel}`];
+  const stId = (curRun && curRun.visitor && curRun.visitor.id) || (liveCfg && liveCfg.story) || '';
+  if (stId && typeof api.storyTitle === 'function') {
+    const stT = api.storyTitle(stId);
+    if (stT) parts.push(`Story: ${stT}`);
+  }
+  const sbId = (liveCfg && liveCfg.soundBook) || '';
+  if (sbId) {
+    parts.push(`Sound stories: ${sbId === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[sbId] && api.SOUND_STORIES[sbId].title) || sbId)}`);
+  }
+  const ltId = (liveCfg && liveCfg.listening) || '';
+  if (ltId && typeof api.listeningTask === 'function') {
+    const lt = api.listeningTask(ltId);
+    if (lt && lt.title) parts.push(`Listening: ${lt.title}`);
+  }
+  const hl = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+  if (hl && api.HOME_ENCOURAGEMENT && api.HOME_ENCOURAGEMENT[hl]) {
+    parts.push(`Home language: ${hl}`);
+  }
+  const udlLabels = formatReactUdlLabels(typeof ctrl.getUdlPrefs === 'function' ? ctrl.getUdlPrefs() : null);
+  if (udlLabels.length) parts.push(`Default supports: ${udlLabels.join(', ')}`);
+  return `Next offline student file: ${parts.join(' · ')}.`;
+}
+
 export function WordwrightCottagePanel({
   initialConfig,
   havenRewards = [],
@@ -179,6 +226,7 @@ export function WordwrightCottagePanel({
   );
   const [loadFailed, setLoadFailed] = useState(false);
   const [notice, setNotice] = useState('');
+  const [exportSummary, setExportSummary] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -235,18 +283,27 @@ export function WordwrightCottagePanel({
       onListeningChange: (id) => {
         const api = window.AlloPacketStoryTrail;
         const task = api && typeof api.listeningTask === 'function' ? api.listeningTask(id) : null;
+        if (ctrlRef.current) setExportSummary(buildReactExportSummary(api, ctrlRef.current));
         setNotice(task ? `Added \u201c${task.title}\u201d to the next student file.` : 'Removed the extra listening activity.');
+      },
+      onRunChange: () => {
+        if (ctrlRef.current) setExportSummary(buildReactExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
+      },
+      onUdlChange: () => {
+        if (ctrlRef.current) setExportSummary(buildReactExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
       },
       onSoundList: (words) => {
         if (!ctrlRef.current || !Array.isArray(words) || !words.length) return;
         const title = `Sound bank \u00b7 ${words.slice(0, 3).join(', ')}`;
         ctrlRef.current.updateConfig({ subject: 'phonics', words: words.join(', '), title });
+        setExportSummary(buildReactExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
         setNotice(`Applied "${title}" (${words.length} phonics words).`);
         const go = hostRef.current && hostRef.current.querySelector('[data-st-action="start-trail"]');
         if (go && typeof go.focus === 'function') go.focus({ preventScroll: true });
       },
     });
     ctrlRef.current = ctrl;
+    setExportSummary(buildReactExportSummary(window.AlloPacketStoryTrail, ctrl));
     return () => {
       try {
         if (ctrl && typeof ctrl.destroy === 'function') ctrl.destroy();
@@ -400,7 +457,11 @@ export function WordwrightCottagePanel({
       const curRun = ctrlRef.current.getCurrentRun();
       const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
       const diagText = buildRunDiagSummary(api, curRun, window);
-      const html = api.buildTeacherPrepHtml(curRun, { soundBook: (liveCfg && liveCfg.soundBook) || (initialConfig && initialConfig.soundBook) || '', diagText });
+      const html = api.buildTeacherPrepHtml(curRun, {
+        soundBook: (liveCfg && liveCfg.soundBook) || (initialConfig && initialConfig.soundBook) || '',
+        listening: (liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '',
+        diagText
+      });
       triggerDownload('AlloFlow-teacher-prep.html', html, 'text/html;charset=utf-8', 'Downloaded printable Teacher Prep & Answer Key.', 'Teacher prep download unavailable in this browser.');
     } catch (_) {
       setNotice('Teacher prep download unavailable in this browser.');
@@ -429,6 +490,7 @@ export function WordwrightCottagePanel({
       pictures: (liveCfg && liveCfg.pictures) || (initialConfig && initialConfig.pictures),
       audioClips: (liveCfg && liveCfg.audioClips) || (initialConfig && initialConfig.audioClips),
       previousRoute: (cottageState && cottageState.lastRoute) || undefined,
+      defaultUdl: typeof ctrlRef.current.getUdlPrefs === 'function' ? ctrlRef.current.getUdlPrefs() : undefined,
       stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train')) ? curRun.route[0] : '',
       stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden')) ? curRun.route[1] : '',
     };
@@ -451,7 +513,9 @@ export function WordwrightCottagePanel({
           if (a.parentNode) a.parentNode.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1200 : 0);
         }
-        setNotice(hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices).' : 'Downloaded 1-file Student Story Trail (.html).');
+        const udlLabels = formatReactUdlLabels(cfg.defaultUdl);
+        const supportSuffix = udlLabels.length ? ` · defaults: ${udlLabels.join(', ')}` : '';
+        setNotice((hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices' : 'Downloaded 1-file Student Story Trail (.html') + supportSuffix + (hasVoices ? ').' : ').'));
       } catch (_) {
         setNotice('Standalone Story Trail export unavailable in this browser.');
       }
@@ -481,9 +545,11 @@ export function WordwrightCottagePanel({
         const placedCount = Object.keys((res.cottage && res.cottage.placed) || {}).length;
         const memCount = (res.cottage && res.cottage.memories) ? Object.keys(res.cottage.memories).length : 0;
         const dimCount = (res.cottage && Array.isArray(res.cottage.dimmedIds)) ? res.cottage.dimmedIds.length : 0;
+        const readCount = (res.cottage && Array.isArray(res.cottage.completedStories)) ? res.cottage.completedStories.length : 0;
         const parts = [`${placedCount} placed piece(s)`];
         if (memCount) parts.push(`${memCount} saved memor${memCount === 1 ? 'y' : 'ies'}`);
         if (dimCount) parts.push(`${dimCount} dimmed light${dimCount === 1 ? '' : 's'}`);
+        if (readCount) parts.push(`${readCount} completed reading activit${readCount === 1 ? 'y' : 'ies'}`);
         setNotice(`Restored cottage backup (Day ${res.cottage.day}, ${parts.join(', ')}).`);
       }
       else setNotice('Could not restore that file. Choose a valid Cottage Backup (.json) file.');
@@ -508,6 +574,7 @@ export function WordwrightCottagePanel({
       <div ref={hostRef} />
       {ready ? (
         <>
+          {exportSummary ? <p className="st-export-summary" data-st-react-export-summary="1">{exportSummary}</p> : null}
           <div className="st-btn-row" role="group" aria-label="Story Trail printables and backups">
             <button type="button" className="st-btn" onClick={handlePostcard}>
               Download Cottage Postcard (.html)
@@ -545,7 +612,7 @@ export function WordwrightCottagePanel({
             </label>
           </div>
           <p className="st-copy" data-st-react-keys="1">
-            <strong>Keyboard shortcuts:</strong> 1–4 choose &middot; H hear a clue &middot; B blend &middot; S math model &middot; N next &middot; Esc close a panel &middot; Comfort bar: 0.8&times; pace, Wide spacing &amp; Warm dusk
+            <strong>Keyboard shortcuts:</strong> 1–4 choose &middot; H hear a clue &middot; R read aloud &middot; B blend &middot; S math model &middot; N next &middot; &larr;&rarr; shelves &middot; Esc close a panel &middot; Comfort bar: 0.8&times; pace, Wide spacing &amp; Warm dusk
           </p>
         </>
       ) : null}

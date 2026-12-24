@@ -63,7 +63,7 @@
       label: 'Advanced HS Reader',
       packRange: 'High School Track 3 (Advanced HS Reader · Weeks 1–6)',
       packPrefix: 'oer_hs_t3_w',
-      summary: 'Focus on Greek/Latin roots & assimilated prefixes, advanced syntax (modifiers/parallelism), and grade-level literary & paired-argument texts.',
+      summary: 'Focus on Greek/Latin roots & prefixes, clear sentence structure, and grade-level literary & paired-argument texts.',
     },
   };
 
@@ -135,13 +135,13 @@
     // SECTION A: Word Study & Multisyllabic Decoding (8 items: 3 Z1, 3 Z2, 2 Z3)
     {
       id: 'pl-ws-1', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 1,
-      prompt: 'Which syllable split correctly follows the VCCV closed-syllable rule for "submit"?',
+      prompt: 'Which syllable split correctly divides "submit"?',
       choices: ['sub · mit', 'su · bmit', 'subm · it', 's · ubmit'],
       target: 'sub · mit',
     },
     {
       id: 'pl-ws-2', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 1,
-      prompt: 'How should the word "obstacle" be divided using the Consonant-le pattern?',
+      prompt: 'How should the word "obstacle" be divided into syllables?',
       choices: ['ob · sta · cle', 'obs · tac · le', 'ob · stac · le', 'o · bsta · cle'],
       target: 'ob · sta · cle',
     },
@@ -159,19 +159,19 @@
     },
     {
       id: 'pl-ws-5', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 2,
-      prompt: 'Which spelling correctly adds "-ing" to "occur" (stressed final CVC syllable)?',
+      prompt: 'Which spelling correctly adds "-ing" to "occur"?',
       choices: ['occurring', 'ocuring', 'occuring', 'occurreing'],
       target: 'occurring',
     },
     {
       id: 'pl-ws-6', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 2,
-      prompt: 'Which spelling correctly adds "-able" to "rely" (consonant + y shift)?',
+      prompt: 'Which spelling correctly adds "-able" to "rely"?',
       choices: ['reliable', 'relyable', 'relieble', 'relyible'],
       target: 'reliable',
     },
     {
       id: 'pl-ws-7', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 3,
-      prompt: 'Using assimilated prefix ir- ("not"), root vers ("turn"), and -ible ("able to be"), what does "irreversible" mean?',
+      prompt: 'Using the prefix ir- ("not"), root vers ("turn"), and ending -ible ("able to be"), what does "irreversible" mean?',
       choices: ['Not able to be undone or changed back', 'Simple to repeat every single week', 'Moving rapidly along a circular track', 'Visible only through a lab microscope'],
       target: 'Not able to be undone or changed back',
     },
@@ -185,7 +185,7 @@
     // SECTION B: Grammar & Academic Syntax (8 items: 3 Z1, 3 Z2, 2 Z3)
     {
       id: 'pl-gr-1', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 1,
-      prompt: 'Which option fixes the comma splice in "The bus ran late, we still reached first period on time"?',
+      prompt: 'Which option fixes the punctuation error in "The bus ran late, we still reached first period on time"?',
       choices: [
         'The bus ran late, but we still reached first period on time.',
         'The bus ran late we still reached first period on time.',
@@ -196,7 +196,7 @@
     },
     {
       id: 'pl-gr-2', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 1,
-      prompt: 'Choose the verb that agrees with the true subject: "The stack of lab notebooks ___ beside the sink."',
+      prompt: 'Choose the verb that best completes the sentence: "The stack of lab notebooks ___ beside the sink."',
       choices: ['was', 'were', 'are', 'have been'],
       target: 'was',
     },
@@ -213,13 +213,13 @@
     },
     {
       id: 'pl-gr-4', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 2,
-      prompt: 'Choose the exact logical connector: "The prototype overheated during trial one, ___ engineers added cooling vents."',
+      prompt: 'Choose the best connecting word: "The prototype overheated during trial one, ___ engineers added cooling vents."',
       choices: ['so', 'but', 'because', 'unless'],
       target: 'so',
     },
     {
       id: 'pl-gr-5', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 2,
-      prompt: 'Which complex sentence is punctuated correctly without double contrast?',
+      prompt: 'Which sentence is written and punctuated correctly?',
       choices: [
         'Although evening buses run less often, free student passes boosted attendance.',
         'Although evening buses run less often, but free student passes boosted attendance.',
@@ -230,7 +230,7 @@
     },
     {
       id: 'pl-gr-6', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 2,
-      prompt: 'Which sentence uses commas correctly around the nonessential appositive?',
+      prompt: 'Which sentence uses commas correctly around the extra description?',
       choices: [
         'Giant kelp, a fast-growing brown algae, shelters coastal fish.',
         'Giant kelp, a fast-growing brown algae shelters coastal fish.',
@@ -241,7 +241,7 @@
     },
     {
       id: 'pl-gr-7', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 3,
-      prompt: 'Which revision repairs the dangling modifier in "Peering through the microscope, the pond cells swam rapidly"?',
+      prompt: 'Which revision fixes the unclear sentence "Peering through the microscope, the pond cells swam rapidly"?',
       choices: [
         'Peering through the microscope, the students watched the pond cells swim rapidly.',
         'Peering through the microscope, the slide showed pond cells swimming rapidly.',
@@ -252,7 +252,7 @@
     },
     {
       id: 'pl-gr-8', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 3,
-      prompt: 'Which sentence maintains clean parallel structure?',
+      prompt: 'Which sentence keeps the list items in a matching form?',
       choices: [
         'Urban trees cool sidewalks, filter stormwater, and trap airborne dust.',
         'Urban trees cool sidewalks, filtering stormwater, and they trap airborne dust.',
@@ -476,6 +476,7 @@
             }
             // One try, neutral feedback (no spoilers mid-screener).
             ctx.answer(String(ch), isRight, {
+              neutral: true,
               correctText: 'Answer recorded. Press Next to continue.',
               missedText: 'Answer recorded. Press Next to continue.',
             });
@@ -491,9 +492,40 @@
     wrap.appendChild(list);
     ctx.root.appendChild(wrap);
 
+    var doc = (wrap.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+    function onPlacementKey(e) {
+      if (locked || e.metaKey || e.altKey || e.ctrlKey || e.repeat) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(e.key || '');
+      var lower = k.toLowerCase();
+      var pick = -1;
+      if (lower.length === 1 && letters.toLowerCase().indexOf(lower) >= 0) pick = letters.toLowerCase().indexOf(lower);
+      else if (/^[1-9]$/.test(k)) pick = Number(k) - 1;
+      if (pick >= 0 && pick < buttons.length && !buttons[pick].disabled) {
+        e.preventDefault();
+        buttons[pick].focus();
+        buttons[pick].click();
+        return;
+      }
+      if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+        var idx = doc ? buttons.indexOf(doc.activeElement) : -1;
+        if (idx < 0) return;
+        var next = k === 'Home' ? 0 : (k === 'End' ? buttons.length - 1 : ((idx + (k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length));
+        if (buttons[next] && !buttons[next].disabled) {
+          e.preventDefault();
+          buttons[next].focus();
+        }
+      }
+    }
+    if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('keydown', onPlacementKey);
+    function cleanupKey() {
+      if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('keydown', onPlacementKey);
+    }
+
     return {
-      stop: function (lock) { if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
-      reveal: function () { locked = true; buttons.forEach(function (b) { b.disabled = true; }); },
+      stop: function (lock) { cleanupKey(); if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
+      reveal: function () { cleanupKey(); locked = true; buttons.forEach(function (b) { b.disabled = true; }); },
     };
   }
 
@@ -503,7 +535,7 @@
     var trackInfo = {
       bridge: { label: 'Foundational Bridge', range: 'Track 1 · Foundational Bridge (Weeks 1–6)', tip: 'Start with syllable division, core sentence foundations, and high-interest accessible passages.' },
       builder: { label: 'Intermediate Builder', range: 'Track 2 · Intermediate Builder (Weeks 1–6)', tip: 'Start with academic affixes & spelling shifts, clause combining & commas, and mixed-level texts.' },
-      advanced: { label: 'Advanced HS Reader', range: 'Track 3 · Advanced HS Reader (Weeks 1–6)', tip: 'Start with Greek/Latin roots & assimilated prefixes, advanced syntax (modifiers/parallelism), and grade-level multi-genre texts.' },
+      advanced: { label: 'Advanced HS Reader', range: 'Track 3 · Advanced HS Reader (Weeks 1–6)', tip: 'Start with Greek/Latin roots & prefixes, clear sentence structure, and grade-level multi-genre texts.' },
     };
     var strandSpecs = [
       { id: 'word_study', name: 'Strand 1 · Word Study & Morphology' },

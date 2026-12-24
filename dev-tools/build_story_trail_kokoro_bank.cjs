@@ -900,6 +900,12 @@ function main() {
     else fs.writeFileSync(file, output, 'utf8');
   }
   if (outdated.length) throw new Error('Run node dev-tools/build_story_trail_kokoro_bank.cjs to refresh ' + outdated.join(', '));
+  // Keep packets_story_trail_words_delta.js in lockstep with words_1..10.js so GitHub Pages stays lossless.
+  require('node:child_process').execFileSync(
+    process.execPath,
+    [path.join(__dirname, 'build_story_trail_words_delta.cjs'), ...(checkOnly ? ['--check'] : [])],
+    { stdio: 'inherit' }
+  );
   console.log((checkOnly ? 'OK ' : 'Built ') + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' +
     stats.fromShards + ' shards, 1 teaching clip), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' +
     stats.vocabDefs + ' definitions, ' + stats.vocabExamples + ' examples, ' + stats.wordSentences + ' sentences, ' +

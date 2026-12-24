@@ -16721,8 +16721,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var a = document.createElement('a');
           a.href = _pUrl;
           a.download = 'geometry_progress_' + geometryLocalDay(new Date()) + '.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function () { try { URL.revokeObjectURL(_pUrl); } catch (_) {} }, 1500);
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(_pUrl); } catch (_) {} }, okD ? 1500 : 0); }
 
           // Also open printable MTSS report for teacher's RTI binder
           var r = report;
@@ -18658,9 +18658,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               var _wUrl = URL.createObjectURL(blob);
               var a = document.createElement('a');
               a.href = _wUrl; a.download = 'geometry_world_' + geometryLocalDay(new Date()) + '.json';
-              document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              setTimeout(function () { try { URL.revokeObjectURL(_wUrl); } catch (_) {} }, 1500);
-              if (addToast) addToast('\uD83D\uDCBE Saved ' + checkedWorld.summary.blockCount + ' editable student blocks', 'success');
+              var okD = false;
+              try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(_wUrl); } catch (_) {} }, okD ? 1500 : 0); }
+              if (okD && addToast) addToast('\uD83D\uDCBE Saved ' + checkedWorld.summary.blockCount + ' editable student blocks', 'success');
             },
             style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCBE Save'),
@@ -18763,9 +18763,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               var a = document.createElement('a');
               a.href = _stlUrl;
               a.download = 'geometry_world_' + geometryLocalDay(new Date()) + '.stl';
-              document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              setTimeout(function () { try { URL.revokeObjectURL(_stlUrl); } catch (_) {} }, 1500);
-              if (addToast) addToast('\uD83E\uDE78 STL exported! ' + blockKeys.length + ' blocks \u2192 ' + numTriangles + ' triangles'
+              var okD = false;
+              try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(_stlUrl); } catch (_) {} }, okD ? 1500 : 0); }
+              if (okD && addToast) addToast('\uD83E\uDE78 STL exported! ' + blockKeys.length + ' blocks \u2192 ' + numTriangles + ' triangles'
                 + (shapedCount ? ' (incl. ' + shapedCount + ' half/wedge block' + (shapedCount === 1 ? '' : 's') + ' at true volume)' : '')
                 + '. Ready for 3D printing!', 'success');
               if (eng.logEvent) eng.logEvent('stl_export', { blocks: blockKeys.length, triangles: numTriangles, shapedBlocks: shapedCount });
@@ -18788,7 +18788,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 var a = document.createElement('a');
                 a.href = dataUrl;
                 a.download = 'geometry-world_' + safeTitle + '_' + stamp + '.png';
-                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
                 if (addToast) addToast('\uD83D\uDCF8 Screenshot saved!', 'success');
                 if (eng.logEvent) eng.logEvent('screenshot', { timestamp: Date.now(), lesson: currentLesson.title });
               } catch(err) {
@@ -18913,9 +18913,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               var _csvUrl = URL.createObjectURL(blob);
               var a = document.createElement('a');
               a.href = _csvUrl; a.download = 'geometry_session_' + geometryLocalStamp(new Date()) + '.csv';
-              document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              setTimeout(function () { try { URL.revokeObjectURL(_csvUrl); } catch (_) {} }, 1500);
-              if (addToast) addToast('\uD83D\uDCCA Session data exported (' + eng.sessionLog.length + ' events)', 'success');
+              var okD = false;
+              try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(_csvUrl); } catch (_) {} }, okD ? 1500 : 0); }
+              if (okD && addToast) addToast('\uD83D\uDCCA Session data exported (' + eng.sessionLog.length + ' events)', 'success');
             },
             title: __alloT('stem.geometryworld.export_session_analytics_as_csv_for_re', 'Export session analytics as CSV for research'),
             style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#22d3ee', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
