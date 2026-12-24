@@ -470,6 +470,11 @@
       if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
         window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
           return built ? { name: built.fileName, bytes: built.html } : null;
+        }, {
+          onError: function (err) {
+            setText('build-problem-text', String((err && err.message) || err));
+            show('build-problem', true);
+          },
         });
       }
     } catch (err) {

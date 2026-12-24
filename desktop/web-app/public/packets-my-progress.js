@@ -2571,11 +2571,6 @@
       return scripts.reduce(function (p, s) {
         return p.then(function () { return loadPackScriptOnce(s); });
       }, Promise.resolve()).then(function () {
-        return Promise.all([
-          loadPackScriptOnce('packets_gram_model_audio.js').catch(function () {}),
-          loadPackScriptOnce('packets_morph_context_audio.js').catch(function () {}),
-        ]);
-      }).then(function () {
         var zipMod = win.AlloPacketZip;
         var thLoader = win.AlloWordSoundsTakeHome;
         var mBank = win.AlloMorphologyBank;
@@ -2593,6 +2588,44 @@
           gramBank: gBank,
           compBank: cBank,
         });
+        var gramZone = '';
+        if (plan.gramUnitId && Array.isArray(gBank.UNITS)) {
+          for (var gi = 0; gi < gBank.UNITS.length; gi++) {
+            if (gBank.UNITS[gi] && gBank.UNITS[gi].id === plan.gramUnitId) {
+              gramZone = String(gBank.UNITS[gi].zone || '').toLowerCase();
+              break;
+            }
+          }
+        }
+        var gramAudioScript = /^(bridge|builder|advanced)$/.test(gramZone)
+          ? ('packets_gram_audio_shards/' + gramZone + '.js')
+          : 'packets_gram_model_audio.js';
+        return Promise.all([
+          loadPackScriptOnce(gramAudioScript).catch(function () {}),
+          loadPackScriptOnce('packets_morph_context_audio.js').catch(function () {}),
+        ]).then(function () {
+          return {
+            zipMod: zipMod,
+            thLoader: thLoader,
+            mBank: mBank,
+            mBuilder: mBuilder,
+            gBank: gBank,
+            gBuilder: gBuilder,
+            cBank: cBank,
+            cBuilder: cBuilder,
+            plan: plan,
+          };
+        });
+      }).then(function (ctx) {
+        var zipMod = ctx.zipMod;
+        var thLoader = ctx.thLoader;
+        var mBank = ctx.mBank;
+        var mBuilder = ctx.mBuilder;
+        var gBank = ctx.gBank;
+        var gBuilder = ctx.gBuilder;
+        var cBank = ctx.cBank;
+        var cBuilder = ctx.cBuilder;
+        var plan = ctx.plan;
         var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
         var studentLabel = typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Reader';
         var zip = zipMod.create();
