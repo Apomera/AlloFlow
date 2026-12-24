@@ -180,6 +180,32 @@
     if (!bytes) return Promise.reject(new Error('There is no file to send to Google Drive.'));
     return api.redirect({ name: name, bytes: bytes }, 'packets-drive.html', '#deliver-file');
   }
+  function reportHandoffError(doc, container, err, opts) {
+    if (opts && typeof opts.onError === 'function') {
+      opts.onError(err);
+      return;
+    }
+    var msg = String((err && err.message) || err || 'Could not hand off this file. Please try again.');
+    if (!doc) return;
+    var box = doc.getElementById('build-problem');
+    var txt = doc.getElementById('build-problem-text');
+    if (box && txt) {
+      txt.textContent = msg;
+      box.hidden = false;
+      return;
+    }
+    if (container) {
+      var note = container.querySelector('[data-handoff-error]');
+      if (!note) {
+        note = doc.createElement('p');
+        note.setAttribute('data-handoff-error', '1');
+        note.setAttribute('role', 'alert');
+        note.className = 'actions-note';
+        container.appendChild(note);
+      }
+      note.textContent = msg;
+    }
+  }
   function mountSendToDriveButton(container, getFile, options) {
     if (!container || typeof getFile !== 'function') return null;
     var doc = container.ownerDocument || (typeof document !== 'undefined' ? document : null);
@@ -199,7 +225,7 @@
       btn.disabled = true;
       api.sendToDrive(file).catch(function (err) {
         btn.disabled = false;
-        if (typeof opts.onError === 'function') opts.onError(err);
+        reportHandoffError(doc, container, err, opts);
       });
     });
     container.appendChild(btn);
@@ -226,7 +252,7 @@
       btn.disabled = true;
       api.sendToPlaylist(file).catch(function (err) {
         btn.disabled = false;
-        if (typeof opts.onError === 'function') opts.onError(err);
+        reportHandoffError(doc, container, err, opts);
       });
     });
     container.appendChild(btn);
