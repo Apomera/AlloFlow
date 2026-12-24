@@ -224,7 +224,17 @@
               <option value="minutes">Needs minutes</option>
               <option value="met">Goal met</option>
             </select>
+            <select id="dc-roster-sort" class="dc-input" aria-label="Sort learners">
+              <option value="code">Sort: Learner Code</option>
+              <option value="di_first">Sort: 5-Min DI First</option>
+              <option value="minutes_asc">Sort: Minutes (Low to High)</option>
+              <option value="step_asc">Sort: Step (Low to High)</option>
+            </select>
             <button type="button" class="dc-btn" id="dc-export-filtered-csv">Export Filtered CSV</button>
+            <select id="dc-note-lang" class="dc-input" aria-label="Caregiver note language">
+              <option value="en">Notes: English</option>
+              <option value="es">Notas: Español</option>
+            </select>
             <button type="button" class="dc-btn" id="dc-export-class-notes">Download Class Caregiver Notes (.html)</button>
             <span id="dc-roster-count" class="hint" aria-live="polite"></span>
           </div>
