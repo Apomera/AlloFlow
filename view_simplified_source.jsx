@@ -6432,7 +6432,7 @@
     var audioDetailsOpen = audioDetailsState?.context === ttsPrepContext && audioDetailsState.open;
     var audioDetailsToggleRef = React.useRef(null);
     var [localVoiceStatus, setLocalVoiceStatus] = React.useState(null);
-    var selectedFastLocalVoice = String(selectedVoice || '').toLowerCase() === 'af_heart_fast' && /^english$/i.test(leveledTextLanguage || 'English');
+    var selectedFastLocalVoice = /^[ab][fm]_[a-z0-9_]+_fast$/i.test(selectedVoice || '') && /^english$/i.test(leveledTextLanguage || 'English');
     var selectedLocalVoice = /^[ab][fm]_/.test(selectedVoice || '') && /^english$/i.test(leveledTextLanguage || 'English');
     React.useEffect(function () {
       if (!canManageNarration || !selectedLocalVoice) { setLocalVoiceStatus(null); return; }

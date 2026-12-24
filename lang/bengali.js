@@ -12884,7 +12884,19 @@
     "voice_diagnostics_copy_failed": "ডায়াগনস্টিকস কপি করা যায়নি।",
     "voice_diagnostics_copy": "ডায়াগনস্টিকস কপি করুন",
     "personal_ai_available": "ব্যক্তিগত AI উপলব্ধ",
-    "ai_tools_off": "AI টুল বন্ধ"
+    "ai_tools_off": "AI টুল বন্ধ",
+    "voice_kokoro_fast_group": "ডিভাইসে দ্রুত ইংরেজি (সুপারিশকৃত): প্রতিটিতে 2.3–6.5 MB, তাৎক্ষণিক, ক্লাউড কোটা সাশ্রয় করে",
+    "voice_kokoro_fast_ready_group": "ডিভাইসে দ্রুত ইংরেজি (সুপারিশকৃত): প্রস্তুত, ক্লাউড কোটা সাশ্রয় করে",
+    "voice_kokoro_fast_downloading": "ডিভাইসের দ্রুত কণ্ঠ প্রস্তুত করা হচ্ছে (লোড হওয়ার পর তাৎক্ষণিক)...",
+    "voice_kokoro_fast_ready_toast": "ডিভাইসের দ্রুত কণ্ঠ প্রস্তুত। ক্লাউড কোটা ছাড়াই স্থানীয়ভাবে চলে।",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "দ্রুত কণ্ঠ (স্থানীয়, লোড হচ্ছে…)",
+    "engine_kokoro_fast_local": "দ্রুত কণ্ঠ (স্থানীয়)",
+    "voice_fast_model_ready": "ডিভাইসের দ্রুত কণ্ঠ — এই ডিভাইসে প্রস্তুত। ক্লাউড কোটা ছাড়াই তাৎক্ষণিক ইংরেজি কণ্ঠ।",
+    "voice_fast_model_preparing": "ডিভাইসের দ্রুত কণ্ঠ প্রস্তুত হচ্ছে। এটি মাত্র কিছুক্ষণ সময় নেয়।",
+    "voice_fast_model_saved": "ডিভাইসের দ্রুত কণ্ঠ এই ডিভাইসে সংরক্ষিত আছে। পড়া শুরু হলে এটি চালু হয়।",
+    "voice_fast_model_missing": "ডিভাইসের দ্রুত কণ্ঠগুলি (প্রতিটিতে ~2.3–6.5 MB) স্থানীয়ভাবে চলে এবং অন্যান্য ভাষার জন্য Gemini কোটা সাশ্রয় করে।",
+    "voice_fast_model_get": "দ্রুত কণ্ঠ প্রস্তুত করুন"
   },
   "translate": {
     "target_label": "যে ভাষায় অনুবাদ হবে",
@@ -17547,7 +17559,9 @@
     "compare_language_shown": "প্রদর্শিত ভাষা",
     "compare_scroll_matched": "মিলানো বাক্সে উভয় পাঠ একসাথে স্ক্রল করুন",
     "compare_more_options": "আরো বিকল্প",
-    "side_by_side_languages": "{first} + {second} পাশাপাশি"
+    "side_by_side_languages": "{first} + {second} পাশাপাশি",
+    "compact_audio_fast_tip": "ক্লাউড কোটা ব্যবহার না করেই আরও দ্রুত ইংরেজি প্রস্তুতি চান?",
+    "compact_audio_use_fast": "Heart Fast ব্যবহার করুন (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39051,7 +39065,12 @@
     "kokoro_offer_note": "এই ডাউনলোড কণ্ঠ মডেলটি প্রস্তুত করে। অফলাইন প্লেব্যাকের জন্য বাক্য ক্লিপ প্রস্তুত ও সংরক্ষণ আলাদা ধাপ। মডেল সংরক্ষণ এই ব্রাউজারের স্টোরেজের ওপর নির্ভর করে; এটি পরিষ্কার করলে আবার ডাউনলোড করতে হতে পারে।",
     "kokoro_offer_reason": "ক্লাউড কণ্ঠ সম্পন্ন হয়নি। জানানো কারণের জন্য অডিও অবস্থা বা প্রযুক্তিগত বিবরণ দেখুন।",
     "kokoro_offer_title": "ক্লাউড কণ্ঠ অনুপলব্ধ",
-    "kokoro_student_disabled": "শিক্ষার্থী মোডে কণ্ঠ মডেল ডাউনলোড বন্ধ রাখা হয়েছে। আপনার ডিভাইস কণ্ঠ ব্যবহারের জন্য প্রস্তুত।"
+    "kokoro_student_disabled": "শিক্ষার্থী মোডে কণ্ঠ মডেল ডাউনলোড বন্ধ রাখা হয়েছে। আপনার ডিভাইস কণ্ঠ ব্যবহারের জন্য প্রস্তুত।",
+    "downloading_fast_model": "Heart Fast কণ্ঠ লোড হচ্ছে (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · তাৎক্ষণিক",
+    "kokoro_fast_offer_description": "Heart Fast (~2.3 MB) ডাউনলোড করুন, একটি কম্প্যাক্ট ডিস্টিল্ড Kokoro কণ্ঠ। এই ডিভাইসে প্রস্তুত হলে এটি এক সেকেন্ডের ভগ্নাংশের মধ্যে স্থানীয়ভাবে ইংরেজি কণ্ঠ তৈরি করে এবং ক্লাউড কোটা সাশ্রয় করে। সমস্ত 27টি Kokoro কণ্ঠ Voice Settings-এ উপলব্ধ থাকবে।",
+    "kokoro_fast_preparing": "Heart Fast কণ্ঠ মডেল প্রস্তুত করা হচ্ছে (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast কণ্ঠ মডেল প্রস্তুত। ক্লাউড কোটা ছাড়াই স্থানীয়ভাবে চলে।"
   },
   "voice_control": {
     "listening": "শুনছে; শেষ করতে “stop listening” বলো",

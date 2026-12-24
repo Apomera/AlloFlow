@@ -7981,7 +7981,19 @@
     "piper_preview_failed_toast": "No se pudo reproducir la vista previa de la voz de {lang} sin conexión.",
     "piper_test_btn": "Probar voz de {lang} sin conexión",
     "personal_ai_available": "IA personal disponible",
-    "ai_tools_off": "Herramientas de IA desactivadas"
+    "ai_tools_off": "Herramientas de IA desactivadas",
+    "voice_kokoro_fast_group": "Inglés rápido en el dispositivo (recomendado): 2.3–6.5 MB cada una, instantáneo, ahorra cuota de la nube",
+    "voice_kokoro_fast_ready_group": "Inglés rápido en el dispositivo (recomendado): listo, ahorra cuota de la nube",
+    "voice_kokoro_fast_downloading": "Preparando voz rápida en el dispositivo (instantánea tras cargar)...",
+    "voice_kokoro_fast_ready_toast": "Voz rápida en el dispositivo lista. Funciona localmente sin consumir cuota de la nube.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Voz rápida (local, cargando…)",
+    "engine_kokoro_fast_local": "Voz rápida (local)",
+    "voice_fast_model_ready": "Voz rápida en el dispositivo: lista en este dispositivo. Voz en inglés instantánea y sin cuota de la nube.",
+    "voice_fast_model_preparing": "La voz rápida en el dispositivo se está preparando. Solo llevará un momento.",
+    "voice_fast_model_saved": "La voz rápida en el dispositivo está guardada en este dispositivo. Se iniciará cuando comience la lectura.",
+    "voice_fast_model_missing": "Las voces rápidas en el dispositivo (~2.3–6.5 MB cada una) funcionan localmente y ahorran cuota de Gemini para otros idiomas.",
+    "voice_fast_model_get": "Preparar voz rápida"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "¡Hola! Soy AlloBot. Te daré consejos mientras trabajas.",
@@ -14414,7 +14426,9 @@
     "adapted_reading": "Lectura adaptada",
     "dictionary_source": "Diccionario",
     "original_reading": "Lectura original",
-    "turn_off": "Desactivar"
+    "turn_off": "Desactivar",
+    "compact_audio_fast_tip": "¿Quieres preparar el audio en inglés más rápido y sin gastar cuota de la nube?",
+    "compact_audio_use_fast": "Usar Heart Fast (~2.3 MB)"
   },
   "outline": {
     "title": "Organizador Visual",
@@ -39489,7 +39503,12 @@
     "kokoro_offer_note": "Esta descarga prepara el modelo de voz. Los clips de cada frase se preparan y se guardan por separado para poder escucharlos sin conexión. El modelo se conserva en el almacenamiento del navegador. Si lo borras, puede que tengas que volver a descargarlo.",
     "kokoro_offer_reason": "La síntesis de voz en la nube no ha finalizado. Consulta el estado del audio o los detalles técnicos para saber qué ha ocurrido.",
     "kokoro_offer_title": "Voz en la nube no disponible",
-    "kokoro_student_disabled": "Las descargas de modelos de voz están desactivadas en el modo alumno. Ya puedes usar la voz de tu dispositivo."
+    "kokoro_student_disabled": "Las descargas de modelos de voz están desactivadas en el modo alumno. Ya puedes usar la voz de tu dispositivo.",
+    "downloading_fast_model": "Cargando la voz Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instantánea",
+    "kokoro_fast_offer_description": "Descarga Heart Fast (~2.3 MB), una voz compacta y destilada de Kokoro. Una vez lista en este dispositivo, genera voz en inglés localmente en una fracción de segundo y ahorra cuota de la nube. Las 27 voces de Kokoro siguen disponibles en los ajustes de voz.",
+    "kokoro_fast_preparing": "Preparando el modelo de voz Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modelo de voz Heart Fast listo. Funciona localmente sin consumir cuota de la nube."
   },
   "voice_control": {
     "listening": "Escuchando; di “stop listening” para terminar",

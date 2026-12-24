@@ -1,6 +1,15 @@
 {
   "spacecolony": {
     "4": "⛽ +4",
+    "colony_3d_aria": "3D colony. Installed systems: {systems}. Scenario restoration {progress} percent.",
+    "central_habitat_only": "central habitat only",
+    "colony_alarm_reserve_empty": "Alarm: {alarms} reserve empty.",
+    "and_conjunction": "and",
+    "colony_offline_power": "Switched off last sol for lack of power: {names}.",
+    "habitat_systems_aria": "Habitat systems: {systems}. {summary}.",
+    "status_online": "online",
+    "status_planned": "planned",
+    "water_recovery_valuetext": "{pct} percent recovered, {shipped} liters shipped per year",
     "map_tile_keys": "Enter selects the tile in the middle of the view. Shift plus an arrow key moves the selection one tile.",
     "sr_tile_unexplored": "Not explored yet.",
     "sr_tile_selected": "Selected {name} at {x}, {y}.",

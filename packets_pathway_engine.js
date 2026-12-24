@@ -25,6 +25,32 @@
     return null;
   }
 
+  function getPowerUp() {
+    if (root && root.AlloReadingPathwayPowerUp) return root.AlloReadingPathwayPowerUp;
+    if (typeof require === 'function') {
+      try { return require('./packets_pathway_powerup.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getAllMilestones(bank) {
+    var base = (bank && Array.isArray(bank.MILESTONES)) ? bank.MILESTONES.slice() : [];
+    var pu = getPowerUp();
+    if (pu && Array.isArray(pu.POWERUP_MILESTONES)) {
+      pu.POWERUP_MILESTONES.forEach(function (m) { base.push(m); });
+    }
+    return base;
+  }
+
+  function getMilestoneAny(bank, step) {
+    var all = getAllMilestones(bank);
+    var s = Math.round(Number(step) || 1);
+    for (var i = 0; i < all.length; i += 1) {
+      if (all[i].step === s) return all[i];
+    }
+    return bank && typeof bank.getMilestone === 'function' ? bank.getMilestone(Math.min(10, Math.max(1, s))) : null;
+  }
+
   function own(obj, key) {
     return Object.prototype.hasOwnProperty.call(obj, key);
   }
@@ -36,7 +62,8 @@
   }
 
   function clampStep(step, bank) {
-    var maxStep = bank && bank.MILESTONES ? bank.MILESTONES.length : 10;
+    var all = getAllMilestones(bank);
+    var maxStep = all.length || 10;
     var n = Math.round(Number(step) || 1);
     return Math.max(1, Math.min(maxStep, n));
   }
@@ -53,20 +80,21 @@
     var bank = getBank();
     var milestones = {};
     var strands = {};
+    var allMs = getAllMilestones(bank);
+    allMs.forEach(function (m) {
+      milestones[m.step] = {
+        step: m.step,
+        completedIds: [],
+        attempted: 0,
+        firstTryRight: 0,
+        guidedRight: 0,
+        lessonRight: 0,
+        unlocked: m.step === 1,
+        mastered: false,
+        badgeEarnedAt: null,
+      };
+    });
     if (bank) {
-      bank.MILESTONES.forEach(function (m) {
-        milestones[m.step] = {
-          step: m.step,
-          completedIds: [],
-          attempted: 0,
-          firstTryRight: 0,
-          guidedRight: 0,
-          lessonRight: 0,
-          unlocked: m.step === 1,
-          mastered: false,
-          badgeEarnedAt: null,
-        };
-      });
       bank.STRANDS.forEach(function (st) {
         strands[st.id] = {
           id: st.id,
@@ -83,14 +111,26 @@
         if (milestones[s]) milestones[s].unlocked = true;
       }
     }
+    var autoSkin = opts.skin === 'cards' ? 'cards' : (opts.skin === 'cottage' ? 'cottage' : (startStep >= 11 ? 'cards' : 'cottage'));
     return {
       kind: BACKPACK_KIND,
       schemaVersion: SCHEMA_VERSION,
       learnerCode: cleanCode(opts.learnerCode, 'Reader1'),
       currentStep: startStep,
-      skin: opts.skin === 'cards' ? 'cards' : 'cottage',
+      skin: autoSkin,
+      homeLanguage: typeof opts.homeLanguage === 'string' && opts.homeLanguage ? opts.homeLanguage.slice(0, 12) : 'en',
+      untimedMode: Boolean(opts.untimedMode),
+      strictUnitGates: Boolean(opts.strictUnitGates),
       weeklyGoalMin: Math.max(15, Math.min(120, Number(opts.weeklyGoalMin) || 45)),
       activeMinutes: 0,
+      activeSeconds: 0,
+      weeklyLog: {},
+      capstoneCompletedSteps: [],
+      oralChecks: [],
+      strandStepMastery: {},
+      skillRetention: {},
+      fluencyFastCount: 0,
+      l1TransferFlags: [],
       milestones: milestones,
       strands: strands,
       skillCycles: {},
@@ -386,15 +426,129 @@
     };
   }
 
+  function evaluateItemSubmission(item, phase, submission) {
+    if (phase === 'micro_lesson') {
+      return Number(submission) === item.microLesson.checkAnswer;
+    }
+    var iType = item && item.itemType ? item.itemType : 'mc';
+    if (iType === 'sound_box_map' && submission && typeof submission === 'object' && Array.isArray(submission.tileValues)) {
+      var expectedBoxes = Array.isArray(item.boxes) ? item.boxes : [];
+      if (submission.tileValues.length !== expectedBoxes.length) return false;
+      for (var b = 0; b < expectedBoxes.length; b += 1) {
+        if (String(submission.tileValues[b] || '').toLowerCase() !== String(expectedBoxes[b] || '').toLowerCase()) return false;
+      }
+      return true;
+    }
+    if (iType === 'syllable_tap_split' && submission && typeof submission === 'object' && Array.isArray(submission.splitIndices)) {
+      var expectedSplits = Array.isArray(item.splitIndices) ? item.splitIndices : [];
+      var got = submission.splitIndices.map(function (n) { return Number(n); }).filter(function (n) { return Number.isFinite(n); }).sort(function (a, b) { return a - b; });
+      if (got.length !== expectedSplits.length) return false;
+      for (var k = 0; k < expectedSplits.length; k += 1) {
+        if (got[k] !== expectedSplits[k]) return false;
+      }
+      return true;
+    }
+    if (iType === 'pattern_sort_2bin' && submission && typeof submission === 'object' && typeof submission.sortCorrectCount === 'number') {
+      var totalCards = Number(submission.sortTotal || (item.sortCards && item.sortCards.length) || 4);
+      return totalCards > 0 && submission.sortCorrectCount >= totalCards;
+    }
+    if (iType === 'word_chain_swap' && submission && typeof submission === 'object' && typeof submission.chainCorrectCount === 'number') {
+      var totalRungs = Number(submission.chainTotal || (item.chain && item.chain.length) || 3);
+      return totalRungs > 0 && submission.chainCorrectCount >= totalRungs;
+    }
+    if (iType === 'fluency_phrase_scoop' && submission && typeof submission === 'object' && Array.isArray(submission.breakIndices)) {
+      var expBreaks = Array.isArray(item.expectedBreaks) ? item.expectedBreaks : [];
+      var gotBreaks = submission.breakIndices.map(function (n) { return Number(n); }).filter(function (n) { return Number.isFinite(n); }).sort(function (a, b) { return a - b; });
+      if (gotBreaks.length !== expBreaks.length) return false;
+      for (var fb = 0; fb < expBreaks.length; fb += 1) {
+        if (gotBreaks[fb] !== expBreaks[fb]) return false;
+      }
+      return true;
+    }
+    if (iType === 'audio_dictation_spell' && submission && typeof submission === 'object' && Array.isArray(submission.tileValues)) {
+      var expGraph = Array.isArray(item.graphemes) ? item.graphemes : [];
+      if (submission.tileValues.length !== expGraph.length) return false;
+      for (var g = 0; g < expGraph.length; g += 1) {
+        if (String(submission.tileValues[g] || '').toLowerCase() !== String(expGraph[g] || '').toLowerCase()) return false;
+      }
+      return true;
+    }
+    if (iType === 'clause_assemble' && submission && typeof submission === 'object' && Array.isArray(submission.chunks)) {
+      var expCh = Array.isArray(item.expectedChunks) ? item.expectedChunks : [];
+      if (submission.chunks.length !== expCh.length) return false;
+      for (var c = 0; c < expCh.length; c += 1) {
+        if (String(submission.chunks[c] || '').trim() !== String(expCh[c] || '').trim()) return false;
+      }
+      return true;
+    }
+    var idx = (submission && typeof submission === 'object' && submission.choiceIndex != null)
+      ? Number(submission.choiceIndex)
+      : Number(submission);
+    return phase === 'guided' ? (idx === item.guidedAnswer) : (idx === item.answer);
+  }
+
+  function getL1Module(provided) {
+    if (provided && typeof provided.getLanguage === 'function') return provided;
+    if (root && root.AlloPacketL1Phonology) return root.AlloPacketL1Phonology;
+    if (typeof require === 'function') {
+      try { return require('./packets_l1_phonology.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function evaluateL1Transfer(homeLanguage, item, l1Module) {
+    var langCode = String(homeLanguage || '').toLowerCase().trim().slice(0, 8);
+    if (!langCode || langCode === 'en' || !item) return null;
+    if (item.strand !== 'phonics' && item.strand !== 'phonological' && item.strand !== 'fluency') return null;
+    var mod = getL1Module(l1Module);
+    if (!mod || typeof mod.getLanguage !== 'function') return null;
+    var lang = mod.getLanguage(langCode);
+    if (!lang || !Array.isArray(lang.patterns)) return null;
+
+    var word = String(item.targetWord || '').toLowerCase();
+    var skill = String(item.skillCode || '').toLowerCase();
+    var phoneme = String(item.phonemeKey || '').toLowerCase();
+
+    for (var i = 0; i < lang.patterns.length; i += 1) {
+      var pat = lang.patterns[i];
+      if (!pat) continue;
+      var matched = false;
+      if (pat.wordRegex instanceof RegExp && word && pat.wordRegex.test(word)) matched = true;
+      var tokens = Array.isArray(pat.targetTokens) ? pat.targetTokens : [];
+      if (!matched && tokens.length) {
+        for (var t = 0; t < tokens.length; t += 1) {
+          var tok = String(tokens[t] || '').toLowerCase();
+          if (tok && (phoneme === tok || skill.indexOf(tok) >= 0)) {
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        return {
+          matched: true,
+          languageCode: lang.code,
+          languageName: lang.name,
+          patternId: pat.id || '',
+          patternLabel: pat.label || '',
+          examplePair: pat.examplePair || '',
+          note: pat.note || lang.summary || '',
+          studentTip: 'Sound contrast clue (' + lang.name + '): compare ' + (pat.examplePair || pat.label) + '.',
+        };
+      }
+    }
+    return null;
+  }
+
   function submitBranchChoice(branchState, item, choiceIndex) {
     var bank = getBank();
     if (!branchState || !item || branchState.resolved) {
       return { phase: 'done', outcome: branchState ? branchState.outcome : null };
     }
-    var idx = Number(choiceIndex);
+    var idx = typeof choiceIndex === 'object' && choiceIndex !== null ? choiceIndex : Number(choiceIndex);
 
     if (branchState.phase === 'standard') {
-      var right1 = idx === item.answer;
+      var right1 = evaluateItemSubmission(item, 'standard', idx);
       branchState.attempts.push({ phase: 'standard', choiceIndex: idx, correct: right1 });
       if (right1) {
         branchState.phase = 'done';
@@ -410,7 +564,7 @@
           message: 'Nice work — right on the first try.',
         };
       }
-      // Branch to Step 2: Guided Practice (2 choices + visual cue + concise hint)
+      // Branch to Step 2: Guided Practice (2 choices / scaffolded tactile tray + visual cue + concise hint)
       branchState.phase = 'guided';
       branchState.helpLevel = 1;
       branchState.stepsSeen = 2;
@@ -423,13 +577,13 @@
         stepsSeen: 2,
         visualCue: item.visualCue,
         guidedHint: item.guidedHint,
-        choices: item.guidedChoices.slice(),
-        message: 'Let us narrow it down to two choices with a quick visual clue.',
+        choices: Array.isArray(item.guidedChoices) ? item.guidedChoices.slice() : [],
+        message: 'Let us try again with a visual clue and narrower choices.',
       };
     }
 
     if (branchState.phase === 'guided') {
-      var right2 = idx === item.guidedAnswer;
+      var right2 = evaluateItemSubmission(item, 'guided', idx);
       branchState.attempts.push({ phase: 'guided', choiceIndex: idx, correct: right2 });
       if (right2) {
         branchState.phase = 'done';
@@ -572,9 +726,144 @@
     return profile;
   }
 
-  function recordOutcome(profile, item, submission) {
+  var STEP_REQUIRED_STRANDS = {
+    1: ['phonological', 'phonics', 'fluency', 'vocabulary'],
+    2: ['phonological', 'phonics', 'fluency', 'vocabulary'],
+    3: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    4: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    5: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    6: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    7: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    8: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
+    9: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    10: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    11: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    12: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    13: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    14: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    15: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    16: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+  };
+
+  var STRAND_UNIT_TARGET = 2;
+  var RETENTION_DAYS = [7, 14, 30];
+
+  function getStepStrandChecklist(profile, step) {
+    var bank = getBank();
+    var s = clampStep(step || (profile && profile.currentStep) || 1, bank);
+    var req = STEP_REQUIRED_STRANDS[s] || STEP_REQUIRED_STRANDS[3];
+    var map = (profile && profile.strandStepMastery && profile.strandStepMastery[s]) || {};
+    var labelMap = {};
+    if (bank && Array.isArray(bank.STRANDS)) {
+      bank.STRANDS.forEach(function (st) { labelMap[st.id] = st.label; });
+    }
+    return req.map(function (stId) {
+      var count = Number(map[stId] || 0);
+      return {
+        strand: stId,
+        label: labelMap[stId] || stId,
+        completed: count,
+        target: STRAND_UNIT_TARGET,
+        done: count >= STRAND_UNIT_TARGET,
+      };
+    });
+  }
+
+  // True 5-Unit Mastery Model per Step: 4 required strand units + Unit 5 (Connected Story Check Capstone)
+  function getStepUnits(profile, step) {
+    var bank = getBank();
+    var s = clampStep(step || (profile && profile.currentStep) || 1, bank);
+    var strandUnits = getStepStrandChecklist(profile, s);
+    var capDone = Boolean(profile && Array.isArray(profile.capstoneCompletedSteps) && profile.capstoneCompletedSteps.indexOf(s) >= 0);
+    var units = strandUnits.concat([{
+      strand: 'capstone',
+      label: 'Connected Story Check',
+      completed: capDone ? 1 : 0,
+      target: 1,
+      done: capDone,
+    }]);
+    var unitsDone = units.filter(function (u) { return u.done; }).length;
+    return {
+      step: s,
+      units: units,
+      unitsDone: unitsDone,
+      totalUnits: units.length,
+      allUnitsComplete: unitsDone >= units.length,
+    };
+  }
+
+  function recordOralReadingCheck(profile, entry) {
+    if (!profile || !entry) return null;
+    var wordsRead = Math.max(1, Math.round(Number(entry.wordsRead) || 0));
+    var errors = Math.max(0, Math.min(wordsRead, Math.round(Number(entry.errors) || 0)));
+    var seconds = Math.max(5, Math.min(300, Math.round(Number(entry.seconds) || 60)));
+    var wordsCorrect = Math.max(0, wordsRead - errors);
+    var wcpm = Math.round((wordsCorrect / seconds) * 60);
+    var accuracyPct = Math.round((wordsCorrect / wordsRead) * 100);
+    var rec = {
+      step: clampStep(entry.step || profile.currentStep || 1, getBank()),
+      passageTitle: String(entry.passageTitle || 'Connected Passage').slice(0, 100),
+      wordsRead: wordsRead,
+      wordsCorrect: wordsCorrect,
+      errors: errors,
+      seconds: seconds,
+      wcpm: wcpm,
+      accuracyPct: accuracyPct,
+      recordedAt: isoNow(entry.now),
+    };
+    if (!Array.isArray(profile.oralChecks)) profile.oralChecks = [];
+    profile.oralChecks.push(rec);
+    if (profile.oralChecks.length > 50) profile.oralChecks = profile.oralChecks.slice(-50);
+    profile.updatedAt = isoNow(entry.now);
+    return rec;
+  }
+
+  function scheduleRetention(profile, item, cleanPass, now) {
+    if (!profile || !item) return null;
+    if (!profile.skillRetention || typeof profile.skillRetention !== 'object') profile.skillRetention = {};
+    var key = 'step' + item.step + ':' + item.skillCode;
+    var ts = (now instanceof Date ? now.getTime() : (typeof now === 'number' ? now : Date.now()));
+    var cur = profile.skillRetention[key];
+    if (cleanPass) {
+      var stage = cur ? Math.min(RETENTION_DAYS.length - 1, Number(cur.stage || 0) + 1) : 0;
+      var days = RETENTION_DAYS[stage] || 7;
+      profile.skillRetention[key] = {
+        key: key,
+        itemId: item.id,
+        step: item.step,
+        strand: item.strand,
+        skillCode: item.skillCode,
+        stage: stage,
+        nextReviewAt: ts + days * 86400000,
+        lastReviewedAt: ts,
+      };
+    } else if (cur) {
+      // Targeted skill-only reset: never demote the student's whole step!
+      cur.stage = 0;
+      cur.nextReviewAt = ts;
+      cur.lastReviewedAt = ts;
+    }
+    return profile.skillRetention[key] || null;
+  }
+
+  function getDueReviews(profile, now) {
+    if (!profile || !profile.skillRetention || typeof profile.skillRetention !== 'object') return [];
+    var ts = (now instanceof Date ? now.getTime() : (typeof now === 'number' ? now : Date.now()));
+    var out = [];
+    Object.keys(profile.skillRetention).forEach(function (k) {
+      var rec = profile.skillRetention[k];
+      if (rec && Number(rec.nextReviewAt) > 0 && Number(rec.nextReviewAt) <= ts) {
+        out.push(rec);
+      }
+    });
+    out.sort(function (a, b) { return Number(a.nextReviewAt) - Number(b.nextReviewAt); });
+    return out;
+  }
+
+  function recordOutcome(profile, item, submission, options) {
     var bank = getBank();
     if (!profile || !item || !submission) return { advanced: false, unlockedSecondary: false };
+    var opts = options || {};
     var step = item.step;
     var mState = profile.milestones[step];
     var stState = profile.strands[item.strand];
@@ -598,18 +887,54 @@
       || submission.outcome === 'completed_guided'
       || submission.outcome === 'completed_after_lesson';
 
+    // Track optional fluency automaticity pace (never penalizes accuracy!)
+    if (completed && item.strand === 'fluency' && item.fluencyTargetMs > 0 && !profile.untimedMode) {
+      var elapsed = Number(opts.responseMs || submission.responseMs || 0);
+      if (elapsed > 0 && elapsed <= item.fluencyTargetMs) {
+        profile.fluencyFastCount = Number(profile.fluencyFastCount || 0) + 1;
+      }
+    }
+
+    // Track per-step strand unit completion & 7-day spaced retention
     if (completed) {
+      if (!profile.strandStepMastery || typeof profile.strandStepMastery !== 'object') profile.strandStepMastery = {};
+      if (!profile.strandStepMastery[step]) profile.strandStepMastery[step] = {};
+      profile.strandStepMastery[step][item.strand] = (Number(profile.strandStepMastery[step][item.strand]) || 0) + 1;
+
       if (profile.completedItemIds.indexOf(item.id) < 0) profile.completedItemIds.push(item.id);
       if (mState && mState.completedIds.indexOf(item.id) < 0) mState.completedIds.push(item.id);
-      // Clear pending cycle count once mastered cleanly
       if (submission.outcome === 'mastered' || submission.outcome === 'completed_guided') {
         profile.skillCycles[key] = 0;
+        scheduleRetention(profile, item, true, opts.now);
       }
     } else {
       profile.skillCycles[key] = Number(submission.microLessonCycles || ((profile.skillCycles[key] || 0) + 1));
+      scheduleRetention(profile, item, false, opts.now);
+    }
+
+    // Detect L1 phonological transfer when multilingual learner misses a sound/phonics item
+    var l1Info = !completed ? evaluateL1Transfer(profile.homeLanguage, item, opts.l1Module) : null;
+    if (l1Info) {
+      if (!Array.isArray(profile.l1TransferFlags)) profile.l1TransferFlags = [];
+      if (!profile.l1TransferFlags.some(function (f) { return f.patternId === l1Info.patternId && f.step === step; })) {
+        profile.l1TransferFlags.push({
+          step: step,
+          skillCode: item.skillCode,
+          languageCode: l1Info.languageCode,
+          languageName: l1Info.languageName,
+          patternId: l1Info.patternId,
+          patternLabel: l1Info.patternLabel,
+          examplePair: l1Info.examplePair,
+          note: l1Info.note,
+        });
+      }
     }
 
     if (submission.outcome === 'needs_teacher_pivot' && submission.teacherAlert) {
+      if (l1Info) {
+        submission.teacherAlert.l1TransferNote = l1Info.languageName + ' L1 transfer (' + l1Info.patternLabel + ': ' + l1Info.examplePair + ') — ' + l1Info.note;
+        submission.teacherAlert.l1Language = l1Info.languageCode;
+      }
       var existing = null;
       for (var i = 0; i < profile.needsTeacherQueue.length; i += 1) {
         if (profile.needsTeacherQueue[i].id === submission.teacherAlert.id) {
@@ -620,6 +945,7 @@
       if (existing) {
         existing.microLessonCycles = submission.teacherAlert.microLessonCycles;
         existing.flaggedAt = submission.teacherAlert.flaggedAt;
+        if (submission.teacherAlert.l1TransferNote) existing.l1TransferNote = submission.teacherAlert.l1TransferNote;
         if (item.targetWord && existing.missedWords.indexOf(item.targetWord) < 0) {
           existing.missedWords.push(item.targetWord);
         }
@@ -640,19 +966,22 @@
       helpLevel: Number(submission.helpLevel || 0),
       stepsSeen: Number(submission.stepsSeen || 1),
       teachKind: submission.outcome === 'needs_teacher_pivot' ? 'needs_teacher' : '',
-      timestamp: isoNow(),
+      l1TransferNote: l1Info ? (l1Info.languageName + ': ' + l1Info.patternLabel + ' (' + l1Info.examplePair + ')') : '',
+      timestamp: isoNow(opts.now),
     });
 
     // Check milestone completion & auto-advancement
     var advanced = false;
     var unlockedSecondary = false;
     if (bank && mState) {
-      var stepItems = bank.getItemsForStep(step);
+      var stepItems = step <= 10 ? bank.getItemsForStep(step) : (getPowerUp() ? getPowerUp().POWERUP_ITEMS.filter(function (x) { return x.step === step; }) : []);
       var ratio = stepItems.length ? (mState.completedIds.length / stepItems.length) : 0;
       var unresolvedOnStep = profile.needsTeacherQueue.filter(function (a) { return a.step === step; }).length;
-      if (ratio >= STEP_MASTERY_THRESHOLD && unresolvedOnStep <= 1 && !mState.mastered) {
+      var unitGateOk = !profile.strictUnitGates || getStepUnits(profile, step).allUnitsComplete;
+      if (ratio >= STEP_MASTERY_THRESHOLD && unresolvedOnStep <= 1 && unitGateOk && !mState.mastered) {
         mState.mastered = true;
         mState.badgeEarnedAt = isoNow();
+        var allMsCount = getAllMilestones(bank).length;
         if (step < bank.MILESTONES.length) {
           var nextStep = step + 1;
           if (profile.milestones[nextStep]) profile.milestones[nextStep].unlocked = true;
@@ -660,8 +989,8 @@
             profile.currentStep = nextStep;
             advanced = true;
           }
-        } else {
-          // Completed Step 10 -> unlock Secondary Reading Tracks!
+        } else if (step === bank.MILESTONES.length) {
+          // Completed Step 10 -> unlock Secondary Reading Tracks AND Step 11 (PowerUp Bridge I)!
           var firstTryRate = mState.attempted ? (mState.firstTryRight / mState.attempted) : 0.7;
           var track = firstTryRate >= 0.85 ? 'advanced' : (firstTryRate >= 0.65 ? 'builder' : 'bridge');
           profile.secondaryHandoff = {
@@ -670,6 +999,14 @@
             unlockedAt: isoNow(),
           };
           unlockedSecondary = true;
+          if (profile.milestones[11]) profile.milestones[11].unlocked = true;
+        } else if (step < allMsCount) {
+          var nextPu = step + 1;
+          if (profile.milestones[nextPu]) profile.milestones[nextPu].unlocked = true;
+          if (profile.currentStep === step) {
+            profile.currentStep = nextPu;
+            advanced = true;
+          }
         }
       }
     }
@@ -687,6 +1024,97 @@
     return profile.needsTeacherQueue.length < before;
   }
 
+  function todayKey(now) {
+    var d = now instanceof Date ? now : new Date();
+    var pad = function (v) { return v < 10 ? '0' + v : String(v); };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function recordActiveSeconds(profile, deltaSec, now) {
+    if (!profile) return 0;
+    var add = Math.max(0, Math.min(300, Math.round(Number(deltaSec) || 0)));
+    if (!add) return Number(profile.activeSeconds || 0);
+    profile.activeSeconds = Math.max(0, Number(profile.activeSeconds) || 0) + add;
+    profile.activeMinutes = Number((profile.activeSeconds / 60).toFixed(2));
+    if (!profile.weeklyLog || typeof profile.weeklyLog !== 'object') profile.weeklyLog = {};
+    var key = todayKey(now);
+    profile.weeklyLog[key] = (Number(profile.weeklyLog[key]) || 0) + add;
+    // Prune entries older than 30 days to keep backpacks tiny
+    var keys = Object.keys(profile.weeklyLog).sort();
+    if (keys.length > 30) {
+      keys.slice(0, keys.length - 30).forEach(function (k) { delete profile.weeklyLog[k]; });
+    }
+    return profile.activeSeconds;
+  }
+
+  function getWeeklyUsage(profile, now) {
+    var d = now instanceof Date ? now : new Date();
+    var goalMin = Math.max(15, Math.min(120, Number(profile && profile.weeklyGoalMin) || 45));
+    var log = (profile && profile.weeklyLog && typeof profile.weeklyLog === 'object') ? profile.weeklyLog : {};
+    var sec7 = 0;
+    for (var i = 0; i < 7; i += 1) {
+      var day = new Date(d.getTime() - i * 86400000);
+      sec7 += Number(log[todayKey(day)] || 0);
+    }
+    if (sec7 === 0 && profile && Number(profile.activeSeconds) > 0) {
+      sec7 = Number(profile.activeSeconds);
+    }
+    var mins = Math.round(sec7 / 60);
+    var pct = Math.min(100, Math.round((sec7 / (goalMin * 60)) * 100));
+    var status = pct >= 100 ? 'met' : (pct >= 50 ? 'on_track' : 'needs_minutes');
+    return {
+      weeklySeconds: sec7,
+      weeklyMinutes: mins,
+      goalMin: goalMin,
+      remainingMinutes: Math.max(0, goalMin - mins),
+      pct: pct,
+      met: pct >= 100,
+      status: status,
+    };
+  }
+
+  function recordCapstoneComplete(profile, step, rightCount, totalCount) {
+    if (!profile) return false;
+    var s = Math.max(1, Math.min(10, Math.round(Number(step) || 1)));
+    if (!Array.isArray(profile.capstoneCompletedSteps)) profile.capstoneCompletedSteps = [];
+    var passed = Number(rightCount) >= Math.max(1, Number(totalCount) - 1);
+    if (passed && profile.capstoneCompletedSteps.indexOf(s) < 0) {
+      profile.capstoneCompletedSteps.push(s);
+    }
+    profile.updatedAt = isoNow();
+    return passed;
+  }
+
+  function buildCombinedStepItems(bank, step, extraItems) {
+    var base = step <= 10
+      ? bank.getItemsForStep(step)
+      : (getPowerUp() ? getPowerUp().POWERUP_ITEMS.filter(function (it) { return it.step === step; }) : []);
+    if (!Array.isArray(extraItems) || !extraItems.length) return base;
+    var extrasForStep = extraItems.filter(function (it) { return it && it.step === step; });
+    if (!extrasForStep.length) return base;
+    // Interleave: keep first anchor item first, then weave 1 tactile/generated item every 2 anchor items!
+    var merged = [];
+    var seen = Object.create(null);
+    var pushUnique = function (it) {
+      if (!it || !it.id || seen[it.id]) return;
+      seen[it.id] = true;
+      merged.push(it);
+    };
+    var ei = 0;
+    for (var i = 0; i < base.length; i += 1) {
+      pushUnique(base[i]);
+      if (i % 2 === 0 && ei < extrasForStep.length) {
+        pushUnique(extrasForStep[ei]);
+        ei += 1;
+      }
+    }
+    while (ei < extrasForStep.length) {
+      pushUnique(extrasForStep[ei]);
+      ei += 1;
+    }
+    return merged;
+  }
+
   function selectNextItem(profile, options) {
     var bank = getBank();
     if (!bank || !profile) return null;
@@ -697,11 +1125,12 @@
     (profile.needsTeacherQueue || []).forEach(function (a) { flaggedMap[a.id] = true; });
     var doneSet = {};
     (profile.completedItemIds || []).forEach(function (id) { doneSet[id] = true; });
+    var stepItems = buildCombinedStepItems(bank, step, opts.extraItems);
 
     // Anti-frustration confidence pivot: pick an unflagged sibling strand item on this step first,
     // or a familiar confidence item from the previous step if needed.
     if (opts.confidencePivot) {
-      var pivotCandidates = bank.getItemsForStep(step).filter(function (it) {
+      var pivotCandidates = stepItems.filter(function (it) {
         return it.id !== excludeId && !flaggedMap['step' + it.step + ':' + it.skillCode] && it.strand !== opts.avoidStrand;
       });
       var uncompletedPivot = pivotCandidates.filter(function (it) { return !doneSet[it.id]; });
@@ -713,11 +1142,43 @@
       }
     }
 
-    var stepItems = bank.getItemsForStep(step);
     var eligible = stepItems.filter(function (it) {
       return it.id !== excludeId && !doneSet[it.id] && !flaggedMap['step' + it.step + ':' + it.skillCode];
     });
-    if (eligible.length) return eligible[0];
+
+    // Spaced retention check: if a previously mastered skill is due for its 7/14/30-day review,
+    // mix it cleanly without demoting the learner's step.
+    if (!opts.skipReviews) {
+      var due = getDueReviews(profile, opts.now);
+      if (due.length) {
+        var dueRec = due[0];
+        var duePool = buildCombinedStepItems(bank, dueRec.step, opts.extraItems);
+        var matchItem = duePool.find(function (it) {
+          return it.id === dueRec.itemId || (it.step === dueRec.step && it.skillCode === dueRec.skillCode);
+        });
+        if (matchItem && matchItem.id !== excludeId) {
+          return Object.assign({}, matchItem, { _isSpacedReview: true });
+        }
+      }
+    }
+
+    if (eligible.length) {
+      // Zero-Reading Audio-First K-1 preference: surface picture_sound_match items first on Steps 1-2
+      if (opts.preferPictureFirst && step <= 2) {
+        var picFirst = eligible.find(function (it) { return it.itemType === 'picture_sound_match'; });
+        if (picFirst) return picFirst;
+      }
+      // Prefer an item from an incomplete required strand on this step for balanced Lexia-style coverage
+      if (opts.balanceStrands) {
+        var checklist = getStepStrandChecklist(profile, step);
+        var unfinished = checklist.filter(function (c) { return !c.done; }).map(function (c) { return c.strand; });
+        if (unfinished.length) {
+          var balanced = eligible.find(function (it) { return unfinished.indexOf(it.strand) >= 0; });
+          if (balanced) return balanced;
+        }
+      }
+      return eligible[0];
+    }
 
     // If all unflagged items at this step are done, offer review items at this step (not flagged).
     var reviewable = stepItems.filter(function (it) {
@@ -738,35 +1199,178 @@
     var step = typeof stepOrAlert === 'number'
       ? stepOrAlert
       : Number((stepOrAlert && stepOrAlert.step) || 1);
-    var ms = bank.getMilestone(step);
-    var skillName = (stepOrAlert && stepOrAlert.skillName) || ms.targetPattern;
+    var ms = getMilestoneAny(bank, step);
+    var skillName = (stepOrAlert && stepOrAlert.skillName) || ms.targetPattern || ms.focus || ms.name;
     var extraWords = (stepOrAlert && Array.isArray(stepOrAlert.missedWords)) ? stepOrAlert.missedWords : [];
     var words = [];
     extraWords.forEach(function (w) { if (w && words.indexOf(w) < 0) words.push(w); });
-    ms.skillBuilderWords.forEach(function (w) { if (words.length < 10 && words.indexOf(w) < 0) words.push(w); });
+    (ms.skillBuilderWords || []).forEach(function (w) { if (words.length < 10 && words.indexOf(w) < 0) words.push(w); });
 
     return {
       title: '1-Page Skill Builder: Step ' + ms.step + ' — ' + ms.name,
       step: ms.step,
       milestoneName: ms.name,
-      cottageLandmark: ms.cottageLandmark,
+      cottageLandmark: ms.cottageLandmark || ms.worldTitle || ms.name,
       skillFocus: skillName,
-      targetPattern: ms.targetPattern,
-      iDoScript: ms.diCue,
+      targetPattern: ms.targetPattern || ms.focus || '',
+      iDoScript: ms.diCue || '',
       weDoPrompts: [
         'Point to the pattern in the first 3 words and say the sounds together slowly.',
         'Read each word across the row; stop and tap the pattern if a sound feels tricky.',
         'Have the student explain the rule in their own words before moving to the sentences.',
       ],
       youDoWords: words,
-      sentences: ms.skillBuilderSentences.slice(),
+      sentences: Array.isArray(ms.skillBuilderSentences) ? ms.skillBuilderSentences.slice() : ['Read and explain each focus word in context with a partner.'],
       diStudioHref: buildDiLink(ms, { targetWord: words[0] || '' }),
-      diStudioLabel: ms.diStudioLabel,
+      diStudioLabel: ms.diStudioLabel || 'Launch 5-min DI Studio',
       scopeNote: 'Informal practice sheet — not a standardized test or school grade.',
     };
   }
 
   // ==================== STANDARD PACKETS RESULT EXPORT (CSV + JSON) ====================
+
+  // ==================== WAVE 6: ERROR-PATTERN DIAGNOSTICS, CERTIFICATES & BILINGUAL FAMILY NOTES ====================
+
+  function analyzeErrorPatterns(profile) {
+    if (!profile) return { totalMisses: 0, patterns: [] };
+    var history = Array.isArray(profile.attemptHistory) ? profile.attemptHistory : [];
+    var misses = history.filter(function (h) { return h && (!h.correct || h.helpLevel >= 2); });
+    var buckets = Object.create(null);
+    function bump(code, label, prescription, diHref, isL1) {
+      if (!buckets[code]) {
+        buckets[code] = { code: code, label: label, count: 0, prescription: prescription, diHref: diHref, isL1Transfer: Boolean(isL1) };
+      }
+      buckets[code].count += 1;
+    }
+
+    misses.forEach(function (m) {
+      var step = Number(m.step || 1);
+      var sk = String(m.skillCode || '').toLowerCase();
+      if (m.l1TransferNote) {
+        bump('l1_phonological_transfer', 'L1 Phonological Transfer (' + m.l1TransferNote + ')',
+          'Start with 3 minutes of calm contrastive minimal-pair listening before assuming a phonics deficit.',
+          'packets-make.html#teach=1', true);
+      }
+      if (step <= 3 && (sk.indexOf('vowel') >= 0 || sk.indexOf('cvc') >= 0 || sk.indexOf('short') >= 0 || m.strand === 'phonological')) {
+        bump('medial_vowel_confusion', 'Short-Vowel & Sound Blending Precision',
+          'Run a 5-minute Elkonin 3-box short-vowel contrast sort (a/e/i/o/u).',
+          'packets-chain-teach.html', false);
+      } else if (step === 4 || sk.indexOf('digraph') >= 0) {
+        bump('digraph_voicing_confusion', 'Consonant Digraph Discrimination (sh / ch / th / wh / ck)',
+          'Practice 5-minute mouth-position cues and digraph word chaining (ship -> shop -> chop).',
+          'packets-chain-teach.html', false);
+      } else if (step === 5 || sk.indexOf('blend') >= 0) {
+        bump('consonant_blend_drop', 'Consonant Blend Segmentation',
+          'Use 4-box sound mapping to keep both consonant sounds audible in blends (plan vs pan).',
+          'packets-chain-teach.html', false);
+      } else if (step === 6 || sk.indexOf('silent_e') >= 0 || sk.indexOf('vce') >= 0) {
+        bump('silent_e_omission', 'Silent-e Long-Vowel Signal',
+          'Practice 5-minute short-vs-long silent-e contrast cards (cap/cape, kit/kite, hop/hope).',
+          'packets-chain-teach.html', false);
+      } else if (step === 7 || step === 8) {
+        bump('vowel_team_r_confusion', 'Vowel Teams, R-Controlled & Complex Patterns',
+          'Sort target spelling patterns side-by-side (ai/ay, ee/ea, ar/or/er, oi/oy) in the Spelling DI Studio.',
+          'packets-spelling-teach.html', false);
+      } else if (step >= 9 || m.strand === 'structural') {
+        bump('multisyllabic_chunking', 'Multisyllabic Division & Affix Peeling',
+          'Model Spot-the-Vowel syllable breaks and Peel-the-Prefix/Suffix in the Morphology DI Studio.',
+          'packets-morphology-teach.html', false);
+      }
+    });
+
+    // Fluency automaticity diagnostic: accurate reader who needs calm phrasing / automaticity practice
+    var fluStat = profile.strands && profile.strands.fluency;
+    if (fluStat && fluStat.attempted >= 4 && !profile.untimedMode && Number(profile.fluencyFastCount || 0) < Math.floor(fluStat.attempted / 2)) {
+      bump('fluency_automaticity_gap', 'Heart-Word & Phrased Reading Automaticity',
+        'Pair 2-minute Heart-Word flash review with Phrase-Scoop rereading and an optional 1-minute oral reading check.',
+        'packets-literacy-cbm.html', false);
+    }
+
+    var patterns = Object.keys(buckets).map(function (k) { return buckets[k]; })
+      .sort(function (a, b) { return (b.isL1Transfer ? 1 : 0) - (a.isL1Transfer ? 1 : 0) || b.count - a.count; });
+    return { totalMisses: misses.length, patterns: patterns };
+  }
+
+  function buildMilestoneCertificate(profile, step) {
+    var bank = getBank();
+    var s = clampStep(step || (profile && profile.currentStep) || 1, bank);
+    var ms = getMilestoneAny(bank, s) || { step: s, name: 'Step ' + s, focus: '' };
+    var checklist = getStepStrandChecklist(profile, s);
+    return {
+      kind: 'alloflow-milestone-certificate/1',
+      learnerCode: (profile && profile.learnerCode) || 'Reader',
+      step: s,
+      milestoneName: ms.name,
+      focus: ms.focus || '',
+      issuedDate: todayKey(),
+      strandsSummary: checklist.map(function (c) { return c.label + ' (' + c.completed + ')'; }),
+      headline: 'Reading Milestone Certificate',
+      statement: 'Celebrates steady effort and growth through Step ' + s + ': ' + ms.name + '.',
+      disclaimer: DISCLAIMER,
+    };
+  }
+
+  var FAMILY_TRANSLATIONS = {
+    en: { title: 'Family Reading Progress Note', reader: 'Reader', weekly: 'Weekly reading practice', words: 'Words to notice together', workingOn: 'Currently building', gamesTitle: 'Three 2-minute home games (zero prep)', closing: 'Short, joyful reading moments add up every week!' },
+    es: { title: 'Nota Familiar de Progreso en Lectura', reader: 'Lector', weekly: 'Práctica semanal de lectura', words: 'Palabras para observar juntos', workingOn: 'Practicando ahora', gamesTitle: 'Tres juegos de 2 minutos en casa (sin preparación)', closing: '¡Los momentos breves y alegres de lectura suman cada semana!' },
+    ar: { title: 'ملاحظة عائلية حول تقدم القراءة', reader: 'القارئ', weekly: 'وقت القراءة الأسبوعي', words: 'كلمات للملاحظة معًا', workingOn: 'المهارة الحالية', gamesTitle: 'ثلاث ألعاب منزلية لمدة دقيقتين (بدون تحضير)', closing: 'دقائق القراءة اليومية القصيرة تصنع فرقًا كبيرًا كل أسبوع!' },
+    so: { title: 'Qoraalka Horumarka Akhriska ee Qoyska', reader: 'Akhristaha', weekly: 'Waqtiga akhriska ee toddobaadka', words: 'Erayo la wada eego', workingOn: 'Hadda waxaa la baranayaa', gamesTitle: 'Saddex ciyaarood oo 2-daqiiqo ah oo guriga ah', closing: 'Daqiiqado gaaban oo akhris farxad leh ayaa toddobaad kasta wax weyn tara!' },
+    fr: { title: 'Note Familiale de Progrès en Lecture', reader: 'Lecteur', weekly: 'Temps de lecture hebdomadaire', words: 'Mots à observer ensemble', workingOn: 'Compétence en cours', gamesTitle: 'Trois jeux de 2 minutes à la maison (sans préparation)', closing: 'Quelques minutes de lecture joyeuse chaque jour font toute la différence !' },
+    pt: { title: 'Nota Familiar de Progresso em Leitura', reader: 'Leitor', weekly: 'Prática semanal de leitura', words: 'Palavras para observar juntos', workingOn: 'Praticando agora', gamesTitle: 'Três jogos de 2 minutos em casa (sem preparo)', closing: 'Momentos curtos e alegres de leitura fazem grande diferença toda semana!' },
+    vi: { title: 'Ghi Chú Gia Đình Về Tiến Bộ Đọc', reader: 'Người đọc', weekly: 'Thời gian đọc trong tuần', words: 'Các từ cùng chú ý', workingOn: 'Kỹ năng đang luyện', gamesTitle: 'Ba trò chơi đọc 2 phút tại nhà', closing: 'Vài phút đọc sách vui vẻ mỗi ngày sẽ tạo nên tiến bộ lớn!' },
+    ht: { title: 'Nòt Fanmi sou Pwogrè Lekti', reader: 'Lektè', weekly: 'Tan lekti pou semèn nan', words: 'Mo pou nou gade ansanm', workingOn: 'Konpetans n ap pratike kounye a', gamesTitle: 'Twa jwèt 2 minit lakay (san preparasyon)', closing: 'Ti moman lekti kè kontan chak jou pote gwo pwogrè!' },
+    zh: { title: '家庭阅读进展便条', reader: '小读者', weekly: '本周阅读练习时间', words: '可以一起留意的词语', workingOn: '当前练习重点', gamesTitle: '三个两分钟家庭阅读小游戏（无需准备）', closing: '每天几分钟轻松愉快的阅读，每周都会带来显著进步！' },
+    sw: { title: 'Taarifa ya Familia ya Maendeleo ya Kusoma', reader: 'Msomaji', weekly: 'Muda wa kusoma kwa wiki', words: 'Maneno ya kuangalia pamoja', workingOn: 'Ujuzi unaofanyiwa mazoezi sasa', gamesTitle: 'Michezo mitatu ya dakika 2 nyumbani', closing: 'Dakika chache za kusoma kwa furaha kila siku huleta maendeleo makubwa!' },
+    fa: { title: 'یادداشت خانوادگی پیشرفت خواندن', reader: 'خواننده', weekly: 'زمان تمرین هفتگی خواندن', words: 'واژه‌هایی برای تمرین با هم', workingOn: 'مهارت در حال تمرین', gamesTitle: 'سه بازی دو دقیقه‌ای خواندن در خانه', closing: 'چند دقیقه خواندن آرام و شاد هر روز پیشرفت بزرگی می‌سازد!' },
+  };
+
+  function buildFamilyProgressNote(profile, langCode) {
+    var bank = getBank();
+    var lang = String(langCode || (profile && profile.homeLanguage) || 'en').toLowerCase().slice(0, 8);
+    var tr = FAMILY_TRANSLATIONS[lang] || FAMILY_TRANSLATIONS.en;
+    var s = clampStep((profile && profile.currentStep) || 1, bank);
+    var ms = getMilestoneAny(bank, s) || { step: s, name: 'Step ' + s, focus: '', skillBuilderWords: [] };
+    var words = (ms.skillBuilderWords || []).slice(0, 6);
+    var games = s <= 2
+      ? [
+          'Sound Spy: Pick a letter sound (like /s/ or /m/) and spot 3 things in the room that start with that sound.',
+          'Rhyme Toss: Say a short word (cat, sun, hop) and take turns naming real or silly rhymes.',
+          'Clap the Beats: Clap syllables in dinner foods or family names (ba-na-na = 3 claps).',
+        ]
+      : (s <= 6
+        ? [
+            'One-Sound Swap: Start with a word like "' + (words[0] || 'ship') + '" and ask what happens if you change just one sound.',
+            'Word Hunt on Packages: Spot today\'s pattern (' + ms.name + ') on cereal boxes, street signs, or recipe labels.',
+            'Echo Read 2 Sentences: Read a short sentence smoothly together, then let your child echo it with expression.',
+          ]
+        : [
+            'Break & Guess: Spot a long word in a story or news headline and break it into word parts together.',
+            'Why Did That Happen?: After reading 1 page, ask "What clue in the story proves that?"',
+            'Word-Family Challenge: Pick a focus word like "' + (words[0] || 'predict') + '" and see how many related words you can build.',
+          ]);
+    var usage = getWeeklyUsage(profile);
+    return {
+      kind: 'alloflow-family-progress-note/1',
+      languageCode: FAMILY_TRANSLATIONS[lang] ? lang : 'en',
+      title: tr.title,
+      readerLabel: tr.reader,
+      weeklyLabel: tr.weekly,
+      wordsLabel: tr.words,
+      workingOnLabel: tr.workingOn,
+      gamesTitle: tr.gamesTitle,
+      closing: tr.closing,
+      learnerCode: (profile && profile.learnerCode) || 'Reader',
+      step: s,
+      milestoneName: ms.name,
+      focus: ms.focus || '',
+      sampleWords: words,
+      weeklyMinutes: usage.weeklyMinutes,
+      weeklyGoalMin: usage.goalMin,
+      homeGames: games,
+      issuedDate: todayKey(),
+      disclaimer: DISCLAIMER,
+    };
+  }
 
   function buildTakeHomeResult(profile, options) {
     var opts = options || {};
@@ -788,6 +1392,7 @@
         missed_sound: h.correct ? '' : ('step_' + h.step + ':' + h.skillCode),
         teach_kind: h.teachKind || '',
         taught_from: h.strand || '',
+        l1_transfer: h.l1TransferNote || '',
       };
     });
 
@@ -813,11 +1418,36 @@
         missed_sound: code,
         teach_kind: 'needs_teacher',
         taught_from: al.strand || '',
+        l1_transfer: al.l1TransferNote || '',
       });
     });
 
-    var currentMs = bank ? bank.getMilestone(profile ? profile.currentStep : 1) : null;
-    var activeMs = Math.max(60000, Math.round((Number(profile && profile.activeMinutes) || Math.max(1, items.length)) * 60000));
+    // Include latest Oral Reading Fluency (WCPM) checks so District Hub tracks read-aloud fluency too
+    (profile && Array.isArray(profile.oralChecks) ? profile.oralChecks.slice(-3) : []).forEach(function (oc) {
+      items.push({
+        itemId: 'oral_step_' + oc.step,
+        activity: 'pathway_oral_wcpm',
+        word: oc.passageTitle,
+        target: 'step_' + oc.step + ':oral_wcpm',
+        correct: oc.accuracyPct >= 90,
+        attempts: 1,
+        sound: 'oral_wcpm',
+        help_mode: 'standard',
+        help_level: 0,
+        steps_seen: 1,
+        missed_sound: '',
+        teach_kind: '',
+        taught_from: 'fluency',
+        wcpm: oc.wcpm,
+        accuracy_pct: oc.accuracyPct,
+      });
+    });
+
+    var currentMs = getMilestoneAny(bank, profile ? profile.currentStep : 1);
+    var trackedSec = Number(profile && profile.activeSeconds) || 0;
+    var activeMs = trackedSec > 0
+      ? Math.max(15000, trackedSec * 1000)
+      : Math.max(60000, Math.round((Number(profile && profile.activeMinutes) || Math.max(1, items.length)) * 60000));
     var totalRight = items.filter(function (it) { return it.correct; }).length;
     return {
       kind: 'alloflow-take-home-result',
@@ -869,7 +1499,11 @@
   function importBackpack(rawText) {
     if (typeof rawText !== 'string' || !rawText.trim()) return { ok: false, error: 'Empty backpack file.' };
     var parsed;
-    try { parsed = JSON.parse(rawText); } catch (_) { return { ok: false, error: 'Could not read JSON in that backpack file.' }; }
+    try {
+      parsed = JSON.parse(rawText, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) { return { ok: false, error: 'Could not read JSON in that backpack file.' }; }
     if (!parsed || parsed.kind !== BACKPACK_KIND || !parsed.milestones) {
       return { ok: false, error: 'That file is not a Guided Reading Pathway backpack.' };
     }
@@ -877,9 +1511,22 @@
       learnerCode: parsed.learnerCode,
       startStep: parsed.currentStep || 1,
       skin: parsed.skin,
+      homeLanguage: parsed.homeLanguage,
+      untimedMode: parsed.untimedMode,
       weeklyGoalMin: parsed.weeklyGoalMin,
     });
     base.activeMinutes = Math.max(0, Number(parsed.activeMinutes) || 0);
+    base.activeSeconds = Math.max(0, Number(parsed.activeSeconds) || Math.round(base.activeMinutes * 60));
+    base.weeklyLog = parsed.weeklyLog && typeof parsed.weeklyLog === 'object' ? parsed.weeklyLog : {};
+    base.capstoneCompletedSteps = Array.isArray(parsed.capstoneCompletedSteps) ? parsed.capstoneCompletedSteps.slice(0, 18) : [];
+    base.oralChecks = Array.isArray(parsed.oralChecks) ? parsed.oralChecks.slice(-50) : [];
+    base.warmUpHistory = Array.isArray(parsed.warmUpHistory) ? parsed.warmUpHistory.slice(-20) : [];
+    base.strictUnitGates = Boolean(parsed.strictUnitGates);
+    base.naturalVoice = Boolean(parsed.naturalVoice);
+    base.strandStepMastery = parsed.strandStepMastery && typeof parsed.strandStepMastery === 'object' ? parsed.strandStepMastery : {};
+    base.skillRetention = parsed.skillRetention && typeof parsed.skillRetention === 'object' ? parsed.skillRetention : {};
+    base.fluencyFastCount = Math.max(0, Number(parsed.fluencyFastCount) || 0);
+    base.l1TransferFlags = Array.isArray(parsed.l1TransferFlags) ? parsed.l1TransferFlags.slice(0, 50) : [];
     Object.keys(base.milestones).forEach(function (k) {
       if (parsed.milestones && parsed.milestones[k]) {
         base.milestones[k] = Object.assign({}, base.milestones[k], parsed.milestones[k]);
@@ -915,10 +1562,24 @@
     applyPlacement: applyPlacement,
     createBranchState: createBranchState,
     submitBranchChoice: submitBranchChoice,
+    evaluateL1Transfer: evaluateL1Transfer,
+    getAllMilestones: getAllMilestones,
+    getMilestoneAny: getMilestoneAny,
+    getStepStrandChecklist: getStepStrandChecklist,
+    getStepUnits: getStepUnits,
+    recordOralReadingCheck: recordOralReadingCheck,
+    scheduleRetention: scheduleRetention,
+    getDueReviews: getDueReviews,
     recordOutcome: recordOutcome,
+    recordActiveSeconds: recordActiveSeconds,
+    getWeeklyUsage: getWeeklyUsage,
+    recordCapstoneComplete: recordCapstoneComplete,
     resolveTeacherAlert: resolveTeacherAlert,
     selectNextItem: selectNextItem,
     buildSkillBuilderSheet: buildSkillBuilderSheet,
+    analyzeErrorPatterns: analyzeErrorPatterns,
+    buildMilestoneCertificate: buildMilestoneCertificate,
+    buildFamilyProgressNote: buildFamilyProgressNote,
     buildTakeHomeResult: buildTakeHomeResult,
     exportBackpack: exportBackpack,
     importBackpack: importBackpack,

@@ -1,12 +1,11 @@
-// Computer voice helper for packets-voice.html and packets-read-along.html.
-// Loads audio kit, runtime graph host, integrity catalog, and local Kokoro/Piper loader lazily on get().
+// Voice helper for packets-voice.html and packets-read-along.html.
 (function (win) {
   'use strict';
   var isFn = function (x) { return typeof x === 'function'; };
   if (!win || (typeof win !== 'object' && !isFn(win))) return;
   var doc = win.document || null, P = Promise, nul = function () { return Object.create(null); };
   var VOICE_FILES = ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js'];
-  var CATALOG = 'engine_runtime_integrity.json', LOADER = 'kokoro_tts_loader.js';
+  var CATALOG = 'engine_runtime_integrity.json', LOADER = 'kokoro_tts_loader.js', FAST_LOADER = 'kokoro_fast_tts_loader.js';
   var kit = function () { return win.AlloPacketAudioKit || null; };
   var setT = function (fn, ms) { return (win.setTimeout || setTimeout)(fn, ms); };
   var clrT = function (id) { if (id != null) (win.clearTimeout || clearTimeout)(id); };
@@ -20,9 +19,11 @@
     'packets_audio_kit.js': function () { return !!win.AlloPacketAudioKit; },
     'runtime_graph_host.js': function () { return isFn(win._alloInstallRuntimeGraphHost); },
     'kokoro_tts_loader.js': function () { return !!(win._kokoroTTS && isFn(win._kokoroTTS.init)); },
+    'kokoro_fast_tts_loader.js': function () { return !!(win._kokoroFastTTS && isFn(win._kokoroFastTTS.init)); },
     'piper_tts_loader.js': function () { return !!(win._piperTTS && isFn(win._piperTTS.init)); },
   };
   var usable = function () { var t = win._kokoroTTS; return !!(t && isFn(t.init) && isFn(t.speak) && t.ready !== false); };
+  var usableFast = function () { var t = win._kokoroFastTTS; return !!(t && isFn(t.init) && isFn(t.speak) && t.ready !== false); };
   var ready = nul(), getting = nul(), added = nul();
 
   function addScript(src) {
@@ -59,18 +60,20 @@
     return p;
   }
 
+  var catDone = null;
   function fetchCatalog() {
+    if (catDone) return catDone;
     if (!isFn(win.fetch)) return P.reject(listErr('did not arrive'));
     var ctrl = isFn(win.AbortController) ? new win.AbortController() : null, timed = false;
-    return new P(function (res, rej) {
+    return (catDone = new P(function (res, rej) {
       var done = false;
-      var tmr = setT(function () { timed = true; if (ctrl) { try { ctrl.abort(); } catch (_) {} } if (!done) { done = true; rej(listErr('timed out')); } }, 15000);
-      var fin = function (fn, v) { clrT(tmr); tmr = null; if (!done) { done = true; fn(v); } };
+      var fin = function (fn, v, e) { clrT(tmr); tmr = null; if (!done) { done = true; if (e) catDone = null; fn(v); } };
+      var tmr = setT(function () { timed = true; if (ctrl) try { ctrl.abort(); } catch (_) {} fin(rej, listErr('timed out'), 1); }, 15000);
       P.resolve().then(function () { return win.fetch(CATALOG, ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' }); }).then(function (r) {
         if (!r || !r.ok) throw listErr('did not arrive');
         return r.json();
-      }).then(function (d) { fin(res, d); }, function (err) { fin(rej, timed ? listErr('timed out') : err); });
-    });
+      }).then(function (d) { fin(res, d); }, function (err) { fin(rej, timed ? listErr('timed out') : err, 1); });
+    }));
   }
 
   function raceWait(pr, sig, ms) {
@@ -86,32 +89,36 @@
     });
   }
 
-  function baseLang(l) { return String(l || 'en').toLowerCase().split('-')[0]; }
+  function isFastKey(l) { var s = String(l || '').toLowerCase(); return s === 'en-fast' || /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/.test(s); }
+  function baseLang(l) { var s = String(l || 'en').toLowerCase(); return s === 'en-fast' ? 'af_heart_fast' : (isFastKey(s) ? s : s.split('-')[0]); }
   function isReady(l) {
-    var lang = baseLang(l);
-    return !!ready[lang] && (lang === 'en' ? usable() : !!(win._piperTTS && win._piperTTS.isLanguageReady(lang)));
+    var lang = baseLang(l), fast = isFastKey(lang);
+    return fast ? (!!ready[lang] && usableFast() && (!isFn(win._kokoroFastTTS.isVoiceReady) || win._kokoroFastTTS.isVoiceReady(lang)))
+      : (!!ready[lang] && (lang === 'en' ? usable() : !!(win._piperTTS && win._piperTTS.isLanguageReady(lang))));
   }
 
   function get(onProg, lng) {
-    var lang = baseLang(lng), en = lang === 'en';
-    if (!/^[a-z]{2,3}$/.test(lang)) return P.reject(voiceErr('language is invalid.'));
+    var lang = baseLang(lng), fast = isFastKey(lang), en = lang === 'en';
+    if (!fast && !/^[a-z]{2,3}$/.test(lang)) return P.reject(voiceErr('language is invalid.'));
     if (isReady(lang)) return P.resolve(true);
     if (getting[lang]) return getting[lang];
     var chain = P.resolve();
     VOICE_FILES.forEach(function (src) { chain = chain.then(function () { return addScript(src); }); });
     return (getting[lang] = chain.then(fetchCatalog).then(function (cat) {
       if (!isFn(win._alloInstallRuntimeGraphHost)) throw voiceErr('could not be started in this browser.');
-      if (!isFn(en ? win.__alloCreateVerifiedWorker : win.__alloLoadVerifiedRuntime)) win._alloInstallRuntimeGraphHost(cat, win);
-      return addScript(en ? LOADER : 'piper_tts_loader.js');
+      if (!isFn((en || fast) ? win.__alloCreateVerifiedWorker : win.__alloLoadVerifiedRuntime)) win._alloInstallRuntimeGraphHost(cat, win);
+      return addScript(fast ? FAST_LOADER : (en ? LOADER : 'piper_tts_loader.js'));
     }).then(function () {
-      if (!en) {
+      if (!en && !fast) {
         if (!win._piperTTS || !win._piperTTS.supportsLanguage(lang)) throw mkErr('The Piper voice is unavailable for this language.');
         return win._piperTTS.init(lang, onProg);
       }
-      if (!win._kokoroTTS || !isFn(win._kokoroTTS.init)) throw voiceErr(win.__kokoroTTSUnavailableReason ? 'cannot run in this browser.' : 'could not be started in this browser.');
-      return win._kokoroTTS.init(onProg);
+      var eng = fast ? win._kokoroFastTTS : win._kokoroTTS;
+      var why = fast ? win.__kokoroFastTTSUnavailableReason : win.__kokoroTTSUnavailableReason;
+      if (!eng || !isFn(eng.init)) throw voiceErr(why ? 'cannot run in this browser.' : 'could not be started in this browser.');
+      return fast ? eng.init(onProg, lang) : eng.init(onProg);
     }).then(function (ok) {
-      if (ok === false || !(en ? usable() : win._piperTTS.isLanguageReady(lang))) throw voiceErr('did not start. Check the connection and try again.');
+      if (ok === false || !(fast ? usableFast() : (en ? usable() : win._piperTTS.isLanguageReady(lang)))) throw voiceErr('did not start. Check the connection and try again.');
       return (ready[lang] = true);
     }).finally(function () { delete getting[lang]; }));
   }
@@ -120,11 +127,13 @@
   var f4 = function (b, i) { return String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]); };
   function speak(text, voice, opts) {
     var o = opts || {}, sig = o.signal, ms = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 60000;
-    var piper = /^piper_([a-z]{2,3})$/.exec(voice);
-    if (!isReady(piper ? piper[1] : 'en')) return P.reject(voiceErr('is not ready.'));
+    var fast = isFastKey(voice), fvid = fast ? baseLang(voice) : '';
+    var piper = !fast && /^piper_([a-z]{2,3})$/.exec(voice);
+    if (!isReady(fast ? fvid : (piper ? piper[1] : 'en'))) return P.reject(voiceErr('is not ready.'));
     if (sig && sig.aborted) return P.reject(abortErr());
     return raceWait(P.resolve().then(function () {
-      return piper ? win._piperTTS.speak(text, piper[1], 1, { force: true, signal: sig })
+      return fast ? win._kokoroFastTTS.speak(text, fvid, 1, { wordRecipe: o.word === true ? { id: 'v1' } : undefined, force: true, signal: sig })
+        : piper ? win._piperTTS.speak(text, piper[1], 1, { force: true, signal: sig })
         : win._kokoroTTS.speak(text, voice || 'af_heart', 1, { word: o.word === true, force: true, signal: sig });
     }), sig, ms).then(function (url) {
       if (sig && sig.aborted) throw abortErr();

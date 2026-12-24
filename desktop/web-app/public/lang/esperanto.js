@@ -12587,7 +12587,12 @@
     "kokoro_offer_note": "Ĉi tiu elŝuto pretigas la voĉmodelon. Por eksterreta aŭskultado necesas aparte prepari kaj konservi la sonpecojn de la frazoj. La konservado de la modelo dependas de la konservejo de ĉi tiu retumilo. Se vi malplenigos ĝin, vi eble devos reelŝuti la modelon.",
     "kokoro_offer_reason": "La reta parolsintezo ne finiĝis. Kontrolu la sonstaton aŭ la teknikajn detalojn por ekscii la raportitan kaŭzon.",
     "kokoro_offer_title": "Reta voĉo ne disponeblas",
-    "kokoro_student_disabled": "En lernanta reĝimo elŝutado de voĉmodeloj estas malŝaltita. La voĉo de via aparato estas preta."
+    "kokoro_student_disabled": "En lernanta reĝimo elŝutado de voĉmodeloj estas malŝaltita. La voĉo de via aparato estas preta.",
+    "downloading_fast_model": "Ŝargante la voĉon Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Tuja",
+    "kokoro_fast_offer_description": "Elŝutu Heart Fast (~2.3 MB), kompaktan distilitan voĉon de Kokoro. Kiam ĝi estas preta sur ĉi tiu aparato, ĝi generas anglan parolon loke en sekundo-frakcio kaj ŝparas nuban kvoton. Ĉiuj 27 voĉoj de Kokoro restas haveblaj en la Voĉaj Agordoj.",
+    "kokoro_fast_preparing": "Pretigante la voĉmodelon Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "La voĉmodelo Heart Fast estas preta. Funkcias loke sen nuba kvoto."
   },
   "formatting": {
     "bold": "Grasa (**teksto**)",
@@ -12852,7 +12857,19 @@
     "piper_prefer_offline_desc": "Tenas ne-anglan laŭtlegadon sur la aparato. La angla daŭre uzas Gemini aŭ Kokoro.",
     "piper_prefer_offline_label": "Uzi senretan voĉon (Piper) unue por {lang}",
     "piper_preview_failed_toast": "Ne eblis antaŭaŭskulti la senretan voĉon por {lang}.",
-    "piper_test_btn": "Testi senretan voĉon por {lang}"
+    "piper_test_btn": "Testi senretan voĉon por {lang}",
+    "voice_kokoro_fast_group": "Rapida angla sur la aparato (Rekomendata): po 2.3–6.5 MB, tuja, ŝparas nuban kvoton",
+    "voice_kokoro_fast_ready_group": "Rapida angla sur la aparato (Rekomendata): preta, ŝparas nuban kvoton",
+    "voice_kokoro_fast_downloading": "Pretigante rapidan voĉon sur la aparato (tuja post ŝargo)...",
+    "voice_kokoro_fast_ready_toast": "Rapida voĉo sur la aparato estas preta. Funkcias loke sen nuba kvoto.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Rapida Voĉo (loka, ŝargante…)",
+    "engine_kokoro_fast_local": "Rapida Voĉo (loka)",
+    "voice_fast_model_ready": "Rapida voĉo sur la aparato — preta sur ĉi tiu aparato. Tuja angla parolo sen nuba kvoto.",
+    "voice_fast_model_preparing": "Rapida voĉo sur la aparato prepariĝas. Ĝi daŭras nur momenton.",
+    "voice_fast_model_saved": "Rapida voĉo sur la aparato estas konservita sur ĉi tiu aparato. Ĝi startas kiam legado komenciĝas.",
+    "voice_fast_model_missing": "Rapidaj voĉoj sur la aparato (~2.3–6.5 MB ĉiu) funkcias loke kaj ŝparas kvoton de Gemini por aliaj lingvoj.",
+    "voice_fast_model_get": "Pretigi Rapidan Voĉon"
   },
   "translate": {
     "target_label": "Traduki al",
@@ -16723,7 +16740,9 @@
     "adapted_reading": "Adaptita legaĵo",
     "dictionary_source": "Vortaro",
     "original_reading": "Originala legaĵo",
-    "turn_off": "Malŝalti"
+    "turn_off": "Malŝalti",
+    "compact_audio_fast_tip": "Ĉu vi deziras pli rapidan anglan preparon sen uzi nuban kvoton?",
+    "compact_audio_use_fast": "Uzi Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {

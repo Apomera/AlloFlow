@@ -12875,7 +12875,19 @@
     "voice_diagnostics_copy_failed": "Ntibyashobotse gukoporora isuzuma.",
     "voice_diagnostics_copy": "Koporora isuzuma",
     "personal_ai_available": "AI y'umuntu ku giti cye iraboneka",
-    "ai_tools_off": "Ibikoresho bya AI birafunze"
+    "ai_tools_off": "Ibikoresho bya AI birafunze",
+    "voice_kokoro_fast_group": "Icyongereza cyihuta cyo ku gikoresho (Icyasabwe): 2.3–6.5 MB kuri buri kimwe, ako kanya, kizigama kowota ya krawudi",
+    "voice_kokoro_fast_ready_group": "Icyongereza cyihuta cyo ku gikoresho (Icyasabwe): cyiteguye, kizigama kowota ya krawudi",
+    "voice_kokoro_fast_downloading": "Gutunganya ijwi ryihuta ryo ku gikoresho (rikora ako kanya rimaze gufunguka)...",
+    "voice_kokoro_fast_ready_toast": "Ijwi ryihuta ryo ku gikoresho ryiteguye. Rikora kuri iki gikoresho nta kowota ya krawudi ikoreshejwe.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Ijwi Ryihuta (kuri iki gikoresho, rirafunguka…)",
+    "engine_kokoro_fast_local": "Ijwi Ryihuta (kuri iki gikoresho)",
+    "voice_fast_model_ready": "Ijwi ryihuta ryo ku gikoresho — ryiteguye kuri iki gikoresho. Imvugo y'Icyongereza y'ako kanya nta kowota ya krawudi ikoreshejwe.",
+    "voice_fast_model_preparing": "Ijwi ryihuta ryo ku gikoresho ririmo gutunganywa. Birafata akanya gato gusa.",
+    "voice_fast_model_saved": "Ijwi ryihuta ryo ku gikoresho ryabitswe kuri iki gikoresho. Ritangira mu gihe ugusoma gutangiye.",
+    "voice_fast_model_missing": "Amajwi yihuta yo ku gikoresho (~2.3–6.5 MB kuri buri kimwe) akora kuri iki gikoresho kandi akazigama kowota ya Gemini ku zindi ndimi.",
+    "voice_fast_model_get": "Tegura Ijwi Ryihuta"
   },
   "translate": {
     "target_label": "Hindura mu",
@@ -17538,7 +17550,9 @@
     "compare_language_shown": "Ururimi rugaragazwa",
     "compare_scroll_matched": "Zamura cyangwa manura imyandiko yombi hamwe mu tuzu duhwanye",
     "compare_more_options": "Izindi mahitamo",
-    "side_by_side_languages": "{first} + {second} byegeranye"
+    "side_by_side_languages": "{first} + {second} byegeranye",
+    "compact_audio_fast_tip": "Wifuza imyiteguro yihuta y'Icyongereza idakoresheje kowota ya krawudi?",
+    "compact_audio_use_fast": "Koresha Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39099,7 +39113,12 @@
     "kokoro_offer_note": "Iri kuramo ritegura moderi y'ijwi. Gutegura no kubika uduce tw'interuro two gucuranga nta interineti ni intambwe ukwayo. Kubikwa kwa moderi biterwa n'ububiko bw'iyi mushakisha; kubusiba bishobora gusaba kongera kuyikuramo.",
     "kokoro_offer_reason": "Ijwi ryo kuri cloud ntiryarangiye. Genzura imimerere y'ijwi cyangwa ibisobanuro bya tekiniki ku mpamvu yatangajwe.",
     "kokoro_offer_title": "Ijwi ryo kuri Cloud Ntiriboneka",
-    "kokoro_student_disabled": "Gukuramo za moderi z'ijwi birafunze mu Buryo bw'Umunyeshuri. Ijwi ry'igikoresho cyawe ririteguye gukoreshwa."
+    "kokoro_student_disabled": "Gukuramo za moderi z'ijwi birafunze mu Buryo bw'Umunyeshuri. Ijwi ry'igikoresho cyawe ririteguye gukoreshwa.",
+    "downloading_fast_model": "Gufungura ijwi rya Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Ako kanya",
+    "kokoro_fast_offer_description": "Kuramo Heart Fast (~2.3 MB), ijwi rito rya Kokoro ryegeranyijwe. Nimara kwitegura kuri iki gikoresho, ikora ijwi ry'Icyongereza ako kanya nta interineti kandi igabanya ikoreshwa rya kowota ya krawudi. Amajwi yose 27 ya Kokoro aracyaboneka muri Igenamiterere ry'Ijwi.",
+    "kokoro_fast_preparing": "Gutunganya moderi y'ijwi rya Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Moderi y'ijwi rya Heart Fast yiteguye. Ikora kuri iki gikoresho nta kowota ya krawudi ikoreshejwe."
   },
   "voice_control": {
     "listening": "Iratega amatwi; vuga “stop listening” kugira ngo urangize",

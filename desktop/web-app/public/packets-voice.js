@@ -1,6 +1,4 @@
-// Computer-voice page (packets-voice.html): makes AI voice clips via Kokoro in-tab when asked.
-// Uses packets_voice_engine.js (downloads ~88 MB voice only on "Get the voice") and packets_my_words.js.
-// A teacher's own recording is never replaced.
+// Computer-voice page (packets-voice.html): fast on-device voices (2.3–6.5 MB) + Kokoro (~88 MB).
 (function () {
   'use strict';
   var doc = document, win = window;
@@ -8,7 +6,6 @@
   var MAX_WORDS = 60, CLIP_LIMIT = 409600;
   var engine = win.AlloPacketVoiceEngine || null;
   var myWords = win.AlloPacketMyWords || null;
-  // The word list the makers use: which words already have a recording made ahead of time, and which the makers do not use.
   var wordlist = (win.AlloModules && win.AlloModules.WordSoundsWordlist) || null;
   function rowOf(word) { try { return wordlist ? wordlist.get(word) : null; } catch (_) { return null; } }
   function builtIn(word) { var row = rowOf(word); return !!(row && (row.kokoro || row.shards)); }
@@ -27,8 +24,6 @@
   function show(id, on) { var node = $(id); if (node) node.hidden = !on; }
   function count(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
 
-  // The words in the box: letters only, 2 to 24 of them, each once, at most MAX_WORDS.
-  // Tolerates pasted lists: UTF-8 BOM, leading numbering/bullets per line, and outer quotes or punctuation.
   function readWords() {
     var seen = Object.create(null), words = [], refused = [];
     String($('f-words').value || '').replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (line) {
@@ -120,10 +115,11 @@
     makeAllBtn.setAttribute('aria-busy', state.making ? 'true' : 'false');
     makeAllBtn.textContent = need ? 'Make recordings for the ' + count(need, 'word') + ' that ' + (need === 1 ? 'has' : 'have') + ' none' : 'Make recordings for the words that have none';
     show('stop', state.making);
+    var v = ($('f-voice') && $('f-voice').value) || 'af_heart_fast';
     var getVoiceBtn = $('get-voice');
     getVoiceBtn.disabled = state.getting || state.ready;
     getVoiceBtn.setAttribute('aria-busy', state.getting ? 'true' : 'false');
-    if (state.ready) getVoiceBtn.textContent = 'The voice is ready';
+    getVoiceBtn.textContent = state.ready ? 'The voice is ready' : (v === 'af_heart_fast' ? 'Get Heart Fast (about 2.3 MB)' : (/_fast$/i.test(v) ? 'Get fast voice (about ' + (v === 'bm_edwin_fast' ? '6.5' : '5.3') + ' MB)' : 'Get the voice (about 88 MB)'));
     var sampleBtn = $('hear-sample');
     if (sampleBtn) sampleBtn.disabled = !state.ready || state.making || state.sampling || makingMeanings;
   }
@@ -212,6 +208,7 @@
     }
     setText('voice-line', label);
   }
+  function vKey() { var v = ($('f-voice') && $('f-voice').value) || 'af_heart_fast'; return /_fast$/i.test(v) ? v : 'en'; }
   function getVoice() {
     if (state.getting || state.ready) return;
     state.getting = true;
@@ -219,7 +216,7 @@
     setText('voice-said', 'Getting the voice. Keep this tab open.');
     progress({ stage: 'Starting', pct: 0 });
     draw();
-    (engine ? engine.get(progress) : Promise.reject(new Error('The voice could not be started in this browser.')))
+    (engine ? engine.get(progress, vKey()) : Promise.reject(new Error('The voice could not be started in this browser.')))
       .then(function () {
         state.ready = true;
         state.getting = false;
@@ -325,6 +322,7 @@
       timer = win.setTimeout(function () { readWords(); redraw(); }, 250);
     });
     $('get-voice').addEventListener('click', getVoice);
+    if ($('f-voice')) $('f-voice').addEventListener('change', function () { state.ready = !!(engine && engine.isReady && engine.isReady(vKey())); draw(); });
     if ($('hear-sample')) $('hear-sample').addEventListener('click', hearSample);
     $('make-all').addEventListener('click', function () { makeSome(needing(), false); });
     $('stop').addEventListener('click', function () { if (state.stop) state.stop.abort(); });

@@ -12601,7 +12601,12 @@
     "kokoro_offer_note": "Met deze download bereid je het stemmodel voor. Om zinnen offline af te spelen, moet je de geluidsfragmenten apart voorbereiden en opslaan. Of het model bewaard blijft, hangt af van de opslagruimte van deze browser. Als je de opslag wist, moet je het model mogelijk opnieuw downloaden.",
     "kokoro_offer_reason": "Het voorlezen via de cloud is niet voltooid. Bekijk de audiostatus of de technische details voor de gemelde oorzaak.",
     "kokoro_offer_title": "Cloudstem niet beschikbaar",
-    "kokoro_student_disabled": "In de leerlingmodus kun je geen stemmodellen downloaden. De stem van je apparaat is klaar voor gebruik."
+    "kokoro_student_disabled": "In de leerlingmodus kun je geen stemmodellen downloaden. De stem van je apparaat is klaar voor gebruik.",
+    "downloading_fast_model": "Heart Fast-stem laden (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Direct",
+    "kokoro_fast_offer_description": "Download Heart Fast (~2.3 MB), een compacte gedistilleerde Kokoro-stem. Zodra deze klaar is op dit apparaat, genereert hij lokaal Engelse spraak in een fractie van een seconde en bespaart cloudtegoed. Alle 27 Kokoro-stemmen blijven beschikbaar in Steminstellingen.",
+    "kokoro_fast_preparing": "Heart Fast-stemmodel voorbereiden (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast-stemmodel gereed. Werkt lokaal zonder cloudtegoed."
   },
   "formatting": {
     "bold": "Vet (**tekst**)",
@@ -12895,7 +12900,19 @@
     "voice_diagnostics_copy_failed": "Kan diagnose niet kopiëren.",
     "voice_diagnostics_copy": "Diagnose kopiëren",
     "personal_ai_available": "Persoonlijke AI beschikbaar",
-    "ai_tools_off": "AI-tools uit"
+    "ai_tools_off": "AI-tools uit",
+    "voice_kokoro_fast_group": "Snelle stem op het apparaat voor Engels (Aanbevolen): 2.3–6.5 MB per stuk, direct, bespaart cloudtegoed",
+    "voice_kokoro_fast_ready_group": "Snelle stem op het apparaat voor Engels (Aanbevolen): klaar, bespaart cloudtegoed",
+    "voice_kokoro_fast_downloading": "Snelle stem op het apparaat voorbereiden (direct na het laden)...",
+    "voice_kokoro_fast_ready_toast": "Snelle stem op het apparaat klaar. Werkt lokaal zonder cloudtegoed.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Snelle stem (lokaal, laden…)",
+    "engine_kokoro_fast_local": "Snelle stem (lokaal)",
+    "voice_fast_model_ready": "Snelle stem op het apparaat — klaar op dit apparaat. Direct Engelse spraak zonder cloudtegoed.",
+    "voice_fast_model_preparing": "Snelle stem op het apparaat wordt voorbereid. Dit duurt slechts een ogenblik.",
+    "voice_fast_model_saved": "Snelle stem op het apparaat is opgeslagen op dit apparaat. Start zodra het voorlezen begint.",
+    "voice_fast_model_missing": "Snelle stemmen op het apparaat (~2.3–6.5 MB per stuk) werken lokaal en besparen Gemini-tegoed voor andere talen.",
+    "voice_fast_model_get": "Snelle stem voorbereiden"
   },
   "translate": {
     "target_label": "Vertalen naar",
@@ -17722,7 +17739,9 @@
     "adapted_reading": "Aangepaste tekst",
     "dictionary_source": "Woordenboek",
     "original_reading": "Originele tekst",
-    "turn_off": "Uitschakelen"
+    "turn_off": "Uitschakelen",
+    "compact_audio_fast_tip": "Snellere voorbereiding voor Engels zonder cloudtegoed te gebruiken?",
+    "compact_audio_use_fast": "Heart Fast gebruiken (~2.3 MB)"
   },
   "quiz": {
     "live_student": {

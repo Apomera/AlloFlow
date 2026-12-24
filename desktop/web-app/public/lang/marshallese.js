@@ -4062,7 +4062,19 @@
     "theme_favorites_first_hint": "Men ko kwōj yokwe rej walọk ṃokta ilo jikin kāālōt in.",
     "theme_favorites_saved_many": "Eṃōj kōjparok {count} men ko kwōj yokwe ilo device in.",
     "theme_favorites_saved_one": "Eṃōj kōjparok 1 men kwōj yokwe ilo device in.",
-    "theme_saved_for_scope": "Ej pād ilo kōjparok ñan {scope} ñe kūlaaj eo ej kōkāāl ippān doon."
+    "theme_saved_for_scope": "Ej pād ilo kōjparok ñan {scope} ñe kūlaaj eo ej kōkāāl ippān doon.",
+    "voice_kokoro_fast_group": "Kajin Pālle emōkaj ilo kein jerbal in (Emman tata): 2.3–6.5 MB kajjojo, mōkaj, kōjparok cloud quota",
+    "voice_kokoro_fast_ready_group": "Kajin Pālle emōkaj ilo kein jerbal in (Emman tata): epojak, kōjparok cloud quota",
+    "voice_kokoro_fast_downloading": "Kōpooj ainikien emōkaj ilo kein jerbal in (mōkaj ālikin an kōkāāl)...",
+    "voice_kokoro_fast_ready_toast": "Ainikien emōkaj ilo kein jerbal in epojak. Ej jerbal ilo kein jerbal in im ejjeḷọk cloud quota ej kōjerbale.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Ainikien Emōkaj (ilo kein jerbal in, ej kōkāāl…)",
+    "engine_kokoro_fast_local": "Ainikien Emōkaj (ilo kein jerbal in)",
+    "voice_fast_model_ready": "Ainikien emōkaj ilo kein jerbal in — epojak ilo kein jerbal in. Mōkaj an kōṃṃan ainikien kajin Pālle ilo an ejjeḷọk cloud quota.",
+    "voice_fast_model_preparing": "Ej kōpooj ainikien emōkaj ilo kein jerbal in. Ej bōk jidik wōt iien.",
+    "voice_fast_model_saved": "Ainikien emōkaj ilo kein jerbal in eor ilo kein jerbal in. Enaaj jino ñe riit ej jino.",
+    "voice_fast_model_missing": "Ainikien ko remōkaj ilo kein jerbal in (~2.3–6.5 MB kajjojo) rej jerbal ilo kein jerbal in wōt im kōjparok Gemini quota ñan kajin ko jet.",
+    "voice_fast_model_get": "Kōpooj Ainikien Emōkaj"
   },
   "translate": {
     "target_label": "Translate into",
@@ -7165,7 +7177,9 @@
     "teacher_group_prepare": "Bar etale & kōpooj n̄an rijikuuļ ro",
     "focus_view_active": "Full-page reading is on. Press Esc or Exit full-page any time to bring back the header and sidebar.",
     "focus_view_hint": "Hide the header and sidebar for distraction-free reading.",
-    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording."
+    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording.",
+    "compact_audio_fast_tip": "Kwōkōṇaan ke kōpooj kajin Pālle ilo emōkajļọk im ejjeḷọk kōjerbal cloud quota?",
+    "compact_audio_use_fast": "Kōjerbal Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "title": "Etale",
@@ -19093,7 +19107,12 @@
     "kokoro_offer_note": "Bōktok in ej kōpooj model in ainikien. Kōpooj im kōjparok mōttan ainikien an kajojo jāntōj ñan roñ ilo an ejjeļọk internet rej ruo buñtōn oktak. An model eo pād wōt ej pedped ioon jikin kōjparok eo an browser in. Ñe kwōj karreoiki, kwōmaroñ aikuj bar bōktok model eo.",
     "kokoro_offer_reason": "Ear jab tōprak kōṃṃan ainikien ilo internet. Etale meḷeḷe ko an ainikien ak meḷeḷe ko an kein jerbal eo ñan lale un eo kar kwaļọke.",
     "kokoro_offer_title": "Ejjeļọk ainikien jān internet",
-    "kokoro_student_disabled": "Ilo wāween jerbal an rijikuuļ, eṃōj kabōjrak bōktok model in ainikien. Ainikien eo an device eo aṃ epojak."
+    "kokoro_student_disabled": "Ilo wāween jerbal an rijikuuļ, eṃōj kabōjrak bōktok model in ainikien. Ainikien eo an device eo aṃ epojak.",
+    "downloading_fast_model": "Kōkāāl ainikien Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Mōkaj",
+    "kokoro_fast_offer_description": "Download e Heart Fast (~2.3 MB), juon ainikien Kokoro edik. Ñe epojak ilo kein jerbal in, ej kōṃṃan ainikien kajin Pālle ilo mōkaj im kōjparok cloud quota. Aolep 27 ainikien Kokoro ko rej pād wōt ilo Voice Settings.",
+    "kokoro_fast_preparing": "Kōpooj model in ainikien Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Model in ainikien Heart Fast epojak. Ej jerbal ilo kein jerbal in im ejjeḷọk cloud quota ej kōjerbale."
   },
   "voice_control": {
     "listening": "Ej roñjake; ba “stop listening” ñan kaṃōj",

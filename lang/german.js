@@ -12879,7 +12879,19 @@
     "piper_fail_engine": "Die Sprach-Engine konnte auf dieser Seite nicht geladen werden.",
     "piper_fail_download": "Der Download wurde vor dem Abschluss unterbrochen.",
     "personal_ai_available": "Persönliche KI verfügbar",
-    "ai_tools_off": "KI-Tools aus"
+    "ai_tools_off": "KI-Tools aus",
+    "voice_kokoro_fast_group": "Schnelles Englisch auf dem Gerät (Empfohlen): je 2.3–6.5 MB, sofort, spart Cloud-Kontingent",
+    "voice_kokoro_fast_ready_group": "Schnelles Englisch auf dem Gerät (Empfohlen): bereit, spart Cloud-Kontingent",
+    "voice_kokoro_fast_downloading": "Schnelle Stimme auf dem Gerät wird vorbereitet (sofort nach dem Laden)...",
+    "voice_kokoro_fast_ready_toast": "Schnelle Stimme auf dem Gerät bereit. Läuft lokal ohne Cloud-Kontingent.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Schnelle Stimme (lokal, lädt…)",
+    "engine_kokoro_fast_local": "Schnelle Stimme (lokal)",
+    "voice_fast_model_ready": "Schnelle Stimme auf dem Gerät – auf diesem Gerät bereit. Sofortige englische Sprachausgabe ohne Cloud-Kontingent.",
+    "voice_fast_model_preparing": "Schnelle Stimme auf dem Gerät wird vorbereitet. Das dauert nur einen Moment.",
+    "voice_fast_model_saved": "Schnelle Stimme auf dem Gerät ist gespeichert. Sie startet, sobald das Vorlesen beginnt.",
+    "voice_fast_model_missing": "Schnelle Stimmen auf dem Gerät (je ~2.3–6.5 MB) laufen lokal und sparen Gemini-Kontingent für andere Sprachen.",
+    "voice_fast_model_get": "Schnelle Stimme vorbereiten"
   },
   "translate": {
     "target_label": "Übersetzen in",
@@ -17542,7 +17554,9 @@
     "adapted_reading": "Angepasster Lesetext",
     "dictionary_source": "Wörterbuch",
     "original_reading": "Originaltext",
-    "turn_off": "Ausschalten"
+    "turn_off": "Ausschalten",
+    "compact_audio_fast_tip": "Möchtest du eine schnellere Vorbereitung auf Englisch, ohne Cloud-Kontingent zu verbrauchen?",
+    "compact_audio_use_fast": "Heart Fast verwenden (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -38837,7 +38851,12 @@
     "kokoro_offer_note": "Dieser Download bereitet das Sprachmodell vor. Für die Offline-Wiedergabe werden die Audioclips der einzelnen Sätze separat vorbereitet und gespeichert. Ob das Modell erhalten bleibt, hängt vom Browserspeicher ab. Wenn du ihn leerst, musst du das Modell eventuell erneut herunterladen.",
     "kokoro_offer_reason": "Die Sprachausgabe über die Cloud wurde nicht abgeschlossen. Die gemeldete Ursache findest du im Audiostatus oder in den technischen Details.",
     "kokoro_offer_title": "Cloud-Stimme nicht verfügbar",
-    "kokoro_student_disabled": "Im Schülermodus kannst du keine Sprachmodelle herunterladen. Deine Gerätestimme ist einsatzbereit."
+    "kokoro_student_disabled": "Im Schülermodus kannst du keine Sprachmodelle herunterladen. Deine Gerätestimme ist einsatzbereit.",
+    "downloading_fast_model": "Heart Fast-Stimme wird geladen (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Sofort",
+    "kokoro_fast_offer_description": "Lade Heart Fast (~2.3 MB) herunter, eine kompakte, destillierte Kokoro-Stimme. Sobald sie auf diesem Gerät bereit ist, erzeugt sie englische Sprache lokal im Bruchteil einer Sekunde und spart Cloud-Kontingent. Alle 27 Kokoro-Stimmen bleiben in den Spracheinstellungen verfügbar.",
+    "kokoro_fast_preparing": "Heart Fast-Sprachmodell wird vorbereitet (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast-Sprachmodell bereit. Läuft lokal ohne Cloud-Kontingent."
   },
   "voice_control": {
     "listening": "Ich höre zu — sagen Sie „stop listening“, um zu beenden",

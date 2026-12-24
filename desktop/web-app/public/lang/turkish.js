@@ -12601,7 +12601,12 @@
     "kokoro_offer_note": "Bu indirme ses modelini hazırlar. Çevrimdışı oynatma için cümle kliplerini hazırlamak ve kaydetmek ayrı adımlardır. Modelin saklanması bu tarayıcının depolama alanına bağlıdır. Bu alanı temizlerseniz modeli yeniden indirmeniz gerekebilir.",
     "kokoro_offer_reason": "Bulutta konuşma oluşturma tamamlanmadı. Bildirilen nedeni öğrenmek için ses durumuna veya teknik ayrıntılara bakın.",
     "kokoro_offer_title": "Bulut sesi kullanılamıyor",
-    "kokoro_student_disabled": "Öğrenci modunda ses modeli indirme kapalıdır. Cihazınızın sesi kullanıma hazır."
+    "kokoro_student_disabled": "Öğrenci modunda ses modeli indirme kapalıdır. Cihazınızın sesi kullanıma hazır.",
+    "downloading_fast_model": "Heart Fast sesi yükleniyor (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Anında",
+    "kokoro_fast_offer_description": "Kompakt ve damıtılmış bir Kokoro sesi olan Heart Fast'i indirin (~2.3 MB). Bu cihazda hazır olduğunda, İngilizce konuşmayı bir saniyeden kısa sürede yerel olarak üretir ve bulut kotasından tasarruf sağlar. 27 Kokoro sesinin tümü Ses Ayarları'nda kullanılabilir olmaya devam eder.",
+    "kokoro_fast_preparing": "Heart Fast ses modeli hazırlanıyor (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast ses modeli hazır. Bulut kotası harcamadan yerel olarak çalışır."
   },
   "formatting": {
     "bold": "Kalın (**metin**)",
@@ -12895,7 +12900,19 @@
     "voice_diagnostics_copy_failed": "Tanılama bilgileri kopyalanamadı.",
     "voice_diagnostics_copy": "Tanılama bilgilerini kopyala",
     "personal_ai_available": "Kişisel yapay zekâ kullanılabilir",
-    "ai_tools_off": "YZ araçları kapalı"
+    "ai_tools_off": "YZ araçları kapalı",
+    "voice_kokoro_fast_group": "Cihaz üzerinde hızlı İngilizce (Önerilen): her biri 2.3–6.5 MB, anında, bulut kotasından tasarruf sağlar",
+    "voice_kokoro_fast_ready_group": "Cihaz üzerinde hızlı İngilizce (Önerilen): hazır, bulut kotasından tasarruf sağlar",
+    "voice_kokoro_fast_downloading": "Cihaz üzerindeki hızlı ses hazırlanıyor (yüklendikten sonra anında)...",
+    "voice_kokoro_fast_ready_toast": "Cihaz üzerindeki hızlı ses hazır. Bulut kotası harcamadan yerel olarak çalışır.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Hızlı Ses (yerel, yükleniyor…)",
+    "engine_kokoro_fast_local": "Hızlı Ses (yerel)",
+    "voice_fast_model_ready": "Cihaz üzerindeki hızlı ses — bu cihazda hazır. Bulut kotası harcamadan anında İngilizce konuşma.",
+    "voice_fast_model_preparing": "Cihaz üzerindeki hızlı ses hazırlanıyor. Sadece bir dakika sürer.",
+    "voice_fast_model_saved": "Cihaz üzerindeki hızlı ses bu cihaza kaydedildi. Okuma başladığında devreye girer.",
+    "voice_fast_model_missing": "Cihaz üzerindeki hızlı sesler (her biri ~2.3–6.5 MB) yerel olarak çalışır ve diğer diller için Gemini kotasından tasarruf sağlar.",
+    "voice_fast_model_get": "Hızlı Sesi Hazırla"
   },
   "translate": {
     "target_label": "Şu dile çevir",
@@ -17722,7 +17739,9 @@
     "adapted_reading": "Uyarlanmış okuma",
     "dictionary_source": "Sözlük",
     "original_reading": "Özgün okuma",
-    "turn_off": "Kapat"
+    "turn_off": "Kapat",
+    "compact_audio_fast_tip": "Bulut kotasını kullanmadan daha hızlı İngilizce hazırlığı ister misiniz?",
+    "compact_audio_use_fast": "Heart Fast Kullan (~2.3 MB)"
   },
   "quiz": {
     "live_student": {

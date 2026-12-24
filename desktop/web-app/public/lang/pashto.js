@@ -7895,7 +7895,19 @@
     "voice_diagnostics_copy_failed": "د تشخیص معلومات کاپي نه شول.",
     "voice_diagnostics_copy": "تشخیص کاپي کړئ",
     "personal_ai_available": "شخصي مصنوعي ځیرکتیا شته",
-    "ai_tools_off": "د مصنوعي ځیرکتیا وسیلې بندې دي"
+    "ai_tools_off": "د مصنوعي ځیرکتیا وسیلې بندې دي",
+    "voice_kokoro_fast_group": "په وسیله کې چټکه انګلیسي (وړاندیز شوی): هر یو 2.3–6.5 MB، فوري، کلاوډ کوټه سپموي",
+    "voice_kokoro_fast_ready_group": "په وسیله کې چټکه انګلیسي (وړاندیز شوی): چمتو دی، کلاوډ کوټه سپموي",
+    "voice_kokoro_fast_downloading": "په وسیله کې چټک غږ چمتو کیږي (تر بارېدو وروسته فوري)...",
+    "voice_kokoro_fast_ready_toast": "په وسیله کې چټک غږ چمتو دی. په محلي توګه پرته له کلاوډ کوټې کار کوي.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "چټک غږ (محلي، بارېږي…)",
+    "engine_kokoro_fast_local": "چټک غږ (محلي)",
+    "voice_fast_model_ready": "په وسیله کې چټک غږ — پر دې وسیله چمتو دی. فوري انګلیسي غږ پرته له کلاوډ کوټې.",
+    "voice_fast_model_preparing": "په وسیله کې چټک غږ چمتو کیږي. یوازې یوه شیبه وخت نیسي.",
+    "voice_fast_model_saved": "په وسیله کې چټک غږ پر دې وسیله خوندي شو. دا د لوستلو په پیل کې فعالېږي.",
+    "voice_fast_model_missing": "په وسیله کې چټک غږونه (هر یو ~2.3–6.5 MB) په محلي توګه کار کوي او د نورو ژبو لپاره د Gemini کوټه سپموي.",
+    "voice_fast_model_get": "چټک غږ چمتو کړئ"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "سلام! زه AlloBot یم. ستا د کار پر مهال به نکتې درسره شریکې کړم.",
@@ -14299,7 +14311,9 @@
     "compare_language_shown": "ښودل شوې ژبه",
     "compare_scroll_matched": "دواړه متنونه په متقابلو بکسونو کې یوځای سکرول کړئ",
     "compare_more_options": "نور انتخابونه",
-    "side_by_side_languages": "{first} + {second} څنګ په څنګ"
+    "side_by_side_languages": "{first} + {second} څنګ په څنګ",
+    "compact_audio_fast_tip": "پرته له کلاوډ کوټې کارولو د انګلیسي لا چټک چمتووالی غواړئ؟",
+    "compact_audio_use_fast": "له Heart Fast (~2.3 MB) څخه کار واخلئ"
   },
   "outline": {
     "title": "څخهظِّم بصری",
@@ -39005,7 +39019,12 @@
     "kokoro_offer_note": "دا ډاونلوډ غږیز ماډل چمتو کوي. د آفلاین غږولو لپاره د جملو کلیپونو چمتو کول او خوندي کول جلا پړاوونه دي. د ماډل پاتې کېدل د دې براوزر په زېرمې پورې اړه لري؛ د هغې پاکول ښايي بل ډاونلوډ ته اړتیا ولري.",
     "kokoro_offer_reason": "د کلاوډ غږ بشپړ نشو. د راپور شوي لامل لپاره د غږ حالت یا تخنیکي جزئیات وګورئ.",
     "kokoro_offer_title": "د کلاوډ غږ شتون نه لري",
-    "kokoro_student_disabled": "د غږ ماډل ډاونلوډونه د زده کوونکي په حالت کې بند دي. ستاسو د وسیلې غږ کارولو ته چمتو دی."
+    "kokoro_student_disabled": "د غږ ماډل ډاونلوډونه د زده کوونکي په حالت کې بند دي. ستاسو د وسیلې غږ کارولو ته چمتو دی.",
+    "downloading_fast_model": "د Heart Fast غږ بارېږي (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · فوري",
+    "kokoro_fast_offer_description": "Heart Fast (~2.3 MB) ډاونلوډ کړئ، د Kokoro یو کوچنی او چټک غږ. کله چې پر دې وسیله چمتو شي، په محلي توګه د یوې ثانيې په کمه برخه کې انګلیسي غږ تولیدوي او کلاوډ کوټه سپموي. ټول 27 د Kokoro غږونه د غږ په ترتیباتو کې شتون لري.",
+    "kokoro_fast_preparing": "د Heart Fast غږ ماډل چمتو کیږي (~2.3 MB)...",
+    "kokoro_fast_ready": "د Heart Fast غږ ماډل چمتو دی. په محلي توګه پرته له کلاوډ کوټې کار کوي."
   },
   "voice_control": {
     "listening": "د اورېدو په حال کې — د پای ته رسولو لپاره «stop listening» ووایاست",

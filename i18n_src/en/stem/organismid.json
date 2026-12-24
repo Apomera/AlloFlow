@@ -1,5 +1,8 @@
 {
   "organismid": {
+    "morphology_plate_aria": "{name} morphology plate: {caption}",
+    "dichotomous_key_svg_aria": "Visual dichotomous key flowchart showing current progress through the teaching key. Current status: {status}",
+    "status_start": "Start",
     "aria_details_for": "Details for",
     "aria_legend": "Hazard tier legend",
     "aria_main": "Taxonomy Explorer",

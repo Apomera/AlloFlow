@@ -11728,7 +11728,19 @@
     "voice_preview_named": "Hordhaca {voice}",
     "voice_preview_playing": "Waa la daarayaa {voice}",
     "voice_preview_unavailable": "Hordhac looma sameyn karo {voice}.",
-    "engine_ai_not_setup": "AI ma la diyaarin"
+    "engine_ai_not_setup": "AI ma la diyaarin",
+    "voice_kokoro_fast_group": "Af-Ingiriis degdeg ah oo qalabka ku dhex shaqeeya (La soo jeediyay): 2.3–6.5 MB kiiba, dhaqso leh, badbaadiya kootada daruurta",
+    "voice_kokoro_fast_ready_group": "Af-Ingiriis degdeg ah oo qalabka ku dhex shaqeeya (La soo jeediyay): diyaar ah, badbaadiya kootada daruurta",
+    "voice_kokoro_fast_downloading": "Diyaarinta cod degdeg ah oo qalabka ku dhex shaqeeya (dhaqso ayuu noqonayaa markuu soo dego)...",
+    "voice_kokoro_fast_ready_toast": "Codka degdeg ah ee qalabka ku shaqeeya waa diyaar. Qalabkaan ayuu ku shaqeeyaa iyada oo aan kootada daruurta la isticmaalin.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Cod Degdeg ah (qalabka, wuu soo degayaa…)",
+    "engine_kokoro_fast_local": "Cod Degdeg ah (qalabka)",
+    "voice_fast_model_ready": "Codka degdeg ah ee qalabka — diyaar ku ah qalabkan. Hadal Ingiriis ah oo degdeg ah oo aan kootada daruurta u baahnayn.",
+    "voice_fast_model_preparing": "Codka degdeg ah ee qalabka ayaa la diyaarinayaa. Wax yar ayuu qaadanayaa.",
+    "voice_fast_model_saved": "Codka degdeg ah ee qalabka waxaa lagu keydiyay qalabkan. Wuxuu bilaabmaa marka akhrisku bilaawdo.",
+    "voice_fast_model_missing": "Codadka degdeg ah ee qalabka (~2.3–6.5 MB kiiba) waxay ku shaqeeyaan gudaha qalabka, waxayna kootada Gemini u badbaadiyaan luuqadaha kale.",
+    "voice_fast_model_get": "Diyaari Codka Degdegga ah"
   },
   "translate": {
     "target_label": "U turjun afka",
@@ -15997,7 +16009,9 @@
     "paragraph_spotlight": "Iftiiminta baaragaraafka",
     "paragraph_spotlight_hint": "Highlight one paragraph at a time and dim the rest.",
     "teacher_group_edit": "Wax ka beddel oo habee qoraalka",
-    "teacher_group_prepare": "Dib u eeg oo u diyaari ardeyda"
+    "teacher_group_prepare": "Dib u eeg oo u diyaari ardeyda",
+    "compact_audio_fast_tip": "Ma doonaysaa diyaarinta Af-Ingiriiska oo degdeg ah iyada oo aan la isticmaalin kootada daruurta?",
+    "compact_audio_use_fast": "Isticmaal Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -31424,7 +31438,12 @@
     "kokoro_prep_failed": "Diyaarinta qaabka codka ma dhammaan. Hubi helitaanka shabakadda ama kaydka biraawsarka, ka dibna mar kale isku day.",
     "kokoro_prep_running": "Diyaarinta qaabka codka hore yaa loo wadaa. Hubi xaaladda codka si aad u aragto horumarka.",
     "kokoro_preparing": "Diyaarinta qaabka codka Kokoro (~88MB soo degsasho haddii aan hore loo kaydin)...",
-    "kokoro_ready": "Qaabka codka Kokoro waa diyaar. Qaybaha jumladaha si gooni eh yaa loo diyaariyaa loona kaydiyaa."
+    "kokoro_ready": "Qaabka codka Kokoro waa diyaar. Qaybaha jumladaha si gooni eh yaa loo diyaariyaa loona kaydiyaa.",
+    "downloading_fast_model": "Soo dejinta codka Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Dhaqso leh",
+    "kokoro_fast_offer_description": "Soo deji Heart Fast (~2.3 MB), nooc yar oo codka Kokoro ah. Markuu diyaar ku noqdo qalabkan, wuxuu ku hadlaa Af-Ingiriis isaga oo aan internet rabin oo wuxuu badbaadiyaa kootada daruurta. Dhammaan 27-ka cod ee Kokoro waxay weli ku jiraan Dhaangalka Codka.",
+    "kokoro_fast_preparing": "Diyaarinta nooca codka Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Nooca codka Heart Fast waa diyaar. Qalabkaan ayuu ku shaqeeyaa iyada oo aan kootada daruurta la isticmaalin."
   },
   "voice_control": {
     "listening": "Dhageysanaya; dheh “stop listening” si aad u dhammeyso",

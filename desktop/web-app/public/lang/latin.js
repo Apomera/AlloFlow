@@ -12832,7 +12832,19 @@
     "piper_prefer_offline_desc": "Recitationem non-Anglicam in instrumento servat. Lingua Anglica adhuc Gemini vel Kokoro utitur.",
     "piper_prefer_offline_label": "Utere voce sine rete (Piper) primum pro {lang}",
     "piper_preview_failed_toast": "Praevisio vocis sine rete pro {lang} audiri non potuit.",
-    "piper_test_btn": "Experire vocem sine rete pro {lang}"
+    "piper_test_btn": "Experire vocem sine rete pro {lang}",
+    "voice_kokoro_fast_group": "Anglica celeris in apparatu (Commendata): 2.3–6.5 MB singulae, instans, mensuram nubilam servat",
+    "voice_kokoro_fast_ready_group": "Anglica celeris in apparatu (Commendata): parata, mensuram nubilam servat",
+    "voice_kokoro_fast_downloading": "Vox celeris in apparatu paratur (post onus instans erit)...",
+    "voice_kokoro_fast_ready_toast": "Vox celeris in apparatu parata est. In hoc ipso instrumento sine mensura nubila operatur.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Vox celeris (in apparatu, oneratur…)",
+    "engine_kokoro_fast_local": "Vox celeris (in apparatu)",
+    "voice_fast_model_ready": "Vox celeris in apparatu — in hoc instrumento parata. Sermo Anglicus instans sine mensura nubila.",
+    "voice_fast_model_preparing": "Vox celeris in apparatu paratur. Brevissimum temporis poscit.",
+    "voice_fast_model_saved": "Vox celeris in apparatu in hoc instrumento servatur. Cum lectio incipit, oritur.",
+    "voice_fast_model_missing": "Voces celere in apparatu (~2.3–6.5 MB singulae) in hoc instrumento operantur et mensuram Gemini aliis linguis servant.",
+    "voice_fast_model_get": "Vocem celerem para"
   },
   "translate": {
     "target_label": "Verte in",
@@ -16536,7 +16548,9 @@
     "adapted_reading": "Lectio accommodata",
     "dictionary_source": "Lexicon",
     "original_reading": "Lectio originalis",
-    "turn_off": "Exstingue"
+    "turn_off": "Exstingue",
+    "compact_audio_fast_tip": "Visne apparatum Anglicum celeriorem fieri sine mensura nubila consumenda?",
+    "compact_audio_use_fast": "Utere Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -36512,7 +36526,12 @@
     "kokoro_offer_note": "Hac detractione exemplar vocis paratur. Ut enuntiata sine nexu interretiali audias, partes sonorae separatim parandae et servandae sunt. Utrum exemplar servetur ex spatio in hoc navigatro praesto pendet. Si memoriam navigatri purgaveris, fortasse exemplar iterum detrahere debebis.",
     "kokoro_offer_reason": "Vox per rete non omnino effecta est. Inspice statum soni aut singula technica ut causam indicatam cognoscas.",
     "kokoro_offer_title": "Vox per rete praesto non est",
-    "kokoro_student_disabled": "In modo discipuli exemplaria vocis detrahi non possunt. Vox instrumenti tui ad usum parata est."
+    "kokoro_student_disabled": "In modo discipuli exemplaria vocis detrahi non possunt. Vox instrumenti tui ad usum parata est.",
+    "downloading_fast_model": "Vox Heart Fast oneratur (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instans",
+    "kokoro_fast_offer_description": "Detrahe Heart Fast (~2.3 MB), vocem compactam et stillatam Kokoro. Ubi in hoc apparatu parata est, vocem Anglicam statim efficit ac mensuram nubilam servat. Omnes 27 voces Kokoro in Optionibus Vocis manent.",
+    "kokoro_fast_preparing": "Exemplar vocis Heart Fast paratur (~2.3 MB)...",
+    "kokoro_fast_ready": "Exemplar vocis Heart Fast paratum est. In hoc ipso instrumento sine mensura nubila operatur."
   },
   "voice_control": {
     "listening": "Audiens; dic “stop listening” ut finias",

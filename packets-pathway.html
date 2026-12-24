@@ -15,8 +15,21 @@
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packets_results_reader.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_l1_phonology.js" defer></script>
+<script src="word_sounds_wordlist_en.js" defer></script>
+<script src="packets_morphology_bank.js" defer></script>
+<script src="packets_grammar_bank.js" defer></script>
+<script src="packets_comp_passages.js" defer></script>
 <script src="packets_pathway_bank.js" defer></script>
+<script src="packets_pathway_deep_banks.js" defer></script>
+<script src="packets_pathway_expanded_modes.js" defer></script>
+<script src="packets_pathway_powerup.js" defer></script>
+<script src="packets_pathway_minibooks.js" defer></script>
+<script src="packets_pathway_soundwall.js" defer></script>
+<script src="packets_pathway_generators.js" defer></script>
 <script src="packets_pathway_engine.js" defer></script>
+<script src="packets_district_sync.js" defer></script>
 <script src="packet_pathway_builder.js" defer></script>
 <script src="packets-pathway.js" defer></script>
 </head>
@@ -32,74 +45,75 @@
     <details class="top-menu">
       <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-      <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
-        <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
-        <a href="packets-pathway.html" aria-current="page">Guided Reading Pathway</a>
-        <a href="packets-make.html">Phonics &amp; Sounds</a>
-        <a href="packets-sound-check.html">Sound Skills Check</a>
-        <a href="packets-cat.html">Word Reading Check</a>
-        <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
-        <a href="packets-symbol-runner.html">Quick Naming</a>
-        <a href="packets-maze.html">Maze Reading</a>
-        <a href="packets-comprehension.html">Guided Comprehension</a>
-        <a href="packets-read-along.html">Read-Along</a>
-        <a href="packets-chain-teach.html">Teach Word Chaining</a>
-        <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
-        <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
-      </div>
-      <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
-        <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
-        <a href="packets-vocab.html">Vocabulary</a>
-        <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
-        <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-        <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-        <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-        <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-        <a href="packets-sentence-teach.html">Teach Sentence Building</a>
-        <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-        <a href="packets-present-export.html">Present &amp; print</a>
-      </div>
-      <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-        <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
-        <a href="packets-math-practice.html">Math Fact Practice</a>
-        <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
-        <a href="packets-math-routines.html">Visual Math Lessons</a>
-        <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
-        <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
-        <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
-        <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
-        <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
-        <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
-        <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-        <a href="packets-check.html">Math Check</a>
-        <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-        <a href="packets-math-studio.html">Math Intervention Studio</a>
-        <a href="packets-stem-lab.html">STEM Quick Checks</a>
-      </div>
-      <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-        <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
-        <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-        <a href="packets-aac.html">AAC Boards</a>
-        <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
-      </div>
-      <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-        <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
-        <a href="packets-class.html">Make for my class</a>
-        <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
-        <a href="packets-week-planner.html">Weekly Rotation Planner</a>
-        <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
-        <a href="packets-packs.html">Starter Pack Library</a>
-        <a href="packets-playlist.html">Unit Playlists</a>
-        <a href="packets-compile.html">Bring In from AlloFlow</a>
-      </div>
-      <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-        <span class="top-menu-label" id="top-menu-g6">Results</span>
-        <a href="packets-results.html">Add up results</a>
-        <a href="packets-my-progress.html">My Reading Progress (Students)</a>
-        <a href="packets-rti.html">RTI studies and local norms</a>
-        <a href="packets-qr.html">Collect results by QR code</a>
-      </div>
-        </nav>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                <a href="packets-pathway.html" aria-current="page">Guided Reading Pathway</a>
+                <a href="packets-make.html">Phonics &amp; Sounds</a>
+                <a href="packets-sound-check.html">Sound Skills Check</a>
+                <a href="packets-cat.html">Word Reading Check</a>
+                <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                <a href="packets-symbol-runner.html">Quick Naming</a>
+                <a href="packets-maze.html">Maze Reading</a>
+                <a href="packets-comprehension.html">Guided Comprehension</a>
+                <a href="packets-read-along.html">Read-Along</a>
+                <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                <a href="packets-vocab.html">Vocabulary</a>
+                <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                <a href="packets-present-export.html">Present &amp; print</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                <a href="packets-math-practice.html">Math Fact Practice</a>
+                <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                <a href="packets-math-routines.html">Visual Math Lessons</a>
+                <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                <a href="packets-check.html">Math Check</a>
+                <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                <a href="packets-math-studio.html">Math Intervention Studio</a>
+                <a href="packets-stem-lab.html">STEM Quick Checks</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                <a href="packets-aac.html">AAC Boards</a>
+                <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                <a href="packets-class.html">Make for my class</a>
+                <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                <a href="packets-packs.html">Starter Pack Library</a>
+                <a href="packets-playlist.html">Unit Playlists</a>
+                <a href="packets-compile.html">Bring In from AlloFlow</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                <span class="top-menu-label" id="top-menu-g6">Results</span>
+                <a href="packets-results.html">Add up results</a>
+                <a href="packets-my-progress.html">My Reading Progress (Students)</a>
+                <a href="packets-district-console.html">District Progress Console</a>
+                <a href="packets-rti.html">RTI studies and local norms</a>
+                <a href="packets-qr.html">Collect results by QR code</a>
+              </div>
+                        </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
@@ -114,7 +128,7 @@
       <li>This page runs without AI. Placement, three-step adaptive hints, mini-lessons, and teacher alerts use deterministic local rules in this tab.</li>
       <li>Nothing leaves your school network or device. Clicking <strong>Listen</strong> plays local word recordings from this site (<code>word_audio_shards/index.json</code>) or uses your device&#39;s built-in speech voice, and the rule below blocks every outside host.</li>
       <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. On a shared computer, leave it off and save a portable backpack file instead.</li>
-      <li>This page loads <span id="file-count">twelve</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), eight scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_engine.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
+      <li>This page loads <span id="file-count">twenty-five</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), twenty-one scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_l1_phonology.js</code>, <code>word_sounds_wordlist_en.js</code>, <code>packets_morphology_bank.js</code>, <code>packets_grammar_bank.js</code>, <code>packets_comp_passages.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_deep_banks.js</code>, <code>packets_pathway_expanded_modes.js</code>, <code>packets_pathway_powerup.js</code>, <code>packets_pathway_minibooks.js</code>, <code>packets_pathway_soundwall.js</code>, <code>packets_pathway_generators.js</code>, <code>packets_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -156,7 +170,38 @@
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-large" aria-pressed="false">Larger text</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-hc" aria-pressed="false">High contrast</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-natural-voice" aria-pressed="false">Heart Fast voice</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-audiofirst" aria-pressed="false">Audio-First K-1</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-slow" aria-pressed="false">Calm pace (0.85x)</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-untimed" aria-pressed="false">Untimed fluency</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-strict-units" aria-pressed="false">5-Unit mastery gate</button>
+        <div class="pw-learner-box">
+          <label for="pw-home-lang">Directions</label>
+          <select id="pw-home-lang" class="pw-inline-select">
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="pw-learner-box">
+          <label for="pw-weekly-goal">Weekly goal</label>
+          <select id="pw-weekly-goal" class="pw-inline-select">
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+            <option value="45" selected>45 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </div>
+      </div>
+      <div class="pw-usage-strip" id="pw-usage-strip" aria-live="polite">
+        <span id="pw-usage-text">Weekly active time: 0 of 45 min (pauses automatically when idle)</span>
+        <span class="pw-usage-actions">
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-load-cat-pool">Load 96 fresh words (Pool 1)</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-capstone">Read Step Story Check</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-minibook">Read Mini-Book</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-oral-check">1-Min Read-Aloud Check</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-warmup">Automaticity Warm-Up</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-soundwall" aria-expanded="false">Sound Wall</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-enter-zen" aria-pressed="false">Student Focus View</button>
+        </span>
       </div>
     </section>
 
@@ -186,20 +231,36 @@
       </div>
     </section>
 
+    <section id="pw-roster-kiosk" class="pw-card pw-kiosk-card pw-no-print" aria-label="Classroom Quick Picker" hidden></section>
+
+    <div id="pw-zen-bar" class="pw-zen-bar pw-no-print" hidden>
+      <span class="pw-zen-meta" id="pw-zen-meta">Reader1 · Step 1</span>
+      <span class="pw-zen-actions">
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-chimes" aria-pressed="true">Soft chimes</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-zen" aria-expanded="false">Teacher Tools</button>
+      </span>
+    </div>
+
     <section id="pw-stage-section" class="pw-card pw-stage-card pw-no-print" aria-labelledby="pw-stage-heading">
       <div class="pw-stage-head">
         <h2 id="pw-stage-heading">Practice Stage</h2>
         <span class="pw-pill" id="pw-phase-pill">Step 1 · Standard</span>
       </div>
+      <div id="pw-celebration-host" class="pw-celebration-host" role="status" aria-live="polite" hidden></div>
+      <div id="pw-world-scene" class="pw-world-scene" aria-label="Milestone visual progress"></div>
+      <div id="pw-step-units" class="pw-step-units" aria-label="Unit mastery inside this step"></div>
+      <div id="pw-bilingual-note" class="pw-bilingual-note" hidden></div>
       <div id="pw-feedback" class="pw-feedback" role="status" hidden></div>
       <div id="pw-stage-host"></div>
     </section>
 
+    <section id="pw-soundwall-drawer" class="pw-card pw-soundwall-card pw-no-print" aria-label="Science-of-Reading Sound Wall" hidden></section>
+
     <section id="pw-map-section" class="pw-card pw-map-cottage pw-no-print" aria-labelledby="pw-map-heading">
       <div class="pw-cottage-banner">
         <div>
-          <h2 id="pw-map-heading">Wordwright&#39;s Trail Map (Steps 1 to 10)</h2>
-          <p class="hint" id="pw-map-subtitle">Ten calm milestones from Listening Meadow to Word-Parts Summit. Complete 8 of 10 items on a step to light its lantern and unlock the next milestone.</p>
+          <h2 id="pw-map-heading">Wordwright&#39;s Trail Map (Steps 1–10 Core &amp; Steps 11–16 PowerUp)</h2>
+          <p class="hint" id="pw-map-subtitle">Ten foundational milestones (Listening Meadow to Word-Parts Summit) plus six Secondary PowerUp tracks (Steps 11 to 16). Complete a step&#39;s units to light its lanterns and unlock the next milestone.</p>
         </div>
         <a class="pw-btn pw-btn-quiet" href="packets-story-trail.html">Open Wordwright&#39;s Cottage Stories</a>
       </div>
@@ -210,6 +271,10 @@
       <h2 id="pw-strands-heading">Progress across 6 reading strands</h2>
       <p class="hint">Tracks first-try mastery, guided-clue wins, and mini-lesson completions across all six structured-literacy strands.</p>
       <div id="pw-strands-grid" class="pw-strands-grid"></div>
+      <details class="pw-heatmap-fold">
+        <summary>16-Step K-12 Skill Mastery Heatmap</summary>
+        <div id="pw-heatmap-grid" class="pw-heatmap-grid" aria-label="Sixteen-step mastery heatmap"></div>
+      </details>
     </section>
 
     <section id="pw-secondary-section" class="pw-card pw-secondary-card pw-no-print" aria-labelledby="pw-secondary-heading" hidden>
@@ -232,7 +297,11 @@
         <button type="button" class="pw-btn" id="pw-send-results">Open in Add up results</button>
         <button type="button" class="pw-btn" id="pw-export-backpack">Save Student Backpack (.json)</button>
         <button type="button" class="pw-btn" id="pw-print-current-builder">Print 1-Page Skill Builder for Current Step</button>
+        <button type="button" class="pw-btn" id="pw-print-cert">Preview &amp; Print Milestone Certificate</button>
+        <button type="button" class="pw-btn" id="pw-print-family">Preview &amp; Print Bilingual Family Note</button>
+        <a class="pw-btn" href="packets-district-console.html">District Progress Console</a>
       </div>
+      <div id="pw-diagnostics-host" class="pw-diagnostics-host"></div>
       <p class="hint" id="pw-export-status" role="status"></p>
 
       <h3>Your privacy on this device</h3>

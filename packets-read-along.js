@@ -832,17 +832,25 @@
     zh: '今天我们一起读书。', vi: 'Hôm nay chúng ta cùng đọc sách.'
   };
   function voiceForPassage() {
-    if (isEnglish()) return ($('f-voice') && $('f-voice').value) || 'af_heart';
+    if (isEnglish()) return ($('f-voice') && $('f-voice').value) || 'af_heart_fast';
     var lang = passageLang().split('-')[0];
     return piperSamples[lang] ? 'piper_' + lang : '';
   }
+  function voiceEngineKey() {
+    if (isEnglish()) {
+      var v = voiceForPassage();
+      return /_fast$/i.test(v) ? v : 'en';
+    }
+    return passageLang();
+  }
   function syncVoiceUi() {
     var lang = passageLang(), en = isEnglish(), available = !!voiceForPassage();
+    var eKey = voiceEngineKey(), fast = en && /_fast$/i.test(eKey);
     var sel = $('f-lang'), label = sel && sel.options[sel.selectedIndex];
     var name = label ? label.textContent.split(' (')[0] : lang;
-    if (state.voiceLang !== lang) {
-      state.voiceLang = lang;
-      state.ready = !!(available && engine && engine.isReady && engine.isReady(lang));
+    if (state.voiceLang !== eKey) {
+      state.voiceLang = eKey;
+      state.ready = !!(available && engine && engine.isReady && engine.isReady(eKey));
       setText('voice-problem', '');
       setText('voice-said', '');
       setText('sample-said', '');
@@ -855,14 +863,20 @@
     show('passage-voice', !en);
     setText('passage-voice', available ? name + ' · Piper' : 'No computer voice for ' + name);
     setText('voice-hint', available
-      ? (en ? 'Kokoro reads English.' : 'Piper reads ' + name + '.') + ' Existing recordings keep their original voice. Use Make again to replace one.'
+      ? (en ? (fast ? 'Fast on-device English voices load from this site (2.3 to 6.5 MB).' : 'Kokoro reads English.') : 'Piper reads ' + name + '.') + ' Existing recordings keep their original voice. Use Make again to replace one.'
       : 'Record your own voice in step 3, or save the passage without recordings.');
+    if ($('get-voice-hint')) {
+      setText('get-voice-hint', fast
+        ? 'Loaded one time from this site, then kept by this browser. Full Kokoro voices download about 88 MB from Hugging Face.'
+        : 'Downloaded one time from Hugging Face, then kept by this browser. On a slow connection this takes a few minutes.');
+    }
     show('get-voice-hint', available);
     show('get-voice', available);
     show('hear-sample', available);
     if ($('get-voice')) {
       $('get-voice').disabled = !available || busy || state.ready;
       setText('get-voice', state.ready ? 'The voice is ready' : state.getting ? 'Getting the voice…'
+        : fast ? (eKey === 'af_heart_fast' ? 'Get Heart Fast (about 2.3 MB)' : ('Get fast voice (about ' + (eKey === 'bm_edwin_fast' ? '6.5' : '5.3') + ' MB)'))
         : en ? 'Get the voice (about 88 MB)' : 'Get the ' + name + ' voice');
     }
     if ($('hear-sample')) $('hear-sample').disabled = !state.ready || busy;
@@ -2499,18 +2513,18 @@
   }
   function getVoice() {
     if (state.getting || state.ready || !voiceForPassage()) return;
-    var lang = passageLang();
+    var eKey = voiceEngineKey();
     state.getting = true;
     setText('voice-problem', '');
     setText('voice-said', 'Getting the voice. Keep this tab open.');
     progress({ stage: 'Starting', pct: 0 });
     draw();
-    engine.get(progress, lang)
+    engine.get(progress, eKey)
       .then(function () { return engine.getMp3(); })
       .then(function (mp3) {
         state.getting = false;
         show('voice-making', false);
-        if (lang !== passageLang()) { draw(); return; }
+        if (eKey !== voiceEngineKey()) { draw(); return; }
         state.mp3 = !!mp3;
         state.ready = true;
         setText('voice-said', classPassage ? (state.mp3 ? 'Ready to record.' : 'Ready to record. The file will be larger than usual.') :
@@ -2526,7 +2540,7 @@
         // 2026-11-23: plain words, not the browser's own ("Failed to fetch"). What still works is said too.
         $('voice-bar').value = 0;
         setText('voice-line', '');
-        if (lang === passageLang()) setText('voice-problem', voiceProblemText(error));
+        if (eKey === voiceEngineKey()) setText('voice-problem', voiceProblemText(error));
         draw();
       });
   }
@@ -5997,6 +6011,7 @@
     if ($('f-student-mic')) $('f-student-mic').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     if ($('f-device-voice')) $('f-device-voice').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     $('get-voice').addEventListener('click', getVoice);
+    if ($('f-voice')) $('f-voice').addEventListener('change', function () { syncVoiceUi(); draw(); });
     if ($('hear-sample')) $('hear-sample').addEventListener('click', hearSample);
     $('make-all').addEventListener('click', function () {
       if (useNarrateGlossary() && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {

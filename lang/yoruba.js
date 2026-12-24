@@ -12845,7 +12845,19 @@
     "piper_prefer_offline_desc": "Ń pa kíkà sókè fún èdè tí kì í ṣe Gẹ̀ẹ́sì mọ́ sórí ẹ̀rọ. Gẹ̀ẹ́sì ṣì ń lo Gemini tàbí Kokoro.",
     "piper_prefer_offline_label": "Lo ohùn àìlọ́wọ́-ayélujára (Piper) kọ́kọ́ fún {lang}",
     "piper_preview_failed_toast": "Kò lè ṣiṣẹ́ àwòkọ́kọ́ ohùn {lang} àìlọ́wọ́-ayélujára.",
-    "piper_test_btn": "Dán ohùn {lang} àìlọ́wọ́-ayélujára wò"
+    "piper_test_btn": "Dán ohùn {lang} àìlọ́wọ́-ayélujára wò",
+    "voice_kokoro_fast_group": "Èdè Gẹ̀ẹ́sì yíyára lórí ẹ̀rọ (A gbani nímọ̀ràn rẹ̀): 2.3–6.5 MB kọ̀ọ̀kan, lẹ́ẹ̀kannáà, ń fi ààyè awọsánmà pamọ́",
+    "voice_kokoro_fast_ready_group": "Èdè Gẹ̀ẹ́sì yíyára lórí ẹ̀rọ (A gbani nímọ̀ràn rẹ̀): ó ti ṣetán, ń fi ààyè awọsánmà pamọ́",
+    "voice_kokoro_fast_downloading": "Ń pèsè ohùn yíyára lórí ẹ̀rọ (lẹ́sẹ̀kẹsẹ̀ lẹ́yìn ìgbàsílẹ̀)...",
+    "voice_kokoro_fast_ready_toast": "Ohùn yíyára lórí ẹ̀rọ ti ṣetán. Ó ń ṣiṣẹ́ lórí ẹ̀rọ láìsí lílo àkójọ awọsánmà.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Ohùn Yíyára (lórí ẹ̀rọ, ń gbé e wọlé…)",
+    "engine_kokoro_fast_local": "Ohùn Yíyára (lórí ẹ̀rọ)",
+    "voice_fast_model_ready": "Ohùn yíyára lórí ẹ̀rọ — ó ti ṣetán lórí ẹ̀rọ yìí. Ọ̀rọ̀ Gẹ̀ẹ́sì lẹ́sẹ̀kẹsẹ̀ láìsí lílo àkójọ awọsánmà.",
+    "voice_fast_model_preparing": "Ohùn yíyára lórí ẹ̀rọ ń gbáradì. Ó ń gba ìṣẹ́jú àáyá díẹ̀ péré.",
+    "voice_fast_model_saved": "A ti fi ohùn yíyára lórí ẹ̀rọ pamọ́ sórí ẹ̀rọ yìí. Yóò bẹ̀rẹ̀ nígbà tí kíkà bá bẹ̀rẹ̀.",
+    "voice_fast_model_missing": "Àwọn ohùn yíyára lórí ẹ̀rọ (~2.3–6.5 MB kọ̀ọ̀kan) ń ṣiṣẹ́ lórí ẹ̀rọ, wọ́n sì ń fi àkójọ Gemini pamọ́ fún àwọn èdè mìíràn.",
+    "voice_fast_model_get": "Pèsè Ohùn Yíyára"
   },
   "translate": {
     "target_label": "Túmọ̀ sí",
@@ -17490,7 +17502,9 @@
     "adapted_reading": "Kíkà tí a ṣàtúnṣe",
     "dictionary_source": "Àkójọ ọ̀rọ̀",
     "original_reading": "Kíkà àtìlẹ́wá",
-    "turn_off": "Pa á"
+    "turn_off": "Pa á",
+    "compact_audio_fast_tip": "Ṣé o fẹ́ ìpèsè Gẹ̀ẹ́sì tó yára síi láìlo àkójọ awọsánmà?",
+    "compact_audio_use_fast": "Lo Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39059,7 +39073,12 @@
     "kokoro_offer_note": "Ìgbàsílẹ̀ yìí ń pèsè àpẹẹrẹ ohùn. Pípèsè àti fífi ẹ̀ka ohùn gbólóhùn pamọ́ fún gbígbọ́ láìsí íńtánẹ́ẹ̀tì jẹ́ àwọn ìgbésẹ̀ ọ̀tọ̀. Ìpamọ́ àpẹẹrẹ náà dálé ibi ìpamọ́ aṣàwákiri yìí. Bí o bá pa ohun tó wà níbẹ̀ rẹ́, ó lè di dandan láti tún un gbà sílẹ̀.",
     "kokoro_offer_reason": "Dídá ohùn jáde lórí íńtánẹ́ẹ̀tì kò parí. Ṣàyẹ̀wò ipò ohùn tàbí àlàyé ẹ̀rọ fún ìdí tí a ròyìn.",
     "kokoro_offer_title": "Ohùn orí íńtánẹ́ẹ̀tì kò sí",
-    "kokoro_student_disabled": "A ti pa ìgbàsílẹ̀ àpẹẹrẹ ohùn nínú ipò akẹ́kọ̀ọ́. Ohùn ẹ̀rọ rẹ ti ṣetán."
+    "kokoro_student_disabled": "A ti pa ìgbàsílẹ̀ àpẹẹrẹ ohùn nínú ipò akẹ́kọ̀ọ́. Ohùn ẹ̀rọ rẹ ti ṣetán.",
+    "downloading_fast_model": "Ń gba ohùn Heart Fast wọlé (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Lẹ́ẹ̀kannáà",
+    "kokoro_fast_offer_description": "Ṣe ìgbàsílẹ̀ Heart Fast (~2.3 MB), àpẹẹrẹ ohùn Kokoro kékeré tí a tún ṣe. Nígbà tó bá ṣetán lórí ẹ̀rọ yìí, ó ń dá ọ̀rọ̀ Gẹ̀ẹ́sì jáde lẹ́sẹ̀kẹsẹ̀ lórí ẹ̀rọ láìlo àkókò kankan, ó sì ń fi ààyè àkójọ awọsánmà pamọ́. Gbogbo àwọn ohùn Kokoro 27 yòókù ṣì wà ní Àwọn Ètò Ohùn.",
+    "kokoro_fast_preparing": "Ń pèsè àpẹẹrẹ ohùn Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Àpẹẹrẹ ohùn Heart Fast ti ṣetán. Ó ń ṣiṣẹ́ lórí ẹ̀rọ láìsí lílo àkójọ awọsánmà."
   },
   "voice_control": {
     "listening": "Ń tẹ́tí; sọ “stop listening” láti parí",

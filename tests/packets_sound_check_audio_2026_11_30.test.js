@@ -208,7 +208,7 @@ describe('the recordings (' + DATA + ')', () => {
         expect(bank.ms[s.key], s.key).toBeGreaterThan(0);
         // The sounds come from the recorded sound clips, never from the voice.
         if (s.key.startsWith('sound:')) expect(bank.from[s.key], s.key).toBe('audio_bank.json phonemes');
-        else expect(bank.from[s.key], s.key).toBe('kokoro');
+        else expect(bank.from[s.key], s.key).toBe('vertex-gemini-3.8-flash-tts-kore');
       }
       for (const c of it.choices) expect(SC.resolveChoice(c, bank), it.id + ' ' + c).not.toBeNull();
     }

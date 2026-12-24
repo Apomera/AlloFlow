@@ -974,6 +974,11 @@
       if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
         var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
           return built && built.html ? { name: built.name || 'maze-packet.html', bytes: built.html } : null;
+        }, {
+          onError: function (err) {
+            setText('build-problem-text', String((err && err.message) || err));
+            if ($('build-problem')) $('build-problem').hidden = false;
+          },
         });
         if (plBtn) plBtn.hidden = false;
       }

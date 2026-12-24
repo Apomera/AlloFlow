@@ -54,16 +54,17 @@ const RUNTIME = [
   { from: 'packets-pictures.js', how: 'adds a script', files: ['word_picture_matcher.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_audio_kit.js', how: 'adds a script (MP3 encoder)', files: ['lame.min.js'] },
   { from: 'word_sounds_core.js', how: 'adds a script', files: ['word_sounds_pronunciations.js', 'word_sounds_phonemes_en.js'] },
-  { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js', 'piper_tts_loader.js'] },
+  { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js', 'kokoro_fast_tts_loader.js', 'piper_tts_loader.js'] },
+  { from: 'kokoro_fast_tts_loader.js', how: 'fetches 10 fast on-device ONNX voice models (2.3–6.5 MB each), lexicon, and tokenizer', files: ['runtime_assets/tts/heart_v2g_noint8.onnx', 'runtime_assets/tts/hadley.onnx', 'runtime_assets/tts/everly.onnx', 'runtime_assets/tts/wren.onnx', 'runtime_assets/tts/trevor.onnx', 'runtime_assets/tts/miles.onnx', 'runtime_assets/tts/bryony.onnx', 'runtime_assets/tts/maeve.onnx', 'runtime_assets/tts/hugh.onnx', 'runtime_assets/tts/edwin.onnx', 'runtime_assets/tts/us.plx2', 'runtime_assets/tts/tokenizer.json'] },
   { from: 'packets_handoff.js', how: 'adds a script / stylesheet (one-toggle sealed QR and printable cards)', files: ['packets_qr_crypto.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
-  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips, HS reading builders, grammar & morphology audio, and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_model_audio.js', 'packet_hs_placement_builder.js', 'packets_docx.js'] },
+  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips, HS reading builders, grammar & morphology audio, and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packets_gram_model_audio.js', 'packet_hs_placement_builder.js', 'packets_docx.js'] },
   { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, HS reading builders, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
-  { from: 'packets-morphology.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-morphology.js', how: 'adds a script (Word worksheet export and lazy Morphology context audio)', files: ['packets_docx.js', 'packets_morph_context_audio.js'] },
   { from: 'packets-comprehension.js', how: 'adds scripts on demand (Word worksheet export, Morphology bank, 3-Strand Tier 1 Bundle builders, and optional passage audio shard index)', files: ['packets_docx.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_comp_audio_shards/index.json'] },
-  { from: 'packets-grammar.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-my-progress.js', how: 'adds scripts on demand (personalized 3-strand offline ZIP pack builders and grammar/morphology audio)', files: ['packets_zip.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_model_audio.js', 'packet_maze_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js'] },
-  { from: 'packets-pathway.js', how: 'fetch (optional local word recordings on Listen)', files: ['word_audio_shards/index.json'] },
+  { from: 'packets-grammar.js', how: 'adds a script (Word worksheet export and lazy zone Grammar audio shards)', files: ['packets_docx.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js'] },
+  { from: 'packets-my-progress.js', how: 'adds scripts on demand (personalized 3-strand offline ZIP pack builders and grammar/morphology audio)', files: ['packets_zip.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packets_gram_model_audio.js', 'packet_maze_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js'] },
+  { from: 'packets-pathway.js', how: 'fetch (optional local word, phoneme, letter recordings and CAT practice word pools)', files: ['word_audio_shards/index.json', 'packets_cat_pools/index.json', 'audio_bank/phonemes.json', 'audio_bank/letters.json'] },
   { from: 'packets-aac.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-choice.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_choice.js'] },
   { from: 'packets-compile.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
@@ -99,6 +100,7 @@ const INDEXES = [
   { from: 'reading_symbols_ext_en.js', how: 'more picture shards ("url"), fetched through its fetchFn', kind: 'url-list' },
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'piper', how: 'verified Piper runtime for non-English Read-along recordings', kind: 'runtime-graph' },
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'kokoro', how: 'the checked voice runtime (graph "kokoro") that kokoro_tts_loader.js starts with __alloCreateVerifiedWorker; fetched from this site first (runtime_graph_delivery_policy.js)', kind: 'runtime-graph' },
+  { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'ort121', loader: 'kokoro_fast_tts_loader.js', how: 'the checked ONNX runtime (graph "ort121") that kokoro_fast_tts_loader.js starts with __alloCreateVerifiedWorker for Heart Fast (~2.3 MB) English speech', kind: 'runtime-graph' },
   { from: 'packets_di_audio_shards/index.js', how: 'lazy per-studio DI audio shards ("url" in its shard list), loaded on first audio click by packets_di_audio_refresher.js', kind: 'url-list' },
   { from: 'packets-comprehension.js', list: 'packets_comp_audio_shards/index.json', how: 'optional pre-recorded sentence-synced comprehension passage audio shards', kind: 'comp-audio-index' },
 ];
@@ -128,6 +130,7 @@ const ALLOW = {
   'packets-qr.html': { camera: 'packets-qr.js asks for the camera to read a sealed QR code (getUserMedia video)' },
   'packets-make.html': { microphone: 'packets-words.js records a word for My words (getUserMedia audio, MediaRecorder)' },
   'packets-read-along.html': { microphone: 'packets-read-along.js records the teacher reading each sentence (getUserMedia audio, MediaRecorder)' },
+  'packets-pathway.html': { microphone: 'packets-pathway.js offers an optional local RAM-only voice self-check inside the 1-minute oral reading check (getUserMedia audio, MediaRecorder)' },
 };
 // Never copied, whatever names it.
 const EXCLUDED = [/(^|\/)\.env(\.|$)/i, /\.(key|pem|p12|pfx)$/i, /credential/i, /secret/i, /(^|\/)tests?\//i, /(^|\/)reports\//i,
@@ -244,7 +247,9 @@ function plan(options) {
       const walk = (id) => { if (ids.has(id)) return; const a = cat.assets[id]; if (!a) fail(idx.list + ' names no asset ' + id); ids.add(id); (a.parts || []).concat(a.dependencies || []).forEach(walk); };
       graph.assets.forEach(walk);
       for (const id of ids) { const a = cat.assets[id]; if (a.path) want(a.path, idx.list + ' graph ' + idx.graph + ' (' + idx.how + ')'); }
-      runtime.push({ file: [...ids].map((id) => cat.assets[id].path).filter(Boolean).join(', '), from: idx.graph + '_tts_loader.js:' + lineOf(read(idx.graph + '_tts_loader.js'), idx.graph === 'piper' ? "__alloLoadVerifiedRuntime('piper'" : "__alloCreateVerifiedWorker('kokoro'"), how: idx.how });
+      const loaderFile = idx.loader || (idx.graph + '_tts_loader.js');
+      const loaderMarker = idx.graph === 'piper' ? "__alloLoadVerifiedRuntime('piper'" : ("__alloCreateVerifiedWorker('" + idx.graph + "'");
+      runtime.push({ file: [...ids].map((id) => cat.assets[id].path).filter(Boolean).join(', '), from: loaderFile + ':' + lineOf(read(loaderFile), loaderMarker), how: idx.how });
     }
   }
   for (const f of LICENSES) want(f, 'license');

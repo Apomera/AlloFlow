@@ -53,8 +53,22 @@ const GEMINI_VOICES = [
   { id: "Sulafat",    label: "Sulafat" },
 ];
 const FAST_KOKORO_VOICE_ID = 'af_heart_fast';
+const FAST_KOKORO_VOICE_IDS = Object.freeze([
+  'af_heart_fast', 'af_hadley_fast', 'af_everly_fast', 'af_wren_fast',
+  'am_trevor_fast', 'am_miles_fast', 'bf_bryony_fast', 'bf_maeve_fast',
+  'bm_hugh_fast', 'bm_edwin_fast',
+]);
 const KOKORO_VOICES = [
-  { id: 'af_heart_fast', label: '⚡ Heart Fast — Recommended (Instant, ~2.3 MB, English US)' },
+  { id: 'af_heart_fast',  label: '⚡ Heart Fast — Recommended (Warm female, US · ~2.3 MB)' },
+  { id: 'af_hadley_fast', label: '⚡ Hadley Fast — Calm female (US · ~5.3 MB)' },
+  { id: 'af_everly_fast', label: '⚡ Everly Fast — Soft female (US · ~5.3 MB)' },
+  { id: 'af_wren_fast',   label: '⚡ Wren Fast — Clear female (US · ~5.3 MB)' },
+  { id: 'am_trevor_fast', label: '⚡ Trevor Fast — Lively male (US · ~5.3 MB)' },
+  { id: 'am_miles_fast',  label: '⚡ Miles Fast — Resonant male (US · ~5.3 MB)' },
+  { id: 'bf_bryony_fast', label: '⚡ Bryony Fast — Warm female (UK · ~5.3 MB)' },
+  { id: 'bf_maeve_fast',  label: '⚡ Maeve Fast — Bright female (UK · ~5.3 MB)' },
+  { id: 'bm_hugh_fast',   label: '⚡ Hugh Fast — Gentle male (UK · ~5.3 MB)' },
+  { id: 'bm_edwin_fast',  label: '⚡ Edwin Fast — Crisp male (UK · ~6.5 MB)' },
   { id: 'af_heart',     label: '❤️ Heart — Warm female (English US)' },
   { id: 'af_nova',      label: '⭐ Nova — Clear female (English US)' },
   { id: 'af_sky',       label: '🌤️ Sky — Bright female (English US)' },
@@ -155,6 +169,7 @@ const FROZEN_EDGE_TTS_VOICES = freezeCatalog(EDGE_TTS_VOICES);
     GEMINI_VOICES: FROZEN_GEMINI_VOICES,
     KOKORO_VOICES: FROZEN_KOKORO_VOICES,
     FAST_KOKORO_VOICE_ID: FAST_KOKORO_VOICE_ID,
+    FAST_KOKORO_VOICE_IDS: FAST_KOKORO_VOICE_IDS,
     EDGE_TTS_VOICES: FROZEN_EDGE_TTS_VOICES,
     AVAILABLE_VOICES: AVAILABLE_VOICES
   });

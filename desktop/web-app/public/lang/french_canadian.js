@@ -8903,7 +8903,19 @@
     "theme_favorites_first_hint": "Les favoris apparaissent en premier dans ce sélecteur.",
     "theme_favorites_saved_many": "{count} favoris enregistrés sur cet appareil.",
     "theme_favorites_saved_one": "1 favori enregistré sur cet appareil.",
-    "theme_saved_for_scope": "Enregistré pour {scope} lors de la synchronisation de cette classe en direct."
+    "theme_saved_for_scope": "Enregistré pour {scope} lors de la synchronisation de cette classe en direct.",
+    "voice_kokoro_fast_group": "Anglais rapide sur l'appareil (Recommandé) : 2.3–6.5 Mo chacun, instantané, économise le quota infonuagique",
+    "voice_kokoro_fast_ready_group": "Anglais rapide sur l'appareil (Recommandé) : prêt, économise le quota infonuagique",
+    "voice_kokoro_fast_downloading": "Préparation de la voix rapide sur l'appareil (instantanée après le chargement)...",
+    "voice_kokoro_fast_ready_toast": "Voix rapide sur l'appareil prête. Fonctionne localement sans utiliser de quota infonuagique.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Voix rapide (locale, chargement…)",
+    "engine_kokoro_fast_local": "Voix rapide (locale)",
+    "voice_fast_model_ready": "Voix rapide sur l'appareil — prête sur cet appareil. Voix anglaise instantanée sans quota infonuagique.",
+    "voice_fast_model_preparing": "La voix rapide sur l'appareil se prépare. Cela ne prend qu'un instant.",
+    "voice_fast_model_saved": "La voix rapide sur l'appareil est enregistrée sur cet appareil. Elle démarre dès le début de la lecture.",
+    "voice_fast_model_missing": "Les voix rapides sur l'appareil (~2.3–6.5 Mo chacune) s'exécutent localement et économisent le quota Gemini pour d'autres langues.",
+    "voice_fast_model_get": "Préparer la voix rapide"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salut ! Je suis AlloBot. Je te donnerai des conseils pendant que tu travailles.",
@@ -20183,7 +20195,9 @@
     "compare_language_shown": "Langue affichée",
     "compare_scroll_matched": "Faire défiler les deux textes dans des zones alignées",
     "compare_more_options": "Plus d'options",
-    "side_by_side_languages": "{first} + {second} côte à côte"
+    "side_by_side_languages": "{first} + {second} côte à côte",
+    "compact_audio_fast_tip": "Vous voulez une préparation plus rapide en anglais sans utiliser de quota infonuagique?",
+    "compact_audio_use_fast": "Utiliser Heart Fast (~2.3 Mo)"
   },
   "pdf_audit": {
     "fidelity_delta": "Fidélité : {before}% → {after}%{detail}",
@@ -35569,7 +35583,12 @@
     "kokoro_offer_note": "Ce téléchargement prépare le modèle vocal. La préparation et l’enregistrement des extraits de phrases pour la lecture hors ligne se font séparément. Le modèle est conservé dans l’espace de stockage du navigateur. Si vous le videz, vous devrez peut-être télécharger le modèle à nouveau.",
     "kokoro_offer_reason": "La synthèse vocale dans le nuage n’a pas abouti. Consultez l’état de l’audio ou les détails techniques pour connaître la cause signalée.",
     "kokoro_offer_title": "Voix infonuagique non disponible",
-    "kokoro_student_disabled": "Les téléchargements de modèles vocaux sont désactivés en Mode élève. La voix de votre appareil est prête à l'emploi."
+    "kokoro_student_disabled": "Les téléchargements de modèles vocaux sont désactivés en Mode élève. La voix de votre appareil est prête à l'emploi.",
+    "downloading_fast_model": "Chargement de la voix Heart Fast (~2.3 Mo)",
+    "kokoro_fast_fact_size": "~2.3 Mo · Instantané",
+    "kokoro_fast_offer_description": "Téléchargez Heart Fast (~2.3 Mo), une voix Kokoro distillée et compacte. Une fois prête sur cet appareil, elle génère une voix en anglais localement en une fraction de seconde et économise le quota infonuagique. Les 27 voix Kokoro demeurent disponibles dans les paramètres vocaux.",
+    "kokoro_fast_preparing": "Préparation du modèle vocal Heart Fast (~2.3 Mo)...",
+    "kokoro_fast_ready": "Modèle vocal Heart Fast prêt. Fonctionne localement sans utiliser de quota infonuagique."
   },
   "voice_control": {
     "listening": "Écoute en cours — dites « stop listening » pour terminer",

@@ -1,5 +1,12 @@
 {
   "throwlab": {
+    "drag_force_aria": "At release, drag force is {n} newtons",
+    "magnus_force_aria": "At release, Magnus force magnitude is {n} newtons",
+    "setup_summary_aria": "Setup summary, not a predicted trajectory. Release {h} meters, vertical angle {angle} degrees, spin {spin} rpm, target {target}.",
+    "mode_success_rate_aria": "{mode} success rate: {pct} percent from {attempts} attempts",
+    "rel_v0_valuetext": "{v} meters per second",
+    "rel_h0_valuetext": "{h} meters above ground",
+    "rel_theta_valuetext": "{deg} degrees, range {range} meters",
     "sr_custom_scenario_removed": "Custom scenario removed.",
     "sr_throw_something_first_then_export_a_trading_card": "Throw something first, then export a trading card.",
     "sr_throw_a_pitch_first_then_you_can_save_it_as_a_ref": "Throw a pitch first, then you can save it as a reference.",

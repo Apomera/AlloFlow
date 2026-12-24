@@ -12875,7 +12875,19 @@
     "voice_diagnostics_copy_failed": "ምርመራውን መቅዳት አልተቻለም።",
     "voice_diagnostics_copy": "ምርመራ ቅዳ",
     "personal_ai_available": "የግል AI ይገኛል",
-    "ai_tools_off": "የAI መሣሪያዎች ጠፍተዋል"
+    "ai_tools_off": "የAI መሣሪያዎች ጠፍተዋል",
+    "voice_kokoro_fast_group": "ፈጣን በመሣሪያ ላይ ያለ እንግሊዝኛ (የሚመከር)፦ እያንዳንዳቸው 2.3–6.5 MB፣ ፈጣን፣ የደመና ኮታን ይቆጥባል",
+    "voice_kokoro_fast_ready_group": "ፈጣን በመሣሪያ ላይ ያለ እንግሊዝኛ (የሚመከር)፦ ዝግጁ፣ የደመና ኮታን ይቆጥባል",
+    "voice_kokoro_fast_downloading": "ፈጣን በመሣሪያ ላይ ያለ ድምፅን በማዘጋጀት ላይ (ከተጫነ በኋላ ፈጣን ይሆናል)...",
+    "voice_kokoro_fast_ready_toast": "ፈጣን በመሣሪያ ላይ ያለ ድምፅ ዝግጁ ነው። ያለ ደመና ኮታ በአካባቢው ይሰራል።",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "ፈጣን ድምፅ (የአካባቢ፣ በመጫን ላይ…)",
+    "engine_kokoro_fast_local": "ፈጣን ድምፅ (የአካባቢ)",
+    "voice_fast_model_ready": "ፈጣን በመሣሪያ ላይ ያለ ድምፅ — በዚህ መሣሪያ ላይ ዝግጁ ነው። ያለ ደመና ኮታ ፈጣን የእንግሊዝኛ ንግግር ያቀርባል።",
+    "voice_fast_model_preparing": "ፈጣን በመሣሪያ ላይ ያለ ድምፅ በመዘጋጀት ላይ ነው። ጥቂት ጊዜ ብቻ ይወስዳል።",
+    "voice_fast_model_saved": "ፈጣን በመሣሪያ ላይ ያለ ድምፅ በዚህ መሣሪያ ላይ ተቀምጧል። ንባብ ሲጀመር ይጀምራል።",
+    "voice_fast_model_missing": "ፈጣን በመሣሪያ ላይ ያሉ ድምፆች (እያንዳንዳቸው ~2.3–6.5 MB) በአካባቢው የሚሰሩ ሲሆን ለሌሎች ቋንቋዎች የGemini ኮታን ይቆጥባሉ።",
+    "voice_fast_model_get": "ፈጣን ድምፅን አዘጋጅ"
   },
   "translate": {
     "target_label": "ወደዚህ ቋንቋ ተርጉም",
@@ -17538,7 +17550,9 @@
     "word_pics_offline_only": "ከ{total} ቁልፍ ቃላት ውስጥ {covered} ቀድሞውኑ ከመስመር ውጭ ሥዕሎች አሏቸው። የቀሩትን {remaining} ለማመንጨት የAI ቁልፍ ያክሉ።",
     "word_pics_ready": "{added} አዳዲስ የቁልፍ ቃላት ሥዕሎች ተዘጋጅተዋል ({covered} ቀድሞውኑ ከመስመር ውጭ ተሸፍነዋል)። ተማሪዎች ያለ ቀጥታ AI ለማየት ቃላቱን መንካት ይችላሉ።",
     "word_pics_stop": "የቁልፍ ቃላት ሥዕሎችን ማዘጋጀት አቁም",
-    "word_pics_tip": "መጀመሪያ ከመስመር ውጭ ምልክቶችን ይፈትሹ እና ያልተሸፈኑ ቁልፍ ቃላት ሥዕሎችን አስቀድመው ያዘጋጁ፤ ተማሪዎች ያለ ቀጥታ AI እንዲያዩአቸው"
+    "word_pics_tip": "መጀመሪያ ከመስመር ውጭ ምልክቶችን ይፈትሹ እና ያልተሸፈኑ ቁልፍ ቃላት ሥዕሎችን አስቀድመው ያዘጋጁ፤ ተማሪዎች ያለ ቀጥታ AI እንዲያዩአቸው",
+    "compact_audio_fast_tip": "የደመና ኮታ ሳይጠቀሙ ፈጣን የእንግሊዝኛ ዝግጅት ይፈልጋሉ?",
+    "compact_audio_use_fast": "Heart Fast ይጠቀሙ (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39041,7 +39055,12 @@
     "kokoro_offer_note": "ይህ ማውረድ የድምፅ ሞዴሉን ያዘጋጃል። ከመስመር ውጭ ለማጫወት የዓረፍተ ነገር ቅንጥቦችን ማዘጋጀት እና ማስቀመጥ የተለዩ ደረጃዎች ናቸው። የሞዴሉ መቆየት በዚህ አሳሽ ማከማቻ ላይ ይወሰናል፤ ማጽዳቱ ሌላ ማውረድ ሊጠይቅ ይችላል።",
     "kokoro_offer_reason": "የደመና ንግግር አልተጠናቀቀም። ለተዘገበው ምክንያት የድምፅ ሁኔታውን ወይም ቴክኒካዊ ዝርዝሮቹን ይፈትሹ።",
     "kokoro_offer_title": "የደመና ድምፅ አይገኝም",
-    "kokoro_student_disabled": "የድምፅ ሞዴል ማውረዶች በተማሪ ሁነታ ውስጥ ጠፍተዋል። የመሣሪያዎ ድምፅ ለመጠቀም ዝግጁ ነው።"
+    "kokoro_student_disabled": "የድምፅ ሞዴል ማውረዶች በተማሪ ሁነታ ውስጥ ጠፍተዋል። የመሣሪያዎ ድምፅ ለመጠቀም ዝግጁ ነው።",
+    "downloading_fast_model": "የHeart Fast ድምፅን በመጫን ላይ (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · ፈጣን",
+    "kokoro_fast_offer_description": "የተጨመቀውን የKokoro ድምፅ የሆነውን Heart Fast (~2.3 MB) ያውርዱ። በዚህ መሣሪያ ላይ አንዴ ከተዘጋጀ በኋላ የእንግሊዝኛ ንግግርን በቅጽበት በአካባቢው ያመነጫል እንዲሁም የደመና ኮታን ይቆጥባል። ሁሉም 27ቱ የKokoro ድምፆች በድምፅ ቅንብሮች ውስጥ እንደተገኙ ይቆያሉ።",
+    "kokoro_fast_preparing": "የHeart Fast ድምፅ ሞዴልን በማዘጋጀት ላይ (~2.3 MB)...",
+    "kokoro_fast_ready": "የHeart Fast ድምፅ ሞዴል ዝግጁ ነው። ያለ ደመና ኮታ በአካባቢው ይሰራል።"
   },
   "voice_control": {
     "listening": "በማዳመጥ ላይ፤ ለማጠናቀቅ “stop listening” በል",

@@ -262,6 +262,7 @@
       links: [
         ['packets-results.html', 'Add up results'],
         ['packets-my-progress.html', 'My Reading Progress (Students)'],
+        ['packets-district-console.html', 'District Progress Console'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
       ],

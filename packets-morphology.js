@@ -429,8 +429,24 @@
     show('try', false);
     setText('making-line', 'Putting the offline Morphology file together…');
 
+    var _morphCtxPromise = null;
+    function ensureMorphContextAudio() {
+      if (state.mode === 'probe' || state.readAloud === false || window.AlloMorphContextAudio) return Promise.resolve(true);
+      if (_morphCtxPromise) return _morphCtxPromise;
+      _morphCtxPromise = new Promise(function (resolve) {
+        var s = doc.createElement('script');
+        s.src = 'packets_morph_context_audio.js';
+        s.async = true;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        (doc.head || doc.documentElement).appendChild(s);
+      });
+      return _morphCtxPromise;
+    }
+
     var words = activeWords();
-    fetchAudioIfWanted(words).then(function (clips) {
+    Promise.all([fetchAudioIfWanted(words), ensureMorphContextAudio()]).then(function (pair) {
+      var clips = pair[0];
       if (run !== buildRun) return;
       try {
         var opts = currentBuildOptions(clips);
@@ -460,6 +476,11 @@
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
       window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
         return built ? { name: built.fileName, bytes: built.html } : null;
+      }, {
+        onError: function (err) {
+          setText('build-problem-text', String((err && err.message) || err));
+          show('build-problem', true);
+        },
       });
     }
   }

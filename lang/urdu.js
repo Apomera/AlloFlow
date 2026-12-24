@@ -7895,7 +7895,19 @@
     "voice_diagnostics_copy_failed": "تشخیصی معلومات کاپی نہیں ہو سکیں۔",
     "voice_diagnostics_copy": "تشخیص کاپی کریں",
     "personal_ai_available": "ذاتی مصنوعی ذہانت دستیاب ہے",
-    "ai_tools_off": "مصنوعی ذہانت کے ٹولز بند ہیں"
+    "ai_tools_off": "مصنوعی ذہانت کے ٹولز بند ہیں",
+    "voice_kokoro_fast_group": "آلے پر تیز رفتار انگریزی آواز (تجویز کردہ): ہر ایک 2.3–6.5 MB، فوری، کلاؤڈ کوٹہ بچاتی ہے",
+    "voice_kokoro_fast_ready_group": "آلے پر تیز رفتار انگریزی آواز (تجویز کردہ): تیار ہے، کلاؤڈ کوٹہ بچاتی ہے",
+    "voice_kokoro_fast_downloading": "آلے پر تیز رفتار آواز تیار کی جا رہی ہے (لوڈ ہونے کے بعد فوری)...",
+    "voice_kokoro_fast_ready_toast": "آلے پر تیز رفتار آواز تیار ہے۔ بغیر کسی کلاؤڈ کوٹہ کے مقامی طور پر چلتی ہے۔",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "تیز آواز (مقامی، لوڈ ہو رہی ہے…)",
+    "engine_kokoro_fast_local": "تیز آواز (مقامی)",
+    "voice_fast_model_ready": "آلے پر تیز رفتار آواز — اس آلے پر تیار ہے۔ بغیر کسی کلاؤڈ کوٹہ کے فوری انگریزی آواز۔",
+    "voice_fast_model_preparing": "آلے پر تیز رفتار آواز تیار کی جا رہی ہے۔ اس میں صرف ایک لمحہ لگتا ہے۔",
+    "voice_fast_model_saved": "آلے پر تیز رفتار آواز اس آلے پر محفوظ ہے۔ پڑھنا شروع ہونے پر یہ چل پڑتی ہے۔",
+    "voice_fast_model_missing": "آلے پر تیز رفتار آوازیں (ہر ایک ~2.3–6.5 MB) مقامی طور پر چلتی ہیں اور دوسری زبانوں کے لیے Gemini کا کوٹہ بچاتی ہیں۔",
+    "voice_fast_model_get": "تیز آواز تیار کریں"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "السلام علیکم! میں AlloBot ہوں۔ آپ کے کام کے دوران میں مشورے دیتا رہوں گا۔",
@@ -14299,7 +14311,9 @@
     "compare_language_shown": "دکھائی گئی زبان",
     "compare_scroll_matched": "ہم آہنگ خانوں میں دونوں متون ساتھ اسکرول کریں",
     "compare_more_options": "مزید اختیارات",
-    "side_by_side_languages": "{first} + {second} ساتھ ساتھ"
+    "side_by_side_languages": "{first} + {second} ساتھ ساتھ",
+    "compact_audio_fast_tip": "کلاؤڈ کوٹہ استعمال کیے بغیر انگریزی کی تیز تر تیاری چاہتے ہیں؟",
+    "compact_audio_use_fast": "Heart Fast استعمال کریں (~2.3 MB)"
   },
   "outline": {
     "title": "سےظِّم بصری",
@@ -39004,7 +39018,12 @@
     "kokoro_offer_note": "یہ ڈاؤن لوڈ صوتی ماڈل تیار کرتا ہے۔ آف لائن پلے بیک کے لیے جملہ کلپس تیار کرنا اور محفوظ کرنا الگ مراحل ہیں۔ ماڈل کا محفوظ رہنا اس براؤزر کے اسٹوریج پر منحصر ہے؛ اسے صاف کرنے پر دوبارہ ڈاؤن لوڈ درکار ہو سکتا ہے۔",
     "kokoro_offer_reason": "کلاؤڈ آواز مکمل نہیں ہو سکی۔ رپورٹ شدہ وجہ کے لیے آڈیو حالت یا تکنیکی تفصیلات جانچیں۔",
     "kokoro_offer_title": "کلاؤڈ آواز دستیاب نہیں",
-    "kokoro_student_disabled": "طالب علم موڈ میں صوتی ماڈل ڈاؤن لوڈز بند ہیں۔ آپ کے آلے کی آواز استعمال کے لیے تیار ہے۔"
+    "kokoro_student_disabled": "طالب علم موڈ میں صوتی ماڈل ڈاؤن لوڈز بند ہیں۔ آپ کے آلے کی آواز استعمال کے لیے تیار ہے۔",
+    "downloading_fast_model": "Heart Fast آواز لوڈ ہو رہی ہے (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · فوری",
+    "kokoro_fast_offer_description": "Heart Fast ڈاؤن لوڈ کریں (~2.3 MB)، جو Kokoro کی ایک کمپیکٹ آواز ہے۔ اس آلے پر تیار ہونے کے بعد، یہ سیکنڈ کے ایک حصے میں مقامی طور پر انگریزی آواز پیدا کرتی ہے اور کلاؤڈ کوٹہ بچاتی ہے۔ تمام 27 Kokoro آوازیں Voice Settings میں دستیاب رہیں گی۔",
+    "kokoro_fast_preparing": "Heart Fast صوتی ماڈل تیار کیا جا رہا ہے (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast صوتی ماڈل تیار ہے۔ بغیر کسی کلاؤڈ کوٹہ کے مقامی طور پر چلتا ہے۔"
   },
   "voice_control": {
     "listening": "سن رہا ہے؛ ختم کرنے کے لیے “stop listening” کہیں",

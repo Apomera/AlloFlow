@@ -12845,7 +12845,19 @@
     "piper_prefer_offline_desc": "Na-edobe ịgụ n'olu dara ụda nke asụsụ na-abụghị Bekee na ngwaọrụ. Bekee ka na-eji Gemini ma ọ bụ Kokoro.",
     "piper_prefer_offline_label": "Buru ụzọ jiri olu na-anọghị n'ịntanetị (Piper) maka {lang}",
     "piper_preview_failed_toast": "Enweghị ike igosi nlele mbụ nke olu {lang} na-anọghị n'ịntanetị.",
-    "piper_test_btn": "Nwalee olu {lang} na-anọghị n'ịntanetị"
+    "piper_test_btn": "Nwalee olu {lang} na-anọghị n'ịntanetị",
+    "voice_kokoro_fast_group": "Bekee dị ngwa n'ime ngwaọrụ (Nke akwadoro): 2.3–6.5 MB nke ọ bụla, ngwa ngwa, na-echekwa oke ojiji cloud",
+    "voice_kokoro_fast_ready_group": "Bekee dị ngwa n'ime ngwaọrụ (Nke akwadoro): dị njikere, na-echekwa oke ojiji cloud",
+    "voice_kokoro_fast_downloading": "Na-akwadebe olu dị ngwa n'ime ngwaọrụ (ngwa ngwa mgbe ebudatara)...",
+    "voice_kokoro_fast_ready_toast": "Olu dị ngwa n'ime ngwaọrụ adịla njikere. Ọ na-arụ ọrụ na ngwaọrụ n'ejighị oke ojiji cloud.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Olu Dị Ngwa (n'ime ngwaọrụ, na-ebudata…)",
+    "engine_kokoro_fast_local": "Olu Dị Ngwa (n'ime ngwaọrụ)",
+    "voice_fast_model_ready": "Olu dị ngwa n'ime ngwaọrụ — dị njikere na ngwaọrụ a. Okwu Bekee ozugbo n'ejighị oke ojiji cloud.",
+    "voice_fast_model_preparing": "A na-akwadebe olu dị ngwa n'ime ngwaọrụ. Ọ na-ewe naanị obere oge.",
+    "voice_fast_model_saved": "Echekwara olu dị ngwa n'ime ngwaọrụ na ngwaọrụ a. Ọ na-amalite mgbe ọgụgụ malitere.",
+    "voice_fast_model_missing": "Olu dị ngwa n'ime ngwaọrụ (~2.3–6.5 MB nke ọ bụla) na-arụ ọrụ na ngwaọrụ ma na-echekwa oke ojiji Gemini maka asụsụ ndị ọzọ.",
+    "voice_fast_model_get": "Kwadebe Olu Dị Ngwa"
   },
   "translate": {
     "target_label": "Tụgharịa gaa na",
@@ -17490,7 +17502,9 @@
     "adapted_reading": "Ọgụgụ emezigharịrị",
     "dictionary_source": "Akwụkwọ ọkọwa okwu",
     "original_reading": "Ọgụgụ mbụ",
-    "turn_off": "Gbanyụọ"
+    "turn_off": "Gbanyụọ",
+    "compact_audio_fast_tip": "Ị chọrọ nkwadebe Bekee dị ngwa karị n'ejighị oke ojiji cloud?",
+    "compact_audio_use_fast": "Jiri Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39088,7 +39102,12 @@
     "kokoro_offer_note": "Nbudata a na-akwadebe ụdị olu. Ịkwadebe na ichekwa ụda ahịrịokwu iji gee ha n'ejikọghị ịntanetị bụ usoro dị iche. Nchekwa ụdị olu na-adabere n'ebe nchekwa ihe nchọgharị a. Ọ bụrụ na ị hichapụ ya, ị nwere ike ibudata ya ọzọ.",
     "kokoro_offer_reason": "E mechaghị ịmepụta okwu n'ịntanetị. Lelee ọnọdụ ụda ma ọ bụ nkọwa teknụzụ maka ihe kpatara ya.",
     "kokoro_offer_title": "Olu ịntanetị adịghị",
-    "kokoro_student_disabled": "Agbanyụrụ nbudata ụdị olu n'ụdị nwa akwụkwọ. Olu ngwaọrụ gị dị njikere."
+    "kokoro_student_disabled": "Agbanyụrụ nbudata ụdị olu n'ụdị nwa akwụkwọ. Olu ngwaọrụ gị dị njikere.",
+    "downloading_fast_model": "Na-ebudata olu Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Ngwa ngwa",
+    "kokoro_fast_offer_description": "Budata Heart Fast (~2.3 MB), obere ụdị olu Kokoro dị mfe. Mgbe ọ dị njikere na ngwaọrụ a, ọ na-emepụta okwu Bekee n'ime ya n'otu ntabi anya ma na-echekwa oke ojiji cloud. Olu Kokoro 27 niile ka dị na Ntọala Olu.",
+    "kokoro_fast_preparing": "Na-akwadebe ụdị olu Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Ụdị olu Heart Fast dị njikere. Ọ na-arụ ọrụ na ngwaọrụ n'ejighị oke ojiji cloud."
   },
   "voice_control": {
     "listening": "Na-ege ntị; kwuo “stop listening” iji kwụsị",

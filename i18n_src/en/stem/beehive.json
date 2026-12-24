@@ -2,6 +2,11 @@
   "beehive": {
     "5": "⏭ +5",
     "30": "⏭ +30",
+    "reading_level_aria": "Reading level: {label}",
+    "reading_level_selected_aria": "Reading level: {label} (selected)",
+    "polyethism_svg_aria": "Temporal polyethism spatial progression from inner brood nest to outdoor meadow: {nurses} nurses, {builders} wax builders, {guards} entrance guards and fanners, and {foragers} outdoor foragers and scouts.",
+    "honey_moisture_svg_aria": "Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: {honey} pounds floral honey.",
+    "honey_moisture_syrup_svg_aria": "Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: {honey} pounds floral honey plus {syrup} pounds fed sugar syrup survival fuel.",
     "a11y_desc_cost_ap": "{desc} (Cost: {cost} AP)",
     "a11y_effect_cost_action_points_unavailable": "{label}: {desc}. Effect: {effectText}. Cost: {cost} action points. Unavailable. {conservationUnavailable}.",
     "a11y_effect_cost_action_points_ready": "{label}: {desc}. Effect: {effectText}. Cost: {cost} action points. Ready.",

@@ -7885,7 +7885,19 @@
     "voice_diagnostics_copy_failed": "無法複製診斷資訊。",
     "voice_diagnostics_copy": "複製診斷資訊",
     "personal_ai_available": "個人 AI 可用",
-    "ai_tools_off": "AI 工具已關閉"
+    "ai_tools_off": "AI 工具已關閉",
+    "voice_kokoro_fast_group": "快速本機英語（推薦）：各約 2.3–6.5 MB，即時產生，節省雲端額度",
+    "voice_kokoro_fast_ready_group": "快速本機英語（推薦）：已就緒，節省雲端額度",
+    "voice_kokoro_fast_downloading": "正在準備快速本機語音（載入後即可即時產生）...",
+    "voice_kokoro_fast_ready_toast": "快速本機語音已就緒。在本機執行，不消耗雲端額度。",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "快速語音（本機，載入中…）",
+    "engine_kokoro_fast_local": "快速語音（本機）",
+    "voice_fast_model_ready": "快速本機語音 — 已在本裝置就緒。即時產生英語語音，不消耗雲端額度。",
+    "voice_fast_model_preparing": "快速本機語音正在準備中，只需稍候片刻。",
+    "voice_fast_model_saved": "快速本機語音已儲存在本裝置上。開始朗讀時將自動啟動。",
+    "voice_fast_model_missing": "快速本機語音（各約 2.3–6.5 MB）在本機執行，可為其他語言保留 Gemini 額度。",
+    "voice_fast_model_get": "準備快速語音"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "你好！我是 AlloBot。你學習時，我會分享一些小提示。",
@@ -14700,7 +14712,9 @@
     "compare_language_shown": "顯示語言",
     "compare_scroll_matched": "在對應框中同步捲動兩份文本",
     "compare_more_options": "更多選項",
-    "side_by_side_languages": "{first} + {second} 並排顯示"
+    "side_by_side_languages": "{first} + {second} 並排顯示",
+    "compact_audio_fast_tip": "想要更快準備好英語語音，且不消耗雲端額度嗎？",
+    "compact_audio_use_fast": "使用 Heart Fast（約 2.3 MB）"
   },
   "outline": {
     "title": "可視化組織器",
@@ -38832,7 +38846,12 @@
     "kokoro_offer_note": "此下載會準備語音模型。製作並儲存句子音訊以供離線播放為獨立步驟。模型保留與否取決於瀏覽器儲存空間；清除瀏覽器資料後可能需要重新下載。",
     "kokoro_offer_reason": "雲端語音未完成。請查看音訊狀態或技術詳細資訊以了解原因。",
     "kokoro_offer_title": "雲端語音無法使用",
-    "kokoro_student_disabled": "學生模式已停用語音模型下載。您可直接使用裝置內建語音。"
+    "kokoro_student_disabled": "學生模式已停用語音模型下載。您可直接使用裝置內建語音。",
+    "downloading_fast_model": "正在載入 Heart Fast 語音（約 2.3 MB）",
+    "kokoro_fast_fact_size": "約 2.3 MB · 即時",
+    "kokoro_fast_offer_description": "下載精簡蒸餾版 Kokoro 語音 Heart Fast（約 2.3 MB）。在本裝置就緒後，即可於瞬間在本機產生英語語音並節省雲端額度。全部 27 種 Kokoro 語音仍可在「語音設定」中使用。",
+    "kokoro_fast_preparing": "正在準備 Heart Fast 語音模型（約 2.3 MB）...",
+    "kokoro_fast_ready": "Heart Fast 語音模型已就緒。在本機執行，不消耗雲端額度。"
   },
   "voice_control": {
     "listening": "正在聆聽；說「stop listening」以結束",
