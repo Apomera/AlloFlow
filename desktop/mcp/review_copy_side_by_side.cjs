@@ -111,7 +111,7 @@ function buildReviewBarHtml(originalPdfHref) {
   const openPdfLink = safePdf
     ? `<a class="allo-rv-link" href="${escAttr(safePdf)}" target="_blank" rel="noopener">Open Original PDF</a>`
     : '';
-  return `<div id="allo-review-bar" data-allo-review-chrome="1" data-allo-sbs-review="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW COPY — DO NOT SHARE WITH STUDENTS</p><p class="allo-rv-sub">Compare side-by-side against the original PDF, edit any wording directly in this page, confirm below, and click Save reviewed copy to export a clean published HTML without this bar.</p></div></div><div class="allo-rv-controls">${sbsBtn}<button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button>${openPdfLink}<label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div></div>`;
+  return `<div id="allo-review-bar" data-allo-review-chrome="1" data-allo-sbs-review="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW &amp; EDIT WORKBENCH</p><p class="allo-rv-sub">Compare side-by-side, edit wording if needed, and export a clean copy without this bar. Human review is required&mdash;verify safety, legal, form, or translated drafts before publishing.</p></div></div><div class="allo-rv-controls">${sbsBtn}<button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button>${openPdfLink}<label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div></div>`;
 }
 
 function buildUniversalReviewScript({ originalPdfHref, baseName, origTitle }) {
@@ -356,9 +356,10 @@ function upgradeUnsignedReviewCopyHtml(html, opts = {}) {
   // 1. Ensure clean valid CSP allowing same-origin PDF iframe + data: images + inline review script
   out = normalizeReviewCopyCsp(out);
 
-  // 2. Ensure [REVIEW COPY] prefix in <title>
-  if (titleM && !/^\[REVIEW COPY/i.test(titleM[1])) {
-    out = out.replace(/<title>([^<]+)<\/title>/i, `<title>[REVIEW COPY — DO NOT SHARE WITH STUDENTS] $1</title>`);
+  // 2. Ensure [REVIEW WORKBENCH] prefix in <title> (replacing dogmatic "DO NOT SHARE WITH STUDENTS")
+  if (titleM) {
+    const cleanT = titleM[1].replace(/^\[REVIEW (?:COPY|WORKBENCH)[^\]]*\]\s*/i, '').trim();
+    out = out.replace(/<title>([^<]+)<\/title>/i, `<title>[REVIEW WORKBENCH] ${cleanT}</title>`);
   }
 
   // 3. Inject/update unified review + split-view stylesheet cleanly
@@ -370,9 +371,12 @@ function upgradeUnsignedReviewCopyHtml(html, opts = {}) {
     out = `${FULL_REVIEW_AND_SBS_CSS}\n${out}`;
   }
 
-  // 4. Ensure `#allo-review-bar` exists AND includes `#allo-rv-sbs-btn` when `safePdf` is present
+  // 4. Ensure `#allo-review-bar` exists, uses calm REVIEW & EDIT WORKBENCH copy, AND includes `#allo-rv-sbs-btn`
   const hasExistingBar = /id=["']allo-review-bar["']/i.test(out);
   if (hasExistingBar) {
+    out = out
+      .replace(/REVIEW COPY\s*[—–-]\s*DO NOT SHARE WITH STUDENTS/gi, 'REVIEW &amp; EDIT WORKBENCH')
+      .replace(/<p class="allo-rv-sub">[\s\S]*?<\/p>/i, '<p class="allo-rv-sub">Compare side-by-side, edit wording if needed, and export a clean copy without this bar. Human review is required&mdash;verify safety, legal, form, or translated drafts before publishing.</p>');
     if (safePdf && !/id=["']allo-rv-sbs-btn["']/i.test(out)) {
       const sbsBtn = `<button type="button" id="allo-rv-sbs-btn" class="allo-rv-sbs-btn" aria-pressed="false" data-pdf-href="${escAttr(safePdf)}">Compare Original PDF Side-by-Side</button>`;
       const openLink = `<a class="allo-rv-link" href="${escAttr(safePdf)}" target="_blank" rel="noopener">Open Original PDF</a>`;
