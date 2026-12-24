@@ -47537,6 +47537,7 @@
       }
     },
     "crisiscompanion": {
+      "a11y_read_aloud_copy_summary": "Read aloud and copy support summary",
       "crisis_resources": {
         "211": {
           "label": "211 — community resource line",
@@ -48634,8 +48635,7 @@
       "res_namimaine_who": "Anyone in Maine seeking mental-health information, support, or referrals",
       "res_namimaine_what": "Not a crisis line, but a great daytime resource for navigating mental-health systems, peer support, and local programs. Also runs the Ending the Silence school program — student-aged presenters who teach about mental illness directly in middle and high school classrooms.",
       "res_school_who": "Most public schools have a school counselor, and many share a school psychologist, social worker or nurse. If yours has none, any teacher or the principal can connect you to help",
-      "res_school_what": "They are trained for this. They are bound by confidentiality except for safety. They can connect to outside care, talk to parents with you, and stay with you through it.",
-      "a11y_read_aloud_copy_summary": "Read aloud and copy support summary"
+      "res_school_what": "They are trained for this. They are bound by confidentiality except for safety. They can connect to outside care, talk to parents with you, and stay with you through it."
     },
     "safety": {
       "boundary_digital_desc": "Your online presence, passwords, and digital devices are yours. You control what you share and who can access your accounts.",
@@ -52137,10 +52137,6 @@
       "review_hint": "Tick each check to save this AI draft."
     },
     "peersupport": {
-      "teacher": {
-        "safety_note": "Peer Support rule: if anyone in a scene is unsafe (being hurt, hurting themselves, or being threatened), every path must lead to telling a trusted adult, and no ending may keep it secret. The app cannot check this for you, so please check it yourself before you save.",
-        "check_adult": "If anyone in this scene is unsafe, every path leads to telling a trusted adult."
-      },
       "a11y_offline_oars_coach": "Offline OARS Peer Coach",
       "a11y_placeholder_oars_draft": "Example: \"It sounds like this week has felt really heavy. What has been hardest for you?\"",
       "a11y_rapport_bench": "OARS Listening Response and Rapport Dynamics Bench",
@@ -52160,7 +52156,11 @@
       "aria_exercise_progress": "Exercise {n} of {total}. {score} of {attempts} correct.",
       "aria_choose_open_question": "Choose the open question",
       "aria_choose_reflection": "Choose the reflection",
-      "aria_oars_feedback": "OARS conversation feedback"
+      "aria_oars_feedback": "OARS conversation feedback",
+      "teacher": {
+        "safety_note": "Peer Support rule: if anyone in a scene is unsafe (being hurt, hurting themselves, or being threatened), every path must lead to telling a trusted adult, and no ending may keep it secret. The app cannot check this for you, so please check it yourself before you save.",
+        "check_adult": "If anyone in this scene is unsafe, every path leads to telling a trusted adult."
+      }
     },
     "advocacy": {
       "copy_save_aria": "Copy & Save"
