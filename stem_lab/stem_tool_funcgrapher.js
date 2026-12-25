@@ -1682,7 +1682,7 @@ window.StemLab = window.StemLab || {
         h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } }, [
           h('div', { key: 'titles' }, [
             h('h3', { key: 'h', id: 'fg-calc-heading', style: { margin: 0, fontSize: 16, fontWeight: 800 } }, 'Secant-to-Tangent & Riemann Integral Convergence Lab'),
-            h('p', { key: 'cap', id: 'fg-calc-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+            h('p', { key: 'cap', id: 'fg-calc-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : (isDark ? '#cbd5e1' : '#475569')) } },
               analysis.label + ': secant slope = ' + analysis.secantSlope.toFixed(4) + ' vs tangent f\'(' + analysis.x0 + ') = ' + analysis.exactDerivative.toFixed(4) + ' | Simpson(' + analysis.simpsonIntervals + ') = ' + analysis.riemann.simpson.toFixed(5) + ' (exact ' + analysis.exactIntegral.toFixed(5) + ').')
           ]),
           h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, [

@@ -724,9 +724,9 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     expect(bundleParsed[0].learner).toBe('OakOtter');
     expect(bundleParsed[1].learner).toBe('CreekFox');
     const multiCsv = dcMod.parsePathwayDroppedFile([
-      'learner,currentStep,activeSeconds,activity,itemId,correct,firstTry,finishedAt',
-      'OakOtter,8,420,manip_fraction_bars,m1,1,1,2026-12-25T15:00:00Z',
-      'CreekFox,5,310,manip_area_model,m2,0,0,2026-12-25T15:05:00Z',
+      'learner,domain,step,activity,correct,first_try,weekly_minutes,prompt,at',
+      'OakOtter,math,8,manip_fraction_bars,1,1,7,Compare 2/3 and 3/6,2026-12-25T15:00:00Z',
+      'CreekFox,math,5,manip_area_model,0,0,5,Multiply 14 x 12,2026-12-25T15:05:00Z',
     ].join('\n'), 'math-kiosk-station-results.csv');
     expect(Array.isArray(multiCsv)).toBe(true);
     expect(multiCsv).toHaveLength(2);
