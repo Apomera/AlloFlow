@@ -331,7 +331,8 @@
   el('return-name').textContent=paper?'Paper or oral work':(name.trim()||'Student work')+(date.trim()?' · '+date:'');
   el('return-info').textContent=plan.title+' · '+versionLabel(plan)+(paper?'':' · '+
    rows.filter(r=>!r.blank).length+' of '+rows.length+' answered · '+rows.filter(r=>r.help).length+' marked for help'+
-   (rows.some(r=>r.steps?.trim())?' · '+rows.filter(r=>r.steps?.trim()).length+' with written work':''));
+   (rows.some(r=>r.steps?.trim())?' · '+rows.filter(r=>r.steps?.trim()).length+' with written work':'')+
+   (active.columns.some(c=>c&&['compare','copy','digit','mark'].includes(c.kind))?' · '+active.columns.filter(c=>c&&['compare','copy','digit','mark'].includes(c.kind)).length+' column-regrouping note(s)':''));
   el('return-tips').textContent=paper?'Check the code, then select problems to revisit. Keep this teacher key private.':
    'Check the learner and version. Answers are ungraded. Help requests and blank answers start selected for practice.';
   for(const opt of el('return-show').options)opt.hidden=opt.disabled=paper&&!['all','selected'].includes(opt.value)||

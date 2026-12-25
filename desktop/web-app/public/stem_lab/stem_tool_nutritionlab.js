@@ -1498,6 +1498,228 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   ];
 
   // ══════════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════════
+  // ═══ SCHEMA-DRIVEN PERSONAL HABIT TRACKER (CONSOLIDATED MANIFEST) ═══
+  // ══════════════════════════════════════════════════════════════════
+  var PERSONAL_HABIT_SCHEMAS = {
+    PersonalSnackLog: {"lk":"snacks","t":"My Snack Log","s":"Snacking is fuel, not failure","c":"#10b981","bn":1,"dt":1,"rq":"name","def":{"name":"","why":"hungry","satisfied":true,"notes":""},"f":[{"k":"name","t":"text","ph":"What was the snack? (no judgment)"},{"k":"why","t":"select","opts":[{"value":"hungry","label":"🍴 Physically hungry"},{"value":"low-energy","label":"⚡ Energy low"},{"value":"pre-activity","label":"🏃 Pre-activity fuel"},{"value":"post-activity","label":"💪 Post-workout"},{"value":"social","label":"🤝 Social/shared"},{"value":"craving","label":"😋 Craving (no judgment)"},{"value":"bored","label":"🥱 Bored (worth noticing)"},{"value":"emotional","label":"💭 Emotional (worth noticing)"}]},{"k":"satisfied","t":"checkbox","lbl":"Did it satisfy what I needed?"},{"k":"notes","t":"textarea","ph":"Notes (optional)","rows":2}],"btn":"+ Log snack","emp":"No snacks logged. Snacks are normal fuel — especially for growing teens whose meal-to-meal energy needs are high.","ft":"Snacks are a normal part of how growing, active teens fuel up. Knowing WHY you are eating (hunger, energy, emotion) is more useful than restriction."},
+    PersonalEnergyForGoal: {"lk":"connections","t":"My Fuel-for-Goals Map","s":"What you want to do shapes what your body needs","c":"#f59e0b","bn":1,"dt":1,"rq":"goal","def":{"goal":"","need":"","foods":""},"f":[{"k":"goal","t":"text","ph":"My goal"},{"k":"need","t":"text","ph":"What my body needs to do this"},{"k":"foods","t":"text","ph":"Foods that supply that"}],"btn":"+ Map goal to fuel","emp":"Tap an example or build your own. The map gets clearer when \"fuel\" is in service of YOUR goals, not abstract health.","ft":"Self-Determination Theory (Deci & Ryan): autonomous motivation — choosing what matters to you and how to support it — sustains long-term change far better than externally imposed nutrition rules."},
+    PersonalConsistencyTracker: {"lk":"entries","t":"My Consistency Tracker","s":"Show up, even imperfectly — that's the win","c":"#0d9488","bn":1,"dt":1,"rq":"aim","def":{"aim":"","followed":"yes","context":""},"f":[{"k":"aim","t":"text","ph":"What I was aiming for today"},{"k":"followed","t":"select","opts":[{"value":"yes","label":"✓ Yes"},{"value":"mostly","label":"🟡 Mostly"},{"value":"partial","label":"🟠 Partial"},{"value":"no","label":"✗ No (and that's ok)"}]},{"k":"context","t":"text","ph":"Context (no judgment — just notes)"}],"btn":"+ Log today","emp":"Log daily. The \"not 100%\" days are data, not failure.","ft":"Habits research (Lally et al., 2010): missing one day did not undo habit building. Self-compassion research (Neff): being kind to yourself after a miss helps you get back on track."},
+    PersonalHungerLog: {"lk":"logs","t":"My Hunger Log","s":"Read your body — interoceptive awareness builds with practice","c":"#ec4899","bn":1,"dt":1,"rq":null,"def":{"when":"pre-meal","hunger":5,"location":"","cue":"stomach","notes":""},"f":[{"k":"when","t":"select","opts":[{"value":"pre-meal","label":"⏰ Before eating"},{"value":"mid-meal","label":"🍴 Middle of eating"},{"value":"post-meal","label":"✅ After eating"},{"value":"standalone","label":"🤔 Random check-in"}]},{"k":"hunger","t":"range","min":1,"max":10,"lbl":"Hunger:"},{"k":"cue","t":"select","opts":[{"value":"stomach","label":"🍽️ Stomach (growling, empty)"},{"value":"energy","label":"⚡ Energy low"},{"value":"concentration","label":"🧠 Hard to think/focus"},{"value":"mood","label":"😤 Mood (irritable, \"hangry\")"},{"value":"mouth","label":"👅 Mouth (taste/craving)"},{"value":"clock","label":"🕒 Clock said so"},{"value":"social","label":"🤝 Social cue (others eating)"},{"value":"emotional","label":"💭 Emotional"}]},{"k":"location","t":"text","ph":"Where am I? (optional)"},{"k":"notes","t":"textarea","ph":"What does my body feel like? (optional)","rows":2}],"btn":"+ Log hunger check","emp":"No hunger check-ins. Body cues get clearer with practice — start with 1-2 daily.","ft":"Tribole & Resch (Intuitive Eating, 2020): the hunger-fullness scale is a tool for noticing internal body signals (interoceptive awareness)."},
+    PersonalFullnessLog: {"lk":"logs","t":"My Fullness Log","s":"Where did I stop? How did it land?","c":"#a855f7","bn":1,"dt":1,"rq":"meal","def":{"meal":"","fullness":7,"eatingSpeed":"normal","satisfaction":5,"notes":""},"f":[{"k":"meal","t":"text","ph":"Meal/snack name"},{"k":"fullness","t":"range","min":1,"max":10,"lbl":"fullness"},{"k":"eatingSpeed","t":"select","opts":[{"value":"rushed","label":"⚡ Rushed"},{"value":"normal","label":"🚶 Normal pace"},{"value":"slow","label":"🐢 Slow / paced"}]},{"k":"satisfaction","t":"range","min":1,"max":10,"lbl":"satisfaction"},{"k":"notes","t":"textarea","ph":"What did I want that I got/didn't get? (optional)","rows":2}],"btn":"+ Log fullness check","emp":"Stopping at full + satisfied is a skill. Logging post-meal builds that skill.","ft":"Mindful eating research (Kristeller): satisfaction (taste, comfort, fullness, emotional ease) is a richer signal than fullness alone. Eating without satisfaction often drives later cravings or restriction-binge cycles."},
+    PersonalCravingsJournal: {"lk":"entries","t":"My Cravings Journal","s":"Curiosity over judgment — cravings are information","c":"#f97316","bn":1,"dt":1,"rq":"craving","def":{"craving":"","intensity":5,"time":"","emotion":"","acted":"yes","satisfied":"yes","notes":""},"f":[{"k":"craving","t":"text","ph":"What I craved"},{"k":"intensity","t":"range","min":1,"max":10,"lbl":"Intensity:"},{"k":"time","t":"text","ph":"Time of day (optional)"},{"k":"emotion","t":"text","ph":"What I was feeling (optional)"},{"k":"acted","t":"select","opts":[{"value":"yes","label":"✓ Ate it"},{"value":"modified","label":"🌿 Modified version"},{"value":"waited","label":"⏳ Waited (still craved)"},{"value":"no","label":"✗ Didn't eat"}]},{"k":"satisfied","t":"select","opts":[{"value":"yes","label":"😌 Yes, it satisfied"},{"value":"partial","label":"🟡 Partly"},{"value":"no","label":"😞 No, still wanted more"},{"value":"na","label":"— N/A"}]},{"k":"notes","t":"textarea","ph":"What I noticed","rows":2}],"btn":"+ Log craving","emp":"Log cravings without judgment. Patterns reveal themselves over weeks of data.","ft":"Restriction-rebound research: forbidden foods become more desirable; permission paradoxically reduces preoccupation. Linehan (DBT urge surfing): cravings are time-limited waves — observing without judgment reduces their power."},
+    PersonalEnergyLevelLog: {"lk":"logs","t":"My Energy-After-Meals Log","s":"Track which meals leave you energized vs sluggish","c":"#fbbf24","bn":1,"dt":1,"rq":"meal","def":{"meal":"","preEnergy":5,"postEnergy":5,"hoursLater":1,"notes":""},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"preEnergy","t":"range","min":1,"max":10,"lbl":"preEnergy"},{"k":"postEnergy","t":"range","min":1,"max":10,"lbl":"postEnergy"},{"k":"hoursLater","t":"range","min":0.5,"max":4,"lbl":"hoursLater"},{"k":"notes","t":"textarea","ph":"Notes (any context)","rows":2}],"btn":"+ Log energy change","emp":"No energy logs. Tracking pre/post energy reveals which meals fuel you best for what activities.","ft":"Postprandial energy and glycemic response vary individually (Personalized Nutrition research, Zeevi et al. 2015). Mixed meals with fiber + protein + fat generally sustain energy better than refined carbs alone — but YOUR body is the data."},
+    PersonalSubstitutionList: {"lk":"subs","t":"My Substitution List","s":"Swap library — allergies, taste, what's in the pantry","c":"#ea580c","bn":0,"dt":0,"rq":"ingredient","def":{"ingredient":"","substitute":"","reason":"allergy","notes":""},"f":[{"k":"ingredient","t":"text","ph":"Original ingredient"},{"k":"substitute","t":"text","ph":"Substitute"},{"k":"reason","t":"select","opts":[{"value":"allergy","label":"🚨 Allergy"},{"value":"intolerance","label":"😣 Intolerance"},{"value":"taste","label":"😋 Taste preference"},{"value":"cost","label":"💰 Cost"},{"value":"available","label":"🛒 Couldn't find it"},{"value":"religious","label":"🙏 Religious/ethical"},{"value":"health","label":"⚕ Health-related"}]},{"k":"notes","t":"text","ph":"Notes (ratio, taste, when it works)"}],"btn":"+ Add substitution","emp":"No subs saved. Save the ones you find useful.","ft":"Cookery science: most substitutions work — texture and moisture matter most. A subs library makes home cooking accessible regardless of allergies, budget, or pantry state."},
+    PersonalKitchenInventory: {"lk":"items","t":"My Kitchen Inventory","s":"What you have = what you can make","c":"#65a30d","bn":0,"dt":0,"rq":"name","def":{"name":"","location":"pantry","expiry":""},"f":[{"k":"name","t":"text","ph":"Item name"},{"k":"location","t":"select","opts":[{"value":"pantry","label":"📦 Pantry"},{"value":"fridge","label":"❄ Fridge"},{"value":"freezer","label":"🧊 Freezer"},{"value":"counter","label":"🍎 Counter"}]},{"k":"expiry","t":"date"}],"btn":"+ Add item","emp":"Empty inventory. Track at least the staples — knowing what you have prevents waste.","ft":"USDA food-waste data: an estimated 30-40% of the US food supply is wasted. Tracking what's on hand → less waste + lower grocery bills."},
+    PersonalFavorFoodList: {"lk":"foods","t":"My Favorite Affordable Foods","s":"The foods you love that don't wreck the budget","c":"#16a34a","bn":0,"dt":0,"rq":"name","def":{"name":"","cost":"cheap","why":""},"f":[{"k":"name","t":"text","ph":"Food/meal name"},{"k":"cost","t":"select","opts":[{"value":"cheap","label":"💰 Cheap"},{"value":"mid","label":"💰💰 Mid"},{"value":"splurge","label":"💰💰💰 Splurge"}]},{"k":"why","t":"text","ph":"Why I love it"}],"btn":"+ Add favorite","emp":"No favorites yet. Add ones you genuinely enjoy — that's the list to come back to.","ft":"Food joy + affordability are not opposites. The MyPlate \"Smart Shopping\" guidance prioritizes seasonal produce + dry beans/lentils + frozen vegetables + store-brand staples — and meals can still feel like meals."},
+    PersonalRecipeBuilder: {"lk":"mods","t":"My Recipe Modifications","s":"Make recipes yours — track what you changed and why","c":"#7c3aed","bn":0,"dt":1,"rq":"original","def":{"original":"","changes":"","verdict":"kept","notes":""},"f":[{"k":"original","t":"text","ph":"Original recipe"},{"k":"changes","t":"textarea","ph":"What I changed (and why)","rows":3},{"k":"verdict","t":"select","opts":[{"value":"kept","label":"✓ Keeping the change"},{"value":"reverting","label":"↩ Going back to original"},{"value":"iterate","label":"🔬 Iterating more"}]},{"k":"notes","t":"textarea","ph":"How it turned out","rows":2}],"btn":"+ Save modification","emp":"No mods logged. Cooking is a science of \"test → tweak → test.\"","ft":"Recipe modification = personal cooking expertise. Tracking your changes makes you the documentary author of your own kitchen — a skill that compounds over years."},
+    PersonalCulturalFoods: {"lk":"foods","t":"My Cultural Foods","s":"Foods that connect you to family, culture, identity","c":"#c026d3","bn":0,"dt":0,"rq":"food","def":{"food":"","culture":"","occasion":"","whoMakes":"","meaning":""},"f":[{"k":"food","t":"text","ph":"Food/dish name"},{"k":"culture","t":"text","ph":"Culture / region"},{"k":"occasion","t":"text","ph":"When eaten (holiday, weekly, etc.)"},{"k":"whoMakes","t":"text","ph":"Who in your family makes it"},{"k":"meaning","t":"textarea","ph":"What it means to you","rows":3}],"btn":"+ Add cultural food","emp":"No cultural foods yet. These are the foods that connect you to where you come from.","ft":"Cultural food research (Counihan, Mintz): food is identity, memory, and belonging — not just nutrition. Documenting cultural foods is one way of preserving them across generations."},
+    PersonalFamilyRecipes: {"lk":"recipes","t":"My Family Recipes","s":"Capture the recipes that risk being lost","c":"#a16207","bn":0,"dt":1,"rq":"name","def":{"name":"","source":"","ingredients":"","method":"","story":""},"f":[{"k":"name","t":"text","ph":"Recipe name"},{"k":"source","t":"text","ph":"Whose recipe? (Grandma, Dad, etc.)"},{"k":"ingredients","t":"textarea","ph":"Ingredients (with their measurements — even \"handful\")","rows":4},{"k":"method","t":"textarea","ph":"Method (in their words if possible)","rows":4},{"k":"story","t":"textarea","ph":"Story — when/why/the memory attached","rows":3}],"btn":"+ Save family recipe","emp":"No family recipes saved yet. Even one is precious — start with the one you can already taste from memory.","ft":"Oral history preservation: family food traditions are intangible cultural heritage (UNESCO framework). Writing them down with their stories preserves not just the recipe but the relationship."},
+    PersonalFoodTraditions: {"lk":"traditions","t":"My Food Traditions","s":"Rituals around eating that mean something to you","c":"#ec4899","bn":0,"dt":0,"rq":"tradition","def":{"tradition":"","when":"","who":"","memory":""},"f":[{"k":"tradition","t":"text","ph":"Tradition (e.g., \"Sunday pancakes\")"},{"k":"when","t":"text","ph":"When"},{"k":"who","t":"text","ph":"Who is part of this tradition"},{"k":"memory","t":"textarea","ph":"A favorite memory","rows":3}],"btn":"+ Save tradition","emp":"No traditions logged. The small repeated ones matter most.","ft":"Family-meal research (Fiese et al.): repeated food rituals correlate with adolescent emotional regulation, academic outcomes, and lifelong eating patterns. Tradition isn't old-fashioned — it's protective."},
+    PersonalSafeFoods: {"lk":"foods","t":"My Safe Foods","s":"A list to come back to — no apology needed","c":"#10b981","bn":0,"dt":0,"rq":"food","def":{"food":"","context":"anytime","notes":""},"f":[{"k":"food","t":"text","ph":"Safe food"},{"k":"context","t":"select","opts":[{"value":"anytime","label":"🌟 Anytime safe"},{"value":"low-spoon","label":"🔋 Low-spoon days"},{"value":"overwhelm","label":"🌊 Sensory overwhelm"},{"value":"sick","label":"🤒 Sick days"},{"value":"travel","label":"✈ Travel"},{"value":"pre-class","label":"📚 Pre-class easy"}]},{"k":"notes","t":"text","ph":"Notes (texture, where to find, how to prepare)"}],"btn":"+ Add safe food","emp":"No safe foods listed. Add 3-5 — the foods your body trusts on any day.","ft":"Autistic + ARFID-informed practice (PEACE pathway, MEED guidelines): repetition of safe foods is regulation, not avoidance. Pathologizing safe foods often worsens distress; honoring them creates baseline stability for cautious expansion."},
+    PersonalAdventureFoods: {"lk":"tries","t":"My Food Adventures","s":"Try new foods at YOUR pace — looking at it counts","c":"#a855f7","bn":0,"dt":1,"rq":"food","def":{"food":"","tasted":"lookedat","verdict":"tbd","notes":""},"f":[{"k":"food","t":"text","ph":"Food I tried"},{"k":"tasted","t":"select","opts":[{"value":"lookedat","label":"👀 Just looked at it"},{"value":"smelled","label":"👃 Smelled it"},{"value":"tongue","label":"👅 Touched to tongue"},{"value":"onebite","label":"🍴 One bite"},{"value":"serving","label":"🍽 Full serving"},{"value":"repeat","label":"🔁 Have it again"}]},{"k":"verdict","t":"select","opts":[{"value":"tbd","label":"⏳ TBD"},{"value":"liked","label":"😋 Liked it"},{"value":"meh","label":"😐 Meh"},{"value":"no","label":"😣 Not for me"}]},{"k":"notes","t":"text","ph":"What I noticed"}],"btn":"+ Log adventure","emp":"No adventures logged. Tiny exposures, your pace.","ft":"SOS Feeding (Toomey) + AAP: exposure-based food learning happens in steps from sensory awareness to consumption. Each step is progress; coercion regresses. The progression you do at your own pace is the progression that lasts."},
+    PersonalFoodCulturalMap: {"lk":"explored","t":"My Food Culture Map","s":"Foods I've explored from cultures around the world","c":"#0891b2","bn":0,"dt":1,"rq":null,"def":{"culture":"","food":"","context":"","verdict":""},"f":[{"k":"culture","t":"text","ph":"Culture / country / region"},{"k":"food","t":"text","ph":"Food"},{"k":"context","t":"text","ph":"Where I tried it / who introduced me"},{"k":"verdict","t":"textarea","ph":"What I noticed about taste, story, history","rows":2}],"btn":"+ Add cultural food experience","emp":"No cultural foods explored yet. Start with one — it builds humility + curiosity.","ft":"Food + globalization scholarship (Counihan, Wilk): the foods we eat carry the histories of trade, migration, colonialism, agriculture. Tasting + learning the story = cultural literacy."},
+    PersonalLunchSwap: {"lk":"swaps","t":"My Lunch Swaps","s":"Sharing food with friends is cultural exchange","c":"#f97316","bn":0,"dt":1,"rq":"friend","def":{"friend":"","whatTheyHad":"","whatIHad":"","verdict":"","cultural":""},"f":[{"k":"friend","t":"text","ph":"Friend"},{"k":"whatTheyHad","t":"text","ph":"What they had"},{"k":"whatIHad","t":"text","ph":"What I had"},{"k":"verdict","t":"text","ph":"What I tasted/learned"},{"k":"cultural","t":"text","ph":"Cultural background (if shared)"}],"btn":"+ Log swap","emp":"No swaps yet. Lunch-table swaps are some of the most casual cultural exchange around.","ft":"Lunchroom dynamics research: food-sharing builds peer connection and food literacy. Both are protective against disordered eating + isolation."},
+    PersonalCafeteriaScan: {"lk":"scans","t":"My Cafeteria Scan","s":"Track what's offered + what you actually choose","c":"#06b6d4","bn":0,"dt":1,"rq":"items","def":{"items":"","chose":"","missedOpportunity":"","notes":""},"f":[{"k":"items","t":"textarea","ph":"What's offered today (entire menu)","rows":3},{"k":"chose","t":"text","ph":"What I chose"},{"k":"missedOpportunity","t":"text","ph":"What looked good I skipped (optional)"},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Log scan","emp":"No scans logged. Useful for finding patterns (\"I always default to pizza\" etc.)","ft":"Choice-architecture research (Thaler + Sunstein): default choices (\"first thing I see\") dominate. Cafeteria scanning before choosing increases vegetable/fruit selection."},
+    PersonalLockerSnack: {"lk":"snacks","t":"My Locker Snack Stash","s":"Emergency fuel for when class runs late","c":"#fb923c","bn":0,"dt":0,"rq":"snack","def":{"snack":"","purpose":"energy","expiry":""},"f":[{"k":"snack","t":"text","ph":"Snack"},{"k":"purpose","t":"select","opts":[{"value":"energy","label":"⚡ Quick energy"},{"value":"protein","label":"💪 Protein boost"},{"value":"hunger","label":"🍴 Hold over hunger"},{"value":"bgsugar","label":"🩸 Blood sugar (medical)"},{"value":"comfort","label":"💜 Comfort"}]},{"k":"expiry","t":"date"}],"btn":"+ Add stash item","emp":"Stash is empty. Even 2-3 shelf-stable snacks save you on long days.","ft":"Regular meals and snacks help keep energy steady. For students with type 1 diabetes, fast-acting sugar for lows is medically required, not optional."},
+    PersonalAfterSchoolFuel: {"lk":"plans","t":"My After-School Fuel Plan","s":"Pre / during / post — designed for your activity","c":"#8b5cf6","bn":0,"dt":0,"rq":"activity","def":{"activity":"","preFuel":"","timing":"30","duringFuel":"","postFuel":"","notes":""},"f":[{"k":"activity","t":"text","ph":"Activity (sport, club, marching band)"},{"k":"preFuel","t":"text","ph":"Pre-fuel (what + when)"},{"k":"timing","t":"range","min":15,"max":180,"lbl":"timing"},{"k":"duringFuel","t":"text","ph":"During (water + carbs if >60 min)"},{"k":"postFuel","t":"text","ph":"Recovery (within 30-60 min after)"},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Save fuel plan","emp":"No fuel plans. Each activity benefits from a designed plan.","ft":"ACSM/AND/DoC (2016): planning what to eat before, during and after training supports performance and recovery. Under-fueling (RED-S), especially in female athletes, is a serious sports medicine concern."},
+    PersonalSportFuelLog: {"lk":"sessions","t":"My Sport Fuel Log","s":"Track fueling around training to learn what works","c":"#dc2626","bn":0,"dt":1,"rq":"activity","def":{"activity":"","duration":60,"intensity":"moderate","pre":"","during":"","post":"","felt":5},"f":[{"k":"activity","t":"text","ph":"Activity / sport"},{"k":"duration","t":"number","ph":"min"},{"k":"intensity","t":"select","opts":[{"value":"easy","label":"🚶 Easy"},{"value":"moderate","label":"🏃 Moderate"},{"value":"hard","label":"💨 Hard"},{"value":"race","label":"🏆 Race/game"}]},{"k":"pre","t":"text","ph":"Pre-fuel"},{"k":"during","t":"text","ph":"During (if >60 min)"},{"k":"post","t":"text","ph":"Post (within 30-60 min)"},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"}],"btn":"+ Log session","emp":"No sessions logged. Pattern emerges after ~10 logged sessions.","ft":"Sports nutrition (ISSN/ACSM): individual fueling response varies. Log + experiment = your personal protocol. Common patterns: too little pre = bonk, too much = GI distress, no recovery = compounded fatigue."},
+    PersonalGlycogen: {"lk":"events","t":"My Carb-Loading Plan","s":"Pre-race glycogen prep (>90-min events)","c":"#f59e0b","bn":0,"dt":0,"rq":"event","def":{"event":"","daysOut":3,"carbsPerKg":"6","plan":"","notes":""},"f":[{"k":"event","t":"text","ph":"Event"},{"k":"daysOut","t":"range","min":1,"max":7,"lbl":"daysOut"},{"k":"carbsPerKg","t":"text","ph":"Target g carb/kg body (6-12)"},{"k":"plan","t":"textarea","ph":"Plan (meals/snacks for the loading window)","rows":4},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Save carb-load plan","emp":"No carb-load plans. Only needed for events >90 min — most school sports do not.","ft":"ACSM/AND/DoC (2016): carbohydrate loading (10-12 g per kg body weight per day for 36-48 hours) only helps for events longer than about 90 minutes."},
+    PersonalRestDayNutrition: {"lk":"logs","t":"My Rest-Day Nutrition Log","s":"Rest days still need fuel — recovery happens between sessions","c":"#0d9488","bn":0,"dt":1,"rq":null,"def":{"ate":"","felt":5,"mistake":"","win":""},"f":[{"k":"ate","t":"textarea","ph":"What I ate today","rows":3},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"},{"k":"mistake","t":"text","ph":"Mistake to learn from (optional)"},{"k":"win","t":"text","ph":"Win to repeat (optional)"}],"btn":"+ Log rest day","emp":"No rest-day logs. Compare rest-day fuel to next-training feel — pattern emerges.","ft":"RED-S literature (Mountjoy et al., IOC): chronic under-fueling — even at \"athlete-appropriate\" caloric estimates — causes hormonal disruption, bone loss, fatigue, and performance decline. Most under-fueling happens on rest days."},
+    PersonalSeasonNutrition: {"lk":"seasons","t":"My Seasonal Nutrition","s":"Fuel needs shift across the training year","c":"#3b82f6","bn":0,"dt":1,"rq":"sport","def":{"season":"in-season","sport":"","focus":"","meals":"","notes":""},"f":[{"k":"sport","t":"text","ph":"Sport"},{"k":"season","t":"select","opts":[{"value":"in-season","label":"🏆 In-season"},{"value":"off-season","label":"🌱 Off-season"},{"value":"pre-season","label":"⚡ Pre-season"},{"value":"post-season","label":"🌙 Post-season"}]},{"k":"focus","t":"text","ph":"Focus (more carbs / muscle gain / lean strength / maintenance)"},{"k":"meals","t":"textarea","ph":"Typical meals this season","rows":4},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Save season plan","emp":"No seasonal plans yet. In-season usually = more carbs; off-season = strength + variety.","ft":"Periodized nutrition (Stellingwerff): athletes have different needs in different training phases. In-season: higher carbs, fuel performance. Off-season: variety, recovery, strength. Don't under-fuel any phase."},
+    PersonalReactionLog: {"lk":"reactions","t":"My Reaction Log","s":"Document each reaction — invaluable for allergist visits","c":"#ea580c","bn":0,"dt":1,"rq":"food","def":{"food":"","minutes":30,"symptoms":"","severity":5,"treatment":"","erVisit":false},"f":[{"k":"food","t":"text","ph":"Suspected food"},{"k":"minutes","t":"range","min":1,"max":240,"lbl":"minutes"},{"k":"symptoms","t":"textarea","ph":"Symptoms (hives, GI, breathing, swelling, etc.)","rows":3},{"k":"severity","t":"range","min":1,"max":10,"lbl":"severity"},{"k":"treatment","t":"text","ph":"Treatment (Benadryl, EpiPen, none)"},{"k":"erVisit","t":"checkbox","lbl":"Required ER visit"}],"btn":"+ Log reaction","emp":"No reactions logged. Share log with allergist or PCP — it speeds diagnosis.","ft":"FARE + AAAAI: documented reactions accelerate allergy diagnosis. Track timing precisely — onset patterns distinguish IgE allergy (minutes), non-IgE (hours-days), and intolerance (variable)."},
+    PersonalMedFoodInteractions: {"lk":"meds","t":"My Med-Food Interactions","s":"Document interactions for safe meal planning","c":"#7c3aed","bn":0,"dt":1,"rq":"medication","def":{"medication":"","interaction":"","timing":"","source":""},"f":[{"k":"medication","t":"text","ph":"Medication"},{"k":"interaction","t":"textarea","ph":"Food interaction note","rows":3},{"k":"timing","t":"text","ph":"Timing rule (e.g., 30 min before food)"},{"k":"source","t":"text","ph":"Source (pharmacist, MD, drug label)"}],"btn":"+ Add interaction note","emp":"No interactions logged. Ask your pharmacist for a \"medication review\" — they'll list food interactions for free.","ft":"FDA Drug-Food Interactions: many interactions are well-documented and stable. Pharmacist consultations are free at most chain pharmacies — use them. Bring all your meds + supplements to the conversation."},
+    PersonalCeliacTracker: {"lk":"logs","t":"My Celiac/Gluten Log","s":"Track exposures + symptoms — useful for GI specialist","c":"#ca8a04","bn":0,"dt":1,"rq":"food","def":{"food":"","situation":"restaurant","glutenStatus":"gf","symptoms":"","severity":0},"f":[{"k":"food","t":"text","ph":"Food eaten"},{"k":"situation","t":"select","opts":[{"value":"home","label":"🏠 Home"},{"value":"restaurant","label":"🍽 Restaurant"},{"value":"school","label":"🏫 School"},{"value":"friend","label":"👥 Friend's house"},{"value":"travel","label":"✈ Travel"}]},{"k":"glutenStatus","t":"select","opts":[{"value":"gf","label":"✓ Certified GF"},{"value":"gfclaim","label":"🟡 GF labeled (uncertain prep)"},{"value":"crosscontam","label":"⚠ Cross-contam risk"},{"value":"gluten","label":"✗ Contained gluten (unknowing)"}]},{"k":"symptoms","t":"text","ph":"Symptoms (if any)"},{"k":"severity","t":"range","min":0,"max":10,"lbl":"severity"}],"btn":"+ Log entry","emp":"No logs. Pattern of cross-contam vs intentional exposure becomes clear over time.","ft":"Beyond Celiac + Celiac Disease Foundation: micro-exposures (cross-contamination) can damage celiac villi without obvious symptoms. School 504 plans + restaurant disclosure cards are essential tools."},
+    PersonalLactoseTracker: {"lk":"logs","t":"My Lactose Log","s":"Track tolerance + replacement calcium sources","c":"#0ea5e9","bn":0,"dt":1,"rq":"food","def":{"food":"","lactaid":false,"symptoms":"","severity":0},"f":[{"k":"food","t":"text","ph":"Dairy food"},{"k":"lactaid","t":"checkbox","lbl":"Took Lactaid pill (lactase enzyme)"},{"k":"symptoms","t":"text","ph":"Symptoms (gas, bloat, cramps)"},{"k":"severity","t":"range","min":0,"max":10,"lbl":"severity"}],"btn":"+ Log dairy entry","emp":"No logs. Pattern of tolerable vs intolerable dairy emerges.","ft":"NIH NIDDK: most people with lactose intolerance can have up to 12 g of lactose (about 1 cup of milk) with no or minor symptoms. Lactase enzyme pills help some people. Hard cheeses are low in lactose."},
+    PersonalIBSFoodLog: {"lk":"logs","t":"My IBS Food + Trigger Log","s":"Food + stress + sleep all shape IBS — log them together","c":"#16a34a","bn":0,"dt":1,"rq":"meal","def":{"meal":"","fodmap":"unknown","stress":5,"sleep":7,"symptoms":"","timing":"within-2hr"},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"fodmap","t":"select","opts":[{"value":"unknown","label":"❓ FODMAP unknown"},{"value":"high","label":"🔴 High FODMAP"},{"value":"low","label":"🟢 Low FODMAP"},{"value":"mod","label":"🟡 Moderate"}]},{"k":"stress","t":"range","min":1,"max":10,"lbl":"stress"},{"k":"sleep","t":"range","min":3,"max":12,"lbl":"sleep"},{"k":"symptoms","t":"text","ph":"Symptoms (bloating, cramping, urgency, etc.)"},{"k":"timing","t":"select","opts":[{"value":"within-1hr","label":"Within 1 hr"},{"value":"within-2hr","label":"1-2 hr later"},{"value":"within-6hr","label":"2-6 hr later"},{"value":"overnight","label":"Overnight/next AM"}]}],"btn":"+ Log IBS entry","emp":"No IBS entries. Patterns become visible after ~2 weeks of consistent logging.","ft":"Monash University (originator of low-FODMAP diet) + AGA: structured FODMAP elimination + reintroduction with a dietitian is gold standard. DIY elimination diets risk over-restriction. Brain-gut axis means stress management is equally important."},
+    PersonalDiabetesLog: {"lk":"logs","t":"My T1D Meal Log","s":"For Type 1 diabetic students: meal + insulin + BG response","c":"#7c3aed","bn":0,"dt":1,"rq":"meal","def":{"meal":"","carbs":0,"preBG":0,"postBG":0,"insulinUnits":0,"exercise":false,"notes":""},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"carbs","t":"number","ph":"carbs"},{"k":"preBG","t":"number","ph":"preBG"},{"k":"postBG","t":"number","ph":"postBG"},{"k":"insulinUnits","t":"number","ph":"insulinUnits"},{"k":"exercise","t":"checkbox","lbl":"Exercise around this meal"},{"k":"notes","t":"textarea","ph":"Notes (extended bolus, fat affecting absorption, etc.)","rows":2}],"btn":"+ Log T1D meal","emp":"No logs. Sharing with endo helps tune basal/bolus ratios and ICR.","ft":"ADA + JDRF: meal logging accelerates pump-setting optimization. Share patterns with your CDE/endo at quarterly visits. Schools must provide nursing support + accommodations under federal disability law."},
+    PersonalMedicalNotes: {"lk":"notes","t":"My Medical Notes","s":"Save medical/RD/specialist instructions in one place","c":"#0891b2","bn":0,"dt":1,"rq":"topic","def":{"provider":"","date":"__TODAY__","topic":"","instructions":"","followup":""},"f":[{"k":"provider","t":"text","ph":"Provider (Dr/RD/RN name + role)"},{"k":"date","t":"date"},{"k":"topic","t":"text","ph":"Topic"},{"k":"instructions","t":"textarea","ph":"Instructions (in their words)","rows":5},{"k":"followup","t":"text","ph":"Follow-up (next visit, labs, etc.)"}],"btn":"+ Save note","emp":"No notes saved. After every visit, write down what was said — memory fades fast.","ft":"Kessels (2003): 40-80% of medical information is forgotten right away. Writing instructions in your own words before you leave helps you remember them."},
+    PersonalSelfCompassionFood: {"lk":"practices","t":"My Self-Compassion Practice","s":"Neff: kindness + common humanity + mindfulness","c":"#ec4899","bn":0,"dt":1,"rq":"trigger","def":{"trigger":"","selfCritical":"","selfCompassionate":"","whatChanged":""},"f":[{"k":"trigger","t":"text","ph":"What triggered self-criticism around food"},{"k":"selfCritical","t":"textarea","ph":"The self-critical voice (write exactly)","rows":2},{"k":"selfCompassionate","t":"textarea","ph":"What I'd say to a friend in the same situation","rows":2},{"k":"whatChanged","t":"text","ph":"What shifted (even a little)"}],"btn":"+ Log practice","emp":"No practices yet. Self-compassion is a skill you can practice.","ft":"Kristin Neff (self-compassion research): self-compassion predicts greater resilience, lower depression/anxiety, better health behaviors over time than self-esteem. Practice writes new pathways."},
+    PersonalSocialMediaFoodCheck: {"lk":"audits","t":"My Social Media Food Audit","s":"What is your algorithm feeding YOU?","c":"#ec4899","bn":0,"dt":1,"rq":null,"def":{"platform":"tiktok","topAccounts":"","vibe":"healthy","actions":""},"f":[{"k":"platform","t":"select","opts":[{"value":"tiktok","label":"TikTok"},{"value":"instagram","label":"Instagram"},{"value":"youtube","label":"YouTube"},{"value":"pinterest","label":"Pinterest"},{"value":"snap","label":"Snapchat"},{"value":"reddit","label":"Reddit"}]},{"k":"topAccounts","t":"textarea","ph":"Top food/body accounts I see","rows":3},{"k":"vibe","t":"select","opts":[{"value":"healthy","label":"🟢 Healthy — food joy, no diet talk"},{"value":"mixed","label":"🟡 Mixed — some red flags"},{"value":"toxic","label":"🔴 Toxic — diet culture / \"what I eat in a day\""}]},{"k":"actions","t":"textarea","ph":"Actions I'm taking (unfollow, mute, \"not interested\")","rows":2}],"btn":"+ Save audit","emp":"Audit every couple weeks. Algorithms drift.","ft":"U.S. Surgeon General Advisory (2023): social media can harm youth mental health, including body image. CCDH (Deadly by Design, 2022) found TikTok showed eating disorder content to teen test accounts. Curating your feed is a mental-health action."},
+    PersonalRefusalScripts: {"lk":"scripts","t":"My Refusal Scripts","s":"Pre-written responses to diet-talk + body comments","c":"#7c3aed","bn":0,"dt":0,"rq":"situation","def":{"situation":"","personSays":"","myScript":"","context":""},"f":[{"k":"situation","t":"text","ph":"Situation"},{"k":"personSays","t":"text","ph":"What they say"},{"k":"myScript","t":"textarea","ph":"My script","rows":2},{"k":"context","t":"text","ph":"Context (who, when this comes up)"}],"btn":"+ Save script","emp":"No scripts yet. Practicing once makes them auto-available in the moment.","ft":"Assertiveness training research (Alberti & Emmons): pre-rehearsed scripts dramatically increase the likelihood of speaking up in pressured moments. Body sovereignty starts with the mouth."},
+    PersonalFoodRelationship: {"lk":"reflections","t":"My Relationship with Food","s":"Periodic reflection — where am I?","c":"#10b981","bn":0,"dt":1,"rq":null,"def":{"today":"","whatChanged":"","wantsToShift":"","proud":""},"f":[{"k":"today","t":"textarea","ph":"My relationship with food right now","rows":3},{"k":"whatChanged","t":"textarea","ph":"What has shifted in the last month/year","rows":2},{"k":"wantsToShift","t":"textarea","ph":"What I want to shift","rows":2},{"k":"proud","t":"text","ph":"Something I'm proud of (no matter how small)"}],"btn":"+ Save reflection","emp":"No reflections yet. Even monthly reflection reveals growth.","ft":"Identity-based change research (Clear, Atomic Habits): \"I am someone who…\" framings outperform behavior tracking alone for long-term change."},
+    PersonalFoodGratitude: {"lk":"entries","t":"My Food Gratitude Journal","s":"Where this food came from — humans, animals, land, water","c":"#84cc16","bn":0,"dt":1,"rq":"food","def":{"food":"","whoMade":"","whoElse":"","appreciation":""},"f":[{"k":"food","t":"text","ph":"Food I'm grateful for"},{"k":"whoMade","t":"text","ph":"Who made/prepared it"},{"k":"whoElse","t":"text","ph":"Who else made it possible (farmer, grocer, driver)"},{"k":"appreciation","t":"textarea","ph":"What I appreciate","rows":3}],"btn":"+ Log gratitude","emp":"No gratitude entries. Food gratitude is unique — every meal traces back to thousands of hands.","ft":"Gratitude practice research (Emmons): regular gratitude journaling correlates with increased wellbeing, sleep quality, and relationship satisfaction. Food gratitude builds appreciation for the human/ecological systems behind every meal."},
+    PersonalEatingStoryline: {"lk":"chapters","t":"My Eating Storyline","s":"Trace the arc of your relationship with food","c":"#0d9488","bn":0,"dt":1,"rq":"story","def":{"ageOrPeriod":"","story":"","insight":""},"f":[{"k":"ageOrPeriod","t":"text","ph":"Age or period (e.g., \"Elementary school\" or \"Age 8\")"},{"k":"story","t":"textarea","ph":"A story from that time around food","rows":5},{"k":"insight","t":"textarea","ph":"What I see now looking back","rows":2}],"btn":"+ Add chapter","emp":"No chapters yet. Your eating story shapes today; writing it down makes it visible.","ft":"Narrative therapy (White & Epston): rewriting your food story externalizes problematic narratives (\"I am bad with food\" → \"diet culture taught me X\"). Story-work supports identity reconstruction."},
+    PersonalFutureFoodSelf: {"lk":"visions","t":"My Future Food Self","s":"Hershfield: vivid future self drives present choices","c":"#3b82f6","bn":0,"dt":1,"rq":"vision","def":{"years":"5","vision":"","habits":"","identity":"","oneStep":""},"f":[{"k":"years","t":"text","ph":"Years from now"},{"k":"vision","t":"textarea","ph":"Vivid scene of my future relationship with food","rows":4},{"k":"habits","t":"textarea","ph":"Habits future-me has","rows":2},{"k":"identity","t":"text","ph":"Identity (\"I am someone who...\")"},{"k":"oneStep","t":"text","ph":"One small step I can take this week"}],"btn":"+ Save vision","emp":"No visions yet. Specific + sensory > abstract.","ft":"Hershfield (future-self research, Stanford): people who feel connected to their future self save more, exercise more, and eat better. Specificity matters: vague \"be healthier\" doesn't move behavior; specific scenes do."},
+    PersonalRoleModelEater: {"lk":"models","t":"My Food Role Models","s":"People (real or famous) who eat in ways you respect","c":"#84cc16","bn":0,"dt":0,"rq":"name","def":{"name":"","whoAreThey":"","whatTheyDo":"","whatYouAdmire":""},"f":[{"k":"name","t":"text","ph":"Name"},{"k":"whoAreThey","t":"text","ph":"Who they are"},{"k":"whatTheyDo","t":"text","ph":"What they do with food"},{"k":"whatYouAdmire","t":"textarea","ph":"What you admire","rows":3}],"btn":"+ Add role model","emp":"No role models yet. Anyone — grandma, chef, athlete, classmate.","ft":"Social learning theory (Bandura): we learn behavior by watching role models we identify with. Choosing food-positive role models who DON'T model diet culture changes what feels possible."},
+    PersonalNutritionDecisionLog: {"lk":"decisions","t":"My Nutrition Decision Log","s":"For bigger food decisions — vegetarianism, supplements, dietary changes","c":"#0891b2","bn":0,"dt":1,"rq":"decision","def":{"decision":"","options":"","chose":"","reasoning":"","outcome":""},"f":[{"k":"decision","t":"text","ph":"Decision"},{"k":"options","t":"textarea","ph":"Options I considered","rows":2},{"k":"chose","t":"text","ph":"What I chose"},{"k":"reasoning","t":"textarea","ph":"Why","rows":3},{"k":"outcome","t":"text","ph":"Outcome (revisit later)"}],"btn":"+ Log decision","emp":"No decisions logged. Tracking reasoning helps you learn how YOU make food decisions.","ft":"Decision-quality research (Kahneman): tracking your reasoning + outcomes helps you separate good decisions from good outcomes. Useful for ongoing nutrition choices like vegetarianism, food allergies, supplement use."},
+    PersonalCelebrationFoods: {"lk":"foods","t":"My Celebration Foods","s":"Foods of pure joy — no nutrition critique allowed","c":"#ec4899","bn":0,"dt":0,"rq":"food","def":{"food":"","occasion":"","memory":""},"f":[{"k":"food","t":"text","ph":"Celebration food"},{"k":"occasion","t":"text","ph":"Occasion"},{"k":"memory","t":"textarea","ph":"A memory","rows":3}],"btn":"+ Add celebration food","emp":"No celebration foods. These foods are 100% allowed to bring joy without explanation.","ft":"Pleasure principle (Intuitive Eating): food joy is a core nutritional value, not a nutritional sin. Birthday cake, holiday foods, comfort food on bad days — all part of a full life."},
+    PersonalGardenLog: {"lk":"harvests","t":"My Garden Log","s":"Track what you grow — calorie + life-skill investment","c":"#65a30d","bn":0,"dt":1,"rq":"crop","def":{"crop":"","amount":"","quality":"good","usedFor":"","notes":""},"f":[{"k":"crop","t":"text","ph":"Crop"},{"k":"amount","t":"text","ph":"Amount (cups, pounds, count)"},{"k":"quality","t":"select","opts":[{"value":"great","label":"⭐ Great"},{"value":"good","label":"🟢 Good"},{"value":"ok","label":"🟡 OK"},{"value":"rough","label":"🟠 Rough (bugs/disease)"}]},{"k":"usedFor","t":"text","ph":"Used for"},{"k":"notes","t":"text","ph":"Notes"}],"btn":"+ Log harvest","emp":"No harvests logged. Even one tomato plant on a windowsill counts.","ft":"Garden literacy research: students who grow food eat more vegetables (Heim et al.), report more food appreciation, and have higher willingness to try new produce. UMaine Extension has free Maine-specific gardening resources."},
+    PersonalMaineSeasonFood: {"lk":"plans","t":"My Maine Seasonal Food Plan","s":"Eat by Maine seasons — fresh + cheaper + better","c":"#16a34a","bn":0,"dt":0,"rq":null,"def":{"season":"spring","proteins":"","vegetables":"","fruits":"","traditional":""},"f":[{"k":"season","t":"select","opts":[{"value":"spring","label":"🌷 Spring (Apr-Jun)"},{"value":"summer","label":"☀ Summer (Jul-Aug)"},{"value":"fall","label":"🍁 Fall (Sep-Nov)"},{"value":"winter","label":"❄ Winter (Dec-Mar)"}]},{"k":"proteins","t":"text","ph":"Proteins I'll lean on"},{"k":"vegetables","t":"text","ph":"Vegetables I'll eat more of"},{"k":"fruits","t":"text","ph":"Fruits"},{"k":"traditional","t":"textarea","ph":"Maine traditional meals for this season","rows":3}],"btn":"+ Save seasonal plan","emp":"No seasonal plans. Maine has 4 distinct food seasons — each tastes different.","ft":"USDA Seasonal Food Guide for Maine + UMaine Extension: eating in season aligns with peak nutrient content + lower cost. Preserving (freezing/canning) bridges winter when fresh local is limited."},
+    PersonalSchoolFoodFeedback: {"lk":"feedback","t":"My School Food Feedback","s":"Your voice matters — cafeteria managers want input","c":"#0ea5e9","bn":0,"dt":1,"rq":"menuItem","def":{"menuItem":"","kind":"compliment","specific":"","delivered":false},"f":[{"k":"menuItem","t":"text","ph":"Menu item / topic"},{"k":"kind","t":"select","opts":[{"value":"compliment","label":"👍 Compliment"},{"value":"request","label":"💡 Request"},{"value":"concern","label":"⚠ Concern"},{"value":"cultural","label":"🌍 Cultural representation"}]},{"k":"specific","t":"textarea","ph":"Specific feedback (concrete > general)","rows":4},{"k":"delivered","t":"checkbox","lbl":"Delivered to cafeteria/admin"}],"btn":"+ Log feedback","emp":"No feedback yet. Even 1 thoughtful note moves the menu.","ft":"USDA + School Nutrition Association: student voice (especially around cultural foods + dietary needs) reshapes menus. Maine has a Student Voice in School Nutrition policy framework."},
+    PersonalLobsterRoll: {"lk":"rolls","t":"My Lobster Roll Log","s":"A very serious Maine taxonomy","c":"#dc2626","bn":0,"dt":1,"rq":"place","def":{"place":"","style":"maine","price":"","rating":5,"notes":""},"f":[{"k":"place","t":"text","ph":"Place"},{"k":"style","t":"select","opts":[{"value":"maine","label":"🦞 Maine (cold, mayo)"},{"value":"connecticut","label":"🧈 Connecticut (warm, butter)"},{"value":"mixed","label":"🤔 Mixed"}]},{"k":"price","t":"text","ph":"Price"},{"k":"rating","t":"range","min":1,"max":10,"lbl":"rating"},{"k":"notes","t":"textarea","ph":"Notes (bun toast level, butter ratio, claw vs knuckle)","rows":2}],"btn":"+ Log roll","emp":"No rolls logged. Maine lobster is part of food + cultural literacy here.","ft":"Lobster is high in protein and a source of zinc and B12, and the Maine lobster fishery is a big part of Maine's food story."},
+    PersonalMaineRestaurantLog: {"lk":"visits","t":"My Maine Restaurant Log","s":"Track local restaurants — support + discover","c":"#7c3aed","bn":0,"dt":1,"rq":"restaurant","def":{"restaurant":"","town":"","ordered":"","rating":5,"notes":""},"f":[{"k":"restaurant","t":"text","ph":"Restaurant"},{"k":"town","t":"text","ph":"Town"},{"k":"ordered","t":"text","ph":"What I ordered"},{"k":"rating","t":"range","min":1,"max":10,"lbl":"rating"},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Log restaurant","emp":"No restaurants logged. Eating local = local economy.","ft":"Eating out at local restaurants supports local businesses, and it is also food culture and a social experience."},
+    PersonalCookingClass: {"lk":"sessions","t":"My Cooking Class Notes","s":"Family + Consumer Sciences, after-school programs, online","c":"#a855f7","bn":0,"dt":1,"rq":"class","def":{"class":"","teacher":"","dishes":"","skills":"","wantToRepeat":""},"f":[{"k":"class","t":"text","ph":"Class/session"},{"k":"teacher","t":"text","ph":"Teacher / source"},{"k":"dishes","t":"textarea","ph":"Dishes we made","rows":2},{"k":"skills","t":"textarea","ph":"Skills I learned","rows":2},{"k":"wantToRepeat","t":"text","ph":"What I want to make at home"}],"btn":"+ Log class","emp":"No classes logged. Many Maine schools + community centers offer free cooking classes for teens.","ft":"FCS (Family + Consumer Sciences) research: structured cooking education increases home-cooked meal frequency, vegetable intake, and food self-efficacy across adolescence. Many Maine schools have FCS classes — sign up."},
+    PersonalNutritionResearchLog: {"lk":"projects","t":"My Nutrition Research","s":"Save research papers + projects + findings","c":"#0891b2","bn":0,"dt":1,"rq":"topic","def":{"topic":"","class":"","sources":"","myConclusion":"","citations":""},"f":[{"k":"topic","t":"text","ph":"Topic"},{"k":"class","t":"text","ph":"Class / context"},{"k":"sources","t":"textarea","ph":"Main sources used","rows":3},{"k":"myConclusion","t":"textarea","ph":"My conclusion","rows":3},{"k":"citations","t":"textarea","ph":"Citations (full)","rows":3}],"btn":"+ Save research","emp":"No research saved. Useful for science papers, club projects, AP Bio reports.","ft":"Nutrition science is moving fast. Trustworthy sources: NIH, USDA, AAP, AHA, Harvard T.H. Chan, Cochrane reviews. Untrustworthy: random Instagram health coaches, \"what I eat in a day\" videos, anything selling a product."},
+    PersonalMovementNutritionLink: {"lk":"logs","t":"My Movement + Nutrition Link","s":"How movement and food shape each other — joyfully","c":"#16a34a","bn":0,"dt":1,"rq":null,"def":{"movementMin":30,"kind":"walk","preFood":"","postFood":"","felt":5,"mood":5},"f":[{"k":"movementMin","t":"number","ph":"min"},{"k":"kind","t":"select","opts":[{"value":"walk","label":"🚶 Walking"},{"value":"run","label":"🏃 Running"},{"value":"bike","label":"🚴 Cycling"},{"value":"lift","label":"🏋 Lifting"},{"value":"sport","label":"⚽ Sport"},{"value":"dance","label":"💃 Dance/movement"},{"value":"yoga","label":"🧘 Yoga/stretch"},{"value":"rest","label":"🛌 Rest day"}]},{"k":"preFood","t":"text","ph":"Pre-movement food"},{"k":"postFood","t":"text","ph":"Post-movement food"},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"},{"k":"mood","t":"range","min":1,"max":10,"lbl":"mood"}],"btn":"+ Log movement + food","emp":"No logs yet. Movement is medicine for the mind too — not just the body.","ft":"HAES + movement research (Bacon): movement that feels good is sustained; movement as punishment is abandoned. Mood lift from exercise is reliable + dose-responsive (Babyak et al, depression research)."},
+    PersonalParentMessage: {"lk":"messages","t":"My Parent Conversation Drafts","s":"Hard food/body conversations — pre-write your part","c":"#7c3aed","bn":0,"dt":1,"rq":"topic","def":{"topic":"","whatToSay":"","tone":"matter-of-fact","boundary":"","context":""},"f":[{"k":"topic","t":"text","ph":"Topic"},{"k":"whatToSay","t":"textarea","ph":"What I want to say (in my words)","rows":4},{"k":"tone","t":"select","opts":[{"value":"matter-of-fact","label":"😐 Matter-of-fact"},{"value":"vulnerable","label":"💔 Vulnerable"},{"value":"firm","label":"✊ Firm"},{"value":"asking","label":"🙏 Asking"}]},{"k":"boundary","t":"text","ph":"Boundary I'm setting (if any)"},{"k":"context","t":"text","ph":"When/where I'll say it"}],"btn":"+ Save draft","emp":"No drafts saved. Practicing once = it's available in the moment.","ft":"Adolescent-parent communication research (Steinberg): adolescents who script important conversations report higher self-efficacy + better outcomes. Parents often respond better when adolescents come with a clear ask."},
+    PersonalTeacherEmail: {"lk":"emails","t":"My Teacher Email Drafts","s":"For accommodations, requests, concerns","c":"#0ea5e9","bn":0,"dt":1,"rq":null,"def":{"teacher":"","subject":"","body":"","sent":false},"f":[{"k":"teacher","t":"text","ph":"Teacher"},{"k":"subject","t":"text","ph":"Subject line"},{"k":"body","t":"textarea","ph":"Email body","rows":8},{"k":"sent","t":"checkbox","lbl":"Already sent"}],"btn":"+ Save email draft","emp":"No drafts. Teachers respond well to clear, specific, polite requests.","ft":"Self-advocacy research: students who email teachers proactively about accommodations report higher educational outcomes + stronger self-efficacy. Email is asynchronous = lower-pressure than face-to-face."},
+    PersonalNutritionVision: {"lk":"items","t":"My Nutrition Vision Board","s":"Words/phrases that capture what you want","c":"#a855f7","bn":0,"dt":1,"rq":"description","def":{"kind":"feeling","description":""},"f":[{"k":"kind","t":"select","opts":[{"value":"feeling","label":"💚 Feeling I want"},{"value":"meal","label":"🍽 Meal I want to make/eat"},{"value":"skill","label":"✨ Skill I want"},{"value":"relationship","label":"🤝 Relationship I want with food"},{"value":"identity","label":"🌟 Who I want to be around food"}]},{"k":"description","t":"textarea","ph":"Describe","rows":3}],"btn":"+ Add vision item","emp":"No vision items yet. Start with: \"I want to feel _____ when I eat.\"","ft":"Vision research (Lally + Gardner): visualizing identity-based outcomes shapes daily choices more reliably than rules. Update quarterly to keep alignment."},
+    PersonalNutritionPledge: {"lk":"pledges","t":"My Nutrition Pledge","s":"Commitments to yourself, signed","c":"#84cc16","bn":0,"dt":0,"rq":"pledge","def":{"pledge":"","why":"","startDate":"__TODAY__","through":""},"f":[{"k":"pledge","t":"textarea","ph":"I pledge to...","rows":3},{"k":"why","t":"text","ph":"Because"},{"k":"startDate","t":"date"},{"k":"through","t":"text","ph":"Through (date or \"ongoing\")"}],"btn":"✍ Make pledge","emp":"No pledges yet. A pledge is a contract with yourself — make one only when you mean it.","ft":"Commitment device research (Ariely, Soman): public or written commitments increase follow-through. Pledges work because they make breaking the commitment feel like breaking your word to yourself."},
+    PersonalSpoonsCalendar: {"lk":"days","t":"My Energy/Spoons Nutrition Plan","s":"For chronic illness, ND, depression — match meals to spoons","c":"#a855f7","bn":0,"dt":1,"rq":null,"def":{"spoons":12,"prediction":"","actualMeals":"","notes":""},"f":[{"k":"spoons","t":"range","min":0,"max":20,"lbl":"spoons"},{"k":"prediction","t":"text","ph":"Predicted nutrition strategy today"},{"k":"actualMeals","t":"text","ph":"What I actually ate"},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Log spoons + meals","emp":"No logs yet. Track for a week to learn YOUR spoon patterns.","ft":"Spoon Theory + chronic illness research: matching effort to capacity prevents the \"boom-bust\" cycle that worsens fatigue. Low-spoon meals are care, not failure."},
+    PersonalCommunityGarden: {"lk":"sessions","t":"My Community Garden Log","s":"Community gardening = food + neighbors + skills","c":"#16a34a","bn":0,"dt":1,"rq":"garden","def":{"garden":"","activity":"","whoElse":"","tookHome":"","notes":""},"f":[{"k":"garden","t":"text","ph":"Garden name"},{"k":"activity","t":"text","ph":"What I did"},{"k":"whoElse","t":"text","ph":"Who else was there"},{"k":"tookHome","t":"text","ph":"What I took home"},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Log garden session","emp":"No sessions logged. Cultivating Community + Maine Garden Network connect Mainers to local plots.","ft":"Community garden research (Alaimo et al., 2008): people in households with a community gardener ate more fruits and vegetables. Many Maine community gardens have youth programs."},
+    PersonalFoodPantryVolunteer: {"lk":"sessions","t":"My Food Pantry Volunteer Log","s":"Food access work — see the local food system from inside","c":"#84cc16","bn":0,"dt":1,"rq":"pantry","def":{"pantry":"","hours":2,"role":"","whatLearned":""},"f":[{"k":"pantry","t":"text","ph":"Food pantry name"},{"k":"role","t":"text","ph":"Role / task"},{"k":"hours","t":"range","min":1,"max":8,"lbl":"hours"},{"k":"whatLearned","t":"textarea","ph":"What I learned about food, people, the system","rows":3}],"btn":"+ Log session","emp":"No sessions logged. Good Shepherd Food Bank: gsfb.org/volunteer (Maine's main network).","ft":"Service learning research: youth who volunteer in food contexts develop systems thinking + empathy + civic engagement. Maine has rich opportunities through Good Shepherd, Wayside, churches, schools."},
+    PersonalSNAPNavigator: {"lk":"notes","t":"My SNAP / WIC / Food Aid Notes","s":"Tracking food assistance programs","c":"#0891b2","bn":0,"dt":1,"rq":"topic","def":{"topic":"","source":"","what":""},"f":[{"k":"topic","t":"text","ph":"Topic"},{"k":"source","t":"text","ph":"Source / contact"},{"k":"what","t":"textarea","ph":"What I learned / need to do","rows":4}],"btn":"+ Save note","emp":"No notes. Applying for SNAP is free. In Maine, apply at my-maine-connection.org.","ft":"Maine Equal Justice + Good Shepherd: stigma and paperwork keep some eligible families from using SNAP. Maine's universal school meals law (2021) lets all public school students eat free."},
+    PersonalMealAtHome: {"lk":"meals","t":"My Home-Cooked Meals","s":"Track + celebrate every home meal you make","c":"#16a34a","bn":0,"dt":1,"rq":"meal","def":{"meal":"","whoFor":"","minutes":30,"mistake":"","win":""},"f":[{"k":"meal","t":"text","ph":"Meal I made"},{"k":"whoFor","t":"text","ph":"Who I made it for"},{"k":"minutes","t":"range","min":5,"max":180,"lbl":"minutes"},{"k":"mistake","t":"text","ph":"Mistake to learn from (optional)"},{"k":"win","t":"text","ph":"Win to repeat (optional)"}],"btn":"+ Log home meal","emp":"No meals logged. Every meal you cook from scratch builds the skill.","ft":"Cooking skills build with practice: every meal you cook makes the next one easier."},
+    PersonalCanningPreserving: {"lk":"sessions","t":"My Food Preservation Log","s":"Capture summer's abundance for winter — Maine tradition","c":"#a16207","bn":0,"dt":1,"rq":"produce","def":{"method":"freezing","produce":"","amount":"","source":"","notes":""},"f":[{"k":"method","t":"select","opts":[{"value":"freezing","label":"🧊 Freezing"},{"value":"canning","label":"🥫 Water-bath canning"},{"value":"pressure","label":"⚙ Pressure canning"},{"value":"fermenting","label":"🍶 Fermenting"},{"value":"drying","label":"☀ Drying/dehydrating"},{"value":"pickling","label":"🥒 Pickling"},{"value":"jam","label":"🍓 Jam/jelly"}]},{"k":"produce","t":"text","ph":"Produce"},{"k":"amount","t":"text","ph":"Amount"},{"k":"source","t":"text","ph":"Source (garden, market, U-pick)"},{"k":"notes","t":"textarea","ph":"Notes (recipe, batch size, learnings)","rows":3}],"btn":"+ Log session","emp":"No sessions logged. UMaine Extension Cooperative offers free Maine preservation classes.","ft":"National Center for Home Food Preservation (nchfp.uga.edu): authoritative US guidelines. Maine preservation traditions stretch back centuries — fishing, root cellars, smoking, pickling all part of Maine food culture."},
+    PersonalCookoutPlanner: {"lk":"events","t":"My Cookout/Event Planner","s":"Plan food for gatherings","c":"#f97316","bn":0,"dt":1,"rq":"event","def":{"event":"","date":"__TODAY__","guests":6,"menu":"","allergies":"","myJob":""},"f":[{"k":"event","t":"text","ph":"Event"},{"k":"date","t":"date"},{"k":"guests","t":"number","ph":"guests"},{"k":"menu","t":"textarea","ph":"Menu","rows":4},{"k":"allergies","t":"text","ph":"Guest allergies / restrictions"},{"k":"myJob","t":"text","ph":"My job at the event"}],"btn":"+ Plan event","emp":"No events planned. Hosting food = a big skill that builds with practice.","ft":"Hosting nutrition: gathering people around food strengthens community. Allergy/dietary checking BEFORE the event = inclusion. Most hosts under-prepare for allergens."},
+    PersonalBudgetMeal: {"lk":"meals","t":"My Budget Meals","s":"Eat well on $5/serving — proof it's possible","c":"#65a30d","bn":0,"dt":1,"rq":"meal","def":{"meal":"","cost":0,"servings":1,"ingredients":""},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"cost","t":"number","ph":"$"},{"k":"servings","t":"number","ph":"servings"},{"k":"ingredients","t":"textarea","ph":"Ingredients (with cost breakdown if helpful)","rows":4}],"btn":"+ Add budget meal","emp":"No meals logged. Building a library of $5/serving meals is a life skill.","ft":"Good and Cheap (Leanne Brown, 2014) is a free cookbook written for people eating on a SNAP budget."},
+    PersonalTakeoutAlt: {"lk":"swaps","t":"My Takeout-at-Home Log","s":"Make your favorite takeout at home","c":"#0ea5e9","bn":0,"dt":1,"rq":"takeout","def":{"takeout":"","alt":"","taste":5,"savings":0,"notes":""},"f":[{"k":"takeout","t":"text","ph":"Takeout I love"},{"k":"alt","t":"text","ph":"My home version"},{"k":"taste","t":"range","min":1,"max":10,"lbl":"taste"},{"k":"savings","t":"number","ph":"savings"},{"k":"notes","t":"textarea","ph":"Notes (recipe, tweaks)","rows":3}],"btn":"+ Log home version","emp":"No swaps yet. Making your favorite takeout at home is a fun skill challenge.","ft":"Many takeout favorites can be made at home for less money. Practicing builds cooking skill and spending awareness."},
+    PersonalNutritionSkill: {"lk":"milestones","t":"My Nutrition Skill Journey","s":"Mark milestones in your nutrition learning","c":"#16a34a","bn":0,"dt":1,"rq":"milestone","def":{"milestone":"","kind":"cooking","reflection":""},"f":[{"k":"milestone","t":"text","ph":"Milestone"},{"k":"kind","t":"select","opts":[{"value":"cooking","label":"👨‍🍳 Cooking skill"},{"value":"knowledge","label":"🧠 Knowledge gained"},{"value":"self-advocacy","label":"🗣 Self-advocacy"},{"value":"relationship","label":"💚 Food relationship"},{"value":"systems","label":"🌐 Food systems literacy"}]},{"k":"reflection","t":"textarea","ph":"Reflection","rows":3}],"btn":"+ Add milestone","emp":"No milestones yet. Every \"I figured this out!\" moment counts.","ft":"Identity-based change (Clear): documenting your growth builds the identity (\"I am someone who learns about food\"). Visible progress fuels next learning."},
+    PersonalLearningJournal: {"lk":"entries","t":"My Nutrition Learning Journal","s":"Track what you learn about food/body over time","c":"#0ea5e9","bn":0,"dt":1,"rq":"topic","def":{"topic":"","whatLearned":"","source":"","surprised":""},"f":[{"k":"topic","t":"text","ph":"Topic"},{"k":"whatLearned","t":"textarea","ph":"What I learned (in my own words)","rows":4},{"k":"source","t":"text","ph":"Source"},{"k":"surprised","t":"text","ph":"What surprised me"}],"btn":"+ Add learning entry","emp":"No entries yet. Writing what you learn cements understanding.","ft":"Self-explanation effect (Chi et al.): writing in your own words doubles retention vs passive reading. Surprising facts especially stick."},
+    PersonalHealthGoalsCheckin: {"lk":"checkins","t":"My Quarterly Nutrition Reflection","s":"4x a year is enough — reflect, don't obsess","c":"#84cc16","bn":0,"dt":1,"rq":null,"def":{"quarter":"Q1 2026","highlights":"","struggles":"","oneShift":"","gratitude":""},"f":[{"k":"quarter","t":"text","ph":"Quarter (Q1 2026, etc.)"},{"k":"highlights","t":"textarea","ph":"Highlights — what went well","rows":3},{"k":"struggles","t":"textarea","ph":"Struggles — without judgment","rows":3},{"k":"oneShift","t":"text","ph":"ONE shift I want to try next quarter"},{"k":"gratitude","t":"text","ph":"One thing my body did for me this quarter"}],"btn":"+ Save quarterly reflection","emp":"No quarterly reflections yet. 4 a year is plenty.","ft":"Quarterly reflection (vs daily obsessing) is the evidence-based cadence — daily tracking can feed disordered eating; quarterly captures real change."},
+    PersonalNutritionMyth: {"lk":"myths","t":"My Nutrition Myth Buster","s":"Track myths you hear + the real science","c":"#a855f7","bn":0,"dt":1,"rq":"myth","def":{"myth":"","truth":"","source":"","whoBelievesIt":""},"f":[{"k":"myth","t":"text","ph":"Myth I heard"},{"k":"truth","t":"textarea","ph":"What the evidence actually says","rows":4},{"k":"source","t":"text","ph":"Where I confirmed this"},{"k":"whoBelievesIt","t":"text","ph":"Who in my world believes the myth"}],"btn":"+ Bust the myth","emp":"No myths logged. Common targets: \"carbs are bad,\" \"detox cleanses,\" \"you have to eat 6 small meals,\" etc.","ft":"Becoming a nutrition skeptic = lifelong protection from diet culture grift. Practice questioning every claim."},
+    PersonalFamilyHealthHistory: {"lk":"entries","t":"My Family Health History","s":"Family patterns inform — but never determine — your future","c":"#3b82f6","bn":0,"dt":1,"rq":"relative","def":{"relative":"","relation":"","condition":"","ageOnset":"","myRisk":"","myStrategy":""},"f":[{"k":"relative","t":"text","ph":"Relative"},{"k":"relation","t":"text","ph":"Relationship"},{"k":"condition","t":"text","ph":"Nutrition-related condition"},{"k":"ageOnset","t":"text","ph":"Age at onset"},{"k":"myRisk","t":"text","ph":"My risk based on this"},{"k":"myStrategy","t":"text","ph":"My preventive strategy"}],"btn":"+ Add family history entry","emp":"No entries. Ask your parents/grandparents about family health — it's a valuable conversation.","ft":"CDC: knowing your family health history can help you and your doctor spot health risks early. Bring it to your next checkup."},
+    PersonalActOfKindness: {"lk":"acts","t":"My Food Kindness Log","s":"Track small food acts — give + receive","c":"#ec4899","bn":0,"dt":1,"rq":"act","def":{"act":"","forWhom":"","myFeeling":""},"f":[{"k":"act","t":"text","ph":"Act of food kindness"},{"k":"forWhom","t":"text","ph":"For whom (or from whom)"},{"k":"myFeeling","t":"text","ph":"How it felt"}],"btn":"+ Add act","emp":"No acts logged. Food + kindness are inseparable. Sharing, cooking for someone, bringing a friend lunch — all count.","ft":"Positive psychology research (Lyubomirsky): regularly tracking + savoring acts of kindness raises wellbeing more than receiving them."},
+    PersonalMealHistory: {"lk":"memories","t":"My Meal Memories","s":"A scrapbook of meals that mattered","c":"#a16207","bn":0,"dt":1,"rq":"meal","def":{"meal":"","when":"","whoWasThere":"","story":""},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"when","t":"text","ph":"When / where"},{"k":"whoWasThere","t":"text","ph":"Who was there"},{"k":"story","t":"textarea","ph":"Story","rows":4}],"btn":"+ Add meal memory","emp":"No memories yet. Even one — your favorite birthday cake, a sleepover snack — is worth saving.","ft":"Narrative + memory research (McAdams): food memories are some of the most vivid + emotionally rich autobiographical memories. Worth preserving."},
+    PersonalFiberStrategy: {"lk":"strategies","t":"My Fiber Strategy","s":"Plan fiber-rich foods at each meal (label Daily Value: 28 g)","c":"#a16207","bn":0,"dt":0,"rq":"source","def":{"meal":"breakfast","source":"","grams":0},"f":[{"k":"meal","t":"select","opts":[{"value":"breakfast","label":"☀ Breakfast"},{"value":"lunch","label":"🌞 Lunch"},{"value":"dinner","label":"🌇 Dinner"},{"value":"snack","label":"🍎 Snack"}]},{"k":"source","t":"text","ph":"Fiber source"},{"k":"grams","t":"number","ph":"g"}],"btn":"+ Add to strategy","emp":"No strategy yet. Try adding a fiber food at more than one meal.","ft":"Harvard T.H. Chan: fiber comes in soluble (oats, beans) and insoluble (whole grains, vegetables) forms, and both matter. Add fiber slowly and drink water to avoid stomach upset."},
+    PersonalProteinDistribute: {"lk":"strategies","t":"My Protein Distribution","s":"Spread protein across meals (ISSN 2017: about 20-40 g per meal for athletes)","c":"#be123c","bn":0,"dt":0,"rq":"source","def":{"meal":"breakfast","source":"","grams":0},"f":[{"k":"meal","t":"select","opts":[{"value":"breakfast","label":"☀ Breakfast"},{"value":"lunch","label":"🌞 Lunch"},{"value":"dinner","label":"🌇 Dinner"},{"value":"snack1","label":"🍎 Snack 1"},{"value":"snack2","label":"🍎 Snack 2"}]},{"k":"source","t":"text","ph":"Protein source"},{"k":"grams","t":"number","ph":"g"}],"btn":"+ Add to strategy","emp":"","ft":"ISSN (2017): about 20-40 g of protein per meal, spread through the day, supports muscle building in athletes."},
+    PersonalNutritionCommunity: {"lk":"people","t":"My Nutrition Community","s":"People in my nutrition + food life","c":"#0ea5e9","bn":0,"dt":0,"rq":"name","def":{"name":"","role":"","why":"","contact":""},"f":[{"k":"name","t":"text","ph":"Name"},{"k":"role","t":"text","ph":"Role (RD, friend, mentor, coach)"},{"k":"why","t":"text","ph":"Why this person is in my community"},{"k":"contact","t":"text","ph":"Contact (optional)"}],"btn":"+ Add person","emp":"No community yet. Even 3 people — friend + adult + professional — is enough.","ft":"Social health research (Holt-Lunstad): strong social ties + community correlate with healthier eating + better mental health than even good food alone."},
+    PersonalLetterToParent: {"lk":"letters","t":"My Letter to Parents","s":"Write a real letter — about food, body, or both","c":"#a855f7","bn":0,"dt":1,"rq":"topic","def":{"topic":"","greeting":"","body":"","closing":"","toldThem":false},"f":[{"k":"topic","t":"text","ph":"Topic (1-3 words)"},{"k":"greeting","t":"text","ph":"Greeting (e.g., \"Dear Mom and Dad\")"},{"k":"body","t":"textarea","ph":"Body of the letter — write what you need them to know","rows":8},{"k":"closing","t":"text","ph":"Closing (e.g., \"Love, [name]\")"},{"k":"toldThem","t":"checkbox","lbl":"I gave this letter to them"}],"btn":"+ Save letter","emp":"No letters yet. Writing it down first lets you think clearly — even if you never deliver it.","ft":"Pennebaker expressive writing research: writing about emotional topics (esp food/body topics with parents) reduces distress + clarifies needs whether or not you share the letter."},
+    PersonalNutritionWisdom: {"lk":"wisdom","t":"My Nutrition Wisdom Collection","s":"Insights that hit — save + revisit them","c":"#84cc16","bn":0,"dt":1,"rq":"insight","def":{"insight":"","whoSaid":"","context":""},"f":[{"k":"insight","t":"textarea","ph":"Insight, quote, or wisdom","rows":3},{"k":"whoSaid","t":"text","ph":"Who said it (or where I got it)"},{"k":"context","t":"text","ph":"Context where it lands for me"}],"btn":"+ Save wisdom","emp":"No wisdom saved. The lines that stop you — write them down.","ft":"Wisdom collection research: regularly revisited insights become part of identity. The act of saving them is half the practice."},
+    PersonalNutritionLetters: {"lk":"letters","t":"My Letters to Future Me","s":"Write a letter for hard days","c":"#a855f7","bn":0,"dt":1,"rq":"body","def":{"openWhen":"","salutation":"Dear Future Me","body":"","signature":"Past Me"},"f":[{"k":"openWhen","t":"text","ph":"Open when... (a hard food day / restriction urge / etc.)"},{"k":"salutation","t":"text","ph":"Salutation"},{"k":"body","t":"textarea","ph":"What I want future me to know","rows":8},{"k":"signature","t":"text","ph":"Sign-off"}],"btn":"+ Save letter","emp":"No letters yet. Letters to future-self help on hard days when you can't self-coach.","ft":"Future-self research (Hal Hershfield, UCLA): feeling connected to your future self is linked with choices that help you later. Most of this research is with adults."},
+    PersonalFoodTraditionsCalendar: {"lk":"traditions","t":"My Annual Food Calendar","s":"Yearly food rituals — preserve them","c":"#0891b2","bn":0,"dt":0,"rq":"tradition","def":{"when":"","tradition":"","who":"","notes":""},"f":[{"k":"when","t":"text","ph":"When (e.g., \"Thanksgiving\" or \"First snow\")"},{"k":"tradition","t":"text","ph":"Food tradition"},{"k":"who","t":"text","ph":"Who I do this with"},{"k":"notes","t":"textarea","ph":"Notes (recipe, story, how we celebrate)","rows":3}],"btn":"+ Save tradition","emp":"No traditions yet. Even one per season is worth marking.","ft":"Fiese family ritual research: annual food traditions are protective for adolescent mental health + identity. They mark time in a way nothing else does."},
+    PersonalSocialEatingNotes: {"lk":"logs","t":"My Social Eating Notes","s":"Eating with others — track the dynamics","c":"#ec4899","bn":0,"dt":1,"rq":"event","def":{"event":"","who":"","vibe":"comfortable","food":"","myExperience":""},"f":[{"k":"event","t":"text","ph":"Social event"},{"k":"who","t":"text","ph":"Who I ate with"},{"k":"vibe","t":"select","opts":[{"value":"comfortable","label":"😌 Comfortable"},{"value":"awkward","label":"😅 Awkward"},{"value":"anxious","label":"😰 Anxious"},{"value":"joyful","label":"😄 Joyful"},{"value":"tense","label":"😬 Tense"}]},{"k":"food","t":"text","ph":"Food/meal"},{"k":"myExperience","t":"textarea","ph":"My experience","rows":3}],"btn":"+ Log social meal","emp":"No logs yet. Patterns about who/where you feel comfortable eating help you find your people.","ft":"Commensality research: people who regularly eat with welcoming others have better mental + physical health than chronic solo eaters. Find your food people."},
+    PersonalNutritionTimeline: {"lk":"milestones","t":"My Nutrition Timeline","s":"Mark major food/body shifts in your life — looking back","c":"#7c3aed","bn":0,"dt":1,"rq":"what","def":{"when":"","what":"","whyShift":"","impact":""},"f":[{"k":"when","t":"text","ph":"When (age or year)"},{"k":"what","t":"text","ph":"What shifted"},{"k":"whyShift","t":"text","ph":"What triggered the shift"},{"k":"impact","t":"textarea","ph":"Impact (looking back)","rows":3}],"btn":"+ Add milestone","emp":"No milestones. Even \"stopped drinking soda at 14\" is worth marking.","ft":"Narrative identity research (McAdams): seeing your life as a story with chapters gives meaning + agency. Food timelines are particularly rich."},
+    PersonalIntentionalIndulgence: {"lk":"meals","t":"My Intentional Indulgence Log","s":"Pleasure meals — chosen, savored, no guilt","c":"#f59e0b","bn":0,"dt":1,"rq":"meal","def":{"meal":"","why":"","satisfaction":5,"noGuilt":true},"f":[{"k":"meal","t":"text","ph":"Pleasure meal"},{"k":"why","t":"text","ph":"Why this brings joy"},{"k":"satisfaction","t":"range","min":1,"max":10,"lbl":"satisfaction"},{"k":"noGuilt","t":"checkbox","lbl":"No guilt — fully enjoyed"}],"btn":"+ Log joy meal","emp":"No joy meals yet. Add today's favorites — they deserve recognition.","ft":"Tribole + Resch (Intuitive Eating Principle 5): satisfaction + pleasure are core nutritional values, not optional. Honor the joy."},
+    PersonalCookFromScratch: {"lk":"sessions","t":"My Cook-from-Scratch Log","s":"From boxed mac → made from scratch — track the journey","c":"#16a34a","bn":0,"dt":1,"rq":"dish","def":{"dish":"","complexity":3,"ingredients":"","timeMin":30,"satisfaction":5,"learning":""},"f":[{"k":"dish","t":"text","ph":"Dish"},{"k":"complexity","t":"range","min":1,"max":10,"lbl":"complexity"},{"k":"ingredients","t":"textarea","ph":"Ingredients I used","rows":3},{"k":"timeMin","t":"range","min":5,"max":240,"lbl":"timeMin"},{"k":"satisfaction","t":"range","min":1,"max":10,"lbl":"satisfaction"},{"k":"learning","t":"text","ph":"What I learned"}],"btn":"+ Log scratch session","emp":"No sessions logged. Every \"made it from scratch\" is permanent skill capacity.","ft":"Cooking skill compounds over years. Every scratch session = permanent skill. Start with low-complexity (rice + chicken) + build up over months."},
+    PersonalNutritionPodcast: {"lk":"episodes","t":"My Nutrition Podcast Log","s":"Track nutrition podcasts you consume","c":"#7c3aed","bn":0,"dt":1,"rq":"episode","def":{"podcast":"","episode":"","topic":"","verdict":"helpful","notes":""},"f":[{"k":"podcast","t":"text","ph":"Podcast name"},{"k":"episode","t":"text","ph":"Episode title"},{"k":"topic","t":"text","ph":"Topic"},{"k":"verdict","t":"select","opts":[{"value":"helpful","label":"✓ Helpful + evidence-based"},{"value":"mixed","label":"🟡 Mixed"},{"value":"concerning","label":"⚠ Concerning (diet culture)"}]},{"k":"notes","t":"textarea","ph":"Notes","rows":3}],"btn":"+ Log episode","emp":"No episodes yet. Curate your nutrition learning — your podcast queue is your curriculum.","ft":"Curated podcast learning = self-directed education. Spot diet-culture vs evidence-based hosts (credentials, citing peer-reviewed research, body diversity)."},
+    PersonalRecipeSwap: {"lk":"swaps","t":"My Recipe Swap Log","s":"Trade recipes with friends — your library grows","c":"#ec4899","bn":0,"dt":1,"rq":"friend","def":{"friend":"","whatTheyGave":"","whatIGave":"","myExperience":""},"f":[{"k":"friend","t":"text","ph":"Friend"},{"k":"whatTheyGave","t":"text","ph":"Recipe they gave me"},{"k":"whatIGave","t":"text","ph":"Recipe I gave them"},{"k":"myExperience","t":"textarea","ph":"My experience cooking it","rows":3}],"btn":"+ Log swap","emp":"No swaps logged. Trading recipes is cultural exchange + skill expansion.","ft":"Recipe-sharing has anthropological roots — communal cooking knowledge has been the human survival strategy. Keep the tradition alive."},
+    PersonalGroceryStoreTour: {"lk":"tours","t":"My Grocery Store Tours","s":"Explore + understand your grocery store sections","c":"#0891b2","bn":0,"dt":1,"rq":"store","def":{"store":"","section":"","discovered":"","cost":"","notes":""},"f":[{"k":"store","t":"text","ph":"Store"},{"k":"section","t":"text","ph":"Section explored (international, bulk, etc.)"},{"k":"discovered","t":"text","ph":"New thing I found"},{"k":"cost","t":"text","ph":"Cost observation"},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Log tour","emp":"No tours yet. Take a slow walk through your grocery store — every section.","ft":"Food literacy research: students who explore grocery stores systematically discover affordable, nutritious foods they'd otherwise miss."},
+    PersonalFermentationLog: {"lk":"projects","t":"My Fermentation Projects","s":"Sauerkraut, kefir, yogurt, kombucha — gut health DIY","c":"#16a34a","bn":0,"dt":0,"rq":"what","def":{"what":"","dayStarted":"__TODAY__","targetDays":7,"ingredients":"","currentStatus":"fermenting"},"f":[{"k":"what","t":"text","ph":"What I'm fermenting"},{"k":"dayStarted","t":"date"},{"k":"targetDays","t":"number","ph":"target days"},{"k":"ingredients","t":"textarea","ph":"Ingredients + ratios","rows":3},{"k":"currentStatus","t":"select","opts":[{"value":"fermenting","label":"🍶 Fermenting"},{"value":"ready","label":"✓ Ready"},{"value":"failed","label":"✗ Failed (learning!)"}]}],"btn":"+ Log project","emp":"No fermentation projects. Start with simple sauerkraut — cabbage + salt + jar + 5-7 days.","ft":"Fermentation literature (Wild Fermentation by Sandor Katz): one of humanity's oldest food technologies + still gut-microbiome relevant. Resources: WildFermentation.com."},
+    PersonalDigitalDetox: {"lk":"meals","t":"My Phone-Free Meal Log","s":"Eat without scrolling — notice the difference","c":"#a855f7","bn":0,"dt":1,"rq":"meal","def":{"meal":"","context":"","felt":5,"noticed":""},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"context","t":"text","ph":"Where I ate"},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"},{"k":"noticed","t":"textarea","ph":"What I noticed without my phone","rows":3}],"btn":"+ Log phone-free meal","emp":"No phone-free meals logged. Try one a day — even just breakfast.","ft":"Crum + Wansink research: mindful (attentive) eating increases satisfaction with the same amount of food. Phone scrolling correlates with overeating."},
+    PersonalFoodSystemsActivism: {"lk":"actions","t":"My Food Systems Activism","s":"Track action on food justice + access + sustainability","c":"#84cc16","bn":0,"dt":1,"rq":"issue","def":{"issue":"","action":"","who":"","impact":""},"f":[{"k":"issue","t":"text","ph":"Issue (food access, climate, labor)"},{"k":"action","t":"text","ph":"Action I took"},{"k":"who","t":"text","ph":"Org I worked with"},{"k":"impact","t":"text","ph":"Impact (real or imagined)"}],"btn":"+ Log activism","emp":"No actions logged. Food systems shape what's possible at every meal — engaging matters.","ft":"Food systems literature (Pollan, Lappé): food choices are political. Real change happens at systems level — your engagement compounds."},
+    PersonalNutritionEducator: {"lk":"teachings","t":"My Nutrition Teaching Log","s":"Teach to learn — what you share becomes part of you","c":"#10b981","bn":0,"dt":1,"rq":"taught","def":{"taught":"","toWhom":"","format":"conversation","felt":5},"f":[{"k":"taught","t":"text","ph":"What I taught"},{"k":"toWhom","t":"text","ph":"To whom"},{"k":"format","t":"select","opts":[{"value":"conversation","label":"💬 Conversation"},{"value":"social","label":"📱 Social media post"},{"value":"presentation","label":"🎤 Presentation"},{"value":"written","label":"✍ Written piece"}]},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"}],"btn":"+ Log teaching","emp":"No teachings yet. Even sharing one fact with a friend counts.","ft":"Protégé effect (Bargh, Chartrand): people who teach material learn it better than those who only study it. Teaching = mastery."},
+    PersonalSelfDiagnosisAwareness: {"lk":"entries","t":"My Health Anxiety / Self-Diagnosis Log","s":"Notice when TikTok convinces you something's wrong","c":"#7c3aed","bn":0,"dt":1,"rq":"thought","def":{"thought":"","source":"","whyConcerned":"","planToConfirm":""},"f":[{"k":"thought","t":"text","ph":"What I'm worried I might have"},{"k":"source","t":"text","ph":"Where I got this idea"},{"k":"whyConcerned","t":"text","ph":"Why I'm concerned"},{"k":"planToConfirm","t":"text","ph":"How I'll verify with a clinician"}],"btn":"+ Log thought","emp":"No entries. Writing it down before doom-scrolling more often reveals the anxiety underneath.","ft":"AAP + AMA: social-media-driven self-diagnosis in adolescents is a real clinical concern. Symptoms are common; diseases are rare. Always confirm with PCP."},
+    PersonalBreakfastForChampions: {"lk":"combos","t":"My Breakfast Combos","s":"Pre-designed breakfasts: protein + carb + fat","c":"#facc15","bn":0,"dt":0,"rq":"name","def":{"name":"","protein":"","carb":"","fat":"","extras":"","prepTime":5},"f":[{"k":"name","t":"text","ph":"Combo name"},{"k":"protein","t":"text","ph":"🥚 Protein (eggs, yogurt, etc.)"},{"k":"carb","t":"text","ph":"🌾 Carb (oats, toast, fruit)"},{"k":"fat","t":"text","ph":"🥑 Fat (nut butter, avocado, seeds)"},{"k":"extras","t":"text","ph":"Extras (veggies, etc.)"},{"k":"prepTime","t":"range","min":0,"max":30,"lbl":"prepTime"}],"btn":"+ Add combo","emp":"No combos yet. 3-5 reliable breakfasts = no decision fatigue at 7am.","ft":"Adolescent breakfast research: balanced breakfast (P+C+F) outperforms carb-only for attention, mood, satiety until lunch."},
+    PersonalLunchPower: {"lk":"combos","t":"My Lunch Power Combos","s":"Lunches that fuel afternoon learning","c":"#16a34a","bn":0,"dt":0,"rq":"name","def":{"name":"","kind":"pack","mainComp":"","sides":"","notes":""},"f":[{"k":"name","t":"text","ph":"Combo name"},{"k":"kind","t":"select","opts":[{"value":"pack","label":"🥪 Pack from home"},{"value":"cafeteria","label":"🏫 Cafeteria"},{"value":"mix","label":"🔀 Mix"}]},{"k":"mainComp","t":"text","ph":"Main component"},{"k":"sides","t":"text","ph":"Sides + extras"},{"k":"notes","t":"text","ph":"Notes"}],"btn":"+ Add lunch combo","emp":"No combos. Build 3-5 reliable lunches to rotate.","ft":"Adolescent attention research: a balanced lunch (carb + protein + veg + water) sustains afternoon focus. Skipping lunch is one of the strongest predictors of afternoon learning trouble."},
+    PersonalAfterPracticeFuel: {"lk":"meals","t":"My After-Practice Fuel Log","s":"Recovery + restock for tomorrow's training","c":"#dc2626","bn":0,"dt":1,"rq":"practice","def":{"practice":"","meal":"","timing":30,"felt":5},"f":[{"k":"practice","t":"text","ph":"Practice type"},{"k":"meal","t":"text","ph":"Recovery meal"},{"k":"timing","t":"range","min":0,"max":120,"lbl":"timing"},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"}],"btn":"+ Log after-practice","emp":"No after-practice meals logged. Quick refueling matters most when your next hard session is less than 8 hours away.","ft":"ACSM/AND/DoC (2016): eating carbohydrate and protein after exercise supports recovery. Even simple combos (milk + apple) work."},
+    PersonalSchoolFoodAdvocate: {"lk":"actions","t":"My School Food Advocacy","s":"Push for better school food — student voice matters","c":"#0ea5e9","bn":0,"dt":1,"rq":"issue","def":{"issue":"","proposal":"","whoAsked":"","response":""},"f":[{"k":"issue","t":"text","ph":"Issue I want to address"},{"k":"proposal","t":"text","ph":"My proposal"},{"k":"whoAsked","t":"text","ph":"Who I brought it to"},{"k":"response","t":"text","ph":"Their response"}],"btn":"+ Log advocacy action","emp":"No advocacy actions. Maine has Universal Free Meals — push for quality + cultural inclusivity.","ft":"The School Nutrition Association welcomes student input on school meals. Persistent, respectful advocacy can change menus."},
+    PersonalGratitudeMeals: {"lk":"practices","t":"My Meal-Time Gratitude","s":"3 thanks before eating","c":"#84cc16","bn":0,"dt":1,"rq":"meal","def":{"meal":"","threeThanks":"","felt":5},"f":[{"k":"meal","t":"text","ph":"Meal"},{"k":"threeThanks","t":"textarea","ph":"3 things I'm grateful for right now","rows":3},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"}],"btn":"+ Log gratitude practice","emp":"No practices yet. 3 thanks before a meal — even silently — shifts the meal.","ft":"Emmons & McCullough (2003): people who regularly wrote down things they were grateful for reported better well-being. A pre-meal pause is an easy place to practice."},
+    PersonalSeasonalEnergy: {"lk":"seasons","t":"My Seasonal Energy + Eating Patterns","s":"Track how your body shifts across seasons (esp Maine)","c":"#16a34a","bn":0,"dt":1,"rq":null,"def":{"season":"winter","dietShift":"","moodNote":"","sleepShift":"","notes":""},"f":[{"k":"season","t":"select","opts":[{"value":"winter","label":"❄ Winter (Dec-Feb)"},{"value":"spring","label":"🌷 Spring (Mar-May)"},{"value":"summer","label":"☀ Summer (Jun-Aug)"},{"value":"fall","label":"🍁 Fall (Sep-Nov)"}]},{"k":"dietShift","t":"text","ph":"How my diet shifts this season"},{"k":"moodNote","t":"text","ph":"Mood patterns"},{"k":"sleepShift","t":"text","ph":"Sleep patterns"},{"k":"notes","t":"textarea","ph":"Notes","rows":3}],"btn":"+ Save seasonal observation","emp":"No seasonal logs. Track 4 seasons to see your personal rhythm.","ft":"Seasonal Affective Disorder + circadian research: seasonal eating + mood shifts are biological, not character failures. Maine winter vit D + bright-light therapy + exercise help."},
+    PersonalHomeFromCollege: {"lk":"reflections","t":"My Home-College Eating Bridge","s":"Track eating shifts in transitions","c":"#7c3aed","bn":0,"dt":1,"rq":null,"def":{"context":"home","whatShifted":"","whatStayedSame":"","notes":""},"f":[{"k":"context","t":"select","opts":[{"value":"home","label":"🏠 Home (with family)"},{"value":"college","label":"🎓 College/away"},{"value":"transition","label":"🔄 Transitioning between"}]},{"k":"whatShifted","t":"textarea","ph":"What shifted in my eating","rows":3},{"k":"whatStayedSame","t":"textarea","ph":"What stayed the same","rows":2},{"k":"notes","t":"textarea","ph":"Notes","rows":2}],"btn":"+ Save reflection","emp":"No reflections yet. Eating often shifts dramatically between home + dorm — worth tracking.","ft":"Eating patterns often change when you start a new school. Planning ahead and keeping 2-3 home habits can ease the change."},
+    PersonalSeedSwap: {"lk":"swaps","t":"My Seed Swap Log","s":"Trade seeds/cuttings with friends — keep heritage food alive","c":"#16a34a","bn":0,"dt":1,"rq":"plant","def":{"from":"","plant":"","planted":false,"harvested":false,"notes":""},"f":[{"k":"from","t":"text","ph":"Who I got seeds/cutting from"},{"k":"plant","t":"text","ph":"Plant + variety"},{"k":"planted","t":"checkbox","lbl":"Planted"},{"k":"harvested","t":"checkbox","lbl":"Harvested"},{"k":"notes","t":"text","ph":"Notes"}],"btn":"+ Log swap","emp":"No swaps yet. MOFGA seed swaps + Seed Savers Exchange + farmer friends = sources.","ft":"Seed Savers Exchange + MOFGA: 90% of seed varieties grown 100 years ago are extinct. Seed-saving is direct biodiversity preservation."},
+    PersonalCommunityCooking: {"lk":"sessions","t":"My Community Cooking Log","s":"Cooking WITH people — not for them, with them","c":"#ec4899","bn":0,"dt":1,"rq":"what","def":{"who":"","what":"","occasion":"","joy":5,"learned":""},"f":[{"k":"who","t":"text","ph":"Who I cooked with"},{"k":"what","t":"text","ph":"What we made"},{"k":"occasion","t":"text","ph":"Occasion"},{"k":"joy","t":"range","min":1,"max":10,"lbl":"joy"},{"k":"learned","t":"text","ph":"What I learned"}],"btn":"+ Log session","emp":"No sessions yet. Cooking together is friendship + skill + identity all at once.","ft":"Cooking-together research (Slow Food movement): communal cooking + eating strengthens social bonds + food skill + cultural transmission simultaneously."},
+    PersonalNutritionScrap: {"lk":"notes","t":"My Nutrition Scrap Notebook","s":"Misc thoughts + questions + ideas — nothing else fits","c":"#0891b2","bn":0,"dt":1,"rq":"body","def":{"topic":"","body":""},"f":[{"k":"topic","t":"text","ph":"Topic (optional)"},{"k":"body","t":"textarea","ph":"Anything else — questions, ideas, observations, weird thoughts","rows":5}],"btn":"+ Save scrap","emp":"No scraps yet. Catch-all for thoughts that don't fit elsewhere.","ft":"Capture-everything systems (Allen, Getting Things Done): a \"junk drawer\" for thoughts you can't categorize prevents losing valuable seed ideas."},
+    PersonalAlmostMissed: {"lk":"saves","t":"My \"Saved Meals\" Log","s":"Times I almost skipped — and what I did instead","c":"#f59e0b","bn":0,"dt":1,"rq":"what","def":{"what":"","why":"","whatHappened":"","lesson":""},"f":[{"k":"what","t":"text","ph":"Meal I almost skipped"},{"k":"why","t":"text","ph":"Why I almost did"},{"k":"whatHappened","t":"text","ph":"What I ate instead"},{"k":"lesson","t":"text","ph":"Lesson for next time"}],"btn":"+ Log save","emp":"No saves logged. Every \"I ate something\" counts as a win.","ft":"Eating regularly (3 meals + 1-2 snacks) is the foundation of food + body regulation. Tracking saves shifts identity from \"I skip meals\" to \"I eat.\""},
+    PersonalNutritionDebrief: {"lk":"debriefs","t":"My Medical Visit Debrief","s":"After any medical/RD/specialist visit — capture it","c":"#0891b2","bn":0,"dt":1,"rq":"meeting","def":{"meeting":"","who":"","whatTold":"","whatLearned":"","felt":5,"nextSteps":""},"f":[{"k":"meeting","t":"text","ph":"Type of visit"},{"k":"who","t":"text","ph":"Provider name + role"},{"k":"whatTold","t":"textarea","ph":"What I told them","rows":3},{"k":"whatLearned","t":"textarea","ph":"What they told me / I learned","rows":4},{"k":"felt","t":"range","min":1,"max":10,"lbl":"felt"},{"k":"nextSteps","t":"text","ph":"Next steps / follow-up"}],"btn":"+ Save debrief","emp":"No debriefs yet. Write notes soon after a visit, while you still remember.","ft":"Kessels (2003): 40-80% of medical information is forgotten right away. Writing it down soon after a visit helps you remember. Bring questions next time."},
+    PersonalCohortReflection: {"lk":"reflections","t":"My Year-over-Year Reflection","s":"How my nutrition self has evolved","c":"#7c3aed","bn":0,"dt":1,"rq":"ageOrYear","def":{"ageOrYear":"","biggest":"","changed":"","samed":"","wishGood":""},"f":[{"k":"ageOrYear","t":"text","ph":"Year/age I'm reflecting on (e.g., \"Sophomore year\")"},{"k":"biggest","t":"textarea","ph":"Biggest thing about food/body that year","rows":3},{"k":"changed","t":"text","ph":"What's changed since"},{"k":"samed","t":"text","ph":"What's stayed the same"},{"k":"wishGood","t":"text","ph":"What I'd tell that earlier-me"}],"btn":"+ Save reflection","emp":"No year-over-year reflections. Looking back at past selves shows the change you don't feel in real time.","ft":"Cross-year reflection (McAdams narrative identity): seeing yourself across time provides perspective + reduces \"I'll always be like this\" thinking."},
+    PersonalThanks: {"lk":"thanks","t":"My Nutrition Thanks","s":"People who have shaped how you eat + relate to food","c":"#ec4899","bn":0,"dt":1,"rq":"who","def":{"who":"","what":""},"f":[{"k":"who","t":"text","ph":"Person I want to thank"},{"k":"what","t":"textarea","ph":"What I want to thank them for","rows":3}],"btn":"+ Add thank-you","emp":"No thanks yet. Gratitude amplifies. Even one is enough.","ft":"Gratitude research (Emmons + McCullough): regular gratitude practice raises wellbeing + strengthens relationships. Naming people who shaped you = identity work."},
+    PersonalWishedIKnew: {"lk":"lessons","t":"Things I Wish I'd Known","s":"Lessons to leave for the next student who finds this","c":"#84cc16","bn":0,"dt":1,"rq":"topic","def":{"topic":"","toFuture":""},"f":[{"k":"topic","t":"text","ph":"Topic"},{"k":"toFuture","t":"textarea","ph":"What I wish I had known","rows":5}],"btn":"+ Add lesson","emp":"No lessons yet. Even one is worth writing.","ft":"Writing-to-others research: writing wisdom for an imagined other consolidates it for yourself more than writing for yourself alone. Both audiences benefit."},
+    PersonalFoodLanguage: {"lk":"words","t":"My Multi-Language Food Vocab","s":"Food words in languages I want to learn or honor","c":"#c026d3","bn":0,"dt":1,"rq":"word","def":{"language":"","word":"","english":"","context":""},"f":[{"k":"language","t":"text","ph":"Language"},{"k":"word","t":"text","ph":"Word in that language"},{"k":"english","t":"text","ph":"English translation"},{"k":"context","t":"text","ph":"Context/culture/who taught me"}],"btn":"+ Add word","emp":"No words yet. Heritage language preservation through food vocab is real cultural work.","ft":"Heritage language + food vocab: food terms are often the strongest-preserved cultural words. Learning them is identity work + cultural respect."},
+    PersonalFoodReceiptsTracker: {"lk":"receipts","t":"My Food Receipts Tracker","s":"Track receipts — money + nutrition data","c":"#65a30d","bn":0,"dt":1,"rq":"store","def":{"store":"","date":"__TODAY__","totalSpent":0,"itemsBought":"","categoryBreakdown":""},"f":[{"k":"store","t":"text","ph":"Store"},{"k":"date","t":"date"},{"k":"totalSpent","t":"number","ph":"Total $"},{"k":"itemsBought","t":"textarea","ph":"Items bought (or just the important ones)","rows":4},{"k":"categoryBreakdown","t":"text","ph":"Category note (e.g., \"mostly produce\" or \"snacks heavy\")"}],"btn":"+ Save receipt","emp":"No receipts logged. Even 1-2 monthly receipts reveal household food patterns.","ft":"Looking back at what you bought can help you waste less food and spend more on priorities like produce."}
+  };
+
+  function _nlResolveSchemaDefaults(def) {
+    var out = {};
+    Object.keys(def).forEach(function(k) {
+      out[k] = def[k] === "__TODAY__" ? nl_today() : def[k];
+    });
+    return out;
+  }
+
+  function PersonalSchemaTracker(props) {
+    if (!R_NL) return null;
+    var schema = PERSONAL_HABIT_SCHEMAS[props && props.schemaId];
+    if (!schema) return null;
+    var lk = schema.lk;
+    var data = props.data || {};
+    var setData = props.setData;
+    var items = Array.isArray(data[lk]) ? data[lk] : [];
+    var fs = R_NL.useState(function() { return _nlResolveSchemaDefaults(schema.def); });
+    var form = fs[0]; var setForm = fs[1];
+    R_NL.useEffect(function() {
+      setForm(_nlResolveSchemaDefaults(schema.def));
+    }, [props && props.schemaId]);
+    function add() {
+      if (schema.rq && !String(form[schema.rq] || "").trim()) return;
+      var n = { id: nl_id() };
+      if (schema.dt) n.date = nl_today();
+      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
+      var next = {}; next[lk] = [n].concat(items);
+      setData(next);
+      setForm(_nlResolveSchemaDefaults(schema.def));
+    }
+    function remove(id) {
+      var next = {}; next[lk] = items.filter(function(it) { return it.id !== id; });
+      setData(next);
+    }
+    var titleField = schema.rq || (schema.f[0] ? schema.f[0].k : "name");
+    return nlH("div", { style: { padding: 14 }, "data-nl-habit-tracker": props.schemaId },
+      nlSection(schema.t, schema.s, schema.c),
+      schema.bn ? nlBodyNote() : null,
+      nlCard(null,
+        nlH("div", { style: { display: "flex", flexDirection: "column", gap: 8 } },
+          schema.f.map(function(fld) {
+            if (fld.t === "text") {
+              return nlInput({ key: fld.k, value: form[fld.k] == null ? "" : form[fld.k], onChange: function(e) { var u = {}; u[fld.k] = e.target.value; setForm(Object.assign({}, form, u)); }, placeholder: fld.ph || "" });
+            }
+            if (fld.t === "textarea") {
+              return nlTextarea({ key: fld.k, value: form[fld.k] == null ? "" : form[fld.k], onChange: function(e) { var u = {}; u[fld.k] = e.target.value; setForm(Object.assign({}, form, u)); }, placeholder: fld.ph || "", rows: fld.rows || 2 });
+            }
+            if (fld.t === "select") {
+              return nlSelect({ key: fld.k, value: form[fld.k] == null ? "" : form[fld.k], onChange: function(e) { var u = {}; u[fld.k] = e.target.value; setForm(Object.assign({}, form, u)); } }, fld.opts || []);
+            }
+            if (fld.t === "range") {
+              var rLbl = (fld.lbl || fld.k).replace(/:\s*$/, "");
+              return nlH("div", { key: fld.k, style: { display: "flex", alignItems: "center", gap: 8 } },
+                nlH("span", { style: { fontSize: 12, color: "var(--allo-stem-text-soft, #475569)", fontWeight: 700 } }, rLbl + ": "),
+                nlH("input", { type: "range", min: fld.min, max: fld.max, value: form[fld.k] == null ? fld.min : form[fld.k], "aria-label": rLbl + " (" + fld.min + " to " + fld.max + ")", onChange: function(e) { var u = {}; u[fld.k] = parseInt(e.target.value, 10); setForm(Object.assign({}, form, u)); }, style: { flex: 1, minHeight: 44 } }),
+                nlH("strong", { style: { color: nlInk(schema.c), fontFamily: "ui-monospace, Menlo, monospace" } }, form[fld.k] + "/" + fld.max)
+              );
+            }
+            if (fld.t === "checkbox") {
+              return nlH("label", { key: fld.k, style: { display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--allo-stem-text-soft, #475569)", minHeight: 44 } },
+                nlH("input", { type: "checkbox", checked: !!form[fld.k], onChange: function(e) { var u = {}; u[fld.k] = e.target.checked; setForm(Object.assign({}, form, u)); } }),
+                nlH("span", null, fld.lbl || fld.k)
+              );
+            }
+            if (fld.t === "number") {
+              return nlH("input", { key: fld.k, type: "number", value: form[fld.k] == null ? "" : form[fld.k], placeholder: fld.ph || fld.k, "aria-label": fld.ph || fld.k, onChange: function(e) { var u = {}; u[fld.k] = parseFloat(e.target.value) || 0; setForm(Object.assign({}, form, u)); }, style: { padding: "8px 10px", borderRadius: 8, border: "1px solid var(--allo-stem-border, #cbd5e1)", fontSize: 13, minHeight: 44 } });
+            }
+            if (fld.t === "date") {
+              return nlH("input", { key: fld.k, type: "date", value: form[fld.k] || "", "aria-label": fld.k, onChange: function(e) { var u = {}; u[fld.k] = e.target.value; setForm(Object.assign({}, form, u)); }, style: { padding: "8px 10px", borderRadius: 8, border: "1px solid var(--allo-stem-border, #cbd5e1)", fontSize: 13, minHeight: 44 } });
+            }
+            return null;
+          }),
+          nlBtn({ onClick: add, style: { minHeight: 44 } }, schema.btn || "+ Add entry")
+        )
+      ),
+      items.length === 0
+        ? nlEmpty(schema.emp || "No entries yet. Add your first note above.")
+        : nlH("div", { style: { display: "flex", flexDirection: "column", gap: 6 } },
+            items.slice(0, 30).map(function(item) {
+              return nlH("div", { key: item.id, style: { padding: 10, borderRadius: 8, background: "#f8fafc", borderLeft: "3px solid " + schema.c } },
+                nlH("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 } },
+                  nlH("strong", { style: { fontSize: 13, color: "#0f172a" } }, String(item[titleField] || schema.t)),
+                  nlH("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
+                    item.date ? nlH("span", { style: { fontSize: 12, color: "var(--allo-stem-text-soft, #64748b)" } }, nl_relDate(item.date)) : null,
+                    nlH("button", { type: "button", onClick: function() { remove(item.id); }, "aria-label": "Delete entry", style: { minWidth: 36, minHeight: 36, background: "transparent", border: "none", color: "var(--allo-stem-text-soft, #64748b)", fontSize: 13, cursor: "pointer" } }, "✕")
+                  )
+                ),
+                schema.f.map(function(fld) {
+                  if (fld.k === titleField) return null;
+                  var v = item[fld.k];
+                  if (v === "" || v == null) return null;
+                  if (fld.t === "select") {
+                    var match = (fld.opts || []).find(function(o) { return o.value === v; });
+                    return nlH("div", { key: fld.k, style: { fontSize: 12, color: nlInk(schema.c), fontWeight: 600, marginTop: 2 } }, match ? match.label : String(v));
+                  }
+                  if (fld.t === "range") {
+                    return nlH("div", { key: fld.k, style: { fontSize: 12, color: "var(--allo-stem-text-soft, #475569)", marginTop: 2 } }, (fld.lbl || fld.k).replace(/:\s*$/, "") + ": " + v + "/" + fld.max);
+                  }
+                  if (fld.t === "checkbox") {
+                    return nlH("div", { key: fld.k, style: { fontSize: 12, color: v ? "#15803d" : "#64748b", marginTop: 2 } }, (v ? "✓ " : "○ ") + (fld.lbl || fld.k));
+                  }
+                  return nlH("div", { key: fld.k, style: { fontSize: 12, color: "var(--allo-stem-text-soft, #475569)", marginTop: 2 } }, String(v));
+                })
+              );
+            })
+          ),
+      schema.ft ? nlEvidenceFooter(schema.ft) : null
+    );
+  }
+
   // ═══ WAVE 1: FOOD LOGGING / AWARENESS (10 tools) ═══
   // ══════════════════════════════════════════════════════════════════
 
@@ -1652,66 +1874,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // 3) PersonalSnackLog — log snacks (separate from meals)
-  function PersonalSnackLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { snacks: [] };
-    var setData = props.setData;
-    var snacks = data.snacks || [];
-    var fs = R_NL.useState({ name: '', why: 'hungry', satisfied: true, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id(), date: nl_today(), time: new Date().toISOString() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ snacks: [n].concat(snacks) });
-      setForm({ name: '', why: 'hungry', satisfied: true, notes: '' });
-    }
-    function remove(id) { setData({ snacks: snacks.filter(function(s) { return s.id !== id; }) }); }
-    var why_opts = [
-      { value: 'hungry', label: '🍴 Physically hungry' },
-      { value: 'low-energy', label: '⚡ Energy low' },
-      { value: 'pre-activity', label: '🏃 Pre-activity fuel' },
-      { value: 'post-activity', label: '💪 Post-workout' },
-      { value: 'social', label: '🤝 Social/shared' },
-      { value: 'craving', label: '😋 Craving (no judgment)' },
-      { value: 'bored', label: '🥱 Bored (worth noticing)' },
-      { value: 'emotional', label: '💭 Emotional (worth noticing)' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Snack Log', 'Snacking is fuel, not failure', '#10b981'),
-      nlBodyNote(),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'What was the snack? (no judgment)' }),
-          nlSelect({ value: form.why, onChange: function(e) { setForm(Object.assign({}, form, { why: e.target.value })); } }, why_opts),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)' } },
-            nlH('input', { type: 'checkbox', checked: form.satisfied, onChange: function(e) { setForm(Object.assign({}, form, { satisfied: e.target.checked })); } }),
-            nlH('span', null, 'Did it satisfy what I needed?')
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (optional)', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log snack')
-        )
-      ),
-      snacks.length === 0
-        ? nlEmpty('No snacks logged. Snacks are normal fuel — especially for growing teens whose meal-to-meal energy needs are high.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            snacks.slice(0, 30).map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 8, borderRadius: 8, background: '#f0fdf4', borderLeft: '3px solid #10b981' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 2 } },
-                  nlH('strong', { style: { fontSize: 13, color: '#0f172a' } }, s.name + (s.satisfied ? ' ✓' : '')),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#15803d' } }, (why_opts.find(function(o) { return o.value === s.why; }) || { label: s.why }).label),
-                s.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Snacks are a normal part of how growing, active teens fuel up. Knowing WHY you are eating (hunger, energy, emotion) is more useful than restriction.')
-    );
-  }
+  function PersonalSnackLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSnackLog' }, props)); }
 
   // 4) PersonalSchoolLunchLog — track school lunches
   function PersonalSchoolLunchLog(props) {
@@ -2587,65 +2750,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 17) PersonalEnergyForGoal — connect nutrition to your goals
-  function PersonalEnergyForGoal(props) {
-    if (!R_NL) return null;
-    var data = props.data || { connections: [] };
-    var setData = props.setData;
-    var connections = data.connections || [];
-    var fs = R_NL.useState({ goal: '', need: '', foods: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.goal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ connections: [n].concat(connections) });
-      setForm({ goal: '', need: '', foods: '' });
-    }
-    function remove(id) { setData({ connections: connections.filter(function(c) { return c.id !== id; }) }); }
-    var examples = [
-      { g: 'Run a 5K', n: 'Steady carb + electrolytes', f: 'Oatmeal, banana, water + pinch of salt' },
-      { g: 'Crush my SAT', n: 'Brain glucose + omega-3 + iron', f: 'Whole-grain breakfast, salmon week of, no skipping' },
-      { g: 'Get through musical hell-week', n: 'Frequent fueling, hydration', f: 'Pack snacks, refill water bottle 2× backstage' },
-      { g: 'Build muscle for football', n: 'Protein every meal + post-workout', f: 'Chicken/eggs/yogurt rotation, peanut butter post-practice' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Fuel-for-Goals Map', 'What you want to do shapes what your body needs', '#f59e0b'),
-      nlBodyNote(),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.goal, onChange: function(e) { setForm(Object.assign({}, form, { goal: e.target.value })); }, placeholder: 'My goal' }),
-          nlInput({ value: form.need, onChange: function(e) { setForm(Object.assign({}, form, { need: e.target.value })); }, placeholder: 'What my body needs to do this' }),
-          nlInput({ value: form.foods, onChange: function(e) { setForm(Object.assign({}, form, { foods: e.target.value })); }, placeholder: 'Foods that supply that' }),
-          nlBtn({ onClick: add }, '+ Map goal to fuel')
-        )
-      ),
-      nlCard({ style: { background: '#fef3c7', border: '1px dashed #fcd34d' } },
-        nlH('strong', { style: { fontSize: 12, color: '#78350f', display: 'block', marginBottom: 6 } }, '💡 Examples (tap to use)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          examples.map(function(ex, i) {
-            return nlH('button', { key: i, onClick: function() { setForm({ goal: ex.g, need: ex.n, foods: ex.f }); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #fcd34d', background: '#fff', fontSize: 12, color: '#78350f', cursor: 'pointer' } },
-              nlH('strong', null, ex.g + ': '), ex.n
-            );
-          })
-        )
-      ),
-      connections.length === 0
-        ? nlEmpty('Tap an example or build your own. The map gets clearer when "fuel" is in service of YOUR goals, not abstract health.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            connections.map(function(c) {
-              return nlH('div', { key: c.id, style: { padding: 10, borderRadius: 8, background: '#fef3c7', borderLeft: '4px solid #f59e0b' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#78350f' } }, '🎯 ' + c.goal),
-                  nlH('button', { onClick: function() { remove(c.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                c.need ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, '⚙ Body needs: ' + c.need) : null,
-                c.foods ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, '🍴 Foods: ' + c.foods) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Self-Determination Theory (Deci & Ryan): autonomous motivation — choosing what matters to you and how to support it — sustains long-term change far better than externally imposed nutrition rules.')
-    );
-  }
+  function PersonalEnergyForGoal(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalEnergyForGoal' }, props)); }
 
   // 18) PersonalRoutineBuilder — meal-routine designer
   function PersonalRoutineBuilder(props) {
@@ -2790,321 +2895,20 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 20) PersonalConsistencyTracker — track consistency, not perfection
-  function PersonalConsistencyTracker(props) {
-    if (!R_NL) return null;
-    var data = props.data || { entries: [] };
-    var setData = props.setData;
-    var entries = data.entries || [];
-    var fs = R_NL.useState({ aim: '', followed: 'yes', context: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.aim.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ entries: [n].concat(entries) });
-      setForm({ aim: '', followed: 'yes', context: '' });
-    }
-    function remove(id) { setData({ entries: entries.filter(function(e) { return e.id !== id; }) }); }
-    var followed_opts = [
-      { value: 'yes', label: '✓ Yes' },
-      { value: 'mostly', label: '🟡 Mostly' },
-      { value: 'partial', label: '🟠 Partial' },
-      { value: 'no', label: '✗ No (and that\'s ok)' }
-    ];
-    var thirty = entries.slice(0, 30);
-    var yesCount = thirty.filter(function(e) { return e.followed === 'yes' || e.followed === 'mostly'; }).length;
-    var consistency = thirty.length > 0 ? Math.round(yesCount / thirty.length * 100) : 0;
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Consistency Tracker', 'Show up, even imperfectly — that\'s the win', '#0d9488'),
-      nlBodyNote(),
-      nlCard({ style: { background: '#f0fdfa', border: '1px solid #5eead4' } },
-        nlH('strong', { style: { fontSize: 14, color: '#0f766e' } }, 'Last 30 days: ' + consistency + '% consistency'),
-        nlH('div', { style: { width: '100%', height: 10, borderRadius: 5, background: '#fff', overflow: 'hidden', marginTop: 6 } },
-          nlH('div', { style: { width: consistency + '%', height: '100%', background: 'linear-gradient(90deg, #14b8a6, #0d9488)' } })
-        ),
-        nlH('div', { style: { fontSize: 12, color: '#0f766e', marginTop: 6 } }, 'Not 100% is healthy. Perfect days are not the goal.')
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.aim, onChange: function(e) { setForm(Object.assign({}, form, { aim: e.target.value })); }, placeholder: 'What I was aiming for today' }),
-          nlSelect({ value: form.followed, onChange: function(e) { setForm(Object.assign({}, form, { followed: e.target.value })); } }, followed_opts),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'Context (no judgment — just notes)' }),
-          nlBtn({ onClick: add }, '+ Log today')
-        )
-      ),
-      entries.length === 0
-        ? nlEmpty('Log daily. The "not 100%" days are data, not failure.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            entries.slice(0, 30).map(function(e) {
-              var colors = { yes: '#dcfce7', mostly: '#fef9c3', partial: '#fed7aa', no: '#f3f4f6' };
-              return nlH('div', { key: e.id, style: { padding: 8, borderRadius: 8, background: colors[e.followed] || '#f8fafc' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('div', { style: { fontSize: 12, color: '#0f172a' } }, nlH('strong', null, e.aim), nlH('span', { style: { marginLeft: 8, fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)' } }, (followed_opts.find(function(o) { return o.value === e.followed; }) || { label: '' }).label)),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(e.date)),
-                    nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                e.context ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, e.context) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Habits research (Lally et al., 2010): missing one day did not undo habit building. Self-compassion research (Neff): being kind to yourself after a miss helps you get back on track.')
-    );
-  }
+  function PersonalConsistencyTracker(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalConsistencyTracker' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 3: BODY LISTENING / MINDFUL EATING (10 tools) ═══
   // ══════════════════════════════════════════════════════════════════
 
   // 21) PersonalHungerLog — hunger scale tracking
-  function PersonalHungerLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ when: 'pre-meal', hunger: 5, location: '', cue: 'stomach', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today(), time: new Date().toISOString() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ when: 'pre-meal', hunger: 5, location: '', cue: 'stomach', notes: '' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    var scale = [
-      { n: 1, label: 'Painfully empty' }, { n: 2, label: 'Very hungry' },
-      { n: 3, label: 'Hungry' }, { n: 4, label: 'A little hungry' },
-      { n: 5, label: 'Neutral' }, { n: 6, label: 'Slightly satisfied' },
-      { n: 7, label: 'Satisfied' }, { n: 8, label: 'Comfortably full' },
-      { n: 9, label: 'Stuffed' }, { n: 10, label: 'Painfully full' }
-    ];
-    var when_opts = [
-      { value: 'pre-meal', label: '⏰ Before eating' },
-      { value: 'mid-meal', label: '🍴 Middle of eating' },
-      { value: 'post-meal', label: '✅ After eating' },
-      { value: 'standalone', label: '🤔 Random check-in' }
-    ];
-    var cue_opts = [
-      { value: 'stomach', label: '🍽️ Stomach (growling, empty)' },
-      { value: 'energy', label: '⚡ Energy low' },
-      { value: 'concentration', label: '🧠 Hard to think/focus' },
-      { value: 'mood', label: '😤 Mood (irritable, "hangry")' },
-      { value: 'mouth', label: '👅 Mouth (taste/craving)' },
-      { value: 'clock', label: '🕒 Clock said so' },
-      { value: 'social', label: '🤝 Social cue (others eating)' },
-      { value: 'emotional', label: '💭 Emotional' }
-    ];
-    var sliderColor = function(h) {
-      if (h <= 3) return '#dc2626';
-      if (h <= 5) return '#f59e0b';
-      if (h <= 7) return '#10b981';
-      return '#0ea5e9';
-    };
-    var color = sliderColor(form.hunger);
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Hunger Log', 'Read your body — interoceptive awareness builds with practice', '#ec4899'),
-      nlBodyNote(),
-      nlCard({ style: { background: '#fdf2f8', border: '1px solid #fbcfe8' } },
-        nlH('strong', { style: { fontSize: 12, color: '#9f1239', display: 'block', marginBottom: 6 } }, 'Hunger/fullness scale (1-10)'),
-        nlH('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 2, marginBottom: 6 } },
-          scale.map(function(s) {
-            return nlH('div', { key: s.n, style: { padding: 4, borderRadius: 3, background: s.n === form.hunger ? color : '#fff', color: s.n === form.hunger ? '#fff' : '#475569', fontSize: 12, textAlign: 'center', fontWeight: 700 } }, s.n);
-          })
-        ),
-        nlH('div', { style: { fontSize: 12, color: color, fontWeight: 800, textAlign: 'center' } }, form.hunger + ': ' + (scale.find(function(s) { return s.n === form.hunger; }) || { label: '' }).label)
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.when, onChange: function(e) { setForm(Object.assign({}, form, { when: e.target.value })); } }, when_opts),
-          nlH('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-            nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', fontWeight: 700 } }, 'Hunger:'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.hunger, onChange: function(e) { setForm(Object.assign({}, form, { hunger: parseInt(e.target.value) })); }, style: { flex: 1 } }),
-            nlH('strong', { style: { color: color } }, form.hunger + '/10')
-          ),
-          nlSelect({ value: form.cue, onChange: function(e) { setForm(Object.assign({}, form, { cue: e.target.value })); } }, cue_opts),
-          nlInput({ value: form.location, onChange: function(e) { setForm(Object.assign({}, form, { location: e.target.value })); }, placeholder: 'Where am I? (optional)' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'What does my body feel like? (optional)', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log hunger check')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No hunger check-ins. Body cues get clearer with practice — start with 1-2 daily.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              var c = sliderColor(l.hunger);
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#fdf2f8', borderLeft: '4px solid ' + c } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('div', { style: { fontSize: 12, color: '#0f172a' } },
-                    nlH('strong', { style: { color: c } }, l.hunger + '/10'),
-                    ' · ', (when_opts.find(function(o) { return o.value === l.when; }) || { label: l.when }).label
-                  ),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, 'Cue: ' + (cue_opts.find(function(o) { return o.value === l.cue; }) || { label: l.cue }).label),
-                l.location ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2 } }, '📍 ' + l.location) : null,
-                l.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + l.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Tribole & Resch (Intuitive Eating, 2020): the hunger-fullness scale is a tool for noticing internal body signals (interoceptive awareness).')
-    );
-  }
+  function PersonalHungerLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalHungerLog' }, props)); }
 
   // 22) PersonalFullnessLog — fullness scale (paired with hunger)
-  function PersonalFullnessLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ meal: '', fullness: 7, eatingSpeed: 'normal', satisfaction: 5, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today(), time: new Date().toISOString() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ meal: '', fullness: 7, eatingSpeed: 'normal', satisfaction: 5, notes: '' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    var speed_opts = [
-      { value: 'rushed', label: '⚡ Rushed' },
-      { value: 'normal', label: '🚶 Normal pace' },
-      { value: 'slow', label: '🐢 Slow / paced' }
-    ];
-    var fullnessLabel = function(f) {
-      if (f <= 3) return 'Still hungry';
-      if (f <= 5) return 'Less hungry';
-      if (f === 6 || f === 7) return 'Satisfied';
-      if (f === 8) return 'Comfortably full';
-      return 'Overfull';
-    };
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Fullness Log', 'Where did I stop? How did it land?', '#a855f7'),
-      nlBodyNote(),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal/snack name' }),
-          nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fdf4ff', border: '1px solid #e9d5ff' } },
-            nlH('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6b21a8', fontWeight: 700, marginBottom: 4 } },
-              nlH('span', null, 'Fullness when I stopped:'),
-              nlH('span', null, form.fullness + '/10 — ' + fullnessLabel(form.fullness))
-            ),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.fullness, onChange: function(e) { setForm(Object.assign({}, form, { fullness: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlSelect({ value: form.eatingSpeed, onChange: function(e) { setForm(Object.assign({}, form, { eatingSpeed: e.target.value })); } }, speed_opts),
-          nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fdf4ff', border: '1px solid #e9d5ff' } },
-            nlH('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6b21a8', fontWeight: 700, marginBottom: 4 } },
-              nlH('span', null, 'Did this meal satisfy me?'),
-              nlH('span', null, form.satisfaction + '/10')
-            ),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.satisfaction, onChange: function(e) { setForm(Object.assign({}, form, { satisfaction: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'What did I want that I got/didn\'t get? (optional)', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log fullness check')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('Stopping at full + satisfied is a skill. Logging post-meal builds that skill.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#fdf4ff', borderLeft: '3px solid #a855f7' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#6b21a8' } }, l.meal),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { display: 'flex', gap: 12, fontSize: 12, color: '#6b21a8', marginTop: 4 } },
-                  nlH('span', null, 'Full: ' + l.fullness + '/10 (' + fullnessLabel(l.fullness) + ')'),
-                  nlH('span', null, 'Satisfied: ' + l.satisfaction + '/10')
-                ),
-                l.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + l.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Mindful eating research (Kristeller): satisfaction (taste, comfort, fullness, emotional ease) is a richer signal than fullness alone. Eating without satisfaction often drives later cravings or restriction-binge cycles.')
-    );
-  }
+  function PersonalFullnessLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFullnessLog' }, props)); }
 
   // 23) PersonalCravingsJournal — explore cravings without judgment
-  function PersonalCravingsJournal(props) {
-    if (!R_NL) return null;
-    var data = props.data || { entries: [] };
-    var setData = props.setData;
-    var entries = data.entries || [];
-    var fs = R_NL.useState({ craving: '', intensity: 5, time: '', emotion: '', acted: 'yes', satisfied: 'yes', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.craving.trim()) return;
-      var n = { id: nl_id(), date: nl_today(), entryTime: new Date().toISOString() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ entries: [n].concat(entries) });
-      setForm({ craving: '', intensity: 5, time: '', emotion: '', acted: 'yes', satisfied: 'yes', notes: '' });
-    }
-    function remove(id) { setData({ entries: entries.filter(function(e) { return e.id !== id; }) }); }
-    var acted_opts = [
-      { value: 'yes', label: '✓ Ate it' },
-      { value: 'modified', label: '🌿 Modified version' },
-      { value: 'waited', label: '⏳ Waited (still craved)' },
-      { value: 'no', label: '✗ Didn\'t eat' }
-    ];
-    var sat_opts = [
-      { value: 'yes', label: '😌 Yes, it satisfied' },
-      { value: 'partial', label: '🟡 Partly' },
-      { value: 'no', label: '😞 No, still wanted more' },
-      { value: 'na', label: '— N/A' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Cravings Journal', 'Curiosity over judgment — cravings are information', '#f97316'),
-      nlBodyNote(),
-      nlCard({ style: { background: '#fff7ed', border: '1px solid #fdba74' } },
-        nlH('strong', { style: { fontSize: 12, color: '#9a3412', display: 'block', marginBottom: 4 } }, 'Why log cravings?'),
-        nlH('div', { style: { fontSize: 12, color: '#7c2d12', lineHeight: 1.6 } },
-          'Cravings tell you something — sometimes hunger, sometimes mood, sometimes habit, sometimes social cues, sometimes restriction backlash. Patterns become visible only when you log them without trying to fix them.'
-        )
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.craving, onChange: function(e) { setForm(Object.assign({}, form, { craving: e.target.value })); }, placeholder: 'What I craved' }),
-          nlH('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-            nlH('span', { style: { fontSize: 12, color: '#9a3412', fontWeight: 700 } }, 'Intensity:'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.intensity, onChange: function(e) { setForm(Object.assign({}, form, { intensity: parseInt(e.target.value) })); }, style: { flex: 1 } }),
-            nlH('strong', { style: { color: '#9a3412' } }, form.intensity + '/10')
-          ),
-          nlInput({ value: form.time, onChange: function(e) { setForm(Object.assign({}, form, { time: e.target.value })); }, placeholder: 'Time of day (optional)' }),
-          nlInput({ value: form.emotion, onChange: function(e) { setForm(Object.assign({}, form, { emotion: e.target.value })); }, placeholder: 'What I was feeling (optional)' }),
-          nlSelect({ value: form.acted, onChange: function(e) { setForm(Object.assign({}, form, { acted: e.target.value })); } }, acted_opts),
-          nlSelect({ value: form.satisfied, onChange: function(e) { setForm(Object.assign({}, form, { satisfied: e.target.value })); } }, sat_opts),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'What I noticed', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log craving')
-        )
-      ),
-      entries.length === 0
-        ? nlEmpty('Log cravings without judgment. Patterns reveal themselves over weeks of data.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            entries.slice(0, 30).map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 8, borderRadius: 8, background: '#fff7ed', borderLeft: '3px solid #f97316' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#7c2d12' } }, '🌟 ' + e.craving + ' (' + e.intensity + '/10)'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(e.date)),
-                    nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                e.emotion ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '💭 ' + e.emotion + (e.time ? ' · ' + e.time : '')) : null,
-                nlH('div', { style: { fontSize: 12, color: '#9a3412', marginTop: 2 } }, 'Action: ' + (acted_opts.find(function(o) { return o.value === e.acted; }) || { label: e.acted }).label + ' · Satisfied: ' + (sat_opts.find(function(o) { return o.value === e.satisfied; }) || { label: e.satisfied }).label),
-                e.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, '📝 ' + e.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Restriction-rebound research: forbidden foods become more desirable; permission paradoxically reduces preoccupation. Linehan (DBT urge surfing): cravings are time-limited waves — observing without judgment reduces their power.')
-    );
-  }
+  function PersonalCravingsJournal(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCravingsJournal' }, props)); }
 
   // 24) PersonalEmotionEatingLog — emotional eating awareness
   function PersonalEmotionEatingLog(props) {
@@ -3490,65 +3294,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 29) PersonalEnergyLevelLog — energy after meals
-  function PersonalEnergyLevelLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ meal: '', preEnergy: 5, postEnergy: 5, hoursLater: 1, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ meal: '', preEnergy: 5, postEnergy: 5, hoursLater: 1, notes: '' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Energy-After-Meals Log', 'Track which meals leave you energized vs sluggish', '#fbbf24'),
-      nlBodyNote(),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#92400e', fontWeight: 700, marginBottom: 4 } }, 'Energy BEFORE: ' + form.preEnergy + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.preEnergy, onChange: function(e) { setForm(Object.assign({}, form, { preEnergy: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#92400e', fontWeight: 700, marginBottom: 4 } }, 'Energy AFTER: ' + form.postEnergy + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.postEnergy, onChange: function(e) { setForm(Object.assign({}, form, { postEnergy: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#92400e', fontWeight: 700, marginBottom: 4 } }, 'Measured ' + form.hoursLater + ' hour(s) after eating'),
-            nlH('input', { type: 'range', min: 0.5, max: 4, step: 0.5, value: form.hoursLater, onChange: function(e) { setForm(Object.assign({}, form, { hoursLater: parseFloat(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (any context)', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log energy change')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No energy logs. Tracking pre/post energy reveals which meals fuel you best for what activities.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 20).map(function(l) {
-              var delta = l.postEnergy - l.preEnergy;
-              var dColor = delta > 0 ? '#10b981' : delta < 0 ? '#dc2626' : '#64748b';
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#fef3c7', borderLeft: '3px solid #fbbf24' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#78350f' } }, '⚡ ' + l.meal),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, l.preEnergy + ' → ' + l.postEnergy + ' (' + (delta >= 0 ? '+' : '') + delta + ') at ' + l.hoursLater + 'hr'),
-                l.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, l.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Postprandial energy and glycemic response vary individually (Personalized Nutrition research, Zeevi et al. 2015). Mixed meals with fiber + protein + fat generally sustain energy better than refined carbs alone — but YOUR body is the data.')
-    );
-  }
+  function PersonalEnergyLevelLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalEnergyLevelLog' }, props)); }
 
   // 30) PersonalMoodAfterMeal — mood-food connection
   function PersonalMoodAfterMeal(props) {
@@ -5921,133 +5667,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 35) PersonalSubstitutionList — alternative ingredients
-  function PersonalSubstitutionList(props) {
-    if (!R_NL) return null;
-    var data = props.data || { subs: [] };
-    var setData = props.setData;
-    var subs = data.subs || [];
-    var fs = R_NL.useState({ ingredient: '', substitute: '', reason: 'allergy', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.ingredient.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ subs: [n].concat(subs) });
-      setForm({ ingredient: '', substitute: '', reason: 'allergy', notes: '' });
-    }
-    function remove(id) { setData({ subs: subs.filter(function(s) { return s.id !== id; }) }); }
-    var reason_opts = [
-      { value: 'allergy', label: '🚨 Allergy' },
-      { value: 'intolerance', label: '😣 Intolerance' },
-      { value: 'taste', label: '😋 Taste preference' },
-      { value: 'cost', label: '💰 Cost' },
-      { value: 'available', label: '🛒 Couldn\'t find it' },
-      { value: 'religious', label: '🙏 Religious/ethical' },
-      { value: 'health', label: '⚕ Health-related' }
-    ];
-    var common_subs = [
-      { i: 'Buttermilk', s: 'Milk + 1 tsp lemon juice', r: 'available' },
-      { i: 'Egg (vegan)', s: '1T ground flax + 3T water', r: 'religious' },
-      { i: 'Honey (vegan)', s: 'Maple syrup', r: 'religious' },
-      { i: 'Cow\'s milk (lactose)', s: 'Oat/almond/soy milk', r: 'intolerance' },
-      { i: 'Wheat flour (celiac)', s: 'Almond/oat/rice flour blend', r: 'allergy' },
-      { i: 'Soy sauce (gluten)', s: 'Tamari or coconut aminos', r: 'allergy' },
-      { i: 'Peanut butter (allergy)', s: 'Sunflower butter (sunbutter)', r: 'allergy' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Substitution List', 'Swap library — allergies, taste, what\'s in the pantry', '#ea580c'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.ingredient, onChange: function(e) { setForm(Object.assign({}, form, { ingredient: e.target.value })); }, placeholder: 'Original ingredient' }),
-          nlInput({ value: form.substitute, onChange: function(e) { setForm(Object.assign({}, form, { substitute: e.target.value })); }, placeholder: 'Substitute' }),
-          nlSelect({ value: form.reason, onChange: function(e) { setForm(Object.assign({}, form, { reason: e.target.value })); } }, reason_opts),
-          nlInput({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (ratio, taste, when it works)' }),
-          nlBtn({ onClick: add }, '+ Add substitution')
-        )
-      ),
-      nlCard({ style: { background: '#ffedd5', border: '1px dashed #fdba74' } },
-        nlH('strong', { style: { fontSize: 12, color: '#9a3412', display: 'block', marginBottom: 6 } }, '💡 Common subs (tap to add)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          common_subs.map(function(c, i) {
-            return nlH('button', { key: i, onClick: function() { setForm({ ingredient: c.i, substitute: c.s, reason: c.r, notes: '' }); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #fdba74', background: '#fff', fontSize: 12, color: '#7c2d12', cursor: 'pointer' } },
-              nlH('strong', null, c.i), ' → ', c.s
-            );
-          })
-        )
-      ),
-      subs.length === 0
-        ? nlEmpty('No subs saved. Save the ones you find useful.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            subs.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#fff7ed', borderLeft: '3px solid #ea580c' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#7c2d12' } }, s.ingredient + ' → ' + s.substitute),
-                  nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#9a3412', marginTop: 2 } }, (reason_opts.find(function(o) { return o.value === s.reason; }) || { label: s.reason }).label),
-                s.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Cookery science: most substitutions work — texture and moisture matter most. A subs library makes home cooking accessible regardless of allergies, budget, or pantry state.')
-    );
-  }
+  function PersonalSubstitutionList(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSubstitutionList' }, props)); }
 
   // 36) PersonalKitchenInventory — what's in your kitchen
-  function PersonalKitchenInventory(props) {
-    if (!R_NL) return null;
-    var data = props.data || { items: [] };
-    var setData = props.setData;
-    var items = data.items || [];
-    var fs = R_NL.useState({ name: '', location: 'pantry', expiry: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ items: [n].concat(items) });
-      setForm({ name: '', location: 'pantry', expiry: '' });
-    }
-    function remove(id) { setData({ items: items.filter(function(i) { return i.id !== id; }) }); }
-    var loc_opts = [
-      { value: 'pantry', label: '📦 Pantry' },
-      { value: 'fridge', label: '❄ Fridge' },
-      { value: 'freezer', label: '🧊 Freezer' },
-      { value: 'counter', label: '🍎 Counter' }
-    ];
-    var byLoc = {};
-    items.forEach(function(i) { byLoc[i.location] = (byLoc[i.location] || []).concat(i); });
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Kitchen Inventory', 'What you have = what you can make', '#65a30d'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Item name' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-            nlSelect({ value: form.location, onChange: function(e) { setForm(Object.assign({}, form, { location: e.target.value })); } }, loc_opts),
-            nlH('input', { type: 'date', value: form.expiry, onChange: function(e) { setForm(Object.assign({}, form, { expiry: e.target.value })); }, style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlBtn({ onClick: add }, '+ Add item')
-        )
-      ),
-      items.length === 0
-        ? nlEmpty('Empty inventory. Track at least the staples — knowing what you have prevents waste.')
-        : loc_opts.filter(function(lo) { return (byLoc[lo.value] || []).length > 0; }).map(function(lo) {
-            return nlH('div', { key: lo.value, style: { marginBottom: 10 } },
-              nlH('strong', { style: { fontSize: 12, color: '#3f6212' } }, lo.label),
-              nlH('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 } },
-                (byLoc[lo.value] || []).map(function(it) {
-                  var expSoon = it.expiry && (new Date(it.expiry).getTime() - Date.now()) < 86400000 * 5;
-                  return nlH('div', { key: it.id, style: { padding: '5px 8px', borderRadius: 6, background: expSoon ? '#fef3c7' : '#fff', border: '1px solid ' + (expSoon ? '#fcd34d' : '#cbd5e1'), fontSize: 12, color: '#3f6212', display: 'flex', alignItems: 'center', gap: 6 } },
-                    nlH('span', null, it.name + (it.expiry ? ' (' + it.expiry + (expSoon ? ' ⚠' : '') + ')' : '')),
-                    nlH('button', { onClick: function() { remove(it.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  );
-                })
-              )
-            );
-          }),
-      nlEvidenceFooter('USDA food-waste data: an estimated 30-40% of the US food supply is wasted. Tracking what\'s on hand → less waste + lower grocery bills.')
-    );
-  }
+  function PersonalKitchenInventory(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalKitchenInventory' }, props)); }
 
   // 37) PersonalBudgetTracker — food budget awareness
   function PersonalBudgetTracker(props) {
@@ -6119,52 +5742,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 38) PersonalFavorFoodList — favorite affordable foods
-  function PersonalFavorFoodList(props) {
-    if (!R_NL) return null;
-    var data = props.data || { foods: [] };
-    var setData = props.setData;
-    var foods = data.foods || [];
-    var fs = R_NL.useState({ name: '', cost: 'cheap', why: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ foods: [n].concat(foods) });
-      setForm({ name: '', cost: 'cheap', why: '' });
-    }
-    function remove(id) { setData({ foods: foods.filter(function(f) { return f.id !== id; }) }); }
-    var cost_opts = [
-      { value: 'cheap', label: '💰 Cheap' },
-      { value: 'mid', label: '💰💰 Mid' },
-      { value: 'splurge', label: '💰💰💰 Splurge' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Favorite Affordable Foods', 'The foods you love that don\'t wreck the budget', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Food/meal name' }),
-          nlSelect({ value: form.cost, onChange: function(e) { setForm(Object.assign({}, form, { cost: e.target.value })); } }, cost_opts),
-          nlInput({ value: form.why, onChange: function(e) { setForm(Object.assign({}, form, { why: e.target.value })); }, placeholder: 'Why I love it' }),
-          nlBtn({ onClick: add }, '+ Add favorite')
-        )
-      ),
-      foods.length === 0
-        ? nlEmpty('No favorites yet. Add ones you genuinely enjoy — that\'s the list to come back to.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            foods.map(function(f) {
-              return nlH('div', { key: f.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '3px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#166534' } }, '⭐ ' + f.name + ' · ' + (cost_opts.find(function(o) { return o.value === f.cost; }) || { label: '' }).label),
-                  nlH('button', { onClick: function() { remove(f.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                f.why ? nlH('div', { style: { fontSize: 12, color: '#15803d', fontStyle: 'italic', marginTop: 2 } }, '💚 ' + f.why) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Food joy + affordability are not opposites. The MyPlate "Smart Shopping" guidance prioritizes seasonal produce + dry beans/lentils + frozen vegetables + store-brand staples — and meals can still feel like meals.')
-    );
-  }
+  function PersonalFavorFoodList(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFavorFoodList' }, props)); }
 
   // 39) PersonalCookTimer — cooking timer + steps
   function PersonalCookTimer(props) {
@@ -6215,160 +5793,17 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 40) PersonalRecipeBuilder — modify recipes for tastes
-  function PersonalRecipeBuilder(props) {
-    if (!R_NL) return null;
-    var data = props.data || { mods: [] };
-    var setData = props.setData;
-    var mods = data.mods || [];
-    var fs = R_NL.useState({ original: '', changes: '', verdict: 'kept', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.original.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ mods: [n].concat(mods) });
-      setForm({ original: '', changes: '', verdict: 'kept', notes: '' });
-    }
-    function remove(id) { setData({ mods: mods.filter(function(m) { return m.id !== id; }) }); }
-    var verdict_opts = [
-      { value: 'kept', label: '✓ Keeping the change' },
-      { value: 'reverting', label: '↩ Going back to original' },
-      { value: 'iterate', label: '🔬 Iterating more' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Recipe Modifications', 'Make recipes yours — track what you changed and why', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.original, onChange: function(e) { setForm(Object.assign({}, form, { original: e.target.value })); }, placeholder: 'Original recipe' }),
-          nlTextarea({ value: form.changes, onChange: function(e) { setForm(Object.assign({}, form, { changes: e.target.value })); }, placeholder: 'What I changed (and why)', rows: 3 }),
-          nlSelect({ value: form.verdict, onChange: function(e) { setForm(Object.assign({}, form, { verdict: e.target.value })); } }, verdict_opts),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'How it turned out', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Save modification')
-        )
-      ),
-      mods.length === 0
-        ? nlEmpty('No mods logged. Cooking is a science of "test → tweak → test."')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            mods.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '3px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#6b21a8' } }, '🔬 ' + m.original),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(m.date)),
-                    nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 4 } }, '⚙ ' + m.changes),
-                nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, (verdict_opts.find(function(o) { return o.value === m.verdict; }) || { label: m.verdict }).label),
-                m.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, m.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Recipe modification = personal cooking expertise. Tracking your changes makes you the documentary author of your own kitchen — a skill that compounds over years.')
-    );
-  }
+  function PersonalRecipeBuilder(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalRecipeBuilder' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 5: CULTURAL / IDENTITY (8 tools) ═══
   // ══════════════════════════════════════════════════════════════════
 
   // 41) PersonalCulturalFoods — celebrate cultural foods
-  function PersonalCulturalFoods(props) {
-    if (!R_NL) return null;
-    var data = props.data || { foods: [] };
-    var setData = props.setData;
-    var foods = data.foods || [];
-    var fs = R_NL.useState({ food: '', culture: '', occasion: '', whoMakes: '', meaning: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ foods: [n].concat(foods) });
-      setForm({ food: '', culture: '', occasion: '', whoMakes: '', meaning: '' });
-    }
-    function remove(id) { setData({ foods: foods.filter(function(f) { return f.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Cultural Foods', 'Foods that connect you to family, culture, identity', '#c026d3'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Food/dish name' }),
-          nlInput({ value: form.culture, onChange: function(e) { setForm(Object.assign({}, form, { culture: e.target.value })); }, placeholder: 'Culture / region' }),
-          nlInput({ value: form.occasion, onChange: function(e) { setForm(Object.assign({}, form, { occasion: e.target.value })); }, placeholder: 'When eaten (holiday, weekly, etc.)' }),
-          nlInput({ value: form.whoMakes, onChange: function(e) { setForm(Object.assign({}, form, { whoMakes: e.target.value })); }, placeholder: 'Who in your family makes it' }),
-          nlTextarea({ value: form.meaning, onChange: function(e) { setForm(Object.assign({}, form, { meaning: e.target.value })); }, placeholder: 'What it means to you', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Add cultural food')
-        )
-      ),
-      foods.length === 0
-        ? nlEmpty('No cultural foods yet. These are the foods that connect you to where you come from.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            foods.map(function(f) {
-              return nlH('div', { key: f.id, style: { padding: 12, borderRadius: 10, background: 'linear-gradient(135deg, #fdf4ff, #fae8ff)', borderLeft: '4px solid #c026d3' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 14, color: '#86198f' } }, '🌍 ' + f.food + (f.culture ? ' · ' + f.culture : '')),
-                  nlH('button', { onClick: function() { remove(f.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                f.occasion ? nlH('div', { style: { fontSize: 12, color: '#86198f', marginTop: 4 } }, '📅 ' + f.occasion) : null,
-                f.whoMakes ? nlH('div', { style: { fontSize: 12, color: '#86198f', marginTop: 2 } }, '👨‍👩‍👧 ' + f.whoMakes) : null,
-                f.meaning ? nlH('div', { style: { fontSize: 12, color: '#86198f', marginTop: 4, fontStyle: 'italic' } }, '💜 ' + f.meaning) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Cultural food research (Counihan, Mintz): food is identity, memory, and belonging — not just nutrition. Documenting cultural foods is one way of preserving them across generations.')
-    );
-  }
+  function PersonalCulturalFoods(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCulturalFoods' }, props)); }
 
   // 42) PersonalFamilyRecipes — preserve family recipes
-  function PersonalFamilyRecipes(props) {
-    if (!R_NL) return null;
-    var data = props.data || { recipes: [] };
-    var setData = props.setData;
-    var recipes = data.recipes || [];
-    var fs = R_NL.useState({ name: '', source: '', ingredients: '', method: '', story: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ recipes: [n].concat(recipes) });
-      setForm({ name: '', source: '', ingredients: '', method: '', story: '' });
-    }
-    function remove(id) { setData({ recipes: recipes.filter(function(r) { return r.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Family Recipes', 'Capture the recipes that risk being lost', '#a16207'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef3c7', border: '1px solid #fcd34d', marginBottom: 12, fontSize: 12, color: '#78350f', lineHeight: 1.55 } },
-        nlH('strong', null, '⏳ A note: '),
-        'Family recipes often live only in one person\'s head. Writing them down — exactly as told, with their stories — is preservation work that matters.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Recipe name' }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Whose recipe? (Grandma, Dad, etc.)' }),
-          nlTextarea({ value: form.ingredients, onChange: function(e) { setForm(Object.assign({}, form, { ingredients: e.target.value })); }, placeholder: 'Ingredients (with their measurements — even "handful")', rows: 4 }),
-          nlTextarea({ value: form.method, onChange: function(e) { setForm(Object.assign({}, form, { method: e.target.value })); }, placeholder: 'Method (in their words if possible)', rows: 4 }),
-          nlTextarea({ value: form.story, onChange: function(e) { setForm(Object.assign({}, form, { story: e.target.value })); }, placeholder: 'Story — when/why/the memory attached', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Save family recipe')
-        )
-      ),
-      recipes.length === 0
-        ? nlEmpty('No family recipes saved yet. Even one is precious — start with the one you can already taste from memory.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-            recipes.map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 12, borderRadius: 10, background: '#fef3c7', borderLeft: '5px solid #a16207' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 4 } },
-                  nlH('strong', { style: { fontSize: 14, color: '#78350f' } }, '📜 ' + r.name + (r.source ? ' (' + r.source + ')' : '')),
-                  nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                r.ingredients ? nlH('div', { style: { fontSize: 12, color: '#78350f', whiteSpace: 'pre-wrap', marginTop: 4 } }, nlH('strong', null, '🛒 Ingredients: '), r.ingredients) : null,
-                r.method ? nlH('div', { style: { fontSize: 12, color: '#78350f', whiteSpace: 'pre-wrap', marginTop: 4 } }, nlH('strong', null, '👩‍🍳 Method: '), r.method) : null,
-                r.story ? nlH('div', { style: { fontSize: 12, color: '#78350f', whiteSpace: 'pre-wrap', marginTop: 6, fontStyle: 'italic' } }, '📖 ' + r.story) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Oral history preservation: family food traditions are intangible cultural heritage (UNESCO framework). Writing them down with their stories preserves not just the recipe but the relationship.')
-    );
-  }
+  function PersonalFamilyRecipes(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFamilyRecipes' }, props)); }
 
   // 43) PersonalNDFoodSafety — neurodivergent food sensitivities
   function PersonalNDFoodSafety(props) {
@@ -6496,221 +5931,16 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 45) PersonalFoodTraditions — meals tied to identity
-  function PersonalFoodTraditions(props) {
-    if (!R_NL) return null;
-    var data = props.data || { traditions: [] };
-    var setData = props.setData;
-    var traditions = data.traditions || [];
-    var fs = R_NL.useState({ tradition: '', when: '', who: '', memory: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.tradition.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ traditions: [n].concat(traditions) });
-      setForm({ tradition: '', when: '', who: '', memory: '' });
-    }
-    function remove(id) { setData({ traditions: traditions.filter(function(t) { return t.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Traditions', 'Rituals around eating that mean something to you', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.tradition, onChange: function(e) { setForm(Object.assign({}, form, { tradition: e.target.value })); }, placeholder: 'Tradition (e.g., "Sunday pancakes")' }),
-          nlInput({ value: form.when, onChange: function(e) { setForm(Object.assign({}, form, { when: e.target.value })); }, placeholder: 'When' }),
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Who is part of this tradition' }),
-          nlTextarea({ value: form.memory, onChange: function(e) { setForm(Object.assign({}, form, { memory: e.target.value })); }, placeholder: 'A favorite memory', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Save tradition')
-        )
-      ),
-      traditions.length === 0
-        ? nlEmpty('No traditions logged. The small repeated ones matter most.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            traditions.map(function(t) {
-              return nlH('div', { key: t.id, style: { padding: 12, borderRadius: 10, background: '#fdf2f8', borderLeft: '4px solid #ec4899' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#9f1239' } }, '💖 ' + t.tradition),
-                  nlH('button', { onClick: function() { remove(t.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                t.when ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 4 } }, '📅 ' + t.when) : null,
-                t.who ? nlH('div', { style: { fontSize: 12, color: '#9f1239' } }, '👨‍👩‍👧 ' + t.who) : null,
-                t.memory ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 4, fontStyle: 'italic' } }, '🎀 ' + t.memory) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Family-meal research (Fiese et al.): repeated food rituals correlate with adolescent emotional regulation, academic outcomes, and lifelong eating patterns. Tradition isn\'t old-fashioned — it\'s protective.')
-    );
-  }
+  function PersonalFoodTraditions(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodTraditions' }, props)); }
 
   // 46) PersonalSafeFoods — ND/sensory safe foods list
-  function PersonalSafeFoods(props) {
-    if (!R_NL) return null;
-    var data = props.data || { foods: [] };
-    var setData = props.setData;
-    var foods = data.foods || [];
-    var fs = R_NL.useState({ food: '', context: 'anytime', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ foods: [n].concat(foods) });
-      setForm({ food: '', context: 'anytime', notes: '' });
-    }
-    function remove(id) { setData({ foods: foods.filter(function(f) { return f.id !== id; }) }); }
-    var ctx_opts = [
-      { value: 'anytime', label: '🌟 Anytime safe' },
-      { value: 'low-spoon', label: '🔋 Low-spoon days' },
-      { value: 'overwhelm', label: '🌊 Sensory overwhelm' },
-      { value: 'sick', label: '🤒 Sick days' },
-      { value: 'travel', label: '✈ Travel' },
-      { value: 'pre-class', label: '📚 Pre-class easy' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Safe Foods', 'A list to come back to — no apology needed', '#10b981'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#ecfdf5', border: '1px solid #6ee7b7', marginBottom: 12, fontSize: 12, color: '#065f46', lineHeight: 1.55 } },
-        nlH('strong', null, '💚 Safe foods are NOT failure foods. '),
-        'Repeating a familiar meal is a survival skill, especially on low-spoon days, sensory-heavy days, or transitions. Honor what your body trusts.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Safe food' }),
-          nlSelect({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); } }, ctx_opts),
-          nlInput({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (texture, where to find, how to prepare)' }),
-          nlBtn({ onClick: add }, '+ Add safe food')
-        )
-      ),
-      foods.length === 0
-        ? nlEmpty('No safe foods listed. Add 3-5 — the foods your body trusts on any day.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            foods.map(function(f) {
-              return nlH('div', { key: f.id, style: { padding: 10, borderRadius: 8, background: '#ecfdf5', borderLeft: '3px solid #10b981' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#065f46' } }, '💚 ' + f.food),
-                  nlH('button', { onClick: function() { remove(f.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 2 } }, (ctx_opts.find(function(o) { return o.value === f.context; }) || { label: f.context }).label),
-                f.notes ? nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 2, fontStyle: 'italic' } }, f.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Autistic + ARFID-informed practice (PEACE pathway, MEED guidelines): repetition of safe foods is regulation, not avoidance. Pathologizing safe foods often worsens distress; honoring them creates baseline stability for cautious expansion.')
-    );
-  }
+  function PersonalSafeFoods(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSafeFoods' }, props)); }
 
   // 47) PersonalAdventureFoods — gently try new foods
-  function PersonalAdventureFoods(props) {
-    if (!R_NL) return null;
-    var data = props.data || { tries: [] };
-    var setData = props.setData;
-    var tries = data.tries || [];
-    var fs = R_NL.useState({ food: '', tasted: 'lookedat', verdict: 'tbd', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ tries: [n].concat(tries) });
-      setForm({ food: '', tasted: 'lookedat', verdict: 'tbd', notes: '' });
-    }
-    function remove(id) { setData({ tries: tries.filter(function(t) { return t.id !== id; }) }); }
-    var tasted_opts = [
-      { value: 'lookedat', label: '👀 Just looked at it' },
-      { value: 'smelled', label: '👃 Smelled it' },
-      { value: 'tongue', label: '👅 Touched to tongue' },
-      { value: 'onebite', label: '🍴 One bite' },
-      { value: 'serving', label: '🍽 Full serving' },
-      { value: 'repeat', label: '🔁 Have it again' }
-    ];
-    var verdict_opts = [
-      { value: 'tbd', label: '⏳ TBD' },
-      { value: 'liked', label: '😋 Liked it' },
-      { value: 'meh', label: '😐 Meh' },
-      { value: 'no', label: '😣 Not for me' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Adventures', 'Try new foods at YOUR pace — looking at it counts', '#a855f7'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#faf5ff', border: '1px solid #d8b4fe', marginBottom: 12, fontSize: 12, color: '#6b21a8', lineHeight: 1.55 } },
-        nlH('strong', null, '🌱 Tiny steps count. '),
-        'Small steps can help: look, then smell, then touch, then taste. Go at your own pace. No pressure, no reward; observation only.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Food I tried' }),
-          nlSelect({ value: form.tasted, onChange: function(e) { setForm(Object.assign({}, form, { tasted: e.target.value })); } }, tasted_opts),
-          nlSelect({ value: form.verdict, onChange: function(e) { setForm(Object.assign({}, form, { verdict: e.target.value })); } }, verdict_opts),
-          nlInput({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'What I noticed' }),
-          nlBtn({ onClick: add }, '+ Log adventure')
-        )
-      ),
-      tries.length === 0
-        ? nlEmpty('No adventures logged. Tiny exposures, your pace.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            tries.slice(0, 30).map(function(t) {
-              return nlH('div', { key: t.id, style: { padding: 8, borderRadius: 8, background: '#faf5ff', borderLeft: '3px solid #a855f7' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#6b21a8' } }, '🌱 ' + t.food),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(t.date)),
-                    nlH('button', { onClick: function() { remove(t.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, (tasted_opts.find(function(o) { return o.value === t.tasted; }) || { label: t.tasted }).label + ' · ' + (verdict_opts.find(function(o) { return o.value === t.verdict; }) || { label: t.verdict }).label),
-                t.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, t.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('SOS Feeding (Toomey) + AAP: exposure-based food learning happens in steps from sensory awareness to consumption. Each step is progress; coercion regresses. The progression you do at your own pace is the progression that lasts.')
-    );
-  }
+  function PersonalAdventureFoods(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalAdventureFoods' }, props)); }
 
   // 48) PersonalFoodCulturalMap — foods from different cultures
-  function PersonalFoodCulturalMap(props) {
-    if (!R_NL) return null;
-    var data = props.data || { explored: [] };
-    var setData = props.setData;
-    var explored = data.explored || [];
-    var fs = R_NL.useState({ culture: '', food: '', context: '', verdict: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.culture.trim() || !form.food.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ explored: [n].concat(explored) });
-      setForm({ culture: '', food: '', context: '', verdict: '' });
-    }
-    function remove(id) { setData({ explored: explored.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Culture Map', 'Foods I\'ve explored from cultures around the world', '#0891b2'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#ecfeff', border: '1px solid #67e8f9', marginBottom: 12, fontSize: 12, color: '#155e75', lineHeight: 1.55 } },
-        nlH('strong', null, '🌍 Trying cultural foods respectfully: '),
-        'go to the source — restaurant owned by people from that culture, recipe from someone who grew up eating it, story attached. Avoid "fusion" appropriation that strips meaning.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.culture, onChange: function(e) { setForm(Object.assign({}, form, { culture: e.target.value })); }, placeholder: 'Culture / country / region' }),
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Food' }),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'Where I tried it / who introduced me' }),
-          nlTextarea({ value: form.verdict, onChange: function(e) { setForm(Object.assign({}, form, { verdict: e.target.value })); }, placeholder: 'What I noticed about taste, story, history', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Add cultural food experience')
-        )
-      ),
-      explored.length === 0
-        ? nlEmpty('No cultural foods explored yet. Start with one — it builds humility + curiosity.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            explored.map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '🌎 ' + e.food + (e.culture ? ' (' + e.culture + ')' : '')),
-                  nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                e.context ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4 } }, '📍 ' + e.context) : null,
-                e.verdict ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + e.verdict) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Food + globalization scholarship (Counihan, Wilk): the foods we eat carry the histories of trade, migration, colonialism, agriculture. Tasting + learning the story = cultural literacy.')
-    );
-  }
+  function PersonalFoodCulturalMap(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodCulturalMap' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 6: SCHOOL-SPECIFIC (8 tools) ═══
@@ -6783,103 +6013,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 50) PersonalLunchSwap — track swaps with friends
-  function PersonalLunchSwap(props) {
-    if (!R_NL) return null;
-    var data = props.data || { swaps: [] };
-    var setData = props.setData;
-    var swaps = data.swaps || [];
-    var fs = R_NL.useState({ friend: '', whatTheyHad: '', whatIHad: '', verdict: '', cultural: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.friend.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ swaps: [n].concat(swaps) });
-      setForm({ friend: '', whatTheyHad: '', whatIHad: '', verdict: '', cultural: '' });
-    }
-    function remove(id) { setData({ swaps: swaps.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Lunch Swaps', 'Sharing food with friends is cultural exchange', '#f97316'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.friend, onChange: function(e) { setForm(Object.assign({}, form, { friend: e.target.value })); }, placeholder: 'Friend' }),
-          nlInput({ value: form.whatTheyHad, onChange: function(e) { setForm(Object.assign({}, form, { whatTheyHad: e.target.value })); }, placeholder: 'What they had' }),
-          nlInput({ value: form.whatIHad, onChange: function(e) { setForm(Object.assign({}, form, { whatIHad: e.target.value })); }, placeholder: 'What I had' }),
-          nlInput({ value: form.verdict, onChange: function(e) { setForm(Object.assign({}, form, { verdict: e.target.value })); }, placeholder: 'What I tasted/learned' }),
-          nlInput({ value: form.cultural, onChange: function(e) { setForm(Object.assign({}, form, { cultural: e.target.value })); }, placeholder: 'Cultural background (if shared)' }),
-          nlBtn({ onClick: add }, '+ Log swap')
-        )
-      ),
-      swaps.length === 0
-        ? nlEmpty('No swaps yet. Lunch-table swaps are some of the most casual cultural exchange around.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            swaps.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#fff7ed', borderLeft: '4px solid #f97316' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#7c2d12' } }, '🔄 with ' + s.friend),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 4 } }, '🍱 They: ' + s.whatTheyHad + ' · I: ' + s.whatIHad),
-                s.verdict ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2, fontStyle: 'italic' } }, '👅 ' + s.verdict) : null,
-                s.cultural ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '🌍 ' + s.cultural) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Lunchroom dynamics research: food-sharing builds peer connection and food literacy. Both are protective against disordered eating + isolation.')
-    );
-  }
+  function PersonalLunchSwap(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLunchSwap' }, props)); }
 
   // 51) PersonalCafeteriaScan — what's offered today
-  function PersonalCafeteriaScan(props) {
-    if (!R_NL) return null;
-    var data = props.data || { scans: [] };
-    var setData = props.setData;
-    var scans = data.scans || [];
-    var fs = R_NL.useState({ items: '', chose: '', missedOpportunity: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.items.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ scans: [n].concat(scans) });
-      setForm({ items: '', chose: '', missedOpportunity: '', notes: '' });
-    }
-    function remove(id) { setData({ scans: scans.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Cafeteria Scan', 'Track what\'s offered + what you actually choose', '#06b6d4'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlTextarea({ value: form.items, onChange: function(e) { setForm(Object.assign({}, form, { items: e.target.value })); }, placeholder: "What's offered today (entire menu)", rows: 3 }),
-          nlInput({ value: form.chose, onChange: function(e) { setForm(Object.assign({}, form, { chose: e.target.value })); }, placeholder: 'What I chose' }),
-          nlInput({ value: form.missedOpportunity, onChange: function(e) { setForm(Object.assign({}, form, { missedOpportunity: e.target.value })); }, placeholder: 'What looked good I skipped (optional)' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log scan')
-        )
-      ),
-      scans.length === 0
-        ? nlEmpty('No scans logged. Useful for finding patterns ("I always default to pizza" etc.)')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            scans.slice(0, 20).map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 8, borderRadius: 8, background: '#ecfeff', borderLeft: '3px solid #06b6d4' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#155e75' } }, '🏫 ' + s.chose),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2, whiteSpace: 'pre-wrap' } }, '📋 Menu: ' + s.items),
-                s.missedOpportunity ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2 } }, '👀 Skipped: ' + s.missedOpportunity) : null,
-                s.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Choice-architecture research (Thaler + Sunstein): default choices ("first thing I see") dominate. Cafeteria scanning before choosing increases vegetable/fruit selection.')
-    );
-  }
+  function PersonalCafeteriaScan(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCafeteriaScan' }, props)); }
 
   // 52) PersonalSchoolBreakfast — make breakfast a habit
   function PersonalSchoolBreakfast(props) {
@@ -6949,128 +6086,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 53) PersonalLockerSnack — emergency snacks
-  function PersonalLockerSnack(props) {
-    if (!R_NL) return null;
-    var data = props.data || { snacks: [] };
-    var setData = props.setData;
-    var snacks = data.snacks || [];
-    var fs = R_NL.useState({ snack: '', purpose: 'energy', expiry: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.snack.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ snacks: [n].concat(snacks) });
-      setForm({ snack: '', purpose: 'energy', expiry: '' });
-    }
-    function remove(id) { setData({ snacks: snacks.filter(function(s) { return s.id !== id; }) }); }
-    var purpose_opts = [
-      { value: 'energy', label: '⚡ Quick energy' },
-      { value: 'protein', label: '💪 Protein boost' },
-      { value: 'hunger', label: '🍴 Hold over hunger' },
-      { value: 'bgsugar', label: '🩸 Blood sugar (medical)' },
-      { value: 'comfort', label: '💜 Comfort' }
-    ];
-    var ideas = [
-      { name: 'Granola bar', why: 'shelf stable, mixed macros' },
-      { name: 'Trail mix (1 oz)', why: 'protein + fiber + fat' },
-      { name: 'Apple', why: 'fiber + slow energy' },
-      { name: 'Beef jerky', why: 'protein punch' },
-      { name: 'Nut butter packet', why: 'fat + protein, no fridge' },
-      { name: 'Crackers', why: 'quick + bland' },
-      { name: 'Glucose tablet', why: 'medical (diabetes)' },
-      { name: 'Cheese stick', why: 'protein (if fridge avail)' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Locker Snack Stash', 'Emergency fuel for when class runs late', '#fb923c'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.snack, onChange: function(e) { setForm(Object.assign({}, form, { snack: e.target.value })); }, placeholder: 'Snack' }),
-          nlSelect({ value: form.purpose, onChange: function(e) { setForm(Object.assign({}, form, { purpose: e.target.value })); } }, purpose_opts),
-          nlH('input', { type: 'date', value: form.expiry, onChange: function(e) { setForm(Object.assign({}, form, { expiry: e.target.value })); }, placeholder: 'Expiry', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-          nlBtn({ onClick: add }, '+ Add stash item')
-        )
-      ),
-      nlCard({ style: { background: '#fff7ed', border: '1px dashed #fdba74' } },
-        nlH('strong', { style: { fontSize: 12, color: '#9a3412', display: 'block', marginBottom: 6 } }, '💡 Stash ideas (tap to use)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          ideas.map(function(i) {
-            return nlH('button', { key: i.name, onClick: function() { setForm(Object.assign({}, form, { snack: i.name })); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #fdba74', background: '#fff', fontSize: 12, color: '#7c2d12', cursor: 'pointer' } },
-              nlH('strong', null, i.name), ' — ', i.why
-            );
-          })
-        )
-      ),
-      snacks.length === 0
-        ? nlEmpty('Stash is empty. Even 2-3 shelf-stable snacks save you on long days.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-            snacks.map(function(s) {
-              var expSoon = s.expiry && (new Date(s.expiry).getTime() - Date.now()) < 86400000 * 14;
-              return nlH('div', { key: s.id, style: { padding: 8, borderRadius: 6, background: expSoon ? '#fef3c7' : '#fff7ed', display: 'flex', justifyContent: 'space-between' } },
-                nlH('div', { style: { fontSize: 12, color: '#7c2d12' } },
-                  nlH('strong', null, s.snack), ' — ',
-                  (purpose_opts.find(function(o) { return o.value === s.purpose; }) || { label: s.purpose }).label,
-                  s.expiry ? nlH('span', { style: { marginLeft: 6, fontSize: 12 } }, '(exp ' + s.expiry + (expSoon ? ' ⚠' : '') + ')') : null
-                ),
-                nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-              );
-            })
-          ),
-      nlEvidenceFooter('Regular meals and snacks help keep energy steady. For students with type 1 diabetes, fast-acting sugar for lows is medically required, not optional.')
-    );
-  }
+  function PersonalLockerSnack(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLockerSnack' }, props)); }
 
   // 54) PersonalAfterSchoolFuel — sports/club fuel
-  function PersonalAfterSchoolFuel(props) {
-    if (!R_NL) return null;
-    var data = props.data || { plans: [] };
-    var setData = props.setData;
-    var plans = data.plans || [];
-    var fs = R_NL.useState({ activity: '', preFuel: '', timing: '30', duringFuel: '', postFuel: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.activity.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ plans: [n].concat(plans) });
-      setForm({ activity: '', preFuel: '', timing: '30', duringFuel: '', postFuel: '', notes: '' });
-    }
-    function remove(id) { setData({ plans: plans.filter(function(p) { return p.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My After-School Fuel Plan', 'Pre / during / post — designed for your activity', '#8b5cf6'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.activity, onChange: function(e) { setForm(Object.assign({}, form, { activity: e.target.value })); }, placeholder: 'Activity (sport, club, marching band)' }),
-          nlInput({ value: form.preFuel, onChange: function(e) { setForm(Object.assign({}, form, { preFuel: e.target.value })); }, placeholder: 'Pre-fuel (what + when)' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#6b21a8', fontWeight: 700, marginBottom: 4 } }, 'Eat pre-fuel ' + form.timing + ' min before'),
-            nlH('input', { type: 'range', min: 15, max: 180, step: 15, value: form.timing, onChange: function(e) { setForm(Object.assign({}, form, { timing: e.target.value })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.duringFuel, onChange: function(e) { setForm(Object.assign({}, form, { duringFuel: e.target.value })); }, placeholder: 'During (water + carbs if >60 min)' }),
-          nlInput({ value: form.postFuel, onChange: function(e) { setForm(Object.assign({}, form, { postFuel: e.target.value })); }, placeholder: 'Recovery (within 30-60 min after)' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Save fuel plan')
-        )
-      ),
-      plans.length === 0
-        ? nlEmpty('No fuel plans. Each activity benefits from a designed plan.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            plans.map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #8b5cf6' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 4 } },
-                  nlH('strong', { style: { fontSize: 13, color: '#6b21a8' } }, '🏃 ' + p.activity),
-                  nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                p.preFuel ? nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, '⏰ ' + p.timing + ' min before: ' + p.preFuel) : null,
-                p.duringFuel ? nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, '⚡ During: ' + p.duringFuel) : null,
-                p.postFuel ? nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, '🔧 Recovery: ' + p.postFuel) : null,
-                p.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 4, fontStyle: 'italic' } }, p.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('ACSM/AND/DoC (2016): planning what to eat before, during and after training supports performance and recovery. Under-fueling (RED-S), especially in female athletes, is a serious sports medicine concern.')
-    );
-  }
+  function PersonalAfterSchoolFuel(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalAfterSchoolFuel' }, props)); }
 
   // 55) PersonalTestDayFuel — test/exam day fuel
   function PersonalTestDayFuel(props) {
@@ -7194,68 +6213,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   // ══════════════════════════════════════════════════════════════════
 
   // 57) PersonalSportFuelLog — pre/during/post training
-  function PersonalSportFuelLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ activity: '', duration: 60, intensity: 'moderate', pre: '', during: '', post: '', felt: 5 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.activity.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ activity: '', duration: 60, intensity: 'moderate', pre: '', during: '', post: '', felt: 5 });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    var int_opts = [
-      { value: 'easy', label: '🚶 Easy' },
-      { value: 'moderate', label: '🏃 Moderate' },
-      { value: 'hard', label: '💨 Hard' },
-      { value: 'race', label: '🏆 Race/game' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Sport Fuel Log', 'Track fueling around training to learn what works', '#dc2626'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.activity, onChange: function(e) { setForm(Object.assign({}, form, { activity: e.target.value })); }, placeholder: 'Activity / sport' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '120px 1fr', gap: 8 } },
-            nlH('input', { type: 'number', value: form.duration, onChange: function(e) { setForm(Object.assign({}, form, { duration: parseInt(e.target.value) || 0 })); }, placeholder: 'min', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlSelect({ value: form.intensity, onChange: function(e) { setForm(Object.assign({}, form, { intensity: e.target.value })); } }, int_opts)
-          ),
-          nlInput({ value: form.pre, onChange: function(e) { setForm(Object.assign({}, form, { pre: e.target.value })); }, placeholder: 'Pre-fuel' }),
-          nlInput({ value: form.during, onChange: function(e) { setForm(Object.assign({}, form, { during: e.target.value })); }, placeholder: 'During (if >60 min)' }),
-          nlInput({ value: form.post, onChange: function(e) { setForm(Object.assign({}, form, { post: e.target.value })); }, placeholder: 'Post (within 30-60 min)' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#7f1d1d', fontWeight: 700, marginBottom: 4 } }, 'How I felt during: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add }, '+ Log session')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No sessions logged. Pattern emerges after ~10 logged sessions.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            sessions.slice(0, 30).map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 8, borderRadius: 8, background: '#fef2f2', borderLeft: '3px solid #dc2626' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#7f1d1d' } }, '🏃 ' + s.activity + ' · ' + s.duration + ' min · ' + (int_opts.find(function(o) { return o.value === s.intensity; }) || { label: '' }).label),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                s.pre ? nlH('div', { style: { fontSize: 12, color: '#7f1d1d', marginTop: 2 } }, '⏰ Pre: ' + s.pre) : null,
-                s.during ? nlH('div', { style: { fontSize: 12, color: '#7f1d1d' } }, '⚡ During: ' + s.during) : null,
-                s.post ? nlH('div', { style: { fontSize: 12, color: '#7f1d1d' } }, '🔧 Post: ' + s.post) : null,
-                nlH('div', { style: { fontSize: 12, color: '#7f1d1d', fontWeight: 700, marginTop: 2 } }, 'Felt: ' + s.felt + '/10')
-              );
-            })
-          ),
-      nlEvidenceFooter('Sports nutrition (ISSN/ACSM): individual fueling response varies. Log + experiment = your personal protocol. Common patterns: too little pre = bonk, too much = GI distress, no recovery = compounded fatigue.')
-    );
-  }
+  function PersonalSportFuelLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSportFuelLog' }, props)); }
 
   // 58) PersonalSweatRateLog — fluid loss tracking
   function PersonalSweatRateLog(props) {
@@ -7576,166 +6534,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 63) PersonalGlycogen — carb-loading awareness
-  function PersonalGlycogen(props) {
-    if (!R_NL) return null;
-    var data = props.data || { events: [] };
-    var setData = props.setData;
-    var events = data.events || [];
-    var fs = R_NL.useState({ event: '', daysOut: 3, carbsPerKg: '6', plan: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.event.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ events: [n].concat(events) });
-      setForm({ event: '', daysOut: 3, carbsPerKg: '6', plan: '', notes: '' });
-    }
-    function remove(id) { setData({ events: events.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Carb-Loading Plan', 'Pre-race glycogen prep (>90-min events)', '#f59e0b'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fffbeb', border: '1px solid #fcd34d', marginBottom: 12, fontSize: 12, color: '#78350f', lineHeight: 1.55 } },
-        nlH('strong', null, '🔬 Modern carb-load (Bergstrom updated): '),
-        'For events over 90 minutes: 10-12 g carbohydrate per kg body weight per day for the 36-48 hours before (AND / Dietitians of Canada / ACSM, 2016). Older 7-day depletion plans are no longer used.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.event, onChange: function(e) { setForm(Object.assign({}, form, { event: e.target.value })); }, placeholder: 'Event' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#78350f', fontWeight: 700, marginBottom: 4 } }, 'Days out: ' + form.daysOut),
-            nlH('input', { type: 'range', min: 1, max: 7, value: form.daysOut, onChange: function(e) { setForm(Object.assign({}, form, { daysOut: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.carbsPerKg, onChange: function(e) { setForm(Object.assign({}, form, { carbsPerKg: e.target.value })); }, placeholder: 'Target g carb/kg body (6-12)' }),
-          nlTextarea({ value: form.plan, onChange: function(e) { setForm(Object.assign({}, form, { plan: e.target.value })); }, placeholder: 'Plan (meals/snacks for the loading window)', rows: 4 }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Save carb-load plan')
-        )
-      ),
-      events.length === 0
-        ? nlEmpty('No carb-load plans. Only needed for events >90 min — most school sports do not.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            events.map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#fffbeb', borderLeft: '4px solid #f59e0b' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#78350f' } }, '🏆 ' + e.event + ' (' + e.daysOut + ' days out)'),
-                  nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, 'Target: ' + e.carbsPerKg + ' g/kg body weight'),
-                e.plan ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 4, whiteSpace: 'pre-wrap' } }, '📋 ' + e.plan) : null,
-                e.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 4, fontStyle: 'italic' } }, e.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('ACSM/AND/DoC (2016): carbohydrate loading (10-12 g per kg body weight per day for 36-48 hours) only helps for events longer than about 90 minutes.')
-    );
-  }
+  function PersonalGlycogen(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalGlycogen' }, props)); }
 
   // 64) PersonalRestDayNutrition — rest-day fuel
-  function PersonalRestDayNutrition(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ ate: '', felt: 5, mistake: '', win: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ ate: '', felt: 5, mistake: '', win: '' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Rest-Day Nutrition Log', 'Rest days still need fuel — recovery happens between sessions', '#0d9488'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f0fdfa', border: '1px solid #5eead4', marginBottom: 12, fontSize: 12, color: '#0f766e', lineHeight: 1.55 } },
-        nlH('strong', null, '⚠ Common mistake: '),
-        'restricting on rest days. The body USES rest days to repair from training. Eating noticeably less on rest days slows recovery and trains a destructive pattern (under-fueling).'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlTextarea({ value: form.ate, onChange: function(e) { setForm(Object.assign({}, form, { ate: e.target.value })); }, placeholder: 'What I ate today', rows: 3 }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#0f766e', fontWeight: 700, marginBottom: 4 } }, 'How recovered I felt next training: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.mistake, onChange: function(e) { setForm(Object.assign({}, form, { mistake: e.target.value })); }, placeholder: 'Mistake to learn from (optional)' }),
-          nlInput({ value: form.win, onChange: function(e) { setForm(Object.assign({}, form, { win: e.target.value })); }, placeholder: 'Win to repeat (optional)' }),
-          nlBtn({ onClick: add }, '+ Log rest day')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No rest-day logs. Compare rest-day fuel to next-training feel — pattern emerges.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#f0fdfa', borderLeft: '3px solid #0d9488' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#0f766e' } }, '🛌 Rest day · felt ' + l.felt + '/10 next session'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                l.ate ? nlH('div', { style: { fontSize: 12, color: '#0f766e', marginTop: 2, whiteSpace: 'pre-wrap' } }, '🍴 ' + l.ate) : null,
-                l.mistake ? nlH('div', { style: { fontSize: 12, color: '#dc2626', marginTop: 2 } }, '⚠ Mistake: ' + l.mistake) : null,
-                l.win ? nlH('div', { style: { fontSize: 12, color: '#15803d', marginTop: 2 } }, '✓ Win: ' + l.win) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('RED-S literature (Mountjoy et al., IOC): chronic under-fueling — even at "athlete-appropriate" caloric estimates — causes hormonal disruption, bone loss, fatigue, and performance decline. Most under-fueling happens on rest days.')
-    );
-  }
+  function PersonalRestDayNutrition(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalRestDayNutrition' }, props)); }
 
   // 65) PersonalSeasonNutrition — in-season/off-season
-  function PersonalSeasonNutrition(props) {
-    if (!R_NL) return null;
-    var data = props.data || { seasons: [] };
-    var setData = props.setData;
-    var seasons = data.seasons || [];
-    var fs = R_NL.useState({ season: 'in-season', sport: '', focus: '', meals: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.sport.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ seasons: [n].concat(seasons) });
-      setForm({ season: 'in-season', sport: '', focus: '', meals: '', notes: '' });
-    }
-    function remove(id) { setData({ seasons: seasons.filter(function(s) { return s.id !== id; }) }); }
-    var season_opts = [
-      { value: 'in-season', label: '🏆 In-season' },
-      { value: 'off-season', label: '🌱 Off-season' },
-      { value: 'pre-season', label: '⚡ Pre-season' },
-      { value: 'post-season', label: '🌙 Post-season' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Seasonal Nutrition', 'Fuel needs shift across the training year', '#3b82f6'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.sport, onChange: function(e) { setForm(Object.assign({}, form, { sport: e.target.value })); }, placeholder: 'Sport' }),
-          nlSelect({ value: form.season, onChange: function(e) { setForm(Object.assign({}, form, { season: e.target.value })); } }, season_opts),
-          nlInput({ value: form.focus, onChange: function(e) { setForm(Object.assign({}, form, { focus: e.target.value })); }, placeholder: 'Focus (more carbs / muscle gain / lean strength / maintenance)' }),
-          nlTextarea({ value: form.meals, onChange: function(e) { setForm(Object.assign({}, form, { meals: e.target.value })); }, placeholder: 'Typical meals this season', rows: 4 }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Save season plan')
-        )
-      ),
-      seasons.length === 0
-        ? nlEmpty('No seasonal plans yet. In-season usually = more carbs; off-season = strength + variety.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            seasons.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#dbeafe', borderLeft: '4px solid #3b82f6' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#1e40af' } }, '📅 ' + s.sport + ' — ' + (season_opts.find(function(o) { return o.value === s.season; }) || { label: '' }).label),
-                  nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                s.focus ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 2 } }, '🎯 ' + s.focus) : null,
-                s.meals ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🍴 ' + s.meals) : null,
-                s.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 4, fontStyle: 'italic' } }, s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Periodized nutrition (Stellingwerff): athletes have different needs in different training phases. In-season: higher carbs, fuel performance. Off-season: variety, recovery, strength. Don\'t under-fuel any phase.')
-    );
-  }
+  function PersonalSeasonNutrition(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSeasonNutrition' }, props)); }
 
   // 66) PersonalCoachConvo — questions to ask coach
   function PersonalCoachConvo(props) {
@@ -7894,412 +6699,22 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 68) PersonalReactionLog — track allergy/intolerance reactions
-  function PersonalReactionLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { reactions: [] };
-    var setData = props.setData;
-    var reactions = data.reactions || [];
-    var fs = R_NL.useState({ food: '', minutes: 30, symptoms: '', severity: 5, treatment: '', erVisit: false });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ reactions: [n].concat(reactions) });
-      setForm({ food: '', minutes: 30, symptoms: '', severity: 5, treatment: '', erVisit: false });
-    }
-    function remove(id) { setData({ reactions: reactions.filter(function(r) { return r.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Reaction Log', 'Document each reaction — invaluable for allergist visits', '#ea580c'),
-      nlCard({ style: { background: '#fed7aa', border: '1px solid #fdba74' } },
-        nlH('strong', { style: { fontSize: 12, color: '#7c2d12' } }, '🚨 If reaction is severe: '),
-        nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 4 } }, 'Use EpiPen + call 911. Do not wait. Document the event AFTER it\'s resolved.')
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Suspected food' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#7c2d12', fontWeight: 700, marginBottom: 4 } }, 'Reaction started ' + form.minutes + ' min after eating'),
-            nlH('input', { type: 'range', min: 1, max: 240, step: 5, value: form.minutes, onChange: function(e) { setForm(Object.assign({}, form, { minutes: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.symptoms, onChange: function(e) { setForm(Object.assign({}, form, { symptoms: e.target.value })); }, placeholder: 'Symptoms (hives, GI, breathing, swelling, etc.)', rows: 3 }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#7c2d12', fontWeight: 700, marginBottom: 4 } }, 'Severity: ' + form.severity + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.severity, onChange: function(e) { setForm(Object.assign({}, form, { severity: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.treatment, onChange: function(e) { setForm(Object.assign({}, form, { treatment: e.target.value })); }, placeholder: 'Treatment (Benadryl, EpiPen, none)' }),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#7c2d12' } },
-            nlH('input', { type: 'checkbox', checked: form.erVisit, onChange: function(e) { setForm(Object.assign({}, form, { erVisit: e.target.checked })); } }),
-            nlH('span', null, 'Required ER visit')
-          ),
-          nlBtn({ onClick: add, variant: 'danger' }, '+ Log reaction')
-        )
-      ),
-      reactions.length === 0
-        ? nlEmpty('No reactions logged. Share log with allergist or PCP — it speeds diagnosis.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            reactions.slice(0, 30).map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 10, borderRadius: 8, background: '#fed7aa', borderLeft: '4px solid #ea580c' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#7c2d12' } }, '⚠ ' + r.food + ' · sev ' + r.severity + '/10' + (r.erVisit ? ' 🚑' : '')),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(r.date)),
-                    nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '⏱ ' + r.minutes + ' min after eating'),
-                r.symptoms ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '🤒 ' + r.symptoms) : null,
-                r.treatment ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '💊 ' + r.treatment) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('FARE + AAAAI: documented reactions accelerate allergy diagnosis. Track timing precisely — onset patterns distinguish IgE allergy (minutes), non-IgE (hours-days), and intolerance (variable).')
-    );
-  }
+  function PersonalReactionLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalReactionLog' }, props)); }
 
   // 69) PersonalMedFoodInteractions — meds + food interactions
-  function PersonalMedFoodInteractions(props) {
-    if (!R_NL) return null;
-    var data = props.data || { meds: [] };
-    var setData = props.setData;
-    var meds = data.meds || [];
-    var fs = R_NL.useState({ medication: '', interaction: '', timing: '', source: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.medication.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ meds: [n].concat(meds) });
-      setForm({ medication: '', interaction: '', timing: '', source: '' });
-    }
-    function remove(id) { setData({ meds: meds.filter(function(m) { return m.id !== id; }) }); }
-    var common = [
-      { med: 'Stimulant ADHD meds (e.g., Adderall, Vyvanse)', i: 'Reduce appetite. Eat breakfast BEFORE first dose; add protein-dense evening meal when med wears off.' },
-      { med: 'SSRIs (sertraline, fluoxetine)', i: 'May cause GI upset early; take with food to ease.' },
-      { med: 'Iron supplements', i: 'Take with vitamin C (juice) for absorption. Avoid with calcium/dairy or coffee within 2 hrs.' },
-      { med: 'Levothyroxine (thyroid)', i: 'Empty stomach, 30-60 min before food. Calcium/iron supplements blunt absorption.' },
-      { med: 'Birth control pills', i: 'Generally no food interactions; some antibiotics reduce effectiveness.' },
-      { med: 'Warfarin (blood thinner)', i: 'Keep vitamin K intake (greens) CONSISTENT week to week — sudden changes shift dosing.' },
-      { med: 'Grapefruit + statins', i: 'Grapefruit blocks CYP3A4 enzyme — can dangerously raise statin levels.' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Med-Food Interactions', 'Document interactions for safe meal planning', '#7c3aed'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#ede9fe', border: '1px solid #c4b5fd', marginBottom: 12, fontSize: 12, color: '#5b21b6', lineHeight: 1.55 } },
-        nlH('strong', null, '⚕ Always confirm with pharmacist or prescriber. '),
-        'This tool is a personal note — not a substitute for medical advice. Some interactions are dangerous; some are convenience-only.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.medication, onChange: function(e) { setForm(Object.assign({}, form, { medication: e.target.value })); }, placeholder: 'Medication' }),
-          nlTextarea({ value: form.interaction, onChange: function(e) { setForm(Object.assign({}, form, { interaction: e.target.value })); }, placeholder: 'Food interaction note', rows: 3 }),
-          nlInput({ value: form.timing, onChange: function(e) { setForm(Object.assign({}, form, { timing: e.target.value })); }, placeholder: 'Timing rule (e.g., 30 min before food)' }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Source (pharmacist, MD, drug label)' }),
-          nlBtn({ onClick: add }, '+ Add interaction note')
-        )
-      ),
-      nlCard({ style: { background: '#faf5ff', border: '1px dashed #d8b4fe' } },
-        nlH('strong', { style: { fontSize: 12, color: '#5b21b6', display: 'block', marginBottom: 6 } }, '💡 Common interactions (tap to use as template)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          common.map(function(c, i) {
-            return nlH('button', { key: i, onClick: function() { setForm(Object.assign({}, form, { medication: c.med, interaction: c.i })); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #d8b4fe', background: '#fff', fontSize: 12, color: '#5b21b6', cursor: 'pointer' } },
-              nlH('strong', null, c.med), nlH('br', null), c.i
-            );
-          })
-        )
-      ),
-      meds.length === 0
-        ? nlEmpty('No interactions logged. Ask your pharmacist for a "medication review" — they\'ll list food interactions for free.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            meds.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#ede9fe', borderLeft: '4px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '💊 ' + m.medication),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.interaction ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4 } }, m.interaction) : null,
-                m.timing ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '⏰ ' + m.timing) : null,
-                m.source ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginTop: 2, fontStyle: 'italic' } }, 'Source: ' + m.source) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('FDA Drug-Food Interactions: many interactions are well-documented and stable. Pharmacist consultations are free at most chain pharmacies — use them. Bring all your meds + supplements to the conversation.')
-    );
-  }
+  function PersonalMedFoodInteractions(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMedFoodInteractions' }, props)); }
 
   // 70) PersonalCeliacTracker — gluten tracking
-  function PersonalCeliacTracker(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ food: '', situation: 'restaurant', glutenStatus: 'gf', symptoms: '', severity: 0 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ food: '', situation: 'restaurant', glutenStatus: 'gf', symptoms: '', severity: 0 });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    var sit_opts = [
-      { value: 'home', label: '🏠 Home' },
-      { value: 'restaurant', label: '🍽 Restaurant' },
-      { value: 'school', label: '🏫 School' },
-      { value: 'friend', label: '👥 Friend\'s house' },
-      { value: 'travel', label: '✈ Travel' }
-    ];
-    var gluten_opts = [
-      { value: 'gf', label: '✓ Certified GF' },
-      { value: 'gfclaim', label: '🟡 GF labeled (uncertain prep)' },
-      { value: 'crosscontam', label: '⚠ Cross-contam risk' },
-      { value: 'gluten', label: '✗ Contained gluten (unknowing)' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Celiac/Gluten Log', 'Track exposures + symptoms — useful for GI specialist', '#ca8a04'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef9c3', border: '1px solid #fde047', marginBottom: 12, fontSize: 12, color: '#713f12', lineHeight: 1.55 } },
-        nlH('strong', null, '💛 Note: '),
-        'Celiac disease ≠ gluten sensitivity ≠ wheat allergy. Each requires different management. Get a CONFIRMED diagnosis (celiac panel BEFORE going gluten-free) before adopting GF.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Food eaten' }),
-          nlSelect({ value: form.situation, onChange: function(e) { setForm(Object.assign({}, form, { situation: e.target.value })); } }, sit_opts),
-          nlSelect({ value: form.glutenStatus, onChange: function(e) { setForm(Object.assign({}, form, { glutenStatus: e.target.value })); } }, gluten_opts),
-          nlInput({ value: form.symptoms, onChange: function(e) { setForm(Object.assign({}, form, { symptoms: e.target.value })); }, placeholder: 'Symptoms (if any)' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#713f12', fontWeight: 700, marginBottom: 4 } }, 'Severity: ' + form.severity + '/10'),
-            nlH('input', { type: 'range', min: 0, max: 10, value: form.severity, onChange: function(e) { setForm(Object.assign({}, form, { severity: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add }, '+ Log entry')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No logs. Pattern of cross-contam vs intentional exposure becomes clear over time.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#fef9c3', borderLeft: '3px solid #ca8a04' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#713f12' } }, '🌾 ' + l.food),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#713f12', marginTop: 2 } }, (sit_opts.find(function(o) { return o.value === l.situation; }) || { label: '' }).label + ' · ' + (gluten_opts.find(function(o) { return o.value === l.glutenStatus; }) || { label: '' }).label),
-                l.symptoms ? nlH('div', { style: { fontSize: 12, color: '#713f12', marginTop: 2 } }, '🤒 ' + l.symptoms + (l.severity > 0 ? ' (sev ' + l.severity + ')' : '')) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Beyond Celiac + Celiac Disease Foundation: micro-exposures (cross-contamination) can damage celiac villi without obvious symptoms. School 504 plans + restaurant disclosure cards are essential tools.')
-    );
-  }
+  function PersonalCeliacTracker(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCeliacTracker' }, props)); }
 
   // 71) PersonalLactoseTracker — dairy tracking
-  function PersonalLactoseTracker(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ food: '', lactaid: false, symptoms: '', severity: 0 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ food: '', lactaid: false, symptoms: '', severity: 0 });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Lactose Log', 'Track tolerance + replacement calcium sources', '#0ea5e9'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#e0f2fe', border: '1px solid #38bdf8', marginBottom: 12, fontSize: 12, color: '#075985', lineHeight: 1.55 } },
-        nlH('strong', null, '💙 Lactose intolerance facts: '),
-        'Many people make less lactase (the enzyme that digests milk sugar) as they grow up. That is normal biology, not a disease. Most people tolerate small amounts; hard cheese + yogurt have minimal lactose. Get calcium from leafy greens, fortified plant milks, sardines (with bones), tofu.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Dairy food' }),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#075985' } },
-            nlH('input', { type: 'checkbox', checked: form.lactaid, onChange: function(e) { setForm(Object.assign({}, form, { lactaid: e.target.checked })); } }),
-            nlH('span', null, 'Took Lactaid pill (lactase enzyme)')
-          ),
-          nlInput({ value: form.symptoms, onChange: function(e) { setForm(Object.assign({}, form, { symptoms: e.target.value })); }, placeholder: 'Symptoms (gas, bloat, cramps)' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#075985', fontWeight: 700, marginBottom: 4 } }, 'Severity: ' + form.severity + '/10'),
-            nlH('input', { type: 'range', min: 0, max: 10, value: form.severity, onChange: function(e) { setForm(Object.assign({}, form, { severity: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add }, '+ Log dairy entry')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No logs. Pattern of tolerable vs intolerable dairy emerges.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#e0f2fe', borderLeft: '3px solid #0ea5e9' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#075985' } }, '🥛 ' + l.food + (l.lactaid ? ' 💊' : '')),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                l.symptoms ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 2 } }, '🤒 ' + l.symptoms + ' (sev ' + l.severity + ')') : null
-              );
-            })
-          ),
-      nlEvidenceFooter('NIH NIDDK: most people with lactose intolerance can have up to 12 g of lactose (about 1 cup of milk) with no or minor symptoms. Lactase enzyme pills help some people. Hard cheeses are low in lactose.')
-    );
-  }
+  function PersonalLactoseTracker(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLactoseTracker' }, props)); }
 
   // 72) PersonalIBSFoodLog — IBS triggers
-  function PersonalIBSFoodLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ meal: '', fodmap: 'unknown', stress: 5, sleep: 7, symptoms: '', timing: 'within-2hr' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ meal: '', fodmap: 'unknown', stress: 5, sleep: 7, symptoms: '', timing: 'within-2hr' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    var fod_opts = [
-      { value: 'unknown', label: '❓ FODMAP unknown' },
-      { value: 'high', label: '🔴 High FODMAP' },
-      { value: 'low', label: '🟢 Low FODMAP' },
-      { value: 'mod', label: '🟡 Moderate' }
-    ];
-    var timing_opts = [
-      { value: 'within-1hr', label: 'Within 1 hr' },
-      { value: 'within-2hr', label: '1-2 hr later' },
-      { value: 'within-6hr', label: '2-6 hr later' },
-      { value: 'overnight', label: 'Overnight/next AM' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My IBS Food + Trigger Log', 'Food + stress + sleep all shape IBS — log them together', '#16a34a'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac', marginBottom: 12, fontSize: 12, color: '#166534', lineHeight: 1.55 } },
-        nlH('strong', null, '🌿 IBS reality: '),
-        // Monash FODMAP high/low foods page (checked 2026-11-24): fructans in "garlic, leek, onion"; "wheat pasta"; lactose in
-        // "soft cheeses, milk and yoghurt"; GOS in "red kidney beans, split peas"; fructose in "apples, pears, mangoes";
-        // "It is essential to consult with a dietitian before commencing a FODMAP diet." Unsourced stress claim and 4-6 wks cut.
-        'Triggers vary by person. Some high-FODMAP foods: onion, garlic, wheat, milk, beans, apples, and pears. Stress and sleep are worth logging too. Talk with a dietitian before starting a low-FODMAP diet; do not cut foods long-term on your own.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlSelect({ value: form.fodmap, onChange: function(e) { setForm(Object.assign({}, form, { fodmap: e.target.value })); } }, fod_opts),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#166534', fontWeight: 700 } }, 'Stress today: ' + form.stress + '/10'),
-              nlH('input', { type: 'range', min: 1, max: 10, value: form.stress, onChange: function(e) { setForm(Object.assign({}, form, { stress: parseInt(e.target.value) })); }, style: { width: '100%' } })
-            ),
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#166534', fontWeight: 700 } }, 'Sleep: ' + form.sleep + ' hrs'),
-              nlH('input', { type: 'range', min: 3, max: 12, step: 0.5, value: form.sleep, onChange: function(e) { setForm(Object.assign({}, form, { sleep: parseFloat(e.target.value) })); }, style: { width: '100%' } })
-            )
-          ),
-          nlInput({ value: form.symptoms, onChange: function(e) { setForm(Object.assign({}, form, { symptoms: e.target.value })); }, placeholder: 'Symptoms (bloating, cramping, urgency, etc.)' }),
-          nlSelect({ value: form.timing, onChange: function(e) { setForm(Object.assign({}, form, { timing: e.target.value })); } }, timing_opts),
-          nlBtn({ onClick: add }, '+ Log IBS entry')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No IBS entries. Patterns become visible after ~2 weeks of consistent logging.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#f0fdf4', borderLeft: '3px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#166534' } }, '🦠 ' + l.meal),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, (fod_opts.find(function(o) { return o.value === l.fodmap; }) || { label: '' }).label + ' · stress ' + l.stress + ' · sleep ' + l.sleep + 'hr'),
-                l.symptoms ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🤒 ' + l.symptoms + ' (' + (timing_opts.find(function(o) { return o.value === l.timing; }) || { label: l.timing }).label + ')') : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Monash University (originator of low-FODMAP diet) + AGA: structured FODMAP elimination + reintroduction with a dietitian is gold standard. DIY elimination diets risk over-restriction. Brain-gut axis means stress management is equally important.')
-    );
-  }
+  function PersonalIBSFoodLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalIBSFoodLog' }, props)); }
 
   // 73) PersonalDiabetesLog — for T1D students
-  function PersonalDiabetesLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ meal: '', carbs: 0, preBG: 0, postBG: 0, insulinUnits: 0, exercise: false, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ meal: '', carbs: 0, preBG: 0, postBG: 0, insulinUnits: 0, exercise: false, notes: '' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My T1D Meal Log', 'For Type 1 diabetic students: meal + insulin + BG response', '#7c3aed'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#ede9fe', border: '1px solid #c4b5fd', marginBottom: 12, fontSize: 12, color: '#5b21b6', lineHeight: 1.55 } },
-        nlH('strong', null, '💜 For T1D students: '),
-        'This is a documentation tool, not a clinical replacement. Always work with your endocrinologist + diabetes care team. Schools must provide accommodations under IDEA and 504 — request a Diabetes Medical Management Plan.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 } },
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700 } }, 'Carbs (g)'),
-              nlH('input', { type: 'number', value: form.carbs, onChange: function(e) { setForm(Object.assign({}, form, { carbs: parseInt(e.target.value) || 0 })); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-            ),
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700 } }, 'Pre BG'),
-              nlH('input', { type: 'number', value: form.preBG, onChange: function(e) { setForm(Object.assign({}, form, { preBG: parseInt(e.target.value) || 0 })); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-            ),
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700 } }, 'Post BG'),
-              nlH('input', { type: 'number', value: form.postBG, onChange: function(e) { setForm(Object.assign({}, form, { postBG: parseInt(e.target.value) || 0 })); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-            )
-          ),
-          nlH('div', null,
-            nlH('label', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700 } }, 'Insulin (units)'),
-            nlH('input', { type: 'number', step: '0.5', value: form.insulinUnits, onChange: function(e) { setForm(Object.assign({}, form, { insulinUnits: parseFloat(e.target.value) || 0 })); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#5b21b6' } },
-            nlH('input', { type: 'checkbox', checked: form.exercise, onChange: function(e) { setForm(Object.assign({}, form, { exercise: e.target.checked })); } }),
-            nlH('span', null, 'Exercise around this meal')
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (extended bolus, fat affecting absorption, etc.)', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log T1D meal')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No logs. Sharing with endo helps tune basal/bolus ratios and ICR.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#ede9fe', borderLeft: '3px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#5b21b6' } }, '🩸 ' + l.meal + ' · ' + l.carbs + 'g carbs · ' + l.insulinUnits + 'u'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, 'BG: ' + l.preBG + ' → ' + l.postBG + (l.exercise ? ' 🏃' : '')),
-                l.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, l.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('ADA + JDRF: meal logging accelerates pump-setting optimization. Share patterns with your CDE/endo at quarterly visits. Schools must provide nursing support + accommodations under federal disability law.')
-    );
-  }
+  function PersonalDiabetesLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalDiabetesLog' }, props)); }
 
   // 74) PersonalMigraineFoodLog — migraine triggers
   function PersonalMigraineFoodLog(props) {
@@ -8466,51 +6881,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 76) PersonalMedicalNotes — store medical/dietary instructions
-  function PersonalMedicalNotes(props) {
-    if (!R_NL) return null;
-    var data = props.data || { notes: [] };
-    var setData = props.setData;
-    var notes = data.notes || [];
-    var fs = R_NL.useState({ provider: '', date: nl_today(), topic: '', instructions: '', followup: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ notes: [n].concat(notes) });
-      setForm({ provider: '', date: nl_today(), topic: '', instructions: '', followup: '' });
-    }
-    function remove(id) { setData({ notes: notes.filter(function(n) { return n.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Medical Notes', 'Save medical/RD/specialist instructions in one place', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.provider, onChange: function(e) { setForm(Object.assign({}, form, { provider: e.target.value })); }, placeholder: 'Provider (Dr/RD/RN name + role)' }),
-          nlH('input', { type: 'date', value: form.date, onChange: function(e) { setForm(Object.assign({}, form, { date: e.target.value })); }, style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlTextarea({ value: form.instructions, onChange: function(e) { setForm(Object.assign({}, form, { instructions: e.target.value })); }, placeholder: 'Instructions (in their words)', rows: 5 }),
-          nlInput({ value: form.followup, onChange: function(e) { setForm(Object.assign({}, form, { followup: e.target.value })); }, placeholder: 'Follow-up (next visit, labs, etc.)' }),
-          nlBtn({ onClick: add }, '+ Save note')
-        )
-      ),
-      notes.length === 0
-        ? nlEmpty('No notes saved. After every visit, write down what was said — memory fades fast.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            notes.map(function(n) {
-              return nlH('div', { key: n.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '🩺 ' + n.topic + ' — ' + n.provider),
-                  nlH('button', { onClick: function() { remove(n.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginTop: 2 } }, '📅 ' + n.date),
-                n.instructions ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 6, whiteSpace: 'pre-wrap' } }, n.instructions) : null,
-                n.followup ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 6, fontStyle: 'italic' } }, '⏭ ' + n.followup) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Kessels (2003): 40-80% of medical information is forgotten right away. Writing instructions in your own words before you leave helps you remember them.')
-    );
-  }
+  function PersonalMedicalNotes(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMedicalNotes' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 9: MENTAL HEALTH × FOOD (10 tools, eating-disorder-aware; no organization has reviewed or endorsed this kit) ═══
@@ -8698,57 +7069,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 80) PersonalSelfCompassionFood — Neff self-compassion practice
-  function PersonalSelfCompassionFood(props) {
-    if (!R_NL) return null;
-    var data = props.data || { practices: [] };
-    var setData = props.setData;
-    var practices = data.practices || [];
-    var fs = R_NL.useState({ trigger: '', selfCritical: '', selfCompassionate: '', whatChanged: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.trigger.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ practices: [n].concat(practices) });
-      setForm({ trigger: '', selfCritical: '', selfCompassionate: '', whatChanged: '' });
-    }
-    function remove(id) { setData({ practices: practices.filter(function(p) { return p.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Self-Compassion Practice', 'Neff: kindness + common humanity + mindfulness', '#ec4899'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fdf2f8', border: '1px solid #fbcfe8', marginBottom: 12, fontSize: 12, color: '#9f1239', lineHeight: 1.55 } },
-        nlH('strong', null, '💖 Self-compassion (Kristin Neff) has 3 parts: '),
-        nlH('div', { style: { marginTop: 4 } }, '1) Self-kindness vs self-criticism · 2) Common humanity (others struggle too) · 3) Mindfulness (notice the pain without exaggeration)')
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.trigger, onChange: function(e) { setForm(Object.assign({}, form, { trigger: e.target.value })); }, placeholder: 'What triggered self-criticism around food' }),
-          nlTextarea({ value: form.selfCritical, onChange: function(e) { setForm(Object.assign({}, form, { selfCritical: e.target.value })); }, placeholder: 'The self-critical voice (write exactly)', rows: 2 }),
-          nlTextarea({ value: form.selfCompassionate, onChange: function(e) { setForm(Object.assign({}, form, { selfCompassionate: e.target.value })); }, placeholder: 'What I\'d say to a friend in the same situation', rows: 2 }),
-          nlInput({ value: form.whatChanged, onChange: function(e) { setForm(Object.assign({}, form, { whatChanged: e.target.value })); }, placeholder: 'What shifted (even a little)' }),
-          nlBtn({ onClick: add }, '+ Log practice')
-        )
-      ),
-      practices.length === 0
-        ? nlEmpty('No practices yet. Self-compassion is a skill you can practice.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            practices.slice(0, 30).map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#fdf2f8', borderLeft: '4px solid #ec4899' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#9f1239' } }, '🌷 ' + p.trigger),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(p.date)),
-                    nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                p.selfCritical ? nlH('div', { style: { fontSize: 12, color: '#dc2626', marginTop: 2, fontStyle: 'italic' } }, '😤 Critic: ' + p.selfCritical) : null,
-                p.selfCompassionate ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2, fontStyle: 'italic' } }, '💖 Friend would say: ' + p.selfCompassionate) : null,
-                p.whatChanged ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, '✨ Shifted: ' + p.whatChanged) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Kristin Neff (self-compassion research): self-compassion predicts greater resilience, lower depression/anxiety, better health behaviors over time than self-esteem. Practice writes new pathways.')
-    );
-  }
+  function PersonalSelfCompassionFood(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSelfCompassionFood' }, props)); }
 
   // 81) PersonalDietCultureLog — track diet culture exposure
   function PersonalDietCultureLog(props) {
@@ -8816,66 +7137,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 82) PersonalSocialMediaFoodCheck — algorithm awareness
-  function PersonalSocialMediaFoodCheck(props) {
-    if (!R_NL) return null;
-    var data = props.data || { audits: [] };
-    var setData = props.setData;
-    var audits = data.audits || [];
-    var fs = R_NL.useState({ platform: 'tiktok', topAccounts: '', vibe: 'healthy', actions: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ audits: [n].concat(audits) });
-      setForm({ platform: 'tiktok', topAccounts: '', vibe: 'healthy', actions: '' });
-    }
-    function remove(id) { setData({ audits: audits.filter(function(a) { return a.id !== id; }) }); }
-    var plat_opts = [
-      { value: 'tiktok', label: 'TikTok' },
-      { value: 'instagram', label: 'Instagram' },
-      { value: 'youtube', label: 'YouTube' },
-      { value: 'pinterest', label: 'Pinterest' },
-      { value: 'snap', label: 'Snapchat' },
-      { value: 'reddit', label: 'Reddit' }
-    ];
-    var vibe_opts = [
-      { value: 'healthy', label: '🟢 Healthy — food joy, no diet talk' },
-      { value: 'mixed', label: '🟡 Mixed — some red flags' },
-      { value: 'toxic', label: '🔴 Toxic — diet culture / "what I eat in a day"' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Social Media Food Audit', 'What is your algorithm feeding YOU?', '#ec4899'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fdf2f8', border: '1px solid #fbcfe8', marginBottom: 12, fontSize: 12, color: '#9f1239', lineHeight: 1.55 } },
-        nlH('strong', null, '🤖 The algorithm: '),
-        'In a 2022 test, TikTok showed eating disorder content to new teen accounts within 8 minutes (Center for Countering Digital Hate). Audit + unfollow + report = real action.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.platform, onChange: function(e) { setForm(Object.assign({}, form, { platform: e.target.value })); } }, plat_opts),
-          nlTextarea({ value: form.topAccounts, onChange: function(e) { setForm(Object.assign({}, form, { topAccounts: e.target.value })); }, placeholder: 'Top food/body accounts I see', rows: 3 }),
-          nlSelect({ value: form.vibe, onChange: function(e) { setForm(Object.assign({}, form, { vibe: e.target.value })); } }, vibe_opts),
-          nlTextarea({ value: form.actions, onChange: function(e) { setForm(Object.assign({}, form, { actions: e.target.value })); }, placeholder: 'Actions I\'m taking (unfollow, mute, "not interested")', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Save audit')
-        )
-      ),
-      audits.length === 0
-        ? nlEmpty('Audit every couple weeks. Algorithms drift.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            audits.map(function(a) {
-              var bg = a.vibe === 'healthy' ? '#dcfce7' : a.vibe === 'mixed' ? '#fef9c3' : '#fee2e2';
-              return nlH('div', { key: a.id, style: { padding: 10, borderRadius: 8, background: bg } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#0f172a' } }, '📱 ' + a.platform + ' · ' + (vibe_opts.find(function(o) { return o.value === a.vibe; }) || { label: '' }).label),
-                  nlH('button', { onClick: function() { remove(a.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                a.topAccounts ? nlH('div', { style: { fontSize: 12, color: '#0f172a', marginTop: 4, whiteSpace: 'pre-wrap' } }, '👀 ' + a.topAccounts) : null,
-                a.actions ? nlH('div', { style: { fontSize: 12, color: '#0f172a', marginTop: 4 } }, '⚡ ' + a.actions) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('U.S. Surgeon General Advisory (2023): social media can harm youth mental health, including body image. CCDH (Deadly by Design, 2022) found TikTok showed eating disorder content to teen test accounts. Curating your feed is a mental-health action.')
-    );
-  }
+  function PersonalSocialMediaFoodCheck(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSocialMediaFoodCheck' }, props)); }
 
   // 83) PersonalNEDAResources — eating disorder help library (the id is historical; not affiliated with NEDA)
   function PersonalNEDAResources(props) {
@@ -9052,311 +7314,26 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 86) PersonalRefusalScripts — refusal scripts (diet talk)
-  function PersonalRefusalScripts(props) {
-    if (!R_NL) return null;
-    var data = props.data || { scripts: [] };
-    var setData = props.setData;
-    var scripts = data.scripts || [];
-    var fs = R_NL.useState({ situation: '', personSays: '', myScript: '', context: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.situation.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ scripts: [n].concat(scripts) });
-      setForm({ situation: '', personSays: '', myScript: '', context: '' });
-    }
-    function remove(id) { setData({ scripts: scripts.filter(function(s) { return s.id !== id; }) }); }
-    var examples = [
-      { p: '"You\'re going to eat all that?"', s: '"Yep — I\'m hungry. Pass the rolls?"' },
-      { p: '"Carbs make you bloated"', s: '"They\'re my brain food. Let\'s talk about something else."' },
-      { p: '"I shouldn\'t but..." (food guilt)', s: '"There\'s no should about it — you\'re eating."' },
-      { p: '"I need to work this off"', s: '"Your body works for free. Want to take a walk together because it\'s nice out?"' },
-      { p: 'Auntie comments on my body', s: '"Thanks for noticing me. How\'s your garden?"' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Refusal Scripts', 'Pre-written responses to diet-talk + body comments', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.situation, onChange: function(e) { setForm(Object.assign({}, form, { situation: e.target.value })); }, placeholder: 'Situation' }),
-          nlInput({ value: form.personSays, onChange: function(e) { setForm(Object.assign({}, form, { personSays: e.target.value })); }, placeholder: 'What they say' }),
-          nlTextarea({ value: form.myScript, onChange: function(e) { setForm(Object.assign({}, form, { myScript: e.target.value })); }, placeholder: 'My script', rows: 2 }),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'Context (who, when this comes up)' }),
-          nlBtn({ onClick: add }, '+ Save script')
-        )
-      ),
-      nlCard({ style: { background: '#faf5ff', border: '1px dashed #d8b4fe' } },
-        nlH('strong', { style: { fontSize: 12, color: '#5b21b6', display: 'block', marginBottom: 6 } }, '💡 Example scripts (tap to use)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          examples.map(function(ex, i) {
-            return nlH('button', { key: i, onClick: function() { setForm({ situation: '', personSays: ex.p, myScript: ex.s, context: '' }); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #d8b4fe', background: '#fff', fontSize: 12, color: '#5b21b6', cursor: 'pointer' } },
-              nlH('strong', null, 'They: '), ex.p, nlH('br', null), nlH('strong', null, 'You: '), ex.s
-            );
-          })
-        )
-      ),
-      scripts.length === 0
-        ? nlEmpty('No scripts yet. Practicing once makes them auto-available in the moment.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            scripts.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '🗣 ' + (s.situation || 'Script')),
-                  nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                s.personSays ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4 } }, '👤 They: ' + s.personSays) : null,
-                s.myScript ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '💪 Me: ' + s.myScript) : null,
-                s.context ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginTop: 2, fontStyle: 'italic' } }, s.context) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Assertiveness training research (Alberti & Emmons): pre-rehearsed scripts dramatically increase the likelihood of speaking up in pressured moments. Body sovereignty starts with the mouth.')
-    );
-  }
+  function PersonalRefusalScripts(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalRefusalScripts' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 10: REFLECTION / WELLNESS (10 tools) ═══
   // ══════════════════════════════════════════════════════════════════
 
   // 87) PersonalFoodRelationship — values clarification
-  function PersonalFoodRelationship(props) {
-    if (!R_NL) return null;
-    var data = props.data || { reflections: [] };
-    var setData = props.setData;
-    var reflections = data.reflections || [];
-    var fs = R_NL.useState({ today: '', whatChanged: '', wantsToShift: '', proud: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ reflections: [n].concat(reflections) });
-      setForm({ today: '', whatChanged: '', wantsToShift: '', proud: '' });
-    }
-    function remove(id) { setData({ reflections: reflections.filter(function(r) { return r.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Relationship with Food', 'Periodic reflection — where am I?', '#10b981'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlTextarea({ value: form.today, onChange: function(e) { setForm(Object.assign({}, form, { today: e.target.value })); }, placeholder: 'My relationship with food right now', rows: 3 }),
-          nlTextarea({ value: form.whatChanged, onChange: function(e) { setForm(Object.assign({}, form, { whatChanged: e.target.value })); }, placeholder: 'What has shifted in the last month/year', rows: 2 }),
-          nlTextarea({ value: form.wantsToShift, onChange: function(e) { setForm(Object.assign({}, form, { wantsToShift: e.target.value })); }, placeholder: 'What I want to shift', rows: 2 }),
-          nlInput({ value: form.proud, onChange: function(e) { setForm(Object.assign({}, form, { proud: e.target.value })); }, placeholder: "Something I'm proud of (no matter how small)" }),
-          nlBtn({ onClick: add }, '+ Save reflection')
-        )
-      ),
-      reflections.length === 0
-        ? nlEmpty('No reflections yet. Even monthly reflection reveals growth.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            reflections.map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 10, borderRadius: 8, background: '#ecfdf5', borderLeft: '4px solid #10b981' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#065f46' } }, '💚 Reflection'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(r.date)),
-                    nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                r.today ? nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🌱 ' + r.today) : null,
-                r.whatChanged ? nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🔄 Shifted: ' + r.whatChanged) : null,
-                r.wantsToShift ? nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🌟 Want to shift: ' + r.wantsToShift) : null,
-                r.proud ? nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 4, fontWeight: 700 } }, '🎉 Proud: ' + r.proud) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Identity-based change research (Clear, Atomic Habits): "I am someone who…" framings outperform behavior tracking alone for long-term change.')
-    );
-  }
+  function PersonalFoodRelationship(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodRelationship' }, props)); }
 
   // 88) PersonalFoodGratitude — gratitude for food
-  function PersonalFoodGratitude(props) {
-    if (!R_NL) return null;
-    var data = props.data || { entries: [] };
-    var setData = props.setData;
-    var entries = data.entries || [];
-    var fs = R_NL.useState({ food: '', whoMade: '', whoElse: '', appreciation: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ entries: [n].concat(entries) });
-      setForm({ food: '', whoMade: '', whoElse: '', appreciation: '' });
-    }
-    function remove(id) { setData({ entries: entries.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Gratitude Journal', 'Where this food came from — humans, animals, land, water', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Food I\'m grateful for' }),
-          nlInput({ value: form.whoMade, onChange: function(e) { setForm(Object.assign({}, form, { whoMade: e.target.value })); }, placeholder: 'Who made/prepared it' }),
-          nlInput({ value: form.whoElse, onChange: function(e) { setForm(Object.assign({}, form, { whoElse: e.target.value })); }, placeholder: 'Who else made it possible (farmer, grocer, driver)' }),
-          nlTextarea({ value: form.appreciation, onChange: function(e) { setForm(Object.assign({}, form, { appreciation: e.target.value })); }, placeholder: 'What I appreciate', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log gratitude')
-        )
-      ),
-      entries.length === 0
-        ? nlEmpty('No gratitude entries. Food gratitude is unique — every meal traces back to thousands of hands.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            entries.slice(0, 30).map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid #84cc16' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '🙏 ' + e.food),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(e.date)),
-                    nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                e.whoMade ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '👨‍🍳 ' + e.whoMade) : null,
-                e.whoElse ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '🚜 ' + e.whoElse) : null,
-                e.appreciation ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4, fontStyle: 'italic' } }, '💚 ' + e.appreciation) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Gratitude practice research (Emmons): regular gratitude journaling correlates with increased wellbeing, sleep quality, and relationship satisfaction. Food gratitude builds appreciation for the human/ecological systems behind every meal.')
-    );
-  }
+  function PersonalFoodGratitude(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodGratitude' }, props)); }
 
   // 89) PersonalEatingStoryline — your food story
-  function PersonalEatingStoryline(props) {
-    if (!R_NL) return null;
-    var data = props.data || { chapters: [] };
-    var setData = props.setData;
-    var chapters = data.chapters || [];
-    var fs = R_NL.useState({ ageOrPeriod: '', story: '', insight: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.story.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ chapters: [n].concat(chapters) });
-      setForm({ ageOrPeriod: '', story: '', insight: '' });
-    }
-    function remove(id) { setData({ chapters: chapters.filter(function(c) { return c.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Eating Storyline', 'Trace the arc of your relationship with food', '#0d9488'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.ageOrPeriod, onChange: function(e) { setForm(Object.assign({}, form, { ageOrPeriod: e.target.value })); }, placeholder: 'Age or period (e.g., "Elementary school" or "Age 8")' }),
-          nlTextarea({ value: form.story, onChange: function(e) { setForm(Object.assign({}, form, { story: e.target.value })); }, placeholder: 'A story from that time around food', rows: 5 }),
-          nlTextarea({ value: form.insight, onChange: function(e) { setForm(Object.assign({}, form, { insight: e.target.value })); }, placeholder: 'What I see now looking back', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Add chapter')
-        )
-      ),
-      chapters.length === 0
-        ? nlEmpty('No chapters yet. Your eating story shapes today; writing it down makes it visible.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-            chapters.map(function(c) {
-              return nlH('div', { key: c.id, style: { padding: 12, borderRadius: 10, background: '#f0fdfa', borderLeft: '5px solid #0d9488' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 14, color: '#0f766e' } }, '📖 ' + c.ageOrPeriod),
-                  nlH('button', { onClick: function() { remove(c.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#0f766e', marginTop: 4, whiteSpace: 'pre-wrap' } }, c.story),
-                c.insight ? nlH('div', { style: { fontSize: 12, color: '#0d9488', marginTop: 8, fontStyle: 'italic', borderTop: '1px solid #5eead4', paddingTop: 8 } }, '💡 ' + c.insight) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Narrative therapy (White & Epston): rewriting your food story externalizes problematic narratives ("I am bad with food" → "diet culture taught me X"). Story-work supports identity reconstruction.')
-    );
-  }
+  function PersonalEatingStoryline(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalEatingStoryline' }, props)); }
 
   // 90) PersonalFutureFoodSelf — future-self imagining
-  function PersonalFutureFoodSelf(props) {
-    if (!R_NL) return null;
-    var data = props.data || { visions: [] };
-    var setData = props.setData;
-    var visions = data.visions || [];
-    var fs = R_NL.useState({ years: '5', vision: '', habits: '', identity: '', oneStep: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.vision.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ visions: [n].concat(visions) });
-      setForm({ years: '5', vision: '', habits: '', identity: '', oneStep: '' });
-    }
-    function remove(id) { setData({ visions: visions.filter(function(v) { return v.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Future Food Self', 'Hershfield: vivid future self drives present choices', '#3b82f6'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#eff6ff', border: '1px solid #93c5fd', marginBottom: 12, fontSize: 12, color: '#1e40af', lineHeight: 1.55 } },
-        nlH('strong', null, '🔮 Imagining your future self: '),
-        'Research by Hal Hershfield (UCLA) links feeling close to your future self with choices that help you later. Be specific — relationships, joy, body trust, the meals you cook.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.years, onChange: function(e) { setForm(Object.assign({}, form, { years: e.target.value })); }, placeholder: 'Years from now' }),
-          nlTextarea({ value: form.vision, onChange: function(e) { setForm(Object.assign({}, form, { vision: e.target.value })); }, placeholder: 'Vivid scene of my future relationship with food', rows: 4 }),
-          nlTextarea({ value: form.habits, onChange: function(e) { setForm(Object.assign({}, form, { habits: e.target.value })); }, placeholder: 'Habits future-me has', rows: 2 }),
-          nlInput({ value: form.identity, onChange: function(e) { setForm(Object.assign({}, form, { identity: e.target.value })); }, placeholder: 'Identity ("I am someone who...")' }),
-          nlInput({ value: form.oneStep, onChange: function(e) { setForm(Object.assign({}, form, { oneStep: e.target.value })); }, placeholder: 'One small step I can take this week' }),
-          nlBtn({ onClick: add }, '+ Save vision')
-        )
-      ),
-      visions.length === 0
-        ? nlEmpty('No visions yet. Specific + sensory > abstract.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            visions.map(function(v) {
-              return nlH('div', { key: v.id, style: { padding: 12, borderRadius: 10, background: '#eff6ff', borderLeft: '5px solid #3b82f6' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 14, color: '#1e40af' } }, '🔮 Me in ' + v.years + ' years'),
-                  nlH('button', { onClick: function() { remove(v.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                v.vision ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 4, whiteSpace: 'pre-wrap' } }, v.vision) : null,
-                v.habits ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 4 } }, '🔁 Habits: ' + v.habits) : null,
-                v.identity ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 2, fontWeight: 700 } }, '🌟 ' + v.identity) : null,
-                v.oneStep ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 2, fontStyle: 'italic' } }, '👣 This week: ' + v.oneStep) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Hershfield (future-self research, Stanford): people who feel connected to their future self save more, exercise more, and eat better. Specificity matters: vague "be healthier" doesn\'t move behavior; specific scenes do.')
-    );
-  }
+  function PersonalFutureFoodSelf(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFutureFoodSelf' }, props)); }
 
   // 91) PersonalRoleModelEater — who eats in ways you admire
-  function PersonalRoleModelEater(props) {
-    if (!R_NL) return null;
-    var data = props.data || { models: [] };
-    var setData = props.setData;
-    var models = data.models || [];
-    var fs = R_NL.useState({ name: '', whoAreThey: '', whatTheyDo: '', whatYouAdmire: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ models: [n].concat(models) });
-      setForm({ name: '', whoAreThey: '', whatTheyDo: '', whatYouAdmire: '' });
-    }
-    function remove(id) { setData({ models: models.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Role Models', 'People (real or famous) who eat in ways you respect', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Name' }),
-          nlInput({ value: form.whoAreThey, onChange: function(e) { setForm(Object.assign({}, form, { whoAreThey: e.target.value })); }, placeholder: 'Who they are' }),
-          nlInput({ value: form.whatTheyDo, onChange: function(e) { setForm(Object.assign({}, form, { whatTheyDo: e.target.value })); }, placeholder: 'What they do with food' }),
-          nlTextarea({ value: form.whatYouAdmire, onChange: function(e) { setForm(Object.assign({}, form, { whatYouAdmire: e.target.value })); }, placeholder: 'What you admire', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Add role model')
-        )
-      ),
-      models.length === 0
-        ? nlEmpty('No role models yet. Anyone — grandma, chef, athlete, classmate.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            models.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid #84cc16' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '⭐ ' + m.name),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.whoAreThey ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '👤 ' + m.whoAreThey) : null,
-                m.whatTheyDo ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '🍽 ' + m.whatTheyDo) : null,
-                m.whatYouAdmire ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4, fontStyle: 'italic' } }, '💚 ' + m.whatYouAdmire) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Social learning theory (Bandura): we learn behavior by watching role models we identify with. Choosing food-positive role models who DON\'T model diet culture changes what feels possible.')
-    );
-  }
+  function PersonalRoleModelEater(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalRoleModelEater' }, props)); }
 
   // 92) PersonalFoodQuotes — quotes about food/body
   function PersonalFoodQuotes(props) {
@@ -9420,94 +7397,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 93) PersonalNutritionDecisionLog — decision log
-  function PersonalNutritionDecisionLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { decisions: [] };
-    var setData = props.setData;
-    var decisions = data.decisions || [];
-    var fs = R_NL.useState({ decision: '', options: '', chose: '', reasoning: '', outcome: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.decision.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ decisions: [n].concat(decisions) });
-      setForm({ decision: '', options: '', chose: '', reasoning: '', outcome: '' });
-    }
-    function remove(id) { setData({ decisions: decisions.filter(function(d) { return d.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Decision Log', 'For bigger food decisions — vegetarianism, supplements, dietary changes', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.decision, onChange: function(e) { setForm(Object.assign({}, form, { decision: e.target.value })); }, placeholder: 'Decision' }),
-          nlTextarea({ value: form.options, onChange: function(e) { setForm(Object.assign({}, form, { options: e.target.value })); }, placeholder: 'Options I considered', rows: 2 }),
-          nlInput({ value: form.chose, onChange: function(e) { setForm(Object.assign({}, form, { chose: e.target.value })); }, placeholder: 'What I chose' }),
-          nlTextarea({ value: form.reasoning, onChange: function(e) { setForm(Object.assign({}, form, { reasoning: e.target.value })); }, placeholder: 'Why', rows: 3 }),
-          nlInput({ value: form.outcome, onChange: function(e) { setForm(Object.assign({}, form, { outcome: e.target.value })); }, placeholder: 'Outcome (revisit later)' }),
-          nlBtn({ onClick: add }, '+ Log decision')
-        )
-      ),
-      decisions.length === 0
-        ? nlEmpty('No decisions logged. Tracking reasoning helps you learn how YOU make food decisions.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            decisions.map(function(d) {
-              return nlH('div', { key: d.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '🧭 ' + d.decision),
-                  nlH('button', { onClick: function() { remove(d.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                d.chose ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4 } }, '✓ ' + d.chose) : null,
-                d.reasoning ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + d.reasoning) : null,
-                d.outcome ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2 } }, '📊 ' + d.outcome) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Decision-quality research (Kahneman): tracking your reasoning + outcomes helps you separate good decisions from good outcomes. Useful for ongoing nutrition choices like vegetarianism, food allergies, supplement use.')
-    );
-  }
+  function PersonalNutritionDecisionLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionDecisionLog' }, props)); }
 
   // 94) PersonalCelebrationFoods — joy & food
-  function PersonalCelebrationFoods(props) {
-    if (!R_NL) return null;
-    var data = props.data || { foods: [] };
-    var setData = props.setData;
-    var foods = data.foods || [];
-    var fs = R_NL.useState({ food: '', occasion: '', memory: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.food.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ foods: [n].concat(foods) });
-      setForm({ food: '', occasion: '', memory: '' });
-    }
-    function remove(id) { setData({ foods: foods.filter(function(f) { return f.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Celebration Foods', 'Foods of pure joy — no nutrition critique allowed', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Celebration food' }),
-          nlInput({ value: form.occasion, onChange: function(e) { setForm(Object.assign({}, form, { occasion: e.target.value })); }, placeholder: 'Occasion' }),
-          nlTextarea({ value: form.memory, onChange: function(e) { setForm(Object.assign({}, form, { memory: e.target.value })); }, placeholder: 'A memory', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Add celebration food')
-        )
-      ),
-      foods.length === 0
-        ? nlEmpty('No celebration foods. These foods are 100% allowed to bring joy without explanation.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            foods.map(function(f) {
-              return nlH('div', { key: f.id, style: { padding: 12, borderRadius: 10, background: 'linear-gradient(135deg, #fdf2f8, #fae8ff)', borderLeft: '5px solid #ec4899' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 14, color: '#9f1239' } }, '🎉 ' + f.food + (f.occasion ? ' (' + f.occasion + ')' : '')),
-                  nlH('button', { onClick: function() { remove(f.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                f.memory ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 4, fontStyle: 'italic' } }, '💖 ' + f.memory) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Pleasure principle (Intuitive Eating): food joy is a core nutritional value, not a nutritional sin. Birthday cake, holiday foods, comfort food on bad days — all part of a full life.')
-    );
-  }
+  function PersonalCelebrationFoods(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCelebrationFoods' }, props)); }
 
   // 95) PersonalSundayPrep — Sunday meal-prep ritual
   function PersonalSundayPrep(props) {
@@ -9819,59 +7712,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 100) PersonalGardenLog — your garden produce
-  function PersonalGardenLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { harvests: [] };
-    var setData = props.setData;
-    var harvests = data.harvests || [];
-    var fs = R_NL.useState({ crop: '', amount: '', quality: 'good', usedFor: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.crop.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ harvests: [n].concat(harvests) });
-      setForm({ crop: '', amount: '', quality: 'good', usedFor: '', notes: '' });
-    }
-    function remove(id) { setData({ harvests: harvests.filter(function(h) { return h.id !== id; }) }); }
-    var q_opts = [
-      { value: 'great', label: '⭐ Great' },
-      { value: 'good', label: '🟢 Good' },
-      { value: 'ok', label: '🟡 OK' },
-      { value: 'rough', label: '🟠 Rough (bugs/disease)' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Garden Log', 'Track what you grow — calorie + life-skill investment', '#65a30d'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.crop, onChange: function(e) { setForm(Object.assign({}, form, { crop: e.target.value })); }, placeholder: 'Crop' }),
-          nlInput({ value: form.amount, onChange: function(e) { setForm(Object.assign({}, form, { amount: e.target.value })); }, placeholder: 'Amount (cups, pounds, count)' }),
-          nlSelect({ value: form.quality, onChange: function(e) { setForm(Object.assign({}, form, { quality: e.target.value })); } }, q_opts),
-          nlInput({ value: form.usedFor, onChange: function(e) { setForm(Object.assign({}, form, { usedFor: e.target.value })); }, placeholder: 'Used for' }),
-          nlInput({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log harvest')
-        )
-      ),
-      harvests.length === 0
-        ? nlEmpty('No harvests logged. Even one tomato plant on a windowsill counts.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            harvests.slice(0, 30).map(function(h) {
-              return nlH('div', { key: h.id, style: { padding: 8, borderRadius: 8, background: '#f7fee7', borderLeft: '3px solid #65a30d' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#3f6212' } }, '🌱 ' + h.crop + ' · ' + h.amount + ' · ' + (q_opts.find(function(o) { return o.value === h.quality; }) || { label: '' }).label),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(h.date)),
-                    nlH('button', { onClick: function() { remove(h.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                h.usedFor ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '🍽 ' + h.usedFor) : null,
-                h.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, h.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Garden literacy research: students who grow food eat more vegetables (Heim et al.), report more food appreciation, and have higher willingness to try new produce. UMaine Extension has free Maine-specific gardening resources.')
-    );
-  }
+  function PersonalGardenLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalGardenLog' }, props)); }
 
   // 101) PersonalForagingLog — wild Maine foods
   function PersonalForagingLog(props) {
@@ -9936,180 +7777,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 102) PersonalMaineSeasonFood — eat with Maine seasons
-  function PersonalMaineSeasonFood(props) {
-    if (!R_NL) return null;
-    var data = props.data || { plans: [] };
-    var setData = props.setData;
-    var plans = data.plans || [];
-    var fs = R_NL.useState({ season: 'spring', proteins: '', vegetables: '', fruits: '', traditional: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ plans: [n].concat(plans) });
-      setForm({ season: 'spring', proteins: '', vegetables: '', fruits: '', traditional: '' });
-    }
-    function remove(id) { setData({ plans: plans.filter(function(p) { return p.id !== id; }) }); }
-    var s_opts = [
-      { value: 'spring', label: '🌷 Spring (Apr-Jun)' },
-      { value: 'summer', label: '☀ Summer (Jul-Aug)' },
-      { value: 'fall', label: '🍁 Fall (Sep-Nov)' },
-      { value: 'winter', label: '❄ Winter (Dec-Mar)' }
-    ];
-    var hints = {
-      spring: 'Fiddleheads · maple syrup · wild leeks · greenhouse greens · rhubarb',
-      summer: 'Blueberries · sweet corn · tomatoes · zucchini · strawberries · all greens',
-      fall: 'Apples · pumpkins · winter squash · cabbage · potatoes · cranberries',
-      winter: 'Stored squash · potatoes · sauerkraut · maple · seafood · root veggies'
-    };
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Maine Seasonal Food Plan', 'Eat by Maine seasons — fresh + cheaper + better', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.season, onChange: function(e) { setForm(Object.assign({}, form, { season: e.target.value })); } }, s_opts),
-          nlH('div', { style: { padding: 8, borderRadius: 6, background: '#f0fdf4', fontSize: 12, color: '#166534' } },
-            nlH('strong', null, '🌱 Maine '), form.season + ': ', hints[form.season]
-          ),
-          nlInput({ value: form.proteins, onChange: function(e) { setForm(Object.assign({}, form, { proteins: e.target.value })); }, placeholder: 'Proteins I\'ll lean on' }),
-          nlInput({ value: form.vegetables, onChange: function(e) { setForm(Object.assign({}, form, { vegetables: e.target.value })); }, placeholder: 'Vegetables I\'ll eat more of' }),
-          nlInput({ value: form.fruits, onChange: function(e) { setForm(Object.assign({}, form, { fruits: e.target.value })); }, placeholder: 'Fruits' }),
-          nlTextarea({ value: form.traditional, onChange: function(e) { setForm(Object.assign({}, form, { traditional: e.target.value })); }, placeholder: 'Maine traditional meals for this season', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Save seasonal plan')
-        )
-      ),
-      plans.length === 0
-        ? nlEmpty('No seasonal plans. Maine has 4 distinct food seasons — each tastes different.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            plans.map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#166534' } }, (s_opts.find(function(o) { return o.value === p.season; }) || { label: p.season }).label),
-                  nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                p.proteins ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🥩 ' + p.proteins) : null,
-                p.vegetables ? nlH('div', { style: { fontSize: 12, color: '#166534' } }, '🥬 ' + p.vegetables) : null,
-                p.fruits ? nlH('div', { style: { fontSize: 12, color: '#166534' } }, '🍎 ' + p.fruits) : null,
-                p.traditional ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2, fontStyle: 'italic' } }, '🎯 ' + p.traditional) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('USDA Seasonal Food Guide for Maine + UMaine Extension: eating in season aligns with peak nutrient content + lower cost. Preserving (freezing/canning) bridges winter when fresh local is limited.')
-    );
-  }
+  function PersonalMaineSeasonFood(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMaineSeasonFood' }, props)); }
 
   // 103) PersonalSchoolFoodFeedback — feedback to cafeteria
-  function PersonalSchoolFoodFeedback(props) {
-    if (!R_NL) return null;
-    var data = props.data || { feedback: [] };
-    var setData = props.setData;
-    var feedback = data.feedback || [];
-    var fs = R_NL.useState({ menuItem: '', kind: 'compliment', specific: '', delivered: false });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.menuItem.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ feedback: [n].concat(feedback) });
-      setForm({ menuItem: '', kind: 'compliment', specific: '', delivered: false });
-    }
-    function remove(id) { setData({ feedback: feedback.filter(function(f) { return f.id !== id; }) }); }
-    var k_opts = [
-      { value: 'compliment', label: '👍 Compliment' },
-      { value: 'request', label: '💡 Request' },
-      { value: 'concern', label: '⚠ Concern' },
-      { value: 'cultural', label: '🌍 Cultural representation' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My School Food Feedback', 'Your voice matters — cafeteria managers want input', '#0ea5e9'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#e0f2fe', border: '1px solid #38bdf8', marginBottom: 12, fontSize: 12, color: '#075985', lineHeight: 1.55 } },
-        nlH('strong', null, '🏫 How to deliver: '),
-        'Write a clear, specific note. Give to your cafeteria manager directly OR through student council. Most school nutrition departments invite student feedback — they just rarely get it.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.menuItem, onChange: function(e) { setForm(Object.assign({}, form, { menuItem: e.target.value })); }, placeholder: 'Menu item / topic' }),
-          nlSelect({ value: form.kind, onChange: function(e) { setForm(Object.assign({}, form, { kind: e.target.value })); } }, k_opts),
-          nlTextarea({ value: form.specific, onChange: function(e) { setForm(Object.assign({}, form, { specific: e.target.value })); }, placeholder: 'Specific feedback (concrete > general)', rows: 4 }),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#075985' } },
-            nlH('input', { type: 'checkbox', checked: form.delivered, onChange: function(e) { setForm(Object.assign({}, form, { delivered: e.target.checked })); } }),
-            nlH('span', null, 'Delivered to cafeteria/admin')
-          ),
-          nlBtn({ onClick: add }, '+ Log feedback')
-        )
-      ),
-      feedback.length === 0
-        ? nlEmpty('No feedback yet. Even 1 thoughtful note moves the menu.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            feedback.map(function(f) {
-              return nlH('div', { key: f.id, style: { padding: 10, borderRadius: 8, background: '#e0f2fe', borderLeft: '4px solid #0ea5e9' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#075985' } }, (f.delivered ? '✓ ' : '✏ ') + (k_opts.find(function(o) { return o.value === f.kind; }) || { label: f.kind }).label + ': ' + f.menuItem),
-                  nlH('button', { onClick: function() { remove(f.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                f.specific ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 4, whiteSpace: 'pre-wrap' } }, f.specific) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('USDA + School Nutrition Association: student voice (especially around cultural foods + dietary needs) reshapes menus. Maine has a Student Voice in School Nutrition policy framework.')
-    );
-  }
+  function PersonalSchoolFoodFeedback(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSchoolFoodFeedback' }, props)); }
 
   // 104) PersonalLobsterRoll — Maine fun log
-  function PersonalLobsterRoll(props) {
-    if (!R_NL) return null;
-    var data = props.data || { rolls: [] };
-    var setData = props.setData;
-    var rolls = data.rolls || [];
-    var fs = R_NL.useState({ place: '', style: 'maine', price: '', rating: 5, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.place.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ rolls: [n].concat(rolls) });
-      setForm({ place: '', style: 'maine', price: '', rating: 5, notes: '' });
-    }
-    function remove(id) { setData({ rolls: rolls.filter(function(r) { return r.id !== id; }) }); }
-    var style_opts = [
-      { value: 'maine', label: '🦞 Maine (cold, mayo)' },
-      { value: 'connecticut', label: '🧈 Connecticut (warm, butter)' },
-      { value: 'mixed', label: '🤔 Mixed' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Lobster Roll Log', 'A very serious Maine taxonomy', '#dc2626'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.place, onChange: function(e) { setForm(Object.assign({}, form, { place: e.target.value })); }, placeholder: 'Place' }),
-          nlSelect({ value: form.style, onChange: function(e) { setForm(Object.assign({}, form, { style: e.target.value })); } }, style_opts),
-          nlInput({ value: form.price, onChange: function(e) { setForm(Object.assign({}, form, { price: e.target.value })); }, placeholder: 'Price' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#7f1d1d', fontWeight: 700, marginBottom: 4 } }, 'Rating: ' + form.rating + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.rating, onChange: function(e) { setForm(Object.assign({}, form, { rating: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (bun toast level, butter ratio, claw vs knuckle)', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log roll')
-        )
-      ),
-      rolls.length === 0
-        ? nlEmpty('No rolls logged. Maine lobster is part of food + cultural literacy here.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            rolls.slice(0, 30).map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 8, borderRadius: 8, background: '#fef2f2', borderLeft: '3px solid #dc2626' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#7f1d1d' } }, '🦞 ' + r.place + ' · ' + r.rating + '/10'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(r.date)),
-                    nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#7f1d1d', marginTop: 2 } }, (style_opts.find(function(o) { return o.value === r.style; }) || { label: '' }).label + (r.price ? ' · ' + r.price : '')),
-                r.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, r.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Lobster is high in protein and a source of zinc and B12, and the Maine lobster fishery is a big part of Maine\'s food story.')
-    );
-  }
+  function PersonalLobsterRoll(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLobsterRoll' }, props)); }
 
   // 105) PersonalMapleSyrupSeason — seasonal food fun
   function PersonalMapleSyrupSeason(props) {
@@ -10169,56 +7843,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 106) PersonalMaineRestaurantLog — Maine restaurant log
-  function PersonalMaineRestaurantLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { visits: [] };
-    var setData = props.setData;
-    var visits = data.visits || [];
-    var fs = R_NL.useState({ restaurant: '', town: '', ordered: '', rating: 5, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.restaurant.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ visits: [n].concat(visits) });
-      setForm({ restaurant: '', town: '', ordered: '', rating: 5, notes: '' });
-    }
-    function remove(id) { setData({ visits: visits.filter(function(v) { return v.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Maine Restaurant Log', 'Track local restaurants — support + discover', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.restaurant, onChange: function(e) { setForm(Object.assign({}, form, { restaurant: e.target.value })); }, placeholder: 'Restaurant' }),
-          nlInput({ value: form.town, onChange: function(e) { setForm(Object.assign({}, form, { town: e.target.value })); }, placeholder: 'Town' }),
-          nlInput({ value: form.ordered, onChange: function(e) { setForm(Object.assign({}, form, { ordered: e.target.value })); }, placeholder: 'What I ordered' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700, marginBottom: 4 } }, 'Rating: ' + form.rating + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.rating, onChange: function(e) { setForm(Object.assign({}, form, { rating: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log restaurant')
-        )
-      ),
-      visits.length === 0
-        ? nlEmpty('No restaurants logged. Eating local = local economy.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            visits.slice(0, 30).map(function(v) {
-              return nlH('div', { key: v.id, style: { padding: 8, borderRadius: 8, background: '#faf5ff', borderLeft: '3px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#5b21b6' } }, '🍴 ' + v.restaurant + (v.town ? ' · ' + v.town : '') + ' · ' + v.rating + '/10'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(v.date)),
-                    nlH('button', { onClick: function() { remove(v.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                v.ordered ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '🍽 ' + v.ordered) : null,
-                v.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, v.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Eating out at local restaurants supports local businesses, and it is also food culture and a social experience.')
-    );
-  }
+  function PersonalMaineRestaurantLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMaineRestaurantLog' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 12: SPECIALIZED / ADVANCED (10 tools) ═══
@@ -10444,99 +8069,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 110) PersonalCookingClass — track cooking-class learning
-  function PersonalCookingClass(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ class: '', teacher: '', dishes: '', skills: '', wantToRepeat: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.class.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ class: '', teacher: '', dishes: '', skills: '', wantToRepeat: '' });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Cooking Class Notes', 'Family + Consumer Sciences, after-school programs, online', '#a855f7'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.class, onChange: function(e) { setForm(Object.assign({}, form, { class: e.target.value })); }, placeholder: 'Class/session' }),
-          nlInput({ value: form.teacher, onChange: function(e) { setForm(Object.assign({}, form, { teacher: e.target.value })); }, placeholder: 'Teacher / source' }),
-          nlTextarea({ value: form.dishes, onChange: function(e) { setForm(Object.assign({}, form, { dishes: e.target.value })); }, placeholder: 'Dishes we made', rows: 2 }),
-          nlTextarea({ value: form.skills, onChange: function(e) { setForm(Object.assign({}, form, { skills: e.target.value })); }, placeholder: 'Skills I learned', rows: 2 }),
-          nlInput({ value: form.wantToRepeat, onChange: function(e) { setForm(Object.assign({}, form, { wantToRepeat: e.target.value })); }, placeholder: 'What I want to make at home' }),
-          nlBtn({ onClick: add }, '+ Log class')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No classes logged. Many Maine schools + community centers offer free cooking classes for teens.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            sessions.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #a855f7' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#6b21a8' } }, '👨‍🍳 ' + s.class + (s.teacher ? ' · ' + s.teacher : '')),
-                  nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                s.dishes ? nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, '🍽 ' + s.dishes) : null,
-                s.skills ? nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, '✨ ' + s.skills) : null,
-                s.wantToRepeat ? nlH('div', { style: { fontSize: 12, color: '#6b21a8', marginTop: 2 } }, '🎯 ' + s.wantToRepeat) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('FCS (Family + Consumer Sciences) research: structured cooking education increases home-cooked meal frequency, vegetable intake, and food self-efficacy across adolescence. Many Maine schools have FCS classes — sign up.')
-    );
-  }
+  function PersonalCookingClass(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCookingClass' }, props)); }
 
   // 111) PersonalNutritionResearchLog — research projects
-  function PersonalNutritionResearchLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { projects: [] };
-    var setData = props.setData;
-    var projects = data.projects || [];
-    var fs = R_NL.useState({ topic: '', class: '', sources: '', myConclusion: '', citations: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ projects: [n].concat(projects) });
-      setForm({ topic: '', class: '', sources: '', myConclusion: '', citations: '' });
-    }
-    function remove(id) { setData({ projects: projects.filter(function(p) { return p.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Research', 'Save research papers + projects + findings', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlInput({ value: form.class, onChange: function(e) { setForm(Object.assign({}, form, { class: e.target.value })); }, placeholder: 'Class / context' }),
-          nlTextarea({ value: form.sources, onChange: function(e) { setForm(Object.assign({}, form, { sources: e.target.value })); }, placeholder: 'Main sources used', rows: 3 }),
-          nlTextarea({ value: form.myConclusion, onChange: function(e) { setForm(Object.assign({}, form, { myConclusion: e.target.value })); }, placeholder: 'My conclusion', rows: 3 }),
-          nlTextarea({ value: form.citations, onChange: function(e) { setForm(Object.assign({}, form, { citations: e.target.value })); }, placeholder: 'Citations (full)', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Save research')
-        )
-      ),
-      projects.length === 0
-        ? nlEmpty('No research saved. Useful for science papers, club projects, AP Bio reports.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            projects.map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '🔬 ' + p.topic),
-                  nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                p.class ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2 } }, '🏫 ' + p.class) : null,
-                p.sources ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4, whiteSpace: 'pre-wrap' } }, '📚 Sources: ' + p.sources) : null,
-                p.myConclusion ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4 } }, '💡 ' + p.myConclusion) : null,
-                p.citations ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 4, whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, Menlo, monospace' } }, p.citations) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Nutrition science is moving fast. Trustworthy sources: NIH, USDA, AAP, AHA, Harvard T.H. Chan, Cochrane reviews. Untrustworthy: random Instagram health coaches, "what I eat in a day" videos, anything selling a product.')
-    );
-  }
+  function PersonalNutritionResearchLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionResearchLog' }, props)); }
 
   // 112) PersonalRecipeMacros — calculate recipe macros
   function PersonalRecipeMacros(props) {
@@ -10963,210 +8499,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 118) PersonalMovementNutritionLink — movement + nutrition link
-  function PersonalMovementNutritionLink(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ movementMin: 30, kind: 'walk', preFood: '', postFood: '', felt: 5, mood: 5 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ movementMin: 30, kind: 'walk', preFood: '', postFood: '', felt: 5, mood: 5 });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    var k_opts = [
-      { value: 'walk', label: '🚶 Walking' },
-      { value: 'run', label: '🏃 Running' },
-      { value: 'bike', label: '🚴 Cycling' },
-      { value: 'lift', label: '🏋 Lifting' },
-      { value: 'sport', label: '⚽ Sport' },
-      { value: 'dance', label: '💃 Dance/movement' },
-      { value: 'yoga', label: '🧘 Yoga/stretch' },
-      { value: 'rest', label: '🛌 Rest day' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Movement + Nutrition Link', 'How movement and food shape each other — joyfully', '#16a34a'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac', marginBottom: 12, fontSize: 12, color: '#166534', lineHeight: 1.55 } },
-        nlH('strong', null, '💚 Important framing: '),
-        'Movement is for what your body can DO — not to "earn" food, "burn off" food, or punish. Eat to support movement; movement to feel good in your body.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '100px 1fr', gap: 8 } },
-            nlH('input', { type: 'number', value: form.movementMin, onChange: function(e) { setForm(Object.assign({}, form, { movementMin: parseInt(e.target.value) || 0 })); }, placeholder: 'min', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlSelect({ value: form.kind, onChange: function(e) { setForm(Object.assign({}, form, { kind: e.target.value })); } }, k_opts)
-          ),
-          nlInput({ value: form.preFood, onChange: function(e) { setForm(Object.assign({}, form, { preFood: e.target.value })); }, placeholder: 'Pre-movement food' }),
-          nlInput({ value: form.postFood, onChange: function(e) { setForm(Object.assign({}, form, { postFood: e.target.value })); }, placeholder: 'Post-movement food' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#166534', fontWeight: 700 } }, 'How it felt: ' + form.felt + '/10'),
-              nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-            ),
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#166534', fontWeight: 700 } }, 'Mood: ' + form.mood + '/10'),
-              nlH('input', { type: 'range', min: 1, max: 10, value: form.mood, onChange: function(e) { setForm(Object.assign({}, form, { mood: parseInt(e.target.value) })); }, style: { width: '100%' } })
-            )
-          ),
-          nlBtn({ onClick: add }, '+ Log movement + food')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No logs yet. Movement is medicine for the mind too — not just the body.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 30).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#f0fdf4', borderLeft: '3px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#166534' } }, '🏃 ' + l.movementMin + ' min · ' + (k_opts.find(function(o) { return o.value === l.kind; }) || { label: '' }).label),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                l.preFood ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '⏰ Pre: ' + l.preFood) : null,
-                l.postFood ? nlH('div', { style: { fontSize: 12, color: '#166534' } }, '🔧 Post: ' + l.postFood) : null,
-                nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, 'Felt ' + l.felt + ' · Mood ' + l.mood)
-              );
-            })
-          ),
-      nlEvidenceFooter('HAES + movement research (Bacon): movement that feels good is sustained; movement as punishment is abandoned. Mood lift from exercise is reliable + dose-responsive (Babyak et al, depression research).')
-    );
-  }
+  function PersonalMovementNutritionLink(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMovementNutritionLink' }, props)); }
 
   // 119) PersonalParentMessage — parent communication
-  function PersonalParentMessage(props) {
-    if (!R_NL) return null;
-    var data = props.data || { messages: [] };
-    var setData = props.setData;
-    var messages = data.messages || [];
-    var fs = R_NL.useState({ topic: '', whatToSay: '', tone: 'matter-of-fact', boundary: '', context: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ messages: [n].concat(messages) });
-      setForm({ topic: '', whatToSay: '', tone: 'matter-of-fact', boundary: '', context: '' });
-    }
-    function remove(id) { setData({ messages: messages.filter(function(m) { return m.id !== id; }) }); }
-    var t_opts = [
-      { value: 'matter-of-fact', label: '😐 Matter-of-fact' },
-      { value: 'vulnerable', label: '💔 Vulnerable' },
-      { value: 'firm', label: '✊ Firm' },
-      { value: 'asking', label: '🙏 Asking' }
-    ];
-    var examples = [
-      { t: 'Need food for after-school sports', s: 'Hey, I\'m starving after practice. Can we add granola bars + apples to the grocery list?' },
-      { t: 'Asking for less diet talk at dinner', s: 'It\'s really hard for me when food gets discussed as good/bad at dinner. Can we just eat?' },
-      { t: 'Cultural foods at school', s: 'I miss eating [food] for lunch. Can you help me pack it sometimes? I don\'t want to lose it.' },
-      { t: 'Allergies / food rules respect', s: 'Please trust me when I say [food] doesn\'t feel right. I\'m not being picky — my body reacts.' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Parent Conversation Drafts', 'Hard food/body conversations — pre-write your part', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlTextarea({ value: form.whatToSay, onChange: function(e) { setForm(Object.assign({}, form, { whatToSay: e.target.value })); }, placeholder: 'What I want to say (in my words)', rows: 4 }),
-          nlSelect({ value: form.tone, onChange: function(e) { setForm(Object.assign({}, form, { tone: e.target.value })); } }, t_opts),
-          nlInput({ value: form.boundary, onChange: function(e) { setForm(Object.assign({}, form, { boundary: e.target.value })); }, placeholder: 'Boundary I\'m setting (if any)' }),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'When/where I\'ll say it' }),
-          nlBtn({ onClick: add }, '+ Save draft')
-        )
-      ),
-      nlCard({ style: { background: '#faf5ff', border: '1px dashed #d8b4fe' } },
-        nlH('strong', { style: { fontSize: 12, color: '#5b21b6', display: 'block', marginBottom: 6 } }, '💡 Example conversations (tap to start)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          examples.map(function(ex, i) {
-            return nlH('button', { key: i, onClick: function() { setForm(Object.assign({}, form, { topic: ex.t, whatToSay: ex.s })); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #d8b4fe', background: '#fff', fontSize: 12, color: '#5b21b6', cursor: 'pointer' } },
-              nlH('strong', null, ex.t), nlH('br', null), ex.s
-            );
-          })
-        )
-      ),
-      messages.length === 0
-        ? nlEmpty('No drafts saved. Practicing once = it\'s available in the moment.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            messages.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '💬 ' + m.topic),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.whatToSay ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4, whiteSpace: 'pre-wrap', fontStyle: 'italic' } }, '"' + m.whatToSay + '"') : null,
-                nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4 } }, '🎭 ' + (t_opts.find(function(o) { return o.value === m.tone; }) || { label: '' }).label),
-                m.boundary ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '🛡 ' + m.boundary) : null,
-                m.context ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2 } }, '📍 ' + m.context) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Adolescent-parent communication research (Steinberg): adolescents who script important conversations report higher self-efficacy + better outcomes. Parents often respond better when adolescents come with a clear ask.')
-    );
-  }
+  function PersonalParentMessage(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalParentMessage' }, props)); }
 
   // 120) PersonalTeacherEmail — teacher communication
-  function PersonalTeacherEmail(props) {
-    if (!R_NL) return null;
-    var data = props.data || { emails: [] };
-    var setData = props.setData;
-    var emails = data.emails || [];
-    var fs = R_NL.useState({ teacher: '', subject: '', body: '', sent: false });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.teacher.trim() || !form.subject.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ emails: [n].concat(emails) });
-      setForm({ teacher: '', subject: '', body: '', sent: false });
-    }
-    function remove(id) { setData({ emails: emails.filter(function(e) { return e.id !== id; }) }); }
-    var templates = [
-      { sub: 'Field trip food request', body: 'Hi [teacher],\n\nI have [allergy/condition] and want to ensure the field trip food is safe for me. Can we discuss what will be served and whether I should pack my own?\n\nThanks,\n[name]' },
-      { sub: 'Class snack policy', body: 'Hi [teacher],\n\nI noticed [class snack] doesn\'t work for my [allergy/dietary need]. Would it be possible to have a class discussion about snack inclusivity, or could I bring my own?\n\nThank you,\n[name]' },
-      { sub: 'Cafeteria accommodation', body: 'Hi [teacher],\n\nI\'m having trouble finding food at the cafeteria that fits my needs ([reason]). Could we talk about how I can pack/buy something that works?\n\nThanks,\n[name]' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Teacher Email Drafts', 'For accommodations, requests, concerns', '#0ea5e9'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.teacher, onChange: function(e) { setForm(Object.assign({}, form, { teacher: e.target.value })); }, placeholder: 'Teacher' }),
-          nlInput({ value: form.subject, onChange: function(e) { setForm(Object.assign({}, form, { subject: e.target.value })); }, placeholder: 'Subject line' }),
-          nlTextarea({ value: form.body, onChange: function(e) { setForm(Object.assign({}, form, { body: e.target.value })); }, placeholder: 'Email body', rows: 8 }),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#075985' } },
-            nlH('input', { type: 'checkbox', checked: form.sent, onChange: function(e) { setForm(Object.assign({}, form, { sent: e.target.checked })); } }),
-            nlH('span', null, 'Already sent')
-          ),
-          nlBtn({ onClick: add }, '+ Save email draft')
-        )
-      ),
-      nlCard({ style: { background: '#f0f9ff', border: '1px dashed #93c5fd' } },
-        nlH('strong', { style: { fontSize: 12, color: '#075985', display: 'block', marginBottom: 6 } }, '💡 Email templates (tap to use)'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          templates.map(function(t, i) {
-            return nlH('button', { key: i, onClick: function() { setForm(Object.assign({}, form, { subject: t.sub, body: t.body })); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #93c5fd', background: '#fff', fontSize: 12, color: '#075985', cursor: 'pointer' } },
-              nlH('strong', null, t.sub)
-            );
-          })
-        )
-      ),
-      emails.length === 0
-        ? nlEmpty('No drafts. Teachers respond well to clear, specific, polite requests.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            emails.map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#f0f9ff', borderLeft: '4px solid #0ea5e9' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#075985' } }, (e.sent ? '✓ ' : '✏ ') + e.subject + ' (to ' + e.teacher + ')'),
-                  nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                e.body ? nlH('pre', { style: { fontSize: 12, color: '#075985', marginTop: 4, whiteSpace: 'pre-wrap', fontFamily: 'inherit' } }, e.body) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Self-advocacy research: students who email teachers proactively about accommodations report higher educational outcomes + stronger self-efficacy. Email is asynchronous = lower-pressure than face-to-face.')
-    );
-  }
+  function PersonalTeacherEmail(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalTeacherEmail' }, props)); }
 
   // 121) Personal504Plan — 504 plan tracker
   function Personal504Plan(props) {
@@ -11287,102 +8626,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 123) PersonalNutritionVision — vision board
-  function PersonalNutritionVision(props) {
-    if (!R_NL) return null;
-    var data = props.data || { items: [] };
-    var setData = props.setData;
-    var items = data.items || [];
-    var fs = R_NL.useState({ kind: 'feeling', description: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.description.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ items: [n].concat(items) });
-      setForm({ kind: 'feeling', description: '' });
-    }
-    function remove(id) { setData({ items: items.filter(function(i) { return i.id !== id; }) }); }
-    var k_opts = [
-      { value: 'feeling', label: '💚 Feeling I want' },
-      { value: 'meal', label: '🍽 Meal I want to make/eat' },
-      { value: 'skill', label: '✨ Skill I want' },
-      { value: 'relationship', label: '🤝 Relationship I want with food' },
-      { value: 'identity', label: '🌟 Who I want to be around food' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Vision Board', 'Words/phrases that capture what you want', '#a855f7'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.kind, onChange: function(e) { setForm(Object.assign({}, form, { kind: e.target.value })); } }, k_opts),
-          nlTextarea({ value: form.description, onChange: function(e) { setForm(Object.assign({}, form, { description: e.target.value })); }, placeholder: 'Describe', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Add vision item')
-        )
-      ),
-      items.length === 0
-        ? nlEmpty('No vision items yet. Start with: "I want to feel _____ when I eat."')
-        : nlH('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 } },
-            items.map(function(i) {
-              var c = { feeling: '#10b981', meal: '#f59e0b', skill: '#3b82f6', relationship: '#ec4899', identity: '#a855f7' }[i.kind] || '#64748b';
-              return nlH('div', { key: i.id, style: { padding: 12, borderRadius: 10, background: c + '15', borderLeft: '4px solid ' + c } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: c } }, (k_opts.find(function(o) { return o.value === i.kind; }) || { label: '' }).label),
-                  nlH('button', { onClick: function() { remove(i.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 13, color: '#0f172a', marginTop: 4, lineHeight: 1.5 } }, i.description)
-              );
-            })
-          ),
-      nlEvidenceFooter('Vision research (Lally + Gardner): visualizing identity-based outcomes shapes daily choices more reliably than rules. Update quarterly to keep alignment.')
-    );
-  }
+  function PersonalNutritionVision(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionVision' }, props)); }
 
   // 124) PersonalNutritionPledge — personal pledge
-  function PersonalNutritionPledge(props) {
-    if (!R_NL) return null;
-    var data = props.data || { pledges: [] };
-    var setData = props.setData;
-    var pledges = data.pledges || [];
-    var fs = R_NL.useState({ pledge: '', why: '', startDate: nl_today(), through: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.pledge.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ pledges: [n].concat(pledges) });
-      setForm({ pledge: '', why: '', startDate: nl_today(), through: '' });
-    }
-    function remove(id) { setData({ pledges: pledges.filter(function(p) { return p.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Pledge', 'Commitments to yourself, signed', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlTextarea({ value: form.pledge, onChange: function(e) { setForm(Object.assign({}, form, { pledge: e.target.value })); }, placeholder: 'I pledge to...', rows: 3 }),
-          nlInput({ value: form.why, onChange: function(e) { setForm(Object.assign({}, form, { why: e.target.value })); }, placeholder: 'Because' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-            nlH('input', { type: 'date', value: form.startDate, onChange: function(e) { setForm(Object.assign({}, form, { startDate: e.target.value })); }, style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlInput({ value: form.through, onChange: function(e) { setForm(Object.assign({}, form, { through: e.target.value })); }, placeholder: 'Through (date or "ongoing")' })
-          ),
-          nlBtn({ onClick: add, variant: 'success' }, '✍ Make pledge')
-        )
-      ),
-      pledges.length === 0
-        ? nlEmpty('No pledges yet. A pledge is a contract with yourself — make one only when you mean it.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            pledges.map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 14, borderRadius: 10, background: 'linear-gradient(135deg, #f7fee7, #ecfdf5)', borderLeft: '5px solid #84cc16', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 6 } },
-                  nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '✍ My Pledge'),
-                  nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 13, color: '#0f172a', lineHeight: 1.6, fontStyle: 'italic', whiteSpace: 'pre-wrap' } }, '"' + p.pledge + '"'),
-                p.why ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 6 } }, '💚 Because: ' + p.why) : null,
-                nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 6 } }, '📅 ' + p.startDate + (p.through ? ' through ' + p.through : ''))
-              );
-            })
-          ),
-      nlEvidenceFooter('Commitment device research (Ariely, Soman): public or written commitments increase follow-through. Pledges work because they make breaking the commitment feel like breaking your word to yourself.')
-    );
-  }
+  function PersonalNutritionPledge(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionPledge' }, props)); }
 
   // 125) PersonalChefIdentity — playful chef identity
   function PersonalChefIdentity(props) {
@@ -11466,61 +8713,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   // ══════════════════════════════════════════════════════════════════
 
   // 127) PersonalSpoonsCalendar — energy management
-  function PersonalSpoonsCalendar(props) {
-    if (!R_NL) return null;
-    var data = props.data || { days: [] };
-    var setData = props.setData;
-    var days = data.days || [];
-    var fs = R_NL.useState({ spoons: 12, prediction: '', actualMeals: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ days: [n].concat(days) });
-      setForm({ spoons: 12, prediction: '', actualMeals: '', notes: '' });
-    }
-    function remove(id) { setData({ days: days.filter(function(d) { return d.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Energy/Spoons Nutrition Plan', 'For chronic illness, ND, depression — match meals to spoons', '#a855f7'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#faf5ff', border: '1px solid #c4b5fd', marginBottom: 12, fontSize: 12, color: '#5b21b6', lineHeight: 1.55 } },
-        nlH('strong', null, '🥄 Spoon Theory (Christine Miserandino): '),
-        'On low-spoon days, cooking becomes impossible. Pre-planning low-spoon meals (freezer meals, safe foods, simple combos) prevents under-eating.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700, marginBottom: 4 } }, 'Spoons today: ' + form.spoons + '/20'),
-            nlH('input', { type: 'range', min: 0, max: 20, value: form.spoons, onChange: function(e) { setForm(Object.assign({}, form, { spoons: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.prediction, onChange: function(e) { setForm(Object.assign({}, form, { prediction: e.target.value })); }, placeholder: 'Predicted nutrition strategy today' }),
-          nlInput({ value: form.actualMeals, onChange: function(e) { setForm(Object.assign({}, form, { actualMeals: e.target.value })); }, placeholder: 'What I actually ate' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log spoons + meals')
-        )
-      ),
-      days.length === 0
-        ? nlEmpty('No logs yet. Track for a week to learn YOUR spoon patterns.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            days.slice(0, 30).map(function(d) {
-              var bg = d.spoons <= 6 ? '#fee2e2' : d.spoons <= 12 ? '#fef3c7' : '#dcfce7';
-              var bc = d.spoons <= 6 ? '#dc2626' : d.spoons <= 12 ? '#f59e0b' : '#16a34a';
-              return nlH('div', { key: d.id, style: { padding: 10, borderRadius: 8, background: bg, borderLeft: '4px solid ' + bc } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: bc } }, '🥄 ' + d.spoons + '/20 spoons'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(d.date)),
-                    nlH('button', { onClick: function() { remove(d.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                d.prediction ? nlH('div', { style: { fontSize: 12, color: '#0f172a', marginTop: 2 } }, '🎯 Plan: ' + d.prediction) : null,
-                d.actualMeals ? nlH('div', { style: { fontSize: 12, color: '#0f172a', marginTop: 2 } }, '🍴 Ate: ' + d.actualMeals) : null,
-                d.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, d.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Spoon Theory + chronic illness research: matching effort to capacity prevents the "boom-bust" cycle that worsens fatigue. Low-spoon meals are care, not failure.')
-    );
-  }
+  function PersonalSpoonsCalendar(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSpoonsCalendar' }, props)); }
 
   // 128) PersonalFreezerStock — freezer meal log
   function PersonalFreezerStock(props) {
@@ -11579,209 +8772,16 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 129) PersonalCommunityGarden — community garden log
-  function PersonalCommunityGarden(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ garden: '', activity: '', whoElse: '', tookHome: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.garden.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ garden: '', activity: '', whoElse: '', tookHome: '', notes: '' });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Community Garden Log', 'Community gardening = food + neighbors + skills', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.garden, onChange: function(e) { setForm(Object.assign({}, form, { garden: e.target.value })); }, placeholder: 'Garden name' }),
-          nlInput({ value: form.activity, onChange: function(e) { setForm(Object.assign({}, form, { activity: e.target.value })); }, placeholder: 'What I did' }),
-          nlInput({ value: form.whoElse, onChange: function(e) { setForm(Object.assign({}, form, { whoElse: e.target.value })); }, placeholder: 'Who else was there' }),
-          nlInput({ value: form.tookHome, onChange: function(e) { setForm(Object.assign({}, form, { tookHome: e.target.value })); }, placeholder: 'What I took home' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log garden session')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No sessions logged. Cultivating Community + Maine Garden Network connect Mainers to local plots.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            sessions.slice(0, 20).map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '3px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#166534' } }, '🌱 ' + s.garden + (s.activity ? ' · ' + s.activity : '')),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                s.whoElse ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🤝 ' + s.whoElse) : null,
-                s.tookHome ? nlH('div', { style: { fontSize: 12, color: '#166534' } }, '🥬 Took home: ' + s.tookHome) : null,
-                s.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Community garden research (Alaimo et al., 2008): people in households with a community gardener ate more fruits and vegetables. Many Maine community gardens have youth programs.')
-    );
-  }
+  function PersonalCommunityGarden(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCommunityGarden' }, props)); }
 
   // 130) PersonalFoodPantryVolunteer — food pantry volunteer log
-  function PersonalFoodPantryVolunteer(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ pantry: '', hours: 2, role: '', whatLearned: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.pantry.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ pantry: '', hours: 2, role: '', whatLearned: '' });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Pantry Volunteer Log', 'Food access work — see the local food system from inside', '#84cc16'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f7fee7', border: '1px solid #bef264', marginBottom: 12, fontSize: 12, color: '#3f6212', lineHeight: 1.55 } },
-        nlH('strong', null, '🌱 Maine food access: '),
-        'Good Shepherd Food Bank works with about 550 partner agencies across Maine (gsfb.org, 2026). Volunteering = learning + service.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.pantry, onChange: function(e) { setForm(Object.assign({}, form, { pantry: e.target.value })); }, placeholder: 'Food pantry name' }),
-          nlInput({ value: form.role, onChange: function(e) { setForm(Object.assign({}, form, { role: e.target.value })); }, placeholder: 'Role / task' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#3f6212', fontWeight: 700, marginBottom: 4 } }, 'Hours: ' + form.hours),
-            nlH('input', { type: 'range', min: 1, max: 8, step: 0.5, value: form.hours, onChange: function(e) { setForm(Object.assign({}, form, { hours: parseFloat(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.whatLearned, onChange: function(e) { setForm(Object.assign({}, form, { whatLearned: e.target.value })); }, placeholder: 'What I learned about food, people, the system', rows: 3 }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log session')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No sessions logged. Good Shepherd Food Bank: gsfb.org/volunteer (Maine\'s main network).')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            sessions.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid #84cc16' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '🤲 ' + s.pantry + ' · ' + s.hours + 'h'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                s.role ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '👤 ' + s.role) : null,
-                s.whatLearned ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4, fontStyle: 'italic' } }, '💡 ' + s.whatLearned) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Service learning research: youth who volunteer in food contexts develop systems thinking + empathy + civic engagement. Maine has rich opportunities through Good Shepherd, Wayside, churches, schools.')
-    );
-  }
+  function PersonalFoodPantryVolunteer(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodPantryVolunteer' }, props)); }
 
   // 131) PersonalSNAPNavigator — SNAP/WIC awareness
-  function PersonalSNAPNavigator(props) {
-    if (!R_NL) return null;
-    var data = props.data || { notes: [] };
-    var setData = props.setData;
-    var notes = data.notes || [];
-    var fs = R_NL.useState({ topic: '', source: '', what: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ notes: [n].concat(notes) });
-      setForm({ topic: '', source: '', what: '' });
-    }
-    function remove(id) { setData({ notes: notes.filter(function(n) { return n.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My SNAP / WIC / Food Aid Notes', 'Tracking food assistance programs', '#0891b2'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#ecfeff', border: '1px solid #67e8f9', marginBottom: 12, fontSize: 12, color: '#155e75', lineHeight: 1.55 } },
-        nlH('strong', null, '🥗 Maine food aid: '),
-        'SNAP (Maine: my-maine-connection.org) · WIC (Maine: maine.gov/dhhs/mecdc/population-health/wic) · Free/reduced school meals · Summer EBT · Maine Harvest Bucks (double SNAP at farmers markets). No shame, no judgment — programs exist to be used.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Source / contact' }),
-          nlTextarea({ value: form.what, onChange: function(e) { setForm(Object.assign({}, form, { what: e.target.value })); }, placeholder: 'What I learned / need to do', rows: 4 }),
-          nlBtn({ onClick: add }, '+ Save note')
-        )
-      ),
-      notes.length === 0
-        ? nlEmpty('No notes. Applying for SNAP is free. In Maine, apply at my-maine-connection.org.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            notes.map(function(n) {
-              return nlH('div', { key: n.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '📋 ' + n.topic),
-                  nlH('button', { onClick: function() { remove(n.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                n.source ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2 } }, '📞 ' + n.source) : null,
-                n.what ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4, whiteSpace: 'pre-wrap' } }, n.what) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Maine Equal Justice + Good Shepherd: stigma and paperwork keep some eligible families from using SNAP. Maine\'s universal school meals law (2021) lets all public school students eat free.')
-    );
-  }
+  function PersonalSNAPNavigator(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSNAPNavigator' }, props)); }
 
   // 132) PersonalMealAtHome — at-home cooking practice
-  function PersonalMealAtHome(props) {
-    if (!R_NL) return null;
-    var data = props.data || { meals: [] };
-    var setData = props.setData;
-    var meals = data.meals || [];
-    var fs = R_NL.useState({ meal: '', whoFor: '', minutes: 30, mistake: '', win: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ meals: [n].concat(meals) });
-      setForm({ meal: '', whoFor: '', minutes: 30, mistake: '', win: '' });
-    }
-    function remove(id) { setData({ meals: meals.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Home-Cooked Meals', 'Track + celebrate every home meal you make', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal I made' }),
-          nlInput({ value: form.whoFor, onChange: function(e) { setForm(Object.assign({}, form, { whoFor: e.target.value })); }, placeholder: 'Who I made it for' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#166534', fontWeight: 700, marginBottom: 4 } }, 'Time taken: ' + form.minutes + ' min'),
-            nlH('input', { type: 'range', min: 5, max: 180, step: 5, value: form.minutes, onChange: function(e) { setForm(Object.assign({}, form, { minutes: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.mistake, onChange: function(e) { setForm(Object.assign({}, form, { mistake: e.target.value })); }, placeholder: 'Mistake to learn from (optional)' }),
-          nlInput({ value: form.win, onChange: function(e) { setForm(Object.assign({}, form, { win: e.target.value })); }, placeholder: 'Win to repeat (optional)' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log home meal')
-        )
-      ),
-      meals.length === 0
-        ? nlEmpty('No meals logged. Every meal you cook from scratch builds the skill.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            meals.slice(0, 30).map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 8, borderRadius: 8, background: '#f0fdf4', borderLeft: '3px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#166534' } }, '🍳 ' + m.meal + ' · ' + m.minutes + 'min' + (m.whoFor ? ' · for ' + m.whoFor : '')),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(m.date)),
-                    nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                m.win ? nlH('div', { style: { fontSize: 12, color: '#16a34a', marginTop: 2 } }, '✓ ' + m.win) : null,
-                m.mistake ? nlH('div', { style: { fontSize: 12, color: '#dc2626', marginTop: 2 } }, '⚠ ' + m.mistake) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Cooking skills build with practice: every meal you cook makes the next one easier.')
-    );
-  }
+  function PersonalMealAtHome(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMealAtHome' }, props)); }
 
   // 133) PersonalFoodScale — food experience evaluation
   function PersonalFoodScale(props) {
@@ -11840,117 +8840,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 134) PersonalCanningPreserving — preservation log
-  function PersonalCanningPreserving(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ method: 'freezing', produce: '', amount: '', source: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.produce.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ method: 'freezing', produce: '', amount: '', source: '', notes: '' });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    var m_opts = [
-      { value: 'freezing', label: '🧊 Freezing' },
-      { value: 'canning', label: '🥫 Water-bath canning' },
-      { value: 'pressure', label: '⚙ Pressure canning' },
-      { value: 'fermenting', label: '🍶 Fermenting' },
-      { value: 'drying', label: '☀ Drying/dehydrating' },
-      { value: 'pickling', label: '🥒 Pickling' },
-      { value: 'jam', label: '🍓 Jam/jelly' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Preservation Log', 'Capture summer\'s abundance for winter — Maine tradition', '#a16207'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef3c7', border: '1px solid #fcd34d', marginBottom: 12, fontSize: 12, color: '#78350f', lineHeight: 1.55 } },
-        nlH('strong', null, '⚠ Safety first: '),
-        'Low-acid foods (vegetables, meat) require pressure canning. Water-bath is only safe for high-acid (tomatoes, jam, pickles). Bad canning = botulism risk. Follow National Center for Home Food Preservation guides.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.method, onChange: function(e) { setForm(Object.assign({}, form, { method: e.target.value })); } }, m_opts),
-          nlInput({ value: form.produce, onChange: function(e) { setForm(Object.assign({}, form, { produce: e.target.value })); }, placeholder: 'Produce' }),
-          nlInput({ value: form.amount, onChange: function(e) { setForm(Object.assign({}, form, { amount: e.target.value })); }, placeholder: 'Amount' }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Source (garden, market, U-pick)' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (recipe, batch size, learnings)', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log session')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No sessions logged. UMaine Extension Cooperative offers free Maine preservation classes.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            sessions.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#fef3c7', borderLeft: '4px solid #a16207' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#78350f' } }, (m_opts.find(function(o) { return o.value === s.method; }) || { label: '' }).label + ' · ' + s.produce + (s.amount ? ' (' + s.amount + ')' : '')),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                s.source ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, '📍 ' + s.source) : null,
-                s.notes ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 4, whiteSpace: 'pre-wrap' } }, '📝 ' + s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('National Center for Home Food Preservation (nchfp.uga.edu): authoritative US guidelines. Maine preservation traditions stretch back centuries — fishing, root cellars, smoking, pickling all part of Maine food culture.')
-    );
-  }
+  function PersonalCanningPreserving(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCanningPreserving' }, props)); }
 
   // 135) PersonalCookoutPlanner — cookout/event planner
-  function PersonalCookoutPlanner(props) {
-    if (!R_NL) return null;
-    var data = props.data || { events: [] };
-    var setData = props.setData;
-    var events = data.events || [];
-    var fs = R_NL.useState({ event: '', date: nl_today(), guests: 6, menu: '', allergies: '', myJob: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.event.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ events: [n].concat(events) });
-      setForm({ event: '', date: nl_today(), guests: 6, menu: '', allergies: '', myJob: '' });
-    }
-    function remove(id) { setData({ events: events.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Cookout/Event Planner', 'Plan food for gatherings', '#f97316'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.event, onChange: function(e) { setForm(Object.assign({}, form, { event: e.target.value })); }, placeholder: 'Event' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 100px', gap: 8 } },
-            nlH('input', { type: 'date', value: form.date, onChange: function(e) { setForm(Object.assign({}, form, { date: e.target.value })); }, style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlH('input', { type: 'number', value: form.guests, onChange: function(e) { setForm(Object.assign({}, form, { guests: parseInt(e.target.value) || 1 })); }, placeholder: 'guests', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlTextarea({ value: form.menu, onChange: function(e) { setForm(Object.assign({}, form, { menu: e.target.value })); }, placeholder: 'Menu', rows: 4 }),
-          nlInput({ value: form.allergies, onChange: function(e) { setForm(Object.assign({}, form, { allergies: e.target.value })); }, placeholder: 'Guest allergies / restrictions' }),
-          nlInput({ value: form.myJob, onChange: function(e) { setForm(Object.assign({}, form, { myJob: e.target.value })); }, placeholder: 'My job at the event' }),
-          nlBtn({ onClick: add }, '+ Plan event')
-        )
-      ),
-      events.length === 0
-        ? nlEmpty('No events planned. Hosting food = a big skill that builds with practice.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            events.map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#fff7ed', borderLeft: '4px solid #f97316' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#7c2d12' } }, '🎉 ' + e.event + ' · ' + e.guests + ' guests'),
-                  nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '📅 ' + e.date),
-                e.menu ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🍴 ' + e.menu) : null,
-                e.allergies ? nlH('div', { style: { fontSize: 12, color: '#dc2626', marginTop: 2 } }, '⚠ Allergies: ' + e.allergies) : null,
-                e.myJob ? nlH('div', { style: { fontSize: 12, color: '#7c2d12', marginTop: 2 } }, '👤 My job: ' + e.myJob) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Hosting nutrition: gathering people around food strengthens community. Allergy/dietary checking BEFORE the event = inclusion. Most hosts under-prepare for allergens.')
-    );
-  }
+  function PersonalCookoutPlanner(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCookoutPlanner' }, props)); }
 
   // 136) PersonalDormFood — dorm/college food prep
   function PersonalDormFood(props) {
@@ -12004,108 +8897,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 137) PersonalBudgetMeal — $5 meal challenge
-  function PersonalBudgetMeal(props) {
-    if (!R_NL) return null;
-    var data = props.data || { meals: [] };
-    var setData = props.setData;
-    var meals = data.meals || [];
-    var fs = R_NL.useState({ meal: '', cost: 0, servings: 1, ingredients: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      n.costPerServing = (form.cost / form.servings).toFixed(2);
-      setData({ meals: [n].concat(meals) });
-      setForm({ meal: '', cost: 0, servings: 1, ingredients: '' });
-    }
-    function remove(id) { setData({ meals: meals.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Budget Meals', 'Eat well on $5/serving — proof it\'s possible', '#65a30d'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '100px 100px 1fr', gap: 8, alignItems: 'center' } },
-            nlH('input', { type: 'number', step: '0.01', value: form.cost, onChange: function(e) { setForm(Object.assign({}, form, { cost: parseFloat(e.target.value) || 0 })); }, placeholder: '$', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlH('input', { type: 'number', value: form.servings, onChange: function(e) { setForm(Object.assign({}, form, { servings: parseInt(e.target.value) || 1 })); }, placeholder: 'servings', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            form.cost > 0 ? nlH('div', { style: { fontSize: 12, color: '#3f6212', fontWeight: 700 } }, '$' + (form.cost / form.servings).toFixed(2) + '/serving') : null
-          ),
-          nlTextarea({ value: form.ingredients, onChange: function(e) { setForm(Object.assign({}, form, { ingredients: e.target.value })); }, placeholder: 'Ingredients (with cost breakdown if helpful)', rows: 4 }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Add budget meal')
-        )
-      ),
-      meals.length === 0
-        ? nlEmpty('No meals logged. Building a library of $5/serving meals is a life skill.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            meals.map(function(m) {
-              var perServ = parseFloat(m.costPerServing);
-              var color = perServ <= 2 ? '#16a34a' : perServ <= 5 ? '#65a30d' : '#f59e0b';
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid ' + color } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '💰 ' + m.meal + ' · $' + m.costPerServing + '/serving'),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.ingredients ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🛒 ' + m.ingredients) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Good and Cheap (Leanne Brown, 2014) is a free cookbook written for people eating on a SNAP budget.')
-    );
-  }
+  function PersonalBudgetMeal(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalBudgetMeal' }, props)); }
 
   // 138) PersonalTakeoutAlt — takeout-alternative log
-  function PersonalTakeoutAlt(props) {
-    if (!R_NL) return null;
-    var data = props.data || { swaps: [] };
-    var setData = props.setData;
-    var swaps = data.swaps || [];
-    var fs = R_NL.useState({ takeout: '', alt: '', taste: 5, savings: 0, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.takeout.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ swaps: [n].concat(swaps) });
-      setForm({ takeout: '', alt: '', taste: 5, savings: 0, notes: '' });
-    }
-    function remove(id) { setData({ swaps: swaps.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Takeout-at-Home Log', 'Make your favorite takeout at home', '#0ea5e9'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.takeout, onChange: function(e) { setForm(Object.assign({}, form, { takeout: e.target.value })); }, placeholder: 'Takeout I love' }),
-          nlInput({ value: form.alt, onChange: function(e) { setForm(Object.assign({}, form, { alt: e.target.value })); }, placeholder: 'My home version' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 100px', gap: 8 } },
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#075985', fontWeight: 700 } }, 'Taste: ' + form.taste + '/10'),
-              nlH('input', { type: 'range', min: 1, max: 10, value: form.taste, onChange: function(e) { setForm(Object.assign({}, form, { taste: parseInt(e.target.value) })); }, style: { width: '100%' } })
-            ),
-            nlH('div', null,
-              nlH('label', { style: { fontSize: 12, color: '#075985', fontWeight: 700 } }, 'Savings $'),
-              nlH('input', { type: 'number', step: '0.01', value: form.savings, onChange: function(e) { setForm(Object.assign({}, form, { savings: parseFloat(e.target.value) || 0 })); }, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-            )
-          ),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (recipe, tweaks)', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log home version')
-        )
-      ),
-      swaps.length === 0
-        ? nlEmpty('No swaps yet. Making your favorite takeout at home is a fun skill challenge.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            swaps.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#f0f9ff', borderLeft: '4px solid #0ea5e9' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#075985' } }, '🥡 ' + s.takeout + ' → 🍳 ' + s.alt),
-                  nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 2 } }, 'Taste: ' + s.taste + '/10 · Saved $' + s.savings.toFixed(2)),
-                s.notes ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 4, fontStyle: 'italic' } }, s.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Many takeout favorites can be made at home for less money. Practicing builds cooking skill and spending awareness.')
-    );
-  }
+  function PersonalTakeoutAlt(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalTakeoutAlt' }, props)); }
 
   // 139) PersonalGroceryHaul — grocery shopping log
   function PersonalGroceryHaul(props) {
@@ -12166,57 +8961,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 140) PersonalNutritionSkill — skill journey
-  function PersonalNutritionSkill(props) {
-    if (!R_NL) return null;
-    var data = props.data || { milestones: [] };
-    var setData = props.setData;
-    var milestones = data.milestones || [];
-    var fs = R_NL.useState({ milestone: '', kind: 'cooking', reflection: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.milestone.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ milestones: [n].concat(milestones) });
-      setForm({ milestone: '', kind: 'cooking', reflection: '' });
-    }
-    function remove(id) { setData({ milestones: milestones.filter(function(m) { return m.id !== id; }) }); }
-    var k_opts = [
-      { value: 'cooking', label: '👨‍🍳 Cooking skill' },
-      { value: 'knowledge', label: '🧠 Knowledge gained' },
-      { value: 'self-advocacy', label: '🗣 Self-advocacy' },
-      { value: 'relationship', label: '💚 Food relationship' },
-      { value: 'systems', label: '🌐 Food systems literacy' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Skill Journey', 'Mark milestones in your nutrition learning', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.milestone, onChange: function(e) { setForm(Object.assign({}, form, { milestone: e.target.value })); }, placeholder: 'Milestone' }),
-          nlSelect({ value: form.kind, onChange: function(e) { setForm(Object.assign({}, form, { kind: e.target.value })); } }, k_opts),
-          nlTextarea({ value: form.reflection, onChange: function(e) { setForm(Object.assign({}, form, { reflection: e.target.value })); }, placeholder: 'Reflection', rows: 3 }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Add milestone')
-        )
-      ),
-      milestones.length === 0
-        ? nlEmpty('No milestones yet. Every "I figured this out!" moment counts.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            milestones.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#166534' } }, '🏆 ' + m.milestone + ' · ' + (k_opts.find(function(o) { return o.value === m.kind; }) || { label: '' }).label),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(m.date)),
-                    nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                m.reflection ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 4, fontStyle: 'italic' } }, '💭 ' + m.reflection) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Identity-based change (Clear): documenting your growth builds the identity ("I am someone who learns about food"). Visible progress fuels next learning.')
-    );
-  }
+  function PersonalNutritionSkill(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionSkill' }, props)); }
 
   // 141) PersonalKitDailyCheckIn — daily kit ritual
   function PersonalKitDailyCheckIn(props) {
@@ -12772,195 +9517,16 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 155) PersonalLearningJournal — what I\'ve learned about nutrition
-  function PersonalLearningJournal(props) {
-    if (!R_NL) return null;
-    var data = props.data || { entries: [] };
-    var setData = props.setData;
-    var entries = data.entries || [];
-    var fs = R_NL.useState({ topic: '', whatLearned: '', source: '', surprised: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ entries: [n].concat(entries) });
-      setForm({ topic: '', whatLearned: '', source: '', surprised: '' });
-    }
-    function remove(id) { setData({ entries: entries.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Learning Journal', 'Track what you learn about food/body over time', '#0ea5e9'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlTextarea({ value: form.whatLearned, onChange: function(e) { setForm(Object.assign({}, form, { whatLearned: e.target.value })); }, placeholder: 'What I learned (in my own words)', rows: 4 }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Source' }),
-          nlInput({ value: form.surprised, onChange: function(e) { setForm(Object.assign({}, form, { surprised: e.target.value })); }, placeholder: 'What surprised me' }),
-          nlBtn({ onClick: add }, '+ Add learning entry')
-        )
-      ),
-      entries.length === 0
-        ? nlEmpty('No entries yet. Writing what you learn cements understanding.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            entries.slice(0, 30).map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#f0f9ff', borderLeft: '4px solid #0ea5e9' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#075985' } }, '📚 ' + e.topic),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(e.date)),
-                    nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 4, whiteSpace: 'pre-wrap' } }, e.whatLearned),
-                e.source ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 4, fontStyle: 'italic' } }, '📖 ' + e.source) : null,
-                e.surprised ? nlH('div', { style: { fontSize: 12, color: '#0ea5e9', marginTop: 4 } }, '😯 ' + e.surprised) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Self-explanation effect (Chi et al.): writing in your own words doubles retention vs passive reading. Surprising facts especially stick.')
-    );
-  }
+  function PersonalLearningJournal(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLearningJournal' }, props)); }
 
   // 156) PersonalHealthGoalsCheckin — quarterly health check
-  function PersonalHealthGoalsCheckin(props) {
-    if (!R_NL) return null;
-    var data = props.data || { checkins: [] };
-    var setData = props.setData;
-    var checkins = data.checkins || [];
-    var fs = R_NL.useState({ quarter: 'Q1 2026', highlights: '', struggles: '', oneShift: '', gratitude: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ checkins: [n].concat(checkins) });
-      setForm({ quarter: 'Q1 2026', highlights: '', struggles: '', oneShift: '', gratitude: '' });
-    }
-    function remove(id) { setData({ checkins: checkins.filter(function(c) { return c.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Quarterly Nutrition Reflection', '4x a year is enough — reflect, don\'t obsess', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.quarter, onChange: function(e) { setForm(Object.assign({}, form, { quarter: e.target.value })); }, placeholder: 'Quarter (Q1 2026, etc.)' }),
-          nlTextarea({ value: form.highlights, onChange: function(e) { setForm(Object.assign({}, form, { highlights: e.target.value })); }, placeholder: 'Highlights — what went well', rows: 3 }),
-          nlTextarea({ value: form.struggles, onChange: function(e) { setForm(Object.assign({}, form, { struggles: e.target.value })); }, placeholder: 'Struggles — without judgment', rows: 3 }),
-          nlInput({ value: form.oneShift, onChange: function(e) { setForm(Object.assign({}, form, { oneShift: e.target.value })); }, placeholder: 'ONE shift I want to try next quarter' }),
-          nlInput({ value: form.gratitude, onChange: function(e) { setForm(Object.assign({}, form, { gratitude: e.target.value })); }, placeholder: 'One thing my body did for me this quarter' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Save quarterly reflection')
-        )
-      ),
-      checkins.length === 0
-        ? nlEmpty('No quarterly reflections yet. 4 a year is plenty.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            checkins.map(function(c) {
-              return nlH('div', { key: c.id, style: { padding: 12, borderRadius: 10, background: '#f7fee7', borderLeft: '5px solid #84cc16' } },
-                nlH('strong', { style: { fontSize: 14, color: '#3f6212' } }, '📅 ' + c.quarter),
-                c.highlights ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4 } }, '✨ ' + c.highlights) : null,
-                c.struggles ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2, fontStyle: 'italic' } }, '😅 ' + c.struggles) : null,
-                c.oneShift ? nlH('div', { style: { fontSize: 12, color: '#65a30d', marginTop: 2, fontWeight: 700 } }, '🎯 Shift: ' + c.oneShift) : null,
-                c.gratitude ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '💚 Body: ' + c.gratitude) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Quarterly reflection (vs daily obsessing) is the evidence-based cadence — daily tracking can feed disordered eating; quarterly captures real change.')
-    );
-  }
+  function PersonalHealthGoalsCheckin(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalHealthGoalsCheckin' }, props)); }
 
   // 157) PersonalNutritionMyth — myth-busting log
-  function PersonalNutritionMyth(props) {
-    if (!R_NL) return null;
-    var data = props.data || { myths: [] };
-    var setData = props.setData;
-    var myths = data.myths || [];
-    var fs = R_NL.useState({ myth: '', truth: '', source: '', whoBelievesIt: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.myth.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ myths: [n].concat(myths) });
-      setForm({ myth: '', truth: '', source: '', whoBelievesIt: '' });
-    }
-    function remove(id) { setData({ myths: myths.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Myth Buster', 'Track myths you hear + the real science', '#a855f7'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.myth, onChange: function(e) { setForm(Object.assign({}, form, { myth: e.target.value })); }, placeholder: 'Myth I heard' }),
-          nlTextarea({ value: form.truth, onChange: function(e) { setForm(Object.assign({}, form, { truth: e.target.value })); }, placeholder: 'What the evidence actually says', rows: 4 }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Where I confirmed this' }),
-          nlInput({ value: form.whoBelievesIt, onChange: function(e) { setForm(Object.assign({}, form, { whoBelievesIt: e.target.value })); }, placeholder: 'Who in my world believes the myth' }),
-          nlBtn({ onClick: add }, '+ Bust the myth')
-        )
-      ),
-      myths.length === 0
-        ? nlEmpty('No myths logged. Common targets: "carbs are bad," "detox cleanses," "you have to eat 6 small meals," etc.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            myths.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #a855f7' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '⚠ Myth: ' + m.myth),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.truth ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4, whiteSpace: 'pre-wrap' } }, '✓ Truth: ' + m.truth) : null,
-                m.source ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4, fontStyle: 'italic' } }, '📖 ' + m.source) : null,
-                m.whoBelievesIt ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2 } }, '👤 ' + m.whoBelievesIt) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Becoming a nutrition skeptic = lifelong protection from diet culture grift. Practice questioning every claim.')
-    );
-  }
+  function PersonalNutritionMyth(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionMyth' }, props)); }
 
   // 158) PersonalFamilyHealthHistory — family nutrition health history
-  function PersonalFamilyHealthHistory(props) {
-    if (!R_NL) return null;
-    var data = props.data || { entries: [] };
-    var setData = props.setData;
-    var entries = data.entries || [];
-    var fs = R_NL.useState({ relative: '', relation: '', condition: '', ageOnset: '', myRisk: '', myStrategy: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.relative.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ entries: [n].concat(entries) });
-      setForm({ relative: '', relation: '', condition: '', ageOnset: '', myRisk: '', myStrategy: '' });
-    }
-    function remove(id) { setData({ entries: entries.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Family Health History', 'Family patterns inform — but never determine — your future', '#3b82f6'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#eff6ff', border: '1px solid #93c5fd', marginBottom: 12, fontSize: 12, color: '#1e40af', lineHeight: 1.55 } },
-        nlH('strong', null, '💙 Family history matters: '),
-        'For T2D, heart disease, hypertension, celiac, allergies — knowing your family history shapes preventive care. Family history is one part of risk; daily habits are another.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.relative, onChange: function(e) { setForm(Object.assign({}, form, { relative: e.target.value })); }, placeholder: 'Relative' }),
-          nlInput({ value: form.relation, onChange: function(e) { setForm(Object.assign({}, form, { relation: e.target.value })); }, placeholder: 'Relationship' }),
-          nlInput({ value: form.condition, onChange: function(e) { setForm(Object.assign({}, form, { condition: e.target.value })); }, placeholder: 'Nutrition-related condition' }),
-          nlInput({ value: form.ageOnset, onChange: function(e) { setForm(Object.assign({}, form, { ageOnset: e.target.value })); }, placeholder: 'Age at onset' }),
-          nlInput({ value: form.myRisk, onChange: function(e) { setForm(Object.assign({}, form, { myRisk: e.target.value })); }, placeholder: 'My risk based on this' }),
-          nlInput({ value: form.myStrategy, onChange: function(e) { setForm(Object.assign({}, form, { myStrategy: e.target.value })); }, placeholder: 'My preventive strategy' }),
-          nlBtn({ onClick: add }, '+ Add family history entry')
-        )
-      ),
-      entries.length === 0
-        ? nlEmpty('No entries. Ask your parents/grandparents about family health — it\'s a valuable conversation.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            entries.map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#eff6ff', borderLeft: '4px solid #3b82f6' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#1e40af' } }, '👤 ' + e.relative + (e.relation ? ' (' + e.relation + ')' : '')),
-                  nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                e.condition ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 2 } }, '🏥 ' + e.condition + (e.ageOnset ? ' (age ' + e.ageOnset + ')' : '')) : null,
-                e.myRisk ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 2 } }, '⚠ My risk: ' + e.myRisk) : null,
-                e.myStrategy ? nlH('div', { style: { fontSize: 12, color: '#1e40af', marginTop: 2 } }, '🎯 My strategy: ' + e.myStrategy) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('CDC: knowing your family health history can help you and your doctor spot health risks early. Bring it to your next checkup.')
-    );
-  }
+  function PersonalFamilyHealthHistory(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFamilyHealthHistory' }, props)); }
 
   // 159) PersonalNutritionLiteracy — what I know vs what I need to know
   function PersonalNutritionLiteracy(props) {
@@ -13084,96 +9650,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 161) PersonalActOfKindness — small food kindnesses
-  function PersonalActOfKindness(props) {
-    if (!R_NL) return null;
-    var data = props.data || { acts: [] };
-    var setData = props.setData;
-    var acts = data.acts || [];
-    var fs = R_NL.useState({ act: '', forWhom: '', myFeeling: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.act.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ acts: [n].concat(acts) });
-      setForm({ act: '', forWhom: '', myFeeling: '' });
-    }
-    function remove(id) { setData({ acts: acts.filter(function(a) { return a.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Kindness Log', 'Track small food acts — give + receive', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.act, onChange: function(e) { setForm(Object.assign({}, form, { act: e.target.value })); }, placeholder: 'Act of food kindness' }),
-          nlInput({ value: form.forWhom, onChange: function(e) { setForm(Object.assign({}, form, { forWhom: e.target.value })); }, placeholder: 'For whom (or from whom)' }),
-          nlInput({ value: form.myFeeling, onChange: function(e) { setForm(Object.assign({}, form, { myFeeling: e.target.value })); }, placeholder: 'How it felt' }),
-          nlBtn({ onClick: add }, '+ Add act')
-        )
-      ),
-      acts.length === 0
-        ? nlEmpty('No acts logged. Food + kindness are inseparable. Sharing, cooking for someone, bringing a friend lunch — all count.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            acts.map(function(a) {
-              return nlH('div', { key: a.id, style: { padding: 10, borderRadius: 8, background: '#fdf2f8', borderLeft: '4px solid #ec4899' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#9f1239' } }, '💖 ' + a.act),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(a.date)),
-                    nlH('button', { onClick: function() { remove(a.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                a.forWhom ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, '👤 ' + a.forWhom) : null,
-                a.myFeeling ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + a.myFeeling) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Positive psychology research (Lyubomirsky): regularly tracking + savoring acts of kindness raises wellbeing more than receiving them.')
-    );
-  }
+  function PersonalActOfKindness(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalActOfKindness' }, props)); }
 
   // 162) PersonalMealHistory — meal history scrapbook
-  function PersonalMealHistory(props) {
-    if (!R_NL) return null;
-    var data = props.data || { memories: [] };
-    var setData = props.setData;
-    var memories = data.memories || [];
-    var fs = R_NL.useState({ meal: '', when: '', whoWasThere: '', story: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ memories: [n].concat(memories) });
-      setForm({ meal: '', when: '', whoWasThere: '', story: '' });
-    }
-    function remove(id) { setData({ memories: memories.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Meal Memories', 'A scrapbook of meals that mattered', '#a16207'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlInput({ value: form.when, onChange: function(e) { setForm(Object.assign({}, form, { when: e.target.value })); }, placeholder: 'When / where' }),
-          nlInput({ value: form.whoWasThere, onChange: function(e) { setForm(Object.assign({}, form, { whoWasThere: e.target.value })); }, placeholder: 'Who was there' }),
-          nlTextarea({ value: form.story, onChange: function(e) { setForm(Object.assign({}, form, { story: e.target.value })); }, placeholder: 'Story', rows: 4 }),
-          nlBtn({ onClick: add }, '+ Add meal memory')
-        )
-      ),
-      memories.length === 0
-        ? nlEmpty('No memories yet. Even one — your favorite birthday cake, a sleepover snack — is worth saving.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            memories.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 12, borderRadius: 10, background: '#fef3c7', borderLeft: '5px solid #a16207' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 14, color: '#78350f' } }, '🎀 ' + m.meal + (m.when ? ' · ' + m.when : '')),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.whoWasThere ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, '👥 ' + m.whoWasThere) : null,
-                m.story ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 6, whiteSpace: 'pre-wrap', fontStyle: 'italic' } }, '📖 ' + m.story) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Narrative + memory research (McAdams): food memories are some of the most vivid + emotionally rich autobiographical memories. Worth preserving.')
-    );
-  }
+  function PersonalMealHistory(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalMealHistory' }, props)); }
 
   // 163) PersonalNutritionQuestion — questions log
   function PersonalNutritionQuestion(props) {
@@ -13395,201 +9875,16 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 167) PersonalFiberStrategy — fiber strategy
-  function PersonalFiberStrategy(props) {
-    if (!R_NL) return null;
-    var data = props.data || { strategies: [] };
-    var setData = props.setData;
-    var strategies = data.strategies || [];
-    var fs = R_NL.useState({ meal: 'breakfast', source: '', grams: 0 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.source.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ strategies: [n].concat(strategies) });
-      setForm({ meal: 'breakfast', source: '', grams: 0 });
-    }
-    function remove(id) { setData({ strategies: strategies.filter(function(s) { return s.id !== id; }) }); }
-    var m_opts = [{ value: 'breakfast', label: '☀ Breakfast' }, { value: 'lunch', label: '🌞 Lunch' }, { value: 'dinner', label: '🌇 Dinner' }, { value: 'snack', label: '🍎 Snack' }];
-    var total = strategies.reduce(function(sum, s) { return sum + (s.grams || 0); }, 0);
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Fiber Strategy', 'Plan fiber-rich foods at each meal (label Daily Value: 28 g)', '#a16207'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef3c7', border: '1px solid #fcd34d', marginBottom: 12, fontSize: 12, color: '#78350f' } },
-        nlH('strong', null, 'Strategy total: ' + total + ' g/day · label Daily Value: 28 g/day')
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); } }, m_opts),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 80px', gap: 8 } },
-            nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Fiber source' }),
-            nlH('input', { type: 'number', value: form.grams, onChange: function(e) { setForm(Object.assign({}, form, { grams: parseFloat(e.target.value) || 0 })); }, placeholder: 'g', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlBtn({ onClick: add }, '+ Add to strategy')
-        )
-      ),
-      strategies.length === 0
-        ? nlEmpty('No strategy yet. Try adding a fiber food at more than one meal.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            strategies.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 8, borderRadius: 8, background: '#fef3c7', borderLeft: '3px solid #a16207', display: 'flex', justifyContent: 'space-between' } },
-                nlH('span', { style: { fontSize: 12, color: '#78350f' } }, (m_opts.find(function(o) { return o.value === s.meal; }) || { label: '' }).label + ' · ' + s.source + ' (' + s.grams + 'g)'),
-                nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-              );
-            })
-          ),
-      nlEvidenceFooter('Harvard T.H. Chan: fiber comes in soluble (oats, beans) and insoluble (whole grains, vegetables) forms, and both matter. Add fiber slowly and drink water to avoid stomach upset.')
-    );
-  }
+  function PersonalFiberStrategy(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFiberStrategy' }, props)); }
 
   // 168) PersonalProteinDistribute — protein distribution strategy
-  function PersonalProteinDistribute(props) {
-    if (!R_NL) return null;
-    var data = props.data || { strategies: [] };
-    var setData = props.setData;
-    var strategies = data.strategies || [];
-    var fs = R_NL.useState({ meal: 'breakfast', source: '', grams: 0 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.source.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ strategies: [n].concat(strategies) });
-      setForm({ meal: 'breakfast', source: '', grams: 0 });
-    }
-    function remove(id) { setData({ strategies: strategies.filter(function(s) { return s.id !== id; }) }); }
-    var m_opts = [{ value: 'breakfast', label: '☀ Breakfast' }, { value: 'lunch', label: '🌞 Lunch' }, { value: 'dinner', label: '🌇 Dinner' }, { value: 'snack1', label: '🍎 Snack 1' }, { value: 'snack2', label: '🍎 Snack 2' }];
-    var byMeal = {};
-    strategies.forEach(function(s) { byMeal[s.meal] = (byMeal[s.meal] || 0) + s.grams; });
-    var total = strategies.reduce(function(sum, s) { return sum + s.grams; }, 0);
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Protein Distribution', 'Spread protein across meals (ISSN 2017: about 20-40 g per meal for athletes)', '#be123c'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', marginBottom: 12, fontSize: 12, color: '#9f1239' } },
-        nlH('strong', null, 'Daily total: ' + total + ' g')
-      ),
-      nlH('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginBottom: 12 } },
-        m_opts.map(function(m) {
-          var v = byMeal[m.value] || 0;
-          var color = v >= 20 ? '#10b981' : v >= 10 ? '#f59e0b' : '#dc2626';
-          return nlH('div', { key: m.value, style: { padding: 6, borderRadius: 6, background: '#fff', border: '1px solid #fecaca', textAlign: 'center' } },
-            nlH('div', { style: { fontSize: 12, color: '#9f1239' } }, m.label.split(' ').slice(1).join(' ')),
-            nlH('div', { style: { fontSize: 14, fontWeight: 700, color: color } }, v + 'g')
-          );
-        })
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); } }, m_opts),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 80px', gap: 8 } },
-            nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Protein source' }),
-            nlH('input', { type: 'number', value: form.grams, onChange: function(e) { setForm(Object.assign({}, form, { grams: parseInt(e.target.value) || 0 })); }, placeholder: 'g', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlBtn({ onClick: add }, '+ Add to strategy')
-        )
-      ),
-      strategies.length > 0 && nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 } },
-        strategies.map(function(s) {
-          return nlH('div', { key: s.id, style: { padding: 8, borderRadius: 6, background: '#fef2f2', display: 'flex', justifyContent: 'space-between', fontSize: 12 } },
-            nlH('span', { style: { color: '#9f1239' } }, (m_opts.find(function(o) { return o.value === s.meal; }) || { label: '' }).label + ' · ' + s.source + ' (' + s.grams + 'g)'),
-            nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-          );
-        })
-      ),
-      nlEvidenceFooter('ISSN (2017): about 20-40 g of protein per meal, spread through the day, supports muscle building in athletes.')
-    );
-  }
+  function PersonalProteinDistribute(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalProteinDistribute' }, props)); }
 
   // 169) PersonalNutritionCommunity — nutrition community + people
-  function PersonalNutritionCommunity(props) {
-    if (!R_NL) return null;
-    var data = props.data || { people: [] };
-    var setData = props.setData;
-    var people = data.people || [];
-    var fs = R_NL.useState({ name: '', role: '', why: '', contact: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ people: [n].concat(people) });
-      setForm({ name: '', role: '', why: '', contact: '' });
-    }
-    function remove(id) { setData({ people: people.filter(function(p) { return p.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Community', 'People in my nutrition + food life', '#0ea5e9'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Name' }),
-          nlInput({ value: form.role, onChange: function(e) { setForm(Object.assign({}, form, { role: e.target.value })); }, placeholder: 'Role (RD, friend, mentor, coach)' }),
-          nlInput({ value: form.why, onChange: function(e) { setForm(Object.assign({}, form, { why: e.target.value })); }, placeholder: 'Why this person is in my community' }),
-          nlInput({ value: form.contact, onChange: function(e) { setForm(Object.assign({}, form, { contact: e.target.value })); }, placeholder: 'Contact (optional)' }),
-          nlBtn({ onClick: add }, '+ Add person')
-        )
-      ),
-      people.length === 0
-        ? nlEmpty('No community yet. Even 3 people — friend + adult + professional — is enough.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            people.map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#f0f9ff', borderLeft: '4px solid #0ea5e9' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#075985' } }, '👤 ' + p.name + (p.role ? ' (' + p.role + ')' : '')),
-                  nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                p.why ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 2 } }, '💚 ' + p.why) : null,
-                p.contact ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginTop: 2 } }, '📞 ' + p.contact) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Social health research (Holt-Lunstad): strong social ties + community correlate with healthier eating + better mental health than even good food alone.')
-    );
-  }
+  function PersonalNutritionCommunity(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionCommunity' }, props)); }
 
   // 170) PersonalLetterToParent — letter to parent template
-  function PersonalLetterToParent(props) {
-    if (!R_NL) return null;
-    var data = props.data || { letters: [] };
-    var setData = props.setData;
-    var letters = data.letters || [];
-    var fs = R_NL.useState({ topic: '', greeting: '', body: '', closing: '', toldThem: false });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ letters: [n].concat(letters) });
-      setForm({ topic: '', greeting: '', body: '', closing: '', toldThem: false });
-    }
-    function remove(id) { setData({ letters: letters.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Letter to Parents', 'Write a real letter — about food, body, or both', '#a855f7'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic (1-3 words)' }),
-          nlInput({ value: form.greeting, onChange: function(e) { setForm(Object.assign({}, form, { greeting: e.target.value })); }, placeholder: 'Greeting (e.g., "Dear Mom and Dad")' }),
-          nlTextarea({ value: form.body, onChange: function(e) { setForm(Object.assign({}, form, { body: e.target.value })); }, placeholder: 'Body of the letter — write what you need them to know', rows: 8 }),
-          nlInput({ value: form.closing, onChange: function(e) { setForm(Object.assign({}, form, { closing: e.target.value })); }, placeholder: 'Closing (e.g., "Love, [name]")' }),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#5b21b6' } },
-            nlH('input', { type: 'checkbox', checked: form.toldThem, onChange: function(e) { setForm(Object.assign({}, form, { toldThem: e.target.checked })); } }),
-            nlH('span', null, 'I gave this letter to them')
-          ),
-          nlBtn({ onClick: add }, '+ Save letter')
-        )
-      ),
-      letters.length === 0
-        ? nlEmpty('No letters yet. Writing it down first lets you think clearly — even if you never deliver it.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            letters.map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 12, borderRadius: 10, background: '#faf5ff', borderLeft: '4px solid #a855f7' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '💜 ' + l.topic + (l.toldThem ? ' ✓' : '')),
-                  nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('pre', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4, whiteSpace: 'pre-wrap', fontFamily: 'inherit' } }, l.greeting + '\n\n' + l.body + '\n\n' + l.closing)
-              );
-            })
-          ),
-      nlEvidenceFooter('Pennebaker expressive writing research: writing about emotional topics (esp food/body topics with parents) reduces distress + clarifies needs whether or not you share the letter.')
-    );
-  }
+  function PersonalLetterToParent(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLetterToParent' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 17: CLOSING WAVE (25+ tools) ═══
@@ -13951,135 +10246,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 177) PersonalNutritionWisdom — wisdom collected
-  function PersonalNutritionWisdom(props) {
-    if (!R_NL) return null;
-    var data = props.data || { wisdom: [] };
-    var setData = props.setData;
-    var wisdom = data.wisdom || [];
-    var fs = R_NL.useState({ insight: '', whoSaid: '', context: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.insight.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ wisdom: [n].concat(wisdom) });
-      setForm({ insight: '', whoSaid: '', context: '' });
-    }
-    function remove(id) { setData({ wisdom: wisdom.filter(function(w) { return w.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Wisdom Collection', 'Insights that hit — save + revisit them', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlTextarea({ value: form.insight, onChange: function(e) { setForm(Object.assign({}, form, { insight: e.target.value })); }, placeholder: 'Insight, quote, or wisdom', rows: 3 }),
-          nlInput({ value: form.whoSaid, onChange: function(e) { setForm(Object.assign({}, form, { whoSaid: e.target.value })); }, placeholder: 'Who said it (or where I got it)' }),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'Context where it lands for me' }),
-          nlBtn({ onClick: add }, '+ Save wisdom')
-        )
-      ),
-      wisdom.length === 0
-        ? nlEmpty('No wisdom saved. The lines that stop you — write them down.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            wisdom.map(function(w) {
-              return nlH('div', { key: w.id, style: { padding: 12, borderRadius: 10, background: '#f7fee7', borderLeft: '5px solid #84cc16' } },
-                nlH('div', { style: { fontSize: 13, color: '#3f6212', lineHeight: 1.6, fontStyle: 'italic' } }, '"' + w.insight + '"'),
-                w.whoSaid ? nlH('div', { style: { fontSize: 12, color: '#65a30d', marginTop: 6 } }, '— ' + w.whoSaid) : null,
-                w.context ? nlH('div', { style: { fontSize: 12, color: '#65a30d', marginTop: 2 } }, '💡 ' + w.context) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(w.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Wisdom collection research: regularly revisited insights become part of identity. The act of saving them is half the practice.')
-    );
-  }
+  function PersonalNutritionWisdom(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionWisdom' }, props)); }
 
   // 178) PersonalNutritionLetters — letters to future self
-  function PersonalNutritionLetters(props) {
-    if (!R_NL) return null;
-    var data = props.data || { letters: [] };
-    var setData = props.setData;
-    var letters = data.letters || [];
-    var fs = R_NL.useState({ openWhen: '', salutation: 'Dear Future Me', body: '', signature: 'Past Me' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.body.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ letters: [n].concat(letters) });
-      setForm({ openWhen: '', salutation: 'Dear Future Me', body: '', signature: 'Past Me' });
-    }
-    function remove(id) { setData({ letters: letters.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Letters to Future Me', 'Write a letter for hard days', '#a855f7'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.openWhen, onChange: function(e) { setForm(Object.assign({}, form, { openWhen: e.target.value })); }, placeholder: 'Open when... (a hard food day / restriction urge / etc.)' }),
-          nlInput({ value: form.salutation, onChange: function(e) { setForm(Object.assign({}, form, { salutation: e.target.value })); }, placeholder: 'Salutation' }),
-          nlTextarea({ value: form.body, onChange: function(e) { setForm(Object.assign({}, form, { body: e.target.value })); }, placeholder: 'What I want future me to know', rows: 8 }),
-          nlInput({ value: form.signature, onChange: function(e) { setForm(Object.assign({}, form, { signature: e.target.value })); }, placeholder: 'Sign-off' }),
-          nlBtn({ onClick: add }, '+ Save letter')
-        )
-      ),
-      letters.length === 0
-        ? nlEmpty('No letters yet. Letters to future-self help on hard days when you can\'t self-coach.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            letters.map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 12, borderRadius: 10, background: '#faf5ff', borderLeft: '5px solid #a855f7' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '💌 ' + (l.openWhen || 'Letter to future me')),
-                  nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('pre', { style: { fontSize: 12, color: '#5b21b6', marginTop: 6, whiteSpace: 'pre-wrap', fontFamily: 'inherit' } }, l.salutation + ',\n\n' + l.body + '\n\n— ' + l.signature)
-              );
-            })
-          ),
-      nlEvidenceFooter('Future-self research (Hal Hershfield, UCLA): feeling connected to your future self is linked with choices that help you later. Most of this research is with adults.')
-    );
-  }
+  function PersonalNutritionLetters(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionLetters' }, props)); }
 
   // 179) PersonalFoodTraditionsCalendar — annual food calendar
-  function PersonalFoodTraditionsCalendar(props) {
-    if (!R_NL) return null;
-    var data = props.data || { traditions: [] };
-    var setData = props.setData;
-    var traditions = data.traditions || [];
-    var fs = R_NL.useState({ when: '', tradition: '', who: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.tradition.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ traditions: [n].concat(traditions) });
-      setForm({ when: '', tradition: '', who: '', notes: '' });
-    }
-    function remove(id) { setData({ traditions: traditions.filter(function(t) { return t.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Annual Food Calendar', 'Yearly food rituals — preserve them', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.when, onChange: function(e) { setForm(Object.assign({}, form, { when: e.target.value })); }, placeholder: 'When (e.g., "Thanksgiving" or "First snow")' }),
-          nlInput({ value: form.tradition, onChange: function(e) { setForm(Object.assign({}, form, { tradition: e.target.value })); }, placeholder: 'Food tradition' }),
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Who I do this with' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes (recipe, story, how we celebrate)', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Save tradition')
-        )
-      ),
-      traditions.length === 0
-        ? nlEmpty('No traditions yet. Even one per season is worth marking.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            traditions.map(function(t) {
-              return nlH('div', { key: t.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '📅 ' + t.when + ' · ' + t.tradition),
-                  nlH('button', { onClick: function() { remove(t.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                t.who ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2 } }, '👥 ' + t.who) : null,
-                t.notes ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2, fontStyle: 'italic' } }, t.notes) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Fiese family ritual research: annual food traditions are protective for adolescent mental health + identity. They mark time in a way nothing else does.')
-    );
-  }
+  function PersonalFoodTraditionsCalendar(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodTraditionsCalendar' }, props)); }
 
   // 180) PersonalReadingList — nutrition books/articles to read
   function PersonalReadingList(props) {
@@ -14157,105 +10330,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 181) PersonalSocialEatingNotes — eating with others
-  function PersonalSocialEatingNotes(props) {
-    if (!R_NL) return null;
-    var data = props.data || { logs: [] };
-    var setData = props.setData;
-    var logs = data.logs || [];
-    var fs = R_NL.useState({ event: '', who: '', vibe: 'comfortable', food: '', myExperience: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.event.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ logs: [n].concat(logs) });
-      setForm({ event: '', who: '', vibe: 'comfortable', food: '', myExperience: '' });
-    }
-    function remove(id) { setData({ logs: logs.filter(function(l) { return l.id !== id; }) }); }
-    var v_opts = [
-      { value: 'comfortable', label: '😌 Comfortable' },
-      { value: 'awkward', label: '😅 Awkward' },
-      { value: 'anxious', label: '😰 Anxious' },
-      { value: 'joyful', label: '😄 Joyful' },
-      { value: 'tense', label: '😬 Tense' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Social Eating Notes', 'Eating with others — track the dynamics', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.event, onChange: function(e) { setForm(Object.assign({}, form, { event: e.target.value })); }, placeholder: 'Social event' }),
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Who I ate with' }),
-          nlSelect({ value: form.vibe, onChange: function(e) { setForm(Object.assign({}, form, { vibe: e.target.value })); } }, v_opts),
-          nlInput({ value: form.food, onChange: function(e) { setForm(Object.assign({}, form, { food: e.target.value })); }, placeholder: 'Food/meal' }),
-          nlTextarea({ value: form.myExperience, onChange: function(e) { setForm(Object.assign({}, form, { myExperience: e.target.value })); }, placeholder: 'My experience', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log social meal')
-        )
-      ),
-      logs.length === 0
-        ? nlEmpty('No logs yet. Patterns about who/where you feel comfortable eating help you find your people.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            logs.slice(0, 20).map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 8, borderRadius: 8, background: '#fdf2f8', borderLeft: '3px solid #ec4899' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 12, color: '#9f1239' } }, '🤝 ' + l.event + ' · ' + (v_opts.find(function(o) { return o.value === l.vibe; }) || { label: '' }).label),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(l.date)),
-                    nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, '👥 ' + l.who + (l.food ? ' · 🍴 ' + l.food : '')),
-                l.myExperience ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2, fontStyle: 'italic' } }, l.myExperience) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Commensality research: people who regularly eat with welcoming others have better mental + physical health than chronic solo eaters. Find your food people.')
-    );
-  }
+  function PersonalSocialEatingNotes(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSocialEatingNotes' }, props)); }
 
   // 182) PersonalNutritionTimeline — timeline of food shifts
-  function PersonalNutritionTimeline(props) {
-    if (!R_NL) return null;
-    var data = props.data || { milestones: [] };
-    var setData = props.setData;
-    var milestones = data.milestones || [];
-    var fs = R_NL.useState({ when: '', what: '', whyShift: '', impact: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.what.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ milestones: [n].concat(milestones) });
-      setForm({ when: '', what: '', whyShift: '', impact: '' });
-    }
-    function remove(id) { setData({ milestones: milestones.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Timeline', 'Mark major food/body shifts in your life — looking back', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.when, onChange: function(e) { setForm(Object.assign({}, form, { when: e.target.value })); }, placeholder: 'When (age or year)' }),
-          nlInput({ value: form.what, onChange: function(e) { setForm(Object.assign({}, form, { what: e.target.value })); }, placeholder: 'What shifted' }),
-          nlInput({ value: form.whyShift, onChange: function(e) { setForm(Object.assign({}, form, { whyShift: e.target.value })); }, placeholder: 'What triggered the shift' }),
-          nlTextarea({ value: form.impact, onChange: function(e) { setForm(Object.assign({}, form, { impact: e.target.value })); }, placeholder: 'Impact (looking back)', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Add milestone')
-        )
-      ),
-      milestones.length === 0
-        ? nlEmpty('No milestones. Even "stopped drinking soda at 14" is worth marking.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            milestones.map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #7c3aed' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '📍 ' + (m.when ? '[' + m.when + '] ' : '') + m.what),
-                  nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                m.whyShift ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '⚡ ' + m.whyShift) : null,
-                m.impact ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + m.impact) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Narrative identity research (McAdams): seeing your life as a story with chapters gives meaning + agency. Food timelines are particularly rich.')
-    );
-  }
+  function PersonalNutritionTimeline(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionTimeline' }, props)); }
 
   // 183) PersonalSnackArsenal — snacks I trust
   function PersonalSnackArsenal(props) {
@@ -14572,61 +10650,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 189) PersonalIntentionalIndulgence — joy meals
-  function PersonalIntentionalIndulgence(props) {
-    if (!R_NL) return null;
-    var data = props.data || { meals: [] };
-    var setData = props.setData;
-    var meals = data.meals || [];
-    var fs = R_NL.useState({ meal: '', why: '', satisfaction: 5, noGuilt: true });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ meals: [n].concat(meals) });
-      setForm({ meal: '', why: '', satisfaction: 5, noGuilt: true });
-    }
-    function remove(id) { setData({ meals: meals.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Intentional Indulgence Log', 'Pleasure meals — chosen, savored, no guilt', '#f59e0b'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef3c7', border: '1px solid #fcd34d', marginBottom: 12, fontSize: 12, color: '#78350f', lineHeight: 1.55 } },
-        nlH('strong', null, '🍰 Why this matters: '),
-        'Pleasure is a core nutrition value (Intuitive Eating principle 5). Choosing + savoring foods you love builds peace with food + reduces restriction-rebound.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Pleasure meal' }),
-          nlInput({ value: form.why, onChange: function(e) { setForm(Object.assign({}, form, { why: e.target.value })); }, placeholder: 'Why this brings joy' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#78350f', fontWeight: 700, marginBottom: 4 } }, 'Satisfaction: ' + form.satisfaction + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.satisfaction, onChange: function(e) { setForm(Object.assign({}, form, { satisfaction: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#78350f', fontWeight: 700 } },
-            nlH('input', { type: 'checkbox', checked: form.noGuilt, onChange: function(e) { setForm(Object.assign({}, form, { noGuilt: e.target.checked })); } }),
-            nlH('span', null, 'No guilt — fully enjoyed')
-          ),
-          nlBtn({ onClick: add, variant: 'warning' }, '+ Log joy meal')
-        )
-      ),
-      meals.length === 0
-        ? nlEmpty('No joy meals yet. Add today\'s favorites — they deserve recognition.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            meals.slice(0, 30).map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 10, borderRadius: 8, background: '#fef3c7', borderLeft: '4px solid #f59e0b' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#78350f' } }, (m.noGuilt ? '🎉 ' : '😐 ') + m.meal + ' · ' + m.satisfaction + '/10'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(m.date)),
-                    nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                m.why ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2, fontStyle: 'italic' } }, '💚 ' + m.why) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Tribole + Resch (Intuitive Eating Principle 5): satisfaction + pleasure are core nutritional values, not optional. Honor the joy.')
-    );
-  }
+  function PersonalIntentionalIndulgence(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalIntentionalIndulgence' }, props)); }
 
   // 190) PersonalKitDeepReflection — semi-annual deep reflection
   function PersonalKitDeepReflection(props) {
@@ -14689,130 +10713,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   // ══════════════════════════════════════════════════════════════════
 
   // 191) PersonalCookFromScratch — track cooking-from-scratch progress
-  function PersonalCookFromScratch(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ dish: '', complexity: 3, ingredients: '', timeMin: 30, satisfaction: 5, learning: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.dish.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ dish: '', complexity: 3, ingredients: '', timeMin: 30, satisfaction: 5, learning: '' });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Cook-from-Scratch Log', 'From boxed mac → made from scratch — track the journey', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.dish, onChange: function(e) { setForm(Object.assign({}, form, { dish: e.target.value })); }, placeholder: 'Dish' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#166534', fontWeight: 700, marginBottom: 4 } }, 'Complexity: ' + form.complexity + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.complexity, onChange: function(e) { setForm(Object.assign({}, form, { complexity: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.ingredients, onChange: function(e) { setForm(Object.assign({}, form, { ingredients: e.target.value })); }, placeholder: 'Ingredients I used', rows: 3 }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#166534', fontWeight: 700, marginBottom: 4 } }, 'Time: ' + form.timeMin + ' min'),
-            nlH('input', { type: 'range', min: 5, max: 240, step: 5, value: form.timeMin, onChange: function(e) { setForm(Object.assign({}, form, { timeMin: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#166534', fontWeight: 700, marginBottom: 4 } }, 'Satisfaction: ' + form.satisfaction + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.satisfaction, onChange: function(e) { setForm(Object.assign({}, form, { satisfaction: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.learning, onChange: function(e) { setForm(Object.assign({}, form, { learning: e.target.value })); }, placeholder: 'What I learned' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log scratch session')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No sessions logged. Every "made it from scratch" is permanent skill capacity.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            sessions.slice(0, 30).map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#166534' } }, '👨‍🍳 ' + s.dish + ' · ' + s.timeMin + 'min · sat ' + s.satisfaction + '/10'),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, nl_relDate(s.date)),
-                    nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, 'Complexity: ' + s.complexity + '/10'),
-                s.ingredients ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🛒 ' + s.ingredients) : null,
-                s.learning ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2, fontStyle: 'italic' } }, '💡 ' + s.learning) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Cooking skill compounds over years. Every scratch session = permanent skill. Start with low-complexity (rice + chicken) + build up over months.')
-    );
-  }
+  function PersonalCookFromScratch(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCookFromScratch' }, props)); }
 
   // 192) PersonalNutritionPodcast — podcast tracking
-  function PersonalNutritionPodcast(props) {
-    if (!R_NL) return null;
-    var data = props.data || { episodes: [] };
-    var setData = props.setData;
-    var episodes = data.episodes || [];
-    var fs = R_NL.useState({ podcast: '', episode: '', topic: '', verdict: 'helpful', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.episode.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ episodes: [n].concat(episodes) });
-      setForm({ podcast: '', episode: '', topic: '', verdict: 'helpful', notes: '' });
-    }
-    function remove(id) { setData({ episodes: episodes.filter(function(e) { return e.id !== id; }) }); }
-    var v_opts = [
-      { value: 'helpful', label: '✓ Helpful + evidence-based' },
-      { value: 'mixed', label: '🟡 Mixed' },
-      { value: 'concerning', label: '⚠ Concerning (diet culture)' }
-    ];
-    var recs = [
-      { p: 'Maintenance Phase', t: 'Anti-diet, history of diet trends' },
-      { p: 'Food Psych Podcast', t: 'Intuitive eating, ED recovery' },
-      { p: 'The Science of Everything', t: 'Nutrition + science journalism' },
-      { p: 'Burnt Toast (Substack pod)', t: 'Anti-diet, parenting + food' },
-      { p: 'ZOE Science & Nutrition', t: 'Tim Spector + microbiome research' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Podcast Log', 'Track nutrition podcasts you consume', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.podcast, onChange: function(e) { setForm(Object.assign({}, form, { podcast: e.target.value })); }, placeholder: 'Podcast name' }),
-          nlInput({ value: form.episode, onChange: function(e) { setForm(Object.assign({}, form, { episode: e.target.value })); }, placeholder: 'Episode title' }),
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlSelect({ value: form.verdict, onChange: function(e) { setForm(Object.assign({}, form, { verdict: e.target.value })); } }, v_opts),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log episode')
-        )
-      ),
-      nlCard({ style: { background: '#faf5ff', border: '1px dashed #d8b4fe' } },
-        nlH('strong', { style: { fontSize: 12, color: '#5b21b6', display: 'block', marginBottom: 6 } }, '💡 Recommended podcasts'),
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-          recs.map(function(r) {
-            return nlH('button', { key: r.p, onClick: function() { setForm(Object.assign({}, form, { podcast: r.p })); }, style: { textAlign: 'left', padding: 6, borderRadius: 6, border: '1px solid #d8b4fe', background: '#fff', fontSize: 12, color: '#5b21b6', cursor: 'pointer' } },
-              nlH('strong', null, r.p), ': ', r.t
-            );
-          })
-        )
-      ),
-      episodes.length === 0
-        ? nlEmpty('No episodes yet. Curate your nutrition learning — your podcast queue is your curriculum.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            episodes.slice(0, 30).map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 8, borderRadius: 8, background: '#faf5ff', borderLeft: '3px solid #7c3aed' } },
-                nlH('strong', { style: { fontSize: 12, color: '#5b21b6' } }, '🎙 ' + e.podcast + ' · ' + e.episode),
-                nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, e.topic + ' · ' + (v_opts.find(function(o) { return o.value === e.verdict; }) || { label: '' }).label),
-                e.notes ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2, fontStyle: 'italic' } }, e.notes) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Curated podcast learning = self-directed education. Spot diet-culture vs evidence-based hosts (credentials, citing peer-reviewed research, body diversity).')
-    );
-  }
+  function PersonalNutritionPodcast(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionPodcast' }, props)); }
 
   // 193) PersonalMyPlateDaily — visualize MyPlate today
   function PersonalMyPlateDaily(props) {
@@ -14924,293 +10828,22 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 195) PersonalRecipeSwap — recipe swap with friend
-  function PersonalRecipeSwap(props) {
-    if (!R_NL) return null;
-    var data = props.data || { swaps: [] };
-    var setData = props.setData;
-    var swaps = data.swaps || [];
-    var fs = R_NL.useState({ friend: '', whatTheyGave: '', whatIGave: '', myExperience: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.friend.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ swaps: [n].concat(swaps) });
-      setForm({ friend: '', whatTheyGave: '', whatIGave: '', myExperience: '' });
-    }
-    function remove(id) { setData({ swaps: swaps.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Recipe Swap Log', 'Trade recipes with friends — your library grows', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.friend, onChange: function(e) { setForm(Object.assign({}, form, { friend: e.target.value })); }, placeholder: 'Friend' }),
-          nlInput({ value: form.whatTheyGave, onChange: function(e) { setForm(Object.assign({}, form, { whatTheyGave: e.target.value })); }, placeholder: 'Recipe they gave me' }),
-          nlInput({ value: form.whatIGave, onChange: function(e) { setForm(Object.assign({}, form, { whatIGave: e.target.value })); }, placeholder: 'Recipe I gave them' }),
-          nlTextarea({ value: form.myExperience, onChange: function(e) { setForm(Object.assign({}, form, { myExperience: e.target.value })); }, placeholder: 'My experience cooking it', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log swap')
-        )
-      ),
-      swaps.length === 0
-        ? nlEmpty('No swaps logged. Trading recipes is cultural exchange + skill expansion.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            swaps.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#fdf2f8', borderLeft: '4px solid #ec4899' } },
-                nlH('strong', { style: { fontSize: 13, color: '#9f1239' } }, '🔄 with ' + s.friend),
-                s.whatTheyGave ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, '↩ From them: ' + s.whatTheyGave) : null,
-                s.whatIGave ? nlH('div', { style: { fontSize: 12, color: '#9f1239' } }, '↪ To them: ' + s.whatIGave) : null,
-                s.myExperience ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2, fontStyle: 'italic' } }, '💭 ' + s.myExperience) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Recipe-sharing has anthropological roots — communal cooking knowledge has been the human survival strategy. Keep the tradition alive.')
-    );
-  }
+  function PersonalRecipeSwap(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalRecipeSwap' }, props)); }
 
   // 196) PersonalGroceryStoreTour — store learning
-  function PersonalGroceryStoreTour(props) {
-    if (!R_NL) return null;
-    var data = props.data || { tours: [] };
-    var setData = props.setData;
-    var tours = data.tours || [];
-    var fs = R_NL.useState({ store: '', section: '', discovered: '', cost: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.store.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ tours: [n].concat(tours) });
-      setForm({ store: '', section: '', discovered: '', cost: '', notes: '' });
-    }
-    function remove(id) { setData({ tours: tours.filter(function(t) { return t.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Grocery Store Tours', 'Explore + understand your grocery store sections', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.store, onChange: function(e) { setForm(Object.assign({}, form, { store: e.target.value })); }, placeholder: 'Store' }),
-          nlInput({ value: form.section, onChange: function(e) { setForm(Object.assign({}, form, { section: e.target.value })); }, placeholder: 'Section explored (international, bulk, etc.)' }),
-          nlInput({ value: form.discovered, onChange: function(e) { setForm(Object.assign({}, form, { discovered: e.target.value })); }, placeholder: 'New thing I found' }),
-          nlInput({ value: form.cost, onChange: function(e) { setForm(Object.assign({}, form, { cost: e.target.value })); }, placeholder: 'Cost observation' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Log tour')
-        )
-      ),
-      tours.length === 0
-        ? nlEmpty('No tours yet. Take a slow walk through your grocery store — every section.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            tours.map(function(t) {
-              return nlH('div', { key: t.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '🛒 ' + t.store + ' · ' + t.section),
-                t.discovered ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2 } }, '✨ Discovered: ' + t.discovered) : null,
-                t.cost ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2 } }, '💰 ' + t.cost) : null,
-                t.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, t.notes) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(t.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Food literacy research: students who explore grocery stores systematically discover affordable, nutritious foods they\'d otherwise miss.')
-    );
-  }
+  function PersonalGroceryStoreTour(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalGroceryStoreTour' }, props)); }
 
   // 197) PersonalFermentationLog — fermentation projects
-  function PersonalFermentationLog(props) {
-    if (!R_NL) return null;
-    var data = props.data || { projects: [] };
-    var setData = props.setData;
-    var projects = data.projects || [];
-    var fs = R_NL.useState({ what: '', dayStarted: nl_today(), targetDays: 7, ingredients: '', currentStatus: 'fermenting' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.what.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ projects: [n].concat(projects) });
-      setForm({ what: '', dayStarted: nl_today(), targetDays: 7, ingredients: '', currentStatus: 'fermenting' });
-    }
-    function remove(id) { setData({ projects: projects.filter(function(p) { return p.id !== id; }) }); }
-    var st_opts = [{ value: 'fermenting', label: '🍶 Fermenting' }, { value: 'ready', label: '✓ Ready' }, { value: 'failed', label: '✗ Failed (learning!)' }];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Fermentation Projects', 'Sauerkraut, kefir, yogurt, kombucha — gut health DIY', '#16a34a'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac', marginBottom: 12, fontSize: 12, color: '#166534', lineHeight: 1.55 } },
-        nlH('strong', null, '🦠 Fermentation = controlled microbiology. '),
-        'Start simple (sauerkraut, yogurt). Trust your nose/eyes — if it smells off or has fuzzy mold, toss. Successful ferments smell tangy + fresh.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.what, onChange: function(e) { setForm(Object.assign({}, form, { what: e.target.value })); }, placeholder: 'What I\'m fermenting' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-            nlH('input', { type: 'date', value: form.dayStarted, onChange: function(e) { setForm(Object.assign({}, form, { dayStarted: e.target.value })); }, style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlH('input', { type: 'number', value: form.targetDays, onChange: function(e) { setForm(Object.assign({}, form, { targetDays: parseInt(e.target.value) || 7 })); }, placeholder: 'target days', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlTextarea({ value: form.ingredients, onChange: function(e) { setForm(Object.assign({}, form, { ingredients: e.target.value })); }, placeholder: 'Ingredients + ratios', rows: 3 }),
-          nlSelect({ value: form.currentStatus, onChange: function(e) { setForm(Object.assign({}, form, { currentStatus: e.target.value })); } }, st_opts),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log project')
-        )
-      ),
-      projects.length === 0
-        ? nlEmpty('No fermentation projects. Start with simple sauerkraut — cabbage + salt + jar + 5-7 days.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            projects.map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#166534' } }, '🍶 ' + p.what + ' · ' + (st_opts.find(function(o) { return o.value === p.currentStatus; }) || { label: '' }).label),
-                  nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                ),
-                nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '📅 Started ' + p.dayStarted + ' · target ' + p.targetDays + ' days'),
-                p.ingredients ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🛒 ' + p.ingredients) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Fermentation literature (Wild Fermentation by Sandor Katz): one of humanity\'s oldest food technologies + still gut-microbiome relevant. Resources: WildFermentation.com.')
-    );
-  }
+  function PersonalFermentationLog(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFermentationLog' }, props)); }
 
   // 198) PersonalDigitalDetox — phone-free meals
-  function PersonalDigitalDetox(props) {
-    if (!R_NL) return null;
-    var data = props.data || { meals: [] };
-    var setData = props.setData;
-    var meals = data.meals || [];
-    var fs = R_NL.useState({ meal: '', context: '', felt: 5, noticed: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ meals: [n].concat(meals) });
-      setForm({ meal: '', context: '', felt: 5, noticed: '' });
-    }
-    function remove(id) { setData({ meals: meals.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Phone-Free Meal Log', 'Eat without scrolling — notice the difference', '#a855f7'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#faf5ff', border: '1px solid #d8b4fe', marginBottom: 12, fontSize: 12, color: '#5b21b6', lineHeight: 1.55 } },
-        nlH('strong', null, '📱 Why this matters: '),
-        'Eating + scrolling splits attention. In a review of 24 studies, eating while distracted was linked to eating more later (Robinson et al., 2013).'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'Where I ate' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#5b21b6', fontWeight: 700, marginBottom: 4 } }, 'How meal felt: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlTextarea({ value: form.noticed, onChange: function(e) { setForm(Object.assign({}, form, { noticed: e.target.value })); }, placeholder: 'What I noticed without my phone', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Log phone-free meal')
-        )
-      ),
-      meals.length === 0
-        ? nlEmpty('No phone-free meals logged. Try one a day — even just breakfast.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            meals.slice(0, 30).map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 8, borderRadius: 8, background: '#faf5ff', borderLeft: '3px solid #a855f7' } },
-                nlH('strong', { style: { fontSize: 12, color: '#5b21b6' } }, '📵 ' + m.meal + ' · ' + m.felt + '/10'),
-                m.noticed ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2, fontStyle: 'italic' } }, '👀 ' + m.noticed) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Crum + Wansink research: mindful (attentive) eating increases satisfaction with the same amount of food. Phone scrolling correlates with overeating.')
-    );
-  }
+  function PersonalDigitalDetox(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalDigitalDetox' }, props)); }
 
   // 199) PersonalFoodSystemsActivism — food systems advocacy
-  function PersonalFoodSystemsActivism(props) {
-    if (!R_NL) return null;
-    var data = props.data || { actions: [] };
-    var setData = props.setData;
-    var actions = data.actions || [];
-    var fs = R_NL.useState({ issue: '', action: '', who: '', impact: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.issue.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ actions: [n].concat(actions) });
-      setForm({ issue: '', action: '', who: '', impact: '' });
-    }
-    function remove(id) { setData({ actions: actions.filter(function(a) { return a.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Systems Activism', 'Track action on food justice + access + sustainability', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.issue, onChange: function(e) { setForm(Object.assign({}, form, { issue: e.target.value })); }, placeholder: 'Issue (food access, climate, labor)' }),
-          nlInput({ value: form.action, onChange: function(e) { setForm(Object.assign({}, form, { action: e.target.value })); }, placeholder: 'Action I took' }),
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Org I worked with' }),
-          nlInput({ value: form.impact, onChange: function(e) { setForm(Object.assign({}, form, { impact: e.target.value })); }, placeholder: 'Impact (real or imagined)' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log activism')
-        )
-      ),
-      actions.length === 0
-        ? nlEmpty('No actions logged. Food systems shape what\'s possible at every meal — engaging matters.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            actions.map(function(a) {
-              return nlH('div', { key: a.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid #84cc16' } },
-                nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '✊ ' + a.issue + ' · ' + a.action),
-                a.who ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2 } }, '🤝 ' + a.who) : null,
-                a.impact ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2, fontStyle: 'italic' } }, '🌱 ' + a.impact) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(a.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Food systems literature (Pollan, Lappé): food choices are political. Real change happens at systems level — your engagement compounds.')
-    );
-  }
+  function PersonalFoodSystemsActivism(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodSystemsActivism' }, props)); }
 
   // 200) PersonalNutritionEducator — share what you learn
-  function PersonalNutritionEducator(props) {
-    if (!R_NL) return null;
-    var data = props.data || { teachings: [] };
-    var setData = props.setData;
-    var teachings = data.teachings || [];
-    var fs = R_NL.useState({ taught: '', toWhom: '', format: 'conversation', felt: 5 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.taught.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ teachings: [n].concat(teachings) });
-      setForm({ taught: '', toWhom: '', format: 'conversation', felt: 5 });
-    }
-    function remove(id) { setData({ teachings: teachings.filter(function(t) { return t.id !== id; }) }); }
-    var f_opts = [
-      { value: 'conversation', label: '💬 Conversation' },
-      { value: 'social', label: '📱 Social media post' },
-      { value: 'presentation', label: '🎤 Presentation' },
-      { value: 'written', label: '✍ Written piece' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Teaching Log', 'Teach to learn — what you share becomes part of you', '#10b981'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#ecfdf5', border: '1px solid #6ee7b7', marginBottom: 12, fontSize: 12, color: '#065f46', lineHeight: 1.55 } },
-        nlH('strong', null, '🎓 Why teach: '),
-        'Teaching = the highest level of mastery (protégé effect). Even casual sharing with friends consolidates your learning.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.taught, onChange: function(e) { setForm(Object.assign({}, form, { taught: e.target.value })); }, placeholder: 'What I taught' }),
-          nlInput({ value: form.toWhom, onChange: function(e) { setForm(Object.assign({}, form, { toWhom: e.target.value })); }, placeholder: 'To whom' }),
-          nlSelect({ value: form.format, onChange: function(e) { setForm(Object.assign({}, form, { format: e.target.value })); } }, f_opts),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#065f46', fontWeight: 700, marginBottom: 4 } }, 'How it felt: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log teaching')
-        )
-      ),
-      teachings.length === 0
-        ? nlEmpty('No teachings yet. Even sharing one fact with a friend counts.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            teachings.map(function(t) {
-              return nlH('div', { key: t.id, style: { padding: 10, borderRadius: 8, background: '#ecfdf5', borderLeft: '4px solid #10b981' } },
-                nlH('strong', { style: { fontSize: 13, color: '#065f46' } }, '🎓 ' + t.taught + ' · to ' + t.toWhom),
-                nlH('div', { style: { fontSize: 12, color: '#065f46', marginTop: 2 } }, (f_opts.find(function(o) { return o.value === t.format; }) || { label: '' }).label + ' · Felt ' + t.felt + '/10'),
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(t.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Protégé effect (Bargh, Chartrand): people who teach material learn it better than those who only study it. Teaching = mastery.')
-    );
-  }
+  function PersonalNutritionEducator(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionEducator' }, props)); }
 
   // 201) PersonalNutritionFinale — kit completion + next steps
   function PersonalNutritionFinale(props) {
@@ -15471,152 +11104,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 207) PersonalSelfDiagnosisAwareness — anti-self-diagnosis
-  function PersonalSelfDiagnosisAwareness(props) {
-    if (!R_NL) return null;
-    var data = props.data || { entries: [] };
-    var setData = props.setData;
-    var entries = data.entries || [];
-    var fs = R_NL.useState({ thought: '', source: '', whyConcerned: '', planToConfirm: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.thought.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ entries: [n].concat(entries) });
-      setForm({ thought: '', source: '', whyConcerned: '', planToConfirm: '' });
-    }
-    function remove(id) { setData({ entries: entries.filter(function(e) { return e.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Health Anxiety / Self-Diagnosis Log', 'Notice when TikTok convinces you something\'s wrong', '#7c3aed'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#faf5ff', border: '1px solid #d8b4fe', marginBottom: 12, fontSize: 12, color: '#5b21b6', lineHeight: 1.55 } },
-        nlH('strong', null, '🧠 Important note: '),
-        'Self-diagnosis from social media is a real concern in adolescents. Symptom-matching is rarely accurate. Track your thoughts, then verify with a real clinician.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.thought, onChange: function(e) { setForm(Object.assign({}, form, { thought: e.target.value })); }, placeholder: 'What I\'m worried I might have' }),
-          nlInput({ value: form.source, onChange: function(e) { setForm(Object.assign({}, form, { source: e.target.value })); }, placeholder: 'Where I got this idea' }),
-          nlInput({ value: form.whyConcerned, onChange: function(e) { setForm(Object.assign({}, form, { whyConcerned: e.target.value })); }, placeholder: 'Why I\'m concerned' }),
-          nlInput({ value: form.planToConfirm, onChange: function(e) { setForm(Object.assign({}, form, { planToConfirm: e.target.value })); }, placeholder: 'How I\'ll verify with a clinician' }),
-          nlBtn({ onClick: add }, '+ Log thought')
-        )
-      ),
-      entries.length === 0
-        ? nlEmpty('No entries. Writing it down before doom-scrolling more often reveals the anxiety underneath.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            entries.map(function(e) {
-              return nlH('div', { key: e.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #7c3aed' } },
-                nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, '🧠 ' + e.thought),
-                e.source ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '📱 ' + e.source) : null,
-                e.whyConcerned ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '⚠ ' + e.whyConcerned) : null,
-                e.planToConfirm ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '✓ ' + e.planToConfirm) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(e.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('AAP + AMA: social-media-driven self-diagnosis in adolescents is a real clinical concern. Symptoms are common; diseases are rare. Always confirm with PCP.')
-    );
-  }
+  function PersonalSelfDiagnosisAwareness(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSelfDiagnosisAwareness' }, props)); }
 
   // 208) PersonalBreakfastForChampions — breakfast strategy
-  function PersonalBreakfastForChampions(props) {
-    if (!R_NL) return null;
-    var data = props.data || { combos: [] };
-    var setData = props.setData;
-    var combos = data.combos || [];
-    var fs = R_NL.useState({ name: '', protein: '', carb: '', fat: '', extras: '', prepTime: 5 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ combos: [n].concat(combos) });
-      setForm({ name: '', protein: '', carb: '', fat: '', extras: '', prepTime: 5 });
-    }
-    function remove(id) { setData({ combos: combos.filter(function(c) { return c.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Breakfast Combos', 'Pre-designed breakfasts: protein + carb + fat', '#facc15'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fefce8', border: '1px solid #fde047', marginBottom: 12, fontSize: 12, color: '#854d0e', lineHeight: 1.55 } },
-        nlH('strong', null, '🥚 Balanced breakfast formula: '),
-        'Protein + a whole-grain carb + some fat makes a filling breakfast.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Combo name' }),
-          nlInput({ value: form.protein, onChange: function(e) { setForm(Object.assign({}, form, { protein: e.target.value })); }, placeholder: '🥚 Protein (eggs, yogurt, etc.)' }),
-          nlInput({ value: form.carb, onChange: function(e) { setForm(Object.assign({}, form, { carb: e.target.value })); }, placeholder: '🌾 Carb (oats, toast, fruit)' }),
-          nlInput({ value: form.fat, onChange: function(e) { setForm(Object.assign({}, form, { fat: e.target.value })); }, placeholder: '🥑 Fat (nut butter, avocado, seeds)' }),
-          nlInput({ value: form.extras, onChange: function(e) { setForm(Object.assign({}, form, { extras: e.target.value })); }, placeholder: 'Extras (veggies, etc.)' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#854d0e', fontWeight: 700, marginBottom: 4 } }, 'Prep time: ' + form.prepTime + ' min'),
-            nlH('input', { type: 'range', min: 0, max: 30, value: form.prepTime, onChange: function(e) { setForm(Object.assign({}, form, { prepTime: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add }, '+ Add combo')
-        )
-      ),
-      combos.length === 0
-        ? nlEmpty('No combos yet. 3-5 reliable breakfasts = no decision fatigue at 7am.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            combos.map(function(c) {
-              return nlH('div', { key: c.id, style: { padding: 10, borderRadius: 8, background: '#fefce8', borderLeft: '4px solid #facc15' } },
-                nlH('strong', { style: { fontSize: 13, color: '#854d0e' } }, '☀ ' + c.name + ' · ' + c.prepTime + ' min'),
-                nlH('div', { style: { fontSize: 12, color: '#854d0e', marginTop: 2 } }, '🥚 ' + c.protein + ' + 🌾 ' + c.carb + ' + 🥑 ' + c.fat + (c.extras ? ' + ' + c.extras : '')),
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(c.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Adolescent breakfast research: balanced breakfast (P+C+F) outperforms carb-only for attention, mood, satiety until lunch.')
-    );
-  }
+  function PersonalBreakfastForChampions(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalBreakfastForChampions' }, props)); }
 
   // 209) PersonalLunchPower — lunch strategy
-  function PersonalLunchPower(props) {
-    if (!R_NL) return null;
-    var data = props.data || { combos: [] };
-    var setData = props.setData;
-    var combos = data.combos || [];
-    var fs = R_NL.useState({ name: '', kind: 'pack', mainComp: '', sides: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.name.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ combos: [n].concat(combos) });
-      setForm({ name: '', kind: 'pack', mainComp: '', sides: '', notes: '' });
-    }
-    function remove(id) { setData({ combos: combos.filter(function(c) { return c.id !== id; }) }); }
-    var k_opts = [
-      { value: 'pack', label: '🥪 Pack from home' },
-      { value: 'cafeteria', label: '🏫 Cafeteria' },
-      { value: 'mix', label: '🔀 Mix' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Lunch Power Combos', 'Lunches that fuel afternoon learning', '#16a34a'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.name, onChange: function(e) { setForm(Object.assign({}, form, { name: e.target.value })); }, placeholder: 'Combo name' }),
-          nlSelect({ value: form.kind, onChange: function(e) { setForm(Object.assign({}, form, { kind: e.target.value })); } }, k_opts),
-          nlInput({ value: form.mainComp, onChange: function(e) { setForm(Object.assign({}, form, { mainComp: e.target.value })); }, placeholder: 'Main component' }),
-          nlInput({ value: form.sides, onChange: function(e) { setForm(Object.assign({}, form, { sides: e.target.value })); }, placeholder: 'Sides + extras' }),
-          nlInput({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Add lunch combo')
-        )
-      ),
-      combos.length === 0
-        ? nlEmpty('No combos. Build 3-5 reliable lunches to rotate.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            combos.map(function(c) {
-              return nlH('div', { key: c.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('strong', { style: { fontSize: 13, color: '#166534' } }, '🌞 ' + c.name + ' · ' + (k_opts.find(function(o) { return o.value === c.kind; }) || { label: '' }).label),
-                nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🍴 ' + c.mainComp + (c.sides ? ' + ' + c.sides : '')),
-                c.notes ? nlH('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #475569)', marginTop: 2, fontStyle: 'italic' } }, c.notes) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(c.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Adolescent attention research: a balanced lunch (carb + protein + veg + water) sustains afternoon focus. Skipping lunch is one of the strongest predictors of afternoon learning trouble.')
-    );
-  }
+  function PersonalLunchPower(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalLunchPower' }, props)); }
 
   // 210) PersonalDinnerRoulette — variety builder
   function PersonalDinnerRoulette(props) {
@@ -15672,95 +11166,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 211) PersonalAfterPracticeFuel — quick after-practice meal
-  function PersonalAfterPracticeFuel(props) {
-    if (!R_NL) return null;
-    var data = props.data || { meals: [] };
-    var setData = props.setData;
-    var meals = data.meals || [];
-    var fs = R_NL.useState({ practice: '', meal: '', timing: 30, felt: 5 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.practice.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ meals: [n].concat(meals) });
-      setForm({ practice: '', meal: '', timing: 30, felt: 5 });
-    }
-    function remove(id) { setData({ meals: meals.filter(function(m) { return m.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My After-Practice Fuel Log', 'Recovery + restock for tomorrow\'s training', '#dc2626'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.practice, onChange: function(e) { setForm(Object.assign({}, form, { practice: e.target.value })); }, placeholder: 'Practice type' }),
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Recovery meal' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#7f1d1d', fontWeight: 700, marginBottom: 4 } }, 'Eaten ' + form.timing + ' min after'),
-            nlH('input', { type: 'range', min: 0, max: 120, step: 5, value: form.timing, onChange: function(e) { setForm(Object.assign({}, form, { timing: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#7f1d1d', fontWeight: 700, marginBottom: 4 } }, 'Next-day feel: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add, variant: 'danger' }, '+ Log after-practice')
-        )
-      ),
-      meals.length === 0
-        ? nlEmpty('No after-practice meals logged. Quick refueling matters most when your next hard session is less than 8 hours away.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            meals.slice(0, 30).map(function(m) {
-              return nlH('div', { key: m.id, style: { padding: 8, borderRadius: 8, background: '#fef2f2', borderLeft: '3px solid #dc2626' } },
-                nlH('strong', { style: { fontSize: 12, color: '#7f1d1d' } }, '🏃 ' + m.practice + ' → 🍴 ' + m.meal + ' (' + m.timing + ' min) · ' + m.felt + '/10'),
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(m.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('ACSM/AND/DoC (2016): eating carbohydrate and protein after exercise supports recovery. Even simple combos (milk + apple) work.')
-    );
-  }
+  function PersonalAfterPracticeFuel(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalAfterPracticeFuel' }, props)); }
 
   // 212) PersonalSchoolFoodAdvocate — student council food advocacy
-  function PersonalSchoolFoodAdvocate(props) {
-    if (!R_NL) return null;
-    var data = props.data || { actions: [] };
-    var setData = props.setData;
-    var actions = data.actions || [];
-    var fs = R_NL.useState({ issue: '', proposal: '', whoAsked: '', response: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.issue.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ actions: [n].concat(actions) });
-      setForm({ issue: '', proposal: '', whoAsked: '', response: '' });
-    }
-    function remove(id) { setData({ actions: actions.filter(function(a) { return a.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My School Food Advocacy', 'Push for better school food — student voice matters', '#0ea5e9'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.issue, onChange: function(e) { setForm(Object.assign({}, form, { issue: e.target.value })); }, placeholder: 'Issue I want to address' }),
-          nlInput({ value: form.proposal, onChange: function(e) { setForm(Object.assign({}, form, { proposal: e.target.value })); }, placeholder: 'My proposal' }),
-          nlInput({ value: form.whoAsked, onChange: function(e) { setForm(Object.assign({}, form, { whoAsked: e.target.value })); }, placeholder: 'Who I brought it to' }),
-          nlInput({ value: form.response, onChange: function(e) { setForm(Object.assign({}, form, { response: e.target.value })); }, placeholder: 'Their response' }),
-          nlBtn({ onClick: add }, '+ Log advocacy action')
-        )
-      ),
-      actions.length === 0
-        ? nlEmpty('No advocacy actions. Maine has Universal Free Meals — push for quality + cultural inclusivity.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            actions.map(function(a) {
-              return nlH('div', { key: a.id, style: { padding: 10, borderRadius: 8, background: '#f0f9ff', borderLeft: '4px solid #0ea5e9' } },
-                nlH('strong', { style: { fontSize: 13, color: '#075985' } }, '🏫 ' + a.issue),
-                a.proposal ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 2 } }, '💡 ' + a.proposal) : null,
-                a.whoAsked ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 2 } }, '👤 ' + a.whoAsked) : null,
-                a.response ? nlH('div', { style: { fontSize: 12, color: '#075985', marginTop: 2 } }, '💬 ' + a.response) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(a.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('The School Nutrition Association welcomes student input on school meals. Persistent, respectful advocacy can change menus.')
-    );
-  }
+  function PersonalSchoolFoodAdvocate(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSchoolFoodAdvocate' }, props)); }
 
   // 213) PersonalNutritionInternship — internship/career exploration log
   function PersonalNutritionInternship(props) {
@@ -15817,149 +11226,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 214) PersonalGratitudeMeals — meal-time gratitude practice
-  function PersonalGratitudeMeals(props) {
-    if (!R_NL) return null;
-    var data = props.data || { practices: [] };
-    var setData = props.setData;
-    var practices = data.practices || [];
-    var fs = R_NL.useState({ meal: '', threeThanks: '', felt: 5 });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meal.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ practices: [n].concat(practices) });
-      setForm({ meal: '', threeThanks: '', felt: 5 });
-    }
-    function remove(id) { setData({ practices: practices.filter(function(p) { return p.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Meal-Time Gratitude', '3 thanks before eating', '#84cc16'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meal, onChange: function(e) { setForm(Object.assign({}, form, { meal: e.target.value })); }, placeholder: 'Meal' }),
-          nlTextarea({ value: form.threeThanks, onChange: function(e) { setForm(Object.assign({}, form, { threeThanks: e.target.value })); }, placeholder: '3 things I\'m grateful for right now', rows: 3 }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#3f6212', fontWeight: 700, marginBottom: 4 } }, 'Felt: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log gratitude practice')
-        )
-      ),
-      practices.length === 0
-        ? nlEmpty('No practices yet. 3 thanks before a meal — even silently — shifts the meal.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            practices.slice(0, 30).map(function(p) {
-              return nlH('div', { key: p.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid #84cc16' } },
-                nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '🙏 ' + p.meal + ' · ' + p.felt + '/10'),
-                p.threeThanks ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2, whiteSpace: 'pre-wrap', fontStyle: 'italic' } }, '💚 ' + p.threeThanks) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(p.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Emmons & McCullough (2003): people who regularly wrote down things they were grateful for reported better well-being. A pre-meal pause is an easy place to practice.')
-    );
-  }
+  function PersonalGratitudeMeals(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalGratitudeMeals' }, props)); }
 
   // 215) PersonalSeasonalEnergy — Maine seasonal energy needs
-  function PersonalSeasonalEnergy(props) {
-    if (!R_NL) return null;
-    var data = props.data || { seasons: [] };
-    var setData = props.setData;
-    var seasons = data.seasons || [];
-    var fs = R_NL.useState({ season: 'winter', dietShift: '', moodNote: '', sleepShift: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ seasons: [n].concat(seasons) });
-      setForm({ season: 'winter', dietShift: '', moodNote: '', sleepShift: '', notes: '' });
-    }
-    function remove(id) { setData({ seasons: seasons.filter(function(s) { return s.id !== id; }) }); }
-    var s_opts = [
-      { value: 'winter', label: '❄ Winter (Dec-Feb)' },
-      { value: 'spring', label: '🌷 Spring (Mar-May)' },
-      { value: 'summer', label: '☀ Summer (Jun-Aug)' },
-      { value: 'fall', label: '🍁 Fall (Sep-Nov)' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Seasonal Energy + Eating Patterns', 'Track how your body shifts across seasons (esp Maine)', '#16a34a'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac', marginBottom: 12, fontSize: 12, color: '#166534', lineHeight: 1.55 } },
-        nlH('strong', null, '🌅 Maine seasonality: '),
-        'Seasons can change how you eat and feel. In a Maine winter the sun is too low for your skin to make vitamin D, so plan food sources. Summer brings more fresh local produce. Plan and adjust.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.season, onChange: function(e) { setForm(Object.assign({}, form, { season: e.target.value })); } }, s_opts),
-          nlInput({ value: form.dietShift, onChange: function(e) { setForm(Object.assign({}, form, { dietShift: e.target.value })); }, placeholder: 'How my diet shifts this season' }),
-          nlInput({ value: form.moodNote, onChange: function(e) { setForm(Object.assign({}, form, { moodNote: e.target.value })); }, placeholder: 'Mood patterns' }),
-          nlInput({ value: form.sleepShift, onChange: function(e) { setForm(Object.assign({}, form, { sleepShift: e.target.value })); }, placeholder: 'Sleep patterns' }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 3 }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Save seasonal observation')
-        )
-      ),
-      seasons.length === 0
-        ? nlEmpty('No seasonal logs. Track 4 seasons to see your personal rhythm.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            seasons.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('strong', { style: { fontSize: 13, color: '#166534' } }, (s_opts.find(function(o) { return o.value === s.season; }) || { label: '' }).label),
-                s.dietShift ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '🍴 ' + s.dietShift) : null,
-                s.moodNote ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '💭 ' + s.moodNote) : null,
-                s.sleepShift ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, '💤 ' + s.sleepShift) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Seasonal Affective Disorder + circadian research: seasonal eating + mood shifts are biological, not character failures. Maine winter vit D + bright-light therapy + exercise help.')
-    );
-  }
+  function PersonalSeasonalEnergy(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSeasonalEnergy' }, props)); }
 
   // 216) PersonalHomeFromCollege — bridge home-college eating
-  function PersonalHomeFromCollege(props) {
-    if (!R_NL) return null;
-    var data = props.data || { reflections: [] };
-    var setData = props.setData;
-    var reflections = data.reflections || [];
-    var fs = R_NL.useState({ context: 'home', whatShifted: '', whatStayedSame: '', notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ reflections: [n].concat(reflections) });
-      setForm({ context: 'home', whatShifted: '', whatStayedSame: '', notes: '' });
-    }
-    function remove(id) { setData({ reflections: reflections.filter(function(r) { return r.id !== id; }) }); }
-    var c_opts = [
-      { value: 'home', label: '🏠 Home (with family)' },
-      { value: 'college', label: '🎓 College/away' },
-      { value: 'transition', label: '🔄 Transitioning between' }
-    ];
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Home-College Eating Bridge', 'Track eating shifts in transitions', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlSelect({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); } }, c_opts),
-          nlTextarea({ value: form.whatShifted, onChange: function(e) { setForm(Object.assign({}, form, { whatShifted: e.target.value })); }, placeholder: 'What shifted in my eating', rows: 3 }),
-          nlTextarea({ value: form.whatStayedSame, onChange: function(e) { setForm(Object.assign({}, form, { whatStayedSame: e.target.value })); }, placeholder: 'What stayed the same', rows: 2 }),
-          nlTextarea({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes', rows: 2 }),
-          nlBtn({ onClick: add }, '+ Save reflection')
-        )
-      ),
-      reflections.length === 0
-        ? nlEmpty('No reflections yet. Eating often shifts dramatically between home + dorm — worth tracking.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            reflections.map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 10, borderRadius: 8, background: '#faf5ff', borderLeft: '4px solid #7c3aed' } },
-                nlH('strong', { style: { fontSize: 13, color: '#5b21b6' } }, (c_opts.find(function(o) { return o.value === r.context; }) || { label: '' }).label),
-                r.whatShifted ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '🔄 ' + r.whatShifted) : null,
-                r.whatStayedSame ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '⚓ ' + r.whatStayedSame) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Eating patterns often change when you start a new school. Planning ahead and keeping 2-3 home habits can ease the change.')
-    );
-  }
+  function PersonalHomeFromCollege(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalHomeFromCollege' }, props)); }
 
   // 217) PersonalDeprivationCheck — chronic restriction screening
   function PersonalDeprivationCheck(props) {
@@ -16259,106 +11532,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 223) PersonalSeedSwap — seed/plant swap with friends
-  function PersonalSeedSwap(props) {
-    if (!R_NL) return null;
-    var data = props.data || { swaps: [] };
-    var setData = props.setData;
-    var swaps = data.swaps || [];
-    var fs = R_NL.useState({ from: '', plant: '', planted: false, harvested: false, notes: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.plant.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ swaps: [n].concat(swaps) });
-      setForm({ from: '', plant: '', planted: false, harvested: false, notes: '' });
-    }
-    function remove(id) { setData({ swaps: swaps.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Seed Swap Log', 'Trade seeds/cuttings with friends — keep heritage food alive', '#16a34a'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac', marginBottom: 12, fontSize: 12, color: '#166534', lineHeight: 1.55 } },
-        nlH('strong', null, '🌱 Seed sovereignty: '),
-        'Heritage seeds preserve biodiversity + cultural foods. Maine has many seed-saver groups (MOFGA, Seed Savers Exchange).'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.from, onChange: function(e) { setForm(Object.assign({}, form, { from: e.target.value })); }, placeholder: 'Who I got seeds/cutting from' }),
-          nlInput({ value: form.plant, onChange: function(e) { setForm(Object.assign({}, form, { plant: e.target.value })); }, placeholder: 'Plant + variety' }),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#166534' } },
-            nlH('input', { type: 'checkbox', checked: form.planted, onChange: function(e) { setForm(Object.assign({}, form, { planted: e.target.checked })); } }),
-            nlH('span', null, 'Planted')
-          ),
-          nlH('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#166534' } },
-            nlH('input', { type: 'checkbox', checked: form.harvested, onChange: function(e) { setForm(Object.assign({}, form, { harvested: e.target.checked })); } }),
-            nlH('span', null, 'Harvested')
-          ),
-          nlInput({ value: form.notes, onChange: function(e) { setForm(Object.assign({}, form, { notes: e.target.value })); }, placeholder: 'Notes' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Log swap')
-        )
-      ),
-      swaps.length === 0
-        ? nlEmpty('No swaps yet. MOFGA seed swaps + Seed Savers Exchange + farmer friends = sources.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            swaps.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#f0fdf4', borderLeft: '4px solid #16a34a' } },
-                nlH('strong', { style: { fontSize: 13, color: '#166534' } }, '🌱 ' + s.plant + (s.from ? ' from ' + s.from : '')),
-                nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, (s.planted ? '✓ Planted' : '○ Not planted') + ' · ' + (s.harvested ? '✓ Harvested' : '○ Not harvested')),
-                s.notes ? nlH('div', { style: { fontSize: 12, color: '#166534', marginTop: 2 } }, s.notes) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Seed Savers Exchange + MOFGA: 90% of seed varieties grown 100 years ago are extinct. Seed-saving is direct biodiversity preservation.')
-    );
-  }
+  function PersonalSeedSwap(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalSeedSwap' }, props)); }
 
   // 224) PersonalCommunityCooking — cooking with others
-  function PersonalCommunityCooking(props) {
-    if (!R_NL) return null;
-    var data = props.data || { sessions: [] };
-    var setData = props.setData;
-    var sessions = data.sessions || [];
-    var fs = R_NL.useState({ who: '', what: '', occasion: '', joy: 5, learned: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.what.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ sessions: [n].concat(sessions) });
-      setForm({ who: '', what: '', occasion: '', joy: 5, learned: '' });
-    }
-    function remove(id) { setData({ sessions: sessions.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Community Cooking Log', 'Cooking WITH people — not for them, with them', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Who I cooked with' }),
-          nlInput({ value: form.what, onChange: function(e) { setForm(Object.assign({}, form, { what: e.target.value })); }, placeholder: 'What we made' }),
-          nlInput({ value: form.occasion, onChange: function(e) { setForm(Object.assign({}, form, { occasion: e.target.value })); }, placeholder: 'Occasion' }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#9f1239', fontWeight: 700, marginBottom: 4 } }, 'Joy: ' + form.joy + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.joy, onChange: function(e) { setForm(Object.assign({}, form, { joy: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.learned, onChange: function(e) { setForm(Object.assign({}, form, { learned: e.target.value })); }, placeholder: 'What I learned' }),
-          nlBtn({ onClick: add }, '+ Log session')
-        )
-      ),
-      sessions.length === 0
-        ? nlEmpty('No sessions yet. Cooking together is friendship + skill + identity all at once.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            sessions.map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#fdf2f8', borderLeft: '4px solid #ec4899' } },
-                nlH('strong', { style: { fontSize: 13, color: '#9f1239' } }, '👨‍🍳 ' + s.what + ' with ' + s.who),
-                s.occasion ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, '📅 ' + s.occasion) : null,
-                nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2 } }, '💚 Joy: ' + s.joy + '/10'),
-                s.learned ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 2, fontStyle: 'italic' } }, '💡 ' + s.learned) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Cooking-together research (Slow Food movement): communal cooking + eating strengthens social bonds + food skill + cultural transmission simultaneously.')
-    );
-  }
+  function PersonalCommunityCooking(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCommunityCooking' }, props)); }
 
   // 225) PersonalNutritionMantra — personal mantra
   function PersonalNutritionMantra(props) {
@@ -16423,95 +11600,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 226) PersonalNutritionScrap — odds + ends notebook
-  function PersonalNutritionScrap(props) {
-    if (!R_NL) return null;
-    var data = props.data || { notes: [] };
-    var setData = props.setData;
-    var notes = data.notes || [];
-    var fs = R_NL.useState({ topic: '', body: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.body.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ notes: [n].concat(notes) });
-      setForm({ topic: '', body: '' });
-    }
-    function remove(id) { setData({ notes: notes.filter(function(n) { return n.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Scrap Notebook', 'Misc thoughts + questions + ideas — nothing else fits', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic (optional)' }),
-          nlTextarea({ value: form.body, onChange: function(e) { setForm(Object.assign({}, form, { body: e.target.value })); }, placeholder: 'Anything else — questions, ideas, observations, weird thoughts', rows: 5 }),
-          nlBtn({ onClick: add }, '+ Save scrap')
-        )
-      ),
-      notes.length === 0
-        ? nlEmpty('No scraps yet. Catch-all for thoughts that don\'t fit elsewhere.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            notes.slice(0, 30).map(function(n) {
-              return nlH('div', { key: n.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                n.topic ? nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '📝 ' + n.topic) : null,
-                nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 2, whiteSpace: 'pre-wrap' } }, n.body),
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12, color: '#155e75' } },
-                  nlH('span', null, nl_relDate(n.date)),
-                  nlH('button', { onClick: function() { remove(n.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                )
-              );
-            })
-          ),
-      nlEvidenceFooter('Capture-everything systems (Allen, Getting Things Done): a "junk drawer" for thoughts you can\'t categorize prevents losing valuable seed ideas.')
-    );
-  }
+  function PersonalNutritionScrap(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionScrap' }, props)); }
 
   // 227) PersonalAlmostMissed — meals I almost missed
-  function PersonalAlmostMissed(props) {
-    if (!R_NL) return null;
-    var data = props.data || { saves: [] };
-    var setData = props.setData;
-    var saves = data.saves || [];
-    var fs = R_NL.useState({ what: '', why: '', whatHappened: '', lesson: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.what.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ saves: [n].concat(saves) });
-      setForm({ what: '', why: '', whatHappened: '', lesson: '' });
-    }
-    function remove(id) { setData({ saves: saves.filter(function(s) { return s.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My "Saved Meals" Log', 'Times I almost skipped — and what I did instead', '#f59e0b'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#fef3c7', border: '1px solid #fcd34d', marginBottom: 12, fontSize: 12, color: '#78350f', lineHeight: 1.55 } },
-        nlH('strong', null, '⚠ Why this matters: '),
-        'Every meal you get in counts. If you skip meals often, tell a trusted adult. Tracking "saves" builds the habit of eating.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.what, onChange: function(e) { setForm(Object.assign({}, form, { what: e.target.value })); }, placeholder: 'Meal I almost skipped' }),
-          nlInput({ value: form.why, onChange: function(e) { setForm(Object.assign({}, form, { why: e.target.value })); }, placeholder: 'Why I almost did' }),
-          nlInput({ value: form.whatHappened, onChange: function(e) { setForm(Object.assign({}, form, { whatHappened: e.target.value })); }, placeholder: 'What I ate instead' }),
-          nlInput({ value: form.lesson, onChange: function(e) { setForm(Object.assign({}, form, { lesson: e.target.value })); }, placeholder: 'Lesson for next time' }),
-          nlBtn({ onClick: add, variant: 'warning' }, '+ Log save')
-        )
-      ),
-      saves.length === 0
-        ? nlEmpty('No saves logged. Every "I ate something" counts as a win.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            saves.slice(0, 30).map(function(s) {
-              return nlH('div', { key: s.id, style: { padding: 10, borderRadius: 8, background: '#fef3c7', borderLeft: '4px solid #f59e0b' } },
-                nlH('strong', { style: { fontSize: 13, color: '#78350f' } }, '✓ Saved: ' + s.what),
-                s.why ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, '⚠ Why almost skipped: ' + s.why) : null,
-                s.whatHappened ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2 } }, '🍴 What I ate: ' + s.whatHappened) : null,
-                s.lesson ? nlH('div', { style: { fontSize: 12, color: '#78350f', marginTop: 2, fontStyle: 'italic' } }, '💡 ' + s.lesson) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(s.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Eating regularly (3 meals + 1-2 snacks) is the foundation of food + body regulation. Tracking saves shifts identity from "I skip meals" to "I eat."')
-    );
-  }
+  function PersonalAlmostMissed(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalAlmostMissed' }, props)); }
 
   // 228) PersonalEndOfKit — kit completion ceremony
   function PersonalEndOfKit(props) {
@@ -16748,99 +11840,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 233) PersonalNutritionDebrief — meeting debrief
-  function PersonalNutritionDebrief(props) {
-    if (!R_NL) return null;
-    var data = props.data || { debriefs: [] };
-    var setData = props.setData;
-    var debriefs = data.debriefs || [];
-    var fs = R_NL.useState({ meeting: '', who: '', whatTold: '', whatLearned: '', felt: 5, nextSteps: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.meeting.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ debriefs: [n].concat(debriefs) });
-      setForm({ meeting: '', who: '', whatTold: '', whatLearned: '', felt: 5, nextSteps: '' });
-    }
-    function remove(id) { setData({ debriefs: debriefs.filter(function(d) { return d.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Medical Visit Debrief', 'After any medical/RD/specialist visit — capture it', '#0891b2'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.meeting, onChange: function(e) { setForm(Object.assign({}, form, { meeting: e.target.value })); }, placeholder: 'Type of visit' }),
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Provider name + role' }),
-          nlTextarea({ value: form.whatTold, onChange: function(e) { setForm(Object.assign({}, form, { whatTold: e.target.value })); }, placeholder: 'What I told them', rows: 3 }),
-          nlTextarea({ value: form.whatLearned, onChange: function(e) { setForm(Object.assign({}, form, { whatLearned: e.target.value })); }, placeholder: 'What they told me / I learned', rows: 4 }),
-          nlH('div', null,
-            nlH('div', { style: { fontSize: 12, color: '#155e75', fontWeight: 700, marginBottom: 4 } }, 'How visit felt: ' + form.felt + '/10'),
-            nlH('input', { type: 'range', min: 1, max: 10, value: form.felt, onChange: function(e) { setForm(Object.assign({}, form, { felt: parseInt(e.target.value) })); }, style: { width: '100%' } })
-          ),
-          nlInput({ value: form.nextSteps, onChange: function(e) { setForm(Object.assign({}, form, { nextSteps: e.target.value })); }, placeholder: 'Next steps / follow-up' }),
-          nlBtn({ onClick: add }, '+ Save debrief')
-        )
-      ),
-      debriefs.length === 0
-        ? nlEmpty('No debriefs yet. Write notes soon after a visit, while you still remember.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            debriefs.slice(0, 20).map(function(d) {
-              return nlH('div', { key: d.id, style: { padding: 10, borderRadius: 8, background: '#ecfeff', borderLeft: '4px solid #0891b2' } },
-                nlH('strong', { style: { fontSize: 13, color: '#155e75' } }, '🩺 ' + d.meeting + ' · ' + d.who + ' · ' + d.felt + '/10'),
-                d.whatTold ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4 } }, '🗣 I said: ' + d.whatTold) : null,
-                d.whatLearned ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4, whiteSpace: 'pre-wrap' } }, '📚 Learned: ' + d.whatLearned) : null,
-                d.nextSteps ? nlH('div', { style: { fontSize: 12, color: '#155e75', marginTop: 4, fontWeight: 700 } }, '⏭ Next: ' + d.nextSteps) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(d.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Kessels (2003): 40-80% of medical information is forgotten right away. Writing it down soon after a visit helps you remember. Bring questions next time.')
-    );
-  }
+  function PersonalNutritionDebrief(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalNutritionDebrief' }, props)); }
 
   // 234) PersonalCohortReflection — comparing across years
-  function PersonalCohortReflection(props) {
-    if (!R_NL) return null;
-    var data = props.data || { reflections: [] };
-    var setData = props.setData;
-    var reflections = data.reflections || [];
-    var fs = R_NL.useState({ ageOrYear: '', biggest: '', changed: '', samed: '', wishGood: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.ageOrYear.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ reflections: [n].concat(reflections) });
-      setForm({ ageOrYear: '', biggest: '', changed: '', samed: '', wishGood: '' });
-    }
-    function remove(id) { setData({ reflections: reflections.filter(function(r) { return r.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Year-over-Year Reflection', 'How my nutrition self has evolved', '#7c3aed'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.ageOrYear, onChange: function(e) { setForm(Object.assign({}, form, { ageOrYear: e.target.value })); }, placeholder: 'Year/age I\'m reflecting on (e.g., "Sophomore year")' }),
-          nlTextarea({ value: form.biggest, onChange: function(e) { setForm(Object.assign({}, form, { biggest: e.target.value })); }, placeholder: 'Biggest thing about food/body that year', rows: 3 }),
-          nlInput({ value: form.changed, onChange: function(e) { setForm(Object.assign({}, form, { changed: e.target.value })); }, placeholder: 'What\'s changed since' }),
-          nlInput({ value: form.samed, onChange: function(e) { setForm(Object.assign({}, form, { samed: e.target.value })); }, placeholder: 'What\'s stayed the same' }),
-          nlInput({ value: form.wishGood, onChange: function(e) { setForm(Object.assign({}, form, { wishGood: e.target.value })); }, placeholder: 'What I\'d tell that earlier-me' }),
-          nlBtn({ onClick: add }, '+ Save reflection')
-        )
-      ),
-      reflections.length === 0
-        ? nlEmpty('No year-over-year reflections. Looking back at past selves shows the change you don\'t feel in real time.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            reflections.map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 12, borderRadius: 10, background: '#faf5ff', borderLeft: '5px solid #7c3aed' } },
-                nlH('strong', { style: { fontSize: 14, color: '#5b21b6' } }, '📍 ' + r.ageOrYear),
-                r.biggest ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 4 } }, '🌟 ' + r.biggest) : null,
-                r.changed ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '🔄 Changed: ' + r.changed) : null,
-                r.samed ? nlH('div', { style: { fontSize: 12, color: '#5b21b6', marginTop: 2 } }, '⚓ Stayed: ' + r.samed) : null,
-                r.wishGood ? nlH('div', { style: { fontSize: 12, color: '#a855f7', marginTop: 2, fontStyle: 'italic' } }, '💬 To past me: ' + r.wishGood) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Cross-year reflection (McAdams narrative identity): seeing yourself across time provides perspective + reduces "I\'ll always be like this" thinking.')
-    );
-  }
+  function PersonalCohortReflection(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalCohortReflection' }, props)); }
 
   // 235) PersonalCloseTheKit — kit graduation
   function PersonalCloseTheKit(props) {
@@ -16872,134 +11875,17 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 236) PersonalThanks — gratitude to people who helped
-  function PersonalThanks(props) {
-    if (!R_NL) return null;
-    var data = props.data || { thanks: [] };
-    var setData = props.setData;
-    var thanks = data.thanks || [];
-    var fs = R_NL.useState({ who: '', what: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.who.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ thanks: [n].concat(thanks) });
-      setForm({ who: '', what: '' });
-    }
-    function remove(id) { setData({ thanks: thanks.filter(function(t) { return t.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Nutrition Thanks', 'People who have shaped how you eat + relate to food', '#ec4899'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.who, onChange: function(e) { setForm(Object.assign({}, form, { who: e.target.value })); }, placeholder: 'Person I want to thank' }),
-          nlTextarea({ value: form.what, onChange: function(e) { setForm(Object.assign({}, form, { what: e.target.value })); }, placeholder: 'What I want to thank them for', rows: 3 }),
-          nlBtn({ onClick: add }, '+ Add thank-you')
-        )
-      ),
-      thanks.length === 0
-        ? nlEmpty('No thanks yet. Gratitude amplifies. Even one is enough.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            thanks.map(function(t) {
-              return nlH('div', { key: t.id, style: { padding: 10, borderRadius: 8, background: 'linear-gradient(135deg, #fdf2f8, #fce7f3)', borderLeft: '4px solid #ec4899' } },
-                nlH('strong', { style: { fontSize: 13, color: '#9f1239' } }, '💖 ' + t.who),
-                t.what ? nlH('div', { style: { fontSize: 12, color: '#9f1239', marginTop: 4, fontStyle: 'italic' } }, '💚 ' + t.what) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(t.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Gratitude research (Emmons + McCullough): regular gratitude practice raises wellbeing + strengthens relationships. Naming people who shaped you = identity work.')
-    );
-  }
+  function PersonalThanks(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalThanks' }, props)); }
 
   // ══════════════════════════════════════════════════════════════════
   // ═══ WAVE 22: FINAL FLOURISH (4 tools) ═══
   // ══════════════════════════════════════════════════════════════════
 
   // 237) PersonalWishedIKnew — wisdom for future students
-  function PersonalWishedIKnew(props) {
-    if (!R_NL) return null;
-    var data = props.data || { lessons: [] };
-    var setData = props.setData;
-    var lessons = data.lessons || [];
-    var fs = R_NL.useState({ topic: '', toFuture: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.topic.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ lessons: [n].concat(lessons) });
-      setForm({ topic: '', toFuture: '' });
-    }
-    function remove(id) { setData({ lessons: lessons.filter(function(l) { return l.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('Things I Wish I\'d Known', 'Lessons to leave for the next student who finds this', '#84cc16'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f7fee7', border: '1px solid #bef264', marginBottom: 12, fontSize: 12, color: '#3f6212', lineHeight: 1.55 } },
-        nlH('strong', null, '🌱 Pay it forward: '),
-        'These are the lessons you wish someone had told you. Write them for the next student who uses this kit, or future you.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.topic, onChange: function(e) { setForm(Object.assign({}, form, { topic: e.target.value })); }, placeholder: 'Topic' }),
-          nlTextarea({ value: form.toFuture, onChange: function(e) { setForm(Object.assign({}, form, { toFuture: e.target.value })); }, placeholder: 'What I wish I had known', rows: 5 }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Add lesson')
-        )
-      ),
-      lessons.length === 0
-        ? nlEmpty('No lessons yet. Even one is worth writing.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-            lessons.map(function(l) {
-              return nlH('div', { key: l.id, style: { padding: 12, borderRadius: 10, background: '#f7fee7', borderLeft: '5px solid #84cc16' } },
-                nlH('strong', { style: { fontSize: 14, color: '#3f6212' } }, '🌱 ' + l.topic),
-                nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4, lineHeight: 1.7, fontStyle: 'italic' } }, l.toFuture),
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(l.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Writing-to-others research: writing wisdom for an imagined other consolidates it for yourself more than writing for yourself alone. Both audiences benefit.')
-    );
-  }
+  function PersonalWishedIKnew(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalWishedIKnew' }, props)); }
 
   // 238) PersonalFoodLanguage — multi-language nutrition vocab
-  function PersonalFoodLanguage(props) {
-    if (!R_NL) return null;
-    var data = props.data || { words: [] };
-    var setData = props.setData;
-    var words = data.words || [];
-    var fs = R_NL.useState({ language: '', word: '', english: '', context: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.word.trim()) return;
-      var n = { id: nl_id(), date: nl_today() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ words: [n].concat(words) });
-      setForm({ language: '', word: '', english: '', context: '' });
-    }
-    function remove(id) { setData({ words: words.filter(function(w) { return w.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Multi-Language Food Vocab', 'Food words in languages I want to learn or honor', '#c026d3'),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.language, onChange: function(e) { setForm(Object.assign({}, form, { language: e.target.value })); }, placeholder: 'Language' }),
-          nlInput({ value: form.word, onChange: function(e) { setForm(Object.assign({}, form, { word: e.target.value })); }, placeholder: 'Word in that language' }),
-          nlInput({ value: form.english, onChange: function(e) { setForm(Object.assign({}, form, { english: e.target.value })); }, placeholder: 'English translation' }),
-          nlInput({ value: form.context, onChange: function(e) { setForm(Object.assign({}, form, { context: e.target.value })); }, placeholder: 'Context/culture/who taught me' }),
-          nlBtn({ onClick: add }, '+ Add word')
-        )
-      ),
-      words.length === 0
-        ? nlEmpty('No words yet. Heritage language preservation through food vocab is real cultural work.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            words.map(function(w) {
-              return nlH('div', { key: w.id, style: { padding: 10, borderRadius: 8, background: '#fdf4ff', borderLeft: '4px solid #c026d3' } },
-                nlH('strong', { style: { fontSize: 13, color: '#86198f' } }, '🌍 ' + w.word + ' (' + w.language + ') = ' + w.english),
-                w.context ? nlH('div', { style: { fontSize: 12, color: '#86198f', marginTop: 2, fontStyle: 'italic' } }, '🎀 ' + w.context) : null,
-                nlH('div', { style: { textAlign: 'right' } }, nlH('button', { onClick: function() { remove(w.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕'))
-              );
-            })
-          ),
-      nlEvidenceFooter('Heritage language + food vocab: food terms are often the strongest-preserved cultural words. Learning them is identity work + cultural respect.')
-    );
-  }
+  function PersonalFoodLanguage(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodLanguage' }, props)); }
 
   // 239) PersonalSpiceCabinet — spice + flavor exploration
   function PersonalSpiceCabinet(props) {
@@ -17136,59 +12022,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
   }
 
   // 242) PersonalFoodReceiptsTracker — receipts as data
-  function PersonalFoodReceiptsTracker(props) {
-    if (!R_NL) return null;
-    var data = props.data || { receipts: [] };
-    var setData = props.setData;
-    var receipts = data.receipts || [];
-    var fs = R_NL.useState({ store: '', date: nl_today(), totalSpent: 0, itemsBought: '', categoryBreakdown: '' });
-    var form = fs[0]; var setForm = fs[1];
-    function add() {
-      if (!form.store.trim()) return;
-      var n = { id: nl_id() };
-      Object.keys(form).forEach(function(k) { n[k] = form[k]; });
-      setData({ receipts: [n].concat(receipts) });
-      setForm({ store: '', date: nl_today(), totalSpent: 0, itemsBought: '', categoryBreakdown: '' });
-    }
-    function remove(id) { setData({ receipts: receipts.filter(function(r) { return r.id !== id; }) }); }
-    return nlH('div', { style: { padding: 14 } },
-      nlSection('My Food Receipts Tracker', 'Track receipts — money + nutrition data', '#65a30d'),
-      nlH('div', { style: { padding: 10, borderRadius: 8, background: '#f7fee7', border: '1px solid #bef264', marginBottom: 12, fontSize: 12, color: '#3f6212', lineHeight: 1.55 } },
-        nlH('strong', null, '🧾 Receipts as data: '),
-        'Your shopping receipts tell the story of what your household eats. Tracking even monthly reveals patterns you don\'t notice in the moment.'
-      ),
-      nlCard(null,
-        nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
-          nlInput({ value: form.store, onChange: function(e) { setForm(Object.assign({}, form, { store: e.target.value })); }, placeholder: 'Store' }),
-          nlH('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-            nlH('input', { type: 'date', value: form.date, onChange: function(e) { setForm(Object.assign({}, form, { date: e.target.value })); }, style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } }),
-            nlH('input', { type: 'number', step: '0.01', value: form.totalSpent, onChange: function(e) { setForm(Object.assign({}, form, { totalSpent: parseFloat(e.target.value) || 0 })); }, placeholder: 'Total $', style: { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--allo-stem-border, #cbd5e1)', fontSize: 13 } })
-          ),
-          nlTextarea({ value: form.itemsBought, onChange: function(e) { setForm(Object.assign({}, form, { itemsBought: e.target.value })); }, placeholder: 'Items bought (or just the important ones)', rows: 4 }),
-          nlInput({ value: form.categoryBreakdown, onChange: function(e) { setForm(Object.assign({}, form, { categoryBreakdown: e.target.value })); }, placeholder: 'Category note (e.g., "mostly produce" or "snacks heavy")' }),
-          nlBtn({ onClick: add, variant: 'success' }, '+ Save receipt')
-        )
-      ),
-      receipts.length === 0
-        ? nlEmpty('No receipts logged. Even 1-2 monthly receipts reveal household food patterns.')
-        : nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            receipts.map(function(r) {
-              return nlH('div', { key: r.id, style: { padding: 10, borderRadius: 8, background: '#f7fee7', borderLeft: '4px solid #65a30d' } },
-                nlH('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                  nlH('strong', { style: { fontSize: 13, color: '#3f6212' } }, '🧾 ' + r.store + ' · $' + r.totalSpent.toFixed(2)),
-                  nlH('div', null,
-                    nlH('span', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #64748b)', marginRight: 6 } }, r.date),
-                    nlH('button', { onClick: function() { remove(r.id); }, style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text-soft, #64748b)', fontSize: 12, cursor: 'pointer' } }, '✕')
-                  )
-                ),
-                r.itemsBought ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 4, whiteSpace: 'pre-wrap' } }, '🛒 ' + r.itemsBought) : null,
-                r.categoryBreakdown ? nlH('div', { style: { fontSize: 12, color: '#3f6212', marginTop: 2, fontStyle: 'italic' } }, '📊 ' + r.categoryBreakdown) : null
-              );
-            })
-          ),
-      nlEvidenceFooter('Looking back at what you bought can help you waste less food and spend more on priorities like produce.')
-    );
-  }
+  function PersonalFoodReceiptsTracker(props) { return nlH(PersonalSchemaTracker, Object.assign({ schemaId: 'PersonalFoodReceiptsTracker' }, props)); }
 
   // 243) PersonalFinalCard — beautiful final closing card
   function PersonalFinalCard(props) {
@@ -18729,13 +13563,157 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
       }
     }
 
+    // ── Clinical GLB progressive asset resolver (matches stem_tool_anatomy.js) ──
+    var _nlScriptUrl = '';
+    try {
+      if (typeof document !== 'undefined') {
+        var _nlScripts = document.getElementsByTagName('script');
+        for (var _si = 0; _si < _nlScripts.length; _si++) {
+          var _sSrc = _nlScripts[_si].src || '';
+          if (_sSrc.indexOf('stem_tool_nutritionlab.js') !== -1) { _nlScriptUrl = _sSrc; break; }
+        }
+      }
+    } catch (_e) {}
+    function _nlAssetUrl(fromStemLab, fromBase) {
+      try {
+        if (_nlScriptUrl) return new URL(fromStemLab, _nlScriptUrl).href;
+        if (typeof document !== 'undefined' && document.baseURI) return new URL(fromBase, document.baseURI).href;
+      } catch (_e) {}
+      return fromBase;
+    }
+    var CLINICAL_GLB_ASSETS = {
+      skin:    { url: _nlAssetUrl('assets/anatomy/body-surface/makehuman-body-surface.glb', 'stem_lab/assets/anatomy/body-surface/makehuman-body-surface.glb'), targetH: 2.34, centerY: 0.29, zOff: 0, noPick: true },
+      heart:   { url: _nlAssetUrl('assets/anatomy/clinical-atlas/hra-heart-female-v1.3.glb', 'stem_lab/assets/anatomy/clinical-atlas/hra-heart-female-v1.3.glb'), targetH: 0.24, centerY: 0, zOff: 0, noPick: false },
+      kidneys: { url: _nlAssetUrl('assets/anatomy/clinical-atlas/hra-kidney-female-left-v1.3.glb', 'stem_lab/assets/anatomy/clinical-atlas/hra-kidney-female-left-v1.3.glb'), targetH: 0.19, centerY: 0, zOff: 0, mirrorPair: true, noPick: false },
+      brain:   { url: _nlAssetUrl('assets/brainatlas/alloflow-brain-atlas-meshopt.glb', 'stem_lab/assets/brainatlas/alloflow-brain-atlas-meshopt.glb'), targetH: 0.30, centerY: 0.01, zOff: 0, noPick: false }
+    };
+    var _proceduralByRegion = {};
+    function markProcedural(id, group) {
+      _proceduralByRegion[id] = group.children.slice();
+    }
+    function _attachClinicalGlbs(LoaderCtor) {
+      if (typeof LoaderCtor !== 'function') return;
+      var loader;
+      try { loader = new LoaderCtor(); } catch (_e) { return; }
+      if (!loader || typeof loader.load !== 'function') return;
+      ['brain', 'heart', 'kidneys', 'skin'].forEach(function (rid) {
+        var spec = CLINICAL_GLB_ASSETS[rid];
+        var hostGroup = meshes[rid];
+        if (!spec || !hostGroup || !spec.url) return;
+        try {
+          loader.load(spec.url, function (gltf) {
+            try {
+              var root = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+              if (!root) return;
+              var box = new THREE.Box3().setFromObject(root);
+              if (box.isEmpty()) return;
+              var sz = new THREE.Vector3();
+              var ctr = new THREE.Vector3();
+              box.getSize(sz);
+              box.getCenter(ctr);
+              var maxDim = Math.max(sz.y, sz.x, sz.z, 0.001);
+              var sc = spec.targetH / maxDim;
+              function wrapNormalized(cloneObj, xOff, mirrorX) {
+                var holder = new THREE.Group();
+                cloneObj.position.set(-ctr.x, -ctr.y, -ctr.z);
+                holder.add(cloneObj);
+                holder.scale.set(mirrorX ? -sc : sc, sc, sc);
+                holder.position.set(xOff || 0, spec.centerY || 0, spec.zOff || 0);
+                var mat = rid === 'skin'
+                  ? glassMat
+                  : organic(regionColor(rid), { emissive: rid === 'brain' ? '#1e1038' : (rid === 'heart' ? '#3b0a0a' : '#3b2a05'), shininess: rid === 'heart' ? 20 : 14 });
+                holder.traverse(function (o) {
+                  if (o.isMesh) {
+                    o.material = mat;
+                    o.userData.partId = rid;
+                    if (rid === 'skin') { o.renderOrder = 5; }
+                    else if (!spec.noPick) { picks.push(o); }
+                  }
+                });
+                holder.userData.partId = rid;
+                holder.userData.clinicalGlb = true;
+                return holder;
+              }
+              var prevProcs = _proceduralByRegion[rid] || [];
+              if (spec.mirrorPair && typeof root.clone === 'function') {
+                hostGroup.add(wrapNormalized(root, -0.17, false));
+                hostGroup.add(wrapNormalized(root.clone(true), 0.17, true));
+              } else {
+                hostGroup.add(wrapNormalized(root, 0, false));
+              }
+              prevProcs.forEach(function (ch) { ch.visible = false; });
+              hostGroup.userData.glbLoaded = true;
+            } catch (_e2) {}
+          }, undefined, function () {});
+        } catch (_e3) {}
+      });
+    }
+
+    // Sculpted procedural helper: smooth variable-radius curved loft (e.g. J-curved stomach)
+    function taperedTube(parent, pts, radii, mat, segs, radialSegs) {
+      var nSeg = segs || 32, nRad = radialSegs || 14;
+      if (typeof THREE.CatmullRomCurve3 !== 'function' || typeof THREE.BufferGeometry !== 'function') {
+        return tube(parent, pts, radii[0] || 0.05, mat, nSeg);
+      }
+      var curve = new THREE.CatmullRomCurve3(pts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+      var frames = curve.computeFrenetFrames ? curve.computeFrenetFrames(nSeg, false) : null;
+      if (!frames) return tube(parent, pts, radii[0] || 0.05, mat, nSeg);
+      var positions = [], indices = [];
+      for (var i = 0; i <= nSeg; i++) {
+        var u = i / nSeg;
+        var pt = curve.getPointAt(u);
+        var rf = u * (radii.length - 1);
+        var ri = Math.min(radii.length - 2, Math.floor(rf));
+        var r = radii[ri] + (radii[ri + 1] - radii[ri]) * (rf - ri);
+        var N = frames.normals[i], B = frames.binormals[i];
+        for (var j = 0; j <= nRad; j++) {
+          var th = (j / nRad) * Math.PI * 2;
+          var cs = Math.cos(th), sn = Math.sin(th);
+          positions.push(
+            pt.x + r * (cs * N.x + sn * B.x),
+            pt.y + r * (cs * N.y + sn * B.y),
+            pt.z + r * (cs * N.z + sn * B.z)
+          );
+        }
+      }
+      for (var i2 = 0; i2 < nSeg; i2++) {
+        for (var j2 = 0; j2 < nRad; j2++) {
+          var a = i2 * (nRad + 1) + j2;
+          var b = (i2 + 1) * (nRad + 1) + j2;
+          var c = b + 1, d2 = a + 1;
+          indices.push(a, b, d2, b, c, d2);
+        }
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      var m = new THREE.Mesh(geo, mat);
+      parent.add(m);
+      return m;
+    }
+
     // ── Opaque organs first (transparent glass draws after them) ──
-    // Brain
+    // Brain — sculpted paired cerebral hemispheres + gyri ridges + cerebellum + tapered brainstem
     var brain = new THREE.Group();
     brain.position.set(0, 1.22, 0);
-    ball(brain, 0.155, 1, 0.86, 1.1, organic(regionColor('brain'), { emissive: '#1e1038' }));
-    ball(brain, 0.09, 1, 0.7, 0.9, organic('#8b5cf6', { emissive: '#1e1038' }), 0, -0.11, -0.05);   // cerebellum
-    rod(brain, V(0, -0.14, -0.02), V(0, -0.34, -0.03), 0.028, organic('#c4b5fd'));               // brainstem
+    var brainMat = organic(regionColor('brain'), { emissive: '#1e1038', shininess: 16 });
+    var hemiGeo = new THREE.SphereGeometry(0.115, 24, 18);
+    var hemiL = new THREE.Mesh(hemiGeo, brainMat);
+    hemiL.scale.set(0.76, 0.92, 1.22); hemiL.position.set(-0.058, 0.015, 0.01); hemiL.rotation.z = 0.08;
+    brain.add(hemiL);
+    var hemiR = new THREE.Mesh(hemiGeo, brainMat);
+    hemiR.scale.set(0.76, 0.92, 1.22); hemiR.position.set(0.058, 0.015, 0.01); hemiR.rotation.z = -0.08;
+    brain.add(hemiR);
+    // Gyri fold contours over hemispheres
+    var gyriMat = organic('#c4b5fd', { emissive: '#1e1038', shininess: 12 });
+    [-0.068, 0.068].forEach(function (hx) {
+      tube(brain, [[hx, 0.08, 0.09], [hx * 1.15, 0.11, 0.01], [hx * 1.1, 0.07, -0.08], [hx * 0.9, 0.01, -0.11]], 0.018, gyriMat, 22);
+    });
+    ball(brain, 0.062, 1.35, 0.72, 0.92, organic('#8b5cf6', { emissive: '#1e1038' }), -0.036, -0.105, -0.065);
+    ball(brain, 0.062, 1.35, 0.72, 0.92, organic('#8b5cf6', { emissive: '#1e1038' }), 0.036, -0.105, -0.065);
+    taperedTube(brain, [[0, -0.06, -0.01], [0, -0.16, -0.025], [0, -0.33, -0.03]], [0.042, 0.034, 0.022], gyriMat, 14, 10);
+    markProcedural('brain', brain);
     reg('brain', brain, V(0, 0.24, 0));
 
     // Eyes
@@ -18755,45 +13733,111 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     ball(thyroid, 0.025, 1.4, 0.7, 0.6, organic(regionColor('thyroid')), 0, -0.02, 0.01);
     reg('thyroid', thyroid, V(0, 0.09, 0.05));
 
-    // Heart — slightly to the subject's left (viewer's right), tipped
+    // Heart — sculpted asymmetric ventricular apex + atria + aortic arch + superior vena cava
     var heart = new THREE.Group();
     heart.position.set(0.06, 0.73, 0.11);
-    var heartMain = ball(heart, 0.105, 0.95, 1.05, 0.8, organic(regionColor('heart'), { emissive: '#3b0a0a', shininess: 18 }));
-    heartMain.rotation.z = 0.35;
-    ball(heart, 0.055, 1, 1, 1, organic('#f87171', { emissive: '#3b0a0a' }), -0.06, 0.07, -0.01);  // atria
-    ball(heart, 0.05, 1, 1, 1, organic('#f87171', { emissive: '#3b0a0a' }), 0.05, 0.08, -0.02);
+    var heartMat = organic(regionColor('heart'), { emissive: '#3b0a0a', shininess: 22 });
+    if (typeof THREE.LatheGeometry === 'function' && typeof THREE.Vector2 === 'function') {
+      var hPts = [
+        new THREE.Vector2(0.002, -0.125),
+        new THREE.Vector2(0.045, -0.095),
+        new THREE.Vector2(0.082, -0.04),
+        new THREE.Vector2(0.098, 0.02),
+        new THREE.Vector2(0.086, 0.075),
+        new THREE.Vector2(0.038, 0.098),
+        new THREE.Vector2(0.002, 0.10)
+      ];
+      var heartCone = new THREE.Mesh(new THREE.LatheGeometry(hPts, 24), heartMat);
+      heartCone.scale.set(1.02, 1.0, 0.82);
+      heartCone.rotation.z = 0.36;
+      heart.add(heartCone);
+    } else {
+      var heartMain = ball(heart, 0.105, 0.95, 1.05, 0.8, heartMat);
+      heartMain.rotation.z = 0.35;
+    }
+    ball(heart, 0.052, 1.05, 0.95, 0.9, organic('#f87171', { emissive: '#3b0a0a' }), -0.058, 0.062, -0.01);
+    ball(heart, 0.048, 0.95, 0.95, 0.85, organic('#f87171', { emissive: '#3b0a0a' }), 0.048, 0.074, -0.02);
+    // Aortic arch & vena cava vessels
+    tube(heart, [[0.01, 0.07, 0.01], [-0.01, 0.14, 0.0], [-0.05, 0.15, -0.03], [-0.05, 0.04, -0.06]], 0.022, organic('#dc2626', { emissive: '#3b0a0a', shininess: 24 }), 22);
+    tube(heart, [[-0.065, 0.06, -0.01], [-0.07, 0.15, -0.02]], 0.019, organic('#60a5fa', { emissive: '#172554', shininess: 18 }), 12);
+    markProcedural('heart', heart);
     reg('heart', heart, V(0.0, 0.17, 0.05));
 
-    // Liver — a wedge under the ribs on the subject's right (viewer's left)
+    // Liver — sculpted smooth multi-lobe wedge + falciform indentation + nestled gallbladder
     var liver = new THREE.Group();
     liver.position.set(-0.13, 0.52, 0.08);
-    // Two overlapping lobes, not a box: the shell scales a lit region up to ~1.3x
-    // and in resting-energy mode the liver sits at 95%, where a rotated cuboid
-    // stopped reading as an organ and started reading as a slab across the ribs.
-    var liverMat = organic(regionColor('liver'), { emissive: '#2a1005', shininess: 10 });
-    var liverLobe = ball(liver, 1, 0.155, 0.075, 0.105, liverMat, -0.02, 0.005, 0);
-    liverLobe.rotation.z = -0.2;
-    var liverLobeR = ball(liver, 1, 0.085, 0.06, 0.085, liverMat, 0.13, -0.025, 0.015);
-    liverLobeR.rotation.z = -0.3;
-    ball(liver, 1, 0.045, 0.035, 0.045, organic('#78350f', { emissive: '#2a1005' }), 0.08, -0.055, 0.05);
+    var liverMat = organic(regionColor('liver'), { emissive: '#2a1005', shininess: 14 });
+    if (typeof THREE.Shape === 'function' && typeof THREE.ExtrudeGeometry === 'function') {
+      var livShape = new THREE.Shape();
+      livShape.moveTo(-0.14, -0.05);
+      livShape.bezierCurveTo(-0.17, 0.04, -0.09, 0.095, 0.02, 0.082);
+      livShape.bezierCurveTo(0.09, 0.074, 0.17, 0.032, 0.21, -0.012);
+      livShape.bezierCurveTo(0.18, -0.042, 0.09, -0.035, 0.03, -0.022);
+      livShape.bezierCurveTo(-0.04, -0.058, -0.11, -0.085, -0.14, -0.05);
+      var livGeo = new THREE.ExtrudeGeometry(livShape, { depth: 0.095, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.024, bevelSegments: 5, curveSegments: 20 });
+      livGeo.translate(0, 0, -0.0475);
+      var livMesh = new THREE.Mesh(livGeo, liverMat);
+      livMesh.rotation.z = -0.08;
+      liver.add(livMesh);
+    } else {
+      var liverLobe = ball(liver, 1, 0.155, 0.075, 0.105, liverMat, -0.02, 0.005, 0);
+      liverLobe.rotation.z = -0.2;
+      var liverLobeR = ball(liver, 1, 0.085, 0.06, 0.085, liverMat, 0.13, -0.025, 0.015);
+      liverLobeR.rotation.z = -0.3;
+    }
+    // Tucked pear-shaped gallbladder beneath right lobe
+    ball(liver, 0.028, 0.85, 1.25, 0.85, organic('#15803d', { emissive: '#052e16', shininess: 20 }), 0.01, -0.052, 0.045);
     reg('liver', liver, V(-0.02, 0.14, 0.06));
 
-    // Stomach + intestines
+    // Stomach + coiled villi small intestine + haustrated large intestine
     var gut = new THREE.Group();
     gut.position.set(0, 0.26, 0.09);
-    var stomach = ball(gut, 0.09, 1.25, 0.8, 0.7, organic(regionColor('gut'), { emissive: '#3a1a05', shininess: 12 }), 0.12, 0.2, 0);
-    stomach.rotation.z = -0.5;
-    tube(gut, [[-0.06, 0.1, 0.02], [0.12, 0.02, 0.03], [-0.13, -0.05, 0.02], [0.13, -0.11, 0.03], [-0.12, -0.17, 0.02], [0.1, -0.22, 0.02], [-0.06, -0.26, 0.01]],
-      0.034, organic('#fdba74', { emissive: '#3a1a05' }), 70);                                        // small intestine
-    tube(gut, [[-0.24, -0.26, -0.02], [-0.25, 0.08, -0.02], [-0.12, 0.15, -0.03], [0.12, 0.15, -0.03], [0.25, 0.08, -0.02], [0.24, -0.26, -0.02]],
-      0.05, organic('#f97316', { emissive: '#3a1a05' }), 48);                                         // large intestine frame
+    // True J-curved stomach loft: esophagus/cardia -> bulbous fundus -> curved body -> narrow pylorus
+    taperedTube(
+      gut,
+      [[0.04, 0.30, -0.01], [0.13, 0.27, 0.01], [0.18, 0.20, 0.03], [0.13, 0.13, 0.035], [0.05, 0.135, 0.02], [-0.01, 0.145, 0.01]],
+      [0.026, 0.068, 0.078, 0.058, 0.038, 0.026],
+      organic(regionColor('gut'), { emissive: '#3a1a05', shininess: 16 }),
+      36, 16
+    );
+    // Dense coiled small intestine (jejunum + ileum absorption coils)
+    tube(gut, [
+      [-0.02, 0.14, 0.01], [-0.11, 0.08, 0.025], [0.11, 0.04, 0.035], [-0.13, -0.01, 0.03],
+      [0.14, -0.06, 0.035], [-0.14, -0.11, 0.028], [0.13, -0.16, 0.032], [-0.12, -0.21, 0.025],
+      [0.10, -0.25, 0.02], [-0.05, -0.27, 0.01]
+    ], 0.032, organic('#fdba74', { emissive: '#3a1a05', shininess: 14 }), 96);
+    // Large intestine frame (cecum -> ascending -> transverse -> descending -> sigmoid)
+    tube(gut, [
+      [-0.22, -0.25, -0.02], [-0.24, -0.08, -0.02], [-0.23, 0.09, -0.02],
+      [-0.10, 0.15, -0.025], [0.10, 0.15, -0.025], [0.23, 0.09, -0.02],
+      [0.24, -0.08, -0.02], [0.21, -0.23, -0.02], [0.06, -0.28, -0.02]
+    ], 0.046, organic('#f97316', { emissive: '#3a1a05', shininess: 12 }), 64);
     reg('gut', gut, V(0, 0.36, 0.06));
 
-    // Kidneys — paired beans at the back
+    // Kidneys — sculpted concave-hilum beans + renal vessels
     var kidneys = new THREE.Group();
     kidneys.position.set(0, 0.31, -0.13);
-    ball(kidneys, 0.065, 0.9, 1.5, 0.7, organic(regionColor('kidneys'), { emissive: '#3b2a05', shininess: 14 }), -0.17, 0, 0);
-    ball(kidneys, 0.065, 0.9, 1.5, 0.7, organic(regionColor('kidneys'), { emissive: '#3b2a05', shininess: 14 }), 0.17, 0, 0);
+    var kidneyMat = organic(regionColor('kidneys'), { emissive: '#3b2a05', shininess: 16 });
+    if (typeof THREE.Shape === 'function' && typeof THREE.ExtrudeGeometry === 'function') {
+      var kShape = new THREE.Shape();
+      kShape.moveTo(0.01, 0.088);
+      kShape.bezierCurveTo(-0.068, 0.092, -0.075, -0.092, 0.01, -0.088);
+      kShape.bezierCurveTo(0.048, -0.084, 0.048, -0.032, 0.018, -0.014);
+      kShape.bezierCurveTo(0.008, 0.0, 0.008, 0.012, 0.018, 0.018);
+      kShape.bezierCurveTo(0.048, 0.036, 0.048, 0.084, 0.01, 0.088);
+      var kGeo = new THREE.ExtrudeGeometry(kShape, { depth: 0.034, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.014, bevelSegments: 4, curveSegments: 18 });
+      kGeo.translate(0, 0, -0.017);
+      var kL = new THREE.Mesh(kGeo, kidneyMat);
+      kL.position.set(-0.17, 0.01, 0); kL.rotation.z = -0.12;
+      kidneys.add(kL);
+      var kR = new THREE.Mesh(kGeo, kidneyMat);
+      kR.position.set(0.17, -0.015, 0); kR.scale.x = -1; kR.rotation.z = 0.12;
+      kidneys.add(kR);
+    } else {
+      ball(kidneys, 0.065, 0.9, 1.5, 0.7, kidneyMat, -0.17, 0, 0);
+      ball(kidneys, 0.065, 0.9, 1.5, 0.7, kidneyMat, 0.17, 0, 0);
+    }
+    markProcedural('kidneys', kidneys);
     reg('kidneys', kidneys, V(0, 0.18, -0.02));
 
     // Skeleton — spine, ribs, pelvis and the long bones (distributed: no group scaling)
@@ -18924,7 +13968,39 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     ball(skin, 1, 0.1, 0.045, 0.17, glassMat, -0.19, -0.87, 0.08);              // foot L
     ball(skin, 1, 0.1, 0.045, 0.17, glassMat, 0.19, -0.87, 0.08);               // foot R
     skin.traverse(function (o) { if (o.isMesh) { o.renderOrder = 5; o.material.userData._keepOpaqueOnRecede = false; } });
+    markProcedural('skin', skin);
     reg('skin', skin, V(0.0, 1.5, 0.2), true);
+
+    // Progressive async clinical GLB upgrade when GLTFLoader is available
+    if (THREE.GLTFLoader) {
+      _attachClinicalGlbs(THREE.GLTFLoader);
+    } else if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.loadScriptResilient === 'function') {
+      try {
+        var _gltfLocal = _nlScriptUrl ? [new URL('../vendor/three-r128/GLTFLoader.js', _nlScriptUrl).href] : [];
+        window.StemLab.loadScriptResilient(
+          _gltfLocal.concat(['https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js']),
+          { cacheKey: 'three-gltf-loader', check: function () { return !!(window.THREE && window.THREE.GLTFLoader); } }
+        ).then(function () {
+          if (window.THREE && window.THREE.GLTFLoader) _attachClinicalGlbs(window.THREE.GLTFLoader);
+        }).catch(function () {});
+      } catch (_gltfErr) {}
+    }
+
+    // ── Gut-villi absorption & hepatic-portal micro-particle flow ──
+    var portalParts = [];
+    var portalGeo = new THREE.SphereGeometry(0.015, 8, 6);
+    var portalMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(contrast ? '#ffffff' : '#34d399'), transparent: true, opacity: 0.9 });
+    var portalGroup = new THREE.Group();
+    figure.add(portalGroup);
+    for (var pi = 0; pi < 10; pi++) {
+      var pm = new THREE.Mesh(portalGeo, portalMat);
+      pm.visible = false;
+      portalGroup.add(pm);
+      portalParts.push(pm);
+    }
+    var PORTAL_A = V(0.04, 0.16, 0.13);
+    var PORTAL_B = V(-0.04, 0.36, 0.22);
+    var PORTAL_C = V(-0.12, 0.52, 0.14);
 
     // ── Nutrient streams ──
     // Small bright particles travel from the gut to every active region so the
@@ -19139,7 +14215,23 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           p.scale.setScalar(sc);
         }
       }
-      if (hooks) hooks.nutritionBodyMap = { lit: lit, mag: mags, flowColor: color, contrast: contrast };
+      // Animate gut-villi -> hepatic portal vein -> liver nutrient absorption micro-particles
+      var anyActive = !!(active && Object.keys(active).some(function (k) { return active[k] > 0.05; }));
+      for (var pIdx = 0; pIdx < portalParts.length; pIdx++) {
+        var pp = portalParts[pIdx];
+        if (!anyActive) { if (pp.visible) pp.visible = false; continue; }
+        pp.visible = true;
+        var pt2 = reduced ? ((pIdx + 0.5) / portalParts.length) : ((t0 * 0.42 + pIdx / portalParts.length) % 1);
+        var pu = 1 - pt2;
+        tmp.set(
+          pu * pu * PORTAL_A.x + 2 * pu * pt2 * PORTAL_B.x + pt2 * pt2 * PORTAL_C.x,
+          pu * pu * PORTAL_A.y + 2 * pu * pt2 * PORTAL_B.y + pt2 * pt2 * PORTAL_C.y,
+          pu * pu * PORTAL_A.z + 2 * pu * pt2 * PORTAL_B.z + pt2 * pt2 * PORTAL_C.z
+        );
+        pp.position.copy(tmp);
+        pp.scale.setScalar(0.65 + 0.55 * Math.sin(Math.PI * pt2));
+      }
+      if (hooks) hooks.nutritionBodyMap = { lit: lit, mag: mags, flowColor: color, contrast: contrast, clinicalGlbAssets: Object.keys(CLINICAL_GLB_ASSETS) };
     }
 
     return { meshes: meshes, picks: picks, anchor: figure, frame: frame };
@@ -19203,6 +14295,346 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     };
   }
   window.StemLab.NutritionMacroModel = { model: nlMacroModel, stateOf: nlMacroStateOf, states: NL_MACRO_STATE_IDS.slice() };
+
+  // ══════════════════════════════════════════════════════════════════
+  // ═══ PHYSIOLOGY SIMULATION ENGINES (ODEs & BIOAVAILABILITY) ═══
+  // ══════════════════════════════════════════════════════════════════
+  // Pure physiological models — zero weight-loss framing, zero calorie goals.
+  // 1) Postprandial Blood Glucose & Insulin Homeostasis ODE (2-compartment RK4)
+  var NL_GLUCOSE_PRESETS = {
+    refined: { id: 'refined', label: 'Refined carb meal (white toast + juice)', carbsG: 65, fiberG: 1.5, proteinG: 4, fatG: 2, glycemicIndex: 88 },
+    balanced: { id: 'balanced', label: 'Balanced meal (oats + berries + Greek yogurt + walnuts)', carbsG: 65, fiberG: 11, proteinG: 24, fatG: 16, glycemicIndex: 48 },
+    highFiberPlant: { id: 'highFiberPlant', label: 'High-fiber legume bowl (lentils + brown rice + avocado)', carbsG: 65, fiberG: 15, proteinG: 20, fatG: 14, glycemicIndex: 38 }
+  };
+  function simulatePostprandialGlucose(rawOpts) {
+    var o = rawOpts && typeof rawOpts === 'object' ? rawOpts : {};
+    var preset = (typeof o.preset === 'string' && NL_GLUCOSE_PRESETS[o.preset]) ? NL_GLUCOSE_PRESETS[o.preset] : null;
+    function num(v, fb, lo, hi) {
+      var n = Number(v);
+      return v == null || v === '' || !Number.isFinite(n) ? fb : Math.max(lo, Math.min(hi, n));
+    }
+    var carbsG = num(o.carbsG, preset ? preset.carbsG : 60, 0, 150);
+    var fiberG = num(o.fiberG, preset ? preset.fiberG : 8, 0, 35);
+    var proteinG = num(o.proteinG, preset ? preset.proteinG : 18, 0, 80);
+    var fatG = num(o.fatG, preset ? preset.fatG : 12, 0, 60);
+    var gi = num(o.glycemicIndex, preset ? preset.glycemicIndex : 60, 20, 100);
+    var durationMin = Math.round(num(o.durationMin, 240, 60, 360));
+    var dt = num(o.dtMin, 1, 0.25, 5);
+
+    // Gastric emptying & starch hydrolysis rate constant (min^-1)
+    // Viscous fiber, fat (CCK pyloric braking), and protein slow gastric emptying.
+    var giFactor = 0.45 + 0.90 * ((gi - 20) / 80);
+    var braking = 1 + 0.085 * fiberG + 0.032 * fatG + 0.018 * proteinG;
+    var kEmpty = Math.max(0.008, Math.min(0.085, (0.044 * giFactor) / braking));
+    var kAbs = Math.max(0.014, Math.min(0.11, (0.068 * giFactor) / (1 + 0.055 * fiberG + 0.016 * fatG)));
+
+    // Homeostasis parameters (physiological healthy adolescent/adult range)
+    var Gb = 88.0;          // fasting plasma glucose (mg/dL)
+    var Ib = 6.5;           // fasting plasma insulin (uU/mL)
+    var alphaG = 2.65;      // mg/dL per gram absorbed glucose distributed in ECF
+    var sG = 0.012;         // glucose effectiveness (min^-1)
+    var sI = 0.00145;       // insulin sensitivity (min^-1 per insulin-action unit)
+    var kGlucagon = 0.048;  // hepatic glycogenolysis counter-regulation when G < Gb
+    var panSens = 0.072;    // beta-cell secretion gain
+    var nIns = 0.075;       // insulin clearance (min^-1)
+    var p2 = 0.045;         // remote insulin compartment activation
+    var p3 = 0.048;         // remote insulin compartment decay
+    // Available digestible carbohydrate (soluble/insoluble fiber is non-glycemic)
+    var availCarbs = Math.max(0, carbsG - 0.55 * fiberG);
+    // Protein incretin effect gently primes early insulin release without adding glucose spike
+    var incretinDrive = 0.018 * Math.min(35, proteinG);
+
+    function deriv(st) {
+      var qStom = st[0], qInt = st[1], G = st[2], I = st[3], X = st[4];
+      var dStom = -kEmpty * qStom;
+      var dInt = kEmpty * qStom - kAbs * qInt;
+      var absRate = kAbs * qInt; // g/min entering portal circulation
+      var counterReg = G < Gb ? kGlucagon * (Gb - G) : 0;
+      var dG = alphaG * absRate - (sG + sI * X) * (G - Gb) + counterReg;
+      var gExcess = Math.max(0, G - (Gb - 2));
+      var protBoost = incretinDrive * (qStom / Math.max(1, availCarbs + 10));
+      var dI = panSens * gExcess + protBoost - nIns * (I - Ib);
+      var dX = p2 * Math.max(0, I - Ib) - p3 * X;
+      return [dStom, dInt, dG, dI, dX];
+    }
+
+    var state = [availCarbs, 0, Gb, Ib, 0];
+    var series = [];
+    var peakG = Gb, peakT = 0, peakI = Ib, minPostPeakG = 999, auc = 0;
+    var steps = Math.round(durationMin / dt);
+    for (var s = 0; s <= steps; s++) {
+      var t = Math.round(s * dt * 100) / 100;
+      var G = Math.max(60, state[2]);
+      var I = Math.max(2, state[3]);
+      var absRate = kAbs * state[1];
+      if (s % Math.max(1, Math.round(2 / dt)) === 0 || s === steps) {
+        series.push({
+          t: t,
+          glucose: Math.round(G * 10) / 10,
+          insulin: Math.round(I * 10) / 10,
+          gutCarbs: Math.round((state[0] + state[1]) * 10) / 10,
+          absorptionRate: Math.round(absRate * 1000) / 1000
+        });
+      }
+      if (G > peakG) { peakG = G; peakT = t; }
+      if (I > peakI) { peakI = I; }
+      if (t > peakT + 15 && G < minPostPeakG) { minPostPeakG = G; }
+      if (s > 0) auc += Math.max(0, G - Gb) * dt;
+      if (s < steps) {
+        // 4th-order Runge-Kutta step
+        var k1 = deriv(state);
+        var s2 = [0, 1, 2, 3, 4].map(function (idx) { return state[idx] + 0.5 * dt * k1[idx]; });
+        var k2 = deriv(s2);
+        var s3 = [0, 1, 2, 3, 4].map(function (idx) { return state[idx] + 0.5 * dt * k2[idx]; });
+        var k3 = deriv(s3);
+        var s4 = [0, 1, 2, 3, 4].map(function (idx) { return state[idx] + dt * k3[idx]; });
+        var k4 = deriv(s4);
+        for (var idx = 0; idx < 5; idx++) {
+          state[idx] += (dt / 6) * (k1[idx] + 2 * k2[idx] + 2 * k3[idx] + k4[idx]);
+        }
+        if (state[0] < 0) state[0] = 0;
+        if (state[1] < 0) state[1] = 0;
+        if (state[2] < 60) state[2] = 60;
+        if (state[3] < 2) state[3] = 2;
+        if (state[4] < 0) state[4] = 0;
+      }
+    }
+    if (minPostPeakG === 999) minPostPeakG = Gb;
+    var excursion = Math.round((peakG - Gb) * 10) / 10;
+    var stabilityIndex = Math.round(Math.max(10, Math.min(100, 100 - excursion * 0.95)));
+    return {
+      presetLabel: preset ? preset.label : 'Custom meal',
+      carbsG: carbsG, fiberG: fiberG, proteinG: proteinG, fatG: fatG, glycemicIndex: gi,
+      baselineGlucose: Gb,
+      peakGlucose: Math.round(peakG * 10) / 10,
+      timeToPeakMin: Math.round(peakT),
+      peakInsulin: Math.round(peakI * 10) / 10,
+      minPostPeakGlucose: Math.round(minPostPeakG * 10) / 10,
+      excursion: excursion,
+      aucAboveBaseline: Math.round(auc),
+      stabilityIndex: stabilityIndex,
+      gastricEmptyingRate: Math.round(kEmpty * 10000) / 10000,
+      series: series
+    };
+  }
+
+  // 2) Quantitative Micronutrient Bioavailability & Synergy Model
+  var NL_BIOAVAIL_PAIRINGS = [
+    { id: 'spinach_citrus', label: 'Spinach + bell pepper & lemon', desc: 'Vitamin C reduces Fe3+ to soluble Fe2+, markedly boosting plant iron uptake.', nonHemeIronMg: 4.0, hemeIronMg: 0, vitaminCMg: 85, phytateMg: 40, calciumMg: 80, teaPolyphenols: 0, dietaryFatG: 10, vitaminAMcg: 450, vitaminDMcg: 0, vitaminEMg: 3, vitaminKMcg: 140, vitaminDStatus: 'sufficient' },
+    { id: 'spinach_tea_milk', label: 'Spinach + iced tea & high calcium', desc: 'Polyphenols + high co-ingested calcium compete with non-heme iron absorption.', nonHemeIronMg: 4.0, hemeIronMg: 0, vitaminCMg: 8, phytateMg: 120, calciumMg: 450, teaPolyphenols: 2, dietaryFatG: 4, vitaminAMcg: 450, vitaminDMcg: 2.5, vitaminEMg: 2, vitaminKMcg: 140, vitaminDStatus: 'sufficient' },
+    { id: 'sweetpot_oil', label: 'Roasted sweet potato + olive oil', desc: 'Dietary fat forms bile micelles that unlock fat-soluble vitamins A, D, E, and K.', nonHemeIronMg: 1.0, hemeIronMg: 0, vitaminCMg: 22, phytateMg: 20, calciumMg: 40, teaPolyphenols: 0, dietaryFatG: 12, vitaminAMcg: 1096, vitaminDMcg: 0, vitaminEMg: 3.5, vitaminKMcg: 15, vitaminDStatus: 'sufficient' },
+    { id: 'carrots_fatfree', label: 'Plain steamed carrots (0 g fat)', desc: 'Rich in beta-carotene (vitamin A precursor), but very low fat limits micelle transport.', nonHemeIronMg: 0.4, hemeIronMg: 0, vitaminCMg: 6, phytateMg: 10, calciumMg: 33, teaPolyphenols: 0, dietaryFatG: 0, vitaminAMcg: 835, vitaminDMcg: 0, vitaminEMg: 0.7, vitaminKMcg: 13, vitaminDStatus: 'sufficient' },
+    { id: 'lentils_salsa_avo', label: 'Lentil bowl + tomato salsa + avocado', desc: 'Vitamin C boosts lentil iron while avocado fats unlock fat-soluble vitamins.', nonHemeIronMg: 3.3, hemeIronMg: 0, vitaminCMg: 60, phytateMg: 110, calciumMg: 45, teaPolyphenols: 0, dietaryFatG: 15, vitaminAMcg: 120, vitaminDMcg: 0, vitaminEMg: 3.2, vitaminKMcg: 35, vitaminDStatus: 'sufficient' },
+    { id: 'salmon_winter', label: 'Atlantic salmon + fortified milk (Maine winter)', desc: 'Heme iron absorbs steadily; vitamin D + fat unlock calcium & fat-soluble uptake.', nonHemeIronMg: 0.5, hemeIronMg: 0.8, vitaminCMg: 10, phytateMg: 15, calciumMg: 320, teaPolyphenols: 0, dietaryFatG: 13, vitaminAMcg: 160, vitaminDMcg: 14, vitaminEMg: 3.0, vitaminKMcg: 12, vitaminDStatus: 'sufficient' }
+  ];
+  function computeBioavailability(rawOpts) {
+    var o = rawOpts && typeof rawOpts === 'object' ? rawOpts : {};
+    var preset = (typeof o.pairingId === 'string') ? NL_BIOAVAIL_PAIRINGS.find(function (p) { return p.id === o.pairingId; }) : null;
+    function num(v, fb, lo, hi) {
+      var n = Number(v);
+      return v == null || v === '' || !Number.isFinite(n) ? fb : Math.max(lo, Math.min(hi, n));
+    }
+    var nonHemeIronMg = num(o.nonHemeIronMg, preset ? preset.nonHemeIronMg : 3.5, 0, 30);
+    var hemeIronMg = num(o.hemeIronMg, preset ? preset.hemeIronMg : 0, 0, 15);
+    var vitaminCMg = num(o.vitaminCMg, preset ? preset.vitaminCMg : 50, 0, 500);
+    var phytateMg = num(o.phytateMg, preset ? preset.phytateMg : 60, 0, 800);
+    var calciumMg = num(o.calciumMg, preset ? preset.calciumMg : 100, 0, 1200);
+    var teaPolyphenols = num(o.teaPolyphenols, preset ? preset.teaPolyphenols : 0, 0, 4);
+    var dietaryFatG = num(o.dietaryFatG, preset ? preset.dietaryFatG : 10, 0, 50);
+    var vitAMcg = num(o.vitaminAMcg, preset ? preset.vitaminAMcg : 400, 0, 2500);
+    var vitDMcg = num(o.vitaminDMcg, preset ? preset.vitaminDMcg : 5, 0, 50);
+    var vitEMg = num(o.vitaminEMg, preset ? preset.vitaminEMg : 3, 0, 30);
+    var vitKMcg = num(o.vitaminKMcg, preset ? preset.vitaminKMcg : 60, 0, 400);
+    var vitDStatus = (o.vitaminDStatus || (preset && preset.vitaminDStatus) || 'sufficient') === 'low' ? 'low' : 'sufficient';
+
+    // Non-heme iron bioavailability (saturable Vitamin C enhancement vs phytate/calcium/polyphenol competition)
+    var baseNonHeme = 0.045;
+    var vitCBoost = 1 + 2.45 * (vitaminCMg / (vitaminCMg + 35));
+    var phytatePenalty = 1 / (1 + phytateMg / 180);
+    var calciumPenalty = 1 / (1 + Math.max(0, calciumMg - 40) / 360);
+    var polyphenolPenalty = 1 / (1 + 0.68 * teaPolyphenols);
+    var nonHemeFrac = Math.max(0.01, Math.min(0.28, baseNonHeme * vitCBoost * phytatePenalty * calciumPenalty * polyphenolPenalty));
+    var baselineWithoutVitC = Math.max(0.01, Math.min(0.28, baseNonHeme * phytatePenalty * calciumPenalty * polyphenolPenalty));
+    var hemeFrac = 0.23;
+    var absorbedNonHemeMg = nonHemeIronMg * nonHemeFrac;
+    var absorbedHemeMg = hemeIronMg * hemeFrac;
+    var absorbedIronMg = absorbedNonHemeMg + absorbedHemeMg;
+
+    // Fat-soluble A/D/E/K micelle formation (Hill saturation vs dietary fat grams)
+    var fatPow = Math.pow(dietaryFatG, 1.35);
+    var fatSolubleFrac = 0.14 + 0.74 * (fatPow / (fatPow + Math.pow(5.5, 1.35)));
+
+    // Calcium fractional absorption modulated by Vitamin D sufficiency + phytate binding
+    var caBase = vitDStatus === 'sufficient' ? 0.34 : 0.15;
+    var caPhytate = 1 / (1 + phytateMg / 650);
+    var calciumFrac = Math.max(0.08, Math.min(0.45, caBase * caPhytate));
+
+    var notes = [];
+    if (vitaminCMg >= 40 && nonHemeIronMg > 0) {
+      notes.push('Vitamin C (' + Math.round(vitaminCMg) + ' mg) boosts plant iron uptake by ~' + (nonHemeFrac / baselineWithoutVitC).toFixed(1) + 'x.');
+    }
+    if (teaPolyphenols >= 1 || calciumMg >= 300 || phytateMg >= 150) {
+      notes.push('Phytates, polyphenols, or high co-ingested calcium bind non-heme iron in the gut, lowering its absorbed share.');
+    }
+    if (dietaryFatG < 3) {
+      notes.push('Very little dietary fat (' + dietaryFatG.toFixed(1) + ' g) limits bile-salt micelle absorption of vitamins A, D, E, and K (~' + Math.round(fatSolubleFrac * 100) + '%).');
+    } else if (dietaryFatG >= 8) {
+      notes.push('Dietary fat (' + dietaryFatG.toFixed(1) + ' g) supports micelle transport of fat-soluble vitamins A, D, E, and K (~' + Math.round(fatSolubleFrac * 100) + '%).');
+    }
+    if (vitDStatus === 'low') {
+      notes.push('Low vitamin D status cuts intestinal calcium transport sharply (~' + Math.round(calciumFrac * 100) + '% vs ~34% when sufficient).');
+    }
+
+    return {
+      pairingLabel: preset ? preset.label : 'Custom pairing',
+      nonHemeIronPct: Math.round(nonHemeFrac * 1000) / 10,
+      hemeIronPct: Math.round(hemeFrac * 1000) / 10,
+      absorbedNonHemeIronMg: Math.round(absorbedNonHemeMg * 1000) / 1000,
+      absorbedHemeIronMg: Math.round(absorbedHemeMg * 1000) / 1000,
+      absorbedIronMg: Math.round(absorbedIronMg * 1000) / 1000,
+      ironEnhancementRatio: Math.round((nonHemeFrac / baselineWithoutVitC) * 100) / 100,
+      fatSolubleFactorPct: Math.round(fatSolubleFrac * 1000) / 10,
+      absorbedVitAMcg: Math.round(vitAMcg * fatSolubleFrac * 10) / 10,
+      absorbedVitDMcg: Math.round(vitDMcg * fatSolubleFrac * 10) / 10,
+      absorbedVitEMg: Math.round(vitEMg * fatSolubleFrac * 100) / 100,
+      absorbedVitKMcg: Math.round(vitKMcg * fatSolubleFrac * 10) / 10,
+      calciumAbsorptionPct: Math.round(calciumFrac * 1000) / 10,
+      absorbedCalciumMg: Math.round(calciumMg * calciumFrac * 10) / 10,
+      synergyNotes: notes
+    };
+  }
+
+  // 3) Three-Energy-System Bioenergetics Crossover Simulator (ATP-PCr / Anaerobic Glycolysis / Aerobic Oxidative)
+  var NL_ENERGY_PRESETS = [
+    { id: 'sprint100', label: '100 m Sprint (11 s, max)', durationSec: 11, intensityPct: 98 },
+    { id: 'run400', label: '400 m Run (55 s, very hard)', durationSec: 55, intensityPct: 92 },
+    { id: 'run1500', label: '1500 m Race (4 min, hard)', durationSec: 240, intensityPct: 84 },
+    { id: 'jog5k', label: '5 km Run (25 min, steady)', durationSec: 1500, intensityPct: 68 },
+    { id: 'walk', label: 'Brisk Walk (30 min, easy)', durationSec: 1800, intensityPct: 35 }
+  ];
+  function simulateEnergySystems(rawOpts) {
+    var o = rawOpts && typeof rawOpts === 'object' ? rawOpts : {};
+    var preset = (typeof o.preset === 'string') ? NL_ENERGY_PRESETS.find(function (p) { return p.id === o.preset; }) : null;
+    function num(v, fb, lo, hi) {
+      var n = Number(v);
+      return v == null || v === '' || !Number.isFinite(n) ? fb : Math.max(lo, Math.min(hi, n));
+    }
+    var intensityPct = num(o.intensityPct, preset ? preset.intensityPct : 85, 20, 100);
+    var durationSec = num(o.durationSec, preset ? preset.durationSec : 180, 2, 3600);
+    var samples = Math.round(num(o.samples, 64, 16, 180));
+    var inten = intensityPct / 100;
+
+    // Instantaneous ATP contribution kinetics across time t (seconds):
+    // - ATP-PCr: immediate maximal burst, depletes over ~8-12 s (tauPcr)
+    // - Anaerobic glycolysis: ramps rapidly (tau ~3 s), peaks ~20-45 s, scales strongly with intensity
+    // - Aerobic oxidative: VO2 on-kinetics (1 - exp(-t / tauOx)), dominates beyond ~60-120 s
+    var tauPcr = 8.5 + (1 - inten) * 6;
+    var tauGlycOn = 3.2;
+    var tauGlycOff = 95 + (1 - inten) * 70;
+    var tauOx = 32 - (1 - inten) * 8;
+    var pcrPeak = 2.6 * Math.pow(inten, 1.85);
+    var glycPeak = 1.95 * Math.pow(inten, 2.15) + 0.08 * inten;
+    var aerobicCap = 0.72 + 0.55 * (1 - Math.max(0, inten - 0.70));
+
+    function fluxesAt(t) {
+      var pcr = pcrPeak * Math.exp(-t / tauPcr) + 0.015 * inten;
+      var glyc = glycPeak * (1 - Math.exp(-t / tauGlycOn)) * Math.exp(-t / tauGlycOff) + (inten > 0.75 ? 0.16 * (inten - 0.75) : 0.02 * inten);
+      var aerobic = aerobicCap * (0.14 + 0.86 * (1 - Math.exp(-t / tauOx)));
+      var tot = pcr + glyc + aerobic;
+      if (tot <= 1e-9) return { pcrPct: 0, glycPct: 0, aerobicPct: 100 };
+      var pPct = (pcr / tot) * 100;
+      var gPct = (glyc / tot) * 100;
+      var aPct = Math.max(0, 100 - pPct - gPct);
+      return {
+        pcrPct: Math.round(pPct * 10) / 10,
+        glycPct: Math.round(gPct * 10) / 10,
+        aerobicPct: Math.round(aPct * 10) / 10
+      };
+    }
+
+    var series = [];
+    var sumP = 0, sumG = 0, sumA = 0;
+    var crossoverSec = null;
+    for (var i = 0; i <= samples; i++) {
+      var t = (durationSec * i) / samples;
+      var f = fluxesAt(t);
+      series.push({ t: Math.round(t * 10) / 10, pcrPct: f.pcrPct, glycPct: f.glycPct, aerobicPct: f.aerobicPct });
+      if (crossoverSec === null && f.aerobicPct >= 50) crossoverSec = Math.round(t * 10) / 10;
+      var w = (i === 0 || i === samples) ? 0.5 : 1;
+      sumP += f.pcrPct * w;
+      sumG += f.glycPct * w;
+      sumA += f.aerobicPct * w;
+    }
+    var avgPcr = Math.round((sumP / samples) * 10) / 10;
+    var avgGlyc = Math.round((sumG / samples) * 10) / 10;
+    var avgAer = Math.round(Math.max(0, 100 - avgPcr - avgGlyc) * 10) / 10;
+    var dominant = avgPcr >= avgGlyc && avgPcr >= avgAer ? 'ATP-PCr (phosphagen)'
+      : (avgGlyc >= avgAer ? 'Anaerobic glycolysis' : 'Aerobic oxidative');
+    var endFlux = series[series.length - 1];
+    return {
+      presetLabel: preset ? preset.label : 'Custom activity',
+      intensityPct: intensityPct,
+      durationSec: durationSec,
+      avgPcrPct: avgPcr,
+      avgGlycPct: avgGlyc,
+      avgAerobicPct: avgAer,
+      endPcrPct: endFlux.pcrPct,
+      endGlycPct: endFlux.glycPct,
+      endAerobicPct: endFlux.aerobicPct,
+      crossoverSec: crossoverSec,
+      dominantSystem: dominant,
+      series: series
+    };
+  }
+
+  // HiDPI DPR + ResizeObserver Canvas2D utility shared by the 3 physiology visualizers
+  function nlMountHiDpiCanvas(canvas, drawFn) {
+    if (!canvas || typeof drawFn !== 'function') return function () {};
+    var alive = true;
+    var ro = null;
+    var paint = function () {
+      if (!alive || !canvas.isConnected) return;
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2) return;
+      var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+      var cssW = Math.max(280, Math.round((rect && rect.width) || canvas.clientWidth || 560));
+      var cssH = Math.max(180, Math.round((rect && rect.height) || canvas.clientHeight || 240));
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFn(ctx2, cssW, cssH);
+    };
+    paint();
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(function () { paint(); });
+      ro.observe(canvas);
+    }
+    return function () {
+      alive = false;
+      if (ro) { try { ro.disconnect(); } catch (_e) {} ro = null; }
+    };
+  }
+
+  window.StemLab.NutritionPhysiology = {
+    NL_GLUCOSE_PRESETS: NL_GLUCOSE_PRESETS,
+    simulatePostprandialGlucose: simulatePostprandialGlucose,
+    NL_BIOAVAIL_PAIRINGS: NL_BIOAVAIL_PAIRINGS,
+    computeBioavailability: computeBioavailability,
+    NL_ENERGY_PRESETS: NL_ENERGY_PRESETS,
+    simulateEnergySystems: simulateEnergySystems
+  };
+  try {
+    window.__alloNutritionPure = Object.freeze({
+      nlMacroModel: nlMacroModel,
+      simulatePostprandialGlucose: simulatePostprandialGlucose,
+      computeBioavailability: computeBioavailability,
+      simulateEnergySystems: simulateEnergySystems,
+      PERSONAL_HABIT_SCHEMAS_COUNT: Object.keys(PERSONAL_HABIT_SCHEMAS).length
+    });
+  } catch (_e) {}
   var __alloNLCtx = null;
   // Module-scope translator: the render-scoped __alloT closes over ctx and is
   // not in scope in the helpers below, so those calls would throw.
@@ -19258,6 +14690,9 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
       MacroInquiryWidget = stableType('MacroInquiryWidget', MacroInquiryWidget);
       HydrationLab = stableType('HydrationLab', HydrationLab);
       NutrientBodyMap = stableType('NutrientBodyMap', NutrientBodyMap);
+      PostprandialGlucoseLab = stableType('PostprandialGlucoseLab', PostprandialGlucoseLab);
+      BioavailabilitySynergyLab = stableType('BioavailabilitySynergyLab', BioavailabilitySynergyLab);
+      EnergySystemsCrossoverLab = stableType('EnergySystemsCrossoverLab', EnergySystemsCrossoverLab);
       var upd = function(key, val) { if (ctx && typeof ctx.update === 'function') ctx.update('nutritionLab', key, val); };
       var addToast = ctx.addToast || function(msg) { console.log('[NutritionLab]', msg); };
 
@@ -19668,6 +15103,40 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               )
             )
           ),
+          // ── Crisp 5-Pillar Top Navigation Bar (4 Interactive Science Labs + 1 Personal Toolkit Drawer) ──
+          !nlLocked && h('nav', {
+            'data-nl-five-pillars': 'true',
+            'aria-label': 'NutritionLab five pillars',
+            className: 'mb-6 rounded-2xl border-2 border-emerald-300 bg-white p-3 shadow-sm'
+          },
+            h('div', { className: 'flex items-center justify-between gap-2 mb-2 flex-wrap' },
+              h('span', { className: 'text-xs font-black uppercase tracking-wider text-emerald-900' }, '5 Science & Practice Pillars'),
+              h('span', { className: 'text-[0.75rem] text-slate-600' }, 'Interactive physiology labs separated from your private toolkit drawer')
+            ),
+            h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2' },
+              [
+                { id: 'macroLab', icon: '🍽️', title: '1. Plate & Synergy', sub: 'USDA macros + bioavailability', tone: 'bg-emerald-50 border-emerald-400 text-emerald-950 hover:bg-emerald-100' },
+                { id: 'digestion', icon: '📈', title: '2. Digestion & Glucose', sub: 'GI transit + glucose ODE', tone: 'bg-rose-50 border-rose-400 text-rose-950 hover:bg-rose-100' },
+                { id: 'bodyMap', icon: '🫀', title: '3. 3D Body Map', sub: 'Clinical organs + nutrient flow', tone: 'bg-fuchsia-50 border-fuchsia-400 text-fuchsia-950 hover:bg-fuchsia-100' },
+                { id: 'energyBalance', icon: '⚡', title: '4. Energy Systems', sub: 'ATP-PCr · Glycolysis · Aerobic', tone: 'bg-amber-50 border-amber-400 text-amber-950 hover:bg-amber-100' },
+                { id: 'myNutritionKit', icon: '🧰', title: '5. Personal Toolkit', sub: nlKitCounts().tools + ' private tools (drawer)', tone: 'bg-slate-900 border-slate-700 text-white hover:bg-slate-800' }
+              ].map(function (pil) {
+                return h('button', {
+                  key: 'pillar-' + pil.id,
+                  type: 'button',
+                  onClick: function () { goto(pil.id); },
+                  style: { minHeight: 44 },
+                  className: 'text-left rounded-xl border-2 px-3 py-2.5 transition focus:outline-none focus:ring-2 ring-emerald-500/50 ' + pil.tone
+                },
+                  h('div', { className: 'text-xs font-black flex items-center gap-1.5' },
+                    h('span', { 'aria-hidden': 'true' }, pil.icon),
+                    h('span', null, pil.title)
+                  ),
+                  h('div', { className: 'text-[0.72rem] opacity-85 mt-0.5 leading-snug' }, pil.sub)
+                );
+              })
+            )
+          ),
           // Framing banner — sets tone immediately, especially for adolescent users
           h('div', { className: 'mb-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300' },
             h('div', { className: 'flex items-start gap-3' },
@@ -19814,6 +15283,362 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           ),
           h('div', { className: 'nutritionlab-onhost mt-8 text-center text-xs text-slate-700 italic' },
             __alloT('stem.nutritionlab.all_10_modules_live_physiology_first_n', 'All 10 modules live — physiology-first nutrition science from a school-psych lens. Explore in any order.'))
+        );
+      }
+
+      // ─────────────────────────────────────────────────────
+      // INTERACTIVE PHYSIOLOGY SIMULATORS (HiDPI Canvas2D)
+      // ─────────────────────────────────────────────────────
+      function PostprandialGlucoseLab() {
+        var st = usePersistedState('nl_gluc_sim', { carbsG: 65, fiberG: 10, proteinG: 20, fatG: 14, glycemicIndex: 52, compareRefined: true });
+        var cfg = st[0] && typeof st[0] === 'object' ? st[0] : { carbsG: 65, fiberG: 10, proteinG: 20, fatG: 14, glycemicIndex: 52, compareRefined: true };
+        var setCfg = st[1];
+        var canvasRef = useRef(null);
+        var sim = simulatePostprandialGlucose(cfg);
+        var refinedRef = simulatePostprandialGlucose(NL_GLUCOSE_PRESETS.refined);
+
+        useEffect(function () {
+          var cv = canvasRef.current;
+          if (!cv) return;
+          return nlMountHiDpiCanvas(cv, function (c, w, ht) {
+            c.clearRect(0, 0, w, ht);
+            c.fillStyle = '#0b1526';
+            c.fillRect(0, 0, w, ht);
+            var padL = 48, padR = 18, padT = 24, padB = 34;
+            var pw = Math.max(40, w - padL - padR), ph = Math.max(40, ht - padT - padB);
+            var maxT = 240, minG = 60, maxG = 190;
+            function gx(t) { return padL + (t / maxT) * pw; }
+            function gy(g) { return padT + (1 - (g - minG) / (maxG - minG)) * ph; }
+
+            // Normal fasting band (70-100 mg/dL)
+            c.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            c.fillRect(padL, gy(100), pw, gy(70) - gy(100));
+
+            // Grid lines + axis labels
+            c.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            c.lineWidth = 1;
+            [70, 100, 130, 160, 190].forEach(function (gv) {
+              var y = gy(gv);
+              c.beginPath(); c.moveTo(padL, y); c.lineTo(padL + pw, y); c.stroke();
+              c.fillStyle = '#cbd5e1'; c.font = '600 10px system-ui, sans-serif'; c.textAlign = 'right';
+              c.fillText(String(gv), padL - 6, y + 3);
+            });
+            [0, 60, 120, 180, 240].forEach(function (tv) {
+              var x = gx(tv);
+              c.beginPath(); c.moveTo(x, padT); c.lineTo(x, padT + ph); c.stroke();
+              c.fillStyle = '#cbd5e1'; c.font = '600 10px system-ui, sans-serif'; c.textAlign = 'center';
+              c.fillText(tv + 'm', x, padT + ph + 15);
+            });
+
+            // Optional refined-carb comparison curve
+            if (cfg.compareRefined) {
+              c.save();
+              c.setLineDash([6, 4]);
+              c.strokeStyle = '#fb7185';
+              c.lineWidth = 2;
+              c.beginPath();
+              refinedRef.series.forEach(function (pt, idx) {
+                var x = gx(pt.t), y = gy(pt.glucose);
+                if (idx === 0) c.moveTo(x, y); else c.lineTo(x, y);
+              });
+              c.stroke();
+              c.restore();
+            }
+
+            // Secondary insulin trace (scaled 0..60 uU/mL into lower 45% of plot)
+            c.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+            c.lineWidth = 1.8;
+            c.beginPath();
+            sim.series.forEach(function (pt, idx) {
+              var x = gx(pt.t);
+              var y = padT + ph - Math.min(1, pt.insulin / 55) * (ph * 0.48);
+              if (idx === 0) c.moveTo(x, y); else c.lineTo(x, y);
+            });
+            c.stroke();
+
+            // Active meal glucose curve
+            c.strokeStyle = '#34d399';
+            c.lineWidth = 3;
+            c.beginPath();
+            sim.series.forEach(function (pt, idx) {
+              var x = gx(pt.t), y = gy(pt.glucose);
+              if (idx === 0) c.moveTo(x, y); else c.lineTo(x, y);
+            });
+            c.stroke();
+
+            // Peak dot
+            var px = gx(sim.timeToPeakMin), py = gy(sim.peakGlucose);
+            c.fillStyle = '#fde047';
+            c.beginPath(); c.arc(px, py, 4.5, 0, Math.PI * 2); c.fill();
+
+            // Legend + axis titles
+            c.fillStyle = '#e2e8f0'; c.font = '700 11px system-ui, sans-serif'; c.textAlign = 'left';
+            c.fillText('Glucose (mg/dL)', padL, 14);
+            c.fillStyle = '#34d399'; c.fillText('● Active meal', padL + 115, 14);
+            c.fillStyle = '#38bdf8'; c.fillText('— Insulin response', padL + 205, 14);
+            if (cfg.compareRefined) {
+              c.fillStyle = '#fb7185'; c.fillText('--- Refined carb baseline', padL + 320, 14);
+            }
+          });
+        }, [cfg.carbsG, cfg.fiberG, cfg.proteinG, cfg.fatG, cfg.glycemicIndex, cfg.compareRefined]);
+
+        return h('section', { 'data-nl-glucose-ode': 'true', className: 'bg-white rounded-2xl shadow border-2 border-emerald-400 p-5 space-y-4' },
+          h('div', { className: 'flex items-start justify-between gap-3 flex-wrap' },
+            h('div', null,
+              h('div', { className: 'text-xs font-black uppercase tracking-wider text-emerald-800' }, 'Interactive Physiology ODE · Homeostasis'),
+              h('h3', { className: 'text-lg font-black text-slate-900' }, 'Postprandial Blood Glucose & Insulin Kinetics'),
+              h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Compare how fiber, protein, and healthy fats slow gastric emptying and smooth glucose delivery to brain and muscles (2-compartment RK4 model). Informational physiology only — never a restriction score.')
+            ),
+            h('button', {
+              type: 'button',
+              'aria-pressed': cfg.compareRefined ? 'true' : 'false',
+              onClick: function () { setCfg(Object.assign({}, cfg, { compareRefined: !cfg.compareRefined })); },
+              style: { minHeight: 44 },
+              className: 'px-3 py-2 rounded-xl border-2 text-xs font-bold ' + (cfg.compareRefined ? 'bg-rose-50 border-rose-400 text-rose-900' : 'bg-slate-50 border-slate-300 text-slate-800')
+            }, cfg.compareRefined ? 'Refined comparison: ON' : 'Compare with refined carb')
+          ),
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Meal composition presets' },
+            Object.keys(NL_GLUCOSE_PRESETS).map(function (pid) {
+              var pr = NL_GLUCOSE_PRESETS[pid];
+              return h('button', {
+                key: pid, type: 'button', style: { minHeight: 44 },
+                onClick: function () { setCfg(Object.assign({}, cfg, { carbsG: pr.carbsG, fiberG: pr.fiberG, proteinG: pr.proteinG, fatG: pr.fatG, glycemicIndex: pr.glycemicIndex })); },
+                className: 'px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-950'
+              }, pr.label);
+            })
+          ),
+          h('div', { className: 'rounded-xl overflow-hidden border border-slate-800', style: { width: '100%', height: 240 } },
+            h('canvas', {
+              ref: canvasRef, 'data-nl-glucose-canvas': 'true', role: 'img',
+              'aria-label': 'Blood glucose and insulin curve over 240 minutes. Peak glucose ' + sim.peakGlucose + ' mg/dL at ' + sim.timeToPeakMin + ' minutes.',
+              style: { width: '100%', height: '100%', display: 'block' }
+            })
+          ),
+          h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-center' },
+            h(StatCard, { label: 'Peak Glucose', value: sim.peakGlucose + ' mg/dL', color: 'text-emerald-700', hint: 'at ' + sim.timeToPeakMin + ' min' }),
+            h(StatCard, { label: 'Rise Above Fasting', value: '+' + sim.excursion, unit: 'mg/dL', color: 'text-amber-700', hint: 'Refined: +' + refinedRef.excursion }),
+            h(StatCard, { label: 'Peak Insulin', value: sim.peakInsulin, unit: 'µU/mL', color: 'text-sky-700', hint: 'Beta-cell response' }),
+            h(StatCard, { label: 'Steadiness Index', value: sim.stabilityIndex + '/100', color: 'text-indigo-700', hint: 'Higher = smoother fuel curve' })
+          ),
+          h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs' },
+            [
+              { k: 'fiberG', label: 'Dietary Fiber', unit: 'g', min: 0, max: 25 },
+              { k: 'proteinG', label: 'Protein', unit: 'g', min: 0, max: 50 },
+              { k: 'fatG', label: 'Healthy Fat', unit: 'g', min: 0, max: 35 },
+              { k: 'glycemicIndex', label: 'Carb Digestion Speed (GI)', unit: '', min: 30, max: 95 }
+            ].map(function (sl) {
+              return h('label', { key: sl.k, className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
+                h('div', { className: 'flex justify-between mb-1' }, h('span', null, sl.label), h('span', { className: 'font-mono text-emerald-800' }, cfg[sl.k] + sl.unit)),
+                h('input', {
+                  type: 'range', min: sl.min, max: sl.max, value: cfg[sl.k],
+                  'aria-label': sl.label,
+                  onChange: function (e) { var patch = {}; patch[sl.k] = Number(e.target.value); setCfg(Object.assign({}, cfg, patch)); },
+                  className: 'w-full min-h-11 accent-emerald-700'
+                })
+              );
+            })
+          )
+        );
+      }
+
+      function BioavailabilitySynergyLab() {
+        var st = usePersistedState('nl_bioavail_sim', { pairingId: 'spinach_citrus', vitaminCMg: 85, phytateMg: 40, calciumMg: 80, teaPolyphenols: 0, dietaryFatG: 10, nonHemeIronMg: 4.0, vitaminAMcg: 450, vitaminDStatus: 'sufficient' });
+        var cfg = st[0] && typeof st[0] === 'object' ? st[0] : { pairingId: 'spinach_citrus', vitaminCMg: 85, phytateMg: 40, calciumMg: 80, teaPolyphenols: 0, dietaryFatG: 10, nonHemeIronMg: 4.0, vitaminAMcg: 450, vitaminDStatus: 'sufficient' };
+        var setCfg = st[1];
+        var canvasRef = useRef(null);
+        var res = computeBioavailability(cfg);
+
+        useEffect(function () {
+          var cv = canvasRef.current;
+          if (!cv) return;
+          return nlMountHiDpiCanvas(cv, function (c, w, ht) {
+            c.clearRect(0, 0, w, ht);
+            c.fillStyle = '#0f172a';
+            c.fillRect(0, 0, w, ht);
+            var bars = [
+              { label: 'Plant (non-heme) Iron Uptake', pct: Math.min(100, res.nonHemeIronPct * 3.5), text: res.nonHemeIronPct + '% (' + res.absorbedNonHemeIronMg + ' mg)', col: '#fb7185' },
+              { label: 'Fat-Soluble A/D/E/K Micelle Uptake', pct: res.fatSolubleFactorPct, text: res.fatSolubleFactorPct + '%', col: '#fbbf24' },
+              { label: 'Calcium Intestinal Uptake', pct: Math.min(100, res.calciumAbsorptionPct * 2.2), text: res.calciumAbsorptionPct + '% (' + res.absorbedCalciumMg + ' mg)', col: '#38bdf8' }
+            ];
+            var padL = 16, padR = 16, rowH = Math.floor((ht - 24) / bars.length);
+            bars.forEach(function (b, bi) {
+              var y = 16 + bi * rowH;
+              c.fillStyle = '#e2e8f0'; c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'left';
+              c.fillText(b.label, padL, y + 12);
+              c.fillStyle = b.col; c.textAlign = 'right';
+              c.fillText(b.text, w - padR, y + 12);
+              c.fillStyle = 'rgba(148,163,184,0.22)';
+              c.fillRect(padL, y + 19, w - padL - padR, 14);
+              c.fillStyle = b.col;
+              c.fillRect(padL, y + 19, Math.max(4, ((w - padL - padR) * b.pct) / 100), 14);
+            });
+          });
+        }, [res.nonHemeIronPct, res.fatSolubleFactorPct, res.calciumAbsorptionPct, res.absorbedNonHemeIronMg, res.absorbedCalciumMg]);
+
+        return h('section', { 'data-nl-bioavailability-lab': 'true', className: 'bg-white rounded-2xl shadow border-2 border-lime-500 p-5 space-y-4' },
+          h('div', null,
+            h('div', { className: 'text-xs font-black uppercase tracking-wider text-lime-800' }, 'Interactive Nutrient Chemistry'),
+            h('h3', { className: 'text-lg font-black text-slate-900' }, 'Micronutrient Bioavailability & Meal Synergy'),
+            h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'How much of a vitamin or mineral actually crosses the intestinal wall depends on meal pairings: Vitamin C boosts plant iron, phytates/tea/high calcium compete with iron, and dietary fat forms micelles for vitamins A, D, E, and K.')
+          ),
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Interactive meal pairings' },
+            NL_BIOAVAIL_PAIRINGS.map(function (pr) {
+              var active = cfg.pairingId === pr.id;
+              return h('button', {
+                key: pr.id, type: 'button', 'aria-pressed': active ? 'true' : 'false', style: { minHeight: 44 },
+                onClick: function () { setCfg(Object.assign({}, pr, { pairingId: pr.id })); },
+                className: 'px-3 py-2 rounded-xl border-2 text-xs font-bold transition ' + (active ? 'bg-lime-700 text-white border-lime-800' : 'bg-lime-50 text-lime-950 border-lime-300 hover:bg-lime-100')
+              }, pr.label);
+            })
+          ),
+          h('div', { className: 'rounded-xl overflow-hidden border border-slate-800', style: { width: '100%', height: 185 } },
+            h('canvas', {
+              ref: canvasRef, 'data-nl-bioavail-canvas': 'true', role: 'img',
+              'aria-label': 'Bioavailability absorption chart: non-heme iron ' + res.nonHemeIronPct + '%, fat-soluble vitamins ' + res.fatSolubleFactorPct + '%, calcium ' + res.calciumAbsorptionPct + '%.',
+              style: { width: '100%', height: '100%', display: 'block' }
+            })
+          ),
+          h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs' },
+            [
+              { k: 'vitaminCMg', label: 'Co-ingested Vitamin C', unit: ' mg', min: 0, max: 150 },
+              { k: 'dietaryFatG', label: 'Dietary Fat in Meal', unit: ' g', min: 0, max: 25 },
+              { k: 'calciumMg', label: 'Co-ingested Calcium', unit: ' mg', min: 0, max: 600 }
+            ].map(function (sl) {
+              return h('label', { key: sl.k, className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
+                h('div', { className: 'flex justify-between mb-1' }, h('span', null, sl.label), h('span', { className: 'font-mono text-lime-800' }, cfg[sl.k] + sl.unit)),
+                h('input', {
+                  type: 'range', min: sl.min, max: sl.max, value: cfg[sl.k],
+                  'aria-label': sl.label,
+                  onChange: function (e) { var patch = { pairingId: 'custom' }; patch[sl.k] = Number(e.target.value); setCfg(Object.assign({}, cfg, patch)); },
+                  className: 'w-full min-h-11 accent-lime-700'
+                })
+              );
+            })
+          ),
+          res.synergyNotes.length > 0 && h('ul', { className: 'space-y-1.5 text-xs text-slate-800 bg-lime-50 border border-lime-300 rounded-xl p-3' },
+            res.synergyNotes.map(function (note, ni) { return h('li', { key: ni }, '• ' + note); })
+          )
+        );
+      }
+
+      function EnergySystemsCrossoverLab() {
+        var st = usePersistedState('nl_esys_sim', { preset: 'run1500', durationSec: 240, intensityPct: 84 });
+        var cfg = st[0] && typeof st[0] === 'object' ? st[0] : { preset: 'run1500', durationSec: 240, intensityPct: 84 };
+        var setCfg = st[1];
+        var canvasRef = useRef(null);
+        var sim = simulateEnergySystems(cfg);
+
+        useEffect(function () {
+          var cv = canvasRef.current;
+          if (!cv) return;
+          return nlMountHiDpiCanvas(cv, function (c, w, ht) {
+            c.clearRect(0, 0, w, ht);
+            c.fillStyle = '#0b1324';
+            c.fillRect(0, 0, w, ht);
+            var padL = 44, padR = 16, padT = 26, padB = 34;
+            var pw = Math.max(40, w - padL - padR), ph = Math.max(40, ht - padT - padB);
+            var maxT = sim.durationSec;
+            function tx(t) { return padL + (t / maxT) * pw; }
+            function py(pct) { return padT + (1 - pct / 100) * ph; }
+
+            // Stacked area: bottom Aerobic (emerald), middle Glycolysis (amber), top ATP-PCr (rose)
+            c.fillStyle = 'rgba(16, 185, 129, 0.72)';
+            c.beginPath();
+            c.moveTo(tx(0), py(0));
+            sim.series.forEach(function (pt) { c.lineTo(tx(pt.t), py(pt.aerobicPct)); });
+            c.lineTo(tx(maxT), py(0));
+            c.closePath(); c.fill();
+
+            c.fillStyle = 'rgba(245, 158, 11, 0.78)';
+            c.beginPath();
+            sim.series.forEach(function (pt, idx) {
+              var x = tx(pt.t), y = py(pt.aerobicPct + pt.glycPct);
+              if (idx === 0) c.moveTo(x, y); else c.lineTo(x, y);
+            });
+            for (var ri = sim.series.length - 1; ri >= 0; ri--) {
+              c.lineTo(tx(sim.series[ri].t), py(sim.series[ri].aerobicPct));
+            }
+            c.closePath(); c.fill();
+
+            c.fillStyle = 'rgba(244, 63, 94, 0.82)';
+            c.beginPath();
+            c.moveTo(tx(0), py(100));
+            c.lineTo(tx(maxT), py(100));
+            for (var ri2 = sim.series.length - 1; ri2 >= 0; ri2--) {
+              c.lineTo(tx(sim.series[ri2].t), py(sim.series[ri2].aerobicPct + sim.series[ri2].glycPct));
+            }
+            c.closePath(); c.fill();
+
+            // Crossover marker line
+            if (sim.crossoverSec !== null && sim.crossoverSec > 0 && sim.crossoverSec <= maxT) {
+              var cx = tx(sim.crossoverSec);
+              c.save();
+              c.setLineDash([5, 4]);
+              c.strokeStyle = '#ffffff';
+              c.lineWidth = 2;
+              c.beginPath(); c.moveTo(cx, padT); c.lineTo(cx, padT + ph); c.stroke();
+              c.restore();
+              c.fillStyle = '#ffffff'; c.font = '700 10px system-ui, sans-serif'; c.textAlign = cx > padL + pw * 0.7 ? 'right' : 'left';
+              c.fillText('Aerobic >50% @ ' + sim.crossoverSec + 's', cx + (cx > padL + pw * 0.7 ? -5 : 5), padT + 14);
+            }
+
+            // Axes + legend
+            c.fillStyle = '#cbd5e1'; c.font = '600 10px system-ui, sans-serif';
+            [0, 50, 100].forEach(function (pv) {
+              c.textAlign = 'right';
+              c.fillText(pv + '%', padL - 6, py(pv) + 3);
+            });
+            [0, 0.25, 0.5, 0.75, 1].forEach(function (fr) {
+              var tv = Math.round(maxT * fr);
+              c.textAlign = 'center';
+              c.fillText(tv >= 120 ? (tv / 60).toFixed(1) + 'm' : tv + 's', tx(tv), padT + ph + 16);
+            });
+            c.textAlign = 'left'; c.font = '700 11px system-ui, sans-serif';
+            c.fillStyle = '#fb7185'; c.fillText('■ ATP-PCr', padL, 16);
+            c.fillStyle = '#fbbf24'; c.fillText('■ Anaerobic Glycolysis', padL + 78, 16);
+            c.fillStyle = '#34d399'; c.fillText('■ Aerobic Oxidative', padL + 225, 16);
+          });
+        }, [cfg.durationSec, cfg.intensityPct]);
+
+        return h('section', { 'data-nl-energy-crossover': 'true', className: 'bg-white rounded-2xl shadow border-2 border-amber-400 p-5 space-y-4' },
+          h('div', null,
+            h('div', { className: 'text-xs font-black uppercase tracking-wider text-amber-800' }, 'Interactive Bioenergetics Simulator'),
+            h('h3', { className: 'text-lg font-black text-slate-900' }, 'Three-Energy-System Crossover Graph'),
+            h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Pick an activity duration and effort intensity to see how ATP-PCr (0–10 s), anaerobic glycolysis (10–120 s), and aerobic oxidative phosphorylation overlap continuously to supply ATP.')
+          ),
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Activity bioenergetics presets' },
+            NL_ENERGY_PRESETS.map(function (pr) {
+              var active = cfg.preset === pr.id;
+              return h('button', {
+                key: pr.id, type: 'button', 'aria-pressed': active ? 'true' : 'false', style: { minHeight: 44 },
+                onClick: function () { setCfg({ preset: pr.id, durationSec: pr.durationSec, intensityPct: pr.intensityPct }); },
+                className: 'px-3 py-2 rounded-xl border-2 text-xs font-bold transition ' + (active ? 'bg-amber-700 text-white border-amber-800' : 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100')
+              }, pr.label);
+            })
+          ),
+          h('div', { className: 'rounded-xl overflow-hidden border border-slate-800', style: { width: '100%', height: 230 } },
+            h('canvas', {
+              ref: canvasRef, 'data-nl-energy-canvas': 'true', role: 'img',
+              'aria-label': 'Stacked bioenergetics chart over ' + sim.durationSec + ' seconds at ' + sim.intensityPct + '% intensity. Dominant system: ' + sim.dominantSystem + '.',
+              style: { width: '100%', height: '100%', display: 'block' }
+            })
+          ),
+          h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-center' },
+            h(StatCard, { label: 'Avg ATP-PCr', value: sim.avgPcrPct + '%', color: 'text-rose-700' }),
+            h(StatCard, { label: 'Avg Glycolysis', value: sim.avgGlycPct + '%', color: 'text-amber-700' }),
+            h(StatCard, { label: 'Avg Aerobic', value: sim.avgAerobicPct + '%', color: 'text-emerald-700' }),
+            h(StatCard, { label: 'Dominant System', value: sim.dominantSystem.split(' ')[0], color: 'text-slate-800', hint: sim.crossoverSec != null ? ('Aerobic >50% at ' + sim.crossoverSec + 's') : 'Anaerobic dominant' })
+          ),
+          h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs' },
+            h('label', { className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
+              h('div', { className: 'flex justify-between mb-1' }, h('span', null, 'Exercise Duration'), h('span', { className: 'font-mono text-amber-800' }, cfg.durationSec >= 120 ? (cfg.durationSec / 60).toFixed(1) + ' min' : cfg.durationSec + ' s')),
+              h('input', { type: 'range', min: 5, max: 1800, step: 5, value: cfg.durationSec, 'aria-label': 'Exercise duration in seconds', onChange: function (e) { setCfg({ preset: 'custom', durationSec: Number(e.target.value), intensityPct: cfg.intensityPct }); }, className: 'w-full min-h-11 accent-amber-700' })
+            ),
+            h('label', { className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
+              h('div', { className: 'flex justify-between mb-1' }, h('span', null, 'Effort Intensity'), h('span', { className: 'font-mono text-amber-800' }, cfg.intensityPct + '% max')),
+              h('input', { type: 'range', min: 25, max: 100, step: 1, value: cfg.intensityPct, 'aria-label': 'Effort intensity percentage', onChange: function (e) { setCfg({ preset: 'custom', durationSec: cfg.durationSec, intensityPct: Number(e.target.value) }); }, className: 'w-full min-h-11 accent-amber-700' })
+            )
+          )
         );
       }
 
@@ -20509,6 +16334,8 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               h('p', { className: 'text-sm text-slate-700' },
                 __alloT('stem.nutritionlab.click_any_nutrient_above_to_see_its_fu', 'Click any nutrient above to see its function, food sources, and what happens when you don\'t get enough.'))
             ),
+            // Interactive Micronutrient Bioavailability & Synergy Lab (HiDPI Canvas2D)
+            h(BioavailabilitySynergyLab),
             h(TeacherNotes, {
               standards: ['HS-LS1-3 (Homeostasis)', 'HS-LS1-7 (Cellular processes)', 'CTE Family & Consumer Sciences', 'USDA Dietary Guidelines'],
               questions: [
@@ -21288,7 +17115,8 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               ),
               h('div', { className: 'p-3 bg-slate-100 rounded text-sm text-slate-800' },
                 h('span', { className: 'font-bold' }, __alloT('stem.nutritionlab.all_three_systems_run_all_the_time', 'All three systems run all the time. ')),
-                __alloT('stem.nutritionlab.they_overlap_a_1500m_race_shifts_from_', 'They overlap. A 1500m race shifts from PCr → anaerobic → aerobic across the four minutes. Endurance training boosts the oxidative system; sprint training boosts the anaerobic. Both adapt with practice.'))
+                __alloT('stem.nutritionlab.they_overlap_a_1500m_race_shifts_from_', 'They overlap. A 1500m race shifts from PCr → anaerobic → aerobic across the four minutes. Endurance training boosts the oxidative system; sprint training boosts the anaerobic. Both adapt with practice.')),
+              h(EnergySystemsCrossoverLab)
             ),
             tab === 'distribution' && h('div', { className: 'space-y-4' },
               h('div', { className: 'bg-white rounded-2xl shadow border border-slate-500 p-5' },
@@ -21687,6 +17515,8 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                   (stageIdx === DIGESTION_STAGES.length - 1 ? 'bg-slate-200 text-slate-700 cursor-not-allowed' : 'bg-emerald-700 text-white hover:bg-emerald-800')
               }, __alloT('stem.nutritionlab.next_stage', 'Next stage →'))
             ),
+            // Interactive Postprandial Blood Glucose & Insulin Homeostasis ODE (HiDPI Canvas2D)
+            h(PostprandialGlucoseLab),
             h(TeacherNotes, {
               standards: ['NGSS HS-LS1-3 (Homeostasis)', 'NGSS HS-LS1-7 (Cellular processes)', 'CTE Family & Consumer Sciences'],
               questions: [

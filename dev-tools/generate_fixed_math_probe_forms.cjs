@@ -50,6 +50,32 @@ function borrows(a, b) {
   while (a > 0 || b > 0) { const d = (a % 10) - br - (b % 10); br = d < 0 ? 1 : 0; n += br; a = Math.floor(a / 10); b = Math.floor(b / 10); }
   return n;
 }
+function borrowsAcrossZero(a, b) {
+  let br = 0, n = 0;
+  while (a > 0 || b > 0) {
+    const da = (a % 10) - br;
+    const db = b % 10;
+    if (da < db) {
+      br = 1;
+      const nextA = Math.floor(a / 10);
+      if (nextA > 0 && nextA % 10 === 0) n++;
+    } else {
+      br = 0;
+    }
+    a = Math.floor(a / 10);
+    b = Math.floor(b / 10);
+  }
+  return n;
+}
+function maxSideStreak(sides) {
+  let best = 0, cur = 0, prev = null;
+  for (const s of sides) {
+    if (s === prev) cur++;
+    else { cur = 1; prev = s; }
+    if (cur > best) best = cur;
+  }
+  return best;
+}
 const onesNonZero = (n) => n % 10 !== 0;
 
 // ---- item builders -------------------------------------------------------
@@ -146,8 +172,9 @@ function blueprints() {
     types: [
       ['add_3d_1', 4, (r) => sample(r, 300, (q) => { const a = pick(q, 101, 899), b = pick(q, 101, 899); return a + b <= 999 && carries(a, b) === 1 && onesNonZero(a) && onesNonZero(b) ? comp('add', a, b) : null; })],
       ['add_3d_2', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 101, 899), b = pick(q, 101, 899); return a + b <= 999 && carries(a, b) === 2 ? comp('add', a, b) : null; })],
-      ['sub_3d_1', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 201, 999), b = pick(q, 101, 899); return a - b >= 100 && borrows(a, b) === 1 && onesNonZero(b) ? comp('sub', a, b) : null; })],
-      ['sub_3d_2', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 201, 999), b = pick(q, 101, 899); return a - b >= 100 && borrows(a, b) === 2 ? comp('sub', a, b) : null; })],
+      ['sub_3d_1', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 201, 999), b = pick(q, 101, 899); return a - b >= 100 && borrows(a, b) === 1 && borrowsAcrossZero(a, b) === 0 && onesNonZero(b) ? comp('sub', a, b) : null; })],
+      ['sub_3d_2_nz', 2, (r) => sample(r, 300, (q) => { const a = pick(q, 201, 999), b = pick(q, 101, 899); return a - b >= 100 && borrows(a, b) === 2 && borrowsAcrossZero(a, b) === 0 && onesNonZero(b) ? comp('sub', a, b) : null; })],
+      ['sub_3d_2_az', 1, (r) => sample(r, 250, (q) => { const a = pick(q, 2, 9) * 100 + pick(q, 1, 8), b = pick(q, 101, a - 100); return a - b >= 100 && borrows(a, b) === 2 && borrowsAcrossZero(a, b) === 1 && onesNonZero(b) ? comp('sub', a, b) : null; })],
       ['mul_2x1', 3, (r) => sample(r, 200, (q) => { const a = pick(q, 13, 99), b = pick(q, 3, 9); return onesNonZero(a) && a * b >= 100 && a * b <= 999 ? comp('mul', a, b) : null; })],
       ['mul_3x1', 3, (r) => sample(r, 200, (q) => { const a = pick(q, 101, 333), b = pick(q, 2, 9); return onesNonZero(a) && a * b <= 999 ? comp('mul', a, b) : null; })],
       ['div_2d', 3, () => enumerate((d, quo) => d * quo <= 99 ? comp('div', d * quo, d) : null, range(3, 7), range(13, 33))],
@@ -160,8 +187,9 @@ function blueprints() {
     types: [
       ['add_4p3_2', 4, (r) => sample(r, 300, (q) => { const a = pick(q, 1001, 8899), b = pick(q, 101, 999); return a + b <= 9999 && carries(a, b) === 2 && onesNonZero(b) ? comp('add', a, b) : null; })],
       ['add_4p3_3', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 1001, 8899), b = pick(q, 101, 999); return a + b <= 9999 && carries(a, b) === 3 ? comp('add', a, b) : null; })],
-      ['sub_4m3_2', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 2001, 9999), b = pick(q, 101, 999); return a - b >= 1000 && borrows(a, b) === 2 && onesNonZero(b) ? comp('sub', a, b) : null; })],
-      ['sub_4m3_3', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 2001, 9999), b = pick(q, 101, 999); return a - b >= 1000 && borrows(a, b) === 3 ? comp('sub', a, b) : null; })],
+      ['sub_4m3_2', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 2001, 9999), b = pick(q, 101, 999); return a - b >= 1000 && borrows(a, b) === 2 && borrowsAcrossZero(a, b) === 0 && onesNonZero(b) ? comp('sub', a, b) : null; })],
+      ['sub_4m3_3_nz', 2, (r) => sample(r, 300, (q) => { const a = pick(q, 2001, 9999), b = pick(q, 101, 999); return a - b >= 1000 && borrows(a, b) === 3 && borrowsAcrossZero(a, b) === 0 && onesNonZero(b) ? comp('sub', a, b) : null; })],
+      ['sub_4m3_3_az', 1, (r) => sample(r, 250, (q) => { const a = pick(q, 2, 9) * 1000 + pick(q, 0, 8) * 100 + pick(q, 1, 8), b = pick(q, 101, 999); return a - b >= 1000 && borrows(a, b) === 3 && borrowsAcrossZero(a, b) >= 1 && borrowsAcrossZero(a, b) <= 2 && onesNonZero(b) ? comp('sub', a, b) : null; })],
       ['mul_2x2_3', 3, (r) => sample(r, 150, (q) => { const a = pick(q, 13, 49), b = pick(q, 13, 49); return onesNonZero(a) && onesNonZero(b) && a * b <= 999 ? comp('mul', a, b) : null; })],
       ['mul_2x2_4', 3, (r) => sample(r, 300, (q) => { const a = pick(q, 13, 99), b = pick(q, 13, 99); return onesNonZero(a) && onesNonZero(b) && a * b >= 1000 ? comp('mul', a, b) : null; })],
       ['div_3by2', 3, (r) => sample(r, 150, (q) => { const d = pick(q, 12, 99), quo = pick(q, 2, 9); const n = d * quo; return onesNonZero(d) && n >= 100 && n <= 999 ? comp('div', n, d) : null; })],
@@ -296,11 +324,27 @@ function slotSequence(bp, rand) {
   return seq;
 }
 
-function buildGrade(bp, seed) {
+function buildGrade(bp, seed, opts = {}) {
   const rand = mulberry32(seed);
   const pools = {};
-  bp.types.forEach(([name, , build]) => { pools[name] = build(rand); });
-  const seq = slotSequence(bp, rand);
+  const typeCounts = {};
+  bp.types.forEach(([name, count, build]) => { pools[name] = build(rand); typeCounts[name] = count; });
+  const seq = Array.isArray(opts.slotSeq) && opts.slotSeq.length === N ? opts.slotSeq.slice() : slotSequence(bp, rand);
+  const excludeKeys = opts.excludeKeys instanceof Set ? opts.excludeKeys : null;
+  const excludeTwins = opts.excludeTwins instanceof Set ? opts.excludeTwins : null;
+  const globalUsage = opts.globalUsage instanceof Map ? opts.globalUsage : null;
+  const hardExcludeKeys = {};
+  const hardExcludeTwins = {};
+  if (excludeKeys || excludeTwins) {
+    bp.types.forEach(([name, count]) => {
+      const pool = pools[name];
+      const nonKey = excludeKeys ? pool.filter((item) => !excludeKeys.has(bp.key(item))).length : pool.length;
+      const nonTwin = excludeTwins && bp.twin ? pool.filter((item) => !excludeKeys.has(bp.key(item)) && !excludeTwins.has(bp.twin(item))).length : nonKey;
+      // Only hard-exclude Core A-C items/twins when the remaining pool comfortably covers 3 forms with headroom for answerCap.
+      hardExcludeKeys[name] = !!(excludeKeys && nonKey >= count * 4);
+      hardExcludeTwins[name] = !!(excludeTwins && bp.twin && nonTwin >= count * 4);
+    });
+  }
   const forms = {}; FORMS.forEach((f) => { forms[f] = { items: [], keys: new Set(), twins: new Set(), answers: {} }; });
   const usage = new Map();
   const pairCount = { AB: 0, AC: 0, BC: 0 };
@@ -317,7 +361,7 @@ function buildGrade(bp, seed) {
       const others = FORMS.filter((g) => g !== f && forms[g].items[s]).map((g) => forms[g].items[s]);
       const atPosition = new Set(others.map(bp.key));
       const twinAtPosition = new Set(bp.twin ? others.map(bp.twin) : []);
-      const candidates = pools[type].filter((item) => {
+      let candidates = pools[type].filter((item) => {
         const k = bp.key(item);
         if (st.keys.has(k) || atPosition.has(k)) return false;
         if (bp.twin && twinAtPosition.has(bp.twin(item))) return false;
@@ -325,12 +369,27 @@ function buildGrade(bp, seed) {
         return (st.answers[answerOf(item)] || 0) < bp.answerCap;
       });
       if (!candidates.length) return null;
+      if (hardExcludeTwins[type]) {
+        const clean = candidates.filter((item) => !excludeKeys.has(bp.key(item)) && !excludeTwins.has(bp.twin(item)));
+        if (clean.length) candidates = clean;
+      } else if (hardExcludeKeys[type]) {
+        const clean = candidates.filter((item) => !excludeKeys.has(bp.key(item)));
+        if (clean.length) candidates = clean;
+      }
+      const tinyPool = pools[type].length < 16;
       let best = [], bestScore = Infinity;
       for (const item of candidates) {
-        const used = usage.get(bp.key(item)) || [];
+        const k = bp.key(item);
+        const used = usage.get(k) || [];
         // Fewest forms already using it, then the least-shared form pair,
-        // then (computation, grades 1-5) its commutative twin unused elsewhere.
+        // then (computation, grades 1-5) its commutative twin unused elsewhere,
+        // plus cross-trio global usage & Core A-C avoidance when the pool is not tiny.
         let score = used.length * 1000 + used.reduce((sum, g) => sum + pairCount[pairOf(f, g)], 0) * 10;
+        if (!tinyPool) {
+          if (globalUsage) score += (globalUsage.get(k) || 0) * 5000;
+          if (excludeKeys && excludeKeys.has(k)) score += 100000;
+          if (excludeTwins && bp.twin && excludeTwins.has(bp.twin(item))) score += 50000;
+        }
         if (bp.twin) score += FORMS.filter((g) => g !== f && forms[g].twins.has(bp.twin(item))).length;
         if (score < bestScore) { bestScore = score; best = [item]; } else if (score === bestScore) best.push(item);
       }
@@ -346,16 +405,21 @@ function buildGrade(bp, seed) {
   }
   if (bp.bank === 'QUANTITY_DISCRIMINATION_PROBES') {
     // The larger number sits on the left for 12 items and on the right for 13,
-    // in a different order on each form.
+    // in a different order on each form, with same-side runs capped at <= 3.
     FORMS.forEach((f) => {
-      const sides = [...Array(12).fill('left'), ...Array(13).fill('right')];
-      for (let i = sides.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [sides[i], sides[j]] = [sides[j], sides[i]]; }
+      let sides = null;
+      for (let attempt = 0; attempt < 500; attempt++) {
+        const trial = [...Array(12).fill('left'), ...Array(13).fill('right')];
+        for (let i = trial.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [trial[i], trial[j]] = [trial[j], trial[i]]; }
+        if (maxSideStreak(trial) <= 3) { sides = trial; break; }
+      }
+      if (!sides) throw new Error('QD side-streak constraint failed');
       forms[f].items = forms[f].items.map((p, i) => sides[i] === 'left' ? { left: p.hi, right: p.lo, answer: p.hi } : { left: p.lo, right: p.hi, answer: p.hi });
     });
   }
   const out = {};
   FORMS.forEach((f) => { out[f] = Object.assign({ version: 2 }, bp.meta, { problems: forms[f].items }); });
-  return { forms: out, pairCount };
+  return { forms: out, pairCount, seq };
 }
 
 // Overlap a grade cannot avoid: per item type, the fewest repeats needed to
@@ -373,6 +437,7 @@ function overlapFloor(bp, seedRand) {
 
 function build() {
   const banks = { MATH_PROBE_BANKS: {}, MISSING_NUMBER_PROBES: {}, QUANTITY_DISCRIMINATION_PROBES: {} };
+  const sequences = { MATH_PROBE_BANKS: {}, MISSING_NUMBER_PROBES: {}, QUANTITY_DISCRIMINATION_PROBES: {} };
   const report = [];
   blueprints().forEach((bp, index) => {
     const floor = overlapFloor(bp, mulberry32(1));
@@ -391,6 +456,7 @@ function build() {
     }
     if (!best) throw new Error(bp.bank + ' ' + bp.grade + ': no seed met the overlap target ' + target);
     banks[bp.bank][bp.grade] = best.built.forms;
+    sequences[bp.bank][bp.grade] = best.built.seq;
     report.push(bp.bank + ' ' + bp.grade + ' seed ' + best.seed + ' overlap ' + JSON.stringify(best.built.pairCount) + ' floor ' + floor + ' cap ' + target);
   });
   // Same key order as the shipped file: grades 1..5 then K.
@@ -399,7 +465,7 @@ function build() {
     ordered[name] = {};
     Object.keys(banks[name]).sort((x, y) => (x === 'K' ? 99 : Number(x)) - (y === 'K' ? 99 : Number(y))).forEach((g) => { ordered[name][g] = banks[name][g]; });
   });
-  return { data: ordered, report };
+  return { data: ordered, report, sequences };
 }
 
 function jsonText(data) { return JSON.stringify(data, null, 2); }
@@ -436,4 +502,4 @@ if (require.main === module) {
   report.forEach((line) => console.log(line));
 }
 
-module.exports = { build, jsonText, jsText, blueprints, buildGrade, overlapFloor, mulberry32 };
+module.exports = { build, jsonText, jsText, blueprints, buildGrade, slotSequence, borrowsAcrossZero, maxSideStreak, overlapFloor, mulberry32 };

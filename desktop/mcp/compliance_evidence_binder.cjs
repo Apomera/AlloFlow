@@ -24,10 +24,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 let ValidateShowcasePackage = null;
-try {
-  ValidateShowcasePackage = require(path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs'));
-} catch (_) {
-  ValidateShowcasePackage = null;
+for (const candidate of [
+  path.join(__dirname, 'validate_showcase_package.cjs'),
+  path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs'),
+]) {
+  try {
+    if (fs.existsSync(candidate)) {
+      ValidateShowcasePackage = require(candidate);
+      break;
+    }
+  } catch (_) {}
 }
 
 let Day2Queue = null;

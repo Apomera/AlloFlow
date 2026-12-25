@@ -6,6 +6,19 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const REWARDS_SEEN_KEY = 'alloflow-story-trail-rewards-seen/1';
 const PROTO_BLOCK = { __proto__: 1, constructor: 1, prototype: 1 };
+const VALID_STOP1 = { brook: 1, train: 1, bridge: 1 };
+const VALID_STOP2 = { crates: 1, garden: 1, meadow: 1 };
+const VALID_STOP3 = { lantern: 1, lighthouse: 1 };
+const SHORT_STOP_LABELS = {
+  brook: 'Brook',
+  train: 'Express',
+  bridge: 'Mill Bridge',
+  crates: 'Dock',
+  garden: 'Orchard',
+  meadow: 'Meadow',
+  lantern: 'Lantern',
+  lighthouse: 'Lighthouse',
+};
 
 function safeJsonParse(raw) {
   if (typeof raw !== 'string') return null;
@@ -166,11 +179,32 @@ function formatReactUdlLabels(du) {
   if (du.calm) labels.push('Calm paper');
   if (du.reducedMotion) labels.push('Less motion');
   if (du.duskMode) labels.push('Warm dusk');
+  if (du.boardView) labels.push('Board view');
   if (du.sound === false) labels.push('Quiet sound');
   if (du.autoAsk === true) labels.push('Auto-read questions');
   else if (du.autoAsk === false) labels.push('Manual question audio');
   if (du.readAloud) labels.push('Read aloud');
   return labels;
+}
+
+function formatReactListeningLabel(api, ltId, customPassage) {
+  if (!ltId) return '';
+  if (ltId === 'read-all' || ltId === 'read-early' || ltId === 'read-growing' || ltId === 'read-fluent' || ltId === 'custom-read') {
+    if (api && typeof api.listeningBundleLabel === 'function') {
+      const lbl = api.listeningBundleLabel(ltId, customPassage);
+      if (lbl) return lbl;
+    }
+    if (ltId === 'read-all') return customPassage ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+    if (ltId === 'read-early') return 'Early animated passages (3 · Gr 1–2)';
+    if (ltId === 'read-growing') return 'Growing animated passages (3 · Gr 3–5)';
+    if (ltId === 'read-fluent') return 'Fluent animated passages (3 · Gr 4–6)';
+    if (ltId === 'custom-read') return (customPassage && customPassage.title) ? `Custom passage: ${customPassage.title}` : 'Custom teacher passage';
+  }
+  if (api && typeof api.listeningTask === 'function') {
+    const lt = api.listeningTask(ltId);
+    if (lt && lt.title) return lt.title;
+  }
+  return '';
 }
 
 function buildReactExportSummary(api, ctrl) {
@@ -190,14 +224,23 @@ function buildReactExportSummary(api, ctrl) {
   if (sbId) {
     parts.push(`Sound stories: ${sbId === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[sbId] && api.SOUND_STORIES[sbId].title) || sbId)}`);
   }
+  const customPassage = (liveCfg && liveCfg.customPassage) || null;
   const ltId = (liveCfg && liveCfg.listening) || '';
-  if (ltId && typeof api.listeningTask === 'function') {
-    const lt = api.listeningTask(ltId);
-    if (lt && lt.title) parts.push(`Listening: ${lt.title}`);
+  const ltLabel = formatReactListeningLabel(api, ltId, customPassage);
+  if (ltLabel) parts.push(`Listening: ${ltLabel}`);
+  if (customPassage && customPassage.title && ltId !== 'custom-read') {
+    parts.push(`Custom passage: ${customPassage.title}`);
   }
   const hl = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
   if (hl && api.HOME_ENCOURAGEMENT && api.HOME_ENCOURAGEMENT[hl]) {
     parts.push(`Home language: ${hl}`);
+  }
+  if (curRun && Array.isArray(curRun.route) && curRun.route.length) {
+    const stopMap = (api && api.SCENE_SHORT_LABELS) || SHORT_STOP_LABELS;
+    parts.push(`Route: ${curRun.route.map((id) => stopMap[id] || id).join(' \u2192 ')}`);
+  }
+  if ((liveCfg && liveCfg.classicMechanics) || (curRun && curRun.classicMechanics)) {
+    parts.push('Classic multiple-choice');
   }
   const udlLabels = formatReactUdlLabels(typeof ctrl.getUdlPrefs === 'function' ? ctrl.getUdlPrefs() : null);
   if (udlLabels.length) parts.push(`Default supports: ${udlLabels.join(', ')}`);
@@ -282,9 +325,26 @@ export function WordwrightCottagePanel({
       },
       onListeningChange: (id) => {
         const api = window.AlloPacketStoryTrail;
-        const task = api && typeof api.listeningTask === 'function' ? api.listeningTask(id) : null;
+        const liveCfg = ctrlRef.current && typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
         if (ctrlRef.current) setExportSummary(buildReactExportSummary(api, ctrlRef.current));
-        setNotice(task ? `Added \u201c${task.title}\u201d to the next student file.` : 'Removed the extra listening activity.');
+        if (id === 'read-all') {
+          setNotice('Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
+          return;
+        }
+        if (id === 'read-early') {
+          setNotice('Added Early animated passages (3 · Gr 1–2) to the next student file.');
+          return;
+        }
+        if (id === 'read-growing') {
+          setNotice('Added Growing animated passages (3 · Gr 3–5) to the next student file.');
+          return;
+        }
+        if (id === 'read-fluent') {
+          setNotice('Added Fluent animated passages (3 · Gr 4–6) to the next student file.');
+          return;
+        }
+        const label = formatReactListeningLabel(api, id, liveCfg && liveCfg.customPassage);
+        setNotice(label ? `Added \u201c${label}\u201d to the next student file.` : 'Removed the extra listening activity.');
       },
       onRunChange: () => {
         if (ctrlRef.current) setExportSummary(buildReactExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
@@ -449,6 +509,50 @@ export function WordwrightCottagePanel({
     }
   };
 
+  const handlePassport = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildValleyPassportHtml !== 'function') return;
+    try {
+      const state = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
+      const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+      const html = api.buildValleyPassportHtml(state, curRun, document);
+      triggerDownload('AlloFlow-valley-passport.html', html, 'text/html;charset=utf-8', 'Downloaded printable Valley Explorer Passport.', 'Valley passport download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Valley passport download unavailable in this browser.');
+    }
+  };
+
+  const handlePrintPassage = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintablePassageHtml !== 'function') return;
+    try {
+      const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+      const cp = (liveCfg && liveCfg.customPassage) || (initialConfig && initialConfig.customPassage) || null;
+      const rawId = String((liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '');
+      let task = null;
+      if ((rawId === 'custom-read' || (!rawId && cp)) && cp) {
+        task = typeof api.buildCustomPassageTask === 'function'
+          ? api.buildCustomPassageTask(cp)
+          : { id: 'custom-read', kind: 'read', title: cp.title || 'Class reading passage', data: { id: 'custom-read', title: cp.title || 'Class reading passage', picture: cp.scene || 'pond', band: 'custom', bandLabel: 'Custom', isCustom: true, sentences: Array.isArray(cp.sentences) && cp.sentences.length ? cp.sentences : [cp.text], questions: cp.question ? [[cp.answerLine || 0, cp.question, 'Look back at each sentence to find the clue.', `Sentence ${(cp.answerLine || 0) + 1} gives the key detail.`]] : [], retell: 'Tell what happened in your own words.' } };
+      } else {
+        const mappedId = (rawId === 'read-all' || rawId === 'read-early') ? 'read1'
+          : (rawId === 'read-growing' ? 'read2'
+            : (rawId === 'read-fluent' ? 'read7' : rawId));
+        const cand = mappedId && typeof api.listeningTask === 'function' ? api.listeningTask(mappedId) : null;
+        task = (cand && cand.kind === 'read') ? cand : (typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null);
+      }
+      if (!task) return;
+      const html = api.buildPrintablePassageHtml(task, document);
+      if (!html) return;
+      const slug = String(task.title || task.id || 'passage').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'passage';
+      triggerDownload(`AlloFlow-passage-${slug}.html`, html, 'text/html;charset=utf-8', `Downloaded printable passage sheet (${task.title}).`, 'Passage sheet download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Passage sheet download unavailable in this browser.');
+    }
+  };
+
   const handleTeacherPrep = () => {
     if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
     const api = window.AlloPacketStoryTrail;
@@ -486,13 +590,16 @@ export function WordwrightCottagePanel({
       homeLang: (curRun && curRun.homeLang) || (initialConfig && initialConfig.homeLang) || '',
       story: (curRun && curRun.visitor && curRun.visitor.id) || (initialConfig && initialConfig.story) || '',
       listening: (liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '',
+      customPassage: (liveCfg && liveCfg.customPassage) || (initialConfig && initialConfig.customPassage) || undefined,
       soundBook: (liveCfg && liveCfg.soundBook) || (initialConfig && initialConfig.soundBook) || '',
       pictures: (liveCfg && liveCfg.pictures) || (initialConfig && initialConfig.pictures),
       audioClips: (liveCfg && liveCfg.audioClips) || (initialConfig && initialConfig.audioClips),
       previousRoute: (cottageState && cottageState.lastRoute) || undefined,
       defaultUdl: typeof ctrlRef.current.getUdlPrefs === 'function' ? ctrlRef.current.getUdlPrefs() : undefined,
-      stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train')) ? curRun.route[0] : '',
-      stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden')) ? curRun.route[1] : '',
+      stop1: (curRun && curRun.route && VALID_STOP1[curRun.route[0]]) ? curRun.route[0] : ((initialConfig && VALID_STOP1[initialConfig.stop1]) ? initialConfig.stop1 : ''),
+      stop2: (curRun && curRun.route && VALID_STOP2[curRun.route[1]]) ? curRun.route[1] : ((initialConfig && VALID_STOP2[initialConfig.stop2]) ? initialConfig.stop2 : ''),
+      stop3: (curRun && curRun.route && VALID_STOP3[curRun.route[2]]) ? curRun.route[2] : ((initialConfig && VALID_STOP3[initialConfig.stop3]) ? initialConfig.stop3 : ''),
+      ...(((liveCfg && liveCfg.classicMechanics) || (initialConfig && initialConfig.classicMechanics) || (curRun && curRun.classicMechanics)) ? { classicMechanics: true } : {}),
     };
     const exportNow = () => {
       if (!ctrlRef.current) return;
@@ -591,6 +698,14 @@ export function WordwrightCottagePanel({
             <button type="button" className="st-btn" onClick={handleCertificate}>
               Print Certificate (.html)
             </button>
+            <button type="button" className="st-btn" onClick={handlePassport}>
+              Print Valley Passport (.html)
+            </button>
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintablePassageHtml === 'function' ? (
+              <button type="button" className="st-btn" data-st-print-passage="1" onClick={handlePrintPassage}>
+                Print passage sheet (.html)
+              </button>
+            ) : null}
             <button type="button" className="st-btn" onClick={handleTeacherPrep}>
               Print Teacher Prep (.html)
             </button>

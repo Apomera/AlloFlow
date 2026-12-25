@@ -5399,7 +5399,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       role: 'presentation'
     },
       h('div', {
-        className: 'bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden',
+        className: 'allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden',
         ref: rootRef,
         tabIndex: -1,
         role: 'dialog',
@@ -5430,7 +5430,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
             h('div', { className: 'flex flex-wrap items-center gap-2' },
               h('button', { type: 'button',
                 onClick: openStudio,
-                className: 'px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 text-sm',
+                className: 'min-h-11 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 text-sm',
                 'data-help-key': 'video_studio_open_button'
               }, studioState === 'open' ? T('video_studio.focus_btn', 'Focus the Studio window') : T('video_studio.open_btn', '🎬 Open the Studio window')),
               studioState === 'blocked' && h('span', { className: 'text-xs text-rose-600 font-semibold' }, T('video_studio.blocked_hint', 'Look for the blocked-pop-up icon in the address bar.'))
@@ -5445,7 +5445,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
               T('video_studio.cinematic_hint', 'Generating a video with AI instead of recording one? Cinematic Studio helps you craft and debug prompts for NotebookLM Video Overviews and other AI video generators — and caption their output.')),
             h('button', { type: 'button',
               onClick: function () { try { propsRef.current.onOpenCinematicStudio(); } catch (_) {} },
-              className: 'px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 shrink-0',
+              className: 'min-h-11 px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 shrink-0',
               'data-help-key': 'video_studio_cinematic_entry'
             }, T('video_studio.cinematic_open', '🎬 Cinematic Studio'))
           ),

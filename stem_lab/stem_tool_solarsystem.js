@@ -17005,7 +17005,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
 
                 React.createElement("div", { "data-solarsystem-speed-control": true, className: "solar-canvas-speed-control flex min-w-0 items-center gap-2 flex-1 max-w-[200px] bg-white/10 rounded-lg px-3 py-1.5", style: { border: '1px solid rgba(255,255,255,0.08)' } },
 
-                  React.createElement("span", { className: "text-[0.6875rem] text-white/50 font-bold whitespace-nowrap" }, "\u23F1"),
+                  React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-bold whitespace-nowrap" }, "\u23F1"),
 
                   React.createElement("input", { "data-solarsystem-speed-slider": true, type: "range", min: "0.1", max: "10", step: "0.1", value: simSpeed, 'aria-label': __alloT('stem.solarsystem.simulation_speed', 'Simulation speed'), onChange: e => upd('simSpeed', parseFloat(e.target.value)), className: "solar-canvas-speed-input min-w-0 flex-1 accent-indigo-400" }),
 
@@ -17042,8 +17042,8 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
                   style: { border: '1px solid rgba(255,255,255,0.1)' }
                 }, "Edge-On"),
 
-                React.createElement("span", { className: "text-[0.6875rem] text-white/60 ml-auto hidden sm:inline", style: { fontStyle: 'italic' } }, __alloT('stem.solarsystem.drag_scroll_click', "Drag \u2022 Scroll \u2022 Click")),
-                React.createElement("span", { className: "text-[0.6875rem] text-white/60 hidden sm:inline", style: { fontStyle: 'italic' } },
+                React.createElement("span", { className: "text-[0.6875rem] text-slate-200 ml-auto hidden sm:inline", style: { fontStyle: 'italic' } }, __alloT('stem.solarsystem.drag_scroll_click', "Drag \u2022 Scroll \u2022 Click")),
+                React.createElement("span", { className: "text-[0.6875rem] text-slate-200 hidden sm:inline", style: { fontStyle: 'italic' } },
                   ' \u2022 \u2190\u2192\u2191\u2193 ' + __alloT('stem.solarsystem.keys_orbit_zoom', 'orbit \u2022 +/- zoom \u2022 R reset'))
 
               )
@@ -50448,7 +50448,7 @@ var i = 0;
 
               // === TUTORIAL OVERLAY (first visit) ===
               !d.tutorialDismissed && React.createElement("div", {
-                className: "solar-tutorial-backdrop fixed inset-0 flex items-center justify-center z-50 p-4",
+                className: "solar-tutorial-backdrop fixed inset-0 flex items-center justify-center z-[260] p-4",
                 ref: tutorialDialogRef,
                 "data-solarsystem-tutorial": true,
                 role: "dialog",

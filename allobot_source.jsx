@@ -5554,13 +5554,14 @@ const AlloBot = React.memo(React.forwardRef(({
       onBlurCapture={(event) => {
           if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setIsControlFocused(false);
       }}
-      className={`fixed z-[10000] group ${motionDisabled ? 'allobot-motion-disabled' : ''} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'} ${isSleeping ? 'opacity-60 grayscale-[0.5]' : ''} outline-none focus:ring-4 focus:ring-indigo-400 focus:ring-offset-4 rounded-full`}
+      className={`fixed z-[190] no-print print:hidden group ${motionDisabled ? 'allobot-motion-disabled' : ''} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'} ${isSleeping ? 'opacity-60 grayscale-[0.5]' : ''} outline-none focus:ring-4 focus:ring-indigo-400 focus:ring-offset-4 rounded-full`}
       style={{
         // While spotlighting in Tour/Help Mode (and awake), sit at 11055: above the
         // 11050 dark backdrop and SVG light cone yet below the 11060 TourOverlay dialog.
         // While STEAM Lab is open, lift to 10500 above the lab's 10020 overlay.
-        // While the Live Session Dashboard modal (zIndex 9999) is open, tuck behind it.
-        zIndex: lowerBehindModal ? 9000 : ((holdingPointer && !isSleeping) ? 11055 : (showStemLab ? 10500 : undefined)),
+        // At rest stay at z-[190] (below z-[200]+ modal dialogs like Reading Library / Learning Hub);
+        // when lowerBehindModal is true, tuck to 140 behind live docks and dialogs.
+        zIndex: lowerBehindModal ? 140 : ((holdingPointer && !isSleeping) ? 11055 : (showStemLab ? 10500 : undefined)),
         top: `${renderedTop}px`,
         right: `${renderedRight}px`,
         transform: motionDisabled ? 'translateY(0px) scale(1)' : `translateY(${isHovered && !isDragging && !isSleeping ? '-2px' : '0px'}) scale(${isSquashed ? '1.1, 0.9' : '1'})`,

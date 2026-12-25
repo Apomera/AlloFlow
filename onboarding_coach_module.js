@@ -1012,7 +1012,7 @@ function OnboardingCoach(props) {
             fontWeight: 700
           }
         },
-        "Aa"
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {

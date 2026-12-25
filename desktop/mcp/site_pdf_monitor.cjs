@@ -17,6 +17,8 @@ const Queue = require('./day2_intake_queue.cjs');
 const SNAPSHOT_SCHEMA = 'alloflow.site_pdf_snapshot.v1';
 const DELTA_SCHEMA = 'alloflow.site_pdf_delta.v1';
 const DEFAULT_USER_AGENT = 'AlloFlow-PDF-Monitor/1.0 (+https://alloflow.dev)';
+const MAX_FETCH_BODY_BYTES = 5 * 1024 * 1024;
+const MAX_REDIRECT_HOPS = 3;
 
 function xmlDecodeBasic(s) {
   return String(s || '')
@@ -156,18 +158,98 @@ function extractPdfLinksFromHtml(htmlText, pageUrl, opts = {}) {
   return { pdfs, pageLinks, rejectedUrls };
 }
 
-async function fetchWithTimeout(fetchImpl, url, init, timeoutMs) {
-  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-  try {
-    return await fetchImpl(url, {
-      ...init,
-      redirect: 'manual',
-      signal: ctrl ? ctrl.signal : undefined,
-    });
-  } finally {
-    if (timer) clearTimeout(timer);
+async function readBoundedResponseText(res, maxBytes = MAX_FETCH_BODY_BYTES) {
+  const cl = res && res.headers && typeof res.headers.get === 'function'
+    ? Number(res.headers.get('content-length') || 0)
+    : 0;
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    if (res.body && typeof res.body.cancel === 'function') { try { await res.body.cancel(); } catch (_) {} }
+    throw new Error(`Response exceeds maximum allowed size (${cl} > ${maxBytes} bytes).`);
   }
+  if (res && res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const buf = Buffer.from(value);
+        total += buf.length;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch (_) {}
+          throw new Error(`Response stream exceeds maximum allowed size (${total} > ${maxBytes} bytes).`);
+        }
+        chunks.push(buf);
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+    return Buffer.concat(chunks, total).toString('utf8');
+  }
+  const text = await res.text();
+  if (Buffer.byteLength(String(text || ''), 'utf8') > maxBytes) {
+    throw new Error(`Response body exceeds maximum allowed size (${maxBytes} bytes).`);
+  }
+  return String(text || '');
+}
+
+async function fetchWithTimeout(fetchImpl, url, init, timeoutMs, redirectOpts = null) {
+  let currentUrl = url;
+  const maxRedirects = redirectOpts && Number.isInteger(redirectOpts.maxRedirects)
+    ? Math.max(0, Math.min(5, redirectOpts.maxRedirects))
+    : MAX_REDIRECT_HOPS;
+  const allowedHosts = redirectOpts && Array.isArray(redirectOpts.allowedHosts) && redirectOpts.allowedHosts.length > 0
+    ? { allowedHosts: redirectOpts.allowedHosts }
+    : {};
+  const requiredOrigin = redirectOpts && redirectOpts.sameOriginOnly && redirectOpts.seedOrigin
+    ? redirectOpts.seedOrigin
+    : null;
+
+  for (let hop = 0; hop <= maxRedirects; hop += 1) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    if (timer && typeof timer.unref === 'function') timer.unref();
+    let res;
+    try {
+      res = await fetchImpl(currentUrl, {
+        ...init,
+        redirect: 'manual',
+        credentials: 'omit',
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    if (res && res.status >= 300 && res.status < 400) {
+      const loc = res.headers && typeof res.headers.get === 'function'
+        ? String(res.headers.get('location') || '').trim()
+        : '';
+      if (res.body && typeof res.body.cancel === 'function') {
+        try { await res.body.cancel(); } catch (_) {}
+      }
+      if (!loc || hop === maxRedirects) return res;
+      let nextUrl;
+      try { nextUrl = new URL(loc, currentUrl).href; } catch (_) {
+        throw new Error(`Blocked invalid redirect location from ${currentUrl}`);
+      }
+      const nextCheck = CmsAdapters.validateHttpsPublicUrl(nextUrl, allowedHosts);
+      if (!nextCheck.valid) {
+        const err = new Error(`Blocked unsafe redirect (${nextCheck.reason}): ${nextCheck.message}`);
+        err.code = nextCheck.reason;
+        throw err;
+      }
+      if (requiredOrigin && new URL(nextCheck.url).origin !== requiredOrigin) {
+        const err = new Error(`Blocked cross-origin redirect to ${new URL(nextCheck.url).origin}`);
+        err.code = 'CROSS_ORIGIN_REDIRECT';
+        throw err;
+      }
+      currentUrl = nextCheck.url;
+      continue;
+    }
+    return res;
+  }
+  return null;
 }
 
 async function discoverSitePdfs(opts = {}) {
@@ -200,9 +282,13 @@ async function discoverSitePdfs(opts = {}) {
     try {
       const check = CmsAdapters.validateHttpsPublicUrl(smUrl, o.allowedHosts ? { allowedHosts: o.allowedHosts } : {});
       if (!check.valid) { rejectedUrls.push({ raw: smUrl, reason: check.reason }); continue; }
-      const res = await fetchWithTimeout(fetchImpl, check.url, { method: 'GET', headers }, timeoutMs);
+      const res = await fetchWithTimeout(fetchImpl, check.url, { method: 'GET', headers }, timeoutMs, {
+        allowedHosts: o.allowedHosts,
+        sameOriginOnly,
+        seedOrigin,
+      });
       if (!res || !res.ok) continue;
-      const body = await res.text();
+      const body = await readBoundedResponseText(res, Number.isFinite(Number(o.maxResponseBytes)) ? Math.max(1024, Number(o.maxResponseBytes)) : MAX_FETCH_BODY_BYTES);
       if (!/<(?:\w+:)?(?:urlset|sitemapindex)\b/i.test(body)) continue;
       const parsed = parseSitemapXml(body, check.url, o);
       rejectedUrls.push(...parsed.rejectedUrls);
@@ -241,11 +327,15 @@ async function discoverSitePdfs(opts = {}) {
       const check = CmsAdapters.validateHttpsPublicUrl(pageUrl, o.allowedHosts ? { allowedHosts: o.allowedHosts } : {});
       if (!check.valid) { rejectedUrls.push({ raw: pageUrl, reason: check.reason }); continue; }
       if (sameOriginOnly && new URL(check.url).origin !== seedOrigin) continue;
-      const res = await fetchWithTimeout(fetchImpl, check.url, { method: 'GET', headers }, timeoutMs);
+      const res = await fetchWithTimeout(fetchImpl, check.url, { method: 'GET', headers }, timeoutMs, {
+        allowedHosts: o.allowedHosts,
+        sameOriginOnly,
+        seedOrigin,
+      });
       if (!res || !res.ok) continue;
       const ctype = String((res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-type') : '') || '');
       if (ctype && !/html|xml/i.test(ctype)) continue;
-      const html = await res.text();
+      const html = await readBoundedResponseText(res, Number.isFinite(Number(o.maxResponseBytes)) ? Math.max(1024, Number(o.maxResponseBytes)) : MAX_FETCH_BODY_BYTES);
       const extracted = extractPdfLinksFromHtml(html, check.url, { sameOriginOnly, allowedHosts: o.allowedHosts });
       rejectedUrls.push(...extracted.rejectedUrls);
       for (const pdfUrl of extracted.pdfs) {
@@ -273,7 +363,11 @@ async function discoverSitePdfs(opts = {}) {
   if (o.fetchHeadMetadata !== false) {
     for (const entry of pdfMap.values()) {
       try {
-        const res = await fetchWithTimeout(fetchImpl, entry.url, { method: 'HEAD', headers: { 'User-Agent': userAgent } }, timeoutMs);
+        const res = await fetchWithTimeout(fetchImpl, entry.url, { method: 'HEAD', headers: { 'User-Agent': userAgent } }, timeoutMs, {
+          allowedHosts: o.allowedHosts,
+          sameOriginOnly,
+          seedOrigin,
+        });
         if (res && res.ok && res.headers && typeof res.headers.get === 'function') {
           const etag = res.headers.get('etag');
           const lm = res.headers.get('last-modified');
@@ -404,8 +498,10 @@ function enqueueDeltaToDay2Queue(opts = {}) {
   let manifestPath = null;
   if (!dryRun && o.queueRootDir) {
     const rootDir = path.resolve(String(o.queueRootDir));
-    if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
-      throw new Error(`queueRootDir does not exist: ${rootDir}`);
+    let rootStat;
+    try { rootStat = fs.lstatSync(rootDir); } catch (_) { rootStat = null; }
+    if (!rootStat || rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+      throw new Error(`queueRootDir does not exist or is unsafe: ${rootDir}`);
     }
     const stamp = String(o.nowIso || new Date().toISOString()).replace(/[:.]/g, '-');
     const rel = `intake/site_monitor_delta_${sourceLabel}_${stamp}.json`;
@@ -431,7 +527,13 @@ function enqueueDeltaToDay2Queue(opts = {}) {
     const tmp = `${safe.resolvedTarget}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
     let renamed = false;
     try {
-      fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+      const fd = fs.openSync(tmp, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+      try {
+        fs.writeFileSync(fd, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+        fs.fsyncSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
       fs.renameSync(tmp, safe.resolvedTarget);
       renamed = true;
     } finally {

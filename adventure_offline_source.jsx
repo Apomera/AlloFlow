@@ -847,7 +847,7 @@ function AdventureOfflinePanel(props) {
         }).then(function (ok) { if (ok) finishClose(); }).catch(function () {});
         return;
       }
-      if (typeof window.confirm === 'function' && !window.confirm(confirmDiscard)) return;
+      if (!(window.__isCanvasEnv || window._isCanvasEnv) && typeof window.confirm === 'function' && !window.confirm(confirmDiscard)) return;
     }
     finishClose();
   };

@@ -11,11 +11,11 @@ function resultCard(l,p,k){
     it.correct?'Ask for an explanation before assuming a particular method.':cue(l.id,x,it.number);
    return '<details class="reviewItem '+(it.correct?'':'missing')+'"><summary>'+(i+1)+'. '+x.q+' · '+status+'</summary>'+
     '<p>Response · '+shown+'<br>Expected · '+x.n+'</p><p>'+coaching+'</p>'+
-    (it.correct&&!it.helped?'':button('Open teaching example',"revisit('"+k+"',"+i+")"))+
+    (it.correct&&!it.helped?'':button('Open teaching example','cf-revisit',false,k+'|'+i))+
     '<div data-pattern="'+k+'" data-index="'+i+'">'+patternLink(l,p,k,i)+'</div></details>';
-  }).join('')+button('Remove score',"removeResult('"+k+"')");
+  }).join('')+button('Remove score','cf-remove',false,k);
  }
- return '<aside><small>'+label+' · Series '+p.formSet+'</small><h2>'+score(r)+'</h2><label for="'+k+'">Import '+k+' result</label><input type="file" id="'+k+'" accept=".csv,.json" onchange="readResult(this)"><div class="gap">'+button('Enter '+k+' answers',"manualEntry('"+k+"')")+'</div>'+detail+'</aside>';
+ return '<aside><small>'+label+' · Series '+p.formSet+'</small><h2>'+score(r)+'</h2><label for="'+k+'">Import '+k+' result</label><input type="file" id="'+k+'" accept=".csv,.json" data-chg="cf-read"><div class="gap">'+button('Enter '+k+' answers','cf-manual',false,k)+'</div>'+detail+'</aside>';
 }
 function revisit(k,i){
  const l=activeLesson(),it=progress[current][k].rows[i],x=l.items[i+(k==='review'?5:0)];
@@ -25,13 +25,13 @@ function revisit(k,i){
  '<blockquote>'+(it.blank?'Show me what the question is asking. You can point or use objects.':cue(l.id,x,it.number))+'</blockquote>'+
  '<p>This is one possible starting point. Ask the learner to show their work.</p><details><summary>Model and guide this item</summary><p>'+x.model+'</p>'+workedSteps(x)+'</details>'+
  '<p>Have the learner repeat the whole problem. Switch to an easier example, then try another problem without a cue.</p>'+
- row(button('Practice a different item',"openRetry('"+retry+"')",true),button('Reteach with a pair','selectLesson(current,6)'),button('Back to results','selectLesson(current,3)'))+'</aside></div>';
+ row(button('Practice a different item','cf-retry',true,retry),button('Reteach with a pair','t-tab',false,'6'),button('Back to results','t-tab',false,'3'))+'</aside></div>';
  focusTitle();
 }
 function openRetry(which){
  const l=activeLesson(),x=l[which];
  revision++;
- el('view').innerHTML='<div class="grid"><article>'+equation(x.q)+'</article><aside><small>Teacher observation · Practice</small><h2 tabindex="-1">Try again without the picture</h2><p>Ask for the answer and an explanation. This example may be familiar from guided practice. Keep it outside the independent score.</p><details><summary>Show the model</summary>'+workedPicture(x)+'<p>'+x.model+'</p></details>'+row(button('Back to results','selectLesson(current,3)'),button('Return to instruction','selectLesson(current,1)'))+'</aside></div>';
+ el('view').innerHTML='<div class="grid"><article>'+equation(x.q)+'</article><aside><small>Teacher observation · Practice</small><h2 tabindex="-1">Try again without the picture</h2><p>Ask for the answer and an explanation. This example may be familiar from guided practice. Keep it outside the independent score.</p><details><summary>Show the model</summary>'+workedPicture(x)+'<p>'+x.model+'</p></details>'+row(button('Back to results','t-tab',false,'3'),button('Return to instruction','t-tab',false,'1'))+'</aside></div>';
  focusTitle();
 }
 function paperCheck(form,key){
@@ -46,8 +46,8 @@ function paperCheck(form,key){
 window.addEventListener('afterprint',()=>{el('paper').innerHTML=paper(activeLesson(),progress[current])});
 function printTools(){
  return '<section class="gap"><h2>Paper and partner access</h2><p>Use the same five problems with paper, AAC or a partner. Enter responses in Review results for Series '+progress[current].formSet+'. Keep the key separate from the student copy.</p>'+
- row(button('Create mixed practice','selectLesson(current,8)'),button('Print check', 'paperCheck(0,false)',true),button('Print review','paperCheck(1,false)',true),
- button('Check key','paperCheck(0,true)'),button('Review key','paperCheck(1,true)'))+'</section>';
+ row(button('Create mixed practice','t-tab',false,'8'),button('Print check','cf-paper',true,'0|0'),button('Print review','cf-paper',true,'1|0'),
+ button('Check key','cf-paper',false,'0|1'),button('Review key','cf-paper',false,'1|1'))+'</section>';
 }
 function conference(l,p){
  const earlier=[];
@@ -73,11 +73,19 @@ function conference(l,p){
   '<a class="link main" href="Groups.html#'+l.id+'" target="_blank" rel="noopener">Open group lesson ↗</a></div>'+
   '<h3>Quick review from this record</h3><p>Four teacher-led turns using the current lesson and earlier skills. Open the model only when you need it. These turns do not change scores.</p><div class="grid">'+
   cards.map(([name,x,note],i)=>'<aside><small>'+(i+1)+' · '+name+'</small><h2>'+x.q+'</h2><p>'+note+'</p><details><summary>Show model and prompts</summary>'+picture(x)+'<p>'+x.model+'</p>'+workedSteps(x)+'</details></aside>').join('')+
- '</div>'+guideNote(l,p)+'<div class="gap">'+row(button('Reteach with a pair','selectLesson(current,6)'),button('Mix earlier skills','selectLesson(current,8)'))+'</div><section class="gap"><h2>Across this session</h2><p>Review independent checks, later reviews and observations together. Select a lesson to inspect its evidence.</p>'+
+ '</div>'+guideNote(l,p)+'<div class="gap">'+row(button('Reteach with a pair','t-tab',false,'6'),button('Mix earlier skills','t-tab',false,'8'))+'</div><section class="gap"><h2>Across this session</h2><p>Review independent checks, later reviews and observations together. Select a lesson to inspect its evidence.</p>'+
  data.map((s,i)=>{
   const state=progress[i];
   if(!ev.started(state))return '';
-  return '<div class="reviewItem">'+button(s.title,'selectLesson('+i+',3)')+'<p>Series '+state.formSet+' · Check · '+score(state.check)+'<br>Review · '+score(state.review)+'</p><p>'+recommend(s,state)+'</p></div>';
+  return '<div class="reviewItem">'+button(s.title,'t-lesson-tab',false,i+'|3')+'<p>Series '+state.formSet+' · Check · '+score(state.check)+'<br>Review · '+score(state.review)+'</p><p>'+recommend(s,state)+'</p></div>';
  }).join('')+'</section>';
 }
+registerActions({
+ 'cf-revisit':(_,arg)=>{const [k,i]=String(arg||'').split('|');revisit(k,Number(i))},
+ 'cf-remove':(_,arg)=>removeResult(arg),
+ 'cf-read':node=>readResult(node),
+ 'cf-manual':(_,arg)=>manualEntry(arg),
+ 'cf-retry':(_,arg)=>openRetry(arg),
+ 'cf-paper':(_,arg)=>{const [f,k]=String(arg||'').split('|');paperCheck(Number(f),k==='1')}
+});
 

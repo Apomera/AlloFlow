@@ -196,8 +196,11 @@
     } else {
       need(r.seconds === f.limit || r.attempted === f.total || !!r.flag, 'Incomplete timed session.');
       if (digits) {
-        const possible = f.items.filter(it => !it.practice).slice(0, r.attempted)
-          .reduce((n, it) => n + String(Math.abs(Number(it.answer))).length, 0);
+        const digitLens = f.items.filter(it => !it.practice).map(it => String(Math.abs(Number(it.answer))).length);
+        const seqPossible = digitLens.slice(0, r.attempted).reduce((n, d) => n + d, 0);
+        const possible = r.flag === 'Stopped or paused'
+          ? Math.max(seqPossible, digitLens.slice().sort((a, b) => b - a).slice(0, r.attempted).reduce((n, d) => n + d, 0))
+          : seqPossible;
         need(integer(r.digits, 0, possible) && r.seconds >= 20, 'Invalid digits or timing.');
         need(rateMatches(f, r), 'Score and duration disagree.');
         score = r.score;
@@ -233,11 +236,15 @@
     need(['time', 'complete'].includes(sc.completion) && sc.score !== null && !sc.noScoreReason, 'No complete timed score. Record the missed check separately.');
     need(s.items.length === f.items.length, 'Incomplete item list.');
     let gap = false;
+    let pausedGaps = 0;
+    const hasPauseMeta = Number(sc.pauses) > 0 && Array.isArray(sc.flags) && sc.flags.includes('paused');
     const rows = f.items.map((it, i) => {
       const a = s.items[i];
+      const isPausedItem = !a.attempted && !a.practice && a.flag === 'paused' && hasPauseMeta;
       need(a.itemId === it.id && a.activity === l.blocks[0].activity && it.practice === a.practice &&
         a.target === String(it.answer) && a.tries <= 1 && (!a.attempted || !gap), 'The item order, key or response count changed.');
-      if (!a.attempted) gap = true;
+      if (isPausedItem) pausedGaps++;
+      else if (!a.attempted) gap = true;
       const skipped = a.flag === 'skipped';
       const response = skipped ? '' : a.responses[0];
       const mark = a.attempted ? f.adapter.score(it, it.answer, response) : null;
@@ -246,6 +253,7 @@
       need(a.correct === correct && (digitsCorrect === null || a.digitsCorrect === digitsCorrect), 'The returned item scores do not match the registered key.');
       return { practice: it.practice, attempted: a.attempted, correct, digitsCorrect, digitsPossible: mark && mark.digitsPossible };
     });
+    need(pausedGaps <= (Number(sc.pauses) || 0), 'The item order, key or response count changed.');
     need(sc.completion === 'time' ? sc.elapsedS === f.limit : !gap, 'Check the completion and timing fields.');
     const counted = root.AlloWordSoundsTakeHome.checkScore({ ...l.check, timeLimitS: f.limit }, rows,
       { elapsedMs: sc.elapsedS * 1000, completion: sc.completion });

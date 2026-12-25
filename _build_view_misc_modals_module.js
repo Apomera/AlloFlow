@@ -90,6 +90,7 @@ window.AlloModules.AllobotSearchSettings = AllobotSearchSettings;
 window.AlloModules.AllobotEvidenceCard = AllobotEvidenceCard;
 window.AlloModules.UDLGuideModal = (typeof UDLGuideModal !== 'undefined') ? UDLGuideModal : null;
 window.AlloModules.AIBackendModal = (typeof AIBackendModal !== 'undefined') ? AIBackendModal : null;
+window.AlloModules.KeyboardShortcutsModal = (typeof KeyboardShortcutsModal !== 'undefined') ? KeyboardShortcutsModal : null;
 window.AlloModules.ModelDiagnosticsSection = (typeof ModelDiagnosticsSection !== 'undefined') ? ModelDiagnosticsSection : null;
 window.AlloModules.PlatformDiagnosticsSection = (typeof PlatformDiagnosticsSection !== 'undefined') ? PlatformDiagnosticsSection : null;
 window.AlloModules.ViewMiscModalsModule = true;

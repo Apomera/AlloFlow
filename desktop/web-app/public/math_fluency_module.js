@@ -1172,12 +1172,18 @@
 
   // CBM digits correct: each correct digit in its place value. An answer with
   // the opposite sign is a different number, so it earns no digit credit (the
-  // keypad's minus key let 12 answered as -12 score 2 of 2). Zero has no sign.
+  // keypad's minus key let 12 answered as -12 score 2 of 2). Zero has no sign
+  // (-0 scores as 0, while -10 vs 0 has a negative sign and earns 0). Extra
+  // leading digits beyond expectedDigits.length deduct 1 digit each so a wrong
+  // answer like 18 for 8 or 156 for 56 can never earn 100% credit.
   function countCorrectDigits(expected, actual) {
     if (!Number.isFinite(Number(expected)) || !Number.isFinite(Number(actual))) return 0;
-    if (Number(expected) * Number(actual) < 0) return 0;
-    var expectedDigits = String(Math.abs(Math.trunc(Number(expected))));
-    var actualDigits = String(Math.abs(Math.trunc(Number(actual))));
+    var expNum = Math.trunc(Number(expected)) || 0;
+    var actNum = Math.trunc(Number(actual)) || 0;
+    if ((expNum < 0) !== (actNum < 0)) return 0;
+    var expectedDigits = String(Math.abs(expNum));
+    var actualDigits = String(Math.abs(actNum));
+    var extraDigits = Math.max(0, actualDigits.length - expectedDigits.length);
     var len = Math.max(expectedDigits.length, actualDigits.length);
     expectedDigits = expectedDigits.padStart(len, ' ');
     actualDigits = actualDigits.padStart(len, ' ');
@@ -1185,7 +1191,7 @@
     for (var i = 0; i < len; i++) {
       if (expectedDigits[i] !== ' ' && expectedDigits[i] === actualDigits[i]) correct++;
     }
-    return correct;
+    return Math.max(0, correct - extraDigits);
   }
 
   // Keeps digits and one leading minus sign, so letters and symbols never reach the answer box.

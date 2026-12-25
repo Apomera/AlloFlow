@@ -41,8 +41,125 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function copyTextWithFallback(text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var runFallback = function () {
+      var ok = false;
+      var ta = null;
+      var prev = (typeof document !== 'undefined' && document.activeElement) ? document.activeElement : null;
+      try {
+        if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
+          ta = document.createElement('textarea');
+          ta.value = payload;
+          ta.readOnly = true;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.tabIndex = -1;
+          ta.className = 'dc-sr-input';
+          document.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
+          if (typeof ta.select === 'function') ta.select();
+          if (typeof ta.setSelectionRange === 'function') {
+            try { ta.setSelectionRange(0, ta.value.length); } catch (_) {}
+          }
+          ok = !!document.execCommand('copy');
+        }
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+        if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+      }
+      if (ok) {
+        if (typeof onOk === 'function') onOk();
+      } else if (typeof onFail === 'function') {
+        onFail();
+      }
+    };
+    try {
+      var clip = (typeof navigator !== 'undefined' && navigator.clipboard) ? navigator.clipboard : null;
+      if (clip && typeof clip.writeText === 'function') {
+        var p = clip.writeText(payload);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onOk === 'function') onOk(); }, runFallback);
+          return;
+        }
+      }
+    } catch (_) {}
+    runFallback();
+  }
+
+  function isStudentPlateauing(st) {
+    if (!st) return false;
+    if (st.plateau === true) return true;
+    if (st.usageStatus === 'needs_minutes') return true;
+    if (st.supportGroup === 'boost_minutes' || st.supportGroup === 'specialist_checkin') return true;
+    if (st.firstTryPct != null && Number.isFinite(Number(st.firstTryPct)) && Number(st.firstTryPct) < 75) return true;
+    return false;
+  }
+
+  function isStudentOnTrack(st) {
+    if (!st) return false;
+    var hasDi = Array.isArray(st.needsTeacherAlerts) && st.needsTeacherAlerts.length > 0;
+    if (hasDi || isStudentPlateauing(st)) return false;
+    return st.usageStatus === 'met' || st.usageStatus === 'on_track';
+  }
+
+  function buildMtssBriefText(pkt, paceW, genDate, allStudents) {
+    var sc = (pkt && pkt.supportCounts) || {};
+    var schoolName = String((pkt && pkt.schoolName) || 'Building Summary');
+    var weeks = Math.max(1, Math.min(8, Math.round(Number(paceW) || 3)));
+    var dateTxt = String(genDate || new Date().toISOString().slice(0, 10));
+    var lines = [
+      'MTSS Literacy Data-Team Brief — ' + schoolName,
+      'Generated: ' + dateTxt,
+      'Building Scope: ' + schoolName,
+      'Local Seasonal Pace Target: 1 step every ' + weeks + ' week' + (weeks === 1 ? '' : 's') + ' (criterion-referenced)',
+      'Total Monitored: ' + Number((pkt && pkt.studentCount) || 0) + ' learners (' + Number((pkt && pkt.coreCount) || 0) + ' Core · ' + Number((pkt && pkt.powerUpCount) || 0) + ' PowerUp)',
+      'Weekly Goal Met: ' + Number((pkt && pkt.usageMetPct) || 0) + '% of building',
+      'Support Grouping: On Pace ' + Number(sc.on_pace || 0)
+        + ' · Boost Weekly Minutes ' + Number(sc.boost_minutes || 0)
+        + ' · Targeted 5-Min DI ' + Number(sc.targeted_5min_di || 0)
+        + ' · Specialist Check-In ' + Number(sc.specialist_checkin || 0),
+    ];
+    var oral = (pkt && pkt.oralFluencySummary) || { loggedCount: 0, avgWcpm: null };
+    lines.push('Oral Fluency (WCPM): ' + Number(oral.loggedCount || 0) + ' logged' + (oral.avgWcpm != null ? (' · Avg ' + oral.avgWcpm + ' WCPM') : ''));
+
+    var groups = (pkt && Array.isArray(pkt.crossClassDiGroups)) ? pkt.crossClassDiGroups : [];
+    var alertCodes = [];
+    var seenCodes = Object.create(null);
+    var addCode = function (raw) {
+      var c = String(raw || '').trim();
+      if (c && !seenCodes[c]) {
+        seenCodes[c] = true;
+        alertCodes.push(c);
+      }
+    };
+    if (groups.length) {
+      lines.push('5-Minute DI Priority Groups (pseudonymous codes only):');
+      groups.forEach(function (g) {
+        var codes = (g.students || []).map(function (x) {
+          var c = String((x && x.code) || '').trim();
+          addCode(c);
+          return c;
+        }).filter(Boolean);
+        lines.push('- Step ' + g.step + ' (' + String(g.skillName || g.skillCode || 'Skill') + ') — ' + (g.studentCount || codes.length) + ' learners: ' + (codes.length ? codes.join(', ') : 'None'));
+      });
+    }
+    (Array.isArray(allStudents) ? allStudents : []).forEach(function (st) {
+      if (st && Array.isArray(st.needsTeacherAlerts) && st.needsTeacherAlerts.length) {
+        addCode(st.code);
+      }
+    });
+    lines.push('DI Alert Codenames: ' + (alertCodes.length ? alertCodes.join(', ') : 'None'));
+    lines.push('Multilingual Equity Check (L1): ' + String((pkt && pkt.l1EquityNote) || 'Review multilingual learners\' home-language transfer notes (3-min contrastive listening) before changing intervention tier.'));
+    lines.push('Disclaimer: ' + String((pkt && pkt.disclaimer) || 'Criterion-referenced MTSS data-team brief — informal instructional monitoring, not a standardized norm or formal diagnosis.'));
+    lines.push('Privacy Notice: Pseudonymous learner codes only — no raw student names.');
+    return lines.join('\n');
   }
 
   function buildSampleSchoolDataset() {
@@ -244,7 +361,7 @@
   function init() {
     var syncMod = root.AlloDistrictSync;
     var syncClient = syncMod ? syncMod.createSyncClient() : null;
-    var reader = root.AlloPacketResultsReader;
+    var reader = root.AlloPacketResults || root.AlloPacketResultsReader;
 
     var state = {
       dataset: null,
@@ -756,10 +873,12 @@
       var fMode = state.rosterFilter || 'all';
       var filteredStudents = allStudents.filter(function (st) {
         if (qStr) {
-          var hay = (String(st.displayAlias || '') + ' ' + String(st.code || '')).toLowerCase();
+          var hay = (String(st.code || '') + ' ' + String(st.displayAlias || '')).toLowerCase();
           if (hay.indexOf(qStr) < 0) return false;
         }
         if (fMode === 'di') return Array.isArray(st.needsTeacherAlerts) && st.needsTeacherAlerts.length > 0;
+        if (fMode === 'plateau') return isStudentPlateauing(st);
+        if (fMode === 'ontrack') return isStudentOnTrack(st);
         if (fMode === 'minutes') return st.usageStatus === 'needs_minutes';
         if (fMode === 'met') return st.usageStatus === 'met';
         return true;
@@ -782,7 +901,13 @@
         return String(a.displayAlias || a.code || '').localeCompare(String(b.displayAlias || b.code || ''));
       });
       var countEl = $('dc-roster-count');
-      if (countEl) countEl.textContent = 'Showing ' + filteredStudents.length + ' of ' + allStudents.length + ' learners';
+      if (countEl) {
+        countEl.textContent = filteredStudents.length
+          ? ('Showing ' + filteredStudents.length + ' of ' + allStudents.length + ' learners')
+          : ('Showing 0 of ' + allStudents.length + ' learners (no matches)');
+      }
+      var clearSearchBtn = $('dc-student-search-clear');
+      if (clearSearchBtn) clearSearchBtn.hidden = !qStr;
       state.lastFilteredStudents = filteredStudents;
 
       filteredStudents.forEach(function (st) {
@@ -1045,6 +1170,31 @@
       downloadBlob('district-console-' + (state.activeClassId || 'class') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
     }
 
+    function exportFilteredCsv() {
+      if (!state.dataset) return;
+      var activeCls = state.dataset.classDashboards[state.activeClassId];
+      if (!activeCls) return;
+      var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : (activeCls.students || []);
+      var head = ['learner_code', 'current_step', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'oral_wcpm', 'needs_5min_di'];
+      var lines = [head.join(',')];
+      rowsList.forEach(function (st) {
+        var alertsStr = (st.needsTeacherAlerts || []).map(function (a) { return 'Step ' + a.step + ' ' + (a.skillName || ''); }).join('; ');
+        var codeVal = st.code || '';
+        lines.push([
+          codeVal,
+          st.currentStep,
+          st.weeklyMinutes,
+          st.weeklyGoalMin,
+          st.usageStatus,
+          st.firstTryPct != null ? st.firstTryPct : '',
+          st.latestWcpm != null ? st.latestWcpm : '',
+          alertsStr,
+        ].map(csvCell).join(','));
+      });
+      var suffix = String(state.rosterFilter || 'all') + (String(state.rosterQuery || '').trim() ? '-search' : '');
+      downloadBlob('filtered-roster-' + suffix.replace(/[^a-z0-9_-]/gi, '-') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+    }
+
     async function connectLiveHub() {
       var status = $('dc-connect-status');
       if (!syncClient) return;
@@ -1218,6 +1368,10 @@
     async function renderMtssPacket() {
       var host = $('dc-badges-sheet');
       if (!host || !state.dataset) return;
+      var allSt = [];
+      Object.keys(state.dataset.classDashboards || {}).forEach(function (cid) {
+        ((state.dataset.classDashboards[cid] && state.dataset.classDashboards[cid].students) || []).forEach(function (s) { allSt.push(s); });
+      });
       var pkt = null;
       if (state.liveMode && syncClient && syncClient.isConfigured()) {
         try {
@@ -1227,10 +1381,6 @@
         } catch (_) {}
       }
       if (!pkt) {
-        var allSt = [];
-        Object.keys(state.dataset.classDashboards || {}).forEach(function (cid) {
-          ((state.dataset.classDashboards[cid] && state.dataset.classDashboards[cid].students) || []).forEach(function (s) { allSt.push(s); });
-        });
         var sc = { on_pace: 0, boost_minutes: 0, targeted_5min_di: 0, specialist_checkin: 0 };
         allSt.forEach(function (s) {
           var alN = (s.needsTeacherAlerts || []).length;
@@ -1239,6 +1389,30 @@
         });
         var oralLogged = allSt.filter(function (s) { return s.latestWcpm != null; });
         var avgWcpm = oralLogged.length ? Math.round(oralLogged.reduce(function (a, b) { return a + Number(b.latestWcpm || 0); }, 0) / oralLogged.length) : null;
+        var crossGroups = (state.dataset.schoolBoard && Array.isArray(state.dataset.schoolBoard.topSkillGroups) && state.dataset.schoolBoard.topSkillGroups.length)
+          ? state.dataset.schoolBoard.topSkillGroups
+          : (function () {
+              var gMap = Object.create(null);
+              Object.keys(state.dataset.classDashboards || {}).forEach(function (cid) {
+                var dash = state.dataset.classDashboards[cid];
+                ((dash && dash.skillGroups) || []).forEach(function (g) {
+                  var key = g.id || ('step' + g.step + ':' + (g.skillCode || g.skillName || 'skill'));
+                  if (!gMap[key]) {
+                    gMap[key] = { id: key, step: g.step, skillName: g.skillName || g.skillCode || 'Skill', students: [] };
+                  }
+                  (g.students || []).forEach(function (stObj) {
+                    var c = String((stObj && stObj.code) || '').trim();
+                    if (c && !gMap[key].students.some(function (x) { return x.code === c; })) {
+                      gMap[key].students.push({ code: c, displayAlias: c });
+                    }
+                  });
+                });
+              });
+              return Object.keys(gMap).map(function (k) {
+                gMap[k].studentCount = gMap[k].students.length;
+                return gMap[k];
+              }).sort(function (a, b) { return b.studentCount - a.studentCount || a.step - b.step; });
+            })();
         pkt = {
           schoolName: (state.dataset.schoolBoard && state.dataset.schoolBoard.school && state.dataset.schoolBoard.school.name) || 'Building Summary',
           studentCount: allSt.length,
@@ -1246,7 +1420,7 @@
           powerUpCount: allSt.filter(function (s) { return Number(s.currentStep || 1) >= 11; }).length,
           usageMetPct: (state.dataset.schoolBoard && state.dataset.schoolBoard.usageMetPct) || 0,
           supportCounts: sc,
-          crossClassDiGroups: (state.dataset.schoolBoard && state.dataset.schoolBoard.topSkillGroups) || [],
+          crossClassDiGroups: crossGroups,
           oralFluencySummary: { loggedCount: oralLogged.length, avgWcpm: avgWcpm },
           l1EquityNote: 'Review multilingual learners\' home-language transfer notes (3-min contrastive listening) before changing intervention tier.',
           disclaimer: 'Criterion-referenced MTSS data-team brief — informal instructional monitoring, not a standardized norm or formal diagnosis.',
@@ -1278,7 +1452,7 @@
         host.appendChild(el('h3', '', 'Cross-Classroom 5-Minute DI Priority Groups'));
         var ul = el('ul');
         pkt.crossClassDiGroups.forEach(function (g) {
-          ul.appendChild(el('li', '', 'Step ' + g.step + ' (' + g.skillName + ') — ' + g.studentCount + ' learners: ' + (g.students || []).map(function (x) { return x.displayAlias || x.code; }).join(', ')));
+          ul.appendChild(el('li', '', 'Step ' + g.step + ' (' + g.skillName + ') — ' + g.studentCount + ' learners: ' + (g.students || []).map(function (x) { return x.code || ''; }).filter(Boolean).join(', ')));
         });
         host.appendChild(ul);
       }
@@ -1286,18 +1460,66 @@
       var pr = el('button', 'dc-btn dc-btn-primary', 'Print MTSS Data-Team Packet');
       pr.type = 'button';
       pr.addEventListener('click', function () { window.print(); });
+      var copyBriefBtn = el('button', 'dc-btn', 'Copy MTSS Data-Team Brief');
+      copyBriefBtn.type = 'button';
+      copyBriefBtn.id = 'dc-copy-mtss-brief';
+      copyBriefBtn.setAttribute('data-dc-copy-brief', 'true');
+      var copyBriefStatus = el('span', 'hint', '');
+      copyBriefStatus.id = 'dc-copy-mtss-status';
+      copyBriefStatus.setAttribute('role', 'status');
+      copyBriefStatus.setAttribute('aria-live', 'polite');
+      var copyResetTimer = 0;
+      copyBriefBtn.addEventListener('click', function () {
+        var curPaceW = $('dc-pace-weeks') ? Math.max(1, Math.min(8, Math.round(Number($('dc-pace-weeks').value) || 3))) : paceW;
+        var briefText = buildMtssBriefText(pkt, curPaceW, genDate, allSt);
+        copyTextWithFallback(briefText, function () {
+          copyBriefBtn.textContent = 'Copied MTSS Brief';
+          copyBriefStatus.textContent = 'Copied MTSS Data-Team Brief to clipboard (pseudonymous codes only).';
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () { copyBriefBtn.textContent = 'Copy MTSS Data-Team Brief'; }, 2200);
+        }, function () {
+          copyBriefStatus.textContent = 'Clipboard unavailable on this browser. Use Print MTSS Data-Team Packet instead.';
+        });
+      });
       var hd = el('button', 'dc-btn', 'Hide Packet');
       hd.type = 'button';
       hd.addEventListener('click', function () { host.hidden = true; });
       row.appendChild(pr);
+      row.appendChild(copyBriefBtn);
       row.appendChild(hd);
+      row.appendChild(copyBriefStatus);
       host.appendChild(row);
       if (typeof host.scrollIntoView === 'function') {
         try { host.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
       }
     }
 
-    if ($('dc-export-csv')) $('dc-export-csv').addEventListener('click', exportConsolidatedCsv);
+    function setRosterFilter(mode) {
+      var nextMode = String(mode || 'all');
+      state.rosterFilter = nextMode;
+      if ($('dc-roster-filter') && $('dc-roster-filter').value !== nextMode) {
+        $('dc-roster-filter').value = nextMode;
+      }
+      document.querySelectorAll('[data-dc-status-pill]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-dc-status-pill') === nextMode ? 'true' : 'false');
+      });
+      if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
+        renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+      }
+    }
+
+    function setRosterQuery(val) {
+      state.rosterQuery = String(val || '');
+      var inp = $('dc-student-search');
+      if (inp && inp.value !== state.rosterQuery) inp.value = state.rosterQuery;
+      var clr = $('dc-student-search-clear');
+      if (clr) clr.hidden = !state.rosterQuery.trim();
+      if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
+        renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+      }
+    }
+
+    if ($('dc-export-csv')) $('dc-export-csv').addEventListener('click', exportFilteredCsv);
     if ($('dc-export-rti')) $('dc-export-rti').addEventListener('click', handleExportRtiCsv);
     if ($('dc-print-mtss')) $('dc-print-mtss').addEventListener('click', renderMtssPacket);
     if ($('dc-pace-weeks')) {
@@ -1317,20 +1539,35 @@
     if ($('dc-or-import-btn')) $('dc-or-import-btn').addEventListener('click', handleOneRosterImport);
     if ($('dc-open-kiosk')) $('dc-open-kiosk').addEventListener('click', openChromebookKiosk);
     if ($('dc-print-badges')) $('dc-print-badges').addEventListener('click', renderCodeCards);
-    if ($('dc-roster-search')) {
-      $('dc-roster-search').addEventListener('input', function (e) {
-        state.rosterQuery = String(e.target.value || '');
-        if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
-          renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+    if ($('dc-student-search')) {
+      $('dc-student-search').addEventListener('input', function (e) {
+        setRosterQuery(e.target.value);
+      });
+      $('dc-student-search').addEventListener('keydown', function (e) {
+        if (!e || e.key !== 'Escape') return;
+        if (state.rosterQuery) {
+          e.preventDefault();
+          e.stopPropagation();
+          setRosterQuery('');
         }
       });
     }
+    if ($('dc-student-search-clear')) {
+      $('dc-student-search-clear').addEventListener('click', function () {
+        setRosterQuery('');
+        if ($('dc-student-search') && typeof $('dc-student-search').focus === 'function') {
+          try { $('dc-student-search').focus(); } catch (_) {}
+        }
+      });
+    }
+    document.querySelectorAll('[data-dc-status-pill]').forEach(function (pillBtn) {
+      pillBtn.addEventListener('click', function () {
+        setRosterFilter(pillBtn.getAttribute('data-dc-status-pill') || 'all');
+      });
+    });
     if ($('dc-roster-filter')) {
       $('dc-roster-filter').addEventListener('change', function (e) {
-        state.rosterFilter = String(e.target.value || 'all');
-        if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
-          renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
-        }
+        setRosterFilter(e.target.value);
       });
     }
     if ($('dc-roster-sort')) {
@@ -1342,25 +1579,7 @@
       });
     }
     if ($('dc-export-filtered-csv')) {
-      $('dc-export-filtered-csv').addEventListener('click', function () {
-        var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
-        var head = ['learner_code', 'current_step', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'oral_wcpm', 'needs_5min_di'];
-        var lines = [head.join(',')];
-        rowsList.forEach(function (st) {
-          var alertsStr = (st.needsTeacherAlerts || []).map(function (a) { return 'Step ' + a.step + ' ' + (a.skillName || ''); }).join('; ');
-          lines.push([
-            st.displayAlias || st.code,
-            st.currentStep,
-            st.weeklyMinutes,
-            st.weeklyGoalMin,
-            st.usageStatus,
-            st.firstTryPct != null ? st.firstTryPct : '',
-            st.latestWcpm != null ? st.latestWcpm : '',
-            alertsStr,
-          ].map(csvCell).join(','));
-        });
-        downloadBlob('filtered-roster-' + String(state.rosterFilter || 'all') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
-      });
+      $('dc-export-filtered-csv').addEventListener('click', exportFilteredCsv);
     }
     function buildCaregiverNotesDocument(rowsList, opts) {
       var lang = (opts && opts.lang === 'es') ? 'es' : 'en';
@@ -1437,12 +1656,22 @@
         }
       }
     });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', function () {
+        if (state.pulseTimer) {
+          clearInterval(state.pulseTimer);
+          state.pulseTimer = null;
+        }
+      });
+    }
     syncQrOptionAvailability();
   }
 
   var api = {
     buildSampleSchoolDataset: buildSampleSchoolDataset,
     buildLocalBoardFromSessions: buildLocalBoardFromSessions,
+    csvCell: csvCell,
+    buildMtssBriefText: buildMtssBriefText,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.AlloDistrictConsole = api;

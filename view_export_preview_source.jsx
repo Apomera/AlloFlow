@@ -6400,7 +6400,7 @@ function ExportPreviewView(props) {
   });
   const dismissBrandTip = React.useCallback(() => {
     setBrandTipDismissed(true);
-    try { localStorage.setItem('alloflow_builder_brand_tip_dismissed', '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_builder_brand_tip_dismissed', '1'); else localStorage.setItem('alloflow_builder_brand_tip_dismissed', '1'); } catch (_) {}
   }, []);
 
   React.useEffect(() => {
@@ -7279,7 +7279,7 @@ function ExportPreviewView(props) {
 
   React.useEffect(() => {
     try {
-      window.localStorage.setItem(_BUILDER_VIEW_PREFS_KEY, JSON.stringify({
+      (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : window.localStorage.setItem.bind(window.localStorage))(_BUILDER_VIEW_PREFS_KEY, JSON.stringify({
         version: 1,
         zoom: editorZoom,
         zoomMode: editorZoomMode,
@@ -7301,10 +7301,10 @@ function ExportPreviewView(props) {
     } catch (_) {}
   }, [editorZoom, editorZoomMode, editorPageView, pageSetup, showNavigationPane, navigationPaneTab, navigationPaneWidth, activeRibbonTab, ribbonCollapsed, mobileSettingsOpen, quickAccessItems, trackedMarkupView, showRevisionBalloons, reviewerName]);
   React.useEffect(() => {
-    try { window.localStorage.setItem(_BUILDER_CUSTOM_STYLES_KEY, JSON.stringify(_builderNormalizeCustomStyles(customBuilderStyles))); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(_BUILDER_CUSTOM_STYLES_KEY, JSON.stringify(_builderNormalizeCustomStyles(customBuilderStyles))); else window.localStorage.setItem(_BUILDER_CUSTOM_STYLES_KEY, JSON.stringify(_builderNormalizeCustomStyles(customBuilderStyles))); } catch (_) {}
   }, [customBuilderStyles]);
   React.useEffect(() => {
-    try { window.localStorage.setItem(_BUILDER_CUSTOM_TEMPLATES_KEY, JSON.stringify(_builderNormalizeCustomDocumentTemplates(customDocumentTemplates))); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(_BUILDER_CUSTOM_TEMPLATES_KEY, JSON.stringify(_builderNormalizeCustomDocumentTemplates(customDocumentTemplates))); else window.localStorage.setItem(_BUILDER_CUSTOM_TEMPLATES_KEY, JSON.stringify(_builderNormalizeCustomDocumentTemplates(customDocumentTemplates))); } catch (_) {}
   }, [customDocumentTemplates]);
   React.useEffect(() => {
     const goal = Number.isFinite(wordGoal) && wordGoal > 0 ? wordGoal : 0;
@@ -13362,16 +13362,16 @@ const _downloadBRF = (brf) => {
                       </fieldset>
                     </div>
                   </details>
-                    <button type="button" onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }} className="p-1.5 rounded-full hover:bg-indigo-50 text-slate-600 transition-colors text-sm" aria-label={t('a11y.toggle_theme') || 'Toggle color theme'} title={theme === 'contrast' ? (t('theme.high_contrast') || 'High Contrast') : theme === 'dark' ? (t('theme.dark') || 'Dark Mode') : (t('theme.light') || 'Light Mode')}><span aria-hidden="true">{theme === 'contrast' ? '👁' : theme === 'dark' ? '🌙' : '☀️'}</span></button>
+                    <button type="button" onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }} className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-indigo-50 text-slate-600 transition-colors text-sm" aria-label={t('a11y.toggle_theme') || 'Toggle color theme'} title={theme === 'contrast' ? (t('theme.high_contrast') || 'High Contrast') : theme === 'dark' ? (t('theme.dark') || 'Dark Mode') : (t('theme.light') || 'Light Mode')}><span aria-hidden="true">{theme === 'contrast' ? '👁' : theme === 'dark' ? '🌙' : '☀️'}</span></button>
 
                   {typeof onToggleBuilderHelp === 'function' && (
                     <button type="button" data-builder-help-toggle data-help-ignore="true" aria-pressed={!!builderHelpActive}
                       aria-label={builderText("common.help", "Help")}
                       title={builderHelpActive ? t("help_mode.deactivate") : t("help_mode.activate")}
                       onClick={onToggleBuilderHelp}
-                      className={`min-h-11 rounded-full px-3 text-base font-bold ${builderHelpActive ? 'bg-yellow-400 text-slate-900' : 'text-indigo-700 hover:bg-indigo-50'}`}>?</button>
+                      className={`min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full px-3 text-base font-bold ${builderHelpActive ? 'bg-yellow-400 text-slate-900' : 'text-indigo-700 hover:bg-indigo-50'}`}>?</button>
                   )}
-                  <button type="button" onClick={() => setShowExportPreview(false)} aria-label={t('a11y.close_doc_builder') || 'Close Document Builder'} className="min-h-11 rounded px-2 text-xs font-bold text-slate-700 hover:bg-red-50"><span className="builder-close-icon" aria-hidden="true">×</span><span className="builder-wide-label">{builderText("export_preview.ui.close", "Close")}</span></button>
+                  <button type="button" onClick={() => setShowExportPreview(false)} aria-label={t('a11y.close_doc_builder') || 'Close Document Builder'} className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center gap-1 rounded px-2 text-xs font-bold text-slate-700 hover:bg-red-50"><span className="builder-close-icon" aria-hidden="true">×</span><span className="builder-wide-label">{builderText("export_preview.ui.close", "Close")}</span></button>
                 </div>
                 <button type="button" aria-controls="document-builder-preview" onClick={() => exportPreviewRef.current?.focus()} className="sr-only focus:not-sr-only focus:relative focus:z-10 focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">{builderText("export_preview.ui.skip_to_editable_preview", "Skip to editable preview")}</button>
 
@@ -13428,6 +13428,43 @@ const _downloadBRF = (brf) => {
                 )}
 
                 {!isRemediationDocument && (<React.Fragment>
+                {/* ── Student Readiness Pre-Flight Summary ── */}
+                {(() => {
+                  const keyVisible = Boolean(exportConfig?.includeTeacherKey && !exportConfig?.assessmentMode);
+                  const audioOn = Boolean(exportConfig?.includeAudioLeveled || exportConfig?.includeAudioSource);
+                  return (
+                    <section
+                      data-builder-readiness-card="true"
+                      aria-label={builderText("export_preview.ui.student_readiness", "Student readiness summary")}
+                      className={`rounded-xl border p-2.5 text-xs space-y-1.5 ${keyVisible ? 'border-amber-300 bg-amber-50/90 text-amber-950' : 'border-emerald-300 bg-emerald-50/90 text-emerald-950'}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <strong className="font-black uppercase tracking-wider text-xs">
+                          {keyVisible
+                            ? builderText("export_preview.ui.readiness_teacher_copy", "⚠️ Teacher key included")
+                            : builderText("export_preview.ui.readiness_student_copy", "✓ Student-ready copy")}
+                        </strong>
+                        {keyVisible && (
+                          <button
+                            type="button"
+                            data-builder-readiness-student-only="true"
+                            onClick={() => setExportConfigAndRefresh(p => ({ ...p, includeTeacherKey: false }))}
+                            className="min-h-11 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                          >
+                            {builderText("export_preview.ui.switch_student_copy", "Hide key")}
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium">
+                        <span>{includedResourceCount}/{resourceItems.length} {builderText("export_preview.ui.readiness_resources", "resources")}</span>
+                        <span>· {audioOn ? builderText("export_preview.ui.readiness_audio_on", "Audio embedded") : builderText("export_preview.ui.readiness_audio_off", "Text only (no embedded audio)")}</span>
+                      </div>
+                      <p className="text-xs opacity-90" data-builder-preview-hint="true">
+                        {builderText("export_preview.ui.preview_kbd_hint", "Tip: Alt+Q finds tools · Esc exits preview.")}
+                      </p>
+                    </section>
+                  );
+                })()}
                 {/* ── SECTION: Content ── */}
                 <h3 className="text-xs font-black text-indigo-600 uppercase tracking-[2px] flex items-center gap-2"><span className="flex-1 h-px bg-indigo-100"></span>{builderText("export_preview.ui.content", "Content")}<span className="flex-1 h-px bg-indigo-100"></span></h3>
 
@@ -14420,7 +14457,7 @@ const _downloadBRF = (brf) => {
                         Writes vennExportMode too, so code that reads only the older key agrees. */}
                     {hasSortableOrganizer && (
                       <fieldset className="mb-2 min-w-0 border-0 p-0" hidden={!exportConfig.includeOutline} data-builder-organizer-mode>
-                        <legend className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.visual_organizers", "Visual organizers")}</legend>
+                        <legend className="text-xs font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.visual_organizers", "Visual organizers")}</legend>
                         <div className="space-y-0.5">
                           {[
                             ['completed', '✅', builderText("export_preview.ui.organizer_mode_completed", "Completed organizer")],
@@ -14971,9 +15008,14 @@ const _downloadBRF = (brf) => {
                       results[next]?.focus();
                     }
                   }}>
-                    <div className="flex items-center justify-between gap-3"><strong id="builder-tool-search-title" className="text-sm">{builderText("export_preview.ui.find_a_tool", "Find a tool")}</strong><button type="button" onClick={() => closeBuilderToolSearch()} className="rounded px-2 text-xs font-bold" aria-label={t("export_preview.accessibility.close_tool_search") || "Close tool search"}>{builderText("export_preview.ui.close", "Close")}</button></div>
+                    <div className="flex items-center justify-between gap-3"><strong id="builder-tool-search-title" className="text-sm">{builderText("export_preview.ui.find_a_tool", "Find a tool")}</strong><button type="button" onClick={() => closeBuilderToolSearch()} className="min-h-11 rounded px-3 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t("export_preview.accessibility.close_tool_search") || "Close tool search"}>{builderText("export_preview.ui.close", "Close")}</button></div>
                     <label className="sr-only" htmlFor="builder-tool-query">{builderText("export_preview.ui.find_a_document_tool", "Find a document tool")}</label>
-                    <input id="builder-tool-query" type="search" value={toolSearchQuery} onChange={event => setToolSearchQuery(event.target.value)} placeholder={builderText("export_preview.ui.try_margins_table_page_numbers", "Try margins, table, page numbers…")} aria-describedby="builder-tool-search-help" />
+                    <div className="flex items-center gap-1.5">
+                      <input id="builder-tool-query" type="search" value={toolSearchQuery} onChange={event => setToolSearchQuery(event.target.value)} placeholder={builderText("export_preview.ui.try_margins_table_page_numbers", "Try margins, table, page numbers…")} aria-describedby="builder-tool-search-help" className="min-w-0 flex-1" />
+                      {toolSearchQuery && (
+                        <button type="button" data-builder-tool-query-clear="true" onClick={() => { setToolSearchQuery(''); try { document.getElementById('builder-tool-query')?.focus(); } catch (_) {} }} aria-label={t("common.clear") || "Clear search"} className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button>
+                      )}
+                    </div>
                     <p id="builder-tool-search-help" className="my-2 text-xs text-slate-600">{builderText("export_preview.ui.choose_a_result_to_open_its", "Choose a result to open its controls. Arrow keys move through results. Unavailable tools explain what is needed.")}</p>
                     <div role="status" aria-live="polite" className="sr-only">{_builderFilterTools(toolSearchItems, toolSearchQuery).length} {builderText("export_preview.ui.tools_shown", "tools shown")}</div>
                     {_builderFilterTools(toolSearchItems, toolSearchQuery).map(tool => <button key={tool.id} type="button" data-builder-tool-result aria-disabled={tool.disabled || undefined} className="builder-tool-result" onClick={() => { if (!tool.disabled) revealBuilderTool(toolSearchTargetsRef.current[tool.id]?.target); }}><span className="min-w-0"><span className="block text-sm font-semibold">{tool.label}</span>{tool.disabled && <span className="block text-xs text-slate-600">{tool.reason}</span>}</span><span className="shrink-0 whitespace-nowrap text-xs text-slate-500">{tool.section}</span></button>)}
@@ -15402,10 +15444,10 @@ const _downloadBRF = (brf) => {
                             {[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={level}>H1–H{level}</option>)}
                           </select>
                         </label>
-                        <button type="button" onClick={insertOrRefreshTableOfContents} className="h-7 rounded bg-indigo-700 px-2.5 text-xs font-bold text-white hover:bg-indigo-800">{builderText("export_preview.ui.insert_refresh_toc", "Insert / refresh TOC")}</button>
-                        <button type="button" onClick={() => { setNavigationPaneTab('headings'); setShowNavigationPane(true); }} aria-pressed={showNavigationPane && navigationPaneTab === 'headings'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="h-7 rounded border border-indigo-400 bg-white px-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100">{builderText("export_preview.ui.open_outline", "Open outline")}</button>
+                        <button type="button" onClick={insertOrRefreshTableOfContents} className="min-h-9 rounded bg-indigo-700 px-2.5 text-xs font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{builderText("export_preview.ui.insert_refresh_toc", "Insert / refresh TOC")}</button>
+                        <button type="button" onClick={() => { setNavigationPaneTab('headings'); setShowNavigationPane(true); }} aria-pressed={showNavigationPane && navigationPaneTab === 'headings'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="min-h-9 rounded border border-indigo-400 bg-white px-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{builderText("export_preview.ui.open_outline", "Open outline")}</button>
                         <details id="builder-document-templates" className="relative">
-                          <summary className="flex h-7 cursor-pointer list-none items-center rounded border border-indigo-400 bg-white px-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100">{builderText("export_preview.ui.templates", "Templates")}</summary>
+                          <summary className="flex min-h-9 cursor-pointer list-none items-center rounded border border-indigo-400 bg-white px-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{builderText("export_preview.ui.templates", "Templates")}</summary>
                           <div className="absolute start-0 top-full z-[85] mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl">
                             <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2">
                               <div><p className="text-xs font-black text-slate-800">{builderText("export_preview.ui.document_templates", "Document templates")}</p><p className="text-xs text-slate-500">{builderText("export_preview.ui.applying_one_replaces_the_document_after", "Applying one replaces the document after confirmation.")}</p></div>
@@ -15444,8 +15486,8 @@ const _downloadBRF = (brf) => {
                         <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={insertDocumentCitation} disabled={!citationSourceTarget} className="h-7 rounded bg-cyan-800 px-2 text-xs font-bold text-white hover:bg-cyan-900 disabled:cursor-not-allowed disabled:opacity-45">{builderText("export_preview.ui.insert_citation", "Insert citation")}</button>
                         <button type="button" onClick={() => openCitationSourceManager()} className="h-7 rounded border border-cyan-500 bg-white px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100">{builderText("export_preview.source_manager", "Source Manager")}</button>
                         <button type="button" onClick={() => openCitationSourceManager(null, 'import')} className="h-7 rounded px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100">{builderText("export_preview.ui.import_sources", "Import sources")}</button>
-                        <button type="button" onClick={insertOrRefreshDocumentBibliography} disabled={!documentReferences.sources?.length} className="h-7 rounded border border-cyan-500 bg-white px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100 disabled:opacity-45">{builderText("export_preview.ui.bibliography", "Bibliography")}</button>
-                        <button type="button" onClick={updateAllDocumentFields} aria-keyshortcuts="F9" title={t("export_preview.accessibility.update_all_document_fields_f9") || "Update all document fields (F9)"} className="h-7 rounded px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100">{builderText("export_preview.ui.update_fields", "Update fields")}</button>
+                        <button type="button" onClick={insertOrRefreshDocumentBibliography} disabled={!documentReferences.sources?.length} className="min-h-9 rounded border border-cyan-500 bg-white px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700">{builderText("export_preview.ui.bibliography", "Bibliography")}</button>
+                        <button type="button" onClick={updateAllDocumentFields} aria-keyshortcuts="F9" title={t("export_preview.accessibility.update_all_document_fields_f9") || "Update all document fields (F9)"} className="min-h-9 rounded px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700">{builderText("export_preview.ui.update_fields", "Update fields")}</button>
                         <label className="flex min-w-40 flex-1 items-center gap-1 text-xs font-semibold text-slate-700">{builderText("export_preview.ui.target", "Target")}<select value={crossReferenceTarget} onChange={(event) => setCrossReferenceTarget(event.target.value)} disabled={!documentReferences.bookmarks.length} className="h-7 min-w-0 flex-1 rounded border border-cyan-300 bg-white px-1.5 text-xs text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-100" aria-label={t("export_preview.accessibility.cross_reference_bookmark_target") || "Cross-reference bookmark target"}>
                             {!documentReferences.bookmarks.length && <option value="">{builderText("export_preview.ui.add_a_bookmark_first", "Add a bookmark first")}</option>}
                             {documentReferences.bookmarks.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
@@ -15457,7 +15499,7 @@ const _downloadBRF = (brf) => {
                           </select>
                         </label>
                         <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={insertDocumentCrossReference} disabled={!crossReferenceTarget} className="h-7 rounded border border-cyan-500 bg-white px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-45">{builderText("export_preview.ui.insert_cross_reference", "Insert cross-reference")}</button>
-                        <button type="button" onClick={openDocumentReferences} aria-pressed={showNavigationPane && navigationPaneTab === 'references'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="h-7 rounded px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100">{builderText("export_preview.ui.manage", "Manage")}</button>
+                        <button type="button" onClick={openDocumentReferences} aria-pressed={showNavigationPane && navigationPaneTab === 'references'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="min-h-9 rounded px-2 text-xs font-bold text-cyan-900 hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700">{builderText("export_preview.ui.manage", "Manage")}</button>
                         <span id="builder-references-help" className={'w-full text-xs ' + (documentReferences.brokenCount ? 'font-bold text-red-700' : 'text-slate-500')}>{documentReferences.citations?.length || 0} {builderText("export_preview.ui.citation", "citation")}{documentReferences.citations?.length === 1 ? '' : 's'} · {documentReferences.sources?.length || 0} {builderText("export_preview.ui.source_2", "source")}{documentReferences.sources?.length === 1 ? '' : 's'} · {documentReferences.footnotes.length} {builderText("export_preview.ui.footnote_2", "footnote")}{documentReferences.footnotes.length === 1 ? '' : 's'} · {documentReferences.bookmarks.length} {builderText("export_preview.ui.bookmark", "bookmark")}{documentReferences.bookmarks.length === 1 ? '' : 's'}{documentReferences.brokenCount ? ' · ' + documentReferences.brokenCount + (" " + builderText("export_preview.ui.broken_reference", "broken reference")) + (documentReferences.brokenCount === 1 ? '' : 's') : (" " + builderText("export_preview.ui.live_fields_update_together", "· Live fields update together."))}</span>
                       </fieldset>
                       <fieldset className="flex min-w-[260px] basis-[280px] flex-1 flex-wrap items-center gap-2 rounded border border-slate-200 bg-slate-50 px-2.5 py-2" aria-describedby="builder-table-help">
@@ -15537,8 +15579,8 @@ const _downloadBRF = (brf) => {
                             <option value="none">{builderText("export_preview.ui.none", "None")}</option><option value="left">{builderText("export_preview.ui.bottom_left", "Bottom left")}</option><option value="center">{builderText("export_preview.ui.bottom_center", "Bottom center")}</option><option value="right">{builderText("export_preview.ui.bottom_right", "Bottom right")}</option>
                           </select>
                         </label>
-                        <button type="button" onClick={() => applyPageElements()} className="h-7 rounded bg-indigo-700 px-2.5 text-xs font-bold text-white hover:bg-indigo-800">{builderText("export_preview.ui.apply", "Apply")}</button>
-                        <button type="button" onClick={clearPageElements} className="h-7 rounded border border-slate-400 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-red-50 hover:text-red-700">{builderText("export_preview.ui.clear", "Clear")}</button>
+                        <button type="button" onClick={() => applyPageElements()} className="min-h-9 rounded bg-indigo-700 px-2.5 text-xs font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{builderText("export_preview.ui.apply", "Apply")}</button>
+                        <button type="button" onClick={clearPageElements} className="min-h-9 rounded border border-slate-400 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{builderText("export_preview.ui.clear", "Clear")}</button>
                         <span id="builder-page-elements-help" className="w-full text-xs text-slate-500">{builderText("export_preview.ui.headers_and_footers_repeat_on_printed", "Headers and footers repeat on printed and PDF pages; automatic page numbers update during print.")}</span>
                       </fieldset>
                       <fieldset className="flex min-w-80 flex-[1.15] flex-wrap items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1" aria-describedby="builder-section-help">
@@ -15554,7 +15596,7 @@ const _downloadBRF = (brf) => {
                         </label>
                         <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertSectionBreak('next-page')} className="h-7 rounded border border-violet-400 bg-white px-2 text-xs font-bold text-violet-800 hover:bg-violet-50">{builderText("export_preview.ui.next_page_section", "Next-page section")}</button>
                         <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertSectionBreak('continuous')} className="h-7 rounded border border-teal-400 bg-white px-2 text-xs font-bold text-teal-800 hover:bg-teal-50">{builderText("export_preview.ui.continuous_section", "Continuous section")}</button>
-                        <button type="button" onClick={removeActiveSectionBreak} disabled={activeDocumentSection.index === 0} className="h-7 rounded border border-slate-300 bg-white px-2 text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40" title={t("export_preview.accessibility.merge_this_section_into_the_preceding_section") || "Merge this section into the preceding section"}>{builderText("export_preview.ui.remove_break", "Remove break")}</button>
+                        <button type="button" onClick={removeActiveSectionBreak} disabled={activeDocumentSection.index === 0} className="min-h-9 rounded border border-slate-300 bg-white px-2 text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" title={t("export_preview.accessibility.merge_this_section_into_the_preceding_section") || "Merge this section into the preceding section"}>{builderText("export_preview.ui.remove_break", "Remove break")}</button>
                         <button type="button" onClick={() => { setNavigationPaneTab('sections'); setShowNavigationPane(true); }} aria-pressed={showNavigationPane && navigationPaneTab === 'sections'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="h-7 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">{builderText("export_preview.ui.open_sections", "Open sections")}</button>
                         <span id="builder-section-help" className="w-full text-xs text-slate-500">{activeDocumentSection.name} {builderText("export_preview.ui.starts_2", "starts")} {activeDocumentSection.startType === 'document' ? builderText("export_preview.ui.the_document", "the document") : activeDocumentSection.startType === 'continuous' ? builderText("export_preview.ui.on_the_same_page", "on the same page") : builderText("export_preview.ui.on_page", "on page {v1}", { v1: activeDocumentSection.page + 1 })}.</span>
                       </fieldset>
@@ -15624,25 +15666,25 @@ const _downloadBRF = (brf) => {
                         <button type="button" onClick={() => applyParagraphLayout({ keepWithNext: !paragraphLayout.keepWithNext }, { restoreFocus: false, announce: false })} aria-pressed={paragraphLayout.keepWithNext} className={`h-7 rounded border px-2 text-xs font-bold ${paragraphLayout.keepWithNext ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={t("export_preview.accessibility.prevent_a_page_break_after_this_paragraph") || "Prevent a page break after this paragraph"}>{builderText("export_preview.ui.keep_with_next", "Keep with next")}</button>
                         <button type="button" onClick={() => applyParagraphLayout({ keepLinesTogether: !paragraphLayout.keepLinesTogether }, { restoreFocus: false, announce: false })} aria-pressed={paragraphLayout.keepLinesTogether} className={`h-7 rounded border px-2 text-xs font-bold ${paragraphLayout.keepLinesTogether ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={t("export_preview.accessibility.keep_all_lines_of_this_paragraph_on_one_page") || "Keep all lines of this paragraph on one page"}>{builderText("export_preview.ui.keep_lines", "Keep lines")}</button>
                         <button type="button" onClick={() => applyParagraphLayout({ widowOrphanControl: !paragraphLayout.widowOrphanControl }, { restoreFocus: false, announce: false })} aria-pressed={paragraphLayout.widowOrphanControl} className={`h-7 rounded border px-2 text-xs font-bold ${paragraphLayout.widowOrphanControl ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={t("export_preview.accessibility.keep_at_least_three_lines_together_at_page_boundaries") || "Keep at least three lines together at page boundaries"}>{builderText("export_preview.ui.widow_orphan", "Widow/orphan")}</button>
-                        <button type="button" onClick={resetParagraphLayout} className="h-7 rounded px-2 text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-700">{builderText("export_preview.ui.reset_paragraph", "Reset paragraph")}</button>
+                        <button type="button" onClick={resetParagraphLayout} className="min-h-9 rounded px-2 text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{builderText("export_preview.ui.reset_paragraph", "Reset paragraph")}</button>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-1" role="group" aria-label={t("export_preview.accessibility.page_and_zoom_view_controls") || "Page and zoom view controls"}>
                         <span className="text-xs font-black uppercase tracking-wider text-slate-500">{builderText("export_preview.ui.view", "View")}</span>
-                        <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { restoreEditorSelection(); insertPageBreak(); }} className="h-7 rounded border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" aria-label={t("export_preview.accessibility.insert_page_break") || "Insert page break"} aria-keyshortcuts="Control+Enter">{builderText("export_preview.ui.page_break", "Page break")}</button>
-                        <button type="button" onClick={() => { setNavigationPaneTab('pages'); setShowNavigationPane(true); }} aria-pressed={showNavigationPane && navigationPaneTab === 'pages'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className={`h-7 rounded px-2 text-xs font-bold ${showNavigationPane && navigationPaneTab === 'pages' ? 'bg-slate-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}>{builderText("export_preview.ui.pages", "Pages")}</button>
-                        <button type="button" onClick={() => { setEditorZoomMode('custom'); setEditorPageView((value) => !value); }} aria-pressed={editorPageView} className={`h-7 rounded px-2 text-xs font-bold ${editorPageView ? 'bg-indigo-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={editorPageView ? builderText("export_preview.ui.switch_to_continuous_editor_view", "Switch to continuous editor view") : builderText("export_preview.ui.switch_to_paper_like_page_view", "Switch to paper-like page view")}>{editorPageView ? builderText("export_preview.ui.page_view", "Page view") : builderText("export_preview.ui.continuous", "Continuous")}</button>
-                        <button type="button" onClick={() => useEditorZoomPreset('fit-width')} aria-pressed={editorZoomMode === 'fit-width'} className={`h-7 rounded border px-2 text-xs font-bold ${editorZoomMode === 'fit-width' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}>{builderText("export_preview.ui.fit_width", "Fit width")}</button>
-                        <button type="button" onClick={() => useEditorZoomPreset('fit-page')} aria-pressed={editorZoomMode === 'fit-page'} className={`h-7 rounded border px-2 text-xs font-bold ${editorZoomMode === 'fit-page' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}>{builderText("export_preview.ui.fit_page", "Fit page")}</button>
+                        <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { restoreEditorSelection(); insertPageBreak(); }} className="min-h-9 rounded border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t("export_preview.accessibility.insert_page_break") || "Insert page break"} aria-keyshortcuts="Control+Enter">{builderText("export_preview.ui.page_break", "Page break")}</button>
+                        <button type="button" onClick={() => { setNavigationPaneTab('pages'); setShowNavigationPane(true); }} aria-pressed={showNavigationPane && navigationPaneTab === 'pages'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className={`min-h-9 rounded px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${showNavigationPane && navigationPaneTab === 'pages' ? 'bg-slate-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}>{builderText("export_preview.ui.pages", "Pages")}</button>
+                        <button type="button" onClick={() => { setEditorZoomMode('custom'); setEditorPageView((value) => !value); }} aria-pressed={editorPageView} className={`min-h-9 rounded px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${editorPageView ? 'bg-indigo-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={editorPageView ? builderText("export_preview.ui.switch_to_continuous_editor_view", "Switch to continuous editor view") : builderText("export_preview.ui.switch_to_paper_like_page_view", "Switch to paper-like page view")}>{editorPageView ? builderText("export_preview.ui.page_view", "Page view") : builderText("export_preview.ui.continuous", "Continuous")}</button>
+                        <button type="button" onClick={() => useEditorZoomPreset('fit-width')} aria-pressed={editorZoomMode === 'fit-width'} className={`min-h-9 rounded border px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${editorZoomMode === 'fit-width' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}>{builderText("export_preview.ui.fit_width", "Fit width")}</button>
+                        <button type="button" onClick={() => useEditorZoomPreset('fit-page')} aria-pressed={editorZoomMode === 'fit-page'} className={`min-h-9 rounded border px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${editorZoomMode === 'fit-page' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`}>{builderText("export_preview.ui.fit_page", "Fit page")}</button>
                         {exportPreviewMode === 'html' && (
                           <div className="flex items-center gap-0.5 rounded border border-slate-300 bg-white p-0.5" role="group" aria-label={t("export_preview.preview_interaction_mode") || "Preview interaction mode"}>
-                            <button type="button" onClick={() => setInteractivePreviewMode(false)} aria-pressed={!interactivePreviewMode} className={`h-6 rounded px-2 text-xs font-bold ${!interactivePreviewMode ? 'bg-indigo-700 text-white' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={t("export_preview.edit_text_mode_title") || "Focus the preview and edit text directly"}>{builderText("export_preview.ui.edit_text", "✏️ Edit Text")}</button>
-                            <button type="button" onClick={() => setInteractivePreviewMode(true)} aria-pressed={interactivePreviewMode} className={`h-6 rounded px-2 text-xs font-bold ${interactivePreviewMode ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'}`} title={t("export_preview.test_interactive_mode_title") || "Test interactive elements like quizzes and audio"}>{builderText("export_preview.ui.test_interactive", "▶️ Test Interactive")}</button>
+                            <button type="button" onClick={() => setInteractivePreviewMode(false)} aria-pressed={!interactivePreviewMode} className={`min-h-9 rounded px-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${!interactivePreviewMode ? 'bg-indigo-700 text-white' : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}`} title={t("export_preview.edit_text_mode_title") || "Focus the preview and edit text directly"}>{builderText("export_preview.ui.edit_text", "✏️ Edit Text")}</button>
+                            <button type="button" onClick={() => setInteractivePreviewMode(true)} aria-pressed={interactivePreviewMode} className={`min-h-9 rounded px-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${interactivePreviewMode ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'}`} title={t("export_preview.test_interactive_mode_title") || "Test interactive elements like quizzes and audio"}>{builderText("export_preview.ui.test_interactive", "▶️ Test Interactive")}</button>
                           </div>
                         )}
                         {exportConfig?.includeTeacherKey === true && (
                           <div className="flex items-center gap-0.5 rounded border border-slate-300 bg-white p-0.5" role="group" aria-label={t("export_preview.audience_filter_label") || "Preview audience filter"}>
                             {[['all', 'All'], ['student', 'Student Copy'], ['teacher', 'Teacher Key']].map(([filterVal, filterLabel]) => (
-                              <button key={filterVal} type="button" onClick={() => setBuilderViewFilter(filterVal)} aria-pressed={builderViewFilter === filterVal} className={`h-6 rounded px-2 text-xs font-bold ${builderViewFilter === filterVal ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{filterLabel}</button>
+                              <button key={filterVal} type="button" onClick={() => setBuilderViewFilter(filterVal)} aria-pressed={builderViewFilter === filterVal} className={`min-h-9 rounded px-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${builderViewFilter === filterVal ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{filterLabel}</button>
                             ))}
                           </div>
                         )}
@@ -16051,7 +16093,7 @@ const _downloadBRF = (brf) => {
                               <div className={'rounded border p-2 text-xs ' + (documentReferences.bibliography ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-slate-50 text-slate-600')}>
                                 <p className="font-bold">{documentReferences.bibliography ? builderText("export_preview.ui.live_bibliography_is_in_the_document", "Live bibliography is in the document.") : builderText("export_preview.ui.no_bibliography_inserted", "No bibliography inserted.")}</p>
                                 <p className="mt-0.5 text-xs">{documentReferences.bibliography ? ((documentReferences.bibliography.getAttribute('data-allo-bibliography-scope') === 'all' ? builderText("export_preview.ui.all_sources", "All sources") : builderText("export_preview.ui.cited_sources", "Cited sources")) + ' · ' + (_BUILDER_CITATION_STYLES.find((style) => style.id === citationStyle)?.label || citationStyle)) : builderText("export_preview.ui.insert_one_to_keep_source_entries", "Insert one to keep source entries synchronized with citation fields.")}</p>
-                                <button type="button" onClick={insertOrRefreshDocumentBibliography} disabled={!documentReferences.sources?.length} className="mt-2 h-7 rounded border border-emerald-400 bg-white px-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-40">{documentReferences.bibliography ? builderText("export_preview.ui.refresh_bibliography", "Refresh bibliography") : builderText("export_preview.ui.insert_bibliography", "Insert bibliography")}</button>
+                                <button type="button" onClick={insertOrRefreshDocumentBibliography} disabled={!documentReferences.sources?.length} className="mt-2 min-h-9 rounded border border-emerald-400 bg-white px-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{documentReferences.bibliography ? builderText("export_preview.ui.refresh_bibliography", "Refresh bibliography") : builderText("export_preview.ui.insert_bibliography", "Insert bibliography")}</button>
                               </div>
                             </section>
                             <section aria-labelledby="builder-footnotes-list-title">
@@ -17364,9 +17406,11 @@ async function updateExportPreview(deps) {
                 inputType: 'url',
                 maxLength: 2048,
               })).then(_applyKLink, function() {});
-            } else {
+            } else if (!(typeof window !== 'undefined' && (window.__isCanvasEnv || window._isCanvasEnv))) {
               var url = typeof prompt === 'function' ? prompt(_kPromptMsg) : null;
               _applyKLink(url);
+            } else {
+              try { if (typeof window !== 'undefined' && window.alloAnnounce) window.alloAnnounce(_kPromptMsg, 'polite'); } catch (_) {}
             }
           }
           else if (e.shiftKey && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); _runKeyboardFormat('insertUnorderedList', null, 'Bulleted list structure changed', 'structure'); }

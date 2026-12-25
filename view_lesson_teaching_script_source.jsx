@@ -716,6 +716,12 @@ function LessonTeachingScriptPanel(props) {
   const [saving, setSaving] = React.useState(false);
   const [localError, setLocalError] = React.useState('');
   const [notice, setNotice] = React.useState('');
+  const [scriptCopied, setScriptCopied] = React.useState(false);
+  const [activeStepIdx, setActiveStepIdx] = React.useState(-1);
+  const [stepNavNotice, setStepNavNotice] = React.useState('');
+  const scriptCopyTimerRef = React.useRef(null);
+  const panelRef = React.useRef(null);
+  const stepNavRef = React.useRef({ activeIdx: -1, count: 0, jump: null });
   const [regenerateIndex, setRegenerateIndex] = React.useState(null);
   const [regenerateInstruction, setRegenerateInstruction] = React.useState('');
   const [regeneratingStep, setRegeneratingStep] = React.useState(null);
@@ -836,12 +842,19 @@ function LessonTeachingScriptPanel(props) {
     return () => {
       mounted.current = false;
       requestOwner.current += 1;
+      if (scriptCopyTimerRef.current) { clearTimeout(scriptCopyTimerRef.current); scriptCopyTimerRef.current = null; }
       focusTimers.current.forEach(tId => clearTimeout(tId));
       focusTimers.current.clear();
       downloads.current.forEach((timer, url) => { clearTimeout(timer); URL.revokeObjectURL(url); });
       downloads.current.clear();
     };
   }, []);
+  React.useEffect(() => {
+    setScriptCopied(false);
+    setActiveStepIdx(-1);
+    setStepNavNotice('');
+    if (scriptCopyTimerRef.current) { clearTimeout(scriptCopyTimerRef.current); scriptCopyTimerRef.current = null; }
+  }, [planId, version?.id]);
   const deliveryStorageKey = version?.id ? 'alloflow:script-done:' + planId + ':' + String(version.id) : '';
   const [completedSteps, setCompletedSteps] = React.useState(() => {
     if (!deliveryStorageKey || typeof window === 'undefined') return new Set();
@@ -1221,10 +1234,12 @@ function LessonTeachingScriptPanel(props) {
   });
   const exportText = async kind => {
     const runtime = typeof window !== 'undefined' ? window.AlloModules?.LessonTeachingScript : null;
-    if (!version || (!draft && typeof runtime?.toPlainText !== 'function')) { setLocalError(tr('export_unavailable', 'Text export is still loading. Please try again.')); return; }
+    if (!version || (!draft && kind !== 'copy' && kind !== 'html' && typeof runtime?.toPlainText !== 'function')) { setLocalError(tr('export_unavailable', 'Text export is still loading. Please try again.')); return; }
     const exportVersion = draft ? { ...version, steps: draft } : version;
     try {
-      const text = draft ? draftText() : runtime.toPlainText(exportVersion);
+      const text = draft
+        ? draftText()
+        : (typeof runtime?.toPlainText === 'function' ? runtime.toPlainText(exportVersion) : _ltsBuildPlainText(exportVersion));
       if (typeof text !== 'string' || !text.trim()) throw new Error(tr('export_incomplete', 'This script could not be exported because its saved data or draft is incomplete. Review the script fields and try again.'));
       if (kind === 'copy') {
         let copied = false;
@@ -1238,14 +1253,33 @@ function LessonTeachingScriptPanel(props) {
           const area = document.createElement('textarea');
           area.value = text;
           area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
+          area.setAttribute('aria-hidden', 'true');
+          area.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
           document.body.appendChild(area);
           try { area.select(); copied = typeof document.execCommand === 'function' && !!document.execCommand('copy'); } catch (_) { copied = false; }
           finally { area.remove(); }
         }
         if (!copied) throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
-        if (mounted.current) setNotice(tr('copied', 'Script text copied.'));
+        if (mounted.current) {
+          const copiedMsg = tr('copied', 'Script text copied.');
+          setScriptCopied(true);
+          setNotice(copiedMsg);
+          try {
+            if (typeof props.announceToSR === 'function') props.announceToSR(copiedMsg);
+            else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(copiedMsg);
+          } catch (_) {}
+          try {
+            const toastFn = typeof props.addToast === 'function'
+              ? props.addToast
+              : (typeof window !== 'undefined' && typeof window.__alloAddToast === 'function' ? window.__alloAddToast : null);
+            if (toastFn) toastFn(tr('copied_toast', 'Copied teaching script to clipboard.'), 'success');
+          } catch (_) {}
+          if (scriptCopyTimerRef.current) clearTimeout(scriptCopyTimerRef.current);
+          scriptCopyTimerRef.current = setTimeout(() => {
+            scriptCopyTimerRef.current = null;
+            if (mounted.current) setScriptCopied(false);
+          }, 2000);
+        }
       } else if (kind === 'print') {
         const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
         const sanitizeHtml = rawHtml => {
@@ -1394,10 +1428,66 @@ function LessonTeachingScriptPanel(props) {
     if (value === '') return;
     const index = Number(value);
     if (!Number.isInteger(index) || index < 0 || index >= steps.length) return;
+    setActiveStepIdx(index);
     const target = document.getElementById(id + '-script-step-' + index);
-    target?.scrollIntoView?.({ block: 'start' });
+    const reduce = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target?.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     target?.querySelector('[data-script-step-heading], input')?.focus();
+    const stepItem = steps[index];
+    const stepMsg = tr('step_jumped_sr', 'Step {n} of {total}: {title}', { n: index + 1, total: steps.length, title: _ltsText(stepItem?.title) || ('Step ' + (index + 1)) });
+    setStepNavNotice(stepMsg);
+    try {
+      if (typeof props.announceToSR === 'function') props.announceToSR(stepMsg);
+      else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(stepMsg);
+    } catch (_) {}
   };
+  stepNavRef.current = { activeIdx: activeStepIdx, count: steps.length, jump: jumpToStep };
+  React.useEffect(() => {
+    if (!expanded || !version || spokenOnly || steps.length < 2 || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const onScriptStepNavKeyDown = event => {
+      if (!event || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const isEditableOrDialog = node => {
+        if (!node || typeof node !== 'object') return false;
+        const tag = String(node.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (node.isContentEditable || (typeof node.getAttribute === 'function' && node.getAttribute('contenteditable') === 'true')) return true;
+        if (typeof node.closest === 'function' && node.closest('[contenteditable="true"], [role="dialog"], [role="alertdialog"], dialog[open]')) return true;
+        return false;
+      };
+      if (isEditableOrDialog(event.target) || (typeof document !== 'undefined' && isEditableOrDialog(document.activeElement))) return;
+      if (panelRef.current && typeof panelRef.current.closest === 'function' && panelRef.current.closest('[aria-hidden="true"], [hidden]')) return;
+      if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+        const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]');
+        for (let di = 0; di < dialogs.length; di++) {
+          const dlg = dialogs[di];
+          if (!dlg || dlg.hidden || dlg.getAttribute('aria-hidden') === 'true') continue;
+          if (dlg.style && (dlg.style.display === 'none' || dlg.style.visibility === 'hidden')) continue;
+          if (typeof dlg.closest === 'function' && dlg.closest('[aria-hidden="true"], [hidden]')) continue;
+          if (!panelRef.current || !dlg.contains(panelRef.current)) return;
+        }
+      }
+      const st = stepNavRef.current;
+      if (!st || st.count < 2 || typeof st.jump !== 'function') return;
+      let currentIdx = st.activeIdx;
+      if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.closest === 'function') {
+        const li = document.activeElement.closest('[data-teaching-step]');
+        if (li && panelRef.current && panelRef.current.contains(li)) {
+          const items = Array.from(panelRef.current.querySelectorAll('[data-teaching-step]'));
+          const focusedIdx = items.indexOf(li);
+          if (focusedIdx >= 0) currentIdx = focusedIdx;
+        }
+      }
+      event.preventDefault();
+      const nextIdx = event.key === 'ArrowRight'
+        ? (currentIdx < 0 ? 0 : Math.min(st.count - 1, currentIdx + 1))
+        : (currentIdx <= 0 ? 0 : currentIdx - 1);
+      st.jump(nextIdx);
+    };
+    window.addEventListener('keydown', onScriptStepNavKeyDown);
+    return () => window.removeEventListener('keydown', onScriptStepNavKeyDown);
+  }, [expanded, !!version, spokenOnly, steps.length]);
   const materialName = resourceId => {
     const recorded = version?.inputSnapshot?.materialTitles?.find?.(item => String(item?.id) === String(resourceId));
     const current = materials.filter(item => String(item.id) === String(resourceId));
@@ -1447,7 +1537,8 @@ function LessonTeachingScriptPanel(props) {
   const progressLabel = (stageKey && Object.prototype.hasOwnProperty.call(stageMap, stageKey) ? stageMap[stageKey] : '') || _ltsText(hostRun.stage) || tr('generating', 'Preparing the teaching script…');
   if (spokenOnly && version) return <LessonSpokenDirections key={JSON.stringify([version.id, runtime?.spokenSegments?.({ ...version, steps }), !!draft, props.audioProfile, version.inputSnapshot?.settings?.language, plan.config?.language])} initialStepIndex={spokenPosition?.versionId === String(version.id) ? spokenPosition.index : 0} onStepChange={index => setSpokenPosition({ versionId: String(version.id), index })} planId={planId} version={{ ...version, steps }} draft={!!draft} createAudio={props.createTeachingScriptAudio} t={props.t} audioVoice={props.audioVoice} audioSpeed={props.audioSpeed} audioLanguage={version.inputSnapshot?.settings?.language || plan.config?.language || defaultSettings.language} onOpenVoiceSettings={props.onOpenVoiceSettings} onBack={() => { setSpokenOnly(false); scheduleFocus(() => { if (spokenToggle.current?.isConnected) spokenToggle.current.focus(); }); }} />;
   return (
-    <section className="rounded-xl border border-indigo-200 bg-white shadow-sm" aria-labelledby={id + '-title'} data-teaching-script-plan={planId} data-help-key="teaching_script_panel">
+    <section ref={panelRef} className="rounded-xl border border-indigo-200 bg-white shadow-sm" aria-labelledby={id + '-title'} data-teaching-script-plan={planId} data-teaching-script-shortcuts="Alt+ArrowLeft Alt+ArrowRight" data-help-key="teaching_script_panel">
+      <span aria-live="polite" aria-atomic="true" className="sr-only" data-teaching-script-step-announce="true">{stepNavNotice}</span>
       <div className="p-4 sm:p-5">
         <h3 id={id + '-title'} className="text-lg font-black text-indigo-950">
           <button ref={panelToggle} type="button" className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-start focus-visible:ring-2 focus-visible:ring-indigo-600 rounded-lg" aria-expanded={expanded} aria-controls={id + '-panel'} onClick={() => setExpanded(!expanded)}>
@@ -1590,7 +1681,7 @@ function LessonTeachingScriptPanel(props) {
               </div>
             )}
             <button ref={spokenToggle} type="button" className={buttonClass} disabled={saving || busy || deleting} onClick={() => setSpokenOnly(true)}>{tr('spoken_view', 'Spoken directions')}</button>
-            <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('copy')}>{tr('copy', 'Copy text')}</button>
+            <button type="button" data-teaching-script-copy="true" title={tr('copy_teaching_script_tip', 'Copy teaching script for Google Docs or sub plans')} className={buttonClass + (scriptCopied ? ' border-emerald-500 bg-emerald-50 text-emerald-900' : '')} disabled={saving || busy} onClick={() => exportText('copy')}>{scriptCopied ? '✓ ' + tr('copied_short', 'Copied') : tr('copy', 'Copy text')}</button>
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('download')}>{tr('download', 'Download text')}</button>
             <button type="button" className={buttonClass} disabled={saving || busy} onClick={() => exportText('print')}>{tr('print_script', 'Print script')}</button>
             <button type="button" data-teaching-script-download-html="true" className={buttonClass} disabled={saving || busy || typeof document === 'undefined' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function'} onClick={() => exportText('html')}>📄 Download HTML</button>
@@ -1624,7 +1715,7 @@ function LessonTeachingScriptPanel(props) {
             <p role="status" aria-live="polite" className={'text-sm ' + (timingAdjustment ? 'text-red-900' : 'text-slate-700')}>{timingAdjustment || tr('edit_timing_hint', 'Redistribute minutes between steps while keeping the saved teaching time. Regenerating a step keeps its current minutes.')}</p>
             {(invalidTiming || invalidDraftText || invalidDraftLength) && <><p className="text-sm text-red-900">{tr('review_fields', 'Review the highlighted fields and step timing before saving.')}</p><button type="button" className={buttonClass} onClick={focusEditIssue}>{tr('first_issue', 'Go to first issue')}</button></>}
           </div>}
-          {steps.length > 1 && <nav className="no-print" aria-label={tr('script_navigation', 'Script step navigation')}><label className="block text-sm font-bold text-slate-900">{tr('jump_script_step', 'Go to script step')}<select aria-label={tr('jump_script_step', 'Go to script step')} className={fieldClass + ' mt-1 min-h-11 min-w-0 max-w-full'} value="" onChange={event => jumpToStep(event.target.value)}><option value="">{tr('choose_step', 'Choose a step…')}</option>{steps.map((step, index) => <option key={step.id || index} value={index}>{index + 1}. {_ltsText(step.title)}</option>)}</select></label></nav>}
+          {steps.length > 1 && <nav className="no-print space-y-1" aria-label={tr('script_navigation', 'Script step navigation')}><label className="block text-sm font-bold text-slate-900">{tr('jump_script_step', 'Go to script step')}<select aria-label={tr('jump_script_step', 'Go to script step')} className={fieldClass + ' mt-1 min-h-11 min-w-0 max-w-full'} value="" onChange={event => jumpToStep(event.target.value)}><option value="">{tr('choose_step', 'Choose a step…')}</option>{steps.map((step, index) => <option key={step.id || index} value={index}>{index + 1}. {_ltsText(step.title)}</option>)}</select></label><p className="text-xs text-slate-600">{tr('step_shortcuts_hint', 'Keyboard tip: Press Alt+← or Alt+→ to move between steps.')}</p></nav>}
           {!draft && steps.length >= 2 && (
             <div data-script-delivery-bar="true" className="no-print space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-sm text-indigo-950">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1667,7 +1758,7 @@ function LessonTeachingScriptPanel(props) {
               const isStepDone = !draft && completedSteps.has(stepKey);
               const isStepSpeaking = !draft && speakingStepIdx === index;
               const canRehearse = hasSpeechBackend && (_ltsText(step.teacherSays).trim().length > 0 || _ltsText(step.checkQuestion).trim().length > 0);
-              return <li key={step.id || index} className={'min-w-0 space-y-3 break-words rounded-xl border p-3 sm:p-4 ' + (isStepDone ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-300')} data-teaching-step={step.id || index} data-step-done={isStepDone ? 'true' : undefined} id={id + '-script-step-' + index}>
+              return <li key={step.id || index} className={'min-w-0 space-y-3 break-words rounded-xl border p-3 sm:p-4 ' + (isStepDone ? 'border-emerald-300 bg-emerald-50/30' : activeStepIdx === index ? 'border-indigo-500 ring-1 ring-indigo-300' : 'border-slate-300')} data-teaching-step={step.id || index} data-step-done={isStepDone ? 'true' : undefined} data-script-step-active={activeStepIdx === index ? 'true' : undefined} id={id + '-script-step-' + index}>
               {draft ? <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
                 <label className="block text-sm font-bold">{tr('step_title', 'Step title')} {index + 1}<input {...editFieldProps(step, index, "title")} aria-label={tr("step_title", "Step title") + " " + (index + 1)} className={fieldClass + ' mt-1'} value={step.title || ''} maxLength={240} disabled={saving || busy} onChange={event => updateStep(index, 'title', event.target.value)} />{editFieldError(step, index, 'title')}</label>
                 <label className="block text-sm font-bold">{tr('step_minutes', 'Minutes')} {index + 1}<input {...editFieldProps(step, index, "minutes")} aria-label={tr("step_minutes", "Minutes") + " " + (index + 1)} className={fieldClass + ' mt-1'} type="number" min={1} max={versionRules.maxStepMinutes} step={1} value={step.minutes} disabled={saving || busy} onChange={event => updateStep(index, 'minutes', event.target.value)} />{editFieldError(step, index, 'minutes')}</label>
@@ -1866,6 +1957,54 @@ function _ltsBuildScriptHtml(version, opts) {
     + `</body></html>`;
 }
 
+function _ltsBuildPlainText(version, opts) {
+  const v = (version && typeof version === 'object') ? version : {};
+  const cfg = (opts && typeof opts === 'object') ? opts : {};
+  const steps = Array.isArray(v.steps) ? v.steps.filter(s => s && typeof s === 'object') : [];
+  if (!steps.length) return '';
+  const settings = v.inputSnapshot?.settings || {};
+  const title = _ltsText(cfg.title || v.title) || 'Teaching Script';
+  const totalMinutes = Number.isFinite(Number(v.durationMinutes))
+    ? Number(v.durationMinutes)
+    : steps.reduce((sum, s) => sum + (Number.isFinite(Number(s.minutes)) ? Number(s.minutes) : 0), 0);
+  const scope = v.schemaVersion !== 1 && v.scope === 'lesson' ? 'Whole lesson' : 'Direct-instruction segment';
+  const lines = [title];
+  const meta = [scope, totalMinutes > 0 ? totalMinutes + ' minutes' : '', _ltsGradeLabel(cfg.grade || settings.grade)].filter(Boolean);
+  if (meta.length) lines.push(meta.join(' · '));
+  lines.push('Pacing overview: ' + steps.length + ' steps' + (totalMinutes > 0 ? ' · ' + totalMinutes + ' minutes total' : ''));
+  if (_ltsText(settings.subject) || _ltsText(settings.topic)) {
+    lines.push([
+      _ltsText(settings.subject) ? 'Subject: ' + _ltsText(settings.subject) : '',
+      _ltsText(settings.topic) ? 'Topic: ' + _ltsText(settings.topic) : ''
+    ].filter(Boolean).join(' · '));
+  }
+  if (_ltsText(settings.goal)) lines.push('Goal: ' + _ltsText(settings.goal));
+  if (_ltsText(settings.standard)) lines.push('Standard: ' + _ltsText(settings.standard));
+  let elapsed = 0;
+  steps.forEach((step, idx) => {
+    const mins = Number.isFinite(Number(step.minutes)) ? Number(step.minutes) : 0;
+    const startMin = elapsed;
+    elapsed += mins;
+    const phase = step.phase && Object.prototype.hasOwnProperty.call(_LTS_PHASES, step.phase) ? _LTS_PHASES[step.phase] : _ltsText(step.phase);
+    const headerMeta = [mins > 0 ? mins + ' min' : '', phase].filter(Boolean).join(' · ');
+    const timingSpan = mins > 0 ? ' [' + startMin + '–' + elapsed + ' min]' : '';
+    lines.push('', (idx + 1) + '. ' + (_ltsText(step.title) || ('Step ' + (idx + 1))) + (headerMeta ? ' (' + headerMeta + ')' : '') + timingSpan);
+    [
+      ['Teacher says', step.teacherSays],
+      ['Learners do', step.studentDoes],
+      ['Check for understanding', step.checkQuestion],
+      ['Possible learner response', step.possibleResponse],
+      ['If learners need support', step.ifStruggling],
+      ['If learners are ready to go further', step.ifReady],
+    ].forEach(([label, val]) => {
+      const clean = _ltsText(val).trim();
+      if (clean) lines.push(label + ': ' + clean);
+    });
+  });
+  return lines.join('\n').trim();
+}
+
 LessonTeachingScriptView.helpers = Object.freeze({
   buildScriptHtml: _ltsBuildScriptHtml,
+  buildPlainText: _ltsBuildPlainText,
 });

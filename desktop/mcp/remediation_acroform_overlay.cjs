@@ -56,10 +56,17 @@ function sanitizePdfNameToken(raw, fallback) {
 
 function resolveAcroFormDependencies(opts) {
   const o = opts || {};
+  const assetsRoots = [
+    o.assetsRoot,
+    process.env.ALLOFLOW_MCP_ASSETS_DIR,
+    path.join(__dirname, '..', 'assets'),
+    path.join(__dirname, '..', '..'),
+  ].filter(Boolean);
   let PDFLib = o.PDFLib || null;
   if (!PDFLib) {
     const pdfLibCandidates = [
       path.join(__dirname, 'vendor', 'pdf-lib.min.js'),
+      ...assetsRoots.map((r) => path.join(r, 'runtime_assets', 'document', 'pdf-lib-1.17.1', 'pdf-lib.min.js')),
       path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'pdf-lib.min.js'),
       'pdf-lib',
     ];
@@ -79,6 +86,7 @@ function resolveAcroFormDependencies(opts) {
   if (!fontkit) {
     const fkCandidates = [
       path.join(__dirname, 'vendor', 'fontkit.umd.min.js'),
+      ...assetsRoots.map((r) => path.join(r, 'runtime_assets', 'document', 'fontkit-1.1.1', 'fontkit.umd.min.js')),
       path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'fontkit.umd.min.js'),
       '@pdf-lib/fontkit',
     ];

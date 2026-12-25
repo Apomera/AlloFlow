@@ -27926,7 +27926,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'birdlab-ispy min-h-screen bg-slate-50', 'data-birdlab-ispy': 'true' },
           h(BackBar, { icon: '🔍', title: __alloFill(__alloT('stem.birdlab.a11y_i_spy_bird_spotter', 'I-Spy Bird Spotter — {name}'), { name: habitat.name }) }),
           fieldReportCelebration && h('div', {
-            className: 'fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/35 px-4 pointer-events-none',
+            className: 'fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/35 px-4 pointer-events-none',
             'data-birdlab-report-celebration': 'true'
           },
             h('div', { className: 'relative w-full max-w-lg overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-violet-800 via-fuchsia-700 to-amber-600 p-1 shadow-2xl pointer-events-auto' },

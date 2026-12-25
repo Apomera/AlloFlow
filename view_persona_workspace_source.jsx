@@ -517,7 +517,7 @@ function PersonaWorkspaceView({
                                                     if (view && typeof view.__alloOpenReadingSettings === 'function') view.__alloOpenReadingSettings(e.currentTarget);
                                                 }}
                                                 className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
-                                            >Aa</button>
+                                            ><span aria-hidden="true">Aa</span></button>
                                             <button
                                                 type="button"
                                                 autoFocus

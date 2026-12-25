@@ -3257,7 +3257,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
             },
               h('span', { className: 'text-4xl' }, obj.emoji),
               h('span', { className: 'text-xs text-slate-200 font-medium text-center' }, obj.name),
-              hasClue ? h('span', { className: 'text-[11px] font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-400/60' }, '\uD83D\uDD11 ' + (t('escape_room.clue') || 'Clue')) : null,
+              hasClue ? h('span', { className: 'text-xs font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-400/60' }, '\uD83D\uDD11 ' + (t('escape_room.clue') || 'Clue')) : null,
               isSolved ? h(CheckCircle, { className: 'absolute top-1.5 right-1.5 text-green-400', size: 16 }) : null,
               !playOpen && !isSolved ? h(Lock, { className: 'absolute top-1.5 right-1.5 text-slate-300', size: 14 }) : null
             );

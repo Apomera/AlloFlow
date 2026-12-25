@@ -1594,7 +1594,9 @@ const QuickStartWizard = React.memo(({
     "aria-label": wt('reading_settings.title', 'Reading settings'),
     title: wt('reading_settings.title', 'Reading settings'),
     className: "min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
-  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-quickstart-listen": "true",
     "data-help-key": "quickstart_listen",

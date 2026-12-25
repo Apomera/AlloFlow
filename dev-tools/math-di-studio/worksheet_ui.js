@@ -14,6 +14,9 @@ if(privateCopy){
 }
 const [target,help,copies]=privateCopy?[]:location.hash.slice(1).split('/');
 const start=skills.some(x=>x.id===target)?target:'bridge';
+if(el('digital-qr-pk')){
+ el('digital-qr-pk').value=digitalAssets.qrPublicKey||'';
+}
 const option=(select,text,value)=>select.add(new Option(text,value));
 let own=false,keyShown=false,current=null,revision=0,changed=false,versions=[];
 let generated=sheets.generate(sheets.base(start));
@@ -333,6 +336,81 @@ const studentPreview=prepareStudentPreview();
 const sheetNavigation=createWorksheetNavigation();
 initializeEditor();applySetup(snapshot?.setup||generated);
 if(snapshot?.selected){el('version').value=String(snapshot.selected);preview()}
+// Delegated CSP-safe event dispatcher (replaces inline onclick/onchange/oninput).
+(function bindWorksheetEvents(){
+ function dispatch(kind,node){
+  if(!node)return;
+  const act=node.dataset[kind],arg=node.dataset.arg;
+  if(!act)return;
+  switch(act){
+   case 'save-setup': saveSetup(); break;
+   case 'open-setup': el('setup-file')?.click(); break;
+   case 'load-setup': loadSetup(node); break;
+   case 'scroll': el(arg)?.scrollIntoView({behavior:'smooth'}); break;
+   case 'edit-row': editRow(Number(arg)); break;
+   case 'starter': starter(node.value); break;
+   case 'source-mode': sourceMode(arg); break;
+   case 'toggle-defaults': toggleDefaults(node); break;
+   case 'change-skill': changeSkill(); break;
+   case 'update': update(arg||''); break;
+   case 'use-list': useList(arg==='append'); break;
+   case 'apply-choices': applyChoices(); break;
+   case 'display-copy': displayCopy(arg==='key'); break;
+   case 'digital-options': digitalOptions(); break;
+   case 'download-copy': downloadCopy(); break;
+   case 'print-copy': printCopy(); break;
+   case 'preview': preview(); break;
+   case 'arrange-rows': arrangeRows(); break;
+   case 'travel': travel(Number(arg)); break;
+   case 'close-dialog': el(arg)?.close(); break;
+   case 'digital-scope': el('digital-single').checked=node.value==='one'; update(); break;
+   case 'qr-key':
+    digitalAssets.qrPublicKey=(node.value||'').trim();
+    if(el('digital-dialog')?.open)refreshDigital();
+    break;
+   case 'backup-setup': saveSetup(); break;
+   case 'download-digital': downloadDigital(); break;
+   case 'keep-item': keepItem(Number(arg)); break;
+   case 'swap-item': swapItem(Number(arg)); break;
+   case 'desk-preview': toggleDeskPreview(); break;
+   case 'cancel-desk': cancelDesk(); break;
+   case 'desk-prev': visitDesk(deskIndex()-1); break;
+   case 'desk-next': visitDesk(deskIndex()+1); break;
+   case 'desk-add': loadProblem(deskIndex(),false,true); break;
+   case 'desk-go': visitDesk(Number(node.value)); break;
+   case 'choose-type': chooseType(arg); break;
+   case 'choose-range': chooseRange(); break;
+   case 'pick-values': pickValues(); break;
+   case 'draft': showDraft(); break;
+   case 'choose-right': chooseRight(); break;
+   case 'rotate-wide': rotateWidePair(); break;
+   case 'choice-fields': choiceFields(true); break;
+   case 'answer-config': answerEditor.configure(); break;
+   case 'prompt-fields': promptFields(true); break;
+   case 'clear-step-2': fillStep(2); showDraft(); break;
+   case 'strip-set': chooseStripSet(node.value); break;
+   case 'update-strip': updateStrip(arg||undefined); break;
+   case 'jump-range': pickJumpRange(node.value); break;
+   case 'resume-desk': resumeDesk(); break;
+   case 'reset-desk': resetDesk(); break;
+   case 'apply-row': applyRow(); break;
+   case 'apply-order': applyOrder(); break;
+   case 'step-format': changeStepFormat(Number(arg)); break;
+  }
+ }
+ document.addEventListener('click',e=>{
+  const t=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
+  if(t&&!t.disabled)dispatch('act',t);
+ });
+ document.addEventListener('change',e=>{
+  const t=e.target&&e.target.closest?e.target.closest('[data-chg]'):null;
+  if(t)dispatch('chg',t);
+ });
+ document.addEventListener('input',e=>{
+  const t=e.target&&e.target.closest?e.target.closest('[data-inp]'):null;
+  if(t)dispatch('inp',t);
+ });
+})();
 // A browser can reuse an existing editor tab when following a local link.
 // Route only known Studio links. Keep class, review and editing dialogs open,
 // and offer a choice before replacing a draft or showing a different copy.

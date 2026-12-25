@@ -49,7 +49,7 @@ const SheetView=(()=>{
  function visual(c){
   if(c.digits||digits.wide.ids.includes(c.id))return digits.picture(digits.completed(c)).replace('<svg ','<svg class="ws-art ws-digit-example" ');
   const {id,a,b,n}=c;
-  if(chunks.ids.includes(id))return groupArt.draw(c,3,'ws-art group-art');
+  if(chunks.allIds.includes(id))return groupArt.draw(c,3,'ws-art group-art');
   if(unknowns.ids.includes(id))return unknowns.diagram(c,3,'ws-art ws-unknown');
   if(['doubles','nearDoubles'].includes(id))return paired.graphic(paired.aligned(a,b),2,'ws-art');
   if(['columns','trade','unbundle',...columns.ids].includes(id))return columnPicture(c);
@@ -62,7 +62,26 @@ const SheetView=(()=>{
   const line=(x,y,to,end,color=ink)=>'<path d="M'+x+' '+y+' L'+to+' '+end+'" stroke="'+color+'" stroke-width="2"/>';
   const cross=(x,y)=>line(x-6,y-6,x+6,y+6,amber)+line(x-6,y+6,x+6,y-6,amber);
   let fig='',desc='';
-  if(['parts','ten','teen','bridge','back'].includes(id)){
+  if(id==='equivalentScale'||id==='mixedImproper'||id==='fractionOps'){
+   fig=rect(12,12,200,26,soft)+label(112,30,safe(c.math.replace(' = □','')),14)+
+    rect(12,46,200,28,paper)+label(112,65,safe(String(c.n)),15);
+   desc='Fraction model showing '+safe(c.proof)+'.';
+  }else if(id==='decimalAdd'||id==='decimalSubtract'){
+   fig=rect(18,8,188,72,soft)+label(112,34,safe(c.math.replace(' = □','')),15)+
+    line(36,46,188,46,amber)+label(112,68,'= '+safe(String(c.n)),16);
+   desc='Decimal place-value alignment for '+safe(c.proof)+'.';
+  }else if(id==='signedOps'){
+   return jump.graphic({min:-10,max:10,by:1,start:c.a},[c.a,c.n]).replace('<svg ','<svg class="ws-art" ');
+  }else if(id==='ratioRate'){
+   fig=rect(12,10,200,30,soft)+label(112,30,safe(c.math.replace('□','?')),14)+
+    rect(12,46,200,30,paper)+label(112,66,safe(c.proof),14);
+   desc='Ratio table model for '+safe(c.proof)+'.';
+  }else if(id==='linearEq'){
+   fig=line(112,72,112,50)+line(26,50,198,50,amber)+rect(26,20,76,26,soft)+rect(122,20,76,26,paper)+
+    label(64,38,safe(c.math.split('=')[0].trim()),12)+label(160,38,safe((c.math.split('=')[1]||'').split('→')[0].trim()),12)+
+    label(112,84,'x = '+safe(String(c.n)),13);
+   desc='Balance scale model for '+safe(c.proof)+'.';
+  }else if(['parts','ten','teen','bridge','back'].includes(id)){
    const start={parts:a,ten:b,teen:10,bridge:a,back:a}[id];
    const subtract=id==='back'||id==='parts',total=id==='ten'?10:Math.max(start,n);
    const left=total<=10?62:5;
@@ -127,6 +146,17 @@ const SheetView=(()=>{
  }
  function blockTable(c,example=false,i=0,editing=false){
   const start=c.blocks.start;
+  const widePlaces=start>=1000?4:start>=100?3:2;
+  if(widePlaces>2){
+   const heads=widePlaces===4?['Thousands','Hundreds','Tens','Ones']:['Hundreds','Tens','Ones'];
+   const splitStart=widePlaces===4?[Math.floor(start/1000),Math.floor(start/100)%10,Math.floor(start/10)%10,start%10]:[Math.floor(start/100),Math.floor(start/10)%10,start%10];
+   const rows=[['Start',...splitStart],['My step'],['Now']];
+   const cell=(label,value,unit)=>'<td>'+(value!==undefined?value:
+    '<input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Problem '+(i+1)+' · '+label+' · '+unit+'"'+(editing?' readonly':'')+'>')+'</td>';
+   return '<table aria-label="'+(example?'Worked steps':'Record your blocks')+'" class="ws-place'+(example?' ws-place-model':' ws-mat')+'">'+
+    '<thead><tr><th scope="col">Step</th>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+heads.map((h,idx)=>cell(r[0],r[idx+1],h)).join('')+'</tr>').join('')+'</tbody></table>';
+  }
   const rows=example?blockSteps(c):[['Start',Math.floor(start/10),start%10],['My step'],['Now']];
   if(!rows.length)return '';
   const tag=example?'Worked steps':'Record your blocks';
@@ -142,6 +172,7 @@ const SheetView=(()=>{
  function jumpPath(c,phase=3){
   const line=c.jumps,home=jump.home(line),{id,a,b,n}=c;
   if(!phase||c.written)return home;
+  if(id==='signedOps')return phase===3?(a===n?[a]:[a,n]):[a];
   if(id==='line')return Array.from({length:1+(phase===3?b:1)},(_,i)=>a+i);
   if(id==='bridge'||id==='back')return phase===3?[a,10,n]:[a,10];
   if(phase!==3)return home;
@@ -178,14 +209,27 @@ const SheetView=(()=>{
   const box=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="white" stroke="#4b6e66"/>';
   const mark=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#214b43" font-size="13">'+t+'</text>';
   let pic='',name='';
-  if(chunks.ids.includes(id))return groupWork(c,index,editing);
+  if(chunks.allIds.includes(id))return groupWork(c,index,editing);
   if(id==='digits')return digits.chart(c.digits,index,editing?'preview':'print');
   if(unknowns.ids.includes(id))return unknowns.diagram(c,0,'ws-mat ws-unknown');
   if(['pairs','doubles','nearDoubles'].includes(id))return paired.graphic(paired.aligned(0,0),0,'ws-mat');
   if(id==='strips')return stripBoard(c);
   if(id==='jumps')return jumpBoard(c);
   if(id==='blocks')return blockTable(c,false,index,editing);
-  if(id==='counters'){
+  if(id==='decimalAdd'||id==='decimalSubtract'){
+   name='Decimal place-value chart';
+   pic=mark(52,13,'Ones')+mark(110,13,'.')+mark(164,13,'Tenths')+mark(224,13,'Hundredths')+
+    box(16,18,74,36)+box(126,18,74,36)+box(200,18,54,36);
+  }else if(id==='linearEq'){
+   name='Balance scale workspace';
+   pic=mark(70,13,'Left side')+mark(190,13,'Right side')+box(14,18,110,34)+box(136,18,110,34);
+  }else if(id==='ratioRate'){
+   name='Ratio table workspace';
+   pic=box(14,8,115,22)+box(129,8,115,22)+box(14,30,115,22)+box(129,30,115,22);
+  }else if(id==='equivalentScale'||id==='mixedImproper'||id==='fractionOps'){
+   name='Fraction workspace bar';
+   pic=box(10,6,240,20)+box(10,30,240,20);
+  }else if(id==='counters'){
    const {count,stock}=c.counters,cols=count<=5?count:Math.ceil(count/2);
    const label=(stock===null?'':stock+' counter'+(stock===1?'':'s')+' · ')+count+' groups';
    return '<div class="ws-mat ws-count-board"><strong>'+label+'</strong> · Draw dots or write counts.'+
@@ -306,9 +350,9 @@ const SheetView=(()=>{
   const percent=c.unit==='%';
   const answer=keyAnswer(c);
   const controls=editing&&!page.preview&&!(plan.number>1)?'<div class="ws-edit">'+
-   (fixed||c.customPrompts||c.customChoices?'':'<button type="button" aria-label="Keep problem '+(i+1)+'" aria-pressed="'+plan.s.items[i][3]+'" onclick="keepItem('+i+')">'+(plan.s.items[i][3]?'Kept':'Keep')+'</button>'+
-   '<button type="button" aria-label="Swap problem '+(i+1)+'" onclick="swapItem('+i+')" '+(plan.s.items[i][3]?'disabled':'')+'>Swap</button>')+
-   (c.hideHelp?'<span class="ws-hidden-help">Help hidden</span>':'')+'<button type="button" class="edit-row" aria-label="Edit problem '+(i+1)+'" onclick="editRow('+i+')">Edit</button></div>':'';
+   (fixed||c.customPrompts||c.customChoices?'':'<button type="button" aria-label="Keep problem '+(i+1)+'" aria-pressed="'+plan.s.items[i][3]+'" data-act="keep-item" data-arg="'+i+'">'+(plan.s.items[i][3]?'Kept':'Keep')+'</button>'+
+   '<button type="button" aria-label="Swap problem '+(i+1)+'" data-act="swap-item" data-arg="'+i+'" '+(plan.s.items[i][3]?'disabled':'')+'>Swap</button>')+
+   (c.hideHelp?'<span class="ws-hidden-help">Help hidden</span>':'')+'<button type="button" class="edit-row" aria-label="Edit problem '+(i+1)+'" data-act="edit-row" data-arg="'+i+'">Edit</button></div>':'';
   const num='<span class="ws-num">'+(i+1)+'</span>';
   const label=stepLabel(c);
   const marker=label&&label!==c.section?.title?'<span class="ws-step">'+num+' '+label+'</span>':num;
@@ -322,7 +366,7 @@ const SheetView=(()=>{
   let work;
   if(key){
    const method=first?'':'<b>'+longRuns(answer)+'</b><div>'+safe(c.proof)+'</div><span>'+safe(c.method)+'</span>';
-   const mat=last?'':chunks.ids.includes(tool)?'<div class="ws-group-key">'+groupArt.draw(c,3)+'</div>':
+   const mat=last?'':chunks.allIds.includes(tool)?'<div class="ws-group-key">'+groupArt.draw(c,3)+'</div>':
     c.digits?digits.chart(digits.completed(c),i,'key'):c.stripTask||c.strips?stripBoard(c,true):c.jumps?jumpBoard(c,true):c.blocks?blockTable(c,true):'';
    const guide=last?'':(counterKey(c)?'<div class="ws-group-key">'+counterKey(c)+'</div>':'')+prompts(c,i,true)+promptForTeacher;
    const talk=first||!c.choiceQuestions?'':'<div class="ws-choice-talk"><strong>Ask about a choice</strong>'+

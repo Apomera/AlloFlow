@@ -58,8 +58,8 @@ const RUNTIME = [
   { from: 'kokoro_fast_tts_loader.js', how: 'fetches 10 fast on-device ONNX voice models (2.3–6.5 MB each), lexicon, and tokenizer', files: ['runtime_assets/tts/heart_v2g_noint8.onnx', 'runtime_assets/tts/hadley.onnx', 'runtime_assets/tts/everly.onnx', 'runtime_assets/tts/wren.onnx', 'runtime_assets/tts/trevor.onnx', 'runtime_assets/tts/miles.onnx', 'runtime_assets/tts/bryony.onnx', 'runtime_assets/tts/maeve.onnx', 'runtime_assets/tts/hugh.onnx', 'runtime_assets/tts/edwin.onnx', 'runtime_assets/tts/us.plx2', 'runtime_assets/tts/tokenizer.json'] },
   { from: 'packets_handoff.js', how: 'adds a script / stylesheet (one-toggle sealed QR and printable cards)', files: ['packets_qr_crypto.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
-  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips, HS reading builders, grammar & morphology audio, and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packets_gram_model_audio.js', 'packet_hs_placement_builder.js', 'packets_docx.js'] },
-  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, HS reading builders, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
+  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips, HS reading & math placement builders, grammar & morphology audio, and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packet_hs_placement_builder.js', 'packet_math_placement_builder.js', 'packets_docx.js'] },
+  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, HS reading & math placement builders, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packet_math_placement_builder.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
   { from: 'packets-morphology.js', how: 'adds a script (Word worksheet export and lazy Morphology context audio)', files: ['packets_docx.js', 'packets_morph_context_audio.js'] },
   { from: 'packets-comprehension.js', how: 'adds scripts on demand (Word worksheet export, Morphology bank, 3-Strand Tier 1 Bundle builders, and optional passage audio shard index)', files: ['packets_docx.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_comp_audio_shards/index.json'] },
   { from: 'packets-grammar.js', how: 'adds a script (Word worksheet export and lazy zone Grammar audio shards)', files: ['packets_docx.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js'] },
@@ -90,6 +90,7 @@ const RUNTIME = [
     'packets_story_trail_words_5.js', 'packets_story_trail_words_6.js', 'packets_story_trail_words_7.js', 'packets_story_trail_words_8.js',
     'packets_story_trail_words_9.js', 'packets_story_trail_words_10.js',
   ] },
+  { from: 'packets_story_trail_shard_loader.js', how: 'loads Story Trail delta word audio on demand', files: ['packets_story_trail_words_delta.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [
@@ -198,8 +199,13 @@ function plan(options) {
       grew = true;
       const text = read(entry.from);
       for (const f of entry.files) {
-        // The first line that names it in code (not in a comment).
-        const line = text.split('\n').findIndex((ln) => !/^\s*(\/\/|\*|\/\*)/.test(ln) && (ln.includes("'" + f + "'") || ln.includes('"' + f + '"'))) + 1;
+        // The first line that names it in code (not in a comment); also allow dynamic shard dir prefix like 'packets_gram_audio_shards/' + z + '.js'.
+        const dirPrefix = f.includes('/') ? f.slice(0, f.lastIndexOf('/') + 1) : '';
+        const line = text.split('\n').findIndex((ln) => {
+          if (/^\s*(\/\/|\*|\/\*)/.test(ln)) return false;
+          if (ln.includes("'" + f + "'") || ln.includes('"' + f + '"')) return true;
+          return !!(dirPrefix && (ln.includes("'" + dirPrefix + "'") || ln.includes('"' + dirPrefix + '"')));
+        }) + 1;
         if (!line) fail(entry.from + ' no longer names ' + f + ': read it again and update RUNTIME in dev-tools/build_packets_site.cjs.');
         runtime.push({ file: f, from: entry.from + ':' + line, how: entry.how });
         want(f, entry.from + ':' + line + ' (' + entry.how + ')');

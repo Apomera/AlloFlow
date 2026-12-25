@@ -2016,7 +2016,7 @@ const PictionaryCanvas = React.memo((props) => { if (typeof props?.t === 'functi
         />
       ) : null}
       {!drawingEnabled && showWatchingBadge ? (
-        <div style={{ position: 'absolute', bottom: 8, right: 12, background: '#ffffff', border: '1px solid #cbd5e0', padding: '4px 10px', borderRadius: 6, fontSize: 11, color: '#334155', fontWeight: 700 }}>{_alloW2DT("pictionary.ui.watching", "👀 watching")}</div>
+        <div style={{ position: 'absolute', bottom: 8, right: 12, background: '#ffffff', border: '1px solid #cbd5e0', padding: '4px 10px', borderRadius: 6, fontSize: '0.75rem', color: '#334155', fontWeight: 700 }}>{_alloW2DT("pictionary.ui.watching", "👀 watching")}</div>
       ) : null}
     </div>
   );

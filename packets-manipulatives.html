@@ -171,7 +171,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 2.8 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 2.9 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -291,6 +291,24 @@
         <p class="row">
           <button type="button" class="btn btn-small" id="btn-load-sample">Restore starter problems</button>
         </p>
+        <div class="field" id="frac-labels-field" hidden>
+          <label for="f-frac-labels">Fraction bar labels</label>
+          <span class="hint" id="frac-labels-hint">Controls when unit-fraction labels (1/4), live shaded readouts, and pre-shaded comparison bars appear.</span>
+          <select id="f-frac-labels" aria-describedby="frac-labels-hint">
+            <option value="after" selected>Reveal after solving (Default)</option>
+            <option value="always">Show while solving (Scaffolded)</option>
+            <option value="never">Keep hidden (Assessment)</option>
+          </select>
+        </div>
+        <div class="field" id="manip-labels-field" hidden>
+          <label for="f-manip-labels">Visual scaffolds &amp; labels</label>
+          <span class="hint" id="manip-labels-hint">Controls when extra numeric labels and visual scaffolds appear while students solve.</span>
+          <select id="f-manip-labels" aria-describedby="manip-labels-hint">
+            <option value="after" selected>Reveal after solving (Default)</option>
+            <option value="always">Show while solving (Scaffolded)</option>
+            <option value="never">Keep hidden (Assessment)</option>
+          </select>
+        </div>
       </div>
 
       <details class="more" id="more-supports">

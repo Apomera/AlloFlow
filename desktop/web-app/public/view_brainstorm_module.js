@@ -1522,6 +1522,85 @@ function _brainstormAiDoor(kind, t) {
     };
   }
 }
+function activityBuildPlainText(items, opts) {
+  var list = (Array.isArray(items) ? items : []).filter(function (it) {
+    return it && typeof it === 'object';
+  });
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var includeTeacherNotes = cfg.includeTeacherNotes === true;
+  var title = activityDisplayText(cfg.title || '');
+  var prompt = activityDisplayText(cfg.prompt || '');
+  var parts = [];
+  if (title) parts.push(title);
+  if (prompt && prompt !== title) parts.push('Prompt: ' + prompt);
+  list.forEach(function (item, idx) {
+    var num = idx + 1;
+    var itemTitle = activityDisplayText(item.title || '') || 'Idea ' + num;
+    var lines = [num + '. ' + itemTitle];
+    if (item.kind === 'discussion') {
+      if (item.protocol) lines.push('Protocol: ' + activityDisplayText(item.protocol));
+      if (item.grouping) lines.push('Grouping: ' + activityDisplayText(item.grouping));
+      if (item.openingQuestion) lines.push('Opening Question: ' + activityDisplayText(item.openingQuestion));
+      (Array.isArray(item.questionSets) ? item.questionSets : []).forEach(function (set) {
+        var qs = activityNonEmpty(set && set.questions);
+        if (!qs.length) return;
+        lines.push((set && set.depth ? String(set.depth).toUpperCase() + ' ' : '') + 'Questions:');
+        qs.forEach(function (q, qIdx) {
+          lines.push('  ' + (qIdx + 1) + ') ' + activityDisplayText(q));
+        });
+      });
+      if (item.talkStems && typeof item.talkStems === 'object') {
+        var stemLines = [];
+        ['agree', 'disagree', 'clarify', 'build'].forEach(function (cat) {
+          var sList = activityNonEmpty(item.talkStems[cat]);
+          if (sList.length) stemLines.push('  ' + cat + ': ' + sList.map(activityDisplayText).join(' | '));
+        });
+        if (stemLines.length) lines.push('Talk Stems:\n' + stemLines.join('\n'));
+      }
+      if (includeTeacherNotes && item.facilitationNotes) lines.push('Facilitation Notes: ' + activityDisplayText(item.facilitationNotes));
+      if (includeTeacherNotes && Array.isArray(item.lookFors) && activityNonEmpty(item.lookFors).length) {
+        lines.push('Look-Fors:\n' + activityNonEmpty(item.lookFors).map(function (l) {
+          return '  - ' + activityDisplayText(l);
+        }).join('\n'));
+      }
+    } else if (item.kind === 'jigsaw') {
+      var chunks = Array.isArray(item.chunks) ? item.chunks : [];
+      lines.push('Home Groups of ' + String(item.groupSize || chunks.length || 4));
+      chunks.forEach(function (chunk, cIdx) {
+        if (!chunk || typeof chunk !== 'object') return;
+        lines.push('Expert Group ' + (cIdx + 1) + (chunk.label ? ' — ' + activityDisplayText(chunk.label) : '') + ':');
+        if (chunk.expertPacket) lines.push('  ' + activityDisplayText(chunk.expertPacket));
+        var tb = chunk.teachBack && typeof chunk.teachBack === 'object' ? chunk.teachBack : {};
+        activityNonEmpty(tb.keyPoints).forEach(function (p) {
+          lines.push('  - Key Point: ' + activityDisplayText(p));
+        });
+        activityNonEmpty(tb.checkQuestions).forEach(function (q) {
+          lines.push('  - Check: ' + activityDisplayText(q));
+        });
+      });
+      if (item.homeGroupTask) lines.push('Home-Group Task: ' + activityDisplayText(item.homeGroupTask));
+      if (item.synthesisOrganizer) lines.push('Putting It Together: ' + activityDisplayText(item.synthesisOrganizer));
+      var checks = (Array.isArray(item.accountabilityCheck) ? item.accountabilityCheck : []).filter(function (c) {
+        return c && String(c.q == null ? '' : c.q).trim();
+      });
+      if (checks.length) {
+        lines.push('Accountability Check:');
+        checks.forEach(function (c, aIdx) {
+          lines.push('  ' + (aIdx + 1) + ') ' + activityDisplayText(c.q));
+          if (includeTeacherNotes && c.answer && String(c.answer).trim()) {
+            lines.push('     Answer Key: ' + activityDisplayText(c.answer));
+          }
+        });
+      }
+    } else {
+      if (item.description) lines.push(activityDisplayText(item.description));
+      if (item.connection) lines.push('Connection: ' + activityDisplayText(item.connection));
+    }
+    if (includeTeacherNotes && item.guide) lines.push('Teacher Guide:\n' + activityDisplayText(item.guide));
+    parts.push(lines.join('\n'));
+  });
+  return list.length > 0 || prompt ? parts.join('\n\n') : '';
+}
 function BrainstormView(props) {
   ensureBrainstormPolishCss();
   var t = typeof props.t === 'function' ? props.t : function () {
@@ -1592,6 +1671,9 @@ function BrainstormView(props) {
   var [speakingSlot, setSpeakingSlot] = React.useState(null);
   var speakingSlotRef = React.useRef(null);
   speakingSlotRef.current = speakingSlot;
+  var [brainstormCopied, setBrainstormCopied] = React.useState(false);
+  var [brainstormCopySrStatus, setBrainstormCopySrStatus] = React.useState('');
+  var brainstormCopyTimerRef = React.useRef(null);
   var mountedBsRef = React.useRef(true);
   React.useEffect(function () {
     mountedBsRef.current = true;
@@ -1614,6 +1696,10 @@ function BrainstormView(props) {
     }
     return function () {
       mountedBsRef.current = false;
+      if (brainstormCopyTimerRef.current) {
+        clearTimeout(brainstormCopyTimerRef.current);
+        brainstormCopyTimerRef.current = null;
+      }
       if (typeof window !== 'undefined') {
         window.removeEventListener('allo-speech-state', onSpeechState);
         window.removeEventListener('alloflow-mute-changed', onMuteChange);
@@ -1623,11 +1709,112 @@ function BrainstormView(props) {
   }, []);
   React.useEffect(function () {
     setSpeakingSlot(null);
+    if (brainstormCopyTimerRef.current) {
+      clearTimeout(brainstormCopyTimerRef.current);
+      brainstormCopyTimerRef.current = null;
+    }
+    setBrainstormCopied(false);
+    setBrainstormCopySrStatus('');
     return function () {
       _brainstormStopSpeech();
     };
   }, [resourceId]);
   var items = Array.isArray(generatedContent?.data) ? generatedContent.data : [];
+  var validIdeaCount = items.filter(function (it) {
+    return it && typeof it === 'object';
+  }).length;
+  var brainstormPromptText = activityDisplayText(generatedContent && (generatedContent.prompt || generatedContent.topic || generatedContent.config && (generatedContent.config.prompt || generatedContent.config.topic)) || '');
+  var brainstormPlainText = activityBuildPlainText(items, {
+    title: generatedContent?.title || '',
+    prompt: brainstormPromptText,
+    includeTeacherNotes: !!isTeacherMode
+  });
+  var handleCopyBrainstorm = function () {
+    if (!brainstormPlainText) return;
+    var onCopied = function () {
+      if (!mountedBsRef.current) return;
+      setBrainstormCopied(true);
+      var srMsg = label('brainstorm.copied_sr', 'Ideas copied to clipboard.');
+      setBrainstormCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try {
+          props.announceToSR(srMsg);
+        } catch (_) {}
+      }
+      var toastFn = typeof props.addToast === 'function' ? props.addToast : typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null;
+      if (toastFn) {
+        try {
+          toastFn(label('brainstorm.copied_toast', 'Ideas copied to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (brainstormCopyTimerRef.current) clearTimeout(brainstormCopyTimerRef.current);
+      brainstormCopyTimerRef.current = setTimeout(function () {
+        brainstormCopyTimerRef.current = null;
+        if (mountedBsRef.current) setBrainstormCopied(false);
+      }, 2000);
+    };
+    var fallbackCopy = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = brainstormPlainText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ta.setSelectionRange(0, brainstormPlainText.length);
+          } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) onCopied();
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(brainstormPlainText)).then(onCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  };
+  var ideaCountPill = /*#__PURE__*/React.createElement("span", {
+    "data-brainstorm-count": "true",
+    className: "inline-flex items-center rounded-full border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-900 tabular-nums"
+  }, validIdeaCount, " ", validIdeaCount === 1 ? label('brainstorm.idea_singular', 'idea') : label('brainstorm.idea_plural', 'ideas'));
+  var copyIdeasButton = /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-brainstorm-copy": "true",
+    disabled: !brainstormPlainText,
+    onClick: handleCopyBrainstorm,
+    title: label('brainstorm.copy_ideas_tip', 'Copy prompt and ideas as plain text'),
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, brainstormCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    focusable: "false",
+    width: "14",
+    height: "14",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "9",
+    width: "13",
+    height: "13",
+    rx: "2",
+    ry: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+  })), /*#__PURE__*/React.createElement("span", null, brainstormCopied ? label('common.copied_short', 'Copied') : label('brainstorm.copy_ideas', 'Copy ideas')));
   var _bsSlotToGroupKey = function (slotKey) {
     var s = String(slotKey || '');
     var mChunk = s.match(/^jigsaw-(\d+)-chunk-(\d+)$/);
@@ -1723,7 +1910,12 @@ function BrainstormView(props) {
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-6",
     "data-help-key": "brainstorm_panel"
-  }, !isTeacherMode && activityAudit && activityAudit.totalPrompts > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, brainstormCopySrStatus), !isTeacherMode && activityAudit && activityAudit.totalPrompts > 0 && /*#__PURE__*/React.createElement("div", {
     "data-activity-portfolio-bar": true,
     className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1743,14 +1935,16 @@ function BrainstormView(props) {
     disabled: activityAudit.answeredCount === 0,
     onClick: downloadActivityPortfolio,
     className: "min-h-11 rounded-lg border border-indigo-300 bg-white hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "📄 ", activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)'))), !isTeacherMode && KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "📄 ", activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)'))), !isTeacherMode && /*#__PURE__*/React.createElement("div", {
     "data-brainstorm-karaoke-bar": "true",
-    className: "no-print flex flex-wrap items-center justify-end gap-2"
-  }, /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    className: "no-print flex flex-wrap items-center justify-between gap-2"
+  }, ideaCountPill, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, copyIdeasButton, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
     audio: bsAudio,
     isTeacherMode: false,
     t: t
-  })), isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, {
+  }))), isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, {
     t,
     kind: textAiDoor?.disabled ? 'text' : 'images'
   }) : null, isTeacherMode && /*#__PURE__*/React.createElement("div", {
@@ -1759,7 +1953,7 @@ function BrainstormView(props) {
     className: "text-sm text-yellow-900 flex-grow"
   }, /*#__PURE__*/React.createElement("strong", null, t('brainstorm.udl_goal_label') || 'UDL Goal:'), " ", t('brainstorm.udl_goal_body') || 'Providing options for engagement. Connecting concepts to student lives and physical activities increases relevance and motivation.'), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
-  }, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+  }, ideaCountPill, copyIdeasButton, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
     audio: bsAudio,
     isTeacherMode: !!isTeacherMode,
     t: t
@@ -2253,7 +2447,8 @@ BrainstormView.helpers = {
   activityResponseKey: activityResponseKey,
   activityCollectPrompts: activityCollectPrompts,
   activityAuditResponses: activityAuditResponses,
-  activityBuildPortfolioHtml: activityBuildPortfolioHtml
+  activityBuildPortfolioHtml: activityBuildPortfolioHtml,
+  activityBuildPlainText: activityBuildPlainText
 };
 
   window.AlloModules = window.AlloModules || {};

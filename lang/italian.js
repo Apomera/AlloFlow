@@ -10445,7 +10445,40 @@
     "words_shown": "parole",
     "worksheet_building": "Preparazione della scheda…",
     "worksheet_downloaded": "Scaricato {file}. Aprilo in qualsiasi browser per stamparlo.",
-    "worksheet_failed": "Impossibile preparare la scheda di attività. Riprova."
+    "worksheet_failed": "Impossibile preparare la scheda di attività. Riprova.",
+    "take_home_player_decoding_chunk_cue": "Pronuncia ogni parte da sinistra a destra, poi riprova.",
+    "take_home_player_decoding_chunk_label": "Parti sonore per la lettura",
+    "take_home_player_decoding_sound_tap_cue": "Tocca ogni parte sonora da sinistra a destra, poi unisci la parola.",
+    "take_home_player_decoding_hear_part": "Ascolta il suono {part}",
+    "take_home_player_mapping_slot_ok": "al posto giusto",
+    "take_home_player_mapping_hint_first": "Suggerimento: primo suono",
+    "take_home_player_mapping_hint_first_say": "Ascolta il primo suono, poi metti la sua grafia nella casella 1.",
+    "take_home_player_mapping_di_retry": "Le caselle verdi corrispondono. Tocca una tessera per ascoltare il suo suono e abbina da sinistra a destra.",
+    "take_home_player_missing_letter_slow": "Ascolta lentamente",
+    "take_home_player_missing_letter_cue_start": "Ascolta attentamente il primo suono della parola.",
+    "take_home_player_missing_letter_cue_middle": "Ascolta attentamente il suono centrale della parola.",
+    "take_home_player_missing_letter_cue_end": "Ascolta attentamente l’ultimo suono della parola.",
+    "take_home_player_missing_letter_pos_start": "1° suono",
+    "take_home_player_missing_letter_pos_middle": "Suono centrale",
+    "take_home_player_missing_letter_pos_end": "Ultimo suono",
+    "take_home_player_orthography_di_retry": "Controlla le caselle evidenziate, tocca Ascolta lentamente e correggi solo le lettere da cambiare.",
+    "take_home_player_orthography_di_ccc": "Copia e confronta: pronuncia ogni lettera in ordine — {letters}.",
+    "take_home_player_read_passage_di_retry": "Rileggi la frase con lo spazio vuoto e controlla la frase precedente per trovare indizi di significato.",
+    "take_home_player_read_sentence_di_retry": "Rileggi ad alta voce le parole subito prima e dopo lo spazio vuoto, poi prova una parola rimasta.",
+    "take_home_player_rhyming_di_rime_cue": "Ascolta il suono finale -{rime}, poi ascolta ogni scelta rimasta.",
+    "take_home_player_rhyming_di_sound_cue": "Ascolta il suono finale della parola, poi ascolta ogni scelta rimasta.",
+    "take_home_player_sentence_match_di_retry": "Le caselle verdi seguono l’ordine della frase. Rileggila da sinistra a destra per correggere le altre.",
+    "take_home_player_sound_sort_di_first_cue": "Ascolta attentamente il primissimo suono di ogni parola prima di scegliere.",
+    "take_home_player_sound_sort_di_last_cue": "Ascolta attentamente l’ultimissimo suono di ogni parola prima di scegliere.",
+    "take_home_player_spelling_bee_di_retry": "Allunga la parola in {total} caselle di lettere. Tocca Ascolta lentamente e correggi solo le caselle evidenziate.",
+    "take_home_player_spelling_bee_di_ccc": "Copia e confronta: pronuncia ogni lettera ad alta voce in ordine — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "Tocca Riproduci le sillabe e pronuncia le parti insieme in modo fluido senza fermarti.",
+    "take_home_player_syllable_counting_slow": "Ascolta lentamente",
+    "take_home_player_syllable_counting_di_retry": "Metti la mano sotto il mento e tocca Ascolta lentamente — conta ogni volta che il mento scende.",
+    "take_home_player_word_families_di_rime_cue": "Concentrati sulla parte finale -{rime} — le parole della stessa famiglia condividono quel suono finale.",
+    "take_home_player_word_families_di_sound_cue": "Ascolta il suono finale di ogni parola prima di scegliere.",
+    "take_home_player_word_scramble_slow": "Ascolta lentamente",
+    "take_home_player_word_scramble_di_retry": "Le caselle verdi sono al posto giusto. Pronuncia la parola lentamente per sistemare le lettere rimaste."
   },
   "common": {
     "audio_device_voice_no_file": "La voce del dispositivo legge ad alta voce, ma non può essere salvata come file. Per scaricare l’audio, scegli una voce cloud o una voce locale nelle impostazioni della voce narrante.",
@@ -30954,7 +30987,8 @@
         "options_1": "Parla più veloce o più lento",
         "options_2": "Kokoro: una voce inglese gratuita, circa 88 MB",
         "options_3": "Riconoscimento vocale sul dispositivo",
-        "tip": "Scarica una volta la voce Kokoro su un computer di classe condiviso. Da quel momento produce parlato in inglese su quel dispositivo. I download sono disattivati in modalità studente."
+        "tip": "Scarica una volta la voce Kokoro su un computer di classe condiviso. Da quel momento produce parlato in inglese su quel dispositivo. I download sono disattivati in modalità studente.",
+        "options_4": "Riconoscimento vocale sul dispositivo"
       },
       "display_settings": {
         "title": "Lettura e visualizzazione",
@@ -32164,7 +32198,15 @@
       "mixed_recovery": "Ripresa mista",
       "some_wins_some_gaps_real_watershed_wor": "Alcuni successi, alcune lacune. Il vero lavoro di bacino è raramente uniforme; alcune parti sono migliorate mentre altre si sono bloccate.",
       "slipping_watershed": "Bacino in declino",
-      "average_quality_is_low_and_few_compone": "La qualità media è bassa e pochi componenti hanno raggiunto le soglie di ripresa. È così che i bacini si degradano silenziosamente quando la gestione non riesce a tenere il passo con le pressioni."
+      "average_quality_is_low_and_few_compone": "La qualità media è bassa e pochi componenti hanno raggiunto le soglie di ripresa. È così che i bacini si degradano silenziosamente quando la gestione non riesce a tenere il passo con le pressioni.",
+      "steward_decision_after_actions": "Dopo le tue azioni",
+      "steward_decision_begin_year": "Avvia un anno della campagna per usare questa azione.",
+      "steward_decision_choose_component": "Scegli un componente idoneo del bacino.",
+      "steward_decision_connected": "Effetti collegati del bacino",
+      "steward_decision_difficulty": "Regolazione difficoltà",
+      "steward_decision_event": "Evento annuale",
+      "steward_decision_insufficient": "Ore di tutela insufficienti.",
+      "steward_decision_routine": "Variazione ordinaria annuale"
     },
     "optics": {
       "optics_lab": "Laboratorio di Ottica"

@@ -532,6 +532,7 @@ function HistoryPanel(props) {
     t,
     units: rawUnits,
     onVisualizeUnit,
+    openExportPreview = null,
     sourceRecord = null,
     activeSelStation = null,
     setActiveSelStation = (() => {
@@ -726,7 +727,7 @@ function HistoryPanel(props) {
           targetGradeLevel: getSafeArtifactField(item, "targetGradeLevel")
         };
       })));
-      localStorage.setItem("alloflow_pending_submission", JSON.stringify({
+      (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function" ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))("alloflow_pending_submission", JSON.stringify({
         title: packTitle,
         source_type: "resource-pack",
         payload: {
@@ -769,7 +770,8 @@ function HistoryPanel(props) {
   const changeLessonPartColors = (on) => {
     setLessonPartColors(on);
     try {
-      window.localStorage.setItem("alloflow_history_phase_colors", on ? "on" : "off");
+      if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_history_phase_colors", on ? "on" : "off");
+      else window.localStorage.setItem("alloflow_history_phase_colors", on ? "on" : "off");
     } catch (_) {
     }
   };
@@ -1696,7 +1698,8 @@ function HistoryPanel(props) {
                 setConfirmDeleteStationKey("");
                 const updated = stations.filter((s) => s.id !== st.id);
                 try {
-                  localStorage.setItem("alloflow_stem_stations", JSON.stringify(updated));
+                  if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_stem_stations", JSON.stringify(updated));
+                  else localStorage.setItem("alloflow_stem_stations", JSON.stringify(updated));
                 } catch (_) {
                 }
                 if (activeStation && activeStation.id === st.id && typeof setActiveStation === "function") setActiveStation(null);
@@ -1768,7 +1771,8 @@ function HistoryPanel(props) {
                 setConfirmDeleteStationKey("");
                 const updated = stations.filter((s) => s.id !== st.id);
                 try {
-                  localStorage.setItem("alloflow_sel_stations", JSON.stringify(updated));
+                  if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_sel_stations", JSON.stringify(updated));
+                  else localStorage.setItem("alloflow_sel_stations", JSON.stringify(updated));
                 } catch (_) {
                 }
                 if (typeof window !== "undefined" && Array.isArray(window.__alloflowSelStations)) {
@@ -1874,6 +1878,20 @@ function HistoryPanel(props) {
         const itemLessonPart = canShowLessonParts ? lessonPartOf(item) : { phase: null, automatic: null, chosen: null };
         const itemPhase = lessonPartColors ? itemLessonPart.phase : null;
         const itemPhaseLabel = itemPhase ? lessonPartLabel(itemPhase) : "";
+        const itemSavedAudioCount = (() => {
+          try {
+            const store = getSafeArtifactField(item, "karaokeAudio") || getSafeArtifactField(item, "readAloudAudio") || getSafeArtifactField(itemData, "karaokeAudio") || getSafeArtifactField(itemData, "readAloudAudio");
+            if (store && typeof store === "object") {
+              const ids = store.identities && typeof store.identities === "object" ? Object.keys(store.identities).length : 0;
+              const sents = store.sentences && typeof store.sentences === "object" ? Object.keys(store.sentences).length : 0;
+              const clips = store.clips && typeof store.clips === "object" ? Object.keys(store.clips).length : 0;
+              if (ids + sents + clips > 0) return ids + sents + clips;
+            }
+            if (getSafeArtifactField(itemData, "audioUrl") || getSafeArtifactField(item, "audioUrl")) return 1;
+          } catch (_) {
+          }
+          return 0;
+        })();
         const isOpening = item === pendingHistoryResource;
         const openLabel = t("common.open") || "Open";
         const currentLabel = t("launch_pad.current_language") || "Current";
@@ -1976,7 +1994,7 @@ function HistoryPanel(props) {
               "aria-busy": isOpening || void 0,
               "aria-disabled": isSyncMode || isCurrent
             },
-            /* @__PURE__ */ React.createElement("div", { className: "min-w-0 w-full" }, isOpening && /* @__PURE__ */ React.createElement("span", { role: "status", className: "inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), t("common.loading")), /* @__PURE__ */ React.createElement("div", { "data-history-resource-title": true, className: "text-sm font-bold leading-snug", style: { overflowWrap: "anywhere" }, title: itemTitle }, itemTitle), " ", /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${isCurrent ? "border-indigo-200 bg-white text-indigo-700" : "border-slate-200 bg-slate-100 text-slate-600"}` }, itemTypeLabel), " ", itemLanguageBadge && /* @__PURE__ */ React.createElement("span", { "data-history-resource-languages": true, className: "rounded-full border border-slate-200 px-2 py-0.5 font-semibold", title: itemLanguageDetails || void 0 }, itemLanguageBadge), itemLanguageBadge && " ", itemPhase && /* @__PURE__ */ React.createElement("span", { "data-history-lesson-part": true, "data-lesson-phase": itemPhase, className: "rp-phase-chip rounded-full border px-2 py-0.5 font-semibold" }, itemPhaseLabel), itemPhase && " ", itemTextBadge && /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${itemTextBadgeClass}` }, itemTextBadge.label), itemTextBadge && " ", itemOlderSourceLabel && /* @__PURE__ */ React.createElement("span", { "data-history-source-version": true, className: "rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-semibold text-amber-900", title: t("history.from_source_version_hint") || "Your source has changed since this was made. Open it to remake it from the current version." }, itemOlderSourceLabel), itemOlderSourceLabel && " ", itemDateLabel && /* @__PURE__ */ React.createElement("time", { dateTime: itemDateTime }, itemDateLabel)), " ", (itemUnit || itemFromDA || itemMeta) && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 break-words text-xs text-slate-500" }, itemUnit && /* @__PURE__ */ React.createElement("span", { className: "inline-flex max-w-full items-center gap-0.5 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600" }, /* @__PURE__ */ React.createElement(Folder, { size: 8 }), " ", /* @__PURE__ */ React.createElement("span", { className: "truncate" }, itemUnitName)), itemUnit && " ", itemFromDA && /* @__PURE__ */ React.createElement(
+            /* @__PURE__ */ React.createElement("div", { className: "min-w-0 w-full" }, isOpening && /* @__PURE__ */ React.createElement("span", { role: "status", className: "inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), t("common.loading")), /* @__PURE__ */ React.createElement("div", { "data-history-resource-title": true, className: "text-sm font-bold leading-snug", style: { overflowWrap: "anywhere" }, title: itemTitle }, itemTitle), " ", /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${isCurrent ? "border-indigo-200 bg-white text-indigo-700" : "border-slate-200 bg-slate-100 text-slate-600"}` }, itemTypeLabel), " ", itemLanguageBadge && /* @__PURE__ */ React.createElement("span", { "data-history-resource-languages": true, className: "rounded-full border border-slate-200 px-2 py-0.5 font-semibold", title: itemLanguageDetails || void 0 }, itemLanguageBadge), itemLanguageBadge && " ", itemPhase && /* @__PURE__ */ React.createElement("span", { "data-history-lesson-part": true, "data-lesson-phase": itemPhase, className: "rp-phase-chip rounded-full border px-2 py-0.5 font-semibold" }, itemPhaseLabel), itemPhase && " ", itemTextBadge && /* @__PURE__ */ React.createElement("span", { className: `rounded-full border px-2 py-0.5 font-semibold ${itemTextBadgeClass}` }, itemTextBadge.label), itemTextBadge && " ", itemOlderSourceLabel && /* @__PURE__ */ React.createElement("span", { "data-history-source-version": true, className: "rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-semibold text-amber-900", title: t("history.from_source_version_hint") || "Your source has changed since this was made. Open it to remake it from the current version." }, itemOlderSourceLabel), itemOlderSourceLabel && " ", itemSavedAudioCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-history-item-has-audio": "true", className: "rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800", title: _hpCopy(t, "history.saved_audio_hint", "Includes saved read-aloud audio clips") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"), " ", _hpCopy(t, "history.saved_audio_badge", "Audio")), itemSavedAudioCount > 0 && " ", itemDateLabel && /* @__PURE__ */ React.createElement("time", { dateTime: itemDateTime }, itemDateLabel)), " ", (itemUnit || itemFromDA || itemMeta) && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1.5 break-words text-xs text-slate-500" }, itemUnit && /* @__PURE__ */ React.createElement("span", { className: "inline-flex max-w-full items-center gap-0.5 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600" }, /* @__PURE__ */ React.createElement(Folder, { size: 8 }), " ", /* @__PURE__ */ React.createElement("span", { className: "truncate" }, itemUnitName)), itemUnit && " ", itemFromDA && /* @__PURE__ */ React.createElement(
               "span",
               {
                 className: "shrink-0 bg-violet-100 text-violet-700 border border-violet-300 px-1 rounded font-bold",
@@ -2137,6 +2155,23 @@ function HistoryPanel(props) {
                 u.name
               )), units.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "px-2 py-2 text-xs italic text-slate-500" }, t("history.no_units")))
             ))),
+            typeof openExportPreview === "function" && itemPublicId != null && /* @__PURE__ */ React.createElement(
+              "button",
+              {
+                type: "button",
+                "data-history-item-export": "true",
+                onClick: (e) => {
+                  e.stopPropagation();
+                  openExportPreview("print", [itemPublicId]);
+                },
+                className: `min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors flex items-center gap-1 ${isCurrent ? "text-indigo-800" : "text-indigo-700"} hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600`,
+                title: _hpCopy(t, "history.export_item_tooltip", "Open this resource in Document Builder to print or export"),
+                "aria-label": `${_hpCopy(t, "history.export_item_aria", "Print or export")}: ${itemTitle}`
+              },
+              /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5A8}\uFE0F"),
+              " ",
+              _hpCopy(t, "history.export_item_btn", "Print / Export")
+            ),
             itemType === "word-sounds" && /* @__PURE__ */ React.createElement(
               "button",
               {

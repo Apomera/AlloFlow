@@ -5101,6 +5101,51 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0 });
   const [queueSearch, setQueueSearch] = useState("");
   const [queueStatusFilter, setQueueStatusFilter] = useState("all");
+  const [summaryCopied, setSummaryCopied] = useState(false);
+  const [triageAnnouncement, setTriageAnnouncement] = useState("");
+  const summaryCopyTimerRef = useRef(null);
+  const triageStateRef = useRef(null);
+  const stepFilteredSubmissionRef = useRef(null);
+  React.useEffect(() => () => {
+    if (summaryCopyTimerRef.current) {
+      clearTimeout(summaryCopyTimerRef.current);
+      summaryCopyTimerRef.current = null;
+    }
+  }, []);
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return void 0;
+    function onInboxTriageKeyDown(event) {
+      const state = triageStateRef.current;
+      if (!state || !state.isOpen || state.queueViewMode !== "student") return;
+      if (state.pendingAnchor || state.confirmation || state.showAlloSheetReview) return;
+      if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target && typeof target === "object" && typeof target.closest === "function") {
+        const nearestDialog = target.closest('[role="dialog"], [role="alertdialog"], dialog[open]');
+        if (nearestDialog && dialogRef.current && nearestDialog !== dialogRef.current) return;
+      }
+      const tag = target && target.tagName ? String(target.tagName).toUpperCase() : "";
+      const isEditable = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(target && (target.isContentEditable || typeof target.getAttribute === "function" && target.getAttribute("contenteditable") === "true" || typeof target.closest === "function" && target.closest('[contenteditable="true"]')));
+      if (event.altKey && !event.shiftKey && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        if (tag === "SELECT") return;
+        event.preventDefault();
+        if (typeof stepFilteredSubmissionRef.current === "function") {
+          stepFilteredSubmissionRef.current(event.key === "ArrowDown" ? 1 : -1);
+        }
+        return;
+      }
+      if (!event.altKey && (event.key === "j" || event.key === "J" || event.key === "k" || event.key === "K")) {
+        if (isEditable) return;
+        event.preventDefault();
+        if (typeof stepFilteredSubmissionRef.current === "function") {
+          stepFilteredSubmissionRef.current(event.key.toLowerCase() === "j" ? 1 : -1);
+        }
+      }
+    }
+    window.addEventListener("keydown", onInboxTriageKeyDown);
+    return () => window.removeEventListener("keydown", onInboxTriageKeyDown);
+  }, []);
   const [gradebookClassFilter, setGradebookClassFilter] = useState("all");
   const [gradebookSearch, setGradebookSearch] = useState("");
   const bulkCancelRef = useRef(false);
@@ -6850,6 +6895,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     };
     return window.ReactDOM.createPortal(e("div", {
       role: "presentation",
+      className: "no-print",
       onClick: (event) => {
         if (event.target === event.currentTarget && !alloSheetBusy) closeAlloSheetReview();
       },
@@ -6867,6 +6913,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       "div",
       {
         ref: alloSheetReviewDialogRef,
+        "data-si-allosheet-dialog": "true",
         role: "dialog",
         "aria-modal": "true",
         "aria-busy": alloSheetBusy ? "true" : "false",
@@ -7380,12 +7427,184 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       }
     }, label);
   };
+  const getRowFlagCount = (row, idx) => {
+    if (!row) return 0;
+    let flagCount = 0;
+    if (row.status === "error") flagCount += 1;
+    if (row.hasCrisisFlag) flagCount += 1;
+    if (row.outerNicknameMismatch) flagCount += 1;
+    const match = row.nickname && row.nickname !== "?" ? rosterMatch(row.nickname) : null;
+    if (match && match.kind === "fuzzy" && confirmedLearnerMatches[idx] !== match.name) flagCount += 1;
+    const rowGrades = grades[idx] || {};
+    const gradeKeys = Object.keys(rowGrades);
+    if (row.status === "decrypted" && gradeKeys.length > 0 && !isRowReviewCurrent(idx)) flagCount += 1;
+    gradeKeys.forEach((k) => {
+      const g = rowGrades[k];
+      if (g && (g.status === "safety-paused" || g.safetyPaused === true || g.status === "error")) flagCount += 1;
+    });
+    return flagCount;
+  };
+  const filteredQueue = queue.map((row, idx) => ({ row, idx })).filter(({ row, idx }) => {
+    if (queueStatusFilter === "needs-grading") {
+      if (row.status !== "decrypted") return false;
+      const summary = rowGradeSummary(idx);
+      if (Object.keys(grades[idx] || {}).length > 0 && summary.total > 0 && summary.scored >= summary.total) return false;
+    } else if (queueStatusFilter === "graded") {
+      if (row.status !== "decrypted" || Object.keys(grades[idx] || {}).length === 0) return false;
+    } else if (queueStatusFilter === "flagged") {
+      if (getRowFlagCount(row, idx) === 0) return false;
+    } else if (queueStatusFilter !== "all" && row.status !== queueStatusFilter) {
+      return false;
+    }
+    const qText = String(queueSearch || "").trim().toLowerCase();
+    if (!qText) return true;
+    const hay = [row.nickname, row.docTitle, row.fileName].map((v) => String(v || "").toLowerCase()).join(" ");
+    return hay.indexOf(qText) !== -1;
+  });
+  const queueFiltered = Boolean(String(queueSearch || "").trim()) || queueStatusFilter !== "all";
+  const ungradedNavigable = filteredQueue.filter(({ row, idx }) => {
+    if (!row || row.status !== "decrypted" || !row.payload) return false;
+    const summary = rowGradeSummary(idx);
+    return !(Object.keys(grades[idx] || {}).length > 0 && summary.total > 0 && summary.scored >= summary.total);
+  });
+  const jumpToNextUngraded = () => {
+    if (!ungradedNavigable.length) return;
+    const currentPos = ungradedNavigable.findIndex((item) => item.idx === expandedRow);
+    const nextItem = currentPos === -1 ? ungradedNavigable[0] : ungradedNavigable[(currentPos + 1) % ungradedNavigable.length];
+    if (!nextItem) return;
+    if (queueViewMode !== "student") setQueueViewMode("student");
+    setExpandedRow(nextItem.idx);
+    const pos = ungradedNavigable.indexOf(nextItem) + 1;
+    const label = siSafeDisplayString(nextItem.row.nickname, "Student " + pos);
+    setTriageAnnouncement(tr("Jumped to ungraded submission: {student} ({pos} of {total})", { student: label, pos, total: ungradedNavigable.length }));
+    if (typeof window !== "undefined" && dialogRef.current) {
+      const rowEl = dialogRef.current.querySelector('[data-si-queue-row="' + nextItem.idx + '"]');
+      if (rowEl && typeof rowEl.scrollIntoView === "function") {
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try {
+          rowEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+        } catch (_) {
+        }
+      }
+    }
+  };
+  triageStateRef.current = {
+    isOpen: Boolean(isOpen),
+    filteredQueue,
+    expandedRow,
+    queueViewMode,
+    pendingAnchor: Boolean(pendingAnchor),
+    confirmation: Boolean(confirmation),
+    showAlloSheetReview: Boolean(showAlloSheetReview)
+  };
+  stepFilteredSubmissionRef.current = (delta) => {
+    const state = triageStateRef.current;
+    if (!state || state.queueViewMode !== "student") return;
+    const navigable = state.filteredQueue.filter((item) => item.row && item.row.status === "decrypted" && item.row.payload);
+    if (!navigable.length) return;
+    const currentPos = navigable.findIndex((item) => item.idx === state.expandedRow);
+    const nextPos = currentPos === -1 ? delta > 0 ? 0 : navigable.length - 1 : Math.max(0, Math.min(navigable.length - 1, currentPos + delta));
+    const nextItem = navigable[nextPos];
+    if (!nextItem) return;
+    setExpandedRow(nextItem.idx);
+    const label = siSafeDisplayString(nextItem.row.nickname, "Student " + (nextPos + 1));
+    setTriageAnnouncement(tr("Viewing {student} ({pos} of {total})", { student: label, pos: nextPos + 1, total: navigable.length }));
+    if (typeof window !== "undefined" && dialogRef.current) {
+      const rowEl = dialogRef.current.querySelector('[data-si-queue-row="' + nextItem.idx + '"]');
+      if (rowEl && typeof rowEl.scrollIntoView === "function") {
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try {
+          rowEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+        } catch (_) {
+        }
+      }
+    }
+  };
+  const copyClassSummary = () => {
+    if (!filteredQueue.length) return;
+    let totalFlaggedRows = 0;
+    let totalFlags = 0;
+    const scores = [];
+    const lines = filteredQueue.map(({ row, idx }, pos) => {
+      const codename = siSafeDisplayString(row.nickname, "Student " + (pos + 1));
+      const flagCount = getRowFlagCount(row, idx);
+      if (flagCount > 0) totalFlaggedRows += 1;
+      totalFlags += flagCount;
+      let statusText = row.status || "pending";
+      let scoreText = "ungraded";
+      if (row.status === "decrypted") {
+        const summary = rowGradeSummary(idx);
+        const hasGrades = Object.keys(grades[idx] || {}).length > 0;
+        const reviewed = hasGrades && isRowReviewCurrent(idx);
+        if (summary.total > 0) {
+          if (reviewed) statusText = "reviewed (" + summary.scored + "/" + summary.total + ")";
+          else if (summary.complete) statusText = "graded (" + summary.scored + "/" + summary.total + ")";
+          else if (summary.scored > 0) statusText = "in progress (" + summary.scored + "/" + summary.total + " scored)";
+          else statusText = "decrypted (0/" + summary.total + " scored)";
+        } else {
+          statusText = "decrypted";
+        }
+        if (summary.average !== null) {
+          scoreText = summary.average + "%";
+          scores.push(summary.average);
+        }
+      }
+      return pos + 1 + ". " + codename + " | Status: " + statusText + " | Score: " + scoreText + " | Flags: " + flagCount;
+    });
+    const avgPart = scores.length > 0 ? " \xB7 Avg: " + Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + "%" : "";
+    const header = "Class Submission Summary (" + filteredQueue.length + " visible \xB7 " + totalFlaggedRows + " flagged" + (totalFlags > totalFlaggedRows ? " / " + totalFlags + " flags" : "") + avgPart + ")";
+    const summaryText = header + "\n" + lines.join("\n");
+    const copyViaTextarea = () => {
+      try {
+        if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function") return false;
+        const ta = document.createElement("textarea");
+        ta.value = summaryText;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        try {
+          ta.focus();
+          ta.select();
+          return typeof document.execCommand === "function" ? !!document.execCommand("copy") : true;
+        } finally {
+          ta.remove();
+        }
+      } catch (_) {
+        return false;
+      }
+    };
+    const markCopied = () => {
+      setSummaryCopied(true);
+      if (summaryCopyTimerRef.current) clearTimeout(summaryCopyTimerRef.current);
+      summaryCopyTimerRef.current = setTimeout(() => {
+        summaryCopyTimerRef.current = null;
+        setSummaryCopied(false);
+      }, 2200);
+      addToast && addToast(tr("Copied class summary ({n} visible).", { n: filteredQueue.length }), "success");
+    };
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        Promise.resolve(navigator.clipboard.writeText(summaryText)).then(
+          () => markCopied(),
+          () => {
+            if (copyViaTextarea()) markCopied();
+          }
+        );
+        return;
+      }
+    } catch (_) {
+    }
+    if (copyViaTextarea()) markCopied();
+  };
   return /* @__PURE__ */ React.createElement(
     React.Fragment,
     null,
     /* @__PURE__ */ React.createElement(
       "div",
       {
+        className: "no-print",
         style: {
           position: "fixed",
           inset: 0,
@@ -7426,7 +7645,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         /* @__PURE__ */ React.createElement(
           "style",
           null,
-          '[data-si-dialog] :is(button,a,input,select,textarea,summary){touch-action:manipulation}[data-si-dialog] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid #4338ca;outline-offset:2px}@media (forced-colors: active){[data-si-dialog] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid Highlight;outline-offset:2px}}@media (prefers-reduced-motion:reduce){[data-si-dialog],[data-si-dialog] *,[data-si-dialog] *::before,[data-si-dialog] *::after{transition-duration:0.01ms !important;animation-duration:0.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important}}'
+          ':is([data-si-dialog],[data-si-allosheet-dialog]) :is(button,a,input,select,textarea,summary){touch-action:manipulation}:is([data-si-dialog],[data-si-allosheet-dialog]) :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid #4338ca;outline-offset:2px}@media (forced-colors: active){:is([data-si-dialog],[data-si-allosheet-dialog]) :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid Highlight;outline-offset:2px}}@media (prefers-reduced-motion:reduce){:is([data-si-dialog],[data-si-allosheet-dialog]),:is([data-si-dialog],[data-si-allosheet-dialog]) *,:is([data-si-dialog],[data-si-allosheet-dialog]) *::before,:is([data-si-dialog],[data-si-allosheet-dialog]) *::after{transition-duration:0.01ms !important;animation-duration:0.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important}}@media screen{:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-si-dialog],[data-si-allosheet-dialog]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(div,section,article,table,thead,tbody,tr,th,td,details,blockquote,pre):not([data-si-crisis-banner]){border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(input,select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-si-dialog],[data-si-allosheet-dialog]),:is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-si-dialog] [role="dialog"],:is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-si-dialog] [role="alertdialog"]{background:#0f172a !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(div,section,article,table,thead,tbody,tr,th,td,details,blockquote,pre):not([data-si-crisis-banner]):not([role="presentation"]){background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,th,td,code,a):not([data-si-crisis-banner] *){color:#f1f5f9 !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-si-dialog] [data-si-crisis-banner]{background:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-si-dialog] [data-si-crisis-banner] *{color:#fecaca !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(input,select,textarea){background:#0f172a !important;border-color:#64748b !important;color:#f8fafc !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-si-dialog],[data-si-allosheet-dialog]) button:not([data-inbox-next-ungraded]):not([style*="7c3aed"]):not([style*="4f46e5"]):not([style*="2563eb"]):not([style*="059669"]):not([style*="0d9488"]):not([style*="dc2626"]):not([style*="312e81"]){background:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}:is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]),:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-si-dialog] [role="dialog"],:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-si-dialog] [role="alertdialog"]{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(div,section,article,table,thead,tbody,tr,th,td,details,blockquote,pre):not([data-si-crisis-banner]):not([role="presentation"]){background:#000000 !important;border-color:#ffffff !important;color:#ffffff !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(h1,h2,h3,h4,th,summary){color:#ffff00 !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(p,span,strong,em,li,label,td,code,a):not(button *){color:#ffffff !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-si-dialog] [data-si-crisis-banner]{background:#000000 !important;border:3px solid #ff6b6b !important;color:#ffffff !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :where(input,select,textarea){background:#000000 !important;border:2px solid #ffffff !important;color:#ffffff !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) button{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) button:is([data-inbox-next-ungraded],[style*="7c3aed"],[style*="4f46e5"],[style*="2563eb"],[style*="059669"],[style*="0d9488"]){background:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) button:is([data-inbox-next-ungraded],[style*="7c3aed"],[style*="4f46e5"],[style*="2563eb"],[style*="059669"],[style*="0d9488"]) *{color:#000000 !important;}:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-si-dialog],[data-si-allosheet-dialog]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important;}}'
         ),
         // Header
         /* @__PURE__ */ React.createElement(
@@ -8509,26 +8728,26 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                         /* @__PURE__ */ React.createElement("button", {
                           type: "button",
                           onClick: () => openManualScoreForm(item.rowIdx, item.entry),
-                          style: { padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.72rem", cursor: "pointer" }
+                          style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer" }
                         }, item.grade ? tr("Edit score") : tr("Score")),
                         !item.entry.requiresManualReview && !item.entry.isSelfCheck && item.entry.answered && (anchored ? /* @__PURE__ */ React.createElement(
                           React.Fragment,
                           null,
                           /* @__PURE__ */ React.createElement(
                             "span",
-                            { style: { display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, background: "#fde68a", color: "#92400e", fontWeight: 700, fontSize: "0.72rem", flexShrink: 0 } },
+                            { style: { display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, background: "#fde68a", color: "#92400e", fontWeight: 700, fontSize: "0.75rem", flexShrink: 0 } },
                             _alloS2T("submission_inbox.ui.anchor", "\u{1F4CC} Anchor") + " " + getAnchorScore(item.rowIdx, grp.key, item.entry.rawText) + "/100"
                           ),
                           /* @__PURE__ */ React.createElement("button", {
                             type: "button",
                             "data-si-unanchor": "true",
                             onClick: () => unanchorEntry(item.rowIdx, grp.key, String(item.entry.rawText)),
-                            style: { padding: "2px 8px", background: "white", color: "#92400e", border: "1px solid #fcd34d", borderRadius: 999, fontSize: "0.7rem", fontWeight: 600, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap" }
+                            style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", background: "white", color: "#92400e", border: "1px solid #fcd34d", borderRadius: 999, fontSize: "0.75rem", fontWeight: 600, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap" }
                           }, tr("Un-anchor"))
                         ) : /* @__PURE__ */ React.createElement("button", {
                           type: "button",
                           onClick: () => openAnchorForm(item.rowIdx, grp.key, String(item.entry.rawText)),
-                          style: { padding: "3px 9px", borderRadius: 999, background: "#fffbeb", color: "#92400e", border: "1px solid #fcd34d", fontWeight: 600, fontSize: "0.72rem", cursor: "pointer" }
+                          style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#fffbeb", color: "#92400e", border: "1px solid #fcd34d", fontWeight: 600, fontSize: "0.75rem", cursor: "pointer" }
                         }, tr("\u{1F4CC} Anchor")))
                       )
                     );
@@ -8537,28 +8756,6 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               ))
             );
           })() : (() => {
-            const filteredQueue = queue.map((row, idx) => ({ row, idx })).filter(({ row, idx }) => {
-              if (queueStatusFilter === "needs-grading") {
-                if (row.status !== "decrypted") return false;
-                const summary = rowGradeSummary(idx);
-                if (Object.keys(grades[idx] || {}).length > 0 && summary.total > 0 && summary.scored >= summary.total) return false;
-              } else if (queueStatusFilter === "graded") {
-                if (row.status !== "decrypted" || Object.keys(grades[idx] || {}).length === 0) return false;
-              } else if (queueStatusFilter === "flagged") {
-                const match = row.nickname !== "?" ? rosterMatch(row.nickname) : null;
-                const unconfirmedFuzzy = Boolean(match && match.kind === "fuzzy" && confirmedLearnerMatches[idx] !== match.name);
-                const gradedUnreviewed = row.status === "decrypted" && Object.keys(grades[idx] || {}).length > 0 && !isRowReviewCurrent(idx);
-                const isFlagged = row.status === "error" || Boolean(row.outerNicknameMismatch) || unconfirmedFuzzy || gradedUnreviewed;
-                if (!isFlagged) return false;
-              } else if (queueStatusFilter !== "all" && row.status !== queueStatusFilter) {
-                return false;
-              }
-              const qText = String(queueSearch || "").trim().toLowerCase();
-              if (!qText) return true;
-              const hay = [row.nickname, row.docTitle, row.fileName].map((v) => String(v || "").toLowerCase()).join(" ");
-              return hay.indexOf(qText) !== -1;
-            });
-            const queueFiltered = Boolean(String(queueSearch || "").trim()) || queueStatusFilter !== "all";
             return /* @__PURE__ */ React.createElement(
               "div",
               null,
@@ -8607,8 +8804,54 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     setQueueStatusFilter("all");
                   },
                   style: { minHeight: 44, padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: 8, background: "#f8fafc", color: "#334155", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }
-                }, tr("Reset filters"))
+                }, tr("Reset filters")),
+                ungradedNavigable.length > 0 && /* @__PURE__ */ React.createElement("button", {
+                  type: "button",
+                  "data-inbox-next-ungraded": "true",
+                  onClick: jumpToNextUngraded,
+                  "aria-label": tr("Jump to next ungraded submission ({n} remaining)", { n: ungradedNavigable.length }),
+                  style: {
+                    minHeight: 44,
+                    padding: "8px 12px",
+                    border: "1px solid #0f766e",
+                    borderRadius: 8,
+                    background: "#f0fdfa",
+                    color: "#115e59",
+                    fontSize: "0.82rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap"
+                  }
+                }, tr("Next ungraded ({n}) \u2192", { n: ungradedNavigable.length })),
+                /* @__PURE__ */ React.createElement("button", {
+                  type: "button",
+                  "data-inbox-copy-summary": "true",
+                  disabled: filteredQueue.length === 0,
+                  onClick: copyClassSummary,
+                  "aria-label": tr("Copy class summary of visible submissions"),
+                  title: tr("Copy a plain-text summary of visible submissions (codename, status, score, flag count)"),
+                  style: {
+                    minHeight: 44,
+                    padding: "8px 12px",
+                    border: summaryCopied ? "1px solid #15803d" : "1px solid #a5b4fc",
+                    borderRadius: 8,
+                    background: summaryCopied ? "#15803d" : "#eef2ff",
+                    color: summaryCopied ? "#ffffff" : "#3730a3",
+                    fontSize: "0.82rem",
+                    fontWeight: 700,
+                    cursor: filteredQueue.length === 0 ? "not-allowed" : "pointer",
+                    opacity: filteredQueue.length === 0 ? 0.5 : 1,
+                    whiteSpace: "nowrap"
+                  }
+                }, summaryCopied ? "\u2713 " + tr("Copied") : "\u{1F4CB} " + tr("Copy class summary"))
               ),
+              triageAnnouncement && /* @__PURE__ */ React.createElement("div", {
+                role: "status",
+                "aria-live": "polite",
+                "aria-atomic": "true",
+                "data-si-triage-status": "true",
+                style: { marginBottom: 6, fontSize: "0.78rem", fontWeight: 600, color: "#3730a3" }
+              }, triageAnnouncement),
               queueFiltered && /* @__PURE__ */ React.createElement("div", {
                 role: "status",
                 "aria-live": "polite",
@@ -8663,7 +8906,11 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                       { key: idx },
                       /* @__PURE__ */ React.createElement(
                         "tr",
-                        { style: { borderBottom: "1px solid #f1f5f9" } },
+                        {
+                          "data-si-queue-row": idx,
+                          "data-si-active-row": expandedRow === idx ? "true" : void 0,
+                          style: { borderBottom: "1px solid #f1f5f9", background: expandedRow === idx ? "#eef2ff" : void 0 }
+                        },
                         /* @__PURE__ */ React.createElement(
                           "td",
                           { style: { padding: "10px 12px" } },
@@ -8727,11 +8974,11 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                               }, _alloS2T("submission_inbox.ui.previously_graded", "\u{1F501} Previously graded") + (others.length > 1 ? " (" + others.length + "x)" : "") + (lastDate ? " " + new Date(lastDate).toLocaleDateString() : "")),
                               delta !== null && /* @__PURE__ */ React.createElement("span", {
                                 "data-si-growth-delta": String(delta),
-                                style: { display: "inline-block", padding: "2px 7px", borderRadius: 999, background: delta > 0 ? "#dcfce7" : delta < 0 ? "#fee2e2" : "#f1f5f9", color: delta > 0 ? "#166534" : delta < 0 ? "#991b1b" : "#475569", fontSize: "0.68rem", fontWeight: 700 }
+                                style: { display: "inline-block", padding: "2px 7px", borderRadius: 999, background: delta > 0 ? "#dcfce7" : delta < 0 ? "#fee2e2" : "#f1f5f9", color: delta > 0 ? "#166534" : delta < 0 ? "#991b1b" : "#475569", fontSize: "0.75rem", fontWeight: 700 }
                               }, (delta > 0 ? "+" : "") + delta + (" " + _alloS2T("submission_inbox.ui.pts_vs_prior", "pts vs prior"))),
                               changedCount > 0 && /* @__PURE__ */ React.createElement("span", {
                                 "data-si-changed-responses": String(changedCount),
-                                style: { display: "inline-block", padding: "2px 7px", borderRadius: 999, background: "#e0f2fe", color: "#075985", fontSize: "0.68rem", fontWeight: 600 }
+                                style: { display: "inline-block", padding: "2px 7px", borderRadius: 999, background: "#e0f2fe", color: "#075985", fontSize: "0.75rem", fontWeight: 600 }
                               }, changedCount + " updated")
                             );
                           })()
@@ -8848,7 +9095,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                       { style: { color: "#475569", fontSize: "0.74rem", fontWeight: 600, marginTop: 2 } },
                                       entry.partLabel + (entry.responseType ? " \xB7 " + entry.responseType.replace(/-/g, " ") : "")
                                     ),
-                                    entry.metadataUnverified && /* @__PURE__ */ React.createElement("span", { title: tr("This descriptive label came from the student file. Verify it against the original resource when needed."), style: { display: "inline-block", marginTop: 3, padding: "1px 5px", borderRadius: 999, background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#475569", fontSize: "0.64rem", fontWeight: 600 } }, tr("student-file label")),
+                                    entry.metadataUnverified && /* @__PURE__ */ React.createElement("span", { title: tr("This descriptive label came from the student file. Verify it against the original resource when needed."), style: { display: "inline-block", marginTop: 3, padding: "1px 5px", borderRadius: 999, background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#475569", fontSize: "0.75rem", fontWeight: 600 } }, tr("student-file label")),
                                     /* @__PURE__ */ React.createElement(
                                       "div",
                                       { style: { color: "#1e293b", marginTop: 4, whiteSpace: assessmentReport ? "normal" : "pre-wrap", overflowWrap: "anywhere" } },
@@ -8877,21 +9124,21 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                       type: "button",
                                       onClick: () => openManualScoreForm(idx, entry),
                                       title: entry.requiresManualReview ? tr("Score this response yourself. It is not sent to the free-response AI grader.") : tr("Manually override or enter a teacher score for this response."),
-                                      style: { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.72rem", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" }
+                                      style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.75rem", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" }
                                     }, g && (g.origin === "teacher-edit" || g.origin === "teacher-anchor" || siIsAnswerKeyOrigin(g.origin)) ? tr("Edit score") : entry.requiresManualReview ? tr("Score manually") : tr("Score")),
                                     !entry.requiresManualReview && !entry.isSelfCheck && entry.answered && (isAnchored ? /* @__PURE__ */ React.createElement(
                                       React.Fragment,
                                       null,
                                       /* @__PURE__ */ React.createElement(
                                         "span",
-                                        { style: { display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, background: "#fde68a", color: "#92400e", fontWeight: 700, fontSize: "0.72rem", flexShrink: 0 } },
+                                        { style: { display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, background: "#fde68a", color: "#92400e", fontWeight: 700, fontSize: "0.75rem", flexShrink: 0 } },
                                         _alloS2T("submission_inbox.ui.anchor", "\u{1F4CC} Anchor") + " " + anchorScore + "/100"
                                       ),
                                       /* @__PURE__ */ React.createElement("button", {
                                         type: "button",
                                         "data-si-unanchor": "true",
                                         onClick: () => unanchorEntry(idx, k, String(v)),
-                                        style: { padding: "2px 8px", background: "white", color: "#92400e", border: "1px solid #fcd34d", borderRadius: 999, fontSize: "0.7rem", fontWeight: 600, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap" }
+                                        style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", background: "white", color: "#92400e", border: "1px solid #fcd34d", borderRadius: 999, fontSize: "0.75rem", fontWeight: 600, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap" }
                                       }, tr("Un-anchor"))
                                     ) : /* @__PURE__ */ React.createElement("button", {
                                       type: "button",
@@ -8920,7 +9167,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                               const shownActivities = ev.activities.slice(0, 12);
                               const moreActivities = ev.activities.length - shownActivities.length;
                               const chip = { display: "inline-flex", alignItems: "baseline", gap: 4, padding: "2px 8px", borderRadius: 999, background: "white", border: "1px solid #e2e8f0", fontSize: "0.75rem", color: "#1e293b" };
-                              const dim = { color: "#64748b", fontSize: "0.68rem" };
+                              const dim = { color: "#64748b", fontSize: "0.75rem" };
                               const subheading = { fontSize: "0.72rem", fontWeight: 700, color: "#475569", marginBottom: 4 };
                               const statBits = [];
                               if (ev.totalXP !== null) statBits.push(tr("{n} XP", { n: ev.totalXP }));
@@ -8976,7 +9223,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                     return /* @__PURE__ */ React.createElement(
                                       "div",
                                       { key: "anno-" + i, style: { marginBottom: 5, background: "white", border: "1px solid #fde68a", borderLeft: "4px solid #f59e0b", borderRadius: 6, padding: "6px 8px", fontSize: "0.8rem", color: "#1e293b" } },
-                                      /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.68rem", fontWeight: 700, color: "#92400e", textTransform: "uppercase", marginBottom: 2 } }, annoLabel),
+                                      /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.75rem", fontWeight: 700, color: "#92400e", textTransform: "uppercase", marginBottom: 2 } }, annoLabel),
                                       anno.quote && /* @__PURE__ */ React.createElement("div", { style: { fontStyle: "italic", color: "#475569", marginBottom: anno.note ? 3 : 0 } }, "\u201C" + anno.quote + "\u201D"),
                                       anno.note && /* @__PURE__ */ React.createElement("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, anno.note),
                                       drawSvgSpec && /* @__PURE__ */ React.createElement(
@@ -9014,19 +9261,19 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                         { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginBottom: 4 } },
                                         /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 0, fontSize: "0.8rem", fontWeight: 700, color: "#1e293b" } }, entry.title),
                                         entry.score !== null && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: sc ? sc.bg : "#eef2ff", color: sc ? sc.color : "#3730a3", fontWeight: 700, fontSize: "0.7rem" } }, entry.score + "/100" + (entry.proficiencyBand ? " \xB7 " + entry.proficiencyBand : "")),
-                                        entry.evidenceCheck && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: entry.evidenceCheck.hasGroundedEvidence ? "#dcfce7" : "#fef3c7", color: entry.evidenceCheck.hasGroundedEvidence ? "#166534" : "#92400e", fontWeight: 700, fontSize: "0.68rem" } }, entry.evidenceCheck.hasGroundedEvidence ? "\u2713 Grounded evidence" : "Needs evidence"),
-                                        entry.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-si-persona-flag": "verbatim-copy", style: { padding: "1px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d", fontWeight: 700, fontSize: "0.68rem" } }, tr("\u26A0 Verbatim copy")),
-                                        entry.outOfRangeParagraphs && entry.outOfRangeParagraphs.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-si-persona-flag": "out-of-range-cite", style: { padding: "1px 7px", borderRadius: 999, background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5", fontWeight: 700, fontSize: "0.68rem" } }, tr("\u26A0 Cited \xB6 out of range: ") + entry.outOfRangeParagraphs.map(function(n) {
+                                        entry.evidenceCheck && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: entry.evidenceCheck.hasGroundedEvidence ? "#dcfce7" : "#fef3c7", color: entry.evidenceCheck.hasGroundedEvidence ? "#166534" : "#92400e", fontWeight: 700, fontSize: "0.75rem" } }, entry.evidenceCheck.hasGroundedEvidence ? "\u2713 Grounded evidence" : "Needs evidence"),
+                                        entry.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-si-persona-flag": "verbatim-copy", style: { padding: "1px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d", fontWeight: 700, fontSize: "0.75rem" } }, tr("\u26A0 Verbatim copy")),
+                                        entry.outOfRangeParagraphs && entry.outOfRangeParagraphs.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-si-persona-flag": "out-of-range-cite", style: { padding: "1px 7px", borderRadius: 999, background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5", fontWeight: 700, fontSize: "0.75rem" } }, tr("\u26A0 Cited \xB6 out of range: ") + entry.outOfRangeParagraphs.map(function(n) {
                                           return "\xB6" + n;
                                         }).join(", ")),
-                                        entry.revisionCount > 0 && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: "#e0e7ff", color: "#3730a3", fontWeight: 700, fontSize: "0.68rem" } }, "Revised" + (entry.revisionDelta !== null ? " " + (entry.revisionDelta >= 0 ? "+" : "") + entry.revisionDelta + " pts" : "")),
-                                        entry.key && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: entry.key, rawText: entry.reflectionText || entry.body }), title: tr("Score this response yourself or override the AI rubric estimate."), style: { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.7rem", flexShrink: 0, cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
+                                        entry.revisionCount > 0 && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: "#e0e7ff", color: "#3730a3", fontWeight: 700, fontSize: "0.75rem" } }, "Revised" + (entry.revisionDelta !== null ? " " + (entry.revisionDelta >= 0 ? "+" : "") + entry.revisionDelta + " pts" : "")),
+                                        entry.key && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: entry.key, rawText: entry.reflectionText || entry.body }), title: tr("Score this response yourself or override the AI rubric estimate."), style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.75rem", flexShrink: 0, cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
                                       ),
                                       critEntries.length > 0 && /* @__PURE__ */ React.createElement(
                                         "div",
                                         { style: { display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 4 } },
                                         critEntries.map(function(pair) {
-                                          return /* @__PURE__ */ React.createElement("span", { key: pair[0], style: { padding: "1px 6px", borderRadius: 6, background: "#f8fafc", border: "1px solid #cbd5e1", fontSize: "0.68rem", fontWeight: 600, color: "#334155" } }, pair[0] + ": " + Math.round(Number(pair[1].score)) + "/4");
+                                          return /* @__PURE__ */ React.createElement("span", { key: pair[0], style: { padding: "1px 6px", borderRadius: 6, background: "#f8fafc", border: "1px solid #cbd5e1", fontSize: "0.75rem", fontWeight: 600, color: "#334155" } }, pair[0] + ": " + Math.round(Number(pair[1].score)) + "/4");
                                         })
                                       ),
                                       qc && (qcTiered > 0 || qc.freeform > 0) && /* @__PURE__ */ React.createElement(
@@ -9060,7 +9307,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                         "div",
                                         { style: { display: "flex", alignItems: "flex-start", gap: 8 } },
                                         /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, fontWeight: 700, color: "#312e81" } }, rs.title),
-                                        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: rs.key, rawText: rs.text }), title: tr("Score this response yourself. It is not sent to the free-response AI grader."), style: { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.72rem", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
+                                        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: rs.key, rawText: rs.text }), title: tr("Score this response yourself. It is not sent to the free-response AI grader."), style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.75rem", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
                                       ),
                                       rs.entries.map(function(e, j) {
                                         return /* @__PURE__ */ React.createElement(
@@ -9074,7 +9321,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                             "div",
                                             { style: small },
                                             tr("Evidence from the source"),
-                                            e.evidenceInSource && /* @__PURE__ */ React.createElement("span", { "data-role-swap-evidence-found": "", style: { marginLeft: 6, padding: "1px 6px", borderRadius: 999, background: "#dcfce7", color: "#166534", border: "1px solid #86efac", fontSize: "0.66rem" } }, "\u2713 " + tr("Found in source"))
+                                            e.evidenceInSource && /* @__PURE__ */ React.createElement("span", { "data-role-swap-evidence-found": "", style: { marginLeft: 6, padding: "1px 6px", borderRadius: 999, background: "#dcfce7", color: "#166534", border: "1px solid #86efac", fontSize: "0.75rem" } }, "\u2713 " + tr("Found in source"))
                                           ),
                                           e.evidence && /* @__PURE__ */ React.createElement("blockquote", { style: { margin: "2px 0 0 0", padding: "2px 8px", borderLeft: "3px solid #a5b4fc", color: "#334155", fontStyle: "italic" } }, e.evidence)
                                         );
@@ -9127,7 +9374,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                       }
                                       return typeof v === "string" ? v : key;
                                     };
-                                    const pill = { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, fontWeight: 700, fontSize: "0.72rem", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" };
+                                    const pill = { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, fontWeight: 700, fontSize: "0.75rem", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" };
                                     return /* @__PURE__ */ React.createElement(
                                       "div",
                                       { key: "student-story-" + i, "data-student-story-key": story.key, style: { marginBottom: 6, background: "white", border: "1px solid #c7d2fe", borderRadius: 6, padding: "6px 8px", fontSize: "0.8rem", color: "#1e293b" } },
@@ -9226,8 +9473,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                         /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 0, fontWeight: 700, color: "#4c1d95" } }, sf.title),
                                         /* @__PURE__ */ React.createElement("span", { style: dim }, sf.wordCount + " words"),
                                         sf.totalScore && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: "#ede9fe", color: "#5b21b6", fontWeight: 700, fontSize: "0.7rem" } }, "AI: " + sf.totalScore),
-                                        sf.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-si-storyforge-flag": "verbatim-copy", style: { padding: "1px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", fontWeight: 700, fontSize: "0.68rem" } }, tr("\u26A0 Verbatim copy")),
-                                        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: sf.key, rawText: sf.text }), style: { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.7rem", cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
+                                        sf.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-si-storyforge-flag": "verbatim-copy", style: { padding: "1px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", fontWeight: 700, fontSize: "0.75rem" } }, tr("\u26A0 Verbatim copy")),
+                                        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: sf.key, rawText: sf.text }), style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
                                       ),
                                       g && /* @__PURE__ */ React.createElement(
                                         "div",
@@ -9258,8 +9505,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                         { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginBottom: 4 } },
                                         /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 0, fontWeight: 700, color: "#0369a1" } }, soc.title),
                                         soc.score !== null && /* @__PURE__ */ React.createElement("span", { style: { padding: "1px 7px", borderRadius: 999, background: scoreColor(soc.score).bg, color: scoreColor(soc.score).color, fontWeight: 700, fontSize: "0.7rem" } }, soc.score + "/100" + (soc.band ? " \xB7 " + soc.band : "")),
-                                        soc.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-si-socratic-flag": "verbatim-copy", style: { padding: "1px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", fontWeight: 700, fontSize: "0.68rem" } }, tr("\u26A0 Verbatim copy")),
-                                        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: soc.key, rawText: soc.text }), style: { display: "inline-flex", alignItems: "center", padding: "3px 9px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.7rem", cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
+                                        soc.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-si-socratic-flag": "verbatim-copy", style: { padding: "1px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", fontWeight: 700, fontSize: "0.75rem" } }, tr("\u26A0 Verbatim copy")),
+                                        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: soc.key, rawText: soc.text }), style: { minHeight: 44, display: "inline-flex", alignItems: "center", padding: "6px 12px", borderRadius: 999, background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc", fontWeight: 700, fontSize: "0.75rem", cursor: "pointer" } }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
                                       ),
                                       g && /* @__PURE__ */ React.createElement(
                                         "div",
@@ -9390,7 +9637,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           /* @__PURE__ */ React.createElement(
             "div",
             { style: { fontSize: "0.8rem", color: "#475569" } },
-            (counts.decrypted || 0) > 0 ? tr('Click "View" on a row to grade it with an AI rubric and save the result to your local gradebook.') : tr("Decrypt the queue to see student responses.")
+            (counts.decrypted || 0) > 0 ? tr('Click "View" on a row (or press J/K or Alt+\u2191/\u2193) to step through submissions and grade them.') : tr("Decrypt the queue to see student responses.")
           ),
           /* @__PURE__ */ React.createElement(
             "div",

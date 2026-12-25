@@ -619,6 +619,8 @@ function SentenceFramesView(props) {
   React.useEffect(() => {
     setActiveTierFilter('all');
     setDraftCrisisNotice('');
+    setDraftCopied(false);
+    if (draftCopiedTimerRef.current) { clearTimeout(draftCopiedTimerRef.current); draftCopiedTimerRef.current = null; }
     stopActiveDraftSpeech();
     setSpeakingDraft(false);
     return () => { stopActiveDraftSpeech(); };
@@ -767,6 +769,25 @@ function SentenceFramesView(props) {
       }
     }
   };
+  const assembleFramesPromptText = () => {
+    if (scaffoldData?.mode === 'paragraph' && typeof scaffoldData?.text === 'string') {
+      return serializeScaffoldParagraph(scaffoldData.text, {}, '_____').trim();
+    }
+    const lines = [];
+    let num = 0;
+    usableItems.forEach((item) => {
+      if (!isUsableItem(item)) return;
+      const stem = String(item.text || '').trim();
+      if (!stem) return;
+      num += 1;
+      lines.push(`${num}. ${stem}`);
+    });
+    if (wordBank.length > 0) {
+      if (lines.length > 0) lines.push('');
+      lines.push(`${label('scaffolds.word_bank', 'Word bank')}: ${wordBank.join(', ')}`);
+    }
+    return lines.join('\n').trim();
+  };
   const assembleStudentDraft = () => {
     const resKey = generatedContent?.id ?? 'current';
     const respMap = safeRespBucket(resKey);
@@ -785,12 +806,22 @@ function SentenceFramesView(props) {
       .join('\n\n');
   };
   const handleCopyAssembledDraft = () => {
-    const assembled = assembleStudentDraft();
-    if (!assembled) return;
+    const payload = framesCopyText;
+    if (!payload) return;
     const markCopied = () => {
       if (!scaffoldMountedRef.current) return;
       setDraftCopied(true);
       announceScaffold(label('scaffolds.draft_copied_sr', 'Draft copied to clipboard.'));
+      if (typeof props.addToast === 'function') {
+        try {
+          props.addToast(
+            hasTypedWriting
+              ? label('scaffolds.copied_writing_toast', 'Copied writing to clipboard.')
+              : label('scaffolds.copied_frames_toast', 'Copied frames to clipboard.'),
+            'success'
+          );
+        } catch (_) {}
+      }
       if (draftCopiedTimerRef.current) clearTimeout(draftCopiedTimerRef.current);
       draftCopiedTimerRef.current = setTimeout(() => { draftCopiedTimerRef.current = null; if (scaffoldMountedRef.current) setDraftCopied(false); }, 2000);
     };
@@ -799,7 +830,7 @@ function SentenceFramesView(props) {
       try {
         if (typeof document !== 'undefined' && document.body) {
           ta = document.createElement('textarea');
-          ta.value = assembled;
+          ta.value = payload;
           ta.readOnly = true;
           ta.setAttribute('aria-hidden', 'true');
           ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
@@ -813,16 +844,16 @@ function SentenceFramesView(props) {
     };
     const tryNavCopy = () => {
       if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        Promise.resolve(navigator.clipboard.writeText(assembled)).then(markCopied).catch(fallbackCopyDraft);
+        Promise.resolve(navigator.clipboard.writeText(payload)).then(markCopied).catch(fallbackCopyDraft);
       } else {
         fallbackCopyDraft();
       }
     };
     if (typeof copyToClipboard === 'function') {
-      copyToClipboard(assembled);
+      copyToClipboard(payload);
       markCopied();
     } else if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
-      Promise.resolve(window.alloCopyText(assembled)).then((ok) => { if (ok) markCopied(); else tryNavCopy(); }).catch(tryNavCopy);
+      Promise.resolve(window.alloCopyText(payload)).then((ok) => { if (ok) markCopied(); else tryNavCopy(); }).catch(tryNavCopy);
     } else {
       tryNavCopy();
     }
@@ -917,9 +948,9 @@ function SentenceFramesView(props) {
       window.speechSynthesis.speak(u);
     }
   };
-  const assembledDraftText = !isTeacherMode ? assembleStudentDraft() : '';
-  const hasAssembledDraft = !isTeacherMode && Boolean(assembledDraftText);
   const currentRespMap = safeRespBucket(generatedContent?.id);
+  const assembledDraftText = assembleStudentDraft();
+  const hasAssembledDraft = !isTeacherMode && Boolean(assembledDraftText);
   const scaffoldDraftAudit = !isTeacherMode ? scaffoldAuditDraft(scaffoldData, currentRespMap) : null;
   const handleDownloadWritingPortfolio = () => {
     if (!scaffoldDraftAudit || scaffoldDraftAudit.answeredCount === 0) return;
@@ -969,6 +1000,8 @@ function SentenceFramesView(props) {
     });
     return { filled, total, nonEffortCount, words: chunks.join(' ').split(/\s+/).filter(Boolean).length, isParagraph: false };
   })();
+  const hasTypedWriting = draftStats.filled > 0 || (scaffoldData?.mode !== 'paragraph' && Boolean(assembledDraftText));
+  const framesCopyText = (hasTypedWriting && assembledDraftText) ? assembledDraftText : (assembledDraftText || assembleFramesPromptText());
   const isWordBankTermUsed = word => scaffoldDraftAudit?.usedWordBank.includes(word);
   const usedWordBankCount = wordBank.filter(isWordBankTermUsed).length;
   const tierCounts = { emerging: 0, expanding: 0, bridging: 0 };
@@ -1024,21 +1057,56 @@ function SentenceFramesView(props) {
     if (draftCrisisNotice) setDraftCrisisNotice('');
     return false;
   };
+  const nextUnfilledScaffoldKey = (() => {
+    if (scaffoldData?.mode === 'paragraph' && typeof scaffoldData?.text === 'string') {
+      const blanks = scaffoldParagraphParts(scaffoldData.text).filter(p => p.responseKey);
+      const next = blanks.find(b => {
+        const v = String(safeRespVal(currentRespMap, b.responseKey) || '').trim();
+        return !v || _scaffoldIsNonEffort(v);
+      });
+      return next ? String(next.responseKey) : null;
+    }
+    for (let idx = 0; idx < usableItems.length; idx += 1) {
+      if (!isVisibleItem(usableItems[idx])) continue;
+      const v = String(safeRespVal(currentRespMap, idx) || '').trim();
+      if (!v || _scaffoldIsNonEffort(v)) return String(idx);
+    }
+    return null;
+  })();
+  const jumpToNextScaffoldBlank = () => {
+    if (nextUnfilledScaffoldKey == null || typeof document === 'undefined') return;
+    const sel = `[data-scaffold-response-key="${String(nextUnfilledScaffoldKey).replace(/"/g, '')}"]`;
+    const target = document.querySelector(sel);
+    if (!target) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    if (typeof target.focus === 'function') {
+      try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
+    }
+  };
   const bt = s => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
   return (
                   <div className="space-y-6" data-sentence-frames-view="true">
                       {scaffoldSrMsg ? <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{scaffoldSrMsg}</div> : null}
                       <div className="bg-rose-50 p-4 rounded-lg border border-rose-100 mb-6 flex flex-wrap justify-between items-center gap-4" data-help-key="scaffolds_goal_panel">
                         {isTeacherMode && <p className="text-sm text-rose-800 flex-grow"><strong>{label('about.udl_action_title', 'Action & Expression')}</strong> {label('about.udl_action_desc', 'Options for interacting with materials, expressing ideas, and planning and monitoring work.')}</p>}
-                        {!isTeacherMode && !isSessionOpen && draftStats.total > 0 && (
-                            <div data-scaffolds-progress className="flex flex-wrap items-center gap-2">
+                        {!effectiveEditingScaffolds && !isSessionOpen && draftStats.total > 0 && (
+                            <div data-scaffolds-progress data-frames-progress="true" role="status" aria-live="polite" aria-atomic="true" className="no-print print:hidden flex flex-wrap items-center gap-2">
                                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${draftStats.filled === draftStats.total ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-rose-900 border-rose-200'}`}>
                                     {draftStats.filled === draftStats.total
                                       ? '✓ ' + label(draftStats.isParagraph ? 'scaffolds.all_blanks_filled' : 'scaffolds.all_prompts_started', draftStats.isParagraph ? `All ${draftStats.total} blanks filled` : `All ${draftStats.total} prompts started`)
                                       : label(draftStats.isParagraph ? 'scaffolds.blanks_progress' : 'scaffolds.prompts_progress', draftStats.isParagraph ? `${draftStats.filled} / ${draftStats.total} blanks filled` : `${draftStats.filled} / ${draftStats.total} prompts started`).replace('{filled}', String(draftStats.filled)).replace('{total}', String(draftStats.total))}
                                 </span>
-                                {draftStats.words > 0 && (
-                                    <span className="text-xs font-semibold text-rose-800">{draftStats.words} {draftStats.words === 1 ? label('common.word', 'word') : label('common.words', 'words')}</span>
+                                <span className="text-xs font-semibold text-rose-800">{draftStats.words} {draftStats.words === 1 ? label('common.word', 'word') : label('common.words', 'words')}</span>
+                                {nextUnfilledScaffoldKey != null && (
+                                    <button
+                                        type="button"
+                                        data-scaffold-next-blank="true"
+                                        onClick={jumpToNextScaffoldBlank}
+                                        className="no-print print:hidden min-h-11 inline-flex items-center gap-1 rounded-full border border-rose-300 bg-white px-3 py-1 text-xs font-bold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 transition-colors motion-reduce:transition-none"
+                                    >
+                                        {draftStats.isParagraph ? label('scaffolds.next_blank', 'Next blank') : label('scaffolds.next_prompt', 'Next prompt')} →
+                                    </button>
                                 )}
                             </div>
                         )}
@@ -1096,18 +1164,6 @@ function SentenceFramesView(props) {
                                 </button>
                                 <button
                                     type="button"
-                                    data-scaffolds-copy-draft
-                                    disabled={!hasAssembledDraft}
-                                    onClick={handleCopyAssembledDraft}
-                                    className="min-h-11 flex items-center gap-1 text-xs font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
-                                    title={label('scaffolds.copy_draft_title', 'Copy your completed writing draft')}
-                                    aria-label={label('scaffolds.copy_draft_aria', 'Copy my completed draft')}
-                                >
-                                    {draftCopied ? <CheckCircle2 size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                                    {draftCopied ? label('common.copied', 'Copied!') : label('scaffolds.copy_draft', 'Copy my draft')}
-                                </button>
-                                <button
-                                    type="button"
                                     data-scaffolds-download-portfolio
                                     disabled={!scaffoldDraftAudit || scaffoldDraftAudit.answeredCount === 0}
                                     onClick={handleDownloadWritingPortfolio}
@@ -1138,6 +1194,20 @@ function SentenceFramesView(props) {
                                 </button>
                                 )}
                                 </>
+                            )}
+                            {!effectiveEditingScaffolds && Boolean(framesCopyText) && (
+                                <button
+                                    type="button"
+                                    data-scaffolds-copy-draft
+                                    data-frames-copy="true"
+                                    onClick={handleCopyAssembledDraft}
+                                    className="min-h-11 flex items-center gap-1 text-xs font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                                    title={hasTypedWriting ? label('scaffolds.copy_draft_title', 'Copy your completed writing draft') : label('scaffolds.copy_frames_title', 'Copy writing frames as plain text')}
+                                    aria-label={hasTypedWriting ? label('scaffolds.copy_draft_aria', 'Copy my completed writing') : label('scaffolds.copy_frames_aria', 'Copy writing frames')}
+                                >
+                                    {draftCopied ? <span aria-hidden="true">✓</span> : <Copy size={12} aria-hidden="true" />}{' '}
+                                    {draftCopied ? label('common.copied_short', 'Copied') : (hasTypedWriting ? label('scaffolds.copy_writing', 'Copy writing') : label('scaffolds.copy_frames', 'Copy frames'))}
+                                </button>
                             )}
                             {isTeacherMode && (
                             <>
@@ -1461,6 +1531,7 @@ function SentenceFramesView(props) {
                                                         </div>
                                                     </div>
                                                     <textarea
+                                                        data-scaffold-response-key={String(idx)}
                                                         aria-label={`${label('scaffolds.student_response', 'Student response')} ${visibleItemNumbers[idx]}`}
                                                         aria-describedby={`scaffold-prompt-${generatedContent.id}-${idx}`}
                                                         value={studentResponses[generatedContent.id]?.[idx] || ''}
@@ -1499,6 +1570,7 @@ function SentenceFramesView(props) {
                                         <input aria-label={`${label('common.enter_student_responses', 'Student response')} ${(i + 1) / 2}: ${part.replace(/[\[\]]/g, '')}`}
                                             key={i}
                                             data-scaffolds-para-blank="true"
+                                            data-scaffold-response-key={String(responseKey)}
                                             type="text"
                                             value={safeRespVal(safeRespBucket(generatedContent?.id), responseKey) || ''}
                                             onFocus={(e) => { activeFieldRef.current = { resourceId: generatedContent?.id, key: responseKey, el: e.currentTarget }; }}

@@ -1543,7 +1543,33 @@ html[class~="theme-contrast"] .meter-fill {
   border: 0;
 }
 @media (forced-colors: active) {
-  .vault-fold {
+  .vault-fold,
+  .math-placement-banner,
+  .math-launchpad-section,
+  .math-strand-card {
     border-color: CanvasText;
   }
+}
+
+.math-placement-banner {
+  border-inline-start: 4px solid var(--accent);
+}
+
+.math-plan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.math-launchpad-section,
+.math-strand-section {
+  margin-top: 1.5rem;
+}
+
+.empty-guide-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
 }

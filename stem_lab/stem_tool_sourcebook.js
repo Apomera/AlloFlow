@@ -12326,7 +12326,7 @@
           !mobileDetailOpen && h('div', { className: 'hidden lg:block' }, detailPanel(active))
         ),
         mobileDetailOpen && h('div', {
-          className: 'sb-no-print fixed inset-0 z-[80] flex items-end bg-[#10251f]/55 p-0 lg:hidden',
+          className: 'sb-no-print fixed inset-0 z-[260] flex items-end bg-[#10251f]/55 p-0 lg:hidden',
           role: 'presentation', 'data-sourcebook-mobile-overlay': 'true'
         },
           h('button', { type: 'button', tabIndex: -1, 'aria-hidden': 'true', onClick: function () { setMobileDetailOpen(false); }, className: 'absolute inset-0 cursor-default' }),

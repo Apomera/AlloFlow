@@ -3074,7 +3074,7 @@ function _lmSaveBlueprintDraft(draft) {
       localStorage.removeItem(LESSON_MAP_BLUEPRINT_DRAFT_KEY);
       return null;
     }
-    localStorage.setItem(LESSON_MAP_BLUEPRINT_DRAFT_KEY, JSON.stringify({ v: 1, auto: d.auto !== false, manual, focus, refine, mode: d.mode === true, pending, stash, savedAt: Date.now() }));
+    (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(LESSON_MAP_BLUEPRINT_DRAFT_KEY, JSON.stringify({ v: 1, auto: d.auto !== false, manual, focus, refine, mode: d.mode === true, pending, stash, savedAt: Date.now() }));
     return true;
   } catch (_) {
     return false;
@@ -3132,7 +3132,7 @@ function _lmWritePackRun(run) {
   try {
     if (typeof localStorage === 'undefined') return;
     if (!run) { localStorage.removeItem(LESSON_MAP_PACK_RUN_KEY); return; }
-    localStorage.setItem(LESSON_MAP_PACK_RUN_KEY, JSON.stringify({ v: 1, ids: run.ids, done: run.done, failed: run.failed, remaining: run.remaining || [], ended: run.ended === true, startedAt: run.startedAt }));
+    (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(LESSON_MAP_PACK_RUN_KEY, JSON.stringify({ v: 1, ids: run.ids, done: run.done, failed: run.failed, remaining: run.remaining || [], ended: run.ended === true, startedAt: run.startedAt }));
   } catch (_) {}
 }
 
@@ -3202,7 +3202,7 @@ function _lmSaveWorkDraft(draft) {
     const grabId = typeof d.grabId === 'string' && /^[a-z0-9:-]{1,48}$/.test(d.grabId) ? d.grabId : '';
     const nothing = !botInput && !botPlan && defaultPack && d.packSkipBuilt !== true && d.packMode !== true && !grabInput && (!grabId || grabId === 'glossary') && d.grabUseDict !== true && d.grabBranch !== true;
     if (nothing) { localStorage.removeItem(LESSON_MAP_WORK_DRAFT_KEY); return; }
-    localStorage.setItem(LESSON_MAP_WORK_DRAFT_KEY, JSON.stringify({ v: 1, botInput, botPlan, packIds, packSkipBuilt: d.packSkipBuilt === true, packMode: d.packMode === true, grabInput, grabId, grabUseDict: d.grabUseDict === true, grabBranch: d.grabBranch === true, savedAt: Date.now() }));
+    (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(LESSON_MAP_WORK_DRAFT_KEY, JSON.stringify({ v: 1, botInput, botPlan, packIds, packSkipBuilt: d.packSkipBuilt === true, packMode: d.packMode === true, grabInput, grabId, grabUseDict: d.grabUseDict === true, grabBranch: d.grabBranch === true, savedAt: Date.now() }));
   } catch (_) {}
 }
 
@@ -3243,7 +3243,8 @@ function _lmSaveCustomRecipe(entry) {
   const prev = _lmReadCustomRecipes().filter(r => r.label.toLowerCase() !== cleanLabel.toLowerCase() && r.id !== id);
   const next = [nextEntry, ...prev].slice(0, 4);
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
+    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -3251,7 +3252,8 @@ function _lmSaveCustomRecipe(entry) {
 function _lmDeleteCustomRecipe(id) {
   const next = _lmReadCustomRecipes().filter(r => r.id !== id);
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
+    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -3304,7 +3306,8 @@ function _lmSaveRecentPassage(entry) {
   const prev = _lmReadRecentPassages().filter(p => p.text.slice(0, 120).toLowerCase() !== key);
   const next = [{ text: cleanText, topic: cleanTopic, grade: entry.grade || '', savedAt: Date.now() }, ...prev].slice(0, 3);
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
+    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -3523,7 +3526,7 @@ function _lmSaveDefaultPrefs(prefs) {
   try {
     if (typeof localStorage === 'undefined') return;
     if (!prefs) localStorage.removeItem(LESSON_MAP_DEFAULTS_KEY);
-    else localStorage.setItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs));
+    else (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs)) : localStorage.setItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs)));
   } catch (_) {}
 }
 
@@ -3593,7 +3596,8 @@ function _lmSaveRecentToolId(id) {
   if (!id) return _lmReadRecentToolIds();
   const next = [id, ..._lmReadRecentToolIds().filter(x => x !== id)].slice(0, 4);
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
+    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -5662,6 +5666,14 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
       <div className="flex items-center gap-1.5">
         <div className="lm-filter-field relative min-w-0 flex-1">
           <input ref={fieldRef} type="search" data-lesson-map-history-search value={query} onChange={e => search(e.target.value)}
+            onKeyDown={e => {
+              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+              if (e.key === 'Escape' && query) {
+                e.preventDefault();
+                e.stopPropagation();
+                clearSearch();
+              }
+            }}
             aria-label={tx('lesson_map.history_search_aria', 'Search by title, type, grade or language')}
             placeholder={tx('lesson_map.search_history', 'Search history')}
             aria-controls="lesson-map-history-results" enterKeyHint="search" autoComplete="off"
@@ -5681,7 +5693,7 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
           : matches.length ? tx('lesson_map.history_matches', 'Showing {shown} of {total}', { shown: matches.length, total: items.length })
           : tx('lesson_map.history_empty', 'No matches. Try another search.')}
       </p>
-      <div ref={listRef} id="lesson-map-history-results" className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
+      <div ref={listRef} id="lesson-map-history-results" className="max-h-72 space-y-2 overflow-y-auto pe-0.5">
         {matches.map((item, revIdx) => {
           const meta = boxMetaMap[item.type];
           const baseLabel = item.title || (meta ? meta.title : item.type);
@@ -5932,6 +5944,7 @@ function _ensureLessonMapCss() {
     .theme-dark [data-lesson-map="true"] button:disabled,.theme-dark [data-lesson-map-rail="true"] button:disabled{border-style:dashed!important;border-color:#64748b!important;color:#94a3b8!important;opacity:1!important}
     .theme-dark [data-lesson-map="true"] .lm-build-modes button[aria-pressed="true"]{background-color:#312e81!important;border:1px solid #818cf8!important;color:#eef2ff!important}
     .theme-dark [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){color:#e2e8f0!important}
+    .theme-dark [data-lesson-map="true"] [data-lesson-map-filter-clear]{color:#e2e8f0!important}
     .theme-dark [data-lesson-map-rail="true"],
     .theme-dark [data-lesson-map-rail="true"] .lm-surface{background-color:#0f172a!important;border-color:#334155!important;color:#f1f5f9!important}
     .theme-dark [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
@@ -5970,6 +5983,8 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] [data-lesson-map-to-activities] *{color:#000!important}
     .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){background-color:transparent!important;border-color:transparent!important;color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]):hover{background-color:#ffff00!important;color:#000!important}
+    .theme-contrast [data-lesson-map="true"] [data-lesson-map-filter-clear]{background-color:transparent!important;border-color:transparent!important;color:#ffff00!important}
+    .theme-contrast [data-lesson-map="true"] [data-lesson-map-filter-clear]:hover{background-color:#ffff00!important;color:#000!important}
     /* While an Assess game is open the rail scrolls away with the page instead of covering the game. */
     body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}
     @media (prefers-reduced-motion:reduce){[data-lesson-map="true"] *,[data-lesson-map-rail="true"] *{animation:none!important;transition:none!important}}
@@ -6250,6 +6265,8 @@ function LessonMapView(props) {
   const [peekingSource, setPeekingSource] = React.useState(false);
   const [confirmClearSource, setConfirmClearSource] = React.useState(false);
   const [showBuiltDrawer, setShowBuiltDrawer] = React.useState(false);
+  const [shelfFilterQuery, setShelfFilterQuery] = React.useState('');
+  const shelfFilterInputRef = React.useRef(null);
   const historyFromMore = React.useRef(false);
   const [shelfOptions, setShelfOptions] = React.useState(false);
   const openHistory = (more = false) => {
@@ -6266,7 +6283,11 @@ function LessonMapView(props) {
       setShowBuiltDrawer(false);
       setShelfOptions(false);
     }
+    if (safeHistory.length < 4) setShelfFilterQuery('');
   }, [safeHistory.length]);
+  React.useEffect(() => {
+    setShelfFilterQuery('');
+  }, [activeUnitId]);
   const [showMoreTune, setShowMoreTune] = React.useState(false);
   const [savedDefaults, setSavedDefaults] = React.useState(() => _lmReadDefaultPrefs());
   const appliedDefaultsRef = React.useRef(false);
@@ -6372,6 +6393,18 @@ function LessonMapView(props) {
   const [panelExtraFlags, setPanelExtraFlags] = React.useState(() => ({ quiz: false, 'memory-aid': false }));
   const expandedBoxElRef = React.useRef(null);
   const [summaryCopied, setSummaryCopied] = React.useState(false);
+  const summaryCopyTimerRef = React.useRef(null);
+  const mapMountedRef = React.useRef(true);
+  React.useEffect(() => {
+    mapMountedRef.current = true;
+    return () => {
+      mapMountedRef.current = false;
+      if (summaryCopyTimerRef.current) {
+        clearTimeout(summaryCopyTimerRef.current);
+        summaryCopyTimerRef.current = null;
+      }
+    };
+  }, []);
   const [customRecipes, setCustomRecipes] = React.useState(() => _lmReadCustomRecipes());
   const [savingRoutine, setSavingRoutine] = React.useState(false);
   const [routineNameDraft, setRoutineNameDraft] = React.useState('');
@@ -7184,9 +7217,31 @@ function LessonMapView(props) {
       return true;
     };
     const onGlobalKey = (ev) => {
-      if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      const tag = (ev.target && ev.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
+      if (!ev || ev.defaultPrevented || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.nativeEvent?.keyCode === 229) return;
+      const isBlockedNode = (node) => {
+        if (!node || typeof node !== 'object') return false;
+        const tag = String(node.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (node.isContentEditable || (typeof node.getAttribute === 'function' && node.getAttribute('contenteditable') === 'true')) return true;
+        if (typeof node.closest === 'function' && node.closest('[contenteditable="true"], [role="dialog"], [role="alertdialog"], dialog[open]')) return true;
+        return false;
+      };
+      if (isBlockedNode(ev.target) || (typeof document !== 'undefined' && isBlockedNode(document.activeElement))) return;
+      if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+        const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]');
+        for (let di = 0; di < dialogs.length; di++) {
+          const dlg = dialogs[di];
+          if (dlg && isElementVisible(dlg) && (!mapRef.current || !dlg.contains(mapRef.current))) return;
+        }
+      }
+      const quickFilterEl = shelfFilterInputRef.current;
+      if (quickFilterEl && typeof quickFilterEl.focus === 'function' && isElementVisible(quickFilterEl)) {
+        ev.preventDefault();
+        quickFilterEl.focus();
+        try { quickFilterEl.select?.(); } catch (_) {}
+        return;
+      }
       const inputEl = finderInputRef.current;
       if (inputEl && typeof inputEl.focus === 'function' && isElementVisible(inputEl)) {
         ev.preventDefault();
@@ -9261,7 +9316,7 @@ function LessonMapView(props) {
         }
         const langCode = _lmMapPacketLangCode(leveledTextLanguage);
         next.homeLanguages = langCode ? [langCode] : [];
-        localStorage.setItem(STORE_KEY, JSON.stringify(next));
+        (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(STORE_KEY, JSON.stringify(next)) : localStorage.setItem(STORE_KEY, JSON.stringify(next)));
       }
     } catch (_) {}
     const opened = openPacketPage('packets-make.html');
@@ -10408,18 +10463,43 @@ function LessonMapView(props) {
 
       {/* Cross-Door Quick Shelf: always shows what's built in this lesson + 1-click Print/Share across ALL doors */}
       {safeHistory.length > 0 && (() => {
-        const shelfItems = [];
+        const allShelfItems = [];
         const seenShelfTypes = new Set();
-        for (let i = safeHistory.length - 1; i >= 0 && shelfItems.length < 8; i -= 1) {
+        for (let i = safeHistory.length - 1; i >= 0; i -= 1) {
           const item = safeHistory[i];
           if (!item || !item.type || seenShelfTypes.has(item.type)) continue;
           seenShelfTypes.add(item.type);
-          shelfItems.push(item);
+          allShelfItems.push(item);
         }
         const boxMetaMap = {};
         allActivities.forEach(b => { boxMetaMap[b.id] = b; });
         grabTools.forEach(b => { if (!boxMetaMap[b.id]) boxMetaMap[b.id] = b; });
         roleBoxes.forEach(b => { boxMetaMap[b.id] = b; });
+        const showQuickFilter = safeHistory.length >= 4;
+        const filterTokens = showQuickFilter
+          ? _lmFoldText(shelfFilterQuery).trim().toLowerCase().split(/\s+/).filter(Boolean)
+          : [];
+        const shelfEntries = filterTokens.length > 0
+          ? allShelfItems.map(item => {
+              const meta = boxMetaMap[item.type];
+              const versionsForType = itemsByType[item.type] || [item];
+              const metaText = _lmFoldText([meta?.title, meta?.id, meta?.desc, meta?.keywords].filter(Boolean).join(' ')).toLowerCase();
+              const matchedVer = versionsForType.slice().reverse().find(v => {
+                const hay = _lmFoldText([
+                  metaText,
+                  v?.title,
+                  v?.type,
+                  v?.gradeLevel,
+                  v?.config?.grade,
+                  v?.language,
+                  v?.config?.language,
+                  _lmSubtypeDisplayLabel(_lmItemSubtype(v))
+                ].filter(Boolean).join(' ')).toLowerCase();
+                return filterTokens.every(tok => hay.includes(tok));
+              });
+              return matchedVer ? { item: matchedVer, versionsForType } : null;
+            }).filter(Boolean)
+          : allShelfItems.slice(0, 8).map(item => ({ item, versionsForType: itemsByType[item.type] || [item] }));
         const resumed = showResumedBanner && branch === 'lesson';
         const resumedAuditScore = resumed ? _lmGetAuditScore(latestByType['alignment-report']) : null;
         const resumedTopic = _lmSafeText(sourceTopic || safeHistory[0]?.title || '', 64) || tx('lesson_map.resumed_untitled', 'Saved lesson');
@@ -10466,12 +10546,62 @@ function LessonMapView(props) {
                 </button>
               )}
             </div>
+            {showQuickFilter && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="lm-filter-field relative min-w-[200px] flex-1 max-w-md">
+                  <input
+                    ref={shelfFilterInputRef}
+                    type="search"
+                    data-lesson-map-filter="true"
+                    value={shelfFilterQuery}
+                    onChange={(e) => setShelfFilterQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                      if (e.key === 'Escape' && shelfFilterQuery) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setShelfFilterQuery('');
+                      } else if (e.key === 'Enter' && shelfEntries.length > 0) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        mapRef.current?.querySelector('[data-lesson-map-built-shelf] [data-lesson-map-shelf-open]')?.focus();
+                      }
+                    }}
+                    placeholder={tx('lesson_map.quick_filter_placeholder', 'Filter resources (Quiz, Glossary, Reading, Math…) · press /')}
+                    aria-label={tx('lesson_map.quick_filter_aria', 'Filter lesson resources and stations')}
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    className="lm-input min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 pe-12 text-xs text-slate-900 placeholder:text-slate-600 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  />
+                  {shelfFilterQuery && (
+                    <button
+                      type="button"
+                      data-lesson-map-filter-clear="true"
+                      onClick={() => {
+                        setShelfFilterQuery('');
+                        try { shelfFilterInputRef.current?.focus(); } catch (_) {}
+                      }}
+                      aria-label={tx('lesson_map.clear_resource_filter', 'Clear resource filter')}
+                      className="lm-muted absolute end-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      <span aria-hidden="true">✕</span>
+                    </button>
+                  )}
+                </div>
+                {filterTokens.length > 0 && (
+                  <span role="status" aria-live="polite" className="lm-muted text-xs font-semibold text-emerald-900">
+                    {shelfEntries.length > 0
+                      ? tx('lesson_map.quick_filter_count', 'Showing {shown} of {total} resources', { shown: shelfEntries.length, total: allShelfItems.length })
+                      : tx('lesson_map.quick_filter_empty', 'No resources match "{query}".', { query: shelfFilterQuery.trim() })}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="lm-shelf-body flex flex-wrap items-center justify-between gap-2">
               <div className="lm-shelf-items flex min-w-[200px] flex-1 flex-wrap items-center gap-1.5">
-                {shelfItems.map(item => {
+                {shelfEntries.map(({ item, versionsForType }) => {
                   const meta = boxMetaMap[item.type];
                   const label = meta ? meta.title : (item.title || item.type);
-                  const versionsForType = itemsByType[item.type] || [];
                   const typeCount = versionsForType.length;
                   const versionSummary = typeCount > 1
                     ? `${label} — ${tx('lesson_map.versions_tooltip', 'Versions')}: ${versionsForType.map((v, i) => _lmVersionChipLabel(v, i)).join(', ')}`
@@ -10491,9 +10621,22 @@ function LessonMapView(props) {
                     </button>
                   );
                 })}
-                {(() => {
-                  const totalTypes = Object.keys(itemsByType).length;
-                  const hiddenTypes = totalTypes - shelfItems.length;
+                {filterTokens.length > 0 && shelfEntries.length === 0 && (
+                  <button
+                    type="button"
+                    data-lesson-map-filter-reset="true"
+                    onClick={() => {
+                      setShelfFilterQuery('');
+                      try { shelfFilterInputRef.current?.focus(); } catch (_) {}
+                    }}
+                    className="lm-soft-btn inline-flex min-h-11 items-center rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                  >
+                    {tx('lesson_map.show_all_resources', 'Show all resources')}
+                  </button>
+                )}
+                {filterTokens.length === 0 && (() => {
+                  const totalTypes = allShelfItems.length;
+                  const hiddenTypes = totalTypes - shelfEntries.length;
                   if (hiddenTypes <= 0) return null;
                   return (
                     <button
@@ -13907,9 +14050,13 @@ function LessonMapView(props) {
                               }
                             } catch (_) { copied = false; }
                             if (copied) {
-                              setSummaryCopied(true);
+                              if (mapMountedRef.current) setSummaryCopied(true);
                               addToast(tx('lesson_map.summary_copied', 'Copied lesson summary to clipboard.'), 'success');
-                              setTimeout(() => setSummaryCopied(false), 2000);
+                              if (summaryCopyTimerRef.current) clearTimeout(summaryCopyTimerRef.current);
+                              summaryCopyTimerRef.current = setTimeout(() => {
+                                summaryCopyTimerRef.current = null;
+                                if (mapMountedRef.current) setSummaryCopied(false);
+                              }, 2000);
                             } else {
                               addToast(tx('lesson_map.summary_copy_failed', 'Could not copy summary automatically in this browser.'), 'info');
                             }
@@ -14187,7 +14334,8 @@ function LessonMapRail(props) {
     }
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem('alloflow_lesson_map_rail_collapsed', collapsed ? '1' : '0');
+        if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_lesson_map_rail_collapsed', collapsed ? '1' : '0');
+        else window.localStorage.setItem('alloflow_lesson_map_rail_collapsed', collapsed ? '1' : '0');
       }
     } catch (_) {}
   };
@@ -14563,6 +14711,18 @@ function LessonMapRail(props) {
         })()}
       </div>
       <div className="flex items-center gap-1.5">
+        {safeHistory.length > 0 && typeof onOpenDeliver === 'function' && (
+          <button
+            type="button"
+            data-lesson-map-rail-deliver-quick="true"
+            onClick={() => { setSwitcherOpen(false); setOpenVersionBox(''); setMoreMenuOpen(false); onOpenDeliver(); }}
+            title={tx('lesson_map.rail_deliver_quick_title', 'Print, export, or share this lesson')}
+            className="lm-soft-btn hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
+          >
+            <span aria-hidden="true">🖨️</span>
+            <span>{tx('lesson_map.print_share', 'Print / Share')}</span>
+          </button>
+        )}
         {(() => {
           const canOfferRailAudit = roleKey === 'teacher' && aiUsable && safeHistory.length > 0 && !latestByType['alignment-report'];
           const hasAddItems = aiUsable && (unbuiltBoxes.length > 0 || canOfferRailAudit);
@@ -14836,8 +14996,8 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
     } : null,
     onExitToFullWorkspace: () => {
       setLessonMapMode(false);
-      try { localStorage.setItem('alloflow_lesson_map_mode', 'off'); } catch (_) {}
-      try { localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
+      try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_lesson_map_mode', 'off'); else localStorage.setItem('alloflow_lesson_map_mode', 'off'); } catch (_) {}
+      try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_teacher_workspace', 'full'); else localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
     },
     onLaunchMathFluency: () => launchFluency('math-fluency-probe', 'math-fluency-', '⏱️ Math Fluency'),
     onLaunchFluencyMaze: () => launchFluency('math-fluency-maze', 'fluency-maze-', '🏰 Fluency Maze'),

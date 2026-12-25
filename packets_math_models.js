@@ -27,28 +27,87 @@
   function picture(w, h, shapes) {
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" focusable="false">' + shapes + '</svg>';
   }
-  function ruler(paper, low, high) {
-    if (paper) { low = 0; high = 20; }
-    var shapes = line(20, 70, 20 + 22 * (high - low), 70);
-    for (var i = low; i <= high; i++) {
-      var x = 20 + 22 * (i - low);
-      shapes += line(x, 62, x, 78, i === 10 ? 4 : 2);
-      shapes += text(x, paper ? 100 : i % 2 ? 117 : 97, i, paper ? 15 : 20);
+  function ruler(paper, low, high, benchmark) {
+    if (paper && (low == null || high == null)) { low = 0; high = 20; }
+    var span = Math.max(1, high - low);
+    var tickStep = span <= 24 ? 1 : span <= 60 ? 5 : 10;
+    var firstTick = Math.ceil(low / tickStep) * tickStep;
+    var pxPerUnit = span <= 24 ? 22 : (440 / span);
+    var width = Math.round(20 + pxPerUnit * span);
+    var shapes = line(20, 70, width, 70);
+    var markAt = benchmark != null ? benchmark : (low <= 10 && high >= 10 ? 10 : (low <= 0 && high >= 0 ? 0 : null));
+    for (var i = firstTick, idx = 0; i <= high; i += tickStep, idx++) {
+      var x = Math.round((20 + pxPerUnit * (i - low)) * 10) / 10;
+      var heavy = (markAt != null && i === markAt) || i === 0 || (tickStep === 1 && i % 10 === 0);
+      shapes += line(x, 62, x, 78, heavy ? 4 : 2);
+      var lbl = i < 0 ? '−' + Math.abs(i) : String(i);
+      var stagger = !paper && span <= 24 && (Math.abs(idx) % 2 === 1);
+      shapes += text(x, paper ? 100 : stagger ? 117 : 97, lbl, paper ? 15 : span > 24 ? 14 : 20);
     }
-    return shapes;
+    if (markAt != null && (markAt - firstTick) % tickStep !== 0 && markAt >= low && markAt <= high) {
+      var mx = Math.round((20 + pxPerUnit * (markAt - low)) * 10) / 10;
+      shapes += line(mx, 60, mx, 80, 4);
+      shapes += text(mx, 97, markAt < 0 ? '−' + Math.abs(markAt) : String(markAt), 15);
+    }
+    return { shapes: shapes, pxPerUnit: pxPerUnit, width: width + 20 };
+  }
+  function lineBenchmark(spec) {
+    if (spec.ones) return null;
+    if (spec.benchmark != null && isFinite(Number(spec.benchmark))) return Number(spec.benchmark);
+    var end = spec.start + spec.distance;
+    if (spec.start >= 0 && spec.start <= 20 && end >= 0 && end <= 20 &&
+        ((spec.start < 10 && end > 10) || (spec.start > 10 && end < 10) || spec.start === 10 || end === 10)) {
+      return 10;
+    }
+    if ((spec.start < 0 && end > 0) || (spec.start > 0 && end < 0)) return 0;
+    if (spec.distance > 0) {
+      var up10 = Math.ceil(spec.start / 10) * 10;
+      return up10 === spec.start ? spec.start + 10 : up10;
+    }
+    if (spec.distance < 0) {
+      var down10 = Math.floor(spec.start / 10) * 10;
+      return down10 === spec.start ? spec.start - 10 : down10;
+    }
+    return 10;
+  }
+  function lineBounds(spec) {
+    var end = spec.start + spec.distance;
+    var bm = lineBenchmark(spec);
+    var classic = spec.min == null && spec.max == null && spec.benchmark == null &&
+      spec.start >= 0 && spec.start <= 20 && end >= 0 && end <= 20;
+    if (classic) return { min: 0, max: 20, classic: true, benchmark: spec.ones ? null : 10 };
+    var loVal = Math.min(spec.start, end, bm != null ? bm : spec.start);
+    var hiVal = Math.max(spec.start, end, bm != null ? bm : spec.start);
+    var span = Math.max(4, hiVal - loVal);
+    var pad = span > 30 ? 10 : 4;
+    return {
+      min: spec.min != null ? Number(spec.min) : loVal - pad,
+      max: spec.max != null ? Number(spec.max) : hiVal + pad,
+      classic: false,
+      benchmark: bm
+    };
   }
   function numberLine(spec, first, second, marked) {
     // Give each tick more room on a phone. Keep a stable span for the
-    // strategy and extend it if the learner explores beyond that range.
+    // strategy and extend it if the student explores beyond that range.
+    var bounds = lineBounds(spec);
     var middle = spec.start + first;
-    var low = Math.min(middle, middle + second, spec.ones ? Math.max(0, spec.start - 3) : 3);
-    var high = Math.max(middle, middle + second, spec.ones ? Math.min(20, spec.start + 6) : 17);
-    var shapes = ruler(false, low, high);
-    var x = 20 + 22 * (spec.start - low);
+    var low, high;
+    if (bounds.classic) {
+      low = Math.min(middle, middle + second, spec.ones ? Math.max(0, spec.start - 3) : 3);
+      high = Math.max(middle, middle + second, spec.ones ? Math.min(20, spec.start + 6) : 17);
+    } else {
+      low = Math.min(bounds.min, middle, middle + second);
+      high = Math.max(bounds.max, middle, middle + second);
+    }
+    var r = ruler(false, low, high, bounds.benchmark);
+    var shapes = r.shapes;
+    var px = r.pxPerUnit;
+    var x = 20 + px * (spec.start - low);
     shapes += dot(x, 70, 7, 'white');
     function jump(n, color) {
       if (!n) return;
-      var end = x + n * 22, side = n > 0 ? 1 : -1;
+      var end = x + n * px, side = n > 0 ? 1 : -1;
       var top = Math.abs(n) === 1 ? 21 : 0;
       shapes += '<path d="M' + x + ' 59 Q' + ((x + end) / 2) + ' ' + top + ' ' + end + ' 56' +
         ' l' + (-9 * side) + ' -6 m' + (9 * side) + ' 6 l' + (3 * side) + ' -11" stroke="' + color +
@@ -63,7 +122,74 @@
       jump(second, blue);
     }
     if (first || second) shapes += dot(x, 70, 5, ink);
-    return picture(40 + 22 * (high - low), 123, shapes);
+    return picture(r.width, 123, shapes);
+  }
+  function doubleNumberLine(spec, groups) {
+    var maxG = Math.max(spec.maxScale || 8, (spec.scale || 1) + 1, groups || 1);
+    var w = 480, left = 64, right = 452, spanW = right - left;
+    var shapes = '';
+    var unitA = spec.unitA || 'Part A', unitB = spec.unitB || 'Part B';
+    var targetScale = spec.scale || 1;
+    var findB = spec.find !== 'a';
+    shapes += text(32, 34, unitA.slice(0, 8), 12) + text(32, 92, unitB.slice(0, 8), 12);
+    shapes += line(left, 30, right, 30, 2.5) + line(left, 88, right, 88, 2.5);
+    for (var i = 0; i <= maxG; i++) {
+      var x = Math.round((left + (spanW * i / maxG)) * 10) / 10;
+      var active = i <= groups;
+      shapes += line(x, 22, x, 38, i === groups ? 3.5 : 2);
+      shapes += line(x, 80, x, 96, i === groups ? 3.5 : 2);
+      if (i > 0 && active) {
+        var prevX = Math.round((left + (spanW * (i - 1) / maxG)) * 10) / 10;
+        shapes += '<path d="M' + prevX + ' 22 Q' + ((prevX + x) / 2) + ' 4 ' + x + ' 22" stroke="' + teal + '" stroke-width="2" fill="none"/>';
+        shapes += '<path d="M' + prevX + ' 96 Q' + ((prevX + x) / 2) + ' 114 ' + x + ' 96" stroke="' + blue + '" stroke-width="2" fill="none"/>';
+      }
+      var topVal = i === 0 ? '0' : (!findB && i === targetScale && groups === targetScale ? '?' : String(i * spec.a));
+      var botVal = i === 0 ? '0' : (findB && i === targetScale && groups === targetScale ? '?' : String(i * spec.b));
+      if (i === 0 || i === 1 || i === groups) {
+        shapes += text(x, 54, topVal, i === groups ? 16 : 13);
+        shapes += text(x, 75, botVal, i === groups ? 16 : 13);
+      }
+      if (i === groups && i > 0) {
+        shapes += dot(x, 30, 6, teal) + dot(x, 88, 6, blue);
+      }
+    }
+    return picture(w, 124, shapes);
+  }
+  function balanceScaleSvg(spec, step1Ok, step2Ok) {
+    var vName = spec.variable || 'x';
+    var a = Math.max(1, Number(spec.a) || 1);
+    var b = Number(spec.b) || 0;
+    var c = Number(spec.c) || 0;
+    var leftLabel = step2Ok ? vName
+      : step1Ok ? (a === 1 ? vName : a + vName)
+      : (a === 1 ? vName : a + vName) + (b > 0 ? ' + ' + b : b < 0 ? ' − ' + Math.abs(b) : '');
+    var rightNum = step1Ok ? (c - b) : c;
+    var rightLabel = step2Ok ? '?' : (rightNum < 0 ? '−' + Math.abs(rightNum) : String(rightNum));
+    var shapes = '';
+    shapes += '<polygon points="240,126 218,154 262,154" fill="#e2f5ee" stroke="' + ink + '" stroke-width="2"/>';
+    shapes += line(70, 122, 410, 122, 4);
+    shapes += rect(46, 52, 168, 66, '#f8fafc', 2) + rect(266, 52, 168, 66, '#f8fafc', 2);
+    var showBoxes = step2Ok ? 1 : a;
+    if (showBoxes <= 4) {
+      var bw = 28, gap = 6;
+      var totalW = showBoxes * bw + (showBoxes - 1) * gap;
+      var sx = 130 - totalW / 2 - (!step1Ok && b !== 0 ? 22 : 0);
+      for (var i = 0; i < showBoxes; i++) {
+        shapes += rect(sx + i * (bw + gap), 62, bw, 28, '#95dfcb', 2);
+        shapes += text(sx + i * (bw + gap) + bw / 2, 81, vName, 14);
+      }
+      if (!step1Ok && b !== 0) {
+        var bx = sx + totalW + 10;
+        shapes += rect(bx, 62, 38, 28, b > 0 ? '#bed9ff' : '#fde2e2', 2);
+        shapes += text(bx + 19, 81, (b > 0 ? '+' : '−') + Math.abs(b), 13);
+      }
+    }
+    shapes += text(130, 108, leftLabel, 15);
+    shapes += rect(312, 62, 76, 28, step2Ok ? '#eef0fb' : '#bed9ff', 2);
+    shapes += text(350, 81, rightLabel, 16);
+    shapes += text(350, 108, 'Right side', 12);
+    shapes += text(240, 32, 'Keep both sides equal', 15);
+    return picture(480, 162, shapes);
   }
   function pairs(top, bottom) {
     var shapes = '';
@@ -179,19 +305,30 @@
       var pair = Math.min(a, b);
       equation = pair + ' + ' + pair + (a === b ? '' : ' + 1') + ' = ?';
     } else if (spec.kind === 'line') {
+      var bounds = lineBounds(spec);
+      var bm = bounds.benchmark;
+      var bmLabel = bm != null ? (bm < 0 ? '−' + Math.abs(bm) : String(bm)) : '10';
+      var startLabel = spec.start < 0 ? '−' + Math.abs(spec.start) : String(spec.start);
       var marked = state.length > 1, at = spec.start + a + b, goal = spec.distance;
-      guide = 'Start at ' + spec.start + '. ' + (spec.ones ? 'Count on one space at a time.' :
-        'Move ' + Math.abs(goal) + ' spaces in all. Mark a stop at 10, then move the rest.');
+      var atLabel = at < 0 ? '−' + Math.abs(at) : String(at);
+      var midVal = spec.start + a;
+      var midLabel = midVal < 0 ? '−' + Math.abs(midVal) : String(midVal);
+      guide = 'Start at ' + startLabel + '. ' + (spec.ones ? 'Count on one space at a time.' :
+        'Move ' + Math.abs(goal) + ' spaces in all. Mark a stop at ' + bmLabel + ', then move the rest.');
       var change = marked ? b : a;
-      var jumps = [move('Left 1', at > 0 ? set(+marked, change - 1) : null),
-        move('Right 1', at < 20 ? set(+marked, change + 1) : null)];
+      var jumps = [move('Left 1', at > bounds.min ? set(+marked, change - 1) : null),
+        move('Right 1', at < bounds.max ? set(+marked, change + 1) : null)];
       if (!spec.ones) jumps.push(marked ? move('Move the stop', [a]) : move('Mark my stop', a ? [a, 0] : null));
+      if (!bounds.classic && (Math.abs(goal) >= 10 || spec.allowTens)) {
+        jumps.push(move('Left 10', at - 10 >= bounds.min ? set(+marked, change - 10) : null));
+        jumps.push(move('Right 10', at + 10 <= bounds.max ? set(+marked, change + 10) : null));
+      }
       row('Change the jump', jumps);
       drawing = numberLine(spec, a, b, marked);
-      readout = 'Start ' + spec.start + ' → ' + signed(a) + (marked ? ' to ' + (spec.start + a) + ' → ' + signed(b) : '') + '. Now on ' + at + '.';
-      equation = spec.start + ' ' + signed(a) + (spec.ones ? '' : ' = 10.  10 ' + signed(b)) + ' = ?';
-      if (!spec.ones && (!marked || spec.start + a !== 10)) cue = marked ?
-        'Move the stop. Count only the gaps from the start to 10.' : 'Move to 10 and mark your stop before you finish.';
+      readout = 'Start ' + startLabel + ' → ' + signed(a) + (marked ? ' to ' + midLabel + ' → ' + signed(b) : '') + '. Now on ' + atLabel + '.';
+      equation = startLabel + ' ' + signed(a) + (spec.ones ? '' : ' = ' + bmLabel + '.  ' + bmLabel + ' ' + signed(b)) + ' = ?';
+      if (!spec.ones && (!marked || spec.start + a !== bm)) cue = marked ?
+        'Move the stop. Count only the gaps from the start to ' + bmLabel + '.' : 'Move to ' + bmLabel + ' and mark your stop before you finish.';
       else if (a + b !== goal) {
         cue = change * goal < 0 ? (goal < 0 ? 'Taking away moves left.' : 'Adding moves right.') :
           spec.ones ? 'Start at zero jumps. Count one for each gap you cross.' :
@@ -287,42 +424,131 @@
         (spec.mode === 'percent' ? '? as a decimal' : '?%');
     } else if (spec.kind === 'story') {
       var signs = ['+', '−', '×', '÷'];
-      guide = 'Set aside one detail. Pick the quantity for the last step. Choose a sign for each step.';
-      choose('Set aside', 0, spec.clues);
-      choose('Use last', 1, spec.clues);
+      var signToCode = { '+': 1, '−': 2, '-': 2, '×': 3, '*': 3, '÷': 4, '/': 4 };
+      var schema = spec.schema || (spec.share ? 'combine_share' : 'groups_take');
+      var schemaOps = {
+        combine_share: [1, 4],
+        groups_take: [3, 2],
+        groups_add: [3, 1],
+        diff_share: [2, 4],
+        add_compare: [1, 1],
+        mult_compare: [3, 1]
+      };
+      var expectedOps = Array.isArray(spec.ops) && spec.ops.length === 2
+        ? spec.ops.map(function (op) { return typeof op === 'number' ? op : (signToCode[op] || 1); })
+        : (schemaOps[schema] || [3, 2]);
+      var op1 = expectedOps[0], op2 = expectedOps[1];
+      var op1Sym = signs[op1 - 1], op2Sym = signs[op2 - 1];
+      var clues = Array.isArray(spec.clues) && spec.clues.length ? spec.clues
+        : (Array.isArray(spec.values) ? spec.values.map(function (v, idx) {
+          return String(v) + (spec.units && spec.units[idx] ? ' ' + spec.units[idx] : '');
+        }) : []);
+      var lastIdx = spec.last != null ? spec.last : Math.max(0, clues.length - 1);
+      var hasSkip = spec.skip != null && spec.skip >= 0;
+      guide = (hasSkip ? 'Set aside one detail. ' : '') + 'Pick the quantity for the last step. Choose a sign for each step.';
+      if (hasSkip) choose('Set aside', 0, clues);
+      choose('Use last', hasSkip ? 1 : 0, clues);
       var namedSigns = ['+ Add', '− Subtract', '× Multiply', '÷ Divide'];
-      choose('First sign', 2, namedSigns);
-      choose('Last sign', 3, namedSigns);
-      var parts = spec.clues.filter(function (_, i) { return i + 1 !== a && i + 1 !== b; });
-      var firstSign = signs[state[2] - 1] || '?', lastSign = signs[state[3] - 1] || '?';
-      readout = a && b && a !== b ? 'First · ' + parts[0] + ' ' + firstSign + ' ' + parts[1] +
-        '. Then · total ' + lastSign + ' ' + spec.clues[b - 1] + '.' :
-        'Set aside · ' + (spec.clues[a - 1] || '?') + '. Use last · ' + (spec.clues[b - 1] || '?') +
-        '. Signs · ' + firstSign + ' then ' + lastSign + (a && a === b ? '. Choose two different details.' : '');
-      if (!a || !b || a === b) cue = 'One detail stays out. A different detail acts on the total at the end.';
-      else if (a !== spec.skip + 1) cue = 'Would changing the detail you set aside change the answer? Keep every detail that matters.';
-      else if (b !== spec.last + 1) cue = spec.share ? 'What tells how many shares you need after you join the parts?' :
+      choose('First sign', hasSkip ? 2 : 1, namedSigns);
+      choose('Last sign', hasSkip ? 3 : 2, namedSigns);
+      var pickSkip = hasSkip ? (state[0] || 0) : 0;
+      var pickLast = hasSkip ? (state[1] || 0) : (state[0] || 0);
+      var pickOp1 = hasSkip ? (state[2] || 0) : (state[1] || 0);
+      var pickOp2 = hasSkip ? (state[3] || 0) : (state[2] || 0);
+      var parts = clues.filter(function (_, i) { return (!hasSkip || i + 1 !== pickSkip) && i + 1 !== pickLast; });
+      var firstSign = signs[pickOp1 - 1] || '?', lastSign = signs[pickOp2 - 1] || '?';
+      var validPicks = pickLast && (!hasSkip || (pickSkip && pickSkip !== pickLast));
+      readout = validPicks ? 'First · ' + parts[0] + ' ' + firstSign + ' ' + parts[1] +
+        '. Then · total ' + lastSign + ' ' + clues[pickLast - 1] + '.' :
+        (hasSkip ? 'Set aside · ' + (clues[pickSkip - 1] || '?') + '. ' : '') +
+        'Use last · ' + (clues[pickLast - 1] || '?') +
+        '. Signs · ' + firstSign + ' then ' + lastSign + (hasSkip && pickSkip && pickSkip === pickLast ? '. Choose two different details.' : '');
+      var firstOpCues = {
+        1: schema === 'add_compare' ? 'Compare the two amounts by joining the baseline and the extra part.' : 'The two parts make one total. Which sign joins them?',
+        2: schema === 'add_compare' ? 'Find the difference between the two amounts first. Which sign compares how much less?' : 'Start with the whole and remove the unusable part first. Which sign subtracts?',
+        3: schema === 'mult_compare' ? 'Times as many means scaling up in equal groups. Which sign multiplies?' : 'How can you count the same amount once for every group?',
+        4: 'Split the starting amount into equal shares first. Which sign divides?'
+      };
+      var lastOpCues = {
+        1: schema === 'add_compare' || schema === 'mult_compare' ? 'Now join the compared quantity with the other amount. Which sign adds?' : 'Which sign adds the extra amount to your first total?',
+        2: 'Which sign takes away the part that was used?',
+        3: 'Which sign multiplies your first result by the number of groups?',
+        4: 'Choose the sign for sharing a total equally.'
+      };
+      if (!validPicks) cue = hasSkip ? 'One detail stays out. A different detail acts on the total at the end.' : 'Choose which quantity acts on your first result in the last step.';
+      else if (hasSkip && pickSkip !== spec.skip + 1) cue = 'Would changing the detail you set aside change the answer? Keep every detail that matters.';
+      else if (pickLast !== lastIdx + 1) cue = op2 === 4 ? 'What tells how many shares you need after you find the total?' :
+        op2 === 1 ? 'Which quantity joins the result in the final step?' :
         'Which quantity changes after you count everything in the groups?';
-      else if (state[2] !== (spec.share ? 1 : 3)) cue = spec.share ? 'The two parts make one total. Which sign joins them?' :
-        'How can you count the same amount once for every group?';
-      else if (state[3] !== (spec.share ? 4 : 2)) cue = spec.share ? 'Choose the sign for sharing a total equally.' :
-        'Which sign takes away the part that was used?';
-      talk = 'What does your first result count? Explain why the detail you set aside cannot change your answer.';
-      equation = '(' + spec.values[0] + (spec.share ? ' + ' : ' × ') + spec.values[1] + ')' +
-        (spec.share ? ' ÷ ' : ' − ') + spec.values[2] + ' = ?';
+      else if (pickOp1 !== op1) cue = firstOpCues[op1] || 'Check which operation fits the first step.';
+      else if (pickOp2 !== op2) cue = lastOpCues[op2] || 'Check which operation fits the final step.';
+      talk = 'What does your first result count?' + (hasSkip ? ' Explain why the detail you set aside cannot change your answer.' : ' Explain why you chose each operation in order.');
+      equation = '(' + spec.values[0] + ' ' + op1Sym + ' ' + spec.values[1] + ') ' + op2Sym + ' ' + spec.values[2] + ' = ?';
     } else if (spec.kind === 'reverse') {
       var first = spec.changes[0], last = spec.changes[1];
-      var options = [Math.abs(first), -Math.abs(first), Math.abs(last), -Math.abs(last)];
+      var sameMag = Math.abs(first) === Math.abs(last);
+      var options = sameMag
+        ? [Math.abs(first), -Math.abs(first)]
+        : [Math.abs(first), -Math.abs(first), Math.abs(last), -Math.abs(last)];
       guide = 'Work back from ' + spec.end + '. Choose two moves in the order you will use them.';
       choose('First move', 0, options.map(signed));
       choose('Next move', 1, options.map(signed));
       readout = 'End ' + spec.end + ' → ' + (a ? signed(options[a - 1]) : '?') + ' → ' +
         (b ? signed(options[b - 1]) : '?') + ' → Start';
-      if (options[a - 1] !== -last) cue = options[a - 1] === last ? 'That repeats the last change. Choose its opposite.' :
+      if (!a || options[a - 1] !== -last) cue = a && options[a - 1] === last ? 'That repeats the last change. Choose its opposite.' :
         'Which change happened last? Undo that amount first.';
-      else if (options[b - 1] !== -first) cue = 'You undid the last change. Now reverse the first change in the story.';
+      else if (!b || options[b - 1] !== -first) cue = 'You undid the last change. Now reverse the first change in the story.';
       talk = 'Trace the story forward from the missing start. Which moves cancel each other?';
       equation = spec.end + ' ' + signed(-last) + ' ' + signed(-first) + ' = ?';
+    } else if (spec.kind === 'ratio') {
+      var unitA = spec.unitA || 'first quantity', unitB = spec.unitB || 'second quantity';
+      var targetScale = Math.max(1, Math.round(Number(spec.scale) || 1));
+      var maxScale = Math.max(spec.maxScale || 8, targetScale + 2);
+      var findB = spec.find !== 'a';
+      var targetLabel = findB ? (targetScale * spec.a + ' ' + unitA) : (targetScale * spec.b + ' ' + unitB);
+      guide = 'Scale the ratio ' + spec.a + ' to ' + spec.b + ' in equal jumps until you match ' + targetLabel + '.';
+      row('Ratio jumps (×)', [adjust(0, -1, maxScale, '−1 group'), adjust(0, 1, maxScale, '+1 group')]);
+      drawing = doubleNumberLine(spec, a);
+      readout = 'Base ratio ' + spec.a + ' ' + unitA + ' : ' + spec.b + ' ' + unitB +
+        '. Scaled ×' + a + ' → ' + (a * spec.a) + ' ' + unitA + ' : ' + (a * spec.b) + ' ' + unitB + '.';
+      if (a === 0) cue = 'Start by building 1 ratio group, then add equal jumps on both lines together.';
+      else if (a < targetScale) cue = 'Your line is still short of ' + targetLabel + '. Add another equal group on both lines.';
+      else if (a > targetScale) cue = 'You went past ' + targetLabel + '. Step back one group so both lines match the target.';
+      talk = 'Both number lines multiply by the same scale factor. Why must the top and bottom jump together?';
+      equation = findB
+        ? (spec.a + ' × ' + targetScale + ' = ' + (spec.a * targetScale) + ',  ' + spec.b + ' × ' + targetScale + ' = ?')
+        : (spec.b + ' × ' + targetScale + ' = ' + (spec.b * targetScale) + ',  ' + spec.a + ' × ' + targetScale + ' = ?');
+    } else if (spec.kind === 'balance') {
+      var vName = spec.variable || 'x';
+      var coeff = Math.max(1, Number(spec.a) || 1);
+      var konst = Number(spec.b) || 0;
+      var rhs = Number(spec.c) || 0;
+      var absB = Math.abs(konst);
+      var step1Opts = ['− ' + absB, '+ ' + absB, '÷ ' + coeff, '× ' + coeff];
+      var step2Opts = ['÷ ' + coeff, '× ' + coeff, '− ' + absB, '+ ' + absB];
+      var right1Idx = konst > 0 ? 1 : (konst < 0 ? 2 : 0);
+      var right2Idx = coeff > 1 ? 1 : 0;
+      var eqText = (coeff === 1 ? vName : coeff + vName) + (konst > 0 ? ' + ' + absB : konst < 0 ? ' − ' + absB : '') + ' = ' + rhs;
+      guide = 'Solve ' + eqText + '. Keep the balance scale level by applying the same inverse move to both sides.';
+      if (konst !== 0) choose('Step 1 · Both sides', 0, step1Opts);
+      if (coeff > 1) choose(konst !== 0 ? 'Step 2 · Both sides' : 'Step 1 · Both sides', konst !== 0 ? 1 : 0, step2Opts);
+      var s1Pick = konst !== 0 ? (state[0] || 0) : 0;
+      var s2Pick = coeff > 1 ? (konst !== 0 ? (state[1] || 0) : (state[0] || 0)) : 0;
+      var s1Ok = konst === 0 || s1Pick === right1Idx;
+      var s2Ok = coeff === 1 || (s1Ok && s2Pick === right2Idx);
+      drawing = balanceScaleSvg(spec, s1Ok, s2Ok);
+      readout = eqText + (s1Pick ? ' → Step 1: ' + step1Opts[s1Pick - 1] + ' on both sides' : '') +
+        (s2Pick ? ' → Step 2: ' + step2Opts[s2Pick - 1] + ' on both sides' : '') + '.';
+      if (konst !== 0 && !s1Pick) cue = 'First undo the constant (' + (konst > 0 ? '+ ' + absB : '− ' + absB) + ') on both sides of the scale.';
+      else if (konst !== 0 && s1Pick !== right1Idx) {
+        cue = (s1Pick === 3 || s1Pick === 4)
+          ? 'Undo the addition or subtraction term first before splitting the ' + vName + ' boxes.'
+          : 'That moves in the same direction as the constant. Choose the opposite operation on both sides.';
+      } else if (coeff > 1 && !s2Pick) cue = 'Now ' + coeff + vName + ' equals ' + (rhs - konst) + '. How do you find one ' + vName + '?';
+      else if (coeff > 1 && s2Pick !== right2Idx) cue = 'There are ' + coeff + ' equal ' + vName + ' boxes. Divide both sides by ' + coeff + ' to find one ' + vName + '.';
+      talk = 'Explain why each move must happen to both sides of the scale, and substitute your value back to check.';
+      equation = eqText + (konst !== 0 ? '  →  ' + (coeff === 1 ? vName : coeff + vName) + ' = ' + (rhs - konst) : '') +
+        (coeff > 1 ? '  →  ' + vName + ' = (' + (rhs - konst) + ' ÷ ' + coeff + ') = ?' : '  →  ' + vName + ' = ?');
     }
     return { guide: guide, rows: rows, drawing: drawing, readout: readout, cue: cue, talk: talk,
       equation: cue ? '' : equation, joined: joined };
@@ -355,12 +581,31 @@
         spec.amount >= 10 ? 'I can shade ten hundredths at once. I start with one whole row.' :
         'This amount is less than one full row. I start with one square, one hundredth.';
     } else if (spec.kind === 'story') {
-      index = spec.skip;
-      explain = 'I imagine changing just the detail “' + spec.clues[index] + '”. The amount I need to find stays the same, so I set that detail aside.';
+      var storyClues = Array.isArray(spec.clues) && spec.clues.length ? spec.clues
+        : (Array.isArray(spec.values) ? spec.values.map(function (v, idx) {
+          return String(v) + (spec.units && spec.units[idx] ? ' ' + spec.units[idx] : '');
+        }) : []);
+      var hasSkip = spec.skip != null && spec.skip >= 0;
+      index = hasSkip ? spec.skip : (spec.last != null ? spec.last : Math.max(0, storyClues.length - 1));
+      explain = hasSkip
+        ? 'I imagine changing just the detail “' + storyClues[index] + '”. The amount I need to find stays the same, so I set that detail aside.'
+        : 'I identify “' + storyClues[index] + '” as the quantity that acts on the total in the final step.';
     } else if (spec.kind === 'reverse') {
-      var last = spec.changes[1];
-      index = last > 0 ? 3 : 2;
+      var first = spec.changes[0], last = spec.changes[1];
+      var opts = Math.abs(first) === Math.abs(last)
+        ? [Math.abs(first), -Math.abs(first)]
+        : [Math.abs(first), -Math.abs(first), Math.abs(last), -Math.abs(last)];
+      index = opts.lastIndexOf(-last);
       explain = 'I start at the end. I undo the last change first. I ' + (last > 0 ? 'take away ' : 'put back ') + Math.abs(last) + '.';
+    } else if (spec.kind === 'ratio') {
+      index = 1;
+      explain = 'I build 1 group of the base ratio (' + spec.a + ' to ' + spec.b + '). Then I jump equally on both number lines.';
+    } else if (spec.kind === 'balance') {
+      var konst = Number(spec.b) || 0;
+      index = konst !== 0 ? (konst > 0 ? 0 : 1) : 0;
+      explain = konst !== 0
+        ? 'I keep the scale balanced by undoing ' + (konst > 0 ? '+ ' + konst : '− ' + Math.abs(konst)) + ' on both sides first.'
+        : 'I divide both sides into ' + (spec.a || 1) + ' equal groups to find one ' + (spec.variable || 'x') + '.';
     }
     var move = task(spec, []).rows[0].moves[index];
     return { state: move.next, explain: explain };
@@ -417,16 +662,20 @@
       tell = same ? 'Why does one more pair change the total by two?' :
         'Which double did you use? Where can you see the extra dot?';
     } else if (spec.kind === 'line') {
+      var bm = lineBenchmark(spec);
+      var bmText = bm != null ? (bm < 0 ? '−' + Math.abs(bm) : String(bm)) : '10';
+      var bounds = lineBounds(spec);
       build = spec.ones ? 'Circle the larger number. Show the other number as single jumps to the right.' :
-        'Circle the start. Draw a jump ' + (spec.distance < 0 ? 'left' : 'right') + ' to 10. Use the rest of the distance for your next jump.';
+        'Circle the start. Draw a jump ' + (spec.distance < 0 ? 'left' : 'right') + ' to ' + bmText + '. Use the rest of the distance for your next jump.';
       how = 'Draw the jumps above the first line. On the second line, start at the landing point and jump back to check.';
-      description = 'Two number lines from zero to twenty. Use the first for the jumps and the second to reverse them.';
+      description = bounds.classic ? 'Two number lines from zero to twenty. Use the first for the jumps and the second to reverse them.' :
+        'Two number lines from ' + bounds.min + ' to ' + bounds.max + '. Use the first for the jumps and the second to reverse them.';
       [25, 186].forEach(function (y, i) {
         shapes += text(240, y - 5, i ? 'Check by going back' : 'Show your jumps', 16) +
-          '<g transform="translate(0 ' + y + ')">' + ruler(true) + '</g>';
+          '<g transform="translate(0 ' + y + ')">' + ruler(true, bounds.min, bounds.max, bounds.benchmark).shapes + '</g>';
       });
       record = spec.ones ? 'Start ______     Spaces jumped ______     Landing point ______' :
-        'To 10 ______ spaces  +  after 10 ______ spaces  =  ______ spaces';
+        'To ' + bmText + ' ______ spaces  +  after ' + bmText + ' ______ spaces  =  ______ spaces';
       tell = spec.ones ? 'What is jump zero? Show how to avoid counting your starting point twice.' :
         'Explain how the two jumps use exactly the distance in the problem.';
     } else if (spec.kind === 'groups') {
@@ -485,6 +734,31 @@
       [120, 236].forEach(function (y) { shapes += text(330, y + 54, '=', 14); });
       record = 'First sign ______     Last sign ______     My answer ______     Unit ______________';
       tell = 'Explain why the detail you crossed out cannot change your answer.';
+    } else if (spec.kind === 'ratio') {
+      build = 'Write the base ratio at 1 group. Multiply both quantities by the same scale factor on each tick.';
+      how = 'Check that every pair on the double number line keeps the same relationship.';
+      description = 'A blank double number line with two parallel tracks and six aligned ticks plus a ratio table.';
+      shapes += line(40, 70, 440, 70, 2.5) + line(40, 140, 440, 140, 2.5);
+      for (var ri = 0; ri <= 5; ri++) {
+        var rx = 40 + ri * 80;
+        shapes += line(rx, 60, rx, 80, 2) + line(rx, 130, rx, 150, 2);
+        if (ri === 0) shapes += text(rx, 50, '0', 14) + text(rx, 168, '0', 14);
+      }
+      blanks(200, ['×1', '×2', '×3', '×4', '×5'], [82, 82, 82, 82, 82]);
+      record = 'Base ratio ______ : ______     Scale factor × ______     Target ______ : ______';
+      tell = 'How do you know both lines scaled by the same factor?';
+    } else if (spec.kind === 'balance') {
+      build = 'Write the equation on the left and right pans. Apply the same inverse operation to both sides at each step.';
+      how = 'Check your solution by putting it back into the original equation.';
+      description = 'A blank balance scale with left and right pans above two step rows.';
+      shapes += '<polygon points="240,115 215,145 265,145" fill="#e2f5ee" stroke="' + ink + '" stroke-width="2"/>';
+      shapes += line(50, 112, 430, 112, 4);
+      shapes += rect(35, 30, 180, 76) + rect(265, 30, 180, 76);
+      shapes += text(125, 22, 'Left side', 14) + text(355, 22, 'Right side', 14);
+      blanks(170, ['Step 1 (both sides)', 'New equation'], [190, 250]);
+      blanks(250, ['Step 2 (both sides)', 'Solution'], [190, 250]);
+      record = 'Equation ______________________     Step 1 ________     Step 2 ________     Solution ______';
+      tell = 'Why must every step be applied to both sides of the balance scale?';
     } else {
       build = 'Write the ending amount. Undo the last change first. Then undo the earlier change to find the start.';
       how = 'Check your work by going forward. Add a sign and an amount for each move.';

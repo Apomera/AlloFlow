@@ -950,7 +950,7 @@ const GameReadingSettingsButton = ({ className = '' }) => {
     <button type="button" aria-haspopup="dialog" aria-label={label} title={label} data-reading-settings-button="true"
       onClick={(event) => { handleRef.current = lib.openReadingSettings({ opener: event.currentTarget, t }); }}
       className={`min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-full text-base font-bold leading-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`}>
-      Aa
+      <span aria-hidden="true">Aa</span>
     </button>
   );
 };
@@ -5560,7 +5560,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                 </div>
               )}
               {keyboardSelectedItemId && (
-                <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4" onClick={cancelCauseEffectSelection}>
+                <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4" onClick={cancelCauseEffectSelection}>
                     <div
                         ref={moveMenuRef}
                         data-org-subdialog="true"
@@ -5997,7 +5997,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           </div>
         )}
         {keyboardSelectedItemId && (
-          <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={cancelTChartSelection}>
+          <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4" onClick={cancelTChartSelection}>
             <div
               ref={moveMenuRef}
               data-org-subdialog="true"
@@ -6323,7 +6323,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           </div>
         )}
         {keyboardSelectedItemId && (
-          <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={cancelMultiBucketSelection}>
+          <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4" onClick={cancelMultiBucketSelection}>
             <div
               ref={moveMenuRef}
               data-org-subdialog="true"

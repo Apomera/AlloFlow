@@ -119,6 +119,19 @@
         '<strong>' + escHtml(banner.heading || banner.name) + ' (' + escHtml(banner.name) + '):</strong> ' + escHtml(banner.line || title) +
         (banner.badge ? ('<br><span class="sec">' + escHtml(banner.badge) + '</span>') : '') + '</div>')
       : '';
+    var glossaryHtml = '';
+    if (o.studioKey && o.homeLang && o.stationBilingual) {
+      var sb = o.stationBilingual;
+      if (typeof sb.buildMathGlossaryHtml === 'function') {
+        glossaryHtml = String(sb.buildMathGlossaryHtml(o.studioKey, o.homeLang, { max: 6 }) || '');
+      } else if (typeof sb.getMathTerms === 'function') {
+        var gTerms = sb.getMathTerms(o.studioKey, o.homeLang) || [];
+        if (gTerms.length) {
+          glossaryHtml = '<div class="lang-box"' + (gTerms[0].rtl ? ' dir="rtl"' : '') + ' lang="' + escHtml(o.homeLang) + '"><strong>Key math words:</strong> ' +
+            gTerms.slice(0, 6).map(function (t) { return escHtml(t.term + ' = ' + t.translation); }).join(' · ') + '</div>';
+        }
+      }
+    }
 
     var listHtml = items.length
       ? ('<ul>' + items.map(function (it) {
@@ -135,6 +148,7 @@
           '<div class="who">Name / Code: ___________________</div>' +
         '</div>' +
         bannerHtml +
+        glossaryHtml +
         listHtml +
         '<div class="tip"><strong>2-Minute Home Activity:</strong> ' + escHtml(tip) + '</div>' +
         '<p class="foot">AlloFlow Packets · Printable Family Practice Slip · Zero scripts · Zero accounts · Zero AI.</p>' +
@@ -850,7 +864,16 @@
       var soloHref = '';
       if (studioPage && missed.length) {
         soloHref = studioPage + '#learners=' + encodeURIComponent(code);
-        if (o.forwardWords) {
+        var isMathVisualPage = /-(?:place-value|area-model|word-problem|fraction|time|balance|number-line)-teach\.html$/i.test(studioPage);
+        if (o.forwardProblems || typeof o.problemLineOf === 'function' || isMathVisualPage) {
+          var probLines = (typeof o.problemLineOf === 'function' && missedEntries.length)
+            ? missedEntries.slice(0, 8).map(function (me) { return String(o.problemLineOf(me) || '').trim(); }).filter(Boolean)
+            : missed.slice(0, 8);
+          if (probLines.length) {
+            var encodedProbs = encodeURIComponent(probLines.join('\n'));
+            if (encodedProbs.length <= 2400) soloHref += '&problems=' + encodedProbs;
+          }
+        } else if (o.forwardWords) {
           var fwdWords = missed.map(function (m) {
             return String(m || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
           }).filter(function (w) { return /^[A-Za-z][A-Za-z' -]{0,36}$/.test(w); }).slice(0, 8);
@@ -1042,10 +1065,26 @@
         .replace(/\u00d7/g, ' times ')
         .replace(/\u00f7/g, ' divided by ')
         .replace(/\u2212/g, ' minus ')
+        .replace(/\u2264/g, ' less than or equal to ')
+        .replace(/\u2265/g, ' greater than or equal to ')
+        .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than, equals, or greater than ')
+        .replace(/</g, ' less than ')
+        .replace(/>/g, ' greater than ')
         .replace(/=\s*\?/g, ' equals what ')
         .replace(/=/g, ' equals '),
       500
     );
+  }
+
+  function pickLocalSpeechVoice(synth) {
+    if (!synth || typeof synth.getVoices !== 'function') return { hasVoicesApi: false, voice: null };
+    var voices = synth.getVoices() || [];
+    var local = voices.filter(function (v) { return v && v.localService === true; });
+    if (!local.length) return { hasVoicesApi: true, voice: null };
+    for (var vi = 0; vi < local.length; vi++) {
+      if (/^en\b/i.test(String(local[vi].lang || ''))) return { hasVoicesApi: true, voice: local[vi] };
+    }
+    return { hasVoicesApi: true, voice: local[0] };
   }
 
   function mountPromptReadAloud(doc, win) {
@@ -1104,11 +1143,21 @@
           if (speaking) { stopSpeech(); return; }
           var txt = collectPromptText();
           if (!txt) return;
+          var picked = pickLocalSpeechVoice(synth);
+          if (picked.hasVoicesApi && !picked.voice) {
+            setSpeaking(false);
+            return;
+          }
           if (typeof synth.cancel === 'function') {
             try { synth.cancel(); } catch (_) {}
           }
           var u = new Utter(txt);
-          u.lang = 'en-US';
+          if (picked.voice) {
+            u.voice = picked.voice;
+            u.lang = picked.voice.lang || 'en-US';
+          } else {
+            u.lang = 'en-US';
+          }
           u.rate = 0.96;
           u.onend = function () { setSpeaking(false); };
           u.onerror = function () { setSpeaking(false); };
@@ -1130,7 +1179,11 @@
             if (!liveSec || liveSec.hidden) return;
           }
           ev.preventDefault();
-          toggleSpeech();
+          if (btn.dataset && btn.dataset.diBankWired === '1') {
+            btn.click();
+          } else {
+            toggleSpeech();
+          }
         });
 
         if (w && typeof w.addEventListener === 'function') {
@@ -1189,6 +1242,11 @@
     field.appendChild(sel);
     if (anchorField.nextSibling) anchorField.parentNode.insertBefore(field, anchorField.nextSibling);
     else anchorField.parentNode.appendChild(field);
+    var w = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+    var pendingWait = w && (w.__alloPendingStudioWait || (w.__alloSharedStudioHash && w.__alloSharedStudioHash.wait));
+    if (pendingWait && (pendingWait === '0' || pendingWait === 'extended' || pendingWait === 'default')) {
+      sel.value = pendingWait;
+    }
     return 1;
   }
 
@@ -1272,16 +1330,22 @@
     if (!doc || typeof doc.querySelector !== 'function') return false;
     var w = win || doc.defaultView || (typeof window !== 'undefined' ? window : null);
     var h = String(rawHash != null ? rawHash : (w && w.location ? w.location.hash : '')).replace(/^#/, '');
-    if (!h) return false;
     var params = Object.create(null);
-    h.split('&').forEach(function (seg) {
-      var eq = seg.indexOf('=');
-      if (eq <= 0) return;
-      var k = seg.slice(0, eq).trim().toLowerCase();
-      var v = seg.slice(eq + 1).trim();
-      try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
-      if (k === 'preset' || k === 'lang' || k === 'wait') params[k] = cleanStr(v, 64);
-    });
+    if (h) {
+      h.split('&').forEach(function (seg) {
+        var eq = seg.indexOf('=');
+        if (eq <= 0) return;
+        var k = seg.slice(0, eq).trim().toLowerCase();
+        var v = seg.slice(eq + 1).trim();
+        try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
+        if (k === 'preset' || k === 'lang' || k === 'wait') params[k] = cleanStr(v, 64);
+      });
+    } else if (w && w.__alloSharedStudioHash && typeof w.__alloSharedStudioHash === 'object') {
+      var cached = w.__alloSharedStudioHash;
+      if (cached.preset) params.preset = cleanStr(cached.preset, 64);
+      if (cached.lang) params.lang = cleanStr(cached.lang, 16);
+      if (cached.wait) params.wait = cleanStr(cached.wait, 16);
+    }
     if (!params.preset && !params.lang && !params.wait) return false;
 
     var applied = false;
@@ -1347,9 +1411,11 @@
     startBtn.parentNode.appendChild(btn);
 
     var capturedHash = (w && w.location && w.location.hash) ? String(w.location.hash) : '';
-    if (capturedHash && /(?:^|#)(?:[^#]*&)?(?:preset|lang|wait)=/i.test(capturedHash)) {
-      if (!applySharedStudioParams(doc, w, capturedHash) && w && typeof w.setTimeout === 'function') {
-        w.setTimeout(function () { applySharedStudioParams(doc, w, capturedHash); }, 0);
+    var hasCached = !!(w && w.__alloSharedStudioHash && (w.__alloSharedStudioHash.preset || w.__alloSharedStudioHash.lang || w.__alloSharedStudioHash.wait));
+    if ((capturedHash && /(?:^|#)(?:[^#]*&)?(?:preset|lang|wait)=/i.test(capturedHash)) || hasCached) {
+      var argHash = capturedHash || undefined;
+      if (!applySharedStudioParams(doc, w, argHash) && w && typeof w.setTimeout === 'function') {
+        w.setTimeout(function () { applySharedStudioParams(doc, w, argHash); }, 0);
       }
     }
     return 1;
@@ -1389,6 +1455,9 @@
         mountWaitPaceControls(document);
         mountStudioShortcutsHint(document);
         mountShareableLessonLinks(document, root);
+        if (root.AlloPacketTeachCore && typeof root.AlloPacketTeachCore.applyOfflineOnlyStudioGuards === 'function') {
+          root.AlloPacketTeachCore.applyOfflineOnlyStudioGuards(document);
+        }
       };
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', autoMount);

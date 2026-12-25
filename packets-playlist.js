@@ -256,7 +256,8 @@
     var list = $('arc-list');
     if (!list) return;
     list.textContent = '';
-    builder.STARTER_ARCS.forEach(function (arc) {
+    var arcs = typeof builder.allStarterArcs === 'function' ? builder.allStarterArcs() : builder.STARTER_ARCS;
+    arcs.forEach(function (arc) {
       var card = el('button', 'arc-card');
       card.type = 'button';
       card.setAttribute('data-arc-id', arc.id);
@@ -942,14 +943,26 @@
       if (/^(?:manip_|math_|stem_geometry_grid)/i.test(act)) mathActs.push(act);
     });
     if (!mathActs.length) return '';
-    if (mathActs.indexOf('manip_area_model') >= 0 || mathActs.indexOf('stem_geometry_grid') >= 0) {
-      return 'packets-math-teach.html#family=mul-6';
+    if (mathActs.indexOf('manip_area_model') >= 0) {
+      return 'packets-area-model-teach.html';
     }
     if (mathActs.indexOf('manip_base_ten') >= 0) {
-      return 'packets-math-teach.html#family=add-make-10';
+      return 'packets-place-value-teach.html';
     }
     if (mathActs.indexOf('manip_number_line') >= 0) {
-      return 'packets-math-teach.html#family=sub-from-10';
+      return 'packets-number-line-teach.html';
+    }
+    if (mathActs.indexOf('math_visual_routine') >= 0) {
+      return 'packets-math-routines.html';
+    }
+    if (mathActs.indexOf('math_studio_worksheet') >= 0) {
+      return 'packets-math-studio.html';
+    }
+    if (mathActs.indexOf('math_placement_item') >= 0 || mathActs.indexOf('math_placement_summary') >= 0) {
+      return 'packets-math-placement.html';
+    }
+    if (mathActs.indexOf('stem_geometry_grid') >= 0) {
+      return 'packets-math-teach.html#family=mul-6';
     }
     if (mathActs.indexOf('manip_fraction_bars') >= 0) {
       return 'packets-fraction-teach.html';
@@ -959,6 +972,9 @@
     }
     if (mathActs.indexOf('manip_balance_scale') >= 0) {
       return 'packets-balance-teach.html';
+    }
+    if (mathActs.indexOf('math_visual_practice') >= 0) {
+      return 'packets-math-routines.html';
     }
     return 'packets-math-teach.html';
   }
@@ -1097,14 +1113,16 @@
       words.push(clean);
     };
     var studioForAct = function (act) {
-      if (act === 'math_ccc' || act === 'math_rehearsal') return 'math';
+      if (act === 'math_ccc' || act === 'math_rehearsal' || act === 'math_placement_item' || act === 'math_placement_summary') return 'math';
       if (act === 'manip_base_ten') return 'place_value';
       if (act === 'manip_area_model') return 'area_model';
       if (act === 'manip_fraction_bars') return 'fractions';
       if (act === 'manip_clock' || act === 'life_calendar' || act === 'life_transit') return 'time';
       if (act === 'manip_balance_scale') return 'balance';
       if (act === 'manip_number_line') return 'number_line';
-      if (act === 'math_studio_worksheet' || act === 'word_problem') return 'word_problem';
+      if (act === 'math_visual_routine' || act === 'math_visual_practice') return 'math_routines';
+      if (act === 'math_studio_worksheet') return 'math_studio';
+      if (act === 'word_problem') return 'word_problem';
       if (act.indexOf('manip_') === 0) return 'manipulatives';
       if (act.indexOf('vocab_') === 0) return 'vocab';
       if (act === 'syllable_blending' || act === 'syllable_counting') return 'morphology';
@@ -1286,13 +1304,18 @@
       var plMathHref = sheetAllCheck ? '' : playlistMathTeachHref(result.stages);
       plMathLive.hidden = !plMathHref;
       plMathLive.href = plMathHref || 'packets-math-teach.html';
-      plMathLive.textContent = plMathHref === 'packets-fraction-teach.html'
-        ? 'Teach fractions live first'
-        : (plMathHref === 'packets-time-teach.html'
-          ? 'Teach time live first'
-          : (plMathHref === 'packets-balance-teach.html'
-            ? 'Teach equations live first'
-            : 'Teach math facts live first'));
+      var mathLiveLabels = {
+        'packets-area-model-teach.html': 'Teach area models live first',
+        'packets-place-value-teach.html': 'Teach place value live first',
+        'packets-number-line-teach.html': 'Teach number lines live first',
+        'packets-math-routines.html': 'Open Visual Math Lessons first',
+        'packets-math-studio.html': 'Open Math Intervention Studio',
+        'packets-math-placement.html': 'Open Math Practice-Track Check',
+        'packets-fraction-teach.html': 'Teach fractions live first',
+        'packets-time-teach.html': 'Teach time live first',
+        'packets-balance-teach.html': 'Teach equations live first',
+      };
+      plMathLive.textContent = mathLiveLabels[plMathHref] || 'Teach math facts live first';
     }
     var plLitAct = sheetAllCheck ? null : playlistLitTeachAction(result.stages);
     var plLitLive = $('pl-teach-lit-live');
@@ -1786,6 +1809,10 @@
           tasks.push(loadLocalScript('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; }).then(function () {
             return loadLocalScript('packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; });
           }));
+        }
+        if ((src === 'mathPlacement' || actSrc === 'mathPlacement' || /^(?:math_placement_|math_visual_)/.test(String(act || ''))) && !seen['packet_math_placement_builder.js'] && !window.AlloPacketMathPlacement) {
+          seen['packet_math_placement_builder.js'] = true;
+          tasks.push(loadLocalScript('packet_math_placement_builder.js', 'data-allo-math-placement', function () { return !!window.AlloPacketMathPlacement; }));
         }
       });
     });
@@ -2605,6 +2632,8 @@
     buildPrintablePassportHtml: buildPrintablePassportHtml,
     buildDocxPayload: buildPlaylistDocxPayload,
     playlistDiScriptState: playlistDiScriptState,
+    playlistMathTeachHref: playlistMathTeachHref,
+    playlistLessonBlockHref: playlistLessonBlockHref,
     playlistLitTeachAction: playlistLitTeachAction,
     downloadPlaylistDocx: downloadPlaylistDocx,
     downloadClassroomBundle: downloadClassroomBundle,

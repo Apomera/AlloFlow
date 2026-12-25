@@ -883,7 +883,131 @@ const createTTS = deps => {
   // fallback, offline/keyless/local-TTS, or Student AI-Off (when already saved).
   // Flip to `true` (Choice A) to route English Auto to Heart Fast first everywhere.
   const PREFER_FAST_LOCAL_ENGLISH_IN_AUTO = false;
-  const cleanTextForLocalTTS = raw => String(raw == null ? '' : raw).replace(/^\s*\d+\.\s+/gm, '').replace(/^\s*[-*\u2022]\s+/gm, '').replace(/\be\.g\.\s/gi, 'for example ').replace(/\bi\.e\.\s/gi, 'that is ').replace(/\betc\.\s/gi, 'etcetera ').replace(/\bvs\.\s/gi, 'versus ').replace(/\bDr\.\s/gi, 'Doctor ').replace(/\bMr\.\s/gi, 'Mister ').replace(/\bMs\.\s/gi, 'Miss ').replace(/\bSt\.\s/gi, 'Saint ').replace(/(\d)\.\s+(\d)/g, '$1 point $2').replace(/\n{2,}/g, '. ').replace(/\n/g, ', ').replace(/\s{2,}/g, ' ').trim();
+  const cleanTextForLocalTTS = (raw, lang) => {
+    let s = String(raw == null ? '' : raw).replace(/\u00A0/g, ' ').replace(/^\s*#{1,6}\s+/gm, '').replace(/^\s*\d+\.\s+/gm, '').replace(/^\s*[-*\u2022\u25AA\u25B8]\s+/gm, '').replace(/\*\*([^*\n]+?)\*\*/g, '$1').replace(/__([^_\n]+?)__/g, '$1').replace(/(^|[\s([{"'\u201C\u2018])\*([^\s*][^*\n]*?[^\s*]|\S)\*(?=[\s.,!?;:)\]}"'\u201D\u2019]|$)/g, '$1$2').replace(/\x60([^\x60\n]+?)\x60/g, '$1').replace(/\s*[\u2022\u25AA\u25B8]\s*/g, ', ').replace(/\n{2,}/g, '. ').replace(/\n/g, ', ');
+    const isEnglish = !lang || /^en(?:[-_]|$)/i.test(String(lang).trim());
+    if (isEnglish) {
+      const SUB_DIGITS = {
+        '\u2080': '0',
+        '\u2081': '1',
+        '\u2082': '2',
+        '\u2083': '3',
+        '\u2084': '4',
+        '\u2085': '5',
+        '\u2086': '6',
+        '\u2087': '7',
+        '\u2088': '8',
+        '\u2089': '9'
+      };
+      s = s.replace(/[\u2080-\u2089]/g, ch => SUB_DIGITS[ch] || ch);
+      s = s.replace(/\be\.g\.\s/gi, 'for example ').replace(/\bi\.e\.\s/gi, 'that is ').replace(/\betc\.\s/gi, 'etcetera ').replace(/\bvs\.\s/gi, 'versus ').replace(/\bDr\.\s/gi, 'Doctor ').replace(/\bMr\.\s/gi, 'Mister ').replace(/\bMrs\.\s/gi, 'Missus ').replace(/\bMs\.\s/gi, 'Miss ').replace(/\bSt\.\s/gi, 'Saint ').replace(/(\d)\.\s+(\d)/g, '$1 point $2').replace(/\bCO2\b/g, 'C O 2').replace(/\bH2O2\b/g, 'H 2 O 2').replace(/\bH2O\b/g, 'H 2 O').replace(/\bO2\b/g, 'O 2').replace(/\bO3\b/g, 'O 3').replace(/\bN2\b/g, 'N 2').replace(/\bCH4\b/g, 'C H 4').replace(/\bSO2\b/g, 'S O 2').replace(/\bNO2\b/g, 'N O 2');
+
+      // Clock times & ratios
+      s = s.replace(/(?<![:\d])([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(\s*(?:a\.?m\.?|p\.?m\.?)\b)?/gi, (match, hrStr, minStr, mer) => {
+        const hr = parseInt(hrStr, 10);
+        const min = parseInt(minStr, 10);
+        const suffix = mer || '';
+        if (min === 0) return suffix ? hr + suffix : hr + " o'clock";
+        if (min < 10) return hr + ' oh ' + min + suffix;
+        return hr + ' ' + min + suffix;
+      });
+      s = s.replace(/(?<![:\d])(\d{1,3}):(\d{1,3})(?![:\d])/g, '$1 to $2');
+
+      // Temperatures & angles
+      s = s.replace(/([-\u2212])?(\d+(?:\.\d+)?)\s*\u00B0\s*([CF])\b/g, (match, sign, num, unit) => {
+        const prefix = sign ? 'minus ' : '';
+        const deg = num === '1' || num === '1.0' ? 'degree' : 'degrees';
+        const scale = unit === 'C' ? 'Celsius' : 'Fahrenheit';
+        return prefix + num + ' ' + deg + ' ' + scale;
+      });
+      s = s.replace(/([-\u2212])?(\d+(?:\.\d+)?)\s*\u00B0/g, (match, sign, num) => {
+        const prefix = sign ? 'minus ' : '';
+        const deg = num === '1' || num === '1.0' ? 'degree' : 'degrees';
+        return prefix + num + ' ' + deg;
+      });
+      s = s.replace(/\u00B0/g, ' degrees ');
+
+      // Exponents & ranges
+      s = s.replace(/([A-Za-z0-9)\]])\s*(?:\u00B2|\^2(?![\d]))/g, '$1 squared');
+      s = s.replace(/([A-Za-z0-9)\]])\s*(?:\u00B3|\^3(?![\d]))/g, '$1 cubed');
+      s = s.replace(/([A-Za-z0-9)\]])\^(\d+)/g, '$1 to the power of $2');
+      s = s.replace(/\b((?:1\d|20)\d{2})\s*[-\u2013\u2014]\s*((?:1\d|20)\d{2})\b/g, '$1 to $2');
+      s = s.replace(/\b(pages?|chapters?|lines?|grades?|questions?|problems?|items?|steps?)\s+(\d+)\s*[-\u2013\u2014]\s*(\d+)\b/gi, '$1 $2 to $3');
+
+      // Mixed, proper, and improper K-12 fractions
+      const FRAC_NUM = {
+        1: 'one',
+        2: 'two',
+        3: 'three',
+        4: 'four',
+        5: 'five',
+        6: 'six',
+        7: 'seven',
+        8: 'eight',
+        9: 'nine',
+        10: 'ten',
+        11: 'eleven',
+        12: 'twelve',
+        13: 'thirteen',
+        14: 'fourteen',
+        15: 'fifteen',
+        16: 'sixteen',
+        17: 'seventeen',
+        18: 'eighteen',
+        19: 'nineteen',
+        20: 'twenty'
+      };
+      const FRAC_DEN = {
+        2: ['half', 'halves'],
+        3: ['third', 'thirds'],
+        4: ['fourth', 'fourths'],
+        5: ['fifth', 'fifths'],
+        6: ['sixth', 'sixths'],
+        7: ['seventh', 'sevenths'],
+        8: ['eighth', 'eighths'],
+        9: ['ninth', 'ninths'],
+        10: ['tenth', 'tenths'],
+        12: ['twelfth', 'twelfths'],
+        16: ['sixteenth', 'sixteenths'],
+        100: ['hundredth', 'hundredths']
+      };
+      const fmtFrac = (num, den) => FRAC_NUM[num] && FRAC_DEN[den] ? FRAC_NUM[num] + ' ' + (num === 1 ? FRAC_DEN[den][0] : FRAC_DEN[den][1]) : null;
+      s = s.replace(/(?<![\/\d])(\d+)\s+(\d{1,2})\/(\d{1,3})(?![\/\d])/g, (match, wholeStr, numStr, denStr) => {
+        const num = parseInt(numStr, 10),
+          den = parseInt(denStr, 10);
+        if (num >= den) return match;
+        const frac = fmtFrac(num, den);
+        return frac ? wholeStr + ' and ' + frac : match;
+      });
+      s = s.replace(/(?<![\/\d])(\d{1,2})\/(\d{1,3})(?![\/\d])/g, (match, numStr, denStr) => {
+        const frac = fmtFrac(parseInt(numStr, 10), parseInt(denStr, 10));
+        return frac || match;
+      });
+
+      // Math symbols & operators
+      s = s.replace(/\s*\u2260\s*/g, ' does not equal ');
+      s = s.replace(/\s*\u2264\s*/g, ' is less than or equal to ');
+      s = s.replace(/\s*\u2265\s*/g, ' is greater than or equal to ');
+      s = s.replace(/\s*\u2248\s*/g, ' is approximately ');
+      s = s.replace(/\u00B1\s*(\d+(?:\.\d+)?)/g, ' plus or minus $1');
+      s = s.replace(/\s*\u00B1\s*/g, ' plus or minus ');
+      s = s.replace(/\u221A\s*([A-Za-z0-9(]+)/g, ' the square root of $1');
+      s = s.replace(/\u221A/g, ' square root of ');
+      s = s.replace(/\u03C0/g, ' pi ');
+      s = s.replace(/\s*\u00D7\s*/g, ' times ');
+      s = s.replace(/(\d)\s*\*\s*(\d)/g, '$1 times $2');
+      s = s.replace(/\s*\u00F7\s*/g, ' divided by ');
+      s = s.replace(/(\d)\s*<\s*(?=[A-Za-z0-9(\[-])|([A-Za-z0-9)\]])\s*<\s*(?=\d)|([A-Za-z0-9)\]])\s+<\s+(?=[A-Za-z0-9(\[-])/g, (m, a, b, c) => (a || b || c) + ' is less than ');
+      s = s.replace(/(\d)\s*>\s*(?=[A-Za-z0-9(\[-])|([A-Za-z0-9)\]])\s*>\s*(?=\d)|([A-Za-z0-9)\]])\s+>\s+(?=[A-Za-z0-9(\[-])/g, (m, a, b, c) => (a || b || c) + ' is greater than ');
+      s = s.replace(/([A-Za-z0-9)\]])\s*\u2212\s*(?=[A-Za-z0-9(\[])/g, '$1 minus ');
+      s = s.replace(/\u2212\s*(\d+(?:\.\d+)?)/g, 'minus $1');
+      s = s.replace(/(\d)\s+-\s+(?=[A-Za-z0-9(\[])|([A-Za-z0-9)\]])\s+-\s+(?=\d)/g, (m, a, b) => (a || b) + ' minus ');
+      s = s.replace(/([A-Za-z0-9)\]])\s*=\s*(?=[A-Za-z0-9(\[-])/g, '$1 equals ');
+      s = s.replace(/([A-Za-z0-9)\]])\s+\+\s+(?=[A-Za-z0-9(\[])/g, '$1 plus ');
+      s = s.replace(/\b(is|was|are|were)\s+([A-Za-z0-9.]+)\s+is\s+(less|greater|approximately)\b/gi, '$1 $2 $3');
+    }
+    return s.replace(/\s{2,}/g, ' ').trim();
+  };
   const _isUsEnglishSpeechProfile = profile => {
     if (!profile) return false;
     const base = String(profile.baseLanguage || '').trim();
@@ -1851,8 +1975,8 @@ const createTTS = deps => {
           if (setShowKokoroOfferModal) setShowKokoroOfferModal(true);
         }
       }
-      const localTtsText = cleanTextForLocalTTS(text);
       const ttsLang = languageToTTSCode(_language);
+      const localTtsText = cleanTextForLocalTTS(text, ttsLang);
       if (!window._piperTTS && (ttsLang !== 'en' || _canvasPreferPiper)) {
         await ensurePiperTts();
       }
@@ -2123,7 +2247,7 @@ const createTTS = deps => {
         const piper = window._piperTTS || (await ensurePiperTts());
         const piperLanguage = languageToTTSCode(_language);
         if (piper?.supportsLanguage?.(piperLanguage)) {
-          const piperUrl = await piper.speak(cleanTextForLocalTTS(text), piperLanguage, speed, {
+          const piperUrl = await piper.speak(cleanTextForLocalTTS(text, piperLanguage), piperLanguage, speed, {
             signal: _signal,
             force: _forceRefresh
           });
@@ -2272,7 +2396,7 @@ const createTTS = deps => {
         const piper = window._piperTTS || (await ensurePiperTts());
         const piperLanguage = languageToTTSCode(_language);
         if (piper?.supportsLanguage?.(piperLanguage)) {
-          const piperUrl = await piper.speak(cleanTextForLocalTTS(text), piperLanguage, speed, {
+          const piperUrl = await piper.speak(cleanTextForLocalTTS(text, piperLanguage), piperLanguage, speed, {
             signal: _signal,
             force: _forceRefresh
           });
@@ -2375,7 +2499,7 @@ const createTTS = deps => {
           const piperLast = window._piperTTS || (await ensurePiperTts());
           const piperLastLanguage = languageToTTSCode(_language);
           if (piperLast?.supportsLanguage?.(piperLastLanguage)) {
-            const piperLastUrl = await piperLast.speak(cleanTextForLocalTTS(text), piperLastLanguage, speed, {
+            const piperLastUrl = await piperLast.speak(cleanTextForLocalTTS(text, piperLastLanguage), piperLastLanguage, speed, {
               signal: _signal,
               force: _forceRefresh
             });
@@ -2538,7 +2662,7 @@ const createTTS = deps => {
       if (_preferOfflineNonEnglishPiper(piperLanguage, voiceName)) {
         try {
           const piper = window._piperTTS || (await ensurePiperTts());
-          const url = await piper?.speak?.(cleanTextForLocalTTS(text), piperLanguage, speed, {
+          const url = await piper?.speak?.(cleanTextForLocalTTS(text, piperLanguage), piperLanguage, speed, {
             signal: _directSignal
           });
           if (url) return url;
@@ -2638,7 +2762,7 @@ const createTTS = deps => {
       if (!window._piperTTS && (ttsLang !== 'en' || _directPreferPiper)) {
         await ensurePiperTts();
       }
-      const cleanedText = cleanTextForLocalTTS(text);
+      const cleanedText = cleanTextForLocalTTS(text, ttsLang);
       if (ttsLang === 'en') {
         if (_directPreferPiper) {
           try {
@@ -3057,7 +3181,7 @@ const createTTS = deps => {
     // If an on-device engine is already loaded, fall back to it cleanly instead of failing.
     try {
       const _fallbackLangCode = typeof languageToTTSCode === 'function' ? languageToTTSCode(_directSpeechProfile.baseLanguage) : 'en';
-      const _fallbackText = cleanTextForLocalTTS(text);
+      const _fallbackText = cleanTextForLocalTTS(text, _fallbackLangCode);
       if (_fallbackLangCode === 'en' && typeof window !== 'undefined' && window._kokoroTTS?.ready && !_directSignal?.aborted) {
         const kokoroUrl = await window._kokoroTTS.speak(_fallbackText, voiceName, speed, {
           signal: _directSignal

@@ -140,253 +140,421 @@
 
     <details id="st-teacher-setup" class="st-teacher-fold">
       <summary>Teacher setup, presets &amp; keepsake exports</summary>
-      <p class="st-teacher-intro">Choose a starter or enter up to 24 items. Pick a story or let the seed choose it. A new seed changes the order and answer choices.</p>
-      <div class="st-preset-row" role="group" aria-label="Starter trail presets">
+      <p class="st-setup-guide">Pick a ready-made word or math list, preview how students play, then share a link or download an offline file. Everything stays on this device with zero accounts.</p>
+
+      <section class="st-setup-step" aria-labelledby="st-step-1-heading">
+        <div class="st-setup-step-head">
+          <span class="st-setup-step-num" aria-hidden="true">1</span>
+          <h2 id="st-step-1-heading">Pick what students practice</h2>
+        </div>
+        <p class="st-field-help">Start with a popular lesson below, search all 57 ready-made lists, or type your own words or math facts.</p>
+
+        <div class="st-quick-starters" role="group" aria-label="Popular starter lists">
+          <button type="button" class="btn btn-small" data-st-quick-preset="cvc" aria-pressed="false">Short vowels (cat, sun)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="digraphs" aria-pressed="true">Two letters, one sound (sh, ch)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="silentE" aria-pressed="false">Silent-e words (cap, cape)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="vowelTeams" aria-pressed="false">Long vowel teams (ai, ee, oa)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="scienceVocab" aria-pressed="false">Science words &amp; meanings</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="make10" aria-pressed="false">Add to 10 (6 + 4)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="timesTables" aria-pressed="false">Times tables (×3, ×4, ×6)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="division" aria-pressed="false">Division facts (12 ÷ 3)</button>
+        </div>
+
         <div class="st-finder">
-          <label for="st-find-preset">Find a starter</label>
-          <input type="search" id="st-find-preset" placeholder="Try silent e, division or a lesson word" autocomplete="off">
+          <label for="st-find-preset">Search all starter lists</label>
+          <input type="search" id="st-find-preset" placeholder="Try silent e, division, blends, or a lesson word" autocomplete="off">
           <button class="btn btn-small" type="button" id="st-show-all">Show all</button>
           <span class="hint" id="st-found" role="status"></span>
         </div>
-        <div class="st-preset-group" role="group" aria-label="Learning to blend">
-          <strong>Learning to blend</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="cvc">Short Vowels CVC</button>
-            <button type="button" class="btn btn-small" data-st-preset="blends">Consonant Blends</button>
-            <button type="button" class="btn btn-small" data-st-preset="blendMinimalPairs">Short Vowels vs. Blends (Pairs)</button>
-            <button type="button" class="btn btn-small" data-st-preset="digraphs">Digraphs sh / ch</button>
-            <button type="button" class="btn btn-small" data-st-preset="sameRime">Rhymes with matching endings</button>
-            <button type="button" class="btn btn-small" data-st-preset="mixedRime">Rhymes with different spellings</button>
-            <button type="button" class="btn btn-small" data-st-preset="trigraphs">Final tch and dge</button>
-            <button type="button" class="btn btn-small" data-st-preset="quietLetters">Silent letters</button>
-            <button type="button" class="btn btn-small" data-st-preset="twoTh">Two sounds of th</button>
-            <button type="button" class="btn btn-small" data-st-preset="twoSounds">Two sounds in x and qu</button>
+
+        <details id="st-all-starters" class="st-setup-fold">
+          <summary>Browse all starter lists by skill</summary>
+          <div class="st-preset-row" role="group" aria-label="Starter trail presets">
+            <div class="st-preset-group" role="group" aria-label="Learning to blend">
+              <strong>Early reading &amp; blending</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="cvc">Short vowels (cat, sun)</button>
+                <button type="button" class="btn btn-small" data-st-preset="blends">Starting blends (plan, frog)</button>
+                <button type="button" class="btn btn-small" data-st-preset="blendMinimalPairs">Short vowels vs. blends (pot, spot)</button>
+                <button type="button" class="btn btn-small" data-st-preset="digraphs">Two letters, one sound (sh, ch)</button>
+                <button type="button" class="btn btn-small" data-st-preset="sameRime">Rhymes with matching endings</button>
+                <button type="button" class="btn btn-small" data-st-preset="mixedRime">Rhymes with different spellings</button>
+                <button type="button" class="btn btn-small" data-st-preset="trigraphs">Three-letter endings (tch, dge)</button>
+                <button type="button" class="btn btn-small" data-st-preset="quietLetters">Silent letters (kn, wr, mb)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoTh">Two sounds of th (thin, this)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoSounds">Two sounds in x and qu</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Sound stories">
+              <strong>Sound stories (change a sound)</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="pupBook">A wet pup · Short vowels</button>
+                <button type="button" class="btn btn-small" data-st-preset="kiteBook">The kite hunt · Final sounds</button>
+                <button type="button" class="btn btn-small" data-st-preset="chickBook">The chick on the rock · Find sh</button>
+                <button type="button" class="btn btn-small" data-st-preset="stageBook">Shadow play · Long vowel teams</button>
+                <button type="button" class="btn btn-small" data-st-preset="trainBook">The last train home · Build a blend</button>
+                <button type="button" class="btn btn-small" data-st-preset="bayBook">Sail across the bay · Take out a sound</button>
+                <button type="button" class="btn btn-small" data-st-preset="campBook">A peep in the dark · Ending blends</button>
+                <button type="button" class="btn btn-small" data-st-preset="paradeBook">The moon parade · One and more</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Vowels and spelling">
+              <strong>Vowels and spelling patterns</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="silentE">Silent-e words (cap, cape)</button>
+                <button type="button" class="btn btn-small" data-st-preset="vowelTeams">Long vowel teams (ai, ee, oa)</button>
+                <button type="button" class="btn btn-small" data-st-preset="rControlled">Bossy-r vowels (ar, er, ir, or)</button>
+                <button type="button" class="btn btn-small" data-st-preset="diphthongs">Vowel pairs (oi, ou, ow)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoOo">Two sounds of oo (moon, book)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoOw">Two sounds of ow (snow, cow)</button>
+                <button type="button" class="btn btn-small" data-st-preset="threeEa">Three sounds of ea (leaf, bread, great)</button>
+                <button type="button" class="btn btn-small" data-st-preset="softC">Two sounds of c (cat, city)</button>
+                <button type="button" class="btn btn-small" data-st-preset="softG">Two sounds of g (gate, giant)</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Longer words and endings">
+              <strong>Longer words and endings</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="multisyllabic">Longer words (2–3 syllables, Gr 3–5)</button>
+                <button type="button" class="btn btn-small" data-st-preset="compound">Compound words (rainbow, sunset)</button>
+                <button type="button" class="btn btn-small" data-st-preset="compoundMore">Everyday compound words</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoSyllableEveryday">Two-syllable everyday words</button>
+                <button type="button" class="btn btn-small" data-st-preset="past">Three sounds of -ed</button>
+                <button type="button" class="btn btn-small" data-st-preset="addingIng">Spelling changes with -ing</button>
+                <button type="button" class="btn btn-small" data-st-preset="verbPairs">Action word pairs (-ed and -ing)</button>
+                <button type="button" class="btn btn-small" data-st-preset="plural">Plural endings (-s and -es)</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Words that sound alike">
+              <strong>Words that sound alike</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="numberPairs">Sound-alike words: counting</button>
+                <button type="button" class="btn btn-small" data-st-preset="naturePairs">Sound-alike words: outdoors</button>
+                <button type="button" class="btn btn-small" data-st-preset="actionPairs">Sound-alike words: actions</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Vocabulary and word parts">
+              <strong>Word meanings and word parts</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="scienceVocab">Science words &amp; meanings (Gr 3–5)</button>
+                <button type="button" class="btn btn-small" data-st-preset="academicVocab">Classroom &amp; reading words (Gr 3–5)</button>
+                <button type="button" class="btn btn-small" data-st-preset="academicThinking">Thinking with evidence</button>
+                <button type="button" class="btn btn-small" data-st-preset="morphology">Word parts (prefixes &amp; suffixes)</button>
+                <button type="button" class="btn btn-small" data-st-preset="wordRoots">Roots and longer words</button>
+                <button type="button" class="btn btn-small" data-st-preset="communityVocab">Community &amp; Landforms</button>
+                <button type="button" class="btn btn-small" data-st-preset="mathVocab">Math words &amp; meanings</button>
+                <button type="button" class="btn btn-small" data-st-preset="teamworkVocab">Teamwork &amp; Character</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Math facts">
+              <strong>Math facts</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="make10">Add to 10 (6 + 4)</button>
+                <button type="button" class="btn btn-small" data-st-preset="doubles">Doubles &amp; near-doubles</button>
+                <button type="button" class="btn btn-small" data-st-preset="sub20">Subtract within 20</button>
+                <button type="button" class="btn btn-small" data-st-preset="factFamilies20">Fact families (add &amp; subtract within 20)</button>
+                <button type="button" class="btn btn-small" data-st-preset="openLineBridge">Bridge to 20 (number line)</button>
+                <button type="button" class="btn btn-small" data-st-preset="skipCountMult">Skip-count multiply (×2, ×5, ×10)</button>
+                <button type="button" class="btn btn-small" data-st-preset="timesTables">Times tables (×3, ×4, ×6)</button>
+                <button type="button" class="btn btn-small" data-st-preset="times789">Times tables (×7, ×8, ×9)</button>
+                <button type="button" class="btn btn-small" data-st-preset="division">Division facts (12 ÷ 3)</button>
+                <button type="button" class="btn btn-small" data-st-preset="divisionBig">Larger division (27–40)</button>
+                <button type="button" class="btn btn-small" data-st-preset="multDivInverse">Multiply &amp; divide pairs</button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="st-preset-group" role="group" aria-label="Sound stories">
-          <strong>Sound stories</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="pupBook">A wet pup · Short vowels</button>
-            <button type="button" class="btn btn-small" data-st-preset="kiteBook">The kite hunt · Final sounds</button>
-            <button type="button" class="btn btn-small" data-st-preset="chickBook">The chick on the rock · Find sh</button>
-            <button type="button" class="btn btn-small" data-st-preset="stageBook">Shadow play · Vowel teams</button>
-            <button type="button" class="btn btn-small" data-st-preset="trainBook">The last train home · Build a blend</button>
-            <button type="button" class="btn btn-small" data-st-preset="bayBook">Sail across the bay · Take out a sound</button>
-            <button type="button" class="btn btn-small" data-st-preset="campBook">A peep in the dark · Ending blends</button>
-            <button type="button" class="btn btn-small" data-st-preset="paradeBook">The moon parade · One and more</button>
-          </div>
-        </div>
-        <div class="st-preset-group" role="group" aria-label="Vowels and spelling">
-          <strong>Vowels and spelling</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="silentE">Silent-e Pairs</button>
-            <button type="button" class="btn btn-small" data-st-preset="vowelTeams">Vowel Teams (ai/ee/oa)</button>
-            <button type="button" class="btn btn-small" data-st-preset="rControlled">R-Controlled (ar/er/ir/or)</button>
-            <button type="button" class="btn btn-small" data-st-preset="diphthongs">Diphthongs (oi/ou/ow)</button>
-            <button type="button" class="btn btn-small" data-st-preset="twoOo">Two sounds of oo</button>
-            <button type="button" class="btn btn-small" data-st-preset="twoOw">Two sounds of ow</button>
-            <button type="button" class="btn btn-small" data-st-preset="threeEa">Three sounds of ea</button>
-            <button type="button" class="btn btn-small" data-st-preset="softC">Two sounds of c</button>
-            <button type="button" class="btn btn-small" data-st-preset="softG">Two sounds of g</button>
-          </div>
-        </div>
-        <div class="st-preset-group" role="group" aria-label="Longer words and endings">
-          <strong>Longer words and endings</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="multisyllabic">Gr 3–5 Multisyllabic</button>
-            <button type="button" class="btn btn-small" data-st-preset="compound">Compound words</button>
-            <button type="button" class="btn btn-small" data-st-preset="compoundMore">Everyday compound words</button>
-            <button type="button" class="btn btn-small" data-st-preset="twoSyllableEveryday">Two-syllable everyday words</button>
-            <button type="button" class="btn btn-small" data-st-preset="past">Three sounds of -ed</button>
-            <button type="button" class="btn btn-small" data-st-preset="addingIng">Spelling changes with -ing</button>
-            <button type="button" class="btn btn-small" data-st-preset="verbPairs">Verb pairs with -ed and -ing</button>
-            <button type="button" class="btn btn-small" data-st-preset="plural">Plural endings</button>
-          </div>
-        </div>
-        <div class="st-preset-group" role="group" aria-label="Words that sound alike">
-          <strong>Words that sound alike</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="numberPairs">Homophones · counting</button>
-            <button type="button" class="btn btn-small" data-st-preset="naturePairs">Homophones · outdoors</button>
-            <button type="button" class="btn btn-small" data-st-preset="actionPairs">Homophones · actions</button>
-          </div>
-        </div>
-        <div class="st-preset-group" role="group" aria-label="Vocabulary and word parts">
-          <strong>Vocabulary and word parts</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="scienceVocab">Gr 3–5 Science Vocab</button>
-            <button type="button" class="btn btn-small" data-st-preset="academicVocab">Gr 3–5 Academic Vocab</button>
-            <button type="button" class="btn btn-small" data-st-preset="academicThinking">Thinking with evidence</button>
-            <button type="button" class="btn btn-small" data-st-preset="morphology">Word Parts (Prefixes/Suffixes)</button>
-            <button type="button" class="btn btn-small" data-st-preset="wordRoots">Roots and longer words</button>
-            <button type="button" class="btn btn-small" data-st-preset="communityVocab">Community &amp; Landforms</button>
-            <button type="button" class="btn btn-small" data-st-preset="mathVocab">Math Vocabulary</button>
-            <button type="button" class="btn btn-small" data-st-preset="teamworkVocab">Teamwork &amp; Character</button>
-          </div>
-        </div>
-        <div class="st-preset-group" role="group" aria-label="Math facts">
-          <strong>Math facts</strong>
-          <div class="st-preset-options">
-            <button type="button" class="btn btn-small" data-st-preset="make10">Make-10 Math Facts</button>
-            <button type="button" class="btn btn-small" data-st-preset="doubles">Doubles &amp; Near-Doubles</button>
-            <button type="button" class="btn btn-small" data-st-preset="sub20">Subtract Within 20</button>
-            <button type="button" class="btn btn-small" data-st-preset="factFamilies20">Fact Families (Add &amp; Subtract within 20)</button>
-            <button type="button" class="btn btn-small" data-st-preset="openLineBridge">Bridge to 20 (Open Number Line)</button>
-            <button type="button" class="btn btn-small" data-st-preset="skipCountMult">Skip-Count Multiplication (×2, ×5, ×10)</button>
-            <button type="button" class="btn btn-small" data-st-preset="timesTables">Times Tables × 3, 4, 6</button>
-            <button type="button" class="btn btn-small" data-st-preset="times789">Times Tables × 7, 8, 9</button>
-            <button type="button" class="btn btn-small" data-st-preset="division">Division Facts</button>
-            <button type="button" class="btn btn-small" data-st-preset="divisionBig">Larger Division (27–40)</button>
-            <button type="button" class="btn btn-small" data-st-preset="multDivInverse">Multiply &amp; Divide Inverse Pairs</button>
-          </div>
-        </div>
-      </div>
-      <div class="st-teacher-grid">
-        <label for="st-subject">Subject
-          <select id="st-subject">
-            <option value="phonics">Phonics &amp; words</option>
-            <option value="vocab">Vocabulary &amp; meanings</option>
-            <option value="math">Math facts</option>
-          </select>
-        </label>
-        <label for="st-title">Errand title
-          <input id="st-title" type="text" maxlength="64" value="Digraphs sh / ch">
-        </label>
-        <label for="st-seed">Seed (deterministic)
-          <input id="st-seed" type="text" maxlength="40" value="digraphs-1">
-        </label>
-        <label for="st-learner">Student code name
-          <input id="st-learner" type="text" maxlength="40" value="Explorer">
-        </label>
-        <label for="st-home-lang">Home-language encouragement
-          <select id="st-home-lang">
-            <option value="">English only</option>
-            <option value="es">Español (Spanish)</option>
-            <option value="fr">Français (French)</option>
-            <option value="ar">العربية (Arabic)</option>
-            <option value="zh">中文 (Chinese)</option>
-            <option value="vi">Tiếng Việt (Vietnamese)</option>
-            <option value="pt">Português (Portuguese)</option>
-            <option value="so">Soomaali (Somali)</option>
-            <option value="uk">Українська (Ukrainian)</option>
-            <option value="hi">हिन्दी (Hindi)</option>
-          </select>
-        </label>
-        <label for="st-listening">Optional listening activity
-          <select id="st-listening">
-            <option value="">No extra activity</option>
-          </select>
-        </label>
-        <label for="st-story">Story for this lesson
-          <select id="st-story">
-            <option value="">Choose by seed</option>
-          </select>
-        </label>
-        <label for="st-sound-book">Sound stories for students
-          <select id="st-sound-book" aria-describedby="st-sound-book-hint">
-            <option value="">No extra book</option>
-            <option value="all">All eight sound stories</option>
-          </select>
-        </label>
-        <label for="st-route">Trail route
-          <select id="st-route">
-            <option value="">Auto (alternates by seed)</option>
-            <option value="brook-crates">Brook &rarr; Dock &rarr; Lantern</option>
-            <option value="train-crates">Express (Blend) &rarr; Dock &rarr; Lantern</option>
-            <option value="brook-garden">Brook &rarr; Orchard &rarr; Lantern</option>
-            <option value="train-garden">Express (Blend) &rarr; Orchard &rarr; Lantern</option>
-          </select>
-        </label>
-      </div>
-      <p class="hint" id="st-sound-book-hint">Sound stories let readers change a sound to change a picture, choose an ending and reread. Choose one book or all eight for the student file. The last four books introduce adding and removing sounds.</p>
-      <label for="st-words"><strong>Words or math facts</strong> (up to 24, separated by commas or lines) <span id="st-words-count" aria-live="polite" class="hint"></span></label>
-      <p class="hint" id="st-vocab-help" hidden>For a new word, add a meaning and a sentence with a blank. Put each entry on its own line, like <code>coast | land next to the sea | Waves break along the ___.</code> A word without a known meaning gets a spelling clue.</p>
-      <textarea id="st-words" class="st-words-input" rows="3" aria-describedby="st-vocab-help">ship, chip, chin, shin, shop, chop, chat, shut</textarea>
-      <details class="st-preview-fold" id="st-saved-trails">
-        <summary>My saved trails <span id="st-saved-count" class="hint"></span></summary>
-        <p class="hint">Saved only in this browser on this device (up to 20 trails). Student code names are never saved or exported.</p>
-        <div class="btn-row st-saved-toolbar">
-          <button type="button" class="btn btn-small btn-primary" id="st-save-trail">Save current trail</button>
-          <button type="button" class="btn btn-small" id="st-export-library">Export library (.json)</button>
-          <button type="button" class="btn btn-small" id="st-export-qr-packet">Print all QR posters (.html)</button>
-          <label class="btn btn-small st-file-label">Import library (.json)<input type="file" id="st-import-library" class="st-sr-only" accept=".json,application/json"></label>
-        </div>
-        <div class="st-saved-filters" id="st-saved-filters" role="group" aria-label="Filter saved trails by subject" hidden>
-          <button type="button" class="btn btn-small" data-st-saved-subj="all" aria-pressed="true">All</button>
-          <button type="button" class="btn btn-small" data-st-saved-subj="phonics" aria-pressed="false">Phonics</button>
-          <button type="button" class="btn btn-small" data-st-saved-subj="vocab" aria-pressed="false">Vocab</button>
-          <button type="button" class="btn btn-small" data-st-saved-subj="math" aria-pressed="false">Math</button>
-        </div>
-        <input type="search" id="st-saved-search" class="st-saved-search" placeholder="Filter saved trails…" aria-label="Filter saved trails" hidden>
-        <ul id="st-saved-list" class="st-saved-list" aria-label="Saved teacher trails"></ul>
-        <p class="hint" id="st-saved-status" role="status" aria-live="polite"></p>
-      </details>
-      <details class="st-preview-fold" id="st-voice-options">
-        <summary>Use your own word recordings</summary>
-        <p class="hint">Choose a word and attach its pronunciation. Your clips stay in this tab and travel with the downloaded student file. Station links omit audio. Choosing another starter list clears your clips.</p>
-        <div class="st-clip-row">
-          <label>Lesson word
-            <select id="st-clip-word"></select>
+        </details>
+
+        <div class="st-teacher-grid">
+          <label for="st-subject">Practice type
+            <select id="st-subject">
+              <option value="phonics">Reading &amp; spelling words</option>
+              <option value="vocab">Word meanings (vocabulary)</option>
+              <option value="math">Math facts</option>
+            </select>
+            <span class="st-field-help">Sets how clues, audio, and visual models work at each stop.</span>
           </label>
-          <label>Short recording (up to 2 MB)
-            <input type="file" id="st-clip-input" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,.mp3,.wav,.ogg,.webm">
+        </div>
+
+        <label for="st-words"><strong>Words or math facts</strong> <span id="st-words-count" aria-live="polite" class="hint"></span></label>
+        <p class="st-field-help">Use a starter above, or type up to 24 words or math facts separated by commas or new lines.</p>
+        <p class="hint" id="st-vocab-help" hidden>For a new word, add a meaning and a sentence with a blank. Put each entry on its own line, like <code>coast | land next to the sea | Waves break along the ___.</code> A word without a known meaning gets a spelling clue.</p>
+        <textarea id="st-words" class="st-words-input" rows="3" aria-describedby="st-vocab-help">ship, chip, chin, shin, shop, chop, chat, shut</textarea>
+      </section>
+
+      <section class="st-setup-step" aria-labelledby="st-step-2-heading">
+        <div class="st-setup-step-head">
+          <span class="st-setup-step-num" aria-hidden="true">2</span>
+          <h2 id="st-step-2-heading">Preview &amp; share with students</h2>
+        </div>
+        <p class="st-setup-guide"><strong>Preview here</strong> updates the trail above &middot; <strong>Station link or QR</strong> opens this lesson on classroom tablets &middot; <strong>Offline student file</strong> saves one file with built-in audio (no internet needed).</p>
+        <div class="btn-row st-teacher-actions" role="group" aria-label="Build and share">
+          <button type="button" id="st-apply-config" class="btn btn-primary">Apply &amp; preview trail</button>
+          <button type="button" id="st-copy-link" class="btn">Copy station link</button>
+          <button type="button" id="st-show-qr" class="btn" aria-expanded="false" aria-controls="st-qr-panel">Show station QR</button>
+          <button type="button" id="st-export-student-html" class="btn btn-primary">Download offline student trail</button>
+        </div>
+        <p id="st-export-summary" class="hint st-export-summary" data-st-export-summary="1"></p>
+        <div id="st-qr-panel" class="st-qr-panel" hidden role="region" aria-label="Station link QR code"></div>
+      </section>
+
+      <details id="st-setup-customize" class="st-setup-fold">
+        <summary><span class="st-setup-step-num" aria-hidden="true">3</span> Customize story, valley pathway &amp; extras (optional)</summary>
+        <p class="st-field-help">Leave any setting on Auto for a fresh daily mix, or pin exact choices for your class.</p>
+        <div class="st-teacher-grid">
+          <label for="st-title">Lesson title
+            <input id="st-title" type="text" maxlength="64" value="Digraphs sh / ch">
+            <span class="st-field-help">Shown at the top of the student screen and printouts.</span>
           </label>
-          <button type="button" class="btn btn-small" id="st-clip-play">Listen</button>
-          <button type="button" class="btn btn-small" id="st-clip-remove">Remove recording</button>
+          <label for="st-seed">Mix code
+            <input id="st-seed" type="text" maxlength="40" value="digraphs-1">
+            <span class="st-field-help">The same code gives every student the exact same question order and choices.</span>
+          </label>
+          <label for="st-learner">Optional student nickname
+            <input id="st-learner" type="text" maxlength="40" value="Explorer">
+            <span class="st-field-help">Shown on screen only — never printed on paper or saved.</span>
+          </label>
+          <label for="st-story">Village neighbor &amp; story
+            <select id="st-story">
+              <option value="">Auto — choose by mix code</option>
+            </select>
+            <span class="st-field-help">Pick which friend asks for help, or leave on Auto.</span>
+          </label>
+          <label for="st-route">Valley stops (3-stop pathway)
+            <select id="st-route">
+              <option value="">Auto — varied pathways each day</option>
+              <optgroup label="Classic Lantern Trails">
+                <option value="brook-crates">Brook &rarr; Dock &rarr; Lantern</option>
+                <option value="train-crates">Express (Blend) &rarr; Dock &rarr; Lantern</option>
+                <option value="brook-garden">Brook &rarr; Orchard &rarr; Lantern</option>
+                <option value="train-garden">Express (Blend) &rarr; Orchard &rarr; Lantern</option>
+              </optgroup>
+              <optgroup label="New Scenic &amp; Starlight Pathways">
+                <option value="bridge-crates-lantern">Mill Bridge &rarr; Dock &rarr; Lantern</option>
+                <option value="bridge-garden-lantern">Mill Bridge &rarr; Orchard &rarr; Lantern</option>
+                <option value="bridge-meadow-lantern">Mill Bridge &rarr; Meadow &rarr; Lantern</option>
+                <option value="brook-meadow-lantern">Brook &rarr; Meadow &rarr; Lantern</option>
+                <option value="train-meadow-lantern">Express (Blend) &rarr; Meadow &rarr; Lantern</option>
+                <option value="brook-crates-lighthouse">Brook &rarr; Dock &rarr; Lighthouse</option>
+                <option value="train-crates-lighthouse">Express (Blend) &rarr; Dock &rarr; Lighthouse</option>
+                <option value="bridge-crates-lighthouse">Mill Bridge &rarr; Dock &rarr; Lighthouse</option>
+                <option value="brook-garden-lighthouse">Brook &rarr; Orchard &rarr; Lighthouse</option>
+                <option value="train-garden-lighthouse">Express (Blend) &rarr; Orchard &rarr; Lighthouse</option>
+                <option value="bridge-garden-lighthouse">Mill Bridge &rarr; Orchard &rarr; Lighthouse</option>
+                <option value="brook-meadow-lighthouse">Brook &rarr; Meadow &rarr; Lighthouse</option>
+                <option value="train-meadow-lighthouse">Express (Blend) &rarr; Meadow &rarr; Lighthouse</option>
+                <option value="bridge-meadow-lighthouse">Mill Bridge &rarr; Meadow &rarr; Lighthouse</option>
+              </optgroup>
+            </select>
+            <span class="st-field-help">Choose which 3 valley places students visit, or leave on Auto to vary each day.</span>
+          </label>
+          <label for="st-home-lang">Home-language encouragement
+            <select id="st-home-lang">
+              <option value="">English only</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="fr">Français (French)</option>
+              <option value="ar">العربية (Arabic)</option>
+              <option value="zh">中文 (Chinese)</option>
+              <option value="vi">Tiếng Việt (Vietnamese)</option>
+              <option value="pt">Português (Portuguese)</option>
+              <option value="so">Soomaali (Somali)</option>
+              <option value="uk">Українська (Ukrainian)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <span class="st-field-help">Adds warm greetings and praise in a family language alongside English.</span>
+          </label>
+          <label for="st-sound-book">Extra sound-change stories
+            <select id="st-sound-book" aria-describedby="st-sound-book-hint">
+              <option value="">No extra book</option>
+              <option value="all">All eight sound stories</option>
+            </select>
+            <span class="st-field-help" id="st-sound-book-hint">Short picture books where readers change one sound to change the picture and pick an ending.</span>
+          </label>
+          <label for="st-listening">Listening passage or mini-activity (30 options)
+            <select id="st-listening">
+              <option value="">None (trail only)</option>
+              <option value="read-all">All 9 animated passages (Early + Growing + Fluent)</option>
+              <option value="read-early">Early animated passages (3 · Gr 1–2)</option>
+              <option value="read-growing">Growing animated passages (3 · Gr 3–5)</option>
+              <option value="read-fluent">Fluent animated passages (3 · Gr 4–6)</option>
+            </select>
+            <span class="st-field-help">Pick all 9 animated passages, an Early (Gr 1–2), Growing (Gr 3–5), or Fluent (Gr 4–6) set, any single story, or add your own passage below.</span>
+          </label>
         </div>
-        <p class="hint" id="st-clip-note" role="status" aria-live="polite"></p>
-      </details>
-      <details id="st-preview-stops" class="st-preview-fold">
-        <summary>Teaching plan and answer key for all 3 stops</summary>
-        <div id="st-preview-body"></div>
-        <div class="btn-row"><button type="button" id="st-export-prep" class="btn btn-small">Save printable prep sheet (.html)</button></div>
-      </details>
-      <div class="btn-row st-teacher-actions" role="group" aria-label="Build and share">
-        <button type="button" id="st-apply-config" class="btn btn-primary">Apply &amp; preview trail</button>
-        <button type="button" id="st-new-seed" class="btn">New seed</button>
-        <button type="button" id="st-copy-link" class="btn">Copy station link</button>
-        <button type="button" id="st-show-qr" class="btn" aria-expanded="false" aria-controls="st-qr-panel">Show station QR</button>
-        <button type="button" id="st-export-student-html" class="btn btn-primary">Download offline student trail</button>
-      </div>
-      <p id="st-export-summary" class="hint st-export-summary" data-st-export-summary="1"></p>
-      <div id="st-qr-panel" class="st-qr-panel" hidden role="region" aria-label="Station link QR code"></div>
-      <div class="st-paper-options" role="group" aria-label="Printable activities">
-        <strong>On paper</strong>
-        <p class="hint">Save a printable HTML file. Open the file and print on Letter or A4 paper.</p>
-        <div class="st-paper-row">
-          <select id="st-paper-choice" aria-label="Choose printable materials">
-            <option value="story">This story with retelling cards · 2 pages</option>
-            <option value="stories">All four readers with retelling cards · 8 pages</option>
-            <optgroup id="st-print-sound-stories" label="Choose an ending &amp; change a sound">
-              <option value="pencil-all">All eight sound stories · 16 pages</option>
-            </optgroup>
-            <option value="lesson">Sound cards for these words</option>
-            <option value="sounds">All 46 illustrated sound cards · 6 pages</option>
-          </select>
-          <button type="button" id="st-export-paper" class="btn">Save selection</button>
-          <button type="button" id="st-export-worksheet" class="btn">Trail map &amp; cards</button>
-          <button type="button" id="st-export-family-card" class="btn">Family at-home card</button>
-          <button type="button" id="st-export-week-strip" class="btn">5-day week strip</button>
-          <button type="button" id="st-export-postcard" class="btn">Cottage postcard</button>
-          <button type="button" id="st-export-certificate" class="btn">Certificate</button>
-          <button type="button" id="st-export-quickstart" class="btn">Quick-start card</button>
+        <details class="st-custom-passage-fold" id="st-custom-passage-fold">
+          <summary>Optional: Add your own animated reading passage</summary>
+          <p class="st-field-help">Keep it free of student names. Each sentence gets its own animation beat and read-aloud.</p>
+          <div class="st-custom-passage-grid">
+            <label for="st-custom-title">Passage title
+              <input id="st-custom-title" type="text" maxlength="60" placeholder="e.g. Rain on the porch">
+            </label>
+            <label for="st-custom-scene">Animated scene
+              <select id="st-custom-scene">
+                <option value="pond">Pond &amp; frog</option>
+                <option value="bee">Meadow &amp; bee</option>
+                <option value="ice">Mountain glacier</option>
+                <option value="seed">Sprouting seed</option>
+                <option value="firefly">Firefly night</option>
+                <option value="tidepool">Coastal tide pool</option>
+                <option value="beaver">Forest stream &amp; beaver</option>
+                <option value="watercycle">Cloud &amp; water cycle</option>
+                <option value="owl">Pine woods &amp; owl</option>
+              </select>
+            </label>
+          </div>
+          <div class="st-custom-scene-pills" id="st-custom-scene-pills" role="group" aria-label="Choose animated backdrop scene">
+            <button type="button" class="st-route-pill" data-st-custom-scene="pond" aria-pressed="true">Pond &amp; frog</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="bee" aria-pressed="false">Meadow &amp; bee</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="ice" aria-pressed="false">Mountain glacier</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="seed" aria-pressed="false">Sprouting seed</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="firefly" aria-pressed="false">Firefly night</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="tidepool" aria-pressed="false">Coastal tide pool</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="beaver" aria-pressed="false">Forest stream &amp; beaver</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="watercycle" aria-pressed="false">Cloud &amp; water cycle</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="owl" aria-pressed="false">Pine woods &amp; owl</button>
+          </div>
+          <label for="st-custom-text"><strong>Passage text (1–6 short sentences)</strong> <span id="st-custom-count" class="hint" aria-live="polite"></span></label>
+          <textarea id="st-custom-text" class="st-words-input" rows="3" maxlength="700" placeholder="Type 1 to 6 short sentences. Example: Warm rain taps the porch roof. A green frog hops by the steps."></textarea>
+          <div class="st-custom-question-row">
+            <label for="st-custom-question">Optional comprehension question
+              <input id="st-custom-question" type="text" maxlength="140" placeholder="Optional: e.g. Which sentence tells what changed first?">
+            </label>
+            <label for="st-custom-answer-line">Answer sentence
+              <select id="st-custom-answer-line">
+                <option value="0">Sentence 1</option>
+                <option value="1">Sentence 2</option>
+                <option value="2">Sentence 3</option>
+                <option value="3">Sentence 4</option>
+                <option value="4">Sentence 5</option>
+                <option value="5">Sentence 6</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-row st-teacher-actions">
+            <button type="button" id="st-clear-custom-passage" class="btn btn-small">Clear custom passage</button>
+          </div>
+        </details>
+        <div class="btn-row st-teacher-actions">
+          <button type="button" id="st-new-seed" class="btn btn-small">Shuffle new mix</button>
+          <button type="button" id="st-print-passage-btn" class="btn btn-small" data-st-print-passage="1">Print passage sheet (.html)</button>
         </div>
-        <p class="hint">Need an answer key? Open <strong>Teaching plan and answer key for all 3 stops</strong> above to save the 1-page printable prep sheet.</p>
-      </div>
-      <div class="btn-row st-teacher-actions" role="group" aria-label="Results and backups">
-        <button type="button" id="st-export-result" class="btn" disabled>Save results (.json)</button>
-        <button type="button" id="st-export-backup" class="btn">Save cottage backup (.json)</button>
-        <button type="button" id="st-reset-cottage" class="btn">Reset cottage</button>
-      </div>
+        <div class="st-route-composer" id="st-route-composer" data-st-route-composer="1" role="group" aria-label="Visual pathway composer">
+          <div class="st-route-slot-row" role="group" aria-label="Pathway mode">
+            <span class="st-route-slot-label">Pathway</span>
+            <button type="button" class="st-route-pill" data-st-route-auto="1" aria-pressed="true">Auto-vary</button>
+          </div>
+          <div class="st-route-slot-row" role="group" aria-label="Stop 1 landmark">
+            <span class="st-route-slot-label">Stop 1</span>
+            <button type="button" class="st-route-pill" data-st-route-slot="1" data-st-route-stop="brook" aria-pressed="false">Brook</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="1" data-st-route-stop="train" aria-pressed="false">Express</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="1" data-st-route-stop="bridge" aria-pressed="false">Mill Bridge</button>
+          </div>
+          <div class="st-route-slot-row" role="group" aria-label="Stop 2 landmark">
+            <span class="st-route-slot-label">Stop 2</span>
+            <button type="button" class="st-route-pill" data-st-route-slot="2" data-st-route-stop="crates" aria-pressed="false">Dock</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="2" data-st-route-stop="garden" aria-pressed="false">Orchard</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="2" data-st-route-stop="meadow" aria-pressed="false">Meadow</button>
+          </div>
+          <div class="st-route-slot-row" role="group" aria-label="Stop 3 landmark">
+            <span class="st-route-slot-label">Stop 3</span>
+            <button type="button" class="st-route-pill" data-st-route-slot="3" data-st-route-stop="lantern" aria-pressed="false">Lantern</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="3" data-st-route-stop="lighthouse" aria-pressed="false">Lighthouse</button>
+          </div>
+        </div>
+        <label class="st-classic-mech-toggle" for="st-classic-mechanics"><input type="checkbox" id="st-classic-mechanics"> Classic multiple-choice on Mill Bridge, Meadow &amp; Lighthouse</label>
+        <p class="st-field-help">Mill Bridge, Meadow, and Lighthouse include hands-on plank building and pattern games. Check this to use simple 4-button choices everywhere.</p>
+      </details>
+
+      <details id="st-setup-printables" class="st-setup-fold">
+        <summary><span class="st-setup-step-num" aria-hidden="true">4</span> Printables, saved library &amp; backups (optional)</summary>
+        <div class="st-paper-options" role="group" aria-label="Printable activities">
+          <strong>Print on paper</strong>
+          <p class="st-field-help">Each button saves a clean, zero-script page ready to print on Letter or A4 paper — no student names included.</p>
+          <div class="st-paper-row">
+            <select id="st-paper-choice" aria-label="Choose printable materials">
+              <option value="story">This story with retelling cards · 2 pages</option>
+              <option value="stories">All six readers with retelling cards · 12 pages</option>
+              <optgroup id="st-print-sound-stories" label="Choose an ending &amp; change a sound">
+                <option value="pencil-all">All eight sound stories · 16 pages</option>
+              </optgroup>
+              <option value="lesson">Sound cards for these words</option>
+              <option value="sounds">All 46 illustrated sound cards · 6 pages</option>
+            </select>
+            <button type="button" id="st-export-paper" class="btn">Save selection</button>
+            <button type="button" id="st-export-worksheet" class="btn">Trail map &amp; cards</button>
+            <button type="button" id="st-export-family-card" class="btn">Family at-home card</button>
+            <button type="button" id="st-export-week-strip" class="btn">5-day week strip</button>
+            <button type="button" id="st-export-postcard" class="btn">Cottage postcard</button>
+            <button type="button" id="st-export-passport" class="btn">Valley passport</button>
+            <button type="button" id="st-export-certificate" class="btn">Certificate</button>
+            <button type="button" id="st-export-quickstart" class="btn">Quick-start card</button>
+          </div>
+          <p class="st-field-help"><strong>What each sheet is for:</strong> Trail map &amp; cards (desk practice) · Family card (home practice) · 5-day strip (weekly plan) · Cottage postcard &amp; Valley passport (progress keepsakes) · Certificate (celebrate effort) · Quick-start card (desk cheat sheet).</p>
+        </div>
+
+        <details id="st-preview-stops" class="st-preview-fold">
+          <summary>Teaching plan and answer key for all 3 stops</summary>
+          <p class="st-field-help">See every question, answer choice, and read-aloud teaching model for this lesson, or save a 1-page printable prep sheet.</p>
+          <div id="st-preview-body"></div>
+          <div class="btn-row"><button type="button" id="st-export-prep" class="btn btn-small">Save printable prep sheet (.html)</button></div>
+        </details>
+
+        <details class="st-preview-fold" id="st-saved-trails">
+          <summary>My saved trails <span id="st-saved-count" class="hint"></span></summary>
+          <p class="hint">Saved only in this browser on this device (up to 20 trails). Student code names are never saved or exported.</p>
+          <div class="btn-row st-saved-toolbar">
+            <button type="button" class="btn btn-small btn-primary" id="st-save-trail">Save current trail</button>
+            <button type="button" class="btn btn-small" id="st-export-library">Export library (.json)</button>
+            <button type="button" class="btn btn-small" id="st-export-qr-packet">Print all QR posters (.html)</button>
+            <label class="btn btn-small st-file-label">Import library (.json)<input type="file" id="st-import-library" class="st-sr-only" accept=".json,application/json"></label>
+          </div>
+          <div class="st-saved-filters" id="st-saved-filters" role="group" aria-label="Filter saved trails by subject" hidden>
+            <button type="button" class="btn btn-small" data-st-saved-subj="all" aria-pressed="true">All</button>
+            <button type="button" class="btn btn-small" data-st-saved-subj="phonics" aria-pressed="false">Phonics</button>
+            <button type="button" class="btn btn-small" data-st-saved-subj="vocab" aria-pressed="false">Vocab</button>
+            <button type="button" class="btn btn-small" data-st-saved-subj="math" aria-pressed="false">Math</button>
+          </div>
+          <input type="search" id="st-saved-search" class="st-saved-search" placeholder="Filter saved trails…" aria-label="Filter saved trails" hidden>
+          <ul id="st-saved-list" class="st-saved-list" aria-label="Saved teacher trails"></ul>
+          <p class="hint" id="st-saved-status" role="status" aria-live="polite"></p>
+        </details>
+
+        <details class="st-preview-fold" id="st-voice-options">
+          <summary>Use your own word recordings</summary>
+          <p class="hint">Choose a word and attach its pronunciation. Your clips stay in this tab and travel with the downloaded student file. Station links omit audio. Choosing another starter list clears your clips.</p>
+          <div class="st-clip-row">
+            <label>Lesson word
+              <select id="st-clip-word"></select>
+            </label>
+            <label>Short recording (up to 2 MB)
+              <input type="file" id="st-clip-input" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,.mp3,.wav,.ogg,.webm">
+            </label>
+            <button type="button" class="btn btn-small" id="st-clip-play">Listen</button>
+            <button type="button" class="btn btn-small" id="st-clip-remove">Remove recording</button>
+          </div>
+          <p class="hint" id="st-clip-note" role="status" aria-live="polite"></p>
+        </details>
+
+        <details class="st-preview-fold" id="st-backups-fold">
+          <summary>Results &amp; device backups</summary>
+          <p class="st-field-help">Save a student's completed practice results, or save or move cottage progress between devices using a small backup file (.json).</p>
+          <div class="btn-row st-teacher-actions" role="group" aria-label="Results and backups">
+            <button type="button" id="st-export-result" class="btn" disabled>Save results (.json)</button>
+            <button type="button" id="st-export-backup" class="btn">Save cottage backup (.json)</button>
+            <button type="button" id="st-reset-cottage" class="btn">Reset cottage</button>
+          </div>
+          <div class="st-import-row">
+            <label for="st-import-result"><strong>Import a Packet result file (.json) to craft a souvenir:</strong></label>
+            <input id="st-import-result" type="file" accept=".json,application/json">
+          </div>
+          <div class="st-import-row">
+            <label for="st-import-backup"><strong>Move or restore cottage progress from another device (.json):</strong></label>
+            <input id="st-import-backup" type="file" accept=".json,application/json">
+          </div>
+        </details>
+      </details>
+
       <p class="hint st-teacher-keys"><strong>Keyboard shortcuts</strong> &nbsp; <b>1–4</b> choose · <b>H</b> hear a clue · <b>R</b> read aloud · <b>B</b> blend · <b>S</b> math model · <b>N</b> next · <b>←→</b> shelves · <b>Esc</b> close a panel</p>
-      <div class="st-import-row">
-        <label for="st-import-result"><strong>Import Packet result (.json) to craft a souvenir:</strong></label>
-        <input id="st-import-result" type="file" accept=".json,application/json">
-      </div>
-      <div class="st-import-row">
-        <label for="st-import-backup"><strong>Restore Cottage Backup (.json):</strong></label>
-        <input id="st-import-backup" type="file" accept=".json,application/json">
-      </div>
       <p id="st-teacher-status" role="status" aria-live="polite" class="hint st-teacher-status"></p>
     </details>
   </div>

@@ -1065,7 +1065,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     : safeT(t, 'reading_settings.title', 'Reading settings');
 
   return (
-    <div ref={toolbarRef} data-immersive-toolbar data-toolbar-theme={toolbarTone} className={`sticky top-0 z-[220] px-3 py-2 shadow-sm shrink-0 transition-colors motion-reduce:transition-none ${barSurfaceClass}`}>
+    <div ref={toolbarRef} data-immersive-toolbar data-toolbar-theme={toolbarTone} className={`sticky top-0 z-[220] px-3 py-2 shadow-sm shrink-0 transition-colors motion-reduce:transition-none no-print print:hidden ${barSurfaceClass}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -4292,7 +4292,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
                 </div>
                 ); })()}
             </div>
-            <div tabIndex={0} className="h-3 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400" title={safeT(t, 'immersive.click_to_seek', 'Click or use arrow keys to jump to any spot')} onClick={(e) => {
+            <div tabIndex={0} className="shrink-0 min-h-11 w-full flex items-center cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400" title={safeT(t, 'immersive.click_to_seek', 'Click or use arrow keys to jump to any spot')} onClick={(e) => {
                 if (!sentences.length || !e || !e.currentTarget) return;
                 const rect = e.currentTarget.getBoundingClientRect();
                 if (!rect || rect.width <= 0) return;
@@ -4317,8 +4317,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
                 e.stopPropagation();
                 if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
                 goToSentence(next);
-            }} role="progressbar" aria-valuenow={Math.round(overallPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={safeT(t, "immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) })} aria-label={safeT(t, 'a11y.reading_progress', 'Reading progress')} style={{ background: c.dim + '33' }}>
-                <div className="h-full" style={{ width: overallPct + '%', backgroundColor: c.sweep, transition: reducedMotion ? 'none' : 'width 0.2s linear' }} />
+            }} role="progressbar" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End" aria-valuenow={Math.round(overallPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={safeT(t, "immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) })} aria-label={safeT(t, 'a11y.reading_progress', 'Reading progress')}>
+                <div className="h-3 w-full" style={{ background: c.dim + '33' }}>
+                    <div className="h-full" style={{ width: overallPct + '%', backgroundColor: c.sweep, transition: reducedMotion ? 'none' : 'width 0.2s linear' }} />
+                </div>
             </div>
             <div className="px-4 py-2 text-center text-sm" style={{ color: c.dim }}>{karaokeSingleKeys ? safeT(t, 'immersive.karaoke_keys', "Space play/pause · ← → sentences · [ ] speed · +/− size · R restart · Home/End jump · click a sentence to jump · Esc closes") : safeT(t, 'immersive.karaoke_keys_basic', "Space play/pause · ← → sentences · +/− size · Home/End jump · Esc closes")}</div>
         </div>

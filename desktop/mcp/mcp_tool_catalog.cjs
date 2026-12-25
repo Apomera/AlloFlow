@@ -96,6 +96,7 @@ const TOOLS = [
         dry_run: { type: 'boolean' },
         formats: { type: 'array', items: { type: 'string', enum: ['html', 'large_print', 'pdfua2', 'brf', 'epub', 'before_after'] } },
         low_vision_toolbar: { type: 'boolean' },
+        udl_reader_bar: { type: 'boolean' },
         original_path: { type: 'string' },
         original_findings: { type: 'array', maxItems: 20, items: { type: 'string', maxLength: 300 } },
       },
@@ -929,7 +930,46 @@ const OPT_IN_DAY2_TOOLS = [
 ];
 const OPT_IN_DAY2_TOOL_NAMES = new Set(OPT_IN_DAY2_TOOLS.map((t) => t.name));
 
-// Opt-in toolset filtering (ALLOFLOW_MCP_TOOLSETS=core,audit,export,edit,fact_review,agent,narration,authoring,jobs,setup,day2).
+// Additional opt-in compliance & offline OCR inspection tools (enabled via ALLOFLOW_MCP_TOOLSETS=...,compliance).
+// Kept outside default TOOLS (50) and OPT_IN_DAY2_TOOLS (15) so existing 50/65 tool-count contracts remain unchanged.
+const OPT_IN_COMPLIANCE_TOOLS = [
+  {
+    name: 'day2_build_title_ii_evidence_binder',
+    title: 'Build DOJ Title II Evidence Binder',
+    description: 'Generate an offline, printable, zero-JS WCAG 2.2 AA TITLE_II_EVIDENCE_BINDER.html + manifest JSON from a showcase package and/or Day-2 queue directory. Advisory only; never certifies conformance.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        package_dir: { type: 'string' },
+        queue_dir: { type: 'string' },
+        org_name: { type: 'string', maxLength: 200 },
+        contact_email: { type: 'string', maxLength: 200 },
+        output_path: { type: 'string' },
+      },
+    },
+    annotations: { title: 'Build DOJ Title II Evidence Binder', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'day2_list_ocr_language_packs',
+    title: 'List offline OCR language packs',
+    description: 'Read-only inventory of allowlisted offline Tesseract tessdata_fast packs across bundled vendor/tessdata, local cache, and ALLOFLOW_TESSDATA_DIR (zero network egress).',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        include_missing: { type: 'boolean' },
+      },
+    },
+    annotations: { title: 'List offline OCR language packs', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+];
+const OPT_IN_COMPLIANCE_TOOL_NAMES = new Set(OPT_IN_COMPLIANCE_TOOLS.map((t) => t.name));
+const ALL_OPT_IN_TOOLS = OPT_IN_DAY2_TOOLS.concat(OPT_IN_COMPLIANCE_TOOLS);
+const ALL_OPT_IN_TOOL_NAMES = new Set(ALL_OPT_IN_TOOLS.map((t) => t.name));
+const ALL_REGISTERED_TOOLS = TOOLS.concat(ALL_OPT_IN_TOOLS);
+
+// Opt-in toolset filtering (ALLOFLOW_MCP_TOOLSETS=core,audit,export,edit,fact_review,agent,narration,authoring,jobs,setup,day2,compliance,quick,auditor).
 // Unset or 'all' exposes the default 50 tools so existing clients and MCPB manifest parity remain 100% unchanged.
 const TOOLSET_GROUPS = {
   setup: ['remediation_capabilities', 'remediation_verify_key', 'remediation_selftest', 'remediation_setup'],
@@ -943,12 +983,26 @@ const TOOLSET_GROUPS = {
   narration: ['document_narration_preflight', 'document_narration_voices', 'document_narrate_start', 'remediation_agent_runs', 'remediation_agent_requests', 'remediation_agent_resume', 'remediation_agent_cancel'],
   authoring: ['generate_resource_pack', 'describe_images', 'transcribe_media', 'translate_accessible_html', 'simplify_accessible_html'],
   day2: OPT_IN_DAY2_TOOLS.map((t) => t.name),
+  compliance: OPT_IN_COMPLIANCE_TOOLS.map((t) => t.name),
+  // Low-token curated workflow presets (~3.5K-4.5K tokens instead of ~15.5K for all 50 tools).
+  quick: [
+    'remediation_capabilities', 'remediation_setup', 'remediation_selftest',
+    'pdf_remediate_agent_start', 'remediation_agent_requests', 'remediation_agent_respond_batch',
+    'remediation_agent_runs', 'remediation_agent_resume', 'remediation_agent_cancel',
+    'pdf_validate_ua', 'pdf_remediate_build_batch_index',
+  ],
+  auditor: [
+    'remediation_capabilities', 'remediation_setup',
+    'pdf_audit', 'audit_html', 'audit_two_engines', 'pdf_validate_ua',
+    'check_document_structure', 'extract_document_text', 'pdf_read_annotations', 'check_document_facts',
+  ],
 };
 const TOOLSET_ALIASES = Object.freeze({
   remediate: 'core',
   remediation: 'core',
   narrate: 'narration',
   agent_bridge: 'agent',
+  keyless: 'quick',
 });
 function parseActiveToolsets(raw) {
   const rawStr = String(raw || '').trim();
@@ -959,8 +1013,20 @@ function parseActiveToolsets(raw) {
     .filter((s) => s && !/^\$\{user_config\.[^}]+\}$/i.test(s));
   if (!tokens.length) return null;
   if (tokens.includes('all')) {
-    if (!tokens.includes('day2')) return null;
-    return new Set(Object.keys(TOOLSET_GROUPS));
+    const extras = tokens.filter((t) => t !== 'all');
+    if (!extras.length) return null;
+    const valid = new Set(['setup', 'core', 'jobs', 'agent', 'audit', 'edit', 'fact_review', 'export', 'narration', 'authoring']);
+    const unknown = [];
+    for (const tok of extras) {
+      if (Object.prototype.hasOwnProperty.call(TOOLSET_GROUPS, tok)) valid.add(tok);
+      else if (Object.prototype.hasOwnProperty.call(TOOLSET_ALIASES, tok)) valid.add(TOOLSET_ALIASES[tok]);
+      else unknown.push(tok);
+    }
+    if (unknown.length) {
+      process.stderr.write('[alloflow-remediation-mcp] WARNING: Unknown ALLOFLOW_MCP_TOOLSETS token(s): ' + unknown.join(', ') + ' — failing closed to setup tools only.\n');
+      return new Set(['setup']);
+    }
+    return valid;
   }
   const valid = new Set();
   const unknown = [];
@@ -985,7 +1051,7 @@ function parseActiveToolsets(raw) {
 
 // Ensure every registered tool explicitly declares `annotations.title` and `annotations.idempotentHint`.
 const IDEMPOTENT_WRITE_TOOLS = new Set(['remediation_setup', 'remediation_job_cancel', 'remediation_agent_cancel', 'pdf_remediate_build_batch_index']);
-for (const tool of TOOLS) {
+for (const tool of ALL_REGISTERED_TOOLS) {
   if (!tool.annotations) tool.annotations = {};
   if (!tool.annotations.title) tool.annotations.title = tool.title || tool.name;
   if (typeof tool.annotations.idempotentHint !== 'boolean') {
@@ -1059,8 +1125,54 @@ const OFFLINE_TOOL_NAMES = Object.freeze(
   )
 );
 
-// Fail closed if a future tool is added without a data-handling classification. This remains
-// metadata only: every operation still calls the normal app pipeline implementation.
+// Explicit privacy classification for every opt-in Day-2 & Compliance tool so enabling
+// ALLOFLOW_MCP_TOOLSETS=all,day2[,compliance] never leaves any active tool unclassified.
+const OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES = Object.freeze({
+  day2_monitor_site_pdfs: 'In mode="discover", fetches public HTTPS sitemaps/HTML pages on explicitly allowlisted hosts (no local document text sent); modes "diff" and "enqueue" are strictly offline.',
+  day2_evaluate_decision_rubric: 'Defaults strictly offline (offline_heuristic). Only when enable_decision_model=true AND non-FERPA/non-student document, sends bounded rubric features to the opted-in decision model.',
+});
+const OPT_IN_OFFLINE_TOOL_NAMES = Object.freeze(
+  ALL_OPT_IN_TOOLS.map((t) => t.name).filter((name) => !Object.prototype.hasOwnProperty.call(OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES, name))
+);
+const OPT_IN_NETWORK_CAPABLE_TOOL_NAMES = Object.freeze(
+  Object.keys(OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES)
+);
+
+function classifyActiveTools(listedTools) {
+  const names = (Array.isArray(listedTools) ? listedTools : TOOLS).map((t) => (typeof t === 'string' ? t : t.name));
+  const activeSet = new Set(names);
+  const geminiRequired = names.filter((n) => GEMINI_REQUIRED_TOOL_SET.has(n));
+  const keyless = names.filter((n) => !GEMINI_REQUIRED_TOOL_SET.has(n));
+  const publicDep = names.filter((n) => PUBLIC_DEPENDENCY_DOWNLOAD_TOOL_SET.has(n));
+  const credCheck = names.filter((n) => CREDENTIAL_CHECK_TOOL_SET.has(n));
+  const conditionalOptIn = names.filter((n) => Object.prototype.hasOwnProperty.call(OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES, n));
+  const offline = keyless.filter(
+    (n) => !PUBLIC_DEPENDENCY_DOWNLOAD_TOOL_SET.has(n)
+      && !CREDENTIAL_CHECK_TOOL_SET.has(n)
+      && !Object.prototype.hasOwnProperty.call(OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES, n)
+  );
+  const conditionalNotes = {};
+  if (activeSet.has('document_narrate_start')) {
+    conditionalNotes.document_narrate_start = 'When narration_provider="gemini" is explicitly selected, narration segment text is sent to the Google Gemini TTS API.';
+  }
+  if (activeSet.has('pdf_remediate_agent_start')) {
+    conditionalNotes.pdf_remediate_agent_start = 'When google_url is passed, the public Google file ID is fetched from docs.google.com / drive.google.com / *.googleusercontent.com; when narration_provider="gemini" is selected, narration segment text is sent to the Google Gemini TTS API.';
+  }
+  for (const n of conditionalOptIn) {
+    conditionalNotes[n] = OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES[n];
+  }
+  return {
+    keylessToolNames: keyless,
+    geminiRequiredToolNames: geminiRequired,
+    offlineToolNames: offline,
+    publicDependencyDownloadToolNames: publicDep,
+    credentialCheckToolNames: credCheck,
+    conditionalOptInNetworkToolNames: conditionalOptIn,
+    conditionalDocumentEgressToolNames: conditionalNotes,
+  };
+}
+
+// Fail closed if a future tool (default or opt-in) is added without a data-handling classification.
 const PRIVACY_CLASSIFIED_TOOL_NAMES = new Set([
   ...OFFLINE_TOOL_NAMES,
   ...PUBLIC_DEPENDENCY_DOWNLOAD_TOOL_NAMES,
@@ -1069,6 +1181,14 @@ const PRIVACY_CLASSIFIED_TOOL_NAMES = new Set([
 ]);
 if (PRIVACY_CLASSIFIED_TOOL_NAMES.size !== TOOLS.length || TOOLS.some((tool) => !PRIVACY_CLASSIFIED_TOOL_NAMES.has(tool.name))) {
   throw new Error('Every MCP tool must have exactly one data-handling classification.');
+}
+const ALL_PRIVACY_CLASSIFIED_NAMES = new Set([
+  ...PRIVACY_CLASSIFIED_TOOL_NAMES,
+  ...OPT_IN_OFFLINE_TOOL_NAMES,
+  ...OPT_IN_NETWORK_CAPABLE_TOOL_NAMES,
+]);
+if (ALL_PRIVACY_CLASSIFIED_NAMES.size !== ALL_REGISTERED_TOOLS.length || ALL_REGISTERED_TOOLS.some((tool) => !ALL_PRIVACY_CLASSIFIED_NAMES.has(tool.name))) {
+  throw new Error('Every registered default and opt-in MCP tool must have exactly one data-handling classification.');
 }
 
 // ── Output schemas ──────────────────────────────────────────────────────────
@@ -1105,9 +1225,7 @@ const S_AUDIT = obj({
 const S_REMEDIATE = obj({
   input: S_STR,
   files: obj({ accessibleHtml: S_STR, taggedPdf: S_STR, heldTaggedPdf: S_STR, report: S_STR, completionManifest: S_STR }),
-  heldTaggedPdf: {}, heldTaggedPdfUnavailable: S_STR, coverageRelease: {},
-  wordingDifferences: { type: 'array', items: {} }, wordingDifferenceCount: S_NUM,
-  resources: { type: 'array', items: obj({ role: S_STR, label: S_STR, uri: S_STR, path: S_STR, mimeType: S_STR }, ['role', 'uri']) },
+  resources: { type: 'array' },
   verdict: strictObj({
     level: { type: 'string', enum: ['ready', 'caution', 'review'] },
     reviewCount: S_NUM,
@@ -1115,11 +1233,9 @@ const S_REMEDIATE = obj({
   }, ['level', 'reviewCount', 'cautionCount'], true),
   beforeScore: { type: ['number', 'null'] }, afterScore: { type: ['number', 'null'] },
   aiVerificationIncomplete: S_NULLABLE_BOOL,
-  scoreSource: { type: ['string', 'null'] }, estimatedMinimumScore: { type: ['number', 'null'] },
-  contentCoverage: {}, integrityCoverage: {}, integrityWarning: {}, fidelityNotes: {},
+  contentCoverage: {}, integrityWarning: {},
   ...Verification.CANDIDATE_REJECTION_SCHEMA,
   verificationState: { type: ['string', 'null'], enum: ['complete', 'complete-for-tested-scope', 'partial', 'review-required', 'unavailable', null] },
-  verificationHtmlBound: S_NULLABLE_BOOL,
   remainingAxeViolations: S_NULLABLE_NUM,
   remainingEqualAccessFailures: S_NULLABLE_NUM,
   taggedPdfDelivery: strictObj({
@@ -1130,28 +1246,16 @@ const S_REMEDIATE = obj({
     },
   }, ['ok', 'code'], true),
   taggedPdfExportMode: { type: ['string', 'null'], enum: ['original_layout', 'clean_rebuild', null] },
-  taggedPdfReadingNotes: { type: 'array', items: S_STR },
   activeContentScanVerified: S_NULLABLE_BOOL,
   activeContentDetected: S_NULLABLE_BOOL,
-  auditCoverage: { type: ['object', 'null'] },
-  autoContinue: {}, taggedPdfError: {}, runId: {}, stats: {},
-  pdfUa: {}, verificationChecks: {}, verification: {}, reviewTriage: {}, deliveryReviewReasons: { type: 'array', items: S_STR }, reviewRequired: S_BOOL, deliveryStatus: S_STR, htmlVerificationState: {},
-  deliveryExplanation: obj({}),
-  colourMeaningCues: { type: 'array' },
-  verdictReasons: obj({}),
-  note: S_STR,
+  pdfUa: {}, reviewRequired: S_BOOL, deliveryStatus: S_STR,
+  comprehensiveQa: {}, autoMessyPdfAudit: {}, note: S_STR,
 }, ['input', 'files']);
 const S_JOB_VIEW = obj({
   ok: S_BOOL, error: S_STR, jobId: S_STR, kind: S_STR,
   status: { type: 'string', enum: ['queued', 'running', 'completed', 'failed', 'cancelled', 'interrupted'] },
   createdAt: S_STR, startedAt: { type: ['string', 'null'] }, finishedAt: { type: ['string', 'null'] },
-  input: {}, recentLog: { type: 'array', items: S_STR },
-  progress: obj({
-    filesDone: S_NUM, filesTotal: S_NUM, filesRemaining: S_NUM,
-    meanSecondsPerFile: S_NUM, estimatedMinutesRemaining: S_NUM, estimateBasis: S_STR,
-  }),
-  resultAvailable: S_BOOL, restored: S_BOOL, interruptedNote: S_STR, durabilityWarning: S_STR,
-  partial: S_BOOL, fromPreviousServerRun: S_BOOL, result: {},
+  progress: obj({}), resultAvailable: S_BOOL, partial: S_BOOL, result: {},
 });
 
 const OUTPUT_SCHEMAS = {
@@ -1160,34 +1264,17 @@ const OUTPUT_SCHEMAS = {
     readyMeans: S_STR,
     fullAiPipelineReady: S_BOOL,
     keylessModeAvailable: S_BOOL,
-    transports: obj({}),
-    keylessModeMeans: S_STR,
     keylessToolNames: { type: 'array', items: S_STR },
     geminiRequiredToolNames: { type: 'array', items: S_STR },
-    geminiOptionalToolNames: { type: 'array', items: S_STR },
     dataHandling: obj({}),
     onboarding: obj({}),
-    alloflowAccountRequired: S_BOOL,
-    paidWorkerRequired: S_BOOL,
-    institutionAccountRequired: S_BOOL,
-    geminiKeyPresent: S_BOOL, geminiKeySource: S_STR,
-    keyVerified: S_BOOL,
-    keyVerificationState: S_STR,
-    keyVerificationCheckedAt: { type: ['string', 'null'] },
+    geminiKeyPresent: S_BOOL,
     connectorVersion: S_STR,
-    javaHint: { type: ['string', 'null'] },
     javaAvailable: S_BOOL,
-    javaVersion: { type: ['string', 'null'] },
-    javaError: { type: ['string', 'null'] },
-    playwrightAvailable: S_BOOL, chromiumInstalled: S_BOOL, setupHint: S_STR,
+    playwrightAvailable: S_BOOL,
+    chromiumInstalled: S_BOOL,
     vendorAssets: obj({}),
-    runtimeBuild: obj({}),
-    pipelineModulesPresent: obj({}), model: S_STR, fallbackModel: S_STR,
-    maxRunMinutes: S_NUM, maxPdfMB: S_NUM, singleFlight: S_BOOL, busy: {},
-    jobs: obj({}),
-    allowedRoots: { type: ['array', 'null'], items: S_STR },
-    allowedRootsSource: S_STR,
-    clientCapabilities: obj({}),
+    pipelineModulesPresent: obj({}),
     activeToolsets: { type: 'array', items: S_STR },
     availableToolsets: { type: 'array', items: S_STR },
     networkEgress: { type: 'array', items: S_STR },
@@ -1236,15 +1323,9 @@ const OUTPUT_SCHEMAS = {
   }, ['input', 'output', 'clean']),
   extract_document_text: obj({
     input: S_STR, output: S_STR, kind: S_STR, characters: S_NUM,
-    method: { type: ['string', 'null'] },
-    error: S_STR, mediaImages: S_NUM, text: S_STR, note: S_STR,
-    pageCount: { type: ['number', 'null'] }, isScanned: { type: ['boolean', 'null'] }, pageErrors: { type: ['number', 'null'] },
-    unmappedGlyphRatio: { type: ['number', 'null'] },
-    textLayerUsable: S_BOOL,
-    hasVectorMath: S_BOOL,
-    mathDensePages: { type: 'array', items: S_NUM },
-    mathFonts: { type: 'array', items: S_STR },
-    vectorFigurePages: { type: 'array', items: S_NUM },
+    method: { type: ['string', 'null'] }, error: S_STR, text: S_STR, note: S_STR,
+    pageCount: { type: ['number', 'null'] }, isScanned: S_NULLABLE_BOOL,
+    textLayerUsable: S_BOOL, hasVectorMath: S_BOOL,
   }, ['input', 'kind', 'characters']),
   detect_form_fields: obj({
     input: S_STR, count: S_NUM, unlabelled: S_NUM, blanks: { type: 'array' }, note: S_STR,
@@ -1280,18 +1361,9 @@ const OUTPUT_SCHEMAS = {
   }, ['input', 'output', 'format']),
   export_alt_format: obj({
     input: S_STR, output: { type: ['string', 'null'] }, format: { type: 'string', enum: ['epub', 'daisy', 'brf', 'before_after', 'bundle'] },
-    dryRun: S_BOOL,
-    bytes: S_NUM, modelFree: S_BOOL,
-    // ePub / DAISY only
-    entries: { type: 'array' }, language: S_STR, identifier: S_STR, navEntries: S_NUM,
-    epubValidation:{},verificationFiles:{},reviewRequired:S_BOOL,deliveryStatus:S_STR,
-    selfChecked: S_BOOL, valid: S_BOOL, structuralErrors: { type: 'array' },
-    // BRF only
-    grade: S_NUM, code: S_STR, droppedCharacters: S_NUM, sourceCharacters: S_NUM,
-    droppedScripts: { type: 'array' }, nonLatinOmitted: S_BOOL, omissionSummary: {}, recommendedAlternatives: { type: 'array' },
-    // Before/After & Bundle
-    manifestPath: S_STR, artifacts: {}, skippedFormats: { type: 'array' }, stats: {},
-    warnings: { type: 'array' }, note: S_STR,
+    dryRun: S_BOOL, bytes: S_NUM, modelFree: S_BOOL,
+    valid: S_BOOL, reviewRequired: S_BOOL, deliveryStatus: S_STR,
+    manifestPath: S_STR, artifacts: {}, warnings: { type: 'array' }, note: S_STR,
   }, ['input', 'output', 'format']),
   pdf_audit: S_AUDIT,
   pdf_validate_ua: obj({
@@ -1305,6 +1377,7 @@ const OUTPUT_SCHEMAS = {
   pdf_finalize_edited_html: obj({
     input: S_STR, files: {}, verdict: {}, verdictReasons: {}, contentCoverage: {}, fidelityNotes: { type: 'array' }, personEdit: {},
     taggedPdfDelivery: {}, taggedPdfError: S_STR, pdfUa: {}, heldTaggedPdf: {}, coverageRelease: {}, deliveryExplanation: {},
+    comprehensiveQa: {}, autoMessyPdfAudit: {},
   }, ['input', 'files']),
   pdf_release_held_tagged_pdf: obj({
     released: S_BOOL, alreadyReleased: S_BOOL, code: S_STR, message: S_STR, taggedPdf: S_STR, report: S_STR,
@@ -1325,10 +1398,9 @@ const OUTPUT_SCHEMAS = {
   remediation_job_result: S_JOB_VIEW,
   audit_html: obj({
     fileName: S_STR, score: { type: ['number', 'null'] },
-    sectionsAudited: { type: ['number', 'null'] }, sectionsRequested: { type: ['number', 'null'] },
     issueCount: S_NULLABLE_NUM, issues: { type: 'array', items: obj({ issue: S_STR, wcag: S_STR, severity: S_STR }) },
-    equalAccessFailures:S_NULLABLE_NUM,equalAccessScore:S_NULLABLE_NUM,equalAccessReviewFindings:S_NULLABLE_NUM,axeIncomplete:S_NULLABLE_NUM,checks:{},engineErrors:{},verificationState:S_STR,executionState:S_STR,outcomeState:S_STR,requiresManualReview:S_BOOL,verificationCoverage:{},reviewStatus:S_STR,note:S_STR,
-    passCount: { type: ['number', 'null'] }, axeViolations: { type: ['number', 'null'] }, axeScore: { type: ['number', 'null'] },
+    axeViolations: S_NULLABLE_NUM, equalAccessFailures: S_NULLABLE_NUM,
+    verificationState: S_STR, requiresManualReview: S_BOOL, note: S_STR,
     aiEngine: { type: 'string', enum: ['gemini', 'claude', 'openai', 'ollama', 'openai-compatible', 'not-run'] },
   }),
   remediation_job_diagnostics: obj({ ok: S_BOOL, error: S_STR, jobId: S_STR, source: { type: 'string', enum: ['job', 'last-run'] }, capturedAt: S_STR, fileName: S_STR, diagnostics: {} }, ['ok']),
@@ -1342,18 +1414,12 @@ const OUTPUT_SCHEMAS = {
   remediation_agent_requests: obj({
     runId: S_STR,
     status: { type: 'string', enum: ['running', 'completed', 'failed', 'cancelled', 'interrupted'] },
-    file: S_STR, startedAt: S_STR,
     modelCallsSoFar: S_NUM, pendingCount: S_NUM,
-    log: { type: 'array', items: S_STR },
     pendingRequests: {
       type: 'array',
       items: obj({
         requestId: S_STR,
         kind: { type: 'string', enum: ['text', 'vision'] },
-        ageSeconds: S_NUM,
-        imageCount: S_NUM,
-        images: { type: 'array', items: obj({ imageIndex: S_NUM, mimeType: S_STR, bytes: S_NUM }) },
-        promptTruncated: S_BOOL,
         promptOffset: S_NUM,
         promptTotalChars: S_NUM,
         promptNextOffset: { type: ['number', 'null'] },
@@ -1361,10 +1427,8 @@ const OUTPUT_SCHEMAS = {
       }, ['requestId', 'kind', 'prompt']),
     },
     imagesTruncated: S_BOOL,
-    omittedImages: { type: 'array', items: obj({ requestId: S_STR, imageIndex: S_NUM, bytes: S_NUM, reason: S_STR }) },
-    result: {},
-    error: S_STR,
-    note: S_STR,
+    omittedImages: { type: 'array' },
+    result: {}, error: S_STR, note: S_STR,
   }, ['runId', 'status', 'pendingRequests']),
   remediation_agent_respond: obj({
     ok: S_BOOL, runId: S_STR, answered: S_STR,
@@ -1404,7 +1468,9 @@ OUTPUT_SCHEMAS.day2_evaluate_decision_rubric = obj({ ok: S_BOOL, provider: S_STR
 OUTPUT_SCHEMAS.create_accessible_form = obj({ ok: S_BOOL, html: S_STR, outputHtmlPath: { type: ['string', 'null'] }, written: S_BOOL, sectionCount: S_NUM, fieldCount: S_NUM, bytes: S_NUM, advisoryOnly: S_BOOL, complianceClaim: S_BOOL }, ['ok', 'html', 'written', 'sectionCount', 'fieldCount', 'bytes', 'advisoryOnly', 'complianceClaim']);
 OUTPUT_SCHEMAS.day2_monitor_site_pdfs = obj({ ok: S_BOOL, mode: S_STR, advisoryOnly: S_BOOL, complianceClaim: S_BOOL }, ['ok', 'mode', 'advisoryOnly', 'complianceClaim']);
 OUTPUT_SCHEMAS.day2_evaluate_visual_fidelity = obj({ ok: S_BOOL, mode: S_STR, advisoryOnly: S_BOOL, complianceClaim: S_BOOL }, ['ok', 'mode', 'advisoryOnly', 'complianceClaim']);
-for (const t of TOOLS.concat(OPT_IN_DAY2_TOOLS)) {
+OUTPUT_SCHEMAS.day2_build_title_ii_evidence_binder = obj({ ok: S_BOOL, htmlPath: { type: ['string', 'null'] }, manifestPath: { type: ['string', 'null'] }, bytes: S_NUM, advisoryOnly: S_BOOL, complianceClaim: S_BOOL, manifest: {} }, ['ok', 'advisoryOnly', 'complianceClaim']);
+OUTPUT_SCHEMAS.day2_list_ocr_language_packs = obj({ ok: S_BOOL, allowlistedCodes: { type: 'array', items: S_STR }, availableCount: S_NUM, packs: { type: 'array', items: {} }, advisoryOnly: S_BOOL, complianceClaim: S_BOOL }, ['ok', 'allowlistedCodes', 'availableCount', 'packs', 'advisoryOnly', 'complianceClaim']);
+for (const t of ALL_REGISTERED_TOOLS) {
   if (OUTPUT_SCHEMAS[t.name]) t.outputSchema = OUTPUT_SCHEMAS[t.name];
   else throw new Error('Tool ' + t.name + ' has no outputSchema — every tool here returns structuredContent, so add one.');
 }
@@ -1419,6 +1485,11 @@ module.exports = {
   TOOLS,
   OPT_IN_DAY2_TOOLS,
   OPT_IN_DAY2_TOOL_NAMES,
+  OPT_IN_COMPLIANCE_TOOLS,
+  OPT_IN_COMPLIANCE_TOOL_NAMES,
+  ALL_OPT_IN_TOOLS,
+  ALL_OPT_IN_TOOL_NAMES,
+  ALL_REGISTERED_TOOLS,
   TOOLSET_GROUPS,
   TOOLSET_ALIASES,
   parseActiveToolsets,
@@ -1433,7 +1504,12 @@ module.exports = {
   CREDENTIAL_CHECK_TOOL_NAMES,
   CREDENTIAL_CHECK_TOOL_SET,
   OFFLINE_TOOL_NAMES,
+  OPT_IN_OFFLINE_TOOL_NAMES,
+  OPT_IN_NETWORK_CAPABLE_TOOL_NAMES,
+  OPT_IN_CONDITIONAL_EGRESS_TOOL_NOTES,
   PRIVACY_CLASSIFIED_TOOL_NAMES,
+  ALL_PRIVACY_CLASSIFIED_NAMES,
+  classifyActiveTools,
   OUTPUT_SCHEMAS,
   obj,
   strictObj,

@@ -27755,7 +27755,7 @@ aiEvent && !aiEvent.resolved && React.createElement("div", { className: "ai-even
 
                     aiEvent.category && React.createElement("span", { className: "text-[0.6875rem] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-black/15 text-white" }, aiEvent.category === 'ai_generated' ? '\uD83E\uDD16 AI' : aiEvent.category),
 
-                    React.createElement("button", { type: "button", 'aria-label': __alloT('stem.aquarium.a11y_dismiss_aquarium_event', 'Dismiss aquarium event'), onClick: dismissAIEvent, className: "text-white/60 hover:text-white text-sm ml-1" }, '\u2715')
+                    React.createElement("button", { type: "button", 'aria-label': __alloT('stem.aquarium.a11y_dismiss_aquarium_event', 'Dismiss aquarium event'), onClick: dismissAIEvent, className: "text-slate-200 hover:text-white text-sm ml-1" }, '\u2715')
 
                   ),
 
@@ -27824,7 +27824,7 @@ aiEvent && aiEvent.resolved && React.createElement("div", { ref: aiEventOutcomeR
 
                     React.createElement("span", { style: { animation: 'xpPop 0.5s ease-out' }, className: "text-sm font-bold px-2 py-0.5 rounded-full bg-black/15 text-white" }, '+' + (aiEvent.chosenXp || 0) + ' XP'),
 
-                    React.createElement("button", { type: "button", 'aria-label': __alloT('stem.aquarium.a11y_dismiss_aquarium_event_outcome', 'Dismiss aquarium event outcome'), onClick: dismissAIEvent, className: "text-white/60 hover:text-white text-sm ml-1" }, '\u2715')
+                    React.createElement("button", { type: "button", 'aria-label': __alloT('stem.aquarium.a11y_dismiss_aquarium_event_outcome', 'Dismiss aquarium event outcome'), onClick: dismissAIEvent, className: "text-slate-200 hover:text-white text-sm ml-1" }, '\u2715')
 
                   ),
 
@@ -29006,7 +29006,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                     },
                       React.createElement("span", { className: "text-xs font-bold text-white drop-shadow-sm" }, zone.name),
                       React.createElement("span", { className: "text-[0.6875rem] text-white/70 ml-auto font-mono bg-white/10 px-1.5 py-0.5 rounded" }, zone.depth),
-                      React.createElement("span", { className: "text-[0.6875rem] text-white/60 font-mono bg-white/10 px-1.5 py-0.5 rounded" }, zone.temp)
+                      React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-mono bg-white/10 px-1.5 py-0.5 rounded" }, zone.temp)
                     ),
                     React.createElement("div", { id: zoneId + '-species', hidden: !expanded, 'data-aquarium-zone-species': zone.id, style: { display: expanded ? 'flex' : 'none', flexWrap: 'wrap', gap: 8, padding: '0 12px 16px' } },
                       expanded ? zoneSpecies.map(function (sp) {
@@ -29021,7 +29021,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                           className: "px-2.5 py-1 bg-white/25 rounded-full text-[0.6875rem] text-white font-bold hover:bg-white/40 hover:shadow-lg transition-all motion-reduce:transition-none duration-200 backdrop-blur-sm border border-white/10"
                         }, sp.icon + " " + sp.name);
                       }) : null,
-                      expanded && zoneSpecies.length === 0 ? React.createElement("span", { className: "text-[0.6875rem] text-white/50 italic" }, __alloT('stem.aquarium.few_species_survive_here', "Few species survive here")) : null
+                      expanded && zoneSpecies.length === 0 ? React.createElement("span", { className: "text-[0.6875rem] text-slate-200 italic" }, __alloT('stem.aquarium.few_species_survive_here', "Few species survive here")) : null
                     )
                   );
                 })

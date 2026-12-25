@@ -301,13 +301,16 @@
         <h3>Visual Focus &amp; Break Timer settings</h3>
         <div class="field-row">
           <div class="field">
-            <label for="f-tm-focus">Default focus minutes (1 to 30)</label>
-            <input type="number" id="f-tm-focus" min="1" max="30" step="1" value="5">
+            <label for="f-tm-focus">Default focus minutes (1 to 60)</label>
+            <input type="number" id="f-tm-focus" min="1" max="60" step="1" value="5">
           </div>
           <div class="field">
-            <label for="f-tm-break">Default break minutes (1 to 15)</label>
-            <input type="number" id="f-tm-break" min="1" max="15" step="1" value="2">
+            <label for="f-tm-break">Default break minutes (1 to 30)</label>
+            <input type="number" id="f-tm-break" min="1" max="30" step="1" value="2">
           </div>
+        </div>
+        <div class="field">
+          <label class="pill"><input type="checkbox" id="f-tm-ring" checked> <span class="pill-name">Play a gentle chime ring when time is up (students can mute anytime)</span></label>
         </div>
         <div class="field">
           <label for="f-tm-prompt">Student directions</label>

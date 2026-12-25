@@ -83,6 +83,7 @@ const _alloCommandWorkspaceOwners = new WeakMap();
 let _alloCommandWorkspaceSequence = 0;
 let _alloBrainstormOpenGeneration = 0;
 let _alloBrainstormOpenTimer = null;
+const _alloScrollBehavior = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 function _alloCommandWorkspaceToken(deps) {
   const owner = deps && deps._alloCmdCtxRef;
   if (!owner || typeof owner !== 'object') return '';
@@ -1858,7 +1859,7 @@ function buildAlloCommandContext(deps) {
           const panel = document.getElementById('tour-input-panel');
           if (!panel) return;
           panel.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
           const field = panel.querySelector('textarea, [contenteditable="true"], input[type="text"], input');
@@ -1879,7 +1880,7 @@ function buildAlloCommandContext(deps) {
           const panel = document.getElementById('tour-input-panel');
           if (!panel) return;
           panel.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
           const field = panel.querySelector('input[type="url"], input[type="text"], input');
@@ -1900,7 +1901,7 @@ function buildAlloCommandContext(deps) {
           const panel = document.getElementById('tour-input-panel');
           if (!panel) return;
           panel.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
           const field = panel.querySelector('input[type="text"], textarea, [contenteditable="true"], input');
@@ -1924,7 +1925,7 @@ function buildAlloCommandContext(deps) {
       setTimeout(() => {
         try {
           document.getElementById('tour-tool-math')?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
         } catch (_) {}
@@ -1953,7 +1954,7 @@ function buildAlloCommandContext(deps) {
       setTimeout(() => {
         try {
           document.getElementById('tour-tool-math')?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
         } catch (_) {}
@@ -1993,7 +1994,7 @@ function buildAlloCommandContext(deps) {
         }
         try {
           document.getElementById('tour-tool-brainstorm')?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
         } catch (_) {}
@@ -2362,7 +2363,7 @@ function buildAlloCommandContext(deps) {
         if (!el) return false;
         if (el.tagName === 'DETAILS') el.open = true;
         el.scrollIntoView({
-          behavior: 'smooth',
+          behavior: _alloScrollBehavior(),
           block: 'start'
         });
         return true;
@@ -2513,7 +2514,7 @@ function buildAlloCommandContext(deps) {
         } catch (_) {}
         try {
           best.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
         } catch (_) {}
@@ -3083,7 +3084,7 @@ function buildAlloCommandContext(deps) {
         if (!el) return false;
         try {
           el.scrollIntoView({
-            behavior: 'smooth',
+            behavior: _alloScrollBehavior(),
             block: 'center'
           });
         } catch (_) {}

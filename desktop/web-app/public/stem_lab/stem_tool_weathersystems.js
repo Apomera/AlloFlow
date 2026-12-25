@@ -530,11 +530,103 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       instability: data.instability != null ? Number(data.instability) : scenario.instability,
       terrain: data.terrain != null ? Number(data.terrain) : scenario.terrain,
       simHour: data.simHour != null ? Number(data.simHour) : 0,
+      hemisphere: data.hemisphere === 'S' ? 'S' : 'N',
+      latitudeDeg: data.latitudeDeg != null ? clamp(Math.abs(Number(data.latitudeDeg)), 5, 85) : 45,
       radar: data.radar !== false,
       fronts: data.fronts !== false,
       windLayer: data.windLayer !== false,
       motion: data.motion !== false
     };
+  }
+
+  // Exact hypsometric / barometric pressure reduction from sea-level pressure (hPa)
+  // to station elevation (m) at surface air temperature (deg C):
+  //   P(z) = P_0 * exp(-(g * M * z) / (R * T_K))
+  var GRAVITY_MS2 = 9.80665;
+  var DRY_AIR_MOLAR_MASS = 0.0289644; // kg/mol
+  var UNIVERSAL_GAS_R = 8.31446;      // J/(mol*K)
+  var DRY_AIR_GAS_R = 287.058;        // J/(kg*K)
+  var EARTH_OMEGA_RAD_S = 7.2921159e-5; // rad/s
+
+  function stationPressureFromSeaLevel(seaLevelHpa, elevationM, tempC) {
+    var p0 = Number(seaLevelHpa);
+    if (!isFinite(p0)) p0 = 1013.25;
+    var z = Math.max(0, Number(elevationM) || 0);
+    var tK = Math.max(150, (isFinite(Number(tempC)) ? Number(tempC) : 15) + 273.15);
+    return round(p0 * Math.exp(-(GRAVITY_MS2 * DRY_AIR_MOLAR_MASS * z) / (UNIVERSAL_GAS_R * tK)), 1);
+  }
+
+  function coriolisParameter(latitudeDeg, hemisphere) {
+    var lat = isFinite(Number(latitudeDeg)) ? Number(latitudeDeg) : 45;
+    var sign = hemisphere === 'S' || lat < 0 ? -1 : 1;
+    var absLat = clamp(Math.abs(lat), 5, 90);
+    return 2 * EARTH_OMEGA_RAD_S * Math.sin(absLat * Math.PI / 180) * sign;
+  }
+
+  // Geostrophic + Ekman surface-friction wind calculation:
+  //   v_g = (1 / (rho * f)) * (k_hat x grad(P))
+  // with Ekman boundary-layer speed damping and cross-isobar inflow toward low pressure.
+  function computeGeostrophicEkmanWind(options) {
+    var opts = options || {};
+    var latRaw = opts.latitudeDeg != null ? Number(opts.latitudeDeg) : 45;
+    var hemisphere = opts.hemisphere === 'S' || latRaw < 0 ? 'S' : 'N';
+    var absLat = clamp(Math.abs(isFinite(latRaw) ? latRaw : 45), 5, 90);
+    var f = coriolisParameter(absLat, hemisphere);
+    var tempC = isFinite(Number(opts.tempC)) ? Number(opts.tempC) : 15;
+    var pressureHpa = isFinite(Number(opts.pressureHpa)) ? Number(opts.pressureHpa) : 1013.25;
+    var rho = (pressureHpa * 100) / (DRY_AIR_GAS_R * Math.max(180, tempC + 273.15));
+    var dPdx = opts.dPdxPaM != null ? Number(opts.dPdxPaM) : (Number(opts.dPdxHpaPer100km) || 0) * 1e-3;
+    var dPdy = opts.dPdyPaM != null ? Number(opts.dPdyPaM) : (Number(opts.dPdyHpaPer100km) || 0) * 1e-3;
+    var ug = -dPdy / (rho * f);
+    var vg = dPdx / (rho * f);
+    var geoMs = Math.hypot(ug, vg);
+    var isMarine = opts.surface === 'ocean' || opts.surface === 'coast';
+    var frictionFactor = opts.frictionFactor != null ? clamp(Number(opts.frictionFactor), 0.25, 1) : (isMarine ? 0.85 : 0.72);
+    var inflowDeg = opts.inflowDeg != null ? clamp(Number(opts.inflowDeg), 0, 45) : (isMarine ? 12 : 22);
+    // Rotate v_g toward -grad(P): CCW (+alpha) in NH (f > 0), CW (-alpha) in SH (f < 0).
+    var rotRad = (f >= 0 ? 1 : -1) * inflowDeg * Math.PI / 180;
+    var cosR = Math.cos(rotRad);
+    var sinR = Math.sin(rotRad);
+    var us = frictionFactor * (ug * cosR - vg * sinR);
+    var vs = frictionFactor * (ug * sinR + vg * cosR);
+    var surfMs = Math.hypot(us, vs);
+    function metDirFrom(u, v) {
+      if (Math.hypot(u, v) < 1e-6) return 0;
+      return ((Math.round((Math.atan2(-u, -v) * 180) / Math.PI) % 360) + 360) % 360;
+    }
+    return {
+      hemisphere: hemisphere,
+      latitudeDeg: absLat * (hemisphere === 'S' ? -1 : 1),
+      coriolisF: f,
+      airDensityKgM3: round(rho, 3),
+      ug: round(ug, 2),
+      vg: round(vg, 2),
+      us: round(us, 2),
+      vs: round(vs, 2),
+      geostrophicSpeedMs: round(geoMs, 2),
+      geostrophicSpeedKmh: round(geoMs * 3.6, 1),
+      geostrophicDir: metDirFrom(ug, vg),
+      surfaceSpeedMs: round(surfMs, 2),
+      surfaceSpeedKmh: round(surfMs * 3.6, 1),
+      surfaceDir: metDirFrom(us, vs),
+      inflowAngleDeg: inflowDeg,
+      frictionFactor: frictionFactor
+    };
+  }
+
+  // Regional front arrival time derived dynamically from state.frontSpeed using the exact
+  // same front-kinematics formula as stationObservation / frontPassageHour:
+  //   frontX(h) = 0.28 + (h * frontSpeed) / 500  =>  tArrival = ((refX - 0.28) * 500) / frontSpeed
+  // Reference basin coordinates match each scenario's synoptic anchor so default speeds align
+  // with baseline timelines while changing frontSpeed shifts both regional and station timing together.
+  var REGIONAL_FRONT_REF_X = { coldFront: 0.64, warmFront: 0.52, summerStorm: 0.328, winterStorm: 0.472 };
+  function regionalFrontArrivalHour(state) {
+    var scenario = scenarioById(state && state.scenario);
+    if (scenario.frontType === 'none') return null;
+    var speed = Number(state && state.frontSpeed);
+    if (!(speed > 0)) return Infinity;
+    var refX = REGIONAL_FRONT_REF_X[scenario.id] != null ? REGIONAL_FRONT_REF_X[scenario.id] : 0.55;
+    return ((refX - 0.28) * 500) / speed;
   }
 
   // Rain, mixed or snow from a surface temperature. projectConditions applies these to the
@@ -555,35 +647,50 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var windSpeed = state.windSpeed;
     var windDir = state.windDir;
     var forcing = 0;
+    var arrivalHour = regionalFrontArrivalHour(state);
+    var frontMoving = arrivalHour != null && isFinite(arrivalHour);
+    var hemisphere = state.hemisphere === 'S' ? 'S' : 'N';
+    var latitudeDeg = state.latitudeDeg != null ? clamp(Math.abs(Number(state.latitudeDeg)), 5, 85) : 45;
+    var hemiWindDir = function (nhDir) {
+      if (hemisphere !== 'S') return nhDir;
+      return ((Math.round(180 - nhDir) % 360) + 360) % 360;
+    };
 
     if (scenario.id === 'coldFront') {
-      forcing = clamp(1 - Math.abs(h - 5) / 6, 0, 1);
-      temp -= h > 5 ? Math.min(12, (h - 5) * 1.7) : h * 0.15;
-      pressure += h > 5 ? (h - 5) * 1.3 : -h * 0.8;
-      humidity -= h > 5 ? (h - 5) * 4 : 0;
+      var coldT = frontMoving ? arrivalHour : Infinity;
+      var coldRate = frontMoving ? clamp(state.frontSpeed / 36, 0.35, 2.2) : 0;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - coldT) / (6 / Math.max(0.5, Math.sqrt(coldRate))), 0, 1) : 0.18;
+      temp -= h > coldT ? Math.min(12, (h - coldT) * 1.7) : h * 0.15;
+      pressure += h > coldT ? (h - coldT) * 1.3 : -h * 0.8;
+      humidity -= h > coldT ? (h - coldT) * 4 : 0;
       windSpeed += forcing * 18;
-      windDir = h > 5 ? 295 : state.windDir;
+      windDir = h > coldT ? hemiWindDir(295) : state.windDir;
     } else if (scenario.id === 'warmFront') {
-      forcing = clamp(1 - Math.abs(h - 6) / 8, 0, 1);
-      temp += h > 6 ? Math.min(10, (h - 6) * 1.1) : h * 0.2;
+      var warmT = frontMoving ? arrivalHour : Infinity;
+      var warmWindT = frontMoving ? warmT + (20 / Math.max(1, state.frontSpeed)) : Infinity;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - warmT) / 8, 0, 1) : 0.15;
+      temp += h > warmT ? Math.min(10, (h - warmT) * 1.1) : h * 0.2;
       pressure -= Math.min(8, h * 0.65);
       humidity += Math.min(10, h * 1.2);
       windSpeed += forcing * 8;
-      windDir = h > 7 ? 205 : state.windDir;
+      windDir = h > warmWindT ? hemiWindDir(205) : state.windDir;
     } else if (scenario.id === 'summerStorm') {
-      forcing = clamp(1 - Math.abs(h - 2) / 3.5, 0, 1);
+      var stormPeakT = frontMoving ? arrivalHour : Infinity;
+      var stormWindT = frontMoving ? stormPeakT + (12 / Math.max(1, state.frontSpeed)) : Infinity;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - stormPeakT) / 3.5, 0, 1) : 0.25;
       temp -= forcing * 7 + h * 0.1;
       pressure -= forcing * 5;
       humidity += forcing * 8;
       windSpeed += forcing * 28;
-      windDir = h > 3 ? 310 : state.windDir;
+      windDir = h > stormWindT ? hemiWindDir(310) : state.windDir;
     } else if (scenario.id === 'winterStorm') {
-      forcing = clamp(1 - Math.abs(h - 4) / 7, 0, 1);
+      var winterPeakT = frontMoving ? arrivalHour : Infinity;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - winterPeakT) / 7, 0, 1) : 0.2;
       temp += Math.min(4, h * 0.45);
       pressure -= Math.min(13, h * 1.1);
       humidity += Math.min(6, h);
       windSpeed += forcing * 20;
-      windDir = 45 + h * 2;
+      windDir = hemiWindDir(45 + h * 2);
     } else {
       forcing = 0.05;
       temp += Math.sin((h / 24) * Math.PI) * 4;
@@ -602,6 +709,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (scenario.id === 'summerStorm' || (state.instability > 72 && temp > 15)) precipType = 'storms';
       else precipType = precipTypeForTemp(temp);
     }
+    // Derive synoptic horizontal pressure gradient consistent with current pressure anomaly & wind
+    var pAnomaly = Math.max(0.25, Math.abs(1013.25 - pressure) * 0.18 + forcing * 1.15);
+    var gradAngle = ((windDir - (hemisphere === 'S' ? -70 : 70)) * Math.PI) / 180;
+    var geostrophic = computeGeostrophicEkmanWind({
+      hemisphere: hemisphere,
+      latitudeDeg: latitudeDeg,
+      tempC: temp,
+      pressureHpa: pressure,
+      dPdxHpaPer100km: Math.sin(gradAngle) * pAnomaly,
+      dPdyHpaPer100km: Math.cos(gradAngle) * pAnomaly,
+      surface: 'land'
+    });
     return {
       hour: h,
       temperature: round(temp, 1),
@@ -613,7 +732,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       cloudCover: Math.round(cloudCover),
       precipPotential: Math.round(precipPotential),
       precipType: precipType,
-      forcing: forcing
+      forcing: forcing,
+      frontArrivalHour: frontMoving ? round(arrivalHour, 1) : null,
+      hemisphere: hemisphere,
+      coriolisF: geostrophic.coriolisF,
+      geostrophicWindKmh: geostrophic.geostrophicSpeedKmh,
+      ekmanWindKmh: geostrophic.surfaceSpeedKmh,
+      ekmanWindDir: geostrophic.surfaceDir,
+      ekmanInflowDeg: geostrophic.inflowAngleDeg
     };
   }
 
@@ -682,7 +808,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       temperature: round(temperature, 1),
       dewPoint: dewPointC(temperature, humidity),
       humidity: Math.round(humidity),
-      pressure: round(localPressure - station.elevation / 8500 * 100, 1),
+      pressure: stationPressureFromSeaLevel(localPressure, station.elevation, temperature),
       seaLevelPressure: round(localPressure, 1),
       windSpeed: Math.max(1, Math.round(base.windSpeed + station.x * 4 - station.y * 2)),
       windDir: (Math.round(localWindDir) + 360) % 360,
@@ -3911,6 +4037,10 @@ var GEOGRAPHY_PROFILES = {
     frontPositionFraction: frontPositionFraction,
     cardinal: cardinal,
     dewPointC: dewPointC,
+    stationPressureFromSeaLevel: stationPressureFromSeaLevel,
+    coriolisParameter: coriolisParameter,
+    computeGeostrophicEkmanWind: computeGeostrophicEkmanWind,
+    regionalFrontArrivalHour: regionalFrontArrivalHour,
     projectConditions: projectConditions,
     stationObservation: stationObservation,
     weatherObservationContextKey: weatherObservationContextKey,
@@ -6252,6 +6382,7 @@ var GEOGRAPHY_PROFILES = {
       var immersiveCanvasRef = React.useRef(null);
       var immersiveRuntimeRef = React.useRef(null);
       var immersiveCameraMemoryRef = React.useRef(null);
+      var immersiveDynamicStateRef = React.useRef(null);
       // The renderer (and the old scene to retire) handed from one rebuild to the next.
       var immersiveRendererCarryRef = React.useRef(null);
       var immersiveStageRef = React.useRef(null);
@@ -8294,13 +8425,25 @@ function openImmersiveTourStep(stepId) {
         };
       }, [d.liveWeatherTimelinePlaying, timelineControlSnapshot.selectedIndex, timelineControlSnapshot.timelineKey, d.tab, d.immersiveDataSource, d.liveWeatherLoading]);
 
+      immersiveDynamicStateRef.current = {
+        d: d,
+        state: state,
+        scenario: scenario,
+        selectedStation: selectedStation,
+        station: station
+      };
+
       React.useEffect(function () {
         if ((d.tab || 'map') !== 'immersive' || geographicViewState(d).mode === 'geographic') return undefined;
         var canvas = immersiveCanvasRef.current;
         var THREE = window.THREE;
         if (!canvas || !THREE || !dataRoot._threeLoaded) return undefined;
-        var live = d.immersiveDataSource === 'live' ? activeLiveWeather(d) : null;
-        var model = projectConditions(state, state.simHour);
+        var initSnap = immersiveDynamicStateRef.current || { d: d, state: state, scenario: scenario, selectedStation: selectedStation, station: station };
+        var d0 = initSnap.d;
+        var s0 = initSnap.state;
+        var sc0 = initSnap.scenario;
+        var live = d0.immersiveDataSource === 'live' ? activeLiveWeather(d0) : null;
+        var model = projectConditions(s0, s0.simHour);
         var temperature = live ? live.temperature : model.temperature;
         var humidity = live ? live.humidity : model.humidity;
         var pressure = live ? live.pressure : model.pressure;
@@ -8613,89 +8756,179 @@ function openImmersiveTourStep(stepId) {
         scene.add(sun);
         var rim = new THREE.DirectionalLight(0x67e8f9, stormy ? 0.46 : 0.32);
         rim.position.set(18, 8, -16); scene.add(rim);
-        scene.add(new THREE.AmbientLight(stormy ? 0x334155 : 0x64748b, 0.22));
-        if (!stormy && cloudCover < 85) {
-          // The fair scene had no sun at all, so nothing said "clear sky" and the shadows
-          // pointed at nothing. It fades as the deck thickens.
-          var sunTexture = makeSoftTexture(128, [[0, 'rgba(255,251,235,1)'], [0.16, 'rgba(255,241,180,0.92)'], [0.4, 'rgba(255,224,130,0.3)'], [1, 'rgba(255,224,130,0)']]);
-          if (sunTexture) {
-            var sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: clamp(1 - cloudCover / 110, 0.3, 1) }));
-            sunSprite.position.copy(sun.position).normalize().multiplyScalar(82);
-            sunSprite.scale.set(18, 18, 1);
-            scene.add(sunSprite);
-          }
+        var ambientLight = new THREE.AmbientLight(stormy ? 0x334155 : 0x64748b, 0.22);
+        scene.add(ambientLight);
+        var sunTexture = makeSoftTexture(128, [[0, 'rgba(255,251,235,1)'], [0.16, 'rgba(255,241,180,0.92)'], [0.4, 'rgba(255,224,130,0.3)'], [1, 'rgba(255,224,130,0)']]);
+        var sunSprite = null;
+        if (sunTexture) {
+          sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: clamp(1 - cloudCover / 110, 0.3, 1) }));
+          sunSprite.position.copy(sun.position).normalize().multiplyScalar(82);
+          sunSprite.scale.set(18, 18, 1);
+          sunSprite.visible = !stormy && cloudCover < 85;
+          scene.add(sunSprite);
         }
 
-        // 44x34 ended inside the camera frustum, so the near-left corner showed the edge of
-        // the world against the sky. Widened past the visible cone; the fog closes the rest.
+        // Continuous coastal-to-ridge displaced heightmap terrain mesh (replaces legacy 4-sided pyramid
+        // ridges and yellow box shoreline with PBR vertex-colored elevation contours + realistic water).
         var groundGeo = new THREE.PlaneGeometry(72, 58, profile.terrainX, profile.terrainY);
         var positions = groundGeo.attributes.position;
-        // Terrain height in the ground plane's own coordinates. Factored out so the stations
-        // and their halos can sit ON the ground instead of at a fixed height, which left them
-        // floating up to 0.9 above low ground and buried under high ground.
-        function terrainElevation(vx, vy) {
-          var ridgeLift = geography.ridge * 2.15 * Math.exp(-Math.pow((vx + 13) / 5.2, 2));
-          var riverCut = geography.river * 0.62 * Math.exp(-Math.pow(vy - Math.sin(vx * 0.28) * 3.1, 2) / 7);
-          var coastalShelf = geography.coast * Math.max(0, vx - 10) * 0.08;
-          var urbanGrade = geography.urban * 0.24 * Math.exp(-(Math.pow(vx - 2, 2) + Math.pow(vy - 2, 2)) / 58);
-          return Math.sin(vx * 0.28) * 0.45 + Math.cos(vy * 0.34) * 0.34 + Math.max(0, vx + 8) * state.terrain * 0.0022 * geography.terrainBoost + ridgeLift + urbanGrade - riverCut - coastalShelf;
+        var activeGeography = geography;
+        var activeTerrainFactor = state.terrain;
+        var activeStormy = stormy;
+        var activeWindSpeed = windSpeed;
+        var activeFlowRadians = flowRadians;
+        var activeThundery = thundery;
+        function terrainElevation(vx, vy, geoSpec, terrainVal) {
+          var g = geoSpec || activeGeography;
+          var tVal = terrainVal != null ? terrainVal : activeTerrainFactor;
+          // Multi-octave sculpted west mountain ridge (replaces discrete ConeGeometry pyramids)
+          var ridgeEnvelope = g.ridge * Math.exp(-Math.pow((vx + 13.5) / 5.6, 2));
+          var ridgeDetail = 0.68 + 0.32 * Math.sin(vy * 0.42 + 0.7) * Math.cos(vx * 0.55 - 0.4) + 0.18 * Math.sin(vy * 0.95 - vx * 0.48);
+          var ridgeLift = ridgeEnvelope * (2.65 * Math.max(0.25, ridgeDetail));
+          var foothills = g.ridge * 0.65 * Math.exp(-Math.pow((vx + 6.5) / 5.2, 2)) * (0.65 + 0.35 * Math.cos(vy * 0.52 + vx * 0.31));
+          // Sinuous river valley incision
+          var riverCenter = Math.sin(vx * 0.28) * 3.1;
+          var riverCut = g.river * 0.68 * Math.exp(-Math.pow(vy - riverCenter, 2) / 5.5);
+          // Smooth sandy beach shoreline transition into submerged coastal shelf (replaces yellow box strip)
+          var coastDrop = g.coast > 0 ? g.coast * (0.95 / (1 + Math.exp(-(vx - 9.8) * 0.68)) + Math.max(0, vx - 11.5) * 0.055) : 0;
+          var urbanGrade = g.urban * 0.24 * Math.exp(-(Math.pow(vx - 2, 2) + Math.pow(vy - 2, 2)) / 58);
+          var valleyRoll = Math.sin(vx * 0.24) * 0.38 + Math.cos(vy * 0.31) * 0.28 + Math.sin((vx + vy) * 0.16) * 0.14;
+          var slopeBoost = Math.max(0, 12 - vx) * tVal * 0.0014 * g.terrainBoost;
+          return valleyRoll + slopeBoost + ridgeLift + foothills + urbanGrade - riverCut - coastDrop;
         }
-        // World-space ground height at (x, z): the plane is laid flat by a -90deg turn about
-        // X and dropped 0.8, so world (x, z) is plane (vx = x, vy = -z).
         function groundHeightAt(x, z) { return -0.8 + terrainElevation(x, -z); }
-        for (var vertex = 0; vertex < positions.count; vertex += 1) {
-          positions.setZ(vertex, terrainElevation(positions.getX(vertex), positions.getY(vertex)));
+        var colorAttrArr = new Float32Array(positions.count * 3);
+        groundGeo.setAttribute('color', new THREE.BufferAttribute(colorAttrArr, 3));
+        var tmpTerrainCol = new THREE.Color();
+        var colSeabed = new THREE.Color(0x164e63);
+        var colBeach = new THREE.Color(0xd6c396);
+        var colMeadow = new THREE.Color(0x2f6b4f);
+        var colForest = new THREE.Color(0x23523d);
+        var colRock = new THREE.Color(0x64748b);
+        var colSnowPeak = new THREE.Color(0xe2e8f0);
+        function updateTerrainMeshGeometry(geoSpec, terrainVal, isStorm) {
+          activeGeography = geoSpec;
+          activeTerrainFactor = terrainVal;
+          var pos = groundGeo.attributes.position;
+          var cols = groundGeo.attributes.color;
+          var stormTint = isStorm ? 0.78 : 1.0;
+          for (var vi = 0; vi < pos.count; vi += 1) {
+            var vx = pos.getX(vi);
+            var vy = pos.getY(vi);
+            var elev = terrainElevation(vx, vy, geoSpec, terrainVal);
+            pos.setZ(vi, elev);
+            var worldY = -0.8 + elev;
+            if (geoSpec.coast > 0 && worldY < -0.66) {
+              tmpTerrainCol.copy(colSeabed);
+            } else if (geoSpec.coast > 0 && worldY < -0.36 && vx > 7.2) {
+              var sandT = clamp((worldY + 0.66) / 0.30, 0, 1);
+              tmpTerrainCol.copy(colSeabed).lerp(colBeach, sandT);
+            } else if (elev < 0.75) {
+              var meadowT = clamp((elev + 0.35) / 1.1, 0, 1);
+              tmpTerrainCol.copy(colMeadow).lerp(colForest, meadowT * 0.55);
+              if (geoSpec.coast > 0 && vx > 7.5 && vx < 10.6) {
+                tmpTerrainCol.lerp(colBeach, clamp(1 - Math.abs(vx - 9.2) / 1.8, 0, 0.72));
+              }
+            } else if (elev < 1.95) {
+              var rockT = clamp((elev - 0.75) / 1.2, 0, 1);
+              tmpTerrainCol.copy(colForest).lerp(colRock, rockT);
+            } else {
+              var peakT = clamp((elev - 1.95) / 1.15, 0, 1);
+              tmpTerrainCol.copy(colRock).lerp(colSnowPeak, peakT);
+            }
+            cols.setXYZ(vi, tmpTerrainCol.r * stormTint, tmpTerrainCol.g * stormTint, tmpTerrainCol.b * stormTint);
+          }
+          pos.needsUpdate = true;
+          cols.needsUpdate = true;
+          groundGeo.computeVertexNormals();
         }
-        positions.needsUpdate = true;
-        groundGeo.computeVertexNormals();
-        var groundMat = new THREE.MeshStandardMaterial({ color: stormy ? 0x285142 : geography.color, roughness: 0.82, metalness: 0.03, flatShading: false });
+        updateTerrainMeshGeometry(geography, state.terrain, stormy);
+        var groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.85, metalness: 0.04, flatShading: false });
         var ground = new THREE.Mesh(groundGeo, groundMat);
         ground.rotation.x = -Math.PI / 2; ground.position.y = -0.8; ground.receiveShadow = true;
         ground.userData.weatherFeatureId = 'terrainBase';
         scene.add(ground);
         var grid = new THREE.GridHelper(40, 20, 0x38bdf8, 0x164e63);
-        grid.position.y = -0.66; grid.material.transparent = true; grid.material.opacity = 0.18;
+        grid.position.y = -0.66; grid.material.transparent = true; grid.material.opacity = 0.14;
         scene.add(grid);
-var geographyGroup = new THREE.Group();
+        var geographyGroup = new THREE.Group();
         geographyGroup.name = 'Geographic base map';
         geographyGroup.userData.weatherFeatureId = 'terrainBase';
-        if (geography.coast > 0) {
-          var water = new THREE.Mesh(new THREE.PlaneGeometry(14, 34, 1, 1), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.5, metalness: 0.08, transparent: true, opacity: 0.78 }));
-          water.rotation.x = -Math.PI / 2;
-          water.position.set(16.2, -0.62, 0);
-          water.receiveShadow = true;
-          geographyGroup.add(water);
-          var shore = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.74 }));
-          shore.position.set(9.45, -0.52, 0);
-          geographyGroup.add(shore);
+        // Realistic animated coastal water surface (Fresnel specular sheen + shoreline surf foam)
+        var waterUniforms = {
+          uTime: { value: reduceMotion ? 1.8 : 0.0 },
+          uStormy: { value: stormy ? 1.0 : 0.0 },
+          uShallowColor: { value: new THREE.Color(0x0ea5e9) },
+          uDeepColor: { value: new THREE.Color(0x083344) },
+          uFoamColor: { value: new THREE.Color(0xe0f2fe) }
+        };
+        var waterMat = hasShaderMaterial ? new THREE.ShaderMaterial({
+          uniforms: waterUniforms,
+          vertexShader: [
+            'uniform float uTime;',
+            'varying vec2 vUv; varying vec3 vWorldPos;',
+            'void main(){',
+            '  vUv = uv;',
+            '  vec3 p = position;',
+            '  p.z += sin(p.x * 1.1 + uTime * 1.6) * 0.03 + cos(p.y * 0.85 - uTime * 1.2) * 0.025;',
+            '  vec4 wp = modelMatrix * vec4(p, 1.0);',
+            '  vWorldPos = wp.xyz;',
+            '  gl_Position = projectionMatrix * viewMatrix * wp;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uTime; uniform float uStormy; uniform vec3 uShallowColor; uniform vec3 uDeepColor; uniform vec3 uFoamColor;',
+            'varying vec2 vUv; varying vec3 vWorldPos;',
+            WEATHER_NOISE_GLSL,
+            'void main(){',
+            '  float depthT = smoothstep(0.0, 0.36, vUv.x);',
+            '  float ripple = wFbm(vWorldPos.xz * 0.42 + vec2(uTime * 0.25, -uTime * 0.18));',
+            '  vec3 base = mix(uShallowColor, uDeepColor, clamp(depthT + ripple * 0.14, 0.0, 1.0));',
+            '  base = mix(base, vec3(0.10, 0.18, 0.27), uStormy * 0.42);',
+            '  float foamBand = smoothstep(0.11, 0.0, vUv.x) * (0.55 + 0.45 * sin(vWorldPos.z * 1.8 + uTime * 2.4 + ripple * 5.0));',
+            '  float sparkle = smoothstep(0.68, 0.94, ripple) * (1.0 - uStormy * 0.65) * 0.22;',
+            '  vec3 col = mix(base + sparkle, uFoamColor, clamp(foamBand * 0.62, 0.0, 0.72));',
+            '  gl_FragColor = vec4(col, mix(0.76, 0.92, depthT));',
+            '}'
+          ].join('\n'),
+          transparent: true,
+          depthWrite: false
+        }) : new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.22, metalness: 0.18, transparent: true, opacity: 0.84 });
+        if (hasShaderMaterial) weatherShaderMats.push(waterMat);
+        var waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 58, 22, 26), waterMat);
+        waterMesh.rotation.x = -Math.PI / 2;
+        waterMesh.position.set(22.4, -0.64, 0);
+        waterMesh.receiveShadow = true;
+        waterMesh.visible = geography.coast > 0;
+        geographyGroup.add(waterMesh);
+        // Persistent sinuous river channel
+        var riverPoints = [];
+        for (var r = 0; r < 18; r += 1) {
+          var rx = -20 + r * (30 / 17);
+          var rz = -Math.sin(rx * 0.28) * 3.1;
+          riverPoints.push(new THREE.Vector3(rx, groundHeightAt(rx, rz) + 0.06, rz));
         }
-        if (geography.river > 0) {
-          var riverPoints = [];
-          for (var r = 0; r < 15; r += 1) {
-            var rx = -20 + r * (40 / 14);
-            riverPoints.push(new THREE.Vector3(rx, -0.48, Math.sin(rx * 0.28) * 3.1));
-          }
-          var river = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(riverPoints), 40, 0.08 + geography.river * 0.05, 8, false), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }));
-          geographyGroup.add(river);
+        var riverMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(riverPoints), 44, 0.14, 8, false),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.78 })
+        );
+        riverMesh.visible = geography.river > 0;
+        geographyGroup.add(riverMesh);
+        // Persistent low-profile urban cluster anchored onto terrain surface
+        var urbanGroup = new THREE.Group();
+        var urbanMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.62, metalness: 0.12 });
+        for (var blockIndex = 0; blockIndex < 18; blockIndex += 1) {
+          var heightBlock = 0.35 + ((blockIndex * 7) % 9) * 0.11;
+          var bx = -2 + (blockIndex % 6) * 0.9;
+          var bz = 1.5 + Math.floor(blockIndex / 6) * 1.05;
+          var building = new THREE.Mesh(new THREE.BoxGeometry(0.62, heightBlock, 0.82), urbanMat);
+          building.position.set(bx, groundHeightAt(bx, bz) + heightBlock / 2, bz);
+          building.userData.bx = bx; building.userData.bz = bz; building.userData.h = heightBlock;
+          building.castShadow = profile.shadows;
+          urbanGroup.add(building);
         }
-        if (geography.ridge > 0.4) {
-          for (var ridgeIndex = 0; ridgeIndex < 7; ridgeIndex += 1) {
-            var peak = new THREE.Mesh(new THREE.ConeGeometry(1.1 + ridgeIndex * 0.05, 2.2 + geography.ridge * 1.4, 4), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88, metalness: 0.02 }));
-            peak.position.set(-15 + ridgeIndex * 2.2, 0.55 + ridgeIndex * 0.02, -10 + (ridgeIndex % 3) * 6.5);
-            peak.rotation.y = Math.PI / 4;
-            peak.castShadow = profile.shadows;
-            geographyGroup.add(peak);
-          }
-        }
-        if (geography.urban > 0.5) {
-          for (var blockIndex = 0; blockIndex < 18; blockIndex += 1) {
-            var heightBlock = 0.35 + ((blockIndex * 7) % 9) * 0.11;
-            var building = new THREE.Mesh(new THREE.BoxGeometry(0.62, heightBlock, 0.82), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.66, metalness: 0.08 }));
-            building.position.set(-2 + (blockIndex % 6) * 0.9, -0.35 + heightBlock / 2, 1.5 + Math.floor(blockIndex / 6) * 1.05);
-            building.castShadow = profile.shadows;
-            geographyGroup.add(building);
-          }
-        }
+        urbanGroup.visible = geography.urban > 0.5;
+        geographyGroup.add(urbanGroup);
         scene.add(geographyGroup);
 
         // Air masses are extruded cross-sections, the same shapes the 2D "Vertical air-mass
@@ -9010,35 +9243,40 @@ var geographyGroup = new THREE.Group();
           cluster.add(puff);
           return puff;
         }
-        for (var cloudIndex = 0; cloudIndex < cloudCount; cloudIndex += 1) {
+        var cloudClusters = [];
+        for (var cloudIndex = 0; cloudIndex < profile.maxClouds; cloudIndex += 1) {
           var cluster = new THREE.Group();
+          var visibleNow = cloudIndex < cloudCount;
+          var activeCount = Math.max(1, cloudCount);
           // Unstable air builds upward. Every cluster used to be the same flat pancake at
           // one of three heights, so a thunderstorm sky and an overcast sky drew identically.
           var convective = clamp(state.instability / 100, 0, 1) * (stormy ? 1 : 0.4);
-          var along = (cloudIndex + 0.5) / cloudCount;
-          var clusterX = cloudBand.min + along * bandSpan + (sceneNoise(cloudIndex * 3.3) - 0.5) * (bandSpan / cloudCount);
+          var along = ((cloudIndex % activeCount) + 0.5) / activeCount;
+          var clusterX = cloudBand.min + along * bandSpan + (sceneNoise(cloudIndex * 3.3) - 0.5) * (bandSpan / activeCount);
           var clusterY = cloudBand.base + along * cloudBand.rise + sceneNoise(cloudIndex * 2.9) * (cloudBand.rise ? 0.6 : 1.4);
           var clusterZ = -9 + sceneNoise(cloudIndex * 7.7) * 18;
           var layered = cloudBand.rise > 0;
           var tower = !layered && convective > 0.45 && (frontType === 'outflow' ? cloudIndex % 2 === 0 : cloudIndex % 3 === 0);
           for (var puff = 0; puff < profile.cloudPuffs; puff += 1) {
             var puffT = puff / Math.max(1, profile.cloudPuffs - 1);
-            addPuff(cluster, (puffT - 0.5) * (layered ? 4.6 : 3.2) + (sceneNoise(cloudIndex + puff * 1.3) - 0.5) * 0.8, (sceneNoise(puff * 2.1 + cloudIndex) - 0.5) * 0.5, (puff % 2) * 0.7 - 0.35, layered ? 2.6 : 2.1 + sceneNoise(puff * 4.1) * 0.6, layered ? 0.85 : 0.35 + puffT * 0.4, layered ? 0.62 : 0.82);
+            var puffTone = layered ? 0.85 : 0.35 + puffT * 0.4;
+            var pSprite = addPuff(cluster, (puffT - 0.5) * (layered ? 4.6 : 3.2) + (sceneNoise(cloudIndex + puff * 1.3) - 0.5) * 0.8, (sceneNoise(puff * 2.1 + cloudIndex) - 0.5) * 0.5, (puff % 2) * 0.7 - 0.35, layered ? 2.6 : 2.1 + sceneNoise(puff * 4.1) * 0.6, puffTone, layered ? 0.62 : 0.82);
+            pSprite.userData.tone = puffTone;
           }
           if (tower) {
             // A convective tower: brooding dark rain base, puffs stacked to a height set by
             // instability, capped by an illuminated wide storm-anvil canopy once updrafts spread aloft.
-            addPuff(cluster, 0, -0.45, 0.15, 2.7, 0.08, 0.74);
+            addPuff(cluster, 0, -0.45, 0.15, 2.7, 0.08, 0.74).userData.tone = 0.08;
             var towerHeight = 1.6 + convective * 3.4;
             for (var level = 1; level <= 3; level += 1) {
               var levelT = level / 3;
-              addPuff(cluster, (sceneNoise(level * 5.7 + cloudIndex) - 0.5) * 0.9, levelT * towerHeight, 0, 2.25 - levelT * 0.55, 0.48 + levelT * 0.5, 0.88);
+              addPuff(cluster, (sceneNoise(level * 5.7 + cloudIndex) - 0.5) * 0.9, levelT * towerHeight, 0, 2.25 - levelT * 0.55, 0.48 + levelT * 0.5, 0.88).userData.tone = 0.48 + levelT * 0.5;
             }
             if (convective > 0.6) {
               var anvil = addPuff(cluster, 1.2, towerHeight + 0.85, 0, 2.5, 0.92, 0.56);
-              anvil.scale.set(7.8, 1.45, 1);
+              anvil.scale.set(7.8, 1.45, 1); anvil.userData.tone = 0.92;
               var anvilCrown = addPuff(cluster, 0.8, towerHeight + 1.25, -0.1, 2.1, 1.0, 0.48);
-              anvilCrown.scale.set(5.4, 0.95, 1);
+              anvilCrown.scale.set(5.4, 0.95, 1); anvilCrown.userData.tone = 1.0;
             }
           }
           if (layered && along > 0.62) {
@@ -9047,15 +9285,19 @@ var geographyGroup = new THREE.Group();
           }
           cluster.scale.setScalar(0.82 + sceneNoise(cloudIndex * 5.1) * 0.62);
           cluster.position.set(clusterX, clusterY, clusterZ);
+          cluster.visible = visibleNow;
           // Clouds ride the flow; a wind that runs along the band still drifts it a little.
           cluster.userData.drift = (0.0012 + windSpeed * 0.00003) * (Math.abs(Math.cos(flowRadians)) < 0.2 ? 0.2 : Math.cos(flowRadians));
           cluster.userData.bandMin = cloudBand.min - 1.5;
           cluster.userData.bandMax = cloudBand.max + 1.5;
+          cluster.userData.cloudIndex = cloudIndex;
           cloudGroup.add(cluster);
+          cloudClusters.push(cluster);
         }
         // GLSL Cyclonic Cloud-Vortex & FBM Storm-Band Canopy riding over the active cloud deck.
         var cyclonicVortexMat = null;
-        if (hasShaderMaterial && cloudCover >= 15) {
+        var vortexMesh = null;
+        if (hasShaderMaterial) {
           var vortexW = Math.max(14, bandSpan + 9);
           var vortexD = 22;
           var vortexGeo = new THREE.PlaneGeometry(vortexW, vortexD, quality === 'performance' ? 14 : 26, quality === 'performance' ? 10 : 18);
@@ -9117,11 +9359,11 @@ var geographyGroup = new THREE.Group();
             side: THREE.DoubleSide
           });
           weatherShaderMats.push(cyclonicVortexMat);
-          var vortexMesh = new THREE.Mesh(vortexGeo, cyclonicVortexMat);
+          vortexMesh = new THREE.Mesh(vortexGeo, cyclonicVortexMat);
           vortexMesh.rotation.x = -Math.PI / 2;
           vortexMesh.position.set(cloudBand.min + bandSpan * 0.5, cloudBand.base + cloudBand.rise * 0.42 + 1.65, 0);
           vortexMesh.renderOrder = 4;
-          vortexMesh.visible = !initialHC;
+          vortexMesh.visible = !initialHC && cloudCover >= 15;
           vortexMesh.raycast = weatherNoRaycast;
           cloudGroup.add(vortexMesh);
           weatherDecorativeMeshes.push(vortexMesh);
@@ -9347,6 +9589,8 @@ var geographyGroup = new THREE.Group();
           windAhead = { dir: preFrontal.windDir, speed: preFrontal.windSpeed };
           windBehind = { dir: postFrontal.windDir, speed: postFrontal.windSpeed };
         }
+        var windArrows = [];
+        var windRibbonMats = [];
         for (var arrowIndex = 0; arrowIndex < 14; arrowIndex += 1) {
           var arrowX = -16 + (arrowIndex * 5.7) % 32;
           var arrowZ = -9 + (arrowIndex * 4.3) % 18;
@@ -9357,7 +9601,10 @@ var geographyGroup = new THREE.Group();
           arrow.position.set(arrowX, 1.1 + (arrowIndex % 3) * 1.15, arrowZ);
           arrow.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(Math.cos(arrowFlow), 0.06, Math.sin(arrowFlow)).normalize());
           arrow.userData.speed = arrowWind.speed;
+          arrow.userData.arrowX = arrowX;
+          arrow.userData.arrowZ = arrowZ;
           windGroup.add(arrow);
+          windArrows.push(arrow);
         }
         // Smooth GLSL jet-stream & atmospheric wind-flow advection ribbons.
         if (hasShaderMaterial) {
@@ -9452,6 +9699,7 @@ var geographyGroup = new THREE.Group();
               side: THREE.DoubleSide
             });
             weatherShaderMats.push(rMat);
+            windRibbonMats.push({ mat: rMat, isJet: isJet });
             var rMesh = new THREE.Mesh(rGeo, rMat);
             rMesh.renderOrder = 4;
             rMesh.visible = !initialHC;
@@ -9474,6 +9722,7 @@ var geographyGroup = new THREE.Group();
         var arrivalIds = sceneStory && sceneStory.kind === 'arrival' ? sceneStory.arrivals.map(function (a) { return a.id; }) : [];
         canvas.setAttribute('data-weather-front-arrivals', arrivalIds.join(','));
         var arrivalPulses = [];
+        var stationEntries = [];
         STATIONS.forEach(function (stationItem, stationIndex) {
           var selected = stationItem.id === selectedStation;
           var stationX = (stationItem.x - 0.5) * 32;
@@ -9496,11 +9745,8 @@ var geographyGroup = new THREE.Group();
           stationRing.rotation.x = -Math.PI / 2;
           stationRing.position.y = 0.03;
           stationGroup.add(stationRing);
-          // Temperature halo: a soft ground disc on the fixed station scale, so the front's
-          // passage during forecast playback reads as colour sweeping station to station.
+          var halo = null;
           if (stationHaloTexture) {
-            // Subdivided and draped over the terrain: a flat disc floated over low ground and
-            // sank into slopes. Local (hx, hy, hz) turns into world (x + hx, base + hz, z - hy).
             var haloGeo = new THREE.PlaneGeometry(4.6, 4.6, 12, 12);
             var haloPositions = haloGeo.attributes.position;
             for (var hv = 0; hv < haloPositions.count; hv += 1) {
@@ -9508,49 +9754,51 @@ var geographyGroup = new THREE.Group();
               haloPositions.setZ(hv, groundHeightAt(stationX + hx, stationZ - hy) - stationBaseY + 0.05);
             }
             haloPositions.needsUpdate = true;
-            var halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ map: stationHaloTexture, color: new THREE.Color(stationTempColor(reading.temperature)), transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide }));
+            halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ map: stationHaloTexture, color: new THREE.Color(stationTempColor(reading.temperature)), transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide }));
             halo.rotation.x = -Math.PI / 2;
             halo.renderOrder = 2;
             halo.userData.stationTemperature = reading.temperature;
             stationGroup.add(halo);
           }
-          // The station's own reading rides above its marker, so the 3D view carries the same
-          // ground truth the 2D map pills do instead of four anonymous cones.
-          var labelTexture = makeLabelTexture(stationLabelText(stationItem.name, reading.temperature, live ? '' : stationPrecipWord(reading.precipType)), selected);
+          var labelStr = stationLabelText(stationItem.name, reading.temperature, live ? '' : stationPrecipWord(reading.precipType));
+          var labelTexture = makeLabelTexture(labelStr, selected);
+          var label = null;
           if (labelTexture) {
-            var label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+            label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthTest: false, depthWrite: false, fog: false }));
             label.position.y = 3.35;
-            // The canvas grows with the text, so the sprite keeps its aspect instead of
-            // stretching a wider canvas into the old 256-px slot.
             label.scale.set(4.2 * labelTexture.image.width / 256, 1.18, 1);
             label.renderOrder = 1001;
             stationGroup.add(label);
           }
-          if (arrivalIds.indexOf(stationItem.id) !== -1) {
-            var pulseMaterial = new THREE.MeshBasicMaterial({ color: frontColor, transparent: true, opacity: reduceMotion ? 0.7 : 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false });
-            var pulse = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 48), pulseMaterial);
-            pulse.rotation.x = -Math.PI / 2;
-            // At the highest ground under its largest reach (1.45 x 3.2), so a slope never
-            // buries half of it.
-            var pulseTop = 0;
-            for (var pa = 0; pa < 16; pa += 1) {
-              for (var pr = 1; pr <= 4.7; pr += 1.2) {
-                pulseTop = Math.max(pulseTop, groundHeightAt(stationX + Math.cos(pa / 16 * Math.PI * 2) * pr, stationZ + Math.sin(pa / 16 * Math.PI * 2) * pr) - stationBaseY);
-              }
+          var pulseMaterial = new THREE.MeshBasicMaterial({ color: frontColor, transparent: true, opacity: reduceMotion ? 0.7 : 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false });
+          var pulse = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 48), pulseMaterial);
+          pulse.rotation.x = -Math.PI / 2;
+          var pulseTop = 0;
+          for (var pa = 0; pa < 16; pa += 1) {
+            for (var pr = 1; pr <= 4.7; pr += 1.2) {
+              pulseTop = Math.max(pulseTop, groundHeightAt(stationX + Math.cos(pa / 16 * Math.PI * 2) * pr, stationZ + Math.sin(pa / 16 * Math.PI * 2) * pr) - stationBaseY);
             }
-            pulse.position.y = pulseTop + 0.15;
-            pulse.renderOrder = 5;
-            // Reduced motion: one still ring, drawn at the size the pulse would reach.
-            if (reduceMotion) pulse.scale.setScalar(2);
-            stationGroup.add(pulse);
-            arrivalPulses.push(pulse);
           }
-          if (selected && quality !== 'performance') {
-            var beacon = new THREE.PointLight(0xfbbf24, 0.85, 6, 2);
+          pulse.position.y = pulseTop + 0.15;
+          pulse.renderOrder = 5;
+          pulse.visible = arrivalIds.indexOf(stationItem.id) !== -1;
+          pulse.userData.activeArrival = pulse.visible;
+          if (reduceMotion) pulse.scale.setScalar(2);
+          stationGroup.add(pulse);
+          arrivalPulses.push(pulse);
+          var beacon = null;
+          if (quality !== 'performance') {
+            beacon = new THREE.PointLight(0xfbbf24, selected ? 0.85 : 0, 6, 2);
             beacon.position.y = 1.8;
+            beacon.visible = selected;
             stationGroup.add(beacon);
           }
           stationsGroup.add(stationGroup);
+          stationEntries.push({
+            item: stationItem, group: stationGroup, marker: marker, mast: mast, ring: stationRing,
+            halo: halo, label: label, labelKey: labelStr + '|' + (selected ? '1' : '0'),
+            pulse: pulse, beacon: beacon, x: stationX, z: stationZ
+          });
         });
         scene.add(stationsGroup);
         // Where each feature's callout should point in the scene; projected to the screen every
@@ -9925,33 +10173,268 @@ var geographyGroup = new THREE.Group();
           callout.style.left = left + '%';
           callout.style.top = top + '%';
         }
+        // Smooth in-place weather-state updater: keeps persistent scene/terrain/water/cloud/wind/station
+        // meshes alive across 1.4 s timeline ticks and slider changes without tearing down WebGL state!
+        var lastTerrainSig = geography.id + '|' + state.terrain + '|' + (stormy ? 1 : 0);
+        var lastFrontX = frontX;
+        var lastFrontType = frontType;
+        var tmpDirVec = new THREE.Vector3();
+        var xUnitVec = new THREE.Vector3(1, 0, 0);
+        function syncWeatherState(snap) {
+          if (!snap) return;
+          var nd = snap.d;
+          var ns = snap.state;
+          var nsc = snap.scenario;
+          var nSel = snap.selectedStation;
+          var nStation = snap.station || station;
+          var nLive = nd.immersiveDataSource === 'live' ? activeLiveWeather(nd) : null;
+          var nModel = projectConditions(ns, ns.simHour);
+          var nHumidity = nLive ? nLive.humidity : nModel.humidity;
+          var nPressure = nLive ? nLive.pressure : nModel.pressure;
+          var nWindSpeed = nLive ? nLive.windSpeed : nModel.windSpeed;
+          var nWindDir = nLive ? nLive.windDir : nModel.windDir;
+          var nCloudCover = nLive ? nLive.cloudCover : nModel.cloudCover;
+          var nPrecip = nLive ? nLive.precipitation : (nModel.precipPotential >= 45 ? nModel.precipPotential / 35 : 0);
+          var nWeatherCode = nLive ? nLive.weatherCode : (nModel.precipType === 'storms' ? 95 : nModel.precipType === 'snow' ? 73 : nModel.precipType === 'rain' ? 63 : 2);
+          var nGeo = geographyProfile(nd.immersiveGeography, ns.scenario);
+          var nStormy = nWeatherCode >= 51 || nPrecip > 0;
+          var nThundery = nWeatherCode >= 95 || (!nLive && nModel.precipType === 'storms');
+          var nFrontType = nsc.frontType;
+          var nHasFront = nFrontType !== 'none';
+          var nFrontX = immersiveFrontX(ns);
+          var nFlowRad = (nWindDir + 90) * Math.PI / 180;
+          activeStormy = nStormy;
+          activeWindSpeed = nWindSpeed;
+          activeFlowRadians = nFlowRad;
+          activeThundery = nThundery;
+
+          // 1. Atmosphere, sky uniforms, fog, lights (in-place)
+          if (scene.background && scene.background.setHex) scene.background.setHex(nStormy ? 0x111827 : nCloudCover > 65 ? 0x334155 : 0x0c4a6e);
+          if (scene.fog) {
+            scene.fog.color.setHex(nStormy ? 0x1e293b : 0x7dd3fc);
+            scene.fog.density = nStormy ? 0.022 : 0.011;
+          }
+          renderer.toneMappingExposure = nStormy ? 0.92 : 1.0;
+          skyUniforms.topColor.value.setHex(nStormy ? 0x0b1220 : 0x06466d);
+          skyUniforms.midColor.value.setHex(nStormy ? 0x24344c : 0x2483b8);
+          skyUniforms.horizonColor.value.setHex(nStormy ? 0x4c5d75 : 0x9be0fc);
+          skyUniforms.groundColor.value.setHex(nStormy ? 0x151e30 : 0xdbeafe);
+          skyUniforms.sunGlowColor.value.setHex(nStormy ? 0x94a3b8 : 0xfff3c4);
+          skyUniforms.sunGlowStrength.value = nStormy ? 0.1 : clamp(1 - nCloudCover / 115, 0.12, 0.42);
+          skyUniforms.exponent.value = nStormy ? 0.72 : 0.48;
+          skyUniforms.uStormy.value = nStormy ? 1.0 : 0.0;
+          skyUniforms.uCloudCover.value = clamp(nCloudCover / 100, 0, 1);
+          hemisphere.color.setHex(nStormy ? 0x94a3b8 : 0xbae6fd);
+          hemisphere.intensity = nStormy ? 0.72 : 0.8;
+          sun.color.setHex(nStormy ? 0xc7d2fe : 0xfff7d6);
+          sun.intensity = nStormy ? 1.0 : 1.4;
+          sun.position.set(nStormy ? -14 : -26, nStormy ? 24 : 18, nStormy ? 12 : -30);
+          skyUniforms.sunDir.value.copy(sun.position).normalize();
+          rim.intensity = nStormy ? 0.46 : 0.32;
+          ambientLight.color.setHex(nStormy ? 0x334155 : 0x64748b);
+          if (sunSprite) {
+            sunSprite.visible = !nStormy && nCloudCover < 85;
+            sunSprite.material.opacity = clamp(1 - nCloudCover / 110, 0.3, 1);
+            sunSprite.position.copy(sun.position).normalize().multiplyScalar(82);
+          }
+
+          // 2. Terrain heightmap & water surface (in-place when geography/terrain/storminess changes)
+          var nextTerrainSig = nGeo.id + '|' + ns.terrain + '|' + (nStormy ? 1 : 0);
+          if (nextTerrainSig !== lastTerrainSig) {
+            lastTerrainSig = nextTerrainSig;
+            updateTerrainMeshGeometry(nGeo, ns.terrain, nStormy);
+            waterMesh.visible = nGeo.coast > 0;
+            riverMesh.visible = nGeo.river > 0;
+            urbanGroup.visible = nGeo.urban > 0.5;
+            urbanGroup.children.forEach(function (bldg) {
+              if (bldg.userData && bldg.userData.bx != null) {
+                bldg.position.y = groundHeightAt(bldg.userData.bx, bldg.userData.bz) + bldg.userData.h / 2;
+              }
+            });
+          }
+          if (waterUniforms && waterUniforms.uStormy) waterUniforms.uStormy.value = nStormy ? 1.0 : 0.0;
+
+          // 3. Front plane & air-mass shift (in-place translation/uniform update)
+          var nFrontColor = nFrontType === 'warm' ? 0xef4444 : nFrontType === 'occluded' ? 0xa855f7 : nFrontType === 'outflow' ? 0x14b8a6 : 0x38bdf8;
+          var nFrontEdge = nFrontType === 'warm' ? 0xfecaca : nFrontType === 'occluded' ? 0xe9d5ff : nFrontType === 'outflow' ? 0x99f6e4 : 0xbae6fd;
+          var nFrontWarm = nFrontType === 'warm' ? 0xfb923c : nFrontType === 'occluded' ? 0xe879f9 : nFrontType === 'outflow' ? 0x5eead4 : 0x7dd3fc;
+          var nFrontCold = nFrontType === 'warm' ? 0xf43f5e : nFrontType === 'occluded' ? 0x6366f1 : nFrontType === 'outflow' ? 0x0d9488 : 0x0284c7;
+          if (frontMat && frontMat.uniforms) {
+            frontMat.uniforms.uBaseColor.value.setHex(nFrontColor);
+            frontMat.uniforms.uWarmColor.value.setHex(nFrontWarm);
+            frontMat.uniforms.uColdColor.value.setHex(nFrontCold);
+            frontMat.uniforms.uEdgeColor.value.setHex(nFrontEdge);
+            frontMat.uniforms.uSpeed.value = clamp(0.45 + ns.frontSpeed / 36, 0.35, 2.2);
+            frontMat.uniforms.uOpacity.value = nHasFront ? 0.56 : 0.08;
+          }
+          var frontDeltaX = nFrontX - lastFrontX;
+          if (Math.abs(frontDeltaX) > 1e-4 || nFrontType !== lastFrontType) {
+            frontPlane.position.x = nFrontX - frontX;
+            airMassGroup.position.x = nHasFront ? (nFrontX - frontX) * 0.5 : 0;
+            lastFrontX = nFrontX;
+            lastFrontType = nFrontType;
+          }
+          var nFrontGroundX = nFrontType === 'outflow' ? nFrontX + 3 : nFrontX;
+          var nFrontSym = frontMapSymbol(nHasFront ? nFrontType : 'none', ns.frontSpeed, nFrontGroundX, -10.5, 10.5);
+          canvas.setAttribute('data-weather-front-symbol', nFrontSym.kind);
+
+          // 4. Clouds & cyclonic vortex canopy (in-place position/color/count update)
+          var nCloudBand = nFrontType === 'cold'
+            ? { min: nFrontX - 3.5, max: nFrontX + 5.5, base: 4.6, rise: 0 }
+            : nFrontType === 'warm'
+              ? { min: nFrontX + 1, max: Math.min(22, nFrontX + 21), base: 4.0, rise: 4.6 }
+              : nFrontType === 'occluded'
+                ? { min: nFrontX - 8, max: nFrontX + 8, base: 4.8, rise: 0 }
+                : nFrontType === 'outflow'
+                  ? { min: nFrontX - 8, max: nFrontX + 4, base: 4.2, rise: 0 }
+                  : { min: -18, max: 18, base: 5.4, rise: 0 };
+          var nBandSpan = Math.max(2, nCloudBand.max - nCloudBand.min);
+          var nCloudCount = Math.max(2, Math.min(profile.maxClouds, Math.round(nCloudCover / 7)));
+          var nLowCol = new THREE.Color(nStormy ? 0x64748b : 0xdbe4ee);
+          var nHighCol = new THREE.Color(nStormy ? 0xcbd5e1 : 0xffffff);
+          var driftBase = (0.0012 + nWindSpeed * 0.00003) * (Math.abs(Math.cos(nFlowRad)) < 0.2 ? 0.2 : Math.cos(nFlowRad));
+          cloudClusters.forEach(function (cl, ci) {
+            cl.visible = ci < nCloudCount;
+            var alongN = ((ci % nCloudCount) + 0.5) / nCloudCount;
+            cl.position.x = nCloudBand.min + alongN * nBandSpan + (sceneNoise(ci * 3.3) - 0.5) * (nBandSpan / nCloudCount);
+            cl.position.y = nCloudBand.base + alongN * nCloudBand.rise + sceneNoise(ci * 2.9) * (nCloudBand.rise ? 0.6 : 1.4);
+            cl.userData.drift = driftBase;
+            cl.userData.bandMin = nCloudBand.min - 1.5;
+            cl.userData.bandMax = nCloudBand.max + 1.5;
+            cl.children.forEach(function (sp) {
+              if (sp.material && sp.material.color) {
+                var tone = sp.userData.tone != null ? sp.userData.tone : 0.6;
+                sp.material.color.copy(nLowCol).lerp(nHighCol, tone);
+              }
+            });
+          });
+          if (cyclonicVortexMat && vortexMesh) {
+            var nSwirl = clamp((1018 - nPressure) / 24, 0, 1) * (nStormy ? 1.0 : 0.45) + (nFrontType === 'occluded' ? 0.45 : 0);
+            var hemiSwirlSign = ns.hemisphere === 'S' ? -1 : 1;
+            cyclonicVortexMat.uniforms.uSwirl.value = clamp(nSwirl, 0.12, 1.35) * hemiSwirlSign;
+            cyclonicVortexMat.uniforms.uWindVec.value.set(Math.cos(nFlowRad), Math.sin(nFlowRad));
+            cyclonicVortexMat.uniforms.uWindSpeed.value = clamp(0.25 + nWindSpeed / 42, 0.25, 2.2);
+            cyclonicVortexMat.uniforms.uCoverage.value = clamp(nCloudCover / 100, 0.18, 1.0);
+            cyclonicVortexMat.uniforms.uStormy.value = nStormy ? 1.0 : 0.0;
+            cyclonicVortexMat.uniforms.uLowColor.value.setHex(nStormy ? 0x334155 : 0xcbd5e1);
+            cyclonicVortexMat.uniforms.uHighColor.value.setHex(nStormy ? 0xdbeafe : 0xfffbeb);
+            vortexMesh.position.x = nCloudBand.min + nBandSpan * 0.5;
+            vortexMesh.position.y = nCloudBand.base + nCloudBand.rise * 0.42 + 1.65;
+            vortexMesh.visible = !weatherIsHighContrast() && nCloudCover >= 15;
+          }
+
+          // 5. Wind arrows & advection ribbons (in-place orientation & speed update)
+          var nAhead = { dir: nWindDir, speed: nWindSpeed };
+          var nBehind = nAhead;
+          if (!nLive && (nFrontType === 'cold' || nFrontType === 'warm' || nFrontType === 'outflow')) {
+            var preF = projectConditions(ns, 0);
+            var postF = projectConditions(ns, 24);
+            nAhead = { dir: preF.windDir, speed: preF.windSpeed };
+            nBehind = { dir: postF.windDir, speed: postF.windSpeed };
+          }
+          windArrows.forEach(function (arr) {
+            var behindF = nHasFront && arr.userData.arrowX < nFrontX;
+            var aw = behindF ? nBehind : nAhead;
+            var af = (aw.dir + 90) * Math.PI / 180;
+            tmpDirVec.set(Math.cos(af), 0.06, Math.sin(af)).normalize();
+            arr.quaternion.setFromUnitVectors(xUnitVec, tmpDirVec);
+            arr.userData.speed = aw.speed;
+            arr.children.forEach(function (part) {
+              if (part.material && part.material.color) part.material.color.setHex(behindF ? 0x38bdf8 : 0xa5f3fc);
+            });
+          });
+          windRibbonMats.forEach(function (entry) {
+            if (entry.mat && entry.mat.uniforms && entry.mat.uniforms.uSpeed) {
+              entry.mat.uniforms.uSpeed.value = clamp(0.45 + nWindSpeed / 28, 0.35, 2.4) * (entry.isJet ? 1.25 : 0.9);
+            }
+          });
+
+          // 6. Stations: ground heights, halos, labels & arrival pulse rings (in-place)
+          var nStory = nLive ? null : forecastNarration(ns, ns.simHour);
+          var nArrivalIds = nStory && nStory.kind === 'arrival' ? nStory.arrivals.map(function (a) { return a.id; }) : [];
+          canvas.setAttribute('data-weather-front-arrivals', nArrivalIds.join(','));
+          stationEntries.forEach(function (ent) {
+            var isSel = ent.item.id === nSel;
+            var rd = stationObservation(ns, ent.item);
+            var baseY = groundHeightAt(ent.x, ent.z) + 0.02;
+            ent.group.position.y = baseY;
+            ent.marker.material.color.setHex(isSel ? 0xfbbf24 : 0xf8fafc);
+            ent.marker.material.emissive.setHex(isSel ? 0x92400e : 0x0f172a);
+            ent.marker.material.emissiveIntensity = isSel ? 0.72 : 0.16;
+            ent.mast.material.color.setHex(isSel ? 0xfde68a : 0xe2e8f0);
+            ent.ring.material.color.setHex(isSel ? 0xfbbf24 : 0xbae6fd);
+            ent.ring.material.opacity = isSel ? 0.92 : 0.5;
+            if (ent.halo) {
+              ent.halo.material.color.set(stationTempColor(rd.temperature));
+              ent.halo.userData.stationTemperature = rd.temperature;
+              var hp = ent.halo.geometry.attributes.position;
+              for (var hvi = 0; hvi < hp.count; hvi += 1) {
+                hp.setZ(hvi, groundHeightAt(ent.x + hp.getX(hvi), ent.z - hp.getY(hvi)) - baseY + 0.05);
+              }
+              hp.needsUpdate = true;
+            }
+            var nextLabelStr = stationLabelText(ent.item.name, rd.temperature, nLive ? '' : stationPrecipWord(rd.precipType));
+            var nextLabelKey = nextLabelStr + '|' + (isSel ? '1' : '0');
+            if (ent.label && nextLabelKey !== ent.labelKey) {
+              var oldMap = ent.label.material.map;
+              var freshMap = makeLabelTexture(nextLabelStr, isSel);
+              if (freshMap) {
+                ent.label.material.map = freshMap;
+                ent.label.material.needsUpdate = true;
+                ent.label.scale.set(4.2 * freshMap.image.width / 256, 1.18, 1);
+                ent.labelKey = nextLabelKey;
+                if (oldMap && oldMap.dispose) oldMap.dispose();
+              }
+            }
+            var isArr = nArrivalIds.indexOf(ent.item.id) !== -1;
+            ent.pulse.visible = isArr;
+            ent.pulse.userData.activeArrival = isArr;
+            ent.pulse.material.color.setHex(nFrontColor);
+            if (ent.beacon) {
+              ent.beacon.visible = isSel;
+              ent.beacon.intensity = isSel ? 0.85 : 0;
+            }
+          });
+
+          // 7. Precipitation visibility & anchors
+          if (precipitationPoints) {
+            precipitationPoints.visible = (nPrecip > 0 || nWeatherCode >= 51 || (!nLive && nModel.precipType !== 'none')) && immersiveFocusProfile(nd.immersiveFocus).layers.precipitation;
+          }
+          featureAnchorById.airMasses.set(nFrontType === 'warm' ? nFrontX - 9 : nFrontX - 8, 6.4, -3);
+          featureAnchorById.cloudLayer.set(nCloudBand.min + nBandSpan * 0.5, nCloudBand.base + nCloudBand.rise * 0.5 + 2.2, -2);
+          featureAnchorById.precipitation.set(nCloudBand.min + nBandSpan * 0.5, 2.4, 5);
+          featureAnchorById.stationMarkers.set((nStation.x - 0.5) * 32, groundHeightAt((nStation.x - 0.5) * 32, (nStation.y - 0.5) * 23) + 0.02 + 3.8, (nStation.y - 0.5) * 23);
+        }
+        immersiveRuntimeRef.current.syncWeatherState = syncWeatherState;
+
         renderer.setAnimationLoop(function () {
           if (typeof document !== 'undefined' && document.hidden) { clock.getDelta(); return; }
           var delta = Math.min(0.05, clock.getDelta());
           var sceneSeconds = clock.elapsedTime;
           var hcNow = weatherIsHighContrast();
           for (var dm = 0; dm < weatherDecorativeMeshes.length; dm += 1) {
-            weatherDecorativeMeshes[dm].visible = !hcNow;
+            weatherDecorativeMeshes[dm].visible = !hcNow && (weatherDecorativeMeshes[dm] !== vortexMesh || skyUniforms.uCloudCover.value >= 0.15);
           }
           var intraCloudGlow = 0;
           if (!reduceMotion) {
             // Arrival rings expand and fade, three times, then stay gone.
             for (var ap = 0; ap < arrivalPulses.length; ap += 1) {
+              var ring = arrivalPulses[ap];
+              if (!ring.userData.activeArrival) { ring.visible = false; continue; }
               var cycle = sceneSeconds / 1.4;
               var phase = cycle - Math.floor(cycle);
-              var ring = arrivalPulses[ap];
               ring.visible = cycle < 3;
               ring.scale.setScalar(1 + phase * 2.2);
               ring.material.opacity = 0.9 * (1 - phase);
             }
             cloudGroup.children.forEach(function (cluster) {
-              if (cluster.userData.drift == null) return;
+              if (cluster.userData.drift == null || !cluster.visible) return;
               cluster.position.x += cluster.userData.drift * delta * 1000;
               if (cluster.position.x > cluster.userData.bandMax) cluster.position.x = cluster.userData.bandMin;
               if (cluster.position.x < cluster.userData.bandMin) cluster.position.x = cluster.userData.bandMax;
             });
-            if (precipitationPoints) {
-              var driftX = Math.cos(flowRadians) * windSpeed * 0.018 * delta;
+            if (precipitationPoints && precipitationPoints.visible) {
+              var driftX = Math.cos(activeFlowRadians) * activeWindSpeed * 0.018 * delta;
               var bandMin = precipitationPoints.userData.bandMin;
               var bandSpanValue = precipitationPoints.userData.bandSpan;
               var cellAt = precipitationPoints.userData.cellAt;
@@ -10001,7 +10484,7 @@ var geographyGroup = new THREE.Group();
                 }
               }
             }
-            if (thundery && !hcNow) {
+            if (activeThundery && !hcNow) {
               // Gentle sub-3Hz-safe intra-cloud sheet luminescence (~0.07 Hz smooth wave).
               var slowRumble = Math.pow(Math.max(0, Math.sin(sceneSeconds * 0.44 + 0.7)), 10);
               intraCloudGlow = clamp(Math.max(intraCloudGlow, slowRumble * 0.42), 0, 1);
@@ -10122,7 +10605,13 @@ var geographyGroup = new THREE.Group();
           }, 0);
           immersiveRuntimeRef.current = null;
         };
-      }, [d.tab, d.immersiveSceneMode, dataRoot._threeLoaded, d.immersiveDataSource, d.immersiveQuality, d.liveWeather && d.liveWeather.observedAt, d.liveWeatherTimelineIndex, state.scenario, state.simHour, state.temp, state.humidity, state.pressure, state.windSpeed, state.windDir, state.terrain, d.immersiveGeography, selectedStation]);
+      }, [d.tab, d.immersiveSceneMode, dataRoot._threeLoaded, d.immersiveQuality]);
+
+      React.useEffect(function () {
+        var runtime = immersiveRuntimeRef.current;
+        if (!runtime || !runtime.syncWeatherState) return;
+        runtime.syncWeatherState(immersiveDynamicStateRef.current);
+      }, [d.tab, d.immersiveSceneMode, dataRoot._threeLoaded, d.immersiveDataSource, d.immersiveQuality, d.liveWeather && d.liveWeather.observedAt, d.liveWeatherTimelineIndex, state.scenario, state.simHour, state.temp, state.humidity, state.pressure, state.windSpeed, state.windDir, state.frontSpeed, state.instability, state.terrain, state.hemisphere, d.immersiveGeography, selectedStation]);
 
       React.useEffect(function () {
         var runtime = immersiveRuntimeRef.current;
@@ -11395,15 +11884,27 @@ var geographyGroup = new THREE.Group();
 
       function pressureWindDiagram() {
         var activeCentre = scenario.id === 'fair' ? 'high' : 'low';
+        var hemi = state.hemisphere === 'S' ? 'S' : 'N';
+        var hemiSign = hemi === 'S' ? -1 : 1;
+        var latDeg = state.latitudeDeg || 45;
+        var geoWind = computeGeostrophicEkmanWind({
+          hemisphere: hemi,
+          latitudeDeg: latDeg,
+          tempC: current.temperature,
+          pressureHpa: current.pressure,
+          dPdxHpaPer100km: 0,
+          dPdyHpaPer100km: activeCentre === 'low' ? -1.4 : 1.0,
+          surface: 'land'
+        });
         var centres = [
           {
             id: 'low', letter: 'L', cx: 186, tint: seriesColor.precipPotential,
-            title: 'Low pressure', spin: 'counterclockwise', flow: 'inward',
+            title: 'Low pressure', spin: hemi === 'S' ? 'clockwise' : 'counterclockwise', flow: 'inward',
             vertical: 'Air converges and rises.', weather: 'Rising air cools, water vapour condenses: cloud and precipitation are favoured.'
           },
           {
             id: 'high', letter: 'H', cx: 534, tint: seriesColor.temperature,
-            title: 'High pressure', spin: 'clockwise', flow: 'outward',
+            title: 'High pressure', spin: hemi === 'S' ? 'counterclockwise' : 'clockwise', flow: 'outward',
             vertical: 'Air sinks and spreads outward.', weather: 'Sinking air warms and dries, which suppresses cloud growth: skies tend to clear.'
           }
         ];
@@ -11411,17 +11912,15 @@ var geographyGroup = new THREE.Group();
           var inward = centre.id === 'low';
           var cy = pos.cy;
           return [0, 1, 2, 3].map(function (i) {
-            var angle = -Math.PI / 2 + i * Math.PI / 2 + (inward ? 0.5 : -0.5);
+            var angle = -Math.PI / 2 + i * Math.PI / 2 + hemiSign * (inward ? 0.5 : -0.5);
             var outer = 104 * k;
             var inner = 58 * k;
             var startR = inward ? outer : inner;
             var endR = inward ? inner : outer;
-            // Tangential offset is what turns a straight in/outflow into a spiral. SVG y
-            // points down, so increasing angle sweeps CLOCKWISE on screen: a Northern
-            // Hemisphere low (counterclockwise from above) therefore needs a negative
-            // offset, and a high a positive one. Getting this sign backwards draws
-            // anticyclonic flow around a low, which is the opposite of the physics.
-            var swirl = inward ? -0.62 : 0.62;
+            // Tangential offset turns straight in/outflow into a Coriolis spiral.
+            // NH (hemiSign = +1): low spirals CCW (-0.62), high CW (+0.62).
+            // SH (hemiSign = -1): Coriolis reverses, so low spirals CW (+0.62), high CCW (-0.62).
+            var swirl = hemiSign * (inward ? -0.62 : 0.62);
             var x1 = pos.cx + Math.cos(angle) * startR;
             var y1 = cy + Math.sin(angle) * startR * 0.72;
             var x2 = pos.cx + Math.cos(angle + swirl) * endR;
@@ -11433,14 +11932,31 @@ var geographyGroup = new THREE.Group();
             });
           });
         }
-        return h('section', { className: panelClass + ' p-4', 'data-weather-pressure-wind': true, 'aria-labelledby': 'weather-pressure-wind-title' },
+        return h('section', { className: panelClass + ' p-4', 'data-weather-pressure-wind': true, 'data-weather-hemisphere': hemi, 'aria-labelledby': 'weather-pressure-wind-title' },
           h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
             h('div', null,
               h('p', { className: 'text-xs font-black uppercase tracking-widest ' + skyAccentClass }, 'Why the wind turns'),
               h('h3', { id: 'weather-pressure-wind-title', className: 'text-base font-black' }, 'Pressure centres and wind'),
               h('p', { className: 'mt-1 text-xs ' + mutedClass }, band === 'K-2' ? 'Air moves toward low pressure and away from high pressure. That is what makes wind.' : 'Wind does not blow straight from high to low. Earth’s rotation bends it, so air spirals — and that spiral is why the wind shifts as a system passes.')
             ),
-            h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-sky-950 text-sky-300' : 'bg-sky-100 text-sky-800') }, 'This scenario: ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure'))
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('div', { role: 'group', 'aria-label': 'Hemisphere selector for Coriolis deflection', className: 'inline-flex rounded-full border p-0.5 ' + (dark ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-slate-100') },
+                [{ id: 'N', label: 'N Hemisphere (+' + latDeg + '°)' }, { id: 'S', label: 'S Hemisphere (-' + latDeg + '°)' }].map(function (opt) {
+                  var activeH = hemi === opt.id;
+                  return h('button', {
+                    key: opt.id,
+                    type: 'button',
+                    'aria-pressed': activeH,
+                    'data-weather-hemisphere-btn': opt.id,
+                    onClick: function () { update({ hemisphere: opt.id }); },
+                    className: 'rounded-full px-2.5 py-1 text-xs font-bold transition-colors ' + (activeH
+                      ? (dark ? 'bg-sky-500 text-slate-950' : 'bg-sky-700 text-white')
+                      : (dark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-950'))
+                  }, opt.label);
+                })
+              ),
+              h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-sky-950 text-sky-300' : 'bg-sky-100 text-sky-800') }, 'This scenario: ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure'))
+            )
           ),
           // Measured: side by side on a wide panel, stacked one above the other on a phone,
           // where the side-by-side drawing printed its labels at about 5 px.
@@ -11448,7 +11964,7 @@ var geographyGroup = new THREE.Group();
             var L = wsPressurePanelLayout(renderedWidth);
             return h('svg', {
               viewBox: '0 0 ' + L.width + ' ' + L.height, className: 'mt-3 h-auto w-full', role: 'img',
-              'aria-label': 'Plan view of two pressure centres in the Northern Hemisphere. Around a low, air spirals counterclockwise and inward, then rises, favouring cloud and precipitation. Around a high, air sinks and spirals clockwise and outward, which suppresses cloud. This scenario is centred on ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure') + '.'
+              'aria-label': 'Plan view of two pressure centres in the ' + (hemi === 'S' ? 'Southern' : 'Northern') + ' Hemisphere. Around a low, air spirals ' + (hemi === 'S' ? 'clockwise' : 'counterclockwise') + ' and inward, then rises, favouring cloud and precipitation. Around a high, air sinks and spirals ' + (hemi === 'S' ? 'counterclockwise' : 'clockwise') + ' and outward, which suppresses cloud. This scenario is centred on ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure') + '.'
             },
               h('defs', null, centres.map(function (centre) {
                 return h('marker', { key: centre.id, id: 'weather-pressure-arrow-' + centre.id, markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: 'auto' },
@@ -11488,7 +12004,15 @@ var geographyGroup = new THREE.Group();
               h('p', { className: 'mt-1 text-xs leading-relaxed ' + mutedClass }, centre.weather)
             );
           })),
-          h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'These spiral directions are for the Northern Hemisphere. South of the equator the Coriolis deflection reverses, so a low spirals clockwise instead.')
+          h('div', { className: 'mt-3 rounded-lg border px-3 py-2 text-xs ' + (dark ? 'border-slate-700 bg-slate-950/60 text-slate-200' : 'border-sky-200 bg-sky-50/70 text-slate-800'), 'data-weather-geostrophic-readout': true },
+            h('span', { className: 'font-black ' + skyAccentClass }, 'Geostrophic & Ekman balance: '),
+            'f = 2\u03A9 sin(\u03C6) = ' + (geoWind.coriolisF * 1e4).toFixed(2) + ' \u00D7 10\u207B\u2074 s\u207B\u00B9 | ',
+            'Aloft v_g = ' + geoWind.geostrophicSpeedKmh + ' km/h (' + cardinal(geoWind.geostrophicDir) + ') | ',
+            'Surface Ekman = ' + geoWind.surfaceSpeedKmh + ' km/h (' + cardinal(geoWind.surfaceDir) + ', ' + geoWind.inflowAngleDeg + '\u00B0 inflow toward low)'
+          ),
+          h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, hemi === 'S'
+            ? 'Southern Hemisphere active (f < 0): South of the equator the Coriolis deflection reverses, deflecting air to the left so lows spiral clockwise and highs counterclockwise.'
+            : 'Northern Hemisphere active (f > 0): Coriolis deflects moving air to the right, so lows spiral counterclockwise and highs clockwise. South of the equator the Coriolis deflection reverses — toggle South above to see it.')
         );
       }
 

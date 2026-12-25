@@ -10444,7 +10444,40 @@
     "words_shown": "słów",
     "worksheet_building": "Przygotowywanie karty pracy…",
     "worksheet_downloaded": "Pobrano {file}. Otwórz w dowolnej przeglądarce, aby wydrukować.",
-    "worksheet_failed": "Nie udało się przygotować karty ćwiczeń. Spróbuj ponownie."
+    "worksheet_failed": "Nie udało się przygotować karty ćwiczeń. Spróbuj ponownie.",
+    "take_home_player_decoding_chunk_cue": "Wymawiaj każdą część od lewej do prawej, a potem spróbuj ponownie.",
+    "take_home_player_decoding_chunk_label": "Cząstki dźwiękowe do czytania",
+    "take_home_player_decoding_sound_tap_cue": "Dotknij każdej cząstki dźwiękowej od lewej do prawej, a potem połącz wyraz.",
+    "take_home_player_decoding_hear_part": "Posłuchaj dźwięku {part}",
+    "take_home_player_mapping_slot_ok": "we właściwym miejscu",
+    "take_home_player_mapping_hint_first": "Podpowiedź: pierwszy dźwięk",
+    "take_home_player_mapping_hint_first_say": "Posłuchaj pierwszego dźwięku i wpisz jego zapis w polu 1.",
+    "take_home_player_mapping_di_retry": "Zielone pola pasują. Dotknij kafelka, aby usłyszeć jego dźwięk, i dopasuj od lewej do prawej.",
+    "take_home_player_missing_letter_slow": "Posłuchaj powoli",
+    "take_home_player_missing_letter_cue_start": "Wsłuchaj się uważnie w pierwszy dźwięk w wyrazie.",
+    "take_home_player_missing_letter_cue_middle": "Wsłuchaj się uważnie w środkowy dźwięk w wyrazie.",
+    "take_home_player_missing_letter_cue_end": "Wsłuchaj się uważnie w ostatni dźwięk w wyrazie.",
+    "take_home_player_missing_letter_pos_start": "1. dźwięk",
+    "take_home_player_missing_letter_pos_middle": "Środkowy dźwięk",
+    "take_home_player_missing_letter_pos_end": "Ostatni dźwięk",
+    "take_home_player_orthography_di_retry": "Sprawdź podświetlone pola, dotknij Posłuchaj powoli i popraw tylko litery wymagające zmiany.",
+    "take_home_player_orthography_di_ccc": "Przepisz i porównaj: powiedz każdą literę po kolei — {letters}.",
+    "take_home_player_read_passage_di_retry": "Przeczytaj ponownie zdanie z luką i sprawdź poprzednie zdanie, szukając wskazówek znaczeniowych.",
+    "take_home_player_read_sentence_di_retry": "Przeczytaj głośno słowa tuż przed luką i po niej, a potem spróbuj pozostałego wyrazu.",
+    "take_home_player_rhyming_di_rime_cue": "Posłuchaj końcowego dźwięku -{rime}, a potem każdej pozostałej opcji.",
+    "take_home_player_rhyming_di_sound_cue": "Posłuchaj końcowego dźwięku wyrazu, a potem każdej pozostałej opcji.",
+    "take_home_player_sentence_match_di_retry": "Zielone pola pasują do kolejności zdania. Przeczytaj je od lewej do prawej, aby poprawić pozostałe.",
+    "take_home_player_sound_sort_di_first_cue": "Wsłuchaj się uważnie w pierwszy dźwięk każdego wyrazu przed wyborem.",
+    "take_home_player_sound_sort_di_last_cue": "Wsłuchaj się uważnie w ostatni dźwięk każdego wyrazu przed wyborem.",
+    "take_home_player_spelling_bee_di_retry": "Rozciągnij wyraz na {total} pól literowych. Dotknij Posłuchaj powoli i popraw tylko podświetlone pola.",
+    "take_home_player_spelling_bee_di_ccc": "Przepisz i porównaj: wypowiedz głośno każdą literę po kolei — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "Dotknij Odtwórz sylaby i wypowiedz części płynnie razem bez zatrzymywania.",
+    "take_home_player_syllable_counting_slow": "Posłuchaj powoli",
+    "take_home_player_syllable_counting_di_retry": "Połóż dłoń pod brodą i dotknij Posłuchaj powoli — licz każde opuszczenie brody.",
+    "take_home_player_word_families_di_rime_cue": "Skup się na zakończeniu -{rime} — wyrazy z jednej rodziny mają ten sam dźwięk końcowy.",
+    "take_home_player_word_families_di_sound_cue": "Posłuchaj końcowego dźwięku każdego wyrazu przed wyborem.",
+    "take_home_player_word_scramble_slow": "Posłuchaj powoli",
+    "take_home_player_word_scramble_di_retry": "Zielone pola są na właściwym miejscu. Powiedz wyraz powoli, aby ułożyć pozostałe litery."
   },
   "common": {
     "audio_device_voice_no_file": "Głos urządzenia czyta na głos, ale nie da się go zapisać jako pliku. Aby pobrać dźwięk, wybierz głos w chmurze lub głos lokalny w ustawieniach narratora.",
@@ -30975,7 +31008,8 @@
         "options_1": "Mów szybciej lub wolniej",
         "options_2": "Kokoro: darmowy głos angielski, około 88 MB",
         "options_3": "Rozpoznawanie mowy na urządzeniu",
-        "tip": "Pobierz głos Kokoro jeden raz na wspólnym komputerze w klasie. Potem tworzy on mowę po angielsku na tym urządzeniu. W trybie ucznia pobieranie jest wyłączone."
+        "tip": "Pobierz głos Kokoro jeden raz na wspólnym komputerze w klasie. Potem tworzy on mowę po angielsku na tym urządzeniu. W trybie ucznia pobieranie jest wyłączone.",
+        "options_4": "Rozpoznawanie mowy na urządzeniu"
       },
       "display_settings": {
         "title": "Czytanie i wyświetlanie",
@@ -32185,7 +32219,15 @@
       "mixed_recovery": "Mieszana odbudowa",
       "some_wins_some_gaps_real_watershed_wor": "Kilka sukcesów, kilka luk. Prawdziwa praca nad zlewnią rzadko jest jednolita; niektóre części się poprawiły, podczas gdy inne utknęły.",
       "slipping_watershed": "Podupadająca zlewnia",
-      "average_quality_is_low_and_few_compone": "Średnia jakość jest niska i niewiele składników osiągnęło progi odbudowy. Tak zlewnie po cichu degradują się, gdy zarządzanie nie nadąża za presjami."
+      "average_quality_is_low_and_few_compone": "Średnia jakość jest niska i niewiele składników osiągnęło progi odbudowy. Tak zlewnie po cichu degradują się, gdy zarządzanie nie nadąża za presjami.",
+      "steward_decision_begin_year": "Rozpocznij rok kampanii, aby użyć tej akcji.",
+      "steward_decision_insufficient": "Za mało godzin opieki.",
+      "steward_decision_choose_component": "Wybierz element zlewni.",
+      "steward_decision_after_actions": "Po Twoich działaniach",
+      "steward_decision_routine": "Rutynowa zmiana roczna",
+      "steward_decision_event": "Wydarzenie roczne",
+      "steward_decision_difficulty": "Korekta trudności",
+      "steward_decision_connected": "Powiązane efekty w zlewni"
     },
     "optics": {
       "optics_lab": "Laboratorium Optyki"

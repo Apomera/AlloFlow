@@ -1057,6 +1057,7 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'open_document_builder', opensPanel: 'exportPreview', icon: '📝', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_document_builder', 'Open the Document Builder'), aliases: ['document builder', 'builder', 'export preview', 'differentiate'], hint: t('cmd.open_document_builder_hint', 'Build and export differentiated documents'), run: (c) => { c.openExportPreview(); return t('cmd.open_document_builder_done', 'Document Builder opened.'); } },
     { id: 'open_wizard', icon: '🪄', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_wizard', 'Start the lesson wizard'), aliases: ['wizard', 'new lesson', 'create lesson', 'guided setup'], hint: t('cmd.open_wizard_hint', 'Step-by-step lesson creation'), run: (c) => { c.setShowWizard(true); return t('cmd.open_wizard_done', 'Lesson wizard started.'); } },
     { id: 'open_notebook', opensPanel: 'notebook', icon: '📓', roles: 'all', label: t('cmd.open_notebook', 'Open my notebook'), aliases: ['notebook', 'notes'], hint: t('cmd.open_notebook_hint', 'Saved notes and entries'), run: (c) => { c.setShowNotebook(true); return t('cmd.open_notebook_done', 'Notebook opened.'); } },
+    { id: 'open_keyboard_shortcuts', icon: '⌨️', roles: 'all', label: t('cmd.open_keyboard_shortcuts', 'Show keyboard shortcuts'), aliases: ['keyboard shortcuts', 'shortcuts', 'hotkeys', 'keybindings', 'cheat sheet', 'keys'], hint: t('cmd.open_keyboard_shortcuts_hint', 'View quick keys for workspace, reader, and activities (Ctrl/⌘ + /)'), run: () => { try { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } catch (_) {} return t('cmd.open_keyboard_shortcuts_done', 'Keyboard shortcuts opened.'); } },
     { id: 'open_translate', icon: '🌐', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_translate', 'Open translation'), aliases: ['translate', 'translation', 'language', 'translate to', 'translate into'], hint: t('cmd.open_translate_hint', 'Translate the current content'), run: (c) => { c.openTranslateModal(); return t('cmd.open_translate_done', 'Translation dialog opened.'); } },
     { id: 'open_class_session', opensPanel: 'sessionModal', icon: '👥', roles: 'teacher', label: t('cmd.open_class_session', 'Open class session'), aliases: ['class session', 'session', 'live class', 'class code'], hint: t('cmd.open_class_session_hint', 'Start or join a live class session'), run: (c) => { c.setShowSessionModal(true); return t('cmd.open_class_session_done', 'Class session dialog opened.'); } },
     { id: 'open_live_session_center', icon: '🎛️', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openLiveSessionCenter, label: t('cmd.open_live_session_center', 'Open Live Session Center'), aliases: ['live session center', 'live session', 'session center', 'classroom controls', 'live dock'], hint: t('cmd.open_live_session_center_hint', 'Polls, groups, Pictionary, and session controls'), run: (c) => { c.openLiveSessionCenter(); return t('cmd.open_live_session_center_done', 'Live Session Center opened.'); } },
@@ -11230,6 +11231,19 @@ const AlloCommandPalette = ({ ctx }) => {
             <span aria-hidden="true">{selectedIsFavorite ? '★' : '☆'}</span>
           </button>
            <kbd className="text-xs text-slate-600 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
+          <button
+            type="button"
+            data-palette-open-shortcuts="true"
+            onClick={() => {
+              setOpen(false);
+              try { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } catch (_) {}
+            }}
+            aria-label={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
+            title={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-base text-indigo-700 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            <span aria-hidden="true">⌨️</span>
+          </button>
           <button type="button" onClick={() => setOpen(false)} aria-label={t('palette.close', 'Close command palette')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xl leading-none text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
             <span aria-hidden="true">×</span>
@@ -11260,9 +11274,10 @@ const AlloCommandPalette = ({ ctx }) => {
             ))}
           </ul>
         )}
-        <div className="px-4 py-2 border-t border-slate-200 text-xs text-slate-600 flex items-center gap-3">
+        <div className="px-4 py-2 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span><kbd className="border border-slate-300 rounded px-1">↑↓</kbd> {t('palette.nav', 'navigate')}</span>
           <span><kbd className="border border-slate-300 rounded px-1">↵</kbd> {t('palette.run', 'run')}</span>
+          <span><kbd className="border border-slate-300 rounded px-1">Ctrl/⌘ /</kbd> {t('palette.shortcuts_btn', 'shortcuts')}</span>
           <span className="ms-auto">{t('palette.footer', 'Every action is announced. Ctrl+K toggles.')}</span>
         </div>
       </div>

@@ -167,6 +167,7 @@ function LiveSessionDockView(props) {
     toggleSessionMode,
     units,
     updateLivePresenterCue,
+    onReleaseWordSoundsLivePace,
     requestEndLiveSession
   } = props;
   const [showOrganizerReview, setShowOrganizerReview] = React.useState(false);
@@ -176,6 +177,41 @@ function LiveSessionDockView(props) {
   const [rosterSearch, setRosterSearch] = React.useState('');
   const [selectedGroupFilter, setSelectedGroupFilter] = React.useState('all');
   const [quickGroupName, setQuickGroupName] = React.useState('');
+  const [codeCopied, setCodeCopied] = React.useState(false);
+  const copyTimerRef = React.useRef(null);
+  React.useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
+  const handleCopyJoinCode = React.useCallback(() => {
+    const code = String(activeSessionCode || '').trim();
+    if (!code) return;
+    const finish = () => {
+      setCodeCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCodeCopied(false), 2500);
+      if (typeof addToast === 'function') addToast((t('live_dock.code_copied') || 'Session code copied:') + ' ' + code, 'success');
+    };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(code)).then(finish).catch(() => {});
+        return;
+      }
+    } catch (_) {}
+    try {
+      if (typeof document !== 'undefined') {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        finish();
+      }
+    } catch (_) {}
+  }, [activeSessionCode, addToast, t]);
   const reviewApi = typeof window !== 'undefined' ? window.AlloModules?.ViewRenderers : null;
   const reviewLabel = reviewApi?.organizerReviewText?.(props.t, 'review_title', 'Review organizer reflections') || 'Review organizer reflections';
   const imageApi = typeof window !== 'undefined' ? window.AlloModules?.LiveAac : null;
@@ -358,6 +394,7 @@ function LiveSessionDockView(props) {
     role: "dialog",
     "aria-modal": "true",
     "aria-label": t('live_dock.title') || 'Live Dashboard',
+    className: "no-print print:hidden",
     style: {
       width: 'min(1180px, calc(100vw - 2rem))',
       maxHeight: 'calc(100dvh - 2rem)',
@@ -437,7 +474,29 @@ function LiveSessionDockView(props) {
     }
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\uD83D\uDCFA"), /*#__PURE__*/React.createElement("span", null, (t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode)), typeof onOpenConnectionDrawer === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, "\uD83D\uDCFA"), /*#__PURE__*/React.createElement("span", null, (t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode)), activeSessionCode && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-dock-copy-code": "true",
+    onClick: handleCopyJoinCode,
+    "aria-label": (t('live_dock.copy_code_aria') || 'Copy session code') + ' ' + activeSessionCode,
+    title: t('live_dock.copy_code_title') || 'Copy session code without closing Live Dashboard',
+    style: {
+      minHeight: 44,
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 5,
+      background: codeCopied ? '#ecfdf5' : '#ffffff',
+      color: codeCopied ? '#065f46' : '#1e3a8a',
+      border: '1px solid ' + (codeCopied ? '#6ee7b7' : '#bfdbfe'),
+      borderRadius: 8,
+      padding: '0.3rem 0.7rem',
+      cursor: 'pointer',
+      fontWeight: 800,
+      fontSize: '0.78rem'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, codeCopied ? '✓' : '📋'), /*#__PURE__*/React.createElement("span", null, codeCopied ? t('common.copied') || 'Copied' : t('common.copy') || 'Copy')), typeof onOpenConnectionDrawer === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-dock-connection-drawer": "true",
     onClick: () => {
@@ -750,7 +809,7 @@ function LiveSessionDockView(props) {
       }
     }, (liveOrganizer.structureType || t('live_dock.visual_organizer') || 'Visual organizer') + ' ' + (t('live_dock.is_live') || 'is live')), /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: '0.65rem',
+        fontSize: '0.75rem',
         marginTop: 2,
         color: '#4f46e5'
       }
@@ -780,7 +839,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#3730a3',
         padding: '0.3rem 0.6rem',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 900,
         cursor: organizerResource ? 'pointer' : 'not-allowed',
         opacity: organizerResource ? 1 : 0.55
@@ -796,7 +855,7 @@ function LiveSessionDockView(props) {
         background: '#fffbeb',
         color: '#92400e',
         padding: '0.3rem 0.6rem',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 900,
         cursor: interactiveOrganizerRetrying ? 'wait' : 'pointer',
         opacity: interactiveOrganizerRetrying ? 0.65 : 1
@@ -824,7 +883,7 @@ function LiveSessionDockView(props) {
         background: confirmStopOrganizer ? '#fee2e2' : '#fff1f2',
         color: '#b91c1c',
         padding: '0.3rem 0.6rem',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 900,
         cursor: interactiveOrganizerSync.status === 'stopping' ? 'wait' : 'pointer',
         opacity: interactiveOrganizerSync.status === 'stopping' ? 0.65 : 1
@@ -846,13 +905,13 @@ function LiveSessionDockView(props) {
         background: item.background,
         color: item.color,
         padding: '0.12rem 0.38rem',
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 900
       }
     }, liveOrganizerSummary[item.key], " ", item.label))), interactiveOrganizerSync.error && /*#__PURE__*/React.createElement("p", {
       style: {
         margin: '0.4rem 0 0',
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         color: '#991b1b'
       }
     }, _alloW2T("live_dock.ui.the_previous_activity_change_failed_this", "The previous activity change failed; this activity remains live."))));
@@ -1048,7 +1107,7 @@ function LiveSessionDockView(props) {
         minHeight: 44,
         padding: '0.25rem 0.65rem',
         borderRadius: 999,
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer',
         border: selectedGroupFilter === 'all' ? '1px solid #3730a3' : '1px solid #cbd5e1',
@@ -1068,7 +1127,7 @@ function LiveSessionDockView(props) {
           minHeight: 44,
           padding: '0.25rem 0.65rem',
           borderRadius: 999,
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           fontWeight: 800,
           cursor: 'pointer',
           border: active ? '1px solid #3730a3' : '1px solid #a5b4fc',
@@ -1085,7 +1144,7 @@ function LiveSessionDockView(props) {
         minHeight: 44,
         padding: '0.25rem 0.65rem',
         borderRadius: 999,
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer',
         border: selectedGroupFilter === 'unassigned' ? '1px solid #92400e' : '1px solid #fcd34d',
@@ -1095,7 +1154,7 @@ function LiveSessionDockView(props) {
     }, (t('live_dock.unassigned_students') || 'Unassigned') + ' (' + unassignedCount + ')')) : /*#__PURE__*/React.createElement("p", {
       style: {
         margin: 0,
-        fontSize: '0.66rem',
+        fontSize: '0.75rem',
         color: '#475569'
       }
     }, t('live_dock.groups_empty_hint') || 'Create a group above to assign students inline and send differentiated resources per group.'), selectedGroupObj && /*#__PURE__*/React.createElement("div", {
@@ -1146,12 +1205,77 @@ function LiveSessionDockView(props) {
         border: '1px solid #fca5a5',
         background: '#fff1f2',
         color: '#9f1239',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
     }, t('live_dock.clear_group_resource') || 'Clear resource') : null));
-  })(), /*#__PURE__*/React.createElement("div", {
+  })(), sessionData && sessionData.wordSoundsLivePace && sessionData.wordSoundsLivePace.active && /*#__PURE__*/React.createElement("div", {
+    "data-live-dock-ws-pace": "true",
+    role: "status",
+    "aria-live": "polite",
+    style: {
+      marginBottom: '0.65rem',
+      padding: '0.55rem 0.75rem',
+      borderRadius: 10,
+      border: '1px solid #6ee7b7',
+      background: '#ecfdf5',
+      color: '#065f46',
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '0.8rem',
+      fontWeight: 800
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\uD83D\uDCE1 "), _alloW2T('live_dock.ws_paced_active', 'Word Sounds Teacher-Paced') + ' · ' + _alloW2T('live_dock.item_label', 'Item') + ' ' + ((Number(sessionData.wordSoundsLivePace.itemIndex) || 0) + 1) + (Number(sessionData.wordSoundsLivePace.totalItems) > 0 ? ' / ' + Number(sessionData.wordSoundsLivePace.totalItems) : '')), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-dock-ws-pace-open": "true",
+    onClick: () => {
+      setShowLiveDock(false);
+      setWordSoundsAutoReview(false);
+      setIsWordSoundsMode(true);
+    },
+    style: {
+      minHeight: 44,
+      border: '1px solid #047857',
+      borderRadius: 8,
+      background: '#047857',
+      color: '#ffffff',
+      padding: '0.3rem 0.75rem',
+      fontSize: '0.78rem',
+      fontWeight: 800,
+      cursor: 'pointer'
+    }
+  }, _alloW2T('live_dock.open_word_sounds', 'Open Word Sounds')), typeof onReleaseWordSoundsLivePace === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-dock-ws-pace-release": "true",
+    onClick: () => onReleaseWordSoundsLivePace(),
+    style: {
+      minHeight: 44,
+      border: '1px solid #047857',
+      borderRadius: 8,
+      background: '#ffffff',
+      color: '#065f46',
+      padding: '0.3rem 0.75rem',
+      fontSize: '0.78rem',
+      fontWeight: 800,
+      cursor: 'pointer'
+    }
+  }, _alloW2T('word_sounds.live_pace_release', 'Release to self-paced')))), /*#__PURE__*/React.createElement("div", {
     style: dockGroupLabel
   }, t('live_dock.group_run') || 'Run'), /*#__PURE__*/React.createElement("div", {
     "data-live-dock-run-grid": "true",
@@ -1184,7 +1308,7 @@ function LiveSessionDockView(props) {
   }, "\uD83D\uDDF3\uFE0F"), t('live_dock.call_vote') || 'Vote on outcomes', /*#__PURE__*/React.createElement("span", {
     style: {
       marginLeft: 'auto',
-      fontSize: '0.65rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: '#4f46e5'
     }
@@ -1230,7 +1354,7 @@ function LiveSessionDockView(props) {
     "aria-hidden": "true"
   }, "\u2753"), /*#__PURE__*/React.createElement("span", null, t('live_dock.moderated_qa') || 'Moderated live Q&A'), /*#__PURE__*/React.createElement("span", {
     style: {
-      fontSize: '0.65rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: liveSessionQaEnabled ? '#15803d' : '#64748b'
     }
@@ -1249,7 +1373,7 @@ function LiveSessionDockView(props) {
       background: '#f0f9ff',
       color: '#075985',
       padding: '0.3rem 0.6rem',
-      fontSize: '0.64rem',
+      fontSize: '0.75rem',
       fontWeight: 900,
       cursor: 'pointer'
     }
@@ -1350,7 +1474,7 @@ function LiveSessionDockView(props) {
   }, "\uD83D\uDDA5\uFE0F"), t('live_dock.focus_display') || 'Present to class', /*#__PURE__*/React.createElement("span", {
     style: {
       marginLeft: 'auto',
-      fontSize: '0.65rem',
+      fontSize: '0.75rem',
       fontWeight: 700,
       color: '#1d4ed8'
     }
@@ -1366,7 +1490,7 @@ function LiveSessionDockView(props) {
   }, "\u23F1\uFE0F"), t('a11y.task_timer') || 'Class timer', isStudyTimerRunning ? /*#__PURE__*/React.createElement("span", {
     style: {
       marginLeft: 'auto',
-      fontSize: '0.68rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: '#15803d',
       fontVariantNumeric: 'tabular-nums'
@@ -1382,7 +1506,7 @@ function LiveSessionDockView(props) {
   }, sessionData && sessionData.mode === 'sync' ? '🧑‍🏫' : '\uD83C\uDF92'), sessionData && sessionData.mode === 'sync' ? t('session.teacher_paced') || 'Teacher-led' : t('session.student_paced') || 'Student-paced', /*#__PURE__*/React.createElement("span", {
     style: {
       marginLeft: 'auto',
-      fontSize: '0.68rem',
+      fontSize: '0.75rem',
       fontWeight: 700,
       color: '#1d4ed8'
     }
@@ -1468,7 +1592,7 @@ function LiveSessionDockView(props) {
       display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       alignItems: 'center',
       gap: 4,
-      fontSize: '0.66rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: '#166534'
     }
@@ -1486,7 +1610,7 @@ function LiveSessionDockView(props) {
       background: 'white',
       color: '#14532d',
       padding: '0.25rem 0.4rem',
-      fontSize: '0.68rem'
+      fontSize: '0.75rem'
     }
   }, ALLOHAVEN_RECOGNITION_CAPS.map(cap => /*#__PURE__*/React.createElement("option", {
     key: cap,
@@ -1495,7 +1619,7 @@ function LiveSessionDockView(props) {
     style: {
       gridColumn: '1 / -1',
       margin: 0,
-      fontSize: '0.61rem',
+      fontSize: '0.75rem',
       lineHeight: 1.35,
       color: '#4d7c0f'
     }
@@ -1505,7 +1629,7 @@ function LiveSessionDockView(props) {
       display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       flexDirection: 'column',
       gap: 3,
-      fontSize: '0.68rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: '#166534'
     }
@@ -1534,7 +1658,7 @@ function LiveSessionDockView(props) {
       display: havenRecognitionConfig.enabled ? 'flex' : 'none',
       flexDirection: 'column',
       gap: 3,
-      fontSize: '0.68rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: '#166534'
     }
@@ -1562,7 +1686,7 @@ function LiveSessionDockView(props) {
       display: havenRecognitionConfig.enabled ? 'block' : 'none',
       gridColumn: '1 / -1',
       margin: 0,
-      fontSize: '0.64rem',
+      fontSize: '0.75rem',
       lineHeight: 1.35,
       color: '#3f6212'
     }
@@ -1586,7 +1710,7 @@ function LiveSessionDockView(props) {
       background: '#166534',
       color: 'white',
       padding: '0.3rem 0.6rem',
-      fontSize: '0.68rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       cursor: havenRewardBusy ? 'wait' : !havenRecognitionConfig.enabled || havenConfigBusy || Object.keys(rosterEntries).length === 0 ? 'not-allowed' : 'pointer',
       opacity: !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy || Object.keys(rosterEntries).length === 0 ? 0.55 : 1
@@ -1608,7 +1732,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#166534',
         padding: '0.3rem 0.6rem',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: havenRewardBusy ? 'wait' : !havenRecognitionConfig.enabled || havenConfigBusy ? 'not-allowed' : 'pointer',
         opacity: !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy ? 0.55 : 1
@@ -1624,7 +1748,7 @@ function LiveSessionDockView(props) {
       borderRadius: 7,
       background: havenRewardReceipt.partial ? '#fffbeb' : '#dcfce7',
       border: '1px solid ' + (havenRewardReceipt.partial ? '#fde68a' : '#86efac'),
-      fontSize: '0.66rem',
+      fontSize: '0.75rem',
       lineHeight: 1.4,
       color: havenRewardReceipt.partial ? '#92400e' : '#14532d'
     }
@@ -1652,7 +1776,7 @@ function LiveSessionDockView(props) {
       border: 'none',
       background: 'transparent',
       padding: '0.15rem 0',
-      fontSize: '0.66rem',
+      fontSize: '0.75rem',
       fontWeight: 800,
       color: '#166534',
       cursor: 'pointer'
@@ -1686,7 +1810,7 @@ function LiveSessionDockView(props) {
         borderRadius: 6,
         background: 'white',
         border: '1px solid #bbf7d0',
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         color: '#365314'
       }
     }, /*#__PURE__*/React.createElement("span", {
@@ -1713,7 +1837,7 @@ function LiveSessionDockView(props) {
   })) : null, /*#__PURE__*/React.createElement("p", {
     style: {
       margin: '0.3rem 0 0',
-      fontSize: '0.6rem',
+      fontSize: '0.75rem',
       lineHeight: 1.35,
       color: '#4d7c0f'
     }
@@ -1754,7 +1878,7 @@ function LiveSessionDockView(props) {
     }, /*#__PURE__*/React.createElement("p", {
       style: {
         margin: 0,
-        fontSize: '0.61rem',
+        fontSize: '0.75rem',
         lineHeight: 1.35,
         color: '#0c4a6e'
       }
@@ -1788,7 +1912,7 @@ function LiveSessionDockView(props) {
         }
       }, /*#__PURE__*/React.createElement("span", {
         style: {
-          fontSize: '0.66rem',
+          fontSize: '0.75rem',
           fontWeight: 800,
           color: '#0c4a6e',
           overflow: 'hidden',
@@ -1828,7 +1952,7 @@ function LiveSessionDockView(props) {
           background: checklistOpen ? '#e0f2fe' : '#0369a1',
           color: checklistOpen ? '#0369a1' : 'white',
           padding: '0.28rem 0.55rem',
-          fontSize: '0.66rem',
+          fontSize: '0.75rem',
           fontWeight: 800,
           cursor: 'pointer'
         }
@@ -1845,7 +1969,7 @@ function LiveSessionDockView(props) {
           background: '#0369a1',
           color: 'white',
           padding: '0.28rem 0.55rem',
-          fontSize: '0.66rem',
+          fontSize: '0.75rem',
           fontWeight: 800,
           cursor: awardDisabled ? 'not-allowed' : 'pointer',
           opacity: awardDisabled ? 0.55 : 1
@@ -1888,7 +2012,7 @@ function LiveSessionDockView(props) {
       }, /*#__PURE__*/React.createElement("p", {
         style: {
           margin: 0,
-          fontSize: '0.6rem',
+          fontSize: '0.75rem',
           color: '#0369a1'
         }
       }, progress ? _alloW2T("live_dock.ui.pre_checked_from_live_progress_adjust", "Pre-checked from live progress — adjust before awarding.") : _alloW2T("live_dock.ui.mark_each_student_who_met_this", "Mark each student who met this goal.")), /*#__PURE__*/React.createElement("div", {
@@ -1917,14 +2041,14 @@ function LiveSessionDockView(props) {
             background: marked ? '#e0f2fe' : 'white',
             color: marked ? '#0c4a6e' : '#64748b',
             padding: '0.25rem 0.6rem',
-            fontSize: '0.63rem',
+            fontSize: '0.75rem',
             fontWeight: 800,
             cursor: 'pointer'
           }
         }, (marked ? '☑ ' : '☐ ') + sName);
       }), teamUids.length === 0 ? /*#__PURE__*/React.createElement("span", {
         style: {
-          fontSize: '0.62rem',
+          fontSize: '0.75rem',
           color: '#64748b',
           fontStyle: 'italic'
         }
@@ -1944,7 +2068,7 @@ function LiveSessionDockView(props) {
           background: '#0369a1',
           color: 'white',
           padding: '0.26rem 0.6rem',
-          fontSize: '0.66rem',
+          fontSize: '0.75rem',
           fontWeight: 800,
           cursor: goalBtnDisabled || markedUids.length === 0 ? 'not-allowed' : 'pointer',
           opacity: goalBtnDisabled || markedUids.length === 0 ? 0.55 : 1
@@ -1953,7 +2077,7 @@ function LiveSessionDockView(props) {
     }), activeGoals.length === 0 && !draft ? /*#__PURE__*/React.createElement("p", {
       style: {
         margin: 0,
-        fontSize: '0.62rem',
+        fontSize: '0.75rem',
         color: '#64748b',
         fontStyle: 'italic'
       }
@@ -1972,7 +2096,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       }
@@ -1994,7 +2118,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0c4a6e',
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem'
+        fontSize: '0.75rem'
       }
     }, CLASS_GOAL_TEMPLATES.map(template => /*#__PURE__*/React.createElement("option", {
       key: template.id,
@@ -2004,7 +2128,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       }
@@ -2023,7 +2147,7 @@ function LiveSessionDockView(props) {
         border: '1px solid #bae6fd',
         borderRadius: 6,
         padding: '0.28rem 0.45rem',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         color: '#0c4a6e'
       }
     })), /*#__PURE__*/React.createElement("div", {
@@ -2039,7 +2163,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       }
@@ -2059,7 +2183,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0c4a6e',
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem'
+        fontSize: '0.75rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
       value: "interdependent"
@@ -2072,7 +2196,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       }
@@ -2092,7 +2216,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0c4a6e',
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem'
+        fontSize: '0.75rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
       value: "class"
@@ -2133,7 +2257,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0369a1',
         padding: '0.25rem 0.55rem',
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
@@ -2150,7 +2274,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       }
@@ -2170,7 +2294,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0c4a6e',
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem'
+        fontSize: '0.75rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
       value: 1
@@ -2183,7 +2307,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       },
@@ -2204,7 +2328,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0c4a6e',
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem'
+        fontSize: '0.75rem'
       }
     }, [0, 1, 2, 3, 4, 5].map(n => /*#__PURE__*/React.createElement("option", {
       key: n,
@@ -2222,7 +2346,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       },
@@ -2245,7 +2369,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0c4a6e',
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem'
+        fontSize: '0.75rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
       value: "none"
@@ -2259,7 +2383,7 @@ function LiveSessionDockView(props) {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        fontSize: '0.64rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         color: '#0c4a6e'
       }
@@ -2278,7 +2402,7 @@ function LiveSessionDockView(props) {
         border: '1px solid #bae6fd',
         borderRadius: 6,
         padding: '0.25rem 0.45rem',
-        fontSize: '0.68rem',
+        fontSize: '0.75rem',
         color: '#0c4a6e'
       }
     })) : null), /*#__PURE__*/React.createElement("div", {
@@ -2297,7 +2421,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#475569',
         padding: '0.26rem 0.65rem',
-        fontSize: '0.66rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
@@ -2337,7 +2461,7 @@ function LiveSessionDockView(props) {
         background: '#0369a1',
         color: 'white',
         padding: '0.26rem 0.65rem',
-        fontSize: '0.66rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer',
         opacity: !draft.label.trim() ? 0.5 : 1
@@ -2362,7 +2486,7 @@ function LiveSessionDockView(props) {
         background: 'white',
         color: '#0369a1',
         padding: '0.28rem 0.65rem',
-        fontSize: '0.66rem',
+        fontSize: '0.75rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
@@ -2741,7 +2865,7 @@ function LiveSessionDockView(props) {
         style: {
           whiteSpace: 'nowrap',
           fontWeight: 800,
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           color: entry.wsProgress.done ? '#15803d' : '#6d28d9',
           background: entry.wsProgress.done ? '#dcfce7' : '#ede9fe',
           border: '1px solid ' + (entry.wsProgress.done ? '#86efac' : '#ddd6fe'),
@@ -2755,7 +2879,7 @@ function LiveSessionDockView(props) {
         style: {
           whiteSpace: 'nowrap',
           fontWeight: 800,
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           color: organizerProgress.status === 'complete' ? '#15803d' : organizerProgress.status === 'attempted' ? '#9a3412' : organizerProgress.status === 'failed' ? '#b91c1c' : organizerProgress.status === 'loading' ? '#475569' : '#3730a3',
           background: organizerProgress.status === 'complete' ? '#dcfce7' : organizerProgress.status === 'attempted' ? '#ffedd5' : organizerProgress.status === 'failed' ? '#fee2e2' : organizerProgress.status === 'loading' ? '#f1f5f9' : '#e0e7ff',
           border: '1px solid ' + (organizerProgress.status === 'complete' ? '#86efac' : organizerProgress.status === 'attempted' ? '#fdba74' : organizerProgress.status === 'failed' ? '#fca5a5' : organizerProgress.status === 'loading' ? '#cbd5e1' : '#a5b4fc'),
@@ -2825,7 +2949,7 @@ function LiveSessionDockView(props) {
           minHeight: 44,
           whiteSpace: 'nowrap',
           fontWeight: 800,
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           color: wsAudioBusy ? '#1d4ed8' : '#9a3412',
           background: wsAudioBusy ? '#dbeafe' : '#ffedd5',
           border: '1px solid ' + (wsAudioBusy ? '#93c5fd' : '#fdba74'),
@@ -2860,7 +2984,7 @@ function LiveSessionDockView(props) {
           minHeight: 44,
           whiteSpace: 'nowrap',
           fontWeight: 800,
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           color: '#6d28d9',
           background: '#f5f3ff',
           border: '1px solid #c4b5fd',
@@ -2873,7 +2997,7 @@ function LiveSessionDockView(props) {
         style: {
           whiteSpace: 'nowrap',
           fontWeight: 800,
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           color: '#9a3412',
           background: '#ffedd5',
           border: '1px solid #fed7aa',
@@ -2895,7 +3019,7 @@ function LiveSessionDockView(props) {
           background: '#ffffff',
           color: '#312e81',
           padding: '0.2rem 0.4rem',
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           fontWeight: 800,
           cursor: 'pointer'
         }
@@ -2919,7 +3043,7 @@ function LiveSessionDockView(props) {
           borderRadius: 6,
           padding: '0.2rem 0.45rem',
           cursor: 'pointer',
-          fontSize: '0.68rem',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#b91c1c'
         }
@@ -2981,7 +3105,7 @@ function LiveSessionDockView(props) {
             borderRadius: 6,
             padding: '0.2rem 0.5rem',
             cursor: 'pointer',
-            fontSize: '0.68rem',
+            fontSize: '0.75rem',
             fontWeight: 800
           }
         }, isStale ? t('live_dock.forget_student') || 'Forget' : t('live_dock.remove_student') || 'Remove');
@@ -3069,7 +3193,7 @@ function LiveSessionDockView(props) {
     }
   }, t('live_dock.clear_all_signals') || 'Clear all')), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: '0.68rem',
+      fontSize: '0.75rem',
       color: '#64748b',
       margin: '0.7rem 0 0 0',
       lineHeight: 1.35

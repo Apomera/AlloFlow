@@ -748,7 +748,7 @@ Rules:
                         } finally { setPhaseGenerating(false); }
                     },
                     disabled: phaseGenerating,
-                    className: 'w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                    className: 'w-full py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                 }, phaseGenerating ? '⏳ Generating Phase Data...' : '🧠 Generate Phase Data')
             )
         );
@@ -2294,7 +2294,7 @@ Respond only with the student's words:`;
                 // Start button
                 scenario && h('button', { type: 'button', onClick: handleStart,
                     disabled: scenario.id === 'custom' && !customPersona.trim(),
-                    className: 'w-full py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base'
+                    className: 'w-full py-3 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base'
                 }, '🎬 ' + (tt('behavior_lens.counseling.start', 'Begin Counseling Session'))),
                 // Session count
                 sessionCount > 0 && h('div', { className: 'text-center text-xs text-slate-600' }, `${sessionCount} session${sessionCount > 1 ? 's' : ''} completed this visit`)
@@ -2471,22 +2471,22 @@ Respond only with the student's words:`;
                                     className: 'px-1.5 py-0.5 rounded-full text-xs font-bold text-white transition-colors duration-500 ' + moodTone.pill
                                 }, studentMood.label || 'Neutral')
                             ),
-                            studentAvatar && h('div', { className: 'text-xs text-white/70 mt-0.5 truncate' },
+                            studentAvatar && h('div', { className: 'text-xs text-slate-200 mt-0.5 truncate' },
                                 (studentAvatar.expression || '') + ' • ' + (studentAvatar.body_language || '')
                             ),
-                            studentAvatar && studentAvatar.thinking && h('div', { className: 'text-xs text-white/50 italic mt-0.5 truncate' },
+                            studentAvatar && studentAvatar.thinking && h('div', { className: 'text-xs text-slate-200 italic mt-0.5 truncate' },
                                 '💭 "' + studentAvatar.thinking + '"'
                             )
                         ),
                         h('div', { className: 'w-16 flex flex-col items-center gap-0.5' },
-                            h('div', { className: 'text-xs text-white/60 font-bold uppercase' }, 'Intensity'),
+                            h('div', { className: 'text-xs text-slate-200 font-bold uppercase' }, 'Intensity'),
                             h('div', { className: 'w-full h-1.5 bg-white/20 rounded-full overflow-hidden' },
                                 h('div', {
                                     className: 'h-full rounded-full transition-all duration-700 ' + moodTone.bar,
                                     style: { width: (studentMood.intensity || 50) + '%' }
                                 })
                             ),
-                            h('div', { className: 'text-xs text-white/50' }, (studentMood.intensity || 50) + '%')
+                            h('div', { className: 'text-xs text-slate-200' }, (studentMood.intensity || 50) + '%')
                         )
                     );
                 })()
@@ -2532,7 +2532,7 @@ Respond only with the student's words:`;
                     h('button', { type: 'button',
                         onClick: handleSend,
                         disabled: !input.trim() || sending,
-                        className: 'px-5 py-2.5 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-bold text-sm shadow hover:shadow-lg disabled:opacity-40 transition-all'
+                        className: 'px-5 py-2.5 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold text-sm shadow hover:shadow-lg disabled:opacity-40 transition-all'
                     , 'aria-label': 'Send message' }, sending ? '⏳' : '📨')
                 ),
                 h('div', { className: 'flex items-center justify-between mt-2' },

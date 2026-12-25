@@ -56,6 +56,61 @@
     }
   ];
 
+  var EXTENDED_PRESETS = [
+    {
+      id: 'trailing_zero_contrast',
+      label: 'Extended: Trailing-Zero Contrasts (4 × 30 vs 4 × 32)',
+      title: 'Trailing-Zero Contrasts (Area Model)',
+      lines: [
+        '4 x 30',
+        '4 x 32',
+        '6 x 20',
+        '6 x 24',
+        '30 x 40'
+      ]
+    },
+    {
+      id: 'division_area_model',
+      label: 'Extended: Partial-Quotient Division (168 ÷ 4)',
+      title: 'Partial-Quotient Division Area Model',
+      lines: [
+        '84 ÷ 4',
+        '168 ÷ 4',
+        '235 ÷ 5',
+        '372 ÷ 6',
+        '864 ÷ 4'
+      ]
+    },
+    {
+      id: 'decimals_area_model',
+      label: 'Extended: Decimal Area Models (2.4 × 1.5)',
+      title: 'Decimal Multiplication Area Model',
+      lines: [
+        '3 x 1.4',
+        '4 x 2.5',
+        '2.4 x 1.5',
+        '3.2 x 1.4',
+        '2.5 x 1.6'
+      ]
+    },
+    {
+      id: 'binomials_area_model',
+      label: 'Extended: Binomial Area Models (Algebra)',
+      title: 'Binomial Area Model (Algebra)',
+      lines: [
+        '(x + 3)(x + 4)',
+        '(x + 2)(x + 5)',
+        '(x + 5)(x - 2)',
+        '(2x + 1)(x + 3)',
+        '(x + 4)(x - 4)'
+      ]
+    }
+  ];
+
+  function allPresets() {
+    return PRESETS.concat(EXTENDED_PRESETS);
+  }
+
   function cleanStr(v, max) { return CORE.cleanStr(v, max || 220); }
   function escHtml(v) { return CORE.escHtml(v); }
   function todayIso(now) { return CORE.todayIso(now); }
@@ -77,7 +132,318 @@
     return parts.length ? parts : [v];
   }
 
+  function fmtTenths(t) {
+    var v = Math.round(Number(t));
+    if (v % 10 === 0) return String(v / 10);
+    return (v / 10).toFixed(1);
+  }
+
+  function fmtHundredths(h) {
+    var v = Math.round(Number(h));
+    if (v % 100 === 0) return String(v / 100);
+    if (v % 10 === 0) return (v / 100).toFixed(1);
+    return (v / 100).toFixed(2);
+  }
+
+  function decomposeDecimalTenths(v10) {
+    var v = Math.round(Number(v10));
+    if (!Number.isFinite(v) || v < 1 || v > 999) return [];
+    var tens = Math.floor(v / 100) * 100;
+    var ones = Math.floor((v % 100) / 10) * 10;
+    var tenths = v % 10;
+    var parts = [];
+    if (tens) parts.push(tens);
+    if (ones) parts.push(ones);
+    if (tenths) parts.push(tenths);
+    return parts.length ? parts : [v];
+  }
+
+  function analyzeDecimalAreaModel(aIn, bIn) {
+    var aNum = Number(aIn);
+    var bNum = Number(bIn);
+    if (!Number.isFinite(aNum) || !Number.isFinite(bNum) || aNum <= 0 || bNum <= 0 || aNum > 99.9 || bNum > 99.9) return null;
+    var a10 = Math.round(aNum * 10);
+    var b10 = Math.round(bNum * 10);
+    if (Math.abs(aNum * 10 - a10) > 1e-6 || Math.abs(bNum * 10 - b10) > 1e-6) return null;
+    if (a10 % 10 === 0 && b10 % 10 === 0) return null; // integer path handles pure whole numbers
+    var partsA = decomposeDecimalTenths(a10);
+    var partsB = decomposeDecimalTenths(b10);
+    var rows10 = partsA.length <= partsB.length ? partsA : partsB;
+    var cols10 = partsA.length <= partsB.length ? partsB : partsA;
+    if (rows10.length > 2 || cols10.length > 3) return null;
+    if (rows10.length === 1 && cols10.length === 1 && a10 < 10 && b10 < 10) return null;
+
+    var aDisp = fmtTenths(a10);
+    var bDisp = fmtTenths(b10);
+    var ans100 = a10 * b10;
+    var ansDisp = fmtHundredths(ans100);
+    var answer = Number((ans100 / 100).toFixed(2));
+    var rows = rows10.map(function (v) { return Number((v / 10).toFixed(1)); });
+    var cols = cols10.map(function (v) { return Number((v / 10).toFixed(1)); });
+    var rowLabels = rows10.map(fmtTenths);
+    var colLabels = cols10.map(fmtTenths);
+    var cells = [];
+    var partials = [];
+    var partialStrs = [];
+    var cellDesc = [];
+
+    for (var r = 0; r < rows10.length; r++) {
+      for (var c = 0; c < cols10.length; c++) {
+        var prod100 = rows10[r] * cols10[c];
+        var prodDisp = fmtHundredths(prod100);
+        var prodNum = Number((prod100 / 100).toFixed(2));
+        var cell = {
+          r: r, c: c,
+          rv: rows[r], cv: cols[c],
+          rLabel: rowLabels[r], cLabel: colLabels[c],
+          expr: rowLabels[r] + ' × ' + colLabels[c],
+          product: prodNum,
+          productDisp: prodDisp
+        };
+        cells.push(cell);
+        partials.push(prodNum);
+        partialStrs.push(prodDisp);
+        cellDesc.push(cell.expr + ' = ' + prodDisp);
+      }
+    }
+
+    var id = 'dec:' + aDisp + 'x' + bDisp;
+    var expr = aDisp + ' × ' + bDisp;
+    var equation = expr + ' = ' + ansDisp;
+    var expandedRows = rowLabels.join(' + ');
+    var expandedCols = colLabels.join(' + ');
+    var distributive = expr + ' = ' + (rowLabels.length > 1 ? '(' + expandedRows + ')' : expandedRows) +
+      ' × ' + (colLabels.length > 1 ? '(' + expandedCols + ')' : expandedCols);
+    var partialSumStr = partialStrs.join(' + ');
+    var tag = 'Decimal Area Model (' + cells.length + (cells.length === 1 ? ' box)' : ' boxes)');
+    var cue = 'Split each decimal into wholes and tenths: ' + distributive + '. Watch decimal place value (whole × tenth = tenths; tenth × tenth = hundredths), then add all boxes.';
+    var partialsBreakdown = cellDesc.join(', ') + ' → ' + partialSumStr + ' = ' + ansDisp;
+
+    return {
+      kind: 'decimal',
+      id: id,
+      raw: aDisp + ' x ' + bDisp,
+      a: Number(aDisp),
+      b: Number(bDisp),
+      answer: answer,
+      ansDisp: ansDisp,
+      expr: expr,
+      equation: equation,
+      rows: rows,
+      cols: cols,
+      rowLabels: rowLabels,
+      colLabels: colLabels,
+      rowWeights: rows10,
+      colWeights: cols10,
+      cells: cells,
+      partials: partials,
+      expandedRows: expandedRows,
+      expandedCols: expandedCols,
+      distributive: distributive,
+      partialSumStr: partialSumStr,
+      partialsBreakdown: partialsBreakdown,
+      tag: tag,
+      cue: cue
+    };
+  }
+
+  function analyzeDivisionAreaModel(dividendIn, divisorIn) {
+    var dividend = Math.round(Number(dividendIn));
+    var divisor = Math.round(Number(divisorIn));
+    if (!Number.isFinite(dividend) || !Number.isFinite(divisor) || divisor < 2 || divisor > 25) return null;
+    if (dividend < divisor * 10 || dividend > 9999 || dividend % divisor !== 0) return null;
+    var quotient = dividend / divisor;
+    if (quotient < 10 || quotient > 999) return null;
+    var qParts = decomposeNumber(quotient);
+    if (!qParts.length || qParts.length > 3) return null;
+
+    var chunks = qParts.map(function (qp) { return qp * divisor; });
+    var cells = qParts.map(function (qp, c) {
+      var chunk = qp * divisor;
+      return {
+        r: 0, c: c,
+        rv: divisor, cv: qp,
+        chunk: chunk,
+        quotientPart: qp,
+        expr: chunk + ' ÷ ' + divisor,
+        product: qp,
+        productDisp: String(qp)
+      };
+    });
+    var id = 'div:' + dividend + '/' + divisor;
+    var expr = dividend + ' ÷ ' + divisor;
+    var equation = expr + ' = ' + quotient;
+    var chunksStr = chunks.join(' + ');
+    var partialSumStr = qParts.join(' + ');
+    var distributive = dividend + ' = ' + chunksStr + '  →  (' + chunksStr + ') ÷ ' + divisor;
+    var cellDesc = cells.map(function (cell) { return cell.chunk + ' ÷ ' + divisor + ' = ' + cell.quotientPart; });
+    var partialsBreakdown = cellDesc.join(', ') + ' → ' + partialSumStr + ' = ' + quotient;
+    var tag = 'Partial-Quotient Division (' + cells.length + (cells.length === 1 ? ' box)' : ' boxes)');
+    var cue = 'Think inverse area model: the total area is ' + dividend + ' and the left side is ' + divisor +
+      '. Split ' + dividend + ' into friendly multiples of ' + divisor + ' (' + chunksStr + '), find each top partial quotient, then add them.';
+
+    return {
+      kind: 'div',
+      id: id,
+      raw: dividend + ' ÷ ' + divisor,
+      a: dividend,
+      b: divisor,
+      answer: quotient,
+      ansDisp: String(quotient),
+      expr: expr,
+      equation: equation,
+      rows: [divisor],
+      cols: qParts,
+      rowLabels: [String(divisor)],
+      colLabels: qParts.map(String),
+      rowWeights: [divisor],
+      colWeights: chunks,
+      chunks: chunks,
+      cells: cells,
+      partials: qParts.slice(),
+      expandedRows: String(divisor),
+      expandedCols: chunksStr,
+      distributive: distributive,
+      partialSumStr: partialSumStr,
+      partialsBreakdown: partialsBreakdown,
+      tag: tag,
+      cue: cue
+    };
+  }
+
+  function fmtAlgTerm(coef, v, deg, signed) {
+    var c = Math.round(Number(coef));
+    if (c === 0) return '0';
+    var absC = Math.abs(c);
+    var sign = c < 0 ? '−' : (signed ? '+' : '');
+    if (deg === 0) return sign + String(absC);
+    var varPart = deg === 2 ? (v + '²') : v;
+    return sign + (absC === 1 ? '' : String(absC)) + varPart;
+  }
+
+  function formatQuadratic(A, B, C, v) {
+    var parts = [];
+    if (A !== 0) parts.push(fmtAlgTerm(A, v, 2, false));
+    if (B !== 0) {
+      if (!parts.length) parts.push(fmtAlgTerm(B, v, 1, false));
+      else parts.push((B < 0 ? ' − ' : ' + ') + fmtAlgTerm(Math.abs(B), v, 1, false));
+    }
+    if (C !== 0 || !parts.length) {
+      if (!parts.length) parts.push(fmtAlgTerm(C, v, 0, false));
+      else parts.push((C < 0 ? ' − ' : ' + ') + String(Math.abs(C)));
+    }
+    return parts.join('');
+  }
+
+  function analyzeBinomialAreaModel(rawStr) {
+    var s = String(rawStr || '').trim().replace(/−/g, '-');
+    var m = s.match(/^\(\s*([+-]?\d*)\s*([a-zA-Z])\s*([+-])\s*(\d+)\s*\)\s*(?:[*×·x]\s*)?\(\s*([+-]?\d*)\s*([a-zA-Z])\s*([+-])\s*(\d+)\s*\)(?:\s*=.*)?$/);
+    if (!m) return null;
+    var v1 = m[2].toLowerCase();
+    var v2 = m[6].toLowerCase();
+    if (v1 !== v2) return null;
+    var parseC = function (t) {
+      if (!t || t === '+') return 1;
+      if (t === '-') return -1;
+      return Number(t);
+    };
+    var a1 = parseC(m[1]);
+    var c1 = (m[3] === '-' ? -1 : 1) * Number(m[4]);
+    var a2 = parseC(m[5]);
+    var c2 = (m[7] === '-' ? -1 : 1) * Number(m[8]);
+    if (!Number.isFinite(a1) || !Number.isFinite(a2) || a1 < 1 || a1 > 9 || a2 < 1 || a2 > 9) return null;
+    if (!Number.isFinite(c1) || !Number.isFinite(c2) || c1 === 0 || c2 === 0 || Math.abs(c1) > 12 || Math.abs(c2) > 12) return null;
+
+    var rLin = fmtAlgTerm(a1, v1, 1, false);
+    var rCon = fmtAlgTerm(c1, v1, 0, true);
+    var cLin = fmtAlgTerm(a2, v1, 1, false);
+    var cCon = fmtAlgTerm(c2, v1, 0, true);
+    var fac1 = '(' + rLin + (c1 < 0 ? ' − ' : ' + ') + Math.abs(c1) + ')';
+    var fac2 = '(' + cLin + (c2 < 0 ? ' − ' : ' + ') + Math.abs(c2) + ')';
+    var expr = fac1 + fac2;
+
+    var A = a1 * a2;
+    var bTop = a1 * c2;
+    var bBot = a2 * c1;
+    var B = bTop + bBot;
+    var C = c1 * c2;
+    var poly = formatQuadratic(A, B, C, v1);
+    var polyAscii = poly.replace(/²/g, '^2').replace(/−/g, '-');
+
+    var p00 = fmtAlgTerm(A, v1, 2, false);
+    var p01 = fmtAlgTerm(bTop, v1, 1, false);
+    var p10 = fmtAlgTerm(bBot, v1, 1, false);
+    var p11 = fmtAlgTerm(C, v1, 0, false);
+
+    var cells = [
+      { r: 0, c: 0, rv: rLin, cv: cLin, expr: rLin + ' · ' + cLin, product: p00, productDisp: p00 },
+      { r: 0, c: 1, rv: rLin, cv: cCon, expr: rLin + ' · ' + cCon, product: p01, productDisp: p01 },
+      { r: 1, c: 0, rv: rCon, cv: cLin, expr: rCon + ' · ' + cLin, product: p10, productDisp: p10 },
+      { r: 1, c: 1, rv: rCon, cv: cCon, expr: rCon + ' · ' + cCon, product: p11, productDisp: p11 }
+    ];
+    var partials = [p00, p01, p10, p11];
+    var partialSumStr = p00 + ' + (' + p01 + ') + (' + p10 + ') + (' + p11 + ')';
+    var cellDesc = cells.map(function (cell) { return cell.expr + ' = ' + cell.productDisp; });
+    var partialsBreakdown = cellDesc.join(', ') + ' → combine like terms: ' + poly;
+
+    return {
+      kind: 'binomial',
+      id: 'bin:' + a1 + v1 + (c1 >= 0 ? '+' : '') + c1 + '*' + a2 + v1 + (c2 >= 0 ? '+' : '') + c2,
+      raw: expr,
+      a: a1,
+      b: a2,
+      c1: c1,
+      c2: c2,
+      varName: v1,
+      A: A,
+      B: B,
+      C: C,
+      answer: poly,
+      ansDisp: poly,
+      answerAscii: polyAscii,
+      expr: expr,
+      equation: expr + ' = ' + poly,
+      rows: [rLin, rCon],
+      cols: [cLin, cCon],
+      rowLabels: [rLin, rCon],
+      colLabels: [cLin, cCon],
+      rowWeights: [2, 1],
+      colWeights: [2, 1],
+      cells: cells,
+      partials: partials,
+      expandedRows: rLin + ' ' + rCon,
+      expandedCols: cLin + ' ' + cCon,
+      distributive: expr + ' = ' + fac1 + ' · ' + fac2,
+      partialSumStr: partialSumStr,
+      partialsBreakdown: partialsBreakdown,
+      tag: 'Binomial Area Model (2×2 algebraic)',
+      cue: 'Put ' + fac1 + ' along the left and ' + fac2 + ' across the top. Fill all 4 boxes, then combine the two ' + v1 + '-terms along the diagonal!'
+    };
+  }
+
+  function parseSingleAreaModelLine(line) {
+    var s = String(line || '').trim();
+    if (!s) return null;
+    if (s.charAt(0) === '(') return analyzeBinomialAreaModel(s);
+    var mDiv = s.match(/^(\d{2,4})\s*[÷/]\s*(\d{1,2})(?:\s*=.*)?$/);
+    if (mDiv) return analyzeDivisionAreaModel(Number(mDiv[1]), Number(mDiv[2]));
+    var mMul = s.match(/^(\d{1,3}(?:\.\d)?)\s*[xX×*]\s*(\d{1,3}(?:\.\d)?)(?:\s*=.*)?$/);
+    if (mMul) {
+      if (mMul[1].indexOf('.') >= 0 || mMul[2].indexOf('.') >= 0) {
+        return analyzeDecimalAreaModel(Number(mMul[1]), Number(mMul[2]));
+      }
+      return analyzeAreaModel(Number(mMul[1]), Number(mMul[2]));
+    }
+    return null;
+  }
+
   function analyzeAreaModel(aIn, bIn) {
+    if (typeof aIn === 'string' && bIn === undefined) {
+      return parseSingleAreaModelLine(aIn);
+    }
+    if ((Number(aIn) % 1 !== 0) || (Number(bIn) % 1 !== 0)) {
+      return analyzeDecimalAreaModel(aIn, bIn);
+    }
     var a = Math.round(Number(aIn));
     var b = Math.round(Number(bIn));
     if (!Number.isFinite(a) || !Number.isFinite(b) || a < 2 || b < 2 || a > 999 || b > 999) return null;
@@ -89,7 +455,8 @@
     var rows = partsA.length <= partsB.length ? partsA : partsB;
     var cols = partsA.length <= partsB.length ? partsB : partsA;
     if (rows.length > 2 || cols.length > 3) return null;
-    if (rows.length === 1 && cols.length === 1) return null; // Require multi-part area model (at least one 2+ digit factor)
+    // Allow single-term multiples of 10 (e.g., 4 x 30, 30 x 40, 5 x 200), still rejecting 1-digit x 1-digit basic facts
+    if (rows.length === 1 && cols.length === 1 && Math.max(a, b) < 10) return null;
 
     var answer = a * b;
     var id = a + 'x' + b;
@@ -108,7 +475,8 @@
           rv: rows[r],
           cv: cols[c],
           expr: rows[r] + ' × ' + cols[c],
-          product: prod
+          product: prod,
+          productDisp: String(prod)
         };
         cells.push(cell);
         partials.push(prod);
@@ -118,22 +486,36 @@
 
     var expandedRows = rows.join(' + ');
     var expandedCols = cols.join(' + ');
-    var distributive = expr + ' = ' + (rows.length > 1 ? '(' + expandedRows + ')' : expandedRows) + ' × (' + expandedCols + ')';
+    var isSingleTenBox = rows.length === 1 && cols.length === 1;
+    var distributive = isSingleTenBox
+      ? (expr + ' = ' + expandedRows + ' × ' + expandedCols + ' (friendly place-value multiple)')
+      : (expr + ' = ' + (rows.length > 1 ? '(' + expandedRows + ')' : expandedRows) + ' × (' + expandedCols + ')');
     var partialSumStr = partials.join(' + ');
-    var tag = rows.length + '×' + cols.length + ' Area Model (' + cells.length + ' boxes)';
-    var cue = 'Split into ' + cells.length + ' boxes: ' + (rows.length > 1 ? '(' + expandedRows + ')' : expandedRows) +
-      ' along the left and (' + expandedCols + ') across the top. Multiply each row part by every column part, then add all ' + cells.length + ' partial products.';
-    var partialsBreakdown = cellDesc.join(', ') + ' → ' + partialSumStr + ' = ' + answer;
+    var tag = isSingleTenBox
+      ? '1×1 Place-Value Box (trailing zero)'
+      : (rows.length + '×' + cols.length + ' Area Model (' + cells.length + ' boxes)');
+    var cue = isSingleTenBox
+      ? ('Friendly multiple of 10: multiply the base digits in 1 box (' + rows[0] + ' × ' + cols[0] + ') and track the trailing zero(s) carefully.')
+      : ('Split into ' + cells.length + ' boxes: ' + (rows.length > 1 ? '(' + expandedRows + ')' : expandedRows) +
+        ' along the left and (' + expandedCols + ') across the top. Multiply each row part by every column part, then add all ' + cells.length + ' partial products.');
+    var partialsBreakdown = cellDesc.join(', ') + (cells.length > 1 ? (' → ' + partialSumStr + ' = ' + answer) : '');
 
     return {
+      kind: 'int',
       id: id,
+      raw: a + ' x ' + b,
       a: a,
       b: b,
       answer: answer,
+      ansDisp: String(answer),
       expr: expr,
       equation: equation,
       rows: rows,
       cols: cols,
+      rowLabels: rows.map(String),
+      colLabels: cols.map(String),
+      rowWeights: rows,
+      colWeights: cols,
       cells: cells,
       partials: partials,
       expandedRows: expandedRows,
@@ -151,14 +533,53 @@
     var out = [];
     var seen = Object.create(null);
     for (var i = 0; i < lines.length && out.length < MAX_PROBLEMS; i++) {
-      var m = lines[i].match(/^(\d{1,3})\s*[xX×*]\s*(\d{1,3})(?:\s*=.*)?$/);
-      if (!m) continue;
-      var prob = analyzeAreaModel(Number(m[1]), Number(m[2]));
+      var prob = parseSingleAreaModelLine(lines[i]);
       if (!prob || seen[prob.id]) continue;
       seen[prob.id] = true;
       out.push(prob);
     }
     return out;
+  }
+
+  function buildAreaModelTransfer(problems) {
+    var list = Array.isArray(problems) ? problems : [];
+    if (!list.length) return null;
+    var used = Object.create(null);
+    list.forEach(function (p) { if (p && p.id) used[p.id] = true; });
+    var base = list[list.length - 1];
+    if (base.kind === 'div') {
+      var divCands = [[96, 4], [144, 4], [185, 5], [276, 6], [468, 4], [525, 5]];
+      for (var d = 0; d < divCands.length; d++) {
+        var dp = analyzeDivisionAreaModel(divCands[d][0], divCands[d][1]);
+        if (dp && !used[dp.id]) return dp;
+      }
+      return null;
+    }
+    if (base.kind === 'decimal') {
+      var decCands = [[2.3, 1.4], [3.5, 1.2], [4, 2.3], [1.6, 2.5], [3.4, 1.5]];
+      for (var dc = 0; dc < decCands.length; dc++) {
+        var dcp = analyzeDecimalAreaModel(decCands[dc][0], decCands[dc][1]);
+        if (dcp && !used[dcp.id]) return dcp;
+      }
+      return null;
+    }
+    if (base.kind === 'binomial') {
+      var binCands = ['(x + 2)(x + 6)', '(x + 4)(x + 5)', '(x + 6)(x - 2)', '(2x + 3)(x + 2)'];
+      for (var bi = 0; bi < binCands.length; bi++) {
+        var bp = analyzeBinomialAreaModel(binCands[bi]);
+        if (bp && !used[bp.id]) return bp;
+      }
+      return null;
+    }
+    var deltas = [[1, 2], [-1, 3], [2, 1], [1, 1], [-1, -2], [2, -1]];
+    for (var i = 0; i < deltas.length; i++) {
+      var cand = analyzeAreaModel(base.a + deltas[i][0], base.b + deltas[i][1]);
+      if (cand && !used[cand.id] && cand.rows.length === base.rows.length && cand.cols.length === base.cols.length) {
+        return cand;
+      }
+    }
+    var fallback = analyzeAreaModel(5, 27);
+    return fallback && !used[fallback.id] ? fallback : null;
   }
 
   function svgEl(doc, tag, attrs, text) {
@@ -184,6 +605,10 @@
     var o = opts || {};
     var showPartials = stage === 'partials';
     var revealAnswer = !!o.revealAnswer;
+    var revealedCells = (o.revealedCells && typeof o.revealedCells === 'object') ? o.revealedCells : {};
+    var interactive = !!o.interactive;
+    var isDiv = prob.kind === 'div';
+    var isBin = prob.kind === 'binomial';
     var W = 640;
     var H = prob.rows.length > 1 ? 276 : 220;
     var gx = 84;
@@ -191,26 +616,32 @@
     var gw = 526;
     var gh = prob.rows.length > 1 ? 168 : 112;
 
-    var colW = weightedSizes(prob.cols, gw, 118);
-    var rowH = weightedSizes(prob.rows, gh, 66);
+    var colW = weightedSizes(prob.colWeights || prob.cols, gw, 118);
+    var rowH = weightedSizes(prob.rowWeights || prob.rows, gh, 66);
+    var colLabels = prob.colLabels || prob.cols.map(String);
+    var rowLabels = prob.rowLabels || prob.rows.map(String);
 
     var svg = svgEl(doc, 'svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'am-visual-svg',
       role: 'img',
-      'aria-label': 'Area model box diagram for ' + prob.expr + (showPartials ? ' with partial products filled' : ' showing decomposed dimensions')
+      'aria-label': (isDiv ? 'Partial-quotient division area model for ' : 'Area model box diagram for ') + prob.expr +
+        (showPartials ? (isDiv ? ' with partial quotients filled' : ' with partial products filled') : ' showing decomposed dimensions')
     });
 
     svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
 
-    // Column dimension headers along top
+    // Column dimension headers along top (for division, these are the partial quotients!)
     var cx = gx;
     for (var c = 0; c < prob.cols.length; c++) {
       var cw = colW[c];
+      var topCellShown = showPartials || !!revealedCells[c];
+      var topTxt = isDiv ? (topCellShown ? colLabels[c] : '?') : colLabels[c];
       svg.appendChild(svgEl(doc, 'text', {
-        x: cx + cw / 2, y: gy - 14, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#124e45'
-      }, String(prob.cols[c])));
-      if (c > 0) {
+        x: cx + cw / 2, y: gy - 14, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800,
+        fill: isDiv ? (topCellShown ? '#065f46' : '#b45309') : '#124e45'
+      }, topTxt));
+      if (c > 0 && !isBin) {
         svg.appendChild(svgEl(doc, 'text', {
           x: cx, y: gy - 14, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#64748b'
         }, '+'));
@@ -224,8 +655,8 @@
       var rh = rowH[r];
       svg.appendChild(svgEl(doc, 'text', {
         x: gx - 16, y: ry + rh / 2 + 6, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 800, fill: '#1d4ed8'
-      }, String(prob.rows[r])));
-      if (r > 0) {
+      }, rowLabels[r]));
+      if (r > 0 && !isBin) {
         svg.appendChild(svgEl(doc, 'text', {
           x: gx - 24, y: ry + 5, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#64748b'
         }, '+'));
@@ -233,7 +664,7 @@
       ry += rh;
     }
 
-    // Area cells
+    // Area cells (clickable box-by-box reveal when interactive)
     var cellIdx = 0;
     var yPos = gy;
     for (var rr = 0; rr < prob.rows.length; rr++) {
@@ -242,21 +673,44 @@
         var cell = prob.cells[cellIdx];
         var bw = colW[cc];
         var bh = rowH[rr];
-        svg.appendChild(svgEl(doc, 'rect', {
+        var cellShown = showPartials || !!revealedCells[cellIdx];
+        var gAttrs = { 'data-am-cell': String(cellIdx) };
+        if (interactive) {
+          gAttrs.class = 'am-cell-btn';
+          gAttrs.role = 'button';
+          gAttrs.tabindex = '0';
+          gAttrs['aria-pressed'] = String(cellShown);
+          gAttrs['aria-label'] = (cellShown ? 'Hide' : 'Reveal') + ' box ' + (cellIdx + 1) + ': ' + cell.expr;
+        }
+        var g = svgEl(doc, 'g', gAttrs);
+        g.appendChild(svgEl(doc, 'rect', {
           x: xPos, y: yPos, width: bw, height: bh,
           fill: CELL_FILLS[cellIdx % CELL_FILLS.length],
           stroke: '#124e45', 'stroke-width': 2
         }));
-        svg.appendChild(svgEl(doc, 'text', {
-          x: xPos + bw / 2, y: yPos + bh / 2 - (showPartials ? 8 : -4),
-          'text-anchor': 'middle', 'font-size': bw < 145 ? 14 : 16, 'font-weight': 700, fill: '#334155'
-        }, showPartials ? cell.expr : (cell.expr + ' = ?')));
-        if (showPartials) {
-          svg.appendChild(svgEl(doc, 'text', {
-            x: xPos + bw / 2, y: yPos + bh / 2 + 19,
-            'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: '#065f46'
-          }, String(cell.product)));
+        if (isDiv) {
+          g.appendChild(svgEl(doc, 'text', {
+            x: xPos + bw / 2, y: yPos + bh / 2 - 8,
+            'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#1e293b'
+          }, String(cell.chunk)));
+          g.appendChild(svgEl(doc, 'text', {
+            x: xPos + bw / 2, y: yPos + bh / 2 + 18,
+            'text-anchor': 'middle', 'font-size': bw < 145 ? 13 : 15, 'font-weight': 700,
+            fill: cellShown ? '#065f46' : '#64748b'
+          }, cellShown ? (cell.expr + ' = ' + cell.productDisp) : (cell.expr + ' = ?')));
+        } else {
+          g.appendChild(svgEl(doc, 'text', {
+            x: xPos + bw / 2, y: yPos + bh / 2 - (cellShown ? 8 : -4),
+            'text-anchor': 'middle', 'font-size': bw < 145 ? 14 : 16, 'font-weight': 700, fill: '#334155'
+          }, cellShown ? cell.expr : (cell.expr + ' = ?')));
+          if (cellShown) {
+            g.appendChild(svgEl(doc, 'text', {
+              x: xPos + bw / 2, y: yPos + bh / 2 + 19,
+              'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: '#065f46'
+            }, String(cell.productDisp != null ? cell.productDisp : cell.product)));
+          }
         }
+        svg.appendChild(g);
         xPos += bw;
         cellIdx += 1;
       }
@@ -265,12 +719,20 @@
 
     // Bottom status bar inside SVG
     var bannerText = '';
+    var ansOut = prob.ansDisp != null ? prob.ansDisp : String(prob.answer);
     if (!showPartials) {
-      bannerText = 'Area model: ' + prob.distributive + '  |  Press "Show partial products (V)" to fill boxes';
+      bannerText = isDiv
+        ? ('Split area: ' + prob.expandedCols + ' = ' + prob.a + '  |  Click a box or press (V) for partial quotients')
+        : ('Area model: ' + prob.distributive + '  |  Click any box or press (V) to fill partials');
     } else if (revealAnswer) {
-      bannerText = 'Sum of partial products: ' + prob.partialSumStr + ' = ' + prob.answer;
+      bannerText = isDiv
+        ? ('Sum of partial quotients: ' + prob.partialSumStr + ' = ' + ansOut)
+        : (isBin ? ('Combined like terms: ' + ansOut) : ('Sum of partial products: ' + prob.partialSumStr + ' = ' + ansOut));
     } else {
-      bannerText = 'Partial products: ' + prob.partialSumStr + ' = ?  (Add all boxes to find total!)';
+      bannerText = isDiv
+        ? ('Partial quotients: ' + prob.partialSumStr + ' = ?  (Add the top partial quotients!)')
+        : (isBin ? ('4 boxes: ' + prob.partials.join(', ') + '  (Combine the diagonal like terms!)')
+          : ('Partial products: ' + prob.partialSumStr + ' = ?  (Add all boxes to find total!)'));
     }
 
     svg.appendChild(svgEl(doc, 'rect', {
@@ -290,6 +752,46 @@
   function buildAreaModelFormLines(problems) {
     var list = Array.isArray(problems) ? problems : [];
     var lines = list.map(function (p) {
+      if (p.kind === 'binomial') {
+        var v = p.varName || 'x';
+        var bAns = p.ansDisp || String(p.answer);
+        var bCands = [
+          formatQuadratic(p.A, 0, p.C, v), // missed cross/middle boxes
+          formatQuadratic(p.A, p.B, p.c1 + p.c2, v), // added constants instead of multiplying
+          formatQuadratic(p.A, -p.B, p.C, v),
+          formatQuadratic(p.A, p.B + 1, p.C, v),
+          formatQuadratic(p.A, p.B, -p.C, v)
+        ];
+        var bDist = [];
+        for (var bi = 0; bi < bCands.length && bDist.length < 3; bi++) {
+          if (bCands[bi] && bCands[bi] !== bAns && bDist.indexOf(bCands[bi]) < 0) bDist.push(bCands[bi]);
+        }
+        return 'Expand ' + p.expr + ' using an area model. | *' + bAns + ' | ' + bDist.join(' | ');
+      }
+      if (p.kind === 'div') {
+        var qAns = Number(p.answer);
+        var dCands = [qAns + 10, Math.max(1, qAns - 10), qAns + 1, Math.max(1, qAns - 1), qAns + p.b];
+        var dDist = [];
+        for (var di = 0; di < dCands.length && dDist.length < 3; di++) {
+          if (Number.isFinite(dCands[di]) && dCands[di] > 0 && dCands[di] !== qAns && dDist.indexOf(dCands[di]) < 0) dDist.push(dCands[di]);
+        }
+        return 'Use a partial-quotient area model to solve ' + p.expr + '. | *' + qAns + ' | ' + dDist.join(' | ');
+      }
+      if (p.kind === 'decimal') {
+        var decAns = Number(p.answer);
+        var decStr = p.ansDisp || String(decAns);
+        var decCands = [
+          fmtHundredths(Math.round(decAns * 1000)), // shifted decimal place
+          fmtHundredths(Math.round(decAns * 100) + 100),
+          fmtHundredths(Math.max(10, Math.round(decAns * 100) - 100)),
+          fmtHundredths(Math.round(decAns * 100) + 10)
+        ];
+        var decDist = [];
+        for (var xi = 0; xi < decCands.length && decDist.length < 3; xi++) {
+          if (decCands[xi] !== decStr && decDist.indexOf(decCands[xi]) < 0) decDist.push(decCands[xi]);
+        }
+        return 'Use an area model and partial products to solve ' + p.expr + '. | *' + decStr + ' | ' + decDist.join(' | ');
+      }
       var ans = p.answer;
       var cands = [];
       // Authentic partial-product misconception: multiplying only tens*tens + ones*ones (skipping cross boxes!)
@@ -297,16 +799,16 @@
         cands.push(p.rows[0] * p.cols[0] + p.rows[1] * p.cols[1]);
       }
       // Dropped trailing zero on leading tens partial product (e.g., 4 x 20 treated as 8 instead of 80)
-      if (p.partials.length >= 2) {
+      if (p.partials.length >= 1) {
         var first = p.partials[0];
         if (first >= 20 && first % 10 === 0) cands.push(ans - first + Math.round(first / 10));
       }
       cands.push(ans + 10, ans - 10, ans + p.a, ans - p.a, ans + 1);
       var distractors = [];
       for (var i = 0; i < cands.length && distractors.length < 3; i++) {
-        var v = cands[i];
-        if (Number.isFinite(v) && v > 0 && v !== ans && distractors.indexOf(v) < 0) {
-          distractors.push(v);
+        var v2 = cands[i];
+        if (Number.isFinite(v2) && v2 > 0 && v2 !== ans && distractors.indexOf(v2) < 0) {
+          distractors.push(v2);
         }
       }
       var step = 2;
@@ -322,6 +824,19 @@
   function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, 'Area Model Quick Check'); }
   function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, 'Area Model Exit Ticket'); }
 
+  function resolveStoredAreaModel(r) {
+    if (!r || typeof r !== 'object') return null;
+    if (r.raw) {
+      var parsed = parseSingleAreaModelLine(r.raw);
+      if (parsed) return parsed;
+    }
+    if (r.equation) {
+      var parsedEq = parseSingleAreaModelLine(r.equation);
+      if (parsedEq) return parsedEq;
+    }
+    return analyzeAreaModel(r.a, r.b);
+  }
+
   function normalizeFirmUpStore(raw) {
     var base = { kind: FIRMUP_KIND, version: 1, moveOnDays: 2, items: {} };
     if (!raw || typeof raw !== 'object') return base;
@@ -330,15 +845,16 @@
     Object.keys(src).forEach(function (k) {
       var r = src[k];
       if (!r || typeof r !== 'object') return;
-      var prob = analyzeAreaModel(r.a, r.b);
+      var prob = resolveStoredAreaModel(r);
       if (!prob) return;
       var days = Array.isArray(r.cleanDays) ? r.cleanDays.map(function (d) { return cleanStr(d, 20); }).filter(Boolean) : [];
       base.items[prob.id] = {
         a: prob.a,
         b: prob.b,
+        raw: prob.raw || prob.expr,
         equation: prob.expr,
         cleanDays: days.slice(-5),
-          lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(r.lastMiss) ? r.lastMiss : '',
+        lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(r.lastMiss) ? r.lastMiss : '',
         active: r.active !== false
       };
     });
@@ -351,7 +867,7 @@
     Object.keys(norm.items).forEach(function (k) {
       var r = norm.items[k];
       if (!r.active) return;
-      var p = analyzeAreaModel(r.a, r.b);
+      var p = resolveStoredAreaModel(r);
       if (p) out.push(p);
     });
     return out;
@@ -391,7 +907,7 @@
       var p = item.entry;
       var existing = next.items[p.id];
       if (!item.firstTryCorrect) {
-        next.items[p.id] = { a: p.a, b: p.b, equation: p.expr, cleanDays: [], lastMiss: day, active: true };
+        next.items[p.id] = { a: p.a, b: p.b, raw: p.raw || p.expr, equation: p.expr, cleanDays: [], lastMiss: day, active: true };
       } else if (existing && existing.active) {
         if (existing.cleanDays.indexOf(day) < 0) existing.cleanDays.push(day);
         if (existing.cleanDays.length >= next.moveOnDays) existing.active = false;
@@ -401,8 +917,21 @@
   }
 
   function createAreaModelSession(problems, opts) {
-    return mathDI.createModelSession(problems, opts, {
+    var o = opts || {};
+    var list = Array.isArray(problems) ? problems.slice() : [];
+    var transferId = o.transferId || '';
+    if (o.includeTransfer && !o.startAtCheck && list.length) {
+      var tr = buildAreaModelTransfer(list);
+      if (tr) {
+        list.push(tr);
+        transferId = tr.id;
+      }
+    }
+    return mathDI.createModelSession(list, o, {
       model: 'decompose', guided: 'box', control: 'partials',
+      twoStateCheck: true,
+      startAtCheck: !!o.startAtCheck,
+      transferId: transferId,
       parseLearners: parseLearnerCodes, gap: RECHECK_GAP
     });
   }
@@ -444,7 +973,7 @@
           started, finished, duration,
           idx + 1, 'manip_area_model-' + String(idx + 1).padStart(2, '0'), 'manip_area_model', 'Area Model & Partial Products Studio', '1',
           p.expr, p.tag,
-          String(p.answer),
+          finalRight ? String(p.ansDisp || p.answer) : 'not_yet',
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
@@ -465,14 +994,25 @@
     var learners = parseLearnerCodes(o.learners).join(', ');
 
     var cards = list.map(function (p, i) {
-      var headCols = '<th>&times;</th>' + p.cols.map(function (cv) { return '<th>' + escHtml(cv) + '</th>'; }).join('');
-      var bodyRows = p.rows.map(function (rv) {
-        return '<tr><th>' + escHtml(rv) + '</th>' + p.cols.map(function () { return '<td class="box"></td>'; }).join('') + '</tr>';
-      }).join('');
+      var rLabels = p.rowLabels || p.rows.map(String);
+      var cLabels = p.colLabels || p.cols.map(String);
+      var headCols = p.kind === 'div'
+        ? ('<th>&divide;</th>' + cLabels.map(function () { return '<th>?</th>'; }).join(''))
+        : ('<th>&times;</th>' + cLabels.map(function (cv) { return '<th>' + escHtml(cv) + '</th>'; }).join(''));
+      var bodyRows = p.kind === 'div'
+        ? ('<tr><th>' + escHtml(rLabels[0]) + '</th>' + (p.chunks || []).map(function (ch) { return '<td class="box">' + escHtml(ch) + '</td>'; }).join('') + '</tr>')
+        : rLabels.map(function (rv) {
+            return '<tr><th>' + escHtml(rv) + '</th>' + cLabels.map(function () { return '<td class="box"></td>'; }).join('') + '</tr>';
+          }).join('');
+      var sumPrompt = p.kind === 'div'
+        ? 'Add partial quotients: ___________________________________________ = ________'
+        : (p.kind === 'binomial'
+          ? 'Combine like terms: _______________________________________________________'
+          : 'Add partial products: ___________________________________________ = ________');
       return '<div class="card">' +
         '<p class="prob"><strong>' + (i + 1) + '.</strong> &nbsp; <span class="eq">' + escHtml(p.expr) + ' = ______</span> &nbsp; <span class="exp">(' + escHtml(p.distributive) + ')</span></p>' +
         '<table><thead><tr>' + headCols + '</tr></thead><tbody>' + bodyRows + '</tbody></table>' +
-        '<p class="q">Add partial products: ___________________________________________ = ________</p>' +
+        '<p class="q">' + sumPrompt + '</p>' +
         '</div>';
     }).join('\n');
 
@@ -536,6 +1076,15 @@
       opt.textContent = p.label;
       presetSel.appendChild(opt);
     });
+    var extGroup = doc.createElement('optgroup');
+    extGroup.label = 'Extended Modes (Trailing Zeros, Division, Decimals & Algebra)';
+    EXTENDED_PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      extGroup.appendChild(opt);
+    });
+    presetSel.appendChild(extGroup);
     var customOpt = doc.createElement('option');
     customOpt.value = '__custom__';
     customOpt.textContent = 'Custom area-model problems (edit below)';
@@ -553,37 +1102,15 @@
       });
     }
 
-    try {
-      var hash = String((win.location && win.location.hash) || '');
-      var m = hash.match(/(?:^|[#&])learners=([^&]+)/i);
-      if (m && m[1]) {
-        var decoded = decodeURIComponent(m[1]).replace(/[+]/g, ' ');
-        var codes = parseLearnerCodes(decoded);
-        if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup')) {
-          $('am-learner').value = codes.join(', ');
-        }
-        if (win.history && typeof win.history.replaceState === 'function') {
-          win.history.replaceState(null, '', win.location.pathname + win.location.search);
-        }
-      }
-    } catch (_) {}
+    var firmUpCtrl = null;
+    var revealedCells = Object.create(null);
 
-    function loadLocalFirmUp() {
-      try {
-        var raw = win.localStorage && win.localStorage.getItem(LOCAL_KEY);
-        if (raw) {
-          firmUpStore = normalizeFirmUpStore(safeParseJson(raw));
-          if ($('am-remember-firmup')) $('am-remember-firmup').checked = true;
-        }
-      } catch (_) {}
-      renderFirmUpBanner();
+    function resetRevealedCells() {
+      revealedCells = Object.create(null);
     }
 
     function persistFirmUpIfOptedIn() {
-      if (!$('am-remember-firmup') || !$('am-remember-firmup').checked) return;
-      try {
-        if (win.localStorage) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
-      } catch (_) {}
+      if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
     }
 
     function renderFirmUpBanner() {
@@ -601,11 +1128,11 @@
       var list = parseAreaModelLines($('am-problems').value);
       $('am-problems-hint').textContent = list.length
         ? (list.length + (list.length === 1 ? ' area-model problem ready.' : ' area-model problems ready.'))
-        : 'Enter at least one problem like 4 x 23, 24 x 18, or 6 x 238.';
+        : 'Enter at least one problem like 4 x 23, 4 x 30, 168 ÷ 4, 2.4 x 1.5, or (x + 3)(x + 4).';
     }
 
     function applyPreset(id) {
-      var found = PRESETS.find(function (p) { return p.id === id; });
+      var found = allPresets().find(function (p) { return p.id === id; });
       if (!found) return;
       activeTitle = found.title;
       $('am-problems').value = found.lines.join('\n');
@@ -641,12 +1168,6 @@
       $('am-gen-build').addEventListener('click', function () { amGenSeed = 20261218; runAmGen(false); });
       $('am-gen-next').addEventListener('click', function () { runAmGen(true); });
     }
-    if ($('am-move-days')) {
-      $('am-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('am-move-days').value) || 2));
-        persistFirmUpIfOptedIn();
-      });
-    }
 
     $('am-load-firmup').addEventListener('click', function () { $('am-firmup-file').click(); });
     $('am-firmup-file').addEventListener('change', function () {
@@ -664,14 +1185,41 @@
           $('am-setup-status').textContent = 'That file is not an Area Model Studio firm-up (.json) file.';
           return;
         }
-        firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-        renderFirmUpBanner();
+        firmUpCtrl.mergeImported(parsed);
         $('am-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up problem(s)).';
       }, function () { $('am-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
 
     applyPreset(PRESETS[0].id);
-    loadLocalFirmUp();
+    CORE.applySharedStudioHash(doc, win, {
+      learnerInput: $('am-learner'),
+      presetSelect: presetSel,
+      problemsInput: $('am-problems'),
+      problemJoin: '\n',
+      langSelect: langSel,
+      quickCheckbox: $('am-quick-check')
+    });
+    firmUpCtrl = CORE.wireFirmUpControls({
+      doc: doc,
+      win: win,
+      storageKey: LOCAL_KEY,
+      kind: FIRMUP_KIND,
+      bucket: 'items',
+      rememberCheckbox: $('am-remember-firmup'),
+      moveDaysSelect: $('am-move-days'),
+      bannerEl: $('am-firmup-banner'),
+      clearBtnId: 'am-clear-firmup',
+      learnerInput: $('am-learner'),
+      statusEl: $('am-setup-status'),
+      normalizeStore: normalizeFirmUpStore,
+      mergeStores: mergeFirmUpStores,
+      activeEntries: activeFirmUpEntries,
+      onStoreChange: function (st) {
+        firmUpStore = st;
+        renderFirmUpBanner();
+      }
+    });
+    CORE.applyOfflineOnlyStudioGuards(doc);
 
     function stopWaitTimer() {
       if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
@@ -735,6 +1283,32 @@
           : (ph === 'fix' ? (s.try_again || s.missed || s.intro || 'Try again together.')
             : (s.intro_check || s.check || s.intro || 'Add all partial products and show your total.')));
       bar.textContent = (pack.nativeName ? pack.nativeName + ': ' : '') + line;
+      if ($('am-bilingual-gloss')) CORE.renderStudioBilingualGlossary(doc, $('am-bilingual-gloss'), 'am', code, win.AlloPacketStationBilingual);
+    }
+
+    function toggleBoxCell(idx) {
+      if (!session || session.done()) return;
+      var k = String(idx);
+      revealedCells[k] = !revealedCells[k];
+      if (session.phase() === 'check' && !session.revealed() && revealedCells[k] && typeof session.noteHint === 'function') {
+        session.noteHint();
+      }
+      renderLive();
+    }
+
+    if ($('am-visual')) {
+      $('am-visual').addEventListener('click', function (ev) {
+        var cellEl = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-am-cell]') : null;
+        if (!cellEl) return;
+        toggleBoxCell(cellEl.getAttribute('data-am-cell'));
+      });
+      $('am-visual').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var cellEl = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-am-cell]') : null;
+        if (!cellEl) return;
+        ev.preventDefault();
+        toggleBoxCell(cellEl.getAttribute('data-am-cell'));
+      });
     }
 
     function renderLive() {
@@ -747,17 +1321,18 @@
       var independent = ph === 'check' && !rev && !session.hintShown();
       var showP = session.partialsShown();
       var isMulti = session.learners().length > 1;
+      var isDiv = prob.kind === 'div';
 
       $('am-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('am-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag);
+      $('am-tag').textContent = independent && !item.isRecheck && !item.isFirmUp && !item.isTransfer ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isTransfer ? 'Near transfer' : (item.isFirmUp ? '1-min firm-up' : prob.tag));
       $('am-expr-text').textContent = prob.expr;
 
       var ansBox = $('am-ans-box');
-      ansBox.textContent = rev ? String(prob.answer) : '?';
+      ansBox.textContent = rev ? String(prob.ansDisp != null ? prob.ansDisp : prob.answer) : '?';
       ansBox.classList.toggle('am-ans-revealed', rev);
 
       $('am-dist-box').hidden = independent;
-      $('am-dist-box').textContent = independent ? '' : 'Decomposed factors:  ' + prob.distributive;
+      $('am-dist-box').textContent = independent ? '' : (isDiv ? 'Split dividend:  ' : 'Decomposed factors:  ') + prob.distributive;
       $('am-cue-box').hidden = independent;
       $('am-cue-box').textContent = independent ? '' : rev ? prob.partialsBreakdown : prob.cue;
 
@@ -765,7 +1340,11 @@
       visWrap.replaceChildren();
       if (ph === 'box' || (ph === 'check' && !independent) || ph === 'fix') {
         visWrap.hidden = false;
-        visWrap.appendChild(buildAreaModelSvg(doc, prob, showP ? 'partials' : 'outline', { revealAnswer: rev }));
+        visWrap.appendChild(buildAreaModelSvg(doc, prob, showP ? 'partials' : 'outline', {
+          revealAnswer: rev,
+          revealedCells: revealedCells,
+          interactive: !rev && (ph === 'box' || ph === 'check')
+        }));
       } else {
         visWrap.hidden = true;
       }
@@ -776,7 +1355,16 @@
 
       var pBtn = $('am-toggle-partials');
       pBtn.hidden = !(ph === 'box' || ph === 'check');
-      pBtn.textContent = showP ? 'Hide partial products (V)' : 'Show partial products (V)';
+      var partWord = isDiv ? 'partial quotients' : 'partial products';
+      if (ph === 'check' && !rev && !session.hintShown()) {
+        pBtn.textContent = 'Show empty area boxes (V)';
+      } else {
+        pBtn.textContent = showP ? ('Hide ' + partWord + ' (V)') : ('Show ' + partWord + ' (V)');
+      }
+      var hideBtn = $('am-hide-visual');
+      if (hideBtn) {
+        hideBtn.hidden = !(ph === 'check' && !rev && session.hintShown());
+      }
 
       if (ph === 'decompose') {
         stopWaitTimer(); renderGroupChips(false);
@@ -864,6 +1452,7 @@
       if ($('am-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('am-group-breakdown'), lastSummary, {
           studioPage: 'packets-area-model-teach.html',
+          forwardProblems: true,
           labelOf: function (e) { return e ? (e.expr || e.raw || '') : ''; },
           offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Area-Model Exit Ticket', buildAreaModelFormLines(entries)); }
         });
@@ -875,12 +1464,20 @@
       var list = parseAreaModelLines($('am-problems').value);
       var useFirmUp = $('am-include-firmup') && $('am-include-firmup').checked ? activeFirmUpEntries(firmUpStore) : [];
       if (!list.length && !useFirmUp.length) {
-        $('am-setup-status').textContent = 'Enter at least one problem (e.g., 4 x 23 or 24 x 18) first.';
+        $('am-setup-status').textContent = 'Enter at least one problem (e.g., 4 x 23, 4 x 30, 168 ÷ 4, 2.4 x 1.5, or (x + 3)(x + 4)) first.';
         return;
       }
-      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var sel = allPresets().find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Area Model & Partial Products';
-      session = createAreaModelSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('am-learner').value) });
+      resetRevealedCells();
+      session = createAreaModelSession(list, {
+        firmUpEntries: useFirmUp,
+        firmUpStore: firmUpStore,
+        day: todayIso(),
+        startAtCheck: !!($('am-quick-check') && $('am-quick-check').checked),
+        includeTransfer: !!($('am-include-transfer') && $('am-include-transfer').checked),
+        learners: parseLearnerCodes($('am-learner').value)
+      });
       resetGroupMarks();
       $('am-setup-status').textContent = '';
       $('am-setup').hidden = true;
@@ -888,6 +1485,62 @@
       $('am-live').hidden = false;
       renderLive();
     });
+
+    function downloadVisualPractice(list, statusEl) {
+      var vp = (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Visual practice builder is not loaded.';
+        return;
+      }
+      var entries = list && list.length ? list : parseAreaModelLines($('am-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var vpItems = entries.map(function (p, i) {
+        var diagHints = [];
+        if (p.kind === 'int' && p.rows.length === 2 && p.cols.length === 2) {
+          diagHints.push({ match: String(p.rows[0] * p.cols[0] + p.rows[1] * p.cols[1]), code: 'diag_missed_box', feedback: 'Check all 4 boxes — multiply the cross terms too!' });
+        }
+        if (p.kind === 'int' && p.partials.length >= 1 && p.partials[0] >= 20 && p.partials[0] % 10 === 0) {
+          diagHints.push({ match: String(p.answer - p.partials[0] + Math.round(p.partials[0] / 10)), code: 'diag_tens_zero', feedback: 'Watch the trailing zero when multiplying by tens or hundreds!' });
+        }
+        if (p.kind === 'binomial') {
+          var noMid = formatQuadratic(p.A, 0, p.C, p.varName || 'x');
+          diagHints.push({ match: noMid, code: 'diag_like_terms', feedback: 'Include the two diagonal x-term boxes and combine like terms.' });
+        }
+        var ansText = String(p.ansDisp != null ? p.ansDisp : p.answer);
+        var accepted = [ansText];
+        if (p.answerAscii && accepted.indexOf(p.answerAscii) < 0) accepted.push(p.answerAscii);
+        if (p.kind === 'binomial') {
+          accepted.push(ansText.replace(/\s+/g, ''));
+          if (p.answerAscii) accepted.push(p.answerAscii.replace(/\s+/g, ''));
+        }
+        return {
+          id: 'am-vp-' + String(i + 1).padStart(2, '0'),
+          prompt: p.expr + ' = ?',
+          word: p.expr,
+          target: ansText,
+          acceptedAnswers: accepted,
+          answerKind: p.kind === 'binomial' ? 'binomial' : 'number',
+          svgPrompt: vp.svgToStaticMarkup(buildAreaModelSvg(doc, p, 'outline', { revealAnswer: false })),
+          svgHint: vp.svgToStaticMarkup(buildAreaModelSvg(doc, p, 'partials', { revealAnswer: false })),
+          hintText: p.cue,
+          solutionText: p.equation + ' (' + p.partialsBreakdown + ')',
+          tag: p.tag,
+          diagHints: diagHints
+        };
+      });
+      var res = vp.downloadPracticeHtml(doc, win, {
+        prefix: 'am',
+        studioTitle: 'Area Model & Partial Products',
+        title: activeTitle + ' — Visual Practice',
+        learners: parseLearnerCodes($('am-learner').value),
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: vpItems
+      });
+      if (statusEl) statusEl.textContent = res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive SVG practice).') : 'Download unavailable in this browser.';
+    }
+    if ($('am-visual-practice')) $('am-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('am-setup-status')); });
+    if ($('am-done-visual-practice')) $('am-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('am-done-status')); });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseAreaModelLines($('am-problems').value);
@@ -908,6 +1561,7 @@
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
           title: activeTitle,
           studioLabel: 'Multiplication Area Models',
+          studioKey: 'am',
           items: entries.map(function (p) { return { primary: p.equation, secondary: p.partialSumStr }; }),
           homeTip: 'Ask your child to sketch one quick area-model rectangle on scrap paper and explain how they broke the numbers into tens and ones!',
           homeLang: langSel ? String(langSel.value || '') : '',
@@ -951,15 +1605,24 @@
     });
 
     $('am-toggle-partials').addEventListener('click', function () { if (session) { session.togglePartials(); renderLive(); } });
-    $('am-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    if ($('am-hide-visual')) {
+      $('am-hide-visual').addEventListener('click', function () {
+        if (!session) return;
+        resetRevealedCells();
+        session.hideScaffold();
+        renderLive();
+      });
+    }
+    $('am-next-phase').addEventListener('click', function () { if (session) { resetRevealedCells(); session.advancePhase(); resetGroupMarks(); renderLive(); } });
     $('am-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('am-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('am-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('am-got-it').addEventListener('click', function () { if (session) { resetRevealedCells(); session.mark(true); resetGroupMarks(); renderLive(); } });
+    $('am-not-yet').addEventListener('click', function () { if (session) { resetRevealedCells(); session.mark(false); resetGroupMarks(); renderLive(); } });
     $('am-save-group-turn').addEventListener('click', function () {
       if (!session) return;
+      resetRevealedCells();
       session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
     });
-    $('am-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('am-fix-continue').addEventListener('click', function () { if (session) { resetRevealedCells(); session.advancePhase(); resetGroupMarks(); renderLive(); } });
     if ($('am-undo')) {
       $('am-undo').addEventListener('click', function () {
         if (session && session.undo()) { resetGroupMarks(); renderLive(); }
@@ -1021,13 +1684,12 @@
       if (k === 'v' && (ph === 'box' || ph === 'check')) { ev.preventDefault(); session.togglePartials(); renderLive(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'decompose' || ph === 'box' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'decompose' || ph === 'box' || ph === 'fix') { ev.preventDefault(); resetRevealedCells(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
-      } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
-      } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      } else if ((k === 'g' || k === 'n') && ph === 'check') {
+        ev.preventDefault();
+        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { resetRevealedCells(); resetGroupMarks(); renderLive(); }
       }
     });
 
@@ -1072,10 +1734,15 @@
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
+    EXTENDED_PRESETS: EXTENDED_PRESETS,
     parseLearnerCodes: parseLearnerCodes,
     decomposeNumber: decomposeNumber,
     analyzeAreaModel: analyzeAreaModel,
+    analyzeDecimalAreaModel: analyzeDecimalAreaModel,
+    analyzeDivisionAreaModel: analyzeDivisionAreaModel,
+    analyzeBinomialAreaModel: analyzeBinomialAreaModel,
     parseAreaModelLines: parseAreaModelLines,
+    buildAreaModelTransfer: buildAreaModelTransfer,
     buildAreaModelSvg: buildAreaModelSvg,
     buildAreaModelFormLines: buildAreaModelFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,

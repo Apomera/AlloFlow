@@ -1230,7 +1230,7 @@ function tr(tFn, key, fallback, params) {
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        fontSize: "10px",
+        fontSize: "0.75rem",
         color: "#475569",
         fontWeight: 700,
         padding: "24px"
@@ -1349,7 +1349,7 @@ function tr(tFn, key, fallback, params) {
               color: isActive ? "#ffffff" : "#334155",
               border: (isActive ? "2px" : "1px") + " solid " + (isActive ? s.color : "#64748b"),
               fontWeight: 700,
-              fontSize: "11px",
+              fontSize: "0.75rem",
               cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
@@ -1451,7 +1451,7 @@ function tr(tFn, key, fallback, params) {
           }
         },
         /* @__PURE__ */ React.createElement("h3", { id: "sci-loopback-title", style: { margin: 0, fontSize: "15px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), tr(t, "scientific.loopback_modal_title", "Why are you looping back?")),
-        /* @__PURE__ */ React.createElement("p", { id: "sci-loopback-help", style: { margin: "4px 0 12px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(
+        /* @__PURE__ */ React.createElement("p", { id: "sci-loopback-help", style: { margin: "4px 0 12px", fontSize: "0.75rem", color: "#475569", lineHeight: 1.5 } }, tr(
           t,
           "scientific.loopback_modal_help",
           "Loops are evidence of thinking change \u2014 not setbacks. Your downstream work stays; you can return to where you were."
@@ -1513,7 +1513,7 @@ function tr(tFn, key, fallback, params) {
               fontSize: "12px"
             }
           }
-        ), /* @__PURE__ */ React.createElement("output", { style: { display: "block", marginTop: "2px", fontSize: "11px", color: otherText.trim().length >= 10 ? "#15803d" : "#475569" } }, otherText.trim().length, "/10 ", tr(t, "scientific.chars_needed", "chars minimum"))),
+        ), /* @__PURE__ */ React.createElement("output", { style: { display: "block", marginTop: "2px", fontSize: "0.75rem", color: otherText.trim().length >= 10 ? "#15803d" : "#475569" } }, otherText.trim().length, "/10 ", tr(t, "scientific.chars_needed", "chars minimum"))),
         /* @__PURE__ */ React.createElement("div", { style: { marginTop: "14px", display: "flex", justifyContent: "flex-end", gap: "8px" } }, /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1568,7 +1568,7 @@ function tr(tFn, key, fallback, params) {
       borderRadius: "12px",
       background: "#f8fafc",
       border: "1px solid #94a3b8"
-    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F393} "), tr(t, "scientific.educator_panel_summary", "For teachers: why this lane is intentionally non-linear")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", paddingBottom: "6px", fontSize: "11px", color: "#475569", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, tr(
+    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.75rem", fontWeight: 800, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F393} "), tr(t, "scientific.educator_panel_summary", "For teachers: why this lane is intentionally non-linear")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", paddingBottom: "6px", fontSize: "0.75rem", color: "#475569", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0" } }, tr(
       t,
       "scientific.educator_panel_p1",
       "This lane is intentionally NOT linear. The 6-stage cycle is a thinking loop, not a checklist. A student who loops back 3+ times \u2014 because new evidence surprised them, or a peer review changed their mind \u2014 is doing BETTER science than one who walks 1\u21926 once and never revises."
@@ -1591,7 +1591,7 @@ function tr(tFn, key, fallback, params) {
     var expandedIdx = _expanded[0];
     var setExpandedIdx = _expanded[1];
     if (!snaps.length) {
-      return /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0", fontSize: "11px", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.no_snapshots_yet", "No model snapshots yet. Save one to start the trajectory."));
+      return /* @__PURE__ */ React.createElement("p", { style: { margin: "8px 0", fontSize: "0.75rem", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.no_snapshots_yet", "No model snapshots yet. Save one to start the trajectory."));
     }
     var firstSnap = snaps[0];
     var latestSnap = snaps[snaps.length - 1];
@@ -1636,11 +1636,11 @@ function tr(tFn, key, fallback, params) {
               textAlign: "left"
             }
           },
-          /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#5b21b6", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" } }, /* @__PURE__ */ React.createElement("span", null, "v", s.v || i + 1, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}")), diff && (diff.added.length > 0 || diff.removed.length > 0) && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#0f766e", fontWeight: 700 } }, "+", diff.added.length, "/-", diff.removed.length)),
-          /* @__PURE__ */ React.createElement("div", { style: { fontSize: "10px", color: "#475569", marginTop: "2px" } }, _fmtTime(s.ts), " \xB7 ", confShift || (s.confidence || "?") + " " + tr(t, "scientific.ui.conf", "conf.")),
+          /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.75rem", color: "#5b21b6", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" } }, /* @__PURE__ */ React.createElement("span", null, "v", s.v || i + 1, hasLoopOrigin && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { marginLeft: "4px" } }, "\u{1F501}")), diff && (diff.added.length > 0 || diff.removed.length > 0) && /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.75rem", color: "#0f766e", fontWeight: 700 } }, "+", diff.added.length, "/-", diff.removed.length)),
+          /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.75rem", color: "#475569", marginTop: "2px" } }, _fmtTime(s.ts), " \xB7 ", confShift || (s.confidence || "?") + " " + tr(t, "scientific.ui.conf", "conf.")),
           /* @__PURE__ */ React.createElement("div", { style: {
             marginTop: "4px",
-            fontSize: "11px",
+            fontSize: "0.75rem",
             color: "#1e293b",
             lineHeight: 1.4,
             display: "-webkit-box",
@@ -1658,7 +1658,7 @@ function tr(tFn, key, fallback, params) {
       border: "1px solid #94a3b8",
       fontSize: "12px",
       color: "#1e293b"
-    } }, /* @__PURE__ */ React.createElement("strong", null, "v", activeSnap.v || expandedIdx + 1, " (", activeSnap.confidence || "?", " ", tr(t, "scientific.ui.confidence", "confidence)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", lineHeight: 1.6 } }, activeSnap.text), activeDiff && (activeDiff.added.length > 0 || activeDiff.removed.length > 0) && /* @__PURE__ */ React.createElement("div", { "data-model-diff": "true", style: { margin: "6px 0", fontSize: "11px", lineHeight: 1.5 } }, activeDiff.added.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#15803d" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.diff_added", "New concepts added:")), " ", activeDiff.added.join(", ")), activeDiff.removed.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#b45309" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.diff_removed", "Revised / dropped concepts:")), " ", activeDiff.removed.join(", "))), activeSnap.knownUnknowns && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.timeline_unknowns_at_v", "Known unknowns at this version:"), " "), activeSnap.knownUnknowns), activeSnap.loopBackOrigin && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "11px", color: "#5b21b6" } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.timeline_revision_after_loop", "Revision after looping back from: "), " "), _stageByKey(activeSnap.loopBackOrigin.fromStage) ? _stageByKey(activeSnap.loopBackOrigin.fromStage).label : activeSnap.loopBackOrigin.fromStage)), snaps.length >= 2 && overallDiff && /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { marginTop: "8px", padding: "4px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, tr(t, "scientific.compare_v1_vn", "Compare v1 to v" + (latestSnap.v || snaps.length) + " trajectory"), " ", "(", Math.round((1 - overallDiff.jaccard) * 100), "% ", tr(t, "scientific.novel_wording", "revised"), ")"), /* @__PURE__ */ React.createElement("div", { style: { overflowX: "auto", paddingBottom: "8px" } }, /* @__PURE__ */ React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "11px", color: "#1e293b" } }, /* @__PURE__ */ React.createElement("caption", { style: { textAlign: "left", fontWeight: 700, marginBottom: "4px", color: "#475569" } }, tr(t, "scientific.trajectory_table_caption", "How your causal model evolved across snapshots")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_version", "Version")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_confidence", "Confidence")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_concepts", "New concepts vs. prior")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_unknowns", "Known unknowns")))), /* @__PURE__ */ React.createElement("tbody", null, snaps.map(function(s, idx) {
+    } }, /* @__PURE__ */ React.createElement("strong", null, "v", activeSnap.v || expandedIdx + 1, " (", activeSnap.confidence || "?", " ", tr(t, "scientific.ui.confidence", "confidence)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", lineHeight: 1.6 } }, activeSnap.text), activeDiff && (activeDiff.added.length > 0 || activeDiff.removed.length > 0) && /* @__PURE__ */ React.createElement("div", { "data-model-diff": "true", style: { margin: "6px 0", fontSize: "0.75rem", lineHeight: 1.5 } }, activeDiff.added.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#15803d" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.diff_added", "New concepts added:")), " ", activeDiff.added.join(", ")), activeDiff.removed.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#b45309" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.diff_removed", "Revised / dropped concepts:")), " ", activeDiff.removed.join(", "))), activeSnap.knownUnknowns && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "0.75rem", color: "#475569" } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.timeline_unknowns_at_v", "Known unknowns at this version:"), " "), activeSnap.knownUnknowns), activeSnap.loopBackOrigin && /* @__PURE__ */ React.createElement("p", { style: { margin: "4px 0", fontSize: "0.75rem", color: "#5b21b6" } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.timeline_revision_after_loop", "Revision after looping back from: "), " "), _stageByKey(activeSnap.loopBackOrigin.fromStage) ? _stageByKey(activeSnap.loopBackOrigin.fromStage).label : activeSnap.loopBackOrigin.fromStage)), snaps.length >= 2 && overallDiff && /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { marginTop: "8px", padding: "4px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "#334155", minHeight: "44px" } }, tr(t, "scientific.compare_v1_vn", "Compare v1 to v" + (latestSnap.v || snaps.length) + " trajectory"), " ", "(", Math.round((1 - overallDiff.jaccard) * 100), "% ", tr(t, "scientific.novel_wording", "revised"), ")"), /* @__PURE__ */ React.createElement("div", { style: { overflowX: "auto", paddingBottom: "8px" } }, /* @__PURE__ */ React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "0.75rem", color: "#1e293b" } }, /* @__PURE__ */ React.createElement("caption", { style: { textAlign: "left", fontWeight: 700, marginBottom: "4px", color: "#475569" } }, tr(t, "scientific.trajectory_table_caption", "How your causal model evolved across snapshots")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_version", "Version")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_confidence", "Confidence")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_concepts", "New concepts vs. prior")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #94a3b8" } }, tr(t, "scientific.col_unknowns", "Known unknowns")))), /* @__PURE__ */ React.createElement("tbody", null, snaps.map(function(s, idx) {
       var rowDiff = idx > 0 ? _diffModelSnapshots(snaps[idx - 1].text, s.text) : null;
       return /* @__PURE__ */ React.createElement("tr", { key: idx }, /* @__PURE__ */ React.createElement("th", { scope: "row", style: { textAlign: "left", padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, "v", s.v || idx + 1, s.loopBackOrigin && s.loopBackOrigin.fromStage ? " \u{1F501}" : ""), /* @__PURE__ */ React.createElement("td", { style: { padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, s.confidence || "\u2014"), /* @__PURE__ */ React.createElement("td", { style: { padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, idx === 0 ? tr(t, "scientific.initial_draft", "Initial draft") : rowDiff && rowDiff.added.length ? "+ " + rowDiff.added.join(", ") : tr(t, "scientific.minor_edit", "Minor phrasing edit")), /* @__PURE__ */ React.createElement("td", { style: { padding: "4px 6px", borderBottom: "1px solid #e2e8f0" } }, s.knownUnknowns || "\u2014"));
     }))))));
@@ -1692,7 +1692,7 @@ function tr(tFn, key, fallback, params) {
             background: "#f1f5f9",
             color: "#334155",
             border: "1px solid #94a3b8",
-            fontSize: "11px",
+            fontSize: "0.75rem",
             fontWeight: 700,
             cursor: "pointer"
           }
@@ -1707,7 +1707,7 @@ function tr(tFn, key, fallback, params) {
         borderRadius: "12px",
         background: "#fffbeb",
         border: "1px solid #d97706"
-      } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", fontWeight: 700, color: "#92400e" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), tr(t, "scientific.exemplar_required_prefix", "Before AI can help here:"), " ", tr(t, "scientific.exemplar_required_suffix", "check this example pair (1 min).")), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "0.75rem", fontWeight: 700, color: "#92400e" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1} "), tr(t, "scientific.exemplar_required_prefix", "Before AI can help here:"), " ", tr(t, "scientific.exemplar_required_suffix", "check this example pair (1 min).")), /* @__PURE__ */ React.createElement(
         ExemplarPair,
         {
           t,
@@ -1750,7 +1750,7 @@ function tr(tFn, key, fallback, params) {
             background: "transparent",
             color: "#92400e",
             border: "1px solid #d97706",
-            fontSize: "10px",
+            fontSize: "0.75rem",
             fontWeight: 700,
             cursor: "pointer"
           }
@@ -1793,7 +1793,7 @@ function tr(tFn, key, fallback, params) {
           background: "transparent",
           border: "none",
           color: "#475569",
-          fontSize: "11px",
+          fontSize: "0.75rem",
           cursor: "pointer",
           textDecoration: "underline"
         }
@@ -1828,7 +1828,7 @@ function tr(tFn, key, fallback, params) {
     };
     function renderQuestions(arr, label) {
       if (!Array.isArray(arr) || !arr.length) return null;
-      return /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, label), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b", lineHeight: 1.6 } }, arr.map(function(q, i) {
+      return /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px" } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "0.75rem", color: "#5b21b6" } }, label), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "20px", fontSize: "12px", color: "#1e293b", lineHeight: 1.6 } }, arr.map(function(q, i) {
         return /* @__PURE__ */ React.createElement("li", { key: i }, aiScalarText(q));
       })));
     }
@@ -1836,13 +1836,13 @@ function tr(tFn, key, fallback, params) {
     var pairs = Array.isArray(data.quoted_phrases_inventory) ? data.quoted_phrases_inventory.filter(Boolean) : null;
     var another = data.another_reading && typeof data.another_reading === "object" ? data.another_reading : null;
     var perClaim = Array.isArray(data.per_claim) ? data.per_claim.filter(Boolean) : null;
-    return /* @__PURE__ */ React.createElement("div", null, sorted && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.sorted_label") || "Your wonderings sorted"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "18px", fontSize: "12px", lineHeight: 1.6 } }, sorted.map(function(s, i) {
-      return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("em", null, aiScalarText(s.kind)), ': "', aiScalarText(s.verbatim), '"', s.why_this_kind_question && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#7c3aed" } }, aiScalarText(s.why_this_kind_question)));
-    }))), pairs && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.assumption_probes_label") || "Questions about phrases from your model"), pairs.map(function(p, i) {
+    return /* @__PURE__ */ React.createElement("div", null, sorted && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "0.75rem", color: "#5b21b6" } }, t("scientific.sorted_label") || "Your wonderings sorted"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "18px", fontSize: "12px", lineHeight: 1.6 } }, sorted.map(function(s, i) {
+      return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("em", null, aiScalarText(s.kind)), ': "', aiScalarText(s.verbatim), '"', s.why_this_kind_question && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.75rem", color: "#7c3aed" } }, aiScalarText(s.why_this_kind_question)));
+    }))), pairs && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "0.75rem", color: "#5b21b6" } }, t("scientific.assumption_probes_label") || "Questions about phrases from your model"), pairs.map(function(p, i) {
       return /* @__PURE__ */ React.createElement("div", { key: i, style: { marginTop: "4px", fontSize: "12px" } }, /* @__PURE__ */ React.createElement("em", null, '"', aiScalarText(p.quoted_phrase), '"'), renderQuestions(p.assumption_probe_questions, ""));
-    }), data.entities_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.entities_question)), data.relationships_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "4px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.relationships_question))), another && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.another_reading_label") || "AI offers another reading (additional, not the alternative)"), Array.isArray(another.cited_evidence) && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "11px", color: "#475569" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("scientific.ui.cites", "Cites:"), " "), another.cited_evidence.filter(Boolean).map(function(ce, i) {
+    }), data.entities_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.entities_question)), data.relationships_question && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "4px", fontSize: "12px", color: "#1e293b" } }, aiScalarText(data.relationships_question))), another && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "0.75rem", color: "#5b21b6" } }, t("scientific.another_reading_label") || "AI offers another reading (additional, not the alternative)"), Array.isArray(another.cited_evidence) && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.75rem", color: "#475569" } }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("scientific.ui.cites", "Cites:"), " "), another.cited_evidence.filter(Boolean).map(function(ce, i) {
       return /* @__PURE__ */ React.createElement("div", { key: i }, "\xB7 #", aiScalarText(ce.card_id), ' \u2014 "', aiScalarText(ce.quoted_snippet), '"');
-    })), renderQuestions(another.assumptions_required_questions, t("scientific.assumptions_required_label") || "Questions about what would have to hold:"), renderQuestions(another.disconfirmer_questions, t("scientific.disconfirmer_label") || "Questions about what would disconfirm this:"), renderQuestions(data.comparison_prompt_questions, t("scientific.comparison_label") || "Compare the readings:"), data.framing_note && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "11px", color: "#7c3aed", fontStyle: "italic" } }, aiScalarText(data.framing_note))), perClaim && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "11px", color: "#5b21b6" } }, t("scientific.per_claim_label") || "Questions about your labels"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "18px", fontSize: "12px", lineHeight: 1.6 } }, perClaim.map(function(pc, i) {
+    })), renderQuestions(another.assumptions_required_questions, t("scientific.assumptions_required_label") || "Questions about what would have to hold:"), renderQuestions(another.disconfirmer_questions, t("scientific.disconfirmer_label") || "Questions about what would disconfirm this:"), renderQuestions(data.comparison_prompt_questions, t("scientific.comparison_label") || "Compare the readings:"), data.framing_note && /* @__PURE__ */ React.createElement("p", { style: { marginTop: "6px", fontSize: "0.75rem", color: "#7c3aed", fontStyle: "italic" } }, aiScalarText(data.framing_note))), perClaim && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "0.75rem", color: "#5b21b6" } }, t("scientific.per_claim_label") || "Questions about your labels"), /* @__PURE__ */ React.createElement("ul", { style: { margin: "4px 0 0", paddingLeft: "18px", fontSize: "12px", lineHeight: 1.6 } }, perClaim.map(function(pc, i) {
       return /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("strong", null, _alloE2T("scientific.ui.claim", "Claim"), " ", aiScalarText(pc.claim_index || i + 1)), " [", aiScalarText(pc.student_label), _alloE2T("scientific.ui.ai_flag", ", AI flag:"), " ", aiScalarText(pc.calibration_flag), "]", renderQuestions(pc.label_probe_questions, ""));
     })), renderQuestions(data.revision_observation_questions, t("scientific.revision_obs_label") || "Questions about what changed:")), renderQuestions(data.questions_to_consider, t("scientific.questions_to_consider_label") || "More questions to consider:"), renderQuestions(data.coverage_questions, t("scientific.coverage_questions_label") || "Questions about coverage:"));
   }
@@ -1973,7 +1973,7 @@ function tr(tFn, key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.notice_wonder
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.wonderings_title", "Your wonderings"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "8px", fontSize: "11px", fontWeight: 700, color: floor > readiness.validCount ? "#b45309" : "#15803d" } }, "(", readiness.validCount, "/", floor, " ", tr(t, "scientific.valid_questions_short", "questions ready"), ")")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(
+    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 8px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.wonderings_title", "Your wonderings"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "8px", fontSize: "0.75rem", fontWeight: 700, color: floor > readiness.validCount ? "#b45309" : "#15803d" } }, "(", readiness.validCount, "/", floor, " ", tr(t, "scientific.valid_questions_short", "questions ready"), ")")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "0.75rem", color: "#475569", lineHeight: 1.5 } }, tr(
       t,
       "scientific.wonderings_help",
       "List at least {floor} wonderings of your own. Each one is its own line. AI will sort them by kind \u2014 never invent them for you.",
@@ -2067,7 +2067,7 @@ function tr(tFn, key, fallback, params) {
         }
       },
       "+"
-    )), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "8px", fontSize: "11px", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.wondering_starter_label", "Need a question starter? (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "8px", fontSize: "0.75rem", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.wondering_starter_label", "Need a question starter? (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
       "select",
       {
         className: "rls-input",
@@ -2094,7 +2094,7 @@ function tr(tFn, key, fallback, params) {
       starters.map(function(st, idx) {
         return /* @__PURE__ */ React.createElement("option", { key: idx, value: st }, st);
       })
-    )), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "notice_wonder", style: { display: "block", marginTop: "8px", fontSize: "11px", color: "#334155", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.readiness_label", "Sort-helper readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, readiness.titleOk ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_phenomenon", "Phenomenon titled")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, readiness.validCount >= floor ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_wonderings_count", "{count}/{floor} distinct questions", { count: readiness.validCount, floor })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, readiness.exemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example checked")), readiness.dupWarning && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, "\u26A0\uFE0F ", tr(t, "scientific.dup_wondering_warn", "Two wonderings are very similar \u2014 try revising one to explore a different angle.")))), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "notice_wonder", style: { display: "block", marginTop: "8px", fontSize: "0.75rem", color: "#334155", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.readiness_label", "Sort-helper readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, readiness.titleOk ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_phenomenon", "Phenomenon titled")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, readiness.validCount >= floor ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_wonderings_count", "{count}/{floor} distinct questions", { count: readiness.validCount, floor })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, readiness.exemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example checked")), readiness.dupWarning && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, "\u26A0\uFE0F ", tr(t, "scientific.dup_wondering_warn", "Two wonderings are very similar \u2014 try revising one to explore a different angle.")))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2270,7 +2270,7 @@ function tr(tFn, key, fallback, params) {
           minHeight: "80px"
         }
       }
-    ), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "11px", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.model_starter_label", "Causal model frame (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "6px", fontSize: "0.75rem", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.model_starter_label", "Causal model frame (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
       "select",
       {
         className: "rls-input",
@@ -2299,14 +2299,14 @@ function tr(tFn, key, fallback, params) {
       modelStarters.map(function(st, idx) {
         return /* @__PURE__ */ React.createElement("option", { key: idx, value: st }, st);
       })
-    )), /* @__PURE__ */ React.createElement("fieldset", { style: { marginTop: "8px", padding: 0, border: "none", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "8px", lineHeight: "44px" } }, tr(t, "scientific.confidence_label", "Confidence:")), ["low", "medium", "high"].map(function(c) {
+    )), /* @__PURE__ */ React.createElement("fieldset", { style: { marginTop: "8px", padding: 0, border: "none", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "0.75rem", color: "#475569", fontWeight: 700, float: "left", marginRight: "8px", lineHeight: "44px" } }, tr(t, "scientific.confidence_label", "Confidence:")), ["low", "medium", "high"].map(function(c) {
       return /* @__PURE__ */ React.createElement("label", { key: c, style: {
         display: "inline-flex",
         alignItems: "center",
         gap: "4px",
         minHeight: "44px",
         padding: "0 4px",
-        fontSize: "11px",
+        fontSize: "0.75rem",
         color: "#475569",
         cursor: "pointer"
       } }, /* @__PURE__ */ React.createElement(
@@ -2321,7 +2321,7 @@ function tr(tFn, key, fallback, params) {
           }
         }
       ), c);
-    })), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "10px", fontSize: "11px", color: "#475569", fontWeight: 700 } }, tr(t, "scientific.known_unknowns_label", "What you do NOT know yet (be honest):"), /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: "10px", fontSize: "0.75rem", color: "#475569", fontWeight: 700 } }, tr(t, "scientific.known_unknowns_label", "What you do NOT know yet (be honest):"), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         className: "rls-input",
@@ -2348,7 +2348,7 @@ function tr(tFn, key, fallback, params) {
           minHeight: "50px"
         }
       }
-    )), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "model_it", style: { display: "block", marginTop: "8px", fontSize: "11px", color: "#334155", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.model_readiness_label", "Model readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, draft.trim().length >= minChars ? "\u2713 " : "\u25CB ", draft.trim().length, "/", minChars, " ", tr(t, "scientific.chars_short", "chars")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, ["low", "medium", "high"].includes(conf) ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_confidence", "Confidence")), " \xB7 ", devLevel !== "k2" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, detectedMech ? "\u2713 " : "\u25CB ", detectedMech ? tr(t, "scientific.check_mech_found", 'Mechanism ("{verb}")', { verb: detectedMech }) : tr(t, "scientific.check_mech_needed", "Add mechanism verb (causes, carries, blocks\u2026)")), " \xB7 "), /* @__PURE__ */ React.createElement("span", null, entityCount >= minEntities ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_entities", "{count}/{min} specific terms", { count: entityCount, min: minEntities })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, modelExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example checked")), isDuplicateSnap && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, tr(t, "scientific.duplicate_snap_hint", "Matches your latest saved snapshot (v{v}) \u2014 revise your model, confidence, or unknowns before saving a new version.", { v: latest.v || snaps.length }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "model_it", style: { display: "block", marginTop: "8px", fontSize: "0.75rem", color: "#334155", lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.model_readiness_label", "Model readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, draft.trim().length >= minChars ? "\u2713 " : "\u25CB ", draft.trim().length, "/", minChars, " ", tr(t, "scientific.chars_short", "chars")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, ["low", "medium", "high"].includes(conf) ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_confidence", "Confidence")), " \xB7 ", devLevel !== "k2" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, detectedMech ? "\u2713 " : "\u25CB ", detectedMech ? tr(t, "scientific.check_mech_found", 'Mechanism ("{verb}")', { verb: detectedMech }) : tr(t, "scientific.check_mech_needed", "Add mechanism verb (causes, carries, blocks\u2026)")), " \xB7 "), /* @__PURE__ */ React.createElement("span", null, entityCount >= minEntities ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_entities", "{count}/{min} specific terms", { count: entityCount, min: minEntities })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, modelExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example checked")), isDuplicateSnap && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, tr(t, "scientific.duplicate_snap_hint", "Matches your latest saved snapshot (v{v}) \u2014 revise your model, confidence, or unknowns before saving a new version.", { v: latest.v || snaps.length }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2394,7 +2394,7 @@ function tr(tFn, key, fallback, params) {
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F916} "),
       !aiAllowed ? tr(t, "scientific.ui.ai_helper_unavailable", "AI helper unavailable") : busy ? tr(t, "scientific.surfacing", "Surfacing\u2026") : tr(t, "scientific.surface_button", "Surface my model")
-    ))), /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { padding: "4px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4D8} "), tr(t, "scientific.glossary_summary", "Scientific inquiry vocabulary glossary")), /* @__PURE__ */ React.createElement("dl", { style: { margin: "4px 0 8px", fontSize: "11px", color: "#334155", lineHeight: 1.5 } }, SCIENTIFIC_GLOSSARY.map(function(item) {
+    ))), /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { padding: "4px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4D8} "), tr(t, "scientific.glossary_summary", "Scientific inquiry vocabulary glossary")), /* @__PURE__ */ React.createElement("dl", { style: { margin: "4px 0 8px", fontSize: "0.75rem", color: "#334155", lineHeight: 1.5 } }, SCIENTIFIC_GLOSSARY.map(function(item) {
       return /* @__PURE__ */ React.createElement("div", { key: item.term, style: { marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("dt", { style: { display: "inline", fontWeight: 800 } }, item.term, ": "), /* @__PURE__ */ React.createElement("dd", { style: { display: "inline", margin: 0 } }, item.def));
     }))), aiResult && aiResult.blocked && /* @__PURE__ */ React.createElement(BlockedNote, { t, reason: aiResult.detail || aiResult.blockedReason }), aiResult && !aiResult.blocked && aiResult.data && /* @__PURE__ */ React.createElement(AiResultPanel, { t, data: aiResult.data, primitives }));
   }
@@ -2503,9 +2503,9 @@ function tr(tFn, key, fallback, params) {
             gap: "4px"
           }
         },
-        /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#1e293b", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" } }, /* @__PURE__ */ React.createElement("span", null, m.label), selected && /* @__PURE__ */ React.createElement("span", { style: { color: "#5b21b6", fontSize: "11px" } }, "\u2713 ", tr(t, "scientific.selected_badge", "Selected"))),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.ui.fits_when", "Fits when:")), " ", m.fits),
-        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#b91c1c", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.ui.doesnt_fit_when", "Doesn't fit when:")), " ", m.doesntFit)
+        /* @__PURE__ */ React.createElement("strong", { style: { fontSize: "12px", color: "#1e293b", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" } }, /* @__PURE__ */ React.createElement("span", null, m.label), selected && /* @__PURE__ */ React.createElement("span", { style: { color: "#5b21b6", fontSize: "0.75rem" } }, "\u2713 ", tr(t, "scientific.selected_badge", "Selected"))),
+        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.75rem", color: "#475569", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.ui.fits_when", "Fits when:")), " ", m.fits),
+        /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.75rem", color: "#b91c1c", lineHeight: 1.4 } }, /* @__PURE__ */ React.createElement("em", null, tr(t, "scientific.ui.doesnt_fit_when", "Doesn't fit when:")), " ", m.doesntFit)
       );
     }))), method && /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b" } }, tr(t, "scientific.why_method_fits", "Why does THIS method fit MY question?"), /* @__PURE__ */ React.createElement(
       "textarea",
@@ -2559,8 +2559,8 @@ function tr(tFn, key, fallback, params) {
           resize: "vertical"
         }
       }
-    )), designPrompts.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { marginTop: "10px", padding: "4px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F9EA} "), tr(t, "scientific.design_check_summary", "Investigation design check (variables, constants & limits)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "8px", paddingBottom: "8px" } }, designPrompts.map(function(dp) {
-      return /* @__PURE__ */ React.createElement("label", { key: dp.key, style: { display: "block", fontSize: "11px", fontWeight: 700, color: "#334155" } }, dp.label, /* @__PURE__ */ React.createElement(
+    )), designPrompts.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { marginTop: "10px", padding: "4px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F9EA} "), tr(t, "scientific.design_check_summary", "Investigation design check (variables, constants & limits)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "8px", paddingBottom: "8px" } }, designPrompts.map(function(dp) {
+      return /* @__PURE__ */ React.createElement("label", { key: dp.key, style: { display: "block", fontSize: "0.75rem", fontWeight: 700, color: "#334155" } }, dp.label, /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "text",
@@ -2591,7 +2591,7 @@ function tr(tFn, key, fallback, params) {
           }
         }
       ));
-    }))), modelAlignment && /* @__PURE__ */ React.createElement("output", { "data-model-plan-align": "true", style: { display: "block", marginTop: "8px", fontSize: "11px", color: modelAlignment.matched.length > 0 ? "#15803d" : "#b45309" } }, modelAlignment.matched.length > 0 ? tr(t, "scientific.plan_aligns_model", "\u2713 Plan connects to {count} terms from your latest model ({terms}).", { count: modelAlignment.matched.length, terms: modelAlignment.matched.join(", ") }) : tr(t, "scientific.plan_missing_model_terms", "\u26A0\uFE0F Tip: mention at least one entity or mechanism from your latest model so your plan directly tests it."))), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "11px", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.plan_no_ai_note", "There's no AI helper on this stage by design \u2014 picking a method is your call.")));
+    }))), modelAlignment && /* @__PURE__ */ React.createElement("output", { "data-model-plan-align": "true", style: { display: "block", marginTop: "8px", fontSize: "0.75rem", color: modelAlignment.matched.length > 0 ? "#15803d" : "#b45309" } }, modelAlignment.matched.length > 0 ? tr(t, "scientific.plan_aligns_model", "\u2713 Plan connects to {count} terms from your latest model ({terms}).", { count: modelAlignment.matched.length, terms: modelAlignment.matched.join(", ") }) : tr(t, "scientific.plan_missing_model_terms", "\u26A0\uFE0F Tip: mention at least one entity or mechanism from your latest model so your plan directly tests it."))), /* @__PURE__ */ React.createElement("p", { style: { margin: "6px 0 0", fontSize: "0.75rem", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.plan_no_ai_note", "There's no AI helper on this stage by design \u2014 picking a method is your call.")));
   }
   function GatherStage(props) {
     var t = props.t;
@@ -2684,7 +2684,7 @@ function tr(tFn, key, fallback, params) {
           fontFamily: "inherit"
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 4px", fontSize: "11px", color: "#92400e", fontWeight: 700, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "44px", padding: "0 4px", fontSize: "0.75rem", color: "#92400e", fontWeight: 700, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",
@@ -2710,12 +2710,12 @@ function tr(tFn, key, fallback, params) {
           color: "#fff",
           border: "none",
           fontWeight: 700,
-          fontSize: "11px",
+          fontSize: "0.75rem",
           cursor: "pointer"
         }
       },
       tr(t, "scientific.add_card_button", "+ Add card")
-    ), /* @__PURE__ */ React.createElement("label", { style: { marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#475569", fontWeight: 700 } }, tr(t, "scientific.evidence_filter_label", "Show:"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("label", { style: { marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "#475569", fontWeight: 700 } }, tr(t, "scientific.evidence_filter_label", "Show:"), /* @__PURE__ */ React.createElement(
       "select",
       {
         className: "rls-input",
@@ -2724,12 +2724,12 @@ function tr(tFn, key, fallback, params) {
         onChange: function(e) {
           setFilterMode(e.target.value);
         },
-        style: { minHeight: "44px", padding: "6px 8px", borderRadius: "8px", border: "1px solid #64748b", background: "#ffffff", color: "#0f172a", fontSize: "11px" }
+        style: { minHeight: "44px", padding: "6px 8px", borderRadius: "8px", border: "1px solid #64748b", background: "#ffffff", color: "#0f172a", fontSize: "0.75rem" }
       },
       /* @__PURE__ */ React.createElement("option", { value: "all" }, tr(t, "scientific.filter_all", "All ({n})", { n: evidence.length })),
       /* @__PURE__ */ React.createElement("option", { value: "expected" }, tr(t, "scientific.filter_expected", "Expected ({n})", { n: expected.length })),
       /* @__PURE__ */ React.createElement("option", { value: "surprise" }, tr(t, "scientific.filter_surprise", "Surprises ({n})", { n: surprise.length }))
-    )))), evidence.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "rls-surface-muted", style: { padding: "10px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "11px", color: "#334155", display: "flex", flexDirection: "column", gap: "6px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.surprise_meter_label", "Unexpected evidence ratio:")), /* @__PURE__ */ React.createElement(
+    )))), evidence.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "rls-surface-muted", style: { padding: "10px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "0.75rem", color: "#334155", display: "flex", flexDirection: "column", gap: "6px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.surprise_meter_label", "Unexpected evidence ratio:")), /* @__PURE__ */ React.createElement(
       "meter",
       {
         min: 0,
@@ -2751,17 +2751,17 @@ function tr(tFn, key, fallback, params) {
     var t = props.t;
     var cards = (Array.isArray(props.cards) ? props.cards : []).filter(Boolean);
     var accent = props.accent || "#475569";
-    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "10px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "11px", fontWeight: 800, color: accent, textTransform: "uppercase", letterSpacing: "0.4px" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", width: "8px", height: "8px", background: accent, borderRadius: "50%", marginRight: "6px" }, "aria-hidden": "true" }), props.title, " ", /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, color: "#475569", textTransform: "none" } }, "(", cards.length, ")")), cards.length === 0 ? /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "11px", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.no_evidence_yet", "Nothing yet.")) : /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "6px" } }, cards.map(function(c) {
+    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "10px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "0.75rem", fontWeight: 800, color: accent, textTransform: "uppercase", letterSpacing: "0.4px" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", width: "8px", height: "8px", background: accent, borderRadius: "50%", marginRight: "6px" }, "aria-hidden": "true" }), props.title, " ", /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700, color: "#475569", textTransform: "none" } }, "(", cards.length, ")")), cards.length === 0 ? /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "0.75rem", color: "#475569", fontStyle: "italic" } }, tr(t, "scientific.no_evidence_yet", "Nothing yet.")) : /* @__PURE__ */ React.createElement("ul", { style: { margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "6px" } }, cards.map(function(c) {
       return /* @__PURE__ */ React.createElement("li", { key: c.id, className: "rls-surface-muted", style: {
         padding: "6px 8px",
         borderRadius: "8px",
         background: "#f8fafc",
-        fontSize: "11px",
+        fontSize: "0.75rem",
         color: "#1e293b",
         display: "flex",
         gap: "6px",
         alignItems: "flex-start"
-      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1, lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "10px", color: "#475569" } }, _fmtTime(c.ts)), " ", c.text), /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1, lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.75rem", color: "#475569" } }, _fmtTime(c.ts)), " ", c.text), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2935,7 +2935,7 @@ function tr(tFn, key, fallback, params) {
         rows: 4,
         max: 1200
       }
-    ), /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "11px", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.steelman_starter_label", "Opposing-perspective frame (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("label", { style: { display: "block", fontSize: "0.75rem", fontWeight: 700, color: "#475569" } }, tr(t, "scientific.steelman_starter_label", "Opposing-perspective frame (optional UDL scaffold)"), /* @__PURE__ */ React.createElement(
       "select",
       {
         className: "rls-input",
@@ -2986,7 +2986,7 @@ function tr(tFn, key, fallback, params) {
         rows: 3,
         max: 800
       }
-    ), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "interpret_argue", className: "rls-surface-muted", style: { display: "block", padding: "8px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "11px", color: "#334155", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.steelman_readiness_label", "Another-reading readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, reading.trim().length >= 40 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_reading", "Reading ({n}/40)", { n: reading.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, steelman.trim().length >= 50 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_steelman", "Steelman ({n}/50)", { n: steelman.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, hasPerspective ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_perspective", "Other-side cue")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, assumpsCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_assumptions", "Assumptions ({n}/2)", { n: assumpsCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, discsCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_disconfirmers", "Disconfirmers ({n}/2)", { n: discsCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, evidenceCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_evidence", "Evidence ({n}/2)", { n: evidenceCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, interpExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example")), steelmanSim > 0.5 && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, "\u26A0\uFE0F ", tr(t, "scientific.steelman_mirror_warn", "Your steelman overlaps heavily with your own reading ({pct}%) \u2014 argue from the opposite viewpoint.", { pct: Math.round(steelmanSim * 100) }))), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "interpret_argue", className: "rls-surface-muted", style: { display: "block", padding: "8px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "0.75rem", color: "#334155", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.steelman_readiness_label", "Another-reading readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, reading.trim().length >= 40 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_reading", "Reading ({n}/40)", { n: reading.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, steelman.trim().length >= 50 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_steelman", "Steelman ({n}/50)", { n: steelman.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, hasPerspective ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_perspective", "Other-side cue")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, assumpsCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_assumptions", "Assumptions ({n}/2)", { n: assumpsCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, discsCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_disconfirmers", "Disconfirmers ({n}/2)", { n: discsCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, evidenceCount >= 2 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_evidence", "Evidence ({n}/2)", { n: evidenceCount })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, interpExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example")), steelmanSim > 0.5 && /* @__PURE__ */ React.createElement("span", { style: { display: "block", color: "#b45309", fontWeight: 700 } }, "\u26A0\uFE0F ", tr(t, "scientific.steelman_mirror_warn", "Your steelman overlaps heavily with your own reading ({pct}%) \u2014 argue from the opposite viewpoint.", { pct: Math.round(steelmanSim * 100) }))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -3028,7 +3028,7 @@ function tr(tFn, key, fallback, params) {
     ));
   }
   function TextareaCard(props) {
-    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", "data-help-key": "research_lane_textarea", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, props.label, props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", "data-help-key": "research_lane_textarea", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, props.label, props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "0.75rem", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         className: "rls-input",
@@ -3283,7 +3283,7 @@ function tr(tFn, key, fallback, params) {
         primitives,
         pair: EXEMPLAR_PAIRS.revise_share
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.revised_model_label", "Revised model (becomes vN+1 snapshot)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(t, "scientific.revised_model_help", "What changed in your thinking, and why? Save a new snapshot.")), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.revised_model_label", "Revised model (becomes vN+1 snapshot)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "0.75rem", color: "#475569", lineHeight: 1.5 } }, tr(t, "scientific.revised_model_help", "What changed in your thinking, and why? Save a new snapshot.")), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         className: "rls-input",
@@ -3307,8 +3307,8 @@ function tr(tFn, key, fallback, params) {
           resize: "vertical"
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("fieldset", { style: { padding: 0, margin: 0, border: "none", display: "inline-flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "11px", color: "#475569", fontWeight: 700, float: "left", marginRight: "6px", lineHeight: "44px" } }, tr(t, "scientific.ui.confidence_2", "Confidence:")), ["low", "medium", "high"].map(function(c) {
-      return /* @__PURE__ */ React.createElement("label", { key: c, style: { display: "inline-flex", alignItems: "center", gap: "3px", minHeight: "44px", padding: "0 4px", fontSize: "11px", color: "#475569", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "rev-conf", value: c, checked: revConf === c, onChange: function() {
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "6px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("fieldset", { style: { padding: 0, margin: 0, border: "none", display: "inline-flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, /* @__PURE__ */ React.createElement("legend", { style: { fontSize: "0.75rem", color: "#475569", fontWeight: 700, float: "left", marginRight: "6px", lineHeight: "44px" } }, tr(t, "scientific.ui.confidence_2", "Confidence:")), ["low", "medium", "high"].map(function(c) {
+      return /* @__PURE__ */ React.createElement("label", { key: c, style: { display: "inline-flex", alignItems: "center", gap: "3px", minHeight: "44px", padding: "0 4px", fontSize: "0.75rem", color: "#475569", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "rev-conf", value: c, checked: revConf === c, onChange: function() {
         setRevConf(c);
       } }), c);
     })), /* @__PURE__ */ React.createElement(
@@ -3327,12 +3327,12 @@ function tr(tFn, key, fallback, params) {
           color: "#fff",
           border: "none",
           fontWeight: 700,
-          fontSize: "11px",
+          fontSize: "0.75rem",
           cursor: canSaveRevised ? "pointer" : "not-allowed"
         }
       },
       tr(t, "scientific.save_revised_snapshot", "Save revised snapshot")
-    )), isDuplicateRevised && /* @__PURE__ */ React.createElement("output", { style: { display: "block", marginTop: "6px", fontSize: "11px", color: "#b45309", fontWeight: 700 } }, tr(t, "scientific.duplicate_revised_hint", "Edit your revised model, confidence, or unknowns so v{next} captures what changed since v{curr}.", { next: snaps.length + 1, curr: snaps.length })), /* @__PURE__ */ React.createElement(
+    )), isDuplicateRevised && /* @__PURE__ */ React.createElement("output", { style: { display: "block", marginTop: "6px", fontSize: "0.75rem", color: "#b45309", fontWeight: 700 } }, tr(t, "scientific.duplicate_revised_hint", "Edit your revised model, confidence, or unknowns so v{next} captures what changed since v{curr}.", { next: snaps.length + 1, curr: snaps.length })), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         className: "rls-input",
@@ -3368,8 +3368,8 @@ function tr(tFn, key, fallback, params) {
         rows: 3,
         max: 800
       }
-    ), /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { padding: "4px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50D} "), tr(t, "scientific.error_analysis_summary", "Sources of error & uncertainty self-check (optional)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "4px", paddingBottom: "8px" } }, ERROR_ANALYSIS_ITEMS.map(function(item) {
-      return /* @__PURE__ */ React.createElement("label", { key: item.key, style: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", fontSize: "11px", color: "#334155", cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("details", { className: "rls-surface-muted", style: { padding: "4px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.75rem", fontWeight: 700, color: "#334155", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50D} "), tr(t, "scientific.error_analysis_summary", "Sources of error & uncertainty self-check (optional)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "4px", paddingBottom: "8px" } }, ERROR_ANALYSIS_ITEMS.map(function(item) {
+      return /* @__PURE__ */ React.createElement("label", { key: item.key, style: { display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", fontSize: "0.75rem", color: "#334155", cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "checkbox",
@@ -3384,7 +3384,7 @@ function tr(tFn, key, fallback, params) {
           }
         }
       ), /* @__PURE__ */ React.createElement("span", null, item.label));
-    }))), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.claims_label", "Your claims (\u22652; label each honestly)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "11px", color: "#475569", lineHeight: 1.5 } }, tr(
+    }))), /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("h4", { style: { margin: "0 0 6px", fontSize: "13px", fontWeight: 800, color: "#1e293b" } }, tr(t, "scientific.claims_label", "Your claims (\u22652; label each honestly)")), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 8px", fontSize: "0.75rem", color: "#475569", lineHeight: 1.5 } }, tr(
       t,
       "scientific.claims_help",
       "Claims should be ABOUT what you investigated. Label EACH yourself before AI questions your labels."
@@ -3449,7 +3449,7 @@ function tr(tFn, key, fallback, params) {
         borderRadius: "10px",
         background: c.staleLabel ? "#fef3c7" : "#f8fafc",
         border: "1px solid " + (c.staleLabel ? "#d97706" : "#94a3b8")
-      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#1e293b", marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("strong", null, idx + 1, "."), " ", c.text, c.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", fontSize: "10px", color: "#92400e", fontWeight: 700 } }, tr(t, "scientific.ui.label_is_stale_your_model_changed", "label is stale \u2014 your model changed"))), /* @__PURE__ */ React.createElement("div", { "data-claim-substrate-link": isLinked ? "linked" : "unlinked", style: { fontSize: "10px", marginBottom: "6px", color: isLinked ? "#15803d" : "#b45309", fontWeight: 700 } }, isLinked ? tr(t, "scientific.claim_linked_ok", "\u2713 Connected to your evidence or model") : tr(t, "scientific.claim_linked_warn", "\u26A0\uFE0F Mention a specific detail from your evidence cards or model")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
+      } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "12px", color: "#1e293b", marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("strong", null, idx + 1, "."), " ", c.text, c.staleLabel && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px", fontSize: "0.75rem", color: "#92400e", fontWeight: 700 } }, tr(t, "scientific.ui.label_is_stale_your_model_changed", "label is stale \u2014 your model changed"))), /* @__PURE__ */ React.createElement("div", { "data-claim-substrate-link": isLinked ? "linked" : "unlinked", style: { fontSize: "0.75rem", marginBottom: "6px", color: isLinked ? "#15803d" : "#b45309", fontWeight: 700 } }, isLinked ? tr(t, "scientific.claim_linked_ok", "\u2713 Connected to your evidence or model") : tr(t, "scientific.claim_linked_warn", "\u26A0\uFE0F Mention a specific detail from your evidence cards or model")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
         { k: "supported", label: tr(t, "scientific.ui.supported", "Supported"), color: "#15803d" },
         { k: "overreach", label: tr(t, "scientific.ui.overreach", "Overreach"), color: "#b45309" },
         { k: "still_unknown", label: tr(t, "scientific.ui.still_unknown", "Still unknown"), color: "#4f46e5" }
@@ -3474,7 +3474,7 @@ function tr(tFn, key, fallback, params) {
               background: selected ? opt.color : "#ffffff",
               color: selected ? "#fff" : opt.color,
               border: (selected ? "2px" : "1px") + " solid " + opt.color,
-              fontSize: "11px",
+              fontSize: "0.75rem",
               fontWeight: 700,
               cursor: "pointer"
             }
@@ -3494,7 +3494,7 @@ function tr(tFn, key, fallback, params) {
         },
         "\u2715"
       )));
-    }))), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "revise_share", className: "rls-surface-muted", style: { display: "block", padding: "8px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "11px", color: "#334155", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.uncertainty_readiness_label", "Label-questioning readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, hasSubstantiveRevision ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_revised_snap", "Revised model (v2+)")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, allClaimsLabeled ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_claims_labeled", "\u22652 claims labeled")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, !hasStaleLabel ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_no_stale", "No stale labels")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, allClaimsLinked ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_claims_linked", "Claims match evidence/model")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, refl.trim().length >= 40 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_reflection", "Reflection ({n}/40)", { n: refl.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, revExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example"))), /* @__PURE__ */ React.createElement(
+    }))), /* @__PURE__ */ React.createElement("output", { "data-stage-readiness": "revise_share", className: "rls-surface-muted", style: { display: "block", padding: "8px 10px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8", fontSize: "0.75rem", color: "#334155", lineHeight: 1.6 } }, /* @__PURE__ */ React.createElement("strong", null, tr(t, "scientific.uncertainty_readiness_label", "Label-questioning readiness:")), " ", /* @__PURE__ */ React.createElement("span", null, hasSubstantiveRevision ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_revised_snap", "Revised model (v2+)")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, allClaimsLabeled ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_claims_labeled", "\u22652 claims labeled")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, !hasStaleLabel ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_no_stale", "No stale labels")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, allClaimsLinked ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_claims_linked", "Claims match evidence/model")), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, refl.trim().length >= 40 ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_reflection", "Reflection ({n}/40)", { n: refl.trim().length })), " \xB7 ", /* @__PURE__ */ React.createElement("span", null, revExemplarReady ? "\u2713 " : "\u25CB ", tr(t, "scientific.check_exemplar", "Example"))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -3530,7 +3530,7 @@ function tr(tFn, key, fallback, params) {
       borderRadius: "10px",
       background: "#fef3c7",
       border: "1px solid #d97706",
-      fontSize: "11px",
+      fontSize: "0.75rem",
       color: "#92400e",
       lineHeight: 1.5
     } }, /* @__PURE__ */ React.createElement("strong", { style: { marginRight: "4px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6E1}\uFE0F "), tr(t, "scientific.blocked_prefix", "AI helper paused:")), reason);
@@ -3695,7 +3695,7 @@ function tr(tFn, key, fallback, params) {
           background: "#f1f5f9",
           color: "#334155",
           border: "1px solid #94a3b8",
-          fontSize: "11px",
+          fontSize: "0.75rem",
           fontWeight: 700,
           cursor: "pointer"
         }
@@ -3718,7 +3718,7 @@ function tr(tFn, key, fallback, params) {
           background: "#f8fafc",
           color: "#334155",
           border: "1px solid #64748b",
-          fontSize: "11px",
+          fontSize: "0.75rem",
           fontWeight: 700,
           textDecoration: "none"
         }
@@ -3738,9 +3738,9 @@ function tr(tFn, key, fallback, params) {
         className: "rls-surface-muted",
         style: { padding: "8px 12px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #94a3b8" }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", fontSize: "11px", fontWeight: 700, color: "#334155", marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("span", null, tr(t, "scientific.stages_started_badge", "{started} of 6 stages started", { started: startedStagesCount })), /* @__PURE__ */ React.createElement("span", null, tr(t, "scientific.loop_count_badge", "{loops} loop-backs \xB7 {snaps} model versions", { loops: loopBacks.length, snaps: (journal.modelSnapshots || []).filter(Boolean).length }))),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", fontSize: "0.75rem", fontWeight: 700, color: "#334155", marginBottom: "4px" } }, /* @__PURE__ */ React.createElement("span", null, tr(t, "scientific.stages_started_badge", "{started} of 6 stages started", { started: startedStagesCount })), /* @__PURE__ */ React.createElement("span", null, tr(t, "scientific.loop_count_badge", "{loops} loop-backs \xB7 {snaps} model versions", { loops: loopBacks.length, snaps: (journal.modelSnapshots || []).filter(Boolean).length }))),
       /* @__PURE__ */ React.createElement("div", { style: { height: "6px", borderRadius: "999px", background: "#e2e8f0", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { width: Math.round(startedStagesCount / 6 * 100) + "%", height: "100%", background: "#4f46e5", borderRadius: "999px" } }))
-    ), loopNudge && /* @__PURE__ */ React.createElement("output", { "data-loop-density-nudge": "true", className: "rls-badge-ai", style: { display: "block", padding: "8px 12px", borderRadius: "10px", background: "#f5f3ff", border: "1px solid #8b5cf6", fontSize: "11px", color: "#4c1d95", fontWeight: 700 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), loopNudge), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+    ), loopNudge && /* @__PURE__ */ React.createElement("output", { "data-loop-density-nudge": "true", className: "rls-badge-ai", style: { display: "block", padding: "8px 12px", borderRadius: "10px", background: "#f5f3ff", border: "1px solid #8b5cf6", fontSize: "0.75rem", color: "#4c1d95", fontWeight: 700 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), loopNudge), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       CycleWheel,
       {
         t,
@@ -3787,7 +3787,7 @@ function tr(tFn, key, fallback, params) {
           border: "1px solid #d97706",
           color: "#92400e",
           fontWeight: 700,
-          fontSize: "11px",
+          fontSize: "0.75rem",
           cursor: "pointer"
         }
       },
@@ -3818,7 +3818,7 @@ function tr(tFn, key, fallback, params) {
       borderRadius: "12px",
       background: "#f5f3ff",
       border: "1px solid #8b5cf6"
-    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "11px", fontWeight: 800, color: "#5b21b6", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DA} "), tr(t, "scientific.cross_cutting_exemplars_title", "How is strong inquiry recognized? (cross-cutting examples)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", paddingBottom: "8px", display: "flex", flexDirection: "column", gap: "10px" } }, LOOP_REWARDING_EXEMPLARS.map(function(pair, i) {
+    } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "0.75rem", fontWeight: 800, color: "#5b21b6", minHeight: "44px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DA} "), tr(t, "scientific.cross_cutting_exemplars_title", "How is strong inquiry recognized? (cross-cutting examples)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", paddingBottom: "8px", display: "flex", flexDirection: "column", gap: "10px" } }, LOOP_REWARDING_EXEMPLARS.map(function(pair, i) {
       return /* @__PURE__ */ React.createElement(
         primitives.ExemplarPair,
         {

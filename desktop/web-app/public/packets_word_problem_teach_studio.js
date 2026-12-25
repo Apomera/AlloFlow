@@ -20,7 +20,9 @@
     total: { label: 'Total (Part + Part = Whole)', cue: 'Two or more parts combine to make one total whole.' },
     compare: { label: 'Compare (Big − Small = Difference)', cue: 'Two quantities are compared side by side to find how many more or fewer.' },
     change: { label: 'Change (Start ± Change = End)', cue: 'One starting amount increases or decreases to reach an ending amount.' },
-    groups: { label: 'Equal Groups (Groups × Each = Total)', cue: 'Equal-sized groups repeat to build a total amount.' }
+    groups: { label: 'Equal Groups (Groups × Each = Total)', cue: 'Equal-sized groups repeat to build a total, or a total splits into equal groups.' },
+    mult_compare: { label: 'Multiplicative Compare (Base × Times = Scaled)', cue: 'One quantity is a number of times as many as a base amount.' },
+    two_step: { label: 'Two-Step Chained Schema (Step 1 → Step 2)', cue: 'Solve the first hidden step and carry that result into the second bar model.' }
   };
 
   var PRESETS = [
@@ -56,6 +58,43 @@
     }
   ];
 
+  var EXTENDED_PRESETS = [
+    {
+      id: 'keyword_traps_unknowns',
+      title: 'Extended: Start-Unknown & Keyword-Trap Schemas',
+      entries: [
+        { schema: 'change', unknownSlot: 'start', story: 'Some clay blocks sat on the art table. Students used 6 blocks and 14 blocks were left. How many blocks were there at the start?', a: 'Start: ?', b: '− 6 used', unknown: 'End: 14', equation: '? − 6 = 14 → 14 + 6 = 20', answer: '20 blocks' },
+        { schema: 'compare', unknownSlot: 'big', story: 'Maya has 12 stickers. Maya has 5 fewer stickers than Nora. How many stickers does Nora have?', a: 'Nora: ?', b: 'Maya: 12', unknown: '5 more', equation: '12 + 5 = 17', answer: '17 stickers' },
+        { schema: 'compare', unknownSlot: 'small', story: 'Maya walked 20 laps. Maya walked 4 more laps than Leo. How many laps did Leo walk?', a: 'Maya: 20', b: '4 more', unknown: 'Leo laps', equation: '20 − 4 = 16', answer: '16 laps' },
+        { schema: 'total', unknownSlot: 'a', story: 'A jar holds 19 marbles in all. Eight marbles are green and the rest are blue. How many marbles are blue?', a: '? blue', b: '8 green', unknown: 'Total: 19', equation: '19 − 8 = 11', answer: '11 blue marbles' }
+      ]
+    },
+    {
+      id: 'mult_compare_division',
+      title: 'Extended: Multiplicative Compare & Partitive / Quotitive Division',
+      entries: [
+        { schema: 'mult_compare', unknownSlot: 'scaled', story: 'Sam built 6 paper cranes. Priya built 3 times as many paper cranes as Sam. How many paper cranes did Priya build?', a: 'Sam: 6', b: '3 times as many', unknown: 'Priya cranes', equation: '3 × 6 = 18', answer: '18 paper cranes' },
+        { schema: 'mult_compare', unknownSlot: 'base', story: 'A giraffe is 20 feet tall, which is 4 times as tall as a pony. How tall is the pony?', a: 'Pony: ?', b: '4 times as tall', unknown: 'Giraffe: 20 ft', equation: '20 ÷ 4 = 5', answer: '5 feet' },
+        { schema: 'groups', unknownSlot: 'each', story: 'Twenty-four markers are shared equally among 4 art tables. How many markers does each table get?', a: '4', b: '? markers each', unknown: 'Total: 24', equation: '24 ÷ 4 = 6', answer: '6 markers' },
+        { schema: 'groups', unknownSlot: 'groups', story: 'A coach has 30 tennis balls and packs 6 balls into each tube. How many tubes can the coach fill?', a: '? tubes', b: '6 balls each', unknown: 'Total: 30', equation: '30 ÷ 6 = 5', answer: '5 tubes' }
+      ]
+    },
+    {
+      id: 'two_step_extra_info',
+      title: 'Extended: 2-Step Chained Bars & Extraneous Details',
+      entries: [
+        { schema: 'two_step', story: 'Ms. Lin bought 4 packs of 6 pencils and found 5 loose pencils in her desk. How many pencils does she have in all?', a: 'Step 1: 4 × 6', b: 'Step 2: + 5 loose', unknown: 'Total pencils', equation: '(4 × 6) + 5 = 29', answer: '29 pencils' },
+        { schema: 'two_step', story: 'A baker made 30 rolls, gave 6 rolls to volunteers, and packed the rest equally into 4 bags. How many rolls are in each bag?', a: 'Step 1: 30 − 6', b: 'Step 2: ÷ 4 bags', unknown: 'Rolls per bag', equation: '(30 − 6) ÷ 4 = 6', answer: '6 rolls' },
+        { schema: 'total', story: 'Nine students played soccer and 7 students played tag. [extra: Recess ended at 12:30 PM.] How many students played those two games?', a: '9 soccer', b: '7 tag', unknown: 'Total students', equation: '9 + 7 = 16', answer: '16 students', extra: 'Recess ended at 12:30 PM.' },
+        { schema: 'compare', story: 'A red kite flew 45 feet high and a blue kite flew 28 feet high. [extra: Both kites have 3 bows on their tails.] How much higher did the red kite fly?', a: 'Red: 45 ft', b: 'Blue: 28 ft', unknown: 'Difference', equation: '45 − 28 = 17', answer: '17 feet higher', extra: 'Both kites have 3 bows on their tails.' }
+      ]
+    }
+  ];
+
+  function allPresets() {
+    return PRESETS.concat(EXTENDED_PRESETS);
+  }
+
   function todayIso(now) { return CORE.todayIso(now); }
 
   function localIso(now) { return CORE.localIso(now); }
@@ -68,44 +107,123 @@
 
   function normalizeSchema(raw) {
     var s = String(raw || '').trim().toLowerCase();
+    if (s === 'mult_compare' || s === 'mult-compare' || s === 'multiplicative' || s === 'times') return 'mult_compare';
+    if (s === 'two_step' || s === 'two-step' || s === '2step' || s === 'twostep') return 'two_step';
     if (s === 'compare' || s === 'difference') return 'compare';
     if (s === 'change' || s === 'join' || s === 'separate') return 'change';
-    if (s === 'groups' || s === 'equal_groups' || s === 'mult') return 'groups';
+    if (s === 'groups' || s === 'equal_groups' || s === 'mult' || s === 'division' || s === 'div') return 'groups';
     return 'total';
   }
 
+  function extractExtraFromStory(storyRaw, explicitExtra) {
+    var raw = cleanStr(storyRaw, 340);
+    var extra = cleanStr(explicitExtra || '', 180);
+    var m = /\[extra:\s*([^\]]+)\]/i.exec(raw);
+    if (m && m[1]) {
+      var inner = cleanStr(m[1], 180);
+      if (!extra) extra = inner;
+      raw = raw.replace(m[0], inner).replace(/\s{2,}/g, ' ').trim();
+    }
+    return { story: raw, extra: extra };
+  }
+
+  function maskStoryNumbers(story) {
+    var s = String(story || '');
+    var masked = s.replace(/\$?\d+(?:[.,:/]\d+)*%?/g, '[ ___ ]');
+    var wordRe = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|twice|double|triple|half)\b/gi;
+    return masked.replace(wordRe, '[ ___ ]');
+  }
+
+  function resolveUnknownSlot(entry) {
+    var e = entry || {};
+    var schema = normalizeSchema(e.schema);
+    var explicit = String(e.unknownSlot || '').trim().toLowerCase();
+    var a = String(e.a || '');
+    var b = String(e.b || '');
+    var u = String(e.unknown || '');
+
+    if (schema === 'compare') {
+      if (explicit === 'a' || explicit === 'big' || explicit === 'top') return 'big';
+      if (explicit === 'b' || explicit === 'small' || explicit === 'bottom') return 'small';
+      if (explicit === 'diff' || explicit === 'difference') return 'diff';
+      if (/\?/.test(a)) return 'big';
+      if (/\?/.test(b)) return 'small';
+      if (/\b(?:more|fewer|less|taller|shorter|older|younger|longer|diff)\b/i.test(b) &&
+          !/\b(?:diff|more|fewer|less|taller|shorter|older|younger|longer)\b/i.test(u)) {
+        return 'small';
+      }
+      return 'diff';
+    }
+    if (schema === 'change') {
+      if (explicit === 'a' || explicit === 'start') return 'start';
+      if (explicit === 'b' || explicit === 'change') return 'change';
+      if (explicit === 'end' || explicit === 'result') return 'end';
+      if (/\?/.test(a)) return 'start';
+      if (/\?/.test(b)) return 'change';
+      return 'end';
+    }
+    if (schema === 'groups') {
+      if (explicit === 'a' || explicit === 'groups' || explicit === 'quotitive') return 'groups';
+      if (explicit === 'b' || explicit === 'each' || explicit === 'size' || explicit === 'partitive') return 'each';
+      if (explicit === 'whole' || explicit === 'total') return 'whole';
+      if (/\?/.test(a)) return 'groups';
+      if (/\?/.test(b)) return 'each';
+      return 'whole';
+    }
+    if (schema === 'mult_compare') {
+      if (explicit === 'a' || explicit === 'base' || explicit === 'unit') return 'base';
+      if (explicit === 'b' || explicit === 'scaled' || explicit === 'total') return 'scaled';
+      if (/\?/.test(a)) return 'base';
+      return 'scaled';
+    }
+    if (schema === 'two_step') {
+      return explicit || 'final';
+    }
+    // total
+    if (explicit === 'a' || explicit === 'part1') return 'a';
+    if (explicit === 'b' || explicit === 'part2') return 'b';
+    if (explicit === 'whole' || explicit === 'total') return 'whole';
+    if (/\?/.test(a)) return 'a';
+    if (/\?/.test(b)) return 'b';
+    return 'whole';
+  }
+
   function probKey(entry) {
-    return normalizeSchema(entry && entry.schema) + '|' + cleanStr(entry && entry.story, 120).toLowerCase();
+    var clean = extractExtraFromStory(entry && entry.story, entry && entry.extra);
+    return normalizeSchema(entry && entry.schema) + '|' + cleanStr(clean.story, 120).toLowerCase();
   }
 
   function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
   function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
-  function parseHashLearners(hashStr) {
-    var m = /(?:^|[#&])learners=([^&]+)/.exec(String(hashStr || ''));
-    if (!m) return [];
-    var decoded = '';
-    try { decoded = decodeURIComponent(m[1]); } catch (_) { return []; }
-    var raw = parseLearnerCodes(decoded);
-    return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
-  }
-
   function parseProblemLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     var out = [];
     var seen = Object.create(null);
     for (var i = 0; i < lines.length && out.length < MAX_PROBLEMS; i++) {
-      var p = lines[i].split('|').map(function (s) { return cleanStr(s, 280); });
+      var p = lines[i].split('|').map(function (s) { return cleanStr(s, 340); });
       if (p.length < 2) continue;
+      var extraRaw = '';
+      var slotRaw = '';
+      for (var pi = 7; pi < p.length; pi++) {
+        var col = p[pi];
+        if (!col) continue;
+        var sm = /^slot:\s*([a-z0-9_]+)$/i.exec(col);
+        if (sm) slotRaw = sm[1].toLowerCase();
+        else if (!extraRaw) extraRaw = col;
+      }
+      var extracted = extractExtraFromStory(p[1], extraRaw);
       var entry = {
         schema: normalizeSchema(p[0]),
-        story: p[1],
+        story: extracted.story,
         a: p[2] || 'Known 1',
         b: p[3] || 'Known 2',
         unknown: p[4] || 'Unknown (?)',
         equation: p[5] || '',
-        answer: p[6] || ''
+        answer: p[6] || '',
+        extra: extracted.extra || '',
+        unknownSlot: slotRaw || ''
       };
       var k = probKey(entry);
       if (!entry.story || seen[k]) continue;
@@ -115,20 +233,80 @@
     return out;
   }
 
-  function formatProblemLines(entries) {
-    return (Array.isArray(entries) ? entries : []).map(function (e) {
-      return [e.schema, e.story, e.a, e.b, e.unknown, e.equation, e.answer].join(' | ');
-    }).join('\n');
+  function formatProblemLine(e) {
+    if (!e) return '';
+    var parts = [e.schema, e.story, e.a, e.b, e.unknown, e.equation, e.answer];
+    if (e.extra) parts.push(e.extra);
+    if (e.unknownSlot) parts.push('slot:' + e.unknownSlot);
+    return parts.join(' | ');
   }
 
-  // Pure-DOM SVG tape diagram generator (zero innerHTML)
+  function formatProblemLines(entries) {
+    return (Array.isArray(entries) ? entries : []).map(formatProblemLine).join('\n');
+  }
+
+  function buildWordProblemTransfer(entries) {
+    var list = Array.isArray(entries) ? entries : [];
+    if (!list.length) return null;
+    var used = Object.create(null);
+    list.forEach(function (e) { used[probKey(e)] = true; });
+    var schema = normalizeSchema(list[list.length - 1].schema);
+    var pool = {
+      total: [
+        { schema: 'total', story: 'A shelf holds 17 chapter books and 9 picture books. How many books are on the shelf in all?', a: '17 chapter', b: '9 picture', unknown: 'Total books', equation: '17 + 9 = 26', answer: '26 books' },
+        { schema: 'total', unknownSlot: 'b', story: 'A box holds 21 crayons in all. Twelve crayons are red and the rest are blue. How many crayons are blue?', a: '12 red', b: '? blue', unknown: 'Total: 21', equation: '21 − 12 = 9', answer: '9 blue crayons' }
+      ],
+      compare: [
+        { schema: 'compare', story: 'Elena collected 23 leaves and Omar collected 15 leaves. How many more leaves did Elena collect?', a: 'Elena: 23', b: 'Omar: 15', unknown: 'Difference', equation: '23 − 15 = 8', answer: '8 more leaves' },
+        { schema: 'compare', unknownSlot: 'big', story: 'Jules has 11 cards. Jules has 6 fewer cards than Theo. How many cards does Theo have?', a: 'Theo: ?', b: 'Jules: 11', unknown: '6 more', equation: '11 + 6 = 17', answer: '17 cards' }
+      ],
+      change: [
+        { schema: 'change', story: 'A bus carried 28 riders. At the library stop, 9 riders got off. How many riders are still on the bus?', a: 'Start: 28', b: '− 9 got off', unknown: 'Riders left', equation: '28 − 9 = 19', answer: '19 riders' },
+        { schema: 'change', unknownSlot: 'start', story: 'Some folders were in a bin. After 7 folders were handed out, 16 folders remained. How many folders started in the bin?', a: 'Start: ?', b: '− 7 handed out', unknown: 'End: 16', equation: '16 + 7 = 23', answer: '23 folders' }
+      ],
+      groups: [
+        { schema: 'groups', story: 'Five trays each hold 7 fruit cups. How many fruit cups are on the trays in total?', a: '5', b: '7 cups', unknown: 'Total cups', equation: '5 × 7 = 35', answer: '35 fruit cups' },
+        { schema: 'groups', unknownSlot: 'each', story: 'Thirty-two stickers are shared equally among 4 friends. How many stickers does each friend receive?', a: '4', b: '? stickers each', unknown: 'Total: 32', equation: '32 ÷ 4 = 8', answer: '8 stickers' }
+      ],
+      mult_compare: [
+        { schema: 'mult_compare', unknownSlot: 'scaled', story: 'A ribbon is 7 inches long. A rope is 4 times as long as the ribbon. How long is the rope?', a: 'Ribbon: 7 in', b: '4 times as long', unknown: 'Rope length', equation: '4 × 7 = 28', answer: '28 inches' }
+      ],
+      two_step: [
+        { schema: 'two_step', story: 'A gardener planted 3 rows of 8 seeds and then planted 6 more seeds in a pot. How many seeds did she plant in all?', a: 'Step 1: 3 × 8', b: 'Step 2: + 6 seeds', unknown: 'Total seeds', equation: '(3 × 8) + 6 = 30', answer: '30 seeds' }
+      ]
+    };
+    var cands = pool[schema] || pool.total;
+    for (var i = 0; i < cands.length; i++) {
+      if (!used[probKey(cands[i])]) return Object.assign({}, cands[i]);
+    }
+    return null;
+  }
+
+  function parseMultiplier(str, fallback) {
+    var m = /(\d+)/.exec(String(str || ''));
+    var n = m ? Number(m[1]) : (fallback || 3);
+    return Math.max(2, Math.min(6, Math.round(n)));
+  }
+
+  function cleanUnknownLabel(primary, fallback, solved, answer) {
+    if (solved && answer) return String(answer);
+    var p = String(primary || '').trim();
+    if (p && /\?/.test(p)) return p;
+    var f = String(fallback || p || 'Unknown').trim();
+    return '? (' + f + ')';
+  }
+
+  // Pure-DOM SVG tape diagram generator (zero innerHTML), respecting explicit unknownSlot across all 6 schemas
   function buildTapeDiagramSvg(doc, entry, solved) {
+    var schema = normalizeSchema(entry && entry.schema);
+    var slot = resolveUnknownSlot(entry);
     var svg = doc.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 600 150');
+    svg.setAttribute('viewBox', schema === 'two_step' ? '0 0 600 176' : '0 0 600 150');
     svg.setAttribute('class', 'wp-diagram-svg');
     svg.setAttribute('role', 'img');
-    var info = SCHEMA_INFO[entry.schema] || SCHEMA_INFO.total;
+    var info = SCHEMA_INFO[schema] || SCHEMA_INFO.total;
     svg.setAttribute('aria-label', info.label + ' bar model');
+    svg.setAttribute('data-unknown-slot', slot);
 
     function rect(x, y, w, h, fill, stroke, dash) {
       var r = doc.createElementNS(SVG_NS, 'rect');
@@ -147,82 +325,209 @@
       t.setAttribute('font-size', String(size || 16));
       t.setAttribute('font-weight', String(weight || 700));
       t.setAttribute('fill', fill || '#163531');
-      t.textContent = String(str || '').slice(0, 34);
+      t.textContent = String(str || '').slice(0, 38);
       svg.appendChild(t);
+    }
+    function boxStyle(isUnk, altKnown) {
+      if (isUnk) return { fill: solved ? '#d1fae5' : '#fef3c7', stroke: solved ? '#047857' : '#b45309', dash: solved ? '' : '6 4', ink: solved ? '#065f46' : '#78350f' };
+      return { fill: altKnown ? '#ffffff' : '#e8f3ef', stroke: '#124e45', dash: '', ink: '#163531' };
     }
 
     var ansLabel = solved && entry.answer ? entry.answer : ('? (' + entry.unknown + ')');
-    if (entry.schema === 'compare') {
-      rect(30, 22, 540, 44, '#e8f3ef', '#124e45');
-      txt(300, 44, entry.a, 18, 800, '#163531');
-      rect(30, 82, 330, 44, '#ffffff', '#124e45');
-      txt(195, 104, entry.b, 18, 700, '#163531');
-      rect(368, 82, 202, 44, solved ? '#d1fae5' : '#fef3c7', '#b45309', solved ? '' : '6 4');
-      txt(469, 104, ansLabel, 16, 800, '#78350f');
-    } else if (entry.schema === 'change') {
-      rect(24, 44, 172, 58, '#e8f3ef', '#124e45');
-      txt(110, 73, entry.a, 16, 800, '#163531');
-      rect(214, 44, 172, 58, '#ffffff', '#124e45');
-      txt(300, 73, entry.b, 16, 700, '#163531');
-      rect(404, 44, 172, 58, solved ? '#d1fae5' : '#fef3c7', '#b45309', solved ? '' : '6 4');
-      txt(490, 73, ansLabel, 16, 800, '#78350f');
+    if (schema === 'compare') {
+      var topUnk = slot === 'big';
+      var botLeftUnk = slot === 'small';
+      var diffUnk = slot === 'diff';
+      var topSt = boxStyle(topUnk, false);
+      var leftSt = boxStyle(botLeftUnk, true);
+      var diffSt = boxStyle(diffUnk, true);
+
+      var topText = topUnk ? cleanUnknownLabel(entry.a, entry.unknown, solved, entry.answer) : entry.a;
+      var leftText = botLeftUnk ? cleanUnknownLabel(entry.unknown, entry.b, solved, entry.answer) : entry.b;
+      var diffText = diffUnk ? ansLabel : (botLeftUnk ? entry.b : entry.unknown);
+
+      rect(30, 22, 540, 44, topSt.fill, topSt.stroke, topSt.dash);
+      txt(300, 44, topText, 18, 800, topSt.ink);
+      rect(30, 82, 330, 44, leftSt.fill, leftSt.stroke, leftSt.dash);
+      txt(195, 104, leftText, 17, 700, leftSt.ink);
+      rect(368, 82, 202, 44, diffSt.fill, diffSt.stroke, diffSt.dash);
+      txt(469, 104, diffText, 16, 800, diffSt.ink);
+    } else if (schema === 'change') {
+      var stStart = boxStyle(slot === 'start', false);
+      var stChg = boxStyle(slot === 'change', true);
+      var stEnd = boxStyle(slot === 'end', false);
+      var tStart = slot === 'start' ? cleanUnknownLabel(entry.a, 'Start', solved, entry.answer) : entry.a;
+      var tChg = slot === 'change' ? cleanUnknownLabel(entry.b, 'Change', solved, entry.answer) : entry.b;
+      var tEnd = slot === 'end' ? ansLabel : entry.unknown;
+
+      rect(24, 44, 172, 58, stStart.fill, stStart.stroke, stStart.dash);
+      txt(110, 73, tStart, 16, 800, stStart.ink);
+      rect(214, 44, 172, 58, stChg.fill, stChg.stroke, stChg.dash);
+      txt(300, 73, tChg, 16, 700, stChg.ink);
+      rect(404, 44, 172, 58, stEnd.fill, stEnd.stroke, stEnd.dash);
+      txt(490, 73, tEnd, 16, 800, stEnd.ink);
       txt(205, 73, '→', 22, 800, '#124e45');
       txt(395, 73, '→', 22, 800, '#124e45');
-    } else if (entry.schema === 'groups') {
-      var n = Math.max(2, Math.min(8, Math.round(Number(entry.a) || 4)));
-      rect(30, 18, 540, 40, solved ? '#d1fae5' : '#fef3c7', '#b45309', solved ? '' : '6 4');
-      txt(300, 38, ansLabel, 17, 800, '#78350f');
-      var gap = 8;
-      var boxW = Math.floor((540 - gap * (n - 1)) / n);
-      for (var i = 0; i < n; i++) {
-        var bx = 30 + i * (boxW + gap);
-        rect(bx, 74, boxW, 54, '#e8f3ef', '#124e45');
-        txt(bx + boxW / 2, 101, entry.b, n > 5 ? 12 : 15, 700, '#163531');
+    } else if (schema === 'groups') {
+      var topIsWholeUnk = slot === 'whole';
+      var topGrpSt = boxStyle(topIsWholeUnk, false);
+      rect(30, 18, 540, 40, topGrpSt.fill, topGrpSt.stroke, topGrpSt.dash);
+      txt(300, 38, topIsWholeUnk ? ansLabel : entry.unknown, 17, 800, topGrpSt.ink);
+      if (slot === 'groups') {
+        // Quotitive division: size of each group is known, number of groups is unknown
+        var qBoxSt = boxStyle(false, false);
+        var qUnkSt = boxStyle(true, false);
+        rect(30, 74, 132, 54, qBoxSt.fill, qBoxSt.stroke, '');
+        txt(96, 101, entry.b, 14, 700, qBoxSt.ink);
+        rect(170, 74, 132, 54, qBoxSt.fill, qBoxSt.stroke, '');
+        txt(236, 101, entry.b, 14, 700, qBoxSt.ink);
+        txt(334, 101, '…', 24, 800, '#124e45');
+        rect(368, 74, 202, 54, qUnkSt.fill, qUnkSt.stroke, qUnkSt.dash);
+        txt(469, 101, cleanUnknownLabel(entry.a, 'How many groups?', solved, entry.answer), 15, 800, qUnkSt.ink);
+      } else {
+        var n = Math.max(2, Math.min(8, Math.round(Number(entry.a) || 4)));
+        var gap = 8;
+        var boxW = Math.floor((540 - gap * (n - 1)) / n);
+        var eachUnk = slot === 'each';
+        var cellSt = boxStyle(eachUnk, false);
+        var cellTxt = eachUnk ? (solved && entry.answer ? entry.answer : '?') : entry.b;
+        for (var i = 0; i < n; i++) {
+          var bx = 30 + i * (boxW + gap);
+          rect(bx, 74, boxW, 54, cellSt.fill, cellSt.stroke, cellSt.dash);
+          txt(bx + boxW / 2, 101, cellTxt, n > 5 ? 12 : 15, eachUnk ? 800 : 700, cellSt.ink);
+        }
       }
+    } else if (schema === 'mult_compare') {
+      var kTimes = parseMultiplier(entry.b, 3);
+      var baseUnk = slot === 'base';
+      var baseSt = boxStyle(baseUnk, false);
+      var scaledSt = boxStyle(!baseUnk, true);
+      var unitW = Math.floor((540 - 6 * (kTimes - 1)) / kTimes);
+      rect(30, 18, Math.max(120, unitW), 44, baseSt.fill, baseSt.stroke, baseSt.dash);
+      txt(30 + Math.max(120, unitW) / 2, 40, baseUnk ? cleanUnknownLabel(entry.a, '1 unit', solved, entry.answer) : entry.a, 15, 800, baseSt.ink);
+      txt(30 + Math.max(120, unitW) + 96, 40, '(' + entry.b + ')', 14, 700, '#475569');
+      for (var m = 0; m < kTimes; m++) {
+        var mx = 30 + m * (unitW + 6);
+        rect(mx, 78, unitW, 44, scaledSt.fill, scaledSt.stroke, scaledSt.dash);
+        txt(mx + unitW / 2, 100, baseUnk ? (solved && entry.answer ? entry.answer : '?') : entry.a, kTimes > 4 ? 12 : 14, 700, scaledSt.ink);
+      }
+      txt(300, 138, !baseUnk ? ('Total: ' + ansLabel) : ('Total: ' + entry.unknown), 14, 800, !baseUnk ? scaledSt.ink : '#124e45');
+    } else if (schema === 'two_step') {
+      var s1St = boxStyle(false, false);
+      var s2St = boxStyle(false, true);
+      var finSt = boxStyle(true, false);
+      rect(30, 16, 250, 50, s1St.fill, s1St.stroke, '');
+      txt(155, 41, entry.a, 15, 800, s1St.ink);
+      txt(300, 41, '→', 20, 800, '#124e45');
+      rect(320, 16, 250, 50, '#f8fafc', '#64748b', '4 4');
+      txt(445, 41, solved ? 'Step 1 done' : 'Step 1 result (?)', 14, 700, '#475569');
+      txt(300, 86, '↓', 20, 800, '#124e45');
+      rect(30, 106, 250, 52, s2St.fill, s2St.stroke, '');
+      txt(155, 132, entry.b, 15, 700, s2St.ink);
+      txt(300, 132, '→', 20, 800, '#124e45');
+      rect(320, 106, 250, 52, finSt.fill, finSt.stroke, finSt.dash);
+      txt(445, 132, ansLabel, 16, 800, finSt.ink);
     } else {
       // Total (Part + Part = Whole)
-      var topIsUnknown = !/\?/.test(entry.a) && !/\?/.test(entry.b);
-      rect(30, 18, 540, 44, topIsUnknown ? (solved ? '#d1fae5' : '#fef3c7') : '#e8f3ef', topIsUnknown ? '#b45309' : '#124e45', topIsUnknown && !solved ? '6 4' : '');
-      txt(300, 40, topIsUnknown ? ansLabel : entry.unknown, 18, 800, topIsUnknown ? '#78350f' : '#163531');
-      rect(30, 78, 265, 50, '#ffffff', '#124e45');
-      txt(162, 103, entry.a, 17, 700, '#163531');
-      var bUnknown = /\?/.test(entry.b);
-      rect(305, 78, 265, 50, bUnknown ? (solved ? '#d1fae5' : '#fef3c7') : '#ffffff', bUnknown ? '#b45309' : '#124e45', bUnknown && !solved ? '6 4' : '');
-      txt(437, 103, bUnknown && solved ? entry.answer : entry.b, 17, 700, bUnknown ? '#78350f' : '#163531');
+      var topWholeUnk = slot === 'whole';
+      var aUnk = slot === 'a';
+      var bUnk = slot === 'b';
+      var topTotSt = boxStyle(topWholeUnk, false);
+      var aSt = boxStyle(aUnk, true);
+      var bSt = boxStyle(bUnk, true);
+
+      rect(30, 18, 540, 44, topTotSt.fill, topTotSt.stroke, topTotSt.dash);
+      txt(300, 40, topWholeUnk ? ansLabel : entry.unknown, 18, 800, topTotSt.ink);
+      rect(30, 78, 265, 50, aSt.fill, aSt.stroke, aSt.dash);
+      txt(162, 103, aUnk ? cleanUnknownLabel(entry.a, 'Part 1', solved, entry.answer) : entry.a, 17, 700, aSt.ink);
+      rect(305, 78, 265, 50, bSt.fill, bSt.stroke, bSt.dash);
+      txt(437, 103, bUnk ? cleanUnknownLabel(entry.b, 'Part 2', solved, entry.answer) : entry.b, 17, 700, bSt.ink);
     }
     return svg;
   }
 
-  // Static SVG string for zero-script printable HTML worksheet (all text strictly escaped)
+  // Static SVG string for zero-script printable HTML worksheet (all text strictly escaped, handles all 6 schemas + unknownSlot)
   function buildPrintableSvgString(entry) {
-    if (entry.schema === 'compare') {
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
-        '<rect x="10" y="10" width="580" height="42" rx="6" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
-        '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.a) + '</text>' +
-        '<rect x="10" y="64" width="350" height="42" rx="6" fill="#fff" stroke="#124e45" stroke-width="2"/>' +
-        '<text x="185" y="90" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.b) + '</text>' +
-        '<rect x="370" y="64" width="220" height="42" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>' +
-        '<text x="480" y="90" text-anchor="middle" font-size="15" font-weight="700">? (' + escHtml(entry.unknown) + ')</text></svg>';
+    var schema = normalizeSchema(entry && entry.schema);
+    var slot = resolveUnknownSlot(entry);
+    function r(x, y, w, h, unk, alt) {
+      var fill = unk ? '#fffbeb' : (alt ? '#fff' : '#eef6f3');
+      var stroke = unk ? '#b45309' : '#124e45';
+      var dash = unk ? ' stroke-dasharray="6 4"' : '';
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"' + dash + '/>';
     }
-    if (entry.schema === 'groups') {
+    function t(x, y, s, sz) {
+      return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (sz || 15) + '" font-weight="700">' + escHtml(String(s || '').slice(0, 38)) + '</text>';
+    }
+    if (schema === 'compare') {
+      var topT = slot === 'big' ? cleanUnknownLabel(entry.a, entry.unknown, false) : entry.a;
+      var leftT = slot === 'small' ? cleanUnknownLabel(entry.unknown, entry.b, false) : entry.b;
+      var diffT = slot === 'diff' ? ('? (' + entry.unknown + ')') : (slot === 'small' ? entry.b : entry.unknown);
+      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+        r(10, 10, 580, 42, slot === 'big', false) + t(300, 36, topT) +
+        r(10, 64, 350, 42, slot === 'small', true) + t(185, 90, leftT) +
+        r(370, 64, 220, 42, slot === 'diff', true) + t(480, 90, diffT) + '</svg>';
+    }
+    if (schema === 'change') {
+      var c1 = slot === 'start' ? cleanUnknownLabel(entry.a, 'Start', false) : entry.a;
+      var c2 = slot === 'change' ? cleanUnknownLabel(entry.b, 'Change', false) : entry.b;
+      var c3 = slot === 'end' ? ('? (' + entry.unknown + ')') : entry.unknown;
+      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+        r(10, 32, 174, 56, slot === 'start', false) + t(97, 65, c1, 14) +
+        t(198, 66, '→', 18) +
+        r(212, 32, 174, 56, slot === 'change', true) + t(299, 65, c2, 14) +
+        t(400, 66, '→', 18) +
+        r(414, 32, 174, 56, slot === 'end', false) + t(501, 65, c3, 14) + '</svg>';
+    }
+    if (schema === 'groups') {
+      var topUnk = slot === 'whole';
+      var topBar = r(10, 10, 580, 40, topUnk, false) + t(300, 35, topUnk ? ('? (' + entry.unknown + ')') : entry.unknown);
+      if (slot === 'groups') {
+        return '<svg viewBox="0 0 600 120" width="100%" height="96">' + topBar +
+          r(10, 62, 140, 46, false, false) + t(80, 90, entry.b, 13) +
+          r(158, 62, 140, 46, false, false) + t(228, 90, entry.b, 13) +
+          t(330, 90, '…', 20) +
+          r(362, 62, 228, 46, true, false) + t(476, 90, cleanUnknownLabel(entry.a, '? groups', false), 14) + '</svg>';
+      }
       var n = Math.max(2, Math.min(8, Math.round(Number(entry.a) || 4)));
       var gap = 6, bw = Math.floor((580 - gap * (n - 1)) / n), boxes = '';
+      var eachUnk = slot === 'each';
       for (var i = 0; i < n; i++) {
         var bx = 10 + i * (bw + gap);
-        boxes += '<rect x="' + bx + '" y="62" width="' + bw + '" height="46" rx="6" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
-          '<text x="' + (bx + bw / 2) + '" y="90" text-anchor="middle" font-size="13" font-weight="700">' + escHtml(entry.b) + '</text>';
+        boxes += r(bx, 62, bw, 46, eachUnk, false) + t(bx + bw / 2, 90, eachUnk ? '?' : entry.b, 13);
       }
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
-        '<rect x="10" y="10" width="580" height="40" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>' +
-        '<text x="300" y="35" text-anchor="middle" font-size="15" font-weight="700">? (' + escHtml(entry.unknown) + ')</text>' + boxes + '</svg>';
+      return '<svg viewBox="0 0 600 120" width="100%" height="96">' + topBar + boxes + '</svg>';
     }
+    if (schema === 'mult_compare') {
+      var kt = parseMultiplier(entry.b, 3);
+      var bUnk = slot === 'base';
+      var uw = Math.floor((580 - 6 * (kt - 1)) / kt);
+      var row2 = '';
+      for (var mi = 0; mi < kt; mi++) {
+        var mxx = 10 + mi * (uw + 6);
+        row2 += r(mxx, 62, uw, 40, !bUnk, true) + t(mxx + uw / 2, 87, bUnk ? '?' : entry.a, 13);
+      }
+      return '<svg viewBox="0 0 600 128" width="100%" height="104">' +
+        r(10, 10, Math.max(120, uw), 40, bUnk, false) + t(10 + Math.max(120, uw) / 2, 35, bUnk ? cleanUnknownLabel(entry.a, '1 unit', false) : entry.a, 13) +
+        t(10 + Math.max(120, uw) + 90, 35, '(' + entry.b + ')', 13) +
+        row2 +
+        t(300, 120, 'Total: ' + (!bUnk ? ('? (' + entry.unknown + ')') : entry.unknown), 13) + '</svg>';
+    }
+    if (schema === 'two_step') {
+      return '<svg viewBox="0 0 600 140" width="100%" height="114">' +
+        r(10, 10, 260, 44, false, false) + t(140, 37, entry.a, 14) +
+        t(300, 37, '→', 18) +
+        r(330, 10, 260, 44, false, true) + t(460, 37, 'Step 1 result (?)', 13) +
+        t(300, 72, '↓', 16) +
+        r(10, 86, 260, 44, false, true) + t(140, 113, entry.b, 14) +
+        t(300, 113, '→', 18) +
+        r(330, 86, 260, 44, true, false) + t(460, 113, '? (' + entry.unknown + ')', 14) + '</svg>';
+    }
+    // total
     return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
-      '<rect x="10" y="10" width="580" height="42" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>' +
-      '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.unknown) + '</text>' +
-      '<rect x="10" y="64" width="285" height="44" rx="6" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
-      '<text x="152" y="91" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.a) + '</text>' +
-      '<rect x="305" y="64" width="285" height="44" rx="6" fill="#fff" stroke="#124e45" stroke-width="2"/>' +
-      '<text x="447" y="91" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.b) + '</text></svg>';
+      r(10, 10, 580, 42, slot === 'whole', false) + t(300, 36, slot === 'whole' ? ('? (' + entry.unknown + ')') : entry.unknown) +
+      r(10, 64, 285, 44, slot === 'a', true) + t(152, 91, slot === 'a' ? cleanUnknownLabel(entry.a, 'Part 1', false) : entry.a) +
+      r(305, 64, 285, 44, slot === 'b', true) + t(447, 91, slot === 'b' ? cleanUnknownLabel(entry.b, 'Part 2', false) : entry.b) + '</svg>';
   }
 
   function normalizeFirmUpStore(raw) {
@@ -234,14 +539,17 @@
         if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
         var it = src.items[k];
         if (!it || typeof it !== 'object' || !it.story) return;
+        var extracted = extractExtraFromStory(it.story, it.extra);
         var entry = {
           schema: normalizeSchema(it.schema),
-          story: cleanStr(it.story, 280),
+          story: cleanStr(extracted.story, 280),
           a: cleanStr(it.a || '', 60),
           b: cleanStr(it.b || '', 60),
           unknown: cleanStr(it.unknown || '', 60),
           equation: cleanStr(it.equation || '', 80),
-          answer: cleanStr(it.answer || '', 80)
+          answer: cleanStr(it.answer || '', 80),
+          extra: cleanStr(extracted.extra || '', 180),
+          unknownSlot: cleanStr(it.unknownSlot || '', 24).toLowerCase()
         };
         var key = probKey(entry);
         var days = Array.isArray(it.firstTryDays)
@@ -307,8 +615,20 @@
   }
 
   function createSchemaSession(entries, opts) {
-    return mathDI.createModelSession(entries, opts, {
+    var o = opts || {};
+    var list = Array.isArray(entries) ? entries.slice() : [];
+    var transferId = o.transferId || '';
+    if (o.includeTransfer && !o.startAtCheck && list.length) {
+      var tr = buildWordProblemTransfer(list);
+      if (tr) {
+        list.push(tr);
+        transferId = probKey(tr);
+      }
+    }
+    return mathDI.createModelSession(list, o, {
       model: 'read', guided: 'model', check: 'solve', key: probKey, showGuided: true,
+      startAtCheck: !!o.startAtCheck,
+      transferId: transferId,
       parseLearners: parseLearnerCodes, maxRechecks: MAX_RECHECKS
     });
   }
@@ -404,13 +724,9 @@
     if (!doc || !doc.getElementById('wp-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var firmUpStore = normalizeFirmUpStore(null);
-    try {
-      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
-      if (saved) {
-        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
-        if ($('wp-remember-firmup')) $('wp-remember-firmup').checked = true;
-      }
-    } catch (_) {}
+    var firmUpCtrl = null;
+    var coverNumbers = false;
+    var strikeExtra = false;
 
     var presetSel = $('wp-preset');
     PRESETS.forEach(function (p) {
@@ -419,6 +735,15 @@
       opt.textContent = p.title + ' (' + p.entries.length + ' problems)';
       presetSel.appendChild(opt);
     });
+    var extGroup = doc.createElement('optgroup');
+    extGroup.label = 'Extended Schemas (Keyword Traps, Mult-Compare, Division, 2-Step & Extra Info)';
+    EXTENDED_PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title + ' (' + p.entries.length + ' problems)';
+      extGroup.appendChild(opt);
+    });
+    presetSel.appendChild(extGroup);
     var customOpt = doc.createElement('option');
     customOpt.value = '__custom__';
     customOpt.textContent = 'Custom schema problems (edit below)';
@@ -459,28 +784,24 @@
       box.hidden = !active.length;
       if (!active.length) return;
       $('wp-firmup-heading').textContent = '1-minute firm-up ready (' + active.length + (active.length === 1 ? ' problem' : ' problems') + ')';
-      $('wp-firmup-list').textContent = active.map(function (e) { return '[' + e.schema + '] ' + e.equation; }).join(' · ');
+      $('wp-firmup-list').textContent = active.map(function (e) { return '[' + e.schema + '] ' + (e.equation || e.story.slice(0, 42)); }).join(' · ');
       if ($('wp-move-days')) $('wp-move-days').value = String(firmUpStore.moveOnDays || DEFAULT_MOVE_ON_DAYS);
     }
 
     function persistFirmUpIfOptedIn() {
-      try {
-        if (!win.localStorage) return;
-        if ($('wp-remember-firmup') && $('wp-remember-firmup').checked) {
-          win.localStorage.setItem(STORE_KEY, JSON.stringify(firmUpStore));
-        } else {
-          win.localStorage.removeItem(STORE_KEY);
-        }
-      } catch (_) {}
+      if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
     }
 
     presetSel.addEventListener('change', function () {
-      var found = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var found = allPresets().find(function (p) { return p.id === presetSel.value; });
       if (!found) return;
       $('wp-problems').value = formatProblemLines(found.entries);
       updateHint();
     });
-    $('wp-problems').addEventListener('input', updateHint);
+    $('wp-problems').addEventListener('input', function () {
+      presetSel.value = '__custom__';
+      updateHint();
+    });
     var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
     if (diBuilder && typeof diBuilder.buildWordProblemSet === 'function' && $('wp-custom-builder') && $('wp-gen-build') && $('wp-gen-next')) {
       var wpGenSeed = 20261218;
@@ -504,21 +825,37 @@
     }
     presetSel.value = PRESETS[0].id;
     $('wp-problems').value = formatProblemLines(PRESETS[0].entries);
-    var handedLearners = parseHashLearners(win.location && win.location.hash);
-    if (handedLearners.length && $('wp-learner')) {
-      $('wp-learner').value = handedLearners.join(', ');
-      try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
-    }
+    CORE.applySharedStudioHash(doc, win, {
+      learnerInput: $('wp-learner'),
+      presetSelect: presetSel,
+      problemsInput: $('wp-problems'),
+      problemJoin: '\n',
+      langSelect: langSelect,
+      quickCheckbox: $('wp-quick-check')
+    });
     updateHint();
-    renderFirmUpBanner();
+    firmUpCtrl = CORE.wireFirmUpControls({
+      doc: doc,
+      win: win,
+      storageKey: STORE_KEY,
+      kind: FIRMUP_KIND,
+      bucket: 'items',
+      rememberCheckbox: $('wp-remember-firmup'),
+      moveDaysSelect: $('wp-move-days'),
+      bannerEl: $('wp-firmup-banner'),
+      clearBtnId: 'wp-clear-firmup',
+      learnerInput: $('wp-learner'),
+      statusEl: $('wp-setup-status'),
+      normalizeStore: normalizeFirmUpStore,
+      mergeStores: mergeFirmUpStores,
+      activeEntries: activeFirmUpEntries,
+      onStoreChange: function (st) {
+        firmUpStore = st;
+        renderFirmUpBanner();
+      }
+    });
+    CORE.applyOfflineOnlyStudioGuards(doc);
 
-    if ($('wp-remember-firmup')) $('wp-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('wp-move-days')) {
-      $('wp-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('wp-move-days').value) || DEFAULT_MOVE_ON_DAYS));
-        persistFirmUpIfOptedIn();
-      });
-    }
     if ($('wp-load-firmup') && $('wp-firmup-file')) {
       $('wp-load-firmup').addEventListener('click', function () { $('wp-firmup-file').click(); });
       $('wp-firmup-file').addEventListener('change', function () {
@@ -536,9 +873,7 @@
             $('wp-setup-status').textContent = 'That file is not a saved Word-Problem Schema firm-up file.';
             return;
           }
-          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-          persistFirmUpIfOptedIn();
-          renderFirmUpBanner();
+          firmUpCtrl.mergeImported(parsed);
           $('wp-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problem(s)).';
         }, function () { $('wp-setup-status').textContent = 'Could not read that file.'; });
       });
@@ -593,6 +928,55 @@
       var msg = ph === 'fix' ? (s.try_again || s.intro || '') : (s.intro || s.directions_heading || '');
       bar.textContent = (pack.nativeName || pack.name) + ' — ' + msg;
       bar.hidden = !msg;
+      if ($('wp-bilingual-gloss')) CORE.renderStudioBilingualGlossary(doc, $('wp-bilingual-gloss'), 'wp', code, bi);
+    }
+
+    function renderStoryBox(entry, ph) {
+      var box = $('wp-story');
+      if (!box) return;
+      box.replaceChildren();
+      var rawStory = String((entry && entry.story) || '');
+      var extraText = String((entry && entry.extra) || '').trim();
+      var doMask = ph === 'read' && coverNumbers;
+      var displayStory = doMask ? maskStoryNumbers(rawStory) : rawStory;
+      var displayExtra = extraText ? (doMask ? maskStoryNumbers(extraText) : extraText) : '';
+      var idxExtra = displayExtra ? displayStory.indexOf(displayExtra) : -1;
+      if (idxExtra >= 0 && (ph === 'read' || ph === 'model')) {
+        if (idxExtra > 0) box.appendChild(doc.createTextNode(displayStory.slice(0, idxExtra)));
+        var el = doc.createElement(strikeExtra ? 'del' : 'span');
+        el.className = strikeExtra ? 'wp-extra-struck' : 'wp-extra-cand';
+        el.textContent = displayExtra;
+        box.appendChild(el);
+        var tail = displayStory.slice(idxExtra + displayExtra.length);
+        if (tail) box.appendChild(doc.createTextNode(tail));
+      } else {
+        box.textContent = displayStory;
+      }
+      var covBtn = $('wp-cover-numbers');
+      if (covBtn) {
+        covBtn.hidden = ph !== 'read';
+        covBtn.setAttribute('aria-pressed', String(coverNumbers));
+        covBtn.textContent = coverNumbers ? 'Show numbers' : 'Cover numbers (Numberless)';
+      }
+      var extBtn = $('wp-strike-extra');
+      if (extBtn) {
+        extBtn.hidden = !(extraText && (ph === 'read' || ph === 'model'));
+        extBtn.setAttribute('aria-pressed', String(strikeExtra));
+        extBtn.textContent = strikeExtra ? 'Restore extra detail' : 'Strike out extra detail';
+      }
+    }
+
+    if ($('wp-cover-numbers')) {
+      $('wp-cover-numbers').addEventListener('click', function () {
+        coverNumbers = !coverNumbers;
+        renderLive();
+      });
+    }
+    if ($('wp-strike-extra')) {
+      $('wp-strike-extra').addEventListener('click', function () {
+        strikeExtra = !strikeExtra;
+        renderLive();
+      });
     }
 
     function renderGroupChips(show) {
@@ -619,12 +1003,13 @@
       var independent = ph === 'solve' && !rev && !session.hintShown();
       var isMulti = session.learners().length > 1;
       var info = SCHEMA_INFO[item.entry.schema] || SCHEMA_INFO.total;
+      if (ph !== 'read' && coverNumbers) coverNumbers = false;
 
       $('wp-progress').textContent = (session.index() + 1) + ' of ' + q.length;
-      $('wp-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? ('Delayed return #' + item.recheckNum) : (item.isFirmUp ? '1-minute firm-up' : info.label);
+      $('wp-tag').textContent = independent && !item.isRecheck && !item.isFirmUp && !item.isTransfer ? 'Your turn' : item.isRecheck ? ('Delayed return #' + item.recheckNum) : (item.isTransfer ? 'Near transfer' : (item.isFirmUp ? '1-minute firm-up' : info.label));
 
       renderBilingualBar(ph);
-      $('wp-story').textContent = item.entry.story;
+      renderStoryBox(item.entry, ph);
 
       var diag = $('wp-diagram');
       diag.replaceChildren();
@@ -739,7 +1124,9 @@
       if ($('wp-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('wp-group-breakdown'), lastSummary, {
           studioPage: 'packets-word-problem-teach.html',
-          labelOf: function (e) { return e ? (e.equation || e.text || '') : ''; },
+          forwardProblems: true,
+          problemLineOf: formatProblemLine,
+          labelOf: function (e) { return e ? (e.equation || e.story || '') : ''; },
           offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Word-Problem Exit Ticket', buildSchemaFormLines(entries)); }
         });
       }
@@ -753,9 +1140,18 @@
         $('wp-setup-status').textContent = 'Enter at least one word problem first.';
         return;
       }
-      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var sel = allPresets().find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Word-Problem Schemas';
-      session = createSchemaSession(entries, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('wp-learner').value) });
+      coverNumbers = false;
+      strikeExtra = false;
+      session = createSchemaSession(entries, {
+        firmUpEntries: useFirmUp,
+        firmUpStore: firmUpStore,
+        day: todayIso(),
+        startAtCheck: !!($('wp-quick-check') && $('wp-quick-check').checked),
+        includeTransfer: !!($('wp-include-transfer') && $('wp-include-transfer').checked),
+        learners: parseLearnerCodes($('wp-learner').value)
+      });
       resetGroupMarks();
       $('wp-setup-status').textContent = '';
       $('wp-setup').hidden = true;
@@ -763,6 +1159,58 @@
       $('wp-live').hidden = false;
       renderLive();
     });
+
+    function downloadVisualPractice(list, statusEl) {
+      var vp = (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Visual practice builder is not loaded.';
+        return;
+      }
+      var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var vpItems = entries.map(function (e, i) {
+        var info = SCHEMA_INFO[e.schema] || SCHEMA_INFO.total;
+        var ansStr = cleanStr(e.answer, 80);
+        var mAns = /^(-?\d+(?:\.\d+)?)/.exec(ansStr);
+        var accepted = [ansStr];
+        if (mAns && accepted.indexOf(mAns[1]) < 0) accepted.push(mAns[1]);
+        var diagHints = [];
+        var mEq = /(\d+(?:\.\d+)?)\s*([+\-−×*÷/])\s*(\d+(?:\.\d+)?)/.exec(String(e.equation || ''));
+        if (mEq && mAns) {
+          var n1 = Number(mEq[1]), op = mEq[2], n2 = Number(mEq[3]), ansN = Number(mAns[1]);
+          var trap = (op === '-' || op === '−') ? (n1 + n2) : (op === '+' ? Math.abs(n1 - n2) : ((op === '×' || op === '*') ? (n1 + n2) : Math.round(n1 * n2)));
+          if (Number.isFinite(trap) && trap !== ansN) {
+            diagHints.push({ match: String(trap), code: 'diag_keyword_trap', feedback: 'Check the bar model rather than a keyword — what is known and what is missing?' });
+          }
+        }
+        return {
+          id: 'wp-vp-' + String(i + 1).padStart(2, '0'),
+          prompt: e.story,
+          word: cleanStr(e.equation || e.story, 80),
+          target: ansStr,
+          acceptedAnswers: accepted,
+          answerKind: mAns ? 'number' : 'text',
+          svgPrompt: vp.svgToStaticMarkup(buildTapeDiagramSvg(doc, e, false)),
+          svgHint: vp.svgToStaticMarkup(buildTapeDiagramSvg(doc, e, false)),
+          hintText: info.label + ' — ' + info.cue,
+          solutionText: (e.equation ? (e.equation + ' → ') : '') + ansStr,
+          tag: info.label,
+          diagHints: diagHints
+        };
+      });
+      var res = vp.downloadPracticeHtml(doc, win, {
+        prefix: 'wp',
+        studioTitle: 'Word-Problem Schemas & Bar Models',
+        title: activeTitle + ' — Visual Practice',
+        learners: parseLearnerCodes($('wp-learner').value),
+        homeLang: langSelect ? String(langSelect.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: vpItems
+      });
+      if (statusEl) statusEl.textContent = res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive SVG practice).') : 'Download unavailable in this browser.';
+    }
+    if ($('wp-visual-practice')) $('wp-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('wp-setup-status')); });
+    if ($('wp-done-visual-practice')) $('wp-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
@@ -783,6 +1231,7 @@
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
           title: activeTitle,
           studioLabel: 'Word-Problem Schemas & Bar Models',
+          studioKey: 'wp',
           items: entries.map(function (e) {
             return { primary: (SCHEMA_INFO[e.schema] ? SCHEMA_INFO[e.schema].label : e.schema) + ': ' + (e.equation || e.answer), secondary: e.story };
           }),
@@ -829,15 +1278,16 @@
       openOfflineQuiz(missed || (lastSummary && lastSummary.taughtEntries), $('wp-done-status'), missed ? ' Firm-Up Exit Ticket' : ' Exit Ticket');
     });
 
-    $('wp-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('wp-next-phase').addEventListener('click', function () { if (session) { coverNumbers = false; session.advancePhase(); resetGroupMarks(); renderLive(); } });
     $('wp-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('wp-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('wp-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('wp-got-it').addEventListener('click', function () { if (session) { coverNumbers = false; strikeExtra = false; session.mark(true); resetGroupMarks(); renderLive(); } });
+    $('wp-not-yet').addEventListener('click', function () { if (session) { coverNumbers = false; strikeExtra = false; session.mark(false); resetGroupMarks(); renderLive(); } });
     $('wp-save-group-turn').addEventListener('click', function () {
       if (!session) return;
+      coverNumbers = false; strikeExtra = false;
       session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
     });
-    $('wp-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('wp-fix-continue').addEventListener('click', function () { if (session) { coverNumbers = false; strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); } });
     if ($('wp-undo')) {
       $('wp-undo').addEventListener('click', function () {
         if (session && session.undo()) { resetGroupMarks(); renderLive(); }
@@ -896,15 +1346,19 @@
       if (k === 'a' && $('wp-text-size')) { ev.preventDefault(); $('wp-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('wp-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
+      if (k === 'v' && ph === 'solve' && !session.revealed()) {
+        ev.preventDefault();
+        if (typeof session.toggleHint === 'function') { session.toggleHint(); renderLive(); }
+        return;
+      }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'read' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'read' || ph === 'model' || ph === 'fix') { ev.preventDefault(); coverNumbers = false; if (ph === 'fix') strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'solve' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
-      } else if (k === 'g' && ph === 'solve') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
-      } else if (k === 'n' && ph === 'solve') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      } else if ((k === 'g' || k === 'n') && ph === 'solve') {
+        ev.preventDefault();
+        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { coverNumbers = false; strikeExtra = false; resetGroupMarks(); renderLive(); }
       }
     });
 
@@ -999,10 +1453,16 @@
     FIRMUP_KIND: FIRMUP_KIND,
     SCHEMA_INFO: SCHEMA_INFO,
     PRESETS: PRESETS,
+    EXTENDED_PRESETS: EXTENDED_PRESETS,
     parseLearnerCodes: parseLearnerCodes,
     parseProblemLines: parseProblemLines,
+    formatProblemLine: formatProblemLine,
     formatProblemLines: formatProblemLines,
+    resolveUnknownSlot: resolveUnknownSlot,
+    maskStoryNumbers: maskStoryNumbers,
+    buildWordProblemTransfer: buildWordProblemTransfer,
     buildTapeDiagramSvg: buildTapeDiagramSvg,
+    buildPrintableSvgString: buildPrintableSvgString,
     buildSchemaFormLines: buildSchemaFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

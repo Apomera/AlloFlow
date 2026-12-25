@@ -188,7 +188,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the problem sets, about 4.0 MB.</p>
+      <p class="count-line" role="status">Getting the problem sets, about 4.1 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -253,6 +253,15 @@
           <label class="radio"><input type="checkbox" id="f-untimed" aria-describedby="untimed-hint"> <span>Untimed: no clock. The student does every <span id="untimed-item">problem</span>.</span></label>
           <span class="hint" id="untimed-hint">For a student whose plan allows extra time. The results say "untimed". Add up results and Class Analytics keep them apart from timed results and never compare them.</span>
           <span class="hint" id="untimed-rate" hidden>With no clock there is no score in digits correct per minute. The results show the digits correct and the problems correct.</span>
+          <div class="starter-row" id="ext-time-row">
+            <label for="f-ext-time">Extended time</label>
+            <select id="f-ext-time" aria-describedby="ext-time-hint">
+              <option value="1" selected>Standard time</option>
+              <option value="1.5">1.5x extended time</option>
+              <option value="2">2x extended time</option>
+            </select>
+          </div>
+          <span class="hint" id="ext-time-hint">Scales the clock for a student whose plan includes 1.5x or 2x time. Results note the extended time alongside the usual limit.</span>
         </details>
         <div class="result">
           <p id="form-line" class="result-line" role="status"></p>
@@ -286,6 +295,22 @@
           <label class="radio"><input type="checkbox" id="f-remainders"> <span>Allow division with remainders (answer is the whole-number part)</span></label>
         </div>
       </div>
+
+      <details class="why block" id="check-supports-box">
+        <summary>Display and access options (optional)</summary>
+        <div class="block">
+          <label class="radio"><input type="checkbox" id="f-vertical-math" aria-describedby="vertical-math-hint"> <span>Stack multi-digit problems vertically (with column entry and scratchpad)</span></label>
+          <span class="hint" id="vertical-math-hint">Shows multi-digit addition, subtraction, multiplication and division stacked vertically, with an unscored carry or borrow row and optional ones-first entry.</span>
+        </div>
+        <div class="block">
+          <label class="radio"><input type="checkbox" id="f-hide-timer" aria-describedby="hide-timer-hint"> <span>Hide the countdown bar while working</span></label>
+          <span class="hint" id="hide-timer-hint">Keeps the same timing for comparable scores while hiding the moving bar to lower clock-watching stress. Students can also switch this in Reading tools.</span>
+        </div>
+        <div class="block">
+          <label class="radio"><input type="checkbox" id="f-read-aloud" aria-describedby="read-aloud-hint"> <span>Add a Hear problem button on each item (local device voice only)</span></label>
+          <span class="hint" id="read-aloud-hint">Reads the math problem aloud using only an offline voice built into the device. Never uses a cloud voice.</span>
+        </div>
+      </details>
 
       <div class="block" id="code-box">
         <div class="field">

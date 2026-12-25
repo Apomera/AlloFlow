@@ -2034,6 +2034,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     var canvasEl = null, renderer = null, scene = null, camera = null;
     var plateGroup = null, slabMesh = null, quakeBatch = null, arcGroup = null, scaleGroup = null;
     var clipPlane = null, dirLight = null, guideGroup = null, focusGroup = null;
+    var convectivePlumeMesh = null, convectivePlumeUniforms = null;
     var sectionCaps = [], geometrySig = '', scaleSig = '', geometryBuilds = 0;
     var labelPlacements = [], labelRects = [];
     var focusSig = '', focusAnnotation = null;
@@ -2070,16 +2071,27 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     function build() {
       scene = new T.Scene();
       camera = new T.PerspectiveCamera(42, 1, 0.5, 4000);
-      scene.add(new T.HemisphereLight(0xcbd5e1, 0x1c1917, 0.8));
-      dirLight = new T.DirectionalLight(0xfff4e6, 0.7);
+      scene.add(new T.HemisphereLight(0xdbeafe, 0x261d18, 0.92));
+      dirLight = new T.DirectionalLight(0xfff4e6, 0.95);
       dirLight.position.set(-90, 130, 110);
+      dirLight.castShadow = true;
+      if (dirLight.shadow) {
+        dirLight.shadow.mapSize.set(1024, 1024);
+        dirLight.shadow.camera.near = 20;
+        dirLight.shadow.camera.far = 360;
+        dirLight.shadow.camera.left = -90;
+        dirLight.shadow.camera.right = 90;
+        dirLight.shadow.camera.top = 90;
+        dirLight.shadow.camera.bottom = -90;
+        dirLight.shadow.bias = -0.0005;
+      }
       scene.add(dirLight);
       // Fill from the camera side, so the faces the student looks at are not
       // left flat and unlit, plus a subtle warm asthenosphere under-bounce.
-      var fillL = new T.DirectionalLight(0xdbeafe, 0.26);
+      var fillL = new T.DirectionalLight(0xbfdbfe, 0.36);
       fillL.position.set(120, 40, 160);
       scene.add(fillL);
-      var underL = new T.DirectionalLight(0xf59e0b, 0.18);
+      var underL = new T.DirectionalLight(0xf97316, 0.34);
       underL.position.set(10, -120, 45);
       scene.add(underL);
 
@@ -2096,14 +2108,73 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       }
       mGeo.setAttribute('color', new T.BufferAttribute(mCol, 3));
       var mantle = new T.Mesh(mGeo,
-        new T.MeshLambertMaterial({
-          vertexColors: true, transparent: true, opacity: 0.13,
+        new T.MeshStandardMaterial({
+          vertexColors: true, roughness: 0.90, metalness: 0.04, transparent: true, opacity: 0.13,
           depthWrite: false, side: T.DoubleSide, clippingPlanes: [clipPlane]
         })
       );
       mantle.position.set(0, -TECT_DEPTH / 2 - 0.1, 0);
       mantle.userData.feature = 'solid-mantle-envelope';
       scene.add(mantle);
+
+      // Animated glowing convective thermal-plume asthenosphere shader inside the deep mantle
+      if (typeof T.ShaderMaterial === 'function') {
+        try {
+          convectivePlumeUniforms = {
+            uTime: { value: 0.0 },
+            uMode: { value: 0.0 },
+            uSpeed: { value: 1.0 }
+          };
+          var plumeGeo = new T.PlaneGeometry(TECT_HALF_X * 1.92, TECT_DEPTH * 0.72, 24, 16);
+          var plumeMat = new T.ShaderMaterial({
+            uniforms: convectivePlumeUniforms,
+            vertexShader: [
+              'varying vec2 vUv;',
+              'void main() {',
+              '  vUv = uv;',
+              '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'uniform float uTime;',
+              'uniform float uMode;',
+              'uniform float uSpeed;',
+              'varying vec2 vUv;',
+              'void main() {',
+              '  float x = (vUv.x - 0.5) * 2.0;',
+              '  float y = vUv.y;',
+              '  float t = uTime * (0.45 + 0.35 * uSpeed);',
+              '  // Counter-rotating convective streamlines & thermal plume buoyancy',
+              '  float dir = uMode > 0.5 && uMode < 1.5 ? 1.0 : -1.0;',
+              '  float cell = sin(abs(x) * 3.14159) * sin(y * 3.14159);',
+              '  float swirl = 0.5 + 0.5 * sin(abs(x) * 7.5 - dir * y * 6.5 - t * 2.2);',
+              '  float centerPlume = exp(-x * x * 11.0) * smoothstep(0.0, 0.95, y);',
+              '  float heat = mix(0.25 + 0.45 * (1.0 - y), 0.35 + 0.65 * centerPlume, uMode > 0.5 && uMode < 1.5 ? 0.85 : 0.35);',
+              '  heat = clamp(heat * (0.68 + 0.32 * swirl), 0.0, 1.0);',
+              '  vec3 coolMantle = vec3(0.32, 0.21, 0.16);',
+              '  vec3 warmPlume = vec3(0.95, 0.42, 0.10);',
+              '  vec3 hotCore = vec3(1.0, 0.76, 0.28);',
+              '  vec3 col = mix(coolMantle, warmPlume, smoothstep(0.18, 0.72, heat));',
+              '  col = mix(col, hotCore, smoothstep(0.70, 0.98, heat) * centerPlume);',
+              '  float alpha = clamp(0.10 + 0.26 * cell * heat + 0.22 * centerPlume * (uMode > 0.5 && uMode < 1.5 ? 1.0 : 0.35), 0.0, 0.46);',
+              '  gl_FragColor = vec4(col, alpha);',
+              '}'
+            ].join('\n'),
+            transparent: true,
+            depthWrite: false,
+            side: T.DoubleSide,
+            blending: T.AdditiveBlending,
+            clippingPlanes: [clipPlane]
+          });
+          convectivePlumeMesh = new T.Mesh(plumeGeo, plumeMat);
+          convectivePlumeMesh.position.set(0, -TECT_DEPTH * 0.62, 0);
+          convectivePlumeMesh.userData.feature = 'convective-asthenosphere-plume';
+          scene.add(convectivePlumeMesh);
+        } catch (ePlume) {
+          convectivePlumeMesh = null;
+          convectivePlumeUniforms = null;
+        }
+      }
 
       // Plate-top textures, painted once and shared by every rebuild: ocean
       // floor with bathymetric depth shading, abyssal hills and fracture zones,
@@ -2270,22 +2341,81 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     }
 
     function slab(w, hgt, d, color, opacity, top, sectionMap) {
-      var side = new T.MeshLambertMaterial({
-        color: sectionMap ? 0xffffff : color, map: sectionMap || null, transparent: opacity < 1, opacity: opacity,
+      var isOceanTop = top === tex.ocean;
+      var side = new T.MeshStandardMaterial({
+        color: sectionMap ? 0xffffff : color, map: sectionMap || null,
+        roughness: 0.86, metalness: 0.05,
+        transparent: opacity < 1, opacity: opacity,
         side: T.DoubleSide, clippingPlanes: [clipPlane]
       });
-      var topM = top ? new T.MeshLambertMaterial({ map: top, side: T.DoubleSide, clippingPlanes: [clipPlane] }) : null;
+      var topM = top ? new T.MeshStandardMaterial({
+        map: top,
+        roughness: isOceanTop ? 0.28 : (top === tex.ridge ? 0.68 : 0.84),
+        metalness: isOceanTop ? 0.14 : 0.06,
+        side: T.DoubleSide, clippingPlanes: [clipPlane]
+      }) : null;
       var mesh = new T.Mesh(new T.BoxGeometry(w, hgt, d), topM ? [side, side, topM, side, side, side] : side);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
       // Clipping a closed box otherwise exposes an empty shell. This face
       // follows the slider and shows the same rock layers as its outer sides.
-      var cap = new T.Mesh(new T.PlaneGeometry(w, hgt), new T.MeshLambertMaterial({
-        color: sectionMap ? 0xffffff : color, map: sectionMap || null, side: T.DoubleSide
+      var cap = new T.Mesh(new T.PlaneGeometry(w, hgt), new T.MeshStandardMaterial({
+        color: sectionMap ? 0xffffff : color, map: sectionMap || null,
+        roughness: 0.86, metalness: 0.04, side: T.DoubleSide
       }));
       cap.visible = false;
       cap.userData.feature = 'cut-rock-face';
       mesh.add(cap);
       sectionCaps.push({ mesh: mesh, cap: cap, halfZ: d / 2 });
       return mesh;
+    }
+
+    // Displaced 3D geological topography relief mesh (oceanic trench flexure, folded mountain belts, mid-ocean ridge rift)
+    function makeTopoRelief(kind, w, d, opts) {
+      var o = opts || {};
+      var segX = 28, segZ = 16;
+      var geo = new T.PlaneGeometry(w, d, segX, segZ);
+      geo.rotateX(-Math.PI / 2);
+      var pos = geo.attributes.position;
+      for (var i = 0; i < pos.count; i++) {
+        var px = pos.getX(i), pz = pos.getZ(i);
+        var u = (px + w / 2) / Math.max(0.01, w);
+        var y = 0.05;
+        if (kind === 'oceanTrench') {
+          // Outer-rise flexural bulge followed by oceanic trench drop approaching x -> +w/2
+          var bulge = 0.45 * Math.exp(-Math.pow((u - 0.72) / 0.14, 2));
+          var trench = -1.35 * Math.exp(-Math.pow((u - 0.96) / 0.07, 2));
+          var hills = 0.16 * Math.sin(px * 0.42 + pz * 0.18) * Math.cos(pz * 0.31);
+          y = 0.08 + bulge + trench + hills;
+        } else if (kind === 'mountainBelt') {
+          var scaleH = Math.max(0.6, Number(o.heightScale) || 2.8);
+          var fold = Math.exp(-Math.pow((u - 0.46) / 0.24, 2));
+          var ridge1 = 0.5 + 0.5 * Math.sin(pz * 0.28 + Math.sin(px * 0.35) * 1.4);
+          var ridge2 = 0.5 + 0.5 * Math.cos(px * 0.55 - pz * 0.22);
+          y = 0.06 + fold * scaleH * (0.45 + 0.55 * ridge1 * ridge2);
+        } else if (kind === 'midOceanRidge') {
+          var dist = Math.abs(px);
+          var flanks = 1.65 * Math.exp(-dist * 0.14);
+          var axialValley = -0.78 * Math.exp(-dist * dist * 0.55);
+          var abyssal = 0.14 * Math.sin(dist * 0.9) * Math.cos(pz * 0.25);
+          y = 0.06 + Math.max(0, flanks + axialValley) + abyssal;
+        }
+        pos.setY(i, y);
+      }
+      geo.computeVertexNormals();
+      var mat = new T.MeshStandardMaterial({
+        color: o.color || 0x7a6855,
+        map: o.map || null,
+        roughness: o.roughness != null ? o.roughness : 0.84,
+        metalness: o.metalness != null ? o.metalness : 0.06,
+        side: T.DoubleSide,
+        clippingPlanes: [clipPlane]
+      });
+      var msh = new T.Mesh(geo, mat);
+      msh.castShadow = true;
+      msh.receiveShadow = true;
+      msh.userData.feature = 'topo-relief-' + kind;
+      return msh;
     }
     function motionArrow(x, z, dx, dz) {
       var arrow = new T.ArrowHelper(new T.Vector3(dx, 0, dz), new T.Vector3(x, 4, z), 17, 0xf8fafc, 4, 2.8);
@@ -2400,7 +2530,8 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       var profile = [[0, 0], [r, 0], [r * 0.77, hgt * 0.20], [r * 0.49, hgt * 0.52],
         [r * 0.25, hgt], [r * 0.14, hgt * 0.86], [0, hgt * 0.84]];
       var cone = new T.Mesh(new T.LatheGeometry(profile.map(function (p) { return new T.Vector2(p[0], p[1]); }), 28),
-        new T.MeshLambertMaterial({ color: 0x57534e, clippingPlanes: [clipPlane] }));
+        new T.MeshStandardMaterial({ color: 0x57534e, roughness: 0.84, metalness: 0.06, clippingPlanes: [clipPlane] }));
+      cone.castShadow = true; cone.receiveShadow = true;
       g.add(cone);
       var cap = new T.Mesh(new T.CircleGeometry(r * 0.14, 24),
         new T.MeshBasicMaterial({ color: 0xffa855, side: T.DoubleSide, clippingPlanes: [clipPlane] }));
@@ -2475,21 +2606,31 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
         // Mountains on the overriding plate, driven by the same
         // mountainHeight the 2D view reports in its HUD. Keep these schematic
         // peaks inland of the fixed volcanic arc so uplift cannot bury its crater.
+        // Displaced 3D topography: flexural oceanic trench + folded continental mountain belt
+        var oceRelief = makeTopoRelief('oceanTrench', TECT_HALF_X * 0.96, Z * 0.96, { color: 0x26527c, map: tex.ocean, roughness: 0.30, metalness: 0.14 });
+        oceRelief.position.set(-TECT_HALF_X / 2, 0.02, 0);
+        arcGroup.add(oceRelief);
+
         var mountainX = 22;
         var mh = Math.max(0.4, (m.mountainHeight / 8000) * 7);
+        var beltRelief = makeTopoRelief('mountainBelt', TECT_HALF_X * 0.72, Z * 0.94, { color: 0x7d6c56, map: tex.land, heightScale: Math.max(1.2, mh * 0.65), roughness: 0.88, metalness: 0.04 });
+        beltRelief.position.set(TECT_HALF_X * 0.56, 0.02, 0);
+        arcGroup.add(beltRelief);
+
         // A range, not a lone pyramid: a few peaks along strike, snow on the
         // tallest once it is high enough to hold any.
         [[0, 1], [-9, 0.72], [8, 0.8], [-17, 0.5], [16, 0.55]].forEach(function (pk) {
           var ph = mh * pk[1];
           var peak = new T.Mesh(new T.ConeGeometry(4.2 * (0.7 + 0.3 * pk[1]), ph, 5),
-            new T.MeshLambertMaterial({ color: 0x8a8178, clippingPlanes: [clipPlane] }));
+            new T.MeshStandardMaterial({ color: 0x8a8178, roughness: 0.86, metalness: 0.05, clippingPlanes: [clipPlane] }));
+          peak.castShadow = true; peak.receiveShadow = true;
           peak.position.set(mountainX + (pk[0] % 2), ph / 2, pk[0]);
           peak.userData.feature = 'uplift-mountain';
           peak.rotation.y = pk[0] * 0.37;
           arcGroup.add(peak);
           if (ph > 2.2) {
             var snow = new T.Mesh(new T.ConeGeometry(4.2 * (0.7 + 0.3 * pk[1]) * 0.3, ph * 0.3, 5),
-              new T.MeshLambertMaterial({ color: 0xf1f5f9, clippingPlanes: [clipPlane] }));
+              new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.46, metalness: 0.04, clippingPlanes: [clipPlane] }));
             snow.position.set(mountainX + (pk[0] % 2), ph * 0.85 + 0.03, pk[0]);
             snow.userData.feature = 'uplift-snow';
             snow.rotation.y = peak.rotation.y;
@@ -2542,10 +2683,15 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           rg.material.clippingPlanes = [clipPlane];
           arcGroup.add(rg);
         }
+        var ridgeRelief = makeTopoRelief('midOceanRidge', Math.min(TECT_HALF_X * 1.6, Math.max(24, gap * 3.2)), Z * 0.96, { color: 0x5c7280, map: tex.ridge, roughness: 0.72, metalness: 0.10 });
+        ridgeRelief.position.set(0, 0.08, 0);
+        arcGroup.add(ridgeRelief);
+
         var plume = new T.Mesh(
           new T.CylinderGeometry(0.8, 3, 10, 16, 1, true),
-          new T.MeshLambertMaterial({
-            color: 0xf97316, transparent: true, opacity: 0.23,
+          new T.MeshStandardMaterial({
+            color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.75, roughness: 0.35, metalness: 0.05,
+            transparent: true, opacity: 0.28,
             side: T.DoubleSide, depthWrite: false, clippingPlanes: [clipPlane]
           })
         );
@@ -3390,6 +3536,14 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           // Camera-only turns also gate annotations to the exposed cut face.
           if ((arcProcessState.step && tectArcProcessFace(m) !== arcProcessState.reason) || tectObservationReason(m) !== observationState.reason || (observationSampleState.inBounds > 0 && tectObservationFace(m) !== observationSampleState.reason)) { apply(m); }
         }
+        if (convectivePlumeUniforms) {
+          convectivePlumeUniforms.uMode.value = m.mode === 'divergent' ? 1.0 : m.mode === 'transform' ? 2.0 : 0.0;
+          convectivePlumeUniforms.uSpeed.value = Math.max(0.25, Math.min(3.0, (Number(m.rate) || 5) / 5));
+          if (m.running) {
+            convectivePlumeUniforms.uTime.value += 0.016 * convectivePlumeUniforms.uSpeed.value;
+            dirty = true;
+          }
+        }
         if (!dirty) return;
         dirty = false;
         layoutScaleLabels();
@@ -3496,6 +3650,15 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           watchLoss(canvasEl);
           renderer.setClearColor(0x000000, 0);
           renderer.localClippingEnabled = true;
+          if (typeof T.ACESFilmicToneMapping !== 'undefined') {
+            renderer.toneMapping = T.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.06;
+          }
+          if (typeof T.sRGBEncoding !== 'undefined') renderer.outputEncoding = T.sRGBEncoding;
+          if (renderer.shadowMap) {
+            renderer.shadowMap.enabled = true;
+            if (typeof T.PCFSoftShadowMap !== 'undefined') renderer.shadowMap.type = T.PCFSoftShadowMap;
+          }
           clipPlane = new T.Plane(new T.Vector3(0, 0, -1), 1e6);
           build();
           resize();
@@ -4222,14 +4385,14 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     }
 
     function rock(color, clip, recede) {
-      return own(new T.MeshLambertMaterial({
-        color: color, clippingPlanes: clip, side: T.DoubleSide,
+      return own(new T.MeshStandardMaterial({
+        color: color, roughness: 0.88, metalness: 0.04, clippingPlanes: clip, side: T.DoubleSide,
         polygonOffset: !!recede, polygonOffsetFactor: 4, polygonOffsetUnits: 4
       }));
     }
     function magma(color, emissive, clip) {
-      return own(new T.MeshLambertMaterial({
-        color: color, emissive: emissive, clippingPlanes: clip, side: T.DoubleSide
+      return own(new T.MeshStandardMaterial({
+        color: color, emissive: emissive, emissiveIntensity: 0.85, roughness: 0.34, metalness: 0.08, clippingPlanes: clip, side: T.DoubleSide
       }));
     }
 
@@ -4379,7 +4542,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       return any;
     }
     function coneMaterial(clip) {
-      var m = own(new T.MeshLambertMaterial({ vertexColors: true, clippingPlanes: clip, side: T.DoubleSide }));
+      var m = own(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.05, clippingPlanes: clip, side: T.DoubleSide }));
       m.onBeforeCompile = function (sh) {
         sh.vertexShader = 'attribute float aHeat;\nvarying float vHeat;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeat = aHeat;');
         sh.fragmentShader = 'varying float vHeat;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
@@ -4495,7 +4658,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       // Crust the cone stands on. Sized for the WIDEST edifice: the basaltic
       // shield's 26-unit radius has to fit with ground to spare.
       var sideMat = rock(0x57534e, CLIP, true);
-      parts.groundMat = own(new T.MeshLambertMaterial({ map: groundTex(), clippingPlanes: CLIP, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }));
+      parts.groundMat = own(new T.MeshStandardMaterial({ map: groundTex(), roughness: 0.88, metalness: 0.04, clippingPlanes: CLIP, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }));
       parts.crust = new T.Mesh(own(new T.BoxGeometry(96, 5, 72, 48, 1, 36)), [sideMat, sideMat, parts.groundMat, sideMat, sideMat, sideMat]);
       parts.crust.position.set(0, -2.5, 0);
       scene.add(parts.crust);
@@ -4559,7 +4722,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       // is the same every time it opens.
       var treeGeo = own(new T.ConeGeometry(0.75, 1, 6));
       treeGeo.translate(0, 0.5, 0);
-      parts.trees = new T.InstancedMesh(treeGeo, own(new T.MeshLambertMaterial({ color: 0xffffff, clippingPlanes: CLIP })), TREE_N);
+      parts.trees = new T.InstancedMesh(treeGeo, own(new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.90, metalness: 0.02, clippingPlanes: CLIP })), TREE_N);
       trees = [];
       for (var ti = 0; ti < TREE_N; ti++) {
         var ang = hash(ti * 2.3 + 0.1) * Math.PI * 2, rad = 14 + hash(ti * 4.1 + 0.7) * 34;
@@ -5353,6 +5516,15 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           watchLoss(canvasEl);
           renderer.setClearColor(0x000000, 0);
           renderer.localClippingEnabled = true;
+          if (typeof T.ACESFilmicToneMapping !== 'undefined') {
+            renderer.toneMapping = T.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.06;
+          }
+          if (typeof T.sRGBEncoding !== 'undefined') renderer.outputEncoding = T.sRGBEncoding;
+          if (renderer.shadowMap) {
+            renderer.shadowMap.enabled = true;
+            if (typeof T.PCFSoftShadowMap !== 'undefined') renderer.shadowMap.type = T.PCFSoftShadowMap;
+          }
           clipPlane = new T.Plane(new T.Vector3(0, 0, -1), 1e6);
           try { build(); } catch (e3) {
             console.error('[tectonics] vent scene build failed, falling back to the 2D eruption', e3);
@@ -6306,7 +6478,19 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           // observation log is separate from these three-second active dots.
           var activeQuakes = (Array.isArray(cur.quakes) ? cur.quakes : []).map(function(q) { return Object.assign({}, q, { age: q.age + dt }); }).filter(function(q) { return q.age < 3; });
           patch.quakes = activeQuakes;
+          // Live plate velocity from _ptComputePlateVelocity (wired into plate motion, mantle convection & elastic-rebound fault stress)
+          var dynVel = _ptComputePlateVelocity({
+            slabAgeMa: cur.slabAgeMa != null ? cur.slabAgeMa : 100,
+            dipDeg: cur.dipDeg != null ? cur.dipDeg : TECT_DIP_DEG,
+            ridgeHeightKm: cur.ridgeHeightKm != null ? cur.ridgeHeightKm : 2.8,
+            dragFactor: cur.dragFactor != null ? cur.dragFactor : 1.0
+          });
           var slidKm = cur.rate * yearsDelta / 1e5;   // cm/yr x yr -> km
+          patch.livePlateVelocityCmYr = dynVel.plateSpeedCmYr;
+          patch.effectiveRateCmYr = cur.useForceVelocity ? dynVel.plateSpeedCmYr : cur.rate;
+          if (cur.useForceVelocity && Math.abs(cur.rate - dynVel.plateSpeedCmYr) > 0.05) {
+            patch.rate = Math.max(1, Math.min(15, +dynVel.plateSpeedCmYr.toFixed(1)));
+          }
           if (cur.mode === 'convergent') {
             // Surface uplift runs at ~1% of convergence (Andes ~0.2-1 mm/yr) and
             // erosion caps the range, so growth slows as it nears TECT_PEAK_M.
@@ -6317,14 +6501,30 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
           } else if (cur.mode === 'transform') {
             patch.offset = cur.offset + slidKm;
           }
+          // Elastic-rebound stick-slip fault stress accumulator: stress accumulates proportionally to plate velocity x time
+          // until threshold friction yields a physical seismic rupture & energy release.
+          var rebound = _ptStepElasticRebound({
+            stressMPa: cur.faultStressMPa || 0,
+            slipDeficitM: cur.slipDeficitM || 0
+          }, patch.effectiveRateCmYr, yearsDelta, cur.mode);
+          patch.faultStressMPa = rebound.stressMPa;
+          patch.faultThresholdMPa = rebound.thresholdMPa;
+          patch.faultStressRatio = rebound.stressRatio;
+          patch.slipDeficitM = rebound.slipDeficitM;
+          patch.ruptureFlash = Math.max(0, (cur.ruptureFlash || 0) - dt * 1.4);
+          if (rebound.ruptured) {
+            patch.lastRuptureEnergyJ = rebound.energyJoules;
+            patch.lastRuptureMag = rebound.magnitude;
+            patch.ruptureCount = (cur.ruptureCount || 0) + 1;
+            patch.ruptureFlash = 1.0;
+          }
           // Qualitative cadence uses elapsed time, so event counts do not
           // depend on display refresh rate. This is not a hazard forecast.
           var eventsPerSecond = cur.mode === 'transform' ? 0.9 : cur.mode === 'convergent' ? 0.7 : 0.25;
           var quakeProb = 1 - Math.exp(-eventsPerSecond * (cur.rate / 5) * dt);
           if (Math.random() < quakeProb) {
-            // Gutenberg-Richter (b = 1): each whole magnitude step is ten times
-            // rarer, truncated at the largest quake the boundary can host. A
-            // uniform draw made an M7.5 as common as an M4.
+            // Gutenberg-Richter (b = 1): log10(N) = a - b*M, truncated to each
+            // boundary's physical range. Small quakes are common, large ones rare.
             var mBand = cur.mode === 'transform' ? [4, 7.5] : cur.mode === 'convergent' ? [3.5, 8] : [2, 4];
             var magnitude = mBand[0] - Math.log10(1 - Math.random() * (1 - Math.pow(10, mBand[0] - mBand[1])));
             var depthKm = cur.mode === 'convergent'
@@ -6428,10 +6628,12 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       // boundary name can never disagree again.
       var motionReduced = false;
       try { motionReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-      // Animation runs on its own pace (the old 250 yr/s), not the geological
-      // clock, which now advances 60,000 yr/s and would spin every marker.
+      // Animation runs coupled to live plate velocity from _ptComputePlateVelocity / effective rate
+      var liveConvVel = Number.isFinite(cur.effectiveRateCmYr) ? cur.effectiveRateCmYr
+        : (Number.isFinite(cur.livePlateVelocityCmYr) ? cur.livePlateVelocityCmYr : (cur.rate || 5));
+      var velScale = Math.max(0.25, Math.min(3.0, liveConvVel / 5));
       var animYr = cur.years * (250 / TECT_YEARS_PER_SEC);
-      var flowPhase = motionReduced ? 0.16 : (animYr * 0.0018);
+      var flowPhase = motionReduced ? 0.16 : (animYr * 0.0018 * velScale);
       var cellY = H * 0.79, cellRx = 112, cellRy = H * 0.16;
       var limb = cur.mode === 'divergent' ? 'up' : cur.mode === 'convergent' ? 'down' : 'none';
 
@@ -7279,6 +7481,26 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
                    : cur.mode === 'divergent' ? __alloT('stem.platetectonics.sim_hud_rift', 'Rift width: {n} km').replace('{n}', Math.round(cur.rift))
                    : __alloT('stem.platetectonics.sim_hud_cumulative_slip', 'Slip: {n} km').replace('{n}', Math.round(cur.offset));
       ctx.fillText(modeStat, 14, 72);
+
+      // Elastic-rebound stick-slip fault stress gauge (compact bar below HUD)
+      var stressR = Math.max(0, Math.min(1, Number(cur.faultStressRatio) || 0));
+      var rFlash = Math.max(0, Math.min(1, Number(cur.ruptureFlash) || 0));
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(8, 82, 180, 22);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(14, 96, 168, 4);
+      ctx.fillStyle = rFlash > 0.2 ? '#f87171' : (stressR > 0.78 ? '#ef4444' : stressR > 0.45 ? '#f59e0b' : '#22c55e');
+      ctx.fillRect(14, 96, Math.round(168 * Math.max(stressR, rFlash * 0.8)), 4);
+      ctx.fillStyle = rFlash > 0.2 ? '#fca5a5' : '#e2e8f0';
+      ctx.font = 'bold 10px monospace';
+      var stressMpa = Number(cur.faultStressMPa) || 0;
+      var threshMpa = Number(cur.faultThresholdMPa) || (cur.mode === 'convergent' ? 45 : cur.mode === 'transform' ? 30 : 14);
+      ctx.fillText(
+        rFlash > 0.2 && cur.lastRuptureMag
+          ? ('RUPTURE M' + Number(cur.lastRuptureMag).toFixed(1) + ' · ' + Math.round(stressMpa) + '/' + threshMpa + ' MPa')
+          : ('Stress: ' + stressMpa.toFixed(1) + '/' + threshMpa + ' MPa'),
+        14, 92
+      );
     }
 
   function reset(clearSavedSample) {
@@ -7286,7 +7508,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     slabActionPending.current = false;
     slabFocusPending.current = null;
     setDipAngleDraft(String(s.dipGuess));
-    update({ years: 0, quakes: [], quakeTotal: 0, deepestKm: 0, mountainHeight: 0, rift: 0, offset: 0, qlog: [], dipLocked: false, dipSample: null, dipRestored: false, qlogRestored: false, depthRunRate: sRef.current.rate, depthRunRateConstant: true });
+    update({ years: 0, quakes: [], quakeTotal: 0, deepestKm: 0, mountainHeight: 0, rift: 0, offset: 0, qlog: [], dipLocked: false, dipSample: null, dipRestored: false, qlogRestored: false, faultStressMPa: 0, faultStressRatio: 0, slipDeficitM: 0, ruptureCount: 0, ruptureFlash: 0, depthRunRate: sRef.current.rate, depthRunRateConstant: true });
     if (clearSavedSample && typeof props.onRecordSlab === 'function') props.onRecordSlab(null);
   }
 
@@ -11215,6 +11437,57 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     };
   }
 
+  // Elastic-Rebound Stick-Slip Fault Stress Accumulator:
+  // Stress builds proportionally to plate velocity * elapsed time until frictional yield threshold
+  // triggers a stick-slip seismic rupture with moment-magnitude & radiated energy release.
+  function _ptStepElasticRebound(state, plateSpeedCmYr, dtYears, mode) {
+    var st = (state && typeof state === 'object') ? state : {};
+    var v = _ptClampNum(plateSpeedCmYr, 0.1, 20.0, 5.0);
+    var dtYr = Math.max(0, Number(dtYears) || 0);
+    var bMode = mode === 'divergent' ? 'divergent' : (mode === 'transform' ? 'transform' : 'convergent');
+    // Frictional yield threshold (MPa) & elastic coupling stiffness (MPa per meter of slip deficit)
+    var thresholdMPa = bMode === 'convergent' ? 45.0 : (bMode === 'transform' ? 30.0 : 14.0);
+    var stiffnessMPaPerM = bMode === 'convergent' ? 2.4 : (bMode === 'transform' ? 2.1 : 1.6);
+    var slipAddedM = (v / 100) * dtYr; // cm/yr -> m/yr * yr = meters
+    var prevStress = Math.max(0, Number(st.stressMPa) || 0);
+    var prevSlip = Math.max(0, Number(st.slipDeficitM) || 0);
+    // Scale stress accrual so geological clock produces realistic seismic cycles across 10^2-10^5 yr
+    var stressBuildMPa = slipAddedM * stiffnessMPaPerM * 0.004;
+    var nextStress = prevStress + stressBuildMPa;
+    var nextSlip = prevSlip + slipAddedM;
+    var ruptured = nextStress >= thresholdMPa;
+    var stressDropMPa = 0;
+    var magnitude = 0;
+    var energyJoules = 0;
+    if (ruptured) {
+      var dropFrac = 0.78;
+      stressDropMPa = +(nextStress * dropFrac).toFixed(2);
+      nextStress = Math.max(0, nextStress - stressDropMPa);
+      var faultAreaM2 = bMode === 'convergent' ? 2.4e10 : (bMode === 'transform' ? 6.0e9 : 6.0e8);
+      var shearModPa = 3.2e10;
+      var slipReleasedM = Math.max(0.2, Math.min(25, (stressDropMPa / stiffnessMPaPerM)));
+      var seismicMomentNm = shearModPa * faultAreaM2 * slipReleasedM;
+      var rawMw = (2 / 3) * Math.log10(Math.max(1e12, seismicMomentNm)) - 6.07;
+      var mMin = bMode === 'convergent' ? 5.5 : (bMode === 'transform' ? 4.8 : 2.8);
+      var mMax = bMode === 'convergent' ? 8.8 : (bMode === 'transform' ? 7.8 : 4.5);
+      magnitude = +Math.max(mMin, Math.min(mMax, rawMw)).toFixed(2);
+      energyJoules = Math.pow(10, 1.5 * magnitude + 4.8);
+      nextSlip = Math.max(0, nextSlip * (1 - dropFrac));
+    }
+    return {
+      mode: bMode,
+      plateSpeedCmYr: v,
+      stressMPa: +nextStress.toFixed(3),
+      thresholdMPa: thresholdMPa,
+      stressRatio: +Math.min(1.0, nextStress / thresholdMPa).toFixed(4),
+      slipDeficitM: +nextSlip.toFixed(2),
+      ruptured: ruptured,
+      stressDropMPa: stressDropMPa,
+      magnitude: magnitude,
+      energyJoules: energyJoules
+    };
+  }
+
   function _ptComputeTriangulation(params) {
     var p = (params && typeof params === 'object') ? params : {};
     var vp = _ptClampNum(p.vp, 4.0, 9.0, PT_SEISMIC.VP);
@@ -11366,6 +11639,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
     TRIANGULATION_PRESETS: _PT_TRIANGULATION_PRESETS,
     COACH_CASES: _PT_COACH_CASES,
     computePlateVelocity: _ptComputePlateVelocity,
+    stepElasticRebound: _ptStepElasticRebound,
     computeTriangulation: _ptComputeTriangulation,
     evaluateClaimEvidence: _ptEvaluateClaimEvidence,
     fenceStudentInput: _ptFenceStudentInput,

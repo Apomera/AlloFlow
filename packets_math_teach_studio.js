@@ -17,7 +17,9 @@
 
   var OP_SYMBOL = { add: '+', sub: '\u2212', mul: '\u00d7', div: '\u00f7' };
 
-  function todayIso(now) { return CORE.todayIso(now, { utc: true }); }
+  function todayIso(now) { return CORE.todayIso(now); }
+
+  function localIso(now) { return CORE.localIso(now); }
 
   function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
@@ -76,6 +78,11 @@
       if (a === b) return 'Any number minus itself equals 0.';
       if (a === 10) return 'Use the Make-10 partner: ' + b + ' + ' + ans + ' = 10, so 10 \u2212 ' + b + ' = ' + ans + '.';
       if (ans === b) return 'Half of a double: ' + b + ' + ' + b + ' = ' + a + ', so ' + expr + ' = ' + ans + '.';
+      if (a > 10 && a < 20 && ans > 0 && ans < 10) {
+        var downToTen = a - 10;
+        var restSub = b - downToTen;
+        return 'Bridge back through 10: ' + a + ' \u2212 ' + downToTen + ' = 10, then 10 \u2212 ' + restSub + ' = ' + ans + ' (or Think addition: ' + b + ' + ' + ans + ' = ' + a + ').';
+      }
       return 'Think addition: ' + b + ' + ? = ' + a + ' \u2192 ' + b + ' + ' + ans + ' = ' + a + '.';
     }
     if (f.op === 'mul') {
@@ -136,7 +143,12 @@
       return 'Draw equal rows. Count the objects in each row, then combine the rows.';
     }
     if (f.op === 'div') return 'Use the inverse fact. What number of groups of ' + b + ' would give ' + a + '?';
-    if (f.op === 'sub') return 'What could you add to ' + b + ' to get back to ' + a + '?';
+    if (f.op === 'sub') {
+      if (a > 10 && a < 20 && (a - b) > 0 && (a - b) < 10) {
+        return 'Bridge back through 10: take ' + (a - 10) + ' from ' + a + ' to reach 10, then take the rest. Or ask: what plus ' + b + ' makes ' + a + '?';
+      }
+      return 'What could you add to ' + b + ' to get back to ' + a + '?';
+    }
     if (a === b) return 'Double one addend. Can you picture two matching groups?';
     if (a % 10 + b % 10 >= 10) return 'Can you make a ten with some of the ones? Then add what is left.';
     return 'Start with the greater addend. Count on by the smaller addend.';
@@ -548,6 +560,18 @@
     return '';
   }
 
+  function resolveMathGlossaryHtml(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var langs = Array.isArray(o.homeLanguages) ? o.homeLanguages.filter(Boolean) : [];
+    var langCode = String(o.homeLang || (langs[0] || '')).trim().toLowerCase();
+    var bi = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+    if (!langCode || langCode === 'en' || !bi) return '';
+    if (typeof bi.buildMathGlossaryHtml === 'function') {
+      return String(bi.buildMathGlossaryHtml('mt', langCode, { max: 6 }) || '');
+    }
+    return '';
+  }
+
   function sanitizeFamilyLearnerLabel(raw) {
     var s = String(raw || '');
     var out = '';
@@ -583,7 +607,7 @@
       var eq = factExpr(f) + ' = ' + factAnswer(f);
       return '<tr><td class="eq">' + escHtml(eq) + '</td><td>' + escHtml(strategyCue(f)) + '</td><td class="checks">[ ] Day 1 &nbsp; [ ] Day 2 &nbsp; [ ] Day 3</td></tr>';
     }).join('\n');
-    var bilingualBlock = resolveMathHomeBannerHtml(o);
+    var bilingualBlock = resolveMathHomeBannerHtml(o) + resolveMathGlossaryHtml(o);
     return [
       '<!doctype html>',
       '<html lang="en">',
@@ -625,7 +649,7 @@
     var o = opts && typeof opts === 'object' ? opts : {};
     var docTitle = String(o.title || 'Personalized Small-Group Home Math Strategy Cards').trim().slice(0, 140);
     var dateStr = String(o.date || todayIso()).trim().slice(0, 24);
-    var bilingualBlock = resolveMathHomeBannerHtml(o);
+    var bilingualBlock = resolveMathHomeBannerHtml(o) + resolveMathGlossaryHtml(o);
     var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
     var css = [
       '@page{size:letter;margin:10mm}',
@@ -718,8 +742,26 @@
       }
       return '<svg class="fc-svg" viewBox="0 0 ' + ws + ' ' + hs + '" width="' + ws + '" height="' + hs + '" role="img" aria-label="Take-away dot model for ' + escHtml(factExpr(fact)) + '">' + parts.join('') + '</svg>';
     }
-    if (fact.op === 'mul' && a >= 1 && b >= 1 && a <= 10 && b <= 10) {
-      var step = 12;
+    if (fact.op === 'mul' && (a === 0 || b === 0) && a >= 0 && b >= 0 && a <= 12 && b <= 12) {
+      if (a === 0) {
+        return '<svg class="fc-svg" viewBox="0 0 180 40" width="180" height="40" role="img" aria-label="Zero-factor model for ' + escHtml(factExpr(fact)) + '">'
+          + '<rect x="6" y="6" width="168" height="28" rx="6" fill="#fff" stroke="#111" stroke-width="1.3" stroke-dasharray="4 3"/>'
+          + '<text x="90" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#111">0 groups of ' + b + ' (empty)</text></svg>';
+      }
+      var zCols = Math.min(6, a);
+      var zRows = Math.ceil(a / zCols);
+      var zw = 8 + zCols * 28, zh = 8 + zRows * 24;
+      for (var zi = 0; zi < a; zi++) {
+        var zr = Math.floor(zi / zCols), zc = zi % zCols;
+        var zbx = 6 + zc * 28, zby = 6 + zr * 24;
+        parts.push('<rect x="' + zbx + '" y="' + zby + '" width="22" height="18" rx="3" fill="#fff" stroke="#111" stroke-width="1.2" stroke-dasharray="3 2"/>');
+        parts.push('<text x="' + (zbx + 11) + '" y="' + (zby + 13) + '" text-anchor="middle" font-size="10" fill="#444">0</text>');
+      }
+      return '<svg class="fc-svg" viewBox="0 0 ' + zw + ' ' + zh + '" width="' + zw + '" height="' + zh + '" role="img" aria-label="Zero-factor model for ' + escHtml(factExpr(fact)) + '">' + parts.join('') + '</svg>';
+    }
+    if (fact.op === 'mul' && a >= 1 && b >= 1 && a <= 12 && b <= 12) {
+      var step = (a > 10 || b > 10) ? 10 : 12;
+      var dotR = (a > 10 || b > 10) ? 3.1 : 3.6;
       var gapX = b > 5 ? 6 : 0;
       var gapY = a > 5 ? 6 : 0;
       var wm = 16 + b * step + gapX;
@@ -736,16 +778,17 @@
         for (var c = 0; c < b; c++) {
           var mcx = 12 + c * step + (c >= 5 ? gapX : 0);
           var mcy = 11 + r * step + (r >= 5 ? gapY : 0);
-          parts.push('<circle cx="' + mcx + '" cy="' + mcy + '" r="3.6" fill="#111"/>');
+          parts.push('<circle cx="' + mcx + '" cy="' + mcy + '" r="' + dotR + '" fill="#111"/>');
         }
       }
       return '<svg class="fc-svg" viewBox="0 0 ' + wm + ' ' + hm + '" width="' + wm + '" height="' + hm + '" role="img" aria-label="Array model for ' + escHtml(factExpr(fact)) + '">' + parts.join('') + '</svg>';
     }
-    if (fact.op === 'div' && a >= 1 && b >= 1 && b <= 10 && a % b === 0 && (a / b) <= 10) {
+    if (fact.op === 'div' && a >= 1 && b >= 1 && b <= 12 && a % b === 0 && (a / b) <= 12) {
       var q = Math.round(a / b);
-      var cols = Math.min(5, b);
+      var cols = Math.min(6, b);
       var rows = Math.ceil(b / cols);
-      var boxW = 34, boxH = 26, pad = 6;
+      var innerC = q > 10 ? 6 : 5;
+      var boxW = q > 10 ? 38 : 34, boxH = 26, pad = 6;
       var wd = pad + cols * (boxW + pad);
       var hd = pad + rows * (boxH + pad);
       for (var g = 0; g < b; g++) {
@@ -753,9 +796,9 @@
         var bx = pad + gc * (boxW + pad), by = pad + gr * (boxH + pad);
         parts.push('<rect x="' + bx + '" y="' + by + '" width="' + boxW + '" height="' + boxH + '" rx="4" fill="#fff" stroke="#111" stroke-width="1.2"/>');
         for (var d = 0; d < q; d++) {
-          var dcx = bx + 6 + (d % 5) * 5.5;
-          var dcy = by + 9 + Math.floor(d / 5) * 9;
-          parts.push('<circle cx="' + dcx + '" cy="' + dcy + '" r="2.1" fill="#111"/>');
+          var dcx = bx + 5.5 + (d % innerC) * 5.2;
+          var dcy = by + 9 + Math.floor(d / innerC) * 9;
+          parts.push('<circle cx="' + dcx + '" cy="' + dcy + '" r="2" fill="#111"/>');
         }
       }
       return '<svg class="fc-svg" viewBox="0 0 ' + wd + ' ' + hd + '" width="' + wd + '" height="' + hd + '" role="img" aria-label="Equal-groups model for ' + escHtml(factExpr(fact)) + '">' + parts.join('') + '</svg>';
@@ -998,7 +1041,7 @@
     var cleanCodes = codes.filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
     if (cleanCodes.length) parts.push('learners=' + encodeURIComponent(cleanCodes.join(',')));
     var waitVal = String(o.waitSeconds == null ? '' : o.waitSeconds).trim();
-    if (waitVal === '0' || waitVal === '5') parts.push('wait=' + waitVal);
+    if (waitVal === '0' || waitVal === '5' || waitVal === '10') parts.push('wait=' + waitVal);
     var paceVal = String(o.paceMinutes == null ? '' : o.paceMinutes).trim();
     if (paceVal === '3' || paceVal === '10') parts.push('pace=' + paceVal);
     if (o.quick) parts.push('quick=1');
@@ -1222,6 +1265,15 @@
     ];
     if (gradList.length) lines.push('Graduated from firm-up today: ' + gradList.join(', '));
     if (fuList.length) lines.push('Firm-up queue: ' + fuList.map(function (item) { return item.expr + ' = ' + item.answer; }).join(', '));
+    if (learners.length > 1 && summary.outcomesByLearner) {
+      var perStudent = learners.map(function (code) {
+        var sRows = Array.isArray(summary.outcomesByLearner[code]) ? summary.outcomesByLearner[code] : [];
+        var sFt = sRows.filter(function (r) { return r.firstTryGotIt === true; }).length;
+        var sMiss = sRows.filter(function (r) { return r.firstTryGotIt === false; }).map(function (r) { return r.expr; });
+        return code + ': ' + sFt + '/' + sRows.length + ' first-try' + (sMiss.length ? (' (reteach: ' + sMiss.join(', ') + ')') : ' (mastered)');
+      });
+      lines.push('Group mastery (code names): ' + perStudent.join(' | '));
+    }
     var diagTxt = diagnoseMathSessionStrategies(summary);
     if (diagTxt.hasInsight) lines.push(diagTxt.summaryText);
     return lines.join('\n');
@@ -1308,6 +1360,32 @@
     return null;
   }
 
+  function shuffleFactList(list, seedIn) {
+    var arr = Array.isArray(list) ? list.slice() : [];
+    var seedStr = seedIn != null && String(seedIn).trim() !== ''
+      ? String(seedIn)
+      : arr.map(factKey).join('|') + '|' + arr.length;
+    var h = 2166136261 >>> 0;
+    for (var hi = 0; hi < seedStr.length; hi++) {
+      h ^= seedStr.charCodeAt(hi);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    var state = (h || 20261225) >>> 0;
+    function nextRand() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(nextRand() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
   function createTeachingSession(newFacts, opts) {
     var options = opts && typeof opts === 'object' ? opts : {};
     var firmUp = Array.isArray(options.firmUpFacts) ? options.firmUpFacts : [];
@@ -1360,7 +1438,8 @@
     function cloneRecordMap(map) {
       var out = Object.create(null);
       Object.keys(map || {}).forEach(function (k) {
-        out[k] = Object.assign({}, map[k]);
+        var r = map[k];
+        out[k] = r ? Object.assign({}, r, { diagnostics: Array.isArray(r.diagnostics) ? r.diagnostics.slice() : [] }) : r;
       });
       return out;
     }
@@ -1422,10 +1501,40 @@
           firstTryGotIt: null,
           finalGotIt: false,
           rechecked: false,
+          diagnostics: [],
           timeMs: 0
         };
       }
       return map[item.key];
+    }
+
+    function noteDiagnostic(code) {
+      var item = current();
+      var clean = typeof code === 'string' ? code.trim() : '';
+      if (!item || !/^diag_[a-z0-9_]+$/.test(clean)) return false;
+      var rec = perFact[item.key];
+      if (!rec) return false;
+      if (!Array.isArray(rec.diagnostics)) rec.diagnostics = [];
+      if (rec.diagnostics.indexOf(clean) < 0) rec.diagnostics.push(clean);
+      var anyMissed = false;
+      learners.forEach(function (c) {
+        var lr = perLearner[c] && perLearner[c][item.key];
+        if (lr && !lr.finalGotIt) {
+          anyMissed = true;
+          if (!Array.isArray(lr.diagnostics)) lr.diagnostics = [];
+          if (lr.diagnostics.indexOf(clean) < 0) lr.diagnostics.push(clean);
+        }
+      });
+      if (!anyMissed) {
+        learners.forEach(function (c) {
+          var lr = perLearner[c] && perLearner[c][item.key];
+          if (lr) {
+            if (!Array.isArray(lr.diagnostics)) lr.diagnostics = [];
+            if (lr.diagnostics.indexOf(clean) < 0) lr.diagnostics.push(clean);
+          }
+        });
+      }
+      return true;
     }
 
     function advancePhase() {
@@ -1558,6 +1667,7 @@
       index: function () { return idx; },
       askOnly: function () { return askOnly; },
       noteHint: function () { if (phase === 'ask' && !revealed) assisted = true; },
+      noteDiagnostic: noteDiagnostic,
       helped: function () { return assisted; },
       phase: function () { return phase; },
       revealed: function () { return revealed; },
@@ -1578,8 +1688,8 @@
   function buildTeachingResultCsv(summary, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
     var title = String(o.title || 'Teach Math Facts').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80) || 'Teach Math Facts';
-    var startedIso = new Date(summary.startedAt || Date.now()).toISOString();
-    var finishedIso = new Date(summary.finishedAt || Date.now()).toISOString();
+    var startedIso = localIso(new Date(summary.startedAt || Date.now()));
+    var finishedIso = localIso(new Date(summary.finishedAt || Date.now()));
     var durationS = Math.max(1, Math.round(((summary.finishedAt || Date.now()) - (summary.startedAt || Date.now())) / 1000));
     var baseSessionId = 'mteach-' + startedIso.replace(/[^0-9]/g, '').slice(0, 14);
     var packetId = 'math-teach-studio-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
@@ -1624,8 +1734,12 @@
           item.firstTryGotIt ? 'yes' : 'no',
           String(Math.max(1, item.tries || 1)),
           String(Math.max(0, Math.round(item.timeMs || 0))),
-          (item.isFirmUp ? 'firm_up;' : '') + (item.modeled === false ? 'math_retrieval' : 'teacher_modeled') +
-            (mathDI ? ';' + mathDI.supports(item) : ''),
+          (function () {
+            var strat = classifyFactStrategy(item.fact);
+            return (item.isFirmUp ? 'firm_up;' : '') + (item.modeled === false ? 'math_retrieval' : 'teacher_modeled') +
+              (strat && strat.key ? (';strat_' + strat.key) : '') +
+              (mathDI ? ';' + mathDI.supports(item) : '');
+          })(),
           item.rechecked ? 'delayed_return' : '',
           'teach_studio',
           item.modeled === false ? 'no' : 'yes',
@@ -1652,13 +1766,7 @@
     }
 
     var firmUpStore = normalizeFirmUpStore(null);
-    try {
-      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
-      if (saved) {
-        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
-        if ($('mt-remember-firmup')) $('mt-remember-firmup').checked = true;
-      }
-    } catch (_) {}
+    var firmUpCtrl = null;
 
     var famSelect = $('mt-family');
     var customOpt = doc.createElement('option');
@@ -1708,6 +1816,10 @@
     }
 
     function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) {
+        firmUpCtrl.setStore(firmUpStore, true);
+        return;
+      }
       try {
         if (!win.localStorage) return;
         if ($('mt-remember-firmup') && $('mt-remember-firmup').checked) {
@@ -1948,67 +2060,62 @@
       });
     }
     function applyMathTeachHash() {
-      var h = win.location ? String(win.location.hash || '') : '';
-      if (!h || h.charAt(0) !== '#' || h.indexOf('=') < 0) return false;
-      var params = Object.create(null);
-      h.slice(1).split('&').forEach(function (seg) {
-        var eq = seg.indexOf('=');
-        if (eq <= 0) return;
-        var k = seg.slice(0, eq).trim().toLowerCase();
-        var v = seg.slice(eq + 1).trim();
-        try { v = decodeURIComponent(v); } catch (_) {}
-        if (k) params[k] = v;
-      });
+      var parsed = CORE.parseSharedStudioHash(win, { clear: true });
+      var raw = (parsed && parsed.raw) || {};
+      if (!Object.keys(raw).length) return false;
       var applied = false;
-      var learnerParam = params.learner || params.learners;
+      var learnerParam = raw.learner || raw.learners;
       if (learnerParam && $('mt-learner')) {
         $('mt-learner').value = String(learnerParam).replace(/\s+/g, ' ').trim().slice(0, 200);
         applied = true;
       }
-      if ((params.quick === '1' || params.askonly === '1') && $('mt-ask-only')) {
+      if (parsed.quick && $('mt-ask-only')) {
         $('mt-ask-only').checked = true;
         applied = true;
       }
-      if (params.wait && $('mt-wait-seconds')) {
-        var reqWait = String(params.wait).trim();
-        if (reqWait === '0' || reqWait === '3' || reqWait === '5') {
+      if (parsed.wait && $('mt-wait-seconds')) {
+        var reqWait = parsed.wait === 'extended' ? '10' : parsed.wait;
+        if (reqWait === '0' || reqWait === '3' || reqWait === '5' || reqWait === '10') {
           $('mt-wait-seconds').value = reqWait;
           applied = true;
         }
       }
-      if (params.pace && $('mt-pace-minutes')) {
-        var reqPace = String(params.pace).trim();
+      if (parsed.pace && $('mt-pace-minutes')) {
+        var reqPace = String(parsed.pace).trim();
         if (reqPace === '3' || reqPace === '5' || reqPace === '10') {
           $('mt-pace-minutes').value = reqPace;
           applied = true;
         }
       }
-      if (params.count && $('mt-family-count')) {
-        var reqCount = String(params.count).trim();
+      if (parsed.lang && langSelect) {
+        if (Array.prototype.some.call(langSelect.options || [], function (o) { return o.value === parsed.lang; })) {
+          langSelect.value = parsed.lang;
+          applied = true;
+        }
+      }
+      if (parsed.count && $('mt-family-count')) {
+        var reqCount = String(parsed.count).trim();
         if (reqCount === '4' || reqCount === '6' || reqCount === '8' || reqCount === '20') {
           $('mt-family-count').value = reqCount;
         }
       }
-      var rehearseParam = params.rehearse || params.facts;
+      var rehearseParam = raw.rehearse || raw.facts || raw.problems;
       if (rehearseParam) {
-        var parsed = [];
-        try { parsed = MP.parseFacts(String(rehearseParam).replace(/;/g, ',')); } catch (_) { parsed = []; }
-        if (parsed.length) {
+        var parsedFacts = [];
+        try { parsedFacts = MP.parseFacts(String(rehearseParam).replace(/[;\r\n]+/g, ',')); } catch (_) { parsedFacts = []; }
+        if (parsedFacts.length) {
           famSelect.value = '';
-          $('mt-facts').value = parsed.slice(0, 12).map(factExpr).join(', ');
-          $('mt-facts-hint').textContent = 'Loaded ' + Math.min(12, parsed.length) + ' missed fact(s) from results (edit freely).';
+          $('mt-facts').value = parsedFacts.slice(0, 12).map(factExpr).join(', ');
+          $('mt-facts-hint').textContent = 'Loaded ' + Math.min(12, parsedFacts.length) + ' missed fact(s) from results (edit freely).';
           applied = true;
         }
-      } else if (params.family) {
-        var matchedFam = findFamilyById(params.family);
+      } else if (parsed.preset) {
+        var matchedFam = findFamilyById(parsed.preset);
         if (matchedFam) {
           famSelect.value = matchedFam.id;
           syncFamilySelection();
           applied = true;
         }
-      }
-      if (applied) {
-        try { win.history.replaceState(null, '', win.location.href.split('#')[0]); } catch (_) {}
       }
       return applied;
     }
@@ -2020,13 +2127,26 @@
     } else {
       updateLiveFactsCountHint();
     }
-    if ($('mt-remember-firmup')) $('mt-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('mt-move-days')) {
-      $('mt-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Math.round(Number($('mt-move-days').value) || DEFAULT_MOVE_ON_DAYS)));
-        persistFirmUpIfOptedIn();
-      });
-    }
+    firmUpCtrl = CORE.wireFirmUpControls({
+      doc: doc,
+      win: win,
+      storageKey: STORE_KEY,
+      kind: FIRMUP_KIND,
+      bucket: 'facts',
+      rememberCheckbox: $('mt-remember-firmup'),
+      moveDaysSelect: $('mt-move-days'),
+      bannerEl: $('mt-firmup-banner'),
+      clearBtn: $('mt-clear-firmup'),
+      learnerInput: $('mt-learner'),
+      statusEl: $('mt-setup-status'),
+      normalizeStore: normalizeFirmUpStore,
+      mergeStores: mergeFirmUpStores,
+      activeEntries: activeFirmUpFacts,
+      onStoreChange: function (st) {
+        firmUpStore = st;
+        renderFirmUpBanner();
+      }
+    });
     if ($('mt-save-firmup-bank')) {
       $('mt-save-firmup-bank').addEventListener('click', function () {
         var json = exportFirmUpStoreJson(firmUpStore);
@@ -2050,21 +2170,18 @@
           return;
         }
         f.text().then(function (txt) {
-          var res = mergeFirmUpStores(firmUpStore, txt);
-          if (!res.ok) {
-            $('mt-setup-status').textContent = res.error;
+          var res = firmUpCtrl.mergeImported(txt);
+          if (!res || res.ok === false) {
+            $('mt-setup-status').textContent = (res && res.error) || 'That file is not a Math Teaching Studio firm-up (.json) file.';
             return;
           }
-          firmUpStore = res.store;
-          renderFirmUpBanner();
-          persistFirmUpIfOptedIn();
           $('mt-setup-status').textContent = 'Merged ' + f.name + ': ' + res.firmUpCount + ' firm-up fact(s) and ' + res.masteredCount + ' mastered fact(s) ready.';
         }, function () {
           $('mt-setup-status').textContent = 'Could not read that firm-up file.';
         });
       });
     }
-    renderFirmUpBanner();
+    CORE.applyOfflineOnlyStudioGuards(doc);
 
     var session = null;
     var activeTitle = 'Teach Math Facts';
@@ -2072,7 +2189,26 @@
     var lastSummary = null;
     var lastGraduated = [];
     var showVisualModel = true;
+    var hideVisualPreReveal = true;
     var peekVisualOnAsk = false;
+
+    function syncHideVisualBtn() {
+      var btn = $('mt-hide-visual-pre');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', String(hideVisualPreReveal));
+    }
+
+    function isEditableOrDialogTarget(tgt) {
+      if (doc.querySelector && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) return true;
+      if (!tgt) return false;
+      var tag = tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (tgt.isContentEditable) return true;
+      var ce = typeof tgt.getAttribute === 'function' ? tgt.getAttribute('contenteditable') : null;
+      if (ce !== null && String(ce).toLowerCase() !== 'false') return true;
+      if (typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) return true;
+      return false;
+    }
     var visualStyle = 'auto';
     var showStrategyCue = true;
     var peekCueOnAsk = false;
@@ -2085,6 +2221,7 @@
       if (!sel) return WAIT_MS;
       var sec = Number(sel.value);
       if (sec === 0) return 0;
+      if (sec === 10) return 10000;
       if (sec === 5) return 5000;
       return WAIT_MS;
     }
@@ -2132,16 +2269,6 @@
       });
       return out;
     }
-    function shuffleFactList(list) {
-      var arr = Array.isArray(list) ? list.slice() : [];
-      for (var i = arr.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = tmp;
-      }
-      return arr;
-    }
     function readConfiguredPaceSec() {
       var sel = $('mt-pace-minutes');
       if (!sel) return 300;
@@ -2165,7 +2292,7 @@
       if (btn) {
         var on = !!mtPaceTimer;
         btn.setAttribute('aria-pressed', String(on));
-        btn.textContent = on ? 'Pause (T)' : 'Timer (T)';
+        btn.textContent = on ? 'Pause (P)' : 'Timer (P)';
       }
     }
     function stopMtTimer() {
@@ -2187,11 +2314,32 @@
       mtPaceTimer = win.setInterval(stepMtTimer, 1000);
       syncMtTimerUi();
     }
+    function cancelMtSpeech() {
+      try { if (win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') win.speechSynthesis.cancel(); } catch (_) {}
+    }
     if (typeof win.addEventListener === 'function') {
-      win.addEventListener('pagehide', stopMtTimer);
+      win.addEventListener('pagehide', function () { stopMtTimer(); cancelMtSpeech(); });
+      win.addEventListener('beforeunload', cancelMtSpeech);
     }
     var canSpeakLocal = !!(win.speechSynthesis && typeof win.speechSynthesis.speak === 'function' && typeof win.SpeechSynthesisUtterance === 'function');
-    if ($('mt-speak')) $('mt-speak').hidden = !canSpeakLocal;
+    if ($('mt-speak')) {
+      $('mt-speak').hidden = !canSpeakLocal;
+      $('mt-speak')._alloGetSpeakTexts = function () {
+        if (!session || session.isDone()) return [];
+        var t = spokenMathText(session.current(), session.phase(), session.revealed());
+        return t ? [t] : [];
+      };
+    }
+    function pickLocalVoice() {
+      if (!win.speechSynthesis || typeof win.speechSynthesis.getVoices !== 'function') return { hasApi: false, voice: null };
+      var voices = win.speechSynthesis.getVoices() || [];
+      var local = voices.filter(function (v) { return v && v.localService === true; });
+      if (!local.length) return { hasApi: true, voice: null };
+      for (var vi = 0; vi < local.length; vi++) {
+        if (/^en\b/i.test(String(local[vi].lang || ''))) return { hasApi: true, voice: local[vi] };
+      }
+      return { hasApi: true, voice: local[0] };
+    }
     function spokenMathText(item, ph, rev) {
       if (!item || !item.fact) return '';
       var f = item.fact;
@@ -2205,10 +2353,17 @@
       var item = session.current();
       var txt = spokenMathText(item, session.phase(), session.revealed());
       if (!txt) return;
+      var picked = pickLocalVoice();
+      if (picked.hasApi && !picked.voice) return;
       try {
-        win.speechSynthesis.cancel();
+        if (typeof win.speechSynthesis.cancel === 'function') win.speechSynthesis.cancel();
         var utt = new win.SpeechSynthesisUtterance(txt);
-        utt.lang = 'en-US';
+        if (picked.voice) {
+          utt.voice = picked.voice;
+          utt.lang = picked.voice.lang || 'en-US';
+        } else {
+          utt.lang = 'en-US';
+        }
         utt.rate = 0.94;
         win.speechSynthesis.speak(utt);
       } catch (_) {}
@@ -2260,6 +2415,7 @@
           : ((s.directions_heading ? (s.directions_heading + ': ') : '') + (s.intro || '')));
       bar.textContent = (pack.nativeName || pack.name) + ' — ' + msg;
       bar.hidden = !msg;
+      if ($('mt-bilingual-gloss')) CORE.renderStudioBilingualGlossary(doc, $('mt-bilingual-gloss'), 'mt', code, bi);
     }
 
     function stopWaitTimer() {
@@ -2369,6 +2525,32 @@
           }
         }
         ariaLabel = 'Visual 5-group model showing ' + a + ' dots with ' + b + ' crossed out' + (showAnswer ? ', leaving ' + keepN : '. How many remain?');
+      } else if (fact.op === 'mul' && (a === 0 || b === 0) && a >= 0 && b >= 0 && a <= 12 && b <= 12) {
+        if (a === 0) {
+          var zw0 = 240, zh0 = 56;
+          svg = mk('svg', { class: 'mt-visual-svg', viewBox: '0 0 ' + zw0 + ' ' + zh0, width: zw0, height: zh0, role: 'img' });
+          svg.appendChild(mk('rect', { class: 'mt-ten-frame', x: 8, y: 8, width: 224, height: 40, rx: 8 }));
+          var zt0 = mk('text', { class: 'mt-nl-tick', x: 120, y: 33 });
+          zt0.textContent = '0 groups of ' + b + (showAnswer ? ' = 0' : ' (empty)');
+          svg.appendChild(zt0);
+          ariaLabel = 'Zero-factor visual showing 0 groups of ' + b + (showAnswer ? ' making 0' : '. How many in all?');
+        } else {
+          var zCols = Math.min(6, a);
+          var zRows = Math.ceil(a / zCols);
+          var zBoxW = 42, zBoxH = 34, zGap = 8, zPad = 8;
+          var zw1 = zPad * 2 + zCols * zBoxW + (zCols - 1) * zGap;
+          var zh1 = zPad * 2 + zRows * zBoxH + (zRows - 1) * zGap;
+          svg = mk('svg', { class: 'mt-visual-svg', viewBox: '0 0 ' + zw1 + ' ' + zh1, width: zw1, height: zh1, role: 'img' });
+          for (var zgi = 0; zgi < a; zgi++) {
+            var zgr = Math.floor(zgi / zCols), zgc = zgi % zCols;
+            var zbx = zPad + zgc * (zBoxW + zGap), zby = zPad + zgr * (zBoxH + zGap);
+            svg.appendChild(mk('rect', { class: 'mt-ten-frame', x: zbx, y: zby, width: zBoxW, height: zBoxH, rx: 6 }));
+            var zlbl = mk('text', { class: 'mt-nl-tick', x: zbx + zBoxW / 2, y: zby + 22 });
+            zlbl.textContent = '0';
+            svg.appendChild(zlbl);
+          }
+          ariaLabel = 'Zero-factor visual showing ' + a + ' empty groups of 0' + (showAnswer ? ' making 0' : '. How many in all?');
+        }
       } else if (fact.op === 'mul' && a >= 1 && a <= 12 && b >= 1 && b <= 12) {
         var mStep = a > 8 || b > 8 ? 16 : 20;
         var mR = a > 8 || b > 8 ? 5.2 : 6.5;
@@ -2496,14 +2678,25 @@
       }
       var showCue = ph === 'show' || ph === 'together' || ph === 'fix';
       var cueVisible = ph === 'fix' ? true : (ph === 'ask' ? peekCueOnAsk : showStrategyCue);
-      var visualVisible = ph === 'ask' && !rev ? peekVisualOnAsk : (showCue || rev) && showVisualModel;
+      var visualVisible = ph === 'ask' && !rev
+        ? (showVisualModel && (!hideVisualPreReveal || peekVisualOnAsk))
+        : (showCue || rev) && showVisualModel;
       if ($('mt-visual-toggle')) {
         $('mt-visual-toggle').setAttribute('aria-pressed', String(visualVisible));
         $('mt-visual-toggle').textContent = ph === 'ask' && !rev
           ? (visualVisible ? 'Hide visual hint (V)' : 'Show visual hint (V)')
           : (showVisualModel ? 'Visual model: On (V)' : 'Visual model: Off (V)');
       }
+      syncHideVisualBtn();
       renderFactVisual(item.fact, visualVisible, ph !== 'together' && (ph !== 'ask' || rev));
+      var shield = $('mt-visual-shield');
+      if (shield) {
+        var showShield = ph === 'ask' && !rev && !visualVisible && showVisualModel && hideVisualPreReveal;
+        shield.hidden = !showShield;
+        shield.textContent = showShield
+          ? ('Solve ' + item.expr + ' first \u2014 visual proof unlocks on Reveal (R).')
+          : '';
+      }
       if (ph === 'ask' && !rev && visualVisible && $('mt-visual').hidden) cueVisible = true;
       $('mt-cue').textContent = ph === 'together' || (ph === 'ask' && !rev)
         ? (cueVisible ? 'Hint · ' + strategyHint(item.fact) : '') : 'Strategy: ' + item.cue;
@@ -3237,11 +3430,26 @@
         $('mt-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
       });
     }
+    syncHideVisualBtn();
+    if ($('mt-hide-visual-pre')) {
+      $('mt-hide-visual-pre').addEventListener('click', function () {
+        hideVisualPreReveal = !hideVisualPreReveal;
+        peekVisualOnAsk = false;
+        syncHideVisualBtn();
+        if (session && !session.isDone()) renderLive();
+      });
+    }
     if ($('mt-visual-toggle')) {
       $('mt-visual-toggle').addEventListener('click', function () {
         if (session && session.phase() === 'ask' && !session.revealed()) {
-          peekVisualOnAsk = !peekVisualOnAsk;
-          if (peekVisualOnAsk) session.noteHint();
+          if (!hideVisualPreReveal) {
+            hideVisualPreReveal = true;
+            peekVisualOnAsk = false;
+            syncHideVisualBtn();
+          } else {
+            peekVisualOnAsk = !peekVisualOnAsk;
+            if (peekVisualOnAsk) session.noteHint();
+          }
           renderLive();
           return;
         }
@@ -3294,8 +3502,7 @@
       if ($('mt-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (isEditableOrDialogTarget(tgt)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' }); return; }
@@ -3303,10 +3510,26 @@
       if (k === 'b') { ev.preventDefault(); $('mt-board-toggle').click(); return; }
       if (k === 'a' && $('mt-text-size')) { ev.preventDefault(); $('mt-text-size').click(); return; }
       if (k === 'm' && $('mt-visual-style')) { ev.preventDefault(); $('mt-visual-style').click(); return; }
-      if (k === 't' && $('mt-timer-toggle')) { ev.preventDefault(); toggleMtTimer(); return; }
-      if (k === 'v' && $('mt-visual-toggle')) { ev.preventDefault(); $('mt-visual-toggle').click(); return; }
+      if ((k === 'p' || k === 't') && $('mt-timer-toggle')) { ev.preventDefault(); toggleMtTimer(); return; }
+      if (k === 'v') {
+        if (ph === 'ask' && !session.revealed() && $('mt-hide-visual-pre')) {
+          ev.preventDefault();
+          $('mt-hide-visual-pre').click();
+          return;
+        }
+        if ($('mt-visual-toggle')) {
+          ev.preventDefault();
+          $('mt-visual-toggle').click();
+          return;
+        }
+      }
       if (k === 'h' && $('mt-cue-toggle')) { ev.preventDefault(); $('mt-cue-toggle').click(); return; }
-      if (k === 's' && canSpeakLocal) { ev.preventDefault(); speakCurrentCard(); return; }
+      if (k === 's' && canSpeakLocal) {
+        ev.preventDefault();
+        if ($('mt-speak') && $('mt-speak').dataset && $('mt-speak').dataset.diBankWired === '1') $('mt-speak').click();
+        else speakCurrentCard();
+        return;
+      }
       if (k === 'z' && typeof session.canUndo === 'function' && session.canUndo()) {
         ev.preventDefault();
         if (session.undo()) { resetGroupMarks(); renderLive(); }
@@ -3317,10 +3540,9 @@
         if (ph === 'show' || ph === 'together' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'ask' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
-      } else if (k === 'g' && ph === 'ask') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
-      } else if (k === 'n' && ph === 'ask') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      } else if ((k === 'g' || k === 'n') && ph === 'ask') {
+        ev.preventDefault();
+        if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) { resetGroupMarks(); renderLive(); }
       }
     });
 
@@ -3379,14 +3601,6 @@
       $('mt-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpFacts(firmUpStore).length + ' active firm-up facts).';
     });
 
-    if ($('mt-clear-firmup')) {
-      $('mt-clear-firmup').addEventListener('click', function () {
-        firmUpStore = normalizeFirmUpStore({ kind: FIRMUP_KIND, moveOnDays: firmUpStore.moveOnDays, facts: {} });
-        persistFirmUpIfOptedIn();
-        renderFirmUpBanner();
-        $('mt-setup-status').textContent = 'Cleared the firm-up list.';
-      });
-    }
     if ($('mt-clear-mastered')) {
       $('mt-clear-mastered').addEventListener('click', function () {
         var kept = Object.create(null);
@@ -3418,7 +3632,7 @@
         var txt = buildMathTeachSummaryText(lastSummary, { title: activeTitle + ' — Summary', date: todayIso(), graduated: lastGraduated });
         if (!txt) return;
         copyTextOffline(doc, win, txt, function () {
-          $('mt-done-status').textContent = 'Copied session summary.';
+          $('mt-done-status').textContent = 'Copied session recap (code names only).';
         }, function () {
           $('mt-done-status').textContent = 'Copy unavailable on this browser; use Download 1-page session summary.';
         });
@@ -3799,6 +4013,7 @@
     exportFirmUpStoreJson: exportFirmUpStoreJson,
     mergeFirmUpStores: mergeFirmUpStores,
     applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    shuffleFactList: shuffleFactList,
     buildIncrementalRehearsalQueue: buildIncrementalRehearsalQueue,
     createTeachingSession: createTeachingSession,
     buildTeachingResultCsv: buildTeachingResultCsv,

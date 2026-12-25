@@ -69,6 +69,7 @@ on:
       - 'allopacks/**'
       - 'vitest.config.js'
       - 'tests/mcp_remediation_stdio_smoke.test.js'
+      - 'tests/mcp_deep_refinement_2026_12_24.test.js'
       - 'tests/mcp_agent_bridge_e2e.test.js'
       - 'tests/mcp_agent_bridge_restart_e2e.test.js'
       - 'tests/mcp_agent_bridge_terminal_modes_e2e.test.js'
@@ -197,6 +198,7 @@ jobs:
           tests/remediation_wave21_complex_pdfua_hardening.test.js
           tests/remediation_wave24_alt_formats_validation.test.js
           tests/mcp_batch_review_hub.test.js
+          tests/mcp_deep_refinement_2026_12_24.test.js
           tests/launcher_release_fetch_path.test.js
           --maxWorkers=1
           --testTimeout=70000
@@ -216,7 +218,7 @@ jobs:
             throw "Tag $env:RELEASE_TAG does not match MCPB manifest version $manifestVersion."
           }
       - name: Build, officially validate, extract, and boot-check the exact MCPB
-        run: node desktop/mcp/build_mcpb.cjs --require-optional-assets
+        run: node desktop/mcp/build_mcpb.cjs --require-optional-assets --keep-staging
       # Fails on any low+ advisory in the staged bundle that is not listed, with a written
       # justification and an expiry, in desktop/mcp/audit_allowlist.json. Accepted advisories are
       # printed here so the release log carries the disclosure; expired or stale entries also fail.
@@ -243,10 +245,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node -e "JSON.parse(require('fs').readFileSync('$dist/alloflow-remediation.cdx.json','utf8').replace(/^\uFEFF/,''))"
           Copy-Item desktop/mcp/vendor/manifest.json "$dist/vendor-manifest.json"
-          Copy-Item desktop/mcp/vendor/THIRD_PARTY_NOTICES.md "$dist/THIRD_PARTY_NOTICES.md"
+          if (Test-Path desktop/mcp/THIRD_PARTY_NOTICES_BUNDLE.md) {
+            Copy-Item desktop/mcp/THIRD_PARTY_NOTICES_BUNDLE.md "$dist/THIRD_PARTY_NOTICES.md"
+          } else {
+            Copy-Item desktop/mcp/vendor/THIRD_PARTY_NOTICES.md "$dist/THIRD_PARTY_NOTICES.md"
+          }
           $releaseDir = "$dist/release"
           New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null
-          Copy-Item "$dist/alloflow-remediation.mcpb","$dist/SHA256SUMS.txt","$dist/server.json","$dist/alloflow-remediation.cdx.json","$dist/vendor-manifest.json","$dist/THIRD_PARTY_NOTICES.md",desktop/mcp/MCPB_RELEASE.md,desktop/mcp/PRIVACY.md $releaseDir
+          $releaseFiles = @("$dist/alloflow-remediation.mcpb","$dist/SHA256SUMS.txt","$dist/server.json","$dist/alloflow-remediation.cdx.json","$dist/vendor-manifest.json","$dist/THIRD_PARTY_NOTICES.md","desktop/mcp/MCPB_RELEASE.md","desktop/mcp/PRIVACY.md")
+          if (Test-Path "$dist/SBOM.cdx.json") { $releaseFiles += "$dist/SBOM.cdx.json" }
+          Copy-Item $releaseFiles $releaseDir
+          Remove-Item -Recurse -Force "$dist/staging" -ErrorAction SilentlyContinue
       - name: Upload verified installable and integrity evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

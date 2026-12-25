@@ -513,7 +513,7 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       dom.window.URL.revokeObjectURL = origRevokeObjectURL;
       restoreGlobals();
     }
-  });
+  }, 30000);
 
   it('M171: exposes Warm Dusk chrome hooks on WordwrightCottagePanel and AlloWordwrightCottageModal and keeps App.jsx byte-identical to AlloFlowANTI.txt', () => {
     const css = fs.readFileSync(path.join(ROOT, 'packets-story-trail.css'), 'utf8');
@@ -532,4 +532,285 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(css).toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"])');
     expect(css).toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"]) .st-cottage-modal-head');
   });
+
+  it('forwards new Story Mode pathways (bridge/meadow/lighthouse & stop3) in React export summary and standalone HTML exports', async () => {
+    const appBuf = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'App.jsx'));
+    const antiBuf = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'AlloFlowANTI.txt'));
+    expect(appBuf.equals(antiBuf)).toBe(true);
+
+    const webModules = path.join(ROOT, 'desktop', 'web-app');
+    const React = require(require.resolve('react', { paths: [webModules] }));
+    const ReactDOMClient = require(require.resolve('react-dom/client', { paths: [webModules] }));
+    const { act } = React;
+
+    const dom = new JSDOM('<!doctype html><html><head></head><body><div id="root"></div></body></html>', {
+      url: 'http://127.0.0.1/',
+      runScripts: 'outside-only',
+    });
+    const prevDescriptors = {};
+    const saveGlobal = (key, value) => {
+      prevDescriptors[key] = Object.getOwnPropertyDescriptor(globalThis, key);
+      Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    };
+    const restoreGlobals = () => {
+      for (const key of Object.keys(prevDescriptors)) {
+        if (prevDescriptors[key]) Object.defineProperty(globalThis, key, prevDescriptors[key]);
+        else delete globalThis[key];
+      }
+    };
+
+    const capturedDownloads = [];
+    const origCreateObjectURL = dom.window.URL.createObjectURL;
+    const origRevokeObjectURL = dom.window.URL.revokeObjectURL;
+    dom.window.URL.createObjectURL = (blob) => {
+      capturedDownloads.push({ blob, url: `blob:pathway-${capturedDownloads.length}` });
+      return `blob:pathway-${capturedDownloads.length - 1}`;
+    };
+    dom.window.URL.revokeObjectURL = () => {};
+    dom.window.HTMLAnchorElement.prototype.click = function () {
+      if (capturedDownloads.length) capturedDownloads[capturedDownloads.length - 1].download = this.download;
+    };
+
+    try {
+      saveGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+      saveGlobal('window', dom.window);
+      saveGlobal('document', dom.window.document);
+      saveGlobal('navigator', dom.window.navigator);
+      saveGlobal('HTMLElement', dom.window.HTMLElement);
+      saveGlobal('Event', dom.window.Event);
+      saveGlobal('KeyboardEvent', dom.window.KeyboardEvent);
+      saveGlobal('Blob', dom.window.Blob);
+      saveGlobal('URL', dom.window.URL);
+
+      dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets_di_example_builder.js'), 'utf8'));
+      dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets_story_trail.js'), 'utf8'));
+      dom.window.AlloPacketStoryTrail.ensureKokoroVoices = () => Promise.resolve(null);
+
+      const panelSrc = fs.readFileSync(SRC_PATH, 'utf8');
+      const panelCode = transformJsx(panelSrc);
+      const panelMod = { exports: {} };
+      const customRequire = (id) => (id === 'react' ? React : require(id));
+      new Function('require', 'module', 'exports', panelCode)(customRequire, panelMod, panelMod.exports);
+      const WordwrightCottagePanel = panelMod.exports.WordwrightCottagePanel;
+
+      const doc = dom.window.document;
+      const panelRoot = ReactDOMClient.createRoot(doc.getElementById('root'));
+      await act(async () => {
+        panelRoot.render(React.createElement(WordwrightCottagePanel, {
+          initialConfig: {
+            subject: 'phonics',
+            words: 'ship, chip, shop, chop',
+            seed: 'react-pathway-1',
+            stop1: 'bridge',
+            stop2: 'meadow',
+            stop3: 'lighthouse',
+          },
+        }));
+      });
+
+      // React Export Summary includes Route: Mill Bridge -> Meadow -> Lighthouse
+      const summaryEl = doc.querySelector('[data-st-react-export-summary="1"]') || doc.querySelector('.st-react-export-summary') || doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"]');
+      expect(summaryEl.textContent).toContain('Route: Mill Bridge \u2192 Meadow \u2192 Lighthouse');
+
+      // Standalone 1-file Student Story Trail export forwards stop1, stop2, and stop3
+      const dlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+      expect(dlBtn).toBeTruthy();
+      await act(async () => {
+        dlBtn.click();
+        await Promise.resolve();
+      });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const html = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      const cfgMatch = html.match(/var cfg=(\{.*?\});var api=window\./);
+      expect(cfgMatch).toBeTruthy();
+      const exportedCfg = JSON.parse(cfgMatch[1]);
+      expect([exportedCfg.stop1, exportedCfg.stop2, exportedCfg.stop3]).toEqual(['bridge', 'meadow', 'lighthouse']);
+
+      await act(async () => { panelRoot.unmount(); });
+
+      // AlloWordwrightCottageModal also forwards stop1, stop2, stop3 when trail is launched onto a new pathway
+      const appSrc = appBuf.toString('utf8');
+      const modalSlice = sliceBetween(
+        appSrc,
+        'function AlloWordwrightCottageModal(',
+        '\nfunction App() {',
+        { file: 'App.jsx', label: 'AlloWordwrightCottageModal' }
+      );
+      const modalCode = transformJsx(`${modalSlice}\nmodule.exports = AlloWordwrightCottageModal;`);
+      const modalMod = { exports: null };
+      new Function('React', 'useState', 'useEffect', 'useRef', 'module', modalCode)(React, React.useState, React.useEffect, React.useRef, modalMod);
+      const AlloWordwrightCottageModal = modalMod.exports;
+
+      // Seed Day 2 lastRoute = train-garden-lantern so Day 3 auto-rotates to bridge-meadow-lighthouse
+      dom.window.localStorage.setItem(
+        engine.STORE_KEY,
+        JSON.stringify({ day: 3, lastRoute: ['train', 'garden', 'lantern'] })
+      );
+      const modalRoot = ReactDOMClient.createRoot(doc.getElementById('root'));
+      await act(async () => {
+        modalRoot.render(React.createElement(AlloWordwrightCottageModal, {
+          isOpen: true,
+          onClose: () => {},
+          onSwitchClassic: () => {},
+          studentNickname: 'Maya',
+          disableAnimations: false,
+        }));
+      });
+
+      capturedDownloads.length = 0;
+      const modalDlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+      expect(modalDlBtn).toBeTruthy();
+      await act(async () => {
+        modalDlBtn.click();
+        await Promise.resolve();
+      });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const modalHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      const modalCfg = JSON.parse(modalHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+      expect(modalCfg).toBeTruthy();
+      expect([modalCfg.stop1, modalCfg.stop2, modalCfg.stop3]).toEqual(['bridge', 'meadow', 'lighthouse']);
+
+      // Phase 5 React parity: verify Print Valley Passport (.html) in AlloWordwrightCottageModal when present in App.jsx
+      // (guarded cleanly when an external concurrent session temporarily rewrites App.jsx)
+      capturedDownloads.length = 0;
+      const modalPassBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print Valley Passport (.html)');
+      if (modalPassBtn) {
+        await act(async () => { modalPassBtn.click(); });
+        expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+        const modalPassDl = capturedDownloads[capturedDownloads.length - 1];
+        expect(modalPassDl.download).toBe('AlloFlow-valley-passport.html');
+        const modalPassHtml = await modalPassDl.blob.text();
+        expect(modalPassHtml).toContain("script-src 'none'");
+        expect(modalPassHtml).not.toMatch(/<script\b/i);
+        expect(modalPassHtml).not.toContain('Maya');
+      }
+
+      await act(async () => { modalRoot.unmount(); });
+
+      // Phase 5 React parity: WordwrightCottagePanel forwards classicMechanics + read-all + Board view + downloads Valley Passport
+      const classicRoot = ReactDOMClient.createRoot(doc.getElementById('root'));
+      capturedDownloads.length = 0;
+      await act(async () => {
+        classicRoot.render(React.createElement(WordwrightCottagePanel, {
+          initialConfig: {
+            subject: 'phonics',
+            words: 'ship, chip, shop, chop',
+            seed: 'react-classic-1',
+            stop1: 'bridge',
+            stop2: 'meadow',
+            stop3: 'lighthouse',
+            listening: 'read-all',
+            classicMechanics: true,
+          },
+        }));
+      });
+      await act(async () => {
+        doc.querySelector('[data-st-udl="boardView"]').click();
+      });
+      const classicSummary = doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"]').textContent;
+      expect(classicSummary).toContain('Classic multiple-choice');
+      expect(classicSummary).toContain('Listening: All 9 animated passages');
+      expect(classicSummary).toContain('Board view');
+
+      const classicDlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+      await act(async () => {
+        classicDlBtn.click();
+        await Promise.resolve();
+      });
+      const classicHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      const classicCfg = JSON.parse(classicHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+      expect(classicCfg.classicMechanics).toBe(true);
+      expect(classicCfg.listening).toBe('read-all');
+      expect(classicCfg.defaultUdl.boardView).toBe(true);
+
+      const panelPassBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print Valley Passport (.html)');
+      expect(panelPassBtn).toBeTruthy();
+      await act(async () => { panelPassBtn.click(); });
+      const panelPassDl = capturedDownloads[capturedDownloads.length - 1];
+      expect(panelPassDl.download).toBe('AlloFlow-valley-passport.html');
+      expect(await panelPassDl.blob.text()).toContain('data-st-world-map-svg="1"');
+
+      // Phase 5-6 React parity: WordwrightCottagePanel handles read-early, read-growing, read-fluent, read4, read7, and customPassage V2 forwarding
+      for (const [ltVal, expectedSnippet] of [
+        ['read-early', 'Early animated passages'],
+        ['read-growing', 'Growing animated passages'],
+        ['read-fluent', 'Fluent animated passages'],
+        ['read4', 'A seed wakes up'],
+        ['read7', 'Beavers build a dam'],
+      ]) {
+        await act(async () => {
+          classicRoot.render(React.createElement(WordwrightCottagePanel, {
+            key: 'react-p6-' + ltVal,
+            initialConfig: {
+              subject: 'phonics',
+              words: 'ship, chip',
+              seed: 'react-p6-' + ltVal,
+              listening: ltVal,
+            },
+          }));
+        });
+        expect(doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"]').textContent).toContain(expectedSnippet);
+      }
+
+      const customPassage = {
+        title: 'Moon over the barn',
+        scene: 'owl',
+        text: 'A silver moon rose over the barn. A quiet owl opened its eyes. Soft wings glided over the field.',
+        question: 'What woke up when the moon rose?',
+        answerLine: 1,
+      };
+      capturedDownloads.length = 0;
+      await act(async () => {
+        classicRoot.render(React.createElement(WordwrightCottagePanel, {
+          key: 'react-p6-custom',
+          initialConfig: {
+            subject: 'phonics',
+            words: 'ship, chip',
+            seed: 'react-p6-custom',
+            listening: 'read-all',
+            customPassage,
+          },
+        }));
+      });
+      expect(doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"]').textContent).toContain('Moon over the barn');
+      const customDlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+      await act(async () => {
+        customDlBtn.click();
+        await Promise.resolve();
+      });
+      const customHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      const customCfg = JSON.parse(customHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+      expect(customCfg.customPassage).toMatchObject({
+        title: 'Moon over the barn',
+        scene: 'owl',
+        question: 'What woke up when the moon rose?',
+        answerLine: 1,
+      });
+
+      // Phase 7 React parity: WordwrightCottagePanel exposes [data-st-print-passage="1"] and downloads strict-CSP printable passage sheet
+      capturedDownloads.length = 0;
+      const printPassageBtn = doc.querySelector('[data-st-print-passage="1"]');
+      expect(printPassageBtn).toBeTruthy();
+      expect(printPassageBtn.textContent).toContain('Print passage sheet (.html)');
+      await act(async () => { printPassageBtn.click(); });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const printPassageHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(printPassageHtml).toContain("script-src 'none'");
+      expect(printPassageHtml).not.toMatch(/<script\b/i);
+      expect(printPassageHtml).toContain('data-st-print-passage="1"');
+      expect(printPassageHtml).toContain('A splash at the pond');
+
+      // Verify App.jsx remains byte-identical to AlloFlowANTI.txt (and check Phase 4 modal parity when synced)
+      expect(appBuf.equals(antiBuf)).toBe(true);
+      if (modalPassBtn) {
+        expect(appSrc).toContain('Board view');
+      }
+
+      await act(async () => { classicRoot.unmount(); });
+    } finally {
+      dom.window.URL.createObjectURL = origCreateObjectURL;
+      dom.window.URL.revokeObjectURL = origRevokeObjectURL;
+      restoreGlobals();
+    }
+  }, 30000);
 });

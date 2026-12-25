@@ -890,7 +890,7 @@ describe('glossary structured dictionary card layout and typography', () => {
       const quizBtn = multi.querySelector('[data-glossary-download-selfquiz="true"]');
       const copyBtn = multi.querySelector('[data-glossary-copy-list="true"]');
       expect(studyBtn.textContent.trim()).toBe('Study Sheet');
-      expect(quizBtn.textContent.trim()).toBe('Self-Quiz');
+      expect(quizBtn.textContent.trim()).toBe('Download Self-Quiz');
       expect(copyBtn.textContent.trim()).toBe('Copy word list');
       expect(studyBtn.querySelector('svg[data-icon="filetext"]')).not.toBeNull();
       expect(quizBtn.querySelector('svg[data-icon="listchecks"]')).not.toBeNull();

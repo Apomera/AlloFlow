@@ -144,16 +144,8 @@ function sniffDriveExtension(buf, headers) {
 
 const MAX_GOOGLE_REDIRECTS = 5;
 
-async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
-  const info = parsePublicGoogleDocUrl(rawUrl);
-  if (!info) {
-    throw new Error('Unsupported URL. Provide a public https://docs.google.com/(document|spreadsheets|presentation)/d/<ID> or https://drive.google.com/file/d/<ID> URL.');
-  }
-  const fetchImpl = typeof opts.fetchImpl === 'function' ? opts.fetchImpl : fetch;
-  const maxBytes = Number.isFinite(opts.maxBytes) ? Math.max(1024, opts.maxBytes) : MAX_GOOGLE_EXPORT_BYTES;
-  const timeoutMs = Number.isFinite(opts.timeoutMs) ? Math.max(1000, opts.timeoutMs) : 30000;
-
-  let currentUrl = info.exportUrl;
+async function fetchGoogleWithTrustedRedirects(startUrl, fetchImpl, timeoutMs, info) {
+  let currentUrl = startUrl;
   let res = null;
   for (let hop = 0; hop <= MAX_GOOGLE_REDIRECTS; hop++) {
     res = await fetchImpl(currentUrl, {
@@ -194,19 +186,96 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
       throw new Error(`Refusing unexpected redirect outside trusted Google download hosts (${finalParsed ? finalParsed.hostname : 'invalid URL'}).`);
     }
   }
-  const buf = await readBoundedResponseBuffer(res, maxBytes, info.ext);
+  return res;
+}
+
+function looksLikeDriveVirusScanInterstitial(buf) {
+  const sample = buf.subarray(0, Math.min(buf.length, 4096)).toString('utf8').toLowerCase();
+  if (!sample.includes('<html') && !sample.includes('<!doctype html')) return false;
+  if (sample.includes('accounts.google.com/servicelogin')) return false;
+  return (
+    sample.includes('virus scan warning') ||
+    sample.includes('uc-download-link') ||
+    sample.includes('confirm=t') ||
+    sample.includes('download anyway') ||
+    sample.includes('drive.usercontent.google.com/download')
+  );
+}
+
+function writeBufferAtomicNoFollow(filePath, buf) {
+  const crypto = require('node:crypto');
+  const absTarget = path.resolve(filePath);
+  const dir = path.dirname(absTarget);
+  fs.mkdirSync(dir, { recursive: true });
+  const dirReal = fs.realpathSync(dir);
+  const targetRealPath = path.join(dirReal, path.basename(absTarget));
+  if (fs.existsSync(targetRealPath)) {
+    const existing = fs.lstatSync(targetRealPath);
+    if (existing.isSymbolicLink() || !existing.isFile()) {
+      throw new Error('Refusing to overwrite symlink or non-regular file: ' + targetRealPath);
+    }
+  }
+  const tmpPath = path.join(dirReal, `.${path.basename(absTarget)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+  let renamed = false;
+  try {
+    const fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      let off = 0;
+      while (off < buf.length) {
+        const n = fs.writeSync(fd, buf, off, buf.length - off);
+        if (n <= 0) throw new Error('Short write while saving Google Drive export');
+        off += n;
+      }
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmpPath, targetRealPath);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmpPath); } catch (_) {}
+    }
+  }
+  return absTarget;
+}
+
+async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
+  const info = parsePublicGoogleDocUrl(rawUrl);
+  if (!info) {
+    throw new Error('Unsupported URL. Provide a public https://docs.google.com/(document|spreadsheets|presentation)/d/<ID> or https://drive.google.com/file/d/<ID> URL.');
+  }
+  const fetchImpl = typeof opts.fetchImpl === 'function' ? opts.fetchImpl : fetch;
+  const maxBytes = Number.isFinite(opts.maxBytes) ? Math.max(1024, opts.maxBytes) : MAX_GOOGLE_EXPORT_BYTES;
+  const timeoutMs = Number.isFinite(opts.timeoutMs) ? Math.max(1000, opts.timeoutMs) : 30000;
+
+  let res = await fetchGoogleWithTrustedRedirects(info.exportUrl, fetchImpl, timeoutMs, info);
+  let buf = await readBoundedResponseBuffer(res, maxBytes, info.ext);
 
   let finalExt = info.ext;
   let finalFormat = info.format;
   let magicValid = false;
-  if (info.expectedMagic === 'zip') {
-    // OOXML (.docx, .xlsx, .pptx) files are ZIP archives starting with PK\x03\x04.
-    magicValid = isZipMagic(buf);
-  } else {
-    const sniffed = sniffDriveExtension(buf, res.headers);
-    magicValid = sniffed.valid;
-    finalExt = sniffed.ext;
-    finalFormat = sniffed.format;
+  const validateMagic = (candidateBuf, candidateHeaders) => {
+    if (info.expectedMagic === 'zip') {
+      return { valid: isZipMagic(candidateBuf), ext: info.ext, format: info.format };
+    }
+    return sniffDriveExtension(candidateBuf, candidateHeaders);
+  };
+  let check = validateMagic(buf, res.headers);
+  magicValid = check.valid;
+  finalExt = check.ext;
+  finalFormat = check.format;
+
+  // Large public Drive files can return an HTML virus-scan confirmation page on /uc;
+  // retry once against drive.usercontent.google.com/download with confirm=t.
+  if (!magicValid && info.kind === 'drive_file' && looksLikeDriveVirusScanInterstitial(buf)) {
+    const confirmUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(info.docId)}&export=download&confirm=t`;
+    res = await fetchGoogleWithTrustedRedirects(confirmUrl, fetchImpl, timeoutMs, info);
+    buf = await readBoundedResponseBuffer(res, maxBytes, info.ext);
+    check = validateMagic(buf, res.headers);
+    magicValid = check.valid;
+    finalExt = check.ext;
+    finalFormat = check.format;
   }
 
   if (!magicValid) {
@@ -228,7 +297,7 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
     baseName = baseName.slice(0, -finalExt.length);
   }
   const filePath = path.join(destDir, baseName + finalExt);
-  fs.writeFileSync(filePath, buf);
+  writeBufferAtomicNoFollow(filePath, buf);
   return {
     ...info,
     ext: finalExt,

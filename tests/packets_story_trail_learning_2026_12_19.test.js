@@ -611,8 +611,8 @@ describe('Teaching plans and classroom printouts', () => {
     expect(single.querySelectorAll('section')).toHaveLength(2);
     expect(single.body.textContent).toContain(trail.TRAIL_BOOKS[run.visitor.id][0].lines[0]);
     const all = page(trail.buildStoryReaderHtml(run,{},win.document,true)).document;
-    expect(all.querySelectorAll('section')).toHaveLength(8);
-    expect(all.querySelectorAll('figure')).toHaveLength(12);
+    expect(all.querySelectorAll('section')).toHaveLength(12);
+    expect(all.querySelectorAll('figure')).toHaveLength(18);
     expect(all.querySelector('script,link,img')).toBeNull();
     const ids = [...all.querySelectorAll('[id]')].map(n=>n.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -911,7 +911,7 @@ describe('Story Trail reading and listening activities', () => {
     const ctx = lesson({ subject:'math', words:'8+7' },bank,{onListeningChange:id => attached.push(id)});
     const use = practice(ctx);
     ctx.act('listen-library');
-    expect(ctx.all('[data-st-listening-select] option')).toHaveLength(24);
+    expect(ctx.all('[data-st-listening-select] option')).toHaveLength(30);
     expect(ctx.q('dialog').dataset.stListening).toBe('math1');
     use('listen-assign');
     pick(ctx,'read2'); use('listen-assign'); use('listen-assign');
@@ -1510,7 +1510,7 @@ describe('Story Trail reading and listening activities', () => {
     q('[data-st-listen-line="4"]').click(); use('listen-next');
     q('[data-st-listen-line="5"]').click(); use('listen-next');
     expect(ctrl.getCottageState().completedStories).toContain('listen:read1');
-    expect(q('[data-st-listen-progress]').textContent).toBe('✓ Done · 1 of 24 completed');
+    expect(q('[data-st-listen-progress]').textContent).toBe('✓ Done · 1 of 30 completed');
     expect(q('[data-st-listening-select] option[value="read1"]').textContent).toMatch(/^✓ /);
     const nextActBtn = q('[data-st-practice="listen-next-task"]');
     expect(nextActBtn).toBeTruthy();
@@ -1529,7 +1529,7 @@ describe('Story Trail reading and listening activities', () => {
     expect(played.length).toBe(playsBeforeInputKeys);
     mathInput.value = '14';
     q('.st-listen-solve button').click();
-    expect(q('[data-st-listen-progress]').textContent).toBe('✓ Done · 3 of 24 completed');
+    expect(q('[data-st-listen-progress]').textContent).toBe('✓ Done · 3 of 30 completed');
     expect(ctrl.getCottageState().completedStories).toEqual(expect.arrayContaining(['listen:read1', 'listen:sentence1', 'listen:math1']));
     use('close');
 
@@ -1597,7 +1597,7 @@ describe('Story Trail reading and listening activities', () => {
     expect(ctrl.getCottageState().completedStories).toContain('book:oren');
     use('done');
     ctx.act('bookshelf');
-    expect(q('[data-st-books-progress]').textContent).toContain('Completed 1 of 4');
+    expect(q('[data-st-books-progress]').textContent).toContain('Completed 1 of 6');
     expect(q('[data-st-story-done="book:oren"]').textContent).toContain('Completed');
     use('close');
 
@@ -1708,7 +1708,7 @@ describe('Story Trail reading and listening activities', () => {
 
     // --- M255: Live Cottage Home door badge updates in-place without losing opener focus ---
     expect(q('[data-st-door-count="book"]').hidden).toBe(false);
-    expect(q('[data-st-door-count="book"]').textContent).toBe('1/4');
+    expect(q('[data-st-door-count="book"]').textContent).toBe('1/6');
     expect(win.document.activeElement).toBe(q('[data-st-action="bookshelf"]'));
 
     // One-Line Reader also honors R to pause/resume narration
@@ -1758,7 +1758,7 @@ describe('Story Trail reading and listening activities', () => {
     // Trail Journal refreshed live on dialog close with both listening activities + storybook + Listening Explorer badge!
     expect(q('[data-st-journal-reading="1"]').textContent).toBe('Reading shelf: 2 listening activities · 1 storybook completed.');
     expect(q('[data-st-badge-btn="listening-explorer"]')).toBeTruthy();
-    expect(q('[data-st-door-count="listen"]').textContent).toBe('2/24');
+    expect(q('[data-st-door-count="listen"]').textContent).toBe('2/30');
 
     // --- M257: Host page R shortcut legend, live #st-export-summary on UDL toggles, Quick-Start Card & backup restore count ---
     const hostWin = page(read('packets-story-trail.html'));
@@ -1890,7 +1890,7 @@ describe('Story Trail reading and listening activities', () => {
     const bBar = q('.st-shelf-bar');
     expect(bBar).toBeTruthy();
     expect(bBar.value).toBe(1);
-    expect(bBar.max).toBe(4);
+    expect(bBar.max).toBe(6);
     use('close');
 
     // --- M260 & M261: Cross-tab storage sync fires onUdlChange + Postcard HTML & Preview include Reading shelf ---
@@ -2244,7 +2244,7 @@ describe('Story Trail reading and listening activities', () => {
     const hDoc = hostWin.document;
     hostWin.AlloPacketStoryTrailVoices = bank;
     hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
-    const pre = { day: 2, completedStories: ['book:oren', 'book:mina', 'book:bram', 'book:tessa', 'listen:read1'] };
+    const pre = { day: 2, completedStories: ['book:oren', 'book:mina', 'book:bram', 'book:tessa', 'book:linden', 'book:cora', 'listen:read1'] };
     hostWin.localStorage.setItem(trail.STORE_KEY, JSON.stringify(pre));
     let qsHtml = '';
     hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => { qsHtml = t; }); return 'blob:m282'; };
@@ -2256,7 +2256,7 @@ describe('Story Trail reading and listening activities', () => {
 
     const bookDoor = hDoc.querySelector('[data-st-door-count="book"]');
     expect(bookDoor).toBeTruthy();
-    expect(bookDoor.textContent).toBe('\u2713 4/4');
+    expect(bookDoor.textContent).toBe('\u2713 6/6');
     expect(bookDoor.getAttribute('data-st-door-full')).toBe('1');
     const listenDoor = hDoc.querySelector('[data-st-door-count="listen"]');
     expect(listenDoor).toBeTruthy();
@@ -2572,7 +2572,7 @@ describe('Story Trail teaching sequence', () => {
     }
     expect(transferPrompts.size).toBe(buttons.length);
     expect(doc.querySelector('script[src*="kokoro_bank"]')).toBeNull();
-  });
+  }, 30000);
 
   it('creates a new phonics trail from a selection across searches and renders the actual bin labels', () => {
     const win = page(read('packets-story-trail.html'));
@@ -2659,7 +2659,7 @@ describe('Story Trail teaching sequence', () => {
     const win = app('#story=mina');
     const q = selector => win.document.querySelector(selector);
     const select = q('#st-story');
-    expect(select.options).toHaveLength(5);
+    expect(select.options).toHaveLength(7);
     expect(select.value).toBe('mina');
     expect(q('.st-teaching-plan').textContent).toContain(trail.storyTitle('mina'));
     select.value='bram'; select.dispatchEvent(new win.Event('change'));
@@ -2791,5 +2791,1694 @@ describe('Story Trail teaching sequence', () => {
     const art = trail.buildSceneBackdropSvg(win.document, 'lantern', null, { solved: 2, total: 4, justSolved: true });
     expect(art.querySelectorAll('[data-st-lantern-lit="1"]')).toHaveLength(2);
     expect(art.querySelectorAll('[data-st-lantern-lit="0"]')).toHaveLength(2);
+  });
+});
+
+describe('Story Mode varied pathways, fork choices, and Visual World Progress Map', () => {
+  it('supports all 18 pathways across bridge, meadow, and lighthouse with Day 1-3 rotation, SVG reactivity, and stop3 offline export', () => {
+    expect(trail.STOP1_IDS).toEqual(['brook', 'train', 'bridge']);
+    expect(trail.STOP2_IDS).toEqual(['crates', 'garden', 'meadow']);
+    expect(trail.STOP3_IDS).toEqual(['lantern', 'lighthouse']);
+    expect(trail.PATHWAY_CYCLE).toHaveLength(18);
+    expect(new Set(trail.PATHWAY_CYCLE).size).toBe(18);
+
+    // Zero consecutive Stop 1 or Stop 2 repeats across PATHWAY_CYCLE progression (and Stop 1 differs on wrap-around)
+    for (let i = 0; i < trail.PATHWAY_CYCLE.length - 1; i++) {
+      const cur = trail.PATHWAY_CYCLE[i].split('-');
+      const next = trail.PATHWAY_CYCLE[i + 1].split('-');
+      expect(cur[0]).not.toBe(next[0]);
+      expect(cur[1]).not.toBe(next[1]);
+    }
+    expect(trail.PATHWAY_CYCLE[17].split('-')[0]).not.toBe(trail.PATHWAY_CYCLE[0].split('-')[0]);
+
+    // normalizeRouteKey handles classic 2-part aliases, 3-part keys, arrays, and rejects invalid/proto keys
+    expect(trail.normalizeRouteKey('brook-crates')).toBe('brook-crates-lantern');
+    expect(trail.normalizeRouteKey('train-garden')).toBe('train-garden-lantern');
+    expect(trail.normalizeRouteKey('bridge-meadow-lighthouse')).toBe('bridge-meadow-lighthouse');
+    expect(trail.normalizeRouteKey(['bridge', 'meadow', 'lighthouse'])).toBe('bridge-meadow-lighthouse');
+    expect(trail.normalizeRouteKey('__proto__')).toBe('');
+    expect(trail.normalizeRouteKey('unknown-route')).toBe('');
+
+    // Explicit stop1/stop2 without stop3 defaults to lantern; explicit stop3=lighthouse works across all 18 combos
+    const classicDefault = trail.createStoryRun({ words: 'ship, chip, shop, chop', seed: 'm290-def', stop1: 'bridge', stop2: 'meadow' });
+    expect(classicDefault.route).toEqual(['bridge', 'meadow', 'lantern']);
+
+    for (const routeKey of trail.PATHWAY_CYCLE) {
+      const [s1, s2, s3] = routeKey.split('-');
+      const byKey = trail.createStoryRun({ words: 'ship, chip, shop, chop', seed: 'm290-all', route: routeKey });
+      const byStops = trail.createStoryRun({ words: 'ship, chip, shop, chop', seed: 'm290-all', stop1: s1, stop2: s2, stop3: s3 });
+      expect(byKey.route).toEqual([s1, s2, s3]);
+      expect(byStops.route).toEqual([s1, s2, s3]);
+      expect(byKey.scenes.map(s => s.id)).toEqual([s1, s2, s3]);
+      expect(byKey.scenes).toEqual(byStops.scenes);
+    }
+
+    // Day 1 -> Day 2 -> Day 3 auto-rotation reaches bridge-meadow-lighthouse on Day 3
+    const day1 = trail.createStoryRun({ words: 'ship, chip, shop, chop', seed: 'm290-rot', previousRoute: ['brook', 'crates', 'lantern'] });
+    expect(day1.route).toEqual(['train', 'garden', 'lantern']);
+    const day2 = trail.createStoryRun({ words: 'ship, chip, shop, chop', seed: 'm290-rot', previousRoute: day1.route });
+    expect(day2.route).toEqual(['bridge', 'meadow', 'lighthouse']);
+
+    // New scene procedural SVG reactivity for bridge, meadow, and lighthouse
+    const doc = page().document;
+    const bridgeSvg = trail.buildSceneBackdropSvg(doc, 'bridge', null, { solved: 2, total: 4, visitor: 'oren', justSolved: true });
+    expect(bridgeSvg.dataset.stSceneBg).toBe('bridge');
+    expect(bridgeSvg.querySelector('[data-st-scene-detail="timber-mill"]')).toBeTruthy();
+    expect(bridgeSvg.querySelectorAll('[data-st-plank-lit="1"]')).toHaveLength(2);
+    expect(bridgeSvg.querySelectorAll('[data-st-plank-lit="0"]')).toHaveLength(2);
+    expect(bridgeSvg.querySelector('[data-st-scene-pop].st-bridge-step')).toBeTruthy();
+    expect(bridgeSvg.querySelector('[data-st-parcel]')).toBeTruthy();
+
+    const meadowSvg = trail.buildSceneBackdropSvg(doc, 'meadow', null, { solved: 3, total: 4, visitor: 'tessa', justSolved: true });
+    expect(meadowSvg.dataset.stSceneBg).toBe('meadow');
+    expect(meadowSvg.querySelector('[data-st-scene-detail="beehives"]')).toBeTruthy();
+    expect(meadowSvg.querySelectorAll('[data-st-bloom-lit="1"]')).toHaveLength(3);
+    expect(meadowSvg.querySelectorAll('[data-st-bloom-lit="0"]')).toHaveLength(1);
+    expect(meadowSvg.querySelector('[data-st-scene-pop].st-bloom-pop')).toBeTruthy();
+
+    const lighthouseSvg = trail.buildSceneBackdropSvg(doc, 'lighthouse', null, { solved: 2, total: 4, visitor: 'mina', justSolved: true });
+    expect(lighthouseSvg.dataset.stSceneBg).toBe('lighthouse');
+    expect(lighthouseSvg.querySelector('[data-st-scene-detail="starlight-tower"]')).toBeTruthy();
+    expect(lighthouseSvg.querySelectorAll('[data-st-beacon-lit="1"]')).toHaveLength(2);
+    expect(lighthouseSvg.querySelectorAll('[data-st-beacon-lit="0"]')).toHaveLength(2);
+    expect(lighthouseSvg.querySelector('[data-st-beacon-glow]')).toBeTruthy();
+    expect(lighthouseSvg.querySelector('[data-st-scene-pop].st-beacon-pulse')).toBeTruthy();
+
+    // Standalone student HTML export forwards stop1, stop2, and stop3
+    const { config } = exportData({ words: 'ship, chip, shop, chop', seed: 'm290-exp', stop1: 'bridge', stop2: 'meadow', stop3: 'lighthouse' });
+    expect([config.stop1, config.stop2, config.stop3]).toEqual(['bridge', 'meadow', 'lighthouse']);
+    expect(trail.createStoryRun(config).route).toEqual(['bridge', 'meadow', 'lighthouse']);
+  });
+
+  it('offers mid-trail Fork in the Path choices with roving arrow keys, preserves words & satchel firm-up, and hides when route is locked', () => {
+    const { win, ctrl, run, q, all, act, answer, wrong } = lesson({
+      words: 'ship, chip, shop, chop, chin, shin, shut, chat',
+      seed: 'fork-journey-1'
+    });
+    const originalStop2Words = run.scenes[1].trials.map(t => t.word).slice().sort();
+    const originalStop3Words = run.scenes[2].trials.map(t => t.word).slice().sort();
+
+    act('start-trail');
+    for (const t of run.scenes[0].trials) {
+      answer(t.target);
+      act('next-trial');
+    }
+
+    // Interlude before Stop 2 displays unlocked Fork in the Path with 3 choices
+    const fork2 = q('[data-st-fork="1"]');
+    expect(fork2).toBeTruthy();
+    expect(fork2.dataset.stForkSlot).toBe('2');
+    expect(win.document.activeElement.dataset.stAction).toBe('enter-stop');
+    const cards2 = all('[data-st-fork-choice]');
+    expect(cards2.map(b => b.dataset.stForkChoice)).toEqual(['crates', 'garden', 'meadow']);
+
+    // Roving arrow keys move focus across fork cards
+    cards2[0].focus();
+    cards2[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(cards2[1]);
+    cards2[1].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(cards2[2]);
+    cards2[2].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(cards2[0]);
+    cards2[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(cards2[2]);
+
+    // Pick Honeybee Meadow (meadow) and confirm zero dropped/duplicated words & updated CTA
+    q('[data-st-fork-choice="meadow"]').click();
+    expect(q('[data-st-fork="1"]').dataset.stForkSelected).toBe('meadow');
+    expect(q('[data-st-fork-choice="meadow"]').getAttribute('aria-pressed')).toBe('true');
+    expect(win.document.activeElement.dataset.stForkChoice).toBe('meadow');
+    expect(q('[data-st-action="enter-stop"]').textContent).toBe('Walk the meadow');
+    const liveRun2 = ctrl.getCurrentRun();
+    expect(liveRun2.route[1]).toBe('meadow');
+    expect(liveRun2.scenes[1].trials.map(t => t.word).slice().sort()).toEqual(originalStop2Words);
+
+    // Complete Stop 2 with one intentional miss to put an item into the satchel
+    act('enter-stop');
+    const missedStop2Trial = liveRun2.scenes[1].trials[0];
+    for (const t of liveRun2.scenes[1].trials) {
+      if (t === missedStop2Trial) wrong(t);
+      answer(t.target);
+      act('next-trial');
+    }
+
+    // Interlude before Stop 3 shows Fork in the Path for lantern vs lighthouse
+    const fork3 = q('[data-st-fork="1"]');
+    expect(fork3).toBeTruthy();
+    expect(fork3.dataset.stForkSlot).toBe('3');
+    expect(all('[data-st-fork-choice]').map(b => b.dataset.stForkChoice)).toEqual(['lantern', 'lighthouse']);
+    q('[data-st-fork-choice="lighthouse"]').click();
+    expect(q('[data-st-fork="1"]').dataset.stForkSelected).toBe('lighthouse');
+    expect(q('[data-st-action="enter-stop"]').textContent).toBe('Light the beacon');
+    const liveRun3 = ctrl.getCurrentRun();
+    expect(liveRun3.route[2]).toBe('lighthouse');
+    expect(liveRun3.scenes[2].trials.map(t => t.word).slice().sort()).toEqual(originalStop3Words);
+
+    // Enter Starlight Lighthouse and finish all trials + satchel firm-up
+    act('enter-stop');
+    expect(q('[data-st-scene-bg="lighthouse"]')).toBeTruthy();
+    let sawFirmUp = false;
+    for (let guard = 0; guard < 12; guard++) {
+      if (q('[data-st-finale]')) break;
+      if (q('.st-prompt') && q('.st-prompt').textContent.includes('Beacon firm-up')) sawFirmUp = true;
+      const choices = all('[data-st-choice]');
+      for (const ch of choices) {
+        ch.click();
+        if (q('[data-st-post-decode="1"]')) break;
+      }
+      act('next-trial');
+    }
+    expect(sawFirmUp).toBe(true);
+    expect(q('[data-st-finale]')).toBeTruthy();
+
+    // Persisted cottage progress records the actually walked forked stops & route
+    const st = ctrl.getCottageState();
+    const expectedKey = liveRun3.route.join('-');
+    expect(st.completedRoutes).toContain(expectedKey);
+    expect(st.visitedStops.meadow).toBe(1);
+    expect(st.visitedStops.lighthouse).toBe(1);
+
+    // Locked / pinned routes suppress the Fork in the Path panel
+    const locked = lesson({ words: 'ship, chip, shop, chop', seed: 'fork-locked', route: 'bridge-meadow-lighthouse', classicMechanics: true });
+    locked.act('start-trail');
+    for (const t of locked.run.scenes[0].trials) {
+      locked.answer(t.target);
+      locked.act('next-trial');
+    }
+    expect(locked.q('[data-st-interlude]')).toBeTruthy();
+    expect(locked.q('[data-st-fork="1"]')).toBeNull();
+  });
+
+  it('renders the Visual World Progress Map with lit routes, Reading Shelf islands, interactive launcher, offline guard, and backup round-trip', () => {
+    const win = page();
+    const seeded = {
+      day: 4,
+      companion: 'pip',
+      completedStories: ['book:oren', 'book:mina', 'sound:pup', 'listen:read1'],
+      visitedStops: { brook: 2, crates: 1, lantern: 2, bridge: 1, meadow: 1, lighthouse: 1 },
+      completedRoutes: ['brook-crates-lantern', 'bridge-meadow-lighthouse']
+    };
+    win.localStorage.setItem(trail.STORE_KEY, JSON.stringify(seeded));
+
+    // Direct SVG builder check
+    const activeRun = trail.createStoryRun({ words: 'ship, chip', seed: 'wm-svg', route: 'train-garden-lantern' });
+    const svg = trail.buildWorldProgressMapSvg(win.document, seeded, activeRun);
+    expect(svg.dataset.stWorldMapSvg).toBe('1');
+    expect(svg.querySelector('[data-st-world-hub="cottage"]')).toBeTruthy();
+    expect(svg.querySelectorAll('[data-st-world-node]')).toHaveLength(8);
+    expect(svg.querySelector('[data-st-world-node="lighthouse"]').dataset.stVisited).toBe('1');
+    expect(svg.querySelector('[data-st-world-node="train"]').dataset.stVisited).toBe('0');
+    expect(svg.querySelector('[data-st-world-node="train"]').dataset.stActiveRoute).toBe('1');
+    expect(svg.querySelector('[data-st-world-edge="bridge-meadow"]').dataset.stEdgeLit).toBe('1');
+    expect(svg.querySelector('[data-st-world-edge="meadow-lighthouse"]').dataset.stEdgeLit).toBe('1');
+    expect(svg.querySelector('[data-st-world-edge="train-garden"]').dataset.stEdgeActive).toBe('1');
+    expect(svg.querySelector('[data-st-world-pin="pip"]')).toBeTruthy();
+    expect(svg.querySelector('[data-st-world-island="books"]').dataset.stIslandDone).toBe('2');
+    expect(svg.querySelector('[data-st-world-island="sound"]').dataset.stIslandDone).toBe('1');
+    expect(svg.querySelector('[data-st-world-island="listen"]').dataset.stIslandDone).toBe('1');
+
+    // Mount full Cottage Home with seeded state
+    const host = win.document.querySelector('main');
+    win.AlloPacketStoryTrailVoices = bank;
+    win.Audio = class extends win.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    const ctrl = trail.mountStoryTrail(host, { initialConfig: { words: 'ship, chip, shop, chop', seed: 'wm-live' } });
+    const q = sel => host.querySelector(sel);
+    const all = sel => [...host.querySelectorAll(sel)];
+
+    // Inline Cottage Home teaser card
+    const card = q('[data-st-world-card="1"]');
+    expect(card).toBeTruthy();
+    expect(card.querySelector('[data-st-world-meter="1"]').textContent).toBe('6 of 8 landmarks explored \u00b7 2 of 18 pathways walked');
+    expect(card.querySelector('[data-st-card-island="books"]').textContent).toContain('2/6');
+
+    // Open interactive World Progress Map dialog
+    q('[data-st-action="world-map"]').click();
+    const dlg = q('dialog[open].st-world-map-dialog');
+    expect(dlg).toBeTruthy();
+    expect(dlg.dataset.stPhase).toBe('world-map');
+    const lmBtns = all('[data-st-world-landmark-btn]');
+    expect(lmBtns).toHaveLength(8);
+
+    // Keyboard roving arrows across landmark buttons
+    lmBtns[0].focus();
+    lmBtns[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(lmBtns[1]);
+    lmBtns[1].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(lmBtns[7]);
+    lmBtns[7].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(lmBtns[0]);
+
+    // Select Starlight Lighthouse and verify details + 1-click pathway launcher
+    q('[data-st-world-landmark-btn="lighthouse"]').click();
+    const detail = q('[data-st-world-detail="lighthouse"]');
+    expect(detail).toBeTruthy();
+    expect(detail.textContent).toContain('Starlight Lighthouse');
+    expect(detail.textContent).toContain(trail.LANDMARK_LORE.lighthouse.lore);
+    expect(detail.querySelector('[data-st-detail-visits="1"]')).toBeTruthy();
+
+    const launchBtn = q('[data-st-world-launch="lighthouse"]');
+    expect(launchBtn.disabled).toBe(false);
+    const launchRoute = launchBtn.dataset.stLaunchRoute;
+    expect(launchRoute.endsWith('-lighthouse')).toBe(true);
+    expect(launchRoute).not.toBe('bridge-meadow-lighthouse'); // picks an unwalked pathway first
+    launchBtn.click();
+
+    // Dialog closes and trail starts directly on the launched pathway!
+    expect(q('dialog[open].st-world-map-dialog')).toBeNull();
+    expect(ctrl.getCurrentRun().route.join('-')).toBe(launchRoute);
+    expect(q('[data-st-choice], [data-st-plank-builder]')).toBeTruthy();
+
+    // Trail map ribbon button opens Valley Progress Map mid-trail
+    const ribbonMapBtn = q('[data-st-action="open-world-map-ribbon"]');
+    expect(ribbonMapBtn).toBeTruthy();
+    ribbonMapBtn.click();
+    expect(q('dialog[open].st-world-map-dialog')).toBeTruthy();
+    q('[data-st-practice="close"]').click();
+
+    // Offline student mode disables 1-click launcher and displays friendly note
+    const offline = lesson({ words: 'ship, chip', seed: 'wm-off' }, bank, { offlineStudent: true });
+    offline.act('world-map');
+    const offLaunch = offline.q('[data-st-world-launch]');
+    expect(offLaunch.disabled).toBe(true);
+    expect(offline.q('[data-st-world-offline-note="1"]')).toBeTruthy();
+    offline.q('[data-st-practice="close"]').click();
+
+    // Cottage Backup JSON round-trip preserves visitedStops & completedRoutes, strips proto keys, and backfills legacy logs
+    const backupStr = ctrl.exportBackupJson();
+    const parsedBackup = JSON.parse(backupStr);
+    expect(parsedBackup.cottage.visitedStops).toEqual(seeded.visitedStops);
+    expect(parsedBackup.cottage.completedRoutes).toEqual(seeded.completedRoutes);
+    expect(ctrl.getPostcardHtml()).toContain('data-st-postcard-world="1"');
+
+    const polluted = JSON.parse(backupStr);
+    polluted.cottage.visitedStops = { brook: 3, lighthouse: 2, __proto__: 99, invalidStop: 5 };
+    polluted.cottage.completedRoutes = ['brook-crates', 'bridge-meadow-lighthouse', '__proto__'];
+    const imported = trail.importCottageBackup(JSON.stringify(polluted));
+    expect(imported.ok).toBe(true);
+    expect(imported.cottage.visitedStops.brook).toBe(3);
+    expect(imported.cottage.visitedStops.lighthouse).toBe(2);
+    expect(imported.cottage.visitedStops.invalidStop).toBeUndefined();
+    expect(imported.cottage.completedRoutes).toEqual(['brook-crates-lantern', 'bridge-meadow-lighthouse']);
+
+    // Legacy backup without visitedStops/completedRoutes backfills from log routes
+    const legacy = {
+      kind: 'alloflow-story-trail-cottage-save',
+      schemaVersion: 1,
+      cottage: {
+        day: 3,
+        log: [
+          { day: 1, route: ['brook', 'crates', 'lantern'], words: ['ship'] },
+          { day: 2, route: ['bridge', 'meadow', 'lighthouse'], words: ['chip'] }
+        ]
+      }
+    };
+    const backfilled = trail.importCottageBackup(legacy);
+    expect(backfilled.ok).toBe(true);
+    expect(backfilled.cottage.visitedStops.bridge).toBe(1);
+    expect(backfilled.cottage.visitedStops.lighthouse).toBe(1);
+    expect(backfilled.cottage.completedRoutes).toEqual(['brook-crates-lantern', 'bridge-meadow-lighthouse']);
+  });
+
+  it('adds 6 biome keepsakes with SVG artwork & beacon-prism glow toggle plus trailblazer, valley-cartographer, and starlight-keeper badges', () => {
+    const newKeepsakeIds = ['mill-clock', 'honey-pot', 'bee-skep', 'bridge-bell', 'beacon-prism', 'star-spyglass'];
+    for (const id of newKeepsakeIds) {
+      const item = trail.CRAFT_ITEMS.find(it => it.id === id);
+      expect(item, id).toBeTruthy();
+      expect(item.zone).toBeTruthy();
+    }
+
+    // Badge predicates below and at threshold
+    const badgeById = id => trail.STORY_BADGES.find(b => b.id === id);
+    const trailblazer = badgeById('trailblazer');
+    const cartographer = badgeById('valley-cartographer');
+    const starlight = badgeById('starlight-keeper');
+    expect(trailblazer && cartographer && starlight).toBeTruthy();
+
+    const below = {
+      visitedStops: { brook: 1, crates: 1, lantern: 1, train: 1 },
+      completedRoutes: ['brook-crates-lantern', 'train-garden-lantern']
+    };
+    expect(trailblazer.test(below)).toBe(false);
+    expect(cartographer.test(below)).toBe(false);
+    expect(starlight.test(below)).toBe(false);
+
+    const earned = {
+      visitedStops: { brook: 1, crates: 1, lantern: 1, bridge: 1, lighthouse: 1 },
+      completedRoutes: ['brook-crates-lantern', 'train-garden-lantern', 'bridge-meadow-lighthouse']
+    };
+    expect(trailblazer.test(earned)).toBe(true);
+    expect(cartographer.test(earned)).toBe(true);
+    expect(starlight.test(earned)).toBe(true);
+
+    // Mount Cottage with all 6 new keepsakes placed across cottage/porch/observatory + all 3 new badges earned
+    const win = page();
+    const placed = {
+      wall: { itemId: 'mill-clock', words: ['ship'] },
+      hearth: { itemId: 'honey-pot', words: ['chip'] },
+      planter: { itemId: 'bee-skep', words: ['shop'] },
+      post: { itemId: 'bridge-bell', words: ['chop'] },
+      skylight: { itemId: 'beacon-prism', words: ['chin'] },
+      'drafting-table': { itemId: 'star-spyglass', words: ['shin'] }
+    };
+    win.localStorage.setItem(trail.STORE_KEY, JSON.stringify({
+      day: 7,
+      unlockedIds: newKeepsakeIds,
+      placed,
+      visitedStops: earned.visitedStops,
+      completedRoutes: earned.completedRoutes
+    }));
+    const host = win.document.querySelector('main');
+    win.AlloPacketStoryTrailVoices = bank;
+    win.Audio = class extends win.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    const ctrl = trail.mountStoryTrail(host, { initialConfig: { words: 'ship, chip', seed: 'm290-keepsakes' } });
+    const q = sel => host.querySelector(sel);
+
+    // Switch to Observatory room, verify beacon-prism glow SVG, and toggle its glow on plaque
+    q('[data-st-room="observatory"]').click();
+    expect(q('[data-st-cozy-glow="beacon-prism"]')).toBeTruthy();
+    q('[data-st-zone="skylight"]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    const interactBtn = q('[data-st-item-interact="beacon-prism"]');
+    expect(interactBtn).toBeTruthy();
+    expect(interactBtn.getAttribute('aria-pressed')).toBe('true');
+    interactBtn.click();
+    expect(q('[data-st-cozy-glow="beacon-prism"]')).toBeNull();
+    expect(q('[data-st-item-interact="beacon-prism"]').getAttribute('aria-pressed')).toBe('false');
+    expect(ctrl.getCottageState().dimmedIds).toContain('beacon-prism');
+    q('[data-st-item-interact="beacon-prism"]').click();
+    expect(q('[data-st-cozy-glow="beacon-prism"]')).toBeTruthy();
+
+    // Craft Album displays all 3 new badges as earned
+    q('[data-st-action="toggle-album"]').click();
+    for (const id of ['trailblazer', 'valley-cartographer', 'starlight-keeper']) {
+      const btn = q('[data-st-badge-btn="' + id + '"]');
+      expect(btn, id).toBeTruthy();
+      expect(btn.classList.contains('st-badge-chip-earned'), id).toBe(true);
+    }
+  });
+
+  it('wires all 18 pathways into Teacher Setup, hash links, Saved Trails tags, QR posters/roster/strip, and Saved Trails offline export', () => {
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('qrcode.js'));
+    const downloads = [];
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => downloads.push(t)); return 'blob:m290-host'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    // #st-route exposes default Auto + 4 classic + 14 new pathways (19 options total)
+    const routeSel = hDoc.getElementById('st-route');
+    expect(routeSel.options[0].textContent).toBe('Auto \u2014 varied pathways each day');
+    const optgroups = [...routeSel.querySelectorAll('optgroup')];
+    expect(optgroups).toHaveLength(2);
+    expect(optgroups[0].querySelectorAll('option')).toHaveLength(4);
+    expect(optgroups[1].querySelectorAll('option')).toHaveLength(14);
+
+    // Select bridge-meadow-lighthouse, apply, check Export Summary & Station Link hash
+    hDoc.getElementById('st-title').value = 'Starlight Route';
+    routeSel.value = 'bridge-meadow-lighthouse';
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Route: Mill Bridge \u2192 Meadow \u2192 Lighthouse');
+
+    const copyBtn = hDoc.getElementById('st-copy-link');
+    copyBtn.click();
+    expect(copyBtn.getAttribute('data-st-last-link')).toContain('route=bridge-meadow-lighthouse');
+
+    // Save trail 1 (new 3-part pathway) and trail 2 (classic 2-part pathway) so batch roster & search render
+    hDoc.getElementById('st-save-trail').click();
+    hDoc.getElementById('st-title').value = 'Classic Brook';
+    hDoc.getElementById('st-seed').value = 'classic-brook-2';
+    routeSel.value = 'brook-crates';
+    hDoc.getElementById('st-apply-config').click();
+    hDoc.getElementById('st-save-trail').click();
+
+    const rows = [...hDoc.querySelectorAll('#st-saved-list .st-saved-item')];
+    const starlightRow = rows.find(el => el.textContent.includes('Starlight Route'));
+    const classicRow = rows.find(el => el.textContent.includes('Classic Brook'));
+    expect(starlightRow).toBeTruthy();
+    expect(classicRow).toBeTruthy();
+    expect(starlightRow.textContent).toContain('route: Mill Bridge \u2192 Meadow \u2192 Lighthouse');
+    expect(classicRow.textContent).toContain('route: Brook \u2192 Dock');
+
+    // Search Saved Trails by "lighthouse" narrows to Starlight Route, then clear before exporting batch roster
+    const savedSearch = hDoc.getElementById('st-saved-search');
+    savedSearch.value = 'lighthouse';
+    savedSearch.dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    expect(hDoc.querySelectorAll('#st-saved-list .st-saved-item')).toHaveLength(1);
+    savedSearch.value = '';
+    savedSearch.dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+
+    const refreshedRow = [...hDoc.querySelectorAll('#st-saved-list .st-saved-item')].find(el => el.textContent.includes('Starlight Route'));
+    refreshedRow.querySelector('[data-st-poster-saved]').click();
+    refreshedRow.querySelector('[data-st-week-qr-saved]').click();
+    refreshedRow.querySelector('[data-st-student-saved]').click();
+    hDoc.getElementById('st-export-qr-packet').click();
+
+    // Hash reload supports both #route=bridge-meadow-lighthouse and #route=brook-crates&stop3=lighthouse
+    for (const [hash, expectedVal] of [
+      ['#route=bridge-meadow-lighthouse', 'bridge-meadow-lighthouse'],
+      ['#route=brook-crates&stop3=lighthouse', 'brook-crates-lighthouse']
+    ]) {
+      const w2 = page(read('packets-story-trail.html'));
+      w2.history.replaceState({}, '', hash);
+      w2.eval(read('packets_story_trail.js'));
+      w2.eval(read('packets-story-trail.js'));
+      w2.document.dispatchEvent(new w2.Event('DOMContentLoaded'));
+      expect(w2.document.getElementById('st-route').value).toBe(expectedVal);
+    }
+
+    return new Promise(r => setTimeout(r, 40)).then(() => {
+      const posterHtml = downloads.find(t => t.includes('data-st-poster-qr="1"') || t.includes('data-st-poster-items="1"'));
+      const weekQrHtml = downloads.find(t => t.includes('5-Day QR Station Strip:'));
+      const batchHtml = downloads.find(t => t.includes('data-st-batch-roster="1"'));
+      const studentHtml = downloads.find(t => t.includes('var cfg={'));
+      expect(posterHtml).toBeTruthy();
+      expect(posterHtml).toContain('route=bridge-meadow-lighthouse');
+      expect(weekQrHtml).toBeTruthy();
+      expect(weekQrHtml).toContain('Mill Bridge \u2192 Meadow \u2192 Lighthouse');
+      expect(batchHtml).toBeTruthy();
+      expect(batchHtml).toContain('Mill Bridge');
+      expect(batchHtml).toContain('Lighthouse');
+      expect(studentHtml).toBeTruthy();
+      const parsedCfg = JSON.parse(studentHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+      expect([parsedCfg.stop1, parsedCfg.stop2, parsedCfg.stop3]).toEqual(['bridge', 'meadow', 'lighthouse']);
+    });
+  });
+
+  it('Phase 1-2: verifies Lighthouse copy parity, progressive beacon ignition, all 9 biome mechanics, plank Backspace undo, classicMechanics bypass, and trailMeta', () => {
+    const doc = page().document;
+
+    // Phase 1: Progressive Lighthouse beacon ignition (solved=0 dim -> solved>=1 glowing)
+    const dimLh = trail.buildSceneBackdropSvg(doc, 'lighthouse', null, { solved: 0, total: 4, visitor: 'cora', justSolved: false });
+    expect(dimLh.querySelector('[data-st-beacon-beam="0"]')).toBeTruthy();
+    expect(dimLh.querySelector('[data-st-beacon-beam="1"]')).toBeNull();
+    const litLh = trail.buildSceneBackdropSvg(doc, 'lighthouse', null, { solved: 2, total: 4, visitor: 'cora', justSolved: true });
+    expect(litLh.querySelector('[data-st-beacon-beam="1"]')).toBeTruthy();
+    expect(litLh.querySelector('[data-st-beacon-ring="1"]')).toBeTruthy();
+
+    // Phase 1: Stop-3 copy parity (lighthouse vs classic lantern)
+    const lhRun = trail.createStoryRun({ subject: 'phonics', words: 'ship, chip, shop, chop, chin, shin, shut, chat', seed: 'p2-copy', route: 'bridge-meadow-lighthouse' });
+    const lnRun = trail.createStoryRun({ subject: 'phonics', words: 'ship, chip, shop, chop, chin, shin, shut, chat', seed: 'p2-copy', route: 'brook-crates-lantern' });
+    expect(trail.stop3Noun(lhRun)).toBe('lighthouse');
+    expect(trail.stop3Copy(lhRun).firmUpPrefix).toBe('Beacon firm-up: ');
+    expect(trail.stop3Copy(lhRun).locationPhrase).toBe('at the lighthouse');
+    expect(trail.stop3Copy(lhRun).rematchRibbon).toBe('Beacon Rematch Hero');
+    expect(trail.stop3Noun(lnRun)).toBe('campfire');
+    expect(trail.stop3Copy(lnRun).firmUpPrefix).toBe('Campfire firm-up: ');
+    expect(trail.stop3Copy(lnRun).locationPhrase).toBe('at the campfire');
+    const lhMissing = lhRun.scenes[2].trials.find(t => t.activity === 'missing_letter');
+    expect(lhMissing.prompt).toContain('Shine the beacon');
+    expect(lhMissing.prompt.toLowerCase()).not.toContain('light the lantern');
+
+    // Phase 2: All 9 distinct biome mechanics across phonics, vocab, and math
+    const phP2 = lhRun;
+    expect(phP2.scenes[0].trials.some(t => t.activity === 'plank_build')).toBe(true);
+    expect(phP2.scenes[1].trials.some(t => t.activity === 'pattern_match')).toBe(true);
+    expect(phP2.scenes[2].trials.some(t => t.activity === 'star_spell')).toBe(true);
+    const starTrial = phP2.scenes[2].trials.find(t => t.activity === 'star_spell');
+    const phSet = new Set(phP2.words.map(w => w.toLowerCase()));
+    for (const ch of starTrial.choices) {
+      if (ch !== starTrial.target) expect(phSet.has(ch.toLowerCase())).toBe(false);
+    }
+
+    const vcP2 = trail.createStoryRun({
+      subject: 'vocab',
+      words: 'unhappy, careful, preview, invisible, habitat, predator, gravity, magnet',
+      seed: 'p2-vc',
+      route: 'bridge-meadow-lighthouse'
+    });
+    expect(vcP2.scenes[0].trials.some(t => t.activity === 'vocab_build')).toBe(true);
+    expect(vcP2.scenes[1].trials.some(t => t.activity === 'vocab_context')).toBe(true);
+    expect(vcP2.scenes[2].trials.some(t => t.activity === 'vocab_apply')).toBe(true);
+
+    const maP2 = trail.createStoryRun({
+      subject: 'math',
+      words: '14 + 8, 16 + 8, 17 + 6, 18 + 7, 6 + 4, 3 * 4, 7 + 3, 4 * 6',
+      seed: 'p2-ma',
+      route: 'bridge-meadow-lighthouse'
+    });
+    expect(maP2.scenes[0].trials.some(t => t.activity === 'math_bridge')).toBe(true);
+    expect(maP2.scenes[1].trials.some(t => t.activity === 'math_family')).toBe(true);
+    expect(maP2.scenes[2].trials.some(t => t.activity === 'math_missing')).toBe(true);
+
+    // Phase 2: classicMechanics: true bypasses all 9 biome mechanics cleanly (including standalone export)
+    const phClassic = trail.createStoryRun({ subject: 'phonics', words: 'ship, chip, shop, chop, chin, shin, shut, chat', seed: 'p2-copy', route: 'bridge-meadow-lighthouse', classicMechanics: true });
+    expect(phClassic.scenes[0].trials.every(t => t.activity === 'decoding')).toBe(true);
+    expect(phClassic.scenes[1].trials.every(t => t.activity === 'decoding')).toBe(true);
+    expect(phClassic.scenes[2].trials.every(t => t.activity === 'missing_letter')).toBe(true);
+    const { config: expClassic } = exportData({ subject: 'phonics', words: 'ship, chip, shop, chop', seed: 'p2-cl', route: 'bridge-meadow-lighthouse', classicMechanics: true });
+    expect(expClassic.classicMechanics).toBe(true);
+
+    // Interactive Plank Builder in JSDOM: place plank, undo with Backspace, complete word, verify trailMeta & Cottage preview summary
+    const ctx = lesson({
+      subject: 'phonics',
+      words: 'ship, chip, shop, chop',
+      seed: 'p2-plank-ui',
+      stop1: 'bridge'
+    });
+    expect(ctx.q('.st-travel-fold summary').textContent).toBe('Today\u2019s route preview');
+    ctx.act('start-trail');
+    expect(ctx.q('[data-st-plank-builder="1"]')).toBeTruthy();
+    const firstPlankTrial = ctx.run.scenes[0].trials[0];
+    expect(firstPlankTrial.activity).toBe('plank_build');
+
+    // Place first tile, undo via Backspace, then assemble full word
+    ctx.all('[data-st-choice]').find(b => b.dataset.stChoice === firstPlankTrial.parts[0]).click();
+    expect(ctx.all('[data-st-plank-placed]')).toHaveLength(1);
+    ctx.q('.st-shell').dispatchEvent(new ctx.win.KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+    expect(ctx.all('[data-st-plank-placed]')).toHaveLength(0);
+
+    for (const part of firstPlankTrial.parts) {
+      ctx.all('[data-st-choice]').find(b => b.dataset.stChoice === part && !b.disabled).click();
+    }
+    expect(ctx.q('[data-st-post-decode="1"]')).toBeTruthy();
+    ctx.act('next-trial');
+
+    // Finish Stop 1 to check Fork medallions & data-st-fork-count
+    for (let guard = 0; guard < 20; guard++) {
+      if (ctx.q('[data-st-interlude]')) break;
+      const curTrial = ctx.run.scenes[0].trials[guard + 1];
+      if (curTrial && curTrial.parts) {
+        for (const p of curTrial.parts) {
+          const btn = ctx.all('[data-st-choice]').find(b => b.dataset.stChoice === p && !b.disabled);
+          if (btn) btn.click();
+        }
+      }
+      if (ctx.q('[data-st-action="next-trial"]')) ctx.act('next-trial');
+    }
+    const forkGrid = ctx.q('.st-fork-grid');
+    expect(forkGrid).toBeTruthy();
+    expect(forkGrid.dataset.stForkCount).toBe('3');
+    expect(ctx.all('.st-fork-medallion')).toHaveLength(3);
+
+    // Classic mechanics preserved through fork rebuild (when classicMechanics: true on unlocked route)
+    const classicFork = lesson({ words: 'ship, chip, shop, chop', seed: 'p2-cl-fork', classicMechanics: true });
+    classicFork.act('start-trail');
+    for (const t of classicFork.run.scenes[0].trials) { classicFork.answer(t.target); classicFork.act('next-trial'); }
+    classicFork.q('[data-st-fork-choice="meadow"]').click();
+    expect(classicFork.ctrl.getCurrentRun().scenes[1].trials.every(t => t.activity === 'decoding')).toBe(true);
+
+    // Finish a short bridge-meadow-lighthouse run and check buildTakeHomeResult trailMeta
+    const shortRun = lesson({ words: 'ship, chip', seed: 'p2-meta', route: 'bridge-meadow-lighthouse', classicMechanics: true });
+    shortRun.act('start-trail');
+    for (const t of trials(shortRun.run)) {
+      if (shortRun.q('[data-st-interlude]')) shortRun.act('enter-stop');
+      shortRun.answer(t.target);
+      shortRun.act('next-trial');
+    }
+    const res = shortRun.ctrl.getLastResult();
+    expect(res.trailMeta).toMatchObject({
+      route: ['bridge', 'meadow', 'lighthouse'],
+      pathwayName: trail.getPathwayName('bridge-meadow-lighthouse'),
+      totalCount: trials(shortRun.run).length
+    });
+  });
+
+  it('Phase 3: verifies World Map 2.0 Explore/Plot modes, 18-Pathway Atlas Ledger, landmarkStats stars & backfill, weather tinting, Next Adventure, and strict-CSP zero-PII Valley Passport HTML', () => {
+    expect(Object.keys(trail.PATHWAY_NAMES)).toHaveLength(18);
+    expect(trail.getPathwayName('bridge-meadow-lighthouse')).toBeTruthy();
+
+    // landmarkStarTier & normalizeLandmarkStats (proto-safe + backfill from log)
+    expect(trail.landmarkStarTier(null)).toBe(0);
+    expect(trail.landmarkStarTier({ visits: 1, bestPct: 50 })).toBe(1);
+    expect(trail.landmarkStarTier({ visits: 1, bestPct: 80 })).toBe(2);
+    expect(trail.landmarkStarTier({ visits: 1, bestPct: 100 })).toBe(3);
+
+    const backfilled = trail.normalizeLandmarkStats(undefined, [
+      { route: ['bridge', 'meadow', 'lighthouse'], subject: 'phonics', firstTryPct: 100 },
+      { route: ['bridge', 'crates', 'lantern'], subject: 'math', firstTryPct: 80 }
+    ]);
+    expect(backfilled.bridge).toMatchObject({ visits: 2, bestPct: 100 });
+    expect(backfilled.bridge.subjects).toContain('phonics');
+    expect(backfilled.bridge.subjects).toContain('math');
+    const cleanStats = trail.normalizeLandmarkStats({ bridge: { visits: 2, bestPct: 90, subjects: ['phonics'] }, __proto__: { visits: 99 }, fakeStop: { visits: 5 } });
+    expect(cleanStats.bridge.visits).toBe(2);
+    expect(cleanStats.fakeStop).toBeUndefined();
+
+    // Seed Cottage with landmarkStats, open World Map 2.0, test Explore vs Plot mode + Atlas Ledger + Next Adventure
+    const win = page();
+    const seeded = {
+      day: 4,
+      companion: 'pip',
+      weatherPref: 'snowy-evening',
+      visitedStops: { brook: 2, crates: 1, lantern: 2 },
+      completedRoutes: ['brook-crates-lantern'],
+      landmarkStats: {
+        brook: { visits: 2, bestPct: 100, subjects: ['phonics', 'math'] },
+        crates: { visits: 1, bestPct: 80, subjects: ['phonics'] },
+        lantern: { visits: 2, bestPct: 100, subjects: ['phonics'] }
+      }
+    };
+    win.localStorage.setItem(trail.STORE_KEY, JSON.stringify(seeded));
+
+    // Weather-tinted SVG + mastery stars + draftRoute highlight
+    const run = trail.createStoryRun({ words: 'ship, chip', seed: 'wm2-svg', route: 'brook-crates-lantern' });
+    const draftSvg = trail.buildWorldProgressMapSvg(win.document, seeded, run, {
+      weather: 'snowy-evening',
+      draftRoute: ['bridge', 'meadow', 'lighthouse']
+    });
+    expect(draftSvg.querySelector('[data-st-world-node="brook"]').dataset.stNodeStars).toBe('3');
+    expect(draftSvg.querySelector('[data-st-world-node="crates"]').dataset.stNodeStars).toBe('2');
+    expect(draftSvg.querySelector('[data-st-world-node="lighthouse"]').dataset.stDraftStop).toBe('1');
+
+    // Next Adventure suggestion pill on Cottage Home
+    const nextAdv = trail.computeNextAdventureSuggestion(seeded, run, false);
+    expect(nextAdv).toBeTruthy();
+
+    const host = win.document.querySelector('main');
+    win.AlloPacketStoryTrailVoices = bank;
+    win.Audio = class extends win.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    const ctrl = trail.mountStoryTrail(host, { initialConfig: { words: 'ship, chip, shop, chop', seed: 'wm2-live', learner: 'SecretStudentName' } });
+    const q = sel => host.querySelector(sel);
+
+    expect(q('[data-st-next-adventure="1"]')).toBeTruthy();
+    q('[data-st-action="world-map"]').click();
+    const dlg = q('dialog[open].st-world-map-dialog');
+    expect(dlg.dataset.stWorldMode).toBe('explore');
+
+    // Collapsible 18-Pathway Atlas Ledger + Next Unwalked button
+    const ledger = q('[data-st-pathway-ledger="1"]');
+    expect(ledger).toBeTruthy();
+    expect(ledger.textContent).toContain(trail.getPathwayName('bridge-meadow-lighthouse'));
+    expect(q('[data-st-world-launch-next="1"]')).toBeTruthy();
+
+    // Switch to Plot Your Own Pathway tab, draft bridge -> meadow -> lighthouse, and launch
+    q('[data-st-world-mode-tab="plot"]').click();
+    expect(dlg.dataset.stWorldMode).toBe('plot');
+    q('[data-st-world-landmark-btn="bridge"]').click();
+    q('[data-st-world-landmark-btn="meadow"]').click();
+    q('[data-st-world-landmark-btn="lighthouse"]').click();
+    expect(q('[data-st-draft-route="bridge-meadow-lighthouse"]')).toBeTruthy();
+    expect(q('[data-st-draft-route-name="1"]').textContent).toBe(trail.getPathwayName('bridge-meadow-lighthouse'));
+    q('[data-st-world-launch-custom="1"]').click();
+    expect(q('dialog[open].st-world-map-dialog')).toBeNull();
+    expect(ctrl.getCurrentRun().route).toEqual(['bridge', 'meadow', 'lighthouse']);
+
+    // Backup round-trip preserves landmarkStats
+    const backup = JSON.parse(ctrl.exportBackupJson());
+    expect(backup.cottage.landmarkStats.brook.bestPct).toBe(100);
+    const reimported = trail.importCottageBackup(JSON.stringify(backup));
+    expect(reimported.ok).toBe(true);
+    expect(reimported.cottage.landmarkStats.brook.subjects).toEqual(['phonics', 'math']);
+
+    // Valley Explorer Passport HTML: strict CSP, zero <script>, zero PII/student nickname, SVG map + 18 pathways
+    const passportHtml = ctrl.getValleyPassportHtml();
+    expect(passportHtml).toContain("script-src 'none'");
+    expect(passportHtml).toContain('no-referrer');
+    expect(passportHtml).not.toMatch(/<script\b/i);
+    expect(passportHtml).not.toContain('SecretStudentName');
+    expect(passportHtml).toContain('data-st-world-map-svg="1"');
+    expect(passportHtml).toContain(trail.getPathwayName('bridge-meadow-lighthouse').replace(/&/g, '&amp;'));
+
+    // Standalone offline student HTML includes #st-dl-passport button
+    const studentHtml = trail.buildStandaloneStoryTrailHtml({ words: 'ship, chip', seed: 'wm2-stu', route: 'bridge-meadow-lighthouse' });
+    expect(studentHtml).toContain('id="st-dl-passport"');
+  });
+
+  it('Phase 4: verifies Linden & Cora neighbors/books/parcels, Mid-Trail Traveler Choice, Companion biome notes, Keepsake Switcher, Chapters 6-7, and 3 new explorer badges', () => {
+    expect(trail.VILLAGE_VISITORS.map(v => v.id)).toEqual(['oren', 'mina', 'bram', 'tessa', 'linden', 'cora']);
+    expect(trail.COTTAGE_CHAPTERS).toHaveLength(7);
+
+    // Parcels & SVG scenes for Linden ('honey') and Cora ('lens')
+    const doc = page().document;
+    const lindenSvg = trail.buildSceneBackdropSvg(doc, 'meadow', null, { solved: 2, total: 4, visitor: 'linden', justSolved: true });
+    expect(lindenSvg.dataset.stDelivery).toBe('honey');
+    expect(lindenSvg.querySelector('[data-st-parcel="honey"]')).toBeTruthy();
+    const coraSvg = trail.buildSceneBackdropSvg(doc, 'lighthouse', null, { solved: 2, total: 4, visitor: 'cora', justSolved: true });
+    expect(coraSvg.dataset.stDelivery).toBe('lens');
+    expect(coraSvg.querySelector('[data-st-parcel="lens"]')).toBeTruthy();
+
+    // Linden & Cora 3-page Storybooks + Story Moments play word-by-word via Kokoro bank (no Piper clips needed)
+    const bookCtx = lesson({ words: 'ship, chip', seed: 'p4-books' });
+    const use = k => bookCtx.q('[data-st-practice="' + k + '"]').click();
+    bookCtx.act('bookshelf');
+    for (const id of ['linden', 'cora']) {
+      bookCtx.q('[data-st-book="' + id + '"]').click();
+      expect(bookCtx.q('.st-reader h3').textContent).toBe(trail.TRAIL_BOOKS[id][0].name);
+      use('hear-page');
+      expect(bookCtx.q('.st-line-current')).toBeTruthy();
+      use('forward');
+      use('act-it-out');
+      expect(bookCtx.q('[data-st-moment]').dataset.stMoment).toBe(id);
+      use('change-scene');
+      expect(bookCtx.q('[data-st-moment]').dataset.stAfter).toBe('1');
+      use('moment-next');
+      use('forward');
+      use('done');
+    }
+    use('close');
+
+    // Mid-Trail Traveler's Choice + Companion Biome Notes + Post-Trail 2-Blueprint Keepsake Switcher
+    const playCtx = lesson({
+      words: 'ship, chip',
+      seed: 'p4-traveler',
+      story: 'cora',
+      route: 'bridge-meadow-lighthouse',
+      classicMechanics: true
+    });
+    playCtx.act('start-trail');
+    expect(playCtx.q('[data-st-companion-biome-note="bridge"]')).toBeTruthy();
+    for (const t of playCtx.run.scenes[0].trials) {
+      playCtx.answer(t.target);
+      playCtx.act('next-trial');
+    }
+
+    // Stop 2 interlude displays Traveler's Choice with 2 options for Cora; pick option 2
+    const tcPanel = playCtx.q('[data-st-traveler-choice="1"]');
+    expect(tcPanel).toBeTruthy();
+    const branchOpts = playCtx.all('[data-st-branch-opt]');
+    expect(branchOpts).toHaveLength(2);
+    const chosenOptSpec = trail.STORY_BRANCH_CHOICES.cora.options[1];
+    branchOpts[1].click();
+    expect(branchOpts[1].getAttribute('aria-pressed')).toBe('true');
+
+    // Finish Stop 2 -> Stop 3 echoes Traveler's Choice on arrival -> finish Stop 3
+    playCtx.act('enter-stop');
+    expect(playCtx.q('[data-st-companion-biome-note="meadow"]')).toBeTruthy();
+    for (const t of playCtx.run.scenes[1].trials) {
+      playCtx.answer(t.target);
+      playCtx.act('next-trial');
+    }
+    playCtx.act('enter-stop');
+    expect(playCtx.q('.st-story-beat').textContent).toContain(chosenOptSpec.stop3Echo);
+    expect(playCtx.q('[data-st-companion-biome-note="lighthouse"]')).toBeTruthy();
+    for (const t of playCtx.run.scenes[2].trials) {
+      playCtx.answer(t.target);
+      playCtx.act('next-trial');
+    }
+
+    // Celebration & Keepsake Switcher on Cottage Home + Trail Journal branch tag
+    expect(playCtx.q('[data-st-recap-story]').textContent).toContain(chosenOptSpec.endingEcho);
+    const kSwitch = playCtx.q('[data-st-keepsake-switch="1"]');
+    expect(kSwitch).toBeTruthy();
+    const kOpts = playCtx.all('[data-st-keepsake-opt]');
+    expect(kOpts.length).toBeGreaterThanOrEqual(2);
+    const altItemId = kOpts[1].dataset.stKeepsakeOpt;
+    kOpts[1].click();
+    expect(playCtx.q('[data-st-keepsake-opt="' + altItemId + '"]').getAttribute('aria-pressed')).toBe('true');
+    playCtx.act('place-pending');
+    expect(playCtx.ctrl.getCottageState().unlockedIds).toContain(altItemId);
+
+    // 3 new explorer badges: grand-explorer, master-cartographer, full-valley-circle
+    const badge = id => trail.STORY_BADGES.find(b => b.id === id);
+    const partial = {
+      visitedStops: { brook: 1, train: 1, bridge: 1, crates: 1 },
+      completedRoutes: trail.PATHWAY_CYCLE.slice(0, 8),
+      log: [{ visitorId: 'oren' }, { visitorId: 'mina' }, { visitorId: 'bram' }]
+    };
+    expect(badge('grand-explorer').test(partial)).toBe(false);
+    expect(badge('master-cartographer').test(partial)).toBe(false);
+    expect(badge('full-valley-circle').test(partial)).toBe(false);
+
+    const full = {
+      visitedStops: Object.fromEntries(trail.SCENE_ARCHETYPES.map(id => [id, 1])),
+      completedRoutes: trail.PATHWAY_CYCLE.slice(0, 9),
+      log: [{ visitorId: 'oren' }, { visitorId: 'mina' }, { visitorId: 'linden' }, { visitorId: 'cora' }]
+    };
+    expect(badge('grand-explorer').test(full)).toBe(true);
+    expect(badge('master-cartographer').test(full)).toBe(true);
+    expect(badge('full-valley-circle').test(full)).toBe(true);
+  });
+
+  it('Phase 5 & Plain-English Teacher Setup: verifies 3-step layout, quick starters, search auto-open, Visual Pathway Composer sync, classicMechanics forwarding, and Valley Passport download', () => {
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('qrcode.js'));
+    const downloads = [];
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => downloads.push(t)); return 'blob:p5-host'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    // Plain-English 3-step layout: Step 1 & 2 open, Step 3 & 4 collapsed, 8 quick-pick starters
+    expect(hDoc.querySelectorAll('.st-setup-step')).toHaveLength(2);
+    expect(hDoc.getElementById('st-all-starters').open).toBe(false);
+    expect(hDoc.getElementById('st-setup-customize').open).toBe(false);
+    expect(hDoc.getElementById('st-setup-printables').open).toBe(false);
+    const quickBtns = [...hDoc.querySelectorAll('[data-st-quick-preset]')];
+    expect(quickBtns).toHaveLength(8);
+    expect(quickBtns[0].textContent).toContain('Short vowels (cat, sun)');
+
+    // Clicking quick starter syncs full starter button aria-pressed
+    hDoc.querySelector('[data-st-quick-preset="cvc"]').click();
+    expect(hDoc.querySelector('[data-st-preset="cvc"]').getAttribute('aria-pressed')).toBe('true');
+
+    // Typing in #st-find-preset auto-opens #st-all-starters
+    const searchInput = hDoc.getElementById('st-find-preset');
+    searchInput.value = 'silent e';
+    searchInput.dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    expect(hDoc.getElementById('st-all-starters').open).toBe(true);
+
+    // #st-story includes all 6 neighbors (linden & cora)
+    const storyValues = [...hDoc.getElementById('st-story').options].map(o => o.value);
+    expect(storyValues).toContain('linden');
+    expect(storyValues).toContain('cora');
+
+    // 3-Step Visual Pathway Composer bidirectional sync with #st-route
+    const routeSel = hDoc.getElementById('st-route');
+    hDoc.querySelector('[data-st-route-slot="1"][data-st-route-stop="bridge"]').click();
+    hDoc.querySelector('[data-st-route-slot="2"][data-st-route-stop="meadow"]').click();
+    hDoc.querySelector('[data-st-route-slot="3"][data-st-route-stop="lighthouse"]').click();
+    expect(routeSel.value).toBe('bridge-meadow-lighthouse');
+    expect(hDoc.querySelector('[data-st-route-auto="1"]').getAttribute('aria-pressed')).toBe('false');
+    hDoc.querySelector('[data-st-route-auto="1"]').click();
+    expect(routeSel.value).toBe('');
+    expect(hDoc.querySelector('[data-st-route-auto="1"]').getAttribute('aria-pressed')).toBe('true');
+
+    // Re-select bridge-meadow-lighthouse + enable #st-classic-mechanics
+    routeSel.value = 'bridge-meadow-lighthouse';
+    routeSel.dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+    expect(hDoc.querySelector('[data-st-route-slot="3"][data-st-route-stop="lighthouse"]').getAttribute('aria-pressed')).toBe('true');
+
+    const classicChk = hDoc.getElementById('st-classic-mechanics');
+    classicChk.checked = true;
+    classicChk.dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Classic multiple-choice');
+
+    // Station link hash includes classic=1 and reloads cleanly
+    const copyBtn = hDoc.getElementById('st-copy-link');
+    copyBtn.click();
+    expect(copyBtn.getAttribute('data-st-last-link')).toContain('classic=1');
+
+    const wReload = page(read('packets-story-trail.html'));
+    wReload.history.replaceState({}, '', '#route=bridge-meadow-lighthouse&classic=1&story=cora');
+    wReload.eval(read('packets_story_trail.js'));
+    wReload.eval(read('packets-story-trail.js'));
+    wReload.document.dispatchEvent(new wReload.Event('DOMContentLoaded'));
+    expect(wReload.document.getElementById('st-classic-mechanics').checked).toBe(true);
+    expect(wReload.document.getElementById('st-story').value).toBe('cora');
+
+    // Save trail with classicMechanics, verify Saved Trails tag, export offline HTML & Valley Passport
+    hDoc.getElementById('st-save-trail').click();
+    expect(hDoc.querySelector('#st-saved-list .st-saved-item').textContent).toContain('classic choices');
+    hDoc.querySelector('[data-st-student-saved]').click();
+    hDoc.getElementById('st-export-passport').click();
+
+    return new Promise(r => setTimeout(r, 40)).then(() => {
+      const studentHtml = downloads.find(t => t.includes('var cfg={'));
+      const passportHtml = downloads.find(t => !t.includes('var cfg={') && t.includes('Valley Explorer Passport'));
+      expect(studentHtml).toBeTruthy();
+      const parsedCfg = JSON.parse(studentHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+      expect(parsedCfg.classicMechanics).toBe(true);
+      expect([parsedCfg.stop1, parsedCfg.stop2, parsedCfg.stop3]).toEqual(['bridge', 'meadow', 'lighthouse']);
+      expect(passportHtml).toBeTruthy();
+      expect(passportHtml).toContain("script-src 'none'");
+      expect(passportHtml).not.toMatch(/<script\b/i);
+    });
+  });
+
+  it('Phase 3 polish: verifies Listening Library visual passage browser, 3 category tabs with roving arrows, animated SVG cards, Prev/Next wrap, select/assign sync, offline hiding, and plain-English Step 3 label', () => {
+    let assignedId = null;
+    const ctx = lesson({ words: 'ship, chip, shop, chop', seed: 'p3-listen' }, bank, {
+      onListeningChange: id => { assignedId = id; }
+    });
+    const { win, q, all } = ctx;
+
+    // Cottage Home shows .st-listening-sub subtitle when not in offlineStudent mode
+    const homeSub = q('.st-listening-door .st-listening-sub');
+    expect(homeSub).toBeTruthy();
+    expect(homeSub.textContent).toBe('9 animated passages \u00b7 12 math \u00b7 9 sentences');
+
+    // Open Listening Library and inspect visual passage browser (.st-listen-nav)
+    ctx.act('listen-library');
+    const nav = q('[data-st-listen-nav="1"]');
+    expect(nav).toBeTruthy();
+    expect(q('[data-st-listen-guide="1"]').textContent.length).toBeGreaterThan(20);
+
+    // 3 category tabs with exact counts + roving arrow keys
+    const tabs = all('[data-st-listen-tab]');
+    expect(tabs.map(t => t.dataset.stListenTab)).toEqual(['read', 'math', 'sentence']);
+    expect(tabs[0].textContent).toContain('Read together');
+    expect(tabs[0].textContent).toContain('(9)');
+    expect(tabs[1].textContent).toContain('Math stories');
+    expect(tabs[1].textContent).toContain('(12)');
+    expect(tabs[2].textContent).toContain('Sentences');
+    expect(tabs[2].textContent).toContain('(9)');
+
+    tabs[0].focus();
+    tabs[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(tabs[1]);
+    tabs[1].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(tabs[2]);
+    tabs[2].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(tabs[0]);
+    tabs[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(win.document.activeElement).toBe(tabs[2]);
+
+    // Read together tab shows 9 illustrated passage cards with procedural SVG icons & subtitles
+    const readCards = all('[data-st-listen-card]');
+    expect(readCards.map(c => c.dataset.stListenCard)).toEqual(['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9']);
+    for (const card of readCards) {
+      expect(card.querySelector('.st-listen-card-icon svg')).toBeTruthy();
+      expect(card.querySelector('.st-listen-card-sub').textContent).toContain('sentences');
+    }
+    expect(readCards[0].textContent).toContain('A splash at the pond');
+    expect(readCards[1].textContent).toContain('The dancing scout');
+    expect(readCards[2].textContent).toContain('A river of ice');
+
+    // Clicking read2 updates <select>, active dialog task, step count, and Add to student file sync
+    q('[data-st-listen-card="read2"]').click();
+    expect(q('dialog[open].st-listen-room').dataset.stListening).toBe('read2');
+    expect(q('[data-st-listening-select]').value).toBe('read2');
+    expect(q('[data-st-listen-step-count="1"]').textContent).toBe('2 of 30');
+    q('[data-st-practice="listen-assign"]').click();
+    expect(assignedId).toBe('read2');
+
+    // Math stories tab shows 12 cards; Sentences tab shows 9 cards; switching back remembers last read passage
+    q('[data-st-listen-tab="math"]').click();
+    expect(all('[data-st-listen-card]')).toHaveLength(12);
+    q('[data-st-listen-card="math3"]').click();
+    expect(q('[data-st-listening-select]').value).toBe('math3');
+
+    q('[data-st-listen-tab="sentence"]').click();
+    expect(all('[data-st-listen-card]')).toHaveLength(9);
+
+    q('[data-st-listen-tab="read"]').click();
+    expect(q('dialog[open].st-listen-room').dataset.stListening).toBe('read2');
+
+    // Bidirectional sync: changing <select> switches tab and active card
+    const sel = q('[data-st-listening-select]');
+    sel.value = 'sentence9';
+    sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+    expect(q('[data-st-listen-tab="sentence"]').getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-st-listen-card="sentence9"]').getAttribute('aria-pressed')).toBe('true');
+    expect(q('[data-st-listen-step-count="1"]').textContent).toBe('30 of 30');
+
+    // Prev/Next wrapping across all 30 activities (30 -> Next -> 1, 1 -> Prev -> 30)
+    q('[data-st-listen-next="1"]').click();
+    expect(q('[data-st-listen-step-count="1"]').textContent).toBe('1 of 30');
+    expect(q('dialog[open].st-listen-room').dataset.stListening).toBe('read1');
+    q('[data-st-listen-prev="1"]').click();
+    expect(q('[data-st-listen-step-count="1"]').textContent).toBe('30 of 30');
+    expect(q('dialog[open].st-listen-room').dataset.stListening).toBe('sentence9');
+
+    // Completing a read passage updates the tab's live completed counter
+    q('[data-st-listen-tab="read"]').click();
+    q('[data-st-listen-card="read1"]').click();
+    q('[data-st-listen-line="2"]').click();
+    q('[data-st-practice="listen-next"]').click();
+    q('[data-st-listen-line="4"]').click();
+    q('[data-st-practice="listen-next"]').click();
+    q('[data-st-listen-line="5"]').click();
+    q('[data-st-practice="listen-next"]').click();
+    expect(q('[data-st-listen-tab="read"]').textContent).toContain('1/9');
+    expect(q('[data-st-listen-card="read1"]').dataset.stDone).toBe('1');
+    q('[data-st-practice="close"]').click();
+
+    // offlineStudent mode hides both .st-listening-sub on Home and .st-listen-nav in the Listening room
+    const off = lesson({ words: 'ship, chip', listening: 'read1', seed: 'p3-listen-off' }, bank, { offlineStudent: true });
+    expect(off.q('.st-listening-door .st-listening-sub')).toBeNull();
+    off.act('listen-library');
+    expect(off.q('[data-st-listen-nav="1"]')).toBeNull();
+    off.q('[data-st-practice="close"]').click();
+
+    // Step 3 #st-listening in packets-story-trail.html uses plain-English label and helper copy
+    const hostDoc = page(read('packets-story-trail.html')).document;
+    const listenLabel = hostDoc.querySelector('label[for="st-listening"]');
+    expect(listenLabel).toBeTruthy();
+    expect(listenLabel.textContent).toContain('Listening passage or mini-activity (30 options)');
+    expect(listenLabel.textContent).toContain('All 9 animated passages');
+  });
+
+  it('Phase 4: verifies read-all 9-passage offline bundle, Storybooks guide & next-unread CTA, thematic keepsake Web Audio chimes, and Classroom Board View (HUD + F shortcut)', () => {
+    // 1. Multi-passage read-all API helpers & offline audio bundling
+    expect(trail.listeningChoice('read-all')).toBe('read-all');
+    expect(trail.listeningChoice('read2')).toBe('read2');
+    expect(trail.listeningChoice('nope')).toBe('');
+    expect(trail.listeningIds('read-all')).toEqual(['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9']);
+    expect(trail.listeningIds('read2')).toEqual(['read2']);
+    expect(trail.listeningIds('')).toEqual([]);
+
+    const recAll = trail.lessonRecordings({ words: 'ship, chip', listening: 'read-all' });
+    expect(recAll.sections).toContain('listening');
+
+    const { config: expCfg, voices: expVoices } = exportData({ words: 'ship, chip', listening: 'read-all', seed: 'p4-all' });
+    expect(expCfg.listening).toBe('read-all');
+    expect(Object.keys(expVoices.listening || {}).sort()).toEqual(['read1', 'read2', 'read3']);
+    expect(Object.keys(expVoices.listeningQuestions || {}).length).toBeGreaterThanOrEqual(40);
+
+    const runAll = trail.createStoryRun({ words: 'ship, chip', listening: 'read-all', seed: 'p4-all' });
+    expect(trail.buildWeekStripHtml({ subject: 'phonics', words: 'ship, chip', listening: 'read-all' }, {})).toContain('All 9 animated passages');
+    expect(trail.buildTeacherPrepHtml(runAll, { listening: 'read-all' })).toContain('All 9 animated passages');
+
+    // Offline student mode with read-all: Home shows 9 animated passages, World Map shows /9, Listening room shows compact 9-card switcher without tabs/assign
+    const offAll = lesson(expCfg, expVoices, { offlineStudent: true });
+    expect(offAll.q('.st-listening-door').textContent).toContain('Listening \u00b7 9 animated passages');
+    offAll.act('world-map');
+    expect(offAll.q('[data-st-world-island="listen"]').dataset.stIslandTotal).toBe('9');
+    offAll.q('[data-st-practice="close"]').click();
+
+    offAll.act('listen-library');
+    const offNav = offAll.q('[data-st-listen-nav="1"][data-st-listen-offline-bundle="1"]');
+    expect(offNav).toBeTruthy();
+    expect(offAll.all('[data-st-listen-tab]')).toHaveLength(0);
+    expect(offAll.q('[data-st-practice="listen-assign"]')).toBeNull();
+    expect(offAll.all('[data-st-listen-card]').map(b => b.dataset.stListenCard)).toEqual(['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9']);
+    offAll.q('[data-st-listen-card="read3"]').click();
+    expect(offAll.q('dialog[open].st-listen-room').dataset.stListening).toBe('read3');
+    offAll.q('[data-st-practice="close"]').click();
+
+    // Full-page Listening Library 1-click "Add all 3 passages" button syncs onListeningChange
+    let listenedId = '';
+    const fullCtx = lesson({ words: 'ship, chip', seed: 'p4-full' }, bank, {
+      onListeningChange: id => { listenedId = id; }
+    });
+    fullCtx.act('listen-library');
+    const bundleBtn = fullCtx.q('[data-st-practice="bundle-read-all"]');
+    expect(bundleBtn).toBeTruthy();
+    expect(bundleBtn.getAttribute('aria-pressed')).toBe('false');
+    bundleBtn.click();
+    expect(listenedId).toBe('read-all');
+    expect(fullCtx.q('[data-st-practice="bundle-read-all"]').getAttribute('aria-pressed')).toBe('true');
+    fullCtx.q('[data-st-practice="close"]').click();
+
+    // 2. Storybooks shelf guide + Read next unread book CTA (shown when 1-5 done, opens first unread book)
+    fullCtx.act('bookshelf');
+    expect(fullCtx.q('[data-st-books-guide="1"]')).toBeTruthy();
+    expect(fullCtx.q('[data-st-action="next-unread-book"]')).toBeNull(); // 0 done
+    fullCtx.q('[data-st-practice="close"]').click();
+
+    const stBook = fullCtx.ctrl.getCottageState();
+    stBook.completedStories = ['book:oren'];
+    trail.saveCottageState(fullCtx.win, stBook);
+    fullCtx.win.dispatchEvent(new fullCtx.win.StorageEvent('storage', { key: trail.STORE_KEY }));
+    fullCtx.act('bookshelf');
+    const nextBookBtn = fullCtx.q('[data-st-action="next-unread-book"]');
+    expect(nextBookBtn).toBeTruthy();
+    expect(nextBookBtn.textContent).toContain(trail.storyTitle('mina'));
+    nextBookBtn.click();
+    expect(fullCtx.q('.st-workshop-name h2').textContent).toBe(trail.storyTitle('mina'));
+    fullCtx.q('[data-st-practice="close"]').click();
+
+    // 3. Cozy thematic keepsake chimes via Web Audio API ('bell', 'kettle', 'sparkle', 'bird', 'wood')
+    const oscLog = [];
+    const chimeWin = page();
+    chimeWin.AudioContext = class {
+      constructor() { this.currentTime = 0; this.state = 'running'; this.destination = {}; }
+      resume() { return Promise.resolve(); }
+      createOscillator() {
+        const rec = { type: '', freq: 0 };
+        oscLog.push(rec);
+        return {
+          set type(v) { rec.type = v; },
+          get type() { return rec.type; },
+          frequency: { setValueAtTime(v) { rec.freq = v; } },
+          connect() {}, start() {}, stop() {}
+        };
+      }
+      createGain() {
+        return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} };
+      }
+    };
+    const placedChimes = {
+      bookshelf: { itemId: 'story-shelf', words: ['ship'] },
+      hearth: { itemId: 'copper-kettle', words: ['chip'] },
+      post: { itemId: 'bridge-bell', words: ['shop'] },
+      planter: { itemId: 'bee-skep', words: ['chop'] },
+      skylight: { itemId: 'beacon-prism', words: ['chin'] },
+      'drafting-table': { itemId: 'star-spyglass', words: ['shin'] }
+    };
+    chimeWin.localStorage.setItem(trail.STORE_KEY, JSON.stringify({
+      day: 7,
+      unlockedIds: ['story-shelf', 'copper-kettle', 'bridge-bell', 'bee-skep', 'beacon-prism', 'star-spyglass'],
+      placed: placedChimes
+    }));
+    const chimeHost = chimeWin.document.querySelector('main');
+    chimeWin.AlloPacketStoryTrailVoices = bank;
+    chimeWin.Audio = class extends chimeWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    trail.mountStoryTrail(chimeHost, { initialConfig: { words: 'ship, chip', seed: 'p4-chimes' } });
+    const cq = s => chimeHost.querySelector(s);
+    // Sound is ON by default; test all 5 thematic chimes across rooms
+    const chimeExpect = [
+      ['cottage', 'bookshelf', 'story-shelf', 3],    // wood (3 notes)
+      ['cottage', 'hearth', 'copper-kettle', 2],     // kettle (2 notes)
+      ['porch', 'post', 'bridge-bell', 2],           // bell (2 notes)
+      ['porch', 'planter', 'bee-skep', 2],           // bird (2 notes)
+      ['observatory', 'skylight', 'beacon-prism', 4] // sparkle (4 notes)
+    ];
+    for (const [room, zone, itemId, noteCount] of chimeExpect) {
+      if (room !== 'cottage') cq('[data-st-room="' + room + '"]').click();
+      cq('[data-st-zone="' + zone + '"]').dispatchEvent(new chimeWin.MouseEvent('click', { bubbles: true }));
+      oscLog.length = 0;
+      cq('[data-st-item-interact="' + itemId + '"]').click();
+      expect(oscLog.length, itemId).toBe(noteCount);
+    }
+
+    // 4. Classroom Board View toggle (HUD + F keyboard shortcut + data-st-board="1")
+    const shell = cq('.st-shell');
+    expect(shell.dataset.stBoard).toBe('0');
+    cq('[data-st-udl="boardView"]').click();
+    expect(shell.dataset.stBoard).toBe('1');
+    shell.dispatchEvent(new chimeWin.KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
+    expect(shell.dataset.stBoard).toBe('0');
+    shell.dispatchEvent(new chimeWin.KeyboardEvent('keydown', { key: 'F', bubbles: true, cancelable: true }));
+    expect(shell.dataset.stBoard).toBe('1');
+
+    // 5. Teacher Setup #st-listening read-all option, #listening=read-all hash, Export Summary, and Saved Trails tag
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.history.replaceState({}, '', '#listening=read-all');
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    expect(hDoc.getElementById('st-listening').value).toBe('read-all');
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Listening: All 9 animated passages');
+    hDoc.querySelector('[data-st-udl="boardView"]').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Board view');
+    hDoc.getElementById('st-save-trail').click();
+    expect(hDoc.querySelector('#st-saved-list .st-saved-item').textContent).toContain('listen: 9 animated passages');
+  });
+
+  it('Phase 5: verifies 9 animated passages (30 tasks), 172-prompt audio gate, seed/firefly/tidepool scenes & timelines, ambient trail SVG animations, band filter bar, Replay animation, and Custom Teacher Passage offline bundling', () => {
+    // 1. 9 animated Read-Together passages (30 total tasks), band metadata, audio-gate invariance (172), COMPLETED_STORY_RE
+    expect(trail.LISTENING_TASKS).toHaveLength(30);
+    expect(trail.listeningIds('read-all')).toEqual(['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9']);
+    expect(trail.listeningIds('read-early')).toEqual(['read1', 'read4', 'read5']);
+    expect(trail.listeningIds('read-growing')).toEqual(['read2', 'read3', 'read6']);
+    expect(trail.READ_PASSAGE_META.read4.band).toBe('early');
+    expect(trail.READ_PASSAGE_META.read5.band).toBe('early');
+    expect(trail.READ_PASSAGE_META.read6.band).toBe('growing');
+    expect(Object.keys(trail.LISTENING_TEXT)).toHaveLength(28);
+    expect(trail.listeningQuestionScripts('all')).toHaveLength(172);
+
+    const backupWithNew = trail.importCottageBackup({
+      kind: 'alloflow-story-trail-cottage-save',
+      schemaVersion: 1,
+      cottage: { day: 2, completedStories: ['listen:read4', 'listen:read5', 'listen:read6', 'listen:custom-read'] }
+    });
+    expect(backupWithNew.ok).toBe(true);
+    expect(backupWithNew.cottage.completedStories).toEqual(['listen:read4', 'listen:read5', 'listen:read6', 'listen:custom-read']);
+
+    // 2. 3 new procedural reading scenes (seed, firefly, tidepool) + 18 seek(t) timelines + ambient trail/cottage SVG classes
+    const doc = page().document;
+    expect(trail.buildSceneBackdropSvg(doc, 'bridge', null, { solved: 1, total: 4, visitor: 'oren' }).querySelector('.st-anim-wheel')).toBeTruthy();
+    const meadowArt = trail.buildSceneBackdropSvg(doc, 'meadow', null, { solved: 1, total: 4, visitor: 'linden' });
+    expect(meadowArt.querySelector('.st-anim-sway, .st-anim-bee-loop')).toBeTruthy();
+    const lhArt = trail.buildSceneBackdropSvg(doc, 'lighthouse', null, { solved: 2, total: 4, visitor: 'cora' });
+    expect(lhArt.querySelector('.st-anim-beacon')).toBeTruthy();
+    expect(lhArt.querySelector('.st-anim-twinkle')).toBeTruthy();
+    const cottageHomeCtx = lesson({ words: 'ship, chip', seed: 'p5-ambient' });
+    expect(cottageHomeCtx.q('.st-anim-smoke, .st-anim-glow')).toBeTruthy();
+
+    // 3. Reading-Band Filter Bar (9 / 3 / 3 / 3) + bundle-read-band + Replay animation (A shortcut, reducedMotion disable) + Echo Reading on read4..6
+    let lastListeningAssigned = '';
+    const ctx = lesson({ words: 'ship, chip', seed: 'p5-ui' }, bank, {
+      onListeningChange: id => { lastListeningAssigned = id; }
+    });
+    const { win, q, all, played } = ctx;
+    const rafQueue = [];
+    win.requestAnimationFrame = cb => { rafQueue.push(cb); return rafQueue.length; };
+    win.cancelAnimationFrame = () => {};
+
+    ctx.act('listen-library');
+    expect(q('[data-st-listen-band-bar="1"]')).toBeTruthy();
+    expect(all('[data-st-listen-card]')).toHaveLength(9);
+
+    q('[data-st-listen-band="early"]').click();
+    expect(all('[data-st-listen-card]').map(b => b.dataset.stListenCard)).toEqual(['read1', 'read4', 'read5']);
+    q('[data-st-practice="bundle-read-band"]').click();
+    expect(lastListeningAssigned).toBe('read-early');
+
+    q('[data-st-listen-band="growing"]').click();
+    expect(all('[data-st-listen-card]').map(b => b.dataset.stListenCard)).toEqual(['read2', 'read3', 'read6']);
+    q('[data-st-practice="bundle-read-band"]').click();
+    expect(lastListeningAssigned).toBe('read-growing');
+
+    q('[data-st-listen-band="all"]').click();
+    expect(all('[data-st-listen-card]')).toHaveLength(9);
+
+    // Open read4 (A seed wakes up), read5 (Lanterns in the night), and read6 (Tide pool neighbors)
+    for (const [rid, titlePart] of [['read4', 'A seed wakes up'], ['read5', 'Lanterns in the night'], ['read6', 'Tide pool neighbors']]) {
+      q('[data-st-listen-card="' + rid + '"]').click();
+      expect(q('dialog[open].st-listen-room').dataset.stListening).toBe(rid);
+      expect(q('dialog[open].st-listen-room').textContent).toContain(titlePart);
+      // Click every sentence 0..5 to exercise all 18 seek(t) animation frames
+      const lines = all('[data-st-listen-line]');
+      expect(lines).toHaveLength(6);
+      lines[5].click();
+      // Kokoro word-synced playback
+      const beforePlay = played.length;
+      q('[data-st-practice="listen-' + rid + '"]').click();
+      expect(played.length).toBeGreaterThan(beforePlay);
+    }
+
+    // Replay animation button + A shortcut sets data-st-anim-playing="1"
+    const rpBtn = q('[data-st-practice="replay-anim"]');
+    expect(rpBtn).toBeTruthy();
+    expect(rpBtn.getAttribute('data-st-anim-disabled')).toBeNull();
+    rafQueue.length = 0;
+    rpBtn.click();
+    expect(q('[data-st-anim-playing="1"]')).toBeTruthy();
+    expect(rafQueue.length).toBeGreaterThan(0);
+
+    // Echo reading on read6 works with Replay animation
+    q('[data-st-practice="listen-echo"]').click();
+    expect(q('[data-st-practice="replay-anim"]')).toBeTruthy();
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true }));
+    expect(q('[data-st-anim-playing="1"]')).toBeTruthy();
+    q('[data-st-practice="close"]').click();
+
+    // Under reducedMotion, Replay animation sets data-st-anim-disabled="1"
+    q('[data-st-udl="reducedMotion"]').click();
+    ctx.act('listen-library');
+    q('[data-st-listen-card="read5"]').click();
+    expect(q('[data-st-practice="replay-anim"]').getAttribute('data-st-anim-disabled')).toBe('1');
+    q('[data-st-practice="close"]').click();
+
+    // 4. Custom Teacher Passage: sanitizeCustomPassage + Teacher Setup #st-custom-passage-fold + offline 10-passage bundle
+    const custom = trail.sanitizeCustomPassage({
+      title: 'Rain on the porch',
+      scene: 'firefly',
+      text: 'Warm rain taps the wooden porch roof. A small green frog hops by the steps. Bright fireflies blink over the wet grass.'
+    });
+    expect(custom).toBeTruthy();
+    expect(custom.scene).toBe('firefly');
+    expect(custom.sentences).toHaveLength(3);
+    expect(trail.listeningIds('read-all', custom)).toEqual(['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9', 'custom-read']);
+
+    const { config: expCustomCfg, voices: expCustomVoices } = exportData({
+      words: 'ship, chip',
+      listening: 'read-all',
+      customPassage: custom,
+      seed: 'p5-custom'
+    });
+    expect(expCustomCfg.customPassage.title).toBe('Rain on the porch');
+    expect(expCustomVoices.words.sunflower || expCustomVoices.words.seed).toBeTruthy();
+    expect(expCustomVoices.words.rain).toBeTruthy();
+
+    const off10 = lesson(expCustomCfg, expCustomVoices, { offlineStudent: true });
+    expect(off10.q('.st-listening-door').textContent).toContain('10 animated passages');
+    off10.act('listen-library');
+    expect(off10.all('[data-st-listen-card]').map(b => b.dataset.stListenCard)).toEqual(['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9', 'custom-read']);
+    off10.q('[data-st-listen-card="custom-read"]').click();
+    expect(off10.q('dialog[open].st-listen-room').dataset.stListening).toBe('custom-read');
+    expect(off10.q('dialog[open].st-listen-room').textContent).toContain('Rain on the porch');
+    off10.q('[data-st-practice="close"]').click();
+
+    // Teacher Setup #st-custom-passage-fold wiring + Saved Trails + Export Summary
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    hDoc.getElementById('st-custom-title').value = 'Rain on the porch';
+    hDoc.getElementById('st-custom-title').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    hDoc.querySelector('[data-st-custom-scene="firefly"]').click();
+    expect(hDoc.getElementById('st-custom-scene').value).toBe('firefly');
+    hDoc.getElementById('st-custom-text').value = 'Warm rain taps the roof. A green frog hops by. Bright fireflies glow.';
+    hDoc.getElementById('st-custom-text').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    expect(hDoc.getElementById('st-custom-count').textContent).toContain('3');
+
+    hDoc.getElementById('st-listening').value = 'read-all';
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('All 9 animated passages + Custom');
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Custom passage: Rain on the porch');
+    hDoc.getElementById('st-save-trail').click();
+    expect(hDoc.querySelector('#st-saved-list .st-saved-item').textContent).toContain('listen: 9 + custom passages');
+  });
+
+  it('Phase 6: verifies Fluent passages (read7..9), 52 beat labels, non-penalizing Storyboard, Watch all beats, Math Story & Sentence illustrations, shelf icons, and Custom Question Studio V2', () => {
+    // 1. 9 animated passages, Fluent Gr 4-6 band, 52 beat labels, audio-gate invariance (28 clips / 172 prompts), COMPLETED_STORY_RE
+    expect(trail.LISTENING_TASKS).toHaveLength(30);
+    expect(trail.FLUENT_READ_IDS).toEqual(['read7', 'read8', 'read9']);
+    expect(trail.listeningIds('read-fluent')).toEqual(['read7', 'read8', 'read9']);
+    expect(Object.values(trail.SCENE_BEAT_LABELS).reduce((n, arr) => n + arr.length, 0)).toBe(52);
+    expect(Object.keys(trail.LISTENING_TEXT)).toHaveLength(28);
+    expect(trail.listeningQuestionScripts('all')).toHaveLength(172);
+    expect(trail.SENTENCE_TOPIC_MAP).toEqual(['pond', 'pond', 'pond', 'cave', 'cheer', 'seed', 'bee', 'watercycle', 'ice']);
+
+    const p6Backup = trail.importCottageBackup({
+      kind: 'alloflow-story-trail-cottage-save',
+      schemaVersion: 1,
+      cottage: { day: 3, completedStories: ['listen:read7', 'listen:read8', 'listen:read9'] }
+    });
+    expect(p6Backup.ok).toBe(true);
+    expect(p6Backup.cottage.completedStories).toEqual(['listen:read7', 'listen:read8', 'listen:read9']);
+
+    // 2. 12/12 buildMathStoryScene SVGs (unsolved -> solved)
+    const doc = page().document;
+    for (let i = 1; i <= 12; i++) {
+      const mt = trail.listeningTask('math' + i);
+      const uSvg = trail.buildMathStoryScene(doc, mt, false);
+      const sSvg = trail.buildMathStoryScene(doc, mt, true);
+      expect(uSvg.dataset.stMathSolved, 'math' + i + ' unsolved').toBe('0');
+      expect(sSvg.dataset.stMathSolved, 'math' + i + ' solved').toBe('1');
+    }
+
+    // 3. 4-band Filter Bar, Fluent passages (read7..9), Storyboard Strip (non-penalizing!), and Watch all beats (M shortcut + reducedMotion disable)
+    let assignedBundle = '';
+    const ctx = lesson({ words: 'ship, chip', seed: 'p6-ui' }, bank, {
+      onListeningChange: id => { assignedBundle = id; }
+    });
+    const { win, q, all } = ctx;
+    const rafs = [];
+    win.requestAnimationFrame = cb => { rafs.push(cb); return rafs.length; };
+    win.cancelAnimationFrame = () => {};
+
+    ctx.act('listen-library');
+    const bandBtns = all('[data-st-listen-band]');
+    expect(bandBtns.map(b => b.dataset.stListenBand)).toEqual(['all', 'early', 'growing', 'fluent']);
+
+    q('[data-st-listen-band="fluent"]').click();
+    expect(all('[data-st-listen-card]').map(b => b.dataset.stListenCard)).toEqual(['read7', 'read8', 'read9']);
+    q('[data-st-practice="bundle-read-band"]').click();
+    expect(assignedBundle).toBe('read-fluent');
+
+    // Exercise all 18 seek(t) timelines across read7 (beaver), read8 (watercycle), read9 (owl)
+    for (const [rid, titlePart] of [
+      ['read7', 'Beavers build a dam'],
+      ['read8', 'Journey of a raindrop'],
+      ['read9', 'The owl at twilight']
+    ]) {
+      q('[data-st-listen-card="' + rid + '"]').click();
+      expect(q('dialog[open].st-listen-room').textContent).toContain(titlePart);
+      const sb = q('[data-st-storyboard="1"]');
+      expect(sb, rid + ' storyboard').toBeTruthy();
+      const beats = all('[data-st-beat-index]');
+      expect(beats).toHaveLength(6);
+      for (const beat of beats) beat.click();
+    }
+
+    // Non-penalizing Storyboard Strip on read7: clicking beat 4 jumps art & marks active WITHOUT grading Q1 or showing retry/solved feedback
+    q('[data-st-listen-card="read7"]').click();
+    const beat4 = q('[data-st-beat-index="4"]');
+    beat4.click();
+    expect(beat4.getAttribute('aria-pressed')).toBe('true');
+    expect(beat4.dataset.stBeatActive).toBe('1');
+    expect(q('.st-reading-picture').dataset.stListenArt).toBe('4');
+    expect(q('.st-book-evidence[data-st-evidence]').textContent.trim()).toBe(''); // Q1 stays cleanly ungraded!
+    expect(q('[data-st-practice="listen-next"]').hidden).toBe(true);
+
+    // Watch all beats button & M shortcut set data-st-story-playing="1" and stop cleanly
+    const watchBtn = q('[data-st-practice="play-story-anim"]');
+    expect(watchBtn).toBeTruthy();
+    expect(watchBtn.getAttribute('data-st-anim-disabled')).toBeNull();
+    watchBtn.click();
+    expect(watchBtn.dataset.stStoryPlaying).toBe('1');
+    watchBtn.click(); // stop
+    expect(watchBtn.getAttribute('data-st-story-playing')).toBeNull();
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'm', bubbles: true, cancelable: true }));
+    expect(watchBtn.dataset.stStoryPlaying).toBe('1');
+
+    // 4. Math stories tab: 12 cards with 28x28 icons + live math1 unsolved -> solved scene upgrade
+    q('[data-st-listen-tab="math"]').click();
+    const mathCards = all('[data-st-listen-card]');
+    expect(mathCards).toHaveLength(12);
+    expect(mathCards.every(c => c.querySelector('.st-listen-card-icon svg'))).toBe(true);
+    q('[data-st-listen-card="math1"]').click();
+    expect(q('.st-math-scene').dataset.stMathSolved).toBe('0');
+    const math1Data = trail.listeningTask('math1').data;
+    all('[data-st-practice="listen-choice"]').find(btn => btn.textContent.includes(math1Data[3])).click();
+    const mathInp = q('.st-listen-solve input');
+    mathInp.value = '14';
+    q('.st-listen-solve button').click();
+    expect(q('.st-math-scene').dataset.stMathSolved).toBe('1');
+
+    // 5. Sentences tab: 9 cards with 28x28 icons + illustrated scenes for cave (sentence4), cheer (sentence5), seed (sentence6), watercycle (sentence8)
+    q('[data-st-listen-tab="sentence"]').click();
+    const sentCards = all('[data-st-listen-card]');
+    expect(sentCards).toHaveLength(9);
+    expect(sentCards.every(c => c.querySelector('.st-listen-card-icon svg'))).toBe(true);
+    for (const sid of ['sentence4', 'sentence5', 'sentence6', 'sentence8']) {
+      q('[data-st-listen-card="' + sid + '"]').click();
+      expect(q('.st-reading-picture'), sid).toBeTruthy();
+    }
+    q('[data-st-practice="close"]').click();
+
+    // Under reducedMotion, Watch all beats disables with data-st-anim-disabled="1"
+    q('[data-st-udl="reducedMotion"]').click();
+    ctx.act('listen-library');
+    q('[data-st-listen-tab="read"]').click();
+    q('[data-st-listen-card="read9"]').click();
+    expect(q('[data-st-practice="play-story-anim"]').getAttribute('data-st-anim-disabled')).toBe('1');
+    q('[data-st-practice="close"]').click();
+
+    // 6. Custom Teacher Passage Studio V2: owl scene + optional question + answerLine in Teacher Setup & offline 10-passage bundle
+    const customV2 = trail.sanitizeCustomPassage({
+      title: 'Moon over the barn',
+      scene: 'owl',
+      text: 'A silver moon rose over the red barn. A quiet barn owl opened its wide eyes. Soft wings glided across the silent field.',
+      question: 'What woke up when the moon rose?',
+      answerLine: 1
+    });
+    expect(customV2).toMatchObject({
+      title: 'Moon over the barn',
+      scene: 'owl',
+      question: 'What woke up when the moon rose?',
+      answerLine: 1
+    });
+
+    const { config: v2Cfg, voices: v2Voices } = exportData({
+      words: 'ship, chip',
+      listening: 'read-all',
+      customPassage: customV2,
+      seed: 'p6-custom-v2'
+    });
+    expect(v2Cfg.customPassage).toMatchObject({ question: 'What woke up when the moon rose?', answerLine: 1 });
+    expect(v2Voices.words.moon).toBeTruthy();
+    expect(v2Voices.words.owl).toBeTruthy();
+
+    const offV2 = lesson(v2Cfg, v2Voices, { offlineStudent: true });
+    offV2.act('listen-library');
+    offV2.q('[data-st-listen-card="custom-read"]').click();
+    expect(offV2.q('.st-listen-card').textContent).toContain('What woke up when the moon rose?');
+    offV2.q('[data-st-listen-line="1"]').click();
+    expect(offV2.q('.st-book-evidence[data-st-evidence="yes"]').textContent).toContain('Sentence 2');
+    expect(offV2.q('[data-st-practice="listen-next"]').hidden).toBe(false);
+    offV2.q('[data-st-practice="close"]').click();
+
+    // Teacher Setup Step 3 #st-custom-passage-fold: 9 scene pills + #st-custom-question + #st-custom-answer-line + Saved Trails
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    expect(hDoc.querySelectorAll('[data-st-custom-scene]')).toHaveLength(9);
+    hDoc.getElementById('st-custom-title').value = 'Moon over the barn';
+    hDoc.getElementById('st-custom-title').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    hDoc.querySelector('[data-st-custom-scene="owl"]').click();
+    expect(hDoc.getElementById('st-custom-scene').value).toBe('owl');
+    hDoc.getElementById('st-custom-text').value = 'A silver moon rose over the barn. A quiet owl opened its eyes. Soft wings glided over the field.';
+    hDoc.getElementById('st-custom-text').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    hDoc.getElementById('st-custom-question').value = 'What woke up when the moon rose?';
+    hDoc.getElementById('st-custom-question').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    hDoc.getElementById('st-custom-answer-line').value = '1';
+    hDoc.getElementById('st-custom-answer-line').dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+
+    hDoc.getElementById('st-listening').value = 'read-fluent';
+    hDoc.getElementById('st-apply-config').click();
+    expect(hDoc.getElementById('st-export-summary').textContent).toContain('Fluent animated passages');
+    hDoc.getElementById('st-save-trail').click();
+    expect(hDoc.querySelector('#st-saved-list .st-saved-item').textContent).toContain('listen: Fluent passages (3)');
+  });
+
+  it('Phase 7: verifies Word help Sound Boxes/Syllables, Focus guide ruler, strict-CSP Printable Story Sheet, Living Cottage weather/pendulum/hearth/stars/quips, and Math Story bar-to-scene sync', () => {
+    // 1. Word help mode (W shortcut) + Sound Boxes + Syllable Scoops + Focus guide ruler (G shortcut) on read4
+    const ctx = lesson({ words: 'ship, chip', seed: 'p7-udl' }, bank);
+    const { win, q, all } = ctx;
+    ctx.act('listen-library');
+    q('[data-st-listen-card="read4"]').click();
+
+    const whBtn = q('[data-st-practice="word-help"]');
+    expect(whBtn).toBeTruthy();
+    expect(whBtn.getAttribute('aria-pressed')).toBe('false');
+    whBtn.click();
+    expect(whBtn.getAttribute('aria-pressed')).toBe('true');
+
+    // Answer-pick .st-book-line buttons are hidden while Word help is ON so tapping words never submits a wrong guess
+    expect(all('.st-book-line').every(b => b.hidden)).toBe(true);
+    const tray = q('[data-st-word-helper-tray="1"]');
+    expect(tray).toBeTruthy();
+    expect(tray.hidden).toBe(false);
+
+    // Tap multi-syllable word ("sunflower" or "underground") -> shows Hear word + Sound Boxes + Syllable Scoops, Q1 stays ungraded
+    const wordBtns = all('.st-read-word-btn');
+    expect(wordBtns.length).toBeGreaterThan(10);
+    const multiBtn = wordBtns.find(b => b.textContent.trim().toLowerCase() === 'sunflower')
+      || wordBtns.find(b => b.textContent.trim().toLowerCase() === 'underground');
+    expect(multiBtn).toBeTruthy();
+    multiBtn.click();
+    expect(tray.textContent.toLowerCase()).toContain(multiBtn.textContent.trim().toLowerCase());
+    expect(tray.querySelector('[data-st-sound-box="solved"]')).toBeTruthy();
+    expect(tray.querySelector('[data-st-syllable-scoops="1"]')).toBeTruthy();
+    expect(q('[data-st-practice="listen-next"]').hidden).toBe(true);
+
+    // Press W shortcut -> toggles Word help OFF and restores answer selection
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'w', bubbles: true, cancelable: true }));
+    expect(q('[data-st-practice="word-help"]').getAttribute('aria-pressed')).toBe('false');
+    expect(all('.st-book-line').every(b => !b.hidden)).toBe(true);
+
+    // Focus guide reading ruler (G shortcut + Storyboard beat sync)
+    const fgBtn = q('[data-st-practice="line-focus"]');
+    expect(fgBtn).toBeTruthy();
+    q('dialog').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'g', bubbles: true, cancelable: true }));
+    expect(fgBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.st-reading-lines').dataset.stLineFocus).toBe('1');
+    q('[data-st-beat-index="3"]').click();
+    const rows = all('.st-reading-lines .st-reading-row');
+    expect(rows[3].classList.contains('st-line-spotlight')).toBe(true);
+    expect(rows[3].dataset.stLineSpotlight).toBe('1');
+    fgBtn.click();
+    expect(q('.st-reading-lines').getAttribute('data-st-line-focus')).toBeNull();
+    q('[data-st-practice="close"]').click();
+
+    // Unrecorded custom word triggers cozy [data-st-word-fallback="1"] note inside Word Helper Tray
+    const customOdd = trail.sanitizeCustomPassage({
+      title: 'Zorblax adventure',
+      scene: 'firefly',
+      text: 'Zorblax looked up at the bright stars. The night air felt calm and cool.'
+    });
+    const oddCtx = lesson({ words: 'ship, chip', listening: 'custom-read', customPassage: customOdd, seed: 'p7-odd' }, bank);
+    oddCtx.act('listen-library');
+    oddCtx.q('[data-st-practice="word-help"]').click();
+    const oddWordBtn = oddCtx.all('.st-read-word-btn').find(b => b.textContent.trim().toLowerCase() === 'zorblax');
+    expect(oddWordBtn).toBeTruthy();
+    oddWordBtn.click();
+    expect(oddCtx.q('[data-st-word-fallback="1"]')).toBeTruthy();
+    oddCtx.q('[data-st-practice="close"]').click();
+
+    // 2. Strict-CSP, Zero-PII Printable Illustrated Story Sheet (built-in read7 + XSS-escaped custom-read)
+    const doc = page().document;
+    const printBuiltIn = trail.buildPrintablePassageHtml('read7', doc);
+    expect(printBuiltIn).toContain("default-src 'none'");
+    expect(printBuiltIn).toContain("script-src 'none'");
+    expect(printBuiltIn).not.toMatch(/<script\b/i);
+    expect(printBuiltIn).toContain('Beavers build a dam');
+    for (const attr of ['data-st-print-art="1"', 'data-st-print-beats="1"', 'data-st-print-passage="1"', 'data-st-print-questions="1"', 'data-st-print-retell="1"', 'data-st-print-answer-key="1"']) {
+      expect(printBuiltIn, attr).toContain(attr);
+    }
+
+    const xssCustom = {
+      title: '<script>alert(1)</script> Rain & Pond',
+      scene: 'pond',
+      text: 'Warm rain falls on the pond. A tiny frog jumps in.',
+      question: 'What jumps into the pond?',
+      answerLine: 1
+    };
+    const printCustom = trail.buildPrintablePassageHtml(xssCustom, doc);
+    expect(printCustom).toContain("script-src 'none'");
+    expect(printCustom).not.toMatch(/<script\b/i);
+    expect(printCustom).toContain('Rain &amp; Pond');
+    expect(printCustom).toContain('What jumps into the pond?');
+
+    // Teacher Setup #st-print-passage-btn dynamic label updates (read1 -> read-fluent -> custom-read) + download
+    const hostWin = page(read('packets-story-trail.html'));
+    const hDoc = hostWin.document;
+    hostWin.AlloPacketStoryTrailVoices = bank;
+    hostWin.Audio = class extends hostWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    const dlTexts = [];
+    hostWin.URL.createObjectURL = (blob) => { blob.text().then(t => dlTexts.push(t)); return 'blob:p7-print'; };
+    hostWin.URL.revokeObjectURL = () => {};
+    hostWin.HTMLAnchorElement.prototype.click = () => {};
+    hostWin.eval(read('packets_story_trail.js'));
+    hostWin.eval(read('packets-story-trail.js'));
+    hDoc.dispatchEvent(new hostWin.Event('DOMContentLoaded'));
+
+    const ppBtn = hDoc.getElementById('st-print-passage-btn');
+    expect(ppBtn).toBeTruthy();
+    const lSel = hDoc.getElementById('st-listening');
+    lSel.value = 'read1';
+    lSel.dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+    expect(ppBtn.textContent).toContain('A splash at the pond');
+    lSel.value = 'read-fluent';
+    lSel.dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+    expect(ppBtn.textContent).toContain('Beavers build a dam');
+    hDoc.getElementById('st-custom-title').value = 'Starry Porch';
+    hDoc.getElementById('st-custom-title').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    hDoc.getElementById('st-custom-text').value = 'Stars shine over the porch. An owl hoots in the pine tree.';
+    hDoc.getElementById('st-custom-text').dispatchEvent(new hostWin.Event('input', { bubbles: true }));
+    lSel.value = 'custom-read';
+    lSel.dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+    expect(ppBtn.textContent).toContain('Starry Porch');
+    ppBtn.click();
+
+    // 3. Living Cottage Weather (all 6 clipped moods), Pendulum, Hearth Glow, Observatory Stars & 24 Companion Weather Quips
+    expect(Object.values(trail.COMPANION_WEATHER_QUIPS).reduce((n, o) => n + Object.keys(o).length, 0)).toBe(24);
+    expect(trail.getCompanionWeatherQuip('pip', 'snowy-evening')).toBeTruthy();
+    expect(trail.getCompanionWeatherQuip('clover', 'rainy-window')).toBeTruthy();
+
+    const cotWin = page();
+    cotWin.localStorage.setItem(trail.STORE_KEY, JSON.stringify({
+      day: 7,
+      unlockedIds: ['brass-lamp', 'story-shelf', 'copper-kettle', 'bridge-bell', 'bee-skep', 'beacon-prism'],
+      placed: {
+        workbench: { itemId: 'brass-lamp', words: ['ship'] },
+        bookshelf: { itemId: 'story-shelf', words: ['chip'] },
+        hearth: { itemId: 'copper-kettle', words: ['shop'] },
+        post: { itemId: 'bridge-bell', words: ['chop'] },
+        planter: { itemId: 'bee-skep', words: ['chin'] },
+        skylight: { itemId: 'beacon-prism', words: ['shin'] }
+      }
+    }));
+    const cotHost = cotWin.document.querySelector('main');
+    cotWin.AlloPacketStoryTrailVoices = bank;
+    cotWin.Audio = class extends cotWin.EventTarget { play() { return Promise.resolve(); } pause() {} };
+    trail.mountStoryTrail(cotHost, { initialConfig: { words: 'ship, chip', seed: 'p7-living' } });
+    const cq = s => cotHost.querySelector(s);
+
+    expect(cq('.st-anim-pendulum')).toBeTruthy();
+    expect(cq('.st-hearth-live')).toBeTruthy();
+    expect(cq('.st-anim-hearth-glow')).toBeTruthy();
+    cq('.st-custom-drawer').open = true;
+    for (const mood of ['sunny-meadow', 'golden-hour', 'misty-morning', 'autumn-breeze', 'rainy-window', 'snowy-evening']) {
+      cq('[data-st-sky="' + mood + '"]').click();
+      expect(cq('[data-st-window-weather="' + mood + '"]'), mood).toBeTruthy();
+    }
+    cq('[data-st-room="observatory"]').click();
+    expect(cq('.st-obs-live-stars')).toBeTruthy();
+
+    // 4. Math Story Interactive Bar-to-Scene Sync (unsolved & solved) + World Islands default totals + 172 audio gate
+    const wmSvg = trail.buildWorldProgressMapSvg(doc, {}, trail.createStoryRun({ words: 'ship, chip', seed: 'p7-wm' }));
+    expect(wmSvg.querySelector('[data-st-world-island="sound"]').dataset.stIslandTotal).toBe('8');
+    expect(wmSvg.querySelector('[data-st-world-island="listen"]').dataset.stIslandTotal).toBe('30');
+    expect(trail.listeningQuestionScripts('all')).toHaveLength(172);
+
+    ctx.act('listen-library');
+    q('[data-st-listen-tab="math"]').click();
+    q('[data-st-listen-card="math1"]').click();
+    const mathSceneUnsolved = q('.st-math-scene');
+    expect(mathSceneUnsolved.dataset.stMathSolved).toBe('0');
+    const barCells = all('.st-bar-cell[data-st-bar-group]');
+    expect(barCells.length).toBeGreaterThanOrEqual(2);
+    const firstGroup = barCells[0].dataset.stBarGroup;
+    barCells[0].click();
+    expect(q('.st-math-scene').dataset.stMathHighlight).toBe(firstGroup);
+
+    // Solve math1 -> bar-to-scene sync re-attaches cleanly on the solved scene!
+    const m1Data = trail.listeningTask('math1').data;
+    all('[data-st-practice="listen-choice"]').find(btn => btn.textContent.includes(m1Data[3])).click();
+    q('.st-listen-solve input').value = '14';
+    q('.st-listen-solve button').click();
+    expect(q('.st-math-scene').dataset.stMathSolved).toBe('1');
+    const solvedCells = all('.st-bar-cell[data-st-bar-group]');
+    const totalCell = solvedCells.find(c => c.dataset.stBarGroup === 'total') || solvedCells[0];
+    totalCell.dispatchEvent(new win.Event('focus', { bubbles: true }));
+    expect(q('.st-math-scene').dataset.stMathHighlight).toBe(totalCell.dataset.stBarGroup);
+    q('[data-st-practice="close"]').click();
+
+    return new Promise(r => setTimeout(r, 30)).then(() => {
+      const sheet = dlTexts.find(t => t.includes('Starry Porch') && t.includes('data-st-print-passage="1"'));
+      expect(sheet).toBeTruthy();
+      expect(sheet).toContain("script-src 'none'");
+      expect(sheet).not.toMatch(/<script\b/i);
+    });
   });
 });

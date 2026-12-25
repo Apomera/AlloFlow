@@ -393,6 +393,14 @@
     { id: 'st_comp_hilo_first_shift', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_hilo_first_shift', domain: 'Comprehension', gradeBand: 'Grades 6-12', label: 'Guided Reading · First Shift (Hi-Lo)', summary: 'Split-pane informational reading with click-a-sentence evidence and Look Back hints.', defaultMaxItems: 5 },
     { id: 'st_comp_hs_urban_canopy', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_hs_urban_canopy', domain: 'Comprehension', gradeBand: 'Grades 9-12', label: 'Guided Reading · Urban Tree Canopies', summary: 'Grade-level science reading with evidence selection, inference, and Look Back hints.', defaultMaxItems: 5 },
     { id: 'st_comp_arg_solar', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_arg_hs_community_solar', domain: 'Comprehension', gradeBand: 'Grades 9-12', label: 'Guided Reading · Paired Solar Arguments', summary: 'Evaluate opposing claims, click text evidence, and synthesize two viewpoints.', defaultMaxItems: 5 },
+    { id: 'st_math_visual_routine_g35', source: 'mathPlacement', activity: 'math_visual_routine', starterId: 'elem_visual_routines_g35', domain: 'Visual Math Lessons', gradeBand: 'Grades 3-5', label: 'Visual Math Lesson Routine', summary: 'Notice-and-wonder visual models for place value, fractions, area, and bar comparisons.', defaultMaxItems: 0 },
+    { id: 'st_math_elem_multidigit_g35', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'elem_multidigit_fractions_g35', domain: 'Math Practice', gradeBand: 'Grades 3-5', label: 'Multi-Digit & Fraction Strategy Practice', summary: 'Partial products, area-model multiplication, division remainders, and equivalent fractions.', defaultMaxItems: 0 },
+    { id: 'st_math_placement_g612', source: 'mathPlacement', activity: 'math_placement_item', starterId: 'hs_math_placement', domain: 'Math Placement', gradeBand: 'Grades 6-12', label: '3-Strand Math Practice-Track Check (24 items)', summary: 'Informal 3-strand diagnostic check across Rational Numbers, Algebra, and Linear/Geometry/Data.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_integers', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_integers_order_ops', domain: 'Secondary Math', gradeBand: 'Grades 6-8', label: 'Signed Integers & Order of Operations', summary: 'Add, subtract, multiply, and divide signed integers and apply order of operations.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_rational_pct', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_rational_percents', domain: 'Secondary Math', gradeBand: 'Grades 6-8', label: 'Rational Operations & Benchmark Percents', summary: 'Compute with signed fractions, decimals, and percent discounts or markups.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_ratios', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_ratios_proportions', domain: 'Secondary Math', gradeBand: 'Grades 6-8', label: 'Ratios, Unit Rates & Proportions', summary: 'Compare unit rates, scale recipes and maps, and solve proportional problems.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_equations', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_linear_equations', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Linear Equations, Distribution & Inequalities', summary: 'Solve 1-step, 2-step, distributive, variables-on-both-sides equations and inequalities.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_geo_slope', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_geometry_slope_data', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Linear Slope, Geometry & Data Reasoning', summary: 'Calculate slope, surface area, volume, angle relationships, median, and IQR.', defaultMaxItems: 0 },
   ];
 
   // 7 Curated Cross-Curricular Starter Unit Arcs spanning Grades 2-12 and Transition.
@@ -605,6 +613,62 @@
     },
   ];
 
+  // Structured Grades 3-5, 6-8, and 9-12 Math Unit Playlists (kept separate from STARTER_ARCS to preserve its 12-item pin).
+  var MATH_STARTER_ARCS = [
+    {
+      id: 'arc_math_fluency_routines_g35',
+      gradeBand: 'Grades 3-5',
+      subject: 'Math Fluency & Visual Routines',
+      name: 'Grades 3-5 Visual Routines, Multi-Digit & Area Model Arc',
+      title: 'Visual Math Routines & Multi-Digit Unit',
+      summary: 'Start with a notice-and-wonder visual routine, practice partial-product multiplication and fractions, build area models, and reflect on helpful supports.',
+      adaptiveScaffold: true,
+      stageIds: ['st_math_visual_routine_g35', 'st_math_elem_multidigit_g35', 'st_manip_area_model_g4', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
+        Quotient: { es: 'Cociente', ar: '\u062e\u0627\u0631\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
+        Fraction: { es: 'Fracci\u00f3n', ar: '\u0643\u0633\u0631' },
+        Equivalent: { es: 'Equivalente', ar: '\u0645\u062a\u0643\u0627\u0641\u0626' },
+      },
+    },
+    {
+      id: 'arc_math_rational_algebra_g68',
+      gradeBand: 'Grades 6-8',
+      subject: 'Middle Grades Math',
+      name: 'Grades 6-8 Integers, Ratios & Linear Equations Arc',
+      title: 'Middle Grades Rational & Algebra Unit',
+      summary: 'Combine signed integer operations, proportional unit rates, and 1- to 2-step equation solving with worked models and UDL reflection.',
+      adaptiveScaffold: true,
+      stageIds: ['st_math_ms_integers', 'st_math_ms_ratios', 'st_math_ms_equations', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Integer: { es: 'Entero', ar: '\u0639\u062f\u062f \u0635\u062d\u064a\u062d' },
+        Ratio: { es: 'Raz\u00f3n', ar: '\u0646\u0633\u0628\u0629' },
+        Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
+        Variable: { es: 'Variable', ar: '\u0645\u062a\u063a\u064a\u0631' },
+      },
+    },
+    {
+      id: 'arc_math_linear_geo_data_g912',
+      gradeBand: 'Grades 9-12',
+      subject: 'High School Math Foundations',
+      name: 'Grades 9-12 Percents, Multi-Step Equations & Slope/Data Arc',
+      title: 'High School Algebra, Slope & Data Unit',
+      summary: 'Connect rational percents and markups, multi-step equations with variables on both sides, and linear slope, geometry, and data reasoning.',
+      adaptiveScaffold: true,
+      stageIds: ['st_math_ms_rational_pct', 'st_math_ms_equations', 'st_math_ms_geo_slope', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Slope: { es: 'Pendiente', ar: '\u0627\u0644\u0645\u064a\u0644' },
+        Inequality: { es: 'Desigualdad', ar: '\u0645\u062a\u0628\u0627\u064a\u0646\u0629' },
+        Percent: { es: 'Porcentaje', ar: '\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629' },
+        Median: { es: 'Mediana', ar: '\u0627\u0644\u0648\u0633\u064a\u0637' },
+      },
+    },
+  ];
+
+  function allStarterArcs() {
+    return STARTER_ARCS.concat(MATH_STARTER_ARCS);
+  }
+
   function stageById(id) {
     for (var i = 0; i < STAGE_CATALOG.length; i++) {
       if (STAGE_CATALOG[i].id === id) return STAGE_CATALOG[i];
@@ -615,6 +679,9 @@
   function arcById(id) {
     for (var i = 0; i < STARTER_ARCS.length; i++) {
       if (STARTER_ARCS[i].id === id) return STARTER_ARCS[i];
+    }
+    for (var j = 0; j < MATH_STARTER_ARCS.length; j++) {
+      if (MATH_STARTER_ARCS[j].id === id) return MATH_STARTER_ARCS[j];
     }
     return null;
   }
@@ -633,6 +700,7 @@
       morphology: g.morphology || root.AlloPacketMorphology || (typeof require === 'function' ? (function () { try { return require('./packet_morphology_builder.js'); } catch (_) { return null; } })() : null),
       comprehension: g.comprehension || root.AlloPacketComprehension || (typeof require === 'function' ? (function () { try { return require('./packet_comprehension_builder.js'); } catch (_) { return null; } })() : null),
       grammar: g.grammar || root.AlloPacketGrammar || (typeof require === 'function' ? (function () { try { return require('./packet_grammar_builder.js'); } catch (_) { return null; } })() : null),
+      mathPlacement: g.mathPlacement || root.AlloPacketMathPlacement || (typeof require === 'function' ? (function () { try { return require('./packet_math_placement_builder.js'); } catch (_) { return null; } })() : null),
     };
   }
 
@@ -700,6 +768,11 @@
     gram_sort: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Structure & Function Sort', summary: 'Classify academic sentences by structure or convention.', defaultStarterId: 'gram_z1_complete' },
     gram_paragraph_edit: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Paragraph Editing', summary: 'Revise three connected syntax slots inside an academic paragraph.', defaultStarterId: 'gram_s2_z1_irreg_questions' },
     gram_clause_tag: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Visual Clause Tagging', summary: 'Tag subjects, predicates, dependent clauses, and modifiers across sentence chunks.', defaultStarterId: 'gram_s2_z1_clause_foundations' },
+    math_placement_item: { source: 'mathPlacement', domain: 'Math Placement', badge: 'Math Placement', label: '3-Strand Math Practice-Track Check', summary: 'Informal 24-item math placement across Rational Numbers, Algebra, and Linear/Geometry/Data.', defaultStarterId: 'hs_math_placement' },
+    math_placement_summary: { source: 'mathPlacement', domain: 'Math Placement', badge: 'Math Placement', label: 'Per-Strand Math Track Card', summary: 'Diagnostic strand bars and independent Bridge, Builder, and Stretch starting tracks.', defaultStarterId: 'hs_math_placement' },
+    math_visual_practice: { source: 'mathPlacement', domain: 'Secondary Math', badge: 'Secondary Math', label: 'Math Strategy Practice', summary: 'Worked-example math practice across Grades 3-12 concepts.', defaultStarterId: 'ms_integers_order_ops' },
+    math_visual_routine: { source: 'mathPlacement', domain: 'Visual Math Lessons', badge: 'Visual Math Lessons', label: 'Visual Math Lesson Routine', summary: 'Notice-and-wonder visual models for place value, fractions, area, and comparisons.', defaultStarterId: 'elem_visual_routines_g35' },
+    math_studio_worksheet: { source: 'builtin', domain: 'Math Studio', badge: 'Math Studio', label: 'Math Intervention Studio Worksheet', summary: 'Targeted visual math intervention items exported from Math Intervention Studio.', defaultStarterId: '' },
   };
 
   function resolveSourceForActivity(act) {
@@ -708,6 +781,7 @@
     if (act === 'morph_model' || /^morph_/.test(act)) return 'morphology';
     if (act === 'comp_model' || act === 'comp_organizer' || /^comp_/.test(act)) return 'comprehension';
     if (act === 'gram_model' || act === 'gram_paragraph_edit' || act === 'gram_clause_tag' || /^gram_/.test(act)) return 'grammar';
+    if (act === 'math_placement_item' || act === 'math_placement_summary' || act === 'math_visual_practice' || act === 'math_visual_routine') return 'mathPlacement';
     if (/^manip_/.test(act)) return 'manipulatives';
     if (/^stem_/.test(act)) return 'stemLab';
     if (/^life_/.test(act)) return 'lifeSkills';
@@ -747,6 +821,7 @@
       morphology: 'Word Study',
       comprehension: 'Comprehension',
       grammar: 'Grammar & Syntax',
+      mathPlacement: 'Secondary Math',
       wordSounds: 'Word Sounds',
       builtin: 'Packet Activity',
     };
@@ -867,6 +942,35 @@
         items = multiBlocks[0].items;
         activity = multiBlocks[0].activity;
         adapter = builders.grammar.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'mathPlacement') {
+      if (!builders.mathPlacement || !builders.mathPlacement.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketMathPlacement.');
+      }
+      extraCss = builders.mathPlacement.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.mathPlacement.ADAPTERS[activity] || builders.mathPlacement.ADAPTERS.math_visual_practice;
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else if (activity === 'math_placement_item' || activity === 'math_placement_summary') {
+        var mpLes = builders.mathPlacement.buildLesson({ title: label || '3-Strand Math Practice-Track Check' });
+        multiBlocks = clone(mpLes.blocks);
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.mathPlacement.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      } else {
+        var mpAct = activity === 'math_visual_routine' ? 'math_visual_routine' : 'math_visual_practice';
+        var mpPrac = builders.mathPlacement.buildPracticeLesson({
+          moduleId: starterId || 'ms_integers_order_ops',
+          title: label,
+          maxItems: maxItems > 0 ? maxItems : 0,
+          activity: mpAct,
+        });
+        items = clone(mpPrac.blocks[0].items);
+        activity = mpAct;
+        adapter = builders.mathPlacement.ADAPTERS[activity] || builders.mathPlacement.ADAPTERS.math_visual_practice;
         extraLabels = (adapter && adapter.labels) || null;
       }
     } else if (source === 'choice') {
@@ -1101,6 +1205,12 @@
       var gAdapter = builders.grammar.ADAPTERS[activity] || null;
       if (gAdapter) {
         return { source: 'grammar', adapter: gAdapter, extraCss: builders.grammar.EXTRA_CSS || '', extraLabels: gAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'mathPlacement' && builders.mathPlacement && builders.mathPlacement.ADAPTERS) {
+      var mpAdapter = builders.mathPlacement.ADAPTERS[activity] || null;
+      if (mpAdapter) {
+        return { source: 'mathPlacement', adapter: mpAdapter, extraCss: builders.mathPlacement.EXTRA_CSS || '', extraLabels: mpAdapter.labels || null, needsWsCore: false };
       }
     }
     if (src === 'exitTicket') {
@@ -1761,6 +1871,8 @@
     STAGE_CATALOG: STAGE_CATALOG,
     ACTIVITY_META: ACTIVITY_META,
     STARTER_ARCS: STARTER_ARCS,
+    MATH_STARTER_ARCS: MATH_STARTER_ARCS,
+    allStarterArcs: allStarterArcs,
     describeActivity: describeActivity,
     stageById: stageById,
     arcById: arcById,

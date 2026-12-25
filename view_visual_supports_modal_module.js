@@ -169,7 +169,7 @@ function PausableImage(props) {
         borderRadius: "50%",
         background: "rgba(0,0,0,0.6)",
         color: "#fff",
-        fontSize: 11,
+        fontSize: "0.75rem",
         lineHeight: 1,
         cursor: "pointer",
         display: "flex",

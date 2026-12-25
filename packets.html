@@ -82,11 +82,12 @@
       </div>
     </nav>
     <div class="student-door">
-      <p><strong>Students,</strong> got a file from your teacher — or looking for self-paced reading practice?</p>
+      <p><strong>Students,</strong> got a file from your teacher — or looking for self-paced reading or math practice?</p>
       <a class="btn btn-primary" href="packets-open.html">Open a practice file or check</a>
       <a class="btn" href="packets-pathway.html">Guided Reading Pathway</a>
       <a class="btn" href="packets-packs.html#path=path_912_reading">Self-paced Reading Practice (Grades 6–12)</a>
-      <a class="btn" href="packets-my-progress.html">My Reading Progress</a>
+      <a class="btn" href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+      <a class="btn" href="packets-my-progress.html">My Reading &amp; Math Progress</a>
     </div>
     <div id="tools">
     <h2 class="group-title">Make practice or a check</h2>
@@ -174,6 +175,7 @@
             <li><a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a> <span>Live open number-line jumps for whole numbers, integers and decimals.</span></li>
             <li><a href="packets-manipulatives.html">Visual Math Manipulatives</a> <span>Build numbers and equations with Base-10 blocks, fraction bars, number lines, balance scales, clocks and area models.</span></li>
             <li><a href="packets-math-studio.html">Math Intervention Studio</a> <span>Explicit step-by-step elementary math lessons, visual models, worksheet planner, small-group boards and delayed informal checks.</span></li>
+            <li><a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a> <span>Informal 24-item 3-strand check across Rational Numbers, Proportions &amp; Algebra, and Linear, Geometry &amp; Data with independent Bridge, Builder and Stretch tracks.</span></li>
             <li><a href="packets-stem-lab.html">STEM quick checks</a> <span>Short checks on circuits, motion data, geometry and forces, each with a link to go deeper in AlloFlow.</span></li>
           </ul>
         </div>
@@ -283,7 +285,7 @@
           <li>Open the same file in a text editor. Near the top is a <code>Content-Security-Policy</code> line that ends with <code>connect-src 'none'</code>. That is the rule that refuses every connection.</li>
           <li>Read the code. The file has one script that runs, plus one data block that describes the file. The script is not minified. The long runs of letters inside it are the recordings.</li>
           <li>Open the file with the browser's developer tools on the Network tab and complete it. No request leaves the device. Entries that start with <code>data:</code> are the recordings inside the file.</li>
-          <li>Read the source. It is public: <a href="https://github.com/Apomera/AlloFlow" rel="noopener noreferrer">AlloFlow on GitHub</a>, license AGPL-3.0. Word Sounds practice is built by <code>word_sounds_packet_builder.js</code>, Sound Skills Check by <code>packet_sound_check_builder.js</code>, Word Reading Check by <code>packet_cat_builder.js</code>, multisyllabic morphology practice by <code>packet_morphology_builder.js</code>, guided reading comprehension by <code>packet_comprehension_builder.js</code>, grammar and academic syntax by <code>packet_grammar_builder.js</code>, high school reading placement checks by <code>packet_hs_placement_builder.js</code>, math fact practice by <code>packet_math_practice_builder.js</code>, math checks and literacy CBM checks by <code>packet_check_builder.js</code>, vocabulary practice by <code>packet_vocab_builder.js</code>, Symbol Runner practice by <code>packet_symbol_runner_builder.js</code>, a read-along by <code>packet_read_along_builder.js</code>, choice boards and writing frames by <code>packet_choice_builder.js</code>, Maze reading checks by <code>packet_maze_builder.js</code>, visual math manipulatives by <code>packet_manipulative_builder.js</code>, STEM labs by <code>packet_stem_lab_builder.js</code>, life skills simulations by <code>packet_life_skills_builder.js</code>, AAC communication boards by <code>packet_aac_builder.js</code>, focus toolkits by <code>packet_sel_builder.js</code>, unit playlists by <code>packet_playlist_builder.js</code> and compiled AlloFlow activities by <code>packets_main_app_compiler.js</code>, each with <code>word_sounds_take_home_loader.js</code>.</li>
+          <li>Read the source. It is public: <a href="https://github.com/Apomera/AlloFlow" rel="noopener noreferrer">AlloFlow on GitHub</a>, license AGPL-3.0. Word Sounds practice is built by <code>word_sounds_packet_builder.js</code>, Sound Skills Check by <code>packet_sound_check_builder.js</code>, Word Reading Check by <code>packet_cat_builder.js</code>, multisyllabic morphology practice by <code>packet_morphology_builder.js</code>, guided reading comprehension by <code>packet_comprehension_builder.js</code>, grammar and academic syntax by <code>packet_grammar_builder.js</code>, high school reading placement checks by <code>packet_hs_placement_builder.js</code>, secondary math placement and practice checks by <code>packet_math_placement_builder.js</code>, math fact practice by <code>packet_math_practice_builder.js</code>, math checks and literacy CBM checks by <code>packet_check_builder.js</code>, vocabulary practice by <code>packet_vocab_builder.js</code>, Symbol Runner practice by <code>packet_symbol_runner_builder.js</code>, a read-along by <code>packet_read_along_builder.js</code>, choice boards and writing frames by <code>packet_choice_builder.js</code>, Maze reading checks by <code>packet_maze_builder.js</code>, visual math manipulatives by <code>packet_manipulative_builder.js</code>, STEM labs by <code>packet_stem_lab_builder.js</code>, life skills simulations by <code>packet_life_skills_builder.js</code>, AAC communication boards by <code>packet_aac_builder.js</code>, focus toolkits by <code>packet_sel_builder.js</code>, unit playlists by <code>packet_playlist_builder.js</code> and compiled AlloFlow activities by <code>packets_main_app_compiler.js</code>, each with <code>word_sounds_take_home_loader.js</code>.</li>
         </ol>
         <p class="actions"><a class="btn btn-primary" href="packets-verify.html">Look inside a file</a> <a class="btn" href="packets-it.html">Guide for school IT</a> <a class="btn" href="packets-district-setup.html">5-Minute District Setup</a></p>
       </div>
@@ -296,7 +298,7 @@
       <div class="today">
         <div>
           <h3>Available today</h3>
-          <p>Phonics and sound practice (with Dynamic check, which teaches on a miss, and a printable Teacher script), Sound Skills Check, Word Reading Check, short reading fluency checks (ORF, NWF, LNF, RAN), Grades 6–12 Word Study &amp; Morphology, Grades 6–12 Grammar &amp; Academic Syntax, Grades 6–12 Guided Reading Comprehension (with pre-recorded passage narration and Tier 1 custom-text bundles), informal 3-strand Grades 6–12 Practice-Track Finder, My Reading Progress student portfolio, math fact practice and math checks, vocabulary practice and checks, quick-naming practice and checks, and 3-minute Maze reading checks, with a results file for each student. Read-alongs of your own passage, word cards to present and print, visual math manipulatives, Choice, Sort &amp; Write, STEM quick checks, life skills simulations, offline AAC boards, focus and UDL toolkits, universal unit playlists and ready-made starter packs.</p>
+          <p>Phonics and sound practice (with Dynamic check, which teaches on a miss, and a printable Teacher script), Sound Skills Check, Word Reading Check, short reading fluency checks (ORF, NWF, LNF, RAN), Grades 6–12 Word Study &amp; Morphology, Grades 6–12 Grammar &amp; Academic Syntax, Grades 6–12 Guided Reading Comprehension (with pre-recorded passage narration and Tier 1 custom-text bundles), informal 3-strand Grades 6–12 Practice-Track Finder, 3-strand Grades 6–12 Math Practice-Track Check, My Reading &amp; Math Progress student portfolio, math fact practice and math checks, vocabulary practice and checks, quick-naming practice and checks, and 3-minute Maze reading checks, with a results file for each student. Read-alongs of your own passage, word cards to present and print, visual math manipulatives, Choice, Sort &amp; Write, STEM quick checks, life skills simulations, offline AAC boards, focus and UDL toolkits, universal unit playlists and ready-made starter packs.</p>
         </div>
         <div>
           <h3>Being built</h3>
@@ -310,7 +312,7 @@
 <footer class="foot">
   <div class="wrap foot-row">
     <p>Free to use. Open source, license AGPL-3.0.</p>
-    <p class="door-foot-links"><a href="packets-about.html">About Packets</a> <a href="packets-research.html">What it is based on</a> <a href="packets-it.html">Guide for school IT</a> <a href="packets-feedback.html#from-packets">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+    <p class="door-foot-links"><a href="packets-about.html">About Packets</a> <a href="packets-research.html">What it is based on</a> <a href="packets-it.html">Guide for school IT</a> <a href="manuals.html">Manuals</a> <a href="about.html">About AlloFlow</a> <a href="packets-feedback.html#from-packets">Send feedback</a> <a href="./">More from AlloFlow</a></p>
   </div>
 </footer>
 </body>

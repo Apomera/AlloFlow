@@ -10,7 +10,7 @@ function patternLink(l,p,form,index){
  const a=ev.patterns(l,p),match=a.hits.findIndex(items=>items.some(h=>h.form===form&&h.i===index));
  if(match<0)return '';
  return '<div class="pattern-note"><b>Ask about the response</b><p>'+l.paths[match].ask+'</p>'+
-   button('Explore '+l.paths[match].title,'showPath('+match+')')+'</div>';
+   button('Explore '+l.paths[match].title,'rt-path',false,match)+'</div>';
 }
 function showPath(i){
  selectLesson(current,6);
@@ -25,7 +25,7 @@ function pairTools(l,i){
  const file='Students/'+l.id+'-pairs.html';
  return '<div class="row pair-tools"><a class="link" href="'+projectPair(l,i)+'" target="_blank" rel="noopener">Project set '+(i+1)+' ↗</a>'+
   '<a class="link" href="'+file+'#'+(i+1)+'" target="_blank" rel="noopener">Open student set '+(i+1)+' ↗</a>'+
-  button('Print practice','printPair('+i+',false)')+button('Print key','printPair('+i+',true)')+'</div>';
+  button('Print practice','rt-print',false,i+'|0')+button('Print key','rt-print',false,i+'|1')+'</div>';
 }
 function pathHistory(l,p){
  if(!p.rounds.length)return '';
@@ -47,7 +47,7 @@ function roundReport(l,p){
  return '<div class="practice-report"><small>Latest practice · '+r.date+' · '+l.paths[r.path].title+'</small>'+
   '<h3>New story · '+pairLabels[r.ratings[3]]+'</h3><p>'+roundAdvice(r)+'</p>'+
   '<details><summary>Review all four observations</summary>'+pairSummary(l.paths[r.path],r.ratings)+'</details>'+
-  row(button('See next steps','selectLesson(current,5)',true),button('Review starting skills','selectLesson(current,0)'),followAction(p))+'</div>';
+  row(button('See next steps','t-tab',true,'5'),button('Review starting skills','t-tab',false,'0'),followAction(p))+'</div>';
 }
 function reteach(l,p){
  if(p.round)return activeRound(l,p);
@@ -61,7 +61,7 @@ function reteach(l,p){
    '<section class="focus-card"><small>Set '+(i+1)+' · '+l.title+'</small><h3 id="focus-'+i+'" tabindex="-1">'+path.title+'</h3>'+
    '<blockquote>'+path.ask+'</blockquote>'+patternNote(l,p,path,i,a)+
    '<details><summary>Preview the example pair</summary><p>'+path.model+'</p>'+path.cards.slice(0,2).map(c=>'<p>'+c.q+' <b>'+c.proof+'</b></p>').join('')+'<p>'+path.cards[1].contrast+'</p></details>'+
-   (p.rounds.length<40?button('Teach set '+(i+1),'startPath('+i+')',true):'<p>Save this record before beginning a new series.</p>')+
+   (p.rounds.length<40?button('Teach set '+(i+1),'rt-start',true,i):'<p>Save this record before beginning a new series.</p>')+
    pairTools(l,i)+'</section>').join('')+
   '</div><p class="gap muted">Show the student set on a separate screen. The teacher view contains answers. Paired practice leaves check scores unchanged.</p>'+pathHistory(l,p);
 }
@@ -80,7 +80,7 @@ function endPath(){
 }
 function activeRound(l,p){
  const r=p.round,path=l.paths[r.path],step=r.step,c=path.cards[step];
- const marking=(text,value,primary=false)=>button(text,"markPair('"+value+"')",primary);
+ const marking=(text,value,primary=false)=>button(text,'rt-mark',primary,value);
  let title,script,actions;
  if(!step){
   title='Model the first example';
@@ -108,7 +108,7 @@ function activeRound(l,p){
  return pairProgress(path,step)+'<div class="grid pair-grid">'+pairProblem(path,step,!step||r.support==='model',r.support==='retry')+
   '<aside><small>Teacher only</small><h3>'+title+'</h3><p>'+script+'</p>'+
   (step&&r.support!=='model'?'<details><summary>Teacher answer</summary>'+pairProof(c)+(c.contrast?'<p>'+c.contrast+'</p>':'')+'</details>':'')+
-  actions+'</aside></div><div class="row gap">'+button('Pause and view plan','selectLesson(current,5)')+button('Discard unfinished set','endPath()')+
+  actions+'</aside></div><div class="row gap">'+button('Pause and view plan','t-tab',false,'5')+button('Discard unfinished set','rt-end')+
   '</div><p class="muted gap">Save record to keep this step between sessions. Observations from practice stay separate from scored checks.</p>'+
   pairTools(l,r.path);
 }
@@ -123,3 +123,10 @@ function printPair(i,key){
   '<p>'+(key?'Model one difficult step, retry the whole example, switch skills and return. Record help separately.':'What changed between the first two examples? Show how you know.')+'</p>';
  window.print();
 }
+registerActions({
+ 'rt-path':(_,arg)=>showPath(Number(arg)),
+ 'rt-print':(_,arg)=>{const [i,k]=String(arg||'').split('|');printPair(Number(i),k==='1')},
+ 'rt-start':(_,arg)=>startPath(Number(arg)),
+ 'rt-mark':(_,arg)=>markPair(arg),
+ 'rt-end':()=>endPath()
+});

@@ -3886,7 +3886,7 @@ function WalkthroughCopilotPanel(props) {
             title: t("reading_settings.title", "Reading settings"),
             className: "min-h-11 min-w-11 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
             onClick: openWcopReadingSettings
-          }, "Aa") : null,
+          }, React.createElement("span", { "aria-hidden": "true" }, "Aa")) : null,
           React.createElement("button", {
             type: "button",
             "data-wcop-listen": "true",

@@ -8883,7 +8883,7 @@ function EcoPairMeasurement(props) {
 
     return h('div', {
       role: 'presentation',
-      className: 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4',
+      className: 'fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4',
       style: { backdropFilter: 'blur(2px)' }
     },
       h('div', {

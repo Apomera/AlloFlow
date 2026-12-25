@@ -108,6 +108,322 @@
       .replace(/\u2029/g, '\\u2029');
   }
 
+  // ---------------------------------------------------------------------------
+  // Conservative Mathematical Equivalence, Math Read-Aloud & Static SVG Guard
+  // ---------------------------------------------------------------------------
+  function gcdInt(a, b) {
+    var x = Math.abs(a);
+    var y = Math.abs(b);
+    while (y !== 0) {
+      var t = x % y;
+      x = y;
+      y = t;
+    }
+    return x || 1;
+  }
+
+  function normRational(num, den) {
+    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+    if (den < 0) { num = -num; den = -den; }
+    if (num === 0) return { n: 0, d: 1 };
+    var g = gcdInt(num, den);
+    return { n: num / g, d: den / g };
+  }
+
+  function parseDecimalRational(raw) {
+    var s = String(raw == null ? '' : raw).replace(/\u2212/g, '-').trim();
+    if (!s || s.length > 60) return null;
+    var m = /^([+-]?)\s*(?:(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d*))?|\.(\d+))$/.exec(s);
+    if (!m) return null;
+    var intPart = (m[2] || '0').replace(/,/g, '');
+    var fracPart = m[3] !== undefined ? m[3] : (m[4] || '');
+    if (intPart.length + fracPart.length > 12) return null;
+    var den = Math.pow(10, fracPart.length);
+    var sign = m[1] === '-' ? -1 : 1;
+    var num = sign * Number((intPart + fracPart) || '0');
+    return normRational(num, den);
+  }
+
+  function parseMathRational(raw) {
+    var s = String(raw == null ? '' : raw)
+      .replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/\u2044/g, '/')
+      .trim();
+    if (!s || s.length > 80) return null;
+    var pctM = /^(.+?)\s*%$/.exec(s);
+    if (pctM) {
+      var base = parseDecimalRational(pctM[1]);
+      return base ? normRational(base.n, base.d * 100) : null;
+    }
+    var mixM = /^([+-]?)\s*(\d{1,3}(?:,\d{3})+|\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s);
+    if (mixM) {
+      var w = Number(mixM[2].replace(/,/g, ''));
+      var mn = Number(mixM[3]);
+      var md = Number(mixM[4]);
+      if (!md || mn >= md) return null;
+      var sg = mixM[1] === '-' ? -1 : 1;
+      return normRational(sg * (w * md + mn), md);
+    }
+    var parts = s.split('/');
+    if (parts.length === 1) return parseDecimalRational(s);
+    if (parts.length !== 2) return null;
+    var rn = parseDecimalRational(parts[0]);
+    var rd = parseDecimalRational(parts[1]);
+    if (!rn || !rd || rd.n === 0) return null;
+    return normRational(rn.n * rd.d, rn.d * rd.n);
+  }
+
+  function preserveMathScripts(raw) {
+    var sups = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F';
+    var subs = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E';
+    var norm = '0123456789+-()in';
+    return String(raw == null ? '' : raw)
+      .replace(/[\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F]+/g, function (run) {
+        var out = '';
+        for (var i = 0; i < run.length; i++) out += norm.charAt(sups.indexOf(run.charAt(i)));
+        return '^{' + out + '}';
+      })
+      .replace(/[\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E]+/g, function (run) {
+        var out = '';
+        for (var i = 0; i < run.length; i++) out += norm.charAt(subs.indexOf(run.charAt(i)));
+        return '_{' + out + '}';
+      });
+  }
+
+  function normalizeMathText(raw) {
+    var s = preserveMathScripts(raw);
+    try { s = s.normalize('NFKC'); } catch (_) {}
+    s = s.replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/\u2044/g, '/')
+      .replace(/[\u00D7\u00B7\u22C5]/g, '*')
+      .replace(/\u00F7/g, '/')
+      .trim();
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').trim();
+    if (s.length > 4 && s.slice(0, 2) === '$$' && s.slice(-2) === '$$') s = s.slice(2, -2).trim();
+    else if (s.length > 2 && s.charAt(0) === '$' && s.charAt(s.length - 1) === '$' && s.indexOf('$', 1) === s.length - 1) s = s.slice(1, -1).trim();
+    s = s.replace(/\\%/g, '%')
+      .replace(/\\(?:d|t)?frac\s*\{\s*([+-]?[0-9.,]+)\s*\}\s*\{\s*([+-]?[0-9.,]+)\s*\}/gi, function (_, n, d, off, all) {
+        var prev = all.slice(0, off).trim();
+        return (prev && /\d$/.test(prev)) ? (' ' + n + '/' + d) : (n + '/' + d);
+      });
+    return s.replace(/\s*=\s*/g, '=').replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function compactMathOps(s) {
+    return String(s || '')
+      .replace(/([_^])\s*\{\s*([a-z0-9])\s*\}/g, '$1$2')
+      .replace(/\s*([-+*\/^=<>()[\],\u2264\u2265\u2260\u00B1])\s*/g, '$1');
+  }
+
+  function stripCurrencyPrefix(s) {
+    var m = /^\$\s*([+-]?\s*(?:\d[\d,]*(?:\.\d*)?|\.\d+))$/.exec(s);
+    return m ? m[1].trim() : s;
+  }
+
+  function splitNumericUnit(s) {
+    var m = /^([+-]?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?(?:\s+\d+\s*\/\s*\d+|\s*\/\s*[+-]?\d+(?:\.\d*)?)?|[+-]?\.\d+)\s*([a-z]{1,12})$/i.exec(s);
+    if (!m) return null;
+    return { num: m[1].trim(), unit: m[2].toLowerCase() };
+  }
+
+  function areMathAnswersEquivalent(studentVal, expectedVal) {
+    var sTxt = normalizeMathText(studentVal);
+    var eTxt = normalizeMathText(expectedVal);
+    if (!sTxt || !eTxt) return false;
+    if (sTxt === eTxt) return true;
+    if (compactMathOps(sTxt) === compactMathOps(eTxt)) return true;
+
+    // Simple assignment tolerance: x = 15 matches 15, while x = 15 does not match y = 15
+    var sAsgn = /^([a-z])=([^=]+)$/.exec(sTxt);
+    var eAsgn = /^([a-z])=([^=]+)$/.exec(eTxt);
+    if (!!sAsgn !== !!eAsgn) {
+      sTxt = sAsgn ? sAsgn[2].trim() : sTxt;
+      eTxt = eAsgn ? eAsgn[2].trim() : eTxt;
+      if (sTxt === eTxt || compactMathOps(sTxt) === compactMathOps(eTxt)) return true;
+    } else if (sAsgn && eAsgn) {
+      if (sAsgn[1] !== eAsgn[1]) return false;
+      sTxt = sAsgn[2].trim();
+      eTxt = eAsgn[2].trim();
+      if (sTxt === eTxt || compactMathOps(sTxt) === compactMathOps(eTxt)) return true;
+    }
+
+    // Currency tolerance ($12.50 == 12.5)
+    var sNoCur = stripCurrencyPrefix(sTxt);
+    var eNoCur = stripCurrencyPrefix(eTxt);
+    var sRat = parseMathRational(sNoCur);
+    var eRat = parseMathRational(eNoCur);
+    if (sRat && eRat) {
+      return sRat.n === eRat.n && sRat.d === eRat.d;
+    }
+
+    // Optional matching unit tolerance (12 cm == 12cm == 12.0 cm)
+    var sUnit = splitNumericUnit(sNoCur);
+    var eUnit = splitNumericUnit(eNoCur);
+    if (sUnit && eUnit && sUnit.unit === eUnit.unit) {
+      var suR = parseMathRational(sUnit.num);
+      var euR = parseMathRational(eUnit.num);
+      if (suR && euR) return suR.n === euR.n && suR.d === euR.d;
+    }
+    if (eUnit && sRat && !sUnit) {
+      var euOnly = parseMathRational(eUnit.num);
+      if (euOnly) return sRat.n === euOnly.n && sRat.d === euOnly.d;
+    }
+    return false;
+  }
+
+  function spokenMathText(raw) {
+    var s = String(raw == null ? '' : raw);
+    if (!s) return '';
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1');
+    s = s.replace(/\$\$([^$]+)\$\$/g, '$1');
+    s = s.replace(/\$([^$\n]+)\$/g, function (m, inner) {
+      return /[\\^_{}=+\u2212\u00D7\u00F7*/]/.test(inner) ? inner : m;
+    });
+    s = s.replace(/\\(?:d|t)?frac\s*\{([^}]+)\}\s*\{([^}]+)\}/gi, '$1/$2');
+    s = s.replace(/\\times\b/g, ' \u00D7 ').replace(/\\div\b/g, ' \u00F7 ')
+      .replace(/\\pm\b/g, ' \u00B1 ').replace(/\\leq?\b/g, ' \u2264 ')
+      .replace(/\\geq?\b/g, ' \u2265 ').replace(/\\neq?\b/g, ' \u2260 ')
+      .replace(/\\pi\b/g, ' pi ').replace(/\\sqrt\s*\{([^}]+)\}/gi, ' square root of $1 ');
+    var fracWords = {
+      '1/2': 'one half', '1/3': 'one third', '2/3': 'two thirds',
+      '1/4': 'one fourth', '3/4': 'three fourths', '1/5': 'one fifth',
+      '2/5': 'two fifths', '3/5': 'three fifths', '4/5': 'four fifths',
+      '1/8': 'one eighth', '3/8': 'three eighths', '5/8': 'five eighths', '7/8': 'seven eighths'
+    };
+    s = s.replace(/\b(\d+)\s+(\d{1,3})\s*\/\s*(\d{1,3})\b/g, function (_, w, n, d) {
+      var key = n + '/' + d;
+      return w + ' and ' + (fracWords[key] || (n + ' over ' + d));
+    });
+    s = s.replace(/\b(\d{1,3})\s*\/\s*(\d{1,3})(?![0-9/])/g, function (_, n, d) {
+      var key = n + '/' + d;
+      return fracWords[key] || (n + ' over ' + d);
+    });
+    s = s.replace(/\u00B2|\^\s*\{\s*2\s*\}|\^2\b/g, ' squared')
+      .replace(/\u00B3|\^\s*\{\s*3\s*\}|\^3\b/g, ' cubed')
+      .replace(/\^\s*\{([^}]+)\}/g, ' to the power of $1')
+      .replace(/\^([+-]?[A-Za-z0-9]+)/g, ' to the power of $1');
+    // Unary negative vs binary minus (run BEFORE expanding =, +, times, divided by to words!)
+    s = s.replace(/(^|[(=+:,;\u00D7\u00F7\u2264\u2265\u2260]\s*|\b(?:is|of|to|or|and|equals)\s+)[-\u2212]\s*(\d|[A-Za-z])/g, '$1negative $2');
+    s = s.replace(/([A-Za-z0-9)\]])\s*[-\u2212]\s*([A-Za-z0-9(])/g, '$1 minus $2');
+    s = s.replace(/\u2264/g, ' is less than or equal to ')
+      .replace(/\u2265/g, ' is greater than or equal to ')
+      .replace(/\u2260/g, ' is not equal to ')
+      .replace(/\u00B1/g, ' plus or minus ')
+      .replace(/\u221A/g, ' square root of ')
+      .replace(/\u03C0/g, ' pi ')
+      .replace(/\u00D7/g, ' times ')
+      .replace(/\u00F7/g, ' divided by ')
+      .replace(/\+/g, ' plus ')
+      .replace(/=/g, ' equals ')
+      .replace(/\u2212/g, ' minus ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  function sanitizeStaticSvg(rawSvg) {
+    var text = String(rawSvg == null ? '' : rawSvg).trim();
+    if (!text || text.length > 250000) return '';
+    if (text.indexOf('\\') >= 0) return '';
+    if (/<!(?:doctype|entity)/i.test(text) || /<\?(?!xml\s)/i.test(text)) return '';
+    var open = /<\s*(?:[a-z][a-z0-9._-]*:)?svg(?:\s[^>]*)?(\/?)>/i.exec(text);
+    if (!open) return '';
+    if (open[1] !== '/' && !/<\s*\/\s*(?:[a-z][a-z0-9._-]*:)?svg\s*>/i.test(text)) return '';
+    var plain = text
+      .replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
+      .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
+      .replace(/&(colon|newline|tab);/gi, function (_, nm) { return nm.toLowerCase() === 'colon' ? ':' : ''; });
+    var packed = plain.replace(/[\x00-\x20]+/g, '');
+    if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignObject|iframe|embed|object|audio|video|animate\w*|set|handler|listener)\b/i.test(plain)) return '';
+    if (/[\s"'\/]on[a-z]+\s*=/i.test(plain)) return '';
+    if (/(?:java|vb|live)script:/i.test(packed)) return '';
+    if (/xml:base\s*=/i.test(plain) || /[\s"'\/]src(?:doc)?\s*=/i.test(plain)) return '';
+    if (/(?:-(?:webkit|moz)-)?image-set\s*\(/i.test(plain)) return '';
+    var m;
+    var hrefRe = /(?:[\s"'\/])(?:[^\s<>"'=/:]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*))/gi;
+    while ((m = hrefRe.exec(plain))) {
+      var target = String(m[1] != null ? m[1] : (m[2] != null ? m[2] : (m[3] || ''))).replace(/[\x00-\x20]+/g, '');
+      if (target.charAt(0) !== '#') return '';
+    }
+    var styleRe = /<\s*(?:[^\s<>"'=/:]+:)?style\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
+    while ((m = styleRe.exec(plain))) {
+      if (/\/\s*>$/.test(m[0])) continue;
+      var end = plain.slice(styleRe.lastIndex).search(/<\s*\/\s*(?:[^\s<>"'=/:]+:)?style\s*>/i);
+      var css = end < 0 ? plain.slice(styleRe.lastIndex) : plain.slice(styleRe.lastIndex, styleRe.lastIndex + end);
+      if (end < 0 || /@import|@font-face|@namespace|url\s*\(|(?:-(?:webkit|moz)-)?image-set\s*\(|expression\s*\(/i.test(css)) return '';
+    }
+    var urlRe = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))/gi;
+    while ((m = urlRe.exec(plain))) {
+      var u = String(m[1] != null ? m[1] : (m[2] != null ? m[2] : (m[3] || ''))).replace(/[\x00-\x20]+/g, '');
+      if (u.charAt(0) !== '#') return '';
+    }
+    return text;
+  }
+
+  function resolveItemVisual(it) {
+    if (!it || typeof it !== 'object') return null;
+    var alt = cleanPipeText(
+      (it.visual && typeof it.visual === 'object' && it.visual.alt) || it.visualAlt || it.imageAlt || it.svgAlt || 'Math diagram',
+      160
+    ) || 'Math diagram';
+    var raw = '';
+    if (typeof it.svg === 'string' && it.svg.trim()) raw = it.svg.trim();
+    else if (typeof it.visual === 'string' && it.visual.trim()) raw = it.visual.trim();
+    else if (it.visual && typeof it.visual === 'object') {
+      raw = String(it.visual.svg || it.visual.uri || it.visual.dataUri || it.visual.src || '').trim();
+    } else if (typeof it.visualUri === 'string' && it.visualUri.trim()) raw = it.visualUri.trim();
+    else if (typeof it.imageUri === 'string' && it.imageUri.trim()) raw = it.imageUri.trim();
+    if (!raw) return null;
+
+    if (/^data:image\/(?:png|jpe?g|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i.test(raw) && raw.length <= 450000) {
+      return { uri: raw, alt: alt };
+    }
+    if (/^data:image\/svg\+xml/i.test(raw)) {
+      var dm = /^data:image\/svg\+xml((?:;\s*[a-z0-9._+-]+(?:\s*=\s*[^;,]+)?)*)\s*,([\s\S]*)$/i.exec(raw);
+      if (!dm) return null;
+      var decoded = '';
+      if (/;\s*base64(?:\s*$|;)/i.test(dm[1] || '')) {
+        try {
+          if (typeof Buffer === 'function') decoded = Buffer.from(dm[2].replace(/\s+/g, ''), 'base64').toString('utf8');
+          else if (typeof atob === 'function') decoded = atob(dm[2].replace(/\s+/g, ''));
+        } catch (_) { decoded = ''; }
+      } else {
+        try { decoded = decodeURIComponent(dm[2]); } catch (_) { decoded = dm[2]; }
+      }
+      var cleanFromUri = sanitizeStaticSvg(decoded);
+      return cleanFromUri ? { uri: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cleanFromUri), alt: alt } : null;
+    }
+    var cleanSvg = sanitizeStaticSvg(raw);
+    if (cleanSvg) {
+      return { uri: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cleanSvg), alt: alt };
+    }
+    return null;
+  }
+
+  function acceptedListOf(it) {
+    if (!it || typeof it !== 'object') return [];
+    var out = [];
+    var seen = Object.create(null);
+    function pushAns(v) {
+      var c = cleanPipeText(v, 200);
+      if (!c) return;
+      var k = c.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push(c);
+    }
+    if (it.correct != null) pushAns(it.correct);
+    if (it.answer != null) pushAns(it.answer);
+    if (Array.isArray(it.accepted)) it.accepted.forEach(pushAns);
+    if (Array.isArray(it.acceptableAnswers)) it.acceptableAnswers.forEach(pushAns);
+    return out;
+  }
+
+  function formatNumericKeyDisplay(it) {
+    var acc = acceptedListOf(it);
+    if (!acc.length) return 'Teacher review (short answer)';
+    if (acc.length === 1) return acc[0];
+    return acc[0] + ' (also accepts: ' + acc.slice(1).join(', ') + ')';
+  }
+
   function parseFormLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     var items = [];
@@ -118,6 +434,24 @@
       if (parts.length === 1) {
         items.push({ type: 'short', prompt: prompt, points: 1 });
         continue;
+      }
+      var rest = parts.slice(1);
+      var allEq = rest.length > 0 && rest.every(function (seg) { return seg.charAt(0) === '=' && seg.slice(1).trim().length > 0; });
+      if (allEq) {
+        var accepted = [];
+        var seenAcc = Object.create(null);
+        for (var ai = 0; ai < rest.length && accepted.length < 8; ai++) {
+          var aVal = rest[ai].slice(1).trim().slice(0, 200);
+          var ak = aVal.toLowerCase();
+          if (aVal && !seenAcc[ak]) {
+            seenAcc[ak] = true;
+            accepted.push(aVal);
+          }
+        }
+        if (accepted.length) {
+          items.push({ type: 'numeric', prompt: prompt, correct: accepted[0], accepted: accepted, points: 1 });
+          continue;
+        }
       }
       var options = [], correct = '';
       for (var j = 1; j < parts.length && options.length < 12; j++) {
@@ -158,6 +492,8 @@
   function summarizeFormDraft(text) {
     var items = parseFormLines(text);
     var mcCount = 0;
+    var mcAutoCount = 0;
+    var numericCount = 0;
     var shortCount = 0;
     var autoGradedCount = 0;
     var missingKeyLines = [];
@@ -165,8 +501,15 @@
       var it = items[i];
       if (it.type === 'mc') {
         mcCount += 1;
-        if (it.correct) autoGradedCount += 1;
-        else missingKeyLines.push(i + 1);
+        if (it.correct) {
+          mcAutoCount += 1;
+          autoGradedCount += 1;
+        } else {
+          missingKeyLines.push(i + 1);
+        }
+      } else if (it.type === 'numeric' && it.correct) {
+        numericCount += 1;
+        autoGradedCount += 1;
       } else {
         shortCount += 1;
       }
@@ -176,7 +519,8 @@
       message = 'Enter one question per line above (or import from a saved Packet .html).';
     } else {
       var parts = [];
-      if (mcCount) parts.push(mcCount + ' multiple-choice (' + autoGradedCount + ' auto-graded)');
+      if (mcCount) parts.push(mcCount + ' multiple-choice (' + mcAutoCount + ' auto-graded)');
+      if (numericCount) parts.push(numericCount + ' math/numeric (auto-graded)');
       if (shortCount) parts.push(shortCount + ' short-answer');
       message = items.length + ' question' + (items.length === 1 ? '' : 's') + ' ready: ' + parts.join(', ') + '.';
       if (missingKeyLines.length) {
@@ -186,6 +530,7 @@
     return {
       total: items.length,
       mcCount: mcCount,
+      numericCount: numericCount,
       shortCount: shortCount,
       autoGradedCount: autoGradedCount,
       missingKeyLines: missingKeyLines,
@@ -366,14 +711,65 @@
           else skipped++;
           continue;
         }
-        if (/^math_/.test(act) && (it.word || it.prompt || it.problem)) {
-          var expr = cleanPipeText(it.word || it.prompt || it.problem, 200);
-          if (expr) pushLine('Solve: ' + expr);
-          else skipped++;
+        if (/^(?:math_|compiled_math|missing_number|quantity_discrimination)/.test(act)
+          && (it.word || it.prompt || it.problem || it.display || it.expression || (it.left != null && it.right != null))) {
+          var mathPrompt = '';
+          if (it.left != null && it.right != null && !it.prompt && !it.problem) {
+            mathPrompt = 'Which number is bigger: ' + cleanPipeText(it.left, 40) + ' or ' + cleanPipeText(it.right, 40) + '?';
+          } else {
+            var rawExpr = cleanPipeText(it.prompt || it.problem || it.display || it.word || it.expression, 360);
+            mathPrompt = rawExpr
+              ? (/^(?:solve|find|compute|evaluate|simplify|factor|which|what|how|compare|order|round|write|calculate|convert)\b|\?$/i.test(rawExpr)
+                ? rawExpr
+                : ('Solve: ' + rawExpr))
+              : '';
+          }
+          var mathAnswers = [];
+          var seenMathA = Object.create(null);
+          var pushMathAns = function (v) {
+            var c = cleanPipeText(v, 180);
+            if (!c || c === '?') return;
+            var k = c.toLowerCase();
+            if (seenMathA[k]) return;
+            seenMathA[k] = true;
+            mathAnswers.push(c);
+          };
+          if (ansVal !== '' && ansVal != null) pushMathAns(ansVal);
+          if (Array.isArray(it.acceptableAnswers)) it.acceptableAnswers.forEach(pushMathAns);
+          if (Array.isArray(it.accepted)) it.accepted.forEach(pushMathAns);
+          if (!mathAnswers.length && it.left != null && it.right != null
+            && Number.isFinite(Number(it.left)) && Number.isFinite(Number(it.right))) {
+            pushMathAns(String(Math.max(Number(it.left), Number(it.right))));
+          }
+          if (mathPrompt) {
+            pushLine(mathAnswers.length
+              ? (mathPrompt + ' | ' + mathAnswers.map(function (a) { return '=' + a; }).join(' | '))
+              : mathPrompt);
+          } else {
+            skipped++;
+          }
           continue;
         }
         if (it.prompt || it.question) {
-          pushLine(cleanPipeText(it.prompt || it.question, 400));
+          var qPrompt = cleanPipeText(it.prompt || it.question, 400);
+          var keyedAns = [];
+          if (it.type === 'numeric' || (ansVal !== '' && ansVal != null && ansVal !== '?')) {
+            var seenK = Object.create(null);
+            var addK = function (v) {
+              var c = cleanPipeText(v, 180);
+              if (!c || c === '?') return;
+              var lk = c.toLowerCase();
+              if (seenK[lk]) return;
+              seenK[lk] = true;
+              keyedAns.push(c);
+            };
+            if (ansVal !== '' && ansVal != null) addK(ansVal);
+            if (Array.isArray(it.accepted)) it.accepted.forEach(addK);
+            if (Array.isArray(it.acceptableAnswers)) it.acceptableAnswers.forEach(addK);
+          }
+          pushLine(keyedAns.length
+            ? (qPrompt + ' | ' + keyedAns.map(function (a) { return '=' + a; }).join(' | '))
+            : qPrompt);
           continue;
         }
         skipped++;
@@ -404,6 +800,13 @@
           prompt: it.prompt,
           choices: it.options.slice(),
           answer: ci >= 0 ? ci : (it.correct || '')
+        };
+      }
+      if (it.type === 'numeric' && it.correct) {
+        return {
+          prompt: it.prompt,
+          writeLines: 1,
+          answer: formatNumericKeyDisplay(it)
         };
       }
       return {
@@ -447,15 +850,25 @@
         (banner.badge ? (' <span class="meta">(' + escHtml(banner.badge) + ')</span>') : '') + '</div>\n')
       : '';
 
+    var hasVisual = false;
     var studentRows = list.map(function (it, idx) {
+      var vis = resolveItemVisual(it);
+      var visHtml = '';
+      if (vis) {
+        hasVisual = true;
+        visHtml = '<figure class="q-vis"><img src="' + escHtml(vis.uri) + '" alt="' + escHtml(vis.alt) + '"></figure>';
+      }
       if (it.type === 'mc' && Array.isArray(it.options)) {
         var optsHtml = it.options.map(function (opt, oi) {
           var letter = letters.charAt(oi) || String(oi + 1);
           return '<li class="opt"><span class="chk">&#9744;</span> <strong>' + letter + '.</strong> ' + escHtml(opt) + '</li>';
         }).join('');
-        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p><ul class="opts">' + optsHtml + '</ul></li>';
+        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p>' + visHtml + '<ul class="opts">' + optsHtml + '</ul></li>';
       }
-      return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p><div class="line"></div><div class="line"></div></li>';
+      if (it.type === 'numeric') {
+        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p>' + visHtml + '<div class="num-ans"><strong>Answer:</strong> <span class="num-blank"></span></div></li>';
+      }
+      return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p>' + visHtml + '<div class="line"></div><div class="line"></div></li>';
     }).join('\n');
 
     var keyRows = list.map(function (it, idx) {
@@ -468,18 +881,23 @@
         } else {
           ansText = 'No * answer key marked';
         }
+      } else if (it.type === 'numeric' && it.correct) {
+        ansText = formatNumericKeyDisplay(it);
       }
       return '<tr><td class="num">' + (idx + 1) + '</td><td>' + escHtml(it.prompt) + '</td><td><strong>' + escHtml(ansText) + '</strong></td></tr>';
     }).join('\n');
 
+    var paperImgSrc = hasVisual ? 'data:' : "'none'";
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src ' + paperImgSrc + '; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(safeTitle) + ' — Printable Paper Quiz &amp; Key</title>\n' +
       '<style>@page{size:letter;margin:14mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:18px auto;max-width:760px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 8px}.meta{font-size:.92rem;color:#333;margin:0 0 14px}' +
       '.lang-box{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#eef6f3;margin:0 0 14px;font-size:.94rem}' +
       'ol.q-list{list-style:none;padding:0;margin:0}.q-item{margin:0 0 14px;page-break-inside:avoid}.q-prompt{margin:0 0 6px}' +
+      '.q-vis{margin:6px 0 8px 18px}.q-vis img{max-width:340px;max-height:190px;height:auto;display:block;border:1px solid #cbd5e1;border-radius:6px;padding:4px;background:#fff}' +
+      '.num-ans{margin:8px 0 4px 18px;display:flex;align-items:flex-end;gap:8px}.num-blank{display:inline-block;width:180px;border-bottom:1.5px solid #222;height:20px}' +
       'ul.opts{list-style:none;padding:0 0 0 18px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:4px 12px}' +
       '.opt{margin:2px 0}.chk{font-size:1.05em}.line{border-bottom:1.5px solid #555;height:24px;margin:4px 0 4px 18px}' +
       '.key-page{page-break-before:always;margin-top:24px;padding-top:14px;border-top:2px dashed #666}' +
@@ -531,6 +949,8 @@
     var isCheckMode = o.checkMode === true || String(o.mode || '').toLowerCase() === 'check';
     var readAloudOn = o.readAloud === true;
     var quizMode = isCheckMode ? 'check' : 'practice';
+    var hasVisuals = false;
+    var hasNumeric = false;
     var payload = {
       lessonId: packetId,
       revision: '1',
@@ -542,15 +962,31 @@
       blocks: [{
         activity: 'exit_ticket',
         items: list.slice(0, 60).map(function (it, idx) {
+          var rowType = it.type === 'mc' ? 'mc' : (it.type === 'numeric' ? 'numeric' : 'short');
+          if (rowType === 'numeric') hasNumeric = true;
           var row = {
             n: idx + 1,
-            type: it.type === 'mc' ? 'mc' : 'short',
+            type: rowType,
             prompt: cleanPipeText(it.prompt || '', 500)
           };
-          if (it.type === 'mc' && Array.isArray(it.options) && it.options.length) {
+          if (rowType === 'mc' && Array.isArray(it.options) && it.options.length) {
             row.choices = it.options.slice(0, 12).map(function (opt) { return cleanPipeText(opt, 200); });
           }
-          if (it.correct) row.answer = cleanPipeText(it.correct, 200);
+          if (rowType === 'numeric') {
+            var acc = acceptedListOf(it);
+            if (acc.length) {
+              row.answer = acc[0];
+              if (acc.length > 1) row.accepted = acc;
+            }
+          } else if (it.correct) {
+            row.answer = cleanPipeText(it.correct, 200);
+          }
+          var vis = resolveItemVisual(it);
+          if (vis) {
+            hasVisuals = true;
+            row.visualUri = vis.uri;
+            row.visualAlt = vis.alt;
+          }
           return row;
         })
       }]
@@ -565,6 +1001,23 @@
       payload.qr = { k: qrSpec.publicKey, fp: qrSpec.fingerprint };
     }
 
+    var mathEquivEmbed = hasNumeric ? [
+      'function gcdI(a,b){var x=Math.abs(a),y=Math.abs(b);while(y){var t=x%y;x=y;y=t;}return x||1;}',
+      'function normR(n,d){if(!isFinite(n)||!isFinite(d)||d===0)return null;if(d<0){n=-n;d=-d;}if(n===0)return{n:0,d:1};var g=gcdI(n,d);return{n:n/g,d:d/g};}',
+      'function decR(v){var s=String(v==null?"":v).replace(/\\u2212/g,"-").trim();if(!s||s.length>60)return null;var m=/^([+-]?)\\s*(?:(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d*))?|\\.(\\d+))$/.exec(s);if(!m)return null;var ip=(m[2]||"0").replace(/,/g,""),fp=m[3]!==undefined?m[3]:(m[4]||"");if(ip.length+fp.length>12)return null;return normR((m[1]==="-"?-1:1)*Number((ip+fp)||"0"),Math.pow(10,fp.length));}',
+      'function ratR(v){var s=String(v==null?"":v).replace(/[\\u2212\\u2013\\u2014]/g,"-").replace(/\\u2044/g,"/").trim();if(!s||s.length>80)return null;var pm=/^(.+?)\\s*%$/.exec(s);if(pm){var b=decR(pm[1]);return b?normR(b.n,b.d*100):null;}var mm=/^([+-]?)\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)\\s+(\\d+)\\s*\\/\\s*(\\d+)$/.exec(s);if(mm){var w=Number(mm[2].replace(/,/g,"")),mn=Number(mm[3]),md=Number(mm[4]);if(!md||mn>=md)return null;return normR((mm[1]==="-"?-1:1)*(w*md+mn),md);}var ps=s.split("/");if(ps.length===1)return decR(s);if(ps.length!==2)return null;var rn=decR(ps[0]),rd=decR(ps[1]);return(rn&&rd&&rd.n!==0)?normR(rn.n*rd.d,rn.d*rd.n):null;}',
+      'function normM(v){var sups="\\u2070\\u00B9\\u00B2\\u00B3\\u2074\\u2075\\u2076\\u2077\\u2078\\u2079\\u207A\\u207B\\u207D\\u207E\\u2071\\u207F",subs="\\u2080\\u2081\\u2082\\u2083\\u2084\\u2085\\u2086\\u2087\\u2088\\u2089\\u208A\\u208B\\u208D\\u208E",nm="0123456789+-()in";var s=String(v==null?"":v).replace(/[\\u2070\\u00B9\\u00B2\\u00B3\\u2074\\u2075\\u2076\\u2077\\u2078\\u2079\\u207A\\u207B\\u207D\\u207E\\u2071\\u207F]+/g,function(r){for(var o="",i=0;i<r.length;i++)o+=nm.charAt(sups.indexOf(r.charAt(i)));return "^{"+o+"}";}).replace(/[\\u2080\\u2081\\u2082\\u2083\\u2084\\u2085\\u2086\\u2087\\u2088\\u2089\\u208A\\u208B\\u208D\\u208E]+/g,function(r){for(var o="",i=0;i<r.length;i++)o+=nm.charAt(subs.indexOf(r.charAt(i)));return "_{"+o+"}";});try{s=s.normalize("NFKC");}catch(_){}s=s.replace(/[\\u2212\\u2013\\u2014]/g,"-").replace(/\\u2044/g,"/").replace(/[\\u00D7\\u00B7\\u22C5]/g,"*").replace(/\\u00F7/g,"/").trim().replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g,"$1").replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g,"$1").trim();if(s.length>2&&s.charAt(0)==="$"&&s.charAt(s.length-1)==="$"&&s.indexOf("$",1)===s.length-1)s=s.slice(1,-1).trim();s=s.replace(/\\\\%/g,"%").replace(/\\\\(?:d|t)?frac\\s*\\{\\s*([+-]?[0-9.,]+)\\s*\\}\\s*\\{\\s*([+-]?[0-9.,]+)\\s*\\}/gi,"$1/$2");return s.replace(/\\s*=\\s*/g,"=").replace(/\\s+/g," ").toLowerCase();}',
+      'function cmpOp(s){return s.replace(/([_^])\\s*\\{\\s*([a-z0-9])\\s*\\}/g,"$1$2").replace(/\\s*([-+*\\/^=<>()[\\],\\u2264\\u2265\\u2260\\u00B1])\\s*/g,"$1");}',
+      'function stripCur(s){var m=/^\\$\\s*([+-]?\\s*(?:\\d[\\d,]*(?:\\.\\d*)?|\\.\\d+))$/.exec(s);return m?m[1].trim():s;}',
+      'function mathEquiv(g,w){var s=normM(g),e=normM(w);if(!s||!e)return false;if(s===e||cmpOp(s)===cmpOp(e))return true;var sa=/^([a-z])=([^=]+)$/.exec(s),ea=/^([a-z])=([^=]+)$/.exec(e);if(!!sa!==!!ea){s=sa?sa[2].trim():s;e=ea?ea[2].trim():e;if(s===e||cmpOp(s)===cmpOp(e))return true;}else if(sa&&ea){if(sa[1]!==ea[1])return false;s=sa[2].trim();e=ea[2].trim();if(s===e||cmpOp(s)===cmpOp(e))return true;}var sc=stripCur(s),ec=stripCur(e),sr=ratR(sc),er=ratR(ec);if(sr&&er)return sr.n===er.n&&sr.d===er.d;var um=/^([+-]?\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d*)?(?:\\s+\\d+\\s*\\/\\s*\\d+|\\s*\\/\\s*[+-]?\\d+(?:\\.\\d*)?)?|[+-]?\\.\\d+)\\s*([a-z]{1,12})$/i;var su=um.exec(sc),eu=um.exec(ec);if(su&&eu&&su[2].toLowerCase()===eu[2].toLowerCase()){var sr2=ratR(su[1]),er2=ratR(eu[1]);if(sr2&&er2)return sr2.n===er2.n&&sr2.d===er2.d;}if(eu&&sr&&!su){var er3=ratR(eu[1]);if(er3)return sr.n===er3.n&&sr.d===er3.d;}return false;}',
+      'function matchNumeric(val,it){var acc=(Array.isArray(it.accepted)&&it.accepted.length)?it.accepted:(it.answer?[it.answer]:[]);for(var i=0;i<acc.length;i++){if(mathEquiv(val,acc[i]))return true;}return false;}'
+    ].join('\n') : 'function matchNumeric(){return false;}';
+
+    var speakEmbed = readAloudOn ? [
+      'function spokenMath(raw){var s=String(raw||"");s=s.replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g,"$1").replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g,"$1").replace(/\\\\(?:d|t)?frac\\s*\\{([^}]+)\\}\\s*\\{([^}]+)\\}/gi,"$1/$2");var fw={"1/2":"one half","1/3":"one third","2/3":"two thirds","1/4":"one fourth","3/4":"three fourths","1/5":"one fifth","1/8":"one eighth","3/8":"three eighths","5/8":"five eighths","7/8":"seven eighths"};s=s.replace(/\\b(\\d+)\\s+(\\d{1,3})\\s*\\/\\s*(\\d{1,3})\\b/g,function(_,w,n,d){return w+" and "+(fw[n+"/"+d]||(n+" over "+d));});s=s.replace(/\\b(\\d{1,3})\\s*\\/\\s*(\\d{1,3})(?![0-9/])/g,function(_,n,d){return fw[n+"/"+d]||(n+" over "+d);});s=s.replace(/\\u00B2|\\^\\s*\\{\\s*2\\s*\\}|\\^2\\b/g," squared").replace(/\\u00B3|\\^\\s*\\{\\s*3\\s*\\}|\\^3\\b/g," cubed").replace(/\\^\\s*\\{([^}]+)\\}/g," to the power of $1").replace(/\\^([+-]?[A-Za-z0-9]+)/g," to the power of $1");s=s.replace(/(^|[(=+:,;\\u00D7\\u00F7\\u2264\\u2265\\u2260]\\s*|\\b(?:is|of|to|or|and|equals)\\s+)[-\\u2212]\\s*(\\d|[A-Za-z])/g,"$1negative $2").replace(/([A-Za-z0-9)\\]])\\s*[-\\u2212]\\s*([A-Za-z0-9(])/g,"$1 minus $2");s=s.replace(/\\u2264/g," is less than or equal to ").replace(/\\u2265/g," is greater than or equal to ").replace(/\\u2260/g," is not equal to ").replace(/\\u00B1/g," plus or minus ").replace(/\\u221A/g," square root of ").replace(/\\u03C0/g," pi ").replace(/\\u00D7/g," times ").replace(/\\u00F7/g," divided by ").replace(/\\+/g," plus ").replace(/=/g," equals ").replace(/\\u2212/g," minus ");return s.replace(/\\s+/g," ").trim();}',
+      'function speakLocal(txt){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;try{var vs=window.speechSynthesis.getVoices()||[];var loc=vs.filter(function(v){return v&&v.localService===true;});if(vs.length&&!loc.length)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spokenMath(txt).slice(0,500));if(loc.length){var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=en||loc[0];}u.rate=0.95;window.speechSynthesis.speak(u);}catch(_){}}'
+    ].join('\n') : '';
+
     var scriptBody = [
       '(function(){',
       '"use strict";',
@@ -575,6 +1028,7 @@
       'var startedAt=Date.now();',
       'var tries=0;',
       'var firstCorrect={};',
+      mathEquivEmbed,
       'var app=document.getElementById("app");',
       'if(!app)return;',
       'app.replaceChildren();',
@@ -613,7 +1067,7 @@
       'var statusEl=document.createElement("p");statusEl.id="q-status";statusEl.className="meta";statusEl.setAttribute("role","status");statusEl.setAttribute("aria-live","polite");app.appendChild(statusEl);',
       qrSpec ? 'var qrBox=document.createElement("div");qrBox.id="q-qr-box";qrBox.className="q-qr-box";qrBox.hidden=true;app.appendChild(qrBox);' : '',
       qrSpec ? ('var QR=' + qrCrypto.studentEmbedSource() + ';') : '',
-      readAloudOn ? 'function speakLocal(txt){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;try{var vs=window.speechSynthesis.getVoices()||[];var loc=vs.filter(function(v){return v&&v.localService;});if(vs.length&&!loc.length)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(txt||"").slice(0,500));if(loc.length){var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=en||loc[0];}u.rate=0.95;window.speechSynthesis.speak(u);}catch(_){}}' : '',
+      speakEmbed,
       'var letters="ABCDEFGHIJKL";',
       'function pad2(n){return String(n).padStart(2,"0");}',
       'function isoLocal(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+"T"+pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds());}',
@@ -641,6 +1095,7 @@
       '  p.appendChild(document.createTextNode(it.prompt));head.appendChild(p);',
       readAloudOn ? '  if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){var spk=document.createElement("button");spk.type="button";spk.className="btn q-speak";spk.textContent="Read aloud";spk.setAttribute("aria-label","Read question "+(idx+1)+" aloud");spk.addEventListener("click",function(){var chText=(it.type==="mc"&&it.choices&&it.choices.length)?(" Choices: "+it.choices.map(function(o,oi){return (letters.charAt(oi)||String(oi+1))+". "+o;}).join(". ")):"";speakLocal("Question "+(idx+1)+". "+it.prompt+chText);});head.appendChild(spk);}' : '',
       '  card.appendChild(head);',
+      '  if(it.visualUri&&String(it.visualUri).indexOf("data:image/")===0){var fig=document.createElement("figure");fig.className="q-vis";var im=document.createElement("img");im.src=it.visualUri;im.alt=it.visualAlt||"Math diagram";fig.appendChild(im);card.appendChild(fig);}',
       '  var fb=document.createElement("p");fb.className="q-fb";fb.hidden=true;',
       '  var getter,setter,resetter,locker;',
       '  if(it.type==="mc"&&it.choices&&it.choices.length){',
@@ -659,19 +1114,31 @@
       '    resetter=function(){Array.prototype.forEach.call(grp.querySelectorAll("input"),function(el){el.checked=false;});};',
       '    locker=function(){Array.prototype.forEach.call(grp.querySelectorAll("input"),function(el){el.disabled=true;});};',
       '  }else{',
-      '    var inp=document.createElement("input");inp.type="text";inp.className="q-text";inp.maxLength=240;inp.placeholder="Type your answer";inp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
+      '    var inp=document.createElement("input");inp.type="text";inp.className=it.type==="numeric"?"q-text q-num":"q-text";inp.maxLength=240;inp.autocomplete="off";inp.spellcheck=false;inp.placeholder=it.type==="numeric"?"Type a number or math answer (e.g., 3/4, 0.5, -2)":"Type your answer";inp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
       '    inp.addEventListener("input",function(){updateProgress();persistPlace(false);});',
       '    card.appendChild(inp);',
+      '    var padBtns=[];',
+      '    if(it.type==="numeric"){',
+      '      var pad=document.createElement("div");pad.className="q-math-pad";pad.setAttribute("role","group");pad.setAttribute("aria-label","Math symbols for question "+(idx+1));',
+      '      [["\\u2212","-","Minus or negative"],["/","/","Fraction slash"],[".",".","Decimal point"],["^","^","Exponent"]].forEach(function(sym){',
+      '        var sb=document.createElement("button");sb.type="button";sb.className="btn q-pad-btn";sb.textContent=sym[0];sb.setAttribute("aria-label","Insert "+sym[2]);',
+      '        sb.addEventListener("click",function(){if(inp.disabled)return;var sPos=typeof inp.selectionStart==="number"?inp.selectionStart:inp.value.length;var ePos=typeof inp.selectionEnd==="number"?inp.selectionEnd:inp.value.length;inp.value=inp.value.slice(0,sPos)+sym[1]+inp.value.slice(ePos);try{inp.focus();inp.setSelectionRange(sPos+sym[1].length,sPos+sym[1].length);}catch(_){}updateProgress();persistPlace(false);});',
+      '        padBtns.push(sb);pad.appendChild(sb);',
+      '      });',
+      '      card.appendChild(pad);',
+      '    }',
       '    getter=function(){return String(inp.value||"").trim();};',
       '    setter=function(v){inp.value=String(v||"").slice(0,240);};',
       '    resetter=function(){inp.value="";};',
-      '    locker=function(){inp.disabled=true;};',
+      '    locker=function(){inp.disabled=true;padBtns.forEach(function(b){b.disabled=true;});};',
       '  }',
       '  card.appendChild(fb);host.appendChild(card);',
       '  controls.push({item:it,getValue:getter,setValue:setter,reset:resetter,lock:locker,fb:fb});',
       '});',
       'if(snapEl){try{var safeRev=function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;};var snap=JSON.parse(snapEl.textContent||"{}",safeRev);var rawSaved=snap&&snap.items&&snap.items[storeKey];if(typeof rawSaved==="string"&&rawSaved){var sv=JSON.parse(rawSaved,safeRev);if(sv&&typeof sv==="object"){if(!li.value&&typeof sv.learner==="string"){var rc=cleanCode(sv.learner);if(rc)li.value=rc;}if(Array.isArray(sv.answers)){for(var si=0;si<controls.length&&si<sv.answers.length;si++){controls[si].setValue(sv.answers[si]);}}}}}catch(_){}}',
       'updateProgress();',
+      'function isItemAutoScored(it){return (it.type==="mc"||it.type==="numeric")&&!!it.answer;}',
+      'function isItemRight(val,it){if(it.type==="mc")return val===it.answer;if(it.type==="numeric")return matchNumeric(val,it);return !!val;}',
       'function evaluate(){',
       '  if(isCheck&&tries>0)return;',
       '  tries+=1;',
@@ -679,19 +1146,19 @@
       '  controls.forEach(function(c,idx){',
       '    var val=c.getValue();',
       '    if(val)answered+=1;',
-      '    if(c.item.type==="mc"&&c.item.answer){',
+      '    if(isItemAutoScored(c.item)){',
       '      scored+=1;',
-      '      var ok=val===c.item.answer;',
+      '      var ok=isItemRight(val,c.item);',
       '      if(ok)right+=1;',
       '      if(tries===1)firstCorrect[idx]=ok;',
       '      if(firstCorrect[idx])firstRight+=1;',
       '      c.fb.hidden=false;',
       '      if(isCheck){',
       '        c.fb.className="q-fb q-note";',
-      '        c.fb.textContent=val?"Answer recorded.":"No answer selected.";',
+      '        c.fb.textContent=val?"Answer recorded.":"No answer entered.";',
       '      }else{',
       '        c.fb.className="q-fb "+(ok?"q-ok":"q-miss");',
-      '        c.fb.textContent=ok?"Correct!":(val?"Not quite — try again or review with your teacher.":"Choose an answer above.");',
+      '        c.fb.textContent=ok?"Correct!":(val?"Not quite — try again or review with your teacher.":(c.item.type==="mc"?"Choose an answer above.":"Type your answer above."));',
       '      }',
       '    }else{',
       '      if(tries===1)firstCorrect[idx]=!!val;',
@@ -720,8 +1187,8 @@
       '  var rows=[],doneN=0,firstN=0,retryN=0,missN=0;',
       '  controls.forEach(function(c,idx){',
       '    var val=c.getValue();',
-      '    var isScored=c.item.type==="mc"&&!!c.item.answer;',
-      '    var ok=isScored?(val===c.item.answer):!!val;',
+      '    var isScored=isItemAutoScored(c.item);',
+      '    var ok=isScored?isItemRight(val,c.item):!!val;',
       '    var ft=!!firstCorrect[idx];',
       '    if(val)doneN+=1;',
       '    if(ok){if(ft)firstN+=1;else retryN+=1;}else missN+=1;',
@@ -738,8 +1205,8 @@
       '  var rows=[hdr.join(",")];',
       '  controls.forEach(function(c,idx){',
       '    var val=c.getValue();',
-      '    var isScored=c.item.type==="mc"&&!!c.item.answer;',
-      '    var ok=isScored?(val===c.item.answer):!!val;',
+      '    var isScored=isItemAutoScored(c.item);',
+      '    var ok=isScored?isItemRight(val,c.item):!!val;',
       '    rows.push(["alloflow-packet-result/1",sid,lesson.lessonId||"exit-ticket","1",lesson.form||"offline-quiz",isCheck?"check":"practice",code,isoLocal(startedAt),isoLocal(now),dur,idx+1,"exit_ticket-"+pad2(idx+1),"exit_ticket","Quick Check",isScored?"1":"0",c.item.prompt.slice(0,80),c.item.answer||"",val,ok?"1":"0",firstCorrect[idx]?"1":"0",String(Math.max(1,tries)),String(Math.round((dur*1000)/Math.max(1,controls.length))),lesson.readAloud?"offline_quiz;read_aloud":"offline_quiz",ok?"":"review"].map(csvCell).join(","));',
       '  });',
       '  return {code:code,csv:"\\ufeff"+rows.join("\\r\\n")+"\\r\\n"};',
@@ -782,7 +1249,7 @@
       if (digest && digest.hex) hashHex = digest.hex;
     }
     var scriptSrc = hashB64 ? ("'sha256-" + hashB64 + "'") : "'none'";
-    var imgSrc = qrSpec ? 'data:' : "'none'";
+    var imgSrc = (qrSpec || hasVisuals) ? 'data:' : "'none'";
     var csp = "default-src 'none'; script-src " + scriptSrc + "; style-src 'unsafe-inline'; img-src " + imgSrc + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
     var manifest = {
       kind: 'alloflow-packet-manifest',
@@ -818,6 +1285,8 @@
       '.q-card{border:1.5px solid #c6d6d0;border-radius:12px;padding:14px;margin:0 0 12px;background:#fcfdfd}' +
       '.q-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}' +
       '.q-prompt{margin:0;font-size:1.05rem;flex:1 1 16rem}.q-speak{min-height:36px;padding:6px 12px;font-size:.88rem}.q-opts{display:grid;gap:6px}' +
+      '.q-vis{margin:8px 0 10px}.q-vis img{max-width:340px;max-height:200px;height:auto;display:block;border:1px solid #cbd5e1;border-radius:8px;padding:4px;background:#fff}' +
+      '.q-math-pad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.q-pad-btn{min-width:44px;min-height:44px;padding:6px 12px;font-size:1.05rem}' +
       '.q-opt{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;background:#fff}' +
       '.q-fb{margin:8px 0 0;font-weight:700;font-size:.92rem}.q-ok{color:#065f46}.q-miss{color:#991b1b}.q-note{color:#1e3a8a}' +
       '.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}' +
@@ -1047,6 +1516,10 @@
         }).filter(Boolean);
         return opts.length >= 2 ? (prompt + ' | ' + opts.join(' | ')) : prompt;
       }
+      if (it.type === 'numeric') {
+        var acc = acceptedListOf(it);
+        if (acc.length) return prompt + ' | ' + acc.map(function (a) { return '=' + a; }).join(' | ');
+      }
       return prompt;
     }).filter(Boolean).join('\n');
   }
@@ -1182,7 +1655,17 @@
               if (correct) rowObj.correct = correct;
               csvItems.push(rowObj);
             } else {
-              csvItems.push({ type: 'short', prompt: prompt, points: 1 });
+              var numAnsRaw = ansIdx >= 0 ? cleanPipeText(r[ansIdx] || '', 200) : '';
+              if (numAnsRaw) {
+                var numAcc = numAnsRaw.split(/\s*(?:\|\||;)\s*/).map(function (a) { return a.replace(/^=/, '').trim(); }).filter(Boolean);
+                if (numAcc.length) {
+                  csvItems.push({ type: 'numeric', prompt: prompt, correct: numAcc[0], accepted: numAcc, points: 1 });
+                } else {
+                  csvItems.push({ type: 'short', prompt: prompt, points: 1 });
+                }
+              } else {
+                csvItems.push({ type: 'short', prompt: prompt, points: 1 });
+              }
             }
           }
           if (csvItems.length) {
@@ -1254,6 +1737,10 @@
         }
       } else {
         for (var k = 0; k < maxOpts; k++) row.push('');
+        if (it.type === 'numeric' && it.correct) {
+          var accCsv = acceptedListOf(it);
+          ansCell = accCsv.join(' ; ');
+        }
       }
       row.push(ansCell);
       rows.push(row.map(csvCellSafe).join(','));
@@ -1376,6 +1863,8 @@
         var bItem = listB[idx];
         var idxB = bItem && Array.isArray(bItem.options) ? bItem.options.indexOf(it.correct) : -1;
         readmeLines.push('  Q' + (idx + 1) + ': Form A=' + (idxA >= 0 ? letters.charAt(idxA) : '?') + ' / Form B=' + (idxB >= 0 ? letters.charAt(idxB) : '?') + ' (' + it.correct + ')');
+      } else if (it.type === 'numeric' && it.correct) {
+        readmeLines.push('  Q' + (idx + 1) + ': ' + formatNumericKeyDisplay(it) + ' (auto-graded numeric/math)');
       } else {
         readmeLines.push('  Q' + (idx + 1) + ': Teacher review (short answer)');
       }
@@ -1831,6 +2320,9 @@
   var api = {
     DRAFT_KIND: DRAFT_KIND,
     STARTER_TEMPLATES: STARTER_TEMPLATES,
+    areMathAnswersEquivalent: areMathAnswersEquivalent,
+    spokenMathText: spokenMathText,
+    sanitizeStaticSvg: sanitizeStaticSvg,
     parseFormLines: parseFormLines,
     parseImportedQuizText: parseImportedQuizText,
     formatItemsToPipeText: formatItemsToPipeText,

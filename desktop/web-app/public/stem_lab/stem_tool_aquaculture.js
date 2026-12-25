@@ -7719,6 +7719,24 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       (aqEcosystemWorkspaceHasWork(rawImported) || aqEcosystemScenarioWasRecorded(rawImported));
   }
 
+  // Benson-Krause (1984) Henry's Law dissolved oxygen saturation O2_sat(T, S) in mg/L at 1 atm
+  function aqOxygenSaturationMgL(tempC, salinityPpt) {
+    var tc = aqEcoClamp(tempC, 0, 40);
+    var sal = aqEcoClamp(salinityPpt, 0, 45);
+    var tk = tc + 273.15;
+    var lnC0 = -139.34411 + 1.575701e5 / tk - 6.642308e7 / (tk * tk) + 1.243800e10 / (tk * tk * tk) - 8.621949e11 / (tk * tk * tk * tk);
+    var lnFs = -sal * (0.017674 - 10.754 / tk + 2140.7 / (tk * tk));
+    return Math.exp(lnC0 + lnFs);
+  }
+  // Emerson et al. (1975) pH- and temperature-dependent unionized toxic ammonia (NH3) fraction
+  function aqUnionizedAmmoniaFraction(tempC, pH) {
+    var tc = aqEcoClamp(tempC, 0, 40);
+    var ph = aqEcoClamp(pH, 5, 11);
+    var tk = tc + 273.15;
+    var pKa = 0.09018 + 2729.92 / tk;
+    return { pKa: pKa, fraction: 1 / (1 + Math.pow(10, pKa - ph)) };
+  }
+
   function aqCalculateEcosystem(workspace, biomassScales) {
     var clean = aqSanitizeEcosystemWorkspace(workspace), environment = ECOSYSTEM_ENVIRONMENTS[clean.environmentId], disturbance = ECOSYSTEM_DISTURBANCES[clean.disturbanceId];
     var effectiveUnits = {}, processingUnits = {}; ECOSYSTEM_ORGANISMS.forEach(function(organism) { var scale = biomassScales && Object.prototype.hasOwnProperty.call(biomassScales,organism.id) ? aqEcoClamp(biomassScales[organism.id],0,4) : 1; effectiveUnits[organism.id] = (clean.organisms[organism.id] || 0) * scale; });
@@ -7728,19 +7746,48 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       var suitability = organism.systems.indexOf(environment.id)<0 ? 0 : aqEcoClamp(1-thermalGap/Math.max(4,organism.temp[1]-organism.temp[0])-salinityGap/Math.max(5,organism.salinity[1]-organism.salinity[0]),0,1);
       processingUnits[organism.id] = count * suitability; load += organism.load * count; waste += organism.waste * count; uptake += organism.uptake * processingUnits[organism.id]; filtration += organism.filter * processingUnits[organism.id]; habitat += organism.habitat * processingUnits[organism.id]; roles[organism.role] = true; });
     var effectiveExchange = aqEcoClamp(clean.water.exchange + disturbance.exchange, 0, 100), carryingPressure = environment.capacity ? load / environment.capacity * 100 : 0, temperature = aqEcoClamp(clean.water.temperature + disturbance.temperature, 0, 32);
-    var oxygen = aqEcoClamp(clean.water.oxygen + disturbance.oxygen + (effectiveExchange - 50) * .008 - Math.max(0, carryingPressure - 55) * .012 - waste * .07, 0, 14);
-    var ammonia = aqEcoClamp(clean.water.ammonia + disturbance.ammonia + waste * .055 - uptake * .035 - effectiveExchange * .0015, 0, 5);
+    // 1. Henry's Law Benson-Krause O2 saturation O2_sat(T, S)
+    var o2Sat = aqOxygenSaturationMgL(temperature, clean.water.salinity);
+    var hasProducers = selected.some(function(item) { return item.role === 'producer' && processingUnits[item.id] > 0; });
+    // 2. Two-stage biofilter nitrification (NH4+ -> NO2- -> NO3-) with stoichiometric O2 consumption (4.57 mg O2 / mg NH4-N)
+    var nitrifierUnits = processingUnits.nitrifiers || 0;
+    var nitrifierPhFactor = clean.water.pH < 6.5 ? 0.25 : (clean.water.pH < 7.0 ? 0.65 : (clean.water.pH <= 8.6 ? 1.0 : 0.72));
+    var tanBeforeBiofilter = Math.max(0, clean.water.ammonia + disturbance.ammonia + waste * .055 - Math.max(0, uptake - nitrifierUnits * 1.4) * .035 - effectiveExchange * .0015);
+    var nitrifierCapacity = nitrifierUnits * 0.14 * nitrifierPhFactor;
+    var nitrifiedTan = nitrifierUnits > 0 ? Math.min(tanBeforeBiofilter, nitrifierCapacity) : 0;
+    // Stoichiometric nitrification O2 demand (4.57 mg O2 per mg NH4-N oxidized to NO3-)
+    var nitrificationO2Demand = nitrifiedTan * 4.57;
+    // Intermediate nitrite (NO2-) spikes when biofilter is heavily loaded or pH-stressed; nitrate (NO3-) accumulates minus macroalgae uptake
+    var nitriteShare = nitrifierUnits > 0 ? aqEcoClamp(0.08 + (tanBeforeBiofilter > nitrifierCapacity ? 0.22 : 0) + (1 - nitrifierPhFactor) * 0.25, 0.05, 0.5) : 0;
+    var nitrite = nitrifiedTan * nitriteShare;
+    var producerUptakeNO3 = hasProducers ? Math.min(nitrifiedTan * (1 - nitriteShare), uptake * 0.04) : 0;
+    var nitrate = Math.max(0, nitrifiedTan * (1 - nitriteShare) - producerUptakeNO3);
+
+    // Physical Henry's Law saturation ceiling applies to aerated source water (allowing ~4% daytime photosynthetic supersaturation with macroalgae/phytoplankton),
+    // before deducting biological respiration, crowding, nitrification O2 demand, and hypoxic disturbances so stock feedback stays monotonic even at saturation.
+    var satCeiling = o2Sat * (hasProducers ? 1.04 : 1.0);
+    var aeratedBaseO2 = Math.min(satCeiling, clean.water.oxygen + Math.max(0, (effectiveExchange - 50) * .008) + Math.max(0, disturbance.oxygen));
+    var oxygenDemand = Math.max(0, (50 - effectiveExchange) * .008) + Math.max(0, -disturbance.oxygen) + Math.max(0, carryingPressure - 55) * .012 + waste * .07 + nitrificationO2Demand;
+    var oxygen = aqEcoClamp(aeratedBaseO2 - oxygenDemand, 0, 14);
+    var ammonia = aqEcoClamp(clean.water.ammonia + disturbance.ammonia + waste * .055 - uptake * .035 - effectiveExchange * .0015 - nitrifiedTan * 0.35, 0, 5);
+    // 3. Emerson pH- and temperature-dependent toxic unionized NH3 equilibrium
+    var nh3Eq = aqUnionizedAmmoniaFraction(temperature, clean.water.pH);
+    var unionizedNH3 = ammonia * nh3Eq.fraction;
     var clarity = aqEcoClamp(58 + filtration * 5 - waste * 4 + disturbance.clarity + effectiveExchange * .12 - (effectiveUnits.phytoplankton || 0) * 5, 0, 100), connections = [];
     if (roles.fed && selected.some(function(item){return item.role==='producer' && processingUnits[item.id]>0;})) connections.push('Seaweeds can take up part of the dissolved nutrients released by fed stock.');
     if (roles.fed && selected.some(function(item){return item.role==='recycler' && processingUnits[item.id]>0;})) connections.push('Grazers can reuse some organic biomass, while feeding and waste inputs still need management.');
     if (roles.filter && processingUnits.phytoplankton) connections.push('Phytoplankton feeds filter feeders; excess abundance can still create bloom risk.');
-    if (roles.fed && processingUnits.nitrifiers) connections.push('Biofilters convert ammonia to nitrate; this comparison uses an illustrative processing allowance and does not simulate biofilter failure or nitrate buildup.');
+    if (roles.fed && processingUnits.nitrifiers) connections.push('Biofilter nitrifiers oxidize TAN (NH\u2084\u207A \u2192 NO\u2082\u207B \u2192 NO\u2083\u207B), removing ' + nitrifiedTan.toFixed(2) + ' mg/L TAN while consuming ' + nitrificationO2Demand.toFixed(2) + ' mg/L O\u2082.');
     if (roles.filter && processingUnits.eelgrass) connections.push('Shellfish and eelgrass add habitat, while gear must avoid sensitive beds.');
     if (selected.some(function(item){return item.role==='producer' && processingUnits[item.id]>0;}) && roles.filter) connections.push('Producers and filter feeders use different nutrient pathways in an IMTA design.');
-    var resilience = aqEcoClamp(18 + Object.keys(roles).length * 11 + habitat * 4 + Math.min(18, connections.length * 4) - Math.max(0, carryingPressure - 80) * .35 - Math.max(0, ammonia - .4) * 24, 0, 100), warnings = [];
+    var nh3ToxicityPenalty = unionizedNH3 > 0.02 ? Math.min(35, (unionizedNH3 - 0.02) * 320) : 0;
+    var resilience = aqEcoClamp(18 + Object.keys(roles).length * 11 + habitat * 4 + Math.min(18, connections.length * 4) - Math.max(0, carryingPressure - 80) * .35 - Math.max(0, ammonia - .4) * 24 - nh3ToxicityPenalty, 0, 100), warnings = [];
     selected.forEach(function(organism) { if (organism.systems.indexOf(environment.id) === -1) warnings.push({ level: 'critical', text: organism.name + ' is not compatible with this environment.' }); if (temperature < organism.temp[0] || temperature > organism.temp[1]) warnings.push({ level: 'watch', text: organism.name + ' is outside its preferred temperature range.' }); if (clean.water.salinity < organism.salinity[0] || clean.water.salinity > organism.salinity[1]) warnings.push({ level: 'watch', text: organism.name + ' is outside its preferred salinity range.' }); if (organism.minDO && oxygen < organism.minDO) warnings.push({ level: 'critical', text: organism.name + ' needs more dissolved oxygen.' }); });
     if (carryingPressure > 115) warnings.push({ level: 'critical', text: 'Stocking exceeds modeled carrying capacity.' }); else if (carryingPressure > 85) warnings.push({ level: 'watch', text: 'Stocking pressure leaves little disturbance buffer.' });
     if (ammonia > .8) warnings.push({ level: 'critical', text: 'Ammonia is above this classroom model’s critical comparison band.' }); else if (ammonia > .4) warnings.push({ level: 'watch', text: 'Ammonia is rising; investigate feed, flow, and processing.' });
+    if (unionizedNH3 >= 0.05) warnings.push({ level: 'critical', text: 'Toxic unionized ammonia (NH\u2083 ' + unionizedNH3.toFixed(3) + ' mg/L at pH ' + clean.water.pH + ') exceeds acute safe threshold.' });
+    else if (unionizedNH3 >= 0.02) warnings.push({ level: 'watch', text: 'Unionized ammonia (NH\u2083 ' + unionizedNH3.toFixed(3) + ' mg/L at pH ' + clean.water.pH + ') is rising toward chronic stress.' });
+    if (nitrite >= 0.1) warnings.push({ level: 'watch', text: 'Biofilter nitrite intermediate (NO\u2082\u207B ' + nitrite.toFixed(2) + ' mg/L) is elevated.' });
     if (clean.water.pH < 7.2 || clean.water.pH > 8.5) warnings.push({ level: 'watch', text: 'pH is outside the broad range used by this model.' });
     if (clean.disturbanceId === 'pump' && ['longline', 'netpen', 'bottom'].indexOf(environment.id) >= 0) warnings.push({ level: 'watch', text: 'Pump interruption mainly applies to contained systems; try storm or bloom here.' });
     // Ordinal teaching weights: make the most stressed selected species visible in
@@ -7753,7 +7800,19 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     }, 0);
     resilience = aqEcoClamp(resilience - speciesStress, 0, 100);
     var status = !selected.length ? 'Empty' : warnings.some(function(item) { return item.level === 'critical'; }) ? 'Critical' : warnings.length ? 'Watch' : 'Stable';
-    return { environment: environment, disturbance: disturbance, selected: selected, status: status, carryingPressure: Math.round(carryingPressure), temperature: Number(temperature.toFixed(1)), oxygen: Number(oxygen.toFixed(2)), preciseTemperature: temperature, preciseOxygen: oxygen, preciseCarryingPressure: carryingPressure, preciseAmmonia: ammonia, ammonia: Number(ammonia.toFixed(2)), clarity: Math.round(clarity), habitat: Math.round(aqEcoClamp(habitat * 10, 0, 100)), resilience: selected.length ? Math.round(resilience) : 0, effectiveExchange: Math.round(effectiveExchange), connections: connections, warnings: warnings };
+    return {
+      environment: environment, disturbance: disturbance, selected: selected, status: status,
+      carryingPressure: Math.round(carryingPressure), temperature: Number(temperature.toFixed(1)),
+      oxygen: Number(oxygen.toFixed(2)), oxygenSaturation: Number(o2Sat.toFixed(2)),
+      preciseTemperature: temperature, preciseOxygen: oxygen, preciseCarryingPressure: carryingPressure, preciseAmmonia: ammonia,
+      ammonia: Number(ammonia.toFixed(2)),
+      unionizedNH3: Number(unionizedNH3.toFixed(4)), nh3Fraction: Number(nh3Eq.fraction.toFixed(4)), nh3PKa: Number(nh3Eq.pKa.toFixed(3)),
+      nitrifiedTan: Number(nitrifiedTan.toFixed(4)), nitrite: Number(nitrite.toFixed(4)), nitrate: Number(nitrate.toFixed(4)),
+      nitrificationO2Demand: Number(nitrificationO2Demand.toFixed(3)),
+      clarity: Math.round(clarity), habitat: Math.round(aqEcoClamp(habitat * 10, 0, 100)),
+      resilience: selected.length ? Math.round(resilience) : 0, effectiveExchange: Math.round(effectiveExchange),
+      connections: connections, warnings: warnings
+    };
   }
   var AQ_ECOSYSTEM_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var AQ_ECOSYSTEM_SEASONAL_OFFSETS = [-4, -4, -2, 0, 2, 4, 6, 5, 3, 1, -1, -3];
@@ -9953,14 +10012,21 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     raf = requestAnimationFrame(tick);
 
     function onResize() {
-      var nw = canvas.clientWidth || 720;
-      var nh = canvas.clientHeight || 420;
+      var nw = canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 720;
+      var nh = canvas.clientHeight || (canvas.parentElement && canvas.parentElement.clientHeight) || 420;
+      if (nw <= 0 || nh <= 0) return;
+      var nextDpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      if (typeof renderer.setPixelRatio === 'function') renderer.setPixelRatio(nextDpr);
       renderer.setSize(nw, nh, false);
       try{ if(renderer && renderer._alloComposer){ var _s=new window.THREE.Vector2(); renderer.getSize(_s); renderer._alloComposer.setSize(_s.x,_s.y); } }catch(e){}
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
     }
     window.addEventListener('resize', onResize);
+    var farmResizeObserver = (typeof window !== 'undefined' && typeof window.ResizeObserver === 'function')
+      ? new window.ResizeObserver(function () { if (alive) onResize(); })
+      : null;
+    if (farmResizeObserver) farmResizeObserver.observe(canvas.parentElement || canvas);
 
     return {
       setControl: function(key, active) {
@@ -9996,6 +10062,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         canvas.removeEventListener('blur', clearKeys);
         clearKeys();
         window.removeEventListener('resize', onResize);
+        if (farmResizeObserver) { try { farmResizeObserver.disconnect(); } catch (_) {} farmResizeObserver = null; }
         disposeGroupResources(droppersGroup);
         farmDisposables.forEach(function (res) {
           if (res && typeof res.dispose === 'function') { try { res.dispose(); } catch (_) {} }
@@ -11015,6 +11082,8 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       portfolioToHtml: aqPortfolioToHtml,
       sanitizeLearningData: aqSanitizeLearningData,
       calculateEcosystem: aqCalculateEcosystem,
+      oxygenSaturationMgL: aqOxygenSaturationMgL,
+      unionizedAmmoniaFraction: aqUnionizedAmmoniaFraction,
       simulateEcosystemYear: aqSimulateEcosystemYear,
     ecosystemModelVersion: AQ_ECOSYSTEM_MODEL_VERSION, ecosystemSpeciesCsv: aqEcosystemSpeciesCsv,
       ecosystemEvidenceCitationReadiness: aqEcosystemEvidenceCitationReadiness,

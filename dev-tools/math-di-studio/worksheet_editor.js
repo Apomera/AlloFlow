@@ -258,7 +258,11 @@ const operandNames={
  wideAdd:['First number','Add'],carryPlaces:['First number','Add'],wideSubtract:['Start','Take away'],tradePlaces:['Start','Take away'],crossZeros:['Start','Take away'],
  regroupAdd:['First number','Add'],columnSubtract:['Start','Take away'],regroupSubtract:['Start','Take away'],
  columns:['First number','Add'],unbundle:['Start','Take away'],quarters:['Whole set','Equal parts'],
- fraction:['Whole set','Quarters to use'],factor:['Product','Known factor']
+ fraction:['Whole set','Quarters to use'],factor:['Product','Known factor'],
+ equivalentScale:['Numerator','Denominator'],mixedImproper:['Total parts','Denominator'],fractionOps:['First number','Denominator'],
+ areaTwoDigit:['First factor','Second factor'],shareRemainders:['Total','Groups'],shareThreeDigit:['Total','Groups'],
+ decimalAdd:['First decimal (×10/×100)','Second decimal'],decimalSubtract:['Start decimal','Subtract decimal'],
+ signedOps:['Start integer','Change'],ratioRate:['First quantity','Units or scale'],linearEq:['Coefficient','Constant code']
 };
 const stripSets={
  fourths:[{parts:4,given:0,locked:false}],

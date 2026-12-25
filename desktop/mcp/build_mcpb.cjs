@@ -55,6 +55,7 @@ const SBOM_PATH = path.join(OUT_DIR, 'SBOM.cdx.json');
 const LEAN = process.argv.includes('--lean');
 const ALLOW_UNVALIDATED = process.argv.includes('--allow-unvalidated');
 const REQUIRE_OPTIONAL_ASSETS = process.argv.includes('--require-optional-assets');
+const KEEP_STAGING = process.argv.includes('--keep-staging');
 const MCPB_CLI_VERSION = '2.1.2';
 const VERAPDF_CLI_REL = 'verapdf/verapdf-cli.jar';
 const VERAPDF_CLI_BYTES = 16038834;
@@ -79,13 +80,16 @@ function assertVerapdfCliIntegrity(assetsRoot) {
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
 const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'mcp_tool_catalog.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_fillable_form.cjs', 'xlsx_ooxml_extractor.cjs', 'remediation_visual_fidelity.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'remediation_compliance_exports.cjs', 'compliance_evidence_binder.cjs', 'multilingual_translation_kit.cjs', 'messy_pdf_heuristics.cjs', 'messy_pdf_auto_rescue.cjs', 'ocr_routing_policy.cjs', 'ocr_tessdata_manager.cjs', 'day2_intake_queue.cjs', 'review_workbench_builder.cjs', 'review_copy_side_by_side.cjs', 'review_telemetry_aggregator.cjs', 'review_hotspot_analyzer.cjs', 'decision_model_adapter.cjs', 'cms_adapters.cjs', 'cms_discovery_scanners.cjs', 'site_pdf_monitor.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_udl_reader_bar.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+// Standalone dev-tools companions shipped inside server/ so bundled review server and
+// Title II evidence binder run cleanly outside a full repository checkout.
+const DEV_TOOLS_SERVER_FILES = ['day2_review_server.cjs', 'validate_showcase_package.cjs'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
 // document_exporters_module.js is the React-free ~245 KB bundle carrying AccessibleOfficeExport
-// (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. view_pdf_audit_module.js
-// remains included for legacy fallback/browser tooling parity.
-const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
+// (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. The ~2.1 MB
+// browser UI module view_pdf_audit_module.js is intentionally excluded from packaged .mcpb assets.
+const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
 const ASSET_DIRS = ['verapdf'];
 // Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono)
 // and offline SRE 4.1.5 + locale mathmaps (sre-assets/). Optional so narrow sparse checkouts
@@ -99,10 +103,88 @@ function copyRecursive(src, dest) {
   fs.cpSync(src, dest, { recursive: true });
 }
 
-function materializeAndVerifyVendorBundle(vendorRoot) {
+function safeJsonParse(raw) {
+  return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+}
+
+// Compute exact byte-identical overlaps between desktop/mcp/vendor/* and
+// runtime_assets/document/* so the staged .mcpb avoids shipping duplicate copies
+// of pdfjs, pdf-lib, fontkit, pako, and tesseract while keeping hash-verified
+// resolution via assetsAlias in staged server/vendor/manifest.json.
+function computeVendorAssetAliasMap(repoRoot = REPO_ROOT, mcpDir = MCP_DIR) {
+  const aliases = new Map();
+  const vendorManifestPath = path.join(mcpDir, 'vendor', 'manifest.json');
+  if (!fs.existsSync(vendorManifestPath)) return aliases;
+  const vManifest = safeJsonParse(fs.readFileSync(vendorManifestPath, 'utf8'));
+  if (!vManifest || vManifest.schema !== 1 || !Array.isArray(vManifest.files)) return aliases;
+  const documentRuntime = require('./remediation_headless_driver.cjs').readDocumentRuntime(repoRoot);
+  const byBytesAndSha256 = new Map();
+  for (const rel of documentRuntime.sourceFiles) {
+    if (!rel.startsWith('runtime_assets/document/') || !/^runtime_assets\/document\/[A-Za-z0-9._/-]+$/.test(rel) || rel.includes('..')) continue;
+    const abs = path.join(repoRoot, ...rel.split('/'));
+    if (!fs.existsSync(abs) || fs.lstatSync(abs).isSymbolicLink()) continue;
+    const buf = fs.readFileSync(abs);
+    const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+    const key = buf.length + ':' + sha256;
+    if (!byBytesAndSha256.has(key)) byBytesAndSha256.set(key, rel);
+  }
+  for (const entry of vManifest.files) {
+    if (!entry || typeof entry.path !== 'string' || entry.normalization === 'lf') continue;
+    if (!Number.isSafeInteger(entry.bytes) || !/^[a-f0-9]{64}$/.test(entry.sha256 || '')) continue;
+    const match = byBytesAndSha256.get(entry.bytes + ':' + entry.sha256);
+    if (match) aliases.set(entry.path, match);
+  }
+  return aliases;
+}
+
+function computeExpectedStagedVendorManifest({ corePdf = false, repoRoot = REPO_ROOT, mcpDir = MCP_DIR } = {}) {
+  const vendorManifestPath = path.join(mcpDir, 'vendor', 'manifest.json');
+  const vManifest = safeJsonParse(fs.readFileSync(vendorManifestPath, 'utf8'));
+  if (!vManifest || vManifest.schema !== 1 || !Array.isArray(vManifest.files)) {
+    throw new Error('Unsupported source vendor manifest: ' + vendorManifestPath);
+  }
+  const aliases = computeVendorAssetAliasMap(repoRoot, mcpDir);
+  const out = Object.assign({}, vManifest);
+  if (corePdf) out.profile = 'core-pdf';
+  out.files = vManifest.files
+    .filter((entry) => !(corePdf && entry && typeof entry.path === 'string' && entry.path.startsWith('epubcheck/')))
+    .map((entry) => {
+      const copy = Object.assign({}, entry);
+      const alias = aliases.get(entry.path);
+      if (alias) copy.assetsAlias = alias;
+      return copy;
+    });
+  return out;
+}
+
+function pruneStagedNodeModules(nodeModulesDir) {
+  const root = path.resolve(nodeModulesDir);
+  if (!fs.existsSync(root)) return { filesRemoved: 0, bytesSaved: 0 };
+  let filesRemoved = 0;
+  let bytesSaved = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && /\.(?:d\.[cm]?ts|[cm]?js\.map)$/i.test(entry.name)) {
+        const size = fs.lstatSync(full).size;
+        fs.unlinkSync(full);
+        filesRemoved += 1;
+        bytesSaved += size;
+      }
+    }
+  };
+  walk(root);
+  return { filesRemoved, bytesSaved };
+}
+
+function materializeAndVerifyVendorBundle(vendorRoot, assetsRoot = null) {
   const root = path.resolve(vendorRoot);
+  const assetsBase = assetsRoot ? path.resolve(assetsRoot) : null;
   const manifestPath = path.join(root, 'manifest.json');
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const manifest = safeJsonParse(fs.readFileSync(manifestPath, 'utf8'));
   if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) {
     throw new Error('Unsupported staged vendor manifest: ' + manifestPath);
   }
@@ -115,6 +197,27 @@ function materializeAndVerifyVendorBundle(vendorRoot) {
       throw new Error('Unsafe staged vendor manifest entry: ' + JSON.stringify(entry));
     }
     seen.add(entry.path);
+    if (typeof entry.assetsAlias === 'string') {
+      if (!assetsBase) throw new Error('Staged vendor entry uses assetsAlias without assetsRoot: ' + entry.path);
+      if (entry.assetsAlias.startsWith('/') || entry.assetsAlias.includes('..')
+        || !/^runtime_assets\/document\/[A-Za-z0-9._/-]+$/.test(entry.assetsAlias)) {
+        throw new Error('Unsafe staged vendor assetsAlias: ' + entry.assetsAlias);
+      }
+      const dupPath = path.resolve(root, entry.path);
+      if (dupPath.startsWith(root + path.sep) && fs.existsSync(dupPath)) {
+        throw new Error('Deduplicated vendor entry still present under vendor/: ' + entry.path);
+      }
+      const aliasAbs = path.resolve(assetsBase, ...entry.assetsAlias.split('/'));
+      if (!aliasAbs.startsWith(assetsBase + path.sep)) throw new Error('Staged vendor assetsAlias escapes assets root: ' + entry.assetsAlias);
+      const st = fs.lstatSync(aliasAbs);
+      if (st.isSymbolicLink() || !st.isFile()) throw new Error('Staged vendor assetsAlias target is not a regular file: ' + entry.assetsAlias);
+      const raw = fs.readFileSync(aliasAbs);
+      const sha256 = crypto.createHash('sha256').update(raw).digest('hex');
+      if (raw.length !== entry.bytes || sha256 !== entry.sha256) {
+        throw new Error('Staged vendor assetsAlias target failed hash verification: ' + entry.assetsAlias);
+      }
+      continue;
+    }
     const absolute = path.resolve(root, entry.path);
     if (!absolute.startsWith(root + path.sep)) throw new Error('Staged vendor entry escapes its root: ' + entry.path);
     const original = fs.readFileSync(absolute);
@@ -129,71 +232,17 @@ function materializeAndVerifyVendorBundle(vendorRoot) {
 }
 
 function buildManifest() {
-  // Tool metadata mirrors the server's registry (names + one-line summaries). Parity with the
-  // real registry is PINNED by tests/mcp_remediation_stdio_smoke.test.js — this list silently
-  // omitted remediation_setup until 2026-07-28, so the installed bundle advertised a tool set
-  // the server did not have.
-  const tools = [
-    { name: 'remediation_capabilities', description: 'Report whether this machine can run PDF remediation (key, Chromium, assets). Read-only.' },
-    { name: 'remediation_verify_key', description: 'Test whether the configured Gemini key actually works. Sends no document content and spends no generation quota; returns setup steps when no key or an invalid key is found.' },
-    { name: 'remediation_selftest', description: 'Prove the install can actually remediate: real pipeline, scripted local model, no API key or quota.' },
-    { name: 'generate_resource_pack', description: "Generate the normal app's student/teacher resource-pack HTML from app-shaped JSON. No API key." },
-    { name: 'remediation_setup', description: 'One-time Chromium download via Playwright. Idempotent; needs no API key.' },
-    { name: 'pdf_audit', description: 'Accessibility audit of a local PDF/DOCX/PPTX: score, issues, scanned detection, language.' },
-    { name: 'pdf_validate_ua', description: 'Independent PDF/UA-1 (ISO 14289-1) validation via veraPDF. Needs no API key.' },
-    { name: 'pdf_release_held_tagged_pdf', description: 'Release a held tagged PDF after a real person has checked every listed word. Needs no API key.' },
-    { name: 'outline_accessible_html', description: 'List the headings, images, tables and landmarks of an accessible HTML file with ids, so a person can say what to change. No API key.' },
-    { name: 'edit_accessible_html', description: 'Change heading levels, alt text, table headers, language, reading order or delete a leftover page number, as the person asked. Never rewords. No API key.' },
-    { name: 'pdf_read_annotations', description: 'List the comments a person left on a PDF (highlights, notes, text boxes) with the words they mark and the HTML element they point at. No API key.' },
-    { name: 'pdf_finalize_edited_html_start', description: 'The same finalize as a background job, for long documents. No API key.' },
-    { name: 'pdf_finalize_edited_html', description: 'Build the tagged PDF from the original and an accessible version a person edited and approved. Needs no API key.' },
-    { name: 'pdf_remediate', description: 'Full remediation (synchronous): accessible HTML + tagged PDF + honesty-checked verdict.' },
-    { name: 'pdf_remediate_start', description: 'Start a remediation as a background job; returns a job id immediately.' },
-    { name: 'pdf_batch_audit_start', description: 'Background job auditing a whole folder into one triage scoreboard (JSON + CSV). The cheap pass before remediating.' },
-    { name: 'pdf_batch_remediate_start', description: 'Background job remediating every PDF in a folder, continuing past per-file failures.' },
-    { name: 'pdf_remediate_from_scoreboard_start', description: 'Remediate only the documents a triage scoreboard flagged (default: the needs-work band).' },
-    { name: 'export_accessible_office', description: 'Convert accessible HTML into an accessible Word (.docx) or OpenDocument (.odt) file. No API key.' },
-    { name: 'export_alt_format', description: 'Convert accessible HTML into ePub 3, DAISY 3, Grade 1 Braille (.brf), a Before/After screen-reader diff, or a multi-format accessible bundle (including Large Print HTML). No API key, packages offline.' },
-    { name: 'fix_contrast', description: 'Deterministic WCAG colour-contrast repair on accessible HTML. No API key.' },
-    { name: 'generate_conformance_report', description: "AlloFlow's own Accessibility Conformance Report as HTML, from an axe audit and an optional veraPDF verdict. No API key." },
-    { name: 'transcribe_media', description: 'Transcribe local audio/video into an accessible transcript (speech, visual, dual or synthesis). Needs an API key.' },
-    { name: 'translate_accessible_html', description: 'Translate accessible HTML into another language, preserving structure and protecting embedded images. Needs an API key.' },
-    { name: 'describe_images', description: 'Vision pass that writes alt text for images in accessible HTML, classifying equations, charts and decorative chrome. Needs an API key.' },
-    { name: 'audit_two_engines', description: 'Audit HTML with axe-core AND IBM Equal Access and report where they disagree. No API key.' },
-    { name: 'check_document_structure', description: 'Heading-hierarchy check (skipped levels) plus plain-text extraction. No API key.' },
-    { name: 'redact_document', description: 'Remove named PII strings from accessible HTML and verify nothing survived. No API key.' },
-    { name: 'extract_document_text', description: 'Deterministic text extraction from DOCX, PPTX, XLSX or PDF. No API key.' },
-    { name: 'detect_form_fields', description: 'Find fillable blanks in accessible HTML and flag unlabelled ones. No API key.' },
-    { name: 'apply_form_fields', description: 'Convert accepted blanks into labelled form inputs. No API key.' },
-    { name: 'simplify_accessible_html', description: 'Rewrite accessible HTML in plain language, preserving structure. Needs an API key.' },
-    { name: 'remediation_job_status', description: 'Job state plus recent pipeline telemetry lines. Read-only.' },
-    { name: 'remediation_job_result', description: 'The completed job\'s summary (per-file for batches). Read-only.' },
-    { name: 'remediation_job_cancel', description: 'Cancel a queued job or kill the running one.' },
-    { name: 'remediation_job_diagnostics', description: 'Numbers-only run diagnostics: per-call ledger, throttle events, constants. Never document content.' },
-    { name: 'audit_html', description: 'Accessibility audit (AI review + axe-core + IBM Equal Access) of a local HTML file. Never fetches URLs.' },
-    { name: 'pdf_remediate_agent_start', description: "Full remediation with the MCP client's own model as the engine — no Gemini key, no Gemini egress; prompts surface to the client conversation." },
-    { name: 'remediation_agent_requests', description: 'Fetch the agent-bridge run state and pending model requests (long-poll; vision requests include page images).' },
-    { name: 'remediation_agent_respond', description: 'Answer one pending agent-bridge model request with the reply text.' },
-    { name: 'remediation_agent_cancel', description: 'Cancel the agent-bridge run; written outputs stay.' },
-  ];
-  tools.push(
-    {name:'document_narration_preflight',description:'Check local narration language routes and readiness for a document or folder without model downloads.'},
-    {name:'document_narration_voices',description:'Discover local voices, languages, localized narration modes and model cards.'},
-    {name:'remediation_agent_runs',description:'Find saved keyless and narration runs for recovery after restart.'},
-    {name:'document_narrate_start',description:'Complete Kokoro/Piper local narration (or opt-in Gemini TTS): accessible or natural, with audio files, HTML playback and read-along EPUB.'},
-    {name:'remediation_agent_resume',description:'Resume a saved keyless document, folder or narration run.'},
-    {name:'remediation_agent_respond_batch',description:'Answer several pending client-model requests and fetch the next work.'},
-    {name:'check_document_facts',description:'Extract numbered blocks, privacy sensitivity and arithmetic/date flags from accessible HTML, or validate and save candidate fact flags for human review. No API key.'},
-    {name:'apply_text_correction',description:'Apply one human-confirmed wording correction to accessible HTML and write a hash-bound edit log. Requires explicit person confirmation or elicitation. No API key.'},
-    {name:'pdf_remediate_build_batch_index',description:'Generate a self-contained WCAG 2.2 AA searchable Batch Review Hub (00_START_HERE.html + index.html + README.txt, plus optional BEFORE_AFTER_DEMO.html and REQUEST_ACCESSIBLE_COPY.html) from remediated documents on disk. Offline; no API key.'}
-  );
+  // Derive tool metadata programmatically from mcp_tool_catalog.cjs so manifest.json
+  // can never drift from the live server's default 50-tool registry.
+  const { TOOLS } = require('./mcp_tool_catalog.cjs');
+  const tools = TOOLS.map((t) => ({ name: t.name, description: t.description }));
   return {
     $schema: 'https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json',
     manifest_version: '0.4',
     name: 'alloflow-remediation',
     display_name: 'AlloFlow Document Accessibility',
     version: require('./connector_version.cjs'),
-    description: 'Remediate PDFs (and DOCX/PPTX) for accessibility with AlloFlow\'s honesty-gated pipeline: audit, accessible-HTML rebuild, AI fix passes, tagged-PDF export, and independent PDF/UA-1 validation.',
+    description: 'Remediate PDFs (and DOCX/PPTX) for accessibility with AlloFlow\'s honesty-gated pipeline: audit, accessible-HTML rebuild, AI fix passes, tagged-PDF export, and independent PDF/UA-1 & PDF/UA-2 validation.',
     long_description: 'Runs the real AlloFlow remediation pipeline headlessly on your machine. Requires Node.js 22.12+ and a one-time Chromium download (plus Java 11+ for offline veraPDF and EPUBCheck validation). Full remediation defaults to the keyless agent bridge using your MCP client model, including resumable folders. Gemini is optional; deterministic tools remain available without a key (including offline Office/EPUB/DAISY/BRF exports, EPUBCheck + DAISY Ace validation, and veraPDF). Kokoro (English) and Piper (multilingual) can narrate the complete result locally in accessible or natural style; their first use downloads public voice models. A bundled remediation skill teaches supporting clients the safe sequence, privacy tiers, and honesty-reporting rules. Long runs use durable local job records and progress polling. See PRIVACY.md before processing student records. Results preserve AlloFlow\'s honesty surfaces: distribution verdict, sourced scores, fidelity notes, and a tagged PDF that only claims PDF/UA when it earned it.',
     author: { name: 'Aaron Pomeranz', url: 'https://github.com/Apomera' },
     homepage: 'https://apomera.github.io/AlloFlow/',
@@ -212,6 +261,8 @@ function buildManifest() {
           GEMINI_API_KEY: '${user_config.gemini_api_key}',
           ALLOFLOW_MCP_ALLOWED_ROOTS: '${user_config.allowed_roots}',
           ALLOFLOW_MCP_TOOLSETS: '${user_config.toolsets}',
+          ALLOFLOW_MCP_MODEL_BACKEND: '${user_config.model_backend}',
+          ALLOFLOW_MCP_JAVA_BIN: '${user_config.java_bin}',
           ALLOFLOW_MCP_ASSETS_DIR: '${__dirname}/assets',
           ALLOFLOW_MCP_SKILLS_DIR: '${__dirname}/skills',
           ALLOFLOW_MCP_NO_KEY_FILES: '1',
@@ -234,8 +285,20 @@ function buildManifest() {
       },
       toolsets: {
         type: 'string',
-        title: 'Optional toolsets',
-        description: 'Leave blank for the default 50 tools, or set to all,day2 to enable Day-2 intake, auto-rescue, local OCR, and runtime-prerequisite doctor tools.',
+        title: 'Optional toolsets / presets',
+        description: 'Leave blank for the default 50 tools. Use quick (12 tools, ~12.6 KB) or auditor (12 tools, ~10.2 KB) for low-token setups, all,day2 (65 tools) for Day-2 intake & OCR, or all,day2,compliance (67 tools) to also enable Title II binder & OCR pack listing.',
+        required: false,
+      },
+      model_backend: {
+        type: 'string',
+        title: 'Optional AI model backend',
+        description: 'Leave blank for keyless client-model / Gemini mode, or set to vertex_express, openai_compat, ollama, or bedrock when using an institutional or local model backend.',
+        required: false,
+      },
+      java_bin: {
+        type: 'string',
+        title: 'Optional Java executable path',
+        description: 'Leave blank for automatic PATH & JDK auto-discovery (Eclipse Temurin, Zulu, Corretto, Homebrew), or set an explicit path to your java executable for offline veraPDF and EPUBCheck validation.',
         required: false,
       },
     },
@@ -247,8 +310,8 @@ function buildManifest() {
       },
       {
         name: 'run-day2-intake',
-        description: 'Scan an intake folder, route messy/scanned docs fail-closed, generate WORKBENCH.html, and prep a formula-safe CMS CSV.',
-        text: 'Run the Day-2 runtime-prerequisite check first, then initialize or scan the specified intake workspace folder with fail-closed gates (OCR_PENDING, REQUIRES_RE_EXTRACTION, OCR_DRAFT_NEEDS_PROOFREAD), generate offline WORKBENCH.html, and preserve 3-stage human sign-off.',
+        description: 'Scan an intake folder, route messy/scanned docs fail-closed, generate WORKBENCH.html, and prep a formula-safe CMS CSV (requires ALLOFLOW_MCP_TOOLSETS=all,day2).',
+        text: 'Requires ALLOFLOW_MCP_TOOLSETS=all,day2 (or all,day2,compliance for Title II binder & OCR pack inventory). Run the Day-2 runtime-prerequisite check first, then initialize or scan the specified intake workspace folder with fail-closed gates (OCR_PENDING, REQUIRES_RE_EXTRACTION, OCR_DRAFT_NEEDS_PROOFREAD), generate offline WORKBENCH.html, and preserve 3-stage human sign-off.',
       },
       {
         name: 'audit-showcase-package',
@@ -278,8 +341,8 @@ function writeSha256Sums(bundlePath) {
   return { path: sums, sha256: digest };
 }
 
-function assertServerFilesClosure(serverFiles = SERVER_FILES, mcpDir = MCP_DIR) {
-  const included = new Set(serverFiles);
+function assertServerFilesClosure(serverFiles = SERVER_FILES, mcpDir = MCP_DIR, extraServerFiles = DEV_TOOLS_SERVER_FILES) {
+  const included = new Set([...serverFiles, ...(Array.isArray(extraServerFiles) ? extraServerFiles : [])]);
   const missing = [];
   for (const file of serverFiles) {
     if (!file.endsWith('.cjs')) continue;
@@ -301,13 +364,16 @@ function assertServerFilesClosure(serverFiles = SERVER_FILES, mcpDir = MCP_DIR) 
   return { checked: serverFiles.length };
 }
 
-function stageBundle(stagingDir) {
+function stageBundle(stagingDir, options = {}) {
   const dest = path.resolve(stagingDir || STAGING);
-  assertServerFilesClosure(SERVER_FILES, MCP_DIR);
+  const corePdf = options && typeof options.corePdf === 'boolean' ? options.corePdf : CORE_PDF;
+  assertServerFilesClosure(SERVER_FILES, MCP_DIR, DEV_TOOLS_SERVER_FILES);
   const documentRuntime = require('./remediation_headless_driver.cjs').readDocumentRuntime(REPO_ROOT);
+  const vendorAliases = computeVendorAssetAliasMap(REPO_ROOT, MCP_DIR);
   // Preflight: every input must exist before we stage anything.
   const missing = []
     .concat(SERVER_FILES.filter((f) => !fs.existsSync(path.join(MCP_DIR, f))))
+    .concat(DEV_TOOLS_SERVER_FILES.filter((f) => !fs.existsSync(path.join(REPO_ROOT, 'dev-tools', f))).map((f) => 'dev-tools/' + f))
     .concat(SERVER_DIRS.filter((d) => !fs.existsSync(path.join(MCP_DIR, d))))
     .concat(ASSET_FILES.filter((f) => !fs.existsSync(path.join(REPO_ROOT, f))))
     .concat(ASSET_DIRS.filter((d) => !fs.existsSync(path.join(REPO_ROOT, d))))
@@ -323,31 +389,10 @@ function stageBundle(stagingDir) {
   fs.mkdirSync(path.join(dest, 'skills'), { recursive: true });
 
   for (const f of SERVER_FILES) copyRecursive(path.join(MCP_DIR, f), path.join(dest, 'server', f));
-  for (const d of SERVER_DIRS) {
-    if (CORE_PDF && d === 'vendor') {
-      const dstVendor = path.join(dest, 'server', 'vendor');
-      fs.cpSync(path.join(MCP_DIR, 'vendor'), dstVendor, {
-        recursive: true,
-        filter: (src) => !/(?:^|[\\/])epubcheck(?:$|[\\/])/.test(path.relative(path.join(MCP_DIR, 'vendor'), src)),
-      });
-      const vManifestPath = path.join(dstVendor, 'manifest.json');
-      const vManifest = JSON.parse(fs.readFileSync(vManifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-      if (vManifest && vManifest.schema === 1 && Array.isArray(vManifest.files)) {
-        vManifest.profile = 'core-pdf';
-        vManifest.files = vManifest.files.filter((entry) => entry && typeof entry.path === 'string' && !entry.path.startsWith('epubcheck/'));
-        fs.writeFileSync(vManifestPath, JSON.stringify(vManifest, null, 2) + '\n', 'utf8');
-      }
-    } else {
-      copyRecursive(path.join(MCP_DIR, d), path.join(dest, 'server', d));
-    }
-  }
-  // Git may leave a pre-.gitattributes Windows checkout with CRLF text while reporting a clean
-  // worktree. Materialize the manifest-declared canonical package bytes and verify every staged
-  // asset before packing; executable assets remain byte-exact and are never normalized.
-  materializeAndVerifyVendorBundle(path.join(dest, 'server', 'vendor'));
+  for (const f of DEV_TOOLS_SERVER_FILES) copyRecursive(path.join(REPO_ROOT, 'dev-tools', f), path.join(dest, 'server', f));
   for (const f of ASSET_FILES) copyRecursive(path.join(REPO_ROOT, f), path.join(dest, 'assets', f));
   for (const d of ASSET_DIRS) {
-    if (CORE_PDF && d === 'verapdf') continue;
+    if (corePdf && d === 'verapdf') continue;
     copyRecursive(path.join(REPO_ROOT, d), path.join(dest, 'assets', d));
   }
   for (const d of OPTIONAL_ASSET_DIRS) {
@@ -360,7 +405,7 @@ function stageBundle(stagingDir) {
     fs.mkdirSync(path.dirname(dstDir), { recursive: true });
     copyRecursive(srcDir, dstDir);
   }
-  if (!CORE_PDF) {
+  if (!corePdf) {
     assertVerapdfCliIntegrity(path.join(dest, 'assets'));
   }
   for (const f of documentRuntime.sourceFiles) {
@@ -369,6 +414,30 @@ function stageBundle(stagingDir) {
     fs.copyFileSync(path.join(REPO_ROOT, f), target);
   }
   require('./remediation_headless_driver.cjs').readDocumentRuntime(path.join(dest, 'assets'));
+  for (const d of SERVER_DIRS) {
+    if (d === 'vendor') {
+      const srcVendor = path.join(MCP_DIR, 'vendor');
+      const dstVendor = path.join(dest, 'server', 'vendor');
+      fs.cpSync(srcVendor, dstVendor, {
+        recursive: true,
+        filter: (src) => {
+          const rel = path.relative(srcVendor, src).replace(/\\/g, '/');
+          if (!rel) return true;
+          if (corePdf && /(?:^|\/)epubcheck(?:$|\/)/.test(rel)) return false;
+          if (vendorAliases.has(rel)) return false;
+          return true;
+        },
+      });
+      const stagedManifest = computeExpectedStagedVendorManifest({ corePdf, repoRoot: REPO_ROOT, mcpDir: MCP_DIR });
+      fs.writeFileSync(path.join(dstVendor, 'manifest.json'), JSON.stringify(stagedManifest, null, 2) + '\n', 'utf8');
+    } else {
+      copyRecursive(path.join(MCP_DIR, d), path.join(dest, 'server', d));
+    }
+  }
+  // Git may leave a pre-.gitattributes Windows checkout with CRLF text while reporting a clean
+  // worktree. Materialize the manifest-declared canonical package bytes and verify every staged
+  // asset (including deduplicated assetsAlias targets) before packing.
+  materializeAndVerifyVendorBundle(path.join(dest, 'server', 'vendor'), path.join(dest, 'assets'));
   for (const d of SKILL_DIRS) copyRecursive(path.join(REPO_ROOT, 'agent_skills', d), path.join(dest, 'skills', d));
   copyRecursive(path.join(MCP_DIR, 'icon.png'), path.join(dest, 'icon.png'));
   copyRecursive(path.join(MCP_DIR, 'PRIVACY.md'), path.join(dest, 'PRIVACY.md'));
@@ -408,6 +477,8 @@ async function main() {
     fs.copyFileSync(path.join(MCP_DIR,'runtime','package-lock.json'),path.join(STAGING,'runtime-dependencies.lock.json'));
     const npmCiArgs = 'npm ci --omit=dev --ignore-scripts --install-links --no-audit --no-fund'.split(' ').slice(1);
     runNpmTool('npm', npmCiArgs, { cwd: STAGING, stdio: ['ignore', 'inherit', 'inherit'] });
+    const pruned = pruneStagedNodeModules(path.join(STAGING, 'node_modules'));
+    log('pruned ' + pruned.filesRemoved + ' type/sourcemap files from staged node_modules (-' + (pruned.bytesSaved / 1024 / 1024).toFixed(2) + ' MB)');
   } else {
     log('--lean: skipping node_modules; the host must be able to require(\'playwright\')');
   }
@@ -458,6 +529,12 @@ async function main() {
   const sbomOut = writeCycloneDxSbom(SBOM_PATH, { mcpDir: MCP_DIR, repoRoot: REPO_ROOT, profile: CORE_PDF ? 'core-pdf' : 'full-offline' });
   log('SHA256SUMS.txt → ' + sums.path + ' (' + sums.sha256 + ')');
   log('SBOM.cdx.json → ' + sbomOut.path + ' (' + sbomOut.components + ' components)');
+  if (!KEEP_STAGING) {
+    fs.rmSync(STAGING, { recursive: true, force: true });
+    log('cleaned staging directory (pass --keep-staging to preserve for external audit/SBOM)');
+  } else {
+    log('--keep-staging: preserving ' + STAGING);
+  }
   log('Install: Claude Desktop → Settings → Extensions → drag the .mcpb in; the Gemini API key field is optional and can be left blank for no-account tools.');
   log('First run on a fresh machine: ask Claude to run `remediation_setup` (one-time ~200MB Chromium download).');
   log('Claude Desktop provides the Node runtime for type:node MCPB extensions; other hosts need Node 22.12+ on PATH; veraPDF and EPUBCheck need a local Java runtime.');
@@ -469,14 +546,18 @@ async function main() {
 function getBundleSourceFiles({ includeRuntime = true, corePdf = false } = {}) {
   const files = {};
   for (const file of SERVER_FILES) files['server/' + file] = path.join(MCP_DIR, file);
+  for (const file of DEV_TOOLS_SERVER_FILES) files['server/' + file] = path.join(REPO_ROOT, 'dev-tools', file);
   const vendorManifestPath = path.join(MCP_DIR, 'vendor', 'manifest.json');
+  const vendorAliases = computeVendorAssetAliasMap(REPO_ROOT, MCP_DIR);
   if (fs.existsSync(vendorManifestPath)) {
-    const vManifest = JSON.parse(fs.readFileSync(vendorManifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const vManifest = safeJsonParse(fs.readFileSync(vendorManifestPath, 'utf8'));
     if (vManifest && vManifest.schema === 1 && Array.isArray(vManifest.files)) {
-      if (!corePdf) files['server/vendor/manifest.json'] = vendorManifestPath;
+      // server/vendor/manifest.json is staged with assetsAlias stamps (and core-pdf filtering),
+      // so verify_mcpb_artifact.cjs validates it canonically via computeExpectedStagedVendorManifest().
       for (const entry of vManifest.files) {
         if (!entry || typeof entry.path !== 'string' || entry.normalization === 'lf') continue;
         if (corePdf && entry.path.startsWith('epubcheck/')) continue;
+        if (vendorAliases.has(entry.path)) continue;
         if (entry.path.startsWith('/') || entry.path.includes('..') || !/^[A-Za-z0-9._/-]+$/.test(entry.path)) continue;
         const abs = path.join(MCP_DIR, 'vendor', ...entry.path.split('/'));
         if (fs.existsSync(abs)) files['server/vendor/' + entry.path] = abs;
@@ -625,5 +706,5 @@ function writeCycloneDxSbom(outPath = SBOM_PATH, opts = {}) {
   return { path: outPath, components: sbom.components.length, sbom };
 }
 
-module.exports = { SERVER_FILES, VERAPDF_CLI_BYTES, VERAPDF_CLI_SHA256, assertServerFilesClosure, assertVerapdfCliIntegrity, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles, generateCycloneDxSbom, writeCycloneDxSbom };
+module.exports = { SERVER_FILES, DEV_TOOLS_SERVER_FILES, VERAPDF_CLI_BYTES, VERAPDF_CLI_SHA256, assertServerFilesClosure, assertVerapdfCliIntegrity, computeVendorAssetAliasMap, computeExpectedStagedVendorManifest, pruneStagedNodeModules, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles, generateCycloneDxSbom, writeCycloneDxSbom };
 if (require.main === module) main().catch((error) => { console.error('[build-mcpb] ERROR: ' + (error && error.stack || error)); process.exitCode = 1; });

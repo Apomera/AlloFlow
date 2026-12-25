@@ -575,35 +575,123 @@
     return String(s || '').toLowerCase().replace(/___+/g, 'blank').replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  function findRecordedClipsForTexts(texts) {
-    var bank = getRecordedBank();
-    var idx = bank.textIndex || {};
+  function normLookupWithSymbols(s) {
+    return normLookup(
+      String(s || '')
+        .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than equals or greater than ')
+        .replace(/</g, ' less than ')
+        .replace(/>/g, ' greater than ')
+        .replace(/=/g, ' equals ')
+    );
+  }
+
+  function normalizeSpokenMathText(raw) {
+    return String(raw || '')
+      .replace(/_{2,}/g, ' blank ')
+      .replace(/\u2192|->/g, ' to ')
+      .replace(/\u00d7/g, ' times ')
+      .replace(/\u00f7/g, ' divided by ')
+      .replace(/\u2212/g, ' minus ')
+      .replace(/\u2264/g, ' less than or equal to ')
+      .replace(/\u2265/g, ' greater than or equal to ')
+      .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than, equals, or greater than ')
+      .replace(/</g, ' less than ')
+      .replace(/>/g, ' greater than ')
+      .replace(/=\s*\?/g, ' equals what ')
+      .replace(/=/g, ' equals ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function lookupRecordedUriForText(raw, bank, shardIndex) {
+    var b = bank || getRecordedBank();
+    var idx = b.textIndex || {};
     var idxKeys = Object.keys(idx);
-    var uris = [];
-    var seen = Object.create(null);
-    function pushRef(ref) {
-      if (!ref || seen[ref]) return;
-      var uri = ref.indexOf('w:') === 0 ? (bank.words && bank.words[ref.slice(2)]) : (bank.directions && bank.directions[ref.slice(2)]);
-      if (typeof uri === 'string' && uri.indexOf('data:audio/') === 0) {
-        seen[ref] = true;
-        uris.push(uri);
-      }
+    var shIdx = (shardIndex && shardIndex.textIndex) || (root && root.AlloPacketDiAudioShardIndex && root.AlloPacketDiAudioShardIndex.textIndex) || null;
+    function resolveRef(ref) {
+      if (!ref || typeof ref !== 'string') return '';
+      var uri = ref.indexOf('w:') === 0 ? (b.words && b.words[ref.slice(2)]) : (b.directions && b.directions[ref.slice(2)]);
+      return (typeof uri === 'string' && uri.indexOf('data:audio/') === 0) ? uri : '';
     }
-    (texts || []).forEach(function (raw) {
-      var n = normLookup(raw);
-      if (!n) return;
-      if (idx[n]) { pushRef(idx[n]); return; }
-      if (bank.words && bank.words[n]) { pushRef('w:' + n); return; }
-      // Check if any recorded sentence/story/stem appears inside the target element text
+    var candidates = [normLookup(raw)];
+    var symNorm = normLookupWithSymbols(raw);
+    if (symNorm && symNorm !== candidates[0]) candidates.push(symNorm);
+    for (var ci = 0; ci < candidates.length; ci++) {
+      var n = candidates[ci];
+      if (!n) continue;
+      if (idx[n]) {
+        var u1 = resolveRef(idx[n]);
+        if (u1) return { ref: idx[n], uri: u1 };
+      }
+      if (shIdx && shIdx[n] && shIdx[n].ref) {
+        var uIdx = resolveRef(shIdx[n].ref);
+        if (uIdx) return { ref: shIdx[n].ref, uri: uIdx };
+      }
+      if (b.words && b.words[n]) {
+        var u2 = resolveRef('w:' + n);
+        if (u2) return { ref: 'w:' + n, uri: u2 };
+      }
       for (var i = 0; i < idxKeys.length; i++) {
         var k = idxKeys[i];
         if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
-          pushRef(idx[k]);
-          return;
+          var u3 = resolveRef(idx[k]);
+          if (u3) return { ref: idx[k], uri: u3 };
         }
+      }
+    }
+    return null;
+  }
+
+  function findRecordedClipsForTexts(texts) {
+    var bank = getRecordedBank();
+    var uris = [];
+    var seen = Object.create(null);
+    (texts || []).forEach(function (raw) {
+      var hit = lookupRecordedUriForText(raw, bank);
+      if (hit && hit.uri && !seen[hit.ref]) {
+        seen[hit.ref] = true;
+        uris.push(hit.uri);
       }
     });
     return uris;
+  }
+
+  function buildSpeakPlan(texts) {
+    var bank = getRecordedBank();
+    var seenRef = Object.create(null);
+    var plan = [];
+    (texts || []).forEach(function (raw) {
+      var trimmed = String(raw || '').trim();
+      if (!trimmed) return;
+      var hit = lookupRecordedUriForText(trimmed, bank);
+      if (hit && hit.uri) {
+        if (!seenRef[hit.ref]) {
+          seenRef[hit.ref] = true;
+          plan.push({ kind: 'audio', uri: hit.uri, text: trimmed });
+        }
+      } else {
+        var spoken = normalizeSpokenMathText(trimmed);
+        if (spoken) plan.push({ kind: 'tts', text: spoken });
+      }
+    });
+    return plan;
+  }
+
+  function playSpeakPlan(plan, rate, onDone) {
+    if (!plan || !plan.length) { if (onDone) onDone(); return false; }
+    var i = 0;
+    var r = Number(rate) > 0 ? Number(rate) : 1.0;
+    function next() {
+      if (i >= plan.length) { if (onDone) onDone(); return; }
+      var step = plan[i++];
+      if (step.kind === 'audio') {
+        if (!playRecordedUri(step.uri, { rate: r, onend: next })) next();
+      } else {
+        if (!speakLocal(step.text, { rate: r, cancel: false, onend: next })) next();
+      }
+    }
+    next();
+    return true;
   }
 
   function findShardIdsForTexts(texts, index) {
@@ -620,15 +708,20 @@
       }
     }
     (texts || []).forEach(function (raw) {
-      var n = normLookup(raw);
-      if (!n) return;
-      if (idx[n] && idx[n].shard) { add(idx[n].shard); return; }
-      if (wordMap[n]) { add(wordMap[n]); return; }
-      for (var i = 0; i < idxKeys.length; i++) {
-        var k = idxKeys[i];
-        if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
-          if (idx[k] && idx[k].shard) add(idx[k].shard);
-          return;
+      var candidates = [normLookup(raw)];
+      var symNorm = normLookupWithSymbols(raw);
+      if (symNorm && symNorm !== candidates[0]) candidates.push(symNorm);
+      for (var ci = 0; ci < candidates.length; ci++) {
+        var n = candidates[ci];
+        if (!n) continue;
+        if (idx[n] && idx[n].shard) { add(idx[n].shard); return; }
+        if (wordMap[n]) { add(wordMap[n]); return; }
+        for (var i = 0; i < idxKeys.length; i++) {
+          var k = idxKeys[i];
+          if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
+            if (idx[k] && idx[k].shard) add(idx[k].shard);
+            return;
+          }
         }
       }
     });
@@ -653,78 +746,82 @@
     Array.prototype.forEach.call(btns, function (btn) {
       if (!btn || btn.dataset.diBankWired === '1') return;
       btn.dataset.diBankWired = '1';
-      btn.addEventListener('click', function (ev) {
-        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
-          pendingPlayToken++;
-          stopAudio();
-          btn.setAttribute('aria-pressed', 'false');
-          ev.stopImmediatePropagation();
-          return;
+      var origLabel = String(btn.textContent || '');
+      var swapLabel = /^Read aloud \(S\)$/i.test(origLabel.trim());
+      function setActiveUi(on) {
+        btn.setAttribute('aria-pressed', String(!!on));
+        if (swapLabel) btn.textContent = on ? 'Stop audio (S)' : 'Read aloud (S)';
+      }
+      function collectTargetTexts() {
+        if (typeof btn._alloGetSpeakTexts === 'function') {
+          var custom = btn._alloGetSpeakTexts();
+          if (Array.isArray(custom)) return custom.map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+          if (typeof custom === 'string' && custom.trim()) return [custom.trim()];
         }
         var ids = String(btn.getAttribute('data-speak-targets') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        var texts = ids.map(function (id) {
+        return ids.map(function (id) {
           var el = d.getElementById(id);
-          return el && !el.hidden ? String(el.textContent || '').trim() : '';
+          if (!el) return '';
+          var hidden = el.hidden || (el.closest && el.closest('[hidden]'));
+          return hidden ? '' : String(el.textContent || '').trim();
         }).filter(Boolean);
-        var uris = findRecordedClipsForTexts(texts);
-        if (uris.length) {
+      }
+      function runPlan(texts, token) {
+        if (token !== pendingPlayToken) { setActiveUi(false); return; }
+        var plan = buildSpeakPlan(texts);
+        if (!plan.length) { setActiveUi(false); return; }
+        playSpeakPlan(plan, 1.0, function () {
+          if (token === pendingPlayToken) setActiveUi(false);
+        });
+      }
+      btn.addEventListener('click', function (ev) {
+        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0 || (root && root.speechSynthesis && root.speechSynthesis.speaking))) {
+          pendingPlayToken++;
+          stopAudio();
+          setActiveUi(false);
           ev.stopImmediatePropagation();
-          btn.setAttribute('aria-pressed', 'true');
-          playRecordedSequence(uris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
           return;
         }
+        var texts = collectTargetTexts();
+        if (!texts.length) return;
+        ev.stopImmediatePropagation();
+        var token = ++pendingPlayToken;
+        setActiveUi(true);
+        // Check if every segment that could match a recorded clip is already loaded
         var preloadedIdx = root && root.AlloPacketDiAudioShardIndex && Array.isArray(root.AlloPacketDiAudioShardIndex.shards)
           ? root.AlloPacketDiAudioShardIndex
           : null;
         if (preloadedIdx) {
           var matchIds = findShardIdsForTexts(texts, preloadedIdx);
-          if (!matchIds.length) return; // no matching recorded clip: let built-in studio local voice run
-          ev.stopImmediatePropagation();
-          btn.setAttribute('aria-pressed', 'true');
-          var token1 = ++pendingPlayToken;
+          if (!matchIds.length) {
+            runPlan(texts, token);
+            return;
+          }
           Promise.all(matchIds.map(function (sid) { return ensureShard(sid, d); })).then(function () {
-            if (token1 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
-            var loadedUris = findRecordedClipsForTexts(texts);
-            if (loadedUris.length) {
-              playRecordedSequence(loadedUris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
-            } else {
-              var spoke = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
-              if (!spoke) btn.setAttribute('aria-pressed', 'false');
-            }
+            runPlan(texts, token);
           }, function () {
-            if (token1 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
-            var spoke = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
-            if (!spoke) btn.setAttribute('aria-pressed', 'false');
+            runPlan(texts, token);
           });
           return;
         }
-        // Shard index not yet loaded: intercept to avoid double-speaking, lazy-load index + matching shard(s),
-        // and fall back cleanly to local device speech if no clip matches or loading fails.
-        ev.stopImmediatePropagation();
-        btn.setAttribute('aria-pressed', 'true');
-        var token2 = ++pendingPlayToken;
+        // If clips already loaded in bank (preloaded back-compat) and no uncached index needed
+        var loadedHits = findRecordedClipsForTexts(texts);
+        if (loadedHits.length === texts.length) {
+          runPlan(texts, token);
+          return;
+        }
         ensureShardIndex(d).then(function (idx) {
-          if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+          if (token !== pendingPlayToken) { setActiveUi(false); return; }
           var sids = findShardIdsForTexts(texts, idx);
           if (!sids.length) {
-            var spokeNoMatch = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
-            if (!spokeNoMatch) btn.setAttribute('aria-pressed', 'false');
+            runPlan(texts, token);
             return;
           }
           return Promise.all(sids.map(function (sid) { return ensureShard(sid, d); })).then(function () {
-            if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
-            var loadedUris = findRecordedClipsForTexts(texts);
-            if (loadedUris.length) {
-              playRecordedSequence(loadedUris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
-            } else {
-              var spokeFallback = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
-              if (!spokeFallback) btn.setAttribute('aria-pressed', 'false');
-            }
+            runPlan(texts, token);
           });
         }).catch(function () {
-          if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
-          var spokeErr = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
-          if (!spokeErr) btn.setAttribute('aria-pressed', 'false');
+          runPlan(texts, token);
         });
       }, true);
     });
@@ -735,6 +832,9 @@
     soundCueForGrapheme: soundCueForGrapheme,
     findRecordedClipsForTexts: findRecordedClipsForTexts,
     findShardIdsForTexts: findShardIdsForTexts,
+    buildSpeakPlan: buildSpeakPlan,
+    playSpeakPlan: playSpeakPlan,
+    normalizeSpokenMathText: normalizeSpokenMathText,
     ensureShardIndex: ensureShardIndex,
     ensureShard: ensureShard,
     buildStudentChainRefresherHtml: buildStudentChainRefresherHtml,

@@ -21,7 +21,20 @@ const StudentJoinThemeFallbackContext = (window.React && window.React.createCont
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
-const normalizeJoinCode = (value) => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+const normalizeJoinCode = (value) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const urlMatch = raw.match(/(?:[?&#](?:join|code|room|session)=|\/join\/)([A-Za-z0-9]{5})\b/i);
+  if (urlMatch && urlMatch[1]) return urlMatch[1].toUpperCase();
+  if (/[\s:/=?#&]/.test(raw)) {
+    const tokens = raw.split(/[^A-Za-z0-9]+/).filter(Boolean);
+    const fiveWithDigit = tokens.find((tok) => tok.length === 5 && /\d/.test(tok));
+    if (fiveWithDigit) return fiveWithDigit.toUpperCase();
+    const lastFive = [...tokens].reverse().find((tok) => tok.length === 5 && !/^(?:HTTPS|CLASS|ENTER|CODES?)$/i.test(tok));
+    if (lastFive) return lastFive.toUpperCase();
+  }
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+};
 
 function getStudentJoinThemeStyles(themeContext = {}) {
   const theme = themeContext.theme || 'light';
@@ -243,6 +256,7 @@ function StudentJoinPanel({
   const themeContext = React.useContext(window.AlloThemeContext || StudentJoinThemeFallbackContext);
   const styles = getStudentJoinThemeStyles(themeContext);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isOffline, setIsOffline] = React.useState(() => (typeof navigator !== 'undefined' && navigator.onLine === false));
   const submittingRef = React.useRef(false);
   const mountedRef = React.useRef(true);
   const codeInputRef = React.useRef(null);
@@ -251,7 +265,19 @@ function StudentJoinPanel({
   React.useEffect(() => {
     _ensureStudentJoinPanelA11yCss();
     mountedRef.current = true;
-    return () => { mountedRef.current = false; };
+    const onOnline = () => setIsOffline(false);
+    const onOffline = () => setIsOffline(true);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', onOnline);
+      window.addEventListener('offline', onOffline);
+    }
+    return () => {
+      mountedRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', onOnline);
+        window.removeEventListener('offline', onOffline);
+      }
+    };
   }, []);
   React.useEffect(() => {
     if (prevExpandedRef.current !== isJoinPanelExpanded) {
@@ -408,7 +434,7 @@ function StudentJoinPanel({
       data-student-join-panel="true"
       data-help-key="student_join_panel"
       data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
-      className={cx(styles.panel, 'rounded-3xl shadow-xl mb-4 shrink-0 animate-in slide-in-from-left-4 motion-reduce:animate-none duration-500 overflow-hidden transition-all motion-reduce:transition-none', isJoinPanelExpanded ? 'p-6' : 'p-2')}
+      className={cx(styles.panel, 'no-print print:hidden rounded-3xl shadow-xl mb-4 shrink-0 animate-in slide-in-from-left-4 motion-reduce:animate-none duration-500 overflow-hidden transition-all motion-reduce:transition-none', isJoinPanelExpanded ? 'p-6' : 'p-2')}
       role="region"
       aria-labelledby={isJoinPanelExpanded ? titleId : collapsedTitleId}
     >
@@ -472,6 +498,18 @@ function StudentJoinPanel({
                 type="text"
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(normalizeJoinCode(e.target.value))}
+                onPaste={(e) => {
+                  try {
+                    const pasted = e.clipboardData && e.clipboardData.getData('text');
+                    if (pasted) {
+                      const extracted = normalizeJoinCode(pasted);
+                      if (extracted) {
+                        e.preventDefault();
+                        setJoinCodeInput(extracted);
+                      }
+                    }
+                  } catch (_) {}
+                }}
                 onKeyDown={(e) => {
                   if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                   if (e.key === 'Enter' && !e.shiftKey && canJoin) {
@@ -495,7 +533,7 @@ function StudentJoinPanel({
                   onClick={clearJoinCode}
                   aria-label={tx('session.clear_code', 'Clear join code')}
                   title={tx('session.clear_code', 'Clear join code')}
-                  className={cx('absolute right-1.5 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-base font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
+                  className={cx('absolute end-1.5 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-base font-black transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
                 >
                   <span aria-hidden="true">×</span>
                 </button>
@@ -516,6 +554,11 @@ function StudentJoinPanel({
                   : `${cleanJoinCode.length} / 5 ${tx('session.characters_entered', 'characters')}`}
               </p>
             </div>
+            {isOffline && (
+              <p role="status" aria-live="polite" data-student-join-offline="true" className={cx('rounded-xl border px-3 py-2 text-xs font-bold', styles.muted)}>
+                {tx('session.offline_join_notice', 'You appear to be offline. Reconnect to Wi-Fi to join a live class, or keep practicing offline.')}
+              </p>
+            )}
             <button
               type="submit"
               disabled={!canJoin || isSubmitting}
@@ -525,7 +568,7 @@ function StudentJoinPanel({
             >
               {isSubmitting ? tx('session.joining', 'Joining…') : t('session.join_action')} <ArrowRight size={20} aria-hidden="true"/>
             </button>
-            <details data-help-key="student_join_host_id" className="text-left mt-1 rounded-xl">
+            <details data-help-key="student_join_host_id" className="text-start mt-1 rounded-xl">
               <summary className={cx('min-h-11 inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold px-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}>
                 {tx('session.advanced_host_options', 'Advanced: Custom class server')}
               </summary>
@@ -554,7 +597,7 @@ function StudentJoinPanel({
             <div className={cx('w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 motion-reduce:transform-none transition-transform motion-reduce:transition-none', styles.icon)} aria-hidden="true">
               <Wifi size={20} />
             </div>
-            <div className="text-left">
+            <div className="text-start">
               <span id={collapsedTitleId} className={cx('block font-bold text-sm', styles.title)}>{t('session.join')}</span>
               <span className={cx('block text-xs', styles.text)}>{bt(t('session.sync_desc'))}</span>
             </div>

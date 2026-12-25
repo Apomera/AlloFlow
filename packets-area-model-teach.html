@@ -20,6 +20,7 @@
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_area_model_teach_studio.js" defer></script>
 <script src="packets_di_audio_refresher.js" defer></script>
 </head>
@@ -147,8 +148,8 @@
         <select id="am-preset"></select>
       </div>
       <div class="field">
-        <label for="am-problems">Multiplication problems (one per line: <code>4 x 23</code>, <code>24 x 18</code>, or <code>6 x 238</code> — area boxes &amp; partial products are computed automatically)</label>
-        <textarea id="am-problems" rows="6" spellcheck="false" placeholder="4 x 23&#10;6 x 34&#10;24 x 18&#10;6 x 238"></textarea>
+        <label for="am-problems">Area-model problems (one per line: <code>4 x 23</code>, <code>4 x 30</code>, <code>24 x 18</code>, <code>168 ÷ 4</code>, <code>2.4 x 1.5</code>, or <code>(x + 3)(x + 4)</code>)</label>
+        <textarea id="am-problems" rows="6" spellcheck="false" placeholder="4 x 23&#10;4 x 30&#10;24 x 18&#10;168 ÷ 4&#10;2.4 x 1.5&#10;(x + 3)(x + 4)"></textarea>
         <p id="am-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <details id="am-custom-builder" class="field">
@@ -188,10 +189,13 @@
         </select>
       </div>
       <div class="field">
+        <label class="ack"><input type="checkbox" id="am-quick-check"> <span><strong>Quick Check mode:</strong> start directly at Step 3 (independent board check)</span></label>
+        <label class="ack"><input type="checkbox" id="am-include-transfer"> <span>Add 1 unmodeled <strong>near-transfer</strong> problem at the end of the lesson</span></label>
         <label class="ack"><input type="checkbox" id="am-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="am-start">Start live area-model lesson</button>
+        <button type="button" class="btn" id="am-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="am-print-sheet">Download printable area-model worksheet (.html)</button>
         <button type="button" class="btn" id="am-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="am-open-offline-quiz">Offline / paper exit ticket</button>
@@ -212,7 +216,7 @@
         <div class="am-board-tools">
           <button type="button" class="btn" id="am-text-size" aria-pressed="false">Larger text (A+)</button>
           <button type="button" class="btn" id="am-board-toggle" aria-pressed="false">Board mode (B)</button>
-          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="am-live" data-speak-targets="am-prompt" aria-pressed="false">Read aloud (S)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="am-live" data-speak-targets="am-prompt,am-expr-text" aria-pressed="false">Read aloud (S)</button>
           <div data-pace-timer="1" data-pace-live="am-live" role="group" aria-label="Small-group pacing timer"></div>
         </div>
       </div>
@@ -221,6 +225,7 @@
         <p id="am-step-label" class="am-badge">Step 1 · Decompose Factors by Place Value (I do)</p>
         <p id="am-prompt" class="am-prompt"></p>
         <div id="am-bilingual-bar" class="am-bilingual-bar" hidden></div>
+        <div id="am-bilingual-gloss" class="am-bilingual-gloss" hidden></div>
 
         <div class="am-equation-row" id="am-equation-display">
           <span id="am-expr-text"></span>
@@ -243,6 +248,7 @@
 
         <div class="am-controls">
           <button type="button" class="btn" id="am-toggle-partials" hidden>Show partial products (V)</button>
+          <button type="button" class="btn" id="am-hide-visual" hidden>Hide visual</button>
           <button type="button" class="btn btn-primary" id="am-next-phase">Show SVG area-model box (Space)</button>
           <button type="button" class="btn" id="am-reveal" hidden>Reveal total product (R)</button>
           <button type="button" class="btn btn-primary" id="am-got-it" hidden>Got it (G)</button>
@@ -303,6 +309,7 @@
         <a class="btn" href="packets-manipulatives.html">Explore Interactive Area Model</a>
         <a class="btn" href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
         <a class="btn" id="am-done-lesson-block" href="packets-lesson-block.html#preset=area_model_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="am-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="am-done-sheet">Download printable area-model worksheet (.html)</button>
         <button type="button" class="btn" id="am-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="am-done-open-form">Open in Google Form Builder</button>

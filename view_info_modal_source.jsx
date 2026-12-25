@@ -1988,7 +1988,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
             <span className="font-bold text-xs leading-tight text-slate-800 block"><AtlasHighlight text={area.name} query={query} /></span>
             <span className="text-xs leading-relaxed text-slate-600 block mt-0.5"><AtlasHighlight text={area.description} query={query} /></span>
             <span className="block mt-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 block mb-1">{t('about.atlas_area_focus') || 'Area focus'}</span>
+              <span className="text-xs font-black uppercase tracking-wider text-slate-600 block mb-1">{t('about.atlas_area_focus') || 'Area focus'}</span>
               <span role="list" aria-label={fmtInfo(t('about.atlas_area_focus_aria') || '{area} focus', { area: area.name })} className="flex flex-wrap gap-1">
                 {area.lens.map((focus, i) => (
                   <span role="listitem" key={focus + i} className={'inline-flex items-center gap-1 rounded-full border ' + visual.border + ' bg-white px-1.5 py-0.5 text-xs font-bold text-slate-600'}>
@@ -2011,7 +2011,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
       </summary>
       <div className="px-3 pb-3 pt-1 border-t border-slate-200/80">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-2">{t('about.atlas_area_entries') || 'Catalog entries in this area'}</p>
+          <p className="text-xs font-black uppercase tracking-wider text-slate-600 mb-2">{t('about.atlas_area_entries') || 'Catalog entries in this area'}</p>
           {linkedTools.length > 0 && (
             <button
               type="button"
@@ -2599,7 +2599,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
           </section>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <h5 id="atlas-directory-title" className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
+            <h5 id="atlas-directory-title" className="text-xs font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
             <div role="group" aria-label={t('about.atlas_visibility_aria') || 'Atlas hub visibility'} className="flex flex-wrap gap-1.5">
               <button
                 type="button"

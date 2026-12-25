@@ -1259,8 +1259,76 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
     }
 
+    // ── Ezekiel Supply/Demand Cobweb Dynamics ──
+    // Real lagged supply response: P_t = Pd(Q_t), Q_{t+1} = Ps^{-1}(P_t).
+    // Converges iff |md / ms| < 1, oscillates cleanly iff |md / ms| = 1,
+    // and diverges iff |md / ms| > 1.
+    function ezekielCobweb(opts) {
+      var o = opts || {};
+      var demInt = num(o.demInt, 90);
+      var demSlope = Math.max(0.05, Math.abs(num(o.demSlope, 0.8)));
+      var supInt = num(o.supInt, 10);
+      var supSlope = Math.max(0.05, Math.abs(num(o.supSlope, 0.8)));
+      var eqQ = (demInt - supInt) / (demSlope + supSlope);
+      var eqP = supInt + supSlope * eqQ;
+      var ratio = demSlope / supSlope;
+      var regime = Math.abs(ratio - 1) < 0.04 ? 'oscillating' : (ratio < 1 ? 'convergent' : 'divergent');
+      var maxCycles = Math.max(1, Math.min(12, Math.round(num(o.cycles, 5))));
+      var startQ = num(o.startQ, eqQ - 16);
+      var pd = function (q) { return demInt - demSlope * q; };
+      var ps = function (q) { return supInt + supSlope * q; };
+      var qCur = startQ;
+      var points = [{ q: qCur, p: ps(qCur), on: 'supply' }];
+      for (var step = 0; step < maxCycles; step++) {
+        var pDemand = pd(qCur);
+        points.push({ q: qCur, p: pDemand, on: 'demand' });
+        var qSupply = (pDemand - supInt) / supSlope;
+        points.push({ q: qSupply, p: pDemand, on: 'supply' });
+        qCur = qSupply;
+        if (!isFinite(qCur) || !isFinite(pDemand)) break;
+        if (Math.abs(qCur - eqQ) < 0.35 && regime === 'convergent') break;
+        if (qCur < -15 || qCur > 115 || pDemand < -15 || pDemand > 115) break;
+      }
+      return {
+        eqQ: eqQ,
+        eqP: eqP,
+        ratio: Number(ratio.toFixed(3)),
+        regime: regime,
+        points: points
+      };
+    }
+
+    // ── Sovereign Debt-to-GDP Dynamics & Debt-Service Interest Drag ──
+    // d_{t+1} = d_t * (1 + r_eff) / (1 + g_nom) + primaryDeficit
+    function stepMacroDebt(debtToGdp, opts) {
+      var o = opts || {};
+      var d0 = clamp(num(debtToGdp, 60), 0, 250);
+      var gdp = num(o.gdp, 2);
+      var inflation = num(o.inflation, 2);
+      var nominalRate = num(o.nominalRate, 3);
+      var spend = num(o.spend, 0);
+      var tax = num(o.tax, 0);
+      var primaryDeficit = spend - tax;
+      var riskSpread = d0 > 90 ? Math.min(4.5, (d0 - 90) * 0.04) : 0;
+      var effRate = Math.max(0, nominalRate + riskSpread);
+      var nomGrowth = gdp + inflation;
+      var debtServicePct = d0 * (effRate / 100);
+      var nextDebt = clamp(d0 * ((1 + effRate / 100) / Math.max(0.85, 1 + nomGrowth / 100)) + primaryDeficit, 0, 250);
+      var debtDrag = d0 > 90 ? Math.min(1.8, (d0 - 90) * 0.015 + riskSpread * 0.12) : 0;
+      return {
+        prevDebt: Math.round(d0 * 10) / 10,
+        nextDebt: Math.round(nextDebt * 10) / 10,
+        primaryDeficit: Math.round(primaryDeficit * 10) / 10,
+        riskSpread: Math.round(riskSpread * 100) / 100,
+        effRate: Math.round(effRate * 100) / 100,
+        debtServicePct: Math.round(debtServicePct * 10) / 10,
+        debtDrag: Math.round(debtDrag * 100) / 100
+      };
+    }
+
     return {
       num: num, clamp: clamp, seeded: seeded, tutorExplainCheck: tutorExplainCheck,
+      ezekielCobweb: ezekielCobweb, stepMacroDebt: stepMacroDebt,
       pfTax: pfTax, pfBudget: pfBudget, pfState: pfState, lifeYear: lifeYear, pfMinLoanYr: pfMinLoanYr, pfMinCardYr: pfMinCardYr,
       PF_HOUSING: PF_HOUSING, PF_INSURANCE_MONTHLY: PF_INSURANCE_MONTHLY, PF_OTHER_MONTHLY: PF_OTHER_MONTHLY, PF_LOAN_APR: PF_LOAN_APR, PF_CARD_APR: PF_CARD_APR, PF_ASSETS: PF_ASSETS, PF_DOWN_PAYMENT: PF_DOWN_PAYMENT, pfYearReturn: pfYearReturn, pfSwitchHousing: pfSwitchHousing, pfDebtPayments: pfDebtPayments,
       LIFE_EVENTS: LIFE_EVENTS, pickLifeEvent: pickLifeEvent, lifeEventEligible: lifeEventEligible, sanitizeAiLifeEffect: sanitizeAiLifeEffect,
@@ -1760,28 +1828,32 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       ctx.restore();
     }
 
-    // Animated price-discovery cobweb & convergence trail toward equilibrium E*
+    // True Ezekiel Supply/Demand cobweb bouncing cleanly between Demand (vertical)
+    // and Supply (horizontal) so students see convergent (|md/ms| < 1),
+    // oscillating (|md/ms| = 1), and divergent (|md/ms| > 1) dynamics!
     if (!isHC && eqInRange) {
-      var cobStartQ = sdShifted ? sdBase.qStar : (Math.abs(wq - eqQ) > 4 ? wq : Math.max(6, Math.min(94, eqQ - 18)));
-      if (Math.abs(cobStartQ - eqQ) > 2.5) {
-        var cqCur = cobStartQ;
-        var cobN = 0;
-        var damp = 0.58;
-        _ecoCobX[cobN] = sdXr(cqCur); _ecoCobY[cobN] = sdYr(sdPs(cqCur)); cobN++;
-        for (var csStep = 0; csStep < 4 && cobN < 11; csStep++) {
-          var pAsk = sdPs(cqCur);
-          var qBid = eqQ + (cqCur - eqQ) * (-damp);
-          var pBid = sdPd(qBid);
-          _ecoCobX[cobN] = sdXr(cqCur); _ecoCobY[cobN] = sdYr(sdPd(cqCur)); cobN++;
-          _ecoCobX[cobN] = sdXr(qBid); _ecoCobY[cobN] = sdYr(pBid); cobN++;
-          cqCur = eqQ + (qBid - eqQ) * damp;
-          if (Math.abs(cqCur - eqQ) < 1.2 || !isFinite(pAsk)) break;
+      var cobStartQ = sdShifted ? sdBase.qStar : (Math.abs(wq - eqQ) > 4 ? wq : Math.max(10, Math.min(90, eqQ - 16)));
+      if (Math.abs(cobStartQ - eqQ) > 2.0) {
+        var cob = E.ezekielCobweb({
+          demInt: sdDemInt, demSlope: sdDemSlope,
+          supInt: sdSupInt, supSlope: sdSupSlope,
+          startQ: cobStartQ, cycles: 5
+        });
+        var cobPts = cob.points;
+        var cobN = Math.min(cobPts.length, _ecoCobX.length);
+        for (var ciMap = 0; ciMap < cobN; ciMap++) {
+          _ecoCobX[ciMap] = sdXr(cobPts[ciMap].q);
+          _ecoCobY[ciMap] = sdYr(cobPts[ciMap].p);
         }
         if (cobN >= 3) {
+          var cobStrokeRgb = cob.regime === 'convergent' ? '74,222,128' : (cob.regime === 'oscillating' ? '253,224,71' : '251,113,133');
           ctx.save();
-          ctx.strokeStyle = 'rgba(253,224,71,' + (isRM ? '0.28' : (0.20 + 0.12 * breathe).toFixed(3)) + ')';
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.rect(gx, gy, gw, gh);
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(' + cobStrokeRgb + ',' + (isRM ? '0.42' : (0.28 + 0.16 * breathe).toFixed(3)) + ')';
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([6, 4]);
           ctx.beginPath();
           for (var ci0 = 0; ci0 < cobN; ci0++) {
             if (ci0 === 0) ctx.moveTo(_ecoCobX[ci0], _ecoCobY[ci0]);
@@ -1789,24 +1861,24 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
           }
           ctx.stroke();
           ctx.setLineDash([]);
-          // Animated glowing discovery bead gliding along cobweb path into E*
+          // Animated glowing discovery bead gliding along exact Ezekiel cobweb legs
           if (!isRM) {
             var cobSegs = cobN - 1;
-            var cobU = (tSec * 0.42) % 1;
+            var cobU = (tSec * 0.36) % 1;
             var cobPos = cobU * cobSegs;
             var cobIdx = Math.min(cobSegs - 1, Math.floor(cobPos));
             var cobFrac = cobPos - cobIdx;
             var cbx = _ecoCobX[cobIdx] + (_ecoCobX[cobIdx + 1] - _ecoCobX[cobIdx]) * cobFrac;
             var cby = _ecoCobY[cobIdx] + (_ecoCobY[cobIdx + 1] - _ecoCobY[cobIdx]) * cobFrac;
             if (hasRG) {
-              var cbGlow = ctx.createRadialGradient(cbx, cby, 1, cbx, cby, 11);
-              cbGlow.addColorStop(0, 'rgba(254,240,138,0.85)');
-              cbGlow.addColorStop(1, 'rgba(251,191,36,0)');
+              var cbGlow = ctx.createRadialGradient(cbx, cby, 1, cbx, cby, 12);
+              cbGlow.addColorStop(0, 'rgba(' + cobStrokeRgb + ',0.9)');
+              cbGlow.addColorStop(1, 'rgba(' + cobStrokeRgb + ',0)');
               ctx.fillStyle = cbGlow;
-              ctx.beginPath(); ctx.arc(cbx, cby, 11, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cbx, cby, 12, 0, Math.PI * 2); ctx.fill();
             }
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.arc(cbx, cby, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = cob.regime === 'divergent' ? '#fda4af' : '#fef08a';
+            ctx.beginPath(); ctx.arc(cbx, cby, 3.4, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
@@ -2268,20 +2340,42 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
 
   // Glide the S&D curves to a new position instead of jumping (skipped when
   // the reader prefers reduced motion, checked every time a glide starts).
-  var econSdAnim = { shown: null, to: null, from: null, start: 0, raf: 0, canvas: null, tab: null, hoverQ: null, gliding: false, scratch: {} };
+  var econSdAnim = { shown: null, to: null, from: null, start: 0, raf: 0, canvas: null, tab: null, hoverQ: null, gliding: false, scratch: {}, ro: null, roCanvas: null };
   var SD_TWEEN_KEYS = ['dShift', 'sShift', 'dSlope', 'sSlope', 'ext'];
   function econReducedMotion() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
+  function econSdEnsureRO(canvas) {
+    var A = econSdAnim;
+    if (A.roCanvas === canvas) return;
+    if (A.ro) { try { A.ro.disconnect(); } catch (e) {} A.ro = null; A.roCanvas = null; }
+    if (!canvas || typeof window === 'undefined' || typeof window.ResizeObserver !== 'function') return;
+    A.ro = new window.ResizeObserver(function () {
+      if (A.canvas === canvas && A.tab === 'supplyDemand' && A.to && canvas.isConnected !== false) {
+        var rp = econSdCopyInto(A.scratch, A.shown || A.to);
+        rp.hoverQ = A.hoverQ; rp._t = 0; rp._rm = econReducedMotion(); rp._hc = econIsHighContrast();
+        econSdPaint(canvas, rp);
+      }
+    });
+    A.ro.observe(canvas);
+    A.roCanvas = canvas;
+  }
   function econSdPaint(canvas, P) {
     var c2 = canvas.getContext && canvas.getContext('2d');
     if (!c2) return;
-    var W = (canvas.offsetWidth || 600) * 2;
-    if (canvas.width !== W) canvas.width = W;
-    if (canvas.height !== 500) canvas.height = 500;
-    c2.setTransform(1, 0, 0, 1, 0, 0);
-    c2.clearRect(0, 0, canvas.width, canvas.height);
-    econDrawSD(c2, canvas.width, 500, P);
+    econSdEnsureRO(canvas);
+    var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var cssW = canvas.offsetWidth || 600;
+    var cssH = canvas.offsetHeight || 250;
+    var pixW = Math.max(1, Math.round(cssW * dpr));
+    var pixH = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== pixW) canvas.width = pixW;
+    if (canvas.height !== pixH) canvas.height = pixH;
+    var drawW = cssW * 2;
+    var drawH = 500;
+    if (typeof c2.setTransform === 'function') c2.setTransform(pixW / drawW, 0, 0, pixH / drawH, 0, 0);
+    c2.clearRect(0, 0, drawW, drawH);
+    econDrawSD(c2, drawW, drawH, P);
   }
   function econSdBlend(snap, tween) {
     var P = Object.assign({}, snap);
@@ -2926,6 +3020,8 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
           var macroUnemployment = num(d.macroUnemployment, 3.8);
 
           var macroTrade = num(d.macroTrade, -0.5);
+
+          var macroDebt = num(d.macroDebt, 60);
 
           var macroYear = Math.round(num(d.macroYear, 2025));
 
@@ -6161,7 +6257,36 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   { color: hcEco ? '#00ff00' : '#10b981', label: t('stem.economicslab.study_leg_ps', 'Producer surplus') },
                   { color: hcEco ? '#ffff00' : '#fbbf24', label: sdOut.dwl > 0.5 ? t('stem.economicslab.study_leg_dwl', 'Deadweight loss') : t('stem.economicslab.study_leg_eq', 'Equilibrium (E*)') }
                 ];
-                var sdCanvas2d = React.createElement('div', { style: { position: 'relative', width: '100%' } }, ecoFsBtn, ecoCanvasEl);
+                var sdGraphAccessBar = (function () {
+                  var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+                  var sampleCurve = function (fn) {
+                    var pts = [];
+                    for (var q = 0; q <= 100; q += 5) pts.push({ x: q, y: Math.max(0, Math.min(100, fn(q))) });
+                    return pts;
+                  };
+                  var playCurve = function (which) {
+                    var pts = sampleCurve(which === 'demand' ? function (q) { return sdDemInt - sdDemSlope * q; } : function (q) { return sdSupInt + sdSupSlope * q; });
+                    var msg = which === 'demand'
+                      ? ('Demand curve from $' + Math.max(0, sdDemInt).toFixed(0) + ' down to $' + Math.max(0, sdDemInt - sdDemSlope * 100).toFixed(0) + ', equilibrium at quantity ' + eqQ3.toFixed(0) + ', price $' + eqP3.toFixed(0) + '.')
+                      : ('Supply curve from $' + Math.max(0, sdSupInt).toFixed(0) + ' up to $' + Math.max(0, sdSupInt + sdSupSlope * 100).toFixed(0) + ', equilibrium at quantity ' + eqQ3.toFixed(0) + ', price $' + eqP3.toFixed(0) + '.');
+                    if (ga && typeof ga.sonifyPlan === 'function' && typeof ga.playPlan === 'function') {
+                      if (ga.isPlaying && ga.isPlaying('econ-sd-' + which) && ga.stop) { ga.stop(); return; }
+                      ga.playPlan(ga.sonifyPlan(pts, { ymin: 0, ymax: 100 }), { id: 'econ-sd-' + which });
+                    }
+                    if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, announceToSR);
+                    else if (typeof announceToSR === 'function') announceToSR(msg);
+                  };
+                  var cobInfo = E.ezekielCobweb({ demInt: sdDemInt, demSlope: sdDemSlope, supInt: sdSupInt, supSlope: sdSupSlope });
+                  return React.createElement('div', {
+                    'data-economicslab-graph-access': 'true',
+                    className: 'flex flex-wrap items-center gap-2 px-2.5 py-1.5 mt-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-[0.6875rem] text-slate-100'
+                  },
+                    React.createElement('button', { type: 'button', 'data-econ-sonify': 'demand', onClick: function () { playCurve('demand'); }, style: { minHeight: 44 }, className: 'px-2.5 py-1 rounded bg-sky-900/80 text-sky-100 border border-sky-600 font-bold' }, 'Hear Demand curve'),
+                    React.createElement('button', { type: 'button', 'data-econ-sonify': 'supply', onClick: function () { playCurve('supply'); }, style: { minHeight: 44 }, className: 'px-2.5 py-1 rounded bg-rose-900/80 text-rose-100 border border-rose-600 font-bold' }, 'Hear Supply curve'),
+                    React.createElement('span', { className: 'ml-auto font-mono text-amber-200' }, 'Cobweb |md/ms| = ' + cobInfo.ratio.toFixed(2) + ' (' + cobInfo.regime + ')')
+                  );
+                })();
+                var sdCanvas2d = React.createElement('div', { style: { position: 'relative', width: '100%' } }, ecoFsBtn, ecoCanvasEl, sdGraphAccessBar);
                 return React.createElement('div', { style: { width: '100%', minWidth: 0 } },
                   React.createElement(window.StemLab.StudyStage, {
                     React: React, t: t, name: 'economicslab', compareColumns: 400,
@@ -8380,7 +8505,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var mAuto = !mActive && d.macroAutopilot === true;
                 if (mAuto) { mRate = mTaylor; mRealRate = mRate - macroInflation; }
                 var mJitter = mActive ? function () { return 0.5; } : Math.random;
-                var demandImpulse = mSpend * 0.8 - mTax * 0.5 - (mRate - macroInflation - (mNeutral - 2)) * 0.4;
+                var demandImpulse = mSpend * 0.8 - mTax * 0.5 - (mRate - macroInflation - (mNeutral - 2)) * 0.4 - (typeof macroDebt === 'number' && macroDebt > 90 ? Math.min(1.8, (macroDebt - 90) * 0.015) : 0);
                 var mShockId = mActive && mission.shocks ? mission.shocks[mResults.length + 1] : null;
                 var shock = mActive ? (mShockId === 'oil' ? MACRO_SHOCKS[0] : null) : (Math.random() < 0.4 ? MACRO_SHOCKS[Math.floor(Math.random() * MACRO_SHOCKS.length)] : null);
                 var gdpNew = mClamp(Math.min(2 + (macroUnemployment - 2) / 0.35, 0.55 * macroGDP + 0.9 + demandImpulse + 0.1 * (macroUnemployment - 4) + (shock ? shock.gdp : 0) + (mJitter() - 0.5) * 0.6), -8, 10);
@@ -8389,6 +8514,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var tradeNew = mClamp(macroTrade + (shock ? shock.trade : 0) - 0.05 * demandImpulse + (mJitter() - 0.5) * 0.4, -5, 5);
                 gdpNew = Math.round(gdpNew * 10) / 10; infNew = Math.round(infNew * 10) / 10;
                 unempNew = Math.round(unempNew * 10) / 10; tradeNew = Math.round(tradeNew * 10) / 10;
+                var debtStep = E.stepMacroDebt(macroDebt, { gdp: gdpNew, inflation: infNew, nominalRate: mRate, spend: mSpend, tax: mTax });
                 var lines = [];
                 if (mSpend > 0) lines.push(t('stem.economicslab.report_spend_up', '\uD83C\uDFDB\uFE0F Government spending ') + '+' + mSpend + t('stem.economicslab.report_spend_up_2', '% of GDP added demand (Keynesian multiplier) \u2014 but deficits must eventually be financed.'));
                 if (mSpend < 0) lines.push(t('stem.economicslab.report_spend_down', '\uD83C\uDFDB\uFE0F Austerity: spending cut ') + mSpend + t('stem.economicslab.report_spend_down_2', '% of GDP removed demand from the economy.'));
@@ -8396,6 +8522,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 if (mTax < 0) lines.push(t('stem.economicslab.report_tax_down', '\uD83D\uDCB8 Tax cut of ') + Math.abs(mTax) + t('stem.economicslab.report_tax_down_2', '% left households more to spend, boosting demand.'));
                 if (mRealRate - (mNeutral - 2) > 0.5) lines.push(t('stem.economicslab.report_real_high', '\uD83C\uDFE6 The real interest rate (your rate minus inflation) was above its ~1% neutral level, so borrowing was expensive \u2014 investment and hiring slowed (monetary brake).'));
                 if (mRealRate - (mNeutral - 2) < -0.5) lines.push(t('stem.economicslab.report_real_low', '\uD83C\uDFE6 The real interest rate (your rate minus inflation) was below its ~1% neutral level, so borrowing was cheap after inflation \u2014 credit-fueled demand rose (monetary gas pedal).'));
+                lines.push('🏦 Public debt: ' + debtStep.prevDebt.toFixed(1) + '% \u2192 ' + debtStep.nextDebt.toFixed(1) + '% of GDP (debt service ' + debtStep.debtServicePct.toFixed(1) + '% of GDP/yr' + (debtStep.debtDrag > 0 ? ', crowding-out drag \u2212' + debtStep.debtDrag.toFixed(2) + ' pts' : '') + ').');
                 lines.push(t('stem.economicslab.report_okun', '\uD83D\uDCCA Okun\'s law: growth of ') + gdpNew.toFixed(1) + t('stem.economicslab.report_okun_2', '% vs the ~2% trend moved unemployment to ') + unempNew.toFixed(1) + '%.');
                 if (mAuto) lines.push('🤖 ' + t('stem.economicslab.report_autopilot', 'Autopilot followed the Taylor rule and set the rate to') + ' ' + mRate.toFixed(2) + '%.');
                 else if (!mActive) lines.push('📏 ' + t('stem.economicslab.report_taylor', 'The Taylor rule would have set') + ' ' + mTaylor.toFixed(2) + '%; ' + t('stem.economicslab.report_taylor_you', 'you chose') + ' ' + mRate.toFixed(2) + '%.');
@@ -8403,7 +8530,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 if (mGoal === 'boost_growth') lines.push((gdpNew > macroGDP && demandImpulse > 0 ? '\uD83C\uDFAF ' : '\u26A0\uFE0F ') + t('stem.economicslab.goal_check_growth', 'Goal check \u2014 GDP growth: ') + macroGDP.toFixed(1) + '% \u2192 ' + gdpNew.toFixed(1) + '%' + (gdpNew > macroGDP ? (demandImpulse > 0 ? ' \u2713' : ' ' + t('stem.economicslab.goal_luck_growth', '(it rose, but not because of you: your policy took demand OUT)')) : ' ' + t('stem.economicslab.goal_missed_growth', '(what adds demand \u2014 spending, tax cuts, or cheaper credit?)')));
                 if (mGoal === 'cut_unemployment') lines.push((unempNew < macroUnemployment && demandImpulse > 0 ? '\uD83C\uDFAF ' : '\u26A0\uFE0F ') + t('stem.economicslab.goal_check_unemployment', 'Goal check \u2014 unemployment: ') + macroUnemployment.toFixed(1) + '% \u2192 ' + unempNew.toFixed(1) + '%' + (unempNew < macroUnemployment ? (demandImpulse > 0 ? ' \u2713' : ' ' + t('stem.economicslab.goal_luck_unemployment', '(it fell, but not because of you: your policy took demand OUT)')) : ' ' + t('stem.economicslab.goal_missed_unemployment', "(Okun's law: unemployment falls when growth beats the ~2% trend)")));
                 var hist = macroHistory.slice(-29);
-                hist.push({ year: macroYear, gdp: gdpNew, inflation: infNew, unemployment: unempNew, interest: mRate, auto: mAuto || undefined, from: macroHistory.length === 0 ? { gdp: macroGDP, inf: macroInflation, un: macroUnemployment } : undefined });
+                hist.push({ year: macroYear, gdp: gdpNew, inflation: infNew, unemployment: unempNew, interest: mRate, debt: debtStep.nextDebt, auto: mAuto || undefined, from: macroHistory.length === 0 ? { gdp: macroGDP, inf: macroInflation, un: macroUnemployment, debt: macroDebt } : undefined });
                 var mPatch = {};
                 if (mActive) {
                   var mRes = mResults.concat([{ gdp: gdpNew, inf: infNew, unemp: unempNew }]);
@@ -8421,7 +8548,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 }
                 mPatch.macroGDP = gdpNew; mPatch.macroInflation = infNew;
                 if (mAuto) mPatch.macroInterest = mRate;
-                mPatch.macroUnemployment = unempNew; mPatch.macroTrade = tradeNew;
+                mPatch.macroUnemployment = unempNew; mPatch.macroTrade = tradeNew; mPatch.macroDebt = debtStep.nextDebt;
                 mPatch.macroYear = macroYear + 1; mPatch.macroHistory = hist;
                 mPatch.macroReport = { year: macroYear, shock: shock, lines: lines };
                 updMany(mPatch);
@@ -8434,6 +8561,17 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 if (announceToSR) announceToSR('Year ' + macroYear + ' simulated. GDP growth ' + gdpNew.toFixed(1) + ' percent, inflation ' + infNew.toFixed(1) + ' percent, unemployment ' + unempNew.toFixed(1) + ' percent.' + (shock ? ' Shock: ' + shock.name + '.' : ''));
               };
               return React.createElement('div', { className: 'mt-4', 'data-economicslab-macro-controls': 'true' },
+                // Public Debt-to-GDP stock & sovereign interest drag indicator
+                (function () {
+                  var debtPreview = E.stepMacroDebt(macroDebt, { gdp: macroGDP, inflation: macroInflation, nominalRate: mRate, spend: mSpend, tax: mTax });
+                  return React.createElement('div', {
+                    'data-economicslab-macro-debt': 'true',
+                    className: 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-3 rounded-xl border text-xs ' + (macroDebt > 90 ? 'bg-amber-50 border-amber-400 text-amber-900' : 'bg-slate-50 border-slate-300 text-slate-800')
+                  },
+                    React.createElement('span', { className: 'font-bold' }, 'Public Debt: ' + macroDebt.toFixed(1) + '% of GDP'),
+                    React.createElement('span', { className: 'font-mono text-[0.6875rem]' }, 'Interest service: ' + debtPreview.debtServicePct.toFixed(1) + '% GDP/yr' + (debtPreview.debtDrag > 0 ? (' · Crowding-out drag: \u2212' + debtPreview.debtDrag.toFixed(2) + ' pts') : ' · Sustainable (<90% threshold)'))
+                  );
+                })(),
                 // Chart view: time series on one shared % axis, or a Phillips curve.
                 React.createElement('div', { className: 'flex flex-wrap items-center gap-2 mb-3', role: 'group', 'aria-label': t('stem.economicslab.macro_chart_view', 'Chart view'), 'data-economicslab-macro-chart-toggle': 'true' },
                   React.createElement('span', { className: 'text-[0.6875rem] font-bold text-slate-700' }, t('stem.economicslab.macro_chart_view', 'Chart view') + ':'),

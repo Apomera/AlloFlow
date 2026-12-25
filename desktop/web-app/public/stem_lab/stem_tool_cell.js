@@ -298,6 +298,262 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     return { inside: inside, outside: outside, perm: perm, cellType: cellType, gradient: gradient, flow: flow, tonicity: tonicity, direction: direction, response: response };
   }
 
+  // Time-dependent Kedem-Katchalsky / Water-Potential Osmosis ODE (RK4):
+  //   dV/dt = Lp*A * (Psi_out - Psi_in(V))
+  //   Psi_s,in(V) = -i*R*T * (n_s / V)   [intracellular solute dilution]
+  //   Psi_p(V)    = epsilon * max(0, V/V0 - 1)  for walled plant cells (turgor equilibrium)
+  //   Animal RBC  : Psi_p = 0, ruptures (hemolysis) if V/V0 >= V_max (~1.55)
+  function simulateOsmosisDynamics(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    function clampNum(v, fb, lo, hi) {
+      var n = Number(v);
+      return v == null || v === '' || !Number.isFinite(n) ? fb : Math.max(lo, Math.min(hi, n));
+    }
+    var inside = clampNum(raw.inside, 100, 0, 400);
+    var outside = clampNum(raw.outside, 50, 0, 400);
+    var perm = clampNum(raw.perm, 50, 0, 100);
+    var cellType = raw.cellType === 'plant' ? 'plant' : 'animal';
+    var durationSec = clampNum(raw.durationSec, 60, 5, 300);
+    var dt = clampNum(raw.dtSec, 0.5, 0.1, 2);
+    var elasticModulusMPa = clampNum(raw.elasticModulusMPa, 8.0, 1.0, 25.0);
+    var lysisRatio = clampNum(raw.lysisRatio, 1.55, 1.2, 2.5);
+    var tempK = clampNum(raw.tempK, 298.15, 273.15, 315.15);
+
+    // R = 8.31446e-3 MPa*L/(mol*K), 1 mOsm/L = 1e-3 osmol/L
+    var RT_mOsm = 8.31446e-6 * tempK; // MPa per (mOsm/L), ~0.002479 MPa/(mOsm/L) at 25 C
+    var lpA = 0.42 * (perm / 100);     // relative hydraulic conductance (s^-1 / MPa)
+    var vMin = 0.35;                   // non-osmotic solid-volume floor
+    var psiOut = -RT_mOsm * outside;
+
+    function potentialsAt(relV) {
+      var safeV = Math.max(vMin, relV);
+      var cIn = inside / safeV; // conserved impermeant solute n_s = inside * V0
+      var psiS = -RT_mOsm * cIn;
+      var psiP = (cellType === 'plant' && safeV > 1.0) ? elasticModulusMPa * (safeV - 1.0) : 0;
+      var psiIn = psiS + psiP;
+      return { cIn: cIn, psiS: psiS, psiP: psiP, psiIn: psiIn };
+    }
+    function dVdt(relV) {
+      if (lpA <= 0) return 0;
+      var p = potentialsAt(relV);
+      var rawFlux = lpA * (psiOut - p.psiIn);
+      if (relV <= vMin + 1e-4 && rawFlux < 0) return 0;
+      return rawFlux;
+    }
+
+    var relV = 1.0;
+    var lysed = false;
+    var lysisTimeSec = null;
+    var series = [];
+    var steps = Math.round(durationSec / dt);
+    var sampleStride = Math.max(1, Math.round(steps / 60));
+
+    for (var s = 0; s <= steps; s++) {
+      var t = Math.round(s * dt * 100) / 100;
+      var p = potentialsAt(relV);
+      var flux = lysed ? 0 : dVdt(relV);
+      if (s % sampleStride === 0 || s === steps) {
+        series.push({
+          t: t,
+          relVol: Math.round(relV * 1000) / 1000,
+          cInside: Math.round(p.cIn * 10) / 10,
+          psiS: Math.round(p.psiS * 1000) / 1000,
+          psiP: Math.round(p.psiP * 1000) / 1000,
+          psiIn: Math.round(p.psiIn * 1000) / 1000,
+          psiOut: Math.round(psiOut * 1000) / 1000,
+          flux: Math.round(flux * 10000) / 10000
+        });
+      }
+      if (s < steps && !lysed && lpA > 0) {
+        var k1 = dVdt(relV);
+        var k2 = dVdt(Math.max(vMin, relV + 0.5 * dt * k1));
+        var k3 = dVdt(Math.max(vMin, relV + 0.5 * dt * k2));
+        var k4 = dVdt(Math.max(vMin, relV + dt * k3));
+        relV = Math.max(vMin, relV + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4));
+        if (cellType === 'animal' && relV >= lysisRatio) {
+          relV = lysisRatio;
+          lysed = true;
+          lysisTimeSec = Math.round((t + dt) * 10) / 10;
+        }
+      }
+    }
+
+    var fin = potentialsAt(relV);
+    var psiDiff = Math.abs(psiOut - fin.psiIn);
+    var equilibriumReached = !lysed && perm > 0 && psiDiff < 0.015;
+    var plasmolyzed = cellType === 'plant' && relV < 0.88;
+    var crenated = cellType === 'animal' && relV < 0.85;
+    var outcomeLabel = perm === 0
+      ? 'Impermeable membrane — volume stays locked at 1.00× V₀'
+      : lysed
+        ? ('Hemolysis (lysis) at t = ' + lysisTimeSec + ' s — membrane exceeded ' + lysisRatio.toFixed(2) + '× V₀')
+        : cellType === 'plant' && fin.psiP > 0.01
+          ? ('Turgid osmotic equilibrium — wall pressure Ψp = +' + fin.psiP.toFixed(2) + ' MPa balances Ψs')
+          : plasmolyzed
+            ? ('Plasmolysis — vacuole shrank to ' + (relV * 100).toFixed(0) + '% V₀ and pulled away from cell wall')
+            : crenated
+              ? ('Crenation — RBC shrank to ' + (relV * 100).toFixed(0) + '% V₀ as intracellular solute concentrated')
+              : 'Dynamic osmotic balance near initial volume';
+
+    return {
+      cellType: cellType,
+      perm: perm,
+      initialInside: inside,
+      outside: outside,
+      elasticModulusMPa: elasticModulusMPa,
+      lysisRatio: lysisRatio,
+      psiOutMPa: Math.round(psiOut * 1000) / 1000,
+      finalRelVol: Math.round(relV * 1000) / 1000,
+      finalInsideOsm: Math.round(fin.cIn * 10) / 10,
+      finalPsiSMPa: Math.round(fin.psiS * 1000) / 1000,
+      finalTurgorMPa: Math.round(fin.psiP * 1000) / 1000,
+      finalPsiInMPa: Math.round(fin.psiIn * 1000) / 1000,
+      equilibriumReached: equilibriumReached,
+      lysed: lysed,
+      lysisTimeSec: lysisTimeSec,
+      plasmolyzed: plasmolyzed,
+      crenated: crenated,
+      outcomeLabel: outcomeLabel,
+      series: series
+    };
+  }
+
+  // Hook-free DPR + ResizeObserver Canvas2D ref controller for Kedem-Katchalsky dynamics plot
+  function _paintOsmosisDynamicsCanvas(cv) {
+    if (!cv || !cv.isConnected || !cv.getContext) return;
+    var ctx2 = cv.getContext('2d');
+    if (!ctx2) return;
+    var dyn = cv.__osmoDyn;
+    if (!dyn || !Array.isArray(dyn.series) || !dyn.series.length) return;
+    var rect = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+    var w = Math.max(280, Math.round((rect && rect.width) || cv.clientWidth || 540));
+    var ht = Math.max(170, Math.round((rect && rect.height) || cv.clientHeight || 200));
+    var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(ht * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(ht * dpr);
+    }
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2.clearRect(0, 0, w, ht);
+    ctx2.fillStyle = '#071627';
+    ctx2.fillRect(0, 0, w, ht);
+
+    var padL = 48, padR = 16, padT = 24, padB = 30;
+    var pw = Math.max(40, w - padL - padR), ph = Math.max(40, ht - padT - padB);
+    var maxT = dyn.series[dyn.series.length - 1].t || 60;
+    var minV = 0.3, maxV = 1.75;
+    function gx(t) { return padL + (t / maxT) * pw; }
+    function gy(v) { return padT + (1 - (v - minV) / (maxV - minV)) * ph; }
+
+    // Reference grid lines
+    ctx2.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx2.lineWidth = 1;
+    [0.5, 1.0, 1.5].forEach(function (vv) {
+      var y = gy(vv);
+      ctx2.beginPath(); ctx2.moveTo(padL, y); ctx2.lineTo(padL + pw, y); ctx2.stroke();
+      ctx2.fillStyle = '#cbd5e1'; ctx2.font = '600 10px system-ui, sans-serif'; ctx2.textAlign = 'right';
+      ctx2.fillText(vv.toFixed(1) + '×', padL - 6, y + 3);
+    });
+    [0, 15, 30, 45, 60].forEach(function (tv) {
+      if (tv > maxT) return;
+      var x = gx(tv);
+      ctx2.fillStyle = '#cbd5e1'; ctx2.font = '600 10px system-ui, sans-serif'; ctx2.textAlign = 'center';
+      ctx2.fillText(tv + 's', x, padT + ph + 15);
+    });
+
+    // Animal RBC lysis threshold line
+    if (dyn.cellType === 'animal') {
+      var ly = gy(dyn.lysisRatio);
+      ctx2.save();
+      ctx2.setLineDash([6, 4]);
+      ctx2.strokeStyle = '#fb7185';
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath(); ctx2.moveTo(padL, ly); ctx2.lineTo(padL + pw, ly); ctx2.stroke();
+      ctx2.restore();
+      ctx2.fillStyle = '#fda4af'; ctx2.font = '700 10px system-ui, sans-serif'; ctx2.textAlign = 'right';
+      ctx2.fillText('Lysis threshold (' + dyn.lysisRatio.toFixed(2) + '× V₀)', padL + pw - 4, ly - 4);
+    }
+
+    // Plant turgor pressure curve (scaled 0..0.6 MPa along bottom 48% of plot)
+    if (dyn.cellType === 'plant') {
+      ctx2.strokeStyle = '#a3e635';
+      ctx2.lineWidth = 2;
+      ctx2.beginPath();
+      dyn.series.forEach(function (pt, idx) {
+        var x = gx(pt.t);
+        var y = padT + ph - Math.min(1, pt.psiP / 0.6) * (ph * 0.55);
+        if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      });
+      ctx2.stroke();
+    }
+
+    // Relative cell volume V(t)/V0 curve
+    ctx2.strokeStyle = dyn.lysed ? '#f43f5e' : '#38bdf8';
+    ctx2.lineWidth = 2.8;
+    ctx2.beginPath();
+    dyn.series.forEach(function (pt, idx) {
+      var x = gx(pt.t), y = gy(pt.relVol);
+      if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+    });
+    ctx2.stroke();
+
+    // Legend
+    ctx2.textAlign = 'left'; ctx2.font = '700 10.5px system-ui, sans-serif';
+    ctx2.fillStyle = dyn.lysed ? '#f43f5e' : '#38bdf8';
+    ctx2.fillText('● Cell Volume V(t)/V₀', padL, 14);
+    if (dyn.cellType === 'plant') {
+      ctx2.fillStyle = '#a3e635';
+      ctx2.fillText('— Wall Turgor Ψp (MPa)', padL + 145, 14);
+    }
+  }
+  function makeOsmosisDynamicsCanvasRef(dyn) {
+    return function (cv) {
+      if (!cv) return;
+      cv.__osmoDyn = dyn;
+      _paintOsmosisDynamicsCanvas(cv);
+      if (!cv.__osmoDynRO && typeof ResizeObserver === 'function') {
+        cv.__osmoDynRO = new ResizeObserver(function () { _paintOsmosisDynamicsCanvas(cv); });
+        cv.__osmoDynRO.observe(cv);
+      }
+    };
+  }
+  function renderOsmosisDynamicsPanel(h, model) {
+    var dyn = simulateOsmosisDynamics({ inside: model.inside, outside: model.outside, perm: model.perm, cellType: model.cellType });
+    return h('div', { 'data-osmosis-dynamics-panel': 'true', className: 'rounded-xl border border-cyan-300 bg-slate-900/5 p-3 space-y-2' },
+      h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
+        h('strong', { className: 'text-sm font-black text-cyan-950' }, 'Kedem–Katchalsky Water-Potential Time Course (60 s ODE)'),
+        h('span', { className: 'text-xs font-mono font-bold ' + (dyn.lysed ? 'text-rose-700' : 'text-cyan-900') }, dyn.outcomeLabel)
+      ),
+      h('div', { className: 'rounded-lg overflow-hidden border border-slate-700', style: { width: '100%', height: 190 } },
+        h('canvas', {
+          ref: makeOsmosisDynamicsCanvasRef(dyn),
+          'data-osmosis-dynamics-canvas': 'true',
+          role: 'img',
+          'aria-label': 'Osmosis water-potential dynamics over 60 seconds: final relative volume ' + dyn.finalRelVol + 'x, final inside solute ' + dyn.finalInsideOsm + ' mOsm/L, ' + dyn.outcomeLabel,
+          style: { width: '100%', height: '100%', display: 'block' }
+        })
+      ),
+      h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, 'Final Volume'),
+          h('div', { className: 'font-mono font-black text-slate-900' }, dyn.finalRelVol.toFixed(2) + '× V₀')
+        ),
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, 'Diluted Inside Solute'),
+          h('div', { className: 'font-mono font-black text-slate-900' }, dyn.finalInsideOsm.toFixed(1) + ' mOsm/L')
+        ),
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, dyn.cellType === 'plant' ? 'Wall Turgor Ψp' : 'Lysis Status'),
+          h('div', { className: 'font-mono font-black ' + (dyn.lysed ? 'text-rose-700' : 'text-emerald-800') }, dyn.cellType === 'plant' ? ('+' + dyn.finalTurgorMPa.toFixed(2) + ' MPa') : (dyn.lysed ? ('Lysed @ ' + dyn.lysisTimeSec + 's') : 'Intact'))
+        ),
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, 'Water Potential Ψin / Ψout'),
+          h('div', { className: 'font-mono font-black text-slate-900' }, dyn.finalPsiInMPa.toFixed(2) + ' / ' + dyn.psiOutMPa.toFixed(2) + ' MPa')
+        )
+      )
+    );
+  }
+
 
   var CELL_OSMOSIS_NOTEBOOK_MODEL = 'Initial-response model: nonpenetrating solute, equal initial pressure, fixed concentrations. Flow index is relative, not a measured rate or final cell volume.';
   function osmosisNotebookTextValue(value) { return typeof value === 'string' ? value.slice(0, 4000) : ''; }
@@ -398,6 +654,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         h('p', { className: 'text-sm mt-1' }, model.response),
         h('div', { className: 'mt-2' }, renderOsmosisFlowMeter(h, model)),
         h('p', { className: 'text-xs mt-1' }, 'Relative initial flow index: ' + Math.abs(model.flow).toFixed(1) + ' (arbitrary units; ' + flowSign + '). Permeability changes flow, not tonicity.')),
+      renderOsmosisDynamicsPanel(h, model),
       h('div', { role: 'group', 'aria-label': __alloT('stem.cell.experiment_presets','Experiment presets'), className: 'flex flex-wrap gap-2' },
         [{ label: 'Equal concentrations', inside: 100, outside: 100, perm: 50 }, { label: 'Water enters', inside: 100, outside: 50, perm: 50 }, { label: 'Water leaves', inside: 50, outside: 100, perm: 50 }, { label: 'Blocked membrane', inside: 50, outside: 100, perm: 0 }].map(function(preset) {
           return h('button', { key: preset.label, type: 'button', className: button, onClick: function() { patch({ inside: preset.inside, outside: preset.outside, perm: preset.perm }); } }, preset.label);
@@ -3845,14 +4102,34 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               { color: memHc ? '#00ffff' : '#2dd4bf', label: __alloT('stem.cell.study_leg_aqp', 'Aquaporin channel') },
               { color: memHc ? '#ffff00' : '#fcd34d', label: __alloT('stem.cell.study_leg_solute', 'Solute (cannot cross)') }
             ];
+            var osmoDyn3d = simulateOsmosisDynamics({ inside: m.inside, outside: m.outside, perm: m.perm, cellType: m.cellType });
+            var volModel = {
+              sig: ['vol', m.cellType, Math.round(osmoDyn3d.finalRelVol * 100), osmoDyn3d.lysed ? 1 : 0, osmoDyn3d.plasmolyzed ? 1 : 0, memHc ? 1 : 0].join('|'),
+              hc: memHc,
+              cellType: m.cellType,
+              relVol: osmoDyn3d.finalRelVol,
+              turgorMPa: osmoDyn3d.finalTurgorMPa,
+              lysed: osmoDyn3d.lysed,
+              plasmolyzed: osmoDyn3d.plasmolyzed,
+              crenated: osmoDyn3d.crenated,
+              slice: 0.52,
+              static: false
+            };
+            var volCap = '3D volumetric cutaway ' + m.cellType + ' cell coupled live to the Kedem-Katchalsky osmosis ODE (V = ' + osmoDyn3d.finalRelVol.toFixed(2) + '× V₀' + (plant ? (', wall turgor Ψp = +' + osmoDyn3d.finalTurgorMPa.toFixed(2) + ' MPa') : (osmoDyn3d.lysed ? ', hemolytic rupture' : '')) + ').';
+            var volLeg = [
+              { color: memHc ? '#ff80ff' : '#c084fc', label: 'Double-membrane nucleus' },
+              { color: memHc ? '#ffff00' : '#fb923c', label: 'Cristae mitochondria' },
+              { color: memHc ? '#00ff66' : (plant ? '#22c55e' : '#38bdf8'), label: plant ? 'Chloroplasts & dynamic vacuole' : 'ER → Golgi vesicle flow' }
+            ];
             return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
               h(window.StemLab.StudyStage, {
                 React: __R, t: __alloT, name: 'cell', compareColumns: 420,
                 cfg: CELL_MEM_STUDY_CFG, height: 'clamp(220px,30vw,310px)', contrast: memHc,
                 editorLabel: __alloT('stem.cell.study_2d', '2D membrane'),
                 views: [
+                  { label: '3D cutaway cell', cfg: CELL_VOLUMETRIC_STUDY_CFG, model: volModel, caption: volCap, legend: volLeg },
                   { label: __alloT('stem.cell.study_3d', '3D lipid bilayer'), model: memModel, caption: memCap, legend: memLeg },
-                  { label: __alloT('stem.cell.study_compare', 'Compare'), model: memModel, caption: memCap, legend: memLeg, paired: true }
+                  { label: __alloT('stem.cell.study_compare', 'Compare'), cfg: CELL_VOLUMETRIC_STUDY_CFG, model: volModel, caption: volCap, legend: volLeg, paired: true }
                 ],
                 viewsLabel: __alloT('stem.cell.study_views', 'Membrane view modes')
               }, mem2d)
@@ -12709,50 +12986,96 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   function cellAtpKnockoutModel(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     var o2Num = Number(raw.oxygenPct);
-    var oxygenPct = raw.oxygenPct == null || raw.oxygenPct === '' || !Number.isFinite(o2Num) ? 100 : Math.max(0, Math.min(100, Math.round(o2Num)));
+    var oxygenPct = raw.oxygenPct == null || raw.oxygenPct === '' || !Number.isFinite(o2Num) ? 100 : Math.max(0, Math.min(100, Math.round(o2Num * 10) / 10));
     var gluNum = Number(raw.glucoseUnits);
     var glucoseUnits = raw.glucoseUnits == null || raw.glucoseUnits === '' || !Number.isFinite(gluNum) ? 1 : Math.max(1, Math.min(6, Math.round(gluNum)));
     var cellType = raw.cellType === 'plant' ? 'plant' : 'animal';
     var validKo = ['none', 'mitochondria', 'ribosomes', 'golgi', 'lysosome', 'chloroplast', 'cellMembrane'];
     var knockout = typeof raw.knockout === 'string' && validKo.indexOf(raw.knockout) >= 0 ? raw.knockout : 'none';
-    var mitoBlocked = knockout === 'mitochondria' || knockout === 'cellMembrane' || oxygenPct < 10;
-    var aerobicFrac = mitoBlocked ? 0 : (oxygenPct / 100);
+    var rawMod = typeof raw.modulator === 'string' ? raw.modulator : (typeof raw.inhibitor === 'string' ? raw.inhibitor : 'none');
+    var modulator = (rawMod === 'cyanide' || rawMod === 'dnp') ? rawMod : 'none';
+
+    // Smooth Michaelis-Menten cytochrome c oxidase kinetics (Km ~ 0.5% O2) — eliminates unphysical cliff at 10% O2!
+    var kmO2Pct = 0.5;
+    var o2VelocityFrac = oxygenPct <= 0 ? 0 : (oxygenPct / (kmO2Pct + oxygenPct));
+    var structuralMitoBlock = knockout === 'mitochondria' || knockout === 'cellMembrane';
+    var cyanideBlock = modulator === 'cyanide';
+    var dnpUncoupled = modulator === 'dnp';
+
+    // Electron transport velocity vs oxidative phosphorylation ATP coupling
+    var etcElectronFrac = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? Math.min(1.45, o2VelocityFrac * 1.42) : o2VelocityFrac);
+    var oxAtpFrac = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? (o2VelocityFrac * 0.06) : o2VelocityFrac);
+    var krebsFrac = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? Math.min(1.0, o2VelocityFrac * 1.15) : o2VelocityFrac);
+
     var glycolysisPerGlu = 2;
-    var krebsPerGlu = Math.round(2 * aerobicFrac * 10) / 10;
-    var etcMinPerGlu = Math.round(26 * aerobicFrac * 10) / 10;
-    var etcMaxPerGlu = Math.round(28 * aerobicFrac * 10) / 10;
+    var krebsPerGlu = Math.round(2 * krebsFrac * 10) / 10;
+    var etcMinPerGlu = Math.round(26 * oxAtpFrac * 10) / 10;
+    var etcMaxPerGlu = Math.round(28 * oxAtpFrac * 10) / 10;
     var perGlucoseMin = Math.round((glycolysisPerGlu + krebsPerGlu + etcMinPerGlu) * 10) / 10;
     var perGlucoseMax = Math.round((glycolysisPerGlu + krebsPerGlu + etcMaxPerGlu) * 10) / 10;
     var perGlucoseMid = Math.round(((perGlucoseMin + perGlucoseMax) / 2) * 10) / 10;
     var totalAtpMin = Math.round(perGlucoseMin * glucoseUnits * 10) / 10;
     var totalAtpMax = Math.round(perGlucoseMax * glucoseUnits * 10) / 10;
     var totalAtpMid = Math.round(perGlucoseMid * glucoseUnits * 10) / 10;
-    var pathwayMode = mitoBlocked ? 'fermentation' : (oxygenPct < 80 ? 'mixed_hypoxic' : 'aerobic');
-    var byproduct = mitoBlocked
-      ? (cellType === 'plant' ? 'Ethanol + CO₂ (alcoholic fermentation)' : 'Lactate (lactic acid fermentation)')
-      : 'CO₂ + H₂O (complete oxidation)';
+
+    // Anaerobic glycolysis compensation (Pasteur effect): low oxidative ATP disinhibits PFK-1, accelerating glycolytic flux
+    var pasteurFactor = knockout === 'cellMembrane' ? 1.0 : Math.round((1 + 2.5 * (1 - oxAtpFrac)) * 100) / 100;
+    var fermentationFluxPct = Math.round((1 - oxAtpFrac) * 100);
+    var protonGradientPct = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? Math.round(10 * o2VelocityFrac) : Math.round(100 * o2VelocityFrac));
+    var o2ConsumptionPct = Math.round(etcElectronFrac * 100);
+    var heatDissipationPct = dnpUncoupled && !structuralMitoBlock ? Math.round(24 + 70 * o2VelocityFrac) : Math.round(18 + 14 * oxAtpFrac);
+
+    var mitoBlocked = oxAtpFrac < 0.08;
+    var pathwayMode = dnpUncoupled && !structuralMitoBlock
+      ? 'uncoupled_thermogenesis'
+      : (mitoBlocked ? 'fermentation' : (oxAtpFrac < 0.85 ? 'mixed_hypoxic' : 'aerobic'));
+    var byproduct = dnpUncoupled && !structuralMitoBlock
+      ? 'CO₂ + H₂O + excess heat (H⁺ gradient uncoupled from ATP synthase)'
+      : mitoBlocked
+        ? (cellType === 'plant' ? 'Ethanol + CO₂ (alcoholic fermentation)' : 'Lactate (lactic acid fermentation)')
+        : (oxAtpFrac < 0.85 ? ('Mixed CO₂ + H₂O & ' + (cellType === 'plant' ? 'ethanol' : 'lactate') + ' (Pasteur compensation)') : 'CO₂ + H₂O (complete oxidation)');
     var atpSupplyPct = Math.round((perGlucoseMid / 31) * 100);
     var proteinExportPct = 100;
     var wasteRecyclingPct = 100;
     var membraneStabilityPct = 100;
     var cascade = [];
     if (knockout === 'none') {
-      if (mitoBlocked) {
+      if (cyanideBlock) {
+        proteinExportPct = 35;
+        wasteRecyclingPct = 45;
+        membraneStabilityPct = 40;
+        cascade = [
+          'Cyanide binds cytochrome c oxidase (Complex IV), halting electron transfer to O₂ (O₂ consumption drops to 0%).',
+          'Proton pumping stops (ΔpH = 0%) and NADH/FADH₂ accumulate, stalling both ETC and the Krebs cycle.',
+          'ATP yield collapses to 2 net ATP/glucose; Pasteur effect accelerates glycolysis ' + pasteurFactor.toFixed(1) + '× (' + byproduct + ').',
+          'ATP-dependent ion pumps, protein folding, and vesicle transport slow rapidly.'
+        ];
+      } else if (dnpUncoupled) {
+        proteinExportPct = 48;
+        wasteRecyclingPct = 55;
+        membraneStabilityPct = 52;
+        cascade = [
+          'DNP (protonophore uncoupler) ferries H⁺ across the inner mitochondrial membrane, bypassing ATP synthase.',
+          'Proton-motive force collapses (' + protonGradientPct + '%), cutting oxidative ATP while ETC speeds up (' + o2ConsumptionPct + '% O₂ uptake).',
+          'Free energy from electron transport dissipates directly as heat (' + heatDissipationPct + '% thermal release).',
+          'Pasteur effect accelerates cytosolic glycolysis ' + pasteurFactor.toFixed(1) + '× to partially buffer cytosolic ATP.'
+        ];
+      } else if (mitoBlocked) {
         proteinExportPct = 45;
         wasteRecyclingPct = 55;
         membraneStabilityPct = 50;
         cascade = [
-          'Oxygen falls below threshold (<10% O₂): Complex IV lacks its terminal electron acceptor.',
-          'Electron transport chain & Krebs cycle stall; ATP drops from 30–32 to 2 net ATP/glucose.',
-          'Cytosolic glycolysis persists via fermentation (' + byproduct + ').',
+          'Near-anoxic oxygen (' + oxygenPct + '% O₂, well below Km = 0.5% O₂): cytochrome c oxidase velocity v/Vmax = ' + Math.round(o2VelocityFrac * 100) + '%.',
+          'Electron transport chain & Krebs cycle stall; ATP drops smoothly to ~' + perGlucoseMid + ' net ATP/glucose.',
+          'Pasteur effect accelerates cytosolic glycolysis ' + pasteurFactor.toFixed(1) + '× via fermentation (' + byproduct + ').',
           'ATP-dependent ion pumps, protein folding, and active transport slow dramatically.'
         ];
       } else {
         cascade = [
-          'Glycolysis splits glucose in the cytosol (2 net ATP + 2 pyruvate + 2 NADH).',
-          'Mitochondria oxidize pyruvate through the Krebs cycle and oxidative phosphorylation (30–32 ATP total).',
-          'Ribosomes, Rough ER, and Golgi synthesize, fold, sort, and deliver enzymes and membrane proteins.',
-          'Lysosomes/vacuoles recycle worn macromolecules while ATP-driven pumps maintain membrane gradients.'
+          'Glycolysis splits glucose in the cytosol (2 net ATP + 2 pyruvate + 2 NADH); Pasteur flux factor = ' + pasteurFactor.toFixed(1) + '×.',
+          'Cytochrome c oxidase runs along smooth Michaelis–Menten kinetics (Km = 0.5% O₂ → v/Vmax = ' + Math.round(o2VelocityFrac * 100) + '% at ' + oxygenPct + '% O₂).',
+          'Mitochondria oxidize pyruvate through the Krebs cycle and oxidative phosphorylation (' + perGlucoseMin + '–' + perGlucoseMax + ' ATP/glucose).',
+          'Ribosomes, Rough ER, Golgi, and lysosomes maintain protein trafficking and homeostasis.'
         ];
       }
     } else if (knockout === 'mitochondria') {
@@ -12762,7 +13085,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       cascade = [
         'Primary block: mitochondrial matrix and inner-membrane ETC cannot oxidize pyruvate.',
         'Immediate impact: ATP production collapses ~93% (from 30–32 ATP down to 2 ATP/glucose fermentation).',
-        'Secondary cascade: Na⁺/K⁺ pumps, ER chaperones, and Golgi vesicle trafficking lose ATP fuel.',
+        'Secondary cascade: Pasteur effect accelerates glycolysis ' + pasteurFactor.toFixed(1) + '×, but Na⁺/K⁺ pumps and ER/Golgi still lose ATP fuel.',
         'Whole-cell fate: high-energy cells rapidly experience ionic drift and metabolic failure.'
       ];
     } else if (knockout === 'ribosomes') {
@@ -12834,6 +13157,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     }
     return {
       oxygenPct: oxygenPct,
+      kmO2Pct: kmO2Pct,
+      o2VelocityFrac: Math.round(o2VelocityFrac * 10000) / 10000,
+      modulator: modulator,
+      protonGradientPct: protonGradientPct,
+      o2ConsumptionPct: o2ConsumptionPct,
+      heatDissipationPct: heatDissipationPct,
+      pasteurFactor: pasteurFactor,
+      glycolyticFluxRatio: pasteurFactor,
+      fermentationFluxPct: fermentationFluxPct,
       glucoseUnits: glucoseUnits,
       cellType: cellType,
       knockout: knockout,
@@ -12979,9 +13311,259 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     };
   }
 
-  try {
-    window.__alloCellPure = _deepFreeze({ cellStructureGuides: cellStructureGuides, cellStudyStatus: cellStudyStatus, changeCellStudyStatus: changeCellStudyStatus, nextCellReviewKey: nextCellReviewKey, cellGuideForType: cellGuideForType, cellGuideVisibleStep: cellGuideVisibleStep, createCellRecallRound: createCellRecallRound, normalizeCellRecallRound: normalizeCellRecallRound, recordCellRecallAnswer: recordCellRecallAnswer, layoutCellAnatomyLabels: layoutCellAnatomyLabels, wrapCellAnatomyLabel: wrapCellAnatomyLabel, interiorBoundaryPoint: interiorBoundaryPoint, interiorStructureFocus: interiorStructureFocus, drawCellStructureDetail: drawCellStructureDetail, CELL_ACTIVITY_META: CELL_ACTIVITY_META, CELL_INQUIRY_ROUTES: CELL_INQUIRY_ROUTES, cellActivitySearch: cellActivitySearch, cellInquiryState: cellInquiryState, cellInquiryReport: cellInquiryReport, cellComparisonModel: cellComparisonModel, cellComparisonReport: cellComparisonReport, renderCellComparison: renderCellComparison, osmosisNotebookPacket: osmosisNotebookPacket, parseOsmosisNotebook: parseOsmosisNotebook, osmosisNotebookReport: osmosisNotebookReport, CELL_RECALL_CLUES: CELL_RECALL_CLUES, cellRecallOptions: cellRecallOptions, osmosisModel: osmosisModel, renderOsmosisLab: renderOsmosisLab, CELL_ORGANELLES: CELL_ORGANELLES, CELL_ULTRASTRUCTURE: CELL_ULTRASTRUCTURE, INTERIOR_GUIDES: INTERIOR_GUIDES, INTERIOR_SPECIALIZATIONS: INTERIOR_SPECIALIZATIONS, INTERIOR_CHECKS: INTERIOR_CHECKS, INTERIOR_GROUPS: INTERIOR_GROUPS, CELL_PROGRESS_SCHEMA_VERSION: CELL_PROGRESS_SCHEMA_VERSION, CELL_PROGRESS_TYPES: CELL_PROGRESS_TYPES, createCellProgressRecord: createCellProgressRecord, normalizeCellProgress: normalizeCellProgress, extractCellProgress: extractCellProgress, applyCellProgressToCell: applyCellProgressToCell, createEmptyCellProgress: createEmptyCellProgress, interiorHas: interiorHas, interiorOrganelles: interiorOrganelles, interiorLayout: interiorLayout, interiorGeometry: interiorGeometry, interiorHitTest: interiorHitTest, drawCellMicrodissection: drawCellMicrodissection, drawCellInterior: drawCellInterior, normalizeCellAnatomyFtuContext: normalizeCellAnatomyFtuContext, CELL_SAV_PRESETS: CELL_SAV_PRESETS, CELL_SAV_FORECASTS: CELL_SAV_FORECASTS, cellSavDiffusionModel: cellSavDiffusionModel, CELL_KNOCKOUT_TARGETS: CELL_KNOCKOUT_TARGETS, CELL_ATP_FORECASTS: CELL_ATP_FORECASTS, cellAtpKnockoutModel: cellAtpKnockoutModel, CELL_COACH_TOPICS: CELL_COACH_TOPICS, cellOfflineCoach: cellOfflineCoach, _cellScreenCrisis: _cellScreenCrisis, _cellScreenCrisisDetail: _cellScreenCrisisDetail, _cellBuildTutorPrompt: _cellBuildTutorPrompt, _cellStripFenceTags: _cellStripFenceTags, _cellIsGlobalMuted: _cellIsGlobalMuted });
-  } catch (e) {}
+  var CELL_STUDIO_PILLARS = [
+    { id: 'explorer', label: 'Cell Explorer', icon: '🔬', primary: 'interior', modes: ['interior', 'microdissection', 'compare'], desc: '3D cutaway cell, organelle explorer & comparison' },
+    { id: 'osmosis', label: 'Osmosis & Transport', icon: '💧', primary: 'osmoHunt', modes: ['osmoHunt'], desc: 'Kedem-Katchalsky water potential & turgor/lysis ODE' },
+    { id: 'bioenergetics', label: 'Bioenergetics', icon: '⚡', primary: 'processes', modes: ['processes', 'lab'], desc: 'Pathway maps, Michaelis-Menten ATP & ETC modulators' },
+    { id: 'stemcells', label: 'Stem Cells', icon: '🌱', primary: 'stemcells', modes: ['stemcells'], desc: 'Potency, differentiation & Waddington landscape' },
+    { id: 'microbeRef', label: 'Microbe & Reference', icon: '🦠', primary: 'observe', modes: ['observe', 'play', 'quiz', 'encyclopedia', 'filter', 'history', 'biologists', 'disease', 'ecology', 'glossary', 'library', 'finale'], desc: 'Live petri dish, missions, quiz & reference atlas' }
+  ];
+
+  // Rich interactive 3D Volumetric Cutaway Cell (Plant & Animal, PBR Physical/Standard materials,
+  // double-membrane nucleus, folded-cristae translucent mitochondria, stacked-thylakoid chloroplasts,
+  // ER -> Golgi -> animated vesicle trafficking, and osmosis-coupled plant vacuole / animal volume!)
+  var CELL_VOLUMETRIC_STUDY_CFG = {
+    attr: 'data-cell-volumetric-3d', rot: { x: 24, y: -26 }, fov: 36, fitSlack: 1.12,
+    lights: function (T, sc) {
+      window.StemLab.studyLights(T, sc, 0.92);
+      if (typeof T.PointLight === 'function') {
+        var coreGlow = new T.PointLight(0x7dd3fc, 0.42, 10);
+        coreGlow.position.set(1.2, 1.4, 2.2);
+        sc.add(coreGlow);
+      }
+    },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var plant = m.cellType === 'plant';
+      var relVol = Math.max(0.42, Math.min(1.62, Number(m.relVol) || 1.0));
+      var volScale = Math.pow(relVol, 1 / 3);
+      var lysed = !!m.lysed;
+      var plasmolyzed = !!m.plasmolyzed;
+      var hasPhys = typeof T.MeshPhysicalMaterial === 'function';
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061321, hc ? 0 : 0x0d2842);
+      shade(0, -1.65, 0, 5.2, 4.6, 0.52);
+      var mkLbl = window.StemLab.makeStudyLabel;
+
+      function pbr(hex, opts) {
+        var o = opts || {};
+        if (hasPhys && !hc && (o.clearcoat || o.translucent)) {
+          return new T.MeshPhysicalMaterial({
+            color: hex,
+            emissive: o.emissive || 0x000000,
+            emissiveIntensity: o.emissiveIntensity || 0.14,
+            roughness: o.roughness == null ? 0.24 : o.roughness,
+            metalness: o.metalness == null ? 0.04 : o.metalness,
+            clearcoat: o.clearcoat == null ? 0.85 : o.clearcoat,
+            clearcoatRoughness: 0.14,
+            transparent: !!o.translucent,
+            opacity: o.opacity == null ? 1 : o.opacity,
+            depthWrite: o.depthWrite == null ? !o.translucent : o.depthWrite,
+            side: o.side || T.FrontSide
+          });
+        }
+        return new T.MeshStandardMaterial({
+          color: hc ? (o.hcColor || 0xffffff) : hex,
+          emissive: hc ? (o.hcColor || 0xffffff) : (o.emissive || 0x000000),
+          emissiveIntensity: hc ? 0.30 : (o.emissiveIntensity || 0.14),
+          roughness: o.roughness == null ? 0.42 : o.roughness,
+          metalness: o.metalness == null ? 0.06 : o.metalness,
+          transparent: !!o.translucent,
+          opacity: o.opacity == null ? 1 : o.opacity,
+          depthWrite: o.depthWrite == null ? !o.translucent : o.depthWrite,
+          side: o.side || T.FrontSide
+        });
+      }
+
+      var root = new T.Group();
+      root.name = 'VolumetricCutawayCell';
+      S.model.add(root);
+
+      // 1) Outer Cell Wall (Plant rigid hexagonal shell) + Translucent Cutaway Plasma Membrane
+      if (plant) {
+        var wallMat = pbr(0x22c55e, { emissive: 0x064e3b, emissiveIntensity: 0.22, translucent: true, opacity: 0.26, clearcoat: 0.5, side: T.DoubleSide, hcColor: 0x00ff66 });
+        var wallRimMat = pbr(0x4ade80, { emissive: 0x166534, emissiveIntensity: 0.28, roughness: 0.38, hcColor: 0x00ff66 });
+        // Cutaway hexagonal plant wall shell (back half + rim pillars)
+        var wallShell = new T.Mesh(new T.CylinderGeometry(1.48, 1.48, 2.05, 6, 1, true, Math.PI * 0.28, Math.PI * 1.44), wallMat);
+        wallShell.rotation.z = Math.PI / 2;
+        wallShell.name = 'CellWall';
+        root.add(wallShell);
+        [-1.02, 1.02].forEach(function (ex) {
+          var endCap = new T.Mesh(new T.TorusGeometry(1.44, 0.055, 8, 6, Math.PI * 1.44), wallRimMat);
+          endCap.position.set(ex, 0, 0);
+          endCap.rotation.y = Math.PI / 2;
+          endCap.rotation.z = Math.PI * 0.28;
+          root.add(endCap);
+        });
+        // Plasma membrane responds directly to osmosis ODE: tight against wall when turgid, pulled inward on plasmolysis
+        var protoShrink = plasmolyzed ? Math.max(0.68, volScale * 0.92) : Math.min(0.96, 0.90 + (volScale - 1) * 0.25);
+        var pmMat = pbr(0xfbbf24, { emissive: 0x92400e, emissiveIntensity: 0.22, translucent: true, opacity: 0.22, clearcoat: 0.9, side: T.DoubleSide, hcColor: 0xffff00 });
+        var proto = new T.Mesh(new T.SphereGeometry(1.28 * protoShrink, 28, 22, Math.PI * 0.25, Math.PI * 1.5), pmMat);
+        proto.scale.set(1.12, 0.94, 0.94);
+        proto.name = 'PlasmaMembrane';
+        root.add(proto);
+      } else {
+        // Animal cell: translucent clearcoat cutaway hemisphere (swells or crenates with osmosis ODE)
+        var animalR = 1.36 * Math.max(0.76, Math.min(1.22, volScale));
+        var memCol = lysed ? 0xf43f5e : 0x38bdf8;
+        var memMat = pbr(memCol, { emissive: lysed ? 0x881337 : 0x0c4a6e, emissiveIntensity: lysed ? 0.36 : 0.20, translucent: true, opacity: 0.24, clearcoat: 1.0, side: T.DoubleSide, hcColor: 0x00ffff });
+        var animalShell = new T.Mesh(new T.SphereGeometry(animalR, 32, 24, Math.PI * 0.22, Math.PI * 1.56), memMat);
+        animalShell.name = 'PlasmaMembrane';
+        root.add(animalShell);
+        // Cutaway rim ring showing phospholipid bilayer cross-section
+        var rimRing = new T.Mesh(new T.TorusGeometry(animalR, 0.04, 10, 40), pbr(lysed ? 0xfb7185 : 0xf472b6, { emissive: 0x9f1239, emissiveIntensity: 0.26, hcColor: 0xff80ff }));
+        rimRing.rotation.y = Math.PI * 0.22;
+        root.add(rimRing);
+      }
+
+      // 2) Double-membrane Nucleus (cutaway revealing chromatin + nucleolus + nuclear pore rings)
+      var nucPos = plant ? [-0.52, 0.42, -0.18] : [-0.15, 0.16, -0.15];
+      var nucGroup = new T.Group();
+      nucGroup.position.set(nucPos[0], nucPos[1], nucPos[2]);
+      nucGroup.name = 'Nucleus';
+      var nucOuter = new T.Mesh(
+        new T.SphereGeometry(0.44, 24, 18, Math.PI * 0.2, Math.PI * 1.6),
+        pbr(0x8b5cf6, { emissive: 0x3b0764, emissiveIntensity: 0.24, clearcoat: 0.8, side: T.DoubleSide, hcColor: 0xff80ff })
+      );
+      nucGroup.add(nucOuter);
+      var nucInner = new T.Mesh(
+        new T.SphereGeometry(0.38, 22, 16, Math.PI * 0.2, Math.PI * 1.6),
+        pbr(0xc084fc, { emissive: 0x581c87, emissiveIntensity: 0.18, translucent: true, opacity: 0.55, side: T.DoubleSide, hcColor: 0xff80ff })
+      );
+      nucGroup.add(nucInner);
+      var nucleolus = new T.Mesh(new T.SphereGeometry(0.16, 16, 14), pbr(0xe879f9, { emissive: 0x86198f, emissiveIntensity: 0.35, hcColor: 0xffff00 }));
+      nucleolus.position.set(-0.04, 0.02, -0.04);
+      nucGroup.add(nucleolus);
+      // Nuclear pore rings around envelope
+      var poreGeo = new T.TorusGeometry(0.036, 0.011, 6, 12);
+      var poreMat = pbr(0xfde047, { emissive: 0x854d0e, emissiveIntensity: 0.3, hcColor: 0xffff00 });
+      [[0.42, 0.1, 0.08], [-0.41, 0.12, 0.08], [0.1, 0.42, 0.08], [0.14, -0.39, 0.12], [-0.28, -0.26, 0.22]].forEach(function (pp) {
+        var pr = new T.Mesh(poreGeo, poreMat);
+        pr.position.set(pp[0], pp[1], pp[2]);
+        pr.lookAt(pp[0] * 2, pp[1] * 2, pp[2] * 2);
+        nucGroup.add(pr);
+      });
+      root.add(nucGroup);
+
+      // 3) Translucent Mitochondria with Folded Inner-Membrane Cristae
+      var mitoOuterMat = pbr(0xf97316, { emissive: 0x7c2d12, emissiveIntensity: 0.22, translucent: true, opacity: 0.42, clearcoat: 0.9, hcColor: 0xffff00 });
+      var cristaeMat = pbr(0xfef08a, { emissive: 0xca8a04, emissiveIntensity: 0.42, roughness: 0.3, hcColor: 0xffff00 });
+      function addMitochondrion(pos, rot) {
+        var mg = new T.Group();
+        mg.position.set(pos[0], pos[1], pos[2]);
+        mg.rotation.set(rot[0], rot[1], rot[2]);
+        mg.name = 'Mitochondrion';
+        var body = new T.Mesh(new T.SphereGeometry(0.16, 18, 14), mitoOuterMat);
+        body.scale.set(1.9, 0.95, 0.95);
+        mg.add(body);
+        if (typeof T.CatmullRomCurve3 === 'function' && typeof T.TubeGeometry === 'function') {
+          var crCurve = new T.CatmullRomCurve3([
+            new T.Vector3(-0.22, 0, 0), new T.Vector3(-0.14, 0.09, 0.02), new T.Vector3(-0.07, -0.09, -0.02),
+            new T.Vector3(0.0, 0.09, 0.02), new T.Vector3(0.08, -0.09, -0.02), new T.Vector3(0.15, 0.08, 0.02), new T.Vector3(0.22, 0, 0)
+          ]);
+          mg.add(new T.Mesh(new T.TubeGeometry(crCurve, 34, 0.024, 8, false), cristaeMat));
+        }
+        root.add(mg);
+      }
+      addMitochondrion([0.62, -0.45, 0.28], [0.2, 0.4, -0.35]);
+      addMitochondrion([-0.68, -0.48, 0.16], [-0.15, -0.5, 0.45]);
+      if (!plant) addMitochondrion([0.52, 0.56, 0.12], [0.3, 0.2, 0.5]);
+
+      // 4) Plant-specific: Dynamic Central Vacuole (live-coupled to osmosis ODE!) + Stacked-Thylakoid Chloroplasts
+      if (plant) {
+        var vacScale = Math.max(0.45, Math.min(1.22, 0.88 * volScale));
+        var vacMat = pbr(0x38bdf8, { emissive: 0x0369a1, emissiveIntensity: 0.26, translucent: true, opacity: 0.46, clearcoat: 1.0, hcColor: 0x00ffff });
+        var vacuole = new T.Mesh(new T.SphereGeometry(0.58 * vacScale, 24, 18), vacMat);
+        vacuole.scale.set(1.18, 0.88, 0.82);
+        vacuole.position.set(0.26, -0.06, -0.14);
+        vacuole.name = 'CentralVacuole';
+        root.add(vacuole);
+
+        // Stacked-thylakoid chloroplasts (3 grana stacks inside translucent stroma envelope)
+        var chlOuterMat = pbr(0x16a34a, { emissive: 0x052e16, emissiveIntensity: 0.22, translucent: true, opacity: 0.42, clearcoat: 0.85, hcColor: 0x00ff66 });
+        var thyMat = pbr(0x86efac, { emissive: 0x15803d, emissiveIntensity: 0.34, roughness: 0.32, hcColor: 0x00ff66 });
+        var thyGeo = new T.CylinderGeometry(0.055, 0.055, 0.018, 12);
+        [[-0.74, -0.12, 0.32], [0.68, 0.52, 0.24], [-0.12, -0.78, 0.26]].forEach(function (cp, ci) {
+          var cg = new T.Group();
+          cg.position.set(cp[0], cp[1], cp[2]);
+          cg.rotation.set(0.25 * ci, 0.4 * ci, -0.2);
+          cg.name = 'Chloroplast';
+          var env = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), chlOuterMat);
+          env.scale.set(1.65, 0.82, 0.92);
+          cg.add(env);
+          [-0.12, 0, 0.12].forEach(function (gx) {
+            for (var stack = -1; stack <= 1; stack++) {
+              var disc = new T.Mesh(thyGeo, thyMat);
+              disc.position.set(gx, stack * 0.028, 0);
+              cg.add(disc);
+            }
+          });
+          root.add(cg);
+        });
+      }
+
+      // 5) Rough ER lamellae + Curved Golgi cisternae + Animated Vesicle Trafficking (ER -> Golgi -> Plasma Membrane)
+      var erMat = pbr(0x2dd4bf, { emissive: 0x115e59, emissiveIntensity: 0.24, roughness: 0.4, hcColor: 0x00ffff });
+      var golgiMat = pbr(0xf472b6, { emissive: 0x831843, emissiveIntensity: 0.26, roughness: 0.35, hcColor: 0xff80ff });
+      for (var ei = 0; ei < 3; ei++) {
+        var erArc = new T.Mesh(new T.TorusGeometry(0.54 + ei * 0.085, 0.026, 8, 22, Math.PI * 0.72), erMat);
+        erArc.position.set(nucPos[0] + 0.04, nucPos[1] - 0.02, nucPos[2] + 0.06);
+        erArc.rotation.z = -Math.PI * 0.82;
+        root.add(erArc);
+      }
+      var golgiPos = plant ? [-0.28, -0.52, 0.38] : [0.46, -0.05, 0.42];
+      var golgiGroup = new T.Group();
+      golgiGroup.position.set(golgiPos[0], golgiPos[1], golgiPos[2]);
+      golgiGroup.name = 'GolgiApparatus';
+      for (var gi = 0; gi < 4; gi++) {
+        var cisterna = new T.Mesh(new T.TorusGeometry(0.18 + gi * 0.04, 0.022, 8, 20, Math.PI * 0.68), golgiMat);
+        cisterna.position.set(gi * 0.045, gi * 0.02, 0);
+        cisterna.rotation.z = 0.6;
+        golgiGroup.add(cisterna);
+      }
+      root.add(golgiGroup);
+
+      // Animated secretory vesicles moving ER -> Golgi -> Plasma Membrane via S.tick
+      var vesGeo = new T.SphereGeometry(0.044, 12, 10);
+      var vesMat = pbr(0xfef08a, { emissive: 0xeab308, emissiveIntensity: 0.45, clearcoat: 0.9, hcColor: 0xffff00 });
+      var vesicles = [];
+      var vStart = new T.Vector3(nucPos[0] + 0.36, nucPos[1] - 0.14, nucPos[2] + 0.22);
+      var vMid = new T.Vector3(golgiPos[0], golgiPos[1], golgiPos[2]);
+      var vEnd = new T.Vector3(plant ? 0.15 : 0.96, plant ? -0.82 : 0.25, 0.72);
+      for (var vi = 0; vi < 5; vi++) {
+        var vm = new T.Mesh(vesGeo, vesMat);
+        vm.name = 'SecretoryVesicle_' + vi;
+        root.add(vm);
+        vesicles.push({ mesh: vm, phase: vi / 5 });
+      }
+      S.tick = function (now) {
+        var t0 = (now || 0) * 0.00024;
+        for (var k = 0; k < vesicles.length; k++) {
+          var t = (t0 + vesicles[k].phase) % 1;
+          var u = 1 - t;
+          vesicles[k].mesh.position.set(
+            u * u * vStart.x + 2 * u * t * vMid.x + t * t * vEnd.x,
+            u * u * vStart.y + 2 * u * t * vMid.y + t * t * vEnd.y,
+            u * u * vStart.z + 2 * u * t * vMid.z + t * t * vEnd.z
+          );
+          vesicles[k].mesh.scale.setScalar(0.85 + 0.25 * Math.sin(Math.PI * t));
+        }
+      };
+      S.tick(0);
+
+      if (mkLbl) {
+        S.model.add(mkLbl(T, plant ? '3D Plant Cell Cutaway' : '3D Animal Cell Cutaway', { pos: [0, 1.62, 0], color: '#f8fafc', border: plant ? '#4ade80' : '#38bdf8', height: 0.17, hc: hc }));
+        S.model.add(mkLbl(T, 'Nucleus', { pos: [nucPos[0] - 0.1, nucPos[1] + 0.62, nucPos[2] + 0.2], color: '#f8fafc', border: '#c084fc', height: 0.13, hc: hc }));
+        S.model.add(mkLbl(T, plant ? ('Vacuole (' + relVol.toFixed(2) + '× V₀)') : 'ER → Golgi Vesicles', { pos: [0.65, -1.28, 0.3], color: '#f8fafc', border: '#fbbf24', height: 0.13, hc: hc }));
+      }
+      S.target.set(0, 0, 0);
+      S.fitPts = [
+        new T.Vector3(-1.75, -1.65, -1.45),
+        new T.Vector3(1.75, -1.65, 1.45),
+        new T.Vector3(-1.75, 1.75, 1.45),
+        new T.Vector3(1.75, 1.75, -1.45)
+      ];
+    }
+  };
 
   var CELL_MEM_STUDY_CFG = {
     attr: 'data-cell-membrane-3d', rot: { x: 18, y: -12 }, fov: 34, fitSlack: 1.08,
@@ -13125,6 +13707,10 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       ];
     }
   };
+
+  try {
+    window.__alloCellPure = _deepFreeze({ cellStructureGuides: cellStructureGuides, cellStudyStatus: cellStudyStatus, changeCellStudyStatus: changeCellStudyStatus, nextCellReviewKey: nextCellReviewKey, cellGuideForType: cellGuideForType, cellGuideVisibleStep: cellGuideVisibleStep, createCellRecallRound: createCellRecallRound, normalizeCellRecallRound: normalizeCellRecallRound, recordCellRecallAnswer: recordCellRecallAnswer, layoutCellAnatomyLabels: layoutCellAnatomyLabels, wrapCellAnatomyLabel: wrapCellAnatomyLabel, interiorBoundaryPoint: interiorBoundaryPoint, interiorStructureFocus: interiorStructureFocus, drawCellStructureDetail: drawCellStructureDetail, CELL_ACTIVITY_META: CELL_ACTIVITY_META, CELL_STUDIO_PILLARS: CELL_STUDIO_PILLARS, CELL_INQUIRY_ROUTES: CELL_INQUIRY_ROUTES, cellActivitySearch: cellActivitySearch, cellInquiryState: cellInquiryState, cellInquiryReport: cellInquiryReport, cellComparisonModel: cellComparisonModel, cellComparisonReport: cellComparisonReport, renderCellComparison: renderCellComparison, osmosisNotebookPacket: osmosisNotebookPacket, parseOsmosisNotebook: parseOsmosisNotebook, osmosisNotebookReport: osmosisNotebookReport, CELL_RECALL_CLUES: CELL_RECALL_CLUES, cellRecallOptions: cellRecallOptions, osmosisModel: osmosisModel, simulateOsmosisDynamics: simulateOsmosisDynamics, renderOsmosisLab: renderOsmosisLab, CELL_ORGANELLES: CELL_ORGANELLES, CELL_ULTRASTRUCTURE: CELL_ULTRASTRUCTURE, INTERIOR_GUIDES: INTERIOR_GUIDES, INTERIOR_SPECIALIZATIONS: INTERIOR_SPECIALIZATIONS, INTERIOR_CHECKS: INTERIOR_CHECKS, INTERIOR_GROUPS: INTERIOR_GROUPS, CELL_PROGRESS_SCHEMA_VERSION: CELL_PROGRESS_SCHEMA_VERSION, CELL_PROGRESS_TYPES: CELL_PROGRESS_TYPES, createCellProgressRecord: createCellProgressRecord, normalizeCellProgress: normalizeCellProgress, extractCellProgress: extractCellProgress, applyCellProgressToCell: applyCellProgressToCell, createEmptyCellProgress: createEmptyCellProgress, interiorHas: interiorHas, interiorOrganelles: interiorOrganelles, interiorLayout: interiorLayout, interiorGeometry: interiorGeometry, interiorHitTest: interiorHitTest, drawCellMicrodissection: drawCellMicrodissection, drawCellInterior: drawCellInterior, normalizeCellAnatomyFtuContext: normalizeCellAnatomyFtuContext, CELL_SAV_PRESETS: CELL_SAV_PRESETS, CELL_SAV_FORECASTS: CELL_SAV_FORECASTS, cellSavDiffusionModel: cellSavDiffusionModel, CELL_KNOCKOUT_TARGETS: CELL_KNOCKOUT_TARGETS, CELL_ATP_FORECASTS: CELL_ATP_FORECASTS, cellAtpKnockoutModel: cellAtpKnockoutModel, CELL_MEM_STUDY_CFG: CELL_MEM_STUDY_CFG, CELL_VOLUMETRIC_STUDY_CFG: CELL_VOLUMETRIC_STUDY_CFG, CELL_COACH_TOPICS: CELL_COACH_TOPICS, cellOfflineCoach: cellOfflineCoach, _cellScreenCrisis: _cellScreenCrisis, _cellScreenCrisisDetail: _cellScreenCrisisDetail, _cellBuildTutorPrompt: _cellBuildTutorPrompt, _cellStripFenceTags: _cellStripFenceTags, _cellIsGlobalMuted: _cellIsGlobalMuted });
+  } catch (e) {}
 
   window.StemLab.registerTool('cell', {
     _engine: window.__alloCellPure,
@@ -14099,25 +14685,57 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             )
           ),
           h('div', { className: 'grid gap-3 sm:grid-cols-2' },
-            h('div', { className: 'rounded-lg p-2.5', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
-              h('label', { htmlFor: prefix + '-atp-o2', className: 'block text-xs font-bold mb-1', style: { color: _w28Pal.ink } }, 'Oxygen availability: ' + m.oxygenPct + '% O₂'),
+            h('div', { className: 'rounded-lg p-2.5 space-y-2', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
+              h('label', { htmlFor: prefix + '-atp-o2', className: 'block text-xs font-bold', style: { color: _w28Pal.ink } }, 'Oxygen availability: ' + m.oxygenPct + '% O₂ (Km = 0.5% → v/Vmax ' + Math.round(m.o2VelocityFrac * 100) + '%)'),
               h('input', {
-                id: prefix + '-atp-o2', type: 'range', min: 0, max: 100, step: 5, value: m.oxygenPct,
+                id: prefix + '-atp-o2', type: 'range', min: 0, max: 100, step: 0.5, value: m.oxygenPct,
                 'aria-label': t('stem.cell.w28_atp_o2_aria', 'Oxygen availability percentage'),
                 'aria-valuetext': m.oxygenPct + '% ' + t('stem.cell.w28_unit_o2', 'oxygen'),
                 className: 'w-full min-h-11',
                 onChange: function (e) { setAtp({ oxygenPct: Number(e.target.value) }); }
-              })
+              }),
+              h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': 'Quick oxygen presets' },
+                [{ v: 0, lbl: '0% Anoxic' }, { v: 0.5, lbl: '0.5% Km' }, { v: 2, lbl: '2%' }, { v: 10, lbl: '10%' }, { v: 21, lbl: '21% Air' }, { v: 100, lbl: '100%' }].map(function (op) {
+                  var on = m.oxygenPct === op.v;
+                  return h('button', {
+                    key: String(op.v), type: 'button', 'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { setAtp({ oxygenPct: op.v }); },
+                    className: 'px-2 py-1 rounded text-[0.7rem] font-bold',
+                    style: Object.assign({ minHeight: 44 }, on
+                      ? { background: _w28Pal.accentBg, color: _w28Pal.accentInk, border: '1px solid ' + _w28Pal.accent }
+                      : { background: _w28Pal.bg, color: _w28Pal.ink, border: '1px solid ' + _w28Pal.border })
+                  }, op.lbl);
+                })
+              )
             ),
-            h('div', { className: 'rounded-lg p-2.5', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
-              h('label', { htmlFor: prefix + '-atp-glu', className: 'block text-xs font-bold mb-1', style: { color: _w28Pal.ink } }, 'Glucose molecules: ' + m.glucoseUnits),
+            h('div', { className: 'rounded-lg p-2.5 space-y-2', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
+              h('label', { htmlFor: prefix + '-atp-glu', className: 'block text-xs font-bold', style: { color: _w28Pal.ink } }, 'Glucose molecules: ' + m.glucoseUnits + ' · Pasteur glycolytic flux: ' + m.pasteurFactor.toFixed(1) + '×'),
               h('input', {
                 id: prefix + '-atp-glu', type: 'range', min: 1, max: 6, step: 1, value: m.glucoseUnits,
                 'aria-label': t('stem.cell.w28_atp_glu_aria', 'Glucose molecule count'),
                 'aria-valuetext': m.glucoseUnits + ' ' + t('stem.cell.w28_unit_glucose', 'glucose molecules'),
                 className: 'w-full min-h-11',
                 onChange: function (e) { setAtp({ glucoseUnits: Number(e.target.value) }); }
-              })
+              }),
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'ETC inhibitor or uncoupler toggle' },
+                [
+                  { id: 'none', lbl: 'Normal ETC' },
+                  { id: 'cyanide', lbl: 'Cyanide (Complex IV block)' },
+                  { id: 'dnp', lbl: 'DNP (H⁺ uncoupler)' }
+                ].map(function (mod) {
+                  var on = m.modulator === mod.id;
+                  return h('button', {
+                    key: mod.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { setAtp({ modulator: mod.id }); },
+                    className: 'px-2.5 py-1.5 rounded-lg text-[0.72rem] font-bold',
+                    style: Object.assign({ minHeight: 44 }, on
+                      ? { background: _w28Pal.accentBg, color: _w28Pal.accentInk, border: '1px solid ' + _w28Pal.accent }
+                      : { background: _w28Pal.bg, color: _w28Pal.ink, border: '1px solid ' + _w28Pal.border })
+                  }, mod.lbl);
+                })
+              ),
+              h('div', { className: 'text-[0.72rem] font-mono', style: { color: _w28Pal.muted } },
+                'ΔpH gradient: ' + m.protonGradientPct + '% · O₂ uptake: ' + m.o2ConsumptionPct + '% · Heat release: ' + m.heatDissipationPct + '%')
             )
           ),
           h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.w28_atp_ko_aria', 'Select organelle knockout target') },
@@ -35311,6 +35929,26 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             function setCat(cid) { upd('_cellCategory', cid); upd('_cellSearch', ''); }
 
             var els = [];
+            // ── 5-Pillar Grouped Studio Strip (>= 44px tap targets) ──
+            var activePillarId = (CELL_STUDIO_PILLARS.find(function (p) { return p.modes.indexOf(d.mode) >= 0; }) || CELL_STUDIO_PILLARS[0]).id;
+            els.push(React.createElement('div', {
+              key: 'studio-pillars',
+              'data-cell-studio-pillars': 'true',
+              role: 'group',
+              'aria-label': 'Cell Lab five studio pillars',
+              className: 'grid grid-cols-2 sm:grid-cols-5 gap-1.5 w-full mb-2'
+            }, CELL_STUDIO_PILLARS.map(function (pil) {
+              var on = !atHub && activePillarId === pil.id;
+              return React.createElement('button', {
+                key: pil.id,
+                type: 'button',
+                'aria-pressed': on ? 'true' : 'false',
+                onClick: function () { setCat(CELL_MODE_TO_CATEGORY[pil.primary] || null); setMode(pil.primary); },
+                style: { minHeight: 44 },
+                className: 'flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 text-xs font-black transition-all active:scale-[0.98] ' +
+                  (on ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm' : 'bg-white text-slate-800 border-slate-300 hover:border-emerald-500 hover:bg-emerald-50')
+              }, React.createElement('span', { 'aria-hidden': 'true' }, pil.icon), React.createElement('span', null, pil.label));
+            })));
             els.push(React.createElement('div', { key: 'top', className: 'flex flex-wrap items-center gap-2 w-full mb-2' },
               React.createElement('button', { type: 'button',
                 onClick: function() { setCat(null); upd('_cellPicked', false); },
@@ -36347,6 +36985,47 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                     );
                   }))
                 ),                h('div', { className: 'text-[10.5px] text-slate-500 mt-1 leading-snug' }, __alloT('stem.cell.interior_caveat', 'Schematic, not to scale: organelle sizes and numbers are simplified (a real cell has hundreds of mitochondria), and this is one 2-D slice of a 3-D cell. Cells also specialize — this is a “typical” one.')),
+                (ctype === 'animal' || ctype === 'plant') && typeof window !== 'undefined' && window.StemLab && window.StemLab.StudyStage && (function () {
+                  var osmoState = d._osmoHunt && typeof d._osmoHunt === 'object' ? d._osmoHunt : {};
+                  var dyn3 = simulateOsmosisDynamics({
+                    inside: osmoState.inside != null ? osmoState.inside : 100,
+                    outside: osmoState.outside != null ? osmoState.outside : 100,
+                    perm: osmoState.perm != null ? osmoState.perm : 50,
+                    cellType: ctype
+                  });
+                  var cutModel = {
+                    sig: ['int-vol', ctype, Math.round(dyn3.finalRelVol * 100), isContrast ? 1 : 0].join('|'),
+                    hc: isContrast,
+                    cellType: ctype,
+                    relVol: dyn3.finalRelVol,
+                    turgorMPa: dyn3.finalTurgorMPa,
+                    lysed: dyn3.lysed,
+                    plasmolyzed: dyn3.plasmolyzed,
+                    crenated: dyn3.crenated,
+                    static: false
+                  };
+                  return h('div', { 'data-cell-interior-3d-wrap': 'true', className: 'mt-3 rounded-xl border border-emerald-300 bg-slate-950/5 p-2.5' },
+                    h(window.StemLab.StudyStage, {
+                      React: React, t: __alloT, name: 'cell-volumetric-interior', compareColumns: 440,
+                      cfg: CELL_VOLUMETRIC_STUDY_CFG, height: 'clamp(240px,32vw,340px)', contrast: isContrast,
+                      editorLabel: '2D Summary',
+                      views: [
+                        {
+                          label: '3D Volumetric Cutaway',
+                          cfg: CELL_VOLUMETRIC_STUDY_CFG,
+                          model: cutModel,
+                          caption: 'Interactive 3D ' + ctype + ' cell cutaway: double-membrane nucleus with pores, folded-cristae translucent mitochondria, ER → Golgi vesicle trafficking' + (ctype === 'plant' ? ', stacked-thylakoid chloroplasts, and live osmosis-coupled central vacuole.' : '.'),
+                          legend: [
+                            { color: '#c084fc', label: 'Double-membrane nucleus' },
+                            { color: '#fb923c', label: 'Cristae mitochondria' },
+                            { color: ctype === 'plant' ? '#22c55e' : '#f472b6', label: ctype === 'plant' ? 'Chloroplasts & vacuole' : 'ER → Golgi vesicles' }
+                          ]
+                        }
+                      ],
+                      viewsLabel: 'Volumetric 3D cutaway toggle'
+                    }, h('p', { className: 'text-xs text-slate-700 m-0' }, 'Click "3D Volumetric Cutaway" above to explore this ' + ctype + ' cell in 3D with translucent organelles and animated ER → Golgi vesicle trafficking.'))
+                  );
+                })(),
                 ),
                 // selected organelle info
                 selOrg ? h('div', { 'data-cell-study-surface': true, 'data-cell-selected-structure': sel, tabIndex: -1, className: 'mt-3 p-3 rounded-xl border-2 shadow-sm', style: { borderColor: selOrg.color, background: '#fff', '--cell-accent': selOrg.color }, role: 'status', 'aria-live': 'polite' },
@@ -39395,7 +40074,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
               return React.createElement('div', {
                 role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cell-flashcard-title', tabIndex: -1,
                 onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Escape') { e.stopPropagation(); upd('_studyConcept', null); } },
-                className: 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200'
+                className: 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[260] animate-in fade-in duration-200'
               },
                 React.createElement('div', {
                   className: 'bg-white rounded-2xl border-2 border-emerald-500 max-w-sm w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200'

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src <!--CSP-SCRIPT-->; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Math Intervention Studio · AlloFlow Packets</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#163531;font:17px/1.52 system-ui,sans-serif}header{background:#123e36;color:#fff}header>div,main{width:min(1140px,94%);margin:auto;padding:20px 0}header>div,.row,nav,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header>div,.tools{justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font-weight:670}.logo{display:grid;grid-template-columns:repeat(2,12px);gap:3px}.logo i{height:12px;background:#c8eeae;border-radius:3px}.logo i:last-child{background:#ffbd68;border-radius:50%}header span{color:#c8eeae;font-weight:500}
@@ -167,9 +167,28 @@ button:disabled{opacity:.55;cursor:default}.task{font-size:1.16em;font-weight:65
  .teacher nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:10px 0 16px}
  .teacher nav button{font-size:14px;line-height:1.2;padding:6px 1px;overflow-wrap:anywhere;min-height:48px}
 }
+.studio-audio-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.studio-listen{min-height:40px;padding:6px 12px;font-size:15px;background:#edf5ef;border-color:#5c8e7c}
+.bi-studio-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px 12px;background:#eef5f0;border:1px solid #c3d6cb;border-radius:10px}
+.bi-studio-bar label{margin:0;font-size:14px}
+.bi-studio-bar select{width:auto;min-height:38px;padding:4px 10px;font-size:14px}
+.bi-studio-bar button{min-height:38px;padding:5px 10px;font-size:14px}
+.bi-studio-banner{margin:8px 0 12px;padding:12px 14px;background:#f4faf5;border-left:4px solid #0c6053;border-radius:8px;font-size:15px}
+.bi-studio-banner strong{display:block;margin-bottom:4px;color:#0c6053}
+.bi-studio-banner p{margin:0}
+.bi-studio-gloss{margin:8px 0 14px;padding:12px 14px;background:#fff;border:1px solid #c6d3cb;border-radius:10px;font-size:15px}
+.bi-gloss-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px;margin:0;padding-left:18px}
+.studio-pad{margin:10px 0 12px;padding:10px;background:#f4f7f4;border:1px solid #c6d3cb;border-radius:12px;max-width:340px}
+.studio-pad-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.studio-pad-grid button{min-height:42px;padding:6px 4px;font-size:16px;font-variant-numeric:tabular-nums}
+.work-build{margin-top:12px;padding:12px;background:#f4f8f4;border:1px dashed #698b81;border-radius:12px}
+.work-build .row{margin-top:8px}
+.work-build-msg{font-size:15px;font-weight:600;margin:8px 0 0;color:#124e45}
+.work-fade-badge{display:inline-block;padding:3px 10px;border-radius:12px;background:#fff0d6;color:#795019;font-size:13px;font-weight:700;margin-bottom:8px}
 </style></head>
 <body><header><div><div class="brand"><div aria-hidden="true" class="logo"><i></i><i></i><i></i><i></i></div>Math Intervention Studio <span> / AlloFlow Packets</span></div><div id="actions"></div></div></header>
-<main><div id="top"></div><div id="view"></div><div id="live" role="status"></div><footer id="foot"></footer></main><div id="paper"></div>
+<main><div id="top"></div><div id="bi-host"></div><div id="view"></div><div id="live" role="status"></div><footer id="foot"></footer></main><div id="paper"></div>
+<!--DATA-->
 <!--READER-->
 <!--APP-->
 </body></html>

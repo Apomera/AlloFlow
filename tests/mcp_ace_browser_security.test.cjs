@@ -134,7 +134,9 @@ test('real Chromium blocks EPUB scripts/network/file escapes while trusted Ace t
       return file;
     };
     const { createRunner } = require(path.join(serverRoot, 'remediation_ace_playwright_runner.cjs'));
-    const pw = runtimeRequire(insideRuntime(runtimeRequire.resolve('playwright')));
+    let pwResolved;
+    try { pwResolved = runtimeRequire.resolve('playwright-core'); } catch (_) { pwResolved = runtimeRequire.resolve('playwright'); }
+    const pw = runtimeRequire(insideRuntime(pwResolved));
     const runner = createRunner({
       epubRoot: options.epubRoot,
       trustedScriptRoot: options.trustedScriptRoot,

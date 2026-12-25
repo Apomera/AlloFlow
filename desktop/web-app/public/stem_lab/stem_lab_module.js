@@ -1083,7 +1083,10 @@
   if (typeof document === 'undefined' || document.getElementById('allo-stem-theme-contract-css')) return;
   var st = document.createElement('style');
   st.id = 'allo-stem-theme-contract-css';
-  st.textContent = '[data-stem-theme=contrast]{background:#000!important;color:#fff!important;color-scheme:dark}' +
+  st.textContent = ':where(:root),[data-stem-lab],[data-stem-tool-shell],[data-stem-theme=light]{--allo-stem-bg:#f8fafc;--allo-stem-surface:#ffffff;--allo-stem-card:#ffffff;--allo-stem-border:#cbd5e1;--allo-stem-ink:#0f172a;--allo-stem-muted:#475569;--allo-stem-canvas:#ffffff;--allo-stem-panel:#f8fafc;--allo-stem-text:#0f172a;--allo-stem-text-soft:#475569}' +
+    '.theme-dark [data-stem-lab],.theme-dark [data-stem-tool-shell],[data-stem-theme=dark]{--allo-stem-bg:#020617;--allo-stem-surface:#0f172a;--allo-stem-card:#1e293b;--allo-stem-border:#334155;--allo-stem-ink:#e2e8f0;--allo-stem-muted:#94a3b8;--allo-stem-canvas:#0f172a;--allo-stem-panel:#1e293b;--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8}' +
+    '.theme-contrast [data-stem-lab],.theme-contrast [data-stem-tool-shell],[data-stem-theme=contrast]{--allo-stem-bg:#000000;--allo-stem-surface:#000000;--allo-stem-card:#000000;--allo-stem-border:#fbbf24;--allo-stem-ink:#ffffff;--allo-stem-muted:#fde047;--allo-stem-canvas:#000000;--allo-stem-panel:#000000;--allo-stem-text:#ffffff;--allo-stem-text-soft:#fde047}' +
+    '[data-stem-theme=contrast]{background:#000!important;color:#fff!important;color-scheme:dark}' +
     '[data-stem-theme=contrast] :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-800,.bg-slate-900,.bg-slate-950){background-color:#000!important}' +
     '[data-stem-theme=contrast] :is(.text-slate-300,.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#fff!important}' +
     '[data-stem-theme=contrast] :is(.border-slate-100,.border-slate-200,.border-slate-300,.border-slate-600,.border-slate-700,.border-slate-800){border-color:#fbbf24!important}' +
@@ -1146,35 +1149,53 @@
     if (!window.AlloStemTheme) {
       var _ASTPalettes = {
         light: {
+          bg: '#f8fafc', surface: '#ffffff', card: '#ffffff',
+          ink: '#0f172a', muted: '#475569',
           canvas: '#ffffff', panel: '#f8fafc', deeper: '#e2e8f0',
           text: '#0f172a', textSoft: '#475569', border: '#cbd5e1',
           buttonBg: '#f1f5f9', buttonText: '#0f172a', buttonBorder: '#cbd5e1',
         },
         dark: {
+          bg: '#020617', surface: '#0f172a', card: '#1e293b',
+          ink: '#e2e8f0', muted: '#94a3b8',
           canvas: '#0f172a', panel: '#1e293b', deeper: '#020617',
           text: '#e2e8f0', textSoft: '#94a3b8', border: '#334155',
           buttonBg: '#1e293b', buttonText: '#e2e8f0', buttonBorder: '#334155',
         },
         contrast: {
+          bg: '#000000', surface: '#000000', card: '#000000',
+          ink: '#ffffff', muted: '#fde047',
           canvas: '#000000', panel: '#000000', deeper: '#000000',
           text: '#ffff00', textSoft: '#ffff00', border: '#ffff00',
           buttonBg: '#000000', buttonText: '#00ff00', buttonBorder: '#00ff00',
         },
       };
+      var _ASTThemeFromNode = function (el) {
+        if (!el) return null;
+        if (el.classList) {
+          if (el.classList.contains('theme-contrast')) return 'contrast';
+          if (el.classList.contains('theme-dark')) return 'dark';
+          if (el.classList.contains('theme-light')) return 'light';
+        }
+        if (typeof el.getAttribute === 'function') {
+          var dt = el.getAttribute('data-theme');
+          if (dt === 'contrast' || dt === 'dark' || dt === 'light') return dt;
+        }
+        return null;
+      };
       var _ASTDetectTheme = function () {
         try {
           if (typeof document === 'undefined') return 'light';
-          // <main> carries `theme-${theme}` class; fallback to body if absent
+          // <main> carries `theme-${theme}` class; fall back to body and documentElement
           var main = document.querySelector('main.theme-contrast') ? 'contrast'
                    : document.querySelector('main.theme-dark')     ? 'dark'
                    : document.querySelector('main.theme-light')    ? 'light'
-                   : null;
+                   : _ASTThemeFromNode(document.querySelector('main'));
           if (main) return main;
-          if (document.body && document.body.classList) {
-            if (document.body.classList.contains('theme-contrast')) return 'contrast';
-            if (document.body.classList.contains('theme-dark')) return 'dark';
-            if (document.body.classList.contains('theme-light')) return 'light';
-          }
+          var bodyTheme = _ASTThemeFromNode(document.body);
+          if (bodyTheme) return bodyTheme;
+          var docTheme = _ASTThemeFromNode(document.documentElement);
+          if (docTheme) return docTheme;
         } catch (_) {}
         // Match the STEM host's initial theme so SSR and first paint agree.
         return 'light';
@@ -1186,14 +1207,19 @@
         },
         currentTheme: _ASTDetectTheme,
         // Opt-in: tools that need a render-time refresh on theme change
-        // can subscribe. Light implementation via MutationObserver on the
-        // main element's class attribute.
+        // can subscribe. Observes documentElement, body, and <main> (deduped)
+        // so theme changes work regardless of mount container.
         onChange: function (callback) {
-          if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+          if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || typeof callback !== 'function') {
             return function () {};
           }
-          var main = document.querySelector('main');
-          if (!main) return function () {};
+          var rawTargets = [document.documentElement, document.body, document.querySelector('main')];
+          var targets = [];
+          for (var ti = 0; ti < rawTargets.length; ti++) {
+            var node = rawTargets[ti];
+            if (node && targets.indexOf(node) === -1) targets.push(node);
+          }
+          if (!targets.length) return function () {};
           var lastTheme = _ASTDetectTheme();
           var observer = new MutationObserver(function () {
             var newTheme = _ASTDetectTheme();
@@ -1203,7 +1229,9 @@
               catch (e) { console.warn('[AlloStemTheme] onChange callback error:', e); }
             }
           });
-          observer.observe(main, { attributes: true, attributeFilter: ['class'] });
+          for (var oi = 0; oi < targets.length; oi++) {
+            try { observer.observe(targets[oi], { attributes: true, attributeFilter: ['class', 'data-theme'] }); } catch (_) {}
+          }
           return function () { observer.disconnect(); };
         },
       };
@@ -4460,6 +4488,9 @@
           if (!config.aliases && config.searchAliases) config.aliases = Array.isArray(config.searchAliases) ? config.searchAliases : [config.searchAliases];
           if (!config.color) config.color = 'slate';
           if (!config.category) config.category = 'general';
+          // Normalize explicit themeMode ('native' | 'remap' | 'light-card') while keeping
+          // full backwards compatibility with legacy `lightBackground` and `darkRemap` flags.
+          if (config.themeMode === 'remap') config.darkRemap = true;
           this._registry[id] = config;
           if (this._order.indexOf(id) === -1) this._order.push(id);
           console.log('[StemLab] Registered tool: ' + id);
@@ -4532,38 +4563,50 @@
             ? ctx.theme
             : (ctx.isContrast ? 'contrast' : (ctx.isDark ? 'dark' : 'light'));
 
-          // ── Why the tool content sits on its own light card ──
-          // The themed canvas above is the page BACKDROP. It must not be the
-          // surface tool content is painted on, because tools are authored for a
-          // light substrate: they use Tailwind's dark text utilities and paint
-          // their own white/50-tint panels. Text that happens NOT to sit on one of
-          // those panels inherits the backdrop, and in .theme-dark / .theme-contrast
-          // that made it dark-on-dark. Measured across a sample of eight tools,
-          // 32 elements failed that way — the worst were tool titles at 1.0-1.2:1,
-          // i.e. literally invisible, and it extrapolates to 400+ across the ~132
-          // registered tools.
-          //
-          // Fixing it per tool would mean ~400 edits across 132 files, several of
-          // which are actively being worked on elsewhere. Fixing it here is one
-          // change that covers every tool, including ones added later, and keeps
-          // the dark chrome a dark-theme user expects: a lit page on a dark desk.
+          var themeMode = (tool.themeMode === 'native' || tool.themeMode === 'remap' || tool.themeMode === 'light-card')
+            ? tool.themeMode
+            : (tool.darkRemap === true ? 'remap' : 'light-card');
+          if (themeMode === 'remap' && tool.darkRemap !== true) {
+            tool = Object.assign({}, tool, { darkRemap: true });
+          }
+          var isNativeTheme = themeMode === 'native';
+
+          // ── Why legacy tool content sits on its own light card in dark mode ──
+          // Legacy tools are authored for a light substrate (Tailwind dark text
+          // utilities + white/50-tint panels). Keeping `themeMode: 'light-card'`
+          // as the default preserves WCAG AA contrast across unmigrated tools,
+          // while `themeMode: 'native'` lets modernized tools render directly on
+          // semantic `--allo-stem-surface` tokens without a `#ffffff` light card
+          // wrapper, and `themeMode: 'remap'` opts into `data-stem-dark-remap`.
           //
           // `contrast` deliberately keeps its pure-black surface — that theme's
           // whole point is maximum separation, its own palette is built for it,
           // and a light card would fight it.
-          var isDarkBackdrop = shellTheme === 'dark';
+          var isDarkBackdrop = shellTheme === 'dark' && !isNativeTheme;
+
+          var shellStyle = isNativeTheme
+            ? {
+                background: 'var(--allo-stem-surface)',
+                color: 'var(--allo-stem-ink, var(--allo-stem-text, #e2e8f0))',
+                colorScheme: (shellTheme === 'dark' || shellTheme === 'contrast') ? 'dark' : 'light',
+                borderRadius: 12,
+                minHeight: 'calc(100vh - 32px)',
+                padding: 0
+              }
+            : {
+                background: 'var(--allo-stem-canvas, #0f172a)',
+                color: 'var(--allo-stem-text, #e2e8f0)',
+                borderRadius: 12,
+                minHeight: 'calc(100vh - 32px)',
+                padding: isDarkBackdrop ? 10 : 0
+              };
 
           return ctx.React.createElement('div', {
-            style: {
-              background: 'var(--allo-stem-canvas, #0f172a)',
-              color: 'var(--allo-stem-text, #e2e8f0)',
-              borderRadius: 12,
-              minHeight: 'calc(100vh - 32px)',
-              padding: isDarkBackdrop ? 10 : 0
-            },
+            style: shellStyle,
             'data-stem-tool-shell': id,
             'data-stem-basic-math': ['numberline', 'areamodel', 'arithmeticStudio', 'fractionViz', 'fractions', 'base10', 'multtable', 'ratioLab', 'moneyMath', 'unitConvert', 'timeSchedule'].indexOf(id) >= 0 ? 'true' : undefined,
-            'data-stem-theme': shellTheme
+            'data-stem-theme': shellTheme,
+            'data-stem-theme-mode': themeMode
           },
             // sr-only tool-name heading — gives every tool a semantic H1 landmark
             // for screen readers (many tools' visible titles are non-heading text
@@ -4591,35 +4634,84 @@
         },
         // Shared HiDPI canvas setup. Resizes the internal pixel buffer
         // to match the device pixel ratio while keeping CSS dims at the
-        // logical size, so retina/HiDPI displays render canvas content
-        // crisply instead of CSS-scaling a 1x bitmap. Idempotent: only
-        // re-allocates when dpr or logical dims change.
-        //
-        // Usage in a tool's render useEffect:
-        //   var canvas = canvasRef.current; if (!canvas) return;
-        //   window.StemLab.setupHiDPI(canvas, 720, 360);
-        //   var gfx = canvas.getContext('2d');
-        //   gfx.setTransform(canvas._dpr, 0, 0, canvas._dpr, 0, 0);
-        //   var W = canvas._logicalW || canvas.width;
-        //   var H = canvas._logicalH || canvas.height;
-        //   // ... rest of draw code, all in CSS px ...
-        //
-        // Mouse coord math should use canvas._logicalW / canvas._logicalH
-        // (NOT canvas.width/height which after setup return the dpr-scaled
-        // buffer size, off by a factor of dpr).
-        //
-        // dpr is clamped to [1, 2] to avoid runaway memory on 3x phones.
-        setupHiDPI: function(canvas, logicalW, logicalH) {
-          if (!canvas) return;
-          var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-          if (canvas._dpr === dpr && canvas._logicalW === logicalW && canvas._logicalH === logicalH) return;
-          canvas.width = Math.round(logicalW * dpr);
-          canvas.height = Math.round(logicalH * dpr);
-          canvas.style.width = logicalW + 'px';
-          canvas.style.height = logicalH + 'px';
+        // logical size by default (legacy callers), OR leaving CSS sizing
+        // responsive when `opts.responsive === true` or `opts.lockCssSize === false`.
+        setupHiDPI: function(canvas, logicalW, logicalH, opts) {
+          if (!canvas) return null;
+          var responsive = !!(opts && (opts.responsive === true || opts.lockCssSize === false));
+          var maxDpr = (opts && typeof opts.maxDpr === 'number' && isFinite(opts.maxDpr) && opts.maxDpr >= 1)
+            ? opts.maxDpr
+            : (responsive ? 2.5 : 2);
+          var dpr = Math.max(1, Math.min(maxDpr, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+          var w = Math.max(1, Math.round(Number(logicalW) || 1));
+          var h = Math.max(1, Math.round(Number(logicalH) || 1));
+          if (canvas._dpr === dpr && canvas._logicalW === w && canvas._logicalH === h && canvas._responsive === responsive) {
+            return { dpr: dpr, logicalW: w, logicalH: h, width: canvas.width, height: canvas.height };
+          }
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          if (!responsive) {
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+          } else if (opts && opts.fillContainer === true) {
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+          }
           canvas._dpr = dpr;
-          canvas._logicalW = logicalW;
-          canvas._logicalH = logicalH;
+          canvas._logicalW = w;
+          canvas._logicalH = h;
+          canvas._responsive = responsive;
+          return { dpr: dpr, logicalW: w, logicalH: h, width: canvas.width, height: canvas.height };
+        },
+        // Safe prototype-pollution-guarded snapshot restore helper shared by the
+        // hub tray, active-tool drawer, and tests.
+        restoreSnapshotData: function(snap, prevLabToolData) {
+          var prev = (prevLabToolData && typeof prevLabToolData === 'object' && !Array.isArray(prevLabToolData)) ? prevLabToolData : {};
+          if (!snap || typeof snap !== 'object') return prev;
+          var toolId = snap.tool;
+          if (typeof toolId !== 'string' || !toolId || toolId === '__proto__' || toolId === 'constructor' || toolId === 'prototype') return prev;
+          if (snap.data === undefined || snap.data === null) return prev;
+          var safeClone = function _cloneSnapVal(val, depth) {
+            if (depth > 16 || val === null || typeof val !== 'object') return val;
+            if (Array.isArray(val)) return val.map(function(item) { return _cloneSnapVal(item, depth + 1); });
+            if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(val)) return val;
+            var out = {};
+            var keys = Object.keys(val);
+            for (var ki = 0; ki < keys.length; ki++) {
+              var k = keys[ki];
+              if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+              out[k] = _cloneSnapVal(val[k], depth + 1);
+            }
+            return out;
+          };
+          var clonedData = safeClone(snap.data, 0);
+          var cfg = (this._registry && Object.prototype.hasOwnProperty.call(this._registry, toolId)) ? this._registry[toolId] : null;
+          if (cfg && cfg.snapshot && typeof cfg.snapshot.restore === 'function') {
+            var customRestored = cfg.snapshot.restore(clonedData, prev[toolId], prev);
+            if (!customRestored || typeof customRestored !== 'object' || Array.isArray(customRestored)) return prev;
+            var safeRestored = safeClone(customRestored, 0);
+            var nextCustom = Object.assign({}, prev);
+            var underKeyC = '_' + toolId;
+            if (Object.prototype.hasOwnProperty.call(safeRestored, toolId) || Object.prototype.hasOwnProperty.call(safeRestored, underKeyC)) {
+              Object.keys(safeRestored).forEach(function(rk) {
+                if (rk === '__proto__' || rk === 'constructor' || rk === 'prototype') return;
+                nextCustom[rk] = safeRestored[rk];
+              });
+            } else {
+              nextCustom[toolId] = Object.assign({}, (prev[toolId] && typeof prev[toolId] === 'object' && !Array.isArray(prev[toolId])) ? prev[toolId] : {}, safeRestored);
+            }
+            return nextCustom;
+          }
+          if (!clonedData || typeof clonedData !== 'object' || Array.isArray(clonedData)) return prev;
+          var next = Object.assign({}, prev);
+          var underKey = '_' + toolId;
+          if (Object.prototype.hasOwnProperty.call(prev, underKey) || (cfg && cfg.stateKey === underKey)) {
+            var baseUnder = (prev[underKey] && typeof prev[underKey] === 'object' && !Array.isArray(prev[underKey])) ? prev[underKey] : {};
+            next[underKey] = Object.assign({}, baseUnder, clonedData);
+          }
+          var baseMain = (prev[toolId] && typeof prev[toolId] === 'object' && !Array.isArray(prev[toolId])) ? prev[toolId] : {};
+          next[toolId] = Object.assign({}, baseMain, clonedData);
+          return next;
         },
         // ── findById: null-safe lookup over an array of {id, ...} records.
         // Replaces the corpus-wide `.find(x => x.id === id).field` chain that
@@ -4644,6 +4736,233 @@
           return null;
         }
       };
+      // ── Shared responsive HiDPI CanvasStage component + imperative helper ──
+      // Encapsulates ResizeObserver, clamped DPR (<= 2.5), setTransform(dpr, 0, 0, dpr, 0, 0),
+      // responsive container sizing (no fixed CSS pixel lock), and document.hidden rAF pause.
+      (function _attachStemCanvasStage(target) {
+        function isPageHidden() {
+          return typeof document !== 'undefined' && !!document.hidden;
+        }
+        function onVisibilityChange(callback) {
+          if (typeof document === 'undefined' || typeof callback !== 'function') return function() {};
+          var handler = function() {
+            try { callback(isPageHidden()); } catch (_) {}
+          };
+          document.addEventListener('visibilitychange', handler);
+          return function() { document.removeEventListener('visibilitychange', handler); };
+        }
+        function bindCanvasStage(canvas, opts) {
+          opts = opts || {};
+          if (!canvas) {
+            return { resize: function() {}, redraw: function() {}, destroy: function() {}, getState: function() { return { width: 0, height: 0, dpr: 1 }; } };
+          }
+          var container = opts.container || canvas.parentElement || canvas;
+          var maxDpr = (typeof opts.maxDpr === 'number' && isFinite(opts.maxDpr) && opts.maxDpr >= 1) ? opts.maxDpr : 2.5;
+          var fallbackW = Math.max(1, Math.round(Number(opts.width) || 600));
+          var fallbackH = Math.max(1, Math.round(Number(opts.height) || 360));
+          var state = { width: fallbackW, height: fallbackH, dpr: 1, canvas: canvas };
+          var rafId = 0;
+          var destroyed = false;
+          var lastTs = 0;
+          var elapsed = 0;
+
+          function measure(entry) {
+            var w = 0, h = 0;
+            if (entry && entry.contentRect) {
+              w = entry.contentRect.width;
+              h = entry.contentRect.height;
+            }
+            if (!(w > 0) && container) w = container.clientWidth || (container.getBoundingClientRect ? container.getBoundingClientRect().width : 0);
+            if (!(h > 0) && container) h = container.clientHeight || (container.getBoundingClientRect ? container.getBoundingClientRect().height : 0);
+            if (!(w > 0)) w = fallbackW;
+            if (!(h > 0)) {
+              h = (typeof opts.aspectRatio === 'number' && opts.aspectRatio > 0) ? (w / opts.aspectRatio) : fallbackH;
+            }
+            var logicalW = Math.max(1, Math.round(w));
+            var logicalH = Math.max(1, Math.round(h));
+            var dpr = Math.max(1, Math.min(maxDpr, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            var changed = state.width !== logicalW || state.height !== logicalH || state.dpr !== dpr || canvas.width !== Math.round(logicalW * dpr) || canvas.height !== Math.round(logicalH * dpr);
+            state.width = logicalW;
+            state.height = logicalH;
+            state.dpr = dpr;
+            if (changed) {
+              target.setupHiDPI(canvas, logicalW, logicalH, { responsive: true, maxDpr: maxDpr });
+            }
+            var gfx = canvas.getContext ? canvas.getContext('2d') : null;
+            if (gfx && typeof gfx.setTransform === 'function') {
+              gfx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            if (changed && typeof opts.onResize === 'function') {
+              try { opts.onResize({ width: logicalW, height: logicalH, dpr: dpr, canvas: canvas, ctx: gfx }); } catch (_) {}
+            }
+            return gfx;
+          }
+
+          function drawFrame(dt) {
+            if (destroyed) return;
+            var gfx = canvas.getContext ? canvas.getContext('2d') : null;
+            if (gfx && typeof gfx.setTransform === 'function') {
+              gfx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+            }
+            if (typeof opts.onDraw === 'function') {
+              try {
+                opts.onDraw(gfx, {
+                  width: state.width,
+                  height: state.height,
+                  dpr: state.dpr,
+                  dt: dt,
+                  elapsed: elapsed,
+                  canvas: canvas,
+                  hidden: isPageHidden()
+                });
+              } catch (_) {}
+            }
+          }
+
+          function tick(ts) {
+            if (destroyed || !opts.animate) { rafId = 0; return; }
+            if (isPageHidden()) {
+              lastTs = 0;
+              rafId = 0;
+              return;
+            }
+            var dt = lastTs ? Math.min(0.1, Math.max(0, (ts - lastTs) / 1000)) : 0;
+            lastTs = ts;
+            elapsed += dt;
+            drawFrame(dt);
+            if (!destroyed && opts.animate && typeof requestAnimationFrame === 'function') {
+              rafId = requestAnimationFrame(tick);
+            }
+          }
+
+          function startLoop() {
+            if (destroyed || !opts.animate || rafId || isPageHidden()) return;
+            if (typeof requestAnimationFrame === 'function') {
+              lastTs = 0;
+              rafId = requestAnimationFrame(tick);
+            }
+          }
+
+          function stopLoop() {
+            if (rafId && typeof cancelAnimationFrame === 'function') {
+              cancelAnimationFrame(rafId);
+            }
+            rafId = 0;
+            lastTs = 0;
+          }
+
+          measure();
+          if (!opts.animate) drawFrame(0);
+          else startLoop();
+
+          var ro = null;
+          var onWinResize = null;
+          if (typeof ResizeObserver !== 'undefined' && container) {
+            try {
+              ro = new ResizeObserver(function(entries) {
+                if (destroyed) return;
+                measure(entries && entries[0]);
+                if (!opts.animate) drawFrame(0);
+              });
+              ro.observe(container);
+            } catch (_) { ro = null; }
+          }
+          if (!ro && typeof window !== 'undefined' && window.addEventListener) {
+            onWinResize = function() {
+              if (destroyed) return;
+              measure();
+              if (!opts.animate) drawFrame(0);
+            };
+            window.addEventListener('resize', onWinResize);
+          }
+          var unsubVis = onVisibilityChange(function(hidden) {
+            if (destroyed) return;
+            if (hidden) stopLoop();
+            else if (opts.animate) startLoop();
+          });
+
+          return {
+            resize: function() { measure(); if (!opts.animate) drawFrame(0); },
+            redraw: function() { drawFrame(0); },
+            getState: function() { return { width: state.width, height: state.height, dpr: state.dpr }; },
+            destroy: function() {
+              destroyed = true;
+              stopLoop();
+              if (ro) { try { ro.disconnect(); } catch (_) {} ro = null; }
+              if (onWinResize && typeof window !== 'undefined') { window.removeEventListener('resize', onWinResize); onWinResize = null; }
+              if (unsubVis) { unsubVis(); unsubVis = null; }
+            }
+          };
+        }
+
+        function StemCanvasStage(props) {
+          props = props || {};
+          var R = props.React || (typeof window !== 'undefined' && window.React);
+          if (!R) return null;
+          var containerRef = R.useRef(null);
+          var innerCanvasRef = R.useRef(null);
+          var drawRef = R.useRef(props.onDraw);
+          var resizeRef = R.useRef(props.onResize);
+          drawRef.current = props.onDraw;
+          resizeRef.current = props.onResize;
+
+          var setCanvasRef = R.useCallback(function(node) {
+            innerCanvasRef.current = node;
+            if (typeof props.canvasRef === 'function') props.canvasRef(node);
+            else if (props.canvasRef && typeof props.canvasRef === 'object') props.canvasRef.current = node;
+          }, [props.canvasRef]);
+
+          R.useEffect(function() {
+            var cvs = innerCanvasRef.current;
+            if (!cvs) return;
+            var handle = bindCanvasStage(cvs, {
+              container: containerRef.current,
+              width: props.width,
+              height: props.height,
+              aspectRatio: props.aspectRatio,
+              maxDpr: props.maxDpr,
+              animate: !!props.animate,
+              onResize: function(info) { if (typeof resizeRef.current === 'function') resizeRef.current(info); },
+              onDraw: function(gfx, info) { if (typeof drawRef.current === 'function') drawRef.current(gfx, info); }
+            });
+            return function() { handle.destroy(); };
+          }, [props.width, props.height, props.aspectRatio, props.maxDpr, props.animate]);
+
+          var wrapStyle = Object.assign({
+            position: 'relative',
+            width: '100%',
+            minHeight: props.minHeight != null ? props.minHeight : (props.height != null ? props.height : 240),
+            aspectRatio: props.aspectRatio ? String(props.aspectRatio) : undefined
+          }, props.style || null);
+
+          var canvasStyle = Object.assign({
+            display: 'block',
+            width: '100%',
+            height: '100%'
+          }, props.canvasStyle || null);
+
+          return R.createElement('div', {
+            ref: containerRef,
+            'data-stem-canvas-stage': 'true',
+            className: props.className || 'stem-canvas-stage',
+            style: wrapStyle
+          },
+            R.createElement('canvas', {
+              ref: setCanvasRef,
+              role: props.role || 'img',
+              'aria-label': props['aria-label'] || props.ariaLabel || undefined,
+              className: props.canvasClassName || undefined,
+              style: canvasStyle
+            }),
+            props.children || null
+          );
+        }
+
+        StemCanvasStage.isPageHidden = isPageHidden;
+        StemCanvasStage.onVisibilityChange = onVisibilityChange;
+        StemCanvasStage.bind = bindCanvasStage;
+        target.CanvasStage = StemCanvasStage;
+      })(window.StemLab);
       if (__alloStemLabShim && __alloStemLabShim._registry) {
         var __alloShimOrder = Array.isArray(__alloStemLabShim._order) && __alloStemLabShim._order.length
           ? __alloStemLabShim._order.slice()
@@ -5762,6 +6081,7 @@
       var isContrast = _stemTheme === 'contrast';
       var [_journeyEntry, _setJourneyEntry] = React.useState(null);
       var [_showActiveDirectLink, _setShowActiveDirectLink] = React.useState(false);
+      var [_showSnapshotsDrawer, _setShowSnapshotsDrawer] = React.useState(false);
       var [_showCatalogDirectLinks, _setShowCatalogDirectLinks] = React.useState(false);
       var [_copiedDirectLinkId, _setCopiedDirectLinkId] = React.useState('');
       var [_directLinkStatus, _setDirectLinkStatus] = React.useState('');
@@ -5769,6 +6089,7 @@
 
       React.useEffect(function () {
         _setShowActiveDirectLink(false);
+        _setShowSnapshotsDrawer(false);
       }, [stemLabTool]);
 
       React.useEffect(function () {
@@ -5998,6 +6319,13 @@
           '.stem-tool-card-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background-color: var(--stem-card-icon-bg); }', '.theme-contrast .stem-tool-card-icon { color: #000000 !important; }',
           '.stem-tool-card h4, .stem-tool-card .stem-tool-card-title { color: var(--stem-card-title) !important; line-height: 1.25; }',
           '.stem-tool-card p, .stem-tool-card .stem-tool-card-desc { color: var(--stem-card-desc) !important; line-height: 1.55; }',
+          '.stem-tool-card .stem-tool-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+          '.stem-tool-card-wrap { position: relative; display: flex; }',
+          '.stem-tool-card-wrap .stem-tool-card { width: 100%; }',
+          '.stem-tool-pin-btn { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(148,163,184,0.38); font-size: 15px; line-height: 1; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease; }',
+          '.stem-tool-pin-btn:hover { transform: scale(1.08); border-color: rgba(245,158,11,0.7); }',
+          '.stem-active-snapshots-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.38); font-size: 12px; font-weight: 800; cursor: pointer; }',
+          '.stem-snapshots-drawer { padding: 12px 24px; border-bottom: 1px solid rgba(148,163,184,0.28); flex-shrink: 0; max-height: 280px; overflow-y: auto; }',
           '.stem-active-toolbar { position: sticky; top: 0; z-index: 100; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; border-bottom: 1px solid rgba(148,163,184,0.24); backdrop-filter: blur(12px); }',
           '.stem-active-tool-main { display: flex; align-items: center; gap: 10px; min-width: 0; }',
           '.stem-active-tool-icon { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 18px; background: rgba(99,102,241,0.10); }',
@@ -6019,7 +6347,7 @@
           '.stem-lab-more-hint { font-size: 11px; font-weight: 600; margin-top: 2px; }',
           '.stem-lab-more-state { flex: 0 0 auto; font-family: inherit; font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }',
           '.stem-lab-more-sep { height: 1px; margin: 4px 6px; background: rgba(148,163,184,0.4); }',
-          '@media (max-width: 640px) { .stem-lab-modal-shell { margin: 0 !important; border-radius: 0 !important; max-width: 100vw !important; max-height: 100% !important; } .stem-lab-topbar { padding: 10px 12px 10px 88px !important; align-items: center !important; flex-wrap: wrap !important; } .stem-lab-brand-block { flex: 1 1 0 !important; gap: 8px !important; } .stem-lab-brand-icon, .stem-lab-keyboard-badge, .stem-lab-xp-badge { display: none !important; } .stem-lab-title-lockup h2 { font-size: 19px !important; line-height: 1.1 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stem-lab-title-lockup p { font-size: 11.5px !important; line-height: 1.3 !important; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stem-lab-actionbar { flex: 0 0 auto !important; margin-left: 0 !important; margin-top: 2px !important; gap: 2px !important; flex-wrap: wrap; max-width: 100%; } .stem-lab-actionbar button { box-sizing: border-box; flex: 0 0 36px !important; width: 36px; min-width: 36px; max-width: 36px; height: 36px; min-height: 36px; padding: 0 !important; justify-content: center; background: rgba(255,255,255,0.14); } .stem-lab-actionbar button span { display: none !important; } .stem-active-toolbar { padding: 10px 12px; gap: 10px; } .stem-active-tool-icon { width: 32px; height: 32px; } .stem-active-tool-title p, .stem-active-tool-hint { display: none; } .stem-active-tool-back { min-height: 36px; padding: 0 10px; } .stem-tool-catalog { width: 100%; } .stem-tool-searchbar { position: static; padding-top: 0; } .stem-catalog-context { align-items: flex-start; margin-top: 0; } .stem-catalog-status, .stem-catalog-clear { min-height: 32px; } .stem-catalog-chip { min-height: 38px; font-size: 12px; padding: 0 12px; } .stem-tool-matchmaker-form, .stem-tool-ai-suggestions { grid-template-columns: 1fr; } .stem-tool-matchmaker-button { width: 100%; } .stem-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .stem-tool-card { min-height: 220px; padding: 22px !important; } .stem-tool-card h4, .stem-tool-card .stem-tool-card-title { font-size: 20px !important; line-height: 1.25; } .stem-tool-card p, .stem-tool-card .stem-tool-card-desc { font-size: 16px !important; line-height: 1.55; } }',
+          '@media (max-width: 640px) { .stem-lab-modal-shell { margin: 0 !important; border-radius: 0 !important; max-width: 100vw !important; max-height: 100% !important; } .stem-lab-topbar { padding: 10px 12px 10px 88px !important; align-items: center !important; flex-wrap: wrap !important; } .stem-lab-brand-block { flex: 1 1 0 !important; gap: 8px !important; } .stem-lab-brand-icon, .stem-lab-keyboard-badge, .stem-lab-xp-badge { display: none !important; } .stem-lab-title-lockup h2 { font-size: 19px !important; line-height: 1.1 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stem-lab-title-lockup p { font-size: 11.5px !important; line-height: 1.3 !important; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stem-lab-actionbar { flex: 0 0 auto !important; margin-left: 0 !important; margin-top: 2px !important; gap: 2px !important; flex-wrap: wrap; max-width: 100%; } .stem-lab-actionbar button { box-sizing: border-box; flex: 0 0 44px !important; width: 44px; min-width: 44px; max-width: 44px; height: 44px; min-height: 44px; padding: 0 !important; justify-content: center; background: rgba(255,255,255,0.14); } .stem-lab-actionbar button span { display: none !important; } .stem-active-toolbar { padding: 10px 12px; gap: 10px; } .stem-active-tool-icon { width: 32px; height: 32px; } .stem-active-tool-title p, .stem-active-tool-hint { display: none; } .stem-active-tool-back { min-height: 36px; padding: 0 10px; } .stem-tool-catalog { width: 100%; } .stem-tool-searchbar { position: static; padding-top: 0; } .stem-catalog-context { align-items: flex-start; margin-top: 0; } .stem-catalog-status, .stem-catalog-clear { min-height: 32px; } .stem-catalog-chip { min-height: 38px; font-size: 12px; padding: 0 12px; } .stem-tool-matchmaker-form, .stem-tool-ai-suggestions { grid-template-columns: 1fr; } .stem-tool-matchmaker-button { width: 100%; } .stem-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .stem-tool-card { min-height: 220px; padding: 22px !important; } .stem-tool-card h4, .stem-tool-card .stem-tool-card-title { font-size: 20px !important; line-height: 1.25; } .stem-tool-card p, .stem-tool-card .stem-tool-card-desc { font-size: 16px !important; line-height: 1.55; } }',
           '@media (max-width: 640px) { .stem-lab-modal-shell { max-height: 100% !important; } .stem-lab-scroll-region { scrollbar-gutter: auto; } }',
           '@media (max-width: 430px) { .stem-lab-topbar { padding-left: 96px !important; column-gap: 8px; } .stem-tool-grid { grid-template-columns: 1fr; } .stem-tool-card { min-height: auto; } }'
         ].join('\n');
@@ -6422,6 +6750,206 @@
           try { var _recSt = _stemStudentStorage(); if (_recSt) _recSt.setItem('alloflow_stem_recent_tools', JSON.stringify(next)); } catch (e) {}
           return next;
         });
+      }
+      // ── Pinned Favorites (persisted in localStorage with safe try/catch) ──
+      var _STEM_PINNED_KEY = 'alloflow_stem_pinned_tools_v1';
+      var [_pinnedStemToolIds, _setPinnedStemToolIds] = React.useState(function () {
+        try {
+          var _pinSt = _stemStudentStorage();
+          var saved = _stemSafeJsonParse((_pinSt ? _pinSt.getItem(_STEM_PINNED_KEY) : null) || '[]', []);
+          return Array.isArray(saved) ? saved.filter(function (tid) { return typeof tid === 'string' && tid.length > 0; }).slice(0, 24) : [];
+        } catch (e) { return []; }
+      });
+      var [_showPinnedOnly, _setShowPinnedOnly] = React.useState(false);
+      var [_showAtlasDomains, _setShowAtlasDomains] = React.useState(false);
+      var _stemToolIconByIdRef = React.useRef({});
+      function _togglePinStemTool(id, label) {
+        if (!id) return;
+        _setPinnedStemToolIds(function (prev) {
+          var list = Array.isArray(prev) ? prev : [];
+          var isPinned = list.indexOf(id) !== -1;
+          var next = isPinned
+            ? list.filter(function (tid) { return tid !== id; })
+            : [id].concat(list).slice(0, 24);
+          try {
+            var _pinSt = _stemStudentStorage();
+            if (_pinSt) _pinSt.setItem(_STEM_PINNED_KEY, JSON.stringify(next));
+          } catch (e) {}
+          if (typeof announceToSR === 'function') {
+            announceToSR((isPinned ? 'Unpinned ' : 'Pinned ') + (label || _formatStemToolId(id)));
+          }
+          if (isPinned && next.length === 0) _setShowPinnedOnly(false);
+          return next;
+        });
+      }
+      // ── Persisted Tool Snapshots ('alloflow_stem_snapshots_v1', max 40, prototype-safe) ──
+      var _STEM_SNAPSHOTS_KEY = 'alloflow_stem_snapshots_v1';
+      var _STEM_SNAPSHOTS_MAX = 40;
+      function _normalizeSnapshotEntry(s) {
+        if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+        var now = Date.now();
+        var tsVal = (typeof s.timestamp === 'number' && isFinite(s.timestamp)) ? s.timestamp
+          : (typeof s.ts === 'number' && isFinite(s.ts)) ? s.ts
+          : now;
+        var copy = {};
+        var keys = Object.keys(s);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          copy[k] = s[k];
+        }
+        if (!copy.id) copy.id = (copy.tool || 'snap') + '-' + tsVal;
+        copy.ts = tsVal;
+        copy.timestamp = tsVal;
+        return copy;
+      }
+      function _normalizeSnapshotList(list) {
+        if (!Array.isArray(list)) return [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = _normalizeSnapshotEntry(list[i]);
+          if (item) out.push(item);
+        }
+        if (out.length > _STEM_SNAPSHOTS_MAX) out = out.slice(out.length - _STEM_SNAPSHOTS_MAX);
+        return out;
+      }
+      function _saveSnapshotsToStorage(list) {
+        try {
+          var st = _stemStudentStorage();
+          if (!st) return;
+          st.setItem(_STEM_SNAPSHOTS_KEY, JSON.stringify(_normalizeSnapshotList(list)));
+        } catch (e) {
+          try {
+            var st2 = _stemStudentStorage();
+            if (st2 && Array.isArray(list) && list.length > 1) {
+              st2.setItem(_STEM_SNAPSHOTS_KEY, JSON.stringify(_normalizeSnapshotList(list.slice(-10))));
+            }
+          } catch (_) {}
+        }
+      }
+      var [_localSnapshots, _setLocalSnapshots] = React.useState(function () {
+        try {
+          var st = _stemStudentStorage();
+          var raw = st ? st.getItem(_STEM_SNAPSHOTS_KEY) : null;
+          if (raw) {
+            var parsed = _stemSafeJsonParse(raw, []);
+            var clean = _normalizeSnapshotList(parsed);
+            if (clean.length > 0) return clean;
+          }
+        } catch (_) {}
+        return Array.isArray(toolSnapshots) ? _normalizeSnapshotList(toolSnapshots) : [];
+      });
+      function _snapshotListSig(list) {
+        if (!Array.isArray(list) || list.length === 0) return '';
+        var parts = [];
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          if (!it || typeof it !== 'object') continue;
+          parts.push(String(it.id || '') + '|' + String(it.tool || '') + '|' + String(it.timestamp != null ? it.timestamp : (it.ts != null ? it.ts : '')) + '|' + String(it.label || ''));
+        }
+        return parts.join(';');
+      }
+      var _propSnapSig = _snapshotListSig(toolSnapshots);
+      var _prevPropSnapSigRef = React.useRef(_propSnapSig);
+      React.useEffect(function () {
+        if (_prevPropSnapSigRef.current === _propSnapSig) return;
+        _prevPropSnapSigRef.current = _propSnapSig;
+        if (Array.isArray(toolSnapshots)) {
+          var norm = _normalizeSnapshotList(toolSnapshots);
+          if (_snapshotListSig(_snapshotsRef.current) !== _snapshotListSig(norm)) {
+            _snapshotsRef.current = norm;
+            _setLocalSnapshots(norm);
+            _saveSnapshotsToStorage(norm);
+          }
+        }
+      }, [_propSnapSig]);
+      React.useEffect(function () {
+        if (Array.isArray(toolSnapshots) && toolSnapshots.length === 0 && _localSnapshots.length > 0 && typeof setToolSnapshots === 'function') {
+          try { setToolSnapshots(_localSnapshots); } catch (_) {}
+        }
+      }, []);
+      var _activeSnapshots = (Array.isArray(toolSnapshots) && toolSnapshots.length > 0 && _localSnapshots.length === 0)
+        ? _normalizeSnapshotList(toolSnapshots)
+        : _localSnapshots;
+      var _snapshotsRef = React.useRef(_activeSnapshots);
+      _snapshotsRef.current = _activeSnapshots;
+      function _updateToolSnapshots(updater) {
+        var base = Array.isArray(_snapshotsRef.current) ? _snapshotsRef.current : [];
+        var rawNext = typeof updater === 'function' ? updater(base) : updater;
+        var next = _normalizeSnapshotList(rawNext);
+        _snapshotsRef.current = next;
+        _saveSnapshotsToStorage(next);
+        _setLocalSnapshots(next);
+        if (typeof setToolSnapshots === 'function') {
+          try { setToolSnapshots(next); } catch (_) {}
+        }
+      }
+      function _formatSnapshotTime(snap) {
+        if (!snap) return '';
+        var rawTs = snap.timestamp != null ? snap.timestamp : snap.ts;
+        if (rawTs == null) return '';
+        var dt = new Date(rawTs);
+        return isNaN(dt.getTime()) ? '' : dt.toLocaleTimeString();
+      }
+      function _resolveSnapshotIcon(toolId) {
+        var reg = null;
+        try { reg = window.StemLab && window.StemLab._registry && window.StemLab._registry[toolId]; } catch (_) {}
+        if (reg && reg.icon) return reg.icon;
+        if (_stemToolIconByIdRef.current && _stemToolIconByIdRef.current[toolId]) return _stemToolIconByIdRef.current[toolId];
+        if (typeof _activeToolFallbackMeta !== 'undefined' && _activeToolFallbackMeta[toolId] && _activeToolFallbackMeta[toolId].icon) return _activeToolFallbackMeta[toolId].icon;
+        if (toolId === 'volume') return '\uD83D\uDCE6';
+        if (toolId === 'base10') return '\uD83E\uDDEE';
+        if (toolId === 'coordinate') return '\uD83D\uDCCD';
+        if (toolId === 'codingPlayground') return '\uD83D\uDD2C';
+        return '\uD83D\uDCD0';
+      }
+      function _restoreStemSnapshot(snap) {
+        if (!snap || typeof snap !== 'object') return;
+        setStemLabTab('explore');
+        _openStemTool(snap.tool, snap.label);
+        if (snap.tool === 'volume' && snap.data) {
+          if (snap.mode === 'slider' && snap.data.dims) {
+            setCubeBuilderMode('slider');
+            setCubeDims(snap.data.dims);
+          } else if (snap.data.positions) {
+            setCubeBuilderMode('freeform');
+            setCubePositions(new Set(snap.data.positions));
+          }
+          if (snap.rotation) setCubeRotation(snap.rotation);
+        } else if (snap.tool === 'base10' && snap.data) {
+          setBase10Value(snap.data);
+        } else if (snap.tool === 'coordinate' && snap.data) {
+          setGridPoints(snap.data.points || []);
+        } else if (snap.tool === 'protractor' && snap.data) {
+          setAngleValue(snap.data.angle || 45);
+        } else if (snap.tool === 'codingPlayground' && snap.data) {
+          setLabToolData(function (prev) { return Object.assign({}, prev, { _codingPlayground: snap.data }); });
+        } else if (snap.tool === 'circuit' && snap.data && typeof snap.data === 'object' && !Array.isArray(snap.data)) {
+          setLabToolData(function (prev) {
+            var restored = JSON.parse(JSON.stringify(snap.data));
+            return Object.assign({}, prev, {
+              _circuit: Object.assign({}, restored, {
+                tick: 0, confirmAction: null, _aiLoading: false, _aiResponse: '',
+                mixedWorkbench: false, activeWorkbench: false, networkWorkbench: false
+              }),
+              circuit: Object.assign({}, prev.circuit, { workspaceTab: 'build' })
+            });
+          });
+        } else if (snap.tool === 'machineLab' && snap.data) {
+          setLabToolData(function (prev) { return Object.assign({}, prev, { machineLab: Object.assign({}, prev.machineLab, snap.data) }); });
+        } else if (snap.tool === 'artStudio' && snap.data) {
+          setLabToolData(function (prev) {
+            return Object.assign({}, prev, {
+              artStudio: Object.assign({}, prev.artStudio, snap.data, {
+                stereoAnimPlaying: false, stereoAnimRendering: false, stereoAnimHasFrames: false,
+                stereoAnimProgress: 0, stereoAnimIndex: 0, stereoAnimAiGenerating: false, stereoAnimAiMotionStatus: ''
+              })
+            });
+          });
+        } else if (snap.data !== undefined && snap.data !== null && window.StemLab && typeof window.StemLab.restoreSnapshotData === 'function') {
+          setLabToolData(function (prev) { return window.StemLab.restoreSnapshotData(snap, prev); });
+        }
+        _setShowSnapshotsDrawer(false);
       }
       function _openStemTool(id, label) {
         if (!id) return;
@@ -8412,86 +8940,6 @@
         window.addEventListener('keydown', handleKey);
         return function () { window.removeEventListener('keydown', handleKey); };
       }, [stemLabTab, stemLabTool, labToolData]);
-      // ── Slide Rule: Canvas ref (MUST be at top level) ──
-      var _slideRuleCanvasRef = React.useRef(null);
-      // ── Slide Rule: Canvas rendering ──
-      React.useEffect(function () {
-        var _manipMode = (labToolData && labToolData._mathManipMode) || 'blocks';
-        if (stemLabTab !== 'explore' || stemLabTool !== 'base10' || _manipMode !== 'slideRule') return;
-        var _srd = (labToolData && labToolData._slideRule) || { cOffset: 0, cursorPos: 0.301 };
-        var cvs = _slideRuleCanvasRef.current;
-        if (!cvs) return;
-        var ctx = cvs.getContext('2d');
-        var W = 600, H = 180;
-        cvs.width = W; cvs.height = H;
-        var PAD = 40, RULER_W = W - PAD * 2, RULER_H = 36;
-        var cOff = _srd.cOffset || 0;
-        var cursorX = _srd.cursorPos || 0.301;
-        // Background
-        ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = '#d4a574'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
-        // Helper: log position
-        function logX(val) { return PAD + (Math.log10(val)) * RULER_W; }
-        // Draw scale function
-        function drawScale(yTop, offset, label, bgColor, textColor) {
-          ctx.fillStyle = bgColor;
-          ctx.fillRect(PAD, yTop, RULER_W, RULER_H);
-          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 0.5;
-          ctx.strokeRect(PAD, yTop, RULER_W, RULER_H);
-          // Tick marks
-          for (var n = 1; n <= 10; n++) {
-            var x = PAD + (Math.log10(n) + offset) * RULER_W;
-            if (x < PAD - 1 || x > PAD + RULER_W + 1) continue;
-            // Major tick
-            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.moveTo(x, yTop); ctx.lineTo(x, yTop + RULER_H); ctx.stroke();
-            // Label
-            ctx.fillStyle = textColor; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-            ctx.fillText(String(n), x, yTop + RULER_H + 10);
-            // Minor ticks
-            if (n < 10) {
-              var minorCount = n === 1 ? 10 : 5;
-              for (var m = 1; m < minorCount; m++) {
-                var minorVal = n + m * (n === 1 ? 0.1 : 0.2);
-                var mx = PAD + (Math.log10(minorVal) + offset) * RULER_W;
-                if (mx < PAD || mx > PAD + RULER_W) continue;
-                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 0.5;
-                var tickH = m % (n === 1 ? 5 : 1) === 0 ? RULER_H * 0.5 : RULER_H * 0.3;
-                ctx.beginPath(); ctx.moveTo(mx, yTop); ctx.lineTo(mx, yTop + tickH); ctx.stroke();
-              }
-            }
-          }
-          // Scale label
-          ctx.fillStyle = textColor; ctx.font = 'bold 14px serif'; ctx.textAlign = 'right';
-          ctx.fillText(label, PAD - 6, yTop + RULER_H / 2 + 5);
-        }
-        // D scale (fixed)
-        drawScale(H - 50, 0, 'D', '#fef3c7', '#92400e');
-        // C scale (movable)
-        ctx.save();
-        ctx.beginPath(); ctx.rect(PAD, 0, RULER_W, H); ctx.clip();
-        drawScale(H - 50 - RULER_H - 2, cOff, 'C', '#ecfccb', '#365314');
-        ctx.restore();
-        // Cursor hairline
-        var cx = PAD + cursorX * RULER_W;
-        ctx.strokeStyle = 'rgba(220,38,38,0.8)'; ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(cx, 8); ctx.lineTo(cx, H - 8); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(220,38,38,0.9)'; ctx.beginPath();
-        ctx.moveTo(cx - 5, 8); ctx.lineTo(cx + 5, 8); ctx.lineTo(cx, 14); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(cx - 5, H - 8); ctx.lineTo(cx + 5, H - 8); ctx.lineTo(cx, H - 14); ctx.closePath(); ctx.fill();
-        // Readout
-        var dVal = Math.pow(10, cursorX);
-        var cVal = Math.pow(10, cursorX - cOff);
-        var product = dVal * Math.pow(10, cOff);
-        ctx.fillStyle = '#451a03'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
-        ctx.fillText('D: ' + dVal.toFixed(2) + '  ×  C: ' + cVal.toFixed(2) + '  =  ' + product.toFixed(2), W / 2, 30);
-        // Title
-        ctx.fillStyle = '#78350f'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText('Drag below to slide C-scale • Click to set cursor', PAD, H - 2);
-      }, [stemLabTab, stemLabTool, labToolData]);
       // ── Coding Playground: Canvas rendering (MUST be at top level) ──
       React.useEffect(function () {
         if (stemLabTab !== 'explore' || stemLabTool !== 'codingPlayground') return;
@@ -8841,7 +9289,7 @@
           "aria-controls": _stemMoreOpen ? "stem-lab-more-menu" : undefined,
           "aria-label": "More options",
           title: "More options",
-          style: _stemMoreOpen ? { background: 'rgba(255,255,255,0.2)' } : undefined,
+          style: Object.assign({ minWidth: 44, minHeight: 44, boxSizing: 'border-box', justifyContent: 'center' }, _stemMoreOpen ? { background: 'rgba(255,255,255,0.2)' } : null),
           onClick: function () { _stemMoreFocusRef.current = 'first'; _setStemMoreOpen(function (v) { return !v; }); },
           onKeyDown: function (e) {
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -9228,7 +9676,119 @@
             style: { color: _pal.text }
           }, _activeStemToolMeta.label), /*#__PURE__*/React.createElement("p", {
             style: { color: _pal.textMuted }
-          }, _activeStemToolMeta.category || "Explore tool")))),
+          }, _activeStemToolMeta.category || "Explore tool"))),
+          /*#__PURE__*/React.createElement("div", {
+            className: "stem-active-tool-actions"
+          },
+            (function () {
+              var _isPinnedActive = _pinnedStemToolIds.indexOf(stemLabTool) !== -1;
+              return /*#__PURE__*/React.createElement("button", {
+                type: "button",
+                className: "stem-active-snapshots-btn",
+                "data-stem-pin-active": "true",
+                "aria-pressed": _isPinnedActive ? "true" : "false",
+                "aria-label": (_isPinnedActive ? "Unpin " : "Pin ") + _activeStemToolMeta.label + " favorite",
+                onClick: function () { _togglePinStemTool(stemLabTool, _activeStemToolMeta.label); },
+                style: {
+                  backgroundColor: _isPinnedActive
+                    ? (isContrast ? '#fbbf24' : (isDark ? 'rgba(245,158,11,0.22)' : '#fef3c7'))
+                    : (isContrast ? '#111' : (isDark ? 'rgba(30,41,59,0.86)' : '#f8fafc')),
+                  color: _isPinnedActive
+                    ? (isContrast ? '#000' : (isDark ? '#fcd34d' : '#92400e'))
+                    : _pal.text,
+                  borderColor: _isPinnedActive
+                    ? (isContrast ? '#fbbf24' : 'rgba(245,158,11,0.55)')
+                    : _pal.border
+                }
+              }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true" }, _isPinnedActive ? "\u2605" : "\u2606"), /*#__PURE__*/React.createElement("span", null, _isPinnedActive ? "Pinned" : "Pin"));
+            })(),
+            /*#__PURE__*/React.createElement("button", {
+              type: "button",
+              className: "stem-active-snapshots-btn",
+              "data-stem-snapshots-toggle": "true",
+              "aria-expanded": _showSnapshotsDrawer ? "true" : "false",
+              "aria-controls": "stem-active-snapshots-drawer",
+              "aria-label": "Snapshots (" + _activeSnapshots.length + ")",
+              onClick: function () { _setShowSnapshotsDrawer(function (v) { return !v; }); },
+              style: {
+                backgroundColor: _showSnapshotsDrawer
+                  ? (isContrast ? '#fbbf24' : (isDark ? 'rgba(99,102,241,0.28)' : '#eef2ff'))
+                  : (isContrast ? '#111' : (isDark ? 'rgba(30,41,59,0.86)' : '#f8fafc')),
+                color: _showSnapshotsDrawer
+                  ? (isContrast ? '#000' : (isDark ? '#e0e7ff' : '#3730a3'))
+                  : _pal.text,
+                borderColor: _showSnapshotsDrawer
+                  ? (isContrast ? '#fbbf24' : 'rgba(99,102,241,0.55)')
+                  : _pal.border
+              }
+            }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true" }, "\uD83D\uDCF8"), /*#__PURE__*/React.createElement("span", null, "Snapshots" + (_activeSnapshots.length > 0 ? " (" + _activeSnapshots.length + ")" : "")))
+          )),
+        stemLabTab === 'explore' && stemLabTool && _activeStemToolMeta && _showSnapshotsDrawer && /*#__PURE__*/React.createElement("div", {
+          id: "stem-active-snapshots-drawer",
+          className: "stem-snapshots-drawer",
+          role: "region",
+          "aria-label": "Saved tool snapshots",
+          style: {
+            backgroundColor: isContrast ? '#000' : (isDark ? '#0f172a' : '#f8fafc'),
+            color: _pal.text,
+            borderColor: _pal.border
+          }
+        },
+          /*#__PURE__*/React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2 flex-wrap" },
+            /*#__PURE__*/React.createElement("div", { className: "flex items-center gap-2" },
+              /*#__PURE__*/React.createElement("strong", { className: "text-xs font-extrabold" }, "\uD83D\uDCF8 Saved Snapshots (" + _activeSnapshots.length + ")"),
+              _activeSnapshots.length > 0 && /*#__PURE__*/React.createElement("button", {
+                type: "button",
+                "aria-label": "Clear all snapshots",
+                onClick: function () { _updateToolSnapshots([]); },
+                className: "text-xs font-bold underline",
+                style: { color: isContrast ? '#fbbf24' : (isDark ? '#fca5a5' : '#b91c1c'), background: 'none', border: 'none', cursor: 'pointer' }
+              }, "\u21BA Clear all")
+            ),
+            /*#__PURE__*/React.createElement("button", {
+              type: "button",
+              "aria-label": "Close snapshots drawer",
+              onClick: function () { _setShowSnapshotsDrawer(false); },
+              className: "text-xs font-bold px-2 py-1 rounded",
+              style: { color: _pal.textMuted, background: 'none', border: '1px solid ' + _pal.border, cursor: 'pointer' }
+            }, "\u2715 Close")
+          ),
+          _activeSnapshots.length === 0
+            ? /*#__PURE__*/React.createElement("p", { className: "text-xs m-0", style: { color: _pal.textMuted } }, "No snapshots saved yet. Use a tool's Snapshot button to save your work and restore it anytime.")
+            : /*#__PURE__*/React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2" },
+                _activeSnapshots.map(function (snap, si) {
+                  var _timeTxt = _formatSnapshotTime(snap);
+                  var _isCurrent = snap.tool === stemLabTool;
+                  return /*#__PURE__*/React.createElement("div", {
+                    key: snap.id || ('snap-d-' + si),
+                    className: "rounded-lg p-2.5 border transition-all",
+                    style: {
+                      backgroundColor: isContrast ? '#111' : (isDark ? '#1e293b' : '#ffffff'),
+                      borderColor: _isCurrent ? (isContrast ? '#fbbf24' : '#6366f1') : _pal.border
+                    }
+                  },
+                    /*#__PURE__*/React.createElement("div", { className: "flex items-center gap-2" },
+                      /*#__PURE__*/React.createElement("span", { className: "text-sm", "aria-hidden": "true" }, _resolveSnapshotIcon(snap.tool)),
+                      /*#__PURE__*/React.createElement("span", { className: "text-xs font-bold flex-1 truncate", style: { color: _pal.text } }, snap.label || snap.tool),
+                      /*#__PURE__*/React.createElement("button", {
+                        type: "button",
+                        "aria-label": "Load " + (snap.label || snap.tool) + " snapshot",
+                        onClick: function () { _restoreStemSnapshot(snap); },
+                        className: "text-xs font-bold",
+                        style: { color: isContrast ? '#fbbf24' : (isDark ? '#a5b4fc' : '#4f46e5'), background: 'none', border: 'none', cursor: 'pointer' }
+                      }, "\u21A9 Load"),
+                      /*#__PURE__*/React.createElement("button", {
+                        type: "button",
+                        "aria-label": "Remove snapshot " + (snap.label || snap.tool),
+                        onClick: function () { _updateToolSnapshots(function (prev) { return prev.filter(function (_, idx) { return idx !== si; }); }); },
+                        style: { color: _pal.textMuted, background: 'none', border: 'none', cursor: 'pointer' }
+                      }, /*#__PURE__*/React.createElement(X, { size: 12 }))
+                    ),
+                    _timeTxt ? /*#__PURE__*/React.createElement("div", { className: "text-xs mt-1", style: { color: _pal.textMuted } }, _timeTxt) : null
+                  );
+                })
+              )
+        ),
         stemLabTab === 'explore' && stemLabTool && _activeStemToolMeta && _showActiveDirectLink && _getStemCloudflareUrl(stemLabTool) && (function () {
           var _directUrl = _getStemCloudflareUrl(stemLabTool);
           var _isCopied = _copiedDirectLinkId === stemLabTool;
@@ -9546,7 +10106,7 @@
             touchAction: 'pan-y',
             scrollbarGutter: 'stable'
           }
-        }, stemLabTab === 'explore' && !stemLabTool && toolSnapshots.length > 0 && /*#__PURE__*/React.createElement("div", {
+        }, stemLabTab === 'explore' && !stemLabTool && _activeSnapshots.length > 0 && /*#__PURE__*/React.createElement("div", {
             // This is a section wrapper, and it used to carry role="button" +
             // tabIndex=0 + an e.target.click() key shim with NO onClick — so it
             // took focus, announced as an unnamed button, and did nothing when
@@ -9564,19 +10124,19 @@
             className: "flex items-center gap-2 mb-3"
           }, /*#__PURE__*/React.createElement("h4", {
             className: "text-sm font-bold text-slate-700"
-          }, "\uD83D\uDCF8 Tool Snapshots (", toolSnapshots.length, ")"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Clear all",
-            onClick: () => setToolSnapshots([]),
+          }, "\uD83D\uDCF8 Tool Snapshots (", _activeSnapshots.length, ")"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Clear all",
+            onClick: () => _updateToolSnapshots([]),
             className: "text-xs text-slate-500 hover:text-red-500 transition-colors"
           }, "\u21BA Clear all")), /*#__PURE__*/React.createElement("div", {
             className: "grid grid-cols-2 gap-2"
-          }, toolSnapshots.map((snap, si) => /*#__PURE__*/React.createElement("div", {
-            key: snap.id,
+          }, _activeSnapshots.map((snap, si) => /*#__PURE__*/React.createElement("div", {
+            key: snap.id || ('snap-' + si),
             className: "bg-white rounded-lg p-2.5 border border-slate-400 hover:border-indigo-300 transition-all group"
           }, /*#__PURE__*/React.createElement("div", {
             className: "flex items-center gap-2"
           }, /*#__PURE__*/React.createElement("span", {
             className: "text-sm"
-          }, snap.tool === 'volume' ? '📦' : snap.tool === 'base10' ? '🧮' : snap.tool === 'coordinate' ? '📍' : snap.tool === 'codingPlayground' ? '🔬' : '📐'), /*#__PURE__*/React.createElement("span", {
+          }, _resolveSnapshotIcon(snap.tool)), /*#__PURE__*/React.createElement("span", {
             className: "text-xs font-bold text-slate-700 flex-1 truncate"
           }, snap.label), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Open " + snap.label + " snapshot",
             onClick: () => {
@@ -9635,16 +10195,39 @@
                   })
                 });
               });
+              var _legacySnapIds = { volume: true, base10: true, coordinate: true, protractor: true, codingPlayground: true, circuit: true, machineLab: true, artStudio: true };
+              if (!_legacySnapIds[snap.tool] && snap.data !== undefined && snap.data !== null) {
+                if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.restoreSnapshotData === 'function') {
+                  setLabToolData(function (prev) { return window.StemLab.restoreSnapshotData(snap, prev); });
+                } else if (typeof snap.tool === 'string' && snap.tool && snap.tool !== '__proto__' && snap.tool !== 'constructor' && snap.tool !== 'prototype' && typeof snap.data === 'object' && !Array.isArray(snap.data)) {
+                  var _cloneSafe = function _cs(v, d) {
+                    if (d > 16 || v === null || typeof v !== 'object') return v;
+                    if (Array.isArray(v)) return v.map(function (it) { return _cs(it, d + 1); });
+                    var o = {};
+                    Object.keys(v).forEach(function (k) { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = _cs(v[k], d + 1); });
+                    return o;
+                  };
+                  var _cleanData = _cloneSafe(snap.data, 0);
+                  setLabToolData(function (prev) {
+                    var p = (prev && typeof prev === 'object') ? prev : {};
+                    var nx = Object.assign({}, p);
+                    var uk = '_' + snap.tool;
+                    if (Object.prototype.hasOwnProperty.call(p, uk)) nx[uk] = Object.assign({}, p[uk], _cleanData);
+                    nx[snap.tool] = Object.assign({}, p[snap.tool], _cleanData);
+                    return nx;
+                  });
+                }
+              }
             },
             className: "text-xs font-bold text-indigo-500 hover:text-indigo-700 transition-colors"
           }, "\u21A9 Load"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Set Tool Snapshots",
-            onClick: () => setToolSnapshots(prev => prev.filter((_, idx) => idx !== si)),
+            onClick: () => _updateToolSnapshots(prev => prev.filter((_, idx) => idx !== si)),
             className: "text-slate-500 hover:text-red-500 transition-colors"
           }, /*#__PURE__*/React.createElement(X, {
             size: 12
           }))), /*#__PURE__*/React.createElement("div", {
             className: "text-xs text-slate-500 mt-1"
-          }, new Date(snap.timestamp).toLocaleTimeString()))))), stemLabTab === 'explore' && !stemLabTool && (() => {
+          }, _formatSnapshotTime(snap)))))), stemLabTab === 'explore' && !stemLabTool && (() => {
             var _allStemTools = [
               { id: '_cat_MathFundamentals', icon: '', label: t('stem.tools_menu.math_fundamentals') || 'Math Fundamentals', desc: '', color: 'slate', chip: 'math', palette: ['blue', 'cyan', 'indigo'], category: true },
               {
@@ -10601,11 +11184,21 @@
                 return false;
               });
             }
-            // Remember each tile's section so the open tool's bar can name it.
+            // Remember each tile's section and icon so the open tool's bar and snapshot tray can display them.
             (function () {
-              var _sec = '', _secMap = {};
-              _allStemTools.forEach(function (tl) { if (!tl) return; if (tl.category) _sec = tl.label || ''; else if (tl.id) _secMap[tl.id] = _sec; });
+              var _sec = '', _secMap = {}, _iconMap = {}, _chipMap = {}, _curChip = '';
+              _allStemTools.forEach(function (tl) {
+                if (!tl) return;
+                if (tl.category) { _sec = tl.label || ''; _curChip = tl.chip || ''; }
+                else if (tl.id) {
+                  _secMap[tl.id] = _sec;
+                  if (tl.icon) _iconMap[tl.id] = tl.icon;
+                  if (_curChip) _chipMap[tl.id] = _curChip;
+                }
+              });
               _stemToolSectionRef.current = _secMap;
+              _stemToolIconByIdRef.current = _iconMap;
+              _allStemTools._chipById = _chipMap;
             })();
             // Category filter (from chip buttons)
             var _categoryFilterOptions = [
@@ -10656,16 +11249,41 @@
                 return false;
               });
             }
+            if (_showPinnedOnly && !_activeStation) {
+              var _pinSet = {};
+              (_pinnedStemToolIds || []).forEach(function (pid) { _pinSet[pid] = true; });
+              _filteredTools = _filteredTools.filter(function (tool) {
+                if (tool.category) return true;
+                return !!_pinSet[tool.id];
+              });
+              _filteredTools = _filteredTools.filter(function (tool, i, arr) {
+                if (!tool.category) return true;
+                for (var j = i + 1; j < arr.length; j++) {
+                  if (arr[j].category) return false;
+                  return true;
+                }
+                return false;
+              });
+            }
             var _cardIndex = 0;
             // Tool count summary
             var _toolCount = _filteredTools.filter(function(t2) { return !t2.category; }).length;
             var _totalToolCount = _allStemTools.filter(function(t2) { return !t2.category; }).length;
-            var _catalogContextLabel = _activeStation ? _activeStation.name : (_searchLower ? 'Search results' : (_catFilter ? _categoryFilterLabel(_catFilter) : 'All tools'));
+            var _catalogContextParts = [];
+            if (_activeStation) {
+              _catalogContextParts.push(_activeStation.name);
+            } else {
+              if (_showPinnedOnly) _catalogContextParts.push('Pinned');
+              if (_catFilter) _catalogContextParts.push(_categoryFilterLabel(_catFilter));
+              if (_searchLower) _catalogContextParts.push('Search');
+            }
+            var _catalogContextLabel = _catalogContextParts.length > 0 ? _catalogContextParts.join(' · ') : 'All tools';
             function _findStemToolById(id) {
               return _allStemTools.find(function (tool) { return tool && !tool.category && tool.id === id; }) || null;
             }
             var _availableStemTools = _allStemTools.filter(function (tool) { return tool && !tool.category && tool.id; });
             var _recentStemTools = (_recentStemToolIds || []).map(_findStemToolById).filter(Boolean);
+            var _pinnedStemTools = (_pinnedStemToolIds || []).map(_findStemToolById).filter(Boolean);
             function _requestStemToolSuggestions() {
               // The words in the search field (2026-11-23: the picker's own box is gone).
               var interest = String(_stemToolSearch || '').trim();
@@ -10753,7 +11371,7 @@
                 fallback('AI suggestions hit a snag; showing closest catalog matches.');
               });
             }
-            var _hasCatalogFilter = !!(_searchLower || (!_activeStation && _catFilter));
+            var _hasCatalogFilter = !!(_searchLower || (!_activeStation && (_catFilter || _showPinnedOnly)));
             // ── Mastery Atlas: cross-tool engagement dashboard ──
             // Reads each tool's persistent window slot (with localStorage
             // fallback) and renders a single dashboard tile per tool that
@@ -10918,7 +11536,88 @@
               if (isFinite(n) && n >= 1) e.total = Math.floor(n);
             });
             var _atlasActive = _atlasEntries.map(function (e) { return Object.assign({}, e, { current: e.count() }); }).filter(function (e) { return e.current > 0; });
+            // Dynamically expand Mastery Atlas beyond the 15 curated entries to cover
+            // ALL catalog tools with saved XP, completed station quests, saved snapshots,
+            // or registered plugin atlas hooks.
+            (function _appendDynamicAtlasEntries() {
+              var seenIds = {};
+              _atlasEntries.forEach(function (e) { seenIds[e.id] = true; });
+              var questDoneByTool = {};
+              var questTotalByTool = {};
+              try {
+                (_savedStations || []).forEach(function (st) {
+                  if (!st || !Array.isArray(st.quests)) return;
+                  var stProg = (_questProgress && _questProgress[st.id]) || {};
+                  st.quests.forEach(function (q) {
+                    if (!q || !q.toolId) return;
+                    questTotalByTool[q.toolId] = (questTotalByTool[q.toolId] || 0) + 1;
+                    if (stProg[q.qid] && stProg[q.qid].complete) {
+                      questDoneByTool[q.toolId] = (questDoneByTool[q.toolId] || 0) + 1;
+                    }
+                  });
+                });
+              } catch (_) {}
+              var snapCountByTool = {};
+              (_activeSnapshots || []).forEach(function (sn) {
+                if (sn && sn.tool) snapCountByTool[sn.tool] = (snapCountByTool[sn.tool] || 0) + 1;
+              });
+              _availableStemTools.forEach(function (tool) {
+                if (!tool || !tool.id || seenIds[tool.id]) return;
+                var reg = null;
+                try { reg = window.StemLab && window.StemLab._registry && window.StemLab._registry[tool.id]; } catch (_) {}
+                var current = 0;
+                var total = 0;
+                var unit = '';
+                if (reg && reg.atlas && typeof reg.atlas.count === 'function' && Number(reg.atlas.total) > 0) {
+                  total = Math.floor(Number(reg.atlas.total));
+                  current = _atlasClamp(reg.atlas.count(), total);
+                } else {
+                  var xpVal = getStemXP(tool.id);
+                  var qDone = questDoneByTool[tool.id] || 0;
+                  var qTot = questTotalByTool[tool.id] || 0;
+                  var sCnt = snapCountByTool[tool.id] || 0;
+                  if (xpVal > 0) {
+                    current = _atlasClamp(xpVal, 100);
+                    total = 100;
+                    unit = ' XP';
+                  } else if (qDone > 0) {
+                    current = _atlasClamp(qDone, Math.max(qTot, qDone));
+                    total = Math.max(qTot, qDone);
+                    unit = ' quests';
+                  } else if (sCnt > 0) {
+                    current = _atlasClamp(sCnt, Math.max(5, sCnt));
+                    total = Math.max(5, sCnt);
+                    unit = ' saved';
+                  }
+                }
+                if (current > 0 && total > 0) {
+                  seenIds[tool.id] = true;
+                  var tone = (_toolColorMap[_catalogColorById[tool.id] || tool.color] || _toolColorMap.blue);
+                  var col = tone.dark || '#6366f1';
+                  _atlasActive.push({
+                    id: tool.id,
+                    icon: tool.icon || '\uD83E\uDDEA',
+                    label: tool.label || tool.id,
+                    color: col,
+                    accent: 'rgba(99,102,241,0.16)',
+                    current: current,
+                    total: total,
+                    unit: unit,
+                    dynamic: true
+                  });
+                }
+              });
+            })();
             var _atlasTotal = _atlasActive.reduce(function (s, e) { return s + e.current; }, 0);
+            var _atlasActiveById = {};
+            _atlasActive.forEach(function (e) { _atlasActiveById[e.id] = true; });
+            var _atlasDomainSummary = _categoryFilterOptions.filter(function (c) { return !!c.id; }).map(function (cat) {
+              var domainTools = _availableStemTools.filter(function (tl) {
+                return (_allStemTools._chipById && _allStemTools._chipById[tl.id]) === cat.id;
+              });
+              var activeCount = domainTools.filter(function (tl) { return !!_atlasActiveById[tl.id]; }).length;
+              return { id: cat.id, label: cat.label, icon: cat.icon, totalTools: domainTools.length, activeTools: activeCount };
+            });
             return /*#__PURE__*/React.createElement("div", {
               className: "stem-tool-catalog max-w-6xl mx-auto animate-in fade-in duration-200"
             },
@@ -10933,9 +11632,37 @@
               /*#__PURE__*/React.createElement("div", { className: "flex items-center gap-2" },
                 /*#__PURE__*/React.createElement("span", { 'aria-hidden': 'true', style: { fontSize: 22 } }, '🏅'),
                 /*#__PURE__*/React.createElement("h3", { className: "text-base font-black text-amber-300 m-0" }, "Your Mastery Atlas"),
-                /*#__PURE__*/React.createElement("span", { className: "text-xs text-slate-300 font-mono ml-1" }, _atlasTotal + ' items locked in')
+                /*#__PURE__*/React.createElement("span", { className: "text-xs text-slate-300 font-mono ml-1" }, _atlasTotal + ' items locked in · ' + _atlasActive.length + ' / ' + _totalToolCount + ' tools')
               ),
-              /*#__PURE__*/React.createElement("span", { className: "text-xs text-slate-400 italic" }, "Click any tool to jump back in")
+              /*#__PURE__*/React.createElement("div", { className: "flex items-center gap-2" },
+                /*#__PURE__*/React.createElement("button", {
+                  type: 'button',
+                  'data-stem-atlas-browse': 'true',
+                  'aria-expanded': _showAtlasDomains ? 'true' : 'false',
+                  onClick: function () { _setShowAtlasDomains(function (v) { return !v; }); },
+                  className: "text-xs font-bold px-2.5 py-1 rounded-full border",
+                  style: { background: 'rgba(99,102,241,0.22)', borderColor: 'rgba(165,180,252,0.45)', color: '#e0e7ff', cursor: 'pointer' }
+                }, _showAtlasDomains ? "Hide domains" : "Browse all domains (" + _totalToolCount + ")"),
+                /*#__PURE__*/React.createElement("span", { className: "text-xs text-slate-400 italic" }, "Click any tool to jump back in")
+              )
+            ),
+            _showAtlasDomains && /*#__PURE__*/React.createElement("div", {
+              'data-stem-atlas-domains': 'true',
+              className: "grid gap-2 mb-3",
+              style: { gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }
+            },
+              _atlasDomainSummary.map(function (dom) {
+                return /*#__PURE__*/React.createElement("button", {
+                  key: 'atlas-dom-' + dom.id,
+                  type: 'button',
+                  onClick: function () { upd('_categoryFilter', dom.id); _setShowPinnedOnly(false); },
+                  className: "text-left p-2.5 rounded-xl border",
+                  style: { background: 'rgba(15,23,42,0.65)', borderColor: 'rgba(148,163,184,0.35)', color: '#f1f5f9', cursor: 'pointer' }
+                },
+                  /*#__PURE__*/React.createElement("div", { className: "text-xs font-black" }, dom.icon + ' ' + dom.label),
+                  /*#__PURE__*/React.createElement("div", { className: "text-xs font-mono text-slate-300 mt-0.5" }, dom.activeTools + ' / ' + dom.totalTools + ' started')
+                );
+              })
             ),
             /*#__PURE__*/React.createElement("div", {
               className: "grid gap-2",
@@ -10948,7 +11675,7 @@
                   type: 'button',
                   key: entry.id,
                   onClick: function () { _openStemTool(entry.id, entry.label); },
-                  'aria-label': entry.label + ': ' + entry.current + ' of ' + entry.total + ' mastered. Click to open.',
+                  'aria-label': entry.label + ': ' + entry.current + ' of ' + entry.total + (entry.unit || '') + ' mastered. Click to open.',
                   className: "text-left p-3 rounded-xl border transition hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-amber-400",
                   style: {
                     background: entry.accent,
@@ -10962,7 +11689,7 @@
                     /*#__PURE__*/React.createElement("div", { className: "flex-1 min-w-0" },
                       /*#__PURE__*/React.createElement("div", { className: "text-[12px] font-black truncate", style: { color: '#f1f5f9' } }, entry.label),
                       /*#__PURE__*/React.createElement("div", { className: "text-xs font-mono", style: { color: entry.color } },
-                        entry.current + ' / ' + entry.total + (isFull ? ' 🏆' : '')
+                        entry.current + ' / ' + entry.total + (entry.unit || '') + (isFull ? ' 🏆' : '')
                       )
                     )
                   ),
@@ -10993,7 +11720,6 @@
                   value: _stemToolSearch,
                   onChange: function (e) {
                     _setStemToolSearch(e.target.value);
-                    if (d._categoryFilter) upd('_categoryFilter', '');
                   },
                   placeholder: "Search " + _totalToolCount + " tools...",
                   className: "w-full px-4 py-2.5 pl-10 text-sm border border-slate-500 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all",
@@ -11002,7 +11728,7 @@
                 /*#__PURE__*/React.createElement("span", { className: "absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" }, "\uD83D\uDD0D"),
                 _stemToolSearch && /*#__PURE__*/React.createElement("button", {
                   type: 'button',
-                  onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); },
+                  onClick: function () { _setStemToolSearch(''); },
                   className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 text-xs font-bold transition-colors",
                   'aria-label': 'Clear search'
                 }, "\u2715")
@@ -11093,6 +11819,7 @@
               onClick: function () {
                 _setStemToolSearch('');
                 upd('_categoryFilter', '');
+                _setShowPinnedOnly(false);
                 if (typeof announceToSR === 'function') announceToSR('Showing all STEAM Lab tools');
               },
               style: {
@@ -11102,6 +11829,43 @@
               },
               "aria-label": "Clear STEAM Lab catalog filters"
             }, "\u2715", React.createElement("span", null, "Clear filters"))
+          ),
+
+          !_activeStation && _pinnedStemTools.length > 0 && React.createElement("div", {
+            className: "stem-catalog-quickbar",
+            role: "group",
+            "aria-label": "Pinned STEM tools"
+          },
+            React.createElement("span", {
+              className: "stem-catalog-row-label",
+              style: { color: _pal.textMuted }
+            }, "\u2605 Pinned"),
+            React.createElement("button", {
+              type: "button",
+              className: "stem-catalog-chip",
+              "data-stem-pinned-filter": "true",
+              "aria-pressed": _showPinnedOnly ? "true" : "false",
+              onClick: function () { _setShowPinnedOnly(function (v) { return !v; }); },
+              style: {
+                backgroundColor: _showPinnedOnly ? (isContrast ? '#fbbf24' : '#f59e0b') : (isContrast ? '#000' : (isDark ? 'rgba(245,158,11,0.16)' : '#fffbeb')),
+                color: _showPinnedOnly ? '#0f172a' : (isContrast ? '#fbbf24' : (isDark ? '#fcd34d' : '#92400e')),
+                borderColor: isContrast ? '#fbbf24' : 'rgba(245,158,11,0.5)'
+              }
+            }, _showPinnedOnly ? "Showing pinned" : ("Filter pinned (" + _pinnedStemTools.length + ")")),
+            _pinnedStemTools.map(function (tool) {
+              return React.createElement("button", {
+                key: "pinned-" + tool.id,
+                type: "button",
+                className: "stem-catalog-chip",
+                onClick: function () { _openStemTool(tool.id, tool.label); },
+                style: {
+                  backgroundColor: isContrast ? '#000' : (isDark ? 'rgba(15,23,42,0.82)' : '#ffffff'),
+                  color: _pal.text,
+                  borderColor: isContrast ? '#fbbf24' : 'rgba(245,158,11,0.42)'
+                },
+                "aria-label": "Open pinned STEM tool " + tool.label
+              }, React.createElement("span", { className: "stem-catalog-chip-icon", "aria-hidden": "true" }, tool.icon), React.createElement("span", null, tool.label));
+            })
           ),
 
           !_activeStation && _recentStemTools.length > 0 && React.createElement("div", {
@@ -11131,7 +11895,7 @@
 
           !_activeStation && React.createElement("div", { className: "stem-tool-filter-row flex flex-wrap gap-1.5 mb-3", role: 'group', 'aria-label': 'Filter tools by category' },
             _categoryFilterOptions.map(function(cat) {
-              var isActive = (_stemToolSearch === '' && !d._categoryFilter && cat.id === '') || d._categoryFilter === cat.id;
+              var isActive = (!d._categoryFilter && cat.id === '') || d._categoryFilter === cat.id;
               return React.createElement("button", {
                 type: 'button',
                 key: cat.id,
@@ -11140,8 +11904,7 @@
                 onClick: function() {
                   var newFilter = cat.id === d._categoryFilter ? '' : cat.id;
                   upd('_categoryFilter', newFilter);
-                  _setStemToolSearch('');
-                  if (typeof announceToSR === 'function') announceToSR(newFilter ? 'Showing ' + cat.label + ' tools' : 'Showing all tools');
+                  if (typeof announceToSR === 'function') announceToSR(newFilter ? 'Showing ' + cat.label + ' tools' : 'Showing all categories');
                 },
                 className: "px-2.5 py-1 rounded-full text-xs font-bold transition-all border " +
                   (isActive ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm' : 'bg-white text-slate-500 border-slate-200 hover:border-indigo-600 hover:text-indigo-600')
@@ -11902,8 +12665,11 @@
                 // The first 12 tiles stagger; the rest follow together, so the grid settles in about 0.8 s.
                 _cardStyle.animationDelay = (Math.min(_ci, 12) * 40) + 'ms';
               }
-              return /*#__PURE__*/React.createElement("button", {
+              var _isCardPinned = _pinnedStemToolIds.indexOf(tool.id) !== -1;
+              return /*#__PURE__*/React.createElement("div", {
                 key: tool.id,
+                className: "stem-tool-card-wrap"
+              }, /*#__PURE__*/React.createElement("button", {
                 type: "button",
                 'data-stem-tool-id': tool.id,
                 'data-stem-card-color': _cardColor,
@@ -11920,17 +12686,38 @@
                 className: "stem-tool-card-icon text-3xl mb-2",
                 'aria-hidden': "true"
               }, tool.icon), /*#__PURE__*/React.createElement("span", {
-                className: 'stem-tool-card-title block font-bold text-sm mb-1'
+                className: 'stem-tool-card-title block font-bold text-sm mb-1 pr-7'
               }, tool.label), /*#__PURE__*/React.createElement("span", {
-                className: 'stem-tool-card-desc block text-xs'
-              }, tool.desc));
+                className: 'stem-tool-card-desc block text-xs',
+                title: tool.desc || undefined
+              }, tool.desc)),
+              !_activeStation && /*#__PURE__*/React.createElement("button", {
+                type: "button",
+                className: "stem-tool-pin-btn",
+                'data-stem-pin-tool': tool.id,
+                'aria-pressed': _isCardPinned ? 'true' : 'false',
+                'aria-label': (_isCardPinned ? 'Unpin ' : 'Pin ') + tool.label + ' favorite',
+                title: _isCardPinned ? 'Unpin favorite' : 'Pin to favorites',
+                onClick: function (e) { e.stopPropagation(); _togglePinStemTool(tool.id, tool.label); },
+                style: {
+                  backgroundColor: _isCardPinned
+                    ? (isContrast ? '#fbbf24' : (isDark ? 'rgba(245,158,11,0.25)' : '#fef3c7'))
+                    : (isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.92)')),
+                  color: _isCardPinned
+                    ? (isContrast ? '#000000' : (isDark ? '#fcd34d' : '#b45309'))
+                    : (isContrast ? '#fbbf24' : (isDark ? '#94a3b8' : '#64748b')),
+                  borderColor: _isCardPinned
+                    ? (isContrast ? '#fbbf24' : 'rgba(245,158,11,0.65)')
+                    : (isContrast ? '#fbbf24' : 'rgba(148,163,184,0.38)')
+                }
+              }, _isCardPinned ? '\u2605' : '\u2606'));
             })),
               // No results message
               _hasCatalogFilter && _toolCount === 0 && /*#__PURE__*/React.createElement("div", { className: "text-center py-12 text-slate-600" },
             /*#__PURE__*/React.createElement("div", { className: "text-4xl mb-2", 'aria-hidden': "true" }, "\uD83D\uDD0D"),
             /*#__PURE__*/React.createElement("p", { className: "text-sm font-bold" }, _stemToolSearch ? ('No tools match "' + _stemToolSearch + '"') : 'No tools match this filter'),
             /*#__PURE__*/React.createElement("button", { type: "button",
-                onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); },
+                onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); _setShowPinnedOnly(false); },
                 className: "mt-2 min-h-11 px-3 py-2 rounded-lg text-xs text-indigo-700 hover:text-indigo-900 font-bold transition-colors"
               }, "Clear filters"),
             // No tile matched the words: offer the picker for the same words. Its answer
@@ -12048,31 +12835,9 @@
 
 
         // ═══════════════════════════════════════════════════════
-
-        // MUSIC SYNTHESIZER — Web Audio API + Canvas2D Oscilloscope
-
+        // MUSIC SYNTHESIZER — handled by external stem_tool_music.js via plugin bridge
         // ═══════════════════════════════════════════════════════
-
-        // musicSynth hook stubs — MUST run every render to maintain React hook count
-        // (active rendering handled by external stem_tool_music.js via plugin bridge)
-        (function _musicSynthHookStubs() {
-            React.useEffect(function(){}, []);  // 1 – waveform draw loop
-            React.useEffect(function(){}, []);  // 2 – sequencer playback
-            React.useRef(null);                 // 3 – beat-painter FX ref
-            React.useEffect(function(){}, []);  // 4 – beat-painter cleanup
-            React.useEffect(function(){}, []);  // 5 – chord helper
-            React.useRef(null);                 // 6 – recording ref
-            React.useRef(null);                 // 7 – recording chunks ref
-            React.useRef(null);                 // 8 – recording stream ref
-            React.useEffect(function(){}, []);  // 9 – recording toggle
-            React.useRef(null);                 // 10 – sequencer step ref
-            React.useRef(null);                 // 11 – metronome ref
-            React.useEffect(function(){}, []);  // 12 – metronome tick
-            React.useEffect(function(){}, []);  // 13 – metronome cleanup
-            React.useEffect(function(){}, []);  // 14 – arpeggiator
-            React.useEffect(function(){}, []);  // 15 – particle cleanup
-            return null;
-        })(),
+        null,
 
         // ═══════════════════════════════════════════════════════
         // HUMAN ANATOMY EXPLORER
@@ -12439,7 +13204,7 @@
             setStemLabTool.apply(null, arguments);
           }) : function() {};
           var _safeSetStemLabTab = typeof setStemLabTab === 'function' ? _deferSafe(setStemLabTab) : function() {};
-          var _safeSetToolSnapshots = typeof setToolSnapshots === 'function' ? _deferSafe(setToolSnapshots) : function() {};
+          var _safeSetToolSnapshots = _deferSafe(_updateToolSnapshots);
           // The app keeps <html lang dir> current (AlloFlowANTI: bcp47 code + rtl flag).
           // Tools asked for these (Unit Converter, GIS Studio) and got undefined, so
           // each guessed its own way. Read at ctx build, so a language change that
@@ -12484,7 +13249,7 @@
             stemLabTab: stemLabTab,
             stemLabTool: stemLabTool,
             hostOwnsBack: true,
-            toolSnapshots: toolSnapshots,
+            toolSnapshots: _activeSnapshots,
             setToolSnapshots: _safeSetToolSnapshots,
             activeProfileId: typeof activeProfileId === 'string' ? activeProfileId : '',
             // Wrap addToast so every plugin toast also announces to screen readers.
@@ -12637,11 +13402,17 @@
             icons: { ArrowLeft: ArrowLeft, Calculator: Calculator, Sparkles: Sparkles, X: X, GripVertical: GripVertical },
             _codingCanvasRef: typeof _codingCanvasRef !== 'undefined' ? _codingCanvasRef : null,
             saveSnapshot: function(toolId, label, data) {
-              if (typeof setToolSnapshots === 'function') {
-                _safeSetToolSnapshots(function(prev) {
-                  return (prev || []).concat([{ id: toolId + '-' + Date.now(), tool: toolId, label: label, data: data, ts: Date.now() }]);
-                });
-              }
+              var now = Date.now();
+              _safeSetToolSnapshots(function(prev) {
+                return (Array.isArray(prev) ? prev : []).concat([{
+                  id: toolId + '-' + now,
+                  tool: toolId,
+                  label: label,
+                  data: data,
+                  ts: now,
+                  timestamp: now
+                }]);
+              });
             },
             renderTutorial: typeof renderTutorial === 'function' ? renderTutorial : function() { return null; },
             _tutGalaxy: typeof _tutGalaxy !== 'undefined' ? _tutGalaxy : [],
@@ -12787,12 +13558,16 @@
             // the key so switching sub-views remounts a fresh fiber (correct, and
             // the expected UX). These fields only change on an explicit switch, so
             // normal re-renders keep the same key and don't remount.
+            var _regToolCfg = (window.StemLab && window.StemLab._registry) ? window.StemLab._registry[stemLabTool] : null;
+            var _useStableFiber = !!(_regToolCfg && _regToolCfg.stableFiber === true);
             var _modeTd = (_ctx.toolData && _ctx.toolData[stemLabTool]) || {};
-            var _modeSig = [
-              stemLabTool,
-              _ctx.stemLabTab || '',
-              _modeTd.subtool || _modeTd.tab || _modeTd.mode || _modeTd.activeTab || _modeTd.activeSubtool || ''
-            ].join(':');
+            var _modeSig = _useStableFiber
+              ? [stemLabTool, _ctx.stemLabTab || ''].join(':')
+              : [
+                  stemLabTool,
+                  _ctx.stemLabTab || '',
+                  _modeTd.subtool || _modeTd.tab || _modeTd.mode || _modeTd.activeTab || _modeTd.activeSubtool || ''
+                ].join(':');
             return React.createElement(window.__stemPluginComponents[stemLabTool], {
               key: 'plugin-' + _modeSig,
               _toolId: stemLabTool,

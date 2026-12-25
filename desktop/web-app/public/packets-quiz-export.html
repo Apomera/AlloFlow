@@ -59,7 +59,7 @@
 
     <section class="strand" aria-labelledby="qe-form-title">
       <h2 id="qe-form-title">1. Enter, paste, or import quiz questions</h2>
-      <p class="sheet-intro">One question per line: <code>Question | Choice A | Choice B | *Correct Choice | Choice D</code> (mark the right answer with a leading <code>*</code> for auto-grading, or enter a prompt alone for short answer).</p>
+      <p class="sheet-intro">One question per line: <code>Question | Choice A | Choice B | *Correct Choice</code> (mark right choice with <code>*</code>), <code>Prompt | =answer</code> for auto-graded math/numeric responses (e.g. <code>Solve: x + 9 = 24 | =15</code> or <code>1/2 + 1/4 | =3/4 | =0.75</code>), or a prompt alone for short answer.</p>
       <div class="actions">
         <button type="button" class="btn" id="qe-import-packet">Import questions from a saved Packet (.html)</button>
         <input type="file" id="qe-packet-file" accept=".html,.htm,text/html" hidden aria-label="Saved Packets HTML file to extract questions from">
@@ -81,7 +81,7 @@
       </div>
       <div class="field">
         <label for="qe-items">Questions (one per line)</label>
-        <textarea id="qe-items" rows="7" spellcheck="true" placeholder="What is 3/4 equivalent to? | 1/2 | *6/8 | 2/3&#10;Explain your strategy in one sentence."></textarea>
+        <textarea id="qe-items" rows="7" spellcheck="true" placeholder="What is 3/4 equivalent to? | 1/2 | *6/8 | 2/3&#10;Solve for x: x + 9 = 24 | =15&#10;Explain your strategy in one sentence."></textarea>
         <p id="qe-parse-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <div class="field">

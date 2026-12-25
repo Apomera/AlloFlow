@@ -174,6 +174,7 @@
       timer: {
         focusMinutes: tm.focusMinutes,
         breakMinutes: tm.breakMinutes,
+        ringOnDone: tm.ringOnDone !== false,
         prompt: tm.prompt,
       },
       calm: {
@@ -297,7 +298,7 @@
           stepsText: formatChunkSteps(it.steps),
         };
       } else if (starter.activity === 'sel_focus_timer') {
-        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, prompt: it.prompt || '' };
+        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, ringOnDone: it.ringOnDone !== false, prompt: it.prompt || '' };
       } else if (starter.activity === 'sel_calm_toolkit') {
         state.calm = { prompt: it.prompt || '', breakMinutes: it.breakMinutes || 3, breakCardTitle: it.breakCardTitle || '', breakCardText: it.breakCardText || '', bodyCues: Array.isArray(it.bodyCues) ? it.bodyCues.slice() : null };
       } else if (starter.activity === 'sel_udl_reflect') {
@@ -451,6 +452,7 @@
 
     $('f-tm-focus').value = String(state.timer.focusMinutes || 5);
     $('f-tm-break').value = String(state.timer.breakMinutes || 2);
+    if ($('f-tm-ring')) $('f-tm-ring').checked = state.timer.ringOnDone !== false;
     $('f-tm-prompt').value = state.timer.prompt || '';
 
     $('f-cm-prompt').value = state.calm.prompt || '';
@@ -553,8 +555,9 @@
     }
     if (act === 'sel_focus_timer') {
       return Object.assign({}, def, {
-        focusMinutes: Math.max(1, Math.min(30, Math.floor(Number(state.timer.focusMinutes) || 5))),
-        breakMinutes: Math.max(1, Math.min(15, Math.floor(Number(state.timer.breakMinutes) || 2))),
+        focusMinutes: Math.max(1, Math.min(60, Math.floor(Number(state.timer.focusMinutes) || 5))),
+        breakMinutes: Math.max(1, Math.min(30, Math.floor(Number(state.timer.breakMinutes) || 2))),
+        ringOnDone: state.timer.ringOnDone !== false,
         prompt: String(state.timer.prompt || def.prompt).trim(),
       });
     }
@@ -1828,7 +1831,7 @@
           stepsText: formatChunkSteps(it.steps),
         };
       } else if (b.activity === 'sel_focus_timer') {
-        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, prompt: it.prompt || '' };
+        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, ringOnDone: it.ringOnDone !== false, prompt: it.prompt || '' };
       } else if (b.activity === 'sel_calm_toolkit') {
         state.calm = {
           prompt: it.prompt || '',
@@ -1973,6 +1976,7 @@
 
     $('f-tm-focus').addEventListener('input', function (e) { state.timer.focusMinutes = Number(e.target.value) || 5; remember(); });
     $('f-tm-break').addEventListener('input', function (e) { state.timer.breakMinutes = Number(e.target.value) || 2; remember(); });
+    if ($('f-tm-ring')) $('f-tm-ring').addEventListener('change', function (e) { state.timer.ringOnDone = !!e.target.checked; remember(); });
     $('f-tm-prompt').addEventListener('input', function (e) { state.timer.prompt = e.target.value; remember(); });
 
     $('f-cm-prompt').addEventListener('input', function (e) { state.calm.prompt = e.target.value; remember(); });

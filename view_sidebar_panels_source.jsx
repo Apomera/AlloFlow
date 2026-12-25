@@ -3396,6 +3396,42 @@ function SourceView(props) {
             >
               {say('source_view.make_shorter', 'Shorten (-35%)')}
             </button>
+            <button
+              type="button"
+              data-source-refine-simpler
+              disabled={refining}
+              onClick={() => suggestRewrite('Rewrite this passage at a simpler reading level using shorter sentences and clearer everyday words while keeping all key facts and headings.')}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.refine_simpler', 'Simpler reading level')}
+            </button>
+            <button
+              type="button"
+              data-source-refine-examples
+              disabled={refining}
+              onClick={() => suggestRewrite('Keep all existing sections and add 2–3 concrete, student-relatable real-world examples to clarify the main ideas.')}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.refine_examples', 'Add examples')}
+            </button>
+            <button
+              type="button"
+              data-source-refine-structure
+              disabled={refining}
+              onClick={() => suggestRewrite('Organize this passage with clear markdown section headings (##) and concise bullet points for key takeaways without losing any important facts.')}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.refine_structure', 'Add headings & bullets')}
+            </button>
+            <button
+              type="button"
+              data-source-refine-questions
+              disabled={refining}
+              onClick={() => suggestRewrite('Keep the full passage intact and add a brief "## Check Your Understanding" section at the end with 3 thoughtful discussion questions.')}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.refine_questions', 'Add discussion questions')}
+            </button>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <input type="text" data-source-refine-input value={refineInstruction} onChange={(event) => setRefineInstruction(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); suggestRewrite(); } }} aria-label={say('source_view.refine_label', 'What should change?')} placeholder={say('source_view.refine_placeholder', 'For example: shorten to about 300 words')} className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-slate-400 px-3" />

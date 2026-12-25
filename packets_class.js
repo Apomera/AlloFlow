@@ -7,8 +7,11 @@
     rhyming: 'Find rhymes', syllable_counting: 'Count syllables', missing_letter: 'Fill in missing letters',
     mapping: 'Map sounds to letters', spelling_bee: 'Spell words',
     vocab_meaning: 'Match words to meanings', read_along: 'Read a passage',
-    math_ccc: 'Practice math facts', math_rehearsal: 'Rehearse math facts (IR)'
+    math_ccc: 'Practice math facts', math_rehearsal: 'Rehearse math facts (IR)',
+    math_comp_practice: 'Solve math computation (multi-digit & secondary)',
+    missing_number: 'Solve missing-number & algebra equations'
   };
+  const isMathFocus = id => id === 'math_ccc' || id === 'math_rehearsal' || id === 'math_comp_practice' || id === 'missing_number';
   const language = { en: 'English only', es: 'Spanish', fr: 'French', pt: 'Portuguese', zh: 'Chinese',
     ar: 'Arabic', vi: 'Vietnamese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Dari / Farsi',
     ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
@@ -246,7 +249,7 @@
     return Object.assign({}, defaults, group.defaults, student.profile, today || {});
   }
   function material(id) {
-    return id === 'read_along' ? 'passage' : (id === 'math_ccc' || id === 'math_rehearsal') ? 'facts' : 'words';
+    return id === 'read_along' ? 'passage' : isMathFocus(id) ? 'facts' : 'words';
   }
   function passageWords(text) {
     const tokens = String(text).toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{M}\p{N}]+(?:['-][\p{L}\p{M}\p{N}]+)*/gu) || [];
@@ -340,7 +343,7 @@
     });
     return { kind: data.kind, version: 1, mailboxHash: data.mailboxHash, rows };
   }
-  const api = { focus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
+  const api = { focus, isMathFocus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
     checkInFor, keptFor, teacherFile, lesson, checklist, decisionRecordCsv };
   root.AlloPacketClass = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

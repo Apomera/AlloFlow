@@ -1634,6 +1634,14 @@ window.StemLab = window.StemLab || {
         h('p', { style: { margin: 0, fontSize: 12, color: soft } }, m.t('stem.punnett.viz_sim_key', 'Bar = what grew. Line across the bar = what the square says.')),
         h('p', { style: { margin: 0, fontSize: 13, fontWeight: 800, color: ink } },
           m.fill(m.t('stem.punnett.viz_sim_guess_result', 'Your guess for {label}: {guess} of {batch}. The first {batch} grew {first}.'), { label: m.target.label, guess: st.guess, batch: m.batch, first: m.firstBatchSeen })),
+        (function() {
+          var chi = punChiSquareTest(m.rows);
+          if (!chi.valid) return null;
+          return h('div', {
+            'data-pn-chi2': 'true',
+            style: { padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: hc ? '#000000' : (chi.rejectNull ? '#fef2f2' : '#ecfdf5'), border: '1px solid ' + (hc ? '#ffff00' : (chi.rejectNull ? '#fca5a5' : '#86efac')), color: hc ? '#ffff00' : (chi.rejectNull ? '#991b1b' : '#065f46') }
+          }, 'Goodness-of-fit \u03C7\u00B2 = ' + chi.chi2.toFixed(2) + ' (df = ' + chi.df + ', p = ' + chi.pValue.toFixed(3) + ') \u2014 ' + (chi.rejectNull ? 'Significant departure from expected ratio (p < 0.05).' : 'Consistent with Mendelian ratio (fail to reject H\u2080, p \u2265 0.05).'));
+        })(),
         h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
           h('button', { type: 'button', className: 'pun-fig-btn pun-fig-btn-primary', disabled: atMax, onClick: function() { m.onGrow(m.batch); } }, m.fill(m.t('stem.punnett.viz_sim_grow', 'Grow {k} more'), { k: m.batch })),
           h('button', { type: 'button', className: 'pun-fig-btn', disabled: atMax, onClick: function() { m.onGrow(m.batch * 5); } }, m.fill(m.t('stem.punnett.viz_sim_grow', 'Grow {k} more'), { k: m.batch * 5 })),
@@ -2669,6 +2677,384 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  // Regularized upper incomplete gamma Q(a, x) for exact Pearson chi-square p-values (df >= 1)
+  function _pnLnGamma(z) {
+    var c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+    var x = z, y = z, tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    var ser = 1.000000000190015;
+    for (var j = 0; j < 6; j++) ser += c[j] / (++y);
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+  function _pnGammaQ(a, x) {
+    if (x <= 0) return 1;
+    if (x < a + 1) {
+      var ap = a, sum = 1 / a, del = sum;
+      for (var n = 1; n <= 100; n++) {
+        ap += 1; del *= x / ap; sum += del;
+        if (Math.abs(del) < Math.abs(sum) * 1e-10) break;
+      }
+      var p = sum * Math.exp(-x + a * Math.log(x) - _pnLnGamma(a));
+      return Math.max(0, Math.min(1, 1 - p));
+    }
+    var b = x + 1 - a, c = 1e30, d = 1 / b, h = d;
+    for (var i = 1; i <= 100; i++) {
+      var an = -i * (i - a);
+      b += 2;
+      d = an * d + b; if (Math.abs(d) < 1e-30) d = 1e-30;
+      c = b + an / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+      d = 1 / d;
+      var dl = d * c; h *= dl;
+      if (Math.abs(dl - 1) < 1e-10) break;
+    }
+    return Math.max(0, Math.min(1, Math.exp(-x + a * Math.log(x) - _pnLnGamma(a)) * h));
+  }
+
+  var PN_CHI2_CRIT_05 = { 1: 3.841, 2: 5.991, 3: 7.815, 4: 9.488, 5: 11.070 };
+  function punChiSquareTest(rows) {
+    var list = Array.isArray(rows) ? rows : [];
+    var valid = list.filter(function(r) { return r && (Number(r.expected) > 0 || Number(r.chance) > 0); });
+    var total = 0;
+    valid.forEach(function(r) { total += Math.max(0, Number(r.seen) || 0); });
+    if (valid.length < 2 || total <= 0) {
+      return { chi2: 0, df: Math.max(1, valid.length - 1), pValue: 1, crit05: 3.841, rejectNull: false, total: total, valid: false };
+    }
+    var chi2 = 0;
+    valid.forEach(function(r) {
+      var obs = Math.max(0, Number(r.seen) || 0);
+      var exp = Number(r.expected) > 0 ? Number(r.expected) : (Number(r.chance) * total);
+      if (exp > 0) chi2 += ((obs - exp) * (obs - exp)) / exp;
+    });
+    var df = valid.length - 1;
+    var pVal = _pnGammaQ(df / 2, chi2 / 2);
+    var crit05 = PN_CHI2_CRIT_05[df] || (df + 2 * Math.sqrt(2 * df));
+    return {
+      chi2: Math.round(chi2 * 1000) / 1000,
+      df: df,
+      pValue: Math.round(pVal * 10000) / 10000,
+      crit05: crit05,
+      rejectNull: pVal < 0.05,
+      total: total,
+      valid: true
+    };
+  }
+
+  // Unified Diploid Wright-Fisher + Selection (wAA, wAa, waa) + Asymmetric Mutation (mu, nu) + Migration (m) Engine.
+  // Used identically by BOTH Population Genetics and Allele Frequency Discovery tabs!
+  function punDiploidStep(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var p0 = Math.max(0, Math.min(1, Number.isFinite(Number(o.p)) ? Number(o.p) : 0.5));
+    var q0 = 1 - p0;
+    var wAA = Number.isFinite(Number(o.wAA)) ? Math.max(0, Number(o.wAA)) : 1;
+    var wAa = Number.isFinite(Number(o.wAa)) ? Math.max(0, Number(o.wAa)) : 1;
+    var waa = Number.isFinite(Number(o.waa)) ? Math.max(0, Number(o.waa)) : 1;
+    var mu = Math.max(0, Math.min(0.5, Number.isFinite(Number(o.mu)) ? Number(o.mu) : 0)); // A -> a
+    var nu = Math.max(0, Math.min(0.5, Number.isFinite(Number(o.nu)) ? Number(o.nu) : 0)); // a -> A
+    var m = Math.max(0, Math.min(1, Number.isFinite(Number(o.migration)) ? Number(o.migration) : 0));
+    var pMig = Math.max(0, Math.min(1, Number.isFinite(Number(o.migrantP)) ? Number(o.migrantP) : 0.5));
+    var drift = !!o.drift;
+    var popSize = Math.max(2, Math.min(10000, Math.round(Number(o.popSize) || 200)));
+    var rng = typeof o.rng === 'function' ? o.rng : Math.random;
+
+    // 1. Diploid viability selection
+    var wBar = p0 * p0 * wAA + 2 * p0 * q0 * wAa + q0 * q0 * waa;
+    var pSel = wBar > 1e-9 ? (p0 * p0 * wAA + p0 * q0 * wAa) / wBar : p0;
+    // 2. Asymmetric mutation: A->a at rate mu, a->A at rate nu
+    var pMut = pSel * (1 - mu) + (1 - pSel) * nu;
+    // 3. Continent-island migration (gene flow)
+    var pDet = (1 - m) * pMut + m * pMig;
+    pDet = Math.max(0, Math.min(1, pDet));
+    // 4. Optional diploid Wright-Fisher genetic drift (2N gametes)
+    var pNext = pDet;
+    if (drift) {
+      var n2 = 2 * popSize;
+      var kCount = 0;
+      for (var i = 0; i < n2; i++) {
+        if (rng() < pDet) kCount++;
+      }
+      pNext = kCount / n2;
+    }
+    pNext = Math.max(0, Math.min(1, pNext));
+
+    // Identify selection regime & balancing polymorphic equilibrium when wAa > max(wAA, waa)
+    var regime = 'neutral';
+    var eqP = null;
+    if (wAa > wAA && wAa > waa) {
+      regime = 'balancing';
+      var s1 = wAa - wAA, s2 = wAa - waa;
+      eqP = (s1 + s2) > 1e-9 ? s2 / (s1 + s2) : 0.5;
+    } else if (wAa < wAA && wAa < waa) {
+      regime = 'underdominance';
+      var u1 = wAA - wAa, u2 = waa - wAa;
+      eqP = (u1 + u2) > 1e-9 ? u2 / (u1 + u2) : 0.5;
+    } else if (wAA !== wAa || wAa !== waa) {
+      regime = 'directional';
+    }
+
+    return {
+      p0: p0,
+      pSel: pSel,
+      pMut: pMut,
+      pDet: pDet,
+      pNext: pNext,
+      deltaP: pNext - p0,
+      wBar: wBar,
+      wAA: wAA,
+      wAa: wAa,
+      waa: waa,
+      regime: regime,
+      polymorphicEqP: eqP != null ? Math.round(eqP * 10000) / 10000 : null
+    };
+  }
+
+  var PUN_FITNESS_PRESETS = [
+    { id: 'recessive', label: 'Recessive selection', wAA: 1.0, wAa: 1.0, waa: 0.7, note: 'Selection acts against aa homozygotes.' },
+    { id: 'balancing', label: 'Balancing (Heterozygote advantage)', wAA: 0.85, wAa: 1.0, waa: 0.20, note: 'Sickle-cell / malaria model: Aa beats both homozygotes (eq p* ≈ 0.84).' },
+    { id: 'multiplicative', label: 'Multiplicative diploid', wAA: 0.64, wAa: 0.80, waa: 1.0, note: 'Each A copy scales fitness by (1-s); matches genic step.' },
+    { id: 'underdom', label: 'Underdominance', wAA: 1.0, wAa: 0.75, waa: 1.0, note: 'Heterozygote disadvantage pushes p toward 0 or 1.' }
+  ];
+
+  // Genetic Linkage & Crossing-Over (recombination fraction r in [0, 0.5] / 0-50 cM)
+  function punLinkedDihybrid(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var r = Math.max(0, Math.min(0.5, Number.isFinite(Number(o.recombFrac)) ? Number(o.recombFrac) : 0.5));
+    var cM = Math.round(r * 1000) / 10;
+    var phase = o.phase === 'trans' ? 'trans' : 'cis';
+    var crossType = o.crossType === 'intercross' ? 'intercross' : 'testcross';
+    var pPar = (1 - r) / 2;
+    var pRec = r / 2;
+    var g1 = phase === 'cis'
+      ? { AB: pPar, ab: pPar, Ab: pRec, aB: pRec }
+      : { AB: pRec, ab: pRec, Ab: pPar, aB: pPar };
+    var g2 = crossType === 'testcross'
+      ? { AB: 0, Ab: 0, aB: 0, ab: 1 }
+      : g1;
+    var gOrder = ['AB', 'Ab', 'aB', 'ab'];
+    var classes = { DomDom: 0, DomRec: 0, RecDom: 0, RecRec: 0 };
+    var cells = [];
+    gOrder.forEach(function(a) {
+      gOrder.forEach(function(b) {
+        var prob = (g1[a] || 0) * (g2[b] || 0);
+        var geno = (a[0] <= b[0] ? a[0] + b[0] : b[0] + a[0]) + (a[1] <= b[1] ? a[1] + b[1] : b[1] + a[1]);
+        var phen = punDiPhenotype(geno);
+        classes[phen] += prob;
+        if (prob > 0) cells.push({ g1: a, g2: b, geno: geno, phen: phen, prob: Math.round(prob * 10000) / 10000 });
+      });
+    });
+    return {
+      recombFrac: r,
+      mapDistanceCM: cM,
+      phase: phase,
+      crossType: crossType,
+      parent1Gametes: g1,
+      parent2Gametes: g2,
+      classes: {
+        DomDom: Math.round(classes.DomDom * 10000) / 10000,
+        DomRec: Math.round(classes.DomRec * 10000) / 10000,
+        RecDom: Math.round(classes.RecDom * 10000) / 10000,
+        RecRec: Math.round(classes.RecRec * 10000) / 10000
+      },
+      recombinantFractionExpected: crossType === 'testcross' ? r : Math.round((classes.DomRec + classes.RecDom) * 10000) / 10000,
+      cells: cells
+    };
+  }
+
+  // Classic Epistasis Presets (9:3:4 Labrador coat, 9:7 complementary, 12:3:1 dominant squash)
+  var PUN_EPISTASIS_PRESETS = {
+    labrador: {
+      id: 'labrador',
+      name: 'Labrador Coat (9:3:4 Recessive Epistasis)',
+      ratioLabel: '9 Black : 3 Chocolate : 4 Golden',
+      gene1: 'B/b (Pigment: Black vs Brown)',
+      gene2: 'E/e (Deposition: ee masks B)',
+      classify: function(dom1, dom2) {
+        if (!dom2) return { id: 'golden', label: 'Golden (Yellow)', color: '#f59e0b', coat: '#eab308' };
+        if (dom1) return { id: 'black', label: 'Black Lab', color: '#1e293b', coat: '#1e293b' };
+        return { id: 'chocolate', label: 'Chocolate Lab', color: '#78350f', coat: '#78350f' };
+      }
+    },
+    complementary: {
+      id: 'complementary',
+      name: 'Sweet Pea Flower (9:7 Complementary)',
+      ratioLabel: '9 Purple : 7 White',
+      gene1: 'A/a (Enzyme 1)',
+      gene2: 'B/b (Enzyme 2 — both needed)',
+      classify: function(dom1, dom2) {
+        if (dom1 && dom2) return { id: 'purple', label: 'Purple Flower', color: '#7c3aed', coat: '#7c3aed' };
+        return { id: 'white', label: 'White Flower', color: '#64748b', coat: '#f1f5f9' };
+      }
+    },
+    dominant: {
+      id: 'dominant',
+      name: 'Summer Squash (12:3:1 Dominant Epistasis)',
+      ratioLabel: '12 White : 3 Yellow : 1 Green',
+      gene1: 'W/w (W inhibits all pigment)',
+      gene2: 'Y/y (Yellow vs Green)',
+      classify: function(dom1, dom2) {
+        if (dom1) return { id: 'white', label: 'White Squash', color: '#64748b', coat: '#f8fafc' };
+        if (dom2) return { id: 'yellow', label: 'Yellow Squash', color: '#ca8a04', coat: '#facc15' };
+        return { id: 'green', label: 'Green Squash', color: '#15803d', coat: '#22c55e' };
+      }
+    }
+  };
+
+  function punEpistasisCross(presetId, p1g1, p1g2, p2g1, p2g2) {
+    var preset = PUN_EPISTASIS_PRESETS[presetId] || PUN_EPISTASIS_PRESETS.labrador;
+    var dc = punDiCross(
+      Array.isArray(p1g1) ? p1g1 : ['A', 'a'],
+      Array.isArray(p1g2) ? p1g2 : ['B', 'b'],
+      Array.isArray(p2g1) ? p2g1 : ['A', 'a'],
+      Array.isArray(p2g2) ? p2g2 : ['B', 'b']
+    );
+    var counts = {};
+    var order = [];
+    var gridOut = dc.grid.map(function(row) {
+      return row.map(function(geno) {
+        var ph = punDiPhenotype(geno);
+        var dom1 = ph === 'DomDom' || ph === 'DomRec';
+        var dom2 = ph === 'DomDom' || ph === 'RecDom';
+        var cls = preset.classify(dom1, dom2);
+        if (!counts[cls.id]) {
+          counts[cls.id] = { id: cls.id, label: cls.label, color: cls.color, coat: cls.coat, count: 0 };
+          order.push(cls.id);
+        }
+        counts[cls.id].count++;
+        return { geno: geno, phenoId: cls.id, label: cls.label, color: cls.color };
+      });
+    });
+    var summary = order.map(function(id) {
+      var rec = counts[id];
+      return { id: rec.id, label: rec.label, color: rec.color, coat: rec.coat, count: rec.count, share: rec.count / 16 };
+    });
+    return {
+      presetId: preset.id,
+      name: preset.name,
+      ratioLabel: preset.ratioLabel,
+      summary: summary,
+      counts: counts,
+      grid: gridOut,
+      gametes1: dc.gametes1,
+      gametes2: dc.gametes2
+    };
+  }
+
+  // Interactive Polygenic Trait Builder (3-6 additive loci + environmental noise -> binomial/Gaussian histogram)
+  function punPolygenicDistribution(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var loci = Math.max(3, Math.min(6, Math.round(Number(o.loci) || 4)));
+    var envSigma = Math.max(0, Math.min(2.5, Number.isFinite(Number(o.envSigma)) ? Number(o.envSigma) : 0.6));
+    var nAlleles = 2 * loci;
+    var denom = Math.pow(2, nAlleles);
+    var choose = function(n, k) {
+      var res = 1;
+      for (var i = 1; i <= k; i++) res = (res * (n - k + i)) / i;
+      return res;
+    };
+    var genoClasses = [];
+    for (var k = 0; k <= nAlleles; k++) {
+      genoClasses.push({ alleles: k, prob: choose(nAlleles, k) / denom });
+    }
+    var meanAlleles = loci;
+    var varG = nAlleles * 0.25;
+    var varE = envSigma * envSigma;
+    var varP = varG + varE;
+    var heritability = varP > 1e-9 ? varG / varP : 1;
+
+    var binCount = 15;
+    var bins = [];
+    var totalMass = 0;
+    var sigmaEff = Math.max(0.28, envSigma);
+    for (var b = 0; b < binCount; b++) {
+      var center = (b + 0.5) * (nAlleles / binCount);
+      var density = 0;
+      for (var j = 0; j < genoClasses.length; j++) {
+        var diff = center - genoClasses[j].alleles;
+        density += genoClasses[j].prob * Math.exp(-0.5 * (diff * diff) / (sigmaEff * sigmaEff)) / (sigmaEff * Math.sqrt(2 * Math.PI));
+      }
+      bins.push({ bin: b, center: Math.round(center * 100) / 100, density: density });
+      totalMass += density;
+    }
+    bins.forEach(function(bn) {
+      bn.prob = totalMass > 0 ? Math.round((bn.density / totalMass) * 10000) / 10000 : 0;
+      bn.density = Math.round(bn.density * 10000) / 10000;
+    });
+    return {
+      loci: loci,
+      maxAlleles: nAlleles,
+      envSigma: envSigma,
+      mean: meanAlleles,
+      varG: Math.round(varG * 1000) / 1000,
+      varE: Math.round(varE * 1000) / 1000,
+      heritabilityH2: Math.round(heritability * 1000) / 1000,
+      genoClasses: genoClasses,
+      bins: bins
+    };
+  }
+
+  // Rendered Biological SVG Phenotype Cards (Peas, Snapdragon Petals, Labrador Coats, Blood Agglutination Wells)
+  function punBioPhenotypeCards(h, hc) {
+    var bg = hc ? '#000000' : '#ffffff';
+    var bd = hc ? '#ffff00' : '#e2e8f0';
+    var ink = hc ? '#ffffff' : '#1e293b';
+    var sub = hc ? '#ffff00' : '#475569';
+    var cardStyle = { background: bg, border: '1px solid ' + bd, borderRadius: 10, padding: 8, textAlign: 'center' };
+    return h('div', { 'data-pn-bio-cards': 'true', className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3' },
+      h('div', { style: cardStyle },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Mendelian peas: round yellow dominant versus wrinkled green recessive' },
+          h('path', { d: 'M8 34 Q48 12 88 30 Q68 48 22 44 Z', fill: '#15803d', stroke: '#14532d', strokeWidth: 1.5 }),
+          h('circle', { cx: 30, cy: 31, r: 9, fill: '#facc15', stroke: '#a16207', strokeWidth: 1.4 }),
+          h('circle', { cx: 27, cy: 28, r: 2.3, fill: '#fef9c3' }),
+          h('path', { d: 'M55 24 Q60 20 65 24 Q70 28 66 34 Q61 39 55 36 Q49 32 55 24 Z', fill: '#4ade80', stroke: '#166534', strokeWidth: 1.4 })
+        ),
+        h('div', { style: { fontSize: 11, fontWeight: 800, color: ink } }, 'Mendel Peas'),
+        h('div', { style: { fontSize: 10, color: sub } }, 'R_Y_ vs rryy')
+      ),
+      h('div', { style: cardStyle },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Snapdragon incomplete dominance petals: red RR, pink Rr, white rr' },
+          [{ cx: 22, c: '#dc2626' }, { cx: 48, c: '#f472b6' }, { cx: 74, c: '#f8fafc' }].map(function(fl, i) {
+            return h('g', { key: i },
+              h('ellipse', { cx: fl.cx - 5, cy: 24, rx: 6, ry: 10, fill: fl.c, stroke: '#9f1239', strokeWidth: 1 }),
+              h('ellipse', { cx: fl.cx + 5, cy: 24, rx: 6, ry: 10, fill: fl.c, stroke: '#9f1239', strokeWidth: 1 }),
+              h('ellipse', { cx: fl.cx, cy: 31, rx: 7, ry: 8, fill: fl.c, stroke: '#9f1239', strokeWidth: 1 }),
+              h('circle', { cx: fl.cx, cy: 27, r: 2.5, fill: '#fde047' })
+            );
+          })
+        ),
+        h('div', { style: { fontSize: 11, fontWeight: 800, color: ink } }, 'Snapdragons'),
+        h('div', { style: { fontSize: 10, color: sub } }, 'RR \u00B7 Rr \u00B7 rr')
+      ),
+      h('div', { style: cardStyle },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Labrador coat epistasis: black B_E_, chocolate bbE_, golden __ee' },
+          [{ cx: 22, c: '#1e293b' }, { cx: 48, c: '#78350f' }, { cx: 74, c: '#eab308' }].map(function(dog, i) {
+            return h('g', { key: i },
+              h('ellipse', { cx: dog.cx - 8, cy: 27, rx: 4, ry: 9, fill: dog.c }),
+              h('ellipse', { cx: dog.cx + 8, cy: 27, rx: 4, ry: 9, fill: dog.c }),
+              h('circle', { cx: dog.cx, cy: 27, r: 9.5, fill: dog.c, stroke: '#0f172a', strokeWidth: 1 }),
+              h('circle', { cx: dog.cx - 3, cy: 25, r: 1.3, fill: '#fff' }),
+              h('circle', { cx: dog.cx + 3, cy: 25, r: 1.3, fill: '#fff' }),
+              h('ellipse', { cx: dog.cx, cy: 30, rx: 2.6, ry: 1.8, fill: '#020617' })
+            );
+          })
+        ),
+        h('div', { style: { fontSize: 11, fontWeight: 800, color: ink } }, 'Labrador 9:3:4'),
+        h('div', { style: { fontSize: 10, color: sub } }, 'B_E_ \u00B7 bbE_ \u00B7 ee')
+      ),
+      h('div', { style: cardStyle },
+        h('svg', { viewBox: '0 0 96 54', width: '100%', height: 54, role: 'img', 'aria-label': 'Blood type agglutination assay wells showing clumped anti-A and smooth anti-B wells' },
+          h('circle', { cx: 30, cy: 27, r: 16, fill: '#fee2e2', stroke: '#991b1b', strokeWidth: 1.5 }),
+          h('circle', { cx: 25, cy: 23, r: 3.2, fill: '#b91c1c' }),
+          h('circle', { cx: 34, cy: 25, r: 3.6, fill: '#991b1b' }),
+          h('circle', { cx: 29, cy: 32, r: 3.1, fill: '#b91c1c' }),
+          h('circle', { cx: 35, cy: 33, r: 2.4, fill: '#7f1d1d' }),
+          h('circle', { cx: 66, cy: 27, r: 16, fill: '#fca5a5', stroke: '#991b1b', strokeWidth: 1.5 }),
+          h('circle', { cx: 66, cy: 27, r: 11, fill: '#ef4444', opacity: 0.75 })
+        ),
+        h('div', { style: { fontSize: 11, fontWeight: 800, color: ink } }, 'Blood Wells'),
+        h('div', { style: { fontSize: 10, color: sub } }, 'Anti-A / Anti-B')
+      )
+    );
+  }
+
   // ── Pure Lab 2: Pedigree Carrier-Probability & Autosomal Recessive Bayesian Update ──
   var PN_PARTNER_MODES = [
     { id: 'confirmed_carrier', label: 'Confirmed carrier (Aa, 100%)', carrierProb: 1 },
@@ -2837,6 +3223,9 @@ window.StemLab = window.StemLab || {
     punQuizCross: punQuizCross, punQuizCrossModel: punQuizCrossModel, punQuizFigure: punQuizFigure, punTraitModel: punTraitModel,
     punTraitFigure: punTraitFigure, punHwFigure: punHwFigure, TRAIT_CATALOG: TRAIT_CATALOG,
     PN_CHI2_CRIT_DF3_P05: PN_CHI2_CRIT_DF3_P05, PN_DIHYBRID_CLASSES: PN_DIHYBRID_CLASSES, PN_PARTNER_MODES: PN_PARTNER_MODES,
+    PUN_FITNESS_PRESETS: PUN_FITNESS_PRESETS, PUN_EPISTASIS_PRESETS: PUN_EPISTASIS_PRESETS,
+    punDiploidStep: punDiploidStep, punLinkedDihybrid: punLinkedDihybrid, punEpistasisCross: punEpistasisCross,
+    punChiSquareTest: punChiSquareTest, punPolygenicDistribution: punPolygenicDistribution,
     pnSimulateDihybridSample: pnSimulateDihybridSample, pnComputeChiSquaredDihybrid: pnComputeChiSquaredDihybrid,
     pnComputePedigreeCarrierBayes: pnComputePedigreeCarrierBayes, pnOfflineGeneticsCoach: pnOfflineGeneticsCoach,
     isSafeKey: _pnIsSafeKey, safeOwnGet: _pnSafeOwnGet, safePlainCopy: _pnSafePlainCopy, safeMerge: _pnSafeMerge,
@@ -2847,57 +3236,105 @@ window.StemLab = window.StemLab || {
   try { window.__punnettPure = _punnettEngineObj; } catch (_e2) {}
 
   var punStudy = {
-      attr: 'data-punnett-3d', rot: { x: 38, y: -26 }, fov: 33, fitSlack: 1.22,
+      attr: 'data-punnett-3d', rot: { x: 26, y: -22 }, fov: 33, fitSlack: 1.18,
       lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
       build: function(T, S, m) {
         var hc = !!m.hc;
-        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e2548);
-        shade(0, -0.58, 0, 3.8, 3.2, 0.52);
-        var board = new T.Mesh(
-          new T.BoxGeometry(4.5, 0.14, 4.5),
-          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x132036, roughness: 0.85, metalness: 0.12 })
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x091022, hc ? 0 : 0x1c2444);
+        shade(0, -0.78, 0, 4.4, 3.6, 0.55);
+        var stageSlab = new T.Mesh(
+          new T.CylinderGeometry(2.45, 2.55, 0.14, 36),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x111e34, roughness: 0.78, metalness: 0.18 })
         );
-        board.position.set(0, -0.45, 0); S.model.add(board);
+        stageSlab.position.set(0, -0.68, 0);
+        S.model.add(stageSlab);
         var mkLbl = window.StemLab.makeStudyLabel;
-        var xs = [-0.62, 0.88], zs = [-0.52, 0.98];
-        // Parent header pedestals (Parent 2 across top, Parent 1 down left)
-        (m.p2 || []).forEach(function(g2, c) {
-          var hd = new T.Mesh(new T.BoxGeometry(1.22, 0.22, 0.62), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x2563eb, emissive: hc ? 0x004444 : 0x1d4ed8, emissiveIntensity: 0.3, roughness: 0.35 }));
-          hd.position.set(xs[c], -0.26, -1.68); S.model.add(hd);
-          if (mkLbl) {
-            var lp = mkLbl(T, g2, { pos: [xs[c], 0.38, -1.82], color: '#dbeafe', border: '#3b82f6', height: 0.25, hc: hc });
-            if (lp) S.model.add(lp);
-          }
-        });
-        (m.p1 || []).forEach(function(g1, r) {
-          var hd = new T.Mesh(new T.BoxGeometry(0.62, 0.22, 1.22), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7c3aed, emissive: hc ? 0x444400 : 0x6d28d9, emissiveIntensity: 0.3, roughness: 0.35 }));
-          hd.position.set(-1.68, -0.26, zs[r]); S.model.add(hd);
-          if (mkLbl) {
-            var lp = mkLbl(T, g1, { pos: [-1.82, 0.28, zs[r]], color: '#ede9fe', border: '#8b5cf6', height: 0.25, hc: hc });
-            if (lp) S.model.add(lp);
-          }
-        });
-        // 2x2 raised offspring towers (height scales with genotype frequency across the 4 squares!)
-        (m.cells || []).forEach(function(cell) {
-          var hgt = 0.28 + (cell.freq / 4) * 1.15;
+        var recombFrac = typeof m.recombFrac === 'number' && isFinite(m.recombFrac) ? Math.max(0, Math.min(0.5, m.recombFrac)) : 0.25;
+
+        function makeChrom(armColor, tipColor, alleleColor) {
+          var grp = new T.Group();
+          var upperMat = new T.MeshStandardMaterial({ color: armColor, roughness: 0.34, metalness: 0.12 });
+          var lowerMat = new T.MeshStandardMaterial({ color: tipColor, roughness: 0.34, metalness: 0.12 });
+          var upper = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.62, 16), upperMat);
+          upper.position.y = 0.36;
+          var capTop = new T.Mesh(new T.SphereGeometry(0.085, 14, 10), upperMat);
+          capTop.position.y = 0.67;
+          var lower = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.62, 16), lowerMat);
+          lower.position.y = -0.36;
+          var capBot = new T.Mesh(new T.SphereGeometry(0.085, 14, 10), lowerMat);
+          capBot.position.y = -0.67;
+          var centro = new T.Mesh(new T.SphereGeometry(0.115, 14, 12), new T.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.45, roughness: 0.25 }));
+          var locusBand = new T.Mesh(new T.TorusGeometry(0.098, 0.024, 8, 24), new T.MeshStandardMaterial({ color: alleleColor, emissive: alleleColor, emissiveIntensity: 0.55, roughness: 0.2 }));
+          locusBand.rotation.x = Math.PI / 2;
+          locusBand.position.y = 0.38;
+          grp.add(upper, capTop, lower, capBot, centro, locusBand);
+          return grp;
+        }
+
+        var matCol = hc ? 0xffff00 : 0x8b5cf6;
+        var patCol = hc ? 0x00ffff : 0x3b82f6;
+        var hasXO = recombFrac > 0.02;
+        var chromP1A = makeChrom(matCol, matCol, 0x10b981);
+        var chromP1B = makeChrom(matCol, hasXO ? patCol : matCol, 0xf59e0b);
+        var chromP2A = makeChrom(patCol, hasXO ? matCol : patCol, 0xf59e0b);
+        var chromP2B = makeChrom(patCol, patCol, 0xf43f5e);
+        chromP1A.position.set(-0.52, 0.42, -0.55);
+        chromP1B.position.set(-0.24, 0.42, -0.55);
+        chromP2A.position.set(0.24, 0.42, -0.55);
+        chromP2B.position.set(0.52, 0.42, -0.55);
+        S.model.add(chromP1A, chromP1B, chromP2A, chromP2B);
+
+        var chiasma = new T.Mesh(
+          new T.SphereGeometry(0.14, 16, 12),
+          new T.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.85, transparent: true, opacity: hasXO ? 0.85 : 0.15, roughness: 0.15 })
+        );
+        chiasma.position.set(0, 0.08, -0.55);
+        S.model.add(chiasma);
+
+        var cellSlots = [[-1.32, 0.88], [-0.44, 1.08], [0.44, 1.08], [1.32, 0.88]];
+        (m.cells || []).slice(0, 4).forEach(function(cell, idx) {
+          var pos = cellSlots[idx] || [0, 0.9];
+          var hgt = 0.22 + (cell.freq / 4) * 0.72;
           var colHex = hc
             ? (cell.phen === 'Dominant' ? 0x00ff00 : cell.phen === 'Recessive' ? 0xffffff : 0xffff00)
             : (cell.phen === 'Dominant' ? 0x10b981 : cell.phen === 'Recessive' ? 0xf43f5e : 0xf59e0b);
-          var tower = new T.Mesh(
-            new T.BoxGeometry(1.18, hgt, 1.18),
-            new T.MeshStandardMaterial({ color: colHex, emissive: colHex, emissiveIntensity: hc ? 0.22 : 0.16, roughness: 0.3, metalness: 0.18 })
+          var ped = new T.Mesh(
+            new T.CylinderGeometry(0.32, 0.38, hgt, 20),
+            new T.MeshStandardMaterial({ color: colHex, emissive: colHex, emissiveIntensity: hc ? 0.24 : 0.18, roughness: 0.28, metalness: 0.22 })
           );
-          tower.position.set(xs[cell.c], -0.38 + hgt / 2, zs[cell.r]);
-          S.model.add(tower);
+          ped.position.set(pos[0], -0.60 + hgt / 2, pos[1]);
+          S.model.add(ped);
           if (mkLbl) {
-            var lg = mkLbl(T, cell.g + ' · ' + cell.freq + '/4', { pos: [xs[cell.c], -0.38 + hgt + 0.32, zs[cell.r]], color: '#f8fafc', border: cell.phen === 'Dominant' ? '#10b981' : cell.phen === 'Recessive' ? '#f43f5e' : '#f59e0b', height: 0.24, hc: hc });
+            var lg = mkLbl(T, cell.g + ' (' + cell.freq + '/4)', { pos: [pos[0], -0.60 + hgt + 0.26, pos[1]], color: '#f8fafc', border: cell.phen === 'Dominant' ? '#10b981' : cell.phen === 'Recessive' ? '#f43f5e' : '#f59e0b', height: 0.22, hc: hc });
             if (lg) S.model.add(lg);
           }
         });
-        S.target.set(0.05, 0.05, -0.05);
+
+        if (mkLbl) {
+          var lTitle = mkLbl(T, 'Meiosis & Crossing-Over (' + Math.round(recombFrac * 100) + ' cM)', { pos: [0, 1.38, -0.55], color: '#ede9fe', border: '#a78bfa', height: 0.23, hc: hc });
+          var lP1 = mkLbl(T, 'P1: ' + (m.p1 || []).join('/'), { pos: [-1.25, 0.92, -0.55], color: '#ddd6fe', border: '#8b5cf6', height: 0.21, hc: hc });
+          var lP2 = mkLbl(T, 'P2: ' + (m.p2 || []).join('/'), { pos: [1.25, 0.92, -0.55], color: '#bfdbfe', border: '#3b82f6', height: 0.21, hc: hc });
+          [lTitle, lP1, lP2].forEach(function(sp) { if (sp) S.model.add(sp); });
+        }
+
+        S.tick = function(now) {
+          var t = (now || 0) * 0.001;
+          var phase = (Math.sin(t * 1.1) + 1) * 0.5;
+          var sep = 0.16 + phase * 0.42;
+          chromP1A.position.x = -0.34 - sep;
+          chromP1B.position.x = -0.06 - sep * 0.55;
+          chromP2A.position.x = 0.06 + sep * 0.55;
+          chromP2B.position.x = 0.34 + sep;
+          var tilt = (1 - phase) * (hasXO ? 0.34 : 0.12);
+          chromP1B.rotation.z = -tilt;
+          chromP2A.rotation.z = tilt;
+          chiasma.scale.setScalar(0.7 + (1 - phase) * 0.55);
+        };
+
+        S.target.set(0, 0.15, 0.1);
         S.fitPts = [
-          new T.Vector3(-2.15, -0.52, -2.15), new T.Vector3(2.15, -0.52, 2.15),
-          new T.Vector3(-2.1, 1.55, 2.1), new T.Vector3(2.1, 1.55, -2.1)
+          new T.Vector3(-2.35, -0.75, -1.65), new T.Vector3(2.35, -0.75, 1.85),
+          new T.Vector3(-2.2, 1.55, 1.65), new T.Vector3(2.2, 1.55, -1.55)
         ];
       }
     };
@@ -3883,8 +4320,15 @@ window.StemLab = window.StemLab || {
           var popSize = d.popSize || 200;
           var popGens = d.popGens || 30;
           var popSelection = d.popSelection || 0;
+          var popWAA = (typeof d.popWAA === 'number' && isFinite(d.popWAA)) ? d.popWAA : 1;
+          var popWAa = (typeof d.popWAa === 'number' && isFinite(d.popWAa)) ? d.popWAa : 1;
+          var popWaa = (typeof d.popWaa === 'number' && isFinite(d.popWaa)) ? d.popWaa : (1 - popSelection);
+          var popFitnessMode = d.popFitnessMode || 'recessive';
           var popDrift = d.popDrift || false;
           var popMutation = d.popMutation || 0;
+          var popMutationNu = (typeof d.popMutationNu === 'number' && isFinite(d.popMutationNu)) ? d.popMutationNu : popMutation;
+          var popMigration = (typeof d.popMigration === 'number' && isFinite(d.popMigration)) ? d.popMigration : 0;
+          var popMigrantP = (typeof d.popMigrantP === 'number' && isFinite(d.popMigrantP)) ? d.popMigrantP : 0.5;
           var popRunning = d.popRunning || false;
           var popHistory = d.popHistory || null;
           var popCanResume = Array.isArray(popHistory) && popHistory.length > 0 && popHistory.length <= popGens;
@@ -3901,38 +4345,28 @@ window.StemLab = window.StemLab || {
               return;
             }
             var timer = setTimeout(function() {
-              var p = popHistory[popHistory.length - 1];
-              var q = 1 - p;
-              // Selection (against recessive)
-              if (popSelection !== 0) {
-                var wAA = 1, wAa = 1, waa = 1 - popSelection;
-                var wBar = p * p * wAA + 2 * p * q * wAa + q * q * waa;
-                if (wBar > 0.001) {
-                  p = (p * p * wAA + p * q * wAa) / wBar;
-                }
-              }
-              // Mutation (symmetric for simplicity)
-              if (popMutation > 0) {
-                p = p * (1 - popMutation) + (1 - p) * popMutation;
-              }
-              // Genetic drift (binomial sampling). Sample the full 2N allele pool:
-              // the slider allows N up to 1000 and a silent cap at 500 would double
-              // the drift variance students observe for the largest populations.
-              if (popDrift) {
-                var count = 0;
-                var n2 = 2 * popSize;
-                for (var i = 0; i < n2; i++) {
-                  if (Math.random() < p) count++;
-                }
-                p = count / n2;
-              }
-              p = Math.max(0, Math.min(1, p));
-              var newHist = popHistory.concat([p]);
+              var pCur = popHistory[popHistory.length - 1];
+              var effWAA = popFitnessMode === 'custom' ? popWAA : (popFitnessMode === 'balancing' ? 0.85 : (popFitnessMode === 'multiplicative' ? (1 - popSelection) * (1 - popSelection) : 1));
+              var effWAa = popFitnessMode === 'custom' ? popWAa : (popFitnessMode === 'balancing' ? 1.0 : (popFitnessMode === 'multiplicative' ? (1 - popSelection) : 1));
+              var effWaa = popFitnessMode === 'custom' ? popWaa : (popFitnessMode === 'balancing' ? 0.20 : (popFitnessMode === 'multiplicative' ? 1.0 : (1 - popSelection)));
+              var stepRes = punDiploidStep({
+                p: pCur,
+                wAA: effWAA,
+                wAa: effWAa,
+                waa: effWaa,
+                mu: popMutation,
+                nu: popMutationNu,
+                migration: popMigration,
+                migrantP: popMigrantP,
+                drift: popDrift,
+                popSize: popSize
+              });
+              var newHist = popHistory.concat([stepRes.pNext]);
               upd('popHistory', newHist);
               punnettSound('evolve');
             }, 150);
             return function() { clearTimeout(timer); };
-          }, [subtool, popRunning, popHistory ? popHistory.length : 0, popGens, popSize, popSelection, popMutation, popDrift]);
+          }, [subtool, popRunning, popHistory ? popHistory.length : 0, popGens, popSize, popSelection, popFitnessMode, popWAA, popWAa, popWaa, popMutation, popMutationNu, popMigration, popMigrantP, popDrift]);
 
           // ═══════════════════════════════════════
           // CHALLENGE MODE
@@ -5129,14 +5563,15 @@ window.StemLab = window.StemLab || {
                     pCells.push({ r: pr, c: pc, g: gg, phen: phenotype(gg), freq: counts[gg] || 1 });
                   }
                 }
-                var pSig = [parent1Gametes.join(','), parent2Gametes.join(','), pCells.map(function(x) { return x.g + ':' + x.phen; }).join(','), isContrastNow ? 1 : 0].join('|');
-                var pCap = '3D Punnett towers (' + parent1Gametes.join('/') + ' × ' + parent2Gametes.join('/') + '): tower height shows each genotype’s share out of 4 (drag to orbit).';
+                var pRecomb = typeof d._linkRecomb === 'number' && isFinite(d._linkRecomb) ? d._linkRecomb : 0.25;
+                var pSig = [parent1Gametes.join(','), parent2Gametes.join(','), pCells.map(function(x) { return x.g + ':' + x.phen; }).join(','), Math.round(pRecomb * 100), isContrastNow ? 1 : 0].join('|');
+                var pCap = '3D Meiosis & Crossing-Over Stage (' + parent1Gametes.join('/') + ' × ' + parent2Gametes.join('/') + ', ' + Math.round(pRecomb * 100) + ' cM): homologous synapsis, chiasma exchange, and zygote segregation (drag to orbit).';
                 var pLeg = [
                   { color: isContrastNow ? '#00ff00' : '#10b981', label: __alloT('stem.punnett.study_leg_dom', 'Dominant') },
                   { color: isContrastNow ? '#ffff00' : '#f59e0b', label: __alloT('stem.punnett.study_leg_mid', 'Blended / Codominant') },
                   { color: isContrastNow ? '#ffffff' : '#f43f5e', label: __alloT('stem.punnett.study_leg_rec', 'Recessive') }
                 ];
-                var pModel = { sig: pSig, hc: isContrastNow, p1: parent1Gametes.slice(0, 2), p2: parent2Gametes.slice(0, 2), cells: pCells };
+                var pModel = { sig: pSig, hc: isContrastNow, p1: parent1Gametes.slice(0, 2), p2: parent2Gametes.slice(0, 2), cells: pCells, recombFrac: pRecomb };
                 return h('div', { className: 'mb-3' }, h(window.StemLab.StudyStage, {
                   React: React, t: function(k, fb) { return __alloT(k, fb); }, name: 'punnett', keepWidth: true, compareColumns: 380,
                   cfg: punStudy, height: 'clamp(230px,30vw,310px)', contrast: isContrastNow,
@@ -5196,8 +5631,78 @@ window.StemLab = window.StemLab || {
                 )
               ),
 
+              // Biological SVG Phenotype Reference Cards (Peas, Snapdragons, Labradors, Blood Wells)
+              punBioPhenotypeCards(h, isContrastNow),
+
               // Chance: offspring drawn from the square above (replaces the old static segregation strip)
               punSimPanel(h, crossSim),
+
+              // Advanced Genetics Workbench: Linkage & Crossing-Over, Epistasis (9:3:4 / 9:7 / 12:3:1), and Polygenic Trait Builder
+              (function() {
+                var linkR = typeof d._linkRecomb === 'number' && isFinite(d._linkRecomb) ? d._linkRecomb : 0.20;
+                var linkPhase = d._linkPhase === 'trans' ? 'trans' : 'cis';
+                var linkRes = punLinkedDihybrid({ recombFrac: linkR, phase: linkPhase, crossType: 'testcross' });
+                var epiPresetId = d._epiPreset || 'labrador';
+                var epiRes = punEpistasisCross(epiPresetId, ['A', 'a'], ['B', 'b'], ['A', 'a'], ['B', 'b']);
+                var polyLoci = Math.max(3, Math.min(6, Number(d._polyLoci) || 4));
+                var polyEnv = typeof d._polyEnv === 'number' && isFinite(d._polyEnv) ? d._polyEnv : 0.6;
+                var polyRes = punPolygenicDistribution({ loci: polyLoci, envSigma: polyEnv });
+                var maxBinProb = polyRes.bins.reduce(function(mx, b) { return Math.max(mx, b.prob); }, 0.01);
+                return h('details', { 'data-pn-advanced-genetics': 'true', className: 'punnett-disclosure mt-3 rounded-xl border border-indigo-200 bg-white px-3 py-2 shadow-sm' },
+                  h('summary', { className: 'cursor-pointer text-xs font-black text-indigo-800 py-1' }, '\uD83E\uDDEC Linkage (cM), Epistasis (9:3:4 / 9:7 / 12:3:1) & Polygenic Trait Builder'),
+                  h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 pb-2' },
+                    h('div', { 'data-pn-linkage-lab': 'true', className: 'p-3 rounded-lg bg-violet-50 border border-violet-200' },
+                      h('div', { className: 'text-xs font-black text-violet-900 mb-1' }, 'Linkage & Crossing-Over'),
+                      h('label', { htmlFor: 'pun-link-r', className: 'block text-[0.6875rem] font-bold text-slate-700 mb-1' }, 'Recombination r = ' + linkR.toFixed(2) + ' (' + linkRes.mapDistanceCM + ' cM)'),
+                      h('input', { id: 'pun-link-r', type: 'range', min: 0, max: 0.5, step: 0.02, value: linkR, onChange: function(e) { upd('_linkRecomb', parseFloat(e.target.value)); }, className: 'w-full' }),
+                      h('div', { className: 'flex gap-1.5 my-1.5' },
+                        ['cis', 'trans'].map(function(ph) {
+                          return h('button', { key: ph, type: 'button', 'aria-pressed': linkPhase === ph, onClick: function() { upd('_linkPhase', ph); }, className: 'px-2 py-1 text-[0.6875rem] font-bold rounded border ' + (linkPhase === ph ? 'bg-violet-700 text-white border-violet-700' : 'bg-white text-violet-800 border-violet-300') }, ph === 'cis' ? 'Cis (AB/ab)' : 'Trans (Ab/aB)');
+                        })
+                      ),
+                      h('div', { className: 'text-[0.6875rem] font-mono text-slate-800 space-y-0.5' },
+                        h('div', null, 'Test-cross AaBb \u00D7 aabb:'),
+                        h('div', null, 'AB: ' + (linkRes.classes.DomDom * 100).toFixed(1) + '% \u2022 Ab: ' + (linkRes.classes.DomRec * 100).toFixed(1) + '%'),
+                        h('div', null, 'aB: ' + (linkRes.classes.RecDom * 100).toFixed(1) + '% \u2022 ab: ' + (linkRes.classes.RecRec * 100).toFixed(1) + '%')
+                      )
+                    ),
+                    h('div', { 'data-pn-epistasis-lab': 'true', className: 'p-3 rounded-lg bg-amber-50 border border-amber-200' },
+                      h('div', { className: 'text-xs font-black text-amber-900 mb-1' }, 'Epistasis Presets (AaBb \u00D7 AaBb)'),
+                      h('div', { className: 'flex flex-wrap gap-1 mb-2' },
+                        [
+                          { id: 'labrador', lbl: '9:3:4 Lab' },
+                          { id: 'complementary', lbl: '9:7 Pea' },
+                          { id: 'dominant', lbl: '12:3:1 Squash' }
+                        ].map(function(ep) {
+                          return h('button', { key: ep.id, type: 'button', 'aria-pressed': epiPresetId === ep.id, onClick: function() { upd('_epiPreset', ep.id); }, className: 'px-2 py-1 text-[0.6875rem] font-bold rounded border ' + (epiPresetId === ep.id ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-amber-900 border-amber-300') }, ep.lbl);
+                        })
+                      ),
+                      h('div', { className: 'text-[0.6875rem] font-bold text-slate-700 mb-1' }, epiRes.ratioLabel),
+                      h('div', { className: 'space-y-1' },
+                        epiRes.summary.map(function(row) {
+                          return h('div', { key: row.id, className: 'flex items-center justify-between text-[0.6875rem] bg-white px-2 py-1 rounded border border-amber-200' },
+                            h('span', { className: 'font-bold text-slate-800' }, row.label),
+                            h('span', { className: 'font-mono font-black', style: { color: row.color } }, row.count + '/16 (' + Math.round(row.share * 100) + '%)')
+                          );
+                        })
+                      )
+                    ),
+                    h('div', { 'data-pn-polygenic-lab': 'true', className: 'p-3 rounded-lg bg-emerald-50 border border-emerald-200' },
+                      h('div', { className: 'text-xs font-black text-emerald-900 mb-1' }, 'Polygenic Trait Builder'),
+                      h('label', { htmlFor: 'pun-poly-loci', className: 'block text-[0.6875rem] font-bold text-slate-700' }, 'Additive Loci: ' + polyLoci + ' (' + (2 * polyLoci + 1) + ' genotypic classes)'),
+                      h('input', { id: 'pun-poly-loci', type: 'range', min: 3, max: 6, step: 1, value: polyLoci, onChange: function(e) { upd('_polyLoci', parseInt(e.target.value, 10)); }, className: 'w-full' }),
+                      h('label', { htmlFor: 'pun-poly-env', className: 'block text-[0.6875rem] font-bold text-slate-700 mt-1' }, 'Environment Noise \u03C3_E = ' + polyEnv.toFixed(2) + ' \u2022 H\u00B2 = ' + Math.round(polyRes.heritabilityH2 * 100) + '%'),
+                      h('input', { id: 'pun-poly-env', type: 'range', min: 0, max: 2.0, step: 0.1, value: polyEnv, onChange: function(e) { upd('_polyEnv', parseFloat(e.target.value)); }, className: 'w-full' }),
+                      h('svg', { viewBox: '0 0 180 62', width: '100%', height: 62, role: 'img', 'aria-label': 'Polygenic trait binomial to Gaussian histogram for ' + polyLoci + ' loci with heritability ' + Math.round(polyRes.heritabilityH2 * 100) + ' percent', className: 'mt-1 bg-white rounded border border-emerald-200' },
+                        polyRes.bins.map(function(bn, bi) {
+                          var bh = Math.max(2, (bn.prob / maxBinProb) * 48);
+                          return h('rect', { key: bi, x: 4 + bi * 11.4, y: 56 - bh, width: 9.5, height: bh, rx: 1.5, fill: '#059669' });
+                        })
+                      )
+                    )
+                  )
+                );
+              })(),
 
               // Genotype ratios
               h('div', { className: 'mt-1 bg-slate-50 rounded-lg p-3 text-center' },
@@ -5872,8 +6377,18 @@ window.StemLab = window.StemLab || {
                   })
                 ),
 
-                // Selection coefficient
+                // Selection regime presets (including Balancing Selection / Heterozygote Advantage)
                 (band === 'g68' || band === 'g912') && h('div', { className: 'mb-2' },
+                  h('div', { className: 'flex flex-wrap gap-1 mb-1.5' },
+                    PUN_FITNESS_PRESETS.map(function(fp) {
+                      var act = popFitnessMode === fp.id;
+                      return h('button', {
+                        key: fp.id, type: 'button', 'aria-pressed': act,
+                        onClick: function() { updMulti({ popFitnessMode: fp.id, popWAA: fp.wAA, popWAa: fp.wAa, popWaa: fp.waa }); },
+                        className: 'px-2 py-1 text-[0.6875rem] font-bold rounded-lg border ' + (act ? 'bg-violet-700 text-white border-violet-700' : 'bg-white text-slate-700 border-slate-300')
+                      }, fp.label);
+                    })
+                  ),
                   h('label', { htmlFor: 'punnett-pop-selection', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Selection Against aa Genotype (s = ' + popSelection.toFixed(2) + ')'),
                   h('input', {
                     id: 'punnett-pop-selection', type: 'range', min: '0', max: '1', step: '0.05', value: popSelection,
@@ -5883,15 +6398,25 @@ window.StemLab = window.StemLab || {
                   })
                 ),
 
-                // Mutation rate
-                band === 'g912' && h('div', { className: 'mb-2' },
-                  h('label', { htmlFor: 'punnett-pop-mutation', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Symmetric Mutation Rate (\u03BC = ' + popMutation.toFixed(4) + ')'),
-                  h('input', {
-                    id: 'punnett-pop-mutation', type: 'range', min: '0', max: '0.01', step: '0.0005', value: popMutation,
-                    'aria-valuetext': __alloT('stem.punnett.w42_pop_mut_vt', 'mutation rate {m}').replace('{m}', popMutation.toFixed(4)),
-                    onChange: function(e) { upd('popMutation', parseFloat(e.target.value)); },
-                    className: 'pun-range pun-range-red', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popMutation - 0) / 0.01))) * 100 + '%' }
-                  })
+                // Mutation (asymmetric mu / nu) & Migration rate
+                band === 'g912' && h('div', { className: 'mb-2 space-y-2' },
+                  h('div', null,
+                    h('label', { htmlFor: 'punnett-pop-mutation', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Forward Mutation A\u2192a (\u03BC = ' + popMutation.toFixed(4) + ') \u2022 Reverse a\u2192A (\u03BD = ' + popMutationNu.toFixed(4) + ')'),
+                    h('input', {
+                      id: 'punnett-pop-mutation', type: 'range', min: '0', max: '0.01', step: '0.0005', value: popMutation,
+                      'aria-valuetext': __alloT('stem.punnett.w42_pop_mut_vt', 'mutation rate {m}').replace('{m}', popMutation.toFixed(4)),
+                      onChange: function(e) { upd('popMutation', parseFloat(e.target.value)); },
+                      className: 'pun-range pun-range-red', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popMutation - 0) / 0.01))) * 100 + '%' }
+                    })
+                  ),
+                  h('div', null,
+                    h('label', { htmlFor: 'punnett-pop-migration', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Migration / Gene Flow (m = ' + popMigration.toFixed(2) + ', migrant p = ' + popMigrantP.toFixed(2) + ')'),
+                    h('input', {
+                      id: 'punnett-pop-migration', type: 'range', min: '0', max: '0.25', step: '0.01', value: popMigration,
+                      onChange: function(e) { upd('popMigration', parseFloat(e.target.value)); },
+                      className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, popMigration / 0.25))) * 100 + '%' }
+                    })
+                  )
                 ),
 
                 // Drift toggle
@@ -6685,19 +7210,23 @@ window.StemLab = window.StemLab || {
               var iq = d.freqDyn || { p: 50, selection: 0, mutation: 0, hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: [] };
               function setIQ(patch) { upd('freqDyn', Object.assign({}, iq, patch)); }
               var pFrac = iq.p / 100;
-              var q = 1 - pFrac;
               var s = iq.selection / 100;
-              var mu = iq.mutation / 1000;
-              // Frequency-dependent selection normalized by mean fitness wBar, followed by mutation (a -> A)
-              var wBar = pFrac * (1 - s) + q;
-              var pSel = wBar > 0 ? (pFrac * (1 - s)) / wBar : pFrac;
-              var newP = pSel + mu * (1 - pSel);
-              newP = Math.max(0, Math.min(1, newP));
+              var muAtoA = (iq.mu || 0) / 1000;
+              var nuAToA = iq.mutation / 1000;
+              var mig = (iq.migration || 0) / 100;
+              var fdMode = iq.fitnessMode || 'multiplicative';
+              // Unified diploid Wright-Fisher selection engine (identical to Population tab):
+              // multiplicative diploid wAA=(1-s)^2, wAa=1-s, waa=1; recessive wAA=1,wAa=1,waa=1-s; balancing wAA=0.85,wAa=1,waa=0.2
+              var fdWAA = fdMode === 'balancing' ? 0.85 : fdMode === 'recessive' ? 1 : (1 - s) * (1 - s);
+              var fdWAa = fdMode === 'balancing' ? 1.0 : fdMode === 'recessive' ? 1 : (1 - s);
+              var fdWaa = fdMode === 'balancing' ? 0.20 : fdMode === 'recessive' ? Math.max(0, 1 - s) : 1;
+              var fdStep = punDiploidStep({ p: pFrac, wAA: fdWAA, wAa: fdWAa, waa: fdWaa, mu: muAtoA, nu: nuAToA, migration: mig, migrantP: 0.5, drift: false });
+              var newP = fdStep.pNext;
               var deltaP = Math.abs(newP - pFrac);
               var state;
               if (deltaP < 0.005) state = 'equilibrium';
-              else if (Math.abs(s) > 0.10) state = 'selectionStrong';
-              else if (mu > 0.005) state = 'mutationDriven';
+              else if (Math.abs(s) > 0.10 || fdMode === 'balancing') state = 'selectionStrong';
+              else if (nuAToA > 0.005 || muAtoA > 0.005) state = 'mutationDriven';
               else state = 'driftPotential';
               var stateMeta = {
                 equilibrium:     { label: '⚖️ Near Hardy-Weinberg equilibrium', color: '#047857', bg: '#ecfdf5', border: '#86efac' },

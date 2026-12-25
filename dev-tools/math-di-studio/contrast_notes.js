@@ -154,7 +154,43 @@ const ContrastNotes=(()=>{
   compareHalf:['half','Where is halfway? Point to the end of the shaded part and compare the two places.',
    'Use strips of equal length. Line up the starts and compare each amount to halfway.',
    ['b','Keep the same denominator','Keep the pieces the same size. How does the shaded length compare with halfway?'],
-   ['a','Keep the same numerator','Shade the same number of pieces. Does their size put you past halfway?']]
+   ['a','Keep the same numerator','Shade the same number of pieces. Does their size put you past halfway?']],
+  equivalentScale:['equivalent','What factor scales or simplifies both numerator and denominator?',
+   'Multiply or divide top and bottom by the same factor to keep value equal.',
+   ['b','Keep the same denominator','Keep the starting piece size. How does changing the numerator change the result?'],
+   ['a','Keep the same numerator','Keep the starting numerator. How does changing the denominator change the result?']],
+  mixedImproper:['makeWhole','How many equal parts make one full whole in this fraction?',
+   'Group full wholes of d/d first, then keep the leftover parts.',
+   ['b','Keep the same denominator','Keep the piece size. How do more parts change the number of wholes?']],
+  fractionOps:['equivalent','Does this operation find part of a part or count how many parts fit?',
+   'Multiply tops and bottoms, or count how many unit fractions fit.',
+   ['b','Keep the same denominator','Keep the fraction unit. How does changing the other number change the result?']],
+  areaTwoDigit:['splitTimes','How do both two-digit factors break into tens and ones?',
+   'Find all four partial products in the 2×2 area box, then add them.',
+   ['a','Keep the first factor','Keep the first factor fixed. Which two area boxes change?'],
+   ['b','Keep the second factor','Keep the second factor fixed. Which two area boxes stay the same?']],
+  shareRemainders:['share','After sharing equally into groups, how many are left over?',
+   'Share equal amounts until fewer than the divisor remain.',
+   ['b','Keep the same divisor','Share into the same number of groups. How does the total change the remainder?']],
+  shareThreeDigit:['shareTrade','Start with hundreds. Do any leftover hundreds trade into tens?',
+   'Share hundreds, trade leftovers to tens, share tens and ones, then check.',
+   ['b','Keep the same divisor','Keep the same number of groups. How does the hundreds digit change the share?']],
+  decimalAdd:['carryPlaces','Are the decimal points and place values lined up before adding?',
+   'Line up decimal points. Add hundredths, tenths, and ones, regrouping tens.',
+   ['a','Keep the first addend','Keep the first decimal fixed. Which place regroups when the second changes?']],
+  decimalSubtract:['tradePlaces','Are the decimal points aligned? Which place needs a trade?',
+   'Align decimal points. Trade 1 from the left when needed, then add to check.',
+   ['a','Keep the starting decimal','Keep the starting decimal fixed. Which place changes first?']],
+  signedOps:['line','Where do you start on the number line, and which way do you move?',
+   'Start at the first integer. Positive change moves right; negative moves left.',
+   ['a','Keep the starting integer','Start at the same number. How does the second number change direction?'],
+   ['b','Keep the same change','Move by the same signed change from a new start. What stays the same?']],
+  ratioRate:['groups','What scale factor or unit rate connects the two quantities?',
+   'Divide to find the rate for 1 unit, or scale both ratio terms equally.',
+   ['b','Keep the same unit or scale','Keep the unit count or scale factor. How does the other quantity change?']],
+  linearEq:['box','Which operation do you undo first on both sides to stay balanced?',
+   'Undo addition or subtraction first, then divide both sides by the coefficient.',
+   ['a','Keep the coefficient of x','Keep the multiplier on x. How does changing the constant change step 1?']]
  };
  const known=id=>Object.hasOwn(info,id);
  const axes=c=>info[c.id].slice(3);
@@ -162,9 +198,12 @@ const ContrastNotes=(()=>{
   axis==='ones'?[c.a%10,c.b%10].join('/'):
   axis==='tens'?[Math.floor(c.a/10),Math.floor(c.b/10)].join('/'):c[axis];
  // The teacher can check what a learner shows, even without a verbal explanation.
- function detail({id,a,b,n,signName}){
+ function detail(c){
+  const {id,a,b,n,signName}=c;
   if(chunks.ids.includes(id))return chunks.make(id,[a,b]).method;
+  if(chunks.extendedIds.includes(id))return (chunks.make(id,[a,b]).method||'').slice(0,95);
   if(wide.ids.includes(id))return wide.method({id,a,b,n});
+  if(c.method&&['equivalentScale','mixedImproper','fractionOps','decimalAdd','decimalSubtract','signedOps','ratioRate','linearEq'].includes(id))return c.method.slice(0,95);
   const count=(v,unit)=>v+' '+unit+(v===1?'':'s');
   switch(id){
    case 'startMinus':return 'Put '+a+' taken and '+b+' left together. Show '+n+' at the start.';

@@ -202,8 +202,10 @@ describe('Wave 64 — Interactive Clock & Elapsed Time (manip_clock)', () => {
     // status line), so a live readout was said twice (tests/packets_round2_player_a11y_2026_11_29.test.js).
     expect(t.q('[data-clk-readout]').hasAttribute('aria-live')).toBe(false);
 
-    // Digital readout starts visible in Practice and toggles cleanly
+    // 2026-12-25: Digital readout starts hidden in default "after" Practice mode and toggles cleanly on demand
     const dig = t.q('[data-clk-digital]');
+    expect(dig.hidden).toBe(true);
+    t.q('[data-clk-toggle-digital]').click();
     expect(dig.hidden).toBe(false);
     expect(dig.textContent).toBe('12:00 PM');
     t.q('[data-clk-toggle-digital]').click();
@@ -244,19 +246,21 @@ describe('Wave 64 — Interactive Clock & Elapsed Time (manip_clock)', () => {
     t.button('Next').click();
 
     // Item 2: Start at 11:30 AM. Add 45 minutes -> 12:15 PM (AM -> PM rollover!)
-    expect(t.q('[data-clk-digital]').textContent).toBe('11:30 AM');
+    expect(t.q('[data-clk-digital]').hidden).toBe(true);
     for (let i = 0; i < 3; i++) t.q('[data-clk-hop="15"]').click();
-    expect(t.q('[data-clk-digital]').textContent).toBe('12:15 PM');
     t.q('[data-mn-submit]').click();
+    expect(t.q('[data-clk-digital]').hidden).toBe(false);
+    expect(t.q('[data-clk-digital]').textContent).toBe('12:15 PM');
     expect(t.q('[data-feedback]').textContent).toContain('Right');
     t.button('Next').click();
 
     // Item 3: Start at 12:15 AM. Subtract 30 minutes -> 11:45 PM (backward midnight rollover!)
-    expect(t.q('[data-clk-digital]').textContent).toBe('12:15 AM');
+    expect(t.q('[data-clk-digital]').hidden).toBe(true);
     t.q('[data-clk-hop="-15"]').click();
     t.q('[data-clk-hop="-15"]').click();
-    expect(t.q('[data-clk-digital]').textContent).toBe('11:45 PM');
     t.q('[data-mn-submit]').click();
+    expect(t.q('[data-clk-digital]').hidden).toBe(false);
+    expect(t.q('[data-clk-digital]').textContent).toBe('11:45 PM');
     expect(t.q('[data-feedback]').textContent).toContain('Right');
     t.button('See my results').click();
 
@@ -363,10 +367,10 @@ describe('Wave 64 — Area Model & Multiplication Arrays (manip_area_model)', ()
     t.d.getElementById('learner-name').value = 'Zoe';
     t.button('Start').click();
 
-    // Item 1: 4 x 6 basic array — click cell 4-6 shades 24 cells and shows 4 × 6 = 24
+    // Item 1: 4 x 6 basic array — click cell 4-6 shades 24 cells and keeps '= 24' hidden pre-solve in default "after" mode
     t.q('[data-am-cell="4-6"]').click();
     expect(t.qa('.am-cell[aria-pressed="true"]')).toHaveLength(24);
-    expect(t.q('[data-am-eq]').textContent).toBe('4 \u00d7 6 = 24');
+    expect(t.q('[data-am-eq]').textContent).toBe('4 \u00d7 6');
     expect(t.q('[data-am-rows-val]').textContent).toBe('Rows: 4');
     expect(t.q('[data-am-cols-val]').textContent).toBe('Cols: 6');
 
@@ -384,18 +388,21 @@ describe('Wave 64 — Area Model & Multiplication Arrays (manip_area_model)', ()
 
     t.q('[data-mn-submit]').click();
     expect(t.q('[data-feedback]').textContent).toContain('Right');
+    expect(t.q('[data-am-eq]').textContent).toBe('4 \u00d7 6 = 24');
     t.button('Next').click();
 
-    // Item 2: 14 x 6 split Tens (10 x 6 = 60) + Ones (4 x 6 = 24) = 84
-    expect(t.q('[data-am-box="tens"]').textContent).toContain('10 \u00d7 6');
-    expect(t.q('[data-am-box="ones"]').textContent).toContain('4 \u00d7 6');
+    // Item 2: 14 x 6 split Tens and Ones — non-formula headers pre-solve, then reveals 10 × 6 and 4 × 6 on Check/Retry
+    expect(t.q('[data-am-box="tens"]').textContent).toContain('Tens box');
+    expect(t.q('[data-am-box="ones"]').textContent).toContain('Ones box');
 
-    // Wrong Ones partial product triggers targeted retry guidance
+    // Wrong Ones partial product triggers targeted retry guidance & reveals box formulas
     t.q('[data-am-tens]').value = '60';
     t.q('[data-am-ones]').value = '20';
     t.q('[data-am-total]').value = '80';
     t.q('[data-mn-submit]').click();
     expect(t.q('[data-feedback]').textContent).toContain('Ones box');
+    expect(t.q('[data-am-box="tens"]').textContent).toContain('10 \u00d7 6');
+    expect(t.q('[data-am-box="ones"]').textContent).toContain('4 \u00d7 6');
     expect(t.q('[data-am-box="tens"]').getAttribute('data-state')).toBe('ok');
     expect(t.q('[data-am-box="ones"]').getAttribute('data-state')).toBe('retry');
 

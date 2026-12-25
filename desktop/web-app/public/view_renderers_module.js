@@ -2192,7 +2192,7 @@ const renderOutlineContentCore = (deps) => {
         type: "button",
         onClick: () => _startOrganizerGame("tchart", () => setIsTChartPlaying(true)),
         disabled: !organizerLaunchReadiness.ok,
-        className: "flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-indigo-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
+        className: "flex items-center gap-2 bg-gradient-to-r from-cyan-700 to-indigo-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
         "aria-describedby": organizerLaunchReadiness.ok ? "game-btn-hint" : "game-btn-hint game-btn-readiness",
         "aria-label": isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")
       },
@@ -2363,7 +2363,7 @@ const renderOutlineContentCore = (deps) => {
           type: "button",
           onClick: () => _startOrganizerGame("cesort", () => setIsCESortPlaying(true)),
           disabled: !organizerLaunchReadiness.ok,
-          className: "flex items-center gap-2 bg-gradient-to-r from-orange-500 to-teal-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
+          className: "flex items-center gap-2 bg-gradient-to-r from-orange-700 to-teal-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
           "aria-describedby": organizerLaunchReadiness.ok ? "game-btn-hint" : "game-btn-hint game-btn-readiness",
           "aria-label": t("games.ce_sort.title") || "Sort Causes and Effects"
         },
@@ -2386,7 +2386,7 @@ const renderOutlineContentCore = (deps) => {
         type: "button",
         onClick: () => _startOrganizerGame("cesort", () => setIsCESortPlaying(true)),
         disabled: !organizerLaunchReadiness.ok,
-        className: "flex items-center gap-2 bg-gradient-to-r from-orange-500 to-teal-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
+        className: "flex items-center gap-2 bg-gradient-to-r from-orange-700 to-teal-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
         "aria-describedby": organizerLaunchReadiness.ok ? "game-btn-hint" : "game-btn-hint game-btn-readiness",
         "aria-label": t("games.ce_sort.title") || "Sort Causes and Effects"
       },
@@ -2474,7 +2474,7 @@ const renderOutlineContentCore = (deps) => {
         type: "button",
         onClick: () => _startOrganizerGame("conceptmap", () => setIsConceptMapSortPlaying(true)),
         disabled: !organizerLaunchReadiness.ok,
-        className: "flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
+        className: "flex items-center gap-2 bg-gradient-to-r from-emerald-700 to-teal-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
         "aria-describedby": organizerLaunchReadiness.ok ? "game-btn-hint" : "game-btn-hint game-btn-readiness",
         "aria-label": isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")
       },
@@ -2753,7 +2753,7 @@ const renderOutlineContentCore = (deps) => {
         type: "button",
         onClick: () => _startOrganizerGame("storymap", () => setIsStoryMapSortPlaying(true)),
         disabled: !organizerLaunchReadiness.ok,
-        className: "flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-rose-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
+        className: "flex items-center gap-2 bg-gradient-to-r from-cyan-700 to-rose-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
         "aria-describedby": organizerLaunchReadiness.ok ? "game-btn-hint" : "game-btn-hint game-btn-readiness",
         "aria-label": isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")
       },
@@ -2855,7 +2855,7 @@ const renderOutlineContentCore = (deps) => {
         type: "button",
         onClick: () => _startOrganizerGame("outline", () => setIsOutlineSortPlaying(true)),
         disabled: !organizerLaunchReadiness.ok,
-        className: "flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
+        className: "flex items-center gap-2 bg-gradient-to-r from-amber-700 to-orange-700 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:shadow-lg hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100",
         "aria-describedby": organizerLaunchReadiness.ok ? "game-btn-hint" : "game-btn-hint game-btn-readiness",
         "aria-label": isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")
       },
@@ -4367,7 +4367,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       type: "button",
       onClick: () => startChallenge(false),
       disabled: isTeacherMode && challengeLiveReadiness?.ok === false,
-      className: "flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:shadow-md hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100",
+      className: "flex items-center gap-1 bg-gradient-to-r from-amber-700 to-orange-700 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:shadow-md hover:scale-105 transition-all motion-safe:animate-[pulse_3s_ease-in-out_infinite] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100",
       title: t("concept_space.challenge_tooltip") || "Practice: every concept falls off its strand \u2014 put each one back where it belongs"
     },
     "\u{1F3AF} ",
@@ -4594,7 +4594,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       key: m,
       onClick: () => setConstelMode(m),
       "aria-pressed": constelMode === m ? "true" : "false",
-      className: `px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${constelMode === m ? "bg-indigo-600 text-white" : "text-slate-400 hover:bg-slate-700"}`
+      className: `min-h-11 px-3 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${constelMode === m ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-700"}`
     },
     m === "off" ? t("cg3d.constel_mode_off") || "Off" : m === "mine" ? t("cg3d.constel_mode_mine") || "My weights" : m === "ai" ? t("cg3d.constel_mode_ai") || "AI weights" : t("cg3d.constel_mode_diff") || "Compare"
   )))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement(
@@ -4617,7 +4617,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     },
     /* @__PURE__ */ React.createElement("option", { value: "" }, t("cg3d.constel_pick_b") || "Second concept", "\u2026"),
     constelNodes.filter((n) => n.id !== constelA).map((n) => /* @__PURE__ */ React.createElement("option", { key: n.id, value: n.id }, n.label))
-  ), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1.5 text-xs text-slate-400" }, t("cg3d.constel_weight") || "How related?", /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1.5 text-xs text-slate-300" }, t("cg3d.constel_weight") || "How related?", /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "range",
@@ -4638,7 +4638,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       maxLength: 160,
       placeholder: t("cg3d.constel_why_ph") || "Why? One sentence you could defend from the source\u2026",
       "aria-label": t("cg3d.constel_why_aria") || "Justify your weight",
-      className: "flex-1 min-w-[220px] bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-400"
+      className: "flex-1 min-w-[220px] min-h-11 bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
     }
   ), /* @__PURE__ */ React.createElement(
     "button",
@@ -4646,7 +4646,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       type: "button",
       onClick: saveConstelLink,
       disabled: !constelA || !constelB || constelA === constelB,
-      className: "px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed"
+      className: "min-h-11 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
     },
     "\u2B50 ",
     t("cg3d.constel_save") || "Set my weight"
@@ -4656,12 +4656,12 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       type: "button",
       onClick: aiRateConstelLink,
       disabled: !constelA || !constelB || constelA === constelB || constelBusy,
-      className: "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-700 text-indigo-200 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed",
+      className: "min-h-11 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-700 text-indigo-200 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
       title: t("cg3d.constel_ai_tooltip") || "Ask the AI to rate the same link, then Compare shows where you differ"
     },
     "\u2696 ",
     constelBusy ? t("cg3d.constel_ai_busy") || "Rating\u2026" : t("cg3d.constel_ai") || "AI rating"
-  )), constelMode === "diff" && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-400 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-300 font-bold" }, "\u25A0"), " ", t("cg3d.constel_diff_mine") || "you rated it stronger", " \xB7 ", /* @__PURE__ */ React.createElement("span", { className: "text-amber-400 font-bold" }, "\u25A0"), " ", t("cg3d.constel_diff_ai") || "the AI rated it stronger", " \xB7 ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-200 font-bold" }, "\u25A0"), " ", t("cg3d.constel_diff_agree") || "you roughly agree"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 italic mt-2" }, t("cg3d.constel_framing") || "Brightness shows how strongly YOU rated each link. Comparing with the AI shows where your mental maps differ \u2014 a window into weighted connections and semantic similarity (closest to spreading-activation models of memory), not literally \u201Chow neural networks work.\u201D")), hint && /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2 mb-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-sm text-amber-900", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, (t("concept_space.hint_for") || "Thinking about \u201C{label}\u201D:").replace("{label}", hint.label)), " ", hint.text), /* @__PURE__ */ React.createElement(
+  )), constelMode === "diff" && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-300 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-300 font-bold" }, "\u25A0"), " ", t("cg3d.constel_diff_mine") || "you rated it stronger", " \xB7 ", /* @__PURE__ */ React.createElement("span", { className: "text-amber-400 font-bold" }, "\u25A0"), " ", t("cg3d.constel_diff_ai") || "the AI rated it stronger", " \xB7 ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-200 font-bold" }, "\u25A0"), " ", t("cg3d.constel_diff_agree") || "you roughly agree"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 italic mt-2" }, t("cg3d.constel_framing") || "Brightness shows how strongly YOU rated each link. Comparing with the AI shows where your mental maps differ \u2014 a window into weighted connections and semantic similarity (closest to spreading-activation models of memory), not literally \u201Chow neural networks work.\u201D")), hint && /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2 mb-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-sm text-amber-900", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, (t("concept_space.hint_for") || "Thinking about \u201C{label}\u201D:").replace("{label}", hint.label)), " ", hint.text), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -4670,7 +4670,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded text-amber-800 hover:text-amber-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
     },
     "\u2715"
-  )), /* @__PURE__ */ React.createElement("div", { className: "relative rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl", style: { background: "#0b1020", height: "min(64vh, 560px)", minHeight: "380px" } }, !hasContent ? /* @__PURE__ */ React.createElement("div", { className: "h-full flex flex-col items-center justify-center gap-2 text-center p-8", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl", "aria-hidden": "true" }, "\u{1F9CA}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-200" }, t("concept_space.empty_title") || "Nothing to map yet"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 max-w-sm" }, t("concept_space.empty_body") || "Generate this organizer from a source text (or add sections in Edit text) and the concepts will appear here as an orbitable 3D space.")) : failed ? /* @__PURE__ */ React.createElement("div", { className: "p-6 text-slate-200 text-sm overflow-auto h-full", role: "status" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-amber-300" }, t("cg3d.load_error") || "The 3D library could not load. Showing the reading-order outline instead."), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ps-6 space-y-2" }, (Array.isArray(data?.branches) ? data.branches : []).filter(Boolean).map((b, bi) => /* @__PURE__ */ React.createElement("li", { key: bi }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, b.title), Array.isArray(b.items) && b.items.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-5 mt-1 space-y-0.5" }, b.items.map((it, ii) => {
+  )), /* @__PURE__ */ React.createElement("div", { className: "relative rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl", style: { background: "#0b1020", height: "min(64vh, 560px)", minHeight: "380px" } }, !hasContent ? /* @__PURE__ */ React.createElement("div", { className: "h-full flex flex-col items-center justify-center gap-2 text-center p-8", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl", "aria-hidden": "true" }, "\u{1F9CA}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-200" }, t("concept_space.empty_title") || "Nothing to map yet"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 max-w-sm" }, t("concept_space.empty_body") || "Generate this organizer from a source text (or add sections in Edit text) and the concepts will appear here as an orbitable 3D space.")) : failed ? /* @__PURE__ */ React.createElement("div", { className: "p-6 text-slate-200 text-sm overflow-auto h-full", role: "status" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-amber-300" }, t("cg3d.load_error") || "The 3D library could not load. Showing the reading-order outline instead."), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ps-6 space-y-2" }, (Array.isArray(data?.branches) ? data.branches : []).filter(Boolean).map((b, bi) => /* @__PURE__ */ React.createElement("li", { key: bi }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, b.title), Array.isArray(b.items) && b.items.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-5 mt-1 space-y-0.5" }, b.items.map((it, ii) => {
     const txt = it && typeof it === "object" ? it.text || it.label || it.name || it.title || "" : it == null ? "" : String(it);
     return txt ? /* @__PURE__ */ React.createElement("li", { key: ii }, txt) : null;
   })))))) : /* @__PURE__ */ React.createElement("div", { ref: hostRef, className: "absolute inset-0" }), !challenge && !recall && persist && selectedNode && !failed && /* @__PURE__ */ React.createElement("div", { className: "absolute start-3 bottom-3 z-10 w-72 max-w-[85%] max-h-[80%] overflow-auto rounded-xl bg-white/95 backdrop-blur border border-fuchsia-300 shadow-xl p-3 text-slate-800", role: "group", "aria-label": t("concept_space.art_panel_aria") || "Concept art" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-extrabold text-fuchsia-700 truncate pe-2" }, "\u{1F3A8} ", selectedNode.label), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
@@ -7273,8 +7273,8 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
       },
       "\u{1F50A} ",
       tourNarration ? t("memory_palace.tour_narration_on") || "Narration on" : t("memory_palace.tour_narration_off") || "Narration off"
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-slate-400" }, t("memory_palace.tour_pause_help") || "The tour pauses automatically when you interact with the palace. Reduced-motion settings use instant camera cuts."), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, tourAnnouncement))
-  ), !hasContent ? /* @__PURE__ */ React.createElement("div", { className: "h-full flex flex-col items-center justify-center gap-2 text-center p-8", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl", "aria-hidden": "true" }, "\u{1F3DB}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-200" }, t("memory_palace.empty_title") || "No palace to walk yet"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 max-w-sm" }, t("memory_palace.empty_body") || "Generate this organizer from a source text and the facts will become rooms and loci you can walk through.")) : /* @__PURE__ */ React.createElement("div", { ref: hostRef, className: "absolute inset-0" }), !presenting && !recall && proximityLocus && persist && !failed && /* @__PURE__ */ React.createElement("svg", { className: "pointer-events-none absolute inset-0 z-[19] h-full w-full", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("line", { ref: calloutLineRef, x1: "50", y1: "50", x2: "50", y2: "82", stroke: "#fbbf24", strokeWidth: "0.7", strokeDasharray: "2 1.5", vectorEffect: "non-scaling-stroke", style: { opacity: 0, transition: "opacity 120ms ease" } }), /* @__PURE__ */ React.createElement("circle", { ref: calloutDotRef, cx: "50", cy: "50", r: "1.6", fill: "#fbbf24", stroke: "#ffffff", strokeWidth: "0.6", vectorEffect: "non-scaling-stroke", style: { opacity: 0, transition: "opacity 120ms ease" } })), !presenting && !recall && proximityLocus && persist && !failed && /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-slate-300" }, t("memory_palace.tour_pause_help") || "The tour pauses automatically when you interact with the palace. Reduced-motion settings use instant camera cuts."), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, tourAnnouncement))
+  ), !hasContent ? /* @__PURE__ */ React.createElement("div", { className: "h-full flex flex-col items-center justify-center gap-2 text-center p-8", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl", "aria-hidden": "true" }, "\u{1F3DB}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-200" }, t("memory_palace.empty_title") || "No palace to walk yet"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 max-w-sm" }, t("memory_palace.empty_body") || "Generate this organizer from a source text and the facts will become rooms and loci you can walk through.")) : /* @__PURE__ */ React.createElement("div", { ref: hostRef, className: "absolute inset-0" }), !presenting && !recall && proximityLocus && persist && !failed && /* @__PURE__ */ React.createElement("svg", { className: "pointer-events-none absolute inset-0 z-[19] h-full w-full", viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("line", { ref: calloutLineRef, x1: "50", y1: "50", x2: "50", y2: "82", stroke: "#fbbf24", strokeWidth: "0.7", strokeDasharray: "2 1.5", vectorEffect: "non-scaling-stroke", style: { opacity: 0, transition: "opacity 120ms ease" } }), /* @__PURE__ */ React.createElement("circle", { ref: calloutDotRef, cx: "50", cy: "50", r: "1.6", fill: "#fbbf24", stroke: "#ffffff", strokeWidth: "0.6", vectorEffect: "non-scaling-stroke", style: { opacity: 0, transition: "opacity 120ms ease" } })), !presenting && !recall && proximityLocus && persist && !failed && /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "absolute z-20 left-2 right-2 bottom-2 sm:left-3 sm:right-3 sm:bottom-3 mx-auto max-h-[58%] sm:max-h-none max-w-3xl overflow-y-auto rounded-2xl border-2 border-indigo-300 bg-white/95 supports-[backdrop-filter]:bg-white/90 backdrop-blur-md shadow-2xl px-3 sm:px-4 py-2.5 sm:py-3",

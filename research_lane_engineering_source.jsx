@@ -1260,7 +1260,7 @@ function _alloE2T(key, fallback, params) {
       <div role="navigation" aria-label={tr(t, 'engineering.cycle_nav_aria', 'Design Studio cycle navigation')}
         style={{ position: 'relative', width: size + 'px', height: size + 'px', flexShrink: 0 }}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          textAlign: 'center', fontSize: '10px', color: '#475569', fontWeight: 700, padding: '24px' }}>
+          textAlign: 'center', fontSize: '0.75rem', color: '#475569', fontWeight: 700, padding: '24px' }}>
           {tr(t, 'engineering.cycle_center_label', 'Loops are first-class. Click any stage.')}
         </div>
         {STAGES.map(function (s, idx) {
@@ -1343,7 +1343,7 @@ function _alloE2T(key, fallback, params) {
                   background: isActive ? s.color : '#ffffff',
                   color: isActive ? '#ffffff' : '#334155',
                   border: (isActive ? '2px' : '1px') + ' solid ' + (isActive ? s.color : '#64748b'),
-                  fontWeight: 700, fontSize: '11px', cursor: 'pointer',
+                  fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer',
                   display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 <span aria-hidden="true">{(idx + 1) + '. '}</span>
                 <span>{s.shortLabel}</span>
@@ -1409,7 +1409,7 @@ function _alloE2T(key, fallback, params) {
             <span aria-hidden="true">{'\u{1F501} '}</span>
             {tr(t, 'engineering.loopback_modal_title', 'Why are you looping back?')}
           </h3>
-          <p id="eng-loopback-help" style={{ margin: '4px 0 12px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p id="eng-loopback-help" style={{ margin: '4px 0 12px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {tr(t, 'engineering.loopback_modal_help',
               'In engineering, loops are how the design gets better. Your downstream work is preserved as a record; you can return.')}
           </p>
@@ -1444,7 +1444,7 @@ function _alloE2T(key, fallback, params) {
                   padding: '8px 10px', borderRadius: '8px', border: '1px solid #64748b',
                   background: '#ffffff', color: '#0f172a',
                   fontFamily: 'inherit', fontSize: '12px' }} />
-              <output style={{ display: 'block', marginTop: '2px', fontSize: '11px', color: otherText.trim().length >= 10 ? '#15803d' : '#475569' }}>
+              <output style={{ display: 'block', marginTop: '2px', fontSize: '0.75rem', color: otherText.trim().length >= 10 ? '#15803d' : '#475569' }}>
                 {otherText.trim().length}/10 {tr(t, 'engineering.chars_minimum', 'chars minimum')}
               </output>
             </div>
@@ -1474,11 +1474,11 @@ function _alloE2T(key, fallback, params) {
     return (
       <details className="rle-badge-warn" style={{ padding: '6px 14px', borderRadius: '12px',
           background: '#fff7ed', border: '1px solid #d97706' }}>
-        <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 800, color: '#9a3412', minHeight: '44px' }}>
+        <summary style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, color: '#9a3412', minHeight: '44px' }}>
           <span aria-hidden="true">{'\u{1F393} '}</span>
           {tr(t, 'engineering.educator_panel_summary', 'For teachers: how engineering grading should work in this lane')}
         </summary>
-        <div style={{ marginTop: '6px', paddingBottom: '6px', fontSize: '11px', color: '#7c2d12', lineHeight: 1.6 }}>
+        <div style={{ marginTop: '6px', paddingBottom: '6px', fontSize: '0.75rem', color: '#7c2d12', lineHeight: 1.6 }}>
           <p style={{ margin: '4px 0' }}>
             {tr(t, 'engineering.educator_panel_p1',
               'Engineering is not science. It does not converge on what is true; it optimizes a solution under constraints for a named human. There is no single correct answer — only non-dominated points on a trade-off surface.')}
@@ -1502,7 +1502,7 @@ function _alloE2T(key, fallback, params) {
     return (
       <div role="alert" aria-atomic="true" className="rle-badge-warn" style={{ padding: '10px 12px', borderRadius: '10px',
         background: '#fef3c7', border: '1px solid #d97706',
-        fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>
+        fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5 }}>
         <strong style={{ marginRight: '4px' }}>
           <span aria-hidden="true">{'\u{1F6E1}\u{FE0F} '}</span>
           {tr(t, 'engineering.blocked_prefix', 'AI helper paused:')}
@@ -1520,11 +1520,11 @@ function _alloE2T(key, fallback, params) {
         <label style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b', display: 'block' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
             <span>{props.label}</span>
-            <span data-textarea-char-count="true" style={{ fontSize: '11px', fontWeight: 600, color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+            <span data-textarea-char-count="true" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
               {val.length} / {maxLen}
             </span>
           </span>
-          {props.help && (<span style={{ display: 'block', margin: '4px 0', fontSize: '11px', fontWeight: 400, color: '#475569', lineHeight: 1.5 }}>{props.help}</span>)}
+          {props.help && (<span style={{ display: 'block', margin: '4px 0', fontSize: '0.75rem', fontWeight: 400, color: '#475569', lineHeight: 1.5 }}>{props.help}</span>)}
           <textarea className="rle-input" value={val} onChange={function (e) { props.onChange(e.target.value); }}
             rows={props.rows || 3} maxLength={maxLen}
             placeholder={props.placeholder || ''}
@@ -1552,7 +1552,7 @@ function _alloE2T(key, fallback, params) {
         <button type="button" onClick={function () { setOpen(true); }}
           style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
             background: '#f1f5f9', color: '#334155', border: '1px solid #94a3b8',
-            fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+            fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
           <span aria-hidden="true">{'\u{1F4D6} '}</span>
           {tr(t, 'engineering.review_exemplar_again', 'Review the example pair again')}
         </button>
@@ -1562,7 +1562,7 @@ function _alloE2T(key, fallback, params) {
       return (
         <div className="rle-badge-warn" style={{ padding: '12px', borderRadius: '12px',
           background: '#fffbeb', border: '1px solid #d97706' }}>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: '#92400e' }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', fontWeight: 700, color: '#92400e' }}>
             <span aria-hidden="true">{'\u{1F4A1} '}</span>
             {tr(t, 'engineering.exemplar_required_prefix', 'Before AI can help here:')}{' '}
             {tr(t, 'engineering.exemplar_required_suffix', 'check this example pair (1 min).')}
@@ -1589,7 +1589,7 @@ function _alloE2T(key, fallback, params) {
             }}
             style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
               background: 'transparent', color: '#92400e',
-              border: '1px solid #d97706', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+              border: '1px solid #d97706', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
             {tr(t, 'engineering.exemplar_skip', "I've got it — skip without judging")}
           </button>
         </div>
@@ -1611,7 +1611,7 @@ function _alloE2T(key, fallback, params) {
           }} />
         <button type="button" onClick={function () { setOpen(false); }}
           style={{ marginTop: '6px', minHeight: '44px', padding: '8px 12px', background: 'transparent', border: 'none',
-            color: '#475569', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}>
+            color: '#475569', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }}>
           {tr(t, 'common.close', 'Close')}
         </button>
       </div>
@@ -1629,7 +1629,7 @@ function _alloE2T(key, fallback, params) {
       if (!Array.isArray(arr) || !arr.length) return null;
       return (
         <div style={{ marginTop: '6px' }}>
-          {label && <strong style={{ fontSize: '11px', color: '#9a3412' }}>{label}</strong>}
+          {label && <strong style={{ fontSize: '0.75rem', color: '#9a3412' }}>{label}</strong>}
           <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
             {arr.map(function (q, i) { return <li key={i}>{aiScalarText(q)}</li>; })}
           </ul>
@@ -1666,7 +1666,7 @@ function _alloE2T(key, fallback, params) {
         {renderQuestions(data.stakeholder_realism_questions, tr(t, 'engineering.q_realism', 'Stakeholder-realism questions:'))}
         {safePerClaim && (
           <div>
-            <strong style={{ fontSize: '11px', color: '#9a3412' }}>{tr(t, 'engineering.per_claim', 'Questions about your design claim labels')}</strong>
+            <strong style={{ fontSize: '0.75rem', color: '#9a3412' }}>{tr(t, 'engineering.per_claim', 'Questions about your design claim labels')}</strong>
             <ul style={{ margin: '4px 0 0', paddingLeft: '18px', fontSize: '12px', lineHeight: 1.6 }}>
               {safePerClaim.map(function (pc, i) {
                 return (
@@ -1743,7 +1743,7 @@ function _alloE2T(key, fallback, params) {
       return (
         <div className="rle-badge-warn" style={{ padding: '8px 12px', borderRadius: '10px',
           background: '#fff7ed', border: '1px dashed #d97706',
-          fontSize: '11px', color: '#9a3412' }}>
+          fontSize: '0.75rem', color: '#9a3412' }}>
           <span aria-hidden="true">{'\u{1F465} '}</span>
           {tr(t, 'engineering.stakeholder_missing_readonly', 'No stakeholder named yet — loop back to Define to name one.')}
         </div>
@@ -1760,7 +1760,7 @@ function _alloE2T(key, fallback, params) {
             <div style={{ fontSize: '12px', fontWeight: 800, color: '#7c2d12' }}>
               {sp.name}{sp.group ? (' (' + sp.group + ')') : ''}
             </div>
-            <div style={{ fontSize: '10px', color: '#9a3412', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.75rem', color: '#9a3412', marginTop: '2px' }}>
               <span style={{ fontWeight: 700 }}>{tr(t, 'engineering.access_label', 'access:')} </span>{sp.accessNote}{' · '}
               <span style={{ fontWeight: 700 }}>{tr(t, 'engineering.epistemic_label', 'epistemic:')} </span>{sp.epistemicStatus}
               {sp.staleLabel && (<span style={{ marginLeft: '6px', color: '#92400e', fontWeight: 800 }}>{tr(t, 'engineering.stakeholder_stale', '(stale — review)')}</span>)}
@@ -1770,7 +1770,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setEditing(true); setDraft(sp); }}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: 'transparent', color: '#9a3412',
-                border: '1px solid #d97706', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                border: '1px solid #d97706', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               {tr(t, 'engineering.edit_stakeholder', 'Edit')}
             </button>
           )}
@@ -1779,7 +1779,7 @@ function _alloE2T(key, fallback, params) {
               aria-label={tr(t, 'engineering.return_to_stakeholder_aria', 'Take this back to my stakeholder')}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#b45309', color: '#fff',
-                border: 'none', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                border: 'none', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               <span aria-hidden="true">{'\u{21A9}\u{FE0F} '}</span>
               {tr(t, 'engineering.return_to_stakeholder', 'Take this back to ')}{sp.name.split(' ')[0]}
             </button>
@@ -1798,12 +1798,12 @@ function _alloE2T(key, fallback, params) {
           <span aria-hidden="true">{'\u{1F465} '}</span>
           {tr(t, 'engineering.stakeholder_card_title', 'Name your stakeholder (specific real person)')}
         </h4>
-        <p style={{ margin: 0, fontSize: '11px', color: '#9a3412', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: '#9a3412', lineHeight: 1.5 }}>
           {tr(t, 'engineering.stakeholder_card_help',
             'Engineering is for someone. Naming a generic group (students / people / kids) makes constraints unfindable. Name a real person you can actually consult — or honestly mark this as imagined.')}
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.stakeholder_name', 'Name')} *
             <input className="rle-input" type="text" value={draft.name || ''} maxLength={80}
               aria-invalid={nameDenied ? 'true' : undefined}
@@ -1814,12 +1814,12 @@ function _alloE2T(key, fallback, params) {
                 background: '#ffffff', color: '#0f172a',
                 fontSize: '12px', fontFamily: 'inherit' }} />
             {nameDenied && (
-              <div role="alert" style={{ marginTop: '2px', fontSize: '11px', color: '#b91c1c' }}>
+              <div role="alert" style={{ marginTop: '2px', fontSize: '0.75rem', color: '#b91c1c' }}>
                 {tr(t, 'engineering.stakeholder_generic_warning', 'Too generic — pick a specific person, not a category.')}
               </div>
             )}
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.stakeholder_group', 'Group / role (optional)')}
             <input className="rle-input" type="text" value={draft.group || ''} maxLength={80}
               onChange={function (e) { setDraft(Object.assign({}, draft, { group: e.target.value })); }}
@@ -1829,7 +1829,7 @@ function _alloE2T(key, fallback, params) {
                 background: '#ffffff', color: '#0f172a',
                 fontSize: '12px', fontFamily: 'inherit' }} />
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.stakeholder_access', 'How can you reach them?')} *
             <select className="rle-input" data-help-key="engineering_stakeholder_access" value={draft.accessNote || ''} onChange={function (e) { setDraft(Object.assign({}, draft, { accessNote: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
@@ -1840,7 +1840,7 @@ function _alloE2T(key, fallback, params) {
               <option value="imagined_with_research">{tr(t, 'engineering.ui.imagined_backed_by_research', 'Imagined, backed by research')}</option>
             </select>
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.stakeholder_epistemic', 'How do you know what they need?')} *
             <select className="rle-input" data-help-key="engineering_stakeholder_epistemic" value={draft.epistemicStatus || ''} onChange={function (e) { setDraft(Object.assign({}, draft, { epistemicStatus: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
@@ -1853,10 +1853,10 @@ function _alloE2T(key, fallback, params) {
             </select>
           </label>
         </div>
-        <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
             <span>{tr(t, 'engineering.stakeholder_why', 'Why this stakeholder, why now?')} * (≥{floors.stakeholderJust} {tr(t, 'engineering.ui.chars', 'chars)')}</span>
-            <span data-stakeholder-just-count="true" role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: '11px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: (draft.whyThisStakeholderJustification || '').trim().length >= floors.stakeholderJust ? '#166534' : '#7c2d12' }}>
+            <span data-stakeholder-just-count="true" role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: '0.75rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: (draft.whyThisStakeholderJustification || '').trim().length >= floors.stakeholderJust ? '#166534' : '#7c2d12' }}>
               {(draft.whyThisStakeholderJustification || '').trim().length} / {floors.stakeholderJust}+
             </span>
           </span>
@@ -1917,7 +1917,7 @@ function _alloE2T(key, fallback, params) {
         background: '#fff', border: '1px solid #94a3b8',
         display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '6px' }}>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#334155', gridColumn: '1 / -1' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155', gridColumn: '1 / -1' }}>
             {tr(t, 'engineering.constraint_criterion', 'Constraint description')} *
             <input className="rle-input" type="text" value={draft.criterion || ''} maxLength={120}
               onChange={function (e) { setDraft(Object.assign({}, draft, { criterion: e.target.value })); }}
@@ -1927,7 +1927,7 @@ function _alloE2T(key, fallback, params) {
                 background: '#ffffff', color: '#0f172a',
                 fontSize: '12px', fontFamily: 'inherit' }} />
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#334155' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
             {tr(t, 'engineering.constraint_target', 'Numeric target')} *
             <input className="rle-input" type="text" inputMode="decimal" value={targetDisplay} maxLength={20}
               aria-invalid={targetDisplay !== '' && !targetValid ? 'true' : undefined}
@@ -1938,12 +1938,12 @@ function _alloE2T(key, fallback, params) {
                 background: '#ffffff', color: '#0f172a',
                 fontSize: '12px', fontFamily: 'inherit' }} />
             {targetDisplay !== '' && !targetValid && (
-              <div role="alert" style={{ marginTop: '2px', fontSize: '11px', color: '#b91c1c' }}>
+              <div role="alert" style={{ marginTop: '2px', fontSize: '0.75rem', color: '#b91c1c' }}>
                 {tr(t, 'engineering.target_must_be_number', 'Enter a pure number (put units in the Unit box).')}
               </div>
             )}
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#334155' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
             {tr(t, 'engineering.constraint_unit', 'Unit')} *
             <input className="rle-input" type="text" list="eng-unit-whitelist" value={draft.unit || ''} maxLength={24}
               aria-invalid={draft.unit && !unitValid ? 'true' : undefined}
@@ -1954,12 +1954,12 @@ function _alloE2T(key, fallback, params) {
                 background: '#ffffff', color: '#0f172a',
                 fontSize: '12px', fontFamily: 'inherit' }} />
             {draft.unit && !unitValid && (
-              <div role="alert" style={{ marginTop: '2px', fontSize: '11px', color: '#b91c1c' }}>
+              <div role="alert" style={{ marginTop: '2px', fontSize: '0.75rem', color: '#b91c1c' }}>
                 {tr(t, 'engineering.unit_not_whitelisted', "Unit not recognized — try $, g, kg, s, m, cm, °C, %, etc. 'good' is not a unit.")}
               </div>
             )}
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#334155' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
             {tr(t, 'engineering.constraint_source', 'Source')} *
             <select className="rle-input" value={draft.source || ''}
               onChange={function (e) { setDraft(Object.assign({}, draft, { source: e.target.value })); setSaneAck(false); }}
@@ -1976,7 +1976,7 @@ function _alloE2T(key, fallback, params) {
               <option value="other">{tr(t, 'engineering.ui.other', 'other')}</option>
             </select>
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#334155' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
             {tr(t, 'engineering.constraint_tier', 'Tier')} *
             <select className="rle-input" value={draft.tier || 'hard'}
               onChange={function (e) { setDraft(Object.assign({}, draft, { tier: e.target.value })); }}
@@ -1988,7 +1988,7 @@ function _alloE2T(key, fallback, params) {
               <option value="preference">{tr(t, 'engineering.ui.preference_nice_to_have', 'preference (nice to have)')}</option>
             </select>
             {lockedTierDown && existing && existing.tier === 'hard' && (
-              <div style={{ marginTop: '2px', fontSize: '10px', color: '#92400e' }}>
+              <div style={{ marginTop: '2px', fontSize: '0.75rem', color: '#92400e' }}>
                 {tr(t, 'engineering.tier_locked_post_test', 'Hard → softer is locked after Build — use a justified loop-back.')}
               </div>
             )}
@@ -1997,10 +1997,10 @@ function _alloE2T(key, fallback, params) {
         {needsSaneAck && (
           <div className="rle-badge-warn" style={{ padding: '6px 10px', borderRadius: '8px',
             background: '#fef3c7', border: '1px solid #d97706',
-            fontSize: '11px', color: '#92400e' }}>
+            fontSize: '0.75rem', color: '#92400e' }}>
             <strong>{tr(t, 'engineering.sane_warning_prefix', 'Is this threshold actually binding?')}</strong>{' '}
             {SANE_RANGE[draft.source].note}
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', minHeight: '44px', fontSize: '11px', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', minHeight: '44px', fontSize: '0.75rem', cursor: 'pointer' }}>
               <input type="checkbox" checked={saneAck} onChange={function (e) { setSaneAck(e.target.checked); }} />
               <span>{tr(t, 'engineering.sane_ack', 'Yes, this threshold is meaningful in my context — I acknowledge the warning.')}</span>
             </label>
@@ -2011,7 +2011,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={onCancel}
               style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: 'transparent', color: '#334155',
-                border: '1px solid #64748b', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                border: '1px solid #64748b', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               {tr(t, 'common.cancel', 'Cancel')}
             </button>
           )}
@@ -2019,7 +2019,7 @@ function _alloE2T(key, fallback, params) {
             onClick={function () { if (canSave) onSave(Object.assign({}, draft, { target: targetNum, weight: _clampWeight(draft.weight), ts: Date.now() })); }}
             style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: canSave ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 800, fontSize: '11px', cursor: canSave ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 800, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>
             {existing ? tr(t, 'common.save', 'Save') : tr(t, 'engineering.add_constraint', 'Add constraint')}
           </button>
         </div>
@@ -2044,7 +2044,7 @@ function _alloE2T(key, fallback, params) {
       <div className="rle-card" style={{ padding: '8px', borderRadius: '8px',
         background: '#fff', border: '1px solid #94a3b8',
         display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'flex-end' }}>
-        <label style={{ flex: '2 1 200px', fontSize: '10px', fontWeight: 700, color: '#334155' }}>
+        <label style={{ flex: '2 1 200px', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
           {tr(t, 'engineering.criterion_name', 'Criterion')} *
           <input className="rle-input" type="text" value={draft.name} maxLength={80}
             onChange={function (e) { setDraft(Object.assign({}, draft, { name: e.target.value })); }}
@@ -2054,7 +2054,7 @@ function _alloE2T(key, fallback, params) {
               background: '#ffffff', color: '#0f172a',
               fontSize: '12px', fontFamily: 'inherit' }} />
         </label>
-        <label style={{ flex: '1 1 80px', fontSize: '10px', fontWeight: 700, color: '#334155' }}>
+        <label style={{ flex: '1 1 80px', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
           {tr(t, 'engineering.criterion_unit', 'Unit')} *
           <input className="rle-input" type="text" list="eng-unit-whitelist" value={draft.unit} maxLength={24}
             aria-invalid={draft.unit && !unitValid ? 'true' : undefined}
@@ -2066,12 +2066,12 @@ function _alloE2T(key, fallback, params) {
               border: '1px solid ' + (draft.unit && !unitValid ? '#b91c1c' : '#64748b'),
               fontSize: '12px', fontFamily: 'inherit' }} />
           {draft.unit && !unitValid && (
-            <div role="alert" style={{ marginTop: '2px', fontSize: '10px', color: '#b91c1c' }}>
+            <div role="alert" style={{ marginTop: '2px', fontSize: '0.75rem', color: '#b91c1c' }}>
               {tr(t, 'engineering.unit_invalid_short', 'Use a standard unit (°, $, g, s, m, %).')}
             </div>
           )}
         </label>
-        <label style={{ flex: '1 1 80px', fontSize: '10px', fontWeight: 700, color: '#334155' }}>
+        <label style={{ flex: '1 1 80px', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
           {tr(t, 'engineering.criterion_target', 'Target')} *
           <input className="rle-input" type="text" inputMode="decimal" value={draft.target === 0 ? '0' : (draft.target || '')} maxLength={20}
             aria-invalid={targetStr !== '' && !targetValid ? 'true' : undefined}
@@ -2082,7 +2082,7 @@ function _alloE2T(key, fallback, params) {
               background: '#ffffff', color: '#0f172a',
               fontSize: '12px', fontFamily: 'inherit' }} />
         </label>
-        <label style={{ flex: '1 1 100px', fontSize: '10px', fontWeight: 700, color: '#334155' }}>
+        <label style={{ flex: '1 1 100px', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
           {tr(t, 'engineering.criterion_direction', 'Direction')} *
           <select className="rle-input" value={draft.direction}
             onChange={function (e) { setDraft(Object.assign({}, draft, { direction: e.target.value })); }}
@@ -2093,7 +2093,7 @@ function _alloE2T(key, fallback, params) {
             <option value="meet">{tr(t, 'engineering.ui.hit_target', 'hit target')}</option>
           </select>
         </label>
-        <label style={{ flex: '1 1 90px', fontSize: '10px', fontWeight: 700, color: '#334155' }}>
+        <label style={{ flex: '1 1 90px', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
           {tr(t, 'engineering.criterion_weight', 'Weight 1-5')}
           <input className="rle-input" type="number" min="1" max="5" value={draft.weight}
             onChange={function (e) { setDraft(Object.assign({}, draft, { weight: e.target.value })); }}
@@ -2102,7 +2102,7 @@ function _alloE2T(key, fallback, params) {
               background: '#ffffff', color: '#0f172a',
               fontSize: '12px', fontFamily: 'inherit' }} />
         </label>
-        <label style={{ flex: '1 1 140px', fontSize: '10px', fontWeight: 700, color: '#334155' }}>
+        <label style={{ flex: '1 1 140px', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
           {tr(t, 'engineering.criterion_kind', 'Kind')}
           <select className="rle-input" value={draft.kind}
             onChange={function (e) { setDraft(Object.assign({}, draft, { kind: e.target.value })); }}
@@ -2118,7 +2118,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={onCancel}
               style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: 'transparent', color: '#334155',
-                border: '1px solid #64748b', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                border: '1px solid #64748b', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               {tr(t, 'common.cancel', 'Cancel')}
             </button>
           )}
@@ -2134,7 +2134,7 @@ function _alloE2T(key, fallback, params) {
             }}
             style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: canSave ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 800, fontSize: '11px', cursor: canSave ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 800, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>
             {existing ? tr(t, 'common.save', 'Save') : tr(t, 'engineering.add_criterion', 'Add criterion')}
           </button>
         </div>
@@ -2174,14 +2174,14 @@ function _alloE2T(key, fallback, params) {
       <div className="rle-card" style={{ padding: '8px 10px', borderRadius: '10px',
         background: '#fff', border: '1px solid #94a3b8' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
-          <strong style={{ fontSize: '11px', color: '#1e293b' }}>
+          <strong style={{ fontSize: '0.75rem', color: '#1e293b' }}>
             <span aria-hidden="true">{'\u{1F4CA} '}</span>
             {tr(t, 'engineering.coverage_title', 'Constraint coverage')}
           </strong>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             {safetyState !== 'none' && (
               <span data-safety-coverage-pill={safetyState} style={{
-                padding: '2px 8px', borderRadius: '999px', fontSize: '10px', fontWeight: 800,
+                padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
                 background: safetyState === 'pass' ? '#dcfce7' : (safetyState === 'fail' ? '#fee2e2' : '#fef3c7'),
                 color: safetyState === 'pass' ? '#14532d' : (safetyState === 'fail' ? '#7f1d1d' : '#78350f'),
                 border: '1px solid ' + (safetyState === 'pass' ? '#15803d' : (safetyState === 'fail' ? '#b91c1c' : '#b45309')),
@@ -2194,7 +2194,7 @@ function _alloE2T(key, fallback, params) {
               </span>
             )}
             {hardUntested > 0 && (
-              <span style={{ fontSize: '10px', color: '#b91c1c', fontWeight: 800 }}>
+              <span style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 800 }}>
                 {hardUntested} {tr(t, 'engineering.untested_hard_count', 'untested hard constraint(s)')}
               </span>
             )}
@@ -2209,7 +2209,7 @@ function _alloE2T(key, fallback, params) {
                 title={c.criterion + ' (' + status + ')'}
                 style={{ padding: '2px 8px', borderRadius: '999px',
                   background: st.bg, color: st.fg, border: '1px solid ' + st.bd,
-                  fontSize: '10px', fontWeight: 700 }}>
+                  fontSize: '0.75rem', fontWeight: 700 }}>
                 <span aria-hidden="true">{st.glyph}</span>
                 {c.criterion}{c.tier === 'hard' ? ' *' : ''}
               </span>
@@ -2268,7 +2268,7 @@ function _alloE2T(key, fallback, params) {
       <div className="rle-card" data-help-key="engineering_candidate_card" style={{ padding: '12px', borderRadius: '12px',
         background: '#fff', border: '1px solid #94a3b8',
         display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
           {tr(t, 'engineering.candidate_name', 'Concept name')} *
           <input className="rle-input" type="text" value={draft.name} maxLength={80}
             onChange={function (e) { setDraft(Object.assign({}, draft, { name: e.target.value })); }}
@@ -2278,7 +2278,7 @@ function _alloE2T(key, fallback, params) {
               background: '#ffffff', color: '#0f172a',
               fontSize: '12px', fontFamily: 'inherit' }} />
         </label>
-        <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
           {tr(t, 'engineering.candidate_sketch', 'Sketch (text describing it; or a voice note; or paste a sketch URL)')} *
           <textarea className="rle-input" data-help-key="engineering_candidate_sketch" value={draft.sketchText || ''} rows={3} maxLength={800}
             onChange={function (e) { setDraft(Object.assign({}, draft, { sketchText: e.target.value })); }}
@@ -2295,7 +2295,7 @@ function _alloE2T(key, fallback, params) {
             onChange={function (v) { setDraft(Object.assign({}, draft, { audioBase64: v.audioBase64, durationS: v.durationS })); }} />
         )}
         <div>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.candidate_materials', 'Materials list')} *
           </label>
           <div style={{ marginTop: '4px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -2303,7 +2303,7 @@ function _alloE2T(key, fallback, params) {
               return (
                 <span key={m} style={{ padding: '3px 8px', borderRadius: '999px',
                   background: '#fef3c7', color: '#92400e', border: '1px solid #d97706',
-                  fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   {m}
                   <button type="button" onClick={function () { removeMaterial(m); }}
                     aria-label={tr(t, 'engineering.ui.remove_material', 'Remove material')}
@@ -2324,15 +2324,15 @@ function _alloE2T(key, fallback, params) {
               placeholder={tr(t, 'engineering.material_ph', 'cardboard, tape, foil…')}
               style={{ flex: 1, minHeight: '44px', padding: '5px 8px', borderRadius: '6px',
                 background: '#ffffff', color: '#0f172a',
-                border: '1px solid #64748b', fontSize: '11px', fontFamily: 'inherit' }} />
+                border: '1px solid #64748b', fontSize: '0.75rem', fontFamily: 'inherit' }} />
             <button type="button" onClick={addMaterial} aria-label={tr(t, 'engineering.ui.add_material', 'Add material')}
               style={{ minWidth: '44px', minHeight: '44px', padding: '4px 10px', borderRadius: '999px',
                 background: '#b45309', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>+</button>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>+</button>
           </div>
         </div>
         <div data-help-key="engineering_candidate_satisfies">
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.candidate_satisfies', 'Constraints this concept satisfies')}
           </label>
           <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
@@ -2344,7 +2344,7 @@ function _alloE2T(key, fallback, params) {
                   aria-pressed={on}
                   style={{ minHeight: '44px', padding: '4px 10px', borderRadius: '999px',
                     background: on ? '#15803d' : '#fff', color: on ? '#fff' : '#15803d',
-                    border: (on ? '2px' : '1px') + ' solid #15803d', fontSize: '10px', fontWeight: 700,
+                    border: (on ? '2px' : '1px') + ' solid #15803d', fontSize: '0.75rem', fontWeight: 700,
                     cursor: 'pointer' }}>
                   {on && <span aria-hidden="true">{'\u2713 '}</span>}{c.criterion}
                 </button>
@@ -2353,7 +2353,7 @@ function _alloE2T(key, fallback, params) {
           </div>
         </div>
         <div data-help-key="engineering_candidate_punts">
-          <label style={{ fontSize: '11px', fontWeight: 700, color: puntsValid ? '#7c2d12' : '#b91c1c' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: puntsValid ? '#7c2d12' : '#b91c1c' }}>
             {tr(t, 'engineering.candidate_punts', 'Constraints this concept PUNTS')} {tr(t, 'engineering.ui.1_what_does_it_give_up', '* (≥1 — what does it give up?)')}
           </label>
           <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
@@ -2365,7 +2365,7 @@ function _alloE2T(key, fallback, params) {
                   aria-pressed={on}
                   style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                     background: on ? '#b91c1c' : '#fff', color: on ? '#fff' : '#b91c1c',
-                    border: (on ? '2px' : '1px') + ' solid #b91c1c', fontSize: '10px', fontWeight: 700,
+                    border: (on ? '2px' : '1px') + ' solid #b91c1c', fontSize: '0.75rem', fontWeight: 700,
                     cursor: 'pointer' }}>
                   {on && <span aria-hidden="true">{'\u2715 '}</span>}{c.criterion}
                 </button>
@@ -2373,12 +2373,12 @@ function _alloE2T(key, fallback, params) {
             })}
           </div>
           {!puntsValid && (
-            <p role="alert" style={{ margin: '4px 0 0', fontSize: '10px', color: '#b91c1c', fontStyle: 'italic' }}>
+            <p role="alert" style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic' }}>
               {tr(t, 'engineering.punt_required', 'Claims to satisfy every constraint — punt at least one. Engineering means giving something up.')}
             </p>
           )}
         </div>
-        <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
           {tr(t, 'engineering.candidate_assumption', 'Riskiest assumption')}
           <textarea className="rle-input" data-help-key="engineering_candidate_assumption" value={draft.riskiestAssumption || ''} rows={2} maxLength={400}
             onChange={function (e) { setDraft(Object.assign({}, draft, { riskiestAssumption: e.target.value })); }}
@@ -2393,7 +2393,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={onCancel}
               style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: '#f1f5f9', color: '#334155', border: '1px solid #94a3b8',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               {tr(t, 'common.cancel', 'Cancel')}
             </button>
           )}
@@ -2407,7 +2407,7 @@ function _alloE2T(key, fallback, params) {
             }}
             style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '999px',
               background: canSave ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 800, fontSize: '11px', cursor: canSave ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 800, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>
             {existing ? tr(t, 'common.save', 'Save') : tr(t, 'engineering.add_candidate', 'Add candidate')}
           </button>
         </div>
@@ -2481,7 +2481,7 @@ function _alloE2T(key, fallback, params) {
 
     if (concepts.length === 0 || crits.length === 0) {
       return (
-        <p style={{ margin: '6px 0', fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>
+        <p style={{ margin: '6px 0', fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>
           {tr(t, 'engineering.matrix_need_both', 'Add at least one candidate AND one criterion to build the decision matrix.')}
         </p>
       );
@@ -2489,8 +2489,8 @@ function _alloE2T(key, fallback, params) {
     return (
       <div>
         <div role="region" tabIndex={0} aria-label={tr(t, 'engineering.matrix_region_aria', 'Decision matrix table')} style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
-            <caption style={{ textAlign: 'left', fontSize: '11px', color: '#475569', marginBottom: '4px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
+            <caption style={{ textAlign: 'left', fontSize: '0.75rem', color: '#475569', marginBottom: '4px' }}>
               {tr(t, 'engineering.matrix_caption', 'Candidate scores (1–5) and rationale across measurable criteria')}
             </caption>
             <thead>
@@ -2502,7 +2502,7 @@ function _alloE2T(key, fallback, params) {
                   return (
                     <th key={c.id} scope="col" style={{ textAlign: 'left', padding: '6px', borderBottom: '1px solid #94a3b8', minWidth: '160px' }}>
                       {c.name}
-                      <div style={{ fontSize: '10px', color: '#475569', fontWeight: 400 }}>
+                      <div style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 400 }}>
                         {c.direction} {c.target} {c.unit} · w{_clampWeight(c.weight)} ({c.direction === 'minimize' ? tr(t, 'engineering.ui.1_best', '1=best') : tr(t, 'engineering.ui.5_best', '5=best')})
                       </div>
                     </th>
@@ -2521,7 +2521,7 @@ function _alloE2T(key, fallback, params) {
                     <th scope="row" style={{ textAlign: 'left', padding: '6px', borderBottom: '1px solid #e2e8f0', verticalAlign: 'top' }}>
                       <strong>{cn.name}</strong>
                       {dominated && (
-                        <div style={{ fontSize: '10px', color: '#475569', fontStyle: 'italic', fontWeight: 400 }}>
+                        <div style={{ fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', fontWeight: 400 }}>
                           {tr(t, 'engineering.matrix_dominated', '(possibly dominated)')}
                         </div>
                       )}
@@ -2538,7 +2538,7 @@ function _alloE2T(key, fallback, params) {
                             }}
                             style={{ width: '68px', minHeight: '44px', padding: '4px 6px', borderRadius: '6px',
                               background: '#ffffff', color: '#0f172a',
-                              border: '1px solid #64748b', fontSize: '11px' }}>
+                              border: '1px solid #64748b', fontSize: '0.75rem' }}>
                             <option value="">—</option>
                             <option value="1">1</option><option value="2">2</option>
                             <option value="3">3</option><option value="4">4</option><option value="5">5</option>
@@ -2550,7 +2550,7 @@ function _alloE2T(key, fallback, params) {
                             style={{ marginTop: '4px', width: '100%', boxSizing: 'border-box',
                               padding: '4px 6px', borderRadius: '6px', border: '1px solid #64748b',
                               background: '#ffffff', color: '#0f172a',
-                              fontSize: '11px', fontFamily: 'inherit', resize: 'vertical', minHeight: '36px' }} />
+                              fontSize: '0.75rem', fontFamily: 'inherit', resize: 'vertical', minHeight: '36px' }} />
                         </td>
                       );
                     })}
@@ -2566,13 +2566,13 @@ function _alloE2T(key, fallback, params) {
         </div>
         {sensitivity && (
           <details data-matrix-sensitivity="true" className="rle-surface-muted" style={{ marginTop: '8px', padding: '4px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8' }}>
-            <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
+            <summary style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
               <span aria-hidden="true">{'\u2696\uFE0F '}</span>
               {tr(t, 'engineering.sensitivity_summary', 'Pareto frontier & weight sensitivity ({n} non-dominated, leader: {leader})', {
                 n: sensitivity.frontierCount, leader: sensitivity.baseLeader.name,
               })}
             </summary>
-            <div style={{ paddingBottom: '8px', fontSize: '11px', color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ paddingBottom: '8px', fontSize: '0.75rem', color: '#334155', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <output>
                 <strong>{tr(t, 'engineering.current_leader', 'Current weighted leader:')}</strong> {sensitivity.baseLeader.name} ({sensitivity.baseLeader.val.toFixed(2)}){' · '}
                 <strong>{tr(t, 'engineering.frontier_count', 'Pareto frontier:')}</strong> {sensitivity.frontierCount}/{concepts.length}
@@ -2582,10 +2582,10 @@ function _alloE2T(key, fallback, params) {
                   ? tr(t, 'engineering.sensitivity_flips', 'A ±1 weight shift flips the leader on: {flips}.', { flips: sensitivity.flips.join('; ') })
                   : tr(t, 'engineering.sensitivity_stable', 'Leader stays stable under ±1 weight shifts on every single criterion.')}
               </output>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#334155' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
                 {tr(t, 'engineering.what_if_priority', 'What-if priority preview (boost one criterion to weight 5 without editing your matrix):')}
                 <select className="rle-input" value={whatIfCritId} onChange={function (e) { setWhatIfCritId(e.target.value); }}
-                  style={{ display: 'block', marginTop: '4px', width: '100%', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #64748b', background: '#fff', color: '#0f172a', fontSize: '11px' }}>
+                  style={{ display: 'block', marginTop: '4px', width: '100%', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #64748b', background: '#fff', color: '#0f172a', fontSize: '0.75rem' }}>
                   <option value="">{tr(t, 'engineering.what_if_none', '— keep current weights —')}</option>
                   {crits.map(function (c) { return <option key={c.id} value={c.id}>{c.name} (w{_clampWeight(c.weight)} \u2192 5)</option>; })}
                 </select>
@@ -2653,7 +2653,7 @@ function _alloE2T(key, fallback, params) {
     var failureLog = (Array.isArray(props.failureLog) ? props.failureLog : []).filter(Boolean);
     if (!builds.length) {
       return (
-        <p style={{ margin: '6px 0', fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>
+        <p style={{ margin: '6px 0', fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>
           {tr(t, 'engineering.no_builds_yet', 'No builds yet — your build versions and test results will appear here.')}
         </p>
       );
@@ -2679,18 +2679,18 @@ function _alloE2T(key, fallback, params) {
               <div key={b.v} className="rle-card" style={{ flexShrink: 0, padding: '8px 10px', borderRadius: '10px',
                 background: '#fff', border: '1px solid ' + (hasLoopOrigin ? '#b45309' : '#94a3b8'),
                 minWidth: '160px', maxWidth: '220px' }}>
-                <div style={{ fontSize: '10px', color: '#b45309', fontWeight: 800 }}>
+                <div style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 800 }}>
                   v{b.v}{hasLoopOrigin && <span aria-hidden="true" style={{ marginLeft: '4px' }}>{'\u{1F501}'}</span>}
                   {matsChanged && <span style={{ marginLeft: '6px', color: '#0f766e' }}>{tr(t, 'engineering.mats_updated', 'Δ materials')}</span>}
                 </div>
-                <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '2px' }}>
                   {_fmtEngTime(b.ts)}
                 </div>
-                <div style={{ marginTop: '4px', fontSize: '11px', color: '#1e293b', lineHeight: 1.4,
+                <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#1e293b', lineHeight: 1.4,
                   display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                   {b.buildText || ''}
                 </div>
-                <div style={{ marginTop: '4px', display: 'flex', gap: '6px', fontSize: '10px' }}>
+                <div style={{ marginTop: '4px', display: 'flex', gap: '6px', fontSize: '0.75rem' }}>
                   {passes > 0 && (<span style={{ color: '#15803d', fontWeight: 700 }}>{'\u2713 '}{passes} {tr(t, 'engineering.ui.pass', 'pass')}</span>)}
                   {fails > 0 && (<span style={{ color: '#b91c1c', fontWeight: 700 }}>{'\u2715 '}{fails} {tr(t, 'engineering.ui.fail', 'fail')}</span>)}
                   {linkedFail > 0 && (<span style={{ color: '#92400e', fontWeight: 700 }}>{'\u{1F501} ' + linkedFail}</span>)}
@@ -2728,7 +2728,7 @@ function _alloE2T(key, fallback, params) {
         background: '#fff', border: '1px solid #94a3b8',
         display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#15803d' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#15803d' }}>
             {tr(t, 'engineering.tradeoff_gained', 'Axis I gained on')} *
             <select className="rle-input" value={gainedId}
               onChange={function (e) { setGainedId(e.target.value); }}
@@ -2741,7 +2741,7 @@ function _alloE2T(key, fallback, params) {
               })}
             </select>
           </label>
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#b91c1c' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b91c1c' }}>
             {tr(t, 'engineering.tradeoff_sacrificed', 'Axis I sacrificed')} *
             <select className="rle-input" value={sacId}
               onChange={function (e) { setSacId(e.target.value); }}
@@ -2755,7 +2755,7 @@ function _alloE2T(key, fallback, params) {
             </select>
           </label>
         </div>
-        <label style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>
+        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
           {tr(t, 'engineering.tradeoff_rank', 'How strongly I chose this')} {tr(t, 'engineering.ui.1_reluctantly_accepted_5_strongly_chose', '(1 = reluctantly accepted, 5 = strongly chose)')}<input type="range" min="1" max="5" value={rank}
             aria-valuetext={tr(t, 'engineering.tradeoff_rank_vt', '{rank} of 5 ({label})', {
               rank: rank,
@@ -2763,9 +2763,9 @@ function _alloE2T(key, fallback, params) {
             })}
             onChange={function (e) { var v = parseInt(e.target.value, 10); if (Number.isFinite(v)) setRank(Math.max(1, Math.min(5, v))); }}
             style={{ width: '100%', marginTop: '4px' }} />
-          <div style={{ fontSize: '11px', color: '#475569', textAlign: 'center', fontWeight: 700 }}>{rank} / 5</div>
+          <div style={{ fontSize: '0.75rem', color: '#475569', textAlign: 'center', fontWeight: 700 }}>{rank} / 5</div>
         </label>
-        <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
+        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7c2d12' }}>
           {tr(t, 'engineering.tradeoff_whose', 'Whose interest does this serve?')} {tr(t, 'engineering.ui.10_chars_not_the_same_as', '* (≥10 chars; not the same as the named stakeholder)')}<input className="rle-input" type="text" value={whose} maxLength={120}
             aria-invalid={whoseMatchesStakeholder ? 'true' : undefined}
             onChange={function (e) { setWhose(e.target.value); }}
@@ -2775,7 +2775,7 @@ function _alloE2T(key, fallback, params) {
               background: '#ffffff', color: '#0f172a',
               fontSize: '12px', fontFamily: 'inherit' }} />
           {whoseMatchesStakeholder && (
-            <div role="alert" style={{ marginTop: '2px', fontSize: '11px', color: '#b91c1c' }}>
+            <div role="alert" style={{ marginTop: '2px', fontSize: '0.75rem', color: '#b91c1c' }}>
               {tr(t, 'engineering.whose_same_as_stakeholder', 'Name a specific beneficiary beyond simply repeating your primary stakeholder name.')}
             </div>
           )}
@@ -2791,7 +2791,7 @@ function _alloE2T(key, fallback, params) {
             }}
             style={{ minHeight: '44px', padding: '6px 14px', borderRadius: '999px',
               background: canSave ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 800, fontSize: '11px', cursor: canSave ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 800, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>
             {existing ? tr(t, 'engineering.update_tradeoff', 'Update trade-off') : tr(t, 'engineering.save_tradeoff', 'Record trade-off')}
           </button>
         </div>
@@ -2824,26 +2824,26 @@ function _alloE2T(key, fallback, params) {
       <div className="rle-card" style={{ padding: '10px 12px', borderRadius: '10px',
         background: '#fff', border: '1px solid #94a3b8',
         display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        <div style={{ fontSize: '11px', color: '#7c2d12' }}>
+        <div style={{ fontSize: '0.75rem', color: '#7c2d12' }}>
           <strong>{tr(t, 'engineering.failure_mode', 'Failure mode:')} </strong>{entry.modeText}
         </div>
-        <div style={{ fontSize: '11px', color: '#475569' }}>
+        <div style={{ fontSize: '0.75rem', color: '#475569' }}>
           <strong>{tr(t, 'engineering.cause_hypothesis', 'Cause hypothesis:')} </strong>{entry.causeHypothesisText}
         </div>
-        <div style={{ fontSize: '11px', color: '#475569' }}>
+        <div style={{ fontSize: '0.75rem', color: '#475569' }}>
           <strong>{tr(t, 'engineering.changed_variable', 'Changed variable:')} </strong>
           {(entry.changedVariable && entry.changedVariable.name) || '\u2014'}
           {entry.changedVariable && (' (' + entry.changedVariable.fromValue + ' \u2192 ' + entry.changedVariable.toValue + ')')}
         </div>
-        <div style={{ fontSize: '11px', color: '#475569' }}>
+        <div style={{ fontSize: '0.75rem', color: '#475569' }}>
           <strong>{tr(t, 'engineering.predicted_effect', 'Predicted effect:')} </strong>{entry.predictedEffectText}
         </div>
-        <div style={{ fontSize: '11px', color: deltaPass === false ? '#b91c1c' : (deltaPass === true ? '#15803d' : '#475569') }}>
+        <div style={{ fontSize: '0.75rem', color: deltaPass === false ? '#b91c1c' : (deltaPass === true ? '#15803d' : '#475569') }}>
           <strong>{tr(t, 'engineering.retest_delta', 'Retest delta:')} </strong>{deltaText}
           {deltaPass === false && (' — ' + tr(t, 'engineering.delta_too_small', 'too small; rerun with a real change'))}
         </div>
         {entry.predictionVsRealityRadio && (
-          <div style={{ fontSize: '11px', color: '#1e293b' }}>
+          <div style={{ fontSize: '0.75rem', color: '#1e293b' }}>
             <strong>{tr(t, 'engineering.pred_vs_reality', 'Prediction vs reality:')} </strong>
             <span style={{ color: entry.predictionVsRealityRadio === 'confirmed' ? '#15803d' :
                                   entry.predictionVsRealityRadio === 'refuted' ? '#b91c1c' : '#92400e',
@@ -3018,7 +3018,7 @@ function _alloE2T(key, fallback, params) {
             help={tr(t, 'engineering.problem_text_help', 'Name the problem AND name your stakeholder. ≥{min} chars. Must mention the stakeholder by name.', { min: floors.problem })}
             value={problemText} onChange={setProblemText} rows={4} max={1500}
             placeholder={tr(t, 'engineering.problem_text_ph', 'e.g. Ms. Patel needs a way to keep 60 lunches warm from 11:00am pickup to 12:30pm classroom serve, using ≤$5 of household materials, no electrical heating allowed.')} />
-          <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569' }}>
+          <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
             {tr(t, 'engineering.problem_frame_label', 'Problem-statement frame (optional UDL scaffold)')}
             <select className="rle-input" aria-label={tr(t, 'engineering.problem_frame_label', 'Problem-statement frame (optional UDL scaffold)')} value=""
               onChange={function (e) { if (e.target.value) setProblemText(function (prev) { return prev.trim() ? (prev.trim() + ' ' + e.target.value) : e.target.value; }); }}
@@ -3033,7 +3033,7 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {tr(t, 'engineering.criteria_title', 'Measurable criteria')} ({crits.length}/2+)
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {tr(t, 'engineering.criteria_help',
               "What does 'good' mean — each with a unit and a direction? At least 2 (one should be physical-safety, or justify why no safety constraint applies).")}
           </p>
@@ -3046,7 +3046,7 @@ function _alloE2T(key, fallback, params) {
                   <span aria-hidden="true">{c.kind === 'physical-safety' ? '\u{1F6E1}\u{FE0F}' : '\u{2022}'}</span>
                   <span style={{ flex: 1 }}>
                     <strong>{c.name}</strong> — {c.direction} {c.target} {c.unit}
-                    {' '}<span style={{ fontSize: '10px', color: '#475569' }}>(w{_clampWeight(c.weight)}, {c.kind})</span>
+                    {' '}<span style={{ fontSize: '0.75rem', color: '#475569' }}>(w{_clampWeight(c.weight)}, {c.kind})</span>
                   </span>
                   <button type="button" onClick={function () { removeCriterion(c.id); }}
                     aria-label={tr(t, 'engineering.ui.remove_criterion', 'Remove criterion')}
@@ -3065,7 +3065,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setAddingCr(true); }}
               style={{ marginTop: '8px', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: '#b45309', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               + {tr(t, 'engineering.add_criterion', 'Add criterion')}
             </button>
           )}
@@ -3083,7 +3083,7 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {tr(t, 'engineering.constraints_title', 'Hard constraints')} ({hard.length}/2+)
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {tr(t, 'engineering.constraints_help',
               "Hard limits the design must respect — each with a numeric target and a real unit. 'Must be sturdy' is not a constraint; '≥2kg static load for 30s' is.")}
           </p>
@@ -3098,7 +3098,7 @@ function _alloE2T(key, fallback, params) {
                   <span aria-hidden="true">{c.tier === 'hard' ? '\u{1F4CF}' : (c.tier === 'soft' ? '\u{1F4D0}' : '\u{2728}')}</span>
                   <span style={{ flex: 1 }}>
                     <strong>{c.criterion}</strong> — {c.target} {c.unit}
-                    {' '}<span style={{ fontSize: '10px', color: '#475569' }}>({c.source}, {c.tier})</span>
+                    {' '}<span style={{ fontSize: '0.75rem', color: '#475569' }}>({c.source}, {c.tier})</span>
                   </span>
                   <button type="button" onClick={function () { removeConstraint(c.id); }}
                     aria-label={tr(t, 'engineering.ui.remove_constraint', 'Remove constraint')}
@@ -3118,13 +3118,13 @@ function _alloE2T(key, fallback, params) {
               style={{ marginTop: '8px', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 display: 'inline-flex', alignItems: 'center',
                 background: '#b45309', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               + {tr(t, 'engineering.add_constraint', 'Add constraint')}
             </button>
           )}
         </div>
 
-        <output data-stage-readiness="define_problem" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '11px', color: '#334155', lineHeight: 1.6 }}>
+        <output data-stage-readiness="define_problem" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '0.75rem', color: '#334155', lineHeight: 1.6 }}>
           <strong>{tr(t, 'engineering.define_readiness', 'Constraint-excavator readiness:')}</strong>{' '}
           <span>{spReady ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_stakeholder', 'Stakeholder')}</span>{' · '}
           <span>{problemText.trim().length >= floors.problem ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_problem', 'Problem ({n}/{min})', { n: problemText.trim().length, min: floors.problem })}</span>{' · '}
@@ -3267,7 +3267,7 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {tr(t, 'engineering.candidates_title', 'Candidate concepts')} ({concepts.length}/{floors.candidates}+)
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {tr(t, 'engineering.candidates_help',
               'At least {min} GENUINELY DIFFERENT concepts. Each must PUNT at least one constraint — no candidate satisfies them all.',
               { min: floors.candidates })}
@@ -3286,21 +3286,21 @@ function _alloE2T(key, fallback, params) {
                       style={{ minWidth: '44px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer' }}>{'\u{2715}'}</button>
                   </div>
                   {dominated && (
-                    <div style={{ marginTop: '2px', fontSize: '10px', color: '#475569', fontStyle: 'italic' }}>
+                    <div style={{ marginTop: '2px', fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>
                       {tr(t, 'engineering.candidate_dominated', 'Possibly dominated on this matrix.')}
                     </div>
                   )}
-                  <div style={{ marginTop: '4px', fontSize: '11px', color: '#334155', lineHeight: 1.45 }}>
+                  <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#334155', lineHeight: 1.45 }}>
                     {cn.sketchText}
                   </div>
-                  <div style={{ marginTop: '4px', fontSize: '10px', color: '#15803d', fontWeight: 700 }}>
+                  <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#15803d', fontWeight: 700 }}>
                     {'\u2713 '}{tr(t, 'engineering.satisfies', 'Satisfies')}: {(cn.constraintsSatisfied || []).length}
                   </div>
-                  <div style={{ fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>
+                  <div style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>
                     {'\u2715 '}{tr(t, 'engineering.punts', 'Punts')}: {(cn.constraintsPunted || []).length}
                   </div>
                   {(cn.materialsList || []).length > 0 && (
-                    <div style={{ marginTop: '4px', fontSize: '10px', color: '#475569' }}>
+                    <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#475569' }}>
                       {(cn.materialsList || []).slice(0, 6).join(' · ')}
                       {(cn.materialsList || []).length > 6 && '…'}
                     </div>
@@ -3319,7 +3319,7 @@ function _alloE2T(key, fallback, params) {
               style={{ marginTop: '10px', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 display: 'inline-flex', alignItems: 'center',
                 background: '#b45309', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               + {tr(t, 'engineering.add_candidate', 'Add candidate')}
             </button>
           )}
@@ -3329,7 +3329,7 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {tr(t, 'engineering.matrix_title', 'Decision matrix')}
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {tr(t, 'engineering.matrix_help',
               "Score each candidate against each criterion (1–5) with a reason — small weight changes flip the winner; that's the lesson. Greyed rows are computed as Pareto-dominated.")}
           </p>
@@ -3337,7 +3337,7 @@ function _alloE2T(key, fallback, params) {
             onCellChange={onCellChange} paretoDominated={paretoDominated} />
         </div>
 
-        <output data-stage-readiness="develop_candidates" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '11px', color: '#334155', lineHeight: 1.6 }}>
+        <output data-stage-readiness="develop_candidates" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '0.75rem', color: '#334155', lineHeight: 1.6 }}>
           <strong>{tr(t, 'engineering.develop_readiness', 'Dominance-finder readiness:')}</strong>{' '}
           <span>{concepts.length >= floors.candidates ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_concepts', 'Concepts ({n}/{min})', { n: concepts.length, min: floors.candidates })}</span>{' · '}
           <span>{allPuntsReady ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_punts', 'Each punts ≥1 constraint')}</span>{' · '}
@@ -3524,9 +3524,9 @@ function _alloE2T(key, fallback, params) {
           {pickedDominated && (
             <div className="rle-badge-warn" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '8px',
               background: '#fef3c7', border: '1px solid #d97706',
-              fontSize: '11px', color: '#92400e' }}>
+              fontSize: '0.75rem', color: '#92400e' }}>
               <strong>{tr(t, 'engineering.dominated_warning', 'This candidate is Pareto-dominated on the current matrix.')}</strong>
-              <p style={{ margin: '4px 0 0', fontSize: '11px' }}>
+              <p style={{ margin: '4px 0 0', fontSize: '0.75rem' }}>
                 {tr(t, 'engineering.dominated_just_help',
                   'You can still pick it, but justify why (≥40 chars, reference a criterion by name).')}
               </p>
@@ -3551,7 +3551,7 @@ function _alloE2T(key, fallback, params) {
             value={decl} onChange={setDecl} rows={4} max={1500}
             placeholder={tr(t, 'engineering.tradeoff_declaration_ph',
               'e.g. I picked the ceramic-stone candidate, gaining temperature-hold but sacrificing total mass — Ms. Patel said warm lunches outweigh arm strain because she has a cart.')} />
-          <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569' }}>
+          <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
             {tr(t, 'engineering.tradeoff_frame_label', 'Trade-off declaration frame (optional UDL scaffold)')}
             <select className="rle-input" aria-label={tr(t, 'engineering.tradeoff_frame_label', 'Trade-off declaration frame (optional UDL scaffold)')} value=""
               onChange={function (e) { if (e.target.value) setDecl(function (prev) { return prev.trim() ? (prev.trim() + ' ' + e.target.value) : e.target.value; }); }}
@@ -3567,7 +3567,7 @@ function _alloE2T(key, fallback, params) {
             {tr(t, 'engineering.tradeoff_ledger_title', 'Trade-off ledger (one row per sacrifice)')}
           </h4>
           {(ledger.length === 0) && (
-            <p style={{ margin: '0 0 6px', fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>
+            <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>
               {tr(t, 'engineering.no_tradeoffs_yet', 'No trade-offs recorded yet. Use the slider below to record one.')}
             </p>
           )}
@@ -3579,13 +3579,13 @@ function _alloE2T(key, fallback, params) {
                             ((crits.filter(function (c) { return c.id === e.sacrificedCriterion; })[0] || {}).name) || e.sacrificedCriterion;
               return (
                 <li key={e.v} className="rle-surface-muted" style={{ padding: '6px 10px', borderRadius: '8px',
-                  background: '#f8fafc', fontSize: '11px', color: '#1e293b',
+                  background: '#f8fafc', fontSize: '0.75rem', color: '#1e293b',
                   display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ flex: 1 }}>
                     <strong style={{ color: '#15803d' }}>+ {gainedName}</strong>
                     {' '}<span style={{ color: '#475569' }}>vs</span>{' '}
                     <strong style={{ color: '#b91c1c' }}>{'\u2212'} {sacName}</strong>
-                    {' '}<span style={{ fontSize: '10px', color: '#475569' }}>{tr(t, 'engineering.ui.rank', '(rank')} {e.acceptedPriorityRank}{tr(t, 'engineering.ui.for', ', for')} {e.whoseInterestThisServes})</span>
+                    {' '}<span style={{ fontSize: '0.75rem', color: '#475569' }}>{tr(t, 'engineering.ui.rank', '(rank')} {e.acceptedPriorityRank}{tr(t, 'engineering.ui.for', ', for')} {e.whoseInterestThisServes})</span>
                   </span>
                   <button type="button" onClick={function () { removeTradeoff(e.v); }}
                     aria-label={tr(t, 'engineering.ui.remove_trade_off', 'Remove trade-off')}
@@ -3611,7 +3611,7 @@ function _alloE2T(key, fallback, params) {
                   <button key={c.id} type="button" onClick={function () { addProtocol(c); }}
                     style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                       background: '#fef3c7', color: '#92400e',
-                      border: '1px solid #d97706', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                      border: '1px solid #d97706', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                     + {tr(t, 'engineering.protocol_for', 'Add test for')} {c.name}
                   </button>
                 );
@@ -3625,9 +3625,9 @@ function _alloE2T(key, fallback, params) {
                 <li key={p.id} className="rle-surface-muted" style={{ padding: '8px 10px', borderRadius: '8px',
                   background: '#f8fafc', border: '1px solid #94a3b8',
                   display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <strong style={{ fontSize: '11px', color: '#1e293b' }}>
+                  <strong style={{ fontSize: '0.75rem', color: '#1e293b' }}>
                     {crit ? crit.name : tr(t, 'engineering.ui.criterion_deleted', '(criterion deleted)')}
-                    {' '}<span style={{ fontSize: '10px', color: '#475569', fontWeight: 400 }}>{tr(t, 'engineering.ui.pass_2', 'pass =')} {p.pass_threshold} {p.unit}
+                    {' '}<span style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 400 }}>{tr(t, 'engineering.ui.pass_2', 'pass =')} {p.pass_threshold} {p.unit}
                     </span>
                   </strong>
                   <textarea className="rle-input" value={p.procedureText || ''} rows={2} maxLength={1000}
@@ -3659,11 +3659,11 @@ function _alloE2T(key, fallback, params) {
             <span aria-hidden="true">{'\u{1F441}\u{FE0F} '}</span>
             {tr(t, 'engineering.tradeoff_inverter_title', 'Inversion check (antagonist AI)')}
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#7f1d1d', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#7f1d1d', lineHeight: 1.5 }}>
             {tr(t, 'engineering.tradeoff_inverter_help',
               'The single most under-defended move in engineering is conviction about a trade-off without ever voicing the inverse stakeholder. This AI is an antagonist — it voices a stakeholder who valued your sacrificed criterion above your gained one. It will NOT suggest a different design. After it fires, you must author a synthesis (≥80c) reckoning with what you heard.')}
           </p>
-          <output data-stage-readiness="plan_test" style={{ display: 'block', marginBottom: '8px', fontSize: '11px', color: '#7f1d1d', lineHeight: 1.5 }}>
+          <output data-stage-readiness="plan_test" style={{ display: 'block', marginBottom: '8px', fontSize: '0.75rem', color: '#7f1d1d', lineHeight: 1.5 }}>
             <strong>{tr(t, 'engineering.inverter_readiness', 'Inversion readiness:')}</strong>{' '}
             <span>{ledger.length >= 1 ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_ledger', '≥1 ledger row')}</span>{' · '}
             <span>{decl.trim().length >= floors.tradeOffDecl ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_decl', 'Declaration ({n}/{min})', { n: decl.trim().length, min: floors.tradeOffDecl })}</span>{' · '}
@@ -3707,11 +3707,11 @@ function _alloE2T(key, fallback, params) {
                 return (
                   <div key={i} style={{ marginBottom: '10px', paddingBottom: '8px',
                     borderBottom: i < invResult.data.per_tradeoff.length - 1 ? '1px dashed #dc2626' : 'none' }}>
-                    <p style={{ margin: '0 0 6px', fontSize: '11px', color: '#1e293b', fontStyle: 'italic' }}>{tr(t, 'engineering.ui.you_wrote', 'You wrote:')} <strong>"{aiScalarText(pt.quoted_phrase)}"</strong>
+                    <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: '#1e293b', fontStyle: 'italic' }}>{tr(t, 'engineering.ui.you_wrote', 'You wrote:')} <strong>"{aiScalarText(pt.quoted_phrase)}"</strong>
                     </p>
                     {Array.isArray(pt.inversion_questions) && pt.inversion_questions.length > 0 && (
                       <div style={{ marginTop: '4px' }}>
-                        <strong style={{ fontSize: '11px', color: '#991b1b' }}>{tr(t, 'engineering.ui.an_inverse_stakeholder_would_ask', 'An inverse stakeholder would ask:')}</strong>
+                        <strong style={{ fontSize: '0.75rem', color: '#991b1b' }}>{tr(t, 'engineering.ui.an_inverse_stakeholder_would_ask', 'An inverse stakeholder would ask:')}</strong>
                         <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
                           {pt.inversion_questions.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
                         </ul>
@@ -3719,7 +3719,7 @@ function _alloE2T(key, fallback, params) {
                     )}
                     {Array.isArray(pt.stakeholder_voice_questions) && pt.stakeholder_voice_questions.length > 0 && (
                       <div style={{ marginTop: '4px' }}>
-                        <strong style={{ fontSize: '11px', color: '#991b1b' }}>{tr(t, 'engineering.ui.in_their_voice', 'In their voice:')}</strong>
+                        <strong style={{ fontSize: '0.75rem', color: '#991b1b' }}>{tr(t, 'engineering.ui.in_their_voice', 'In their voice:')}</strong>
                         <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
                           {pt.stakeholder_voice_questions.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
                         </ul>
@@ -3730,7 +3730,7 @@ function _alloE2T(key, fallback, params) {
               })}
               {Array.isArray(invResult.data.what_did_you_not_consider_questions) && invResult.data.what_did_you_not_consider_questions.length > 0 && (
                 <div>
-                  <strong style={{ fontSize: '11px', color: '#991b1b' }}>{tr(t, 'engineering.ui.what_did_you_not_consider', 'What did you not consider?')}</strong>
+                  <strong style={{ fontSize: '0.75rem', color: '#991b1b' }}>{tr(t, 'engineering.ui.what_did_you_not_consider', 'What did you not consider?')}</strong>
                   <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
                     {invResult.data.what_did_you_not_consider_questions.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
                   </ul>
@@ -3740,7 +3740,7 @@ function _alloE2T(key, fallback, params) {
           )}
           {((journal.aiHistory || []).some(function (h) { return h && h.touchpoint === 'tradeoff_inverter' && !h.blocked; })) && (
             <div style={{ marginTop: '10px' }}>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#991b1b' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#991b1b' }}>
                 {tr(t, 'engineering.tradeoff_synthesis_label', 'Trade-off synthesis (≥80 chars; you author this, not AI)')}
                 <textarea className="rle-input" value={tradeoffSyn} rows={3} maxLength={1500}
                   aria-invalid={synTooShort ? 'true' : undefined}
@@ -3753,13 +3753,13 @@ function _alloE2T(key, fallback, params) {
                     fontSize: '12px', fontFamily: 'inherit' }} />
               </label>
               {synTooShort && (
-                <p role="alert" style={{ margin: '4px 0 0', fontSize: '11px', color: '#b91c1c' }}>{tr(t, 'engineering.ui.80_chars_required', '≥80 chars required (')}{tradeoffSyn.trim().length} {tr(t, 'engineering.ui.so_far', 'so far).')}</p>
+                <p role="alert" style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#b91c1c' }}>{tr(t, 'engineering.ui.80_chars_required', '≥80 chars required (')}{tradeoffSyn.trim().length} {tr(t, 'engineering.ui.so_far', 'so far).')}</p>
               )}
             </div>
           )}
         </div>
 
-        <p style={{ margin: '6px 0 0', fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>
+        <p style={{ margin: '6px 0 0', fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>
           {tr(t, 'engineering.plan_one_ai_note',
             'Only one AI helper on this stage by design — the antagonist inversion above. AI cannot design your test, pick your trade-off axes, or tell you whose interest matters. The discipline of named sacrifice IS engineering.')}
         </p>
@@ -3916,13 +3916,13 @@ function _alloE2T(key, fallback, params) {
         {!selectedCandidateId && (
           <div role="alert" className="rle-badge-warn" style={{ padding: '10px 12px', borderRadius: '10px',
             background: '#fef3c7', border: '1px solid #d97706',
-            fontSize: '11px', color: '#92400e' }}>
+            fontSize: '0.75rem', color: '#92400e' }}>
             {tr(t, 'engineering.no_candidate_selected', 'Loop back to Plan and select a candidate before building.')}
           </div>
         )}
 
         <details className="rle-surface-muted" style={{ padding: '4px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8' }}>
-          <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
+          <summary style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
             <span aria-hidden="true">{'\u{1F6E1}\uFE0F '}</span>
             {tr(t, 'engineering.safety_preflight_summary', 'Build & Test safety pre-flight check ({done}/{total})', {
               done: ENG_SAFETY_PREFLIGHT.filter(function (it) { return !!safetyChecks[it.key]; }).length,
@@ -3932,7 +3932,7 @@ function _alloE2T(key, fallback, params) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingBottom: '8px' }}>
             {ENG_SAFETY_PREFLIGHT.map(function (it) {
               return (
-                <label key={it.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '11px', color: '#334155', cursor: 'pointer' }}>
+                <label key={it.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '0.75rem', color: '#334155', cursor: 'pointer' }}>
                   <input type="checkbox" checked={!!safetyChecks[it.key]} onChange={function (e) { toggleSafetyCheck(it.key, e.target.checked); }} />
                   <span>{it.label}</span>
                 </label>
@@ -3946,7 +3946,7 @@ function _alloE2T(key, fallback, params) {
             {tr(t, 'engineering.log_build_title', 'Log a build version')}
           </h4>
           {latestBuild && (
-            <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569' }}>
               <strong>{tr(t, 'engineering.what_changed_since_prev', 'Previous build (v{v}):', { v: latestBuild.v })}</strong> {(latestBuild.buildText || '').slice(0, 140)}
             </p>
           )}
@@ -3962,26 +3962,26 @@ function _alloE2T(key, fallback, params) {
           <button type="button" disabled={!canAddBuild} onClick={addBuild}
             style={{ marginTop: '6px', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: canAddBuild ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 800, fontSize: '11px', cursor: canAddBuild ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 800, fontSize: '0.75rem', cursor: canAddBuild ? 'pointer' : 'not-allowed' }}>
             {tr(t, 'engineering.save_build_v', 'Save build v{v}', { v: (builds.length || 0) + 1 })}
           </button>
         </div>
 
         {cons.length > 0 && crits.length > 0 && (
           <details className="rle-surface-muted" style={{ padding: '4px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8' }}>
-            <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
+            <summary style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
               <span aria-hidden="true">{'\u{1F517} '}</span>
               {tr(t, 'engineering.link_constraints_summary', 'Link hard constraints to measured criteria (auto-updates pass/fail coverage)')}
             </summary>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingBottom: '8px' }}>
               {cons.map(function (c) {
                 return (
-                  <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '11px', color: '#334155' }}>
+                  <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.75rem', color: '#334155' }}>
                     <span style={{ flex: '1 1 160px', fontWeight: 700 }}>{c.criterion} ({c.target} {c.unit})</span>
                     <select className="rle-input" value={c.linkedCriterionId || ''}
                       aria-label={tr(t, 'engineering.link_constraint_aria', 'Link constraint {name} to criterion', { name: c.criterion })}
                       onChange={function (e) { linkConstraintToCriterion(c.id, e.target.value); }}
-                      style={{ minHeight: '44px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #64748b', background: '#fff', color: '#0f172a', fontSize: '11px' }}>
+                      style={{ minHeight: '44px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #64748b', background: '#fff', color: '#0f172a', fontSize: '0.75rem' }}>
                       <option value="">{tr(t, 'engineering.auto_match_by_name', '— auto-match by name —')}</option>
                       {crits.map(function (cr) { return <option key={cr.id} value={cr.id}>{cr.name} ({cr.unit})</option>; })}
                     </select>
@@ -3997,7 +3997,7 @@ function _alloE2T(key, fallback, params) {
             <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
               {tr(t, 'engineering.test_runs_title', 'Log measured results (one per criterion)')}
             </h4>
-            <p style={{ margin: '0 0 6px', fontSize: '11px', color: '#475569' }}>
+            <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: '#475569' }}>
               {tr(t, 'engineering.test_runs_help', 'Numbers, not vibes. Failures are the most useful data — log them honestly.')}
             </p>
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -4007,8 +4007,8 @@ function _alloE2T(key, fallback, params) {
                 return (
                   <li key={c.id} className="rle-surface-muted" style={{ padding: '6px 10px', borderRadius: '8px',
                     background: '#f8fafc', border: '1px solid #94a3b8' }}>
-                    <strong style={{ fontSize: '11px', color: '#1e293b' }}>{c.name}</strong>{' '}
-                    <span style={{ fontSize: '10px', color: '#475569' }}>{c.direction} {c.target} {c.unit}</span>
+                    <strong style={{ fontSize: '0.75rem', color: '#1e293b' }}>{c.name}</strong>{' '}
+                    <span style={{ fontSize: '0.75rem', color: '#475569' }}>{c.direction} {c.target} {c.unit}</span>
                     <div style={{ marginTop: '4px', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
                       <input className="rle-input" type="text" inputMode="decimal" value={d.measured || ''}
                         aria-label={tr(t, 'engineering.measured_value_aria_item', 'Measured value: {name}{unit}', { name: c.name || c.id, unit: c.unit ? (' (' + c.unit + ')') : '' })}
@@ -4017,7 +4017,7 @@ function _alloE2T(key, fallback, params) {
                         style={{ width: '90px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px',
                           background: '#ffffff', color: '#0f172a',
                           border: '1px solid #64748b', fontSize: '12px' }} />
-                      <span style={{ fontSize: '11px', color: '#475569' }}>{c.unit}</span>
+                      <span style={{ fontSize: '0.75rem', color: '#475569' }}>{c.unit}</span>
                       <input className="rle-input" type="text" value={d.observationText || ''} maxLength={400}
                         aria-label={tr(t, 'engineering.observation_aria_item', 'Observation: {name}', { name: c.name || c.id })}
                         onChange={function (e) { var v = e.target.value; setRunDraft(function (prev) { var nxt = Object.assign({}, prev); nxt[c.id] = Object.assign({}, prev[c.id] || {}, { observationText: v }); return nxt; }); }}
@@ -4029,12 +4029,12 @@ function _alloE2T(key, fallback, params) {
                         style={{ minHeight: '44px', padding: '6px 12px', borderRadius: '999px',
                           display: 'inline-flex', alignItems: 'center',
                           background: canLogRun(c) ? '#b45309' : '#475569', color: '#fff', border: 'none',
-                          fontWeight: 700, fontSize: '11px', cursor: canLogRun(c) ? 'pointer' : 'not-allowed' }}>
+                          fontWeight: 700, fontSize: '0.75rem', cursor: canLogRun(c) ? 'pointer' : 'not-allowed' }}>
                         {tr(t, 'engineering.log_run', 'Log run')}
                       </button>
                     </div>
                     {existing.length > 0 && (
-                      <div style={{ marginTop: '4px', fontSize: '11px', color: '#475569' }}>
+                      <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#475569' }}>
                         {existing.map(function (r) {
                           return (
                             <span key={r.id} style={{ marginRight: '8px',
@@ -4057,12 +4057,12 @@ function _alloE2T(key, fallback, params) {
             {tr(t, 'engineering.stake_feedback_title', 'Stakeholder feedback')}{directFeedbackRequired && (<span style={{ color: '#b91c1c', fontWeight: 800 }}> *</span>)}
           </h4>
           {sp.accessNote === 'direct' && (
-            <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#92400e' }}>
+            <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: '#92400e' }}>
               {tr(t, 'engineering.direct_feedback_required', 'Direct-access stakeholder: log their verbatim response (≥40 chars).')}
             </p>
           )}
           {sp.accessNote === 'imagined_with_research' && (
-            <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#92400e' }}>
+            <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: '#92400e' }}>
               {tr(t, 'engineering.imagined_research_required', 'Imagined stakeholder: back this with a research source in your sources list before claiming feedback.')}
             </p>
           )}
@@ -4077,14 +4077,14 @@ function _alloE2T(key, fallback, params) {
           <button type="button" disabled={!canAddFeedback} onClick={addFeedback}
             style={{ marginTop: '4px', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: canAddFeedback ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 700, fontSize: '11px', cursor: canAddFeedback ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 700, fontSize: '0.75rem', cursor: canAddFeedback ? 'pointer' : 'not-allowed' }}>
             {tr(t, 'engineering.log_feedback', 'Log feedback')}
           </button>
           {feedback.length > 0 && (
             <ul style={{ margin: '8px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {feedback.slice(-4).map(function (f) {
                 return (
-                  <li key={f.id} style={{ fontSize: '11px', color: '#1e293b' }}>
+                  <li key={f.id} style={{ fontSize: '0.75rem', color: '#1e293b' }}>
                     <strong>v{f.prototypeVersionRef}:</strong> {f.verbatimResponse || f.observerNotes}
                   </li>
                 );
@@ -4093,7 +4093,7 @@ function _alloE2T(key, fallback, params) {
           )}
         </div>
 
-        <p style={{ margin: '6px 0 0', fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>
+        <p style={{ margin: '6px 0 0', fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>
           {tr(t, 'engineering.build_no_ai_note',
             'No AI on Build & Test by design. AI here would drift toward proposing materials or fixes. If a test fails, loop to Optimize — that is where structural failure analysis happens, with AI critique AFTER you author the hypothesis.')}
         </p>
@@ -4222,13 +4222,13 @@ function _alloE2T(key, fallback, params) {
 
         {buildDeltaRows.length > 0 && (
           <details data-build-delta-table="true" className="rle-surface-muted" style={{ padding: '4px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8' }}>
-            <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
+            <summary style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#334155', minHeight: '44px' }}>
               <span aria-hidden="true">{'\u{1F4C8} '}</span>
               {tr(t, 'engineering.build_delta_summary', 'Build v{v1} → v{vN} measured comparison table', { v1: builds[0].v, vN: builds[builds.length - 1].v })}
             </summary>
             <div style={{ overflowX: 'auto', paddingBottom: '8px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', color: '#1e293b' }}>
-                <caption style={{ textAlign: 'left', fontSize: '11px', color: '#475569', marginBottom: '4px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', color: '#1e293b' }}>
+                <caption style={{ textAlign: 'left', fontSize: '0.75rem', color: '#475569', marginBottom: '4px' }}>
                   {tr(t, 'engineering.build_delta_caption', 'Measured performance shift from first build to latest build')}
                 </caption>
                 <thead>
@@ -4259,7 +4259,7 @@ function _alloE2T(key, fallback, params) {
         {failedRuns.length === 0 && (
           <div className="rle-surface-muted" style={{ padding: '10px 12px', borderRadius: '10px',
             background: '#ecfdf5', border: '1px solid #059669',
-            fontSize: '11px', color: '#065f46' }}>
+            fontSize: '0.75rem', color: '#065f46' }}>
             {tr(t, 'engineering.no_failures_yet', 'No failed test runs to optimize against yet. Loop back to Build & Test to run more tests — failures unlock real iteration.')}
           </div>
         )}
@@ -4279,10 +4279,10 @@ function _alloE2T(key, fallback, params) {
                     {!f.retestRunId && (
                       <div className="rle-badge-warn" style={{ marginTop: '4px', padding: '6px 10px', borderRadius: '8px',
                         background: '#fff7ed', border: '1px solid #d97706',
-                        fontSize: '11px', color: '#9a3412' }}>
+                        fontSize: '0.75rem', color: '#9a3412' }}>
                         <strong>{tr(t, 'engineering.attach_retest', 'Attach a retest:')} </strong>
                         <select className="rle-input" value="" aria-label={tr(t, 'engineering.attach_retest_aria', 'Attach a retest run')} onChange={function (e) { if (e.target.value) attachRetest(f, e.target.value); }}
-                          style={{ minHeight: '44px', padding: '4px 8px', borderRadius: '6px', fontSize: '11px',
+                          style={{ minHeight: '44px', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem',
                             background: '#ffffff', color: '#0f172a',
                             border: '1px solid #64748b', marginLeft: '4px' }}>
                           <option value="">{tr(t, 'engineering.ui.pick_a_new_testrun', '— pick a new testRun —')}</option>
@@ -4295,14 +4295,14 @@ function _alloE2T(key, fallback, params) {
                     {f.retestRunId && !f.predictionVsRealityRadio && (
                       <div className="rle-badge-warn" style={{ marginTop: '4px', padding: '6px 10px', borderRadius: '8px',
                         background: '#fff7ed', border: '1px solid #d97706',
-                        fontSize: '11px', color: '#9a3412' }}>
+                        fontSize: '0.75rem', color: '#9a3412' }}>
                         <strong>{tr(t, 'engineering.reconcile', 'Reconcile prediction vs reality:')} </strong>
                         {['confirmed','partially','refuted'].map(function (rad) {
                           return (
                             <button key={rad} type="button" aria-pressed={f.predictionVsRealityRadio === rad} onClick={function () { setPredictionRadio(f, rad); }}
                               style={{ marginLeft: '6px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                                 background: 'transparent', color: '#9a3412',
-                                border: '1px solid #d97706', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                                border: '1px solid #d97706', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                               {rad}
                             </button>
                           );
@@ -4320,11 +4320,11 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {tr(t, 'engineering.add_failure_title', 'Add a failure-loop entry')}
           </h4>
-          <p style={{ margin: '0 0 6px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {tr(t, 'engineering.add_failure_help',
               'Pick the failed test run, name the failure mode, hypothesize a cause, change ONE variable, predict the effect. Then loop back to Build & Test to run the retest with this single change.')}
           </p>
-          <label style={{ display: 'block', marginTop: '4px', fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
+          <label style={{ display: 'block', marginTop: '4px', fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
             {tr(t, 'engineering.from_test_run', 'Failed test run')}
             <select className="rle-input" value={draft.fromTestRunId}
               onChange={function (e) { setDraft(Object.assign({}, draft, { fromTestRunId: e.target.value })); }}
@@ -4347,7 +4347,7 @@ function _alloE2T(key, fallback, params) {
             value={draft.causeHypothesisText} onChange={function (v) { setDraft(Object.assign({}, draft, { causeHypothesisText: v })); }}
             rows={3} max={800} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '6px', marginTop: '4px' }}>
-            <label style={{ fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
               {tr(t, 'engineering.cv_name', 'Changed variable')} *
               <input className="rle-input" type="text" value={draft.cvName} maxLength={80}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { cvName: e.target.value })); }}
@@ -4357,7 +4357,7 @@ function _alloE2T(key, fallback, params) {
                   background: '#ffffff', color: '#0f172a',
                   fontSize: '12px', fontFamily: 'inherit' }} />
             </label>
-            <label style={{ fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
               {tr(t, 'engineering.cv_from', 'From value')} *
               <input className="rle-input" type="text" value={draft.cvFrom} maxLength={40}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { cvFrom: e.target.value })); }}
@@ -4367,7 +4367,7 @@ function _alloE2T(key, fallback, params) {
                   background: '#ffffff', color: '#0f172a',
                   fontSize: '12px', fontFamily: 'inherit' }} />
             </label>
-            <label style={{ fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
               {tr(t, 'engineering.cv_to', 'To value')} *
               <input className="rle-input" type="text" value={draft.cvTo} maxLength={40}
                 aria-invalid={trimmedFrom !== '' && trimmedTo !== '' && trimmedFrom === trimmedTo ? 'true' : undefined}
@@ -4380,7 +4380,7 @@ function _alloE2T(key, fallback, params) {
             </label>
           </div>
           {trimmedFrom !== '' && trimmedTo !== '' && trimmedFrom === trimmedTo && (
-            <div role="alert" style={{ marginTop: '4px', fontSize: '11px', color: '#b91c1c' }}>
+            <div role="alert" style={{ marginTop: '4px', fontSize: '0.75rem', color: '#b91c1c' }}>
               {tr(t, 'engineering.cv_must_differ', 'From value and To value must differ so a real change is tested.')}
             </div>
           )}
@@ -4391,12 +4391,12 @@ function _alloE2T(key, fallback, params) {
           <button type="button" disabled={!canAddFailure} onClick={addFailure}
             style={{ marginTop: '6px', padding: '10px 14px', minHeight: '44px', borderRadius: '999px',
               background: canAddFailure ? '#b45309' : '#475569', color: '#fff', border: 'none',
-              fontWeight: 800, fontSize: '11px', cursor: canAddFailure ? 'pointer' : 'not-allowed' }}>
+              fontWeight: 800, fontSize: '0.75rem', cursor: canAddFailure ? 'pointer' : 'not-allowed' }}>
             {tr(t, 'engineering.save_failure_entry', 'Save failure-loop entry')}
           </button>
         </div>
 
-        <output data-stage-readiness="optimize" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '11px', color: '#334155', lineHeight: 1.6 }}>
+        <output data-stage-readiness="optimize" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '0.75rem', color: '#334155', lineHeight: 1.6 }}>
           <strong>{tr(t, 'engineering.optimize_readiness', 'Failure-critic readiness:')}</strong>{' '}
           <span>{latestFail ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_fail_entry', 'Failure-loop authored')}</span>{' · '}
           <span>{latestFail && !latestFail.retestRunId ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_pre_retest', 'Pre-retest window open')}</span>{' · '}
@@ -4574,7 +4574,7 @@ function _alloE2T(key, fallback, params) {
         {unmetSafety && (
           <div role="alert" aria-atomic="true" className="rle-badge-danger" style={{ padding: '10px 12px', borderRadius: '10px',
             background: '#fef2f2', border: '1px solid #dc2626',
-            fontSize: '11px', color: '#7f1d1d' }}>
+            fontSize: '0.75rem', color: '#7f1d1d' }}>
             <strong>{tr(t, 'engineering.safety_override', 'Safety override active.')} </strong>
             {tr(t, 'engineering.safety_override_help',
               'A physical-safety constraint is unmet. Any design claim must be labeled "partial" or "not yet" — stakeholder approval cannot override physical-harm criteria.')}
@@ -4584,7 +4584,7 @@ function _alloE2T(key, fallback, params) {
         {epistemicBlocked && (
           <div className="rle-badge-warn" style={{ padding: '8px 10px', borderRadius: '8px',
             background: '#fff7ed', border: '1px solid #d97706',
-            fontSize: '11px', color: '#9a3412' }}>
+            fontSize: '0.75rem', color: '#9a3412' }}>
             {tr(t, 'engineering.epistemic_block_msg',
               'Your stakeholder was marked invented or curriculum-prompt. "Meets criteria" labels are not selectable here — epistemic honesty over ergonomics.')}
           </div>
@@ -4608,7 +4608,7 @@ function _alloE2T(key, fallback, params) {
             value={acc} onChange={setAcc} rows={4} max={1500}
             placeholder={tr(t, 'engineering.accountability_ph',
               'If Ms. Patel saw this, she would still ask: does it hold up to 5 days/week of preheating cycles? Our prototype was tested 3 times — wear under daily use is untested. Next step: 5-day endurance test with a daily reset schedule.')} />
-          <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569' }}>
+          <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
             {tr(t, 'engineering.accountability_frame_label', 'Accountability statement frame (optional UDL scaffold)')}
             <select className="rle-input" aria-label={tr(t, 'engineering.accountability_frame_label', 'Accountability statement frame (optional UDL scaffold)')} value=""
               onChange={function (e) { if (e.target.value) setAcc(function (prev) { return prev.trim() ? (prev.trim() + ' ' + e.target.value) : e.target.value; }); }}
@@ -4646,39 +4646,39 @@ function _alloE2T(key, fallback, params) {
                   border: '1px solid ' + (c.staleLabel ? '#d97706' : '#94a3b8') }}>
                   <div style={{ fontSize: '12px', color: '#1e293b', marginBottom: '6px' }}>
                     <strong>{idx + 1}.</strong> {c.text}
-                    {c.staleLabel && (<span style={{ marginLeft: '6px', fontSize: '10px', color: '#92400e', fontWeight: 700 }}>
+                    {c.staleLabel && (<span style={{ marginLeft: '6px', fontSize: '0.75rem', color: '#92400e', fontWeight: 700 }}>
                       {tr(t, 'engineering.claim_stale', 'label is stale — your design changed')}
                     </span>)}
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={{ fontSize: '10px', color: '#475569', fontWeight: 700 }}>{tr(t, 'engineering.kind', 'kind:')}</span>
+                    <span style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>{tr(t, 'engineering.kind', 'kind:')}</span>
                     {['serves_stakeholder','satisfies_criterion','acknowledges_limit'].map(function (k) {
                       var on = c.kind === k;
                       return (
                         <button key={k} type="button" aria-pressed={on} onClick={function () { setClaimKind(c.id, k); }}
                           style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '999px',
                             background: on ? '#334155' : '#fff', color: on ? '#fff' : '#334155',
-                            border: (on ? '2px' : '1px') + ' solid #475569', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+                            border: (on ? '2px' : '1px') + ' solid #475569', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                           {on && <span aria-hidden="true">{'\u2713 '}</span>}{k.replace(/_/g, ' ')}
                         </button>
                       );
                     })}
                   </div>
                   <div style={{ marginTop: '6px', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={{ fontSize: '10px', color: '#475569', fontWeight: 700 }}>{tr(t, 'engineering.label', 'label:')}</span>
+                    <span style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>{tr(t, 'engineering.label', 'label:')}</span>
                     {availableLabels.map(function (opt) {
                       var on = c.label === opt.k;
                       return (
                         <button key={opt.k} type="button" aria-pressed={on} onClick={function () { setClaimLabel(c.id, opt.k); }}
                           style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                             background: on ? opt.color : '#fff', color: on ? '#fff' : opt.color,
-                            border: (on ? '2px' : '1px') + ' solid ' + opt.color, fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+                            border: (on ? '2px' : '1px') + ' solid ' + opt.color, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                           {on && <span aria-hidden="true">{'\u2713 '}</span>}{opt.lab}
                         </button>
                       );
                     })}
                     {unmetSafety && c.label === 'meets_criteria' && (
-                      <span style={{ fontSize: '10px', color: '#b91c1c', fontWeight: 800 }}>
+                      <span style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 800 }}>
                         <span aria-hidden="true">{'\u{26A0}\u{FE0F} '}</span>
                         {tr(t, 'engineering.claim_safety_relabel', 'relabel required — physical-safety criterion unmet')}
                       </span>
@@ -4696,7 +4696,7 @@ function _alloE2T(key, fallback, params) {
           </ul>
         </div>
 
-        <output data-stage-readiness="communicate" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '11px', color: '#334155', lineHeight: 1.6 }}>
+        <output data-stage-readiness="communicate" className="rle-surface-muted" style={{ display: 'block', padding: '8px 10px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #94a3b8', fontSize: '0.75rem', color: '#334155', lineHeight: 1.6 }}>
           <strong>{tr(t, 'engineering.communicate_readiness', 'Stakeholder-translator readiness:')}</strong>{' '}
           <span>{rationale.trim().length >= floors.rationale ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_rationale', 'Rationale ({n}/{min})', { n: rationale.trim().length, min: floors.rationale })}</span>{' · '}
           <span>{acc.trim().length >= floors.accountability ? '\u2713 ' : '\u25CB '}{tr(t, 'engineering.chk_accountability', 'Accountability ({n}/{min})', { n: acc.trim().length, min: floors.accountability })}</span>{' · '}
@@ -4847,7 +4847,7 @@ function _alloE2T(key, fallback, params) {
             style={{ alignSelf: 'flex-start',
               minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
               background: '#f1f5f9', color: '#334155', border: '1px solid #94a3b8',
-              fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
             {'\u{2190} '}{tr(t, 'engineering.back_to_hub_lanes', 'Choose a different lane')}
           </button>
           <a
@@ -4858,7 +4858,7 @@ function _alloE2T(key, fallback, params) {
               display: 'inline-flex', alignItems: 'center', gap: '6px',
               minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: '#f8fafc', color: '#334155', border: '1px solid #64748b',
-              fontSize: '11px', fontWeight: 700, textDecoration: 'none',
+              fontSize: '0.75rem', fontWeight: 700, textDecoration: 'none',
             }}
           >
             <span aria-hidden="true">{'\u{1F4E5}'}</span>
@@ -4908,7 +4908,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={acknowledgeSuperseded}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#fff', border: '1px solid #d97706',
-                color: '#92400e', fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                color: '#92400e', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               {tr(t, 'engineering.acknowledge_superseded', 'I understand — keep as a record')}
             </button>
           </div>
@@ -4940,7 +4940,7 @@ function _alloE2T(key, fallback, params) {
           <details className="rle-badge-warn" style={{
             padding: '6px 14px', borderRadius: '12px',
             background: '#fff7ed', border: '1px solid #d97706' }}>
-            <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 800, color: '#9a3412', minHeight: '44px' }}>
+            <summary style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, color: '#9a3412', minHeight: '44px' }}>
               <span aria-hidden="true">{'\u{1F4DA} '}</span>
               {tr(t, 'engineering.cross_cutting_exemplars_title', 'How is strong engineering recognized? (cross-cutting examples)')}
             </summary>

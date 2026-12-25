@@ -7,9 +7,28 @@ const SheetMath=(()=>{
  const wide=typeof module==='object'&&module.exports?require('./wide_tasks.js'):WideTasks;
  const columns=typeof module==='object'&&module.exports?require('./column_tasks.js'):ColumnTasks;
  const fractions=typeof module==='object'&&module.exports?require('./fraction_tasks.js'):FractionTasks;
- const allSkills=list=>list.concat([...fractions.skills,...columns.skills,...doubles.skills,...missing.skills,...wide.skills,...chunks.skills].filter(s=>!list.some(other=>other.id===s.id)));
+ const extraMathSkills=[
+  {id:'decimalAdd',title:'Add decimals (tenths & hundredths)'},
+  {id:'decimalSubtract',title:'Subtract decimals (tenths & hundredths)'},
+  {id:'signedOps',title:'Signed integer operations'},
+  {id:'ratioRate',title:'Ratios & unit rates'},
+  {id:'linearEq',title:'1-step & 2-step linear equations'}
+ ];
+ const extendedSkills=[...fractions.extendedSkills,...chunks.extendedSkills,...extraMathSkills];
+ const extendedIds=extendedSkills.map(s=>s.id);
+ const allSkills=(list,opts)=>{
+  const core=list.concat([...fractions.skills,...columns.skills,...doubles.skills,...missing.skills,...wide.skills,...chunks.skills].filter(s=>!list.some(other=>other.id===s.id)));
+  if(opts&&opts.extended)return core.concat(extendedSkills.filter(s=>!core.some(other=>other.id===s.id)));
+  return core;
+ };
+ const catalogSkills=list=>allSkills(list,{extended:true});
  const ranges={
   ...fractions.ranges,...columns.ranges,...doubles.ranges,...missing.ranges,...wide.ranges,...chunks.ranges,
+  decimalAdd:['Tenths (to 9.9)','Hundredths (to 9.99)'],
+  decimalSubtract:['Tenths (to 9.9)','Hundredths (to 9.99)'],
+  signedOps:['Within −10 to 10 (number line)','Including subtracting negatives (−10 to 10)'],
+  ratioRate:['Unit rates','Equivalent ratios'],
+  linearEq:['1-step linear equations','2-step linear equations (including negatives)'],
   parts:['Up to 8 objects','Up to 10 objects'],ten:['Start with 2–8','Start with 0–10'],
   teen:['11 to 16','11 to 19'],bridge:['Sums of 11–14','Sums of 11–18'],
   back:['Start at 11–14','Start at 11–18'],trade:['Totals up to 49','Totals up to 99'],
@@ -21,12 +40,12 @@ const SheetMath=(()=>{
   fraction:['Sets of 8–24','Sets of 8–48'],factor:['Factors 2–5','Factors 2–10']
  };
  function pool(id,level){
-  if(chunks.ids.includes(id))return chunks.pool(id,level);
+  if(chunks.allIds.includes(id))return chunks.pool(id,level);
   if(wide.ids.includes(id))return wide.pool(id,level);
   if(missing.ids.includes(id))return missing.pool(id,level);
   if(doubles.ids.includes(id))return doubles.pool(id,level);
   if(columns.ids.includes(id))return columns.pool(id,level);
-  if(fractions.ids.includes(id))return fractions.pool(id,level);
+  if(fractions.allIds.includes(id))return fractions.pool(id,level);
   const out=[];
   function add(a,b){out.push([a,b])}
   function table(lo,hi,y,z,fn){
@@ -34,6 +53,63 @@ const SheetMath=(()=>{
   }
   const max=level?10:5;
   switch(id){
+   case 'decimalAdd':{
+    if(!level){
+     for(let a=12;a<=68;a+=7)for(let b=13;b<=49;b+=6)if(a%10&&b%10&&a+b<=99)add(a,b);
+    }else{
+     for(let a=115;a<=585;a+=47)for(let b=126;b<=448;b+=53)if(a%10&&b%10&&a+b<=999)add(a,b);
+    }
+    break;
+   }
+   case 'decimalSubtract':{
+    if(!level){
+     for(let a=32;a<=94;a+=7)for(let b=14;b<=58;b+=6)if(a%10&&b%10&&a-b>=6)add(a,b);
+    }else{
+     for(let a=305;a<=924;a+=57)for(let b=118;b<=547;b+=61)if(a%10&&b%10&&a-b>=45)add(a,b);
+    }
+    break;
+   }
+   case 'signedOps':{
+    if(!level){
+     for(let a=-8;a<=8;a++)for(let b=-8;b<=8;b++){
+      if(!a||!b)continue;
+      if(a<0&&b<0&&a+b>=-10)add(a,b);
+      else if(a<0&&b>0&&a+b<=10&&a+b>=-10)add(a,b);
+      else if(a>0&&b<0&&a+b<0&&a+b>=-10)add(a,b);
+     }
+    }else{
+     for(let a=-8;a<=8;a++)for(let b=-8;b<=8;b++){
+      if(!a||!b)continue;
+      const diff=a-b;
+      if(diff>=-10&&diff<=10&&(a<0||b<0||diff<0))add(a,b);
+     }
+    }
+    break;
+   }
+   case 'ratioRate':{
+    if(!level){
+     for(let units=2;units<=8;units++)for(let rate=3;rate<=15;rate+=2)add(rate*units,units);
+    }else{
+     for(let a=2;a<=7;a++)for(let scale=2;scale<=6;scale++)add(a,scale);
+    }
+    break;
+   }
+   case 'linearEq':{
+    if(!level){
+     // 1-step: [a, b] where a===1 -> x + b = c (or x - b), a>1 -> a*x = c
+     for(let x=2;x<=12;x++){
+      for(let b=3;b<=9;b+=3)add(1,x*100+b);
+      for(let a=2;a<=6;a++)add(a,x);
+     }
+    }else{
+     // 2-step: a*x + b = c (a in 2..6, x in -4..9 excluding 0, b in -7..9 non-zero)
+     for(let a=2;a<=5;a++)for(let x=-4;x<=8;x++){
+      if(!x)continue;
+      for(const b of [3,5,-4,-6])add(a,(x+10)*100+(b+10));
+     }
+    }
+    break;
+   }
    case 'parts':table(4,level?10:8,2,9,(a,b)=>{if(a>b)add(a,b)});break;
    case 'ten':table(10,10,level?0:2,level?10:8,add);break;
    case 'teen':table(10,10,1,level?9:6,add);break;
@@ -85,27 +161,111 @@ const SheetMath=(()=>{
     }
     case 'tenths':
      return 'Of 10 tiles, '+a+(a===1?' is':' are')+' blue. What percent of the tiles are blue?';
+    case 'decimalAdd':case 'decimalSubtract':case 'signedOps':case 'ratioRate':case 'linearEq':
+     return card.q;
     default:throw Error('Choose a skill with a tile story.');
    }
   }
-  return {...card,q:story(),unit:id==='line'?'':id==='tenths'?'%':n===1?'tile':'tiles'};
+  return {...card,q:story(),unit:id==='line'||extendedIds.includes(id)?card.unit||'':id==='tenths'?'%':n===1?'tile':'tiles'};
  }
+ function fmtDec(v,places){return (v/(places===2?100:10)).toFixed(places).replace(/(\.\d*[1-9])0+$/,'$1').replace(/\.0+$/,'')}
+ function fmtSigned(v){return v<0?'−'+Math.abs(v):String(v)}
  // All versions of a question, including its coaching cue and worked key,
  // come from the same operands. A story includes the unit on the teacher key.
  function make(id,[a,b],style=0){
-  if(chunks.ids.includes(id))return chunks.make(id,[a,b],style);
+  if(chunks.allIds.includes(id))return chunks.make(id,[a,b],style);
   if(missing.ids.includes(id))return missing.make(id,[a,b],style);
-  if(style===3&&!fractions.ids.includes(id))return tiles(make(id,[a,b],1));
+  if(style===3&&!fractions.allIds.includes(id))return tiles(make(id,[a,b],1));
   if(wide.ids.includes(id))return wide.make(id,[a,b],style);
   if(doubles.ids.includes(id))return doubles.make(id,[a,b],style);
   if(columns.ids.includes(id))return columns.make(id,[a,b],style);
-  if(fractions.ids.includes(id))return fractions.make(id,[a,b],style);
+  if(fractions.allIds.includes(id))return fractions.make(id,[a,b],style);
   const sum=a+b,diff=a-b,prod=a*b,div=a/b,ones=a%10+b%10;
-  function item(n,math,proof,method,cue,stories,unit='',op=''){
-   const q=style?stories[style-1]:math;
-   return {id,a,b,n,math,q,proof,method,cue,unit:style?unit:id==='tenths'?'%':'',op:style?'':op};
+  function item(n,math,proof,method,cue,stories,unit='',op='',extra={}){
+   const q=style?stories[(style-1)%stories.length]:math;
+   return {id,a,b,n,math,q,proof,method,cue,unit:style?unit:id==='tenths'?'%':'',op:style?'':op,...extra};
   }
   switch(id){
+   case 'decimalAdd':{
+    const places=a>=100||b>=100?2:1;
+    const sa=fmtDec(a,places),sb=fmtDec(b,places),sn=fmtDec(a+b,places);
+    return item(sn,sa+' + '+sb+' = □',sa+' + '+sb+' = '+sn,
+     'Line up the decimal points. Add '+sa+' and '+sb+' place by place to get '+sn+'.',
+     'Line up decimal points, then add by place.',
+     ['A ribbon is '+sa+' m long and another is '+sb+' m long. What is the total length in meters?',
+      'Sam ran '+sa+' km on Monday and '+sb+' km on Tuesday. How many km in all?'],'m','',{nonWhole:true});
+   }
+   case 'decimalSubtract':{
+    const places=a>=100||b>=100?2:1;
+    const sa=fmtDec(a,places),sb=fmtDec(b,places),sn=fmtDec(a-b,places);
+    return item(sn,sa+' − '+sb+' = □',sa+' − '+sb+' = '+sn,
+     'Line up the decimal points. Subtract '+sb+' from '+sa+' place by place to get '+sn+'. Check: '+sn+' + '+sb+' = '+sa+'.',
+     'Line up decimal points. Trade left if needed.',
+     ['A rope is '+sa+' m long. Cut off '+sb+' m. How many meters remain?',
+      'A bottle holds '+sa+' L of water. Pour out '+sb+' L. How many liters are left?'],'L','',{nonWhole:true});
+   }
+   case 'signedOps':{
+    const subMode=(Math.abs(a-b)<=10)&&(a+b>10||a+b<-10||(b<0&&a>0));
+    if(subMode){
+     const ans=a-b,sa=fmtSigned(a),sb=b<0?'('+fmtSigned(b)+')':fmtSigned(b),sn=fmtSigned(ans);
+     return item(ans,sa+' − '+sb+' = □',sa+' − '+sb+' = '+sn,
+      'Start at '+sa+' on the number line. '+(b<0?'Subtracting a negative moves right '+Math.abs(b)+' spaces':'Move left '+b+' spaces')+' to land on '+sn+'.',
+      'Start at '+sa+'. Subtracting a negative moves right.',
+      ['The temperature was '+sa+'°C and changed by subtracting '+sb+'°C. What is the new temperature?',
+       'An elevator started at floor '+sa+' and shifted by −'+sb+'. Which floor is it on?'],'°C','',{nonWhole:true,signedOp:'−'});
+    }
+    const ans=a+b,sa=fmtSigned(a),sb=b<0?'('+fmtSigned(b)+')':fmtSigned(b),sn=fmtSigned(ans);
+    return item(ans,sa+' + '+sb+' = □',sa+' + '+sb+' = '+sn,
+     'Start at '+sa+' on the number line. Move '+(b>0?'right ':'left ')+Math.abs(b)+' space'+(Math.abs(b)===1?'':'s')+' to land on '+sn+'.',
+     'Start at '+sa+'. Move right for +, left for −.',
+     ['The temperature was '+sa+'°C and changed by '+fmtSigned(b)+'°C. What is the temperature now?',
+      'A diver started at '+sa+' meters and moved '+fmtSigned(b)+' meters. What is the new elevation?'],'m','',{nonWhole:true,signedOp:'+'});
+   }
+   case 'ratioRate':{
+    if(a>=b&&a%b===0&&b<=8&&a/b>=3){
+     const rate=a/b;
+     return item(rate,a+' in '+b+' = □ per 1',a+' ÷ '+b+' = '+rate+' per 1',
+      'Divide the total ('+a+') by the number of units ('+b+') to find the unit rate: '+rate+' per 1.',
+      'Find how many go with 1 unit by dividing equally.',
+      ['A cyclist rides '+a+' miles in '+b+' hours. How many miles per hour is that?',
+       'A pack of '+b+' notebooks costs $'+a+'. How much does 1 notebook cost?'],'per unit');
+    }
+    const r2=a+1,scaledA=a*b,scaledB=r2*b;
+    return item(scaledA,a+' : '+r2+' = □ : '+scaledB,a+' : '+r2+' = '+scaledA+' : '+scaledB,
+     'Multiply both parts of the ratio by '+b+'. '+r2+' × '+b+' = '+scaledB+', so '+a+' × '+b+' = '+scaledA+'.',
+     'Find the scale factor, then multiply both terms.',
+     ['Mix paint in the ratio '+a+' blue to '+r2+' yellow. For '+scaledB+' yellow parts, how many blue parts?',
+      'A recipe uses '+a+' cups oats to '+r2+' cups milk. With '+scaledB+' cups milk, how many cups oats?'],'parts');
+   }
+   case 'linearEq':{
+    if(a===1){
+     const x=Math.floor(b/100),k=b%100,sub=x%2===0;
+     const rhs=sub?x-k:x+k;
+     const eq=sub?'x − '+k+' = '+fmtSigned(rhs):'x + '+k+' = '+rhs;
+     return item(x,eq+' → x = □',eq+' ⇒ x = '+x,
+      (sub?'Add '+k+' to both sides: ':'Subtract '+k+' from both sides: ')+'x = '+x+'. Check: '+x+(sub?' − ':' + ')+k+' = '+fmtSigned(rhs)+'.',
+      'Use the inverse operation on both sides to isolate x.',
+      ['A number '+(sub?'minus ':'plus ')+k+' equals '+fmtSigned(rhs)+'. Find x.',
+       'Solve the balance equation: '+eq+'. What is x?'],'', '',{nonWhole:true,eqA:1,eqB:sub?-k:k,eqC:rhs});
+    }
+    if(b<=20){
+     // 1-step multiplication a*x = c
+     const x=b,rhs=a*x,eq=a+'x = '+rhs;
+     return item(x,eq+' → x = □',eq+' ⇒ x = '+x,
+      'Divide both sides by '+a+'. '+rhs+' ÷ '+a+' = '+x+'. Check: '+a+' × '+x+' = '+rhs+'.',
+      'Divide both sides equally by '+a+' to find one x.',
+      [a+' identical bags weigh '+rhs+' lb in all. How much does 1 bag (x) weigh?',
+       'Solve the balance equation: '+eq+'. What is x?'],'', '',{nonWhole:true,eqA:a,eqB:0,eqC:rhs});
+    }
+    const x=Math.floor(b/100)-10,k=(b%100)-10,rhs=a*x+k;
+    const eq=a+'x '+(k>=0?'+ '+k:'− '+Math.abs(k))+' = '+fmtSigned(rhs);
+    const step1=rhs-k;
+    return item(x,eq+' → x = □',eq+' ⇒ '+a+'x = '+fmtSigned(step1)+' ⇒ x = '+fmtSigned(x),
+     'Step 1: '+(k>=0?'Subtract '+k:'Add '+Math.abs(k))+' on both sides to get '+a+'x = '+fmtSigned(step1)+'. Step 2: Divide both sides by '+a+' to get x = '+fmtSigned(x)+'.',
+     'Undo '+(k>=0?'+ '+k:'− '+Math.abs(k))+' first, then divide both sides by '+a+'.',
+     ['Solve the 2-step equation: '+eq+'. What value of x balances both sides?',
+      'Find x so that '+eq+'.'],'','',{nonWhole:true,eqA:a,eqB:k,eqC:rhs});
+   }
    case 'parts':return item(diff,a+' − '+b+' = □',a+' − '+b+' = '+diff,
     'Count what stays. Check '+b+' + '+diff+' = '+a+'.','Cover the part that moves away.',
     ['Of '+a+' tiles, '+b+' go in a bag. How many stay out?', 'I move '+b+' of my '+a+' tiles. How many stay in place?'],'tiles','−');
@@ -188,14 +348,37 @@ const SheetMath=(()=>{
   [c.cue,c.method]=script;
  }
  function prompts({id,a,b,jumps}){
-  if(chunks.ids.includes(id))return chunks.prompts({id,a,b});
+  if(chunks.allIds.includes(id))return chunks.prompts({id,a,b});
   if(wide.ids.includes(id))return wide.prompts({id,a,b});
   if(missing.ids.includes(id))return missing.prompts({id,a,b});
   if(doubles.ids.includes(id))return doubles.prompts({id,a,b});
   if(columns.ids.includes(id))return columns.prompts({id,a,b});
-  if(fractions.ids.includes(id))return fractions.prompts({id,a,b});
+  if(fractions.allIds.includes(id))return fractions.prompts({id,a,b});
   const pair=(q,x,r,y)=>[{q,answer:String(x)},{q:r,answer:String(y)}];
   const ones=a%10+b%10;
+  if(id==='decimalAdd'||id==='decimalSubtract'){
+   const places=a>=100||b>=100?2:1,sa=fmtDec(a,places),sb=fmtDec(b,places);
+   return pair('Which place is farthest to the right?',places===2?'hundredths':'tenths',
+    'Estimate the whole-number part of '+sa+(id==='decimalAdd'?' + ':' − ')+sb+'.',
+    id==='decimalAdd'?Math.floor(a/(places===2?100:10))+Math.floor(b/(places===2?100:10)):Math.floor((a-b)/(places===2?100:10)));
+  }
+  if(id==='signedOps'){
+   const c=make(id,[a,b]);
+   const dir=(c.signedOp==='−'?(b<0?'right':'left'):(b>0?'right':'left'));
+   return pair('Where do you start on the number line?',a,'Which direction do you move (left or right)?',dir);
+  }
+  if(id==='ratioRate'){
+   const c=make(id,[a,b]);
+   return a>=b&&a%b===0&&b<=8&&a/b>=3?
+    pair('How many total units are given?',b,'What is '+a+' ÷ '+b+'?',c.n):
+    pair('What scale factor multiplies '+(a+1)+' to make '+((a+1)*b)+'?',b,'Multiply '+a+' by '+b+'.',c.n);
+  }
+  if(id==='linearEq'){
+   const c=make(id,[a,b]);
+   if(c.eqB)return pair('Step 1: After undoing '+(c.eqB>0?'+ '+c.eqB:'− '+Math.abs(c.eqB))+' on both sides, what does '+(c.eqA===1?'x':c.eqA+'x')+' equal?',c.eqC-c.eqB,
+    c.eqA===1?'Check by substituting x back into the equation. What is x?':'Step 2: Divide both sides by '+c.eqA+'. What is x?',c.n);
+   return pair('Which number multiplies x?',c.eqA,'Divide '+c.eqC+' by '+c.eqA+'. What is x?',c.n);
+  }
   if(jumps){
    if(id==='parts')return pair('Where do you start?',a,'How far left will you move?',b);
    if(id==='ten')return pair('Where do you start?',b,'Where should you end?',10);
@@ -223,6 +406,6 @@ const SheetMath=(()=>{
    default:throw Error('Choose a Studio skill for automatic steps.');
   }
  }
- return {groups:chunks,wide,missing,doubles,columns,fractions,allSkills,ranges,pool,make,prompts,onLine};
+ return {groups:chunks,wide,missing,doubles,columns,fractions,extendedSkills,extendedIds,allSkills,catalogSkills,ranges,pool,make,prompts,onLine};
 })();
 if(typeof module==='object'&&module.exports)module.exports=SheetMath;

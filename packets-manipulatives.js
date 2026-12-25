@@ -102,6 +102,66 @@
     }).filter(Boolean).join('\n');
   }
 
+  function normalizeFractionLabelMode(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'always' || s === 'never' || s === 'after') return s;
+    return 'after';
+  }
+
+  function normalizeManipLabelMode(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'always' || s === 'never' || s === 'after') return s;
+    return 'after';
+  }
+
+  var MANIP_LABEL_HINTS = {
+    manip_clock: {
+      practice: 'Controls when the digital time display and 5-minute dial ring appear on set and elapsed-time clocks.',
+      probe: 'Check mode always keeps the digital time display, toggle button, and 5-minute dial ring hidden.',
+    },
+    manip_area_model: {
+      practice: 'Controls when array products and partial-product box formulas (such as 10 \u00d7 6) appear.',
+      probe: 'Check mode always keeps array products and partial-product box formulas hidden.',
+    },
+    manip_number_line: {
+      practice: 'Controls when intermediate number-line mark labels appear between key benchmark landmarks.',
+      probe: 'Check mode always keeps intermediate number-line mark labels hidden.',
+    },
+    manip_balance_scale: {
+      practice: 'Controls when the divisor hint on the equal-groups button and isolation prompt appear.',
+      probe: 'Check mode always keeps the divisor hint and isolation prompt hidden.',
+    },
+    manip_base_ten: {
+      practice: 'Controls when live totals and numeric column block count badges appear alongside the mat blocks.',
+      probe: 'Check mode always keeps live totals and numeric column block count badges hidden.',
+    },
+  };
+
+  function paperWorkDen(it) {
+    var tNum = Math.max(0, Math.floor(Number(it.targetNum) || 0));
+    var tDen = Math.max(1, Math.floor(Number(it.targetDen) || 1));
+    if (it.match === 'exact' && tDen >= 2 && tDen <= 12) return tDen;
+    var forbid = Number(it.forbidDenom) || 0;
+    var gcd = function (a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; };
+    var g = gcd(tNum, tDen);
+    var baseDen = Math.max(1, tDen / g);
+    var canRepresent = function (d) {
+      return d >= 2 && d <= 12 && d !== forbid && (d % baseDen === 0);
+    };
+    var start = Number(it.startDenom) || 0;
+    if (canRepresent(start)) return start;
+    if (canRepresent(tDen)) return tDen;
+    var denoms = Array.isArray(it.denominators) && it.denominators.length ? it.denominators : [2, 3, 4, 6, 8, 9, 10, 12];
+    for (var i = 0; i < denoms.length; i++) {
+      var d = Number(denoms[i]);
+      if (canRepresent(d)) return d;
+    }
+    for (var m = 2; m <= 6; m++) {
+      if (canRepresent(baseDen * m)) return baseDen * m;
+    }
+    return start || tDen || 4;
+  }
+
   function defaultState() {
     var first = builder.STARTER_SETS[0];
     var texts = {};
@@ -115,6 +175,8 @@
       mode: 'practice',
       title: first.title,
       adaptiveScaffold: false,
+      fractionLabelMode: 'after',
+      manipLabelMode: 'after',
       form: 'Form A',
       timeLimitMin: '',
       teacherCode: '',
@@ -212,6 +274,8 @@
       if (parsed.mode === 'probe' || parsed.mode === 'practice') base.mode = parsed.mode;
       if (typeof parsed.title === 'string' && parsed.title.trim()) base.title = parsed.title;
       base.adaptiveScaffold = !!parsed.adaptiveScaffold;
+      base.fractionLabelMode = normalizeFractionLabelMode(parsed.fractionLabelMode);
+      base.manipLabelMode = normalizeManipLabelMode(parsed.manipLabelMode);
       if (typeof parsed.form === 'string') base.form = parsed.form;
       if (parsed.timeLimitMin != null) base.timeLimitMin = String(parsed.timeLimitMin);
       base.allowReadAloudInCheck = parsed.readAloudRule === READ_ALOUD_RULE ? parsed.allowReadAloudInCheck !== false : true;
@@ -295,7 +359,49 @@
     $('f-check-time').value = state.timeLimitMin || '';
     $('f-check-code').value = state.teacherCode || '';
     if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
+    syncFractionLabelControl();
+    syncManipLabelControl();
     setText('step-1-problem', '');
+  }
+
+  function syncFractionLabelControl() {
+    var field = $('frac-labels-field');
+    var sel = $('f-frac-labels');
+    var hint = $('frac-labels-hint');
+    var isFrac = state && state.activity === 'manip_fraction_bars';
+    var isProbe = state && state.mode === 'probe';
+    if (field) field.hidden = !isFrac;
+    if (sel) {
+      sel.value = isProbe ? 'never' : normalizeFractionLabelMode(state && state.fractionLabelMode);
+      sel.disabled = !!isProbe;
+    }
+    if (hint) {
+      hint.textContent = isProbe
+        ? 'Check mode always keeps unit-fraction labels, live readouts, and pre-shaded comparison bars hidden.'
+        : 'Controls when unit-fraction labels (1/4), live shaded readouts, and pre-shaded comparison bars appear.';
+    }
+  }
+
+  function syncManipLabelControl() {
+    var field = $('manip-labels-field');
+    var sel = $('f-manip-labels');
+    var hint = $('manip-labels-hint');
+    var act = state && state.activity;
+    var isOther = !!act && act !== 'manip_fraction_bars';
+    var isProbe = state && state.mode === 'probe';
+    if (field) field.hidden = !isOther;
+    if (sel) {
+      sel.value = isProbe ? 'never' : normalizeManipLabelMode(state && state.manipLabelMode);
+      sel.disabled = !!isProbe;
+    }
+    if (hint && isOther) {
+      var info = MANIP_LABEL_HINTS[act];
+      hint.textContent = info
+        ? (isProbe ? info.probe : info.practice)
+        : (isProbe
+          ? 'Check mode always keeps extra numeric labels and visual scaffolds hidden.'
+          : 'Controls when extra numeric labels and visual scaffolds appear while students solve.');
+    }
   }
 
   function drawBilingualPills() {
@@ -328,6 +434,21 @@
 
   function updateSupportsSummary() {
     var parts = [];
+    if (state.activity === 'manip_fraction_bars') {
+      var fbMode = state.mode === 'probe' ? 'never' : normalizeFractionLabelMode(state.fractionLabelMode);
+      parts.push(fbMode === 'always'
+        ? 'Fraction labels: Show while solving'
+        : (fbMode === 'never'
+          ? (state.mode === 'probe' ? 'Fraction labels: Hidden in Check' : 'Fraction labels: Keep hidden')
+          : 'Fraction labels: Reveal after solving'));
+    } else {
+      var mnMode = state.mode === 'probe' ? 'never' : normalizeManipLabelMode(state.manipLabelMode);
+      parts.push(mnMode === 'always'
+        ? 'Visual scaffolds: Show while solving'
+        : (mnMode === 'never'
+          ? (state.mode === 'probe' ? 'Visual scaffolds: Hidden in Check' : 'Visual scaffolds: Keep hidden')
+          : 'Visual scaffolds: Reveal after solving'));
+    }
     if (state.homeLanguages.length) parts.push('Languages: ' + state.homeLanguages.join(', '));
     else parts.push('English only');
     var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
@@ -403,6 +524,8 @@
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
+    syncFractionLabelControl();
+    syncManipLabelControl();
     updateParseNote();
     updateSupportsSummary();
     setText('step-2-problem', '');
@@ -439,7 +562,7 @@
     var items = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
     var timeMin = Number(state.timeLimitMin);
     var starter = builder.findStarter(state.starterId) || builder.defaultStarterFor(state.activity);
-    return {
+    var cfg = {
       starterId: starter ? starter.id : '',
       activity: state.activity,
       mode: state.mode,
@@ -455,6 +578,12 @@
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     };
+    if (state.activity === 'manip_fraction_bars') {
+      cfg.fractionLabelMode = state.mode === 'probe' ? 'never' : normalizeFractionLabelMode(state.fractionLabelMode);
+    } else {
+      cfg.manipLabelMode = state.mode === 'probe' ? 'never' : normalizeManipLabelMode(state.manipLabelMode);
+    }
+    return cfg;
   }
 
   function batchList() {
@@ -1021,10 +1150,7 @@
           card.appendChild(cmp);
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = paperWorkDen(it);
           appendFractionStrip(card, 'Shade your fraction (' + workDen + ' equal parts):', workDen, 0);
           card.appendChild(el('p', 'paper-manip-ans', 'My Fraction = _____ / _____'));
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
@@ -1443,10 +1569,7 @@
           body.push('</div>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = paperWorkDen(it);
           body.push(stripHtml('Shade your fraction (' + workDen + ' equal parts):', workDen, 0));
           body.push('<p class="ws-ans">My Fraction = _____ / _____</p>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
@@ -1702,10 +1825,7 @@
           });
           keyEntries.push(pTitle + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = paperWorkDen(it);
           var dirLine = (refText ? ('Reference: ' + refText + ' \u2014 ') : '') + promptTxt + '  My Fraction = ____ / ____';
           if (workDen <= 8) {
             var cols = [];
@@ -2052,6 +2172,21 @@
       lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
       lines.push('Practice scaffolds: optional worked-example toggle and step-by-step hints available.');
     }
+    if (result.activity === 'manip_fraction_bars') {
+      var fbSum = result.mode === 'probe' ? 'never' : normalizeFractionLabelMode(cfg.fractionLabelMode);
+      lines.push('Fraction bar labels: ' + (fbSum === 'always'
+        ? 'Show while solving (Scaffolded)'
+        : (fbSum === 'never'
+          ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+          : 'Reveal after solving')));
+    } else {
+      var mnSum = result.mode === 'probe' ? 'never' : normalizeManipLabelMode(cfg.manipLabelMode);
+      lines.push('Visual scaffolds & labels: ' + (mnSum === 'always'
+        ? 'Show while solving (Scaffolded)'
+        : (mnSum === 'never'
+          ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+          : 'Reveal after solving')));
+    }
     lines.push('File: ' + (result.name || 'manipulatives-packet.html') + ' (' + fileSize(result.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
     var glossN = result.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
@@ -2198,6 +2333,21 @@
       addRow('Mode', modeLabel);
       if (result.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID);
       if (result.mode !== 'probe') addRow('Adaptive scaffolding', cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off');
+      if (result.activity === 'manip_fraction_bars') {
+        var fbSummaryMode = result.mode === 'probe' ? 'never' : normalizeFractionLabelMode(cfg.fractionLabelMode);
+        addRow('Fraction bar labels', fbSummaryMode === 'always'
+          ? 'Show while solving (Scaffolded)'
+          : (fbSummaryMode === 'never'
+            ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+            : 'Reveal after solving'));
+      } else {
+        var mnSummaryMode = result.mode === 'probe' ? 'never' : normalizeManipLabelMode(cfg.manipLabelMode);
+        addRow('Visual scaffolds & labels', mnSummaryMode === 'always'
+          ? 'Show while solving (Scaffolded)'
+          : (mnSummaryMode === 'never'
+            ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+            : 'Reveal after solving'));
+      }
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', cfg.stationMode ? 'On (shared-device reset + QR deck)' : 'Off');
@@ -2379,6 +2529,11 @@
     state.mode = res.mode || 'practice';
     state.title = res.title || state.title;
     state.adaptiveScaffold = !!res.adaptiveScaffold;
+    if (res.activity === 'manip_fraction_bars' && res.mode !== 'probe' && res.fractionLabelMode) {
+      state.fractionLabelMode = normalizeFractionLabelMode(res.fractionLabelMode);
+    } else if (res.activity !== 'manip_fraction_bars' && res.mode !== 'probe' && res.manipLabelMode) {
+      state.manipLabelMode = normalizeManipLabelMode(res.manipLabelMode);
+    }
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '';
     if (res.mode === 'probe') {
@@ -2455,6 +2610,8 @@
       || builder.STARTER_SETS[0];
     if (st) applyStarter(st);
     state.mode = 'practice';
+    if (draft.fractionLabelMode) state.fractionLabelMode = normalizeFractionLabelMode(draft.fractionLabelMode);
+    if (draft.manipLabelMode) state.manipLabelMode = normalizeManipLabelMode(draft.manipLabelMode);
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 80);
     var handoff = window.AlloPacketHandoff;
     var codes = (handoff && typeof handoff.cleanStudentCodes === 'function') ? handoff.cleanStudentCodes(draft.studentCodes) : [];
@@ -2581,6 +2738,20 @@
       }
     });
 
+    if ($('f-frac-labels')) {
+      $('f-frac-labels').addEventListener('change', function (e) {
+        state.fractionLabelMode = normalizeFractionLabelMode(e.target.value);
+        remember();
+        updateSupportsSummary();
+      });
+    }
+    if ($('f-manip-labels')) {
+      $('f-manip-labels').addEventListener('change', function (e) {
+        state.manipLabelMode = normalizeManipLabelMode(e.target.value);
+        remember();
+        updateSupportsSummary();
+      });
+    }
     $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); updateSupportsSummary(); });
     $('f-qr-key').addEventListener('input', function (e) { state.qrPublicKey = e.target.value; remember(); updateSupportsSummary(); });
     $('f-station-mode').addEventListener('change', function (e) { state.stationMode = !!e.target.checked; remember(); updateSupportsSummary(); });

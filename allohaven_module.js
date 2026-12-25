@@ -5189,7 +5189,7 @@
         ),
         // Mood quick-tap (optional). Tap an emoji to tag this entry; tap
         // again to clear. Saved with the journal entry for later grouping.
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
           'How are you · optional'),
         h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' } },
           [
@@ -5223,12 +5223,12 @@
               }
             },
               h('span', { 'aria-hidden': 'true' }, m.emoji),
-              h('span', { style: { fontSize: '11px', fontWeight: active ? 700 : 500, color: palette.textDim } }, m.label)
+              h('span', { style: { fontSize: '0.75rem', fontWeight: active ? 700 : 500, color: palette.textDim } }, m.label)
             );
           })
         ),
         // Prompt picker
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
           "Today's prompts · pick one or write your own"),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' } },
           (p.promptIds || []).map(function(pid) {
@@ -5280,10 +5280,10 @@
             },
               h('span', {
                 'aria-hidden': 'true',
-                style: { fontSize: '10px', color: palette.accent, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }
+                style: { fontSize: '0.75rem', color: palette.accent, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }
               }, '✨ Just for today'),
               h('span', { style: { display: 'block' } }, ap.text),
-              h('span', { style: { display: 'block', fontSize: '11px', color: palette.textMute, fontStyle: 'italic', marginTop: '4px' } }, ap.hint)
+              h('span', { style: { display: 'block', fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', marginTop: '4px' } }, ap.hint)
             );
           })() : null
         ),
@@ -5389,7 +5389,7 @@
         // Character counter
         h('div', {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             color: charCount >= minChars ? palette.success : palette.textMute,
             marginBottom: '14px',
             display: 'flex',
@@ -5517,7 +5517,7 @@
         style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px', marginBottom: '6px' }
       },
         h('span', {
-          style: { fontSize: '11px', color: palette.textMute, fontWeight: 600, letterSpacing: '0.02em' }
+          style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600, letterSpacing: '0.02em' }
         },
           (function() {
             var moodMap = { good: '😊', meh: '😐', down: '😔', tired: '😴', frust: '😤', great: '✨' };
@@ -5526,12 +5526,12 @@
           })()
         ),
         h('span', {
-          style: { fontSize: '11px', color: entry.tokensEarned > 0 ? palette.accent : palette.textMute, fontWeight: 700 }
+          style: { fontSize: '0.75rem', color: entry.tokensEarned > 0 ? palette.accent : palette.textMute, fontWeight: 700 }
         }, entry.tokensEarned > 0 ? '🪙 +' + entry.tokensEarned : '·')
       ),
       entry.prompt ? h('div', {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           color: palette.textDim,
           fontStyle: 'italic',
           marginBottom: '6px',
@@ -5681,23 +5681,23 @@
                 correctCount: 0
               });
             },
-            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 12px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 12px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
           }, 'Quiz again'),
           h('button', { type: 'button',
             key: 'qdone',
             onClick: exitQuiz,
-            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '4px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '4px 14px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
           }, 'Done')
         ] : [
           h('button', { type: 'button',
             key: 'qcancel',
             onClick: exitQuiz,
-            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 12px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 12px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
           }, 'Cancel'),
           h('button', { type: 'button',
             key: 'qcheck',
             onClick: submitQuiz,
-            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '4px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '4px 14px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
           }, 'Check answers')
         ]) : (editing ? [
           h('button', { type: 'button',
@@ -5709,7 +5709,7 @@
               border: '1px solid ' + palette.border,
               borderRadius: '6px',
               padding: '4px 12px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
               fontFamily: 'inherit'
@@ -5724,7 +5724,7 @@
               border: 'none',
               borderRadius: '6px',
               padding: '4px 14px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
               fontFamily: 'inherit'
@@ -5742,7 +5742,7 @@
               border: '1px solid ' + palette.accent,
               borderRadius: '6px',
               padding: '4px 12px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
               fontFamily: 'inherit',
@@ -5759,7 +5759,7 @@
               border: '1px solid ' + palette.border,
               borderRadius: '6px',
               padding: '4px 12px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
               fontFamily: 'inherit'
@@ -5775,7 +5775,7 @@
               border: '1px solid ' + palette.border,
               borderRadius: '6px',
               padding: '4px 10px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
               fontFamily: 'inherit'
@@ -6249,7 +6249,7 @@
             h('span', { 'aria-hidden': 'true', style: { fontSize: '24px' } }, '📎'),
             h('span', { style: { flex: 1 } },
               h('div', { style: { fontSize: '13px', fontWeight: 700 } }, 'Upload your own image'),
-              h('div', { style: { fontSize: '11px', color: palette.textDim, marginTop: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginTop: '2px' } },
                 'A drawing, photo, or diagram. ' + DECORATION_COST + ' 🪙')
             )
           ),
@@ -6276,7 +6276,7 @@
             h('span', { 'aria-hidden': 'true', style: { fontSize: '24px' } }, '✏️'),
             h('span', { style: { flex: 1 } },
               h('div', { style: { fontSize: '13px', fontWeight: 700 } }, 'Draw your own'),
-              h('div', { style: { fontSize: '11px', color: palette.textDim, marginTop: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginTop: '2px' } },
                 'Sketch a decoration right here. ' + DECORATION_COST + ' 🪙')
             )
           )
@@ -6317,7 +6317,7 @@
                   border: '1px dashed ' + palette.border,
                   borderRadius: '6px',
                   padding: '4px',
-                  fontSize: '10px',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: p.tokens < DECORATION_COST ? 'not-allowed' : 'pointer',
                   fontFamily: 'inherit',
@@ -6352,13 +6352,13 @@
         template.slots.map(function(slot) {
           if (slot.dependsOn && !slots[slot.dependsOn]) return null;
           return h('div', { key: 'slot-' + slot.id, style: { marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, slot.label),
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, slot.label),
             renderSlotControl(slot)
           );
         }),
         // Art style
         h('div', { style: { marginBottom: '12px', paddingTop: '8px', borderTop: '1px solid ' + palette.border } },
-          h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, 'Art style'),
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, 'Art style'),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
             ART_STYLES.map(function(s) {
               var active = artStyleId === s.id;
@@ -6372,7 +6372,7 @@
                   border: '1.5px solid ' + (active ? palette.accent : palette.border),
                   borderRadius: '999px',
                   padding: '5px 12px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   fontWeight: active ? 700 : 500,
                   cursor: 'pointer',
                   fontFamily: 'inherit'
@@ -6601,7 +6601,7 @@
         ),
         // Brush-size row
         h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center', marginBottom: '8px' } },
-          h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: '4px' } }, 'Size'),
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: '4px' } }, 'Size'),
           [2, 4, 8, 14].map(function(sz) {
             var active = drawSize === sz;
             return h('button', { type: 'button',
@@ -6633,7 +6633,7 @@
         ),
         // Color palette
         h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap' } },
-          h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: '4px' } }, 'Color'),
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: '4px' } }, 'Color'),
           DRAW_PALETTE.map(function(c) {
             var active = drawColor === c && drawTool === 'brush';
             return h('button', { type: 'button',
@@ -6719,7 +6719,7 @@
           h('span', { style: { flex: 1 } },
             h('div', { style: { fontSize: '13px', fontWeight: 700, marginBottom: '2px' } },
               uploading ? 'Resizing your image…' : 'Click to choose an image'),
-            h('div', { style: { fontSize: '11px', color: palette.textDim } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textDim } },
               'Drawings, photos, diagrams — your choice')
           ),
           h('input', {
@@ -6742,7 +6742,7 @@
               alt: __alloT('allohaven.uploaded_image_preview','Uploaded image preview'),
               style: { maxWidth: '100%', maxHeight: '240px', borderRadius: '6px' }
             }),
-            h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '8px' } },
               uploadData.width + ' × ' + uploadData.height + ' (resized from ' + uploadData.originalWidth + ' × ' + uploadData.originalHeight + ')')
           ),
           h('div', { style: { display: 'flex', gap: '10px', justifyContent: 'flex-end' } },
@@ -7340,7 +7340,7 @@
               h('div', { style: { flex: 1 } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' } },
                   h('span', { style: { fontSize: '14px', fontWeight: 700 } }, card.title),
-                  h('span', { style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' } }, card.mnemonic)
+                  h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } }, card.mnemonic)
                 ),
                 h('div', { style: { fontSize: '12px', color: palette.textDim, lineHeight: '1.5' } }, card.desc)
               )
@@ -7348,7 +7348,7 @@
           })
         ),
         h('p', {
-          style: { marginTop: '16px', fontSize: '11px', color: palette.textMute, fontStyle: 'italic', lineHeight: '1.5', textAlign: 'center' }
+          style: { marginTop: '16px', fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', lineHeight: '1.5', textAlign: 'center' }
         }, 'Adding memory content earns +1 token (one-time per decoration).')
       );
     }
@@ -7369,7 +7369,7 @@
             h('span', { style: { fontSize: '12px', color: palette.textMute } },
               '📚 ' + cards.length + ' card' + (cards.length === 1 ? '' : 's')),
             // Mastery distribution chips — only if any cards have been quizzed
-            hasAnyAttempts ? h('span', { style: { fontSize: '11px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
+            hasAnyAttempts ? h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
               buckets.green > 0 ? '🟢 ' + buckets.green + ' ' : '',
               buckets.yellow > 0 ? '🟡 ' + buckets.yellow + ' ' : '',
               buckets.red > 0 ? '🔴 ' + buckets.red + ' ' : '',
@@ -7390,7 +7390,7 @@
                     'aria-label': mastery.label + ', ' + (card.correctCount || 0) + ' correct out of ' + attempts,
                     title: mastery.label + ' · ' + (card.correctCount || 0) + ' / ' + attempts + ' correct',
                     style: {
-                      fontSize: '10px',
+                      fontSize: '0.75rem',
                       flexShrink: 0,
                       color: palette.textMute,
                       fontVariantNumeric: 'tabular-nums'
@@ -7438,7 +7438,7 @@
         var attempts = ((lc.data && lc.data.correctCount) || 0) + ((lc.data && lc.data.missCount) || 0);
         var pctCorrect = attempts > 0 ? Math.round(((lc.data.correctCount || 0) / attempts) * 100) : null;
         return h('div', null,
-          h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
             '🔗 Image link'),
           // Side-by-side decoration preview with arrow between
           h('div', {
@@ -7454,7 +7454,7 @@
                 src: decoration.imageBase64, alt: '',
                 style: { width: '90px', height: '90px', objectFit: 'contain', background: palette.bg, border: '1px solid ' + palette.border, borderRadius: '8px' }
               }) : null,
-              h('div', { style: { fontSize: '10px', color: palette.textMute, marginTop: '4px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '4px' } },
                 decoration.templateLabel || decoration.template || 'this')
             ),
             h('div', { 'aria-hidden': 'true', style: { fontSize: '20px', color: palette.accent, fontWeight: 800 } }, '→'),
@@ -7465,7 +7465,7 @@
               }) : h('div', {
                 style: { width: '90px', height: '90px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: palette.bg, border: '1px dashed ' + palette.border, borderRadius: '8px', color: palette.textMute, fontSize: '24px' }
               }, '?'),
-              h('div', { style: { fontSize: '10px', color: palette.textMute, marginTop: '4px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '4px' } },
                 target ? (target.templateLabel || target.template || 'linked item') : '(removed)')
             )
           ),
@@ -7482,7 +7482,7 @@
             }
           }, '"' + assoc + '"'),
           attempts > 0 ? h('div', {
-            style: { marginTop: '10px', fontSize: '11px', color: palette.textMute, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }
+            style: { marginTop: '10px', fontSize: '0.75rem', color: palette.textMute, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }
           }, 'Recalled correctly ' + (lc.data.correctCount || 0) + ' / ' + attempts + ' times' + (pctCorrect !== null ? ' · ' + pctCorrect + '%' : '')) : null
         );
       }
@@ -7497,7 +7497,7 @@
           return h('div', null,
             h('div', {
               style: {
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: palette.textMute,
                 marginBottom: '8px',
                 fontStyle: 'italic'
@@ -7552,7 +7552,7 @@
             border: '1px solid ' + palette.border,
             borderRadius: '8px',
             padding: '6px 12px',
-            fontSize: '11px',
+            fontSize: '0.75rem',
             cursor: 'pointer',
             fontFamily: 'inherit'
           }
@@ -7647,7 +7647,7 @@
             style: {
               background: 'transparent', color: palette.textDim,
               border: '1px solid ' + palette.border, borderRadius: '6px',
-              padding: '4px 12px', fontSize: '11px', fontWeight: 600,
+              padding: '4px 12px', fontSize: '0.75rem', fontWeight: 600,
               cursor: 'pointer', fontFamily: 'inherit'
             }
           }, 'Keep it'),
@@ -7659,7 +7659,7 @@
             style: {
               background: '#dc2626', color: '#fff', border: 'none',
               borderRadius: '6px', padding: '4px 12px',
-              fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
               fontFamily: 'inherit'
             }
           }, 'Remove')
@@ -7754,7 +7754,7 @@
       }
       return h('div', null,
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
-          h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
             '📚 Flashcard deck · ' + cards.length + ' card' + (cards.length === 1 ? '' : 's')),
           h('div', { style: { display: 'flex', gap: '6px' } },
             h('button', { type: 'button',
@@ -7768,7 +7768,7 @@
                 border: '1px solid ' + (importPanelOpen ? palette.accent : palette.border),
                 borderRadius: '6px',
                 padding: '4px 10px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit'
@@ -7784,7 +7784,7 @@
                 border: '1px solid rgba(220,38,38,0.4)',
                 borderRadius: '6px',
                 padding: '4px 10px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit'
@@ -7800,7 +7800,7 @@
         },
           h('p', { style: { fontSize: '12px', color: palette.textDim, marginBottom: '8px', lineHeight: '1.5' } },
             'Paste a list of term-definition pairs. Auto-detects formats:'),
-          h('ul', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', paddingLeft: '18px', lineHeight: '1.5' } },
+          h('ul', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', paddingLeft: '18px', lineHeight: '1.5' } },
             h('li', null, h('code', { style: { background: palette.bg, padding: '0 4px', borderRadius: '3px' } }, 'term: definition'), ' (one per line)'),
             h('li', null, h('code', { style: { background: palette.bg, padding: '0 4px', borderRadius: '3px' } }, 'term — definition'), ' (em-dash)'),
             h('li', null, h('code', { style: { background: palette.bg, padding: '0 4px', borderRadius: '3px' } }, 'term \\t definition'), ' (tab-separated, e.g. spreadsheet paste)'),
@@ -7827,7 +7827,7 @@
             }
           }),
           // Preview
-          importParse ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: palette.textDim } },
+          importParse ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: palette.textDim } },
             importParse.pairs.length > 0
               ? h('span', null,
                   h('span', { style: { color: palette.accent, fontWeight: 700 } }, '✓ ' + importParse.pairs.length + ' card' + (importParse.pairs.length === 1 ? '' : 's') + ' detected'),
@@ -7841,15 +7841,15 @@
           },
             h('button', { type: 'button',
               onClick: function() { setImportText(''); setImportPanelOpen(false); },
-              style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 12px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
+              style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 12px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
             }, 'Cancel'),
             h('button', { type: 'button',
               onClick: importAppend,
-              style: { background: 'transparent', color: palette.accent, border: '1px solid ' + palette.accent, borderRadius: '6px', padding: '4px 12px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+              style: { background: 'transparent', color: palette.accent, border: '1px solid ' + palette.accent, borderRadius: '6px', padding: '4px 12px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
             }, '+ Append'),
             h('button', { type: 'button',
               onClick: importReplace,
-              style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '4px 12px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+              style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '4px 12px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
             }, 'Replace all')
           ) : null
         ) : null,
@@ -7891,7 +7891,7 @@
               }
             },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
-                h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700 } },
+                h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700 } },
                   // Phase 2p.24 — drag handle visual hint when reorder is possible
                   cards.length > 1 ? '⋮⋮ Card ' + (idx + 1) : 'Card ' + (idx + 1)),
                 cards.length > 1 ? h('div', { style: { display: 'flex', gap: '4px' } },
@@ -7998,7 +7998,7 @@
         setDraft(Object.assign({}, draft, { data: { letters: letters, meanings: meanings, context: val } }));
       }
       return h('div', null,
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
           '🔤 Acronym / list'),
         h('label', { style: { display: 'block', fontSize: '12px', color: palette.textDim, marginBottom: '4px', fontWeight: 600 } }, 'The word or letters'),
         h('input', {
@@ -8043,7 +8043,7 @@
           }
         }),
         letters.length > 0 ? h('div', null,
-          h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '8px', fontWeight: 600 } }, 'Letter meanings'),
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', fontWeight: 600 } }, 'Letter meanings'),
           h('ul', { style: { listStyle: 'none', padding: 0, margin: 0 } },
             letters.split('').map(function(letter, i) {
               return h('li', { key: 'lt-' + i, style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' } },
@@ -8078,7 +8078,7 @@
             })
           )
         ) : h('p', {
-          style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic', lineHeight: '1.5', textAlign: 'center', padding: '12px' }
+          style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', lineHeight: '1.5', textAlign: 'center', padding: '12px' }
         }, 'Type a word above to start filling in meanings.')
       );
     }
@@ -8090,7 +8090,7 @@
         setDraft(Object.assign({}, draft, { data: { text: val } }));
       }
       return h('div', null,
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
           '📝 Free notes'),
         h('p', {
           style: { fontSize: '12px', color: palette.textDim, marginBottom: '8px', lineHeight: '1.5' }
@@ -8100,7 +8100,7 @@
         // but visible enough that students notice the feature exists.
         h('div', {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             color: palette.textDim,
             background: palette.surface,
             border: '1px dashed ' + palette.border,
@@ -8139,7 +8139,7 @@
         }),
         h('div', {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             color: palette.textMute,
             marginTop: '4px',
             display: 'flex',
@@ -8183,7 +8183,7 @@
       var selected = allDecs.filter(function(d) { return d.id === targetId; })[0] || null;
 
       return h('div', null,
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
           '🔗 Image link'),
         h('p', {
           style: { fontSize: '12px', color: palette.textDim, marginBottom: '10px', lineHeight: '1.5' }
@@ -8236,7 +8236,7 @@
                 style: {
                   position: 'absolute', top: 0, right: 0,
                   background: palette.accent, color: palette.onAccent,
-                  fontSize: '10px', fontWeight: 800,
+                  fontSize: '0.75rem', fontWeight: 800,
                   padding: '1px 5px', borderRadius: '0 6px 0 6px',
                   lineHeight: 1.2
                 }
@@ -8289,7 +8289,7 @@
             lineHeight: '1.5'
           }
         }),
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '6px', fontStyle: 'italic' } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '6px', fontStyle: 'italic' } },
           'Quiz mode shows the first decoration and asks you to recall the association. Forgiving substring matching, like flashcards.')
       );
     }
@@ -8344,7 +8344,7 @@
       };
 
       return h('div', null,
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', textAlign: 'center' } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', textAlign: 'center' } },
           'Fill in the blanks · ' + totalBlanks + ' answer' + (totalBlanks === 1 ? '' : 's')),
         h('div', {
           style: {
@@ -8503,7 +8503,7 @@
             marginBottom: '10px'
           }
         },
-          h('span', { style: { fontSize: '11px', color: palette.textMute } },
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute } },
             'Card ' + progress),
           // Reverse-mode toggle — small chip; clearly labels current
           // direction. Click to flip + restart the quiz from the start.
@@ -8518,7 +8518,7 @@
               border: '1px solid ' + (rev ? palette.accent : palette.border),
               borderRadius: '999px',
               padding: '3px 10px',
-              fontSize: '10px',
+              fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
               fontFamily: 'inherit',
@@ -8542,7 +8542,7 @@
           }
         },
           h('div', null,
-            h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } },
               quiz.flipped ? secondLabel : firstLabel),
             h('div', { style: { fontSize: '17px', fontWeight: 700, color: palette.text, lineHeight: '1.4' } },
               quiz.flipped ? secondSide : firstSide)
@@ -8645,7 +8645,7 @@
         });
       }
       return h('div', null,
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '10px', textAlign: 'center' } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', textAlign: 'center' } },
           'Letter ' + (idx + 1) + ' / ' + quiz.letters.length),
         h('div', { style: { fontSize: '64px', fontWeight: 800, color: palette.accent, textAlign: 'center', marginBottom: '14px', letterSpacing: '0.04em' } },
           letter),
@@ -8761,7 +8761,7 @@
       var looksRight = guess.trim().length > 0 && clozeAnswerCorrect(truth, guess);
 
       return h('div', null,
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '14px', textAlign: 'center' } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '14px', textAlign: 'center' } },
           'What did you connect this decoration to?'),
         h('div', {
           style: {
@@ -8892,16 +8892,16 @@
           }, '"' + truth + '"'),
           guess.trim().length > 0 ? h('div', {
             style: {
-              fontSize: '11px',
+              fontSize: '0.75rem',
               color: looksRight ? (palette.success || palette.accent) : palette.textMute,
               marginBottom: '14px',
               textAlign: 'center',
               fontStyle: 'italic'
             }
           }, 'Your guess: "' + guess + '"' + (looksRight ? ' · close match!' : '')) : h('div', {
-            style: { fontSize: '11px', color: palette.textMute, marginBottom: '14px', textAlign: 'center', fontStyle: 'italic' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '14px', textAlign: 'center', fontStyle: 'italic' }
           }, '(no guess typed)'),
-          h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '8px', textAlign: 'center' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', textAlign: 'center' } },
             'Did you remember it?'),
           h('div', { style: { display: 'flex', gap: '10px' } },
             h('button', { type: 'button',
@@ -8956,7 +8956,7 @@
         : null;
       return h('div', { style: { textAlign: 'center', padding: '20px 0' } },
         inQueue ? h('div', {
-          style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }
+          style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }
         }, queueLabel) : null,
         h('div', { 'aria-hidden': 'true', style: { fontSize: '56px', marginBottom: '10px' } }, emoji),
         h('div', { style: { fontSize: '32px', fontWeight: 800, color: palette.accent, fontVariantNumeric: 'tabular-nums' } },
@@ -9177,7 +9177,7 @@
         }
       },
         h('div', {
-          style: { fontSize: '11px', fontWeight: 700, color: palette.textMute || palette.textDim, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }
+          style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textMute || palette.textDim, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }
         }, '📚 Card history'),
         // Realm zones
         realmRows.length > 0 ? h('ul', {
@@ -9209,7 +9209,7 @@
             );
           })
         ) : null,
-        moreRealmCount > 0 ? h('div', { style: { fontSize: '10px', color: palette.textMute || palette.textDim, fontStyle: 'italic', marginBottom: '6px' } },
+        moreRealmCount > 0 ? h('div', { style: { fontSize: '0.75rem', color: palette.textMute || palette.textDim, fontStyle: 'italic', marginBottom: '6px' } },
           '+ ' + moreRealmCount + ' more realm placement' + (moreRealmCount === 1 ? '' : 's') + ' (see print packet)') : null,
         // Atlas edges (Phase H — cross-mode extension)
         (function() {
@@ -9247,7 +9247,7 @@
                 );
               })
             ),
-            moreAtlasCount > 0 ? h('div', { style: { fontSize: '10px', color: palette.textMute || palette.textDim, fontStyle: 'italic', marginTop: '2px' } },
+            moreAtlasCount > 0 ? h('div', { style: { fontSize: '0.75rem', color: palette.textMute || palette.textDim, fontStyle: 'italic', marginTop: '2px' } },
               '+ ' + moreAtlasCount + ' more atlas edge' + (moreAtlasCount === 1 ? '' : 's')) : null
           );
         })(),
@@ -9304,7 +9304,7 @@
         },
           h('span', {
             style: {
-              fontSize: '11px',
+              fontSize: '0.75rem',
               color: palette.textMute,
               fontWeight: 800,
               textTransform: 'uppercase',
@@ -9313,7 +9313,7 @@
           }, 'Idea Garden'),
           h('span', {
             style: {
-              fontSize: '11px',
+              fontSize: '0.75rem',
               color: accent,
               fontWeight: 800
             }
@@ -9321,7 +9321,7 @@
         ),
         h('div', { style: { fontSize: '13px', color: palette.text, fontWeight: 800, lineHeight: '1.35', marginBottom: '4px' } },
           seed.title),
-        h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.45', marginBottom: '8px' } },
+        h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.45', marginBottom: '8px' } },
           seed.question),
         h('div', {
           'aria-hidden': 'true',
@@ -9354,7 +9354,7 @@
         },
           h('span', {
             style: {
-              fontSize: '10px',
+              fontSize: '0.75rem',
               color: status.needsWater ? accent : palette.textMute,
               fontWeight: status.needsWater ? 800 : 600
             }
@@ -9367,13 +9367,13 @@
               border: '1px solid ' + accent,
               borderRadius: '8px',
               padding: '5px 10px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 800,
               cursor: 'pointer',
               fontFamily: 'inherit'
             }
           }, 'Water with review') : (!quizAvailable ? h('span', {
-            style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' }
           }, existing.type === 'notes' ? 'Add {braces} to water this note with review.' : stage.hint) : null)
         )
       );
@@ -9397,12 +9397,12 @@
         }
       },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' } },
-          h('span', { style: { fontSize: '11px', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } },
+          h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } },
             '🎤 Voice note'),
           h('button', { type: 'button',
             onClick: function() { setVoicePanelOpen(false); },
             'aria-label': __alloT('allohaven.close_voice_note_panel','Close voice note panel'),
-            style: { background: 'transparent', border: 'none', color: palette.textMute, fontSize: '11px', cursor: 'pointer' }
+            style: { background: 'transparent', border: 'none', color: palette.textMute, fontSize: '0.75rem', cursor: 'pointer' }
           }, '✕')
         ),
         // Existing saved note — show playback + caption + replace + delete
@@ -9415,7 +9415,7 @@
               controls: true,
               style: { width: '100%', marginBottom: '8px' }
             }),
-            h('div', { style: { fontSize: '10px', color: palette.textMute, marginBottom: '8px', fontStyle: 'italic' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', fontStyle: 'italic' } },
               'Recorded ' + new Date(savedNote.recordedAt).toLocaleString()
               + ' · ' + Math.round((savedNote.durationMs || 0) / 1000) + 's'),
             // Caption row — shown as quoted text when present, "Add a caption"
@@ -9436,7 +9436,7 @@
               return h('div', { style: { marginBottom: '10px' } },
                 h('label', {
                   htmlFor: 'ah-vn-caption-' + decoration.id,
-                  style: { display: 'block', fontSize: '10px', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }
+                  style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }
                 }, 'Caption (prints in packet)'),
                 h('input', {
                   id: 'ah-vn-caption-' + decoration.id,
@@ -9454,16 +9454,16 @@
                   style: { width: '100%', padding: '6px 8px', fontSize: '12px', fontFamily: 'inherit', color: palette.text, background: palette.bg, border: '1px solid ' + palette.border, borderRadius: '6px', boxSizing: 'border-box' }
                 }),
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' } },
-                  h('span', { style: { fontSize: '10px', color: counterColor, fontWeight: remain <= 15 ? 700 : 400 } },
+                  h('span', { style: { fontSize: '0.75rem', color: counterColor, fontWeight: remain <= 15 ? 700 : 400 } },
                     captionDraft.length + ' / ' + VOICE_CAPTION_MAX),
                   h('div', { style: { display: 'flex', gap: '6px' } },
                     h('button', { type: 'button',
                       onClick: function() { setCaptionDraft(null); },
-                      style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '3px 8px', fontSize: '10px', cursor: 'pointer', fontFamily: 'inherit' }
+                      style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '3px 8px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
                     }, 'Cancel'),
                     h('button', { type: 'button',
                       onClick: saveCaption,
-                      style: Object.assign({}, primaryBtnStyle(palette), { padding: '3px 10px', fontSize: '10px' })
+                      style: Object.assign({}, primaryBtnStyle(palette), { padding: '3px 10px', fontSize: '0.75rem' })
                     }, 'Save caption')
                   )
                 )
@@ -9481,19 +9481,19 @@
               }, '✎')
             ) : h('button', { type: 'button',
               onClick: function() { setCaptionDraft(''); },
-              style: { background: 'transparent', color: palette.textDim, border: '1px dashed ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontFamily: 'inherit', marginBottom: '10px' }
+              style: { background: 'transparent', color: palette.textDim, border: '1px dashed ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', marginBottom: '10px' }
             }, '+ Add a caption (prints in packet)')),
             h('div', { style: { display: 'flex', gap: '8px' } },
               h('button', { type: 'button',
                 onClick: startRecording,
-                style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontFamily: 'inherit' }
+                style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
               }, '🎤 Replace'),
               h('button', { type: 'button',
                 onClick: async function() {
                   if (!await askAlloHavenConfirmation('Delete this voice note?', { title: 'Delete voice note', confirmText: 'Delete voice note' })) return;
                   if (typeof p.onClearVoiceNote === 'function') p.onClearVoiceNote();
                 },
-                style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontFamily: 'inherit' }
+                style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
               }, '🗑 Delete')
             )
           );
@@ -9513,7 +9513,7 @@
             'aria-live': 'polite', 'aria-atomic': 'true',
             style: { fontSize: '32px', fontWeight: 800, color: '#dc2626', fontVariantNumeric: 'tabular-nums' }
           }, '● ' + recordSeconds + 's'),
-          h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '12px' } }, 'Recording — auto-stops at 30s'),
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '12px' } }, 'Recording — auto-stops at 30s'),
           h('button', { type: 'button',
             onClick: stopRecording,
             style: Object.assign({}, primaryBtnStyle(palette), { padding: '8px 22px', fontSize: '13px' })
@@ -9530,12 +9530,12 @@
               controls: true,
               style: { width: '100%', marginBottom: '8px' }
             }),
-            h('div', { style: { fontSize: '10px', color: palette.textMute, marginBottom: '10px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px' } },
               Math.round(recorded.durationMs / 1000) + ' second' + (Math.round(recorded.durationMs / 1000) === 1 ? '' : 's')),
             // Caption attach — optional ≤80 chars; prints in the packet.
             h('label', {
               htmlFor: 'ah-vn-newcap-' + decoration.id,
-              style: { display: 'block', fontSize: '10px', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }
+              style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }
             }, 'Caption (optional, prints in packet)'),
             h('input', {
               id: 'ah-vn-newcap-' + decoration.id,
@@ -9547,7 +9547,7 @@
               maxLength: VOICE_CAPTION_MAX,
               style: { width: '100%', padding: '6px 8px', fontSize: '12px', fontFamily: 'inherit', color: palette.text, background: palette.bg, border: '1px solid ' + palette.border, borderRadius: '6px', boxSizing: 'border-box', marginBottom: '4px' }
             }),
-            h('div', { style: { fontSize: '10px', color: counterColor, fontWeight: remain <= 15 ? 700 : 400, marginBottom: '10px' } },
+            h('div', { style: { fontSize: '0.75rem', color: counterColor, fontWeight: remain <= 15 ? 700 : 400, marginBottom: '10px' } },
               draft.length + ' / ' + VOICE_CAPTION_MAX),
             h('div', { style: { display: 'flex', gap: '8px' } },
               h('button', { type: 'button',
@@ -9563,7 +9563,7 @@
         })() : null,
         voiceError ? h('div', {
           role: 'alert',
-          style: { fontSize: '11px', color: '#dc2626', marginTop: '8px', fontStyle: 'italic' }
+          style: { fontSize: '0.75rem', color: '#dc2626', marginTop: '8px', fontStyle: 'italic' }
         }, voiceError) : null
       );
     }
@@ -9744,7 +9744,7 @@
         typeof p.onSetMood === 'function' && !decoration.isStarter ? h('div', {
           style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }
         },
-          h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 600 } }, 'Mood:'),
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600 } }, 'Mood:'),
           MOOD_OPTIONS.map(function(m) {
             var active = decoration.mood === m.id;
             return h('button', { type: 'button',
@@ -9759,7 +9759,7 @@
                 border: '1px solid ' + (active ? palette.accent : palette.border),
                 borderRadius: '999px',
                 padding: '2px 8px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit'
@@ -9772,7 +9772,7 @@
         typeof p.onSetSubjects === 'function' && !decoration.isStarter ? h('div', {
           style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px', flexWrap: 'wrap' }
         },
-          h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 600 } }, 'Subjects:'),
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600 } }, 'Subjects:'),
           SUBJECT_TAGS.map(function(s) {
             var current = Array.isArray(decoration.subjects) ? decoration.subjects : [];
             var active = current.indexOf(s.id) !== -1;
@@ -9793,7 +9793,7 @@
                 border: '1px solid ' + (active ? palette.accent : palette.border),
                 borderRadius: '999px',
                 padding: '2px 8px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit'
@@ -9971,7 +9971,7 @@
                   style: {
                     position: 'absolute', top: 0, right: 0,
                     background: palette.textMute, color: palette.bg,
-                    fontSize: '9px', fontWeight: 700, padding: '1px 4px',
+                    fontSize: '0.75rem', fontWeight: 700, padding: '1px 4px',
                     borderRadius: '0 6px 0 6px'
                   }
                 }, 'used') : null
@@ -10103,7 +10103,7 @@
                 }),
                 h('button', { type: 'button',
                   onClick: function() { removeStep(idx); },
-                  style: { marginTop: '4px', background: 'transparent', border: 'none', color: palette.textMute, fontSize: '10px', cursor: 'pointer', padding: '2px 4px', textDecoration: 'underline' }
+                  style: { marginTop: '4px', background: 'transparent', border: 'none', color: palette.textMute, fontSize: '0.75rem', cursor: 'pointer', padding: '2px 4px', textDecoration: 'underline' }
                 }, 'Remove step')
               )
             );
@@ -10126,7 +10126,7 @@
               if (!await askAlloHavenConfirmation('Delete this story? This cannot be undone.', { title: 'Delete story', confirmText: 'Delete story' })) return;
               if (p.onDelete) p.onDelete();
             },
-            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '8px', padding: '6px 12px', fontSize: '11px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '8px', padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🗑 Delete story'),
           h('div', { style: { display: 'flex', gap: '8px' } },
             h('button', { type: 'button',
@@ -10293,7 +10293,7 @@
         ),
         h('div', {
           style: {
-            fontSize: '11px', color: palette.textMute, marginBottom: '10px',
+            fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px',
             letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700
           }
         }, 'Step ' + (idx + 1) + ' of ' + steps.length
@@ -10637,11 +10637,11 @@
           role: 'region', 'aria-label': totalCount + ' result' + (totalCount === 1 ? '' : 's'),
           style: { display: 'flex', flexDirection: 'column', gap: '10px' }
         },
-          h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
             totalCount + ' result' + (totalCount === 1 ? '' : 's')),
           // Decorations
           results.decorations.length > 0 ? h('div', null,
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 600, marginBottom: '6px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600, marginBottom: '6px' } },
               '🌿 Decorations · ' + results.decorations.length),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
               results.decorations.map(function(r) {
@@ -10665,9 +10665,9 @@
                   h('div', { style: { flex: 1, minWidth: 0 } },
                     h('div', { style: { fontSize: '13px', fontWeight: 700 } }, highlightSnippet(dLabel, query)),
                     r.contentHits.length > 0 ? h('div', {
-                      style: { fontSize: '11px', color: palette.textDim, marginTop: '2px', lineHeight: '1.4', overflow: 'hidden', textOverflow: 'ellipsis' }
+                      style: { fontSize: '0.75rem', color: palette.textDim, marginTop: '2px', lineHeight: '1.4', overflow: 'hidden', textOverflow: 'ellipsis' }
                     }, highlightSnippet(r.contentHits[0], query)) : (
-                      r.reflHit ? h('div', { style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', marginTop: '2px' } },
+                      r.reflHit ? h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', marginTop: '2px' } },
                         '"' + (d.studentReflection || '').slice(0, 100) + (d.studentReflection.length > 100 ? '…' : '') + '"') : null
                     )
                   )
@@ -10677,7 +10677,7 @@
           ) : null,
           // Stories
           results.stories.length > 0 ? h('div', null,
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 600, marginBottom: '6px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600, marginBottom: '6px' } },
               '📜 Stories · ' + results.stories.length),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
               results.stories.map(function(r) {
@@ -10696,7 +10696,7 @@
                     '📜 ' + (r.story.title ? '' : '') + ' ',
                     highlightSnippet(r.story.title || '(untitled)', query)),
                   r.narrativeHits.length > 0 ? h('div', {
-                    style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', marginTop: '3px', lineHeight: '1.4' }
+                    style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', marginTop: '3px', lineHeight: '1.4' }
                   }, highlightSnippet('"' + r.narrativeHits[0].narrative + '"', query)) : null
                 );
               })
@@ -10704,7 +10704,7 @@
           ) : null,
           // Journal entries
           results.journals.length > 0 ? h('div', null,
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 600, marginBottom: '6px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600, marginBottom: '6px' } },
               '📝 Reflections · ' + results.journals.length),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
               results.journals.map(function(r) {
@@ -10720,7 +10720,7 @@
                     textAlign: 'left', color: palette.text
                   }
                 },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '3px' } }, dateStr),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '3px' } }, dateStr),
                   h('div', { style: { fontSize: '12px', color: palette.text, lineHeight: '1.4', fontStyle: 'italic' } },
                     highlightSnippet('"' + r.snippet + '"', query))
                 );
@@ -10968,7 +10968,7 @@
                 getCompanionSvg(sp.id, swatch, { blinking: false })
               ),
               h('div', { style: { fontWeight: 700, fontSize: '13px' } }, sp.emoji + ' ' + sp.label),
-              h('div', { style: { fontSize: '10px', opacity: 0.85, lineHeight: '1.35' } }, sp.blurb)
+              h('div', { style: { fontSize: '0.75rem', opacity: 0.85, lineHeight: '1.35' } }, sp.blurb)
             );
           })
         )
@@ -11062,7 +11062,7 @@
                   style: {
                     background: 'transparent', color: palette.textMute,
                     border: '1px solid ' + palette.border, borderRadius: '999px',
-                    padding: '2px 8px', fontSize: '10px',
+                    padding: '2px 8px', fontSize: '0.75rem',
                     cursor: 'pointer', fontFamily: 'inherit'
                   }
                 }, n);
@@ -11100,7 +11100,7 @@
                   border: '1px solid ' + (!draft.accessory ? palette.accent : palette.border),
                   borderRadius: '999px',
                   padding: '4px 12px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontFamily: 'inherit'
@@ -11123,7 +11123,7 @@
                     border: '1px solid ' + (active ? palette.accent : palette.border),
                     borderRadius: '999px',
                     padding: '4px 12px',
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     cursor: isUnlocked ? 'pointer' : 'not-allowed',
                     fontFamily: 'inherit',
@@ -11195,7 +11195,7 @@
               if (!await askAlloHavenConfirmation('Remove your companion?', { title: 'Remove companion', confirmText: 'Remove companion' })) return;
               if (p.onDelete) p.onDelete();
             },
-            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '8px', padding: '6px 12px', fontSize: '11px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '8px', padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🗑 Remove') : h('span'),
           h('div', { style: { display: 'flex', gap: '8px' } },
             step > 1 ? h('button', { type: 'button',
@@ -11342,7 +11342,7 @@
           style: { fontSize: '12px', color: palette.textDim, marginBottom: '14px', lineHeight: '1.5' }
         }, 'Pick something measurable for a defined window of time. Goals appear in your memory overview, the print packet, and earn +3 bonus tokens on completion.'),
 
-        h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '6px', fontWeight: 600 } }, 'Quick start:'),
+        h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '6px', fontWeight: 600 } }, 'Quick start:'),
         h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' } },
           presets.map(function(pr, i) {
             return h('button', { type: 'button',
@@ -11351,7 +11351,7 @@
               style: {
                 background: 'transparent', color: palette.textDim,
                 border: '1px solid ' + palette.border, borderRadius: '999px',
-                padding: '4px 10px', fontSize: '11px', fontWeight: 600,
+                padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600,
                 cursor: 'pointer', fontFamily: 'inherit'
               }
             }, pr.label);
@@ -11391,7 +11391,7 @@
               }
             },
               h('div', { style: { fontWeight: 700 } }, m.emoji + ' ' + m.label),
-              h('div', { style: { fontSize: '11px', opacity: 0.8, marginTop: '2px' } }, m.hint)
+              h('div', { style: { fontSize: '0.75rem', opacity: 0.8, marginTop: '2px' } }, m.hint)
             );
           })
         ),
@@ -11467,7 +11467,7 @@
               if (!await askAlloHavenConfirmation('Delete this goal?', { title: 'Delete goal', confirmText: 'Delete goal' })) return;
               if (p.onDelete) p.onDelete();
             },
-            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '8px', padding: '6px 12px', fontSize: '11px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '8px', padding: '6px 12px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🗑 Delete') : h('span'),
           h('div', { style: { display: 'flex', gap: '8px' } },
             h('button', { type: 'button',
@@ -17224,7 +17224,7 @@
             style: {
               background: 'transparent', border: '1px solid ' + palette.border,
               color: palette.textMute, padding: '5px 10px', borderRadius: '8px',
-              fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
+              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit'
             }
           }, 'Keep Pip')
         ) : null,
@@ -17299,7 +17299,7 @@
               h('div', { style: { marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' } },
                 v.claimed ? h('span', {
                   style: {
-                    fontSize: '11px', color: palette.textMute, fontWeight: 700
+                    fontSize: '0.75rem', color: palette.textMute, fontWeight: 700
                   }
                 }, '✓ Claimed +2 🪙') : h('button', { type: 'button',
                   onClick: claimDailyVignette,
@@ -17324,7 +17324,7 @@
                     color: palette.textMute,
                     border: '1px solid ' + palette.border,
                     borderRadius: '8px',
-                    fontSize: '11px', fontWeight: 700,
+                    fontSize: '0.75rem', fontWeight: 700,
                     cursor: 'pointer', fontFamily: 'inherit'
                   }
                 }, '↻')
@@ -17368,7 +17368,7 @@
                 }
               }, 'Peers down the hall · ' + c.peers.length + ' dorm-mates'),
               h('span', {
-                style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic' }
+                style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' }
               }, 'Visit to build relationships')
             ),
             h('div', {
@@ -17563,7 +17563,7 @@
                   borderRadius: '999px',
                   background: palette.warn || palette.accent,
                   color: palette.onAccent || '#000',
-                  fontSize: '10px',
+                  fontSize: '0.75rem',
                   fontWeight: 800
                 }
               }, dueCount + ' due') : null
@@ -17647,7 +17647,7 @@
             background: palette.surface,
             border: '1px dashed ' + palette.border,
             borderRadius: '8px',
-            fontSize: '11px',
+            fontSize: '0.75rem',
             color: palette.textMute,
             textAlign: 'center',
             lineHeight: '1.5',
@@ -17835,7 +17835,7 @@
               position: 'absolute',
               bottom: '2px',
               right: '4px',
-              fontSize: '8px',
+              fontSize: '0.75rem',
               color: palette.textMute,
               background: 'rgba(0,0,0,0.4)',
               padding: '1px 4px',
@@ -17852,7 +17852,7 @@
               position: 'absolute',
               bottom: '2px',
               right: decoration.isStarter ? '38px' : '4px',
-              fontSize: '8px',
+              fontSize: '0.75rem',
               color: palette.textMute,
               background: 'rgba(0,0,0,0.4)',
               padding: '1px 4px',
@@ -17869,7 +17869,7 @@
               position: 'absolute',
               bottom: '2px',
               right: decoration.isStarter ? '38px' : '4px',
-              fontSize: '8px',
+              fontSize: '0.75rem',
               color: palette.textMute,
               background: 'rgba(0,0,0,0.4)',
               padding: '1px 4px',
@@ -17886,7 +17886,7 @@
               position: 'absolute',
               top: '2px',
               right: '4px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               padding: '1px 4px',
               borderRadius: '3px',
               background: 'rgba(0,0,0,0.45)',
@@ -17906,7 +17906,7 @@
               position: 'absolute',
               top: '2px',
               right: decoration.isFavorite ? '26px' : '4px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               padding: '1px 4px',
               borderRadius: '3px',
               background: 'rgba(0,0,0,0.45)',
@@ -17930,7 +17930,7 @@
                 if (usedInRealm) offset += 22;
                 return offset + 'px';
               })(),
-              fontSize: '11px',
+              fontSize: '0.75rem',
               padding: '1px 4px',
               borderRadius: '3px',
               background: 'rgba(0,0,0,0.45)',
@@ -17950,7 +17950,7 @@
               position: 'absolute',
               top: '2px',
               left: decoration.mood && getMoodOption(decoration.mood) ? '24px' : '4px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               padding: '1px 4px',
               borderRadius: '3px',
               background: 'rgba(0,0,0,0.45)',
@@ -17968,7 +17968,7 @@
               position: 'absolute',
               top: '2px',
               left: '4px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               padding: '1px 3px',
               borderRadius: '3px',
               background: 'rgba(0,0,0,0.45)',
@@ -17989,7 +17989,7 @@
               position: 'absolute',
               bottom: '2px',
               left: '4px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               padding: '1px 4px',
               borderRadius: '3px',
               background: memoryDue
@@ -18024,7 +18024,7 @@
               background: 'rgba(0,0,0,0.65)',
               color: '#fff',
               border: '1px solid rgba(255,255,255,0.3)',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
               opacity: 0,
@@ -18635,7 +18635,7 @@
                 style: {
                   background: 'transparent', color: palette.textMute,
                   border: '1px solid ' + palette.border, borderRadius: '6px',
-                  padding: '3px 10px', fontSize: '11px', fontWeight: 600,
+                  padding: '3px 10px', fontSize: '0.75rem', fontWeight: 600,
                   cursor: 'pointer', fontFamily: 'inherit'
                 }
               }, 'Later'),
@@ -18645,7 +18645,7 @@
                 style: {
                   background: palette.accent, color: palette.onAccent,
                   border: 'none', borderRadius: '6px',
-                  padding: '3px 12px', fontSize: '11px', fontWeight: 700,
+                  padding: '3px 12px', fontSize: '0.75rem', fontWeight: 700,
                   cursor: 'pointer', fontFamily: 'inherit'
                 }
               }, '✓ Quiz me')
@@ -18701,14 +18701,14 @@
               style: bubbleStyle
             },
               h('span', { style: { display: 'block' } }, inviteText),
-              h('span', { style: { fontSize: '10px', color: palette.accent, fontWeight: 700, marginTop: '4px', display: 'block' } }, '💭 tap to chat')
+              h('span', { style: { fontSize: '0.75rem', color: palette.accent, fontWeight: 700, marginTop: '4px', display: 'block' } }, '💭 tap to chat')
             ),
             hasLedger ? h('button', { type: 'button',
               onClick: function() { setStateField('activeModal', 'companion-phrases'); },
               'aria-label': 'See what ' + displayName + ' has learned',
               style: {
                 background: 'transparent', border: 'none',
-                color: palette.textMute, fontSize: '10px',
+                color: palette.textMute, fontSize: '0.75rem',
                 fontFamily: 'inherit', cursor: 'pointer',
                 padding: '2px 6px', textDecoration: 'underline',
                 opacity: 0.85
@@ -18744,7 +18744,7 @@
               style: Object.assign({}, bubbleStyle, { cursor: 'pointer' })
             },
               h('span', { style: { display: 'block' } }, bubbleText),
-              h('span', { style: { fontSize: '10px', color: palette.accent, fontWeight: 700, marginTop: '4px', display: 'block' } }, '→ tap to review')
+              h('span', { style: { fontSize: '0.75rem', color: palette.accent, fontWeight: 700, marginTop: '4px', display: 'block' } }, '→ tap to review')
             );
           }
           return h('div', {
@@ -18872,7 +18872,7 @@
                   position: 'absolute',
                   bottom: '-6px',
                   right: '-6px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   background: palette.bg,
                   width: '20px',
                   height: '20px',
@@ -18913,7 +18913,7 @@
                 position: 'absolute',
                 top: '-4px',
                 right: '-4px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 800,
                 color: palette.onAccent || '#000',
                 background: palette.accent,
@@ -18938,7 +18938,7 @@
                 position: 'absolute',
                 bottom: '-4px',
                 left: '-4px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: '#ff6b9d',
                 background: palette.bg,
                 width: '18px',
@@ -18965,7 +18965,7 @@
             pointerEvents: 'auto'
           }
         },
-          h('span', { style: { fontSize: '10px', fontWeight: 700, color: palette.text } }, displayName),
+          h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.text } }, displayName),
           // Daily treat (Phase 2p.16) — once per day, students can give
           // the companion a treat. Visible only when available; hidden
           // after use until the calendar rolls over.
@@ -18997,7 +18997,7 @@
             title: __alloT('allohaven.change_species_color_or_name','Change species, color, or name'),
             style: {
               background: 'transparent', border: 'none',
-              color: palette.textMute, fontSize: '10px',
+              color: palette.textMute, fontSize: '0.75rem',
               cursor: 'pointer', padding: '0 2px',
               fontFamily: 'inherit'
             }
@@ -19040,11 +19040,11 @@
             'aria-label': aria,
             title: s.def.hint
               + (s.prog.atMax ? ' · level ' + s.prog.level + ' (max)' : ' · ' + s.prog.current + ' / ' + s.prog.nextThreshold + ' to next'),
-            style: { fontSize: '11px', color: palette.textDim }
+            style: { fontSize: '0.75rem', color: palette.textDim }
           },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '3px', fontVariantNumeric: 'tabular-nums' } },
               h('span', { style: { fontWeight: 700, color: palette.text } }, label),
-              h('span', { style: { fontSize: '10px' } }, 'L' + s.prog.level + (s.prog.atMax ? ' max' : ''))
+              h('span', { style: { fontSize: '0.75rem' } }, 'L' + s.prog.level + (s.prog.atMax ? ' max' : ''))
             ),
             h('div', {
               'aria-hidden': 'true',
@@ -19116,7 +19116,7 @@
       },
         h('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' } },
           h('div', null,
-            h('div', { style: { color: palette.success || palette.accent, fontSize: '11px', fontWeight: 900, letterSpacing: '0.04em', textTransform: 'uppercase' } },
+            h('div', { style: { color: palette.success || palette.accent, fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.04em', textTransform: 'uppercase' } },
               'Private recognition'),
             h('h3', { style: { margin: '2px 0 0', color: palette.text, fontSize: '16px', lineHeight: 1.3 } },
               card.ready ? 'A creative room reward is ready' : 'You are building toward a creative reward')
@@ -19172,7 +19172,7 @@
               padding: '7px 14px', borderRadius: '999px', fontSize: '12px'
             })
           }, 'View recent recognition'),
-          h('span', { style: { color: palette.textMute, fontSize: '11px', fontWeight: 700 } },
+          h('span', { style: { color: palette.textMute, fontSize: '0.75rem', fontWeight: 700 } },
             card.ready ? (card.cost + ' tokens per item') : (card.remaining + ' more token' + (card.remaining === 1 ? '' : 's') + ' to create'))
         )
       );
@@ -19198,7 +19198,7 @@
           onClick: function() { setStateField('activeModal', 'classroom-recognition-history'); },
           'aria-label': __alloT('allohaven.view_recent_private_classroom_recognitio_2','View recent private classroom recognition'),
           style: Object.assign({}, secondaryBtnStyle(palette), {
-            padding: '6px 12px', borderRadius: '999px', fontSize: '11px'
+            padding: '6px 12px', borderRadius: '999px', fontSize: '0.75rem'
           })
         }, 'View history')
       );
@@ -19230,7 +19230,7 @@
         },
           h('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' } },
             h('div', null,
-              h('div', { style: { color: palette.success || palette.accent, fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em' } },
+              h('div', { style: { color: palette.success || palette.accent, fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em' } },
                 'Private to you'),
               h('h2', { id: 'ah-classroom-recognition-history-title', style: { margin: '3px 0 0', fontSize: '20px', lineHeight: 1.3 } },
                 'Recent classroom recognition')
@@ -19264,7 +19264,7 @@
             },
               h('div', null,
                 h('div', { style: { color: palette.text, fontSize: '13px', fontWeight: 800 } }, item.reasonLabel),
-                h('time', { dateTime: item.date || undefined, style: { color: palette.textMute, fontSize: '11px' } }, dateLabel)
+                h('time', { dateTime: item.date || undefined, style: { color: palette.textMute, fontSize: '0.75rem' } }, dateLabel)
               ),
               h('span', {
                 'aria-label': item.amount + ' token' + (item.amount === 1 ? '' : 's') + ' earned',
@@ -19278,7 +19278,7 @@
             );
           })) : h('p', { style: { color: palette.textDim, fontSize: '13px' } }, 'No classroom recognition has arrived yet.'),
           h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginTop: '16px' } },
-            h('span', { style: { color: palette.textMute, fontSize: '11px' } }, 'Showing up to 8 recent events.'),
+            h('span', { style: { color: palette.textMute, fontSize: '0.75rem' } }, 'Showing up to 8 recent events.'),
             h('button', {
               type: 'button', onClick: closeHistory,
               style: Object.assign({}, primaryBtnStyle(palette), { padding: '7px 16px', borderRadius: '999px', fontSize: '12px' })
@@ -19308,13 +19308,13 @@
             background: palette.surface,
             border: '1px solid ' + (atCap ? (color || palette.success || palette.accent) : palette.border),
             borderRadius: '999px',
-            fontSize: '11px',
+            fontSize: '0.75rem',
             color: atCap ? (color || palette.success || palette.accent) : (color || palette.textDim),
             fontWeight: 700,
             fontVariantNumeric: 'tabular-nums'
           }
         },
-          h('span', { 'aria-hidden': 'true', style: { fontSize: '9px', letterSpacing: 0 } }, marker),
+          h('span', { 'aria-hidden': 'true', style: { fontSize: '0.75rem', letterSpacing: 0 } }, marker),
           h('span', null, capLabel)
         );
       }
@@ -19351,12 +19351,12 @@
             border: '1px solid ' + border,
             borderRadius: '999px',
             color: color,
-            fontSize: '11px',
+            fontSize: '0.75rem',
             fontWeight: active ? 800 : 700,
             fontVariantNumeric: 'tabular-nums'
           }
         },
-          h('span', { 'aria-hidden': 'true', style: { fontSize: '9px', letterSpacing: 0 } }, marker),
+          h('span', { 'aria-hidden': 'true', style: { fontSize: '0.75rem', letterSpacing: 0 } }, marker),
           h('span', null, step.label + countLabel)
         );
       }
@@ -19410,7 +19410,7 @@
           }
         },
           h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '8px' } },
-            h('span', { style: { fontSize: '11px', fontWeight: 800, color: palette.textDim, letterSpacing: '0.02em', textTransform: 'uppercase' } },
+            h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: palette.textDim, letterSpacing: '0.02em', textTransform: 'uppercase' } },
               'Today'),
             h('span', { style: { fontSize: '14px', fontWeight: 800, color: palette.text } },
               plan.next.title)
@@ -19459,7 +19459,7 @@
               background: 'transparent',
               border: '1px solid ' + palette.border,
               borderRadius: '999px',
-              fontSize: '11px',
+              fontSize: '0.75rem',
               color: palette.textDim,
               fontWeight: 600,
               cursor: 'pointer',
@@ -19530,7 +19530,7 @@
           marginBottom: '8px'
         }
       },
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: palette.textDim, letterSpacing: '0.02em', textTransform: 'uppercase', marginRight: '4px' } },
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textDim, letterSpacing: '0.02em', textTransform: 'uppercase', marginRight: '4px' } },
           'Today · ' + completedCount + '/' + quests.length),
         questViews,
         canClaim ? h('button', { type: 'button',
@@ -19549,7 +19549,7 @@
             fontFamily: 'inherit'
           }
         }, '🎉 Claim +5 🪙') : (ds.questsClaimed ? h('span', {
-          style: { marginLeft: 'auto', fontSize: '11px', color: palette.success, fontWeight: 700 }
+          style: { marginLeft: 'auto', fontSize: '0.75rem', color: palette.success, fontWeight: 700 }
         }, '✓ Trifecta claimed') : null)
       );
     }
@@ -19619,7 +19619,7 @@
           'This is your space. The plant is a starter gift.'),
         h('p', { style: { margin: '0 0 12px 0', fontSize: '14px', color: palette.textDim, lineHeight: '1.6' } },
           'Earn ',
-          h('strong', { style: { color: palette.accent } }, '🪙 tokens'),
+          h('strong', { style: { color: (palette.accent === '#60a5fa' ? '#93c5fd' : (palette.accent || '#93c5fd')) } }, '🪙 tokens'),
           ' by ',
           h('strong', null, 'focusing'),
           ' with the Pomodoro timer or ',
@@ -19637,7 +19637,7 @@
           h('button', { type: 'button',
             onClick: function() { setStateField('onboardingSeen', true); },
             autoFocus: true,
-            style: Object.assign({}, primaryBtnStyle(palette), { padding: '10px 28px', fontSize: '14px' })
+            style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', padding: '10px 28px', fontSize: '14px' })
           }, 'Got it')
         )
       );
@@ -19820,7 +19820,7 @@
             }, 'Cancel')
           ),
           h('div', {
-            style: { marginTop: '14px', fontSize: '11px', color: palette.textMute, fontStyle: 'italic' }
+            style: { marginTop: '14px', fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' }
           }, phase === 'focus'
             ? 'Focus on whatever you want. Tokens will be waiting when the timer dings.'
             : 'Take a real break. Stand up, stretch, drink water.'),
@@ -19967,7 +19967,7 @@
             h('div', { style: { flex: 1 } },
               h('div', {
                 style: {
-                  fontSize: '11px', color: palette.textMute,
+                  fontSize: '0.75rem', color: palette.textMute,
                   textTransform: 'uppercase', letterSpacing: '0.12em',
                   fontWeight: 700
                 }
@@ -20038,7 +20038,7 @@
             h('label', {
               htmlFor: 'ah-feed-story-text',
               style: {
-                display: 'block', fontSize: '11px',
+                display: 'block', fontSize: '0.75rem',
                 color: palette.textMute, marginBottom: '4px',
                 textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700
               }
@@ -20073,7 +20073,7 @@
           ),
           // Submit row
           h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'flex-end', alignItems: 'center' } },
-            h('span', { style: { flex: 1, fontSize: '11px', color: palette.textMute, fontStyle: 'italic' } },
+            h('span', { style: { flex: 1, fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } },
               feedStoryBusy ? name + ' is reading…' : '+1 🪙 per story'
             ),
             h('button', { type: 'button',
@@ -20153,7 +20153,7 @@
             h('div', { style: { flex: 1 } },
               h('div', {
                 style: {
-                  fontSize: '11px', color: palette.textMute,
+                  fontSize: '0.75rem', color: palette.textMute,
                   textTransform: 'uppercase', letterSpacing: '0.12em',
                   fontWeight: 700
                 }
@@ -20282,7 +20282,7 @@
                 h('span', {
                   style: {
                     marginTop: '2px',
-                    fontSize: '11px', color: palette.accent,
+                    fontSize: '0.75rem', color: palette.accent,
                     fontWeight: 700
                   }
                 }, 'Choose ' + career.label + ' →')
@@ -20292,7 +20292,7 @@
 
           // Footer
           h('div', { style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px', marginTop: '4px' } },
-            h('span', { style: { flex: 1, fontSize: '11px', color: palette.textMute, fontStyle: 'italic' } },
+            h('span', { style: { flex: 1, fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } },
               'You can change ' + name + '\'s career later.'
             ),
             h('button', { type: 'button',
@@ -20408,7 +20408,7 @@
             h('div', { style: { flex: 1 } },
               h('div', {
                 style: {
-                  fontSize: '11px', color: palette.textMute,
+                  fontSize: '0.75rem', color: palette.textMute,
                   textTransform: 'uppercase', letterSpacing: '0.12em',
                   fontWeight: 700
                 }
@@ -20416,7 +20416,7 @@
               h('div', {
                 style: { fontSize: '17px', fontWeight: 800, color: palette.text, marginTop: '2px' }
               }, peer.name),
-              h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px' } },
                 peerCareer ? (peerCareer.icon + ' ' + peerCareer.label) : 'student',
                 ' · ',
                 rel >= 5 ? 'close friends 💞' : rel >= 3 ? 'getting closer 💗' : rel >= 1 ? 'acquainted ♡' : 'new connection'
@@ -20577,7 +20577,7 @@
             h('div', { style: { flex: 1 } },
               h('div', {
                 style: {
-                  fontSize: '11px', color: palette.textMute,
+                  fontSize: '0.75rem', color: palette.textMute,
                   textTransform: 'uppercase', letterSpacing: '0.12em',
                   fontWeight: 700
                 }
@@ -20765,7 +20765,7 @@
             }
           }, '🫁 Box breathing'),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic', margin: '0 0 18px 0' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', margin: '0 0 18px 0' }
           }, 'Match your breath to the orb. Stop any time.'),
           // Breathing orb
           h('div', {
@@ -20797,7 +20797,7 @@
           h('div', {
             style: {
               display: 'flex', justifyContent: 'center', gap: '20px',
-              fontSize: '11px', color: palette.textMute,
+              fontSize: '0.75rem', color: palette.textMute,
               fontVariantNumeric: 'tabular-nums', marginBottom: '14px'
             }
           },
@@ -20827,7 +20827,7 @@
             ),
             h('div', {
               style: {
-                fontSize: '11px', fontStyle: 'italic',
+                fontSize: '0.75rem', fontStyle: 'italic',
                 color: palette.textDim, lineHeight: '1.4'
               }
             }, c.name + ' is here.')
@@ -21234,7 +21234,7 @@
               }, session.timerPaused
                 ? '\u23f8 Timer paused \u00b7 ' + remainingMin + ' min remaining'
                 : '\u23f1 Active session \u00b7 ' + remainingMin + ' min left'),
-              h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.4' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.4' } },
                 'You\'re currently playing ' + ((window.AlloHavenArcade._registry[session.modeId] && window.AlloHavenArcade._registry[session.modeId].label) || session.modeId) + '.')
             ),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
@@ -21427,7 +21427,7 @@
               if (typeof mode.render === 'function') {
                 try { return h('div', { key: 'arcade-' + mode.id }, window.AlloHavenArcade.renderMode(mode.id, ctx)); }
                 catch (err) {
-                  return h('div', { key: 'arcade-err-' + mode.id, style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic', padding: '8px' } },
+                  return h('div', { key: 'arcade-err-' + mode.id, style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', padding: '8px' } },
                     'Error loading ' + mode.id);
                 }
               }
@@ -21448,7 +21448,7 @@
                   h('span', { 'aria-hidden': 'true', style: { fontSize: '28px' } }, mode.icon || '🎲'),
                   h('div', { style: { flex: 1, minWidth: 0 } },
                     h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text } }, mode.label || mode.id),
-                    mode.blurb ? h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.4', marginTop: '2px' } }, mode.blurb) : null
+                    mode.blurb ? h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.4', marginTop: '2px' } }, mode.blurb) : null
                   ),
                   h('button', { type: 'button',
                     onClick: function() { ctx.onLaunch(defaultMin); },
@@ -21509,7 +21509,7 @@
             border: '1px solid ' + s.border,
             borderRadius: '999px',
             padding: '2px 10px',
-            fontSize: '10px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: palette.text,
             letterSpacing: '0.04em'
@@ -21576,7 +21576,7 @@
                 h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' } },
                   outcomeChip(detail.outcome)
                 ),
-                h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.5' } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.5' } },
                   dateStr,
                   elapsedMin ? ' · ' + elapsedMin + ' min' : '',
                   ' · ' + (detail.roundsPlayed || 0) + ' Spark' + (detail.roundsPlayed === 1 ? '' : 's'),
@@ -21593,16 +21593,16 @@
               }
             },
               h('div', null,
-                h('div', { style: { fontSize: '10px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Final HP'),
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Final HP'),
                 h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text, fontVariantNumeric: 'tabular-nums' } },
                   (typeof detail.bossHpFinal === 'number' ? detail.bossHpFinal : '?') + ' / ' + (detail.bossHpStart || '?'))
               ),
               h('div', null,
-                h('div', { style: { fontSize: '10px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Damage'),
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Damage'),
                 h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text, fontVariantNumeric: 'tabular-nums' } }, detail.totalDamage || 0)
               ),
               h('div', null,
-                h('div', { style: { fontSize: '10px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Transforms'),
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Transforms'),
                 h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text, fontVariantNumeric: 'tabular-nums' } }, detail.transformCount || 0)
               )
             ),
@@ -21613,26 +21613,26 @@
             detail.strongestSpark ? h('div', {
               style: { padding: '10px 12px', background: palette.surface, border: '1.5px solid ' + palette.accent, borderRadius: '10px', marginBottom: '14px' }
             },
-              h('div', { style: { fontSize: '10px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } },
                 '✨ Strongest Spark · score ' + detail.strongestSpark.score
                 + (detail.strongestSpark.teacherAdjusted && typeof detail.strongestSpark.originalScore === 'number'
                     ? ' · ↑ adjusted from ' + detail.strongestSpark.originalScore
                     : '')),
               h('div', { style: { fontSize: '12px', color: palette.text, marginBottom: '4px' } },
                 detail.strongestSpark.cardName + ' · ' + detail.strongestSpark.verb),
-              h('div', { style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.45' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.45' } },
                 '"' + (detail.strongestSpark.justification || '') + '"')
             ) : null,
             // Per-turn history
             (detail.history || []).length > 0 ? h('div', null,
-              h('h4', { style: { margin: 0, fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
+              h('h4', { style: { margin: 0, fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
                 'Per-turn detail'),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                 detail.history.map(function (turn, i) {
                   var wasAdjusted = !!turn.teacherAdjusted && typeof turn.originalScore === 'number';
                   return h('div', {
                     key: 'pe-turn-' + i,
-                    style: { padding: '8px 10px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '8px', fontSize: '11px' }
+                    style: { padding: '8px 10px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '8px', fontSize: '0.75rem' }
                   },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', marginBottom: '2px', alignItems: 'baseline' } },
                       h('span', { style: { fontWeight: 700, color: palette.text } },
@@ -21730,7 +21730,7 @@
                     h('div', { style: { flex: 1, minWidth: 0 } },
                       h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
                         enc.topic || 'Untitled topic'),
-                      h('div', { style: { fontSize: '10px', color: palette.textDim, display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                      h('div', { style: { fontSize: '0.75rem', color: palette.textDim, display: 'flex', gap: '8px', flexWrap: 'wrap' } },
                         h('span', null, dateStr),
                         h('span', null, (enc.roundsPlayed || 0) + ' Sparks'),
                         (enc.criticalCount || 0) > 0 ? h('span', null, '✨ ' + enc.criticalCount) : null,
@@ -21751,7 +21751,7 @@
               style: {
                 background: 'transparent', color: palette.textMute,
                 border: '1px solid ' + palette.border, borderRadius: '8px',
-                padding: '6px 12px', fontSize: '11px', fontWeight: 600,
+                padding: '6px 12px', fontSize: '0.75rem', fontWeight: 600,
                 cursor: 'pointer', fontFamily: 'inherit'
               }
             }, 'Clear all')
@@ -21982,11 +21982,11 @@
           h('div', { style: { display: 'flex', gap: '6px', marginBottom: '14px' } },
             h('button', { type: 'button',
               onClick: function() { setAll(true); },
-              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '11px' })
+              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '0.75rem' })
             }, '✓ All'),
             h('button', { type: 'button',
               onClick: function() { setAll(false); },
-              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '11px' })
+              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '0.75rem' })
             }, '○ None')
           ),
 
@@ -22021,7 +22021,7 @@
                       sec.emoji + ' ' + sec.label),
                     preview ? h('span', {
                       style: {
-                        fontSize: '10px', fontWeight: 700,
+                        fontSize: '0.75rem', fontWeight: 700,
                         padding: '2px 8px', borderRadius: '999px',
                         background: willPrint ? palette.surface : 'transparent',
                         color: willPrint ? palette.accent : palette.textMute,
@@ -22029,9 +22029,9 @@
                       }
                     }, preview.label) : null
                   ),
-                  h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.45', marginTop: '2px' } }, sec.hint),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.45', marginTop: '2px' } }, sec.hint),
                   (on && preview && preview.count === 0) ? h('div', {
-                    style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic', marginTop: '4px' }
+                    style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', marginTop: '4px' }
                   }, 'Nothing to print here yet — section will be skipped.') : null
                 )
               );
@@ -22042,7 +22042,7 @@
           h('div', {
             style: { display: 'flex', gap: '10px', justifyContent: 'space-between', alignItems: 'center', marginTop: '18px', flexWrap: 'wrap' }
           },
-            h('div', { style: { fontSize: '11px', color: palette.textMute } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute } },
               selectedCount() + ' / ' + PRINT_SECTION_DEFS.length + ' sections'),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button',
@@ -22254,15 +22254,15 @@
           },
             h('div', { style: { fontSize: '13px', color: palette.accent, fontWeight: 700, letterSpacing: '0.04em' } },
               displayName + ' has another question…'),
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic' } }, '— next one coming up —')
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } }, '— next one coming up —')
           ) : null,
           // Header: mascot + name + close button
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px' } },
             h('div', { style: { flexShrink: 0 } }, renderMascotHead()),
             h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } }, 'a question from ' + displayName),
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } }, 'a question from ' + displayName),
               h('div', { style: { fontSize: '13px', color: palette.text, fontStyle: 'italic', marginTop: '2px' } }, 'about ' + curiosity.label.toLowerCase()),
-              knownLevel > 1 ? h('div', { style: { fontSize: '10px', color: palette.accent, marginTop: '2px', fontWeight: 700 } }, 'level ' + knownLevel + ' — going deeper') : null
+              knownLevel > 1 ? h('div', { style: { fontSize: '0.75rem', color: palette.accent, marginTop: '2px', fontWeight: 700 } }, 'level ' + knownLevel + ' — going deeper') : null
             ),
             h('button', { type: 'button',
               onClick: close,
@@ -22350,7 +22350,7 @@
           h('div', null,
             h('label', {
               htmlFor: 'curious-draft',
-              style: { display: 'block', fontSize: '11px', color: palette.textMute, marginBottom: '6px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
+              style: { display: 'block', fontSize: '0.75rem', color: palette.textMute, marginBottom: '6px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
             }, 'your answer'),
             h('textarea', {
               id: 'curious-draft',
@@ -22373,7 +22373,7 @@
                 opacity: awaitingAI ? 0.6 : 1
               }
             }),
-            h('div', { style: { fontSize: '10px', color: palette.textMute, marginTop: '4px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '4px' } },
               'No grade. No right or wrong. ' + displayName + ' just wants to hear what you think.')
           ),
           // Actions row
@@ -22399,7 +22399,7 @@
             }, awaitingAI ? '…thinking' : 'Send → ' + displayName)
           ),
           // Footer hint
-          h('div', { style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic', textAlign: 'center', borderTop: '1px solid ' + palette.border, paddingTop: '10px' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', textAlign: 'center', borderTop: '1px solid ' + palette.border, paddingTop: '10px' } },
             'Each thing you teach ' + displayName + ' becomes part of their letter to you.')
         )
       );
@@ -22505,7 +22505,7 @@
               return tb - ta;
             });
             return h('div', { style: { marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid ' + palette.border } },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
                 '💭 What ' + c.name + ' has learned from you · ' + entries.length),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                 entries.map(function(e, ei) {
@@ -22525,13 +22525,13 @@
                     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
                       h('div', { style: { fontSize: '13px', color: palette.text, fontWeight: 600 } }, e.label),
                       h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
-                        h('span', { style: { fontSize: '10px', padding: '2px 6px', background: palette.accent + '22', color: palette.accent, fontWeight: 700, borderRadius: '999px', letterSpacing: '0.05em' } },
+                        h('span', { style: { fontSize: '0.75rem', padding: '2px 6px', background: palette.accent + '22', color: palette.accent, fontWeight: 700, borderRadius: '999px', letterSpacing: '0.05em' } },
                           'L' + e.level),
-                        e.lastTaughtAt ? h('span', { style: { fontSize: '10px', color: palette.textMute } },
+                        e.lastTaughtAt ? h('span', { style: { fontSize: '0.75rem', color: palette.textMute } },
                           new Date(e.lastTaughtAt).toLocaleDateString()) : null
                       )
                     ),
-                    e.summary ? h('div', { style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.5' } },
+                    e.summary ? h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.5' } },
                       '"' + e.summary + '"') : null
                   );
                 })
@@ -22541,7 +22541,7 @@
 
           // Existing phrases
           phrases.length > 0 ? h('div', { style: { marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
               (sp ? sp.label : 'Buddy') + ' knows · ' + phrases.length + '/' + COMPANION_PHRASE_MAX),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
               phrases.map(function(p, i) {
@@ -22578,7 +22578,7 @@
           canAdd ? h('div', null,
             h('label', {
               htmlFor: 'ah-phrase-input',
-              style: { display: 'block', fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }
+              style: { display: 'block', fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }
             }, 'Teach a new phrase'),
             h('textarea', {
               id: 'ah-phrase-input',
@@ -22597,7 +22597,7 @@
                 resize: 'vertical', boxSizing: 'border-box'
               }
             }),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
               h('span', null, trimmed.length + '/' + COMPANION_PHRASE_LIMIT + ' characters'),
               h('button', { type: 'button',
                 onClick: teachPhrase,
@@ -22695,7 +22695,7 @@
             }, '✕')
           ),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic', margin: '0 0 16px 0' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', margin: '0 0 16px 0' }
           }, 'Find what\'s here, one sense at a time. Skip any step you want.'),
 
           // Progress dots
@@ -22738,7 +22738,7 @@
             // Optional notes input
             h('label', {
               htmlFor: 'ah-grounding-notes',
-              style: { display: 'block', fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '14px', marginBottom: '6px' }
+              style: { display: 'block', fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '14px', marginBottom: '6px' }
             }, 'Note them down (optional)'),
             h('textarea', {
               id: 'ah-grounding-notes',
@@ -22784,7 +22784,7 @@
               )
             ),
             h('div', {
-              style: { fontSize: '11px', fontStyle: 'italic', color: palette.textDim, lineHeight: '1.4' }
+              style: { fontSize: '0.75rem', fontStyle: 'italic', color: palette.textDim, lineHeight: '1.4' }
             }, c.name + ' is right here.')
           ) : null,
 
@@ -22979,10 +22979,10 @@
           style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }
         },
           h('span', {
-            style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
           }, '📅 Last 90 days'),
           h('span', {
-            style: { fontSize: '11px', color: palette.textDim, fontVariantNumeric: 'tabular-nums' }
+            style: { fontSize: '0.75rem', color: palette.textDim, fontVariantNumeric: 'tabular-nums' }
           },
             h('span', { style: { color: palette.text, fontWeight: 700 } }, totalDays),
             ' active day' + (totalDays === 1 ? '' : 's') + ' · ',
@@ -22995,7 +22995,7 @@
           style: { display: 'flex', flexDirection: 'column', gap: '3px', overflowX: 'auto' }
         }, rows),
         h('div', {
-          style: { display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'flex-end', marginTop: '8px', fontSize: '10px', color: palette.textMute }
+          style: { display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'flex-end', marginTop: '8px', fontSize: '0.75rem', color: palette.textMute }
         },
           h('span', null, 'Less'),
           [0.7, 0.22, 0.45, 0.7, 1].map(function(op, i) {
@@ -23133,10 +23133,10 @@
           style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }
         },
           h('span', {
-            style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
           }, '🎭 Mood timeline · 13 weeks'),
           h('span', {
-            style: { fontSize: '11px', color: palette.textDim, fontVariantNumeric: 'tabular-nums' }
+            style: { fontSize: '0.75rem', color: palette.textDim, fontVariantNumeric: 'tabular-nums' }
           },
             h('span', { style: { color: palette.text, fontWeight: 700 } }, totalCount),
             ' tagged decoration' + (totalCount === 1 ? '' : 's')
@@ -23168,7 +23168,7 @@
           }, 'This week')
         ),
         // Legend
-        h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px', fontSize: '10px', color: palette.textMute } },
+        h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px', fontSize: '0.75rem', color: palette.textMute } },
           MOOD_OPTIONS.map(function(m) {
             if (!moodCounts[m.id]) return null;
             return h('span', {
@@ -23324,10 +23324,10 @@
           style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px', flexWrap: 'wrap', gap: '8px' }
         },
           h('span', {
-            style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }
           }, '📊 Last 30 days'),
           h('span', {
-            style: { fontSize: '11px', color: palette.textDim, fontVariantNumeric: 'tabular-nums' }
+            style: { fontSize: '0.75rem', color: palette.textDim, fontVariantNumeric: 'tabular-nums' }
           },
             h('span', { style: { color: palette.success || palette.accent, fontWeight: 700 } }, '+' + totalEarned),
             ' earned · ',
@@ -23665,7 +23665,7 @@
             'aria-label': __alloT('allohaven.filter_decks_by_subject','Filter decks by subject'),
             style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px', alignItems: 'center' }
           },
-            h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+            h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
               'Filter:'),
             SUBJECT_TAGS.filter(function(s) { return !!subjectsPresent[s.id]; }).map(function(s) {
               var active = activeFilter === s.id;
@@ -23679,7 +23679,7 @@
                   border: '1px solid ' + (active ? palette.accent : palette.border),
                   borderRadius: '999px',
                   padding: '4px 10px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit'
@@ -23693,7 +23693,7 @@
                 background: 'transparent',
                 color: palette.textMute,
                 border: 'none',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
@@ -23711,7 +23711,7 @@
             'aria-label': __alloT('allohaven.filter_decks_by_mood','Filter decks by mood'),
             style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px', alignItems: 'center' }
           },
-            h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+            h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } },
               'Mood:'),
             MOOD_OPTIONS.filter(function(m) { return !!moodsPresent[m.id]; }).map(function(m) {
               var active = activeMoodFilter === m.id;
@@ -23725,7 +23725,7 @@
                   border: '1px solid ' + (active ? palette.accent : palette.border),
                   borderRadius: '999px',
                   padding: '4px 10px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit'
@@ -23739,7 +23739,7 @@
                 background: 'transparent',
                 color: palette.textMute,
                 border: 'none',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
@@ -23754,7 +23754,7 @@
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' } },
               h('div', {
                 style: {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.warn || palette.accent,
                   fontWeight: 700,
                   textTransform: 'uppercase',
@@ -23772,7 +23772,7 @@
                   border: 'none',
                   borderRadius: '999px',
                   padding: '5px 12px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontFamily: 'inherit'
@@ -23788,7 +23788,7 @@
           dueSoon.length > 0 ? h('div', { style: { marginBottom: '14px' } },
             h('div', {
               style: {
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: '#d97706',
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -23805,7 +23805,7 @@
           fresh.length > 0 ? h('div', { style: { marginBottom: walkableStories.length > 0 || draftStories.length > 0 ? '16px' : 0 } },
             h('div', {
               style: {
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: palette.textMute,
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -23824,7 +23824,7 @@
           walkableStories.length > 0 ? h('div', { style: { marginBottom: draftStories.length > 0 ? '14px' : 0, paddingTop: fresh.length > 0 ? '14px' : 0, borderTop: fresh.length > 0 ? '1px solid ' + palette.border : 'none' } },
             h('div', {
               style: {
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: palette.textMute,
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -23840,7 +23840,7 @@
           draftStories.length > 0 ? h('div', { style: { paddingTop: (fresh.length > 0 || walkableStories.length > 0) ? '14px' : 0, borderTop: (fresh.length > 0 || walkableStories.length > 0) ? '1px solid ' + palette.border : 'none' } },
             h('div', {
               style: {
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: palette.textMute,
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -23869,7 +23869,7 @@
               }
             },
               h('div', {
-                style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }
+                style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }
               }, '🌍 My Realms' + (realmsList.length > 0 ? ' · ' + realmsList.length : '')),
               realmsList.length === 0 ? h('div', {
                 style: { padding: '24px 16px', background: palette.surface, border: '1px dashed ' + palette.border, borderRadius: '10px', textAlign: 'center' }
@@ -23905,7 +23905,7 @@
               }
             },
               h('div', {
-                style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }
+                style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }
               }, '🗺 My Atlases' + (atlasesList.length > 0 ? ' · ' + atlasesList.length : '')),
               atlasesList.length === 0 ? h('div', {
                 style: { padding: '24px 16px', background: palette.surface, border: '1px dashed ' + palette.border, borderRadius: '10px', textAlign: 'center' }
@@ -24015,31 +24015,31 @@
         h('div', { style: { flex: 1, minWidth: 0 } },
           h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
             (atlas.name || atlas.topic || 'Untitled atlas') + (atlas.isComplete ? ' ✓' : '')),
-          h('div', { style: { fontSize: '11px', color: palette.textDim, marginBottom: '2px' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginBottom: '2px' } },
             atlas.topic && atlas.topic !== atlas.name ? atlas.topic + ' · ' : '',
             nodeCount + ' node' + (nodeCount === 1 ? '' : 's'),
             ' · ' + edgeCount + ' edge' + (edgeCount === 1 ? '' : 's'),
             milestoneCount > 0 ? ' · ' + milestoneCount + ' milestone' + (milestoneCount === 1 ? '' : 's') : ''
           ),
-          h('div', { style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' } }, updatedLabel)
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } }, updatedLabel)
         ),
         // Action buttons
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0 } },
           h('button', { type: 'button',
             onClick: continueAtlas,
             'aria-label': 'Continue ' + (atlas.name || atlas.topic || 'atlas'),
-            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
           }, '▶ Continue'),
           h('button', { type: 'button',
             onClick: printThisAtlas,
             'aria-label': 'Print ' + (atlas.name || atlas.topic || 'atlas'),
             title: __alloT('allohaven.print_just_this_atlas_single_packet_for_iep','Print just this atlas (single packet for IEP / parent meeting)'),
-            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '10px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🖨'),
           h('button', { type: 'button',
             onClick: confirmDelete,
             'aria-label': 'Delete ' + (atlas.name || atlas.topic || 'atlas'),
-            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '6px', padding: '4px 10px', fontSize: '10px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🗑')
         )
       );
@@ -24116,30 +24116,30 @@
         h('div', { style: { flex: 1, minWidth: 0 } },
           h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
             (realm.name || realm.topic || 'Untitled realm') + (realm.isComplete ? ' ✓' : '')),
-          h('div', { style: { fontSize: '11px', color: palette.textDim, marginBottom: '2px' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginBottom: '2px' } },
             realm.topic && realm.topic !== realm.name ? realm.topic + ' · ' : '',
             zoneCount + ' zone' + (zoneCount === 1 ? '' : 's'),
             milestoneCount > 0 ? ' · ' + milestoneCount + ' milestone' + (milestoneCount === 1 ? '' : 's') : ''
           ),
-          h('div', { style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' } }, updatedLabel)
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } }, updatedLabel)
         ),
         // Action buttons
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0 } },
           h('button', { type: 'button',
             onClick: continueRealm,
             'aria-label': 'Continue ' + (realm.name || realm.topic || 'realm'),
-            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }
           }, '▶ Continue'),
           h('button', { type: 'button',
             onClick: printThisRealm,
             'aria-label': 'Print ' + (realm.name || realm.topic || 'realm'),
             title: __alloT('allohaven.print_just_this_realm_single_packet_for_iep','Print just this realm (single packet for IEP / parent meeting)'),
-            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '10px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🖨'),
           h('button', { type: 'button',
             onClick: confirmDelete,
             'aria-label': 'Delete ' + (realm.name || realm.topic || 'realm'),
-            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '6px', padding: '4px 10px', fontSize: '10px', cursor: 'pointer', fontFamily: 'inherit' }
+            style: { background: 'transparent', color: '#dc2626', border: '1px solid rgba(220,38,38,0.4)', borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }
           }, '🗑')
         )
       );
@@ -24198,9 +24198,9 @@
         },
           h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } },
             '📜 ' + (story.title || h('span', { style: { color: palette.textMute, fontStyle: 'italic' } }, '(untitled story)'))),
-          h('div', { style: { fontSize: '11px', color: palette.textDim, marginBottom: '2px' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginBottom: '2px' } },
             stepCount + ' step' + (stepCount === 1 ? '' : 's')),
-          h('div', { style: { fontSize: '10px', color: palette.textMute } }, reviewedLabel)
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute } }, reviewedLabel)
         ),
         walkable ? h('button', { type: 'button',
           onClick: function() {
@@ -24358,20 +24358,20 @@
               'aria-label': 'Voice note attached'
                 + (decoration.voiceNote.caption ? ': ' + decoration.voiceNote.caption : ''),
               title: decoration.voiceNote.caption || 'Voice note attached',
-              style: { fontSize: '10px', color: palette.textMute, fontWeight: 600 }
+              style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 600 }
             }, '🎤') : null
           ),
-          h('div', { style: { fontSize: '11px', color: palette.textDim, marginBottom: '2px' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginBottom: '2px' } },
             summary),
           // Caption surfaced in the row so the student sees the
           // textual companion to the voice note without opening the
           // modal. Truncates via CSS to keep the row compact.
           (decoration.voiceNote && decoration.voiceNote.caption) ? h('div', {
-            style: { fontSize: '10px', color: palette.textDim, fontStyle: 'italic', marginBottom: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+            style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', marginBottom: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
           }, '🎤 “' + decoration.voiceNote.caption + '”') : null,
           h('div', {
             style: {
-              fontSize: '10px',
+              fontSize: '0.75rem',
               color: isDue
                 ? (palette.warn || palette.accent)
                 : (isSoon ? '#d97706' : palette.textMute),
@@ -24382,7 +24382,7 @@
           ,
           ideaStatus ? h('div', {
             style: {
-              fontSize: '10px',
+              fontSize: '0.75rem',
               color: ideaStatus.needsWater ? (palette.warn || palette.accent) : palette.textMute,
               fontWeight: ideaStatus.needsWater ? 700 : 500,
               marginTop: '2px',
@@ -24472,7 +24472,7 @@
           }),
           h('div', {
             style: {
-              fontSize: '10px',
+              fontSize: '0.75rem',
               color: palette.textMute,
               marginTop: '6px',
               display: 'flex',
@@ -24520,7 +24520,7 @@
         }, value),
         h('div', {
           style: {
-            fontSize: '10px',
+            fontSize: '0.75rem',
             color: palette.textMute,
             textTransform: 'uppercase',
             letterSpacing: '0.06em',
@@ -24606,7 +24606,7 @@
             }, '🎤'),
             h('div', { style: { flex: 1, minWidth: 0 } },
               h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text } }, label),
-              h('div', { style: { fontSize: '10px', color: palette.textMute } }, meta)
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute } }, meta)
             ),
             h('button', { type: 'button',
               onClick: function() {
@@ -24617,7 +24617,7 @@
               },
               'aria-label': 'Open memory modal for ' + label,
               title: hasContent ? 'Open deck (also lets you re-record)' : 'Open decoration (lets you re-record or add content)',
-              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '5px 10px', fontSize: '11px', flexShrink: 0 })
+              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '5px 10px', fontSize: '0.75rem', flexShrink: 0 })
             }, 'Open ↗')
           ),
           // Always-visible audio player
@@ -24636,7 +24636,7 @@
               lineHeight: 1.45
             }
           }, '"' + vn.caption + '"') : h('div', {
-            style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' }
           }, 'No caption · open to add one')
         );
       }
@@ -24694,7 +24694,7 @@
               'No voice notes yet. Open any decoration in your room and tap the 🎤 button in its memory modal to record up to 30 seconds.')
           ) : h('div', null,
             h('p', {
-              style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: 1.5 }
+              style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: 1.5 }
             },
               voiced.length + ' note' + (voiced.length === 1 ? '' : 's')
               + ' · ' + capCount + ' captioned'
@@ -24872,7 +24872,7 @@
               h('h3', { style: { margin: 0, color: palette.text, fontSize: '18px', fontWeight: 700 } },
                 '📊 Reflection insights'),
               ins.generatedAt && !ins.loading ? h('div', {
-                style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic', marginTop: '2px' }
+                style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', marginTop: '2px' }
               }, (function() {
                 var ms = Date.now() - new Date(ins.generatedAt).getTime();
                 var mins = Math.round(ms / 60000);
@@ -24917,10 +24917,10 @@
               marginBottom: '12px'
             }
           },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: palette.accent, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '8px' } }, 'Tone'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.accent, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '8px' } }, 'Tone'),
             h('p', { style: { margin: '0 0 12px 0', color: palette.text, lineHeight: '1.6', fontSize: '14px' } }, s.moodSummary),
             (Array.isArray(s.themes) && s.themes.length > 0) ? h('div', null,
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: palette.accent, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '8px' } }, 'Themes'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.accent, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '8px' } }, 'Themes'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' } },
                 s.themes.map(function(t, i) {
                   return h('span', {
@@ -24953,7 +24953,7 @@
             h('span', { style: { flex: 1, minWidth: 0 } }, ins.error),
             h('button', { type: 'button',
               onClick: function() { runInsightsAnalysis(); },
-              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '11px', flexShrink: 0 })
+              style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '0.75rem', flexShrink: 0 })
             }, '↻ Try again')
           ) : null,
           // Local stats card — always shown, even on AI failure
@@ -24965,15 +24965,15 @@
               padding: '14px 16px'
             }
           },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: palette.textDim, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '10px' } }, 'Your stats'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textDim, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '10px' } }, 'Your stats'),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' } },
               h('div', null,
                 h('div', { style: { fontSize: '24px', fontWeight: 800, color: palette.text } }, s.entriesAnalyzed),
-                h('div', { style: { fontSize: '11px', color: palette.textDim } }, s.entriesAnalyzed === 1 ? 'entry analyzed' : 'entries analyzed')
+                h('div', { style: { fontSize: '0.75rem', color: palette.textDim } }, s.entriesAnalyzed === 1 ? 'entry analyzed' : 'entries analyzed')
               ),
               h('div', null,
                 h('div', { style: { fontSize: '24px', fontWeight: 800, color: palette.text } }, s.wordCount),
-                h('div', { style: { fontSize: '11px', color: palette.textDim } }, s.wordCount === 1 ? 'word written' : 'words written')
+                h('div', { style: { fontSize: '0.75rem', color: palette.textDim } }, s.wordCount === 1 ? 'word written' : 'words written')
               )
             ),
             s.topPromptText && s.topPromptCount > 1 ? h('p', {
@@ -24985,7 +24985,7 @@
             ) : null
           ) : null,
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic', marginTop: '14px', paddingTop: '12px', borderTop: '1px solid ' + palette.border, lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', marginTop: '14px', paddingTop: '12px', borderTop: '1px solid ' + palette.border, lineHeight: '1.5' }
           }, 'Insights are reflective, not diagnostic. Your entries stay private — analysis runs once and the result is held in this session only.')
         )
       );
@@ -25162,7 +25162,7 @@
           ),
           h('div', {
             style: {
-              fontSize: '11px',
+              fontSize: '0.75rem',
               color: palette.textMute,
               fontStyle: 'italic',
               marginTop: '14px',
@@ -25331,11 +25331,11 @@
               }
             }, ach.label),
             h('div', {
-              style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.45' }
+              style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.45' }
             }, ach.desc)
           ),
           stamp ? h('div', {
-            style: { fontSize: '10px', color: palette.textDim, fontStyle: 'italic', flexShrink: 0 }
+            style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', flexShrink: 0 }
           }, stamp) : null
         );
       }
@@ -25386,7 +25386,7 @@
           }, 'Gentle markers, not requirements. They unlock as you do the things you were already doing — no streaks, no comparisons.'),
 
           unlockedItems.length > 0 ? h('div', { style: { marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
               '✓ Unlocked · ' + unlockedItems.length),
             h('ul', {
               role: 'list',
@@ -25400,7 +25400,7 @@
             )
           ) : null,
           lockedItems.length > 0 ? h('div', { style: { paddingTop: unlockedItems.length > 0 ? '14px' : 0, borderTop: unlockedItems.length > 0 ? '1px solid ' + palette.border : 'none' } },
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
               '○ Still ahead · ' + lockedItems.length),
             h('ul', {
               role: 'list',
@@ -25815,7 +25815,7 @@
                   background: active ? palette.accent : palette.surface,
                   color: active ? (palette.onAccent || palette.bg) : palette.text,
                   cursor: 'pointer',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   fontWeight: 800,
                   padding: '6px 10px'
                 }
@@ -25825,7 +25825,7 @@
           artifacts.length ? h('div', {
             style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px', marginBottom: '14px', alignItems: 'end' }
           },
-            h('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px', color: palette.textDim, fontSize: '11px', fontWeight: 800 } },
+            h('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px', color: palette.textDim, fontSize: '0.75rem', fontWeight: 800 } },
               'Search products',
               h('input', {
                 type: 'search',
@@ -25845,7 +25845,7 @@
                 }
               })
             ),
-            h('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px', color: palette.textDim, fontSize: '11px', fontWeight: 800 } },
+            h('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px', color: palette.textDim, fontSize: '0.75rem', fontWeight: 800 } },
               'Sort',
               h('select', {
                 value: portfolioSort,
@@ -25872,7 +25872,7 @@
           artifacts.length ? h('div', {
             role: 'status',
             'aria-live': 'polite',
-            style: { margin: '-4px 0 12px', color: palette.textDim, fontSize: '11px' }
+            style: { margin: '-4px 0 12px', color: palette.textDim, fontSize: '0.75rem' }
           }, visibleArtifacts.length + ' of ' + artifacts.length + ' portfolio product' + (artifacts.length === 1 ? '' : 's') + ' shown') : null,
           visibleArtifacts.length ? h('div', {
             style: { display: 'flex', flexDirection: 'column', gap: '12px' }
@@ -25906,7 +25906,7 @@
                 h('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' } },
                   h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
                     h('h4', { style: { margin: 0, fontSize: '14px', fontWeight: 800, color: palette.text, overflowWrap: 'anywhere' } }, artifact.title || packet.title || 'Portfolio Item'),
-                    h('div', { style: { marginTop: '3px', fontSize: '11px', color: palette.textDim } }, sourceLabel + ' - ' + dateLabel)
+                    h('div', { style: { marginTop: '3px', fontSize: '0.75rem', color: palette.textDim } }, sourceLabel + ' - ' + dateLabel)
                   ),
                   h('div', { style: { flex: '0 1 auto', display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' } },
                     h('span', {
@@ -25915,7 +25915,7 @@
                         borderRadius: '999px',
                         border: '1px solid ' + palette.border,
                         color: palette.textDim,
-                        fontSize: '10px',
+                        fontSize: '0.75rem',
                         fontWeight: 800
                       }
                     }, kindLabel),
@@ -25925,7 +25925,7 @@
                         borderRadius: '999px',
                         border: '1px solid ' + palette.border,
                         color: palette.textDim,
-                        fontSize: '10px',
+                        fontSize: '0.75rem',
                         fontWeight: 800
                       }
                     }, privacyLabel)
@@ -25936,7 +25936,7 @@
                         borderRadius: '999px',
                         border: '1px solid ' + palette.border,
                         color: palette.textDim,
-                        fontSize: '10px',
+                        fontSize: '0.75rem',
                         fontWeight: 800
                       }
                     }, itemCount + ' item' + (itemCount === 1 ? '' : 's')) : null,
@@ -25946,7 +25946,7 @@
                         borderRadius: '999px',
                         border: '1px solid ' + palette.border,
                         color: palette.textDim,
-                        fontSize: '10px',
+                        fontSize: '0.75rem',
                         fontWeight: 800,
                         textTransform: 'capitalize'
                       }
@@ -25957,7 +25957,7 @@
                         borderRadius: '999px',
                         border: '1px solid ' + palette.border,
                         color: palette.textDim,
-                        fontSize: '10px',
+                        fontSize: '0.75rem',
                         fontWeight: 800
                       }
                     }, versionLabel) : null
@@ -25990,9 +25990,9 @@
                       },
                         h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline', marginBottom: '4px' } },
                           h('strong', { style: { fontSize: '12px', color: palette.text, overflowWrap: 'anywhere' } }, item.title || 'Portfolio entry'),
-                          h('span', { style: { fontSize: '10px', color: item.privacy === 'private' ? (palette.warn || palette.textDim) : palette.textDim, fontWeight: 800, textAlign: 'right' } }, label)
+                          h('span', { style: { fontSize: '0.75rem', color: item.privacy === 'private' ? (palette.warn || palette.textDim) : palette.textDim, fontWeight: 800, textAlign: 'right' } }, label)
                         ),
-                        item.followUpRequested ? h('div', { style: { color: '#92400e', fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, 'Follow-up requested.') : null,
+                        item.followUpRequested ? h('div', { style: { color: '#92400e', fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, 'Follow-up requested.') : null,
                         h('p', { style: { margin: 0, color: palette.textDim, fontSize: '11.5px', lineHeight: '1.45', overflowWrap: 'anywhere' } }, text)
                       );
                     })
@@ -26070,8 +26070,8 @@
               overflowWrap: 'anywhere'
             }
           }, value),
-          h('div', { style: { fontSize: '11px', color: palette.textDim, fontWeight: 700, marginTop: '4px' } }, label),
-          sub ? h('div', { style: { fontSize: '10px', color: palette.textMute, marginTop: '3px', lineHeight: '1.35' } }, sub) : null
+          h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontWeight: 700, marginTop: '4px' } }, label),
+          sub ? h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '3px', lineHeight: '1.35' } }, sub) : null
         );
       };
       var row = function(label, value) {
@@ -26208,7 +26208,7 @@
                     border: '1px solid ' + palette.border,
                     color: palette.textDim,
                     background: palette.surface,
-                    fontSize: '11px'
+                    fontSize: '0.75rem'
                   }
                 }, type);
               })
@@ -26277,14 +26277,14 @@
               fontVariantNumeric: 'tabular-nums', lineHeight: '1.1', marginBottom: '2px'
             }
           }, value),
-          h('div', { style: { fontSize: '11px', color: palette.textDim, fontWeight: 600 } }, label),
-          sub ? h('div', { style: { fontSize: '10px', color: palette.textMute, marginTop: '2px', fontStyle: 'italic' } }, sub) : null
+          h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontWeight: 600 } }, label),
+          sub ? h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px', fontStyle: 'italic' } }, sub) : null
         );
       };
 
       // Mood / subject mini-bar (top 3 each)
       var renderMiniBars = function(items, totalKey) {
-        if (items.length === 0) return h('div', { style: { fontSize: '11px', color: palette.textMute, fontStyle: 'italic' } }, 'Not enough yet — just keep tagging.');
+        if (items.length === 0) return h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } }, 'Not enough yet — just keep tagging.');
         var maxC = items[0].count || 1;
         return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
           items.slice(0, 3).map(function(item, i) {
@@ -26304,7 +26304,7 @@
                   }
                 })
               ),
-              h('div', { style: { fontSize: '11px', color: palette.textMute, fontVariantNumeric: 'tabular-nums', minWidth: '24px', textAlign: 'right' } }, item.count)
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums', minWidth: '24px', textAlign: 'right' } }, item.count)
             );
           })
         );
@@ -26375,14 +26375,14 @@
                 style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }
               },
                 h('div', {
-                  style: { fontSize: '11px', fontWeight: 700, color: palette.accent || '#60a5fa', textTransform: 'uppercase', letterSpacing: '0.06em' }
+                  style: { fontSize: '0.75rem', fontWeight: 700, color: palette.accent || '#60a5fa', textTransform: 'uppercase', letterSpacing: '0.06em' }
                 }, '✨ Your story so far'),
                 h('button', { type: 'button',
                   onClick: function() { runTenureNarrativeAnalysis(); },
                   'aria-label': __alloT('allohaven.regenerate_the_narrative','Regenerate the narrative'),
                   disabled: nar.loading,
                   title: nar.loading ? 'Writing…' : 'Run a fresh analysis',
-                  style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '11px', opacity: nar.loading ? 0.6 : 1 })
+                  style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '0.75rem', opacity: nar.loading ? 0.6 : 1 })
                 }, nar.loading ? '…' : '↻ Refresh')
               ),
               // Loading state with aria-busy
@@ -26401,7 +26401,7 @@
               }, res.narrative) : null,
               // Through-lines: short noun-phrase chips
               !nar.loading && res && Array.isArray(res.throughLines) && res.throughLines.length > 0 ? h('div', null,
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: palette.textMute || palette.textDim, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textMute || palette.textDim, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
                   'Through-lines'),
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: res.strength ? '12px' : 0 } },
                   res.throughLines.map(function(t, i) {
@@ -26467,7 +26467,7 @@
           ),
 
           // Skills row
-          h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+          h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
             'Skill levels'),
           h('div', {
             style: {
@@ -26484,7 +26484,7 @@
                 }
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '2px' } }, sk.def.emoji),
-                h('div', { style: { fontSize: '11px', color: palette.textDim, fontWeight: 600 } }, sk.def.label),
+                h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontWeight: 600 } }, sk.def.label),
                 h('div', { style: { fontSize: '16px', fontWeight: 800, color: palette.accent, fontVariantNumeric: 'tabular-nums' } },
                   'Lv ' + sk.level + (sk.atMax ? ' ★' : ''))
               );
@@ -26494,12 +26494,12 @@
           // Top moods + subjects (side by side on wide screens)
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '20px' } },
             h('div', null,
-              h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
                 'Top moods'),
               renderMiniBars(stats.topMoods, 'mood')
             ),
             h('div', null,
-              h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
                 'Top subjects'),
               renderMiniBars(stats.topSubjects, 'subj')
             )
@@ -26628,7 +26628,7 @@
             h('div', { style: { flex: 1, minWidth: 0 } },
               h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } },
                 (status === 'done' ? '✓ ' : '🎯 ') + g.title),
-              h('div', { style: { fontSize: '11px', color: palette.textDim } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textDim } },
                 (metric ? metric.emoji + ' ' + metric.label : g.metric) + ' · ' + dateLabel)
             ),
             h('span', {
@@ -26654,21 +26654,21 @@
               }
             })
           ),
-          g.notes ? h('div', { style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', marginBottom: '6px' } },
+          g.notes ? h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', marginBottom: '6px' } },
             '"' + g.notes + '"') : null,
           h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'flex-end' } },
             status === 'active' && !prog.isDone ? h('button', { type: 'button',
               onClick: function() { markGoalCompleted(g.id); },
               'aria-label': __alloT('allohaven.mark_this_goal_complete_manually','Mark this goal complete manually'),
               title: __alloT('allohaven.mark_complete_in_case_progress_tracked_outsi','Mark complete (in case progress tracked outside the app)'),
-              style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
+              style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
             }, 'Mark done') : null,
             h('button', { type: 'button',
               onClick: function() {
                 setStateMulti({ activeModal: 'goal-builder', generateContext: { goalId: g.id } });
               },
               'aria-label': 'Edit goal: ' + g.title,
-              style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
+              style: { background: 'transparent', color: palette.textDim, border: '1px solid ' + palette.border, borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
             }, 'Edit')
           )
         );
@@ -26715,7 +26715,7 @@
           h('div', { style: { marginBottom: '14px' } },
             h('div', {
               style: {
-                fontSize: '11px', color: palette.textMute,
+                fontSize: '0.75rem', color: palette.textMute,
                 fontWeight: 700, textTransform: 'uppercase',
                 letterSpacing: '0.06em', marginBottom: '8px'
               }
@@ -26752,7 +26752,7 @@
                     h('span', { 'aria-hidden': 'true', style: { fontSize: '18px' } }, t.emoji),
                     h('span', { style: { fontSize: '13px', fontWeight: 700 } }, t.title)
                   ),
-                  h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.4' } }, t.hint)
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.4' } }, t.hint)
                 );
               })
             )
@@ -26775,21 +26775,21 @@
           ) : null,
 
           active.length > 0 ? h('div', { style: { marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
               '⚡ Active · ' + active.length),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
               active.map(function(g) { return renderGoalRow(g, 'active'); })
             )
           ) : null,
           done.length > 0 ? h('div', { style: { marginBottom: '14px', paddingTop: active.length > 0 ? '14px' : 0, borderTop: active.length > 0 ? '1px solid ' + palette.border : 'none' } },
-            h('div', { style: { fontSize: '11px', color: palette.success || palette.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.success || palette.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
               '✓ Completed · ' + done.length),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
               done.map(function(g) { return renderGoalRow(g, 'done'); })
             )
           ) : null,
           expired.length > 0 ? h('div', { style: { paddingTop: (active.length > 0 || done.length > 0) ? '14px' : 0, borderTop: (active.length > 0 || done.length > 0) ? '1px solid ' + palette.border : 'none' } },
-            h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } },
               '⏳ Expired · ' + expired.length),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
               expired.map(function(g) { return renderGoalRow(g, 'expired'); })
@@ -27020,7 +27020,7 @@
                 h('div', { style: { flex: 1, minWidth: 0 } },
                   h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text, marginBottom: '4px' } },
                     s.title || h('span', { style: { color: palette.textMute, fontStyle: 'italic' } }, '(untitled story)')),
-                  h('div', { style: { fontSize: '11px', color: palette.textDim } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textDim } },
                     stepCount + ' step' + (stepCount === 1 ? '' : 's')
                     + (validSteps !== stepCount ? ' · ' + validSteps + ' complete' : '')
                     + ' · ' + lastReviewedLabel)
@@ -27032,7 +27032,7 @@
                   'aria-label': 'Walk story: ' + (s.title || 'untitled'),
                   style: { background: palette.accent, color: palette.onAccent, border: 'none', borderRadius: '8px', padding: '7px 14px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }
                 }, '↻ Walk') : h('span', {
-                  style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic', flexShrink: 0 }
+                  style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', flexShrink: 0 }
                 }, 'needs ≥3 steps'),
                 h('button', { type: 'button',
                   onClick: function() {
@@ -27169,7 +27169,7 @@
             style: { fontSize: '13px', color: palette.textDim, marginBottom: '6px', fontWeight: 600 }
           }, 'Pomodoro durations'),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, marginTop: 0, marginBottom: '14px', lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginTop: 0, marginBottom: '14px', lineHeight: '1.5' }
           }, 'All durations earn equal tokens by completion — pick what fits your attention. A 15-min Pomodoro earns the same as a 25-min one when finished.'),
           // Preset list
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' } },
@@ -27195,10 +27195,10 @@
                   style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }
                 },
                   h('span', { style: { fontSize: '14px', fontWeight: 700 } }, p.label),
-                  h('span', { style: { fontSize: '11px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
+                  h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
                     p.focus + '/' + p.short + '/' + p.long + ' min')
                 ),
-                h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.4' } }, p.desc)
+                h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.4' } }, p.desc)
               );
             })
           ),
@@ -27223,7 +27223,7 @@
             style: { fontSize: '13px', color: palette.textDim, marginTop: '18px', marginBottom: '6px', fontWeight: 600 }
           }, 'Ambient soundscape'),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
           }, 'Optional background noise during focus phases. Stops on breaks. Generated on-device — no streaming.'),
           h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' } },
             [
@@ -27267,7 +27267,7 @@
             style: { fontSize: '13px', color: palette.textDim, marginTop: '18px', marginBottom: '6px', fontWeight: 600 }
           }, 'Ambient weather'),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
           }, 'A gentle visual layer over your room. Suppressed automatically if your device prefers reduced motion.'),
           h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
             [
@@ -27335,7 +27335,7 @@
                 style: { fontSize: '13px', color: palette.textDim, marginTop: '18px', marginBottom: '6px', fontWeight: 600 }
               }, 'Voice quality'),
               h('p', {
-                style: { fontSize: '11px', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
+                style: { fontSize: '0.75rem', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
               }, 'Shared across all AlloFlow voice features (reflections, voice notes, future arcade card-play). Engines marked “coming soon” save your choice now and activate when shipped.'),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                 engineDefs.map(function(eng) {
@@ -27376,14 +27376,14 @@
                         eng.label,
                         !eng.ready ? h('span', {
                           style: {
-                            marginLeft: '8px', fontSize: '10px', fontWeight: 600,
+                            marginLeft: '8px', fontSize: '0.75rem', fontWeight: 600,
                             padding: '1px 6px', borderRadius: '999px',
                             background: palette.surface, color: palette.textMute,
                             border: '1px solid ' + palette.border
                           }
                         }, 'coming soon') : null
                       ),
-                      h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.4' } }, eng.desc)
+                      h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.4' } }, eng.desc)
                     )
                   );
                 })
@@ -27404,7 +27404,7 @@
                 return h('div', {
                   style: { marginTop: '8px', paddingLeft: '12px', borderLeft: '2px solid ' + palette.border }
                 },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
                     'Whisper model size'),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' } },
                     [
@@ -27432,7 +27432,7 @@
                           border: '1.5px solid ' + (tactive ? palette.accent : palette.border),
                           borderRadius: '999px',
                           padding: '4px 12px',
-                          fontSize: '11px',
+                          fontSize: '0.75rem',
                           fontWeight: tactive ? 700 : 600,
                           cursor: isLoading ? 'not-allowed' : 'pointer',
                           fontFamily: 'inherit',
@@ -27492,7 +27492,7 @@
                       })
                     ) : null,
                     isLoading ? h('span', {
-                      style: { fontSize: '10px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' }
+                      style: { fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums' }
                     },
                       whisperStatus.file ? whisperStatus.file + ' · ' : '',
                       typeof whisperStatus.progress === 'number' ? Math.round(whisperStatus.progress) + '%' : 'fetching…'
@@ -27500,10 +27500,10 @@
                   ),
                   hasError ? h('p', {
                     role: 'alert',
-                    style: { fontSize: '11px', color: '#dc2626', fontStyle: 'italic', marginTop: '6px' }
+                    style: { fontSize: '0.75rem', color: '#dc2626', fontStyle: 'italic', marginTop: '6px' }
                   }, 'Could not load Whisper. Voice will fall back to Web Speech API. Check your network or try a smaller tier.') : null,
                   isLoaded ? h('p', {
-                    style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic', marginTop: '6px' }
+                    style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', marginTop: '6px' }
                   }, 'Whisper-' + loadedTier + ' is loaded. Audio stays on this device — no upload.') : null
                 );
               })() : null
@@ -27517,7 +27517,7 @@
             style: { fontSize: '13px', color: palette.textDim, marginTop: '18px', marginBottom: '6px', fontWeight: 600 }
           }, 'Arcade time'),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
           }, '1 🪙 token = N minutes of arcade play. Lower = faster spend, higher = longer sessions per token.'),
           (function() {
             var mpt = (state.arcade && state.arcade.minutesPerToken) || 5;
@@ -27550,7 +27550,7 @@
             style: { fontSize: '13px', color: palette.textDim, marginTop: '18px', marginBottom: '6px', fontWeight: 600 }
           }, 'Backup & restore'),
           h('p', {
-            style: { fontSize: '11px', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginTop: 0, marginBottom: '10px', lineHeight: '1.5' }
           }, 'Download your data as JSON, or restore from a prior backup. Useful when switching browsers or devices.'),
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
             h('button', { type: 'button',
@@ -27688,7 +27688,7 @@
           ),
 
           h('div', {
-            style: { fontSize: '11px', color: palette.textMute, marginTop: '14px', paddingTop: '12px', borderTop: '1px solid ' + palette.border, lineHeight: '1.5' }
+            style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '14px', paddingTop: '12px', borderTop: '1px solid ' + palette.border, lineHeight: '1.5' }
           }, 'Today: ' + (state.dailyState.pomodorosCompleted || 0) + ' Pomodoros completed · soft cap at 4/day (above which sessions still run but earn 0 tokens).'),
           // Replay tour button (Phase 2p.6)
           h('div', {
@@ -27697,7 +27697,7 @@
             h('button', { type: 'button',
               onClick: function() { setStateMulti({ activeModal: 'tour' }); },
               'aria-label': __alloT('allohaven.replay_the_welcome_tour','Replay the welcome tour'),
-              style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '6px 14px' })
+              style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '6px 14px' })
             }, '🎬 Replay tour')
           ),
           // Phase 2p.20 — Pomodoro completion chime toggle
@@ -27706,7 +27706,7 @@
           },
             h('div', null,
               h('div', { style: { fontSize: '12px', fontWeight: 600, color: palette.text } }, '🔔 Sound on Pomodoro complete'),
-              h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px' } },
                 'Gentle 3-tone bell when a focus session ends')
             ),
             h('button', { type: 'button',
@@ -27726,7 +27726,7 @@
                 border: '1px solid ' + (state.pomodoroChimeEnabled !== false ? palette.accent : palette.border),
                 borderRadius: '999px',
                 padding: '4px 14px',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 fontFamily: 'inherit'
@@ -27890,7 +27890,7 @@
               },
                 h('div', { style: { fontSize: '20px', fontWeight: 800, color: palette.accent, fontVariantNumeric: 'tabular-nums', lineHeight: '1.0' } },
                   s.value + (typeof s.max !== 'undefined' ? '/' + s.max : '')),
-                h('div', { style: { fontSize: '10px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '4px' } }, s.label)
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.04em', marginTop: '4px' } }, s.label)
               );
             })
           ),
@@ -27904,7 +27904,7 @@
               getCompanionSvg(companion.species, getCompanionPalette(companion.species, companion.colorVariant), { blinking: false })
             ),
             h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } },
                 compName + ' reflects:'),
               h('p', { style: { fontSize: '13px', color: palette.text, lineHeight: '1.55', margin: 0, fontStyle: 'italic' } },
                 '"' + reflectionText + '"')
@@ -27929,14 +27929,14 @@
               style: { padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '10px', marginBottom: '14px' }
             },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' } },
-                h('span', { style: { fontSize: '11px', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } },
+                h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } },
                   '✨ Letter from ' + compName),
                 letter ? h('button', { type: 'button',
                   onClick: function() { handleGenerate(true); },
                   disabled: loading,
                   'aria-label': __alloT('allohaven.regenerate_the_letter','Regenerate the letter'),
                   title: 'Refresh — generates a new letter for this week',
-                  style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '11px', opacity: loading ? 0.6 : 1 })
+                  style: Object.assign({}, secondaryBtnStyle(palette), { padding: '4px 10px', fontSize: '0.75rem', opacity: loading ? 0.6 : 1 })
                 }, loading ? '…' : '↻ Refresh') : null
               ),
               !letter ? h('div', null,
@@ -27949,7 +27949,7 @@
                 }, loading ? 'Writing…' : '✨ Write a letter')
               ) : h('div', null,
                 h('p', { style: { fontSize: '13px', color: palette.text, lineHeight: '1.6', margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'Georgia, "Times New Roman", serif' } }, letter.text),
-                h('p', { style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic', margin: '8px 0 0 0' } },
+                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic', margin: '8px 0 0 0' } },
                   letter.source === 'ai' ? 'Composed with AI · ' : 'Template-built · ',
                   'cached for this week — refresh anytime')
               )
@@ -28152,7 +28152,7 @@
       var sectionTitleStyle = { fontSize: '13px', fontWeight: 700, marginBottom: '10px', borderBottom: '1.5px solid ' + palette.border, paddingBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em', color: palette.text };
       var subTitleStyle = { fontSize: '14px', fontWeight: 700, marginBottom: '4px', color: palette.text, marginTop: '14px' };
       var bodyTextStyle = { fontSize: '12px', color: palette.text, lineHeight: 1.55, margin: 0 };
-      var smallMetaStyle = { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' };
+      var smallMetaStyle = { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' };
       var thumbStyle = { width: '40px', height: '40px', objectFit: 'contain', borderRadius: '6px', border: '1px solid ' + palette.border, verticalAlign: 'middle', background: palette.surface };
 
       function renderDeckBlock(decoration) {
@@ -28316,7 +28316,7 @@
               }, '✕')
             )
           ),
-          h('p', { style: { margin: '8px 0 16px 0', fontSize: '11px', color: palette.textDim, fontStyle: 'italic', lineHeight: 1.5 } },
+          h('p', { style: { margin: '8px 0 16px 0', fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', lineHeight: 1.5 } },
             'Generated ' + dateStr + '. This is the same content as Print Packet, on screen for review with a parent, teacher, or clinician without printing.'),
           // Stats banner
           h('div', { style: { padding: '10px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '8px', fontSize: '12px', color: palette.text, marginBottom: '20px', lineHeight: 1.55 } },
@@ -28352,16 +28352,16 @@
                   h('div', null,
                     h('div', { style: { fontSize: '14px', fontWeight: 700, color: palette.text } },
                       (companion.name || sp.label) + ' · ' + sp.label),
-                    h('div', { style: { fontSize: '11px', color: palette.textDim, marginTop: '2px' } },
+                    h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginTop: '2px' } },
                       daysAgo === 0 ? 'Joined today' : daysAgo === 1 ? 'Joined yesterday' : 'Joined ' + daysAgo + ' days ago')
                   )
                 ),
                 hasSkillData ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px 14px' } },
                   skills.map(function(s) {
-                    return h('div', { key: 'cs-' + s.def.id, style: { fontSize: '11px', color: palette.textDim } },
+                    return h('div', { key: 'cs-' + s.def.id, style: { fontSize: '0.75rem', color: palette.textDim } },
                       h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '3px' } },
                         h('span', { style: { fontWeight: 700, color: palette.text } }, s.def.emoji + ' ' + s.def.label),
-                        h('span', { style: { fontSize: '10px' } }, 'L' + s.prog.level + (s.prog.atMax ? ' max' : ''))
+                        h('span', { style: { fontSize: '0.75rem' } }, 'L' + s.prog.level + (s.prog.atMax ? ' max' : ''))
                       ),
                       h('div', { style: { height: '4px', background: palette.bg, borderRadius: '2px', overflow: 'hidden' } },
                         h('div', { style: { width: s.prog.pct + '%', height: '100%', background: palette.accent } })
@@ -28402,9 +28402,9 @@
                   },
                     h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } },
                       a.emoji + ' ' + a.label),
-                    h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.45', marginBottom: '4px' } },
+                    h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.45', marginBottom: '4px' } },
                       a.desc),
-                    h('div', { style: { fontSize: '10px', color: palette.textMute, fontStyle: 'italic' } },
+                    h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontStyle: 'italic' } },
                       new Date(ach[a.id].unlockedAt).toLocaleDateString())
                   );
                 })
@@ -28436,15 +28436,15 @@
                 },
                   h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } },
                     (g.completedAt ? '✓ ' : '🎯 ') + g.title),
-                  h('div', { style: { fontSize: '11px', color: palette.textDim, marginBottom: '6px' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textDim, marginBottom: '6px' } },
                     (metric ? metric.label : g.metric) + ' · target ' + g.targetCount
                     + ' · ' + (g.completedAt ? 'Completed ' + new Date(g.completedAt).toLocaleDateString() : 'Due ' + endLabel)),
                   h('div', { style: { height: '6px', background: palette.bg, borderRadius: '3px', overflow: 'hidden', marginBottom: '4px' } },
                     h('div', { style: { width: prog.pct + '%', height: '100%', background: barColor } })
                   ),
-                  h('div', { style: { fontSize: '11px', color: palette.textDim, fontVariantNumeric: 'tabular-nums' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontVariantNumeric: 'tabular-nums' } },
                     prog.current + ' / ' + prog.target + ' · ' + prog.pct + '%'),
-                  g.notes ? h('div', { style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', marginTop: '4px' } }, '"' + g.notes + '"') : null
+                  g.notes ? h('div', { style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', marginTop: '4px' } }, '"' + g.notes + '"') : null
                 );
               })
             );
@@ -28503,8 +28503,8 @@
           style: { border: '1px solid #999', borderRadius: '4px', padding: '6px 8px', textAlign: 'center', flex: '1 1 80px', minWidth: 0 }
         },
           h('div', { style: { fontSize: '16px', fontWeight: 700, color: '#000' } }, value),
-          h('div', { style: { fontSize: '9px', color: '#444' } }, label),
-          sub ? h('div', { style: { fontSize: '8px', color: '#666', fontStyle: 'italic' } }, sub) : null
+          h('div', { style: { fontSize: '0.75rem', color: '#444' } }, label),
+          sub ? h('div', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' } }, sub) : null
         );
       };
       return h('div', {
@@ -28522,10 +28522,10 @@
       },
         h('div', { style: { borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '14px' } },
           h('h1', { style: { margin: 0, fontSize: '20px' } }, '🌱 AlloHaven Journey Recap'),
-          h('div', { style: { fontSize: '10px', color: '#666', marginTop: '4px' } },
+          h('div', { style: { fontSize: '0.75rem', color: '#666', marginTop: '4px' } },
             'Since ' + startStr + ' · ' + stats.daysSince + ' days · printed ' + nowStr)
         ),
-        c && sp ? h('div', { style: { marginBottom: '16px', fontSize: '11px', color: '#222' } },
+        c && sp ? h('div', { style: { marginBottom: '16px', fontSize: '0.75rem', color: '#222' } },
           h('strong', null, c.name || sp.label), ' · ', sp.label,
           c.createdAt ? ', companion since ' + new Date(c.createdAt).toLocaleDateString() : null
         ) : null,
@@ -28543,9 +28543,9 @@
         h('div', { style: { display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' } },
           stats.skills.map(function(sk) {
             return h('div', { key: 'psk-' + sk.def.id, style: { border: '1px solid #999', borderRadius: '4px', padding: '6px 10px', minWidth: 0, flex: '1 1 80px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700 } }, sk.def.label),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700 } }, sk.def.label),
               h('div', { style: { fontSize: '14px', fontWeight: 700 } }, 'Level ' + sk.level + (sk.atMax ? ' ★' : '')),
-              h('div', { style: { fontSize: '9px', color: '#666' } }, sk.count + ' events')
+              h('div', { style: { fontSize: '0.75rem', color: '#666' } }, sk.count + ' events')
             );
           })
         ),
@@ -28553,8 +28553,8 @@
         h('div', { style: { display: 'flex', gap: '20px', marginBottom: '12px', flexWrap: 'wrap' } },
           h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
             h('h2', { style: { margin: '0 0 4px 0', fontSize: '13px', borderBottom: '1px solid #999', paddingBottom: '2px' } }, 'Top moods'),
-            stats.topMoods.length === 0 ? h('p', { style: { fontSize: '11px', color: '#666', fontStyle: 'italic' } }, '— ') :
-            h('ul', { style: { paddingLeft: '20px', margin: '4px 0', fontSize: '11px' } },
+            stats.topMoods.length === 0 ? h('p', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' } }, '— ') :
+            h('ul', { style: { paddingLeft: '20px', margin: '4px 0', fontSize: '0.75rem' } },
               stats.topMoods.slice(0, 3).map(function(m) {
                 return h('li', { key: 'pm-' + m.id }, (m.option ? m.option.label : m.id) + ' — ' + m.count);
               })
@@ -28562,8 +28562,8 @@
           ),
           h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
             h('h2', { style: { margin: '0 0 4px 0', fontSize: '13px', borderBottom: '1px solid #999', paddingBottom: '2px' } }, 'Top subjects'),
-            stats.topSubjects.length === 0 ? h('p', { style: { fontSize: '11px', color: '#666', fontStyle: 'italic' } }, '— ') :
-            h('ul', { style: { paddingLeft: '20px', margin: '4px 0', fontSize: '11px' } },
+            stats.topSubjects.length === 0 ? h('p', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' } }, '— ') :
+            h('ul', { style: { paddingLeft: '20px', margin: '4px 0', fontSize: '0.75rem' } },
               stats.topSubjects.slice(0, 3).map(function(s) {
                 return h('li', { key: 'ps-' + s.id }, (s.tag ? s.tag.label : s.id) + ' — ' + s.count);
               })
@@ -28571,7 +28571,7 @@
           )
         ),
         // Footer note
-        h('div', { style: { marginTop: '20px', fontSize: '10px', color: '#666', fontStyle: 'italic', borderTop: '1px solid #ccc', paddingTop: '8px' } },
+        h('div', { style: { marginTop: '20px', fontSize: '0.75rem', color: '#666', fontStyle: 'italic', borderTop: '1px solid #ccc', paddingTop: '8px' } },
           'AlloHaven · cozy room learning portfolio · this recap reflects activity stored locally on this device.')
       );
     }
@@ -28599,7 +28599,7 @@
       if (lc && lc.data) {
         if (lc.type === 'flashcards' && Array.isArray(lc.data.cards)) {
           contentBody = h('div', null,
-            h('p', { style: { fontSize: '11px', color: '#444', margin: '4px 0' } },
+            h('p', { style: { fontSize: '0.75rem', color: '#444', margin: '4px 0' } },
               '📚 Flashcards · ' + lc.data.cards.length + ' card' + (lc.data.cards.length === 1 ? '' : 's')),
             h('ol', { style: { paddingLeft: '24px', margin: '6px 0' } },
               lc.data.cards.map(function(c) {
@@ -28607,7 +28607,7 @@
                 return h('li', { key: 'pcc-' + c.id, style: { marginBottom: '5px', fontSize: '12px', color: '#222', lineHeight: 1.5 } },
                   h('strong', null, c.front || ''),
                   h('span', null, ' — ' + (c.back || '')),
-                  atts > 0 ? h('span', { style: { fontSize: '10px', color: '#666', fontStyle: 'italic' } },
+                  atts > 0 ? h('span', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' } },
                     ' (' + (c.correctCount || 0) + '/' + atts + ')') : null
                 );
               })
@@ -28617,7 +28617,7 @@
           var letters = (lc.data.letters || '').toUpperCase();
           var meanings = lc.data.meanings || [];
           contentBody = h('div', null,
-            h('p', { style: { fontSize: '11px', color: '#444', margin: '4px 0' } },
+            h('p', { style: { fontSize: '0.75rem', color: '#444', margin: '4px 0' } },
               '🔤 Acronym' + (lc.data.context ? ' · ' + lc.data.context : '')),
             h('div', { style: { fontSize: '20px', fontWeight: 800, letterSpacing: '0.12em', color: '#000', marginBottom: '6px' } }, letters),
             h('ul', { style: { listStyle: 'none', paddingLeft: 0, margin: '4px 0' } },
@@ -28630,7 +28630,7 @@
         } else if (lc.type === 'image-link') {
           var tgt = state.decorations.filter(function(x) { return x.id === lc.data.targetDecorationId; })[0];
           contentBody = h('div', null,
-            h('p', { style: { fontSize: '11px', color: '#444', margin: '4px 0' } }, '🔗 Image link'),
+            h('p', { style: { fontSize: '0.75rem', color: '#444', margin: '4px 0' } }, '🔗 Image link'),
             h('p', { style: { fontSize: '12px', color: '#222' } },
               h('strong', null, label), ' → ', h('strong', null, tgt ? (tgt.templateLabel || tgt.template) : '(removed item)')),
             h('p', { style: { fontSize: '12px', color: '#333', fontStyle: 'italic', marginTop: '4px' } },
@@ -28640,7 +28640,7 @@
           var text = (lc.data.text || '');
           var clozeCount = extractClozeAnswers(text).length;
           contentBody = h('div', null,
-            h('p', { style: { fontSize: '11px', color: '#444', margin: '4px 0' } },
+            h('p', { style: { fontSize: '0.75rem', color: '#444', margin: '4px 0' } },
               '📝 Notes' + (clozeCount > 0 ? ' · ' + clozeCount + ' fill-in blank' + (clozeCount === 1 ? '' : 's') : '')),
             clozeCount > 0 ? (function() {
               var segments = buildClozeSegments(text);
@@ -28664,7 +28664,7 @@
         h('div', { style: { borderBottom: '3px double #000', paddingBottom: '12px', marginBottom: '20px' } },
           h('h1', { style: { fontSize: '22px', margin: 0, fontWeight: 800, color: '#000' } },
             '🌿 AlloHaven · ' + label),
-          h('p', { style: { margin: '6px 0 0 0', fontSize: '11px', color: '#444' } },
+          h('p', { style: { margin: '6px 0 0 0', fontSize: '0.75rem', color: '#444' } },
             'Earned ' + earnedStr + ' · printed ' + dateStr)
         ),
         h('div', { style: { marginBottom: '16px', display: 'flex', gap: '14px' } },
@@ -28681,9 +28681,9 @@
             d.studentReflection ? h('p', { style: { margin: '0 0 6px 0', fontStyle: 'italic' } },
               '"' + d.studentReflection + '"') : null,
             d.voiceNote ? h('div', { style: { margin: '0 0 6px 0' } },
-              h('p', { style: { margin: 0, fontSize: '11px', color: '#666' } },
+              h('p', { style: { margin: 0, fontSize: '0.75rem', color: '#666' } },
                 '🎤 Voice note attached (' + Math.round((d.voiceNote.durationMs || 0) / 1000) + 's, audio not printable)'),
-              d.voiceNote.caption ? h('p', { style: { margin: '2px 0 0 0', fontSize: '11px', color: '#222', fontStyle: 'italic' } },
+              d.voiceNote.caption ? h('p', { style: { margin: '2px 0 0 0', fontSize: '0.75rem', color: '#222', fontStyle: 'italic' } },
                 '“' + d.voiceNote.caption + '”') : null
             ) : null
           )
@@ -28691,12 +28691,12 @@
         contentBody ? h('div', { style: { padding: '12px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px', marginBottom: '20px' } }, contentBody) : null,
         // Signature lines
         h('div', { style: { marginTop: '24px', display: 'flex', gap: '24px', flexWrap: 'wrap' } },
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Reviewed with: '), h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '180px', padding: '0 4px' } }, ' ')),
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Date: '), h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '120px', padding: '0 4px' } }, ' '))
         ),
-        h('div', { style: { marginTop: '20px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '9px', color: '#666', textAlign: 'center' } },
+        h('div', { style: { marginTop: '20px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '0.75rem', color: '#666', textAlign: 'center' } },
           'AlloHaven · single decoration card · printed ' + dateStr)
       );
     }
@@ -28714,8 +28714,8 @@
       var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
       var sectionTitleStyle = { fontSize: '14px', fontWeight: 700, marginBottom: '8px', borderBottom: '1.5px solid #333', paddingBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#000' };
       var subTitleStyle = { fontSize: '13px', fontWeight: 700, marginBottom: '4px', color: '#000', marginTop: '14px' };
-      var bodyTextStyle = { fontSize: '11px', color: '#333', lineHeight: 1.5, margin: 0 };
-      var smallMetaStyle = { fontSize: '9px', color: '#666', fontStyle: 'italic' };
+      var bodyTextStyle = { fontSize: '0.75rem', color: '#333', lineHeight: 1.5, margin: 0 };
+      var smallMetaStyle = { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' };
       return h('div', {
         className: 'ah-print-packet',
         'aria-hidden': 'true'
@@ -28741,7 +28741,7 @@
         }) : null,
         // Milestones
         milestones.length > 0 ? h('div', {
-          style: { padding: '8px 12px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '11px', color: '#222', marginBottom: '14px' }
+          style: { padding: '8px 12px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '0.75rem', color: '#222', marginBottom: '14px' }
         },
           h('strong', null, 'Milestones reached: '),
           milestones.map(function(m, i) {
@@ -28760,7 +28760,7 @@
                 + ' · ' + _arcadeScoreText(z, true)),
               h('p', { style: Object.assign({}, bodyTextStyle, { fontStyle: 'italic', margin: '2px 0 0 0' }) },
                 '"' + (z.justification || '') + '"'),
-              z.followUp ? h('p', { style: { margin: '4px 0 0 0', fontSize: '10px', color: '#666' } },
+              z.followUp ? h('p', { style: { margin: '4px 0 0 0', fontSize: '0.75rem', color: '#666' } },
                 '↳ Follow-up: ' + z.followUp) : null
             );
           })
@@ -28771,7 +28771,7 @@
           h('ol', { style: { paddingLeft: '22px', margin: '4px 0' } },
             zones.map(function(z) {
               var addedStr = z.addedAt ? new Date(z.addedAt).toLocaleDateString() : '';
-              return h('li', { key: 'pra-' + z.id, style: { marginBottom: '8px', fontSize: '11px', color: '#222', lineHeight: 1.5 } },
+              return h('li', { key: 'pra-' + z.id, style: { marginBottom: '8px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                 h('strong', null, z.cardName),
                 ' · ', z.verbLabel,
                 z.partnerCardName ? h('span', null, ' ↔ ' + z.partnerCardName) : null,
@@ -28781,7 +28781,7 @@
                   + (z.transformed ? ' · canvas evolved' : '')),
                 z.justification ? h('div', { style: { fontStyle: 'italic', color: '#444', marginTop: '2px' } },
                   '"' + z.justification + '"') : null,
-                z.ackText ? h('div', { style: { fontSize: '10px', color: '#666', marginTop: '2px' } },
+                z.ackText ? h('div', { style: { fontSize: '0.75rem', color: '#666', marginTop: '2px' } },
                   '↳ ' + z.ackText) : null
               );
             })
@@ -28789,14 +28789,14 @@
         ) : h('p', { style: smallMetaStyle }, 'No zones placed yet.'),
         // Signature lines
         h('div', { style: { marginTop: '24px', display: 'flex', gap: '24px', flexWrap: 'wrap' } },
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Reviewed with: '),
             h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '180px', padding: '0 4px' } }, ' ')),
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Date: '),
             h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '120px', padding: '0 4px' } }, ' '))
         ),
-        h('div', { style: { marginTop: '20px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '9px', color: '#666', textAlign: 'center' } },
+        h('div', { style: { marginTop: '20px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '0.75rem', color: '#666', textAlign: 'center' } },
           'AlloHaven Realm Builder · single-realm packet · printed ' + dateStr)
       );
     }
@@ -28813,8 +28813,8 @@
       var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
       var sectionTitleStyle = { fontSize: '14px', fontWeight: 700, marginBottom: '8px', borderBottom: '1.5px solid #333', paddingBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#000' };
       var subTitleStyle = { fontSize: '13px', fontWeight: 700, marginBottom: '4px', color: '#000', marginTop: '14px' };
-      var bodyTextStyle = { fontSize: '11px', color: '#333', lineHeight: 1.5, margin: 0 };
-      var smallMetaStyle = { fontSize: '9px', color: '#666', fontStyle: 'italic' };
+      var bodyTextStyle = { fontSize: '0.75rem', color: '#333', lineHeight: 1.5, margin: 0 };
+      var smallMetaStyle = { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' };
       return h('div', {
         className: 'ah-print-packet',
         'aria-hidden': 'true'
@@ -28857,14 +28857,14 @@
                   src: n.cardImageBase64, alt: '',
                   style: { width: '50px', height: '50px', objectFit: 'cover', border: '1px solid #999', borderRadius: '4px' }
                 }) : h('div', { style: { fontSize: '24px' } }, n.cardSource === 'glossary' ? '📖' : '🎴'),
-                h('div', { style: { fontSize: '10px', fontWeight: 700, marginTop: '4px', color: '#000', wordBreak: 'break-word' } }, n.cardName)
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, marginTop: '4px', color: '#000', wordBreak: 'break-word' } }, n.cardName)
               );
             })
           )
         ) : null,
         // Milestones strip
         milestones.length > 0 ? h('div', {
-          style: { padding: '8px 12px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '11px', color: '#222', marginBottom: '14px' }
+          style: { padding: '8px 12px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '0.75rem', color: '#222', marginBottom: '14px' }
         },
           h('strong', null, 'Milestones reached: '),
           milestones.map(function (m, i) {
@@ -28881,7 +28881,7 @@
                 e.fromCardName + ' — ' + e.edgeLabel + ' → ' + e.toCardName + ' · ' + _arcadeScoreText(e, true)),
               h('p', { style: Object.assign({}, bodyTextStyle, { fontStyle: 'italic', margin: '2px 0 0 0' }) },
                 '"' + (e.justification || '') + '"'),
-              e.followUp ? h('p', { style: { margin: '4px 0 0 0', fontSize: '10px', color: '#666' } },
+              e.followUp ? h('p', { style: { margin: '4px 0 0 0', fontSize: '0.75rem', color: '#666' } },
                 '↳ Follow-up: ' + e.followUp) : null
             );
           })
@@ -28892,7 +28892,7 @@
           h('ol', { style: { paddingLeft: '22px', margin: '4px 0' } },
             edges.map(function (e) {
               var addedStr = e.addedAt ? new Date(e.addedAt).toLocaleDateString() : '';
-              return h('li', { key: 'pae-' + e.id, style: { marginBottom: '8px', fontSize: '11px', color: '#222', lineHeight: 1.5 } },
+              return h('li', { key: 'pae-' + e.id, style: { marginBottom: '8px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                 h('strong', null, e.fromCardName),
                 ' — ', e.edgeLabel, ' → ',
                 h('strong', null, e.toCardName),
@@ -28901,7 +28901,7 @@
                   + (e.score >= 18 ? ' · 🌟' : '')),
                 e.justification ? h('div', { style: { fontStyle: 'italic', color: '#444', marginTop: '2px' } },
                   '"' + e.justification + '"') : null,
-                e.ackText ? h('div', { style: { fontSize: '10px', color: '#666', marginTop: '2px' } },
+                e.ackText ? h('div', { style: { fontSize: '0.75rem', color: '#666', marginTop: '2px' } },
                   '↳ ' + e.ackText) : null
               );
             })
@@ -28909,14 +28909,14 @@
         ) : h('p', { style: smallMetaStyle }, 'No edges drawn yet.'),
         // Signature lines
         h('div', { style: { marginTop: '24px', display: 'flex', gap: '24px', flexWrap: 'wrap' } },
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Reviewed with: '),
             h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '180px', padding: '0 4px' } }, ' ')),
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Date: '),
             h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '120px', padding: '0 4px' } }, ' '))
         ),
-        h('div', { style: { marginTop: '20px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '9px', color: '#666', textAlign: 'center' } },
+        h('div', { style: { marginTop: '20px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '0.75rem', color: '#666', textAlign: 'center' } },
           'AlloHaven Concept Atlas · single-atlas packet · printed ' + dateStr)
       );
     }
@@ -28951,8 +28951,8 @@
       var sectionStyle = { marginBottom: '24px' };
       var sectionTitleStyle = { fontSize: '14px', fontWeight: 700, marginBottom: '8px', borderBottom: '1.5px solid #333', paddingBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#000' };
       var subTitleStyle = { fontSize: '13px', fontWeight: 700, marginBottom: '4px', color: '#000', marginTop: '14px' };
-      var bodyTextStyle = { fontSize: '11px', color: '#333', lineHeight: 1.5, margin: 0 };
-      var smallMetaStyle = { fontSize: '9px', color: '#666', fontStyle: 'italic' };
+      var bodyTextStyle = { fontSize: '0.75rem', color: '#333', lineHeight: 1.5, margin: 0 };
+      var smallMetaStyle = { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' };
       var thumbStyle = { width: '36px', height: '36px', objectFit: 'contain', borderRadius: '4px', border: '0.5px solid #999', verticalAlign: 'middle' };
 
       function renderDeckPrint(decoration) {
@@ -28978,7 +28978,7 @@
           body = h('ol', { style: { paddingLeft: '20px', margin: '4px 0' } },
             lc.data.cards.map(function(card) {
               var atts = (card.correctCount || 0) + (card.missCount || 0);
-              return h('li', { key: 'pc-' + card.id, style: { marginBottom: '4px', fontSize: '11px', color: '#222', lineHeight: 1.45 } },
+              return h('li', { key: 'pc-' + card.id, style: { marginBottom: '4px', fontSize: '0.75rem', color: '#222', lineHeight: 1.45 } },
                 h('span', { style: { fontWeight: 700 } }, card.front || ''),
                 h('span', { style: { color: '#444' } }, ' — ' + (card.back || '')),
                 atts > 0 ? h('span', { style: smallMetaStyle }, ' (' + (card.correctCount || 0) + '/' + atts + ')') : null
@@ -28993,7 +28993,7 @@
             h('div', { style: { fontSize: '14px', fontWeight: 800, letterSpacing: '0.1em', color: '#000', marginBottom: '4px' } }, letters),
             h('ul', { style: { listStyle: 'none', paddingLeft: 0, margin: '4px 0' } },
               letters.split('').map(function(letter, i) {
-                return h('li', { key: 'pa-' + i, style: { fontSize: '11px', color: '#222', marginBottom: '2px' } },
+                return h('li', { key: 'pa-' + i, style: { fontSize: '0.75rem', color: '#222', marginBottom: '2px' } },
                   h('strong', null, letter), ' — ', meanings[i] || h('span', { style: { color: '#999' } }, '____________'));
               })
             )
@@ -29012,7 +29012,7 @@
           // Render cloze blanks as visible underlines
           if (extractClozeAnswers(text).length > 0) {
             var segments = buildClozeSegments(text);
-            body = h('div', { style: { fontSize: '11px', color: '#222', lineHeight: 1.5, margin: '4px 0', whiteSpace: 'pre-wrap' } },
+            body = h('div', { style: { fontSize: '0.75rem', color: '#222', lineHeight: 1.5, margin: '4px 0', whiteSpace: 'pre-wrap' } },
               segments.map(function(seg, i) {
                 if (seg.kind === 'text') return h('span', { key: 'ps-' + i }, seg.value);
                 return h('span', {
@@ -29065,7 +29065,7 @@
             (story.steps || []).map(function(step, idx) {
               var dec = state.decorations.filter(function(d) { return d.id === step.decorationId; })[0];
               var dLabel = dec ? (dec.templateLabel || dec.template || 'item') : '(removed item)';
-              return h('li', { key: 'pst-' + idx, style: { marginBottom: '8px', fontSize: '11px', color: '#222', lineHeight: 1.5 } },
+              return h('li', { key: 'pst-' + idx, style: { marginBottom: '8px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                 dec && dec.imageBase64 ? h('img', { src: dec.imageBase64, alt: '', style: thumbStyle }) : null,
                 h('span', { style: { marginLeft: '6px', fontWeight: 700 } }, dLabel),
                 h('div', { style: { fontStyle: 'italic', color: '#333', marginTop: '2px' } },
@@ -29088,20 +29088,20 @@
         // Cover header
         h('div', { style: { borderBottom: '3px double #000', paddingBottom: '12px', marginBottom: '20px' } },
           h('h1', { style: { fontSize: '22px', margin: 0, fontWeight: 800, color: '#000' } }, '🌿 AlloHaven Study Packet'),
-          h('p', { style: { margin: '6px 0 0 0', fontSize: '11px', color: '#444' } },
+          h('p', { style: { margin: '6px 0 0 0', fontSize: '0.75rem', color: '#444' } },
             'Generated ' + dateStr + ' · ' + state.decorations.length + ' decoration' + (state.decorations.length === 1 ? '' : 's')
             + ' · ' + withContent.length + ' deck' + (withContent.length === 1 ? '' : 's')
             + ' · ' + allStories.length + ' stor' + (allStories.length === 1 ? 'y' : 'ies'))
         ),
         // Student name line
         h('div', { style: { marginBottom: '20px', display: 'flex', gap: '24px', flexWrap: 'wrap' } },
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Student: '), h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '180px', padding: '0 4px' } }, ' ')),
-          h('div', { style: { fontSize: '11px' } },
+          h('div', { style: { fontSize: '0.75rem' } },
             h('strong', null, 'Reviewed by: '), h('span', { style: { borderBottom: '1px solid #000', display: 'inline-block', minWidth: '180px', padding: '0 4px' } }, ' '))
         ),
         // Stats summary
-        h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '11px', color: '#222' } },
+        h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '0.75rem', color: '#222' } },
           h('strong', null, 'Activity summary: '),
           (state.earnings || []).length + ' token-earning event' + ((state.earnings || []).length === 1 ? '' : 's'),
           ' · ', state.tokens, ' tokens earned and unspent',
@@ -29189,10 +29189,10 @@
           }
           var activeDays = Object.keys(perDay).length;
           return h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px' } },
-            h('div', { style: { fontWeight: 700, marginBottom: '6px', fontSize: '11px', color: '#000' } },
+            h('div', { style: { fontWeight: 700, marginBottom: '6px', fontSize: '0.75rem', color: '#000' } },
               '📅 Activity heatmap · last 90 days · ' + activeDays + ' active day' + (activeDays === 1 ? '' : 's')),
             h('div', null, rows),
-            h('div', { style: { fontSize: '9px', color: '#666', marginTop: '4px', fontStyle: 'italic' } },
+            h('div', { style: { fontSize: '0.75rem', color: '#666', marginTop: '4px', fontStyle: 'italic' } },
               'Each square = one day. Darker = more activity. Empty days are neutral, not negative.')
           );
         })(),
@@ -29256,7 +29256,7 @@
             });
           }
           return h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px' } },
-            h('div', { style: { fontWeight: 700, marginBottom: '6px', fontSize: '11px', color: '#000' } },
+            h('div', { style: { fontWeight: 700, marginBottom: '6px', fontSize: '0.75rem', color: '#000' } },
               '🎭 Mood timeline · last 13 weeks · ' + taggedDecs.length + ' tagged decoration' + (taggedDecs.length === 1 ? '' : 's')),
             h('svg', { role: 'img', 'aria-label': __alloT('allohaven.mood_timeline_bar_chart_for_the_last_13_week','Mood timeline bar chart for the last 13 weeks'), viewBox: '0 0 ' + W + ' ' + (padT + maxBarH + padB), width: '100%', height: padT + maxBarH + padB },
               h('line', { x1: padL, x2: W - padR, y1: padT + maxBarH, y2: padT + maxBarH, stroke: '#000', strokeWidth: 0.4 }),
@@ -29286,7 +29286,7 @@
           var moodTagged = Object.keys(moodCounts).length;
           if (moodTagged === 0) return null;
           var totalTagged = state.decorations.filter(function(d) { return !!d.mood; }).length;
-          return h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px', fontSize: '11px', color: '#222' } },
+          return h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px', fontSize: '0.75rem', color: '#222' } },
             h('div', { style: { fontWeight: 700, marginBottom: '6px' } }, '🎭 Mood distribution · ' + totalTagged + ' tagged decoration' + (totalTagged === 1 ? '' : 's')),
             h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } },
               MOOD_OPTIONS.map(function(m) {
@@ -29294,7 +29294,7 @@
                 if (n === 0) return null;
                 return h('span', {
                   key: 'pmd-' + m.id,
-                  style: { fontSize: '11px', color: '#222' }
+                  style: { fontSize: '0.75rem', color: '#222' }
                 }, m.emoji + ' ' + m.label + ': ' + n);
               })
             )
@@ -29314,7 +29314,7 @@
           var totalTaggedDecs = state.decorations.filter(function(d) {
             return Array.isArray(d.subjects) && d.subjects.length > 0;
           }).length;
-          return h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px', fontSize: '11px', color: '#222' } },
+          return h('div', { style: { marginBottom: '20px', padding: '10px 14px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px', fontSize: '0.75rem', color: '#222' } },
             h('div', { style: { fontWeight: 700, marginBottom: '6px' } },
               '📚 Subject coverage · ' + totalTaggedDecs + ' tagged decoration' + (totalTaggedDecs === 1 ? '' : 's')),
             h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } },
@@ -29323,7 +29323,7 @@
                 if (n === 0) return null;
                 return h('span', {
                   key: 'psd-' + s.id,
-                  style: { fontSize: '11px', color: '#222' }
+                  style: { fontSize: '0.75rem', color: '#222' }
                 }, s.emoji + ' ' + s.label + ': ' + n);
               })
             )
@@ -29352,15 +29352,15 @@
               h('div', null,
                 h('div', { style: { fontWeight: 700, fontSize: '12px', color: '#000' } },
                   '🌿 ' + (companion.name || sp.label) + ' · ' + sp.label),
-                h('div', { style: { fontSize: '10px', color: '#444' } },
+                h('div', { style: { fontSize: '0.75rem', color: '#444' } },
                   daysAgo === 0 ? 'Joined today' : daysAgo === 1 ? 'Joined yesterday' : 'Joined ' + daysAgo + ' days ago')
               )
             ),
             hasSkillData ? h('div', null,
-              h('div', { style: { fontSize: '10px', fontWeight: 700, color: '#000', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Skill levels'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#000', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Skill levels'),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '6px 14px' } },
                 skills.map(function(s) {
-                  return h('div', { key: 'pps-' + s.def.id, style: { fontSize: '10px', color: '#222' } },
+                  return h('div', { key: 'pps-' + s.def.id, style: { fontSize: '0.75rem', color: '#222' } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '2px' } },
                       h('span', { style: { fontWeight: 700 } }, s.def.label),
                       h('span', null, 'L' + s.prog.level + (s.prog.atMax ? ' max' : ' · ' + s.prog.current + '/' + s.prog.nextThreshold))
@@ -29412,7 +29412,7 @@
           var pillStyle = {
             display: 'inline-block', padding: '3px 8px', marginRight: '6px', marginBottom: '4px',
             background: '#f0f0f0', border: '1px solid #999', borderRadius: '3px',
-            fontSize: '10px', color: '#222', fontWeight: 600
+            fontSize: '0.75rem', color: '#222', fontWeight: 600
           };
           var statCard = {
             border: '1px solid #999', background: '#fafafa', borderRadius: '4px',
@@ -29431,32 +29431,32 @@
             // Summary stat cards
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' } },
               h('div', { style: statCard },
-                h('div', { style: { fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Stage'),
+                h('div', { style: { fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Stage'),
                 h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#000', marginTop: '2px' } }, currentStage.badge + ' ' + currentStage.label),
-                h('div', { style: { fontSize: '10px', color: '#444', marginTop: '2px' } },
+                h('div', { style: { fontSize: '0.75rem', color: '#444', marginTop: '2px' } },
                   prog.nextStage
                     ? ('Next: ' + getLifeStage(prog.nextStage).label + (prog.canAdvance ? ' (ready to advance)' : ''))
                     : 'Fully grown.')
               ),
               h('div', { style: statCard },
-                h('div', { style: { fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Career'),
+                h('div', { style: { fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Career'),
                 h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#000', marginTop: '2px' } },
                   careerObj ? (careerObj.icon + ' ' + careerObj.label) : '— not yet chosen'),
-                careerObj ? h('div', { style: { fontSize: '10px', color: '#444', marginTop: '2px' } },
+                careerObj ? h('div', { style: { fontSize: '0.75rem', color: '#444', marginTop: '2px' } },
                   careerStartedDays + ' day' + (careerStartedDays === 1 ? '' : 's') + ' on the job · ' +
                   vignetteCount + ' workday' + (vignetteCount === 1 ? '' : 's') + ' logged'
                 ) : null
               ),
               h('div', { style: statCard },
-                h('div', { style: { fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Hobby'),
+                h('div', { style: { fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Hobby'),
                 h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#000', marginTop: '2px' } },
                   hobbyTopic ? ('🌟 ' + hobbyTopic) : '— not yet found')
               ),
               h('div', { style: statCard },
-                h('div', { style: { fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Learning'),
+                h('div', { style: { fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700 } }, 'Learning'),
                 h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#000', marginTop: '2px' } },
                   (c.knowledgeFed || 0) + ' stor' + ((c.knowledgeFed || 0) === 1 ? 'y' : 'ies') + ' fed'),
-                h('div', { style: { fontSize: '10px', color: '#444', marginTop: '2px' } },
+                h('div', { style: { fontSize: '0.75rem', color: '#444', marginTop: '2px' } },
                   (c.knowledgeTopics || []).length + ' topic' + ((c.knowledgeTopics || []).length === 1 ? '' : 's') + ' explored')
               )
             ),
@@ -29469,7 +29469,7 @@
                   key: 'lj-topic-' + ti,
                   style: { marginBottom: '6px', padding: '6px 10px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px' }
                 },
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#000' } },
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#000' } },
                     t.topic, ' · ', t.reinforcedCount || 1, ' reinforcement', (t.reinforcedCount === 1 ? '' : 's')),
                   Array.isArray(t.vocab) && t.vocab.length > 0 ? h('div', { style: { marginTop: '3px' } },
                     t.vocab.slice(0, 10).map(function(v, vi) {
@@ -29484,7 +29484,7 @@
             peersLJ.length > 0 ? h('div', { style: { marginBottom: '12px' } },
               h('h3', { style: subTitleStyle }, '🤝 Peer relationships'),
               h('table', {
-                style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px', color: '#222' }
+                style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', color: '#222' }
               },
                 h('thead', null,
                   h('tr', { style: { background: '#f0f0f0' } },
@@ -29519,7 +29519,7 @@
               return h('div', {
                 style: { marginBottom: '12px', padding: '8px 10px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px' }
               },
-                h('div', { style: { fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700, marginBottom: '3px' } },
+                h('div', { style: { fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#555', fontWeight: 700, marginBottom: '3px' } },
                   'Today · ' + (careerObj ? careerObj.label : 'work')),
                 h('p', { style: Object.assign({}, bodyTextStyle, { fontStyle: 'italic', margin: 0 }) }, tv.text)
               );
@@ -29571,7 +29571,7 @@
                   h('div', { style: { flex: 1, minWidth: 0 } },
                     h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#000' } },
                       typeIconLJ + ' ' + m.title),
-                    h('div', { style: { fontSize: '10px', color: '#666', fontStyle: 'italic', marginBottom: '4px' } }, dateStr),
+                    h('div', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic', marginBottom: '4px' } }, dateStr),
                     m.description ? h('p', { style: Object.assign({}, bodyTextStyle, { margin: 0, fontStyle: 'italic' }) }, m.description) : null
                   )
                 );
@@ -29600,7 +29600,7 @@
               '🏆 Recent achievements · ' + recent.length + ' in last 30 days · ' + totalUnlocked + '/' + ACHIEVEMENT_CATALOG.length + ' total'),
             h('ul', { style: { listStyle: 'none', padding: 0, margin: 0 } },
               recent.map(function(a) {
-                return h('li', { key: 'pa-' + a.id, style: { fontSize: '11px', color: '#222', marginBottom: '3px' } },
+                return h('li', { key: 'pa-' + a.id, style: { fontSize: '0.75rem', color: '#222', marginBottom: '3px' } },
                   a.emoji + ' ' + a.label,
                   h('span', { style: { color: '#666', fontStyle: 'italic', marginLeft: '6px' } },
                     '· ' + new Date(ach[a.id].unlockedAt).toLocaleDateString())
@@ -29632,16 +29632,16 @@
               return h('div', { key: 'pg-' + g.id, style: { marginBottom: '12px', padding: '8px 10px', background: '#fafafa', border: '1px solid #ddd', borderRadius: '4px' } },
                 h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#000', marginBottom: '2px' } },
                   (g.completedAt ? '✓ ' : '🎯 ') + g.title),
-                h('div', { style: { fontSize: '10px', color: '#444', marginBottom: '4px' } },
+                h('div', { style: { fontSize: '0.75rem', color: '#444', marginBottom: '4px' } },
                   (metric ? metric.label : g.metric) + ' · target ' + g.targetCount
                   + ' · ' + (g.completedAt ? doneLabel : 'due ' + endLabel)),
                 // Progress bar (paper-friendly)
                 h('div', { style: { height: '6px', background: '#e5e5e5', border: '1px solid #999', borderRadius: '2px', overflow: 'hidden', marginBottom: '4px' } },
                   h('div', { style: { width: prog.pct + '%', height: '100%', background: g.completedAt ? '#16a34a' : '#888' } })
                 ),
-                h('div', { style: { fontSize: '10px', color: '#444', fontVariantNumeric: 'tabular-nums' } },
+                h('div', { style: { fontSize: '0.75rem', color: '#444', fontVariantNumeric: 'tabular-nums' } },
                   prog.current + ' / ' + prog.target + ' · ' + prog.pct + '%'),
-                g.notes ? h('div', { style: { fontSize: '10px', color: '#444', fontStyle: 'italic', marginTop: '4px' } }, '"' + g.notes + '"') : null
+                g.notes ? h('div', { style: { fontSize: '0.75rem', color: '#444', fontStyle: 'italic', marginTop: '4px' } }, '"' + g.notes + '"') : null
               );
             })
           );
@@ -29712,7 +29712,7 @@
             }) : null,
             // Milestones strip
             milestones.length > 0 ? h('div', {
-              style: { padding: '6px 10px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '11px', color: '#222', marginBottom: '10px' }
+              style: { padding: '6px 10px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '0.75rem', color: '#222', marginBottom: '10px' }
             },
               h('strong', null, 'Milestones: '),
               milestones.map(function(m, i) {
@@ -29738,7 +29738,7 @@
               h('ol', { style: { paddingLeft: '20px', margin: '4px 0' } },
                 zones.map(function(z) {
                   var addedStr = z.addedAt ? new Date(z.addedAt).toLocaleDateString() : '';
-                  return h('li', { key: 'pz-' + z.id, style: { marginBottom: '6px', fontSize: '11px', color: '#222', lineHeight: 1.5 } },
+                  return h('li', { key: 'pz-' + z.id, style: { marginBottom: '6px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                     h('strong', null, z.cardName),
                     ' · ', z.verbLabel,
                     z.partnerCardName ? h('span', null, ' ↔ ' + z.partnerCardName) : null,
@@ -29778,7 +29778,7 @@
               + (atlasMilestones.length > 0 ? ' · ' + atlasMilestones.length + ' milestone' + (atlasMilestones.length === 1 ? '' : 's') : '')
               + (atlas.updatedAt ? ' · last updated ' + new Date(atlas.updatedAt).toLocaleDateString() : '')),
             atlasMilestones.length > 0 ? h('div', {
-              style: { padding: '6px 10px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '11px', color: '#222', margin: '10px 0' }
+              style: { padding: '6px 10px', background: '#f5f5f5', border: '1px solid #ccc', borderRadius: '4px', fontSize: '0.75rem', color: '#222', margin: '10px 0' }
             },
               h('strong', null, 'Milestones: '),
               atlasMilestones.map(function(m, i) {
@@ -29801,7 +29801,7 @@
               h('ol', { style: { paddingLeft: '20px', margin: '4px 0' } },
                 atlasEdges.map(function(e) {
                   var addedStr = e.addedAt ? new Date(e.addedAt).toLocaleDateString() : '';
-                  return h('li', { key: 'paeb-' + e.id, style: { marginBottom: '6px', fontSize: '11px', color: '#222', lineHeight: 1.5 } },
+                  return h('li', { key: 'paeb-' + e.id, style: { marginBottom: '6px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                     h('strong', null, e.fromCardName),
                     ' — ', e.edgeLabel, ' → ',
                     h('strong', null, e.toCardName),
@@ -29849,7 +29849,7 @@
           })
         ) : null),
         // Footer
-        h('div', { style: { marginTop: '24px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '9px', color: '#666', textAlign: 'center' } },
+        h('div', { style: { marginTop: '24px', paddingTop: '10px', borderTop: '1px solid #999', fontSize: '0.75rem', color: '#666', textAlign: 'center' } },
           'AlloHaven · cozy-room learning portfolio · printed ' + dateStr,
           h('br'),
           'Earn tokens by focusing or reflecting; spend on decorations; attach memory content to grow a method-of-loci anchor.'
@@ -30069,7 +30069,7 @@
           h('div', { style: { flex: 1 } },
             h('div', {
               style: {
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: palette.textMute || '#94a3b8',
                 textTransform: 'uppercase',
                 letterSpacing: '0.12em',

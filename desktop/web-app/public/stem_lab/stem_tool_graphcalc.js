@@ -306,6 +306,7 @@
   // reused until the expression, window, sliders or language change.
   var _gcAccessCache = { key: '', value: null };
   var _gcRocDrag = null; // which rate-of-change point the pointer is dragging (never in toolData)
+  var _gcPanDrag = null; // 2D canvas click-drag pan state (never in toolData)
 
   // Function Grapher state for a matched family; existing keys keep their meaning.
   function gcFamilyHandoff(prev, match) {
@@ -1059,65 +1060,273 @@
     };
   }
 
+  // Upgraded recursive-descent expression parser & compiler (zero eval / new Function).
+  // Supports implicit multiplication (2x, x(x+1), (x+1)(x-1), 2sin(x), ax^2+bx+c),
+  // standard operator precedence (-x^2 = -(x^2), 2^-3 = 0.125, right-assoc ^),
+  // sin/cos/tan/asin/acos/atan/abs/sqrt/cbrt/ln/log/log10/log2/exp/floor/ceil/round/pi/e,
+  // and parameter sliders a/b/c.
+  var GC_FALLBACK_FUNCS = {
+    sin: Math.sin, cos: Math.cos, tan: Math.tan,
+    asin: Math.asin, acos: Math.acos, atan: Math.atan,
+    abs: Math.abs, sqrt: Math.sqrt, cbrt: Math.cbrt,
+    exp: Math.exp, floor: Math.floor, ceil: Math.ceil, round: Math.round,
+    ln: Math.log, log: Math.log, log10: Math.log10, log2: Math.log2,
+    min: Math.min, max: Math.max, pow: Math.pow
+  };
+  var GC_FALLBACK_CONSTS = { pi: Math.PI, e: Math.E };
+
+  function _gcTokenizeExpr(src) {
+    var s = String(src || '')
+      .replace(/\u2212|\u2013|\u2014/g, '-')
+      .replace(/\u00D7|\u00B7/g, '*')
+      .replace(/\u00F7/g, '/')
+      .replace(/\u03C0/g, 'pi')
+      .replace(/\*\*/g, '^');
+    var raw = [], i = 0, len = s.length;
+    while (i < len) {
+      var c = s.charAt(i);
+      if (/\s/.test(c)) { i++; continue; }
+      if ((c >= '0' && c <= '9') || (c === '.' && i + 1 < len && s.charAt(i + 1) >= '0' && s.charAt(i + 1) <= '9')) {
+        var nm = s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+        if (!nm) throw new Error('Invalid number');
+        raw.push({ t: 'num', v: parseFloat(nm[0]) });
+        i += nm[0].length;
+        continue;
+      }
+      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_') {
+        var im = s.slice(i).match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
+        var name = im[0].toLowerCase();
+        i += im[0].length;
+        if (Object.prototype.hasOwnProperty.call(GC_FALLBACK_FUNCS, name)) {
+          raw.push({ t: 'fn', v: name });
+        } else if (Object.prototype.hasOwnProperty.call(GC_FALLBACK_CONSTS, name)) {
+          raw.push({ t: 'id', v: name });
+        } else if (name.length > 1 && /^[xabc]+$/.test(name)) {
+          // Implicit multiplication across parameter/variable runs like "ax", "bx", "abx"
+          for (var k = 0; k < name.length; k++) raw.push({ t: 'id', v: name.charAt(k) });
+        } else {
+          raw.push({ t: 'id', v: name });
+        }
+        continue;
+      }
+      if ('+-*/^(),'.indexOf(c) >= 0) {
+        raw.push({ t: c, v: c });
+        i++;
+        continue;
+      }
+      throw new Error('Unexpected character: ' + c);
+    }
+    // Insert implicit multiplication tokens
+    var out = [];
+    for (var j = 0; j < raw.length; j++) {
+      var tok = raw[j];
+      if (out.length > 0) {
+        var prev = out[out.length - 1];
+        var prevEndsVal = prev.t === 'num' || prev.t === 'id' || prev.t === ')';
+        var nextStartsVal = tok.t === 'num' || tok.t === 'id' || tok.t === 'fn' || tok.t === '(';
+        if (prevEndsVal && nextStartsVal) {
+          out.push({ t: '*', v: '*' });
+        }
+      }
+      out.push(tok);
+    }
+    return out;
+  }
+
+  function _gcBuildFallbackAst(src, logIsBase10) {
+    var toks = _gcTokenizeExpr(src);
+    if (!toks.length) throw new Error('Empty expression');
+    var pos = 0;
+    function peek() { return toks[pos] || null; }
+    function consume() { return toks[pos++]; }
+
+    function parseExpr() {
+      var node = parseTerm();
+      while (peek() && (peek().t === '+' || peek().t === '-')) {
+        var op = consume().t;
+        node = { k: 'bin', op: op, l: node, r: parseTerm() };
+      }
+      return node;
+    }
+    function parseTerm() {
+      var node = parseUnary();
+      while (peek() && (peek().t === '*' || peek().t === '/')) {
+        var op = consume().t;
+        node = { k: 'bin', op: op, l: node, r: parseUnary() };
+      }
+      return node;
+    }
+    function parseUnary() {
+      if (peek() && peek().t === '+') { consume(); return parseUnary(); }
+      if (peek() && peek().t === '-') { consume(); return { k: 'neg', a: parseUnary() }; }
+      return parsePow();
+    }
+    function parsePow() {
+      var base = parseAtom();
+      if (peek() && peek().t === '^') {
+        consume();
+        return { k: 'bin', op: '^', l: base, r: parseUnary() };
+      }
+      return base;
+    }
+    function parseAtom() {
+      var tk = peek();
+      if (!tk) throw new Error('Unexpected end of expression');
+      if (tk.t === 'num') { consume(); return { k: 'num', v: tk.v }; }
+      if (tk.t === 'fn') {
+        var fname = consume().v;
+        if (peek() && peek().t === '(') {
+          consume();
+          var args = [parseExpr()];
+          while (peek() && peek().t === ',') { consume(); args.push(parseExpr()); }
+          if (!peek() || peek().t !== ')') throw new Error('Missing closing parenthesis');
+          consume();
+          return { k: 'call', fn: fname, args: args };
+        }
+        throw new Error('Function ' + fname + ' requires parentheses');
+      }
+      if (tk.t === 'id') {
+        consume();
+        return { k: 'id', v: tk.v };
+      }
+      if (tk.t === '(') {
+        consume();
+        var inner = parseExpr();
+        if (!peek() || peek().t !== ')') throw new Error('Missing closing parenthesis');
+        consume();
+        return inner;
+      }
+      throw new Error('Unexpected token: ' + tk.v);
+    }
+
+    var ast = parseExpr();
+    if (pos !== toks.length) throw new Error('Unexpected trailing token');
+
+    function evalNode(n, scope) {
+      if (n.k === 'num') return n.v;
+      if (n.k === 'neg') return -evalNode(n.a, scope);
+      if (n.k === 'id') {
+        if (Object.prototype.hasOwnProperty.call(GC_FALLBACK_CONSTS, n.v)) return GC_FALLBACK_CONSTS[n.v];
+        if (scope && Object.prototype.hasOwnProperty.call(scope, n.v)) {
+          var sv = Number(scope[n.v]);
+          return Number.isFinite(sv) ? sv : NaN;
+        }
+        return NaN;
+      }
+      if (n.k === 'call') {
+        var f = (n.fn === 'log' && logIsBase10) ? Math.log10 : GC_FALLBACK_FUNCS[n.fn];
+        if (!f) return NaN;
+        if (n.args.length === 1) return f(evalNode(n.args[0], scope));
+        var evArgs = n.args.map(function (a) { return evalNode(a, scope); });
+        if (n.fn === 'log' && evArgs.length === 2) return Math.log(evArgs[0]) / Math.log(evArgs[1]);
+        return f.apply(Math, evArgs);
+      }
+      var lv = evalNode(n.l, scope), rv = evalNode(n.r, scope);
+      if (n.op === '+') return lv + rv;
+      if (n.op === '-') return lv - rv;
+      if (n.op === '*') return lv * rv;
+      if (n.op === '/') return lv / rv;
+      if (n.op === '^') return Math.pow(lv, rv);
+      return NaN;
+    }
+
+    return {
+      evaluate: function (scope) {
+        var v = evalNode(ast, scope || {});
+        return typeof v === 'number' ? v : NaN;
+      }
+    };
+  }
+
+  // Unified expression compiler: uses window.math.compile when present, seamlessly falls back
+  // to the pure recursive-descent compiler offline/on Desktop for 100% parity.
+  function gcCompileExpr(raw, alreadyCleaned) {
+    var cleaned = alreadyCleaned ? String(raw || '') : gcCleanExpr(raw);
+    if (!cleaned || !String(cleaned).trim()) throw new Error('Empty expression');
+    if (typeof window !== 'undefined' && window.math && typeof window.math.compile === 'function') {
+      return window.math.compile(cleaned);
+    }
+    return _gcBuildFallbackAst(cleaned, false);
+  }
+
+  // Direct pure fallback evaluator (log = base-10, ln = natural log via gcCleanExpr; safe offline, zero eval).
+  function gcFallbackEval(raw, xVal, scope) {
+    try {
+      var cleaned = gcCleanExpr(raw);
+      var compiled = _gcBuildFallbackAst(cleaned, false);
+      var sc = Object.assign({}, scope || {}, { x: xVal });
+      var res = compiled.evaluate(sc);
+      return Number.isFinite(res) ? res : NaN;
+    } catch (_) {
+      return NaN;
+    }
+  }
+
+  // Accurate vertical asymptote detector: tracks last valid finite sample across out-of-band
+  // gaps and runs 4-step bisection on sign-flipping blow-ups (|f(x_mid)| > 10 * yRange),
+  // separating true poles (1/x, tan(x)) from steep continuous curves (x^5).
+  function gcDetectAsymptotes(evalFn, xmin, xmax, ymin, ymax, sampleCols) {
+    var cols = Math.max(60, Math.floor(sampleCols || 600));
+    var xRange = xmax - xmin, yRange = ymax - ymin;
+    if (!(xRange > 0) || !(yRange > 0)) return [];
+    var step = xRange / cols;
+    var blowThresh = 10 * yRange;
+    var poles = [];
+    var lastX = null, lastY = null;
+    for (var si = 0; si <= cols; si++) {
+      var mx = xmin + si * step;
+      var my;
+      try { my = evalFn(mx); } catch (_) { my = NaN; }
+      if (typeof my === 'number' && isFinite(my)) {
+        if (lastX !== null && lastY !== null) {
+          var signFlip = (lastY < 0 && my > 0) || (lastY > 0 && my < 0);
+          var bigJump = Math.abs(my - lastY) > yRange * 0.85 || Math.abs(lastY) > yRange * 1.5 || Math.abs(my) > yRange * 1.5;
+          if (signFlip && bigJump) {
+            var lo = lastX, hi = mx, yLo = lastY, yHi = my;
+            var isPole = false, poleX = (lo + hi) * 0.5;
+            for (var bs = 0; bs < 4; bs++) {
+              var mid = (lo + hi) * 0.5;
+              var ym;
+              try { ym = evalFn(mid); } catch (_) { ym = NaN; }
+              if (typeof ym !== 'number' || !isFinite(ym)) {
+                isPole = true; poleX = mid; break;
+              }
+              if (Math.abs(ym) > blowThresh) {
+                isPole = true; poleX = mid;
+              }
+              if ((yLo < 0 && ym < 0) || (yLo > 0 && ym > 0)) {
+                lo = mid; yLo = ym;
+              } else {
+                hi = mid; yHi = ym;
+              }
+            }
+            if (!isPole && (Math.abs(yLo) > blowThresh || Math.abs(yHi) > blowThresh)) {
+              isPole = true; poleX = (lo + hi) * 0.5;
+            }
+            if (isPole && (!poles.length || Math.abs(poleX - poles[poles.length - 1]) > step * 1.8)) {
+              poles.push(poleX);
+            }
+          }
+        }
+        lastX = mx;
+        lastY = my;
+      }
+    }
+    return poles;
+  }
+
   var GraphCalcPure = Object.freeze({
     diagnoseChallengeMistake: gcDiagnoseChallengeMistake,
     buildOfflineGraphCoach: gcBuildOfflineGraphCoach,
     checkAiSafety: gcCheckAiSafety,
     fenceStudentPrompt: gcFenceStudentPrompt,
     cleanExpr: gcCleanExpr,
+    compileExpr: gcCompileExpr,
+    fallbackEval: gcFallbackEval,
+    detectAsymptotes: gcDetectAsymptotes,
     challengeCount: GC_CHALLENGE_DIAGNOSTICS.length
   });
   window.GraphCalcPure = GraphCalcPure;
-
-  // Tiny pure recursive-descent evaluator fallback when math.js isn't loaded yet (zero eval/new Function).
-  function gcFallbackEval(raw, xVal, scope) {
-    var s = String(raw || '').replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/(\d)([xXa-c(])/g, '$1*$2').replace(/\^/g, '**');
-    var i = 0, ch = function () { return s[i] || ''; };
-    function expr() {
-      var v = term();
-      while (ch() === '+' || ch() === '-') { var op = s[i++]; v = op === '+' ? v + term() : v - term(); }
-      return v;
-    }
-    function term() {
-      var v = pow();
-      while (ch() === '*' || ch() === '/') {
-        if (s[i] === '*' && s[i + 1] === '*') break;
-        var op = s[i++]; v = op === '*' ? v * pow() : v / pow();
-      }
-      return v;
-    }
-    function pow() {
-      var b = unary();
-      if (s[i] === '*' && s[i + 1] === '*') { i += 2; return Math.pow(b, pow()); }
-      return b;
-    }
-    function unary() {
-      if (ch() === '+') { i++; return unary(); }
-      if (ch() === '-') { i++; return -unary(); }
-      return atom();
-    }
-    function atom() {
-      if (ch() === '(') { i++; var v = expr(); if (ch() === ')') i++; return v; }
-      var numM = s.slice(i).match(/^\d+(?:\.\d+)?/);
-      if (numM) { i += numM[0].length; return parseFloat(numM[0]); }
-      var idM = s.slice(i).match(/^[a-zA-Z]+/);
-      if (idM) {
-        var name = idM[0].toLowerCase(); i += name.length;
-        if (ch() === '(') {
-          i++; var arg = expr(); if (ch() === ')') i++;
-          var fn = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, exp: Math.exp, ln: Math.log, log: Math.log10 }[name];
-          return fn ? fn(arg) : NaN;
-        }
-        if (name === 'x') return xVal;
-        if (name === 'pi') return Math.PI;
-        if (name === 'e') return Math.E;
-        if (scope && Object.prototype.hasOwnProperty.call(scope, name) && Number.isFinite(Number(scope[name]))) return Number(scope[name]);
-        return NaN;
-      }
-      return NaN;
-    }
-    try { var res = expr(); return (i === s.length && Number.isFinite(res)) ? res : NaN; } catch (_) { return NaN; }
-  }
 
   var GC_STUDY_CFG = {
     attr: 'data-graphcalc-3d', rot: { x: 24, y: -22 }, fov: 32, fitSlack: 1.2,
@@ -1512,9 +1721,9 @@
 
         /* ── Table computation ── */
         var tableRows = [];
-        if (showTable && funcs[0] && funcs[0].expr && window.math) {
+        if (showTable && funcs[0] && funcs[0].expr) {
           try {
-            var tCompiled = math.compile(gcCleanExpr(funcs[0].expr));
+            var tCompiled = gcCompileExpr(gcCleanExpr(funcs[0].expr), true);
             gcBuildTableXValues(tableX, tableStep, 11).forEach(function(tx) {
               try {
                 var _tScope = { x: tx };
@@ -1571,19 +1780,21 @@
         var analysisCurrent=d._analysisKey===analysisKey;
         function runAnalysis() {
           var provenance=gcAnalysisContext(funcs,win,d);
-          if (!window.math) { updMulti({showAnalysis:true,_analysisContext:provenance,_analysisSelection:'',_analysisKey:analysisKey,_analysis:{error:'The math engine is still loading. Try Analyze again.',errorCode:'loading'},_zeros:[],_intersections:[]}); return; }
+          var _compile = (typeof gcCompileExpr === 'function')
+            ? gcCompileExpr
+            : function(raw) { return (window.math || math).compile(gcCleanExpr(raw)); };
           SOUNDS.analyzeComplete();
           var zeros=[],inters=[],report={error:'Enter a function in the first row.',errorCode:'empty'};
           var scope={};if(d.sliderA!=null)scope.a=d.sliderA;if(d.sliderB!=null)scope.b=d.sliderB;if(d.sliderC!=null)scope.c=d.sliderC;
           try {
             if(funcs[0]&&funcs[0].expr.trim()){
-              var c1=math.compile(gcCleanExpr(funcs[0].expr));
+              var c1=_compile(funcs[0].expr);
               var f=function(x){return c1.evaluate(Object.assign({},scope,{x:x}));};
               report=gcScanRoots(f,win.xmin,win.xmax);zeros=report.candidates;
               for(var i=1;i<funcs.length;i++){
                 if(!funcs[i]||!funcs[i].expr.trim())continue;
                 try{
-                  var c2=math.compile(gcCleanExpr(funcs[i].expr));
+                  var c2=_compile(funcs[i].expr);
                   var crossing=gcScanRoots(function(x){return f(x)-c2.evaluate(Object.assign({},scope,{x:x}));},win.xmin,win.xmax);
                   if(crossing.zeroThroughoutSamples){report.overlapComparisons=(report.overlapComparisons||[]).concat([i+1]);}
                   crossing.candidates.forEach(function(pt){inters.push(Object.assign({},pt,{y:f(pt.x),f2:i}));});
@@ -1599,10 +1810,10 @@
           return (d._zeros||[]).map(function(row,i){return {id:'zero-'+i,point:row,label:gcFill(__alloT('stem.graphcalc.cand_zero','Zero {n} at x ≈ {x}'),{n:i+1,x:Number(row.x.toPrecision(8))})};}).concat((d._intersections||[]).map(function(row,i){return {id:'intersection-'+i,point:row,comparison:row.f2,label:gcFill(__alloT('stem.graphcalc.cand_cross','f1 and f{n} at x ≈ {x}'),{n:row.f2+1,x:Number(row.x.toPrecision(8))})};}));
         }
         function selectedEvidence(choice) {
-          if(!choice||!d._analysisContext||!window.math)return null;
+          if(!choice||!d._analysisContext)return null;
           try{
-            var source=d._analysisContext,first=math.compile(gcCleanExpr(source.expressions[0]));
-            var other=choice.comparison!=null?math.compile(gcCleanExpr(source.expressions[choice.comparison])):null;
+            var source=d._analysisContext,first=gcCompileExpr(source.expressions[0]);
+            var other=choice.comparison!=null?gcCompileExpr(source.expressions[choice.comparison]):null;
             function evaluate(compiled,x){return compiled.evaluate(Object.assign({},source.parameters,{x:x}));}
             var evidence=gcCandidateEvidence(function(x){return evaluate(first,x);},choice.point.x,d._analysis.step,source.interval[0],source.interval[1],other?function(x){return evaluate(other,x);}:null);
             evidence.label=choice.label;evidence.comparison=other?'f'+(choice.comparison+1):null;return evidence;
@@ -1757,9 +1968,9 @@
 
         // Use the same estimate for the canvas and its readable explanation.
         var tangentEstimate = { y: NaN, slope: NaN };
-        if (d.showDeriv && window.math && funcs[0] && funcs[0].expr) {
+        if (d.showDeriv && funcs[0] && funcs[0].expr) {
           try {
-            var tangentCompiled = window.math.compile(gcCleanExpr(funcs[0].expr));
+            var tangentCompiled = gcCompileExpr(gcCleanExpr(funcs[0].expr), true);
             var tangentScope = { x: derivX };
             if (d.sliderA != null) tangentScope.a = d.sliderA;
             if (d.sliderB != null) tangentScope.b = d.sliderB;
@@ -1782,12 +1993,12 @@
         funcs.forEach(function(fn, i) { if (fn && typeof fn.expr === 'string' && fn.expr.trim()) gaRows.push(i); });
         var gaFn = gaRows.indexOf(d._gaFn) >= 0 ? d._gaFn : (gaRows.indexOf(focusedInput) >= 0 ? focusedInput : (gaRows.length ? gaRows[0] : -1));
         function gcAccessFor(index) {
-          if (!GA || index < 0 || !window.math) return null;
+          if (!GA || index < 0) return null;
           var expr = funcs[index].expr;
           var key = JSON.stringify([expr, index, win.xmin, win.xmax, win.ymin, win.ymax, d.sliderA, d.sliderB, d.sliderC, __alloT('stem.graph_access.graph_of', 'Graph of {name}.')]);
           if (_gcAccessCache.key === key) return _gcAccessCache.value;
           var compiled;
-          try { compiled = window.math.compile(gcCleanExpr(expr)); } catch (e) { return null; }
+          try { compiled = gcCompileExpr(expr); } catch (e) { return null; }
           var scope = {};
           if (d.sliderA != null) scope.a = d.sliderA;
           if (d.sliderB != null) scope.b = d.sliderB;
@@ -1830,8 +2041,8 @@
         if (d.sliderB != null) gcSliderScope.b = d.sliderB;
         if (d.sliderC != null) gcSliderScope.c = d.sliderC;
         function gcCompile(expr) {
-          if (!window.math || typeof expr !== 'string' || !expr.trim()) return null;
-          try { var cc = window.math.compile(gcCleanExpr(expr)); return function(x) { var v = cc.evaluate(Object.assign({}, gcSliderScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
+          if (typeof expr !== 'string' || !expr.trim()) return null;
+          try { var cc = gcCompileExpr(expr); return function(x) { var v = cc.evaluate(Object.assign({}, gcSliderScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
         }
         // Rate of change on the selected function: A and B, dragged on the canvas or set by keys.
         var rocShow = !!gcRoc.on && !!gaInfo;
@@ -1869,7 +2080,6 @@
         /* ── Challenge checks, from the graphed state ── */
         var gcRowEvaluators = null;
         function gcRowsDrawing(target) {
-          if (!window.math) return [];
           if (!gcRowEvaluators) {
             var rowScope = {};
             if (d.sliderA != null) rowScope.a = d.sliderA;
@@ -1877,7 +2087,7 @@
             if (d.sliderC != null) rowScope.c = d.sliderC;
             gcRowEvaluators = funcs.map(function(fn) {
               if (!fn || typeof fn.expr !== 'string' || !fn.expr.trim()) return null;
-              try { var cc = window.math.compile(gcCleanExpr(fn.expr)); return function(x) { var v = cc.evaluate(Object.assign({}, rowScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
+              try { var cc = gcCompileExpr(fn.expr); return function(x) { var v = cc.evaluate(Object.assign({}, rowScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
             });
           }
           var rows = [];
@@ -1927,15 +2137,66 @@
           if (!canvas) return;
           var c = canvas._gcCtx || (canvas._gcCtx = canvas.getContext('2d'));
           if (!c) return;
-          var dpr = window.devicePixelRatio || 1;
+          var dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
           var W = canvas.offsetWidth || 600;
           var H = canvas.offsetHeight || 420;
           if (canvas._gcW !== W || canvas._gcH !== H || canvas._gcDpr !== dpr) {
-            canvas.width = W * dpr; canvas.height = H * dpr;
+            canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
             canvas._gcW = W; canvas._gcH = H; canvas._gcDpr = dpr;
-            c.scale(dpr, dpr);
+            if (typeof c.setTransform === 'function') c.setTransform(dpr, 0, 0, dpr, 0, 0);
+            else c.scale(dpr, dpr);
           } else if (typeof c.setTransform === 'function') {
             c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
+          // Keep latest render callback & cursor-anchored wheel handler wired to the canvas DOM node
+          canvas._gcLatestRef = canvasRef;
+          canvas._gcHandleWheel = function(ev) {
+            if (d.traceMode || rocShow) return;
+            ev.preventDefault();
+            var rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            var fx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+            var fy = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+            var spanX = win.xmax - win.xmin, spanY = win.ymax - win.ymin;
+            var mx = win.xmin + fx * spanX;
+            var my = win.ymax - fy * spanY;
+            var factor = ev.deltaY > 0 ? 1.15 : (1 / 1.15);
+            var newSpanX = Math.max(1e-6, Math.min(1e6, spanX * factor));
+            var newSpanY = Math.max(1e-6, Math.min(1e6, spanY * factor));
+            var nXmin = mx - fx * newSpanX, nXmax = nXmin + newSpanX;
+            var nYmax = my + fy * newSpanY, nYmin = nYmax - newSpanY;
+            applyWindow({
+              xmin: Number(nXmin.toPrecision(6)),
+              xmax: Number(nXmax.toPrecision(6)),
+              ymin: Number(nYmin.toPrecision(6)),
+              ymax: Number(nYmax.toPrecision(6))
+            });
+          };
+          if (!canvas._gcWheelBound && typeof canvas.addEventListener === 'function') {
+            canvas._gcWheelBound = function(ev) {
+              if (!canvas.isConnected) {
+                canvas.removeEventListener('wheel', canvas._gcWheelBound);
+                canvas._gcWheelBound = null;
+                return;
+              }
+              if (typeof canvas._gcHandleWheel === 'function') canvas._gcHandleWheel(ev);
+            };
+            canvas.addEventListener('wheel', canvas._gcWheelBound, { passive: false });
+          }
+          if (!canvas._gcRO && typeof ResizeObserver === 'function') {
+            canvas._gcRO = new ResizeObserver(function() {
+              if (!canvas.isConnected) {
+                if (canvas._gcRO) { canvas._gcRO.disconnect(); canvas._gcRO = null; }
+                return;
+              }
+              var nw = canvas.offsetWidth || 600, nh = canvas.offsetHeight || 420;
+              var ndpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+              if (nw !== canvas._gcW || nh !== canvas._gcH || ndpr !== canvas._gcDpr) {
+                if (typeof canvas._gcLatestRef === 'function') canvas._gcLatestRef(canvas);
+              }
+            });
+            canvas._gcRO.observe(canvas);
           }
 
           function toPixelX(mx) { return (mx - win.xmin) / ((win.xmax - win.xmin) || 1) * W; }
@@ -2039,34 +2300,63 @@
 
           for (var ci = 0; ci < GC_MAX_CURVES; ci++) {
             M.curveActive[ci] = 0; M.ptLen[ci] = 0; M.asymLen[ci] = 0; M.traceActive[ci] = 0;
-            if (!window.math) continue;
             var fn = funcs[ci];
             if (!fn || !fn.expr || !fn.expr.trim()) continue;
             try {
               var expr = gcCleanExpr(fn.expr);
               if (/sin|cos|tan/.test(expr)) usedTrig = true;
-              var compiled = math.compile(expr);
+              var compiled = gcCompileExpr(expr, true);
               var cs = gcCurveStyle(ci);
               M.curveHex[ci] = cs.color;
               M.curveDash[ci] = cs.dash || [];
               gcParseRgb(cs.color, M.curveRgb, ci * 3);
               var basePt = ci * GC_MAX_PTS, count = 0, aBase = ci * GC_MAX_ASYM, aCount = 0;
-              var prevPpy = null, needBreak = 1;
+              var evalOne = function(xv) { return compiled.evaluate(Object.assign({ x: xv }, sA)); };
+              var blowThresh = 10 * yRange;
+              var prevPpy = null, needBreak = 1, lastValidX = null, lastValidY = null;
               for (var si = 0; si <= sampleCols && count < GC_MAX_PTS; si++) {
                 var mx = win.xmin + si * plotStep;
                 try {
-                  var my = compiled.evaluate(Object.assign({ x: mx }, sA));
-                  if (typeof my === 'number' && isFinite(my) && my >= win.ymin - yRange && my <= win.ymax + yRange) {
-                    var ppx = toPixelX(mx), ppy = toPixelY(my);
-                    if (prevPpy !== null && Math.abs(ppy - prevPpy) > H) {
-                      if (((ppy < 0 && prevPpy > H) || (ppy > H && prevPpy < 0) || Math.abs(ppy - prevPpy) > H * 1.15) && aCount < GC_MAX_ASYM) {
-                        M.asymX[aBase + aCount] = ppx; aCount++;
+                  var my = evalOne(mx);
+                  if (typeof my === 'number' && isFinite(my)) {
+                    // Check for sign-flipping vertical asymptote across adjacent or out-of-band samples
+                    if (lastValidX !== null && lastValidY !== null) {
+                      var signFlip = (lastValidY < 0 && my > 0) || (lastValidY > 0 && my < 0);
+                      var bigJump = Math.abs(my - lastValidY) > yRange * 0.85 || Math.abs(lastValidY) > yRange * 1.5 || Math.abs(my) > yRange * 1.5;
+                      if (signFlip && bigJump) {
+                        var lo = lastValidX, hi = mx, yLo = lastValidY, yHi = my;
+                        var isPole = false, poleX = (lo + hi) * 0.5;
+                        for (var bs = 0; bs < 4; bs++) {
+                          var mid = (lo + hi) * 0.5;
+                          var ym;
+                          try { ym = evalOne(mid); } catch (_) { ym = NaN; }
+                          if (typeof ym !== 'number' || !isFinite(ym)) {
+                            isPole = true; poleX = mid; break;
+                          }
+                          if (Math.abs(ym) > blowThresh) { isPole = true; poleX = mid; }
+                          if ((yLo < 0 && ym < 0) || (yLo > 0 && ym > 0)) { lo = mid; yLo = ym; }
+                          else { hi = mid; yHi = ym; }
+                        }
+                        if (!isPole && (Math.abs(yLo) > blowThresh || Math.abs(yHi) > blowThresh)) {
+                          isPole = true; poleX = (lo + hi) * 0.5;
+                        }
+                        if (isPole) {
+                          var polePx = toPixelX(poleX);
+                          if (aCount < GC_MAX_ASYM && (aCount === 0 || Math.abs(polePx - M.asymX[aBase + aCount - 1]) > 4)) {
+                            M.asymX[aBase + aCount] = polePx; aCount++;
+                          }
+                          needBreak = 1;
+                        }
                       }
-                      needBreak = 1;
                     }
-                    var idx = basePt + count;
-                    M.ptX[idx] = ppx; M.ptY[idx] = ppy; M.ptBreak[idx] = needBreak;
-                    count++; needBreak = 0; prevPpy = ppy;
+                    lastValidX = mx; lastValidY = my;
+                    if (my >= win.ymin - yRange && my <= win.ymax + yRange) {
+                      var ppx = toPixelX(mx), ppy = toPixelY(my);
+                      if (prevPpy !== null && Math.abs(ppy - prevPpy) > H) needBreak = 1;
+                      var idx = basePt + count;
+                      M.ptX[idx] = ppx; M.ptY[idx] = ppy; M.ptBreak[idx] = needBreak;
+                      count++; needBreak = 0; prevPpy = ppy;
+                    } else { needBreak = 1; prevPpy = null; }
                   } else { needBreak = 1; prevPpy = null; }
                 } catch (e) { needBreak = 1; prevPpy = null; }
               }
@@ -2967,7 +3257,7 @@
         }
 
         var traceValues = [];
-        if (d.traceMode && window.math) {
+        if (d.traceMode) {
           var traceScope = { x: traceX };
           if (d.sliderA != null) traceScope.a = d.sliderA;
           if (d.sliderB != null) traceScope.b = d.sliderB;
@@ -2975,7 +3265,7 @@
           funcs.forEach(function(fn, index) {
             if (!fn.expr || !fn.expr.trim()) return;
             try {
-              var value = window.math.compile(gcCleanExpr(fn.expr)).evaluate(traceScope);
+              var value = gcCompileExpr(fn.expr).evaluate(traceScope);
               traceValues.push('y' + (index + 1) + ' = ' + (typeof value === 'number' && isFinite(value) ? Number(value.toPrecision(5)) : __alloT('stem.graphcalc.undefined_real_value','Undefined in the real numbers')));
             } catch (e) { traceValues.push('y'+(index+1)+': '+__alloT('stem.graphcalc.cannot_evaluate','Cannot evaluate')); }
           });
@@ -3202,19 +3492,41 @@
               }, h('span', { 'aria-hidden': 'true' }, '⛶')),
               // The accessible name is built from the selected function's key features.
               (function () {
-                var gcCanvas2d = h('canvas', { ref: canvasRef, role: 'img', 'data-a11y-static': 'true', 'aria-describedby': 'graphcalc-canvas-desc', 'aria-label': __alloT('stem.graphcalc.interactive_graphing_calculator_visual', 'Interactive graphing calculator visualization') + (gaInfo ? '. ' + (gaRows.length > 1 ? gcFill(__alloT('stem.graphcalc.ga_rows_graphed', '{n} functions are graphed.'), { n: gaRows.length }) + ' ' : '') + gaInfo.desc.short : '') + gcCanvasNotes(), style: { width: '100%', flex: 1, minHeight: 240, background: gcPal ? gcPal.bg : 'var(--allo-stem-canvas, #0f172a)', cursor: d.traceMode || rocShow ? 'crosshair' : 'default', touchAction: d.traceMode || rocShow ? 'none' : 'auto' },
+                var gcCanvas2d = h('canvas', { ref: canvasRef, role: 'img', 'data-a11y-static': 'true', 'aria-describedby': 'graphcalc-canvas-desc', 'aria-label': __alloT('stem.graphcalc.interactive_graphing_calculator_visual', 'Interactive graphing calculator visualization') + (gaInfo ? '. ' + (gaRows.length > 1 ? gcFill(__alloT('stem.graphcalc.ga_rows_graphed', '{n} functions are graphed.'), { n: gaRows.length }) + ' ' : '') + gaInfo.desc.short : '') + gcCanvasNotes(), style: { width: '100%', flex: 1, minHeight: 240, background: gcPal ? gcPal.bg : 'var(--allo-stem-canvas, #0f172a)', cursor: d.traceMode || rocShow ? 'crosshair' : 'grab', touchAction: 'none' },
                   onPointerDown: function(e) {
-                    if (!d.traceMode && !rocShow) return;
                     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
                     if (d.traceMode) { updateTraceFromPointer(e); return; }
-                    _gcRocDrag = null; var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx);
+                    if (rocShow) { _gcRocDrag = null; var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx); return; }
+                    var rect = e.currentTarget.getBoundingClientRect();
+                    _gcPanDrag = {
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      rectW: rect.width || e.currentTarget.offsetWidth || 600,
+                      rectH: rect.height || e.currentTarget.offsetHeight || 420,
+                      win: { xmin: win.xmin, xmax: win.xmax, ymin: win.ymin, ymax: win.ymax }
+                    };
+                    e.currentTarget.style.cursor = 'grabbing';
                   },
                   onPointerMove: function(e) {
                     if (e.pointerType === 'mouse' && e.buttons !== 1) return;
                     if (d.traceMode) { updateTraceFromPointer(e); return; }
-                    if (rocShow && _gcRocDrag) { var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx); }
+                    if (rocShow && _gcRocDrag) { var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx); return; }
+                    if (_gcPanDrag) {
+                      var sw = _gcPanDrag.win;
+                      var dxPx = e.clientX - _gcPanDrag.startX;
+                      var dyPx = e.clientY - _gcPanDrag.startY;
+                      var dxMath = -(dxPx / _gcPanDrag.rectW) * (sw.xmax - sw.xmin);
+                      var dyMath = (dyPx / _gcPanDrag.rectH) * (sw.ymax - sw.ymin);
+                      applyWindow({
+                        xmin: Number((sw.xmin + dxMath).toPrecision(6)),
+                        xmax: Number((sw.xmax + dxMath).toPrecision(6)),
+                        ymin: Number((sw.ymin + dyMath).toPrecision(6)),
+                        ymax: Number((sw.ymax + dyMath).toPrecision(6))
+                      });
+                    }
                   },
-                  onPointerUp: function() { _gcRocDrag = null; }, onPointerCancel: function() { _gcRocDrag = null; } });
+                  onPointerUp: function(e) { _gcRocDrag = null; _gcPanDrag = null; if (!d.traceMode && !rocShow && e && e.currentTarget) e.currentTarget.style.cursor = 'grab'; },
+                  onPointerCancel: function(e) { _gcRocDrag = null; _gcPanDrag = null; if (!d.traceMode && !rocShow && e && e.currentTarget) e.currentTarget.style.cursor = 'grab'; } });
                 if (!window.StemLab || !window.StemLab.StudyStage || !gaRows.length) return gcCanvas2d;
                 var hcGc = !!ctx.isContrast;
                 var scopeGc = {};
@@ -3223,12 +3535,12 @@
                 if (d.sliderC != null) scopeGc.c = d.sliderC;
                 var curves3 = gaRows.slice(0, 4).map(function (ri) {
                   var ex = funcs[ri].expr, col = gcCurveStyle(ri).color, compiled = null;
-                  if (window.math && window.math.compile) { try { compiled = window.math.compile(gcCleanExpr(ex)); } catch (_) {} }
+                  try { compiled = gcCompileExpr(ex); } catch (_) {}
                   var pts = [];
                   for (var si = 0; si <= 80; si++) {
                     var xv = win.xmin + (si / 80) * (win.xmax - win.xmin), yv = NaN;
                     if (compiled) { try { var rv = compiled.evaluate(Object.assign({}, scopeGc, { x: xv })); yv = typeof rv === 'number' ? rv : NaN; } catch (_) {} }
-                    else yv = gcFallbackEval(gcCleanExpr(ex), xv, scopeGc);
+                    else yv = gcFallbackEval(ex, xv, scopeGc);
                     pts.push([xv, yv]);
                   }
                   return { color: col, pts: pts, expr: ex };

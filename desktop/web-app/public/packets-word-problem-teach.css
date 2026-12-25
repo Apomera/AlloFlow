@@ -45,6 +45,33 @@
 .wp-bilingual-bar[dir="rtl"] {
   text-align: right;
 }
+.wp-bilingual-gloss {
+  margin: 0.35rem auto 0.65rem;
+  max-width: 46rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  font-size: 0.9rem;
+}
+.wp-bilingual-gloss[dir="rtl"] {
+  text-align: right;
+}
+.wp-story-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.35rem auto 0.65rem;
+}
+.wp-extra-struck {
+  text-decoration: line-through;
+  text-decoration-thickness: 2.5px;
+  opacity: 0.62;
+}
+.wp-extra-cand {
+  text-decoration: underline dotted;
+}
 .wp-story-box {
   margin: 0.85rem auto;
   max-width: 46rem;

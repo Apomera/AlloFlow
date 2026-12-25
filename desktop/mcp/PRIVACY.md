@@ -114,3 +114,22 @@ audio still contains document content. No shared or remote cache is used. Covera
 reports contain counts, hashes, token offsets, document targets and extraction
 metadata, without adding raw source passages or model prompts. Narration reports
 can carry upstream source-coverage metadata from the remediation report.
+
+## Opt-in Day-2 & Compliance tools (`ALLOFLOW_MCP_TOOLSETS`)
+
+When enabled via `ALLOFLOW_MCP_TOOLSETS` (`day2`, `compliance`), all opt-in tools are
+classified explicitly in `remediation_capabilities.dataHandling`:
+
+- **Strictly offline opt-in tools** (`day2_inspect_pdf_heuristics`, `day2_plan_ocr_route`,
+  `day2_intake_queue`, `day2_build_review_workbench`, `day2_plan_cms_sync`,
+  `day2_check_runtime_prerequisites`, `day2_auto_rescue_messy_pdf`, `day2_run_local_ocr`,
+  `day2_run_remediation`, `day2_analyze_review_hotspots`, `day2_generate_speech_walkthrough`,
+  `create_accessible_form`, `day2_evaluate_visual_fidelity`,
+  `day2_build_title_ii_evidence_binder`, `day2_list_ocr_language_packs`): local filesystem
+  and local runtime checks only, zero network egress.
+- **Conditionally network-capable opt-in tools** (`conditionalOptInNetworkToolNames`):
+  - `day2_monitor_site_pdfs`: in `mode="discover"`, fetches public HTTPS sitemaps/HTML on
+    explicitly allowlisted hosts (no local document text sent); `diff` and `enqueue` are offline.
+  - `day2_evaluate_decision_rubric`: defaults strictly offline (`offline_heuristic`); sends
+    bounded rubric features only when `enable_decision_model=true` on non-FERPA / non-student
+    documents.

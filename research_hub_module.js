@@ -6018,7 +6018,7 @@ var require_tmp_research_hub_entry = __commonJS({
                   fontWeight: 800
                 }
               },
-              "Aa"
+              /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
             ), /* @__PURE__ */ React.createElement(
               "button",
               {

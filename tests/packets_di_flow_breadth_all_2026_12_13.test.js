@@ -7081,14 +7081,15 @@ describe('Wave 61 / P61: 14/14 Non-Leaking Read Aloud (S) Parity + 14/14 Per-Stu
 
     expect(read('packets-math-teach.html')).toContain('id="mt-speak"');
 
+    // 2026-12-25: all 5 visual math studios now include their problem-expression ID in data-speak-targets so read-aloud reads the math problem too.
     const all13Siblings = [
-      ['packets-fraction-teach.html', 'fr-live', 'fr-prompt'],
+      ['packets-fraction-teach.html', 'fr-live', 'fr-prompt,fr-pair-display'],
       ['packets-word-problem-teach.html', 'wp-live', 'wp-prompt,wp-story'],
-      ['packets-number-line-teach.html', 'nl-live', 'nl-prompt'],
+      ['packets-number-line-teach.html', 'nl-live', 'nl-prompt,nl-expr-text'],
       ['packets-balance-teach.html', 'bs-live', 'bs-prompt,bs-eq-text'],
-      ['packets-time-teach.html', 'tm-live', 'tm-prompt'],
-      ['packets-place-value-teach.html', 'pv-live', 'pv-prompt'],
-      ['packets-area-model-teach.html', 'am-live', 'am-prompt'],
+      ['packets-time-teach.html', 'tm-live', 'tm-prompt,tm-task-text'],
+      ['packets-place-value-teach.html', 'pv-live', 'pv-prompt,pv-expr-text'],
+      ['packets-area-model-teach.html', 'am-live', 'am-prompt,am-expr-text'],
       ['packets-chain-teach.html', 'wc-live', 'wc-prompt'],
       ['packets-spelling-teach.html', 'st-live', 'st-prompt,st-sentence-cue'],
       ['packets-morphology-teach.html', 'mt-live', 'mt-script-line'],

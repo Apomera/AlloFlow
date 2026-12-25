@@ -27341,7 +27341,40 @@
     "collapse_header_controls": "اسکرین کی جگہ بچانے کے لیے ہیڈر کنٹرولز سمیٹیں",
     "header_controls_show": "کنٹرولز اور ٹولز",
     "header_controls_hide": "کنٹرولز چھپائیں",
-    "adaptive_summary_pill": "خودکار مدد · حالیہ {count}"
+    "adaptive_summary_pill": "خودکار مدد · حالیہ {count}",
+    "take_home_player_decoding_chunk_cue": "ہر حصے کو بائیں سے دائیں بولیں، پھر دوبارہ کوشش کریں۔",
+    "take_home_player_decoding_chunk_label": "پڑھنے کے لیے صوتی حصے",
+    "take_home_player_decoding_sound_tap_cue": "ہر صوتی حصے کو بائیں سے دائیں دبائیں، پھر لفظ کو جوڑیں۔",
+    "take_home_player_decoding_hear_part": "آواز {part} سنیں",
+    "take_home_player_mapping_slot_ok": "درست جگہ پر",
+    "take_home_player_mapping_hint_first": "اشارہ: پہلی آواز",
+    "take_home_player_mapping_hint_first_say": "پہلی آواز سنیں، پھر اس کے حروف خانہ 1 میں رکھیں۔",
+    "take_home_player_mapping_di_retry": "سبز خانے درست ہیں۔ آواز سننے کے لیے ٹائل دبائیں اور ترتیب سے ملائیں۔",
+    "take_home_player_missing_letter_slow": "آہستہ سنیں",
+    "take_home_player_missing_letter_cue_start": "لفظ کی پہلی آواز کو غور سے سنیں۔",
+    "take_home_player_missing_letter_cue_middle": "لفظ کی درمیانی آواز کو غور سے سنیں۔",
+    "take_home_player_missing_letter_cue_end": "لفظ کی آخری آواز کو غور سے سنیں۔",
+    "take_home_player_missing_letter_pos_start": "پہلی آواز",
+    "take_home_player_missing_letter_pos_middle": "درمیانی آواز",
+    "take_home_player_missing_letter_pos_end": "آخری آواز",
+    "take_home_player_orthography_di_retry": "نمایاں خانے دیکھیں، آہستہ سنیں دبائیں، اور صرف وہی حروف درست کریں جنہیں بدلنے کی ضرورت ہے۔",
+    "take_home_player_orthography_di_ccc": "نقل کریں اور موازنہ کریں: ہر حرف ترتیب سے بولیں — {letters}۔",
+    "take_home_player_read_passage_di_retry": "خالی جگہ والا جملہ دوبارہ پڑھیں اور معنی کے اشارے کے لیے پچھلا جملہ دیکھیں۔",
+    "take_home_player_read_sentence_di_retry": "خالی جگہ سے ٹھیک پہلے اور بعد والے الفاظ بلند آواز سے پڑھیں، پھر باقی لفظ آزمائیں۔",
+    "take_home_player_rhyming_di_rime_cue": "آخری آواز -{rime} سنیں، پھر باقی ہر انتخاب سنیں۔",
+    "take_home_player_rhyming_di_sound_cue": "لفظ کی آخری آواز سنیں، پھر باقی ہر انتخاب سنیں۔",
+    "take_home_player_sentence_match_di_retry": "سبز خانے جملے کی ترتیب سے ملتے ہیں۔ باقی خانے درست کرنے کے لیے جملہ دوبارہ پڑھیں۔",
+    "take_home_player_sound_sort_di_first_cue": "انتخاب سے پہلے ہر لفظ کی پہلی آواز کو غور سے سنیں۔",
+    "take_home_player_sound_sort_di_last_cue": "انتخاب سے پہلے ہر لفظ کی آخری آواز کو غور سے سنیں۔",
+    "take_home_player_spelling_bee_di_retry": "لفظ کو {total} حروف کے خانوں میں پھیلائیں۔ آہستہ سنیں دبائیں اور صرف نمایاں خانے درست کریں۔",
+    "take_home_player_spelling_bee_di_ccc": "نقل کریں اور موازنہ کریں: ہر حرف بلند آواز سے ترتیب سے بولیں — {letters}۔",
+    "take_home_player_syllable_blending_di_retry": "ہجے چلائیں دبائیں اور حصوں کو بغیر رکے روانی سے ملا کر بولیں۔",
+    "take_home_player_syllable_counting_slow": "آہستہ سنیں",
+    "take_home_player_syllable_counting_di_retry": "اپنا ہاتھ ٹھوڑی کے نیچے رکھیں اور آہستہ سنیں دبائیں — ہر بار گنیں جب ٹھوڑی نیچے آئے۔",
+    "take_home_player_word_families_di_rime_cue": "آخری حصے -{rime} پر توجہ دیں — ہم خاندان الفاظ کی یہی آخری آواز ہوتی ہے۔",
+    "take_home_player_word_families_di_sound_cue": "انتخاب سے پہلے ہر لفظ کی آخری آواز سنیں۔",
+    "take_home_player_word_scramble_slow": "آہستہ سنیں",
+    "take_home_player_word_scramble_di_retry": "سبز خانے درست جگہ پر ہیں۔ باقی حروف رکھنے کے لیے لفظ آہستہ بولیں۔"
   },
   "escape_room": {
     "save_config": "محفوظ کریں ترتیبات",
@@ -32235,7 +32268,8 @@
         "options_1": "تیز یا آہستہ بولیں",
         "options_2": "Kokoro: ایک مفت انگریزی آواز، تقریباً 88 MB",
         "options_3": "آلے پر ہی گفتار کی شناخت",
-        "tip": "مشترکہ جماعت کمپیوٹر پر Kokoro آواز ایک بار ڈاؤن لوڈ کر لیں۔ پھر یہ اسی آلے پر انگریزی آواز پیدا کرتی ہے۔ طالب علم موڈ میں ڈاؤن لوڈز بند ہوتے ہیں۔"
+        "tip": "مشترکہ جماعت کمپیوٹر پر Kokoro آواز ایک بار ڈاؤن لوڈ کر لیں۔ پھر یہ اسی آلے پر انگریزی آواز پیدا کرتی ہے۔ طالب علم موڈ میں ڈاؤن لوڈز بند ہوتے ہیں۔",
+        "options_4": "آلے پر آواز کی پہچان"
       },
       "display_settings": {
         "title": "مطالعہ اور ڈسپلے",
@@ -33156,7 +33190,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "اس عمل کو استعمال کرنے کے لیے مہم کا ایک سال شروع کریں۔",
+      "steward_decision_insufficient": "کافی نگہداشتی گھنٹے باقی نہیں۔",
+      "steward_decision_choose_component": "آبی نکاس کا کوئی اہل جزو چنیں۔",
+      "steward_decision_after_actions": "آپ کے اقدامات کے بعد",
+      "steward_decision_routine": "معمول کی سالانہ تبدیلی",
+      "steward_decision_event": "سالانہ واقعہ",
+      "steward_decision_difficulty": "مشکل میں ایڈجسٹمنٹ",
+      "steward_decision_connected": "مربوط واٹرشیڈ اثرات"
     },
     "optics": {
       "optics_lab": "آپٹکس لیب"

@@ -1280,6 +1280,107 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       return { bpm: tempo, beatsPerBar: per, windowSec: win, secPerBeat: secPerBeat, beats: beats };
     }
 
+    // Pure fractional-delay Karplus-Strong plucked-string synthesizer (offline/WebAudio buffer).
+    // Bypasses Web Audio's 128-sample feedback-loop render-quantum floor (~344 Hz cap) via
+    // 4-point cubic Lagrange interpolation + 1-pole brightness loop filter + phase-delay compensation.
+    function synthesizeKarplusStrong(freq, sampleRate, durationSec, brightness, damping) {
+      var f = Number(freq);
+      if (!isFinite(f) || f < 20) f = 220;
+      if (f > 8000) f = 8000;
+      var sr = Number(sampleRate);
+      if (!isFinite(sr) || sr < 8000) sr = 44100;
+      var dur = Number(durationSec);
+      if (!isFinite(dur) || dur <= 0) dur = 2.5;
+      dur = Math.max(0.05, Math.min(8, dur));
+      var br = brightness == null ? 0.8 : clampNum(brightness, 0.8, 0.05, 1.0);
+      var dmp = damping == null ? 0.996 : clampNum(damping, 0.996, 0.9, 0.9995);
+
+      var totalSamples = Math.max(64, Math.round(sr * dur));
+      var out = new Float32Array(totalSamples);
+      // 1-pole loop lowpass: y[n] = (1 - alpha)*x[n] + alpha*x[n-1]; phase delay at DC is alpha samples.
+      var alpha = 0.5 * (1 - 0.58 * br);
+      var period = sr / f;
+      var delayExact = Math.max(2.01, period - alpha);
+      var M = Math.floor(delayExact);
+      var u = delayExact - M;
+      // 4-point cubic Lagrange weights at t = 1 + u on nodes {0, 1, 2, 3}
+      var t = 1 + u;
+      var w0 = ((t - 1) * (t - 2) * (t - 3)) / -6;
+      var w1 = (t * (t - 2) * (t - 3)) / 2;
+      var w2 = (t * (t - 1) * (t - 3)) / -2;
+      var w3 = (t * (t - 1) * (t - 2)) / 6;
+
+      // Ring buffer sized to power of 2 >= M + 8
+      var bufLen = 16;
+      while (bufLen < M + 8) bufLen <<= 1;
+      var bufMask = bufLen - 1;
+      var ring = new Float32Array(bufLen);
+
+      // Deterministic-seeded zero-mean noise burst filling one string period (warm pick-shaped excitation)
+      var excLen = Math.max(2, Math.min(bufLen - 4, Math.round(period)));
+      var seed = (Math.round(f * 100) ^ 0x5f3759df) >>> 0;
+      var meanVal = 0;
+      for (var ei = 0; ei < excLen; ei++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        var rnd = (seed / 2147483648) - 1;
+        ring[ei] = rnd;
+        meanVal += rnd;
+      }
+      meanVal /= excLen;
+      var lpExc = 0;
+      var excSmooth = 0.18 + 0.55 * br;
+      for (var ej = 0; ej < excLen; ej++) {
+        var centered = ring[ej] - meanVal;
+        lpExc += excSmooth * (centered - lpExc);
+        ring[ej] = lpExc * 0.85;
+      }
+
+      // Frequency-compensated loop feedback gain so C2..C7 all sustain naturally
+      var targetPerSec = Math.pow(dmp, 260);
+      var loopGain = Math.min(0.9997, Math.max(0.92, Math.pow(targetPerSec, 1 / f)));
+      var prevDelayed = 0;
+      var warmthState = 0;
+      var warmthCoeff = Math.min(0.98, Math.max(0.15, (2 * Math.PI * Math.min(f * (3 + 5 * br), sr * 0.42)) / sr));
+      var fadeSamples = Math.min(Math.round(sr * 0.025), Math.floor(totalSamples * 0.1));
+      var fadeStart = totalSamples - fadeSamples;
+
+      var writeIdx = excLen;
+      for (var n = 0; n < totalSamples; n++) {
+        var sample;
+        if (n < excLen) {
+          sample = ring[n];
+          prevDelayed = sample;
+        } else {
+          var s0 = ring[(writeIdx - (M - 1)) & bufMask];
+          var s1 = ring[(writeIdx - M) & bufMask];
+          var s2 = ring[(writeIdx - (M + 1)) & bufMask];
+          var s3 = ring[(writeIdx - (M + 2)) & bufMask];
+          var delayed = w0 * s0 + w1 * s1 + w2 * s2 + w3 * s3;
+          var filtered = ((1 - alpha) * delayed + alpha * prevDelayed) * loopGain;
+          prevDelayed = delayed;
+          ring[writeIdx & bufMask] = filtered;
+          writeIdx++;
+          sample = filtered;
+        }
+        warmthState += warmthCoeff * (sample - warmthState);
+        var envMul = n >= fadeStart ? (totalSamples - n) / Math.max(1, fadeSamples) : 1;
+        out[n] = warmthState * envMul;
+      }
+      return out;
+    }
+
+    // Pure swing step-duration helper (musical swing: downbeat->offbeat is LONGER 1+swing,
+    // offbeat->next downbeat is SHORTER 1-swing, preserving total 2-step beat duration).
+    function computeSequencerStepDelayMs(bpm, swingInput, step) {
+      var safeB = pureSafeBPM(bpm);
+      var baseMs = (60000 / safeB) / 4;
+      var swingPct = pureSafeSwingFraction(swingInput);
+      var isDownbeat = ((step % 2) + 2) % 2 === 0;
+      var delay = isDownbeat ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+      if (!isFinite(delay) || delay < 10) delay = 10;
+      return delay;
+    }
+
     var engine = {
       version: 'wave32',
       NOTE_NAMES: PURE_NOTE_NAMES.slice(),
@@ -1304,6 +1405,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       scoreRhythm: scoreRhythmFn,
       computeFourierSpectrum: computeFourierSpectrum,
       computeTuningBeats: computeTuningBeats,
+      synthesizeKarplusStrong: synthesizeKarplusStrong,
+      computeSequencerStepDelayMs: computeSequencerStepDelayMs,
       oscSample: pureOscSample,
       wavePicture: wavePicture,
       harmonicStack: harmonicStack,
@@ -3114,18 +3217,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             modulator.frequency.value = freq * (modRatio || 2);
             var modGain = cx.createGain();
             modGain.gain.value = freq * (modDepth || 1.5);
-            modulator.connect(modGain); modGain.connect(carrier.frequency);
+            modulator.connect(modGain);
             var env = cx.createGain();
             var atk = d.attack || 0.02; var dec = d.decay || 0.2; var sus = d.sustain || 0.5; var rel = d.release || 0.4;
             env.gain.setValueAtTime(0, now); env.gain.linearRampToValueAtTime(1, now + atk);
             env.gain.linearRampToValueAtTime(sus, now + atk + dec);
-            // FM mod envelope — depth decreases over time for evolving timbre
+            // FM mod envelope — depth decreases over time for evolving timbre (single routed path via modEnv)
             var modEnv = cx.createGain(); modEnv.gain.setValueAtTime(1, now);
             modEnv.gain.exponentialRampToValueAtTime(0.3, now + 1);
             modGain.connect(modEnv); modEnv.connect(carrier.frequency);
             carrier.connect(env); env.connect(audio.effects.filter);
             carrier.start(now); modulator.start(now);
-            window._alloSynthActiveNotes[noteId] = { osc: carrier, env: env, extras: [modulator] };
+            window._alloSynthActiveNotes[noteId] = { osc: carrier, env: env, extras: [modulator], fmModGain: modGain, fmRatio: modRatio || 2, fmDepth: modDepth || 1.5 };
             var ni = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, '')); if (ni >= 0) spawnParticles(noteId, NOTE_COLORS[ni]);
           }
 
@@ -3272,13 +3375,33 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           function stopNote(noteId) {
             var entry = window._alloSynthActiveNotes[noteId];
             if (!entry) return;
+            if (entry.cleanupTimer) { try { clearTimeout(entry.cleanupTimer); } catch (e) {} }
             var audio = getCtx(); var now = audio.ctx.currentTime; var rel = d.release || 0.3;
-            entry.env.gain.cancelScheduledValues(now); entry.env.gain.setValueAtTime(entry.env.gain.value, now);
-            entry.env.gain.linearRampToValueAtTime(0, now + rel);
-            try { entry.osc.stop(now + rel + 0.05); } catch(e) {}
+            var gainParam = (entry.env && entry.env.gain) ? entry.env.gain
+              : (entry.master && entry.master.gain ? entry.master.gain : null);
+            if (gainParam) {
+              if (typeof gainParam.cancelAndHoldAtTime === 'function') {
+                try { gainParam.cancelAndHoldAtTime(now); }
+                catch (e) { gainParam.cancelScheduledValues(now); gainParam.setValueAtTime(gainParam.value, now); }
+              } else {
+                gainParam.cancelScheduledValues(now);
+                gainParam.setValueAtTime(gainParam.value, now);
+              }
+              gainParam.linearRampToValueAtTime(0, now + rel);
+            }
+            if (entry.osc && typeof entry.osc.stop === 'function') {
+              try { entry.osc.stop(now + rel + 0.05); } catch (e) {}
+            }
+            if (entry.o && typeof entry.o.stop === 'function') {
+              try { entry.o.stop(now + rel + 0.05); } catch (e) {}
+            }
             // Stop extra oscillators (SuperSaw voices, FM modulator, Pad layers, Sub body)
-            if (entry.extras) {
-              entry.extras.forEach(function(extra) { try { extra.stop(now + rel + 0.05); } catch(e) {} });
+            if (Array.isArray(entry.extras)) {
+              entry.extras.forEach(function(extra) { try { if (extra && typeof extra.stop === 'function') extra.stop(now + rel + 0.05); } catch(e) {} });
+            }
+            // Stop HarmonyPad { oscs, master } oscillator lists cleanly
+            if (Array.isArray(entry.oscs)) {
+              entry.oscs.forEach(function(oItem) { try { if (oItem && typeof oItem.stop === 'function') oItem.stop(now + rel + 0.05); } catch(e) {} });
             }
             delete window._alloSynthActiveNotes[noteId];
           }
@@ -3332,85 +3455,119 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var freq = 440 * Math.pow(2, ((baseOct + octaveOffset - 4) * 12 + semitone - 9) / 12);
             var noteName = NOTE_NAMES[semitone % 12] + (baseOct + octaveOffset);
             upd('xyNoteName', NOTE_NAMES[semitone % 12]);
-            // Map Y to effect parameter
+            // Map Y to effect parameter (smoothly ramped to prevent zipper noise)
             var yVal = 1 - yPct / 100; // invert so top = high
             var mode = d.xyMode || 'filter';
+            var audio = getCtx(); var now = audio.ctx.currentTime;
             var fx = window._alloSynthEffects;
             if (fx) {
-              if (mode === 'filter') { fx.filter.frequency.value = 200 + yVal * 12000; }
-              else if (mode === 'volume') { window._alloSynthGain.gain.value = yVal * (d.volume || 0.5); }
-              else if (mode === 'vibrato') { /* handled in playNote */ }
-              else if (mode === 'reverb') { fx.reverbWet.gain.value = yVal * 0.8; }
+              if (mode === 'filter') {
+                if (typeof fx.filter.frequency.setTargetAtTime === 'function') fx.filter.frequency.setTargetAtTime(200 + yVal * 12000, now, 0.015);
+                else fx.filter.frequency.value = 200 + yVal * 12000;
+              } else if (mode === 'volume' && window._alloSynthGain) {
+                var targetVol = yVal * (d.volume || 0.5);
+                if (typeof window._alloSynthGain.gain.setTargetAtTime === 'function') window._alloSynthGain.gain.setTargetAtTime(targetVol, now, 0.015);
+                else window._alloSynthGain.gain.value = targetVol;
+              } else if (mode === 'vibrato') { /* handled below */ }
+              else if (mode === 'reverb') {
+                if (typeof fx.reverbWet.gain.setTargetAtTime === 'function') fx.reverbWet.gain.setTargetAtTime(yVal * 0.8, now, 0.015);
+                else fx.reverbWet.gain.value = yVal * 0.8;
+              }
             }
-            // Play/update note
+            // Glide one persistent voice via setTargetAtTime instead of spawning an oscillator storm per pixel
+            var activeXy = window._alloSynthActiveNotes['xy_note'];
+            var curEngine = (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard');
+            if (activeXy && activeXy.osc && activeXy.osc.frequency && typeof activeXy.osc.frequency.setTargetAtTime === 'function' && activeXy.xyEngine === curEngine) {
+              activeXy.osc.frequency.setTargetAtTime(freq, now, 0.015);
+              if (curEngine === 'fm' && activeXy.extras && activeXy.extras[0] && activeXy.extras[0].frequency) {
+                activeXy.extras[0].frequency.setTargetAtTime(freq * (activeXy.fmRatio || d.fmRatio || 2), now, 0.015);
+                if (activeXy.fmModGain && activeXy.fmModGain.gain) activeXy.fmModGain.gain.setTargetAtTime(freq * (activeXy.fmDepth || d.fmDepth || 1.5), now, 0.015);
+              } else if (curEngine === 'supersaw' && Array.isArray(activeXy.extras)) {
+                activeXy.extras.forEach(function(eo) { if (eo && eo.frequency && typeof eo.frequency.setTargetAtTime === 'function') eo.frequency.setTargetAtTime(freq, now, 0.015); });
+              } else if (curEngine === 'sub') {
+                activeXy.osc.frequency.setTargetAtTime(freq / 2, now, 0.015);
+                if (activeXy.extras && activeXy.extras[0] && activeXy.extras[0].frequency) activeXy.extras[0].frequency.setTargetAtTime(freq, now, 0.015);
+              } else if (curEngine === 'pad' && Array.isArray(activeXy.extras)) {
+                var padRatios = [2, 1.5, 1.003];
+                activeXy.extras.forEach(function(eo, pi) { if (eo && eo.frequency && typeof eo.frequency.setTargetAtTime === 'function') eo.frequency.setTargetAtTime(freq * (padRatios[pi] || 1), now, 0.015); });
+              }
+              activeXy.xyFreq = freq;
+              return;
+            }
+            // For one-shot plucked voices, only re-pluck when crossing to a new note pitch
+            if (activeXy && curEngine === 'plucked' && activeXy.xyFreq === freq) return;
             stopNote('xy_note');
             if (mode === 'vibrato') {
               playNote(freq, 'xy_note', yVal * 2);
             } else {
               playNote(freq, 'xy_note');
             }
+            if (window._alloSynthActiveNotes['xy_note']) {
+              window._alloSynthActiveNotes['xy_note'].xyEngine = curEngine;
+              window._alloSynthActiveNotes['xy_note'].xyFreq = freq;
+            }
           }
 
-          function playNoteFor(freq, noteId, durationMs) {
+          function playNoteFor(freq, noteId, durationMs, whenSec) {
+            if (_musGlobalMuted()) return;
+            if (typeof whenSec === 'number' && isFinite(whenSec)) {
+              var audio = getCtx(); var cx = audio.ctx;
+              var tAt = whenSec > cx.currentTime ? whenSec : cx.currentTime;
+              var durSec = Math.max(0.03, (durationMs || 200) / 1000);
+              var osc = cx.createOscillator(); var env = cx.createGain();
+              osc.type = d.waveType || 'sine'; osc.frequency.setValueAtTime(freq, tAt);
+              var atk = Math.min(durSec * 0.25, d.attack != null ? d.attack : 0.015);
+              var rel = Math.min(0.25, d.release || 0.12);
+              env.gain.setValueAtTime(0, tAt);
+              env.gain.linearRampToValueAtTime(0.75, tAt + atk);
+              env.gain.setValueAtTime(0.75 * (d.sustain != null ? d.sustain : 0.7), tAt + durSec);
+              env.gain.linearRampToValueAtTime(0, tAt + durSec + rel);
+              osc.connect(env); env.connect(audio.effects ? audio.effects.filter : audio.gain);
+              osc.start(tAt); osc.stop(tAt + durSec + rel + 0.03);
+              return;
+            }
             playNote(freq, noteId);
             setTimeout(function () { stopNote(noteId); }, durationMs);
           }
 
-          // ═══ KARPLUS-STRONG PLUCKED STRING ═══
+          // ═══ KARPLUS-STRONG PLUCKED STRING (Fractional-delay AudioBuffer: full C2–C7 pitch accuracy) ═══
           function playPlucked(freq, noteId, brightness, damping) {
             if (_musGlobalMuted()) return;
             var audio = getCtx();
             if (window._alloSynthActiveNotes[noteId]) return;
-            var ctx = audio.ctx; var now = ctx.currentTime;
-            var sampleRate = ctx.sampleRate;
-            var delayTime = 1 / freq;
+            var cx = audio.ctx; var now = cx.currentTime;
+            var sampleRate = cx.sampleRate || 44100;
             var br = brightness !== undefined ? brightness : 0.8;
             var dmp = damping !== undefined ? damping : 0.996;
-            // Longer noise burst (40ms) for fuller attack
-            var noiseLen = Math.round(sampleRate * 0.04);
-            var noiseBuf = ctx.createBuffer(1, noiseLen, sampleRate);
-            var noiseData = noiseBuf.getChannelData(0);
-            // Shaped noise: mix filtered noise for warmer character
-            for (var i = 0; i < noiseLen; i++) {
-              var frac = i / noiseLen;
-              noiseData[i] = (Math.random() * 2 - 1) * (1 - frac * 0.5); // fade noise tail
-            }
-            var noiseSrc = ctx.createBufferSource(); noiseSrc.buffer = noiseBuf;
-            // Delay line for KS
-            var delay = ctx.createDelay(1); delay.delayTime.value = delayTime;
-            var feedback = ctx.createGain(); feedback.gain.value = dmp;
-            // Primary LPF — warmer ceiling: max 4.8kHz instead of 10kHz
-            var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass';
-            lpf.frequency.value = br * 4000 + 800;
-            lpf.Q.value = 0.5; // gentle resonance
-            // Secondary warmth filter in feedback — removes harsh highs each cycle
-            var warmth = ctx.createBiquadFilter(); warmth.type = 'lowpass';
-            warmth.frequency.value = Math.min(freq * 4, 6000);
-            warmth.Q.value = 0.3;
-            // Output envelope — gentler 4s decay
-            var env = ctx.createGain(); env.gain.setValueAtTime(0.6, now);
-            env.gain.exponentialRampToValueAtTime(0.001, now + 4);
-            // Body tone — sine at fundamental for pitch clarity (10% volume)
-            var body = ctx.createOscillator(); body.type = 'sine'; body.frequency.value = freq;
-            var bodyGain = ctx.createGain(); bodyGain.gain.setValueAtTime(0.10, now);
-            bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
-            body.connect(bodyGain); bodyGain.connect(env);
-            body.start(now); body.stop(now + 2.5);
-            // Second harmonic for warmth/richness (4% volume)
-            var harm2 = ctx.createOscillator(); harm2.type = 'sine'; harm2.frequency.value = freq * 2;
-            var harm2Gain = ctx.createGain(); harm2Gain.gain.setValueAtTime(0.04, now);
-            harm2Gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-            harm2.connect(harm2Gain); harm2Gain.connect(env);
-            harm2.start(now); harm2.stop(now + 1.5);
-            // Signal path: Noise -> delay -> LPF -> warmth -> feedback -> delay
-            noiseSrc.connect(delay); delay.connect(lpf); lpf.connect(warmth);
-            warmth.connect(feedback); feedback.connect(delay);
-            warmth.connect(env); env.connect(audio.effects.filter);
-            noiseSrc.start(now); noiseSrc.stop(now + 0.04);
-            window._alloSynthActiveNotes[noteId] = { osc: noiseSrc, env: env };
+            var durSec = 3.2;
+            var ksEngine = window.__MusicSynthPure && typeof window.__MusicSynthPure.synthesizeKarplusStrong === 'function'
+              ? window.__MusicSynthPure.synthesizeKarplusStrong : null;
+            var samples = ksEngine ? ksEngine(freq, sampleRate, durSec, br, dmp) : new Float32Array(Math.round(sampleRate * 0.5));
+            var buf = cx.createBuffer(1, samples.length, sampleRate);
+            if (typeof buf.copyToChannel === 'function') buf.copyToChannel(samples, 0);
+            else buf.getChannelData(0).set(samples);
+            var src = cx.createBufferSource();
+            src.buffer = buf;
+            var env = cx.createGain();
+            env.gain.setValueAtTime(0.85, now);
+            env.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+            src.connect(env);
+            env.connect(audio.effects ? audio.effects.filter : audio.gain);
+            var cleanupTimer = setTimeout(function () {
+              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].osc === src) {
+                delete window._alloSynthActiveNotes[noteId];
+              }
+            }, Math.round(durSec * 1000) + 150);
+            src.onended = function () {
+              try { clearTimeout(cleanupTimer); } catch (e) {}
+              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].osc === src) {
+                delete window._alloSynthActiveNotes[noteId];
+              }
+            };
+            src.start(now);
+            window._alloSynthActiveNotes[noteId] = { osc: src, env: env, extras: [], cleanupTimer: cleanupTimer };
             var nIdx = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, ''));
             if (nIdx >= 0) spawnParticles(noteId, NOTE_COLORS[nIdx]);
-            setTimeout(function () { delete window._alloSynthActiveNotes[noteId]; }, 4500);
           }
           function playPluckedFor(freq, noteId, durationMs, brightness, damping) {
             playPlucked(freq, noteId, brightness, damping);
@@ -3469,12 +3626,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             master.gain.linearRampToValueAtTime(vol, now + attack);
             osc1.connect(gain1); osc2.connect(gain2);
             gain1.connect(master); gain2.connect(master);
+            var harmonyOscs = [osc1, osc2];
             if (p !== 'harp') {
               var osc3 = ctx.createOscillator(); osc3.type = 'sine';
               osc3.frequency.value = freq * 1.003;
               var gain3 = ctx.createGain(); gain3.gain.value = 0.12;
               osc3.connect(gain3); gain3.connect(master); osc3.start(now);
-              window._alloSynthActiveNotes[noteId + '_ch'] = { o: osc3 };
+              harmonyOscs.push(osc3);
             }
             master.connect(audio.gain);
             osc1.start(now); osc2.start(now);
@@ -3483,15 +3641,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var endT = now + dur / 1000;
             master.gain.setValueAtTime(vol, endT);
             master.gain.linearRampToValueAtTime(0, endT + release);
-            setTimeout(function () {
-              try { osc1.stop(); osc2.stop(); } catch (e) { }
-              if (window._alloSynthActiveNotes[noteId + '_ch']) {
-                try { window._alloSynthActiveNotes[noteId + '_ch'].o.stop(); } catch (e) { }
-                delete window._alloSynthActiveNotes[noteId + '_ch'];
+            var hTimer = setTimeout(function () {
+              harmonyOscs.forEach(function (ho) { try { ho.stop(); } catch (e) { } });
+              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].master === master) {
+                delete window._alloSynthActiveNotes[noteId];
               }
-              delete window._alloSynthActiveNotes[noteId];
             }, dur + release * 1000 + 100);
-            window._alloSynthActiveNotes[noteId] = { oscs: [osc1, osc2], master: master };
+            window._alloSynthActiveNotes[noteId] = { oscs: harmonyOscs, master: master, cleanupTimer: hTimer };
           }
           function strumHarmony(rootNote, chordType, preset) {
             var chordData = _safeOwnGet(CHORDS, chordType, null); if (!chordData) return;
@@ -3595,9 +3751,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             }
           }
           // Kit-flavored drum synthesis: applies per-kit tonal adjustments to synth drums
-          function playDrumStyled(type, style, vol) {
+          function playDrumStyled(type, style, vol, whenSec) {
             if (_musGlobalMuted()) return;
-            var audio = getCtx(); var ctxA = audio.ctx; var now = ctxA.currentTime;
+            var audio = getCtx(); var ctxA = audio.ctx;
+            var now = (typeof whenSec === 'number' && isFinite(whenSec) && whenSec > ctxA.currentTime) ? whenSec : ctxA.currentTime;
             var dm = (style && style.decayMul) || 1.0;
             var ps = (style && style.pitchShift) || 0;
             var ff = (style && style.filterFreq) || 6000;
@@ -4398,8 +4555,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           // ═══ OSCILLOSCOPE REF (Zero-GC Phosphor Bloom, Dual-Harmonic Echo, FFT Waterfall & Resonance Ripples) ═══
           var canvasRef = function (canvasEl) {
             if (!canvasEl) {
-              if (canvasRef._lastCanvas && canvasRef._lastCanvas._synthVizAnim) {
-                cancelAnimationFrame(canvasRef._lastCanvas._synthVizAnim);
+              if (canvasRef._lastCanvas) {
+                if (canvasRef._lastCanvas._synthVizAnim) cancelAnimationFrame(canvasRef._lastCanvas._synthVizAnim);
+                if (canvasRef._lastCanvas._synthVizRO) { try { canvasRef._lastCanvas._synthVizRO.disconnect(); } catch (_) {} canvasRef._lastCanvas._synthVizRO = null; }
                 canvasRef._lastCanvas._synthVizInit = false;
               }
               canvasRef._lastCanvas = null;
@@ -4408,10 +4566,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             if (canvasEl._synthVizInit) return;
             canvasRef._lastCanvas = canvasEl;
             canvasEl._synthVizInit = true;
-            var W = canvasEl.width = Math.max(2, (canvasEl.offsetWidth || 300) * 2);
-            var H = canvasEl.height = Math.max(2, (canvasEl.offsetHeight || 110) * 2);
             var ctx = canvasEl.getContext('2d');
             if (!ctx) return;
+            var W = 300, H = 110;
+            function syncScopeCanvasSize() {
+              var dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+              W = Math.max(2, canvasEl.offsetWidth || 300);
+              H = Math.max(2, canvasEl.offsetHeight || 110);
+              canvasEl.width = Math.round(W * dpr);
+              canvasEl.height = Math.round(H * dpr);
+              if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              else ctx.scale(dpr, dpr);
+            }
+            syncScopeCanvasSize();
+            if (typeof ResizeObserver === 'function') {
+              canvasEl._synthVizRO = new ResizeObserver(function () {
+                if (!canvasEl.isConnected) {
+                  if (canvasEl._synthVizRO) { canvasEl._synthVizRO.disconnect(); canvasEl._synthVizRO = null; }
+                  return;
+                }
+                syncScopeCanvasSize();
+              });
+              canvasEl._synthVizRO.observe(canvasEl);
+            }
             // Pre-allocated zero-GC scratch buffers & pools
             var timeBuf = null;
             var freqBuf = null;
@@ -5299,52 +5476,92 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             return { name: 'Random #' + Math.floor(Math.random() * 100), pattern: p, desc: __alloT('stem.music.try_to_match_this_pattern', 'Try to match this pattern!') };
           }
 
-          // ═══ SEQUENCER ENGINE (setTimeout chain for swing support) ═══
+          // ═══ SEQUENCER ENGINE (Web Audio currentTime lookahead scheduler + true musical swing) ═══
+          var SEQ_LOOKAHEAD_SEC = 0.1;
+          var SEQ_POLL_MS = 25;
           var _seqTimer = React.useRef(null);
           var _seqStep = React.useRef(0);
+          var _seqNextTime = React.useRef(0);
+          var _seqUiTimers = React.useRef([]);
           var _seqTickRef = React.useRef(null);
-          // Shared tick function — reads d (grid, melody, BPM, swing) fresh each render
+          // Shared lookahead pump — schedules audio strictly on audioCtx.currentTime, decouples UI highlight
           function _seqTick() {
+            var audio = getCtx();
+            var actx = audio && audio.ctx;
             var bpm = safeBPM(d.seqBPM);
             var baseMs = (60000 / bpm) / 4; // 16th note base
             var swingPct = safeSwingFraction(d.seqSwing);
-            var step = _seqStep.current;
-            // Play drum grid
             var grid = d.seqGrid || {};
-            BEAT_PAD_SOUNDS.forEach(function (sound, row) {
-              if (grid[row + '_' + step]) {
-                playSample(sound.type, row);
-              }
-            });
-            // Play melody note (scale-aware)
             var mel = d.beatMelody || [];
             var _scD = getScaleNotes();
-            var ni = mel[step];
-            if (ni > 0 && ni <= _scD.freqs.length) {
-              playNoteFor(_scD.freqs[ni - 1], 'bpmel_' + step, baseMs * 0.8);
+            var nowSec = actx ? actx.currentTime : 0;
+            if (!actx) {
+              var stepFallback = _seqStep.current;
+              BEAT_PAD_SOUNDS.forEach(function (sound, row) {
+                if (grid[row + '_' + stepFallback]) playSample(sound.type, row);
+              });
+              var niF = mel[stepFallback];
+              if (niF > 0 && niF <= _scD.freqs.length) playNoteFor(_scD.freqs[niF - 1], 'bpmel_' + stepFallback, baseMs * 0.8);
+              upd('seqCurrentStep', stepFallback);
+              _seqStep.current = (stepFallback + 1) % 16;
+              var isDownbeatF = stepFallback % 2 === 0;
+              var nextDelay = isDownbeatF ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+              if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
+              _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, nextDelay);
+              return;
             }
-            upd('seqCurrentStep', step);
-            _seqStep.current = (step + 1) % 16;
-            // Schedule next tick with swing: odd steps get delayed, even steps get shortened
-            var isSwungStep = step % 2 === 1;
-            var nextDelay = isSwungStep ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
-            // Guard against NaN as well as too-small: NaN < 10 is false, so the old
-            // floor let a NaN delay through and setTimeout treated it as zero.
-            if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
-            // Use ref indirection so the chain always calls the latest render's tick
-            _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, nextDelay);
+            if (_seqNextTime.current < nowSec - 0.15) _seqNextTime.current = nowSec + 0.015;
+            while (_seqNextTime.current < nowSec + SEQ_LOOKAHEAD_SEC) {
+              var step = _seqStep.current;
+              var schedSec = _seqNextTime.current;
+              // Schedule drum grid on audioCtx.currentTime
+              BEAT_PAD_SOUNDS.forEach(function (sound, row) {
+                if (grid[row + '_' + step]) {
+                  playSample(sound.type, row, schedSec);
+                }
+              });
+              // Schedule melody note on audioCtx.currentTime
+              var ni = mel[step];
+              if (ni > 0 && ni <= _scD.freqs.length) {
+                playNoteFor(_scD.freqs[ni - 1], 'bpmel_' + step, baseMs * 0.8, schedSec);
+              }
+              // Decouple visual step indicator from audio scheduling
+              (function(visStep, delayMs) {
+                var uiId = setTimeout(function() {
+                  if (_seqTimer.current) upd('seqCurrentStep', visStep);
+                }, Math.max(0, Math.round(delayMs)));
+                _seqUiTimers.current.push(uiId);
+                if (_seqUiTimers.current.length > 64) _seqUiTimers.current.splice(0, 32);
+              })(step, (schedSec - nowSec) * 1000);
+              // Advance audio clock with true musical swing:
+              // even downbeat -> offbeat is LONGER (1 + swingPct), offbeat -> next downbeat is SHORTER (1 - swingPct)
+              var isDownbeat = step % 2 === 0;
+              var nextDelay = isDownbeat ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+              if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
+              _seqNextTime.current += nextDelay / 1000;
+              _seqStep.current = (step + 1) % 16;
+            }
+            _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, SEQ_POLL_MS);
           }
           // Keep ref pointing to latest render's _seqTick
           _seqTickRef.current = _seqTick;
           function startSequencer() {
             if (_musGlobalMuted()) return;
             if (_seqTimer.current) return;
+            var audio = getCtx();
+            var actx = audio && audio.ctx;
+            if (actx && actx.state === 'suspended') {
+              try { var sp = actx.resume(); if (sp && typeof sp.catch === 'function') sp.catch(function () {}); } catch (_) {}
+            }
             _seqStep.current = 0;
-            _seqTick(); // fire first tick immediately, it schedules the chain
+            _seqNextTime.current = actx ? actx.currentTime + 0.025 : 0;
+            _seqTick(); // schedule initial lookahead window immediately
             upd('seqPlaying', true);
           }
           function stopSequencer() {
             if (_seqTimer.current) { clearTimeout(_seqTimer.current); _seqTimer.current = null; }
+            for (var ui = 0; ui < _seqUiTimers.current.length; ui++) clearTimeout(_seqUiTimers.current[ui]);
+            _seqUiTimers.current = [];
             upd('seqPlaying', false);
             upd('seqCurrentStep', -1);
           }
@@ -5488,8 +5705,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             window._alloSampleAbortControllers = window._alloSampleAbortControllers || {};
             window._alloSampleAbortControllers[kitName] = abortControllers;
           }
-          // Play sample from loaded kit, fall back to synth
-          function playSample(type, row) {
+          // Play sample from loaded kit, fall back to synth (optional audio-clock whenSec)
+          function playSample(type, row, whenSec) {
             if (_musGlobalMuted()) return;
             if (row !== undefined && isChMuted(row)) return;
             var vol = (row !== undefined) ? getChVol(row) : 0.8;
@@ -5498,35 +5715,36 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var cache = _safeOwnGet(window._alloSampleCache, kit, null);
             if (cache && _safeOwnGet(cache, type, null)) {
               var audio = getCtx(); var ctx = audio.ctx;
+              var tStart = (typeof whenSec === 'number' && isFinite(whenSec) && whenSec > ctx.currentTime) ? whenSec : ctx.currentTime;
               var source = ctx.createBufferSource();
               source.buffer = cache[type];
               var g = ctx.createGain();
               var dest = _getBpFxDest(audio);
               // Creative re-mappings: openhat = hihat with longer envelope
               if (type === 'openhat') {
-                g.gain.setValueAtTime(vol, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                g.gain.setValueAtTime(vol, tStart);
+                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.3);
               } else if (type === 'clap') {
                 // Clap re-maps from snare — pitch up slightly, short burst
                 source.playbackRate.value = 1.3;
-                g.gain.setValueAtTime(vol * 0.8, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                g.gain.setValueAtTime(vol * 0.8, tStart);
+                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.08);
               } else if (type === 'rim') {
                 // Rim re-maps from snare — pitch way up, very short
                 source.playbackRate.value = 1.8;
-                g.gain.setValueAtTime(vol * 0.6, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.03);
+                g.gain.setValueAtTime(vol * 0.6, tStart);
+                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.03);
               } else {
                 g.gain.value = vol;
               }
               source.connect(g);
               g.connect(dest);
-              source.start(0);
+              source.start(tStart);
               return;
             }
             // Fall back to synthesis with kit style applied
             var style = (kitDef && kitDef.synthStyle) ? kitDef.synthStyle : null;
-            playDrumStyled(type, style, vol);
+            playDrumStyled(type, style, vol, whenSec);
           }
           // Play user-uploaded sample by index
           function playUserSample(idx) {
@@ -5961,7 +6179,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                         className: "absolute z-10 rounded-b-md select-none flex flex-col items-center justify-end pb-1 transition-all cursor-pointer " + (isActive ? 'bg-purple-600 shadow-lg shadow-purple-500/50' : dimmed ? 'bg-slate-700 opacity-30' : 'bg-slate-800 hover:bg-slate-700'),
                         style: { width: '5.5%', height: '85px', left: (key.position * (100 / 14) + (100 / 14) * 0.65) + '%', top: 0 }
                       },
-                        React.createElement("span", { className: "text-[0.6875rem] text-white/60 font-bold" }, key.note)
+                        React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-bold" }, key.note)
                       );
                     }
                     return React.createElement("div", {
@@ -9956,7 +10174,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     if (!stEl) return;
                     var btn3d = stEl.querySelector('[data-study-view="1"]');
                     if (btn3d) btn3d.click();
-                    if (typeof stEl.scrollIntoView === 'function') stEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (typeof stEl.scrollIntoView === 'function') stEl.scrollIntoView({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
                   },
                   style: { minHeight: 34, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : '#4f46e5'), background: isContrast ? '#000' : '#312e81', color: isContrast ? '#ffff00' : '#f5f3ff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                 }, __alloT('stem.music.jump_3d_harmonics', 'View 3D harmonics ↑'))

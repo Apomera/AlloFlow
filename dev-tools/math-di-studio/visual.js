@@ -1,7 +1,192 @@
 const el=id=>document.getElementById(id);
-const button=(label,action,main=false)=>'<button '+(main?'class="main" ':'')+'onclick="'+action+'">'+label+'</button>';
+const escAttr=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const StudioActions=Object.create(null);
+function registerActions(map){Object.assign(StudioActions,map)}
+document.addEventListener('click',e=>{
+ const t=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
+ if(!t||t.disabled)return;
+ const fn=StudioActions[t.dataset.act];
+ if(typeof fn==='function')fn(t,t.dataset.arg,e);
+});
+document.addEventListener('change',e=>{
+ const t=e.target&&e.target.closest?e.target.closest('[data-chg]'):null;
+ if(!t)return;
+ const fn=StudioActions[t.dataset.chg];
+ if(typeof fn==='function')fn(t,t.dataset.arg,e);
+});
+const button=(label,act,main=false,arg)=>{
+ const a=arg!==undefined&&arg!==null&&arg!==''?' data-arg="'+escAttr(arg)+'"':'';
+ return '<button type="button" '+(main?'class="main" ':'')+'data-act="'+escAttr(act)+'"'+a+'>'+label+'</button>';
+};
 const row=(...buttons)=>'<div class="row">'+buttons.join('')+'</div>';
 const equation=text=>'<div class="eq">'+text.replace('__','<span role="img" aria-label="missing number">□</span>')+'</div>';
+function parseMathAnswer(raw){
+ const s=String(raw??'').trim().replace(/,/g,'').replace(/−/g,'-');
+ if(!s)return null;
+ const rem=s.match(/^(-?\d+)\s*[rR]\s*(\d+)$/);
+ if(rem)return {kind:'rem',q:Number(rem[1]),r:Number(rem[2])};
+ const mix=s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mix){
+  const den=Number(mix[3]);if(!den)return null;
+  const whole=Number(mix[1]),sign=whole<0?-1:1;
+  return {kind:'num',v:whole+sign*(Number(mix[2])/den)};
+ }
+ const frac=s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+ if(frac){
+  const den=Number(frac[2]);if(!den)return null;
+  return {kind:'num',v:Number(frac[1])/den};
+ }
+ if(/^-?(?:\d+\.?\d*|\.\d+)$/.test(s))return {kind:'num',v:Number(s)};
+ return null;
+}
+function answersMatch(raw,expected){
+ const got=parseMathAnswer(raw);
+ if(!got)return false;
+ const exp=typeof expected==='number'?{kind:'num',v:expected}:parseMathAnswer(expected);
+ if(!exp||got.kind!==exp.kind)return false;
+ if(got.kind==='rem')return got.q===exp.q&&got.r===exp.r;
+ return Math.abs(got.v-exp.v)<1e-9;
+}
+const StudioBilingual=(()=>{
+ let pack=null,lang='',glossOpen=false;
+ function loadPack(){
+  if(pack!==null)return pack;
+  const tpl=document.getElementById('studio-bilingual');
+  if(!tpl){pack=false;return false}
+  try{pack=JSON.parse(tpl.content.textContent)}catch{pack=false}
+  return pack;
+ }
+ function paint(){
+  const host=el('bi-host'),p=loadPack();
+  if(!host||!p||!p.langs)return;
+  if(!host.dataset.built){
+   host.dataset.built='1';
+   const bar=document.createElement('div');bar.className='bi-studio-bar';
+   const lbl=document.createElement('label');lbl.htmlFor='bi-lang';lbl.textContent='Home language';
+   const sel=document.createElement('select');sel.id='bi-lang';sel.dataset.chg='bi-lang';sel.autocomplete='off';
+   const en=document.createElement('option');en.value='';en.textContent='English only';sel.append(en);
+   for(const code of Object.keys(p.langs)){
+    const info=p.langs[code],opt=document.createElement('option');
+    opt.value=code;opt.textContent=(info.nativeName||code)+' ('+(info.name||code)+')';
+    sel.append(opt);
+   }
+   const gBtn=document.createElement('button');gBtn.type='button';gBtn.id='bi-gloss-btn';
+   gBtn.dataset.act='bi-gloss';gBtn.hidden=true;gBtn.setAttribute('aria-expanded','false');
+   gBtn.setAttribute('aria-controls','bi-gloss-panel');gBtn.textContent='Math glossary';
+   bar.append(lbl,sel,gBtn);
+   const banner=document.createElement('div');banner.id='bi-banner';banner.className='bi-studio-banner';banner.hidden=true;
+   const gloss=document.createElement('div');gloss.id='bi-gloss-panel';gloss.className='bi-studio-gloss';gloss.hidden=true;
+   host.replaceChildren(bar,banner,gloss);
+  }
+  const sel=el('bi-lang'),banner=el('bi-banner'),gBtn=el('bi-gloss-btn'),gloss=el('bi-gloss-panel');
+  if(sel)sel.value=lang;
+  banner.replaceChildren();gloss.replaceChildren();
+  const info=lang&&p.langs[lang];
+  if(!info){
+   banner.hidden=true;gBtn.hidden=true;gloss.hidden=true;glossOpen=false;
+   gBtn.setAttribute('aria-expanded','false');return;
+  }
+  banner.dir=info.dir||'ltr';banner.lang=lang;
+  const h=document.createElement('strong');h.textContent=info.heading||'Directions';
+  const body=document.createElement('p');body.textContent=info.intro||'';
+  banner.append(h,body);banner.hidden=false;
+  const terms=info.terms||[];
+  gBtn.hidden=!terms.length;
+  gBtn.textContent=(info.glossaryHeading||'Math glossary')+' ('+terms.length+')';
+  gBtn.setAttribute('aria-expanded',String(glossOpen&&terms.length>0));
+  gloss.hidden=!glossOpen||!terms.length;
+  if(terms.length){
+   gloss.dir=info.dir||'ltr';gloss.lang=lang;
+   const ul=document.createElement('ul');ul.className='bi-gloss-list';
+   for(const pair of terms){
+    const li=document.createElement('li');
+    const enTerm=document.createElement('strong');enTerm.textContent=pair[0];
+    const tr=document.createElement('span');tr.textContent=pair[1];
+    li.append(enTerm,document.createTextNode(' — '),tr);ul.append(li);
+   }
+   gloss.append(ul);
+  }
+ }
+ registerActions({
+  'bi-lang':(node)=>{lang=node.value||'';glossOpen=false;paint()},
+  'bi-gloss':()=>{glossOpen=!glossOpen;paint()}
+ });
+ return {mount:paint,lang:()=>lang};
+})();
+const StudioAudio=(()=>{
+ let activeBtn=null;
+ const synth=()=>typeof window!=='undefined'&&'speechSynthesis'in window?window.speechSynthesis:null;
+ function pickVoice(langCode){
+  const s=synth();if(!s)return null;
+  const local=(s.getVoices()||[]).filter(v=>v&&v.localService===true);
+  if(!local.length)return null;
+  const want=String(langCode||'').toLowerCase().split('-')[0];
+  if(want){
+   const m=local.find(v=>String(v.lang||'').toLowerCase().startsWith(want));
+   if(m)return m;
+  }
+  return local.find(v=>/^en\b/i.test(String(v.lang||'')))||local[0];
+ }
+ function mathSpeech(text){
+  return String(text||'').replace(/\s+/g,' ').trim()
+   .replace(/□|__/g,' what number ')
+   .replace(/\+/g,' plus ').replace(/−/g,' minus ')
+   .replace(/×/g,' times ').replace(/÷/g,' divided by ')
+   .replace(/=/g,' equals ').replace(/\s+/g,' ').trim();
+ }
+ function stop(){
+  const s=synth();
+  if(s)try{s.cancel()}catch{}
+  if(activeBtn){activeBtn.textContent=activeBtn.dataset.idle||'Listen';activeBtn.setAttribute('aria-pressed','false');activeBtn=null}
+ }
+ function speak(text,btn){
+  const s=synth();
+  if(!s){if(el('live'))el('live').textContent='Read aloud is not available in this browser.';return}
+  if(activeBtn&&activeBtn===btn){stop();return}
+  stop();
+  const v=pickVoice(StudioBilingual.lang());
+  if(!v){if(el('live'))el('live').textContent='No local device voice is available for read aloud.';return}
+  const spoken=mathSpeech(text);
+  if(!spoken)return;
+  const u=new SpeechSynthesisUtterance(spoken);
+  u.voice=v;u.lang=v.lang;u.rate=0.95;
+  activeBtn=btn||null;
+  if(activeBtn){activeBtn.textContent='Stop audio';activeBtn.setAttribute('aria-pressed','true')}
+  u.onend=u.onerror=()=>{if(activeBtn===btn)stop()};
+  s.speak(u);
+ }
+ function readTarget(btn,arg){
+  const parts=String(arg||'').split(',').map(id=>el(id.trim())?.textContent||'').filter(Boolean);
+  speak(parts.join('. '),btn);
+ }
+ window.addEventListener('pagehide',stop);
+ window.addEventListener('beforeunload',stop);
+ registerActions({'studio-speak':(btn,arg)=>readTarget(btn,arg)});
+ return {
+  stop,speak,
+  button:(ids,label='Listen')=>'<button type="button" class="studio-listen" data-act="studio-speak" data-arg="'+escAttr(ids)+'" data-idle="'+escAttr(label)+'" aria-pressed="false">'+label+'</button>'
+ };
+})();
+const StudioPad=(()=>{
+ const keys=['1','2','3','4','5','6','7','8','9','0','−','.','/','⌫','Clear'];
+ function html(inputId){
+  return '<details class="studio-pad"><summary>Math pad</summary><div class="studio-pad-grid" role="group" aria-label="Math keypad">'+
+   keys.map(k=>'<button type="button" data-act="pad-key" data-arg="'+escAttr(inputId+'|'+k)+'">'+k+'</button>').join('')+
+   '</div></details>';
+ }
+ registerActions({
+  'pad-key':(_,arg)=>{
+   const [id,k]=String(arg||'').split('|');
+   const input=el(id);if(!input||input.disabled)return;
+   if(k==='Clear')input.value='';
+   else if(k==='⌫')input.value=input.value.slice(0,-1);
+   else if(k==='−')input.value=input.value.startsWith('-')?input.value.slice(1):'-'+input.value;
+   else if(input.value.length<(input.maxLength>0?input.maxLength:12))input.value+=k;
+   input.focus();
+  }
+ });
+ return {html};
+})();
 function picture(item){
  const [kind,a,b]=item.visual;
  const tiles=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -69,7 +254,7 @@ function workedPicture(item){
   caption=a+' + '+(10-a)+' = 10';
  }else return picture(item);
  return '<div id="before">'+picture(item)+'</div><div id="after" hidden>'+after+'<p>'+caption+'</p></div>'+
-  '<button aria-pressed="false" onclick="flipModel(this)">Show the change</button>';
+  '<button type="button" aria-pressed="false" data-act="flip-model">Show the change</button>';
 }
 function flipModel(btn){
  const changed=el('after').hidden;
@@ -77,4 +262,5 @@ function flipModel(btn){
  btn.setAttribute('aria-pressed',String(changed));
  btn.textContent=changed?'Show the start':'Show the change';
 }
+registerActions({'flip-model':btn=>flipModel(btn)});
 

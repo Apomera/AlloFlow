@@ -2522,28 +2522,64 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
                if (i < sections.length - 1) await new Promise(r => setTimeout(r, 1000));
            }
            if (!sectionTexts.length) throw emptySourceError();
-           // Automatic shortfall continuation (prose only, ungrounded): if the model
-           // came in below 75% of the requested word count (>= 150 words), run one
-           // targeted expansion pass in the same grade level, tone, and language.
+           // Automatic shortfall continuation (prose only): if the model came in
+           // below 75% of the requested word count (>= 150 words), run one targeted
+           // expansion pass in the same grade level, tone, and language. For web-cited
+           // drafts, append a grounded continuation section so every added claim stays cited.
            const _countWordsSimple = (s) => String(s || '').replace(/^#+\s*/gm, '').trim().split(/\s+/).filter(Boolean).length;
            const _initialWords = _countWordsSimple(fullDocument);
-           if (!effIncludeCitations && !isDialogueMode && targetWords >= 150 && _initialWords > 0 && _initialWords < Math.round(targetWords * 0.75)) {
+           if (!isDialogueMode && targetWords >= 150 && _initialWords > 0 && _initialWords < Math.round(targetWords * 0.75)) {
                try {
                    setGenerationStep(t('status_steps.expanding_draft') || 'Expanding draft to match requested length...');
                    const shortfall = Math.max(80, targetWords - _initialWords);
-                   const expandPrompt = `You wrote a draft about "${effTopic}" that is currently ${_initialWords} words, which is shorter than the requested target of about ${targetWords} words.
+                   if (effIncludeCitations) {
+                       const citedAddPrompt = `The article about "${effTopic}" is currently ${_initialWords} words, shorter than the requested target of about ${targetWords} words.
+Write ONE additional grounded section ("## Deeper Examples & Context") of about ${shortfall} words that adds concrete, verified examples and explanations extending the draft below without repeating it.
+Keep the exact same tone (${effTone}), language (${effectiveLanguage}), and reading level (${effGrade}). Cite every factual claim using grounded web sources. Do not write a bibliography or wrap in code blocks.
+
+EXISTING ARTICLE:
+${fullDocument}`;
+                       const citedRes = await callGemini(citedAddPrompt, false, true, null, effTopic, null, false, null, { intent: 'user-topic' });
+                       if (citedRes && typeof citedRes === 'object' && citedRes.text && citedRes.groundingMetadata?.groundingChunks?.length) {
+                           let addedText = cleanPostGroundingPlaceholders(processGroundedResponseText(citedRes.text, citedRes)).trim();
+                           const addedChunks = citedRes.groundingMetadata.groundingChunks;
+                           const localLen = addedChunks.length;
+                           const keepLocal = (match, digits) => {
+                               const n = parseInt(digits.split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d)).join(''), 10);
+                               return n >= 1 && n <= localLen ? match : '';
+                           };
+                           addedText = addedText
+                               .replace(/\[⁽?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁾\]\((?:[^()\n]|\([^()\n]*\))*(?:\)|$)/gm, keepLocal)
+                               .replace(/⁽([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁾/g, keepLocal)
+                               .replace(/\[([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁾\](?=\()/g, '[⁽$1⁾]')
+                               .replace(/⁽([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁾/g, (match, digits) => {
+                                   const rm = { '⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9 };
+                                   const v = parseInt(digits.split('').map(d => rm[d]).join(''), 10);
+                                   return `⁽${toSuperscript(v + currentCitationOffset)}⁾`;
+                               });
+                           const allowBare = citedRes.groundingMetadata?.sourceIdMapping === '1-based';
+                           addedText = convertExplicitSourceTokens(addedText, addedChunks, currentCitationOffset, allowBare);
+                           if (_countWordsSimple(addedText) >= 40) {
+                               allGroundingChunks.push(...addedChunks);
+                               currentCitationOffset += addedChunks.length;
+                               fullDocument += "\n\n" + addedText + "\n\n";
+                           }
+                       }
+                   } else {
+                       const expandPrompt = `You wrote a draft about "${effTopic}" that is currently ${_initialWords} words, which is shorter than the requested target of about ${targetWords} words.
 Expand this draft by adding roughly ${shortfall} words of concrete examples, explanations, and well-developed paragraphs so the full passage reaches about ${targetWords} words.
 Keep every existing heading, fact, tone (${effTone}), language (${effectiveLanguage}), and reading level (${effGrade}). Do not add meta-commentary or wrap in code blocks.
 
 CURRENT DRAFT:
 ${fullDocument}`;
-                   const expandedRes = await callGemini(expandPrompt, false, false, null, effTopic, null, false, null, { intent: 'user-topic' });
-                   const expandedText = (typeof expandedRes === 'object' && expandedRes !== null)
-                       ? (typeof expandedRes.text === 'string' ? expandedRes.text : '')
-                       : (typeof expandedRes === 'string' ? expandedRes : '');
-                   const cleanedExpanded = String(expandedText || '').replace(/^```(?:markdown|md)?\s*/i, '').replace(/```\s*$/, '').trim();
-                   if (cleanedExpanded && _countWordsSimple(cleanedExpanded) > _initialWords) {
-                       fullDocument = cleanedExpanded + "\n\n";
+                       const expandedRes = await callGemini(expandPrompt, false, false, null, effTopic, null, false, null, { intent: 'user-topic' });
+                       const expandedText = (typeof expandedRes === 'object' && expandedRes !== null)
+                           ? (typeof expandedRes.text === 'string' ? expandedRes.text : '')
+                           : (typeof expandedRes === 'string' ? expandedRes : '');
+                       const cleanedExpanded = String(expandedText || '').replace(/^```(?:markdown|md)?\s*/i, '').replace(/```\s*$/, '').trim();
+                       if (cleanedExpanded && _countWordsSimple(cleanedExpanded) > _initialWords) {
+                           fullDocument = cleanedExpanded + "\n\n";
+                       }
                    }
                } catch (expandErr) {
                    warnLog('[Generate] Auto-expansion pass failed; keeping original draft:', expandErr?.message);

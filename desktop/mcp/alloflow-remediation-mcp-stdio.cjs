@@ -115,6 +115,9 @@ const CmsAdapters = require('./cms_adapters.cjs');
 const FillableForm = require('./remediation_fillable_form.cjs');
 const SitePdfMonitor = require('./site_pdf_monitor.cjs');
 const VisualFidelity = require('./remediation_visual_fidelity.cjs');
+const ComplianceEvidenceBinder = require('./compliance_evidence_binder.cjs');
+const OcrTessdataManager = require('./ocr_tessdata_manager.cjs');
+const UdlReaderBar = require('./remediation_udl_reader_bar.cjs');
 const {
   SUPPORTED_OCR_LANGUAGE_BASES,
   OCR_LANGUAGE_SCHEMA_PATTERN,
@@ -125,6 +128,11 @@ const {
   TOOLS,
   OPT_IN_DAY2_TOOLS,
   OPT_IN_DAY2_TOOL_NAMES,
+  OPT_IN_COMPLIANCE_TOOLS,
+  OPT_IN_COMPLIANCE_TOOL_NAMES,
+  ALL_OPT_IN_TOOLS,
+  ALL_OPT_IN_TOOL_NAMES,
+  ALL_REGISTERED_TOOLS,
   TOOLSET_GROUPS,
   TOOLSET_ALIASES,
   parseActiveToolsets,
@@ -138,6 +146,7 @@ const {
   CREDENTIAL_CHECK_TOOL_NAMES,
   CREDENTIAL_CHECK_TOOL_SET,
   OFFLINE_TOOL_NAMES,
+  classifyActiveTools,
   OUTPUT_SCHEMAS,
 } = require('./mcp_tool_catalog.cjs');
 const { BoundedOutput } = require('./agent_core_stdio_security.cjs');
@@ -147,12 +156,14 @@ const { BoundedOutput } = require('./agent_core_stdio_security.cjs');
 for (const _envKey of [
   'GEMINI_API_KEY',
   'ALLOFLOW_MCP_ALLOWED_ROOTS',
+  'ALLOFLOW_MCP_MODEL_BACKEND',
   'ALLOFLOW_MCP_MODEL_KEY',
   'ANTHROPIC_API_KEY',
   'OPENAI_API_KEY',
   'ALLOFLOW_MCP_MODEL_NAME',
   'ALLOFLOW_MCP_VISION_MODEL',
   'ALLOFLOW_MCP_MODEL_BASE',
+  'ALLOFLOW_MCP_JAVA_BIN',
   'ALLOFLOW_MCP_TOOLSETS',
 ]) {
   const _envVal = process.env[_envKey];
@@ -257,6 +268,11 @@ function notifyResourceUpdated(uri) {
 function notifyJobResource(jobId, suffix) {
   if (!jobId) return;
   notifyResourceUpdated('alloflow://jobs/' + jobId + '/' + suffix);
+}
+
+function notifyAgentRunResource(runId) {
+  if (!runId) return;
+  notifyResourceUpdated('alloflow://agent-runs/' + runId + '/status');
 }
 
 function log(msg) {
@@ -540,6 +556,17 @@ function authorizedReadFileSync(filePath, encoding) {
   finally { fs.closeSync(fd); }
 }
 
+function authorizedReadBoundedFileSync(filePath, maxBytes, encoding) {
+  const fd = authorizedOpenInputFile(filePath);
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw invalidParams('Input file exceeds maximum allowed size (' + maxBytes + ' bytes): ' + path.basename(String(filePath || '')));
+    }
+    return fs.readFileSync(fd, encoding);
+  } finally { fs.closeSync(fd); }
+}
+
 function authorizedWriteFileSync(filePath, data, encoding) {
   const hasRoots = effectiveAllowedRoots().length > 0 || SESSION_ROOTS_FAILED_CLOSED;
   const checked = hasRoots ? enforceAllowedRoot(filePath, 'output file') : path.resolve(filePath);
@@ -698,6 +725,42 @@ async function withSingleFlight(name, fn) {
   busyWith = name;
   try { return await fn(); }
   finally { busyWith = null; }
+}
+
+// Bounded local utility lane (default concurrency 2) for deterministic, zero-model tools that use
+// isolated browser contexts (openManagedContext) or pure Node/jsdom. Lets callers inspect HTML,
+// check structure, extract text, or preflight narration even while a 30-min remediation batch runs,
+// without ever competing on Gemini quota or shared withRunPage state.
+const MAX_LOCAL_UTILITY_CONCURRENCY = Math.max(1, Math.min(4, Number(process.env.ALLOFLOW_MCP_LOCAL_UTILITY_CONCURRENCY) || 2));
+let activeLocalUtilityOps = 0;
+const localUtilityWaiters = [];
+async function withLocalUtilityLane(name, fn, signal) {
+  if (signal && signal.aborted) throw signal.reason || new Error(name + ' cancelled');
+  if (activeLocalUtilityOps >= MAX_LOCAL_UTILITY_CONCURRENCY) {
+    await new Promise((resolve, reject) => {
+      const waiter = { resolve: null, onAbort: null };
+      const cleanup = () => {
+        const idx = localUtilityWaiters.indexOf(waiter);
+        if (idx !== -1) localUtilityWaiters.splice(idx, 1);
+        if (signal && waiter.onAbort) {
+          try { signal.removeEventListener('abort', waiter.onAbort); } catch (_) {}
+        }
+      };
+      waiter.resolve = () => { cleanup(); resolve(); };
+      waiter.onAbort = () => { cleanup(); reject(signal.reason || new Error(name + ' cancelled')); };
+      if (signal && typeof signal.addEventListener === 'function') {
+        signal.addEventListener('abort', waiter.onAbort, { once: true });
+      }
+      localUtilityWaiters.push(waiter);
+    });
+  }
+  activeLocalUtilityOps += 1;
+  try { return await fn(); }
+  finally {
+    activeLocalUtilityOps = Math.max(0, activeLocalUtilityOps - 1);
+    const next = localUtilityWaiters.shift();
+    if (next && typeof next.resolve === 'function') next.resolve();
+  }
 }
 
 // ── Background jobs ─────────────────────────────────────────────────────────
@@ -1860,6 +1923,7 @@ const AGENT_IMAGE_BYTES_CAP = 4 * 1024 * 1024;    // inline image budget per req
 function flushAgentWaiters(run) {
   const waiters = run.waiters.splice(0);
   for (const w of waiters) { clearTimeout(w.timer); w.resolve(); }
+  if (run && run.runId) notifyAgentRunResource(run.runId);
 }
 
 function agentRunView(run) {
@@ -1989,6 +2053,50 @@ function sweepAgentJournals() {
     if (!keep) removeAgentJournal(match[1]);
   }
 }
+function sweepExpiredStateArtifacts() {
+  const now = Date.now();
+  const sweepDir = (dirPath, fileRe) => {
+    let names = [];
+    try { names = fs.readdirSync(dirPath); } catch (_) { return; }
+    for (const name of names) {
+      if (!fileRe.test(name)) continue;
+      const full = path.join(dirPath, name);
+      try {
+        const st = fs.lstatSync(full);
+        if (st.isSymbolicLink() || !st.isFile()) continue;
+        if ((now - st.mtimeMs) > JOB_RECORD_TTL_MS) {
+          fs.unlinkSync(full);
+        }
+      } catch (_) {}
+    }
+  };
+  sweepDir(path.join(STATE_DIR, 'agent-runs'), /^arun-[0-9a-f-]{36}\.json$/i);
+  sweepDir(path.join(STATE_DIR, 'narration-completions'), /^[0-9a-f]{64}\.json$/i);
+}
+function measureStateDirDiskUsage(maxEntries = 5000) {
+  let bytes = 0;
+  let files = 0;
+  let truncated = false;
+  if (!STATE_DIR || !fs.existsSync(STATE_DIR)) return { bytes: 0, files: 0, truncated: false };
+  const stack = [STATE_DIR];
+  let visited = 0;
+  while (stack.length) {
+    const cur = stack.pop();
+    let ents = [];
+    try { ents = fs.readdirSync(cur, { withFileTypes: true }); } catch (_) { continue; }
+    for (const ent of ents) {
+      if (++visited > maxEntries) { truncated = true; return { bytes, files, truncated }; }
+      const full = path.join(cur, ent.name);
+      try {
+        const st = fs.lstatSync(full);
+        if (st.isSymbolicLink()) continue;
+        if (st.isDirectory()) stack.push(full);
+        else if (st.isFile()) { bytes += st.size; files += 1; }
+      } catch (_) {}
+    }
+  }
+  return { bytes, files, truncated };
+}
 function readAgentRecord(id) {
   const file = agentRecordPath(id);
   let record;
@@ -2087,7 +2195,7 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
   let samplingDisabledForRun = process.env.ALLOFLOW_MCP_DISABLE_SAMPLING === '1'
     || !(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.sampling)
     || stdinClosed
-    || HTTP_STATE.listening;
+    || Boolean(workflow && workflow.httpSession);
   const modelBridge = (req) => new Promise((resolveReply, rejectReply) => {
     if (run.status !== 'running' || run.abortController.signal.aborted
         || (activeFileAbortController && activeFileAbortController.signal.aborted)) {
@@ -3427,6 +3535,146 @@ function safeAuditCoverage(value) {
   };
 }
 
+// Bounded sanitizers preserving driver-computed 3-stage Comprehensive QA and Wave 23-29
+// autoMessyPdfAudit telemetry in remediation reports and MCP structuredContent.
+function safeComprehensiveQa(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const trimStr = (v, max = 300) => (typeof v === 'string' ? v.slice(0, max) : null);
+  const safeFindings = (arr) => (Array.isArray(arr) ? arr.slice(0, 40).map((f) => {
+    if (!f || typeof f !== 'object') return null;
+    const out = {
+      severity: trimStr(f.severity, 32) || 'info',
+      code: trimStr(f.code, 80) || '',
+      detail: trimStr(f.detail || f.finding || f.message, 320) || '',
+    };
+    if (typeof f.pillar === 'string' && f.pillar) out.pillar = f.pillar.slice(0, 48);
+    if (typeof f.category === 'string' && f.category) out.category = f.category.slice(0, 48);
+    if (Number.isSafeInteger(Number(f.page)) && Number(f.page) >= 1) out.page = Number(f.page);
+    if (typeof f.area === 'string' && f.area) out.area = f.area.slice(0, 48);
+    return out;
+  }).filter(Boolean) : []);
+  const s1 = value.stage1 && typeof value.stage1 === 'object' ? value.stage1 : null;
+  const mh = (value.pdfMatterhornAudit && typeof value.pdfMatterhornAudit === 'object')
+    ? value.pdfMatterhornAudit
+    : (value.stage1b_pdf_matterhorn && typeof value.stage1b_pdf_matterhorn === 'object' ? value.stage1b_pdf_matterhorn : null);
+  const s2 = (value.stage2 && typeof value.stage2 === 'object')
+    ? value.stage2
+    : (value.stage2_speech_dry_run && typeof value.stage2_speech_dry_run === 'object' ? value.stage2_speech_dry_run : null);
+  const s3 = (value.stage3 && typeof value.stage3 === 'object')
+    ? value.stage3
+    : (value.stage3_vision_qa && typeof value.stage3_vision_qa === 'object' ? value.stage3_vision_qa : null);
+  const stagesCompleted = Array.isArray(value.stagesCompleted)
+    ? value.stagesCompleted.slice(0, 10).map((s) => String(s).slice(0, 80))
+    : undefined;
+  const incompleteStages = Array.isArray(value.incompleteStages) && value.incompleteStages.length
+    ? value.incompleteStages.slice(0, 10).map((s) => String(s).slice(0, 80))
+    : undefined;
+  return {
+    schema: trimStr(value.schema, 80) || 'alloflow.comprehensive_qa.v1',
+    advisoryOnly: true,
+    complianceClaim: false,
+    overallStatus: trimStr(value.overallStatus || value.status, 40) || 'review',
+    ...(stagesCompleted ? { stagesCompleted } : {}),
+    ...(incompleteStages ? { incompleteStages } : {}),
+    ...(typeof value.visionQaRan === 'boolean' ? { visionQaRan: value.visionQaRan } : {}),
+    ...(trimStr(value.visionQaReason, 160) ? { visionQaReason: trimStr(value.visionQaReason, 160) } : {}),
+    ...(s1 ? {
+      stage1: {
+        overallStatus: trimStr(s1.overallStatus || s1.status, 40) || 'review',
+        failCount: boundedEvidenceCount(s1.failCount !== undefined ? s1.failCount : s1.needsFixCount) ?? 0,
+        warnCount: boundedEvidenceCount(s1.warnCount !== undefined ? s1.warnCount : s1.reviewCount) ?? 0,
+        pillars: s1.pillars && typeof s1.pillars === 'object'
+          ? Object.fromEntries(Object.entries(s1.pillars).slice(0, 8).map(([k, p]) => [
+            String(k).slice(0, 48),
+            p && typeof p === 'object'
+              ? {
+                ...(trimStr(p.pillar, 48) ? { pillar: trimStr(p.pillar, 48) } : {}),
+                status: trimStr(p.status, 32) || 'review',
+                metrics: p.metrics && typeof p.metrics === 'object' ? p.metrics : {},
+                findings: safeFindings(p.findings),
+              }
+              : null,
+          ]))
+          : undefined,
+      },
+    } : {}),
+    ...(mh ? {
+      pdfMatterhornAudit: {
+        ...(typeof mh.ok === 'boolean' ? { ok: mh.ok } : {}),
+        ...(trimStr(mh.status, 40) ? { status: trimStr(mh.status, 40) } : {}),
+        ...(boundedEvidenceCount(mh.failedChecks) !== null ? { failedChecks: boundedEvidenceCount(mh.failedChecks) } : {}),
+        ...(boundedEvidenceCount(mh.passedChecks) !== null ? { passedChecks: boundedEvidenceCount(mh.passedChecks) } : {}),
+        ...(boundedEvidenceCount(mh.totalChecks) !== null ? { totalChecks: boundedEvidenceCount(mh.totalChecks) } : {}),
+        ...(trimStr(mh.error, 240) ? { error: trimStr(mh.error, 240) } : {}),
+        ...(Array.isArray(mh.checkpoints) ? {
+          failedCheckpoints: mh.checkpoints
+            .filter((c) => c && typeof c === 'object' && c.passed === false)
+            .slice(0, 25)
+            .map((c) => ({
+              id: trimStr(c.id || c.code, 64) || '',
+              detail: trimStr(c.detail || c.message || c.title, 240) || '',
+            })),
+        } : {}),
+        ...(Array.isArray(mh.findings) ? { findings: safeFindings(mh.findings) } : {}),
+      },
+    } : {}),
+    ...(s2 ? {
+      stage2: {
+        ran: Boolean(s2.ran),
+        status: trimStr(s2.status, 40) || (s2.ran ? 'completed' : 'skipped'),
+        ...(trimStr(s2.reason, 240) ? { reason: trimStr(s2.reason, 240) } : {}),
+        ...(boundedEvidenceCount(s2.failCount) !== null ? { failCount: boundedEvidenceCount(s2.failCount) } : {}),
+        ...(boundedEvidenceCount(s2.warnCount) !== null ? { warnCount: boundedEvidenceCount(s2.warnCount) } : {}),
+        ...(boundedEvidenceCount(s2.issueCount) !== null ? { issueCount: boundedEvidenceCount(s2.issueCount) } : {}),
+        ...(typeof s2.findingsTruncated === 'boolean' ? { findingsTruncated: s2.findingsTruncated } : {}),
+        ...(s2.summary && typeof s2.summary === 'object' ? { summary: s2.summary } : {}),
+        findings: safeFindings(s2.findings || s2.issues),
+      },
+    } : {}),
+    ...(s3 ? {
+      stage3: {
+        ran: Boolean(s3.ran !== undefined ? s3.ran : s3.visionQaRan),
+        status: trimStr(s3.status, 40) || ((s3.ran || s3.visionQaRan) ? 'completed' : 'skipped'),
+        ...(trimStr(s3.reason || s3.note, 300) ? { reason: trimStr(s3.reason || s3.note, 300) } : {}),
+        ...(boundedEvidenceCount(s3.pagesInspected) !== null ? { pagesInspected: boundedEvidenceCount(s3.pagesInspected) } : {}),
+        ...(boundedEvidenceCount(s3.totalPdfPages) !== null ? { totalPdfPages: boundedEvidenceCount(s3.totalPdfPages) } : {}),
+        ...(trimStr(s3.samplingStrategy, 64) ? { samplingStrategy: trimStr(s3.samplingStrategy, 64) } : {}),
+        ...(Array.isArray(s3.findings) ? { findings: safeFindings(s3.findings) } : {}),
+      },
+    } : {}),
+    ...(trimStr(value.honestyScope, 400) ? { honestyScope: trimStr(value.honestyScope, 400) } : {}),
+  };
+}
+
+function safeAutoMessyPdfAudit(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const trimStr = (v, max = 240) => (typeof v === 'string' ? v.slice(0, max) : null);
+  return {
+    advisoryOnly: true,
+    complianceClaim: false,
+    rescue: value.rescue && typeof value.rescue === 'object' ? {
+      gateStatus: trimStr(value.rescue.gateStatus, 60),
+      deKernReplacements: boundedEvidenceCount(value.rescue.deKernReplacements) ?? 0,
+      tableRescued: Boolean(value.rescue.tableRescued),
+    } : null,
+    heuristics: value.heuristics && typeof value.heuristics === 'object' ? {
+      status: trimStr(value.heuristics.status, 60),
+      flags: Array.isArray(value.heuristics.flags) ? value.heuristics.flags.slice(0, 20).map((f) => String(f).slice(0, 120)) : [],
+    } : null,
+    ocrRoute: value.ocrRoute && typeof value.ocrRoute === 'object' ? {
+      route: trimStr(value.ocrRoute.route, 80),
+      status: trimStr(value.ocrRoute.status, 60),
+      reason: trimStr(value.ocrRoute.reason, 240),
+    } : null,
+    hotspots: value.hotspots && typeof value.hotspots === 'object' ? {
+      totalHotspots: boundedEvidenceCount(value.hotspots.totalHotspots) ?? 0,
+      reviewTier: trimStr(value.hotspots.reviewTier, 60),
+      estimatedReviewMinutes: Number.isFinite(Number(value.hotspots.estimatedReviewMinutes)) ? Number(value.hotspots.estimatedReviewMinutes) : null,
+      counts: value.hotspots.counts && typeof value.hotspots.counts === 'object' ? value.hotspots.counts : undefined,
+    } : null,
+  };
+}
+
 // Guardrail (2026-12-14): catch semantic output-audit replies that _requireStrictOutputAudit would
 // silently discard (e.g. invalid JSON or issues:[] with <4 passes) BEFORE consuming the pending
 // agent-bridge request, so the calling AI can self-correct on the spot instead of shipping PENDING FINAL AI.
@@ -3612,7 +3860,7 @@ async function runFactReviewDom(action, opts, ctx) {
     onLog: ctx && ctx.onProgress,
     signal: ctx && ctx.signal,
   });
-  return (ctx && ctx.jobRun === true) ? run() : withSingleFlight('fact_review_' + action, run);
+  return (ctx && ctx.jobRun === true) ? run() : withLocalUtilityLane('fact_review_' + action, run, ctx && ctx.signal);
 }
 
 // What edit_accessible_html and apply_text_correction recorded about the file a person is approving, for the report (pdf_finalize_edited_html).
@@ -3813,6 +4061,10 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
       ? { aiReviewTriage: out.aiReviewTriage } : {}),
     ...(Verification.normalizeAiVisualQa(out.aiVisualQa)
       ? { aiVisualQa: Verification.normalizeAiVisualQa(out.aiVisualQa) } : {}),
+    ...(safeComprehensiveQa(out.comprehensiveQa)
+      ? { comprehensiveQa: safeComprehensiveQa(out.comprehensiveQa) } : {}),
+    ...(safeAutoMessyPdfAudit(out.autoMessyPdfAudit)
+      ? { autoMessyPdfAudit: safeAutoMessyPdfAudit(out.autoMessyPdfAudit) } : {}),
     verificationState: safeVerificationState(out.verificationState),
     verificationHtmlBound: safeEvidenceBoolean(out.verificationHtmlBound),
     ...(out.verificationHtmlBinding && typeof out.verificationHtmlBinding === 'object'
@@ -4052,12 +4304,12 @@ const ACTIVE_TOOL_NAMES = (() => {
   return allowed;
 })();
 function isToolEnabled(name) {
-  if (!ACTIVE_TOOL_NAMES) return !OPT_IN_DAY2_TOOL_NAMES.has(name);
+  if (!ACTIVE_TOOL_NAMES) return !ALL_OPT_IN_TOOL_NAMES.has(name);
   return ACTIVE_TOOL_NAMES.has(name);
 }
 function getListedTools() {
   if (!ACTIVE_TOOL_NAMES) return TOOLS;
-  return TOOLS.concat(OPT_IN_DAY2_TOOLS).filter((t) => ACTIVE_TOOL_NAMES.has(t.name));
+  return ALL_REGISTERED_TOOLS.filter((t) => ACTIVE_TOOL_NAMES.has(t.name));
 }
 
 let geminiKeyVerification = null;
@@ -4306,7 +4558,7 @@ const TOOL_HANDLERS = {
       wtpdfProfiles: ['wt1a', 'wt1r'],
       exportModes: ['original_layout', 'clean_rebuild'],
       substituteFonts,
-      resourceTemplates: ['alloflow://jobs/{job_id}/status', 'alloflow://jobs/{job_id}/events', 'alloflow://jobs/{job_id}/result'],
+      resourceTemplates: ['alloflow://jobs/{job_id}/status', 'alloflow://jobs/{job_id}/events', 'alloflow://jobs/{job_id}/result', 'alloflow://agent-runs/{run_id}/status'],
       javaAvailable: javaRuntime.present,
       javaVersion: javaRuntime.version,
       javaError: javaRuntime.error,
@@ -4316,25 +4568,31 @@ const TOOL_HANDLERS = {
       keylessModeAvailable: true,
       transports: { stdio: true, http: Object.assign({}, HTTP_STATE) },
       keylessModeMeans: 'These registered tools require no Gemini key, paid Worker, institution account, or AlloFlow service. Individual tools can still require local files, Java/Chromium, or an optional library download; inspect the tool description.',
-      keylessToolNames: KEYLESS_TOOL_NAMES,
-      geminiOptionalToolNames: GEMINI_OPTIONAL_TOOL_NAMES,
-      agentBridge: { batchLimit: BATCH_LIMIT_REMEDIATE, resumable: true, activeClientRequired: true, defaultEffort: 'standard' },
-      narration: { available: Narration.ASSETS.every(file => fs.existsSync(path.join(Driver.ASSETS_ROOT, file))),
-        modes: ['accessible','natural'], defaultMode: 'accessible', languages: fs.existsSync(path.join(Driver.ASSETS_ROOT,'piper_tts_loader.js')) ? Narration.voiceCatalog(Driver.ASSETS_ROOT).map(v=>v.language) : [], accessibleLanguages:Narration.accessibleLanguages, defaultVoice: 'auto', providers:['auto','kokoro','piper'], voiceDiscoveryTool:'document_narration_voices', preflightTool:'document_narration_preflight', mixedLanguageBlocks:true, inlineLanguageSwitches:true, completedOutputReuse:true, incrementalClipReuse:true, contentCoverageChecks:true, epubVerification:EpubValidation.capabilities(),
-        modelSetup: 'automatic on first use; public dependency downloads', completeSectionsRequired: true },
-      geminiRequiredToolNames: GEMINI_REQUIRED_TOOL_NAMES,
-      dataHandling: {
-        offlineToolNames: OFFLINE_TOOL_NAMES,
-        publicDependencyDownloadToolNames: PUBLIC_DEPENDENCY_DOWNLOAD_TOOL_NAMES,
-        credentialCheckToolNames: CREDENTIAL_CHECK_TOOL_NAMES,
-        geminiDocumentEgressToolNames: GEMINI_REQUIRED_TOOL_NAMES,
-        conditionalDocumentEgressToolNames: {
-          document_narrate_start: 'When narration_provider="gemini" is explicitly selected, narration segment text is sent to the Google Gemini TTS API.',
-          pdf_remediate_agent_start: 'When google_url is passed, the public Google file ID is fetched from docs.google.com / drive.google.com / *.googleusercontent.com; when narration_provider="gemini" is selected, narration segment text is sent to the Google Gemini TTS API.',
-        },
-        dependencyDownloadsSendDocumentContent: false,
-        note: 'Offline tools make no external network request. Dependency-download tools fetch Chromium or pinned public JavaScript libraries (and optional NotoSans font fallback if a script is missing locally); AlloFlow does not intentionally include document content in those requests, though the provider can observe ordinary connection metadata such as IP address and timing. Opt-in narration_provider="gemini" sends narration text to Gemini TTS, and google_url fetches public Google Workspace/Drive files. Credential-check tools contact the Gemini API with the configured key only, to test whether it works, and send no document content. Gemini tools send the document or derived content to Gemini under the user-provided key.' + backendEgressNote + ' Agent-bridge model calls use no server-side model API; optional Kokoro/Piper narration downloads public dependencies. These tools surface document-derived prompts to the MCP CLIENT as tool results, so that content reaches whatever model provider the client conversation runs on.',
-      },
+      ...(() => {
+        const listed = getListedTools();
+        const activePrivacy = classifyActiveTools(listed);
+        return {
+          keylessToolNames: activePrivacy.keylessToolNames,
+          geminiOptionalToolNames: GEMINI_OPTIONAL_TOOL_NAMES,
+          agentBridge: { batchLimit: BATCH_LIMIT_REMEDIATE, resumable: true, activeClientRequired: true, defaultEffort: 'standard' },
+          narration: { available: Narration.ASSETS.every(file => fs.existsSync(path.join(Driver.ASSETS_ROOT, file))),
+            modes: ['accessible','natural'], defaultMode: 'accessible', languages: fs.existsSync(path.join(Driver.ASSETS_ROOT,'piper_tts_loader.js')) ? Narration.voiceCatalog(Driver.ASSETS_ROOT).map(v=>v.language) : [], accessibleLanguages:Narration.accessibleLanguages, defaultVoice: 'auto', providers:['auto','kokoro','piper','gemini'], voiceDiscoveryTool:'document_narration_voices', preflightTool:'document_narration_preflight', mixedLanguageBlocks:true, inlineLanguageSwitches:true, completedOutputReuse:true, incrementalClipReuse:true, contentCoverageChecks:true, epubVerification:EpubValidation.capabilities(),
+            modelSetup: 'automatic on first use; public dependency downloads', completeSectionsRequired: true },
+          geminiRequiredToolNames: activePrivacy.geminiRequiredToolNames,
+          dataHandling: {
+            offlineToolNames: activePrivacy.offlineToolNames,
+            publicDependencyDownloadToolNames: activePrivacy.publicDependencyDownloadToolNames,
+            credentialCheckToolNames: activePrivacy.credentialCheckToolNames,
+            geminiDocumentEgressToolNames: activePrivacy.geminiRequiredToolNames,
+            ...(activePrivacy.conditionalOptInNetworkToolNames.length
+              ? { conditionalOptInNetworkToolNames: activePrivacy.conditionalOptInNetworkToolNames }
+              : {}),
+            conditionalDocumentEgressToolNames: activePrivacy.conditionalDocumentEgressToolNames,
+            dependencyDownloadsSendDocumentContent: false,
+            note: 'Offline tools make no external network request. Dependency-download tools fetch Chromium or pinned public JavaScript libraries (and optional NotoSans font fallback if a script is missing locally); AlloFlow does not intentionally include document content in those requests, though the provider can observe ordinary connection metadata such as IP address and timing. Opt-in narration_provider="gemini" sends narration text to Gemini TTS, and google_url fetches public Google Workspace/Drive files. Credential-check tools contact the Gemini API with the configured key only, to test whether it works, and send no document content. Gemini tools send the document or derived content to Gemini under the user-provided key.' + backendEgressNote + ' Agent-bridge model calls use no server-side model API; optional Kokoro/Piper narration downloads public dependencies. These tools surface document-derived prompts to the MCP CLIENT as tool results, so that content reaches whatever model provider the client conversation runs on.',
+          },
+        };
+      })(),
       onboarding,
       alloflowAccountRequired: false,
       paidWorkerRequired: false,
@@ -4351,14 +4609,19 @@ const TOOL_HANDLERS = {
       maxPdfMB: Math.round(MAX_PDF_BYTES / 1024 / 1024),
       singleFlight: true,
       busy: busyWith || false,
-      jobs: {
-        stored: JOBS.size,
-        unfinished: Array.from(JOBS.values()).filter((j) => ['queued', 'running'].indexOf(j.status) !== -1).length,
-        interrupted: Array.from(JOBS.values()).filter((j) => j.status === 'interrupted').length,
-        stateDir: STATE_DIR,
-        durable: jobRecordsWritable,
-        retentionDays: Math.round(JOB_RECORD_TTL_MS / 86400000),
-      },
+      jobs: (() => {
+        const disk = measureStateDirDiskUsage();
+        return {
+          stored: JOBS.size,
+          unfinished: Array.from(JOBS.values()).filter((j) => ['queued', 'running'].indexOf(j.status) !== -1).length,
+          interrupted: Array.from(JOBS.values()).filter((j) => j.status === 'interrupted').length,
+          stateDir: STATE_DIR,
+          stateDirBytes: disk.bytes,
+          stateDirFiles: disk.files,
+          durable: jobRecordsWritable,
+          retentionDays: Math.round(JOB_RECORD_TTL_MS / 86400000),
+        };
+      })(),
       // Absent means unrestricted, which is the honest word for it: the connector can read and
       // write wherever this user can. Set ALLOFLOW_MCP_ALLOWED_ROOTS (or declare MCP roots) to make that a boundary.
       allowedRoots: effectiveAllowedRoots().length ? effectiveAllowedRoots() : null,
@@ -4429,7 +4692,7 @@ const TOOL_HANDLERS = {
   },
 
   async export_alt_format(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'format', 'output_dir', 'title', 'dry_run', 'formats', 'low_vision_toolbar', 'original_path', 'original_findings'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'format', 'output_dir', 'title', 'dry_run', 'formats', 'low_vision_toolbar', 'udl_reader_bar', 'original_path', 'original_findings'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     const format = String(args.format || '').toLowerCase();
     if (!['epub', 'daisy', 'brf', 'before_after', 'bundle'].includes(format)) {
@@ -4438,6 +4701,7 @@ const TOOL_HANDLERS = {
     if (args.title !== undefined && (typeof args.title !== 'string' || !args.title.trim())) throw invalidParams('arguments.title must be a non-empty string');
     if (args.dry_run !== undefined && typeof args.dry_run !== 'boolean') throw invalidParams('arguments.dry_run must be a boolean');
     if (args.low_vision_toolbar !== undefined && typeof args.low_vision_toolbar !== 'boolean') throw invalidParams('arguments.low_vision_toolbar must be a boolean');
+    if (args.udl_reader_bar !== undefined && typeof args.udl_reader_bar !== 'boolean') throw invalidParams('arguments.udl_reader_bar must be a boolean');
     if (args.formats !== undefined) {
       if (!Array.isArray(args.formats) || !args.formats.length || args.formats.some((f) => !['html', 'large_print', 'pdfua2', 'brf', 'epub', 'before_after'].includes(String(f || '').toLowerCase()))) {
         throw invalidParams("arguments.formats must be a non-empty array of 'html', 'large_print', 'pdfua2', 'brf', 'epub', or 'before_after'");
@@ -4558,6 +4822,22 @@ const TOOL_HANDLERS = {
           : undefined,
       });
       const artifacts = bundleRes.manifest.artifacts || {};
+      if (args.udl_reader_bar === true && artifacts.html && artifacts.html.path && typeof UdlReaderBar.injectUdlReaderToolbar === 'function') {
+        try {
+          const exportedHtml = authorizedReadBoundedFileSync(artifacts.html.path, 25 * 1024 * 1024, 'utf8');
+          const enhancedHtml = UdlReaderBar.injectUdlReaderToolbar(exportedHtml, { label: 'UDL reading tools' });
+          if (enhancedHtml !== exportedHtml) {
+            authorizedWriteFileSync(artifacts.html.path, enhancedHtml, 'utf8');
+            const enhancedBuf = Buffer.from(enhancedHtml, 'utf8');
+            artifacts.html.bytes = enhancedBuf.length;
+            artifacts.html.sha256 = sha256Bytes(enhancedBuf);
+            artifacts.html.udlReaderBar = true;
+            if (bundleRes.manifestPath) {
+              atomicWriteJson(bundleRes.manifestPath, bundleRes.manifest, 0o600, true);
+            }
+          }
+        } catch (_) { /* keep baseline bundle HTML if toolbar injection fails */ }
+      }
       const skippedFormats = Array.isArray(bundleRes.manifest.skippedFormats) ? bundleRes.manifest.skippedFormats : [];
       const bundleWarnings = [];
       if (artifacts.brf && Array.isArray(artifacts.brf.warnings)) {
@@ -4685,7 +4965,7 @@ const TOOL_HANDLERS = {
     assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     const dest = _htmlOutputPath(args, htmlPath, '-contrast.html');
-    const out = await withSingleFlight('fix_contrast', () => getDriver().fixContrast({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
+    const out = await withLocalUtilityLane('fix_contrast', () => getDriver().fixContrast({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }), ctx && ctx.signal);
     authorizedWriteFileSync(dest, out.html, 'utf8');
     return {
       input: htmlPath, output: dest, changed: out.changed, styleFixes: out.styleFixes,
@@ -5036,7 +5316,7 @@ const TOOL_HANDLERS = {
       };
     }
 
-    const html = await withSingleFlight('generate_conformance_report', () => getDriver().buildConformanceReport({
+    const html = await withLocalUtilityLane('generate_conformance_report', () => getDriver().buildConformanceReport({
       fixResult: Object.assign({
         accessibleHtml,
         axeAudit,
@@ -5162,9 +5442,9 @@ const TOOL_HANDLERS = {
     const targets = args.targets.map((t) => String(t)).filter((t) => t.trim());
     if (!targets.length) throw invalidParams('arguments.targets contained no non-empty strings');
     const dest = _htmlOutputPath(args, htmlPath, '-redacted.html');
-    const out = await withSingleFlight('redact_document', () => getDriver().redactDocumentHtml({
+    const out = await withLocalUtilityLane('redact_document', () => getDriver().redactDocumentHtml({
       html: authorizedReadFileSync(htmlPath, 'utf8'), targets, options: {}, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
-    }));
+    }), ctx && ctx.signal);
     authorizedWriteFileSync(dest, out.html, 'utf8');
     return {
       input: htmlPath, output: dest,
@@ -5179,7 +5459,7 @@ const TOOL_HANDLERS = {
   async extract_document_text(args, ctx) {
     assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
     const filePath = _requireFileOfType(args, /\.(docx|pptx|xlsx|xlsm|xls|xlsb|ods|md|markdown|txt|csv|tsv|pdf)$/i, '.docx, .pptx, .xlsx, .xls, .xlsb, .ods, .md, .txt, .csv, .tsv or .pdf');
-    const out = await withSingleFlight('extract_document_text', () => getDriver().extractDocumentText({ filePath, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
+    const out = await withLocalUtilityLane('extract_document_text', () => getDriver().extractDocumentText({ filePath, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }), ctx && ctx.signal);
     let dest;
     if (args.output_path !== undefined) {
       dest = _claimExplicitOutputPath(args.output_path, 'arguments.output_path');
@@ -5232,7 +5512,7 @@ const TOOL_HANDLERS = {
   async detect_form_fields(args, ctx) {
     assertAllowedKeys(args, ['file_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
-    const out = await withSingleFlight('detect_form_fields', () => getDriver().inspectFormFields({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
+    const out = await withLocalUtilityLane('detect_form_fields', () => getDriver().inspectFormFields({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }), ctx && ctx.signal);
     const unlabelled = out.blanks.filter((b) => b.labelMissing).length;
     return {
       input: htmlPath, count: out.blanks.length, unlabelled, blanks: out.blanks,
@@ -5260,9 +5540,9 @@ const TOOL_HANDLERS = {
       }
     }
     const dest = _htmlOutputPath(args, htmlPath, '-fillable.html');
-    const out = await withSingleFlight('apply_form_fields', () => getDriver().applyFormFields({
+    const out = await withLocalUtilityLane('apply_form_fields', () => getDriver().applyFormFields({
       html: authorizedReadFileSync(htmlPath, 'utf8'), accepted: args.accepted, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
-    }));
+    }), ctx && ctx.signal);
     authorizedWriteFileSync(dest, out.html, 'utf8');
     return { input: htmlPath, output: dest, applied: out.converted, bytes: Buffer.byteLength(out.html) };
   },
@@ -5288,9 +5568,9 @@ const TOOL_HANDLERS = {
   async audit_two_engines(args, ctx) {
     assertAllowedKeys(args, ['file_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
-    const out = await withSingleFlight('audit_two_engines', () => getDriver().auditWithBothEngines({
+    const out = await withLocalUtilityLane('audit_two_engines', () => getDriver().auditWithBothEngines({
       html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
-    }));
+    }), ctx && ctx.signal);
     const disagreements = out.onlyAxe.length + out.onlyEqualAccess.length;
     const engineErrors = out.engineErrors || (out.equalAccessError ? { equalAccess: out.equalAccessError } : {});
     const failedEngines = Object.keys(engineErrors);
@@ -5314,9 +5594,9 @@ const TOOL_HANDLERS = {
   async check_document_structure(args, ctx) {
     assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
-    const out = await withSingleFlight('check_document_structure', () => getDriver().htmlDerivatives({
+    const out = await withLocalUtilityLane('check_document_structure', () => getDriver().htmlDerivatives({
       html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
-    }));
+    }), ctx && ctx.signal);
     let dest;
     if (args.output_path !== undefined) {
       dest = _claimExplicitOutputPath(args.output_path, 'arguments.output_path');
@@ -5423,9 +5703,9 @@ const TOOL_HANDLERS = {
       : null;
     const out = (fastOutline && fastOutline.supported)
       ? fastOutline.result
-      : await withSingleFlight('outline_accessible_html', () => getDriver().accessibleHtmlTool({
+      : await withLocalUtilityLane('outline_accessible_html', () => getDriver().accessibleHtmlTool({
           mode: 'outline', html, payload: { kinds: args.kinds, textContains: args.text_contains, maxItems: args.max_items }, signal: ctx && ctx.signal,
-        }));
+        }), ctx && ctx.signal);
     const skips = out.document && Array.isArray(out.document.headingSkips) ? out.document.headingSkips.length : 0;
     return {
       input: htmlPath, htmlSha256: sha256, bytes, ...out,
@@ -5456,7 +5736,7 @@ const TOOL_HANDLERS = {
       : null;
     const out = (fastEdit && fastEdit.supported)
       ? fastEdit.result
-      : await withSingleFlight('edit_accessible_html', () => getDriver().accessibleHtmlTool({ mode: 'edit', html, payload: { operations: ops }, signal: ctx && ctx.signal }));
+      : await withLocalUtilityLane('edit_accessible_html', () => getDriver().accessibleHtmlTool({ mode: 'edit', html, payload: { operations: ops }, signal: ctx && ctx.signal }), ctx && ctx.signal);
     if (!out.ok) {
       const lines = out.results.filter((r) => !r.ok).slice(0, 10).map((r) => 'operation ' + r.index + (r.op ? ' (' + r.op + (r.id ? ' ' + r.id : '') + ')' : '') + ': ' + r.error);
       throw invalidParams('Nothing was written: ' + out.failed + ' of ' + out.results.length + ' operation(s) could not be applied. ' + lines.join(' | '));
@@ -5993,8 +6273,8 @@ const TOOL_HANDLERS = {
       stitchedPartsMeta = partMeta;
       fs.mkdirSync(outDir, { recursive: true });
       const stitchStem = path.basename(filePath).replace(/\.pdf$/i, '') + '-stitched';
-      htmlPath = claimOutputPath(outDir, stitchStem, '.html');
-      fs.writeFileSync(htmlPath, html, 'utf8');
+      htmlPath = claimOutputPath(outDir, stitchStem + '.html');
+      authorizedWriteFileSync(htmlPath, html, 'utf8');
     } else {
       if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) {
         throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
@@ -6603,6 +6883,7 @@ const TOOL_HANDLERS = {
     agentRun = startAgentRun(files[0], outDir, opts, {
       files,
       skipExisting: args.skip_existing === true || (!!args.dir_path && args.skip_existing !== false),
+      httpSession: Boolean(ctx && ctx.session),
       ...(editedFinalize ? { editedFinalize } : {}),
     });
     return { runId: agentRun.runId, status: 'running', modelTransport: 'agent-bridge',
@@ -6615,7 +6896,7 @@ const TOOL_HANDLERS = {
     assertAllowedKeys(args,['file_path','dir_path','narration','narration_voice','narration_provider','narration_language','repeat_table_headers'],'arguments');
     const files=narrationInputs(args),opts=validateNarrationOptions({narration:'accessible',...args});
     if(opts.narration==='none')throw invalidParams('Choose accessible or natural narration');
-    return withSingleFlight('document_narration_preflight', () => Narration.preflight({filePaths:files,stateDir:STATE_DIR,assetsRoot:Driver.ASSETS_ROOT,resolveChromium:Driver.resolveChromium,getBrowser:(sig)=>getDriver().getBrowser(sig),openManagedContext:(sig,ctxOpts)=>getDriver().openManagedContext(sig,ctxOpts),mode:opts.narration,provider:opts.narrationProvider,voice:opts.narrationVoice,language:opts.narrationLanguage,geminiApiKey:opts.narrationProvider==='gemini'?(Driver.resolveGeminiApiKey().key||''):undefined,repeatTableHeaders:opts.repeatTableHeaders,signal:ctx&&ctx.signal,readSource:p=>authorizedReadFileSync(p)}));
+    return withLocalUtilityLane('document_narration_preflight', () => Narration.preflight({filePaths:files,stateDir:STATE_DIR,assetsRoot:Driver.ASSETS_ROOT,resolveChromium:Driver.resolveChromium,getBrowser:(sig)=>getDriver().getBrowser(sig),openManagedContext:(sig,ctxOpts)=>getDriver().openManagedContext(sig,ctxOpts),mode:opts.narration,provider:opts.narrationProvider,voice:opts.narrationVoice,language:opts.narrationLanguage,geminiApiKey:opts.narrationProvider==='gemini'?(Driver.resolveGeminiApiKey().key||''):undefined,repeatTableHeaders:opts.repeatTableHeaders,signal:ctx&&ctx.signal,readSource:p=>authorizedReadFileSync(p)}), ctx && ctx.signal);
   },
   document_narration_voices(args) {
     assertAllowedKeys(args,['language'],'arguments');
@@ -6664,14 +6945,23 @@ const TOOL_HANDLERS = {
     let editedFinalize = null;
     if (record.workflow && record.workflow.editedFinalize && typeof record.workflow.editedFinalize === 'object') {
       const ef = record.workflow.editedFinalize;
-      const htmlPath = enforceAllowedRoot(path.resolve(String(ef.editedHtmlPath || '')), 'saved edited_html_path');
       const reportPath = ef.reportPath ? enforceAllowedRoot(path.resolve(String(ef.reportPath)), 'saved report_path') : null;
+      let restoredParts = null;
+      let restoredHtmlPath = null;
+      if (Array.isArray(ef.editedHtmlParts) && ef.editedHtmlParts.length >= 2 && ef.editedHtmlParts.length <= 64) {
+        restoredParts = ef.editedHtmlParts.map((part, idx) =>
+          enforceAllowedRoot(path.resolve(String(part || '')), 'saved edited_html_parts[' + idx + ']')
+        );
+      } else {
+        restoredHtmlPath = enforceAllowedRoot(path.resolve(String(ef.editedHtmlPath || '')), 'saved edited_html_path');
+      }
       editedFinalize = {
-        editedHtmlPath: htmlPath,
+        ...(restoredParts ? { editedHtmlParts: restoredParts } : { editedHtmlPath: restoredHtmlPath }),
         confirmedBy: String(ef.confirmedBy || 'Keyless host-agent semantic review').slice(0, 200),
         ...(ef.note ? { note: String(ef.note).slice(0, 1000) } : {}),
         ...(reportPath ? { reportPath } : {}),
         markReviewed: ef.markReviewed === true,
+        applySourceTheme: ef.applySourceTheme === true,
         exportMode: ef.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
         layoutPreset: (ef.layoutPreset === 'document' || ef.layoutPreset === 'slides_16x9') ? ef.layoutPreset : 'auto',
         pdfuaPart: ef.pdfuaPart === 2 ? 2 : 1,
@@ -7092,7 +7382,7 @@ const TOOL_HANDLERS = {
     }
   },
 
-  async day2_check_runtime_prerequisites(args) {
+  async day2_check_runtime_prerequisites(args, ctx) {
     assertAllowedKeys(args || {}, [], 'arguments');
     const probeCmd = (bin, cmdArgs) => {
       try {
@@ -7104,7 +7394,15 @@ const TOOL_HANDLERS = {
         return { available: false, error: String((e && e.message) || e).slice(0, 160) };
       }
     };
-    const javaProbe = probeCmd('java', ['-version']);
+    const javaRt = typeof EpubValidation.javaRuntimeAsync === 'function'
+      ? await EpubValidation.javaRuntimeAsync(process.env.ALLOFLOW_MCP_JAVA_BIN || null, { signal: ctx && ctx.signal, timeoutMs: 8000 })
+      : EpubValidation.javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null, { timeoutMs: 8000 });
+    const javaProbe = {
+      available: Boolean(javaRt && javaRt.present),
+      ...(javaRt && javaRt.version ? { version: javaRt.version } : {}),
+      ...(javaRt && javaRt.present ? { binary: path.basename(String(javaRt.java || 'java')) } : {}),
+      ...(!(javaRt && javaRt.present) ? { error: (javaRt && javaRt.error) || 'java_not_found' } : {}),
+    };
     const tesseract = OcrRoutingPolicy.detectTesseractRuntime();
     let python = { available: false, pdfplumber: false, pypdfium2: false, error: 'not_found' };
     const pyCheck = 'import json,sys\nout={"version":sys.version.split()[0]}\nfor m in ("pdfplumber","pypdfium2"):\n try:\n  __import__(m)\n  out[m]=True\n except Exception:\n  out[m]=False\nprint(json.dumps(out))';
@@ -7120,20 +7418,30 @@ const TOOL_HANDLERS = {
     }
     let playwrightInstalled = false;
     let chromiumInfo = null;
-    try {
-      require.resolve('playwright');
-      playwrightInstalled = true;
-    } catch (_) {
-      playwrightInstalled = fs.existsSync(path.join(__dirname, 'runtime', 'node_modules', 'playwright'));
+    for (const pwMod of ['playwright-core', 'playwright']) {
+      try { require.resolve(pwMod); playwrightInstalled = true; break; } catch (_) {}
+    }
+    if (!playwrightInstalled) {
+      playwrightInstalled = fs.existsSync(path.join(__dirname, 'runtime', 'node_modules', 'playwright-core'))
+        || fs.existsSync(path.join(__dirname, 'runtime', 'node_modules', 'playwright'))
+        || fs.existsSync(path.join(__dirname, '..', 'node_modules', 'playwright-core'))
+        || fs.existsSync(path.join(__dirname, '..', 'node_modules', 'playwright'));
     }
     try {
       if (typeof Driver.resolveChromium === 'function') {
         const c = Driver.resolveChromium();
-        chromiumInfo = c && typeof c === 'object' ? { found: Boolean(c.executablePath || c.found), executablePath: c.executablePath ? path.basename(c.executablePath) : null } : null;
+        if (c && c.chromium) playwrightInstalled = true;
+        chromiumInfo = c && typeof c === 'object'
+          ? { found: Boolean(c.installed), installed: Boolean(c.installed), executablePath: c.executablePath ? path.basename(c.executablePath) : null }
+          : null;
       }
     } catch (_) {}
-    const bundledVeraJar = path.resolve(__dirname, '..', '..', 'verapdf', 'verapdf-cli.jar');
-    const verapdfJarExists = fs.existsSync(bundledVeraJar);
+    const verapdfCandidates = [
+      Driver.ASSETS_ROOT && path.join(Driver.ASSETS_ROOT, 'verapdf', 'verapdf-cli.jar'),
+      path.resolve(__dirname, '..', 'assets', 'verapdf', 'verapdf-cli.jar'),
+      path.resolve(__dirname, '..', '..', 'verapdf', 'verapdf-cli.jar'),
+    ].filter(Boolean);
+    const verapdfJarExists = verapdfCandidates.some((p) => fs.existsSync(p));
     const verapdfCli = verapdfJarExists ? { available: javaProbe.available, source: 'bundled_jar' } : probeCmd('verapdf', ['--version']);
     const bundledEpubDir = path.join(__dirname, 'vendor', 'epubcheck');
     const bundledEpubJar = fs.existsSync(path.join(bundledEpubDir, 'epubcheck.jar'));
@@ -7171,7 +7479,7 @@ const TOOL_HANDLERS = {
       outputHtmlPath = enforceAllowedRoot(path.resolve(String(args.output_html_path)), 'arguments.output_html_path');
       if (!/\.html?$/i.test(outputHtmlPath)) throw invalidParams('arguments.output_html_path must end in .html or .htm');
     }
-    const rawHtml = fs.readFileSync(inputHtmlPath, 'utf8');
+    const rawHtml = authorizedReadBoundedFileSync(inputHtmlPath, 25 * 1024 * 1024, 'utf8');
     const res = MessyPdfAutoRescue.runMessyPdfAutoRescue({
       html: rawHtml,
       pdfPath: pdfPath || undefined,
@@ -7294,7 +7602,7 @@ const TOOL_HANDLERS = {
       outputHtmlPath = enforceAllowedRoot(path.resolve(String(args.output_html_path)), 'arguments.output_html_path');
       if (!/\.html?$/i.test(outputHtmlPath)) throw invalidParams('arguments.output_html_path must end in .html or .htm');
     }
-    const rawHtml = fs.readFileSync(inputHtmlPath, 'utf8');
+    const rawHtml = authorizedReadBoundedFileSync(inputHtmlPath, 25 * 1024 * 1024, 'utf8');
     const maxItems = args.max_items !== undefined ? Number(args.max_items) : undefined;
     const report = ReviewHotspotAnalyzer.analyzeReviewHotspots(rawHtml, maxItems !== undefined ? { maxItems } : {});
     let written = false;
@@ -7341,7 +7649,7 @@ const TOOL_HANDLERS = {
       outputJsonPath = enforceAllowedRoot(path.resolve(String(args.output_json_path)), 'arguments.output_json_path');
       if (!/\.json$/i.test(outputJsonPath)) throw invalidParams('arguments.output_json_path must end in .json');
     }
-    const rawHtml = fs.readFileSync(inputHtmlPath, 'utf8');
+    const rawHtml = authorizedReadBoundedFileSync(inputHtmlPath, 25 * 1024 * 1024, 'utf8');
     const maxItems = args.max_items !== undefined ? Number(args.max_items) : undefined;
     const hotspots = ReviewHotspotAnalyzer.analyzeReviewHotspots(rawHtml, maxItems !== undefined ? { maxItems } : {});
     const walkthrough = ReviewHotspotAnalyzer.buildSpeechWalkthrough(rawHtml, { hotspots });
@@ -7394,7 +7702,7 @@ const TOOL_HANDLERS = {
       if (!fs.existsSync(inputHtmlPath) || !fs.statSync(inputHtmlPath).isFile()) {
         throw invalidParams('arguments.html_path does not exist or is not a file');
       }
-      html = fs.readFileSync(inputHtmlPath, 'utf8');
+      html = authorizedReadBoundedFileSync(inputHtmlPath, 25 * 1024 * 1024, 'utf8');
     } else if (typeof args.html === 'string') {
       html = args.html;
     }
@@ -7520,10 +7828,9 @@ const TOOL_HANDLERS = {
     if (!fs.existsSync(prevPath) || !fs.existsSync(currPath)) {
       throw invalidParams('Snapshot file does not exist');
     }
-    const safeParse = (raw) => JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
     const delta = SitePdfMonitor.diffSitePdfSnapshots(
-      safeParse(fs.readFileSync(prevPath, 'utf8')),
-      safeParse(fs.readFileSync(currPath, 'utf8')),
+      _readBoundedJsonFileSync(prevPath, 8 * 1024 * 1024, true),
+      _readBoundedJsonFileSync(currPath, 8 * 1024 * 1024, true),
     );
     if (mode === 'diff') {
       return { ok: true, mode, delta, advisoryOnly: true, complianceClaim: false };
@@ -7566,6 +7873,66 @@ const TOOL_HANDLERS = {
       edgePx: args.edge_px,
     });
     return { ...evaluation, mode: evaluation.mode, ok: evaluation.ok, advisoryOnly: true, complianceClaim: false };
+  },
+
+  async day2_build_title_ii_evidence_binder(args) {
+    assertAllowedKeys(args || {}, ['package_dir', 'queue_dir', 'org_name', 'contact_email', 'output_path'], 'arguments');
+    if (!args.package_dir && !args.queue_dir) {
+      throw invalidParams('Pass at least one of arguments.package_dir or arguments.queue_dir');
+    }
+    const packageDir = args.package_dir
+      ? enforceAllowedRoot(path.resolve(String(args.package_dir)), 'arguments.package_dir')
+      : undefined;
+    const queueDir = args.queue_dir
+      ? enforceAllowedRoot(path.resolve(String(args.queue_dir)), 'arguments.queue_dir')
+      : undefined;
+    let outputPath;
+    if (args.output_path !== undefined && args.output_path !== null && String(args.output_path).trim() !== '') {
+      outputPath = enforceAllowedRoot(path.resolve(String(args.output_path)), 'arguments.output_path');
+      if (!/\.html?$/i.test(outputPath)) throw invalidParams('arguments.output_path must end in .html or .htm');
+    } else {
+      const baseDir = packageDir || queueDir;
+      outputPath = enforceAllowedRoot(path.join(baseDir, 'TITLE_II_EVIDENCE_BINDER.html'), 'output_path');
+    }
+    const res = ComplianceEvidenceBinder.generateTitleIIEvidenceBinder({
+      packageDir,
+      queueDir,
+      orgName: args.org_name !== undefined ? String(args.org_name).slice(0, 200) : undefined,
+      contactEmail: args.contact_email !== undefined ? String(args.contact_email).slice(0, 200) : undefined,
+      outputPath,
+    });
+    return {
+      ok: Boolean(res && res.ok),
+      htmlPath: res.htmlPath || null,
+      manifestPath: res.manifestPath || null,
+      bytes: Buffer.byteLength(String(res.html || ''), 'utf8'),
+      advisoryOnly: true,
+      complianceClaim: false,
+      manifest: res.manifest,
+    };
+  },
+
+  async day2_list_ocr_language_packs(args) {
+    assertAllowedKeys(args || {}, ['include_missing'], 'arguments');
+    const includeMissing = args && args.include_missing !== false;
+    const inv = OcrTessdataManager.listAvailableOcrPacks();
+    const rawPacks = Array.isArray(inv && inv.packs) ? inv.packs : [];
+    const packs = includeMissing ? rawPacks : rawPacks.filter((p) => p && p.available);
+    return {
+      ok: true,
+      allowlistedCodes: Array.isArray(inv && inv.allowedLangs) ? inv.allowedLangs.slice() : OcrTessdataManager.ALLOWED_TESSDATA_LANGS.slice(),
+      availableCount: rawPacks.filter((p) => p && p.available).length,
+      packs: packs.map((p) => ({
+        lang: p.lang,
+        found: Boolean(p.available),
+        source: p.source || null,
+        format: p.format || null,
+        bytes: p.bytes || 0,
+        sha256: p.sha256 || null,
+      })),
+      advisoryOnly: true,
+      complianceClaim: false,
+    };
   },
 };
 
@@ -7861,9 +8228,10 @@ async function handleRequest(msg, session) {
       }
       const uri = params.uri.trim();
       const isJobUri = /^alloflow:\/\/jobs\/([A-Za-z0-9._-]{1,120})\/(status|events|result)$/.test(uri);
+      const isAgentRunUri = /^alloflow:\/\/agent-runs\/(arun-[a-f0-9-]{36})\/status$/.test(uri);
       const isArtifactUri = !!parseArtifactUri(uri);
       const isSkillUri = !!(BUNDLED_SKILL && uri === SKILL_URI);
-      if (!isJobUri && !isArtifactUri && !isSkillUri) {
+      if (!isJobUri && !isAgentRunUri && !isArtifactUri && !isSkillUri) {
         sendError(id, -32602, 'Unknown or unsubscribable resource URI');
         return;
       }
@@ -7950,6 +8318,18 @@ async function handleRequest(msg, session) {
           matched = Array.from(JOBS.keys())
             .filter((jid) => jid.startsWith(prefix))
             .sort();
+        } else if (ref.uri === 'alloflow://agent-runs/{run_id}/status' && arg.name === 'run_id') {
+          const ids = new Set();
+          if (agentRun && agentRun.runId) ids.add(agentRun.runId);
+          try {
+            const dir = path.join(STATE_DIR, 'agent-runs');
+            if (fs.existsSync(dir)) {
+              for (const n of fs.readdirSync(dir)) {
+                if (/^arun-[0-9a-f-]{36}\.json$/i.test(n)) ids.add(n.slice(0, -5));
+              }
+            }
+          } catch (_) {}
+          matched = Array.from(ids).filter((rid) => rid.startsWith(prefix)).sort();
         }
       } else if (ref.type === 'ref/prompt') {
         if (typeof ref.name !== 'string') { sendError(id, -32602, 'ref/prompt requires string name'); return; }
@@ -8007,6 +8387,13 @@ async function handleRequest(msg, session) {
             description: 'Read-only completed (or partial cancelled/interrupted) result JSON for a local remediation background job.',
             mimeType: 'application/json',
           },
+          {
+            uriTemplate: 'alloflow://agent-runs/{run_id}/status',
+            name: 'agent-run-status',
+            title: 'Keyless Agent-Bridge Run Status',
+            description: 'Read-only live status, pending request count, and progress JSON for an active or saved keyless remediation/narration run.',
+            mimeType: 'application/json',
+          },
         ],
       });
       return;
@@ -8045,6 +8432,16 @@ async function handleRequest(msg, session) {
             : { ok: true, jobId: job.jobId, kind: job.kind, status: job.status, partial: (job.status === 'cancelled' || job.status === 'interrupted') || undefined, fromPreviousServerRun: job.restored || undefined, result: job.result };
         }
         sendResult(id, { contents: [{ uri: params.uri, mimeType: 'application/json', text: JSON.stringify(payload, null, 2) }] });
+        return;
+      }
+      const agentRunUriMatch = typeof params.uri === 'string'
+        ? /^alloflow:\/\/agent-runs\/(arun-[a-f0-9-]{36})\/status$/.exec(params.uri)
+        : null;
+      if (agentRunUriMatch) {
+        let runObj;
+        try { runObj = requireAgentRun({ run_id: agentRunUriMatch[1] }); }
+        catch (_) { sendError(id, -32002, 'No saved agent run with that run_id'); return; }
+        sendResult(id, { contents: [{ uri: params.uri, mimeType: 'application/json', text: JSON.stringify(agentRunView(runObj), null, 2) }] });
         return;
       }
       const parsedArtifact = parseArtifactUri(params.uri);
@@ -8320,10 +8717,38 @@ function releaseStateDirLock() {
 process.on('exit', releaseStateDirLock);
 
 let httpServer = null;
+let sseHeartbeatTimer = null;
+function stopSseHeartbeat() {
+  if (sseHeartbeatTimer) {
+    clearInterval(sseHeartbeatTimer);
+    sseHeartbeatTimer = null;
+  }
+}
+function ensureSseHeartbeat() {
+  if (sseHeartbeatTimer || SSE_CLIENTS.size === 0) return;
+  const intervalMs = Math.max(100, Number(process.env.ALLOFLOW_MCP_SSE_HEARTBEAT_MS) || 25000);
+  sseHeartbeatTimer = setInterval(() => {
+    if (SSE_CLIENTS.size === 0) { stopSseHeartbeat(); return; }
+    for (const client of Array.from(SSE_CLIENTS)) {
+      if (client.writableEnded || client.destroyed) {
+        SSE_CLIENTS.delete(client);
+        for (const s of HTTP_SESSIONS.values()) s.sseClients.delete(client);
+        continue;
+      }
+      try { client.write(': keepalive\n\n'); } catch (_) {
+        SSE_CLIENTS.delete(client);
+        for (const s of HTTP_SESSIONS.values()) s.sseClients.delete(client);
+      }
+    }
+    if (SSE_CLIENTS.size === 0) stopSseHeartbeat();
+  }, intervalMs);
+  if (typeof sseHeartbeatTimer.unref === 'function') sseHeartbeatTimer.unref();
+}
 async function shutdown(reason) {
   if (shuttingDown) return;
   shuttingDown = true;
   log(reason + '; shutting down');
+  stopSseHeartbeat();
   const abortReason = new Error('Server shutting down (' + reason + ')');
   for (const entry of IN_FLIGHT.values()) {
     try { if (entry && entry.abortController) entry.abortController.abort(abortReason); } catch (_) {}
@@ -8372,7 +8797,10 @@ process.stdin.on('end', () => {
 });
 
 acquireStateDirLock();
-if (STATE_DIR_LOCK_OWNED) sweepAgentJournals();
+if (STATE_DIR_LOCK_OWNED) {
+  sweepAgentJournals();
+  sweepExpiredStateArtifacts();
+}
 restoreJobs(); // before the first request, so a client can ask about work the last process was doing
 if (STATE_DIR_LOCK_OWNED) {
   RESTORED_TO_REQUEUE.sort(
@@ -8394,7 +8822,7 @@ if (ALLOWED_ROOTS.length) log('filesystem boundary active — only: ' + ALLOWED_
 if (typeof Driver.prehashVendorBundle === 'function') Driver.prehashVendorBundle();
 const HTTP_PORT = httpPortFromArgs();
 if (HTTP_PORT !== null) startHttpTransport(HTTP_PORT);
-log('ready (' + (HTTP_PORT === null ? 'stdio only' : 'stdio + http') + '; tools: ' + TOOLS.map((t) => t.name).join(', ') + ')');
+log('ready (' + (HTTP_PORT === null ? 'stdio only' : 'stdio + http') + '; tools: ' + getListedTools().map((t) => t.name).join(', ') + ')');
 
 // ---- Optional Streamable HTTP transport (MCP 2025-03-26+) ---------------------------------------
 // Enable with `--http[=port]` or ALLOFLOW_MCP_HTTP_PORT. Binds 127.0.0.1 unless
@@ -8545,7 +8973,12 @@ function startHttpTransport(port) {
       res.write(': alloflow-remediation notifications\n\n');
       SSE_CLIENTS.add(res);
       session.sseClients.add(res);
-      const dropSse = () => { SSE_CLIENTS.delete(res); session.sseClients.delete(res); };
+      ensureSseHeartbeat();
+      const dropSse = () => {
+        SSE_CLIENTS.delete(res);
+        session.sseClients.delete(res);
+        if (SSE_CLIENTS.size === 0) stopSseHeartbeat();
+      };
       req.on('close', dropSse);
       res.on('close', dropSse);
       res.on('error', dropSse);
@@ -8699,7 +9132,8 @@ function startHttpTransport(port) {
       }
     });
   });
-  server.requestTimeout = 300000;
+  const configuredMaxRunMin = Math.max(1, Math.min(180, Number(process.env.ALLOFLOW_MCP_MAX_RUN_MINUTES) || 30));
+  server.requestTimeout = Math.max(300000, configuredMaxRunMin * 60 * 1000 + 120000);
   httpServer = server;
   server.on('error', (e) => log('http transport error: ' + ((e && e.message) || e)));
   server.listen(port, host, () => {

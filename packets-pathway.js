@@ -7,8 +7,530 @@
   'use strict';
 
   var REMEMBER_KEY = 'alloflow-packets-pathway-remember/1';
+  var MAILBOX_ENDPOINT_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+  var MAILBOX_ROOM_CODE_RE = /^[A-Z0-9]{4,8}$/;
+  var MAILBOX_ROOM_KEY_RE = /^L1\.[a-f0-9]{64}$/;
+  var MAILBOX_PACK_ID_RE = /^PK-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var MAILBOX_SECRET_RE = /^[A-Za-z0-9_-]{12,96}$/;
+  var MAILBOX_FULL_CHUNK_CHARS = 60000;
+  var MAILBOX_REQUEST_TIMEOUT_MS = 20000;
 
   function $(id) { return document.getElementById(id); }
+
+  function safeJsonParse(raw) {
+    try {
+      return JSON.parse(String(raw || ''), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function decodeBase64UrlToUtf8(encoded) {
+    var s = String(encoded || '').trim();
+    if (!s || s.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(s)) return null;
+    var norm = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (norm.length % 4) norm += '=';
+    try {
+      if (typeof Buffer !== 'undefined' && typeof Buffer.from === 'function') {
+        return Buffer.from(norm, 'base64').toString('utf8');
+      }
+      var bin = atob(norm);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      if (typeof TextDecoder === 'function') return new TextDecoder().decode(bytes);
+      return bin;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getMailboxLiteApi() {
+    return (root && (root.AlloPacketMailboxLiteTurnIn || root.AlloPacketsMailboxLiteTurnin)) || null;
+  }
+
+  function getAllowedMailboxDomain() {
+    var doc = root && root.document;
+    if (!doc || typeof doc.querySelector !== 'function') return '';
+    var meta = doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(val) ? val : '';
+  }
+
+  function validateMailboxEndpoint(url, overrideDomain) {
+    var u = String(url || '').trim();
+    if (!u || u.length > 1024) {
+      return { ok: false, error: 'Enter a Google Apps Script web app address ending in /exec.' };
+    }
+    var m = MAILBOX_ENDPOINT_RE.exec(u);
+    if (!m) {
+      return { ok: false, error: 'Only https://script.google.com/.../exec Class Mailbox addresses are allowed.' };
+    }
+    try {
+      if (new URL(u).href !== u) {
+        return { ok: false, error: 'Use a clean https://script.google.com/.../exec address without query parameters or fragments.' };
+      }
+    } catch (_) {
+      return { ok: false, error: 'Use a valid https://script.google.com/.../exec address.' };
+    }
+    var lock = overrideDomain != null ? String(overrideDomain).trim().toLowerCase() : getAllowedMailboxDomain();
+    if (lock && String(m[1] || '').toLowerCase() !== lock) {
+      return { ok: false, error: 'This site only allows Class Mailbox addresses under ' + lock + '.' };
+    }
+    return { ok: true, url: u, domain: m[1] ? String(m[1]).toLowerCase() : '' };
+  }
+
+  function parseLiteTurnInEncoded(encoded) {
+    var clean = String(encoded || '').trim();
+    if (!clean) return { ok: false, error: 'That Mailbox Lite link is incomplete.' };
+    var lite = getMailboxLiteApi();
+    if (lite && typeof lite.parseStudentTurnInHash === 'function') {
+      var parsedLite = lite.parseStudentTurnInHash('#lite-turnin=' + clean);
+      if (parsedLite) {
+        var epCheck = validateMailboxEndpoint(parsedLite.endpoint);
+        if (!epCheck.ok) return { ok: false, error: epCheck.error };
+        return {
+          ok: true,
+          config: {
+            mode: 'lite',
+            endpoint: epCheck.url,
+            code: parsedLite.code,
+            roomKey: parsedLite.roomKey,
+          },
+        };
+      }
+    }
+    var text = decodeBase64UrlToUtf8(clean);
+    var obj = text ? safeJsonParse(text) : null;
+    if (!obj || typeof obj !== 'object' || obj.v !== 1) {
+      return { ok: false, error: 'That Mailbox Lite turn-in link could not be read. Ask your teacher for a fresh link.' };
+    }
+    var check = validateMailboxEndpoint(obj.u);
+    if (!check.ok) return { ok: false, error: check.error };
+    var code = String(obj.c || '').trim().toUpperCase();
+    var roomKey = String(obj.k || '').trim();
+    if (!MAILBOX_ROOM_CODE_RE.test(code) || !MAILBOX_ROOM_KEY_RE.test(roomKey)) {
+      return { ok: false, error: 'That Mailbox Lite turn-in link has an invalid room code or encryption key.' };
+    }
+    return { ok: true, config: { mode: 'lite', endpoint: check.url, code: code, roomKey: roomKey } };
+  }
+
+  function parseFullMailboxEncoded(encoded) {
+    var text = decodeBase64UrlToUtf8(encoded);
+    var parsed = text ? safeJsonParse(text) : null;
+    if (!parsed) {
+      return { ok: false, error: 'That Class Mailbox link could not be read. Ask your teacher for a fresh link.' };
+    }
+    var url = '';
+    var packId = '';
+    var secret = '';
+    var expiresAt = '';
+    if (Array.isArray(parsed) && parsed.length >= 3) {
+      url = String(parsed[0] || '').trim();
+      packId = String(parsed[1] || '').trim();
+      secret = String(parsed[2] || '').trim();
+      expiresAt = parsed.length >= 4 ? String(parsed[3] || '').trim() : '';
+    } else if (typeof parsed === 'object') {
+      url = String(parsed.url || parsed.u || parsed.endpoint || '').trim();
+      packId = String(parsed.packId || parsed.id || '').trim();
+      secret = String(parsed.secret || parsed.k || '').trim();
+      expiresAt = String(parsed.expiresAt || parsed.exp || '').trim();
+    }
+    var check = validateMailboxEndpoint(url);
+    if (!check.ok) return { ok: false, error: check.error };
+    if (!MAILBOX_PACK_ID_RE.test(packId)) {
+      return { ok: false, error: 'Enter a valid Class Mailbox Pack ID (PK-...).' };
+    }
+    if (!MAILBOX_SECRET_RE.test(secret)) {
+      return { ok: false, error: 'Enter a valid Class Mailbox pack secret.' };
+    }
+    if (expiresAt && !isFinite(Date.parse(expiresAt))) {
+      return { ok: false, error: 'That Class Mailbox link has an invalid closing date.' };
+    }
+    return {
+      ok: true,
+      config: {
+        mode: 'full',
+        endpoint: check.url,
+        packId: packId,
+        secret: secret,
+        expiresAt: expiresAt || '',
+      },
+    };
+  }
+
+  function parseHashStringToMap(rawHash) {
+    var out = Object.create(null);
+    var clean = String(rawHash || '').trim();
+    var hashPos = clean.indexOf('#');
+    if (hashPos >= 0) clean = clean.slice(hashPos + 1);
+    if (!clean) return out;
+    clean.split('&').forEach(function (pair) {
+      var idx = pair.indexOf('=');
+      if (idx < 0) return;
+      var k = pair.slice(0, idx).trim();
+      var v = pair.slice(idx + 1).trim();
+      try { k = decodeURIComponent(k).trim(); } catch (_) {}
+      try { v = decodeURIComponent(v).trim(); } catch (_) {}
+      if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') out[k] = v;
+    });
+    return out;
+  }
+
+  function parseMailboxConfigFromHash(rawHash) {
+    var str = String(rawHash || '').trim();
+    if (!str) return null;
+    var hashIdx = str.indexOf('#');
+    var frag = hashIdx >= 0 ? str.slice(hashIdx + 1) : str;
+    if (!frag) return null;
+
+    var params = parseHashStringToMap('#' + frag);
+    if (params['lite-turnin']) {
+      return parseLiteTurnInEncoded(params['lite-turnin']);
+    }
+    if (params.mb) {
+      return parseFullMailboxEncoded(params.mb);
+    }
+    if (params.practice) {
+      return parseFullMailboxEncoded(params.practice);
+    }
+    if (params.mailbox) {
+      var mode = String(params.mailbox).toLowerCase();
+      if (mode === 'lite') {
+        var liteUrl = params.url || params.endpoint || params.u || '';
+        var liteCode = String(params.code || params.c || '').trim().toUpperCase();
+        var liteKey = String(params.key || params.roomKey || params.k || '').trim();
+        var liteCheck = validateMailboxEndpoint(liteUrl);
+        if (!liteCheck.ok) return { ok: false, error: liteCheck.error };
+        if (!MAILBOX_ROOM_CODE_RE.test(liteCode)) {
+          return { ok: false, error: 'Enter a 4 to 8 character Mailbox Lite room code.' };
+        }
+        if (!MAILBOX_ROOM_KEY_RE.test(liteKey)) {
+          return { ok: false, error: 'Enter a valid Mailbox Lite room encryption key (L1....).' };
+        }
+        return { ok: true, config: { mode: 'lite', endpoint: liteCheck.url, code: liteCode, roomKey: liteKey } };
+      }
+      if (mode === 'full') {
+        var fullUrl = params.url || params.endpoint || params.u || '';
+        var fullPack = String(params.packId || params.id || '').trim();
+        var fullSecret = String(params.secret || params.k || '').trim();
+        var fullExp = String(params.expiresAt || params.exp || '').trim();
+        var fullCheck = validateMailboxEndpoint(fullUrl);
+        if (!fullCheck.ok) return { ok: false, error: fullCheck.error };
+        if (!MAILBOX_PACK_ID_RE.test(fullPack)) {
+          return { ok: false, error: 'Enter a valid Class Mailbox Pack ID (PK-...).' };
+        }
+        if (!MAILBOX_SECRET_RE.test(fullSecret)) {
+          return { ok: false, error: 'Enter a valid Class Mailbox pack secret.' };
+        }
+        if (fullExp && !isFinite(Date.parse(fullExp))) {
+          return { ok: false, error: 'That Class Mailbox link has an invalid closing date.' };
+        }
+        return {
+          ok: true,
+          config: {
+            mode: 'full',
+            endpoint: fullCheck.url,
+            packId: fullPack,
+            secret: fullSecret,
+            expiresAt: fullExp || '',
+          },
+        };
+      }
+      return { ok: false, error: 'Unsupported mailbox type. Use a Mailbox Lite or Full Class Mailbox link.' };
+    }
+    return null;
+  }
+
+  function parseMailboxConfigFromInput(rawInput) {
+    var trimmed = String(rawInput || '').trim();
+    if (!trimmed) {
+      return { ok: false, error: 'Paste a teacher turn-in link (#lite-turnin=..., #mb=..., or #mailbox=...).' };
+    }
+    var hashPos = trimmed.indexOf('#');
+    var candidate = hashPos >= 0
+      ? trimmed.slice(hashPos)
+      : (/^(?:lite-turnin|mb|practice|mailbox)=/i.test(trimmed) ? ('#' + trimmed) : '');
+    if (!candidate) {
+      return { ok: false, error: 'That does not look like a Class Mailbox or Mailbox Lite turn-in link.' };
+    }
+    var parsed = parseMailboxConfigFromHash(candidate);
+    if (!parsed) {
+      return { ok: false, error: 'Could not find a Class Mailbox or Mailbox Lite destination in that link.' };
+    }
+    return parsed;
+  }
+
+  function generateFullSubmissionId() {
+    var c = (root && root.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
+    if (c && typeof c.randomUUID === 'function') {
+      return 'SUB-' + c.randomUUID().toLowerCase();
+    }
+    var bytes = new Uint8Array(16);
+    if (c && typeof c.getRandomValues === 'function') {
+      c.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = '';
+    for (var j = 0; j < 16; j += 1) hex += (bytes[j] < 16 ? '0' : '') + bytes[j].toString(16);
+    return 'SUB-' + hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+  }
+
+  function generateLiteSubmissionId() {
+    var c = (root && root.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
+    var bytes = new Uint8Array(8);
+    if (c && typeof c.getRandomValues === 'function') {
+      c.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < 8; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    var hex = '';
+    for (var j = 0; j < 8; j += 1) hex += (bytes[j] < 16 ? '0' : '') + bytes[j].toString(16);
+    return 'sub-' + hex;
+  }
+
+  function buildPathwayTurnInResult(engine, profile, opts) {
+    var options = opts || {};
+    var base = engine.buildTakeHomeResult(profile, options);
+    var res = safeJsonParse(JSON.stringify(base)) || base;
+    var nowIso = new Date().toISOString();
+    res.startedAt = res.startedAt || res.startedLocal || nowIso;
+    res.finishedAt = res.finishedAt || res.finishedLocal || nowIso;
+    res.startedLocal = res.startedLocal || nowIso;
+    res.finishedLocal = res.finishedLocal || nowIso;
+    res.packet = Object.assign({}, res.packet || {});
+    res.packet.pathwayStep = profile ? (Number(profile.currentStep) || 1) : 1;
+    if (options.packId) {
+      res.lessonId = String(options.packId);
+      res.packet.id = String(options.packId);
+    }
+    var step = profile ? (Number(profile.currentStep) || 1) : 1;
+    var items = Array.isArray(res.items) ? res.items : [];
+    if (!items.length) {
+      items = [{
+        itemId: 'step_' + step + '_session_checkin',
+        activity: 'pathway_step',
+        word: 'Step ' + step,
+        target: 'step_' + step + ':session_checkin',
+        correct: true,
+        firstTry: true,
+        attempts: 1,
+        done: true,
+        sound: 'step_' + step + '_session_checkin',
+        help_mode: 'standard',
+        help_level: 0,
+        steps_seen: 1,
+        helpMode: 'standard',
+        helpLevel: 0,
+        stepsSeen: 1,
+        missed_sound: '',
+        teach_kind: '',
+        taught_from: '',
+      }];
+    } else {
+      items = items.map(function (it) {
+        var copy = Object.assign({}, it);
+        var attempts = Math.max(1, Number(copy.attempts || copy.steps_seen || 1));
+        copy.attempts = attempts;
+        copy.done = true;
+        if (copy.firstTry == null) copy.firstTry = Boolean(copy.correct && attempts === 1 && Number(copy.help_level || 0) === 0);
+        if (copy.helpMode == null && copy.help_mode != null) copy.helpMode = copy.help_mode;
+        if (copy.helpLevel == null && copy.help_level != null) copy.helpLevel = Number(copy.help_level);
+        if (copy.stepsSeen == null && copy.steps_seen != null) copy.stepsSeen = [String(copy.help_mode || 'standard')];
+        if (copy.teachKind == null && copy.teach_kind) copy.teachKind = copy.teach_kind;
+        if (copy.taughtFrom == null && copy.taught_from) copy.taughtFrom = copy.taught_from;
+        if (copy.missedSound == null && copy.missed_sound) copy.missedSound = copy.missed_sound;
+        return copy;
+      });
+    }
+    res.items = items;
+    res.score = Object.assign({}, res.score || {}, {
+      value: step,
+      measure: 'guided_pathway',
+      unit: 'milestone_1_to_10',
+      right: items.filter(function (it) { return it.correct; }).length,
+      total: items.length,
+    });
+    var masteredSteps = [];
+    if (profile && profile.milestones && typeof profile.milestones === 'object') {
+      Object.keys(profile.milestones).forEach(function (k) {
+        if (profile.milestones[k] && profile.milestones[k].mastered) masteredSteps.push(Number(k));
+      });
+      masteredSteps.sort(function (a, b) { return a - b; });
+    }
+    var usage = (engine && typeof engine.getWeeklyUsage === 'function' && profile)
+      ? engine.getWeeklyUsage(profile)
+      : null;
+    var oralList = (profile && Array.isArray(profile.oralChecks)) ? profile.oralChecks : [];
+    var latestOral = oralList.length ? oralList[oralList.length - 1] : null;
+    res.pathwaySummary = {
+      currentStep: step,
+      masteredSteps: masteredSteps,
+      activeMinutes: profile ? Number(profile.activeMinutes || Math.round((Number(profile.activeSeconds) || 0) / 60)) : 0,
+      weeklyMinutes: usage ? usage.weeklyMinutes : 0,
+      latestWcpm: latestOral ? Number(latestOral.wcpm) : null,
+      needsTeacherCount: (profile && Array.isArray(profile.needsTeacherQueue)) ? profile.needsTeacherQueue.length : 0,
+    };
+    return res;
+  }
+
+  function makeMailboxError(message, opts) {
+    var err = new Error(message);
+    if (opts && opts.transient) err.transient = true;
+    if (opts && opts.offlineFallback) err.offlineFallback = true;
+    if (opts && opts.code) err.code = opts.code;
+    return err;
+  }
+
+  function waitMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function postMailboxJson(endpoint, body, fetchImpl) {
+    var check = validateMailboxEndpoint(endpoint);
+    if (!check.ok) return Promise.reject(makeMailboxError(check.error, { code: 'bad-endpoint' }));
+    var fn = fetchImpl || (root && root.fetch) || (typeof fetch === 'function' ? fetch : null);
+    if (!fn) return Promise.reject(makeMailboxError('Network fetch is not available in this browser.', { offlineFallback: true, code: 'no-fetch' }));
+
+    function attemptOnce() {
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, MAILBOX_REQUEST_TIMEOUT_MS) : null;
+      var clearTimer = function () { if (timer !== null) { clearTimeout(timer); timer = null; } };
+      var init = {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        body: JSON.stringify(body),
+      };
+      if (ctrl) init.signal = ctrl.signal;
+      return Promise.resolve(fn(check.url, init)).then(function (resp) {
+        clearTimer();
+        if (!resp || resp.ok === false) {
+          var status = resp ? Number(resp.status) || 0 : 0;
+          throw makeMailboxError('Class Mailbox returned HTTP ' + (status || 'error') + '.', {
+            transient: status === 0 || status >= 500 || status === 429,
+            offlineFallback: status === 0 || status >= 500,
+            code: 'http-' + status,
+          });
+        }
+        return (typeof resp.text === 'function' ? resp.text().then(safeJsonParse) : resp.json());
+      }, function () {
+        clearTimer();
+        throw makeMailboxError('Could not reach the Class Mailbox. Check your connection and try again.', {
+          transient: true,
+          offlineFallback: true,
+          code: 'network',
+        });
+      }).then(function (data) {
+        if (!data || typeof data !== 'object') {
+          throw makeMailboxError('Class Mailbox returned an unreadable response.', { transient: true, code: 'bad-json' });
+        }
+        if (data.ok === true) return data;
+        var reason = String(data.e || 'error');
+        if (reason === 'busy') {
+          throw makeMailboxError('Class Mailbox is busy right now. Try again in a moment.', { transient: true, code: 'busy' });
+        }
+        if (reason === 'rate-limited') {
+          throw makeMailboxError('Class Mailbox is busy right now. Please wait a minute and retry.', { transient: true, code: 'rate-limited' });
+        }
+        if (reason === 'expired' || reason === 'no-pack' || reason === 'no-session' || reason === 'denied') {
+          throw makeMailboxError('This Class Mailbox link is closed or no longer accepts returns. Save your results file to this device instead.', { code: reason });
+        }
+        throw makeMailboxError('Could not turn in to Class Mailbox (' + reason + ').', { code: reason });
+      });
+    }
+
+    return attemptOnce().catch(function (err) {
+      if (err && err.transient) {
+        return waitMs(450).then(attemptOnce);
+      }
+      throw err;
+    });
+  }
+
+  function submitFullClassMailbox(opts) {
+    var options = opts || {};
+    var check = validateMailboxEndpoint(options.endpoint);
+    if (!check.ok) return Promise.reject(makeMailboxError(check.error, { code: 'bad-endpoint' }));
+    var packId = String(options.packId || '').trim();
+    var secret = String(options.secret || '').trim();
+    if (!MAILBOX_PACK_ID_RE.test(packId)) {
+      return Promise.reject(makeMailboxError('Invalid Class Mailbox Pack ID.', { code: 'bad-pack' }));
+    }
+    if (!MAILBOX_SECRET_RE.test(secret)) {
+      return Promise.reject(makeMailboxError('Invalid Class Mailbox pack secret.', { code: 'bad-secret' }));
+    }
+    if (options.expiresAt && isFinite(Date.parse(options.expiresAt)) && Date.parse(options.expiresAt) <= Date.now()) {
+      return Promise.reject(makeMailboxError('This Class Mailbox link has closed. Save your results file to this device instead.', { code: 'expired' }));
+    }
+    var resultObj = options.resultObj;
+    if (!resultObj || resultObj.kind !== 'alloflow-take-home-result') {
+      return Promise.reject(makeMailboxError('No Pathway session results are ready to turn in.', { code: 'bad-result' }));
+    }
+    var preparedResult = safeJsonParse(JSON.stringify(resultObj)) || resultObj;
+    preparedResult.lessonId = packId;
+    preparedResult.packet = Object.assign({}, preparedResult.packet || {}, { id: packId });
+    preparedResult.finishedAt = preparedResult.finishedAt || preparedResult.finishedLocal || new Date().toISOString();
+
+    var sid = String(options.sid || '').trim();
+    if (!/^SUB-[0-9a-f-]{36}$/i.test(sid)) sid = generateFullSubmissionId();
+
+    var submission = {
+      kind: 'alloflow-take-home-submission',
+      schemaVersion: 1,
+      studentName: String(options.studentName || preparedResult.learner || 'Reader1').slice(0, 80),
+      assignmentId: packId,
+      submissionDate: preparedResult.finishedAt,
+      takeHomeResult: preparedResult,
+    };
+    var serialized = JSON.stringify(submission);
+    var parts = [];
+    for (var at = 0; at < serialized.length; at += MAILBOX_FULL_CHUNK_CHARS) {
+      parts.push(serialized.slice(at, at + MAILBOX_FULL_CHUNK_CHARS));
+    }
+    if (!parts.length) {
+      return Promise.reject(makeMailboxError('No Pathway session results are ready to turn in.', { code: 'empty' }));
+    }
+
+    var chain = Promise.resolve(null);
+    parts.forEach(function (chunk, idx) {
+      chain = chain.then(function () {
+        return postMailboxJson(check.url, {
+          a: 'putsubmission',
+          id: packId,
+          k: secret,
+          sid: sid,
+          part: idx + 1,
+          of: parts.length,
+          data: chunk,
+        }, options.fetch);
+      });
+    });
+
+    return chain.then(function (receipt) {
+      if (!receipt || typeof receipt.filename !== 'string' || !receipt.filename.trim()) {
+        throw makeMailboxError('Class Mailbox did not return a confirmation receipt. Retry or save the file to your device.', {
+          transient: true,
+          code: 'missing-receipt',
+        });
+      }
+      return { ok: true, sid: sid, filename: receipt.filename.slice(0, 120), parts: parts.length };
+    });
+  }
+
+  root.AlloReadingPathwayMailbox = {
+    validateEndpoint: validateMailboxEndpoint,
+    parseConfigFromHash: parseMailboxConfigFromHash,
+    parseConfigFromInput: parseMailboxConfigFromInput,
+    buildTurnInResult: buildPathwayTurnInResult,
+    submitFullMailbox: submitFullClassMailbox,
+  };
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -52,9 +574,11 @@
     raw.split('&').forEach(function (pair) {
       var idx = pair.indexOf('=');
       if (idx < 0) return;
-      var k = decodeURIComponent(pair.slice(0, idx)).trim();
-      var v = decodeURIComponent(pair.slice(idx + 1)).trim();
-      if (k) out[k] = v;
+      var k = pair.slice(0, idx).trim();
+      var v = pair.slice(idx + 1).trim();
+      try { k = decodeURIComponent(k).trim(); } catch (_) {}
+      try { v = decodeURIComponent(v).trim(); } catch (_) {}
+      if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') out[k] = v;
     });
     return out;
   }
@@ -138,7 +662,7 @@
       feedbackKind: hash.from === 'cat' ? 'good' : '',
       activeBuilderSheet: null,
       autoRead: false,
-      naturalVoice: Boolean(profile.naturalVoice || hash.voice === 'heart_fast'),
+      naturalVoice: Boolean(profile.naturalVoice || hash.voice === 'af_heart_fast' || hash.voice === 'heart_fast'),
       naturalVoiceLoading: false,
       audioFirstK1: profile.currentStep <= 2,
       slowPace: false,
@@ -148,6 +672,14 @@
       warmUpState: null,
       speakSeqTimer: null,
       kioskRoster: kioskRoster,
+      mailbox: {
+        config: null,
+        sending: false,
+        lastSid: '',
+        lastLiteSubId: '',
+        lastSentAt: 0,
+        lastError: '',
+      },
     };
 
     var generators = root.AlloReadingPathwayGenerators || null;
@@ -165,8 +697,23 @@
       ? root.AlloDistrictSync.createSyncClient()
       : null;
 
-    // Optional one-scan QR Hub sync from URL fragment ONLY (#hub=...&syncToken=...).
-    // Immediately scrubs token & hub from window.location.hash so secrets never linger in screenshots or history.
+    // Optional one-scan QR Hub sync (#hub=...&syncToken=...) and optional Class Mailbox / Mailbox Lite
+    // turn-in links (#lite-turnin=..., #mb=..., #practice=..., #mailbox=lite|full&...).
+    // Immediately scrubs ALL tokens, keys, and secrets from window.location.hash so credentials never linger
+    // in screenshots, address bars, or browser history. Zero network calls happen on boot.
+    var rawBootHash = (window.location && window.location.hash) ? window.location.hash : '';
+    var parsedMailboxBoot = parseMailboxConfigFromHash(rawBootHash);
+    var mailboxBootError = '';
+    if (parsedMailboxBoot && parsedMailboxBoot.ok && parsedMailboxBoot.config) {
+      state.mailbox.config = parsedMailboxBoot.config;
+      state.feedbackText = parsedMailboxBoot.config.mode === 'lite'
+        ? ('Google Mailbox Lite turn-in ready (Room ' + parsedMailboxBoot.config.code + '). Press Turn in session when finished.')
+        : 'Google Class Mailbox turn-in ready for this tab. Press Turn in session when finished.';
+      state.feedbackKind = 'good';
+    } else if (parsedMailboxBoot && parsedMailboxBoot.ok === false) {
+      mailboxBootError = parsedMailboxBoot.error || 'That mailbox turn-in link could not be loaded.';
+    }
+
     if (hash.hub && hash.syncToken && syncClient) {
       var syncRes = syncClient.configure({
         endpointUrl: hash.hub,
@@ -177,17 +724,23 @@
         state.feedbackText = 'Connected to your district hub for this session. Ready for calm guided practice.';
         state.feedbackKind = 'good';
       }
-      if (typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
-        try {
-          var cleanParts = [];
-          if (hash.step) cleanParts.push('step=' + encodeURIComponent(hash.step));
-          if (hash.student) cleanParts.push('student=' + encodeURIComponent(hash.student));
-          if (hash.skin) cleanParts.push('skin=' + encodeURIComponent(hash.skin));
-          if (hash.zen) cleanParts.push('zen=' + encodeURIComponent(hash.zen));
-          var cleanUrl = window.location.pathname + window.location.search + (cleanParts.length ? ('#' + cleanParts.join('&')) : '');
-          window.history.replaceState(null, '', cleanUrl);
-        } catch (_) {}
-      }
+    }
+
+    var hasSensitiveHash = Boolean(
+      hash.hub || hash.syncToken || hash.syncMode ||
+      hash['lite-turnin'] || hash.mb || hash.practice || hash.mailbox ||
+      hash.key || hash.roomKey || hash.secret || hash.packId || hash.url || hash.endpoint ||
+      parsedMailboxBoot
+    );
+    if (hasSensitiveHash && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+      try {
+        var cleanParts = [];
+        ['step', 'student', 'skin', 'zen', 'from', 'builder', 'print', 'voice', 'roster'].forEach(function (keepKey) {
+          if (hash[keepKey]) cleanParts.push(keepKey + '=' + encodeURIComponent(hash[keepKey]));
+        });
+        var cleanUrl = window.location.pathname + window.location.search + (cleanParts.length ? ('#' + cleanParts.join('&')) : '');
+        window.history.replaceState(null, '', cleanUrl);
+      } catch (_) {}
     }
     var capstoneFormCounter = {};
     var cachedWlBuckets = null;
@@ -462,11 +1015,18 @@
         .trim();
     }
 
+    var speakSeq = 0;
     function stopAudio() {
+      speakSeq += 1;
       if (activeAudioEl) {
         try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (_) {}
         activeAudioEl = null;
       }
+      try {
+        if (root._kokoroFastTTS && typeof root._kokoroFastTTS.stop === 'function') {
+          root._kokoroFastTTS.stop();
+        }
+      } catch (_) {}
       try {
         if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
           window.speechSynthesis.cancel();
@@ -487,29 +1047,73 @@
       }
     }
 
+    var HEART_FAST_VOICE_ID = 'af_heart_fast';
+    var HEART_FAST_LOADER_URLS = [
+      'kokoro_fast_tts_loader.js',
+      'https://alloflow-cdn.pages.dev/kokoro_fast_tts_loader.js',
+      'https://apomera.github.io/AlloFlow/kokoro_fast_tts_loader.js',
+    ];
     var heartFastLoadPromise = null;
+    function warmHeartFastVoice(tts) {
+      if (!tts || typeof tts.speak !== 'function') return Promise.resolve(null);
+      if (typeof tts.init === 'function' && (!tts.isVoiceReady || !tts.isVoiceReady(HEART_FAST_VOICE_ID))) {
+        try {
+          return Promise.resolve(tts.init(null, HEART_FAST_VOICE_ID))
+            .then(function () { return tts; })
+            .catch(function () { return tts; });
+        } catch (_) {
+          return Promise.resolve(tts);
+        }
+      }
+      return Promise.resolve(tts);
+    }
     function ensureHeartFastVoice() {
       if (root._kokoroFastTTS && typeof root._kokoroFastTTS.speak === 'function') {
-        return Promise.resolve(root._kokoroFastTTS);
+        return warmHeartFastVoice(root._kokoroFastTTS);
       }
       if (heartFastLoadPromise) return heartFastLoadPromise;
       var host = document.head || document.body || document.documentElement;
       if (!host || typeof document.createElement !== 'function') return Promise.resolve(null);
       heartFastLoadPromise = new Promise(function (resolve) {
-        try {
-          var s = document.createElement('script');
-          s.src = 'kokoro_fast_tts_loader.js';
-          s.async = true;
-          var done = function (ok) {
-            if (s.parentNode) s.parentNode.removeChild(s);
-            resolve(ok && root._kokoroFastTTS ? root._kokoroFastTTS : null);
-          };
-          s.addEventListener('load', function () { done(true); });
-          s.addEventListener('error', function () { done(false); });
-          host.appendChild(s);
-        } catch (_) {
-          resolve(null);
+        var idx = 0;
+        function tryNext() {
+          if (root._kokoroFastTTS && typeof root._kokoroFastTTS.speak === 'function') {
+            resolve(root._kokoroFastTTS);
+            return;
+          }
+          if (idx >= HEART_FAST_LOADER_URLS.length) {
+            heartFastLoadPromise = null;
+            resolve(null);
+            return;
+          }
+          var src = HEART_FAST_LOADER_URLS[idx];
+          idx += 1;
+          try {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            var settled = false;
+            var done = function (ok) {
+              if (settled) return;
+              settled = true;
+              if (s.parentNode) s.parentNode.removeChild(s);
+              if (ok && root._kokoroFastTTS && typeof root._kokoroFastTTS.speak === 'function') {
+                resolve(root._kokoroFastTTS);
+              } else {
+                tryNext();
+              }
+            };
+            s.addEventListener('load', function () { done(true); });
+            s.addEventListener('error', function () { done(false); });
+            host.appendChild(s);
+          } catch (_) {
+            tryNext();
+          }
         }
+        tryNext();
+      }).then(function (tts) {
+        if (!tts) return null;
+        return warmHeartFastVoice(tts);
       });
       return heartFastLoadPromise;
     }
@@ -518,29 +1122,31 @@
       var cleaned = cleanForSpeech(text);
       if (!cleaned) return false;
       stopAudio();
+      var seq = speakSeq;
       if (state.naturalVoice && root._kokoroFastTTS && typeof root._kokoroFastTTS.speak === 'function') {
         try {
           var rate = state.slowPace ? 0.85 : 1.0;
-          var res = root._kokoroFastTTS.speak(cleaned, 'heart_fast', rate);
+          var res = root._kokoroFastTTS.speak(cleaned, HEART_FAST_VOICE_ID, rate);
           if (res && typeof res.then === 'function') {
             res.then(function (out) {
+              if (seq !== speakSeq) return;
               if (!out) { speakWithBrowserTts(cleaned); return; }
               if (typeof out === 'string' && typeof Audio === 'function') {
                 var a = new Audio(out);
                 activeAudioEl = a;
                 var p = a.play();
-                if (p && typeof p.catch === 'function') p.catch(function () { speakWithBrowserTts(cleaned); });
+                if (p && typeof p.catch === 'function') p.catch(function () { if (seq === speakSeq) speakWithBrowserTts(cleaned); });
               } else if (out instanceof Blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Audio === 'function') {
                 var u = URL.createObjectURL(out);
                 var ba = new Audio(u);
                 activeAudioEl = ba;
                 var revoke = function () { try { URL.revokeObjectURL(u); } catch (_) {} };
                 ba.addEventListener('ended', revoke);
-                ba.addEventListener('error', function () { revoke(); speakWithBrowserTts(cleaned); });
+                ba.addEventListener('error', function () { revoke(); if (seq === speakSeq) speakWithBrowserTts(cleaned); });
                 var bp = ba.play();
-                if (bp && typeof bp.catch === 'function') bp.catch(function () { revoke(); speakWithBrowserTts(cleaned); });
+                if (bp && typeof bp.catch === 'function') bp.catch(function () { revoke(); if (seq === speakSeq) speakWithBrowserTts(cleaned); });
               }
-            }).catch(function () { speakWithBrowserTts(cleaned); });
+            }).catch(function () { if (seq === speakSeq) speakWithBrowserTts(cleaned); });
             return true;
           }
           return true;
@@ -2741,6 +3347,7 @@
       renderSecondaryHandoff();
       renderTeacherAlerts();
       renderDiagnostics();
+      updateMailboxUi();
       if ($('pw-open-warmup')) {
         $('pw-open-warmup').setAttribute('aria-disabled', profile.untimedMode ? 'true' : 'false');
       }
@@ -2815,8 +3422,8 @@
             setFeedback('Heart Fast voice is not bundled on this host — using built-in device voice.', '');
             return;
           }
-          var initP = (typeof tts.init === 'function' && (!tts.isVoiceReady || !tts.isVoiceReady('heart_fast')))
-            ? Promise.resolve(tts.init(null, 'heart_fast')).catch(function () { return null; })
+          var initP = (typeof tts.init === 'function' && (!tts.isVoiceReady || !tts.isVoiceReady(HEART_FAST_VOICE_ID)))
+            ? Promise.resolve(tts.init(null, HEART_FAST_VOICE_ID)).catch(function () { return null; })
             : Promise.resolve(true);
           initP.then(function () {
             setFeedback('Heart Fast on-device voice active for prompts and mini-lessons.', 'good');
@@ -3103,9 +3710,287 @@
       });
     }
 
+    function setMailboxStatus(msg, feedbackKind) {
+      var st = $('pw-mailbox-status');
+      if (st) st.textContent = msg || '';
+      if (msg && (state.zenMode || feedbackKind)) {
+        setFeedback(msg, feedbackKind || '');
+      }
+    }
+
+    function updateMailboxUi() {
+      var cfg = state.mailbox.config;
+      var sending = state.mailbox.sending;
+      var summary = $('pw-mailbox-summary');
+      var clearBtn = $('pw-mailbox-clear');
+      var submitBtn = $('pw-mailbox-submit');
+      var retryBtn = $('pw-mailbox-retry');
+      var zenBtn = $('pw-zen-turnin');
+
+      if (summary) {
+        if (cfg) {
+          summary.hidden = false;
+          summary.textContent = cfg.mode === 'lite'
+            ? ('Connected for this tab: Google Mailbox Lite · Room ' + cfg.code)
+            : ('Connected for this tab: Full Google Class Mailbox · Pack ' + cfg.packId.slice(0, 14) + '…');
+        } else {
+          summary.hidden = true;
+          summary.textContent = '';
+        }
+      }
+      if (clearBtn) clearBtn.hidden = !cfg;
+      if (submitBtn) {
+        submitBtn.disabled = !cfg || sending;
+        submitBtn.textContent = sending
+          ? 'Turning in session…'
+          : (cfg && cfg.mode === 'lite'
+            ? ('Turn in to Mailbox Lite (Room ' + cfg.code + ')')
+            : 'Turn in to Class Mailbox');
+      }
+      if (retryBtn) {
+        retryBtn.hidden = !(cfg && state.mailbox.lastError && !sending);
+      }
+      if (zenBtn) {
+        zenBtn.hidden = !cfg;
+        zenBtn.disabled = sending;
+        if (sending) zenBtn.textContent = 'Turning in…';
+        else if (state.mailbox.lastError) zenBtn.textContent = 'Retry turn-in';
+        else if (state.mailbox.lastSentAt > 0) zenBtn.textContent = 'Turned in ✓';
+        else zenBtn.textContent = 'Turn in session';
+      }
+    }
+
+    function applyMailboxConfig(cfg, sourceLabel) {
+      state.mailbox.config = cfg;
+      state.mailbox.lastError = '';
+      state.mailbox.lastSid = '';
+      state.mailbox.lastLiteSubId = '';
+      state.mailbox.lastSentAt = 0;
+      updateMailboxUi();
+      var readyText = cfg.mode === 'lite'
+        ? ('Google Mailbox Lite ready (Room ' + cfg.code + ')' + (sourceLabel ? (' from ' + sourceLabel) : '') + '. Press Turn in when ready.')
+        : ('Full Google Class Mailbox ready' + (sourceLabel ? (' from ' + sourceLabel) : '') + '. Press Turn in when ready.');
+      setMailboxStatus(readyText, 'good');
+    }
+
+    function triggerMailboxOfflineFallback(resultObj, reasonPrefix) {
+      var fname = 'pathway-results-' + safeFileStem(profile.learnerCode) + '.json';
+      downloadBlob(fname, JSON.stringify(resultObj, null, 2), 'application/json');
+      var msg = reasonPrefix + ' Downloaded an offline backup (' + fname + ') to this device. You can retry turning in when back online.';
+      setMailboxStatus(msg, '');
+      return { ok: false, offlineFallback: true, filename: fname };
+    }
+
+    function turnInToMailbox() {
+      var cfg = state.mailbox.config;
+      if (!cfg || state.mailbox.sending) return Promise.resolve({ ok: false, skipped: true });
+      var epCheck = validateMailboxEndpoint(cfg.endpoint);
+      if (!epCheck.ok) {
+        state.mailbox.lastError = epCheck.error;
+        updateMailboxUi();
+        setMailboxStatus(epCheck.error, '');
+        return Promise.resolve({ ok: false, error: epCheck.error });
+      }
+      var resultObj = buildPathwayTurnInResult(engine, profile, cfg.mode === 'full' ? { packId: cfg.packId } : {});
+      var backupName = 'pathway-results-' + safeFileStem(profile.learnerCode) + '.json';
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        state.mailbox.lastError = 'offline';
+        updateMailboxUi();
+        return Promise.resolve(triggerMailboxOfflineFallback(resultObj, 'Offline right now.'));
+      }
+
+      state.mailbox.sending = true;
+      state.mailbox.lastError = '';
+      updateMailboxUi();
+      setMailboxStatus(cfg.mode === 'lite'
+        ? ('Encrypting and sending session to Mailbox Lite (Room ' + cfg.code + ')…')
+        : 'Sending session to Google Class Mailbox…', '');
+
+      var liveFetch = (root && typeof root.fetch === 'function')
+        ? function (u, init) { return root.fetch(u, init); }
+        : undefined;
+
+      if (cfg.mode === 'lite') {
+        var lite = getMailboxLiteApi();
+        if (!lite || typeof lite.sendStudentResult !== 'function') {
+          state.mailbox.sending = false;
+          state.mailbox.lastError = 'Mailbox Lite helper is not loaded.';
+          updateMailboxUi();
+          return Promise.resolve(triggerMailboxOfflineFallback(resultObj, 'Mailbox Lite helper is unavailable right now.'));
+        }
+        if (!state.mailbox.lastLiteSubId) state.mailbox.lastLiteSubId = generateLiteSubmissionId();
+        var subId = state.mailbox.lastLiteSubId;
+        var sendLiteOnce = function () {
+          return lite.sendStudentResult({
+            endpoint: epCheck.url,
+            code: cfg.code,
+            roomKey: cfg.roomKey,
+            submissionId: subId,
+            file: {
+              name: backupName,
+              type: 'application/json',
+              text: JSON.stringify(resultObj),
+            },
+            fetch: liveFetch,
+          });
+        };
+        return Promise.resolve().then(sendLiteOnce).catch(function (err) {
+          var em = String((err && err.message) || '');
+          var isTransient = /busy|HTTP 5\d\d|HTTP 429|fetch|network|timeout|abort/i.test(em) && !/closed|no-session|denied|too large|invalid/i.test(em);
+          if (isTransient) {
+            return waitMs(400).then(sendLiteOnce);
+          }
+          throw err;
+        }).then(function (receipt) {
+          state.mailbox.sending = false;
+          state.mailbox.lastError = '';
+          state.mailbox.lastLiteSubId = '';
+          state.mailbox.lastSentAt = Date.now();
+          updateMailboxUi();
+          setMailboxStatus('Turned in to Google Mailbox Lite (Room ' + cfg.code + ')! Your teacher can open it in Add up results.', 'good');
+          return { ok: true, mode: 'lite', receipt: receipt };
+        }).catch(function (err) {
+          state.mailbox.sending = false;
+          var em = (err && err.message) ? String(err.message) : 'Could not send to Mailbox Lite right now.';
+          state.mailbox.lastError = em;
+          updateMailboxUi();
+          var isOfflineOrNet = (typeof navigator !== 'undefined' && navigator.onLine === false)
+            || (/fetch|network|offline|abort|HTTP 5\d\d/i.test(em) && !/closed|no-session|denied/i.test(em));
+          if (isOfflineOrNet) {
+            return triggerMailboxOfflineFallback(resultObj, 'Could not reach Mailbox Lite right now.');
+          }
+          setMailboxStatus(em + ' You can retry or save the results file to this device.', '');
+          return { ok: false, error: em };
+        });
+      }
+
+      if (!state.mailbox.lastSid) state.mailbox.lastSid = generateFullSubmissionId();
+      var fullSid = state.mailbox.lastSid;
+      return submitFullClassMailbox({
+        endpoint: epCheck.url,
+        packId: cfg.packId,
+        secret: cfg.secret,
+        expiresAt: cfg.expiresAt,
+        sid: fullSid,
+        resultObj: resultObj,
+        studentName: profile.learnerCode,
+        fetch: liveFetch,
+      }).then(function (receipt) {
+        state.mailbox.sending = false;
+        state.mailbox.lastError = '';
+        state.mailbox.lastSid = '';
+        state.mailbox.lastSentAt = Date.now();
+        updateMailboxUi();
+        setMailboxStatus('Turned in to Google Class Mailbox (' + receipt.filename + ')! Your teacher can open it in Add up results.', 'good');
+        return { ok: true, mode: 'full', receipt: receipt };
+      }).catch(function (err) {
+        state.mailbox.sending = false;
+        var em = (err && err.message) ? String(err.message) : 'Could not send to Google Class Mailbox right now.';
+        state.mailbox.lastError = em;
+        updateMailboxUi();
+        if ((err && err.offlineFallback) || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+          return triggerMailboxOfflineFallback(resultObj, 'Could not reach Class Mailbox right now.');
+        }
+        setMailboxStatus(em + ' You can retry or save the results file to this device.', '');
+        return { ok: false, error: em };
+      });
+    }
+
+    if ($('pw-mailbox-load-link')) {
+      $('pw-mailbox-load-link').addEventListener('click', function () {
+        var inp = $('pw-mailbox-link-input');
+        var res = parseMailboxConfigFromInput(inp ? inp.value : '');
+        if (!res.ok) {
+          setMailboxStatus(res.error || 'Could not read that mailbox turn-in link.', '');
+          return;
+        }
+        if (inp) inp.value = '';
+        applyMailboxConfig(res.config, 'pasted link');
+      });
+    }
+
+    if ($('pw-mailbox-clear')) {
+      $('pw-mailbox-clear').addEventListener('click', function () {
+        state.mailbox.config = null;
+        state.mailbox.lastError = '';
+        state.mailbox.lastSid = '';
+        state.mailbox.lastLiteSubId = '';
+        state.mailbox.lastSentAt = 0;
+        updateMailboxUi();
+        setMailboxStatus('Cleared mailbox turn-in destination from this tab.', '');
+      });
+    }
+
+    if ($('pw-mailbox-mode')) {
+      $('pw-mailbox-mode').addEventListener('change', function (e) {
+        var isFull = String(e.target.value || 'lite') === 'full';
+        if ($('pw-mailbox-lite-fields')) $('pw-mailbox-lite-fields').hidden = isFull;
+        if ($('pw-mailbox-full-fields')) $('pw-mailbox-full-fields').hidden = !isFull;
+      });
+    }
+
+    if ($('pw-mailbox-apply-manual')) {
+      $('pw-mailbox-apply-manual').addEventListener('click', function () {
+        var modeSel = $('pw-mailbox-mode');
+        var mode = modeSel ? String(modeSel.value || 'lite') : 'lite';
+        var urlVal = $('pw-mailbox-url') ? $('pw-mailbox-url').value.trim() : '';
+        var epCheck = validateMailboxEndpoint(urlVal);
+        if (!epCheck.ok) {
+          setMailboxStatus(epCheck.error, '');
+          return;
+        }
+        if (mode === 'lite') {
+          var codeVal = $('pw-mailbox-code') ? $('pw-mailbox-code').value.trim().toUpperCase() : '';
+          var keyVal = $('pw-mailbox-key') ? $('pw-mailbox-key').value.trim() : '';
+          if (!MAILBOX_ROOM_CODE_RE.test(codeVal)) {
+            setMailboxStatus('Enter a 4 to 8 character Mailbox Lite room code.', '');
+            return;
+          }
+          if (!MAILBOX_ROOM_KEY_RE.test(keyVal)) {
+            setMailboxStatus('Enter a valid Mailbox Lite room encryption key starting with L1.', '');
+            return;
+          }
+          if ($('pw-mailbox-key')) $('pw-mailbox-key').value = '';
+          if ($('pw-mailbox-manual')) $('pw-mailbox-manual').open = false;
+          applyMailboxConfig({ mode: 'lite', endpoint: epCheck.url, code: codeVal, roomKey: keyVal }, 'manual details');
+          return;
+        }
+        var packVal = $('pw-mailbox-pack-id') ? $('pw-mailbox-pack-id').value.trim() : '';
+        var secVal = $('pw-mailbox-secret') ? $('pw-mailbox-secret').value.trim() : '';
+        if (!MAILBOX_PACK_ID_RE.test(packVal)) {
+          setMailboxStatus('Enter a valid Class Mailbox Pack ID starting with PK-.', '');
+          return;
+        }
+        if (!MAILBOX_SECRET_RE.test(secVal)) {
+          setMailboxStatus('Enter a valid Class Mailbox pack secret.', '');
+          return;
+        }
+        if ($('pw-mailbox-secret')) $('pw-mailbox-secret').value = '';
+        if ($('pw-mailbox-manual')) $('pw-mailbox-manual').open = false;
+        applyMailboxConfig({ mode: 'full', endpoint: epCheck.url, packId: packVal, secret: secVal, expiresAt: '' }, 'manual details');
+      });
+    }
+
+    if ($('pw-mailbox-submit')) $('pw-mailbox-submit').addEventListener('click', function () { turnInToMailbox(); });
+    if ($('pw-mailbox-retry')) $('pw-mailbox-retry').addEventListener('click', function () { turnInToMailbox(); });
+    if ($('pw-zen-turnin')) $('pw-zen-turnin').addEventListener('click', function () { turnInToMailbox(); });
+
+    if (mailboxBootError) {
+      setMailboxStatus(mailboxBootError, '');
+    } else if (state.mailbox.config) {
+      setMailboxStatus(state.mailbox.config.mode === 'lite'
+        ? ('Google Mailbox Lite ready (Room ' + state.mailbox.config.code + '). Press Turn in when ready.')
+        : 'Full Google Class Mailbox ready for this tab. Press Turn in when ready.', 'good');
+    }
+
+    if (state.naturalVoice) {
+      ensureHeartFastVoice();
+    }
     populateStepSelect();
     renderRosterKiosk();
     loadNextPracticeItem({ step: profile.currentStep });
+    updateMailboxUi();
     applyPendingHubOverrides();
     if (hash.builder === '1') {
       renderSkillBuilderSheet(engine.buildSkillBuilderSheet(profile.currentStep));

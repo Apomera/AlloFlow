@@ -138,6 +138,8 @@
       <p class="dc-disclaimer" id="dc-disclaimer">Criterion-referenced instructional monitoring — not a standardized test or school grade. All records stay on this device or inside your district&#39;s own hosted hub.</p>
     </section>
 
+    <noscript><p class="note note-problem">This page needs JavaScript to load local results files or connect to your district hub. Nothing is sent anywhere by default.</p></noscript>
+
     <details id="dc-source-fold" class="dc-source-fold dc-no-print" open>
       <summary id="dc-source-summary">Data source &amp; District Hub connection (click to expand or hide)</summary>
       <section class="dc-connect-grid" aria-label="Choose a data source">
@@ -192,7 +194,7 @@
         <div class="dc-filter-row">
           <label for="dc-class-select">Class</label>
           <select id="dc-class-select"></select>
-          <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
+          <button type="button" class="dc-btn" id="dc-export-csv" data-dc-export-csv="true">Export Filtered CSV</button>
           <button type="button" class="dc-btn" id="dc-open-kiosk">Chromebook Class Picker</button>
           <button type="button" class="dc-btn" id="dc-print-badges">Print QR Student Cards</button>
           <label class="dc-inline-check" for="dc-qr-include-sync">
@@ -217,10 +219,21 @@
           <h2>Classroom Usage &amp; Milestone Roster</h2>
           <p class="hint">Weekly active minutes (idle-paused), current K-12 step (Steps 1–10 Core &amp; Steps 11–16 PowerUp), first-try rate, oral WCPM, and teacher overrides.</p>
           <div class="dc-actions dc-no-print" role="search" aria-label="Filter classroom roster">
-            <input type="search" id="dc-roster-search" class="dc-input" placeholder="Search learner code..." aria-label="Search learner code">
-            <select id="dc-roster-filter" class="dc-input" aria-label="Filter learners by status">
+            <span class="dc-search-wrap">
+              <input type="search" id="dc-student-search" data-dc-student-search="true" class="dc-input" placeholder="Search codename..." aria-label="Search student codename">
+              <button type="button" class="dc-btn dc-btn-compact" id="dc-student-search-clear" data-dc-search-clear="true" hidden>Clear</button>
+            </span>
+            <div class="dc-status-pills" role="group" aria-label="Quick status filter">
+              <button type="button" class="dc-pill" data-dc-status-pill="all" aria-pressed="true">All</button>
+              <button type="button" class="dc-pill" data-dc-status-pill="di" aria-pressed="false">Needs DI</button>
+              <button type="button" class="dc-pill" data-dc-status-pill="plateau" aria-pressed="false">Plateauing</button>
+              <button type="button" class="dc-pill" data-dc-status-pill="ontrack" aria-pressed="false">On track</button>
+            </div>
+            <select id="dc-roster-filter" data-dc-status-filter="true" class="dc-input" aria-label="Filter learners by status">
               <option value="all">All learners</option>
               <option value="di">Needs 5-Min DI</option>
+              <option value="plateau">Plateauing</option>
+              <option value="ontrack">On track</option>
               <option value="minutes">Needs minutes</option>
               <option value="met">Goal met</option>
             </select>

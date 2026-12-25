@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Guided Reading Pathway</title>
@@ -30,6 +30,7 @@
 <script src="packets_pathway_generators.js" defer></script>
 <script src="packets_pathway_engine.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
+<script src="packets_mailbox_lite_turnin.js" defer></script>
 <script src="packet_pathway_builder.js" defer></script>
 <script src="packets-pathway.js" defer></script>
 </head>
@@ -126,9 +127,9 @@
   <div class="wrap proof-body">
     <ul>
       <li>This page runs without AI. Placement, three-step adaptive hints, mini-lessons, and teacher alerts use deterministic local rules in this tab.</li>
-      <li>Nothing leaves your school network or device. Clicking <strong>Listen</strong> plays local word recordings from this site (<code>word_audio_shards/index.json</code>) or uses your device&#39;s built-in speech voice, and the rule below blocks every outside host.</li>
+      <li>By default, nothing leaves this browser tab. Clicking <strong>Listen</strong> plays local word recordings from this site (<code>word_audio_shards/index.json</code>) or uses your device&#39;s built-in speech voice. Connections stay dormant unless you explicitly supply your own school District Hub, Google Class Mailbox, or Google Mailbox Lite turn-in link (<code>script.google.com</code>).</li>
       <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. On a shared computer, leave it off and save a portable backpack file instead.</li>
-      <li>This page loads <span id="file-count">twenty-five</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), twenty-one scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_l1_phonology.js</code>, <code>word_sounds_wordlist_en.js</code>, <code>packets_morphology_bank.js</code>, <code>packets_grammar_bank.js</code>, <code>packets_comp_passages.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_deep_banks.js</code>, <code>packets_pathway_expanded_modes.js</code>, <code>packets_pathway_powerup.js</code>, <code>packets_pathway_minibooks.js</code>, <code>packets_pathway_soundwall.js</code>, <code>packets_pathway_generators.js</code>, <code>packets_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
+      <li>This page loads <span id="file-count">twenty-six</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), twenty-two scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_l1_phonology.js</code>, <code>word_sounds_wordlist_en.js</code>, <code>packets_morphology_bank.js</code>, <code>packets_grammar_bank.js</code>, <code>packets_comp_passages.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_deep_banks.js</code>, <code>packets_pathway_expanded_modes.js</code>, <code>packets_pathway_powerup.js</code>, <code>packets_pathway_minibooks.js</code>, <code>packets_pathway_soundwall.js</code>, <code>packets_pathway_generators.js</code>, <code>packets_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -148,6 +149,8 @@
       <a href="packets-my-progress.html">My Reading Progress</a>
       <a href="packets-results.html">Add up results</a>
     </nav>
+
+    <noscript><p class="note note-problem">This page needs JavaScript to run the Guided Reading Pathway. Nothing is sent anywhere.</p></noscript>
 
     <section class="pw-hero pw-no-print" aria-labelledby="pw-title">
       <div class="pw-hero-grid">
@@ -236,6 +239,7 @@
     <div id="pw-zen-bar" class="pw-zen-bar pw-no-print" hidden>
       <span class="pw-zen-meta" id="pw-zen-meta">Reader1 · Step 1</span>
       <span class="pw-zen-actions">
+        <button type="button" class="pw-btn pw-btn-primary pw-zen-turnin-pill" id="pw-zen-turnin" data-pw-zen-turnin="true" hidden>Turn in session</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-chimes" aria-pressed="true">Soft chimes</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-zen" aria-expanded="false">Teacher Tools</button>
       </span>
@@ -303,6 +307,62 @@
       </div>
       <div id="pw-diagnostics-host" class="pw-diagnostics-host"></div>
       <p class="hint" id="pw-export-status" role="status"></p>
+
+      <div id="pw-mailbox-turnin" class="pw-mailbox-box" data-pw-mailbox-turnin="true">
+        <h3>Turn in to Class Mailbox / Mailbox Lite (Optional)</h3>
+        <p class="hint">Send this session to a teacher&#39;s Google Mailbox Lite (same-day encrypted room, zero Google Drive permissions) or Full Class Mailbox (Drive-backed, 1–14 days). Nothing connects anywhere until you load a teacher turn-in link and press Turn in.</p>
+        <p class="pw-mailbox-connected" id="pw-mailbox-summary" hidden></p>
+        <div class="pw-mailbox-row">
+          <label for="pw-mailbox-link-input">Teacher turn-in link</label>
+          <input type="text" id="pw-mailbox-link-input" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="Paste #lite-turnin=..., #mb=..., or #mailbox=... link">
+          <button type="button" class="pw-btn" id="pw-mailbox-load-link">Use link</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-mailbox-clear" hidden>Clear link</button>
+        </div>
+        <details class="pw-mailbox-manual" id="pw-mailbox-manual">
+          <summary>Or enter Class Mailbox / Mailbox Lite details manually</summary>
+          <div class="pw-mailbox-fields">
+            <div class="pw-mailbox-field">
+              <label for="pw-mailbox-mode">Mailbox type</label>
+              <select id="pw-mailbox-mode" class="pw-inline-select">
+                <option value="lite">Google Mailbox Lite (encrypted same-day room)</option>
+                <option value="full">Full Google Class Mailbox (Drive pack, 1–14 days)</option>
+              </select>
+            </div>
+            <div class="pw-mailbox-field">
+              <label for="pw-mailbox-url">Google Apps Script web app address (ends in /exec)</label>
+              <input type="url" id="pw-mailbox-url" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div id="pw-mailbox-lite-fields" class="pw-mailbox-subfields">
+              <div class="pw-mailbox-field">
+                <label for="pw-mailbox-code">Room code</label>
+                <input type="text" id="pw-mailbox-code" class="pw-mailbox-input" maxlength="8" autocomplete="off" spellcheck="false" placeholder="e.g. K7M4P2">
+              </div>
+              <div class="pw-mailbox-field">
+                <label for="pw-mailbox-key">Room encryption key (L1.…)</label>
+                <input type="password" id="pw-mailbox-key" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="L1.…">
+              </div>
+            </div>
+            <div id="pw-mailbox-full-fields" class="pw-mailbox-subfields" hidden>
+              <div class="pw-mailbox-field">
+                <label for="pw-mailbox-pack-id">Pack ID (PK-…)</label>
+                <input type="text" id="pw-mailbox-pack-id" class="pw-mailbox-input" maxlength="64" autocomplete="off" spellcheck="false" placeholder="PK-xxxxxxxx-xxxx-4xxx-xxxx-xxxxxxxxxxxx">
+              </div>
+              <div class="pw-mailbox-field">
+                <label for="pw-mailbox-secret">Mailbox pack secret</label>
+                <input type="password" id="pw-mailbox-secret" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="48-character hex secret">
+              </div>
+            </div>
+            <div class="pw-alert-actions">
+              <button type="button" class="pw-btn" id="pw-mailbox-apply-manual">Connect for this tab</button>
+            </div>
+          </div>
+        </details>
+        <div class="pw-alert-actions">
+          <button type="button" class="pw-btn pw-btn-primary" id="pw-mailbox-submit" data-pw-mailbox-submit="true" disabled>Turn in to Class Mailbox</button>
+          <button type="button" class="pw-btn" id="pw-mailbox-retry" hidden>Retry turn-in</button>
+        </div>
+        <p class="hint" id="pw-mailbox-status" role="status" aria-live="polite"></p>
+      </div>
 
       <h3>Your privacy on this device</h3>
       <label class="keep-switch" for="pw-remember-device">

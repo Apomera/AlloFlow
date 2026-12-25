@@ -135,6 +135,53 @@ function SocraticChat({
   const isComposingRef = React.useRef(false);
   const spokeViaSynthRef = React.useRef(false);
   const [crisisNotice, setCrisisNotice] = React.useState("");
+  const [chatCopied, setChatCopied] = React.useState(false);
+  const copyTimerRef = React.useRef(null);
+  React.useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
+  const handleCopySocraticChat = () => {
+    const list = Array.isArray(socraticMessages) ? socraticMessages : [];
+    if (!list.length) return;
+    const text = list.map((m) => {
+      const role = m && m.role === "user" ? studentNickname || socraticLabel("socratic.role_student", "Student") : socraticLabel("socratic.role_tutor", "Tutor");
+      const body = String(m && (m.text || m.content) || "").trim();
+      return body ? `${role}: ${body}` : "";
+    }).filter(Boolean).join("\n\n");
+    if (!text) return;
+    const markCopied = () => {
+      setChatCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setChatCopied(false), 2e3);
+    };
+    try {
+      if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+        Promise.resolve(window.alloCopyText(text)).then((ok) => {
+          if (ok !== false) markCopied();
+        }, () => {
+        });
+        return;
+      }
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(markCopied, () => {
+        });
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        if (document.execCommand("copy")) markCopied();
+      } finally {
+        ta.remove();
+      }
+    } catch (_) {
+    }
+  };
   const isDictatingRef = React.useRef(!!isSocraticDictating);
   isDictatingRef.current = !!isSocraticDictating;
   const bionicOn = typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic() : false;
@@ -546,7 +593,7 @@ function SocraticChat({
       ref: socraticChatRef,
       "data-socratic-chat": "true",
       tabIndex: -1,
-      className: `fixed z-[110] ${_container} rounded-2xl flex flex-col overflow-hidden animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in duration-300 ${isSocraticExpanded ? "w-[48rem] h-[44rem]" : "w-80 h-[28rem]"} max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)]`,
+      className: `fixed z-[210] ${_container} rounded-2xl flex flex-col overflow-hidden animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in duration-300 ${isSocraticExpanded ? "w-[48rem] h-[44rem]" : "w-80 h-[28rem]"} max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)]`,
       role: "dialog",
       "aria-modal": "false",
       "aria-labelledby": titleId,
@@ -582,7 +629,18 @@ function SocraticChat({
         title: t("socratic.drag_hint")
       },
       /* @__PURE__ */ React.createElement("h3", { id: titleId, className: "font-bold text-sm flex items-center gap-2" }, /* @__PURE__ */ React.createElement(MessageCircleQuestion, { size: 18, "aria-hidden": "true" }), " ", t("socratic.title")),
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, Array.isArray(socraticMessages) && socraticMessages.length > 0 && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-socratic-copy": "true",
+          onClick: handleCopySocraticChat,
+          className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 text-xs font-bold ${_secondaryButton}`,
+          title: chatCopied ? socraticLabel("socratic.copied_chat", "Copied conversation") : socraticLabel("socratic.copy_chat", "Copy conversation"),
+          "aria-label": chatCopied ? socraticLabel("socratic.copied_chat", "Copied conversation") : socraticLabel("socratic.copy_chat", "Copy conversation")
+        },
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, chatCopied ? "\u2713" : "\u{1F4CB}")
+      ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -625,7 +683,8 @@ function SocraticChat({
       "div",
       {
         id: logId,
-        className: `flex-1 overflow-y-auto p-4 ${_body} space-y-3 custom-scrollbar`,
+        tabIndex: 0,
+        className: `flex-1 overflow-y-auto p-4 ${_body} space-y-3 custom-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500`,
         ref: socraticScrollRef,
         role: "log",
         "aria-live": "polite",

@@ -21,6 +21,14 @@
   .paper-fill { display: inline-block; flex: 1 1 auto; min-width: 22mm; height: 6mm; border-bottom: 0.35mm solid var(--ink); }
 
   .paper-how { margin: 0 0 4mm; font-size: 10.5pt; line-height: 1.4; color: var(--ink); }
+  .paper-bilingual-box { margin: 2mm 0 4mm; padding: 2mm 3mm; border: 0.4mm solid var(--ink); break-inside: avoid; page-break-inside: avoid; }
+  .paper-bilingual-head { margin: 0 0 1mm; font-weight: 700; font-size: 10pt; }
+  .paper-bilingual-text { margin: 0; font-size: 10pt; line-height: 1.35; }
+  .paper[data-density="primary"] .paper-ccc td { font-size: 15.5pt; padding: 4mm 3mm; }
+  .paper[data-density="compact"] .paper-ccc td { font-size: 11pt; padding: 2mm 2mm; }
+  .ws-div { display: inline-flex; align-items: flex-start; font-weight: 700; line-height: 1.15; }
+  .ws-div-by { padding: 1mm 1.5mm 0 0; }
+  .ws-div-in { padding: 1mm 1mm 0 2mm; border-top: 0.5mm solid var(--ink); border-left: 0.5mm solid var(--ink); border-top-left-radius: 2mm; }
   .paper-keep { margin: 0 0 3mm; font-weight: 700; color: var(--ink); }
   .paper-meta { margin: 0 0 4mm; font-size: 10.5pt; color: var(--muted); }
 

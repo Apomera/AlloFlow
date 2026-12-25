@@ -688,31 +688,36 @@ function EducatorHubModal(props) {
   };
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_educator_favorites", JSON.stringify(hubFavoriteIds));
+      if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_hub_educator_favorites", JSON.stringify(hubFavoriteIds));
+      else localStorage.setItem("alloflow_hub_educator_favorites", JSON.stringify(hubFavoriteIds));
     } catch (_) {
     }
   }, [hubFavoriteIds]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_educator_recent", JSON.stringify(hubRecentIds));
+      if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_hub_educator_recent", JSON.stringify(hubRecentIds));
+      else localStorage.setItem("alloflow_hub_educator_recent", JSON.stringify(hubRecentIds));
     } catch (_) {
     }
   }, [hubRecentIds]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_educator_usage", JSON.stringify(hubUsageCounts));
+      if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_hub_educator_usage", JSON.stringify(hubUsageCounts));
+      else localStorage.setItem("alloflow_hub_educator_usage", JSON.stringify(hubUsageCounts));
     } catch (_) {
     }
   }, [hubUsageCounts]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_educator_collapsed", JSON.stringify(hubCollapsedSections));
+      if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_hub_educator_collapsed", JSON.stringify(hubCollapsedSections));
+      else localStorage.setItem("alloflow_hub_educator_collapsed", JSON.stringify(hubCollapsedSections));
     } catch (_) {
     }
   }, [hubCollapsedSections]);
   React.useEffect(() => {
     try {
-      localStorage.setItem("alloflow_hub_educator_role", hubRoleOverride);
+      if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_hub_educator_role", hubRoleOverride);
+      else localStorage.setItem("alloflow_hub_educator_role", hubRoleOverride);
     } catch (_) {
     }
   }, [hubRoleOverride]);
@@ -1373,7 +1378,8 @@ function EducatorHubModal(props) {
       setShowEducatorHub(false);
       try {
         window.__alloPdIntent = true;
-        localStorage.setItem("alloflow_pd_intent", "1");
+        if (typeof window.__alloSafeSetItem === "function") window.__alloSafeSetItem("alloflow_pd_intent", "1");
+        else localStorage.setItem("alloflow_pd_intent", "1");
       } catch (_) {
       }
       setIsCommunityCatalogOpen(true);

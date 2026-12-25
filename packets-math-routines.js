@@ -8,6 +8,10 @@
   var mathModels = browser ? root.AlloPacketMathModels : require('./packets_math_models.js');
   var models = mathModels();
   var verify = browser ? root.AlloPacketVerify : require('./packets_verify_core.js');
+  var stationBi = browser ? (root.AlloPacketStationBilingual || null) : (function () { try { return require('./packets_station_bilingual.js'); } catch (_) { return null; } })();
+  var qrCrypto = browser ? (root.AlloPacketQrCrypto || null) : (function () { try { return require('./packets_qr_crypto.js'); } catch (_) { return null; } })();
+  var docxMod = browser ? (root.AlloPacketDocx || null) : (function () { try { return require('./packets_docx.js'); } catch (_) { return null; } })();
+  var zipMod = browser ? (root.AlloPacketZip || null) : (function () { try { return require('./packets_zip.js'); } catch (_) { return null; } })();
   var routines = bank.routines;
 
   // In an HTML document <svg> already establishes the SVG namespace.
@@ -109,32 +113,144 @@
       },
       note: '本练习无需联网、无需账号，也不使用人工智能。请让孩子用自己的话或画图讲解其中一道题的思路。',
       badge: '离线 · 无需账号 · 无 AI'
+    },
+    so: {
+      code: 'so', voiceLang: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr',
+      heading: 'Qoraal loogu talagalay qoyska', glossHeading: 'Erayada muhiimka ah',
+      cuesHeading: 'Tallaabooyinka caawinta',
+      cues: {
+        promptCue: 'Kor u akhri su’aasha ama marka hore eeg sawirka.',
+        stepA: 'Tallaabada A: Hel kooxda ama qaybta koowaad.',
+        stepB: 'Tallaabada B: Qaad tallaabadan xigta adigoo adeegsanaya qaabka.',
+        finishCue: 'Dhammaad: Sheeg wadarta oo sharax sidaad ku ogaatay.',
+        speechHint: 'Codka qalabka: riix Dhageyso (Alt+L) haddii cod offline ah jiro.'
+      },
+      note: 'Tababarkan wuxuu shaqeeyaa internet la’aan, koonto la’aan, iyo AI la’aan. Ka codso ilmahaaga inuu erayadiisa ama sawir ku sharaxo hal su’aal.',
+      badge: 'Internet la’aan · Koonto la’aan · AI la’aan'
+    },
+    ht: {
+      code: 'ht', voiceLang: 'ht', name: 'Haitian Creole', nativeName: 'Kreyòl Ayisyen', dir: 'ltr',
+      heading: 'Nòt pou fanmi an', glossHeading: 'Mo kle yo',
+      cuesHeading: 'Fraz èd etap pa etap',
+      cues: {
+        promptCue: 'Li pwoblèm nan awotvwa oswa gade desen an anvan.',
+        stepA: 'Etap A: Jwenn premye gwoup la oswa premye pati a.',
+        stepB: 'Etap B: Fè pwochen etap la ak modèl la.',
+        finishCue: 'Finisman: Bay total la epi eksplike kijan ou konnen.',
+        speechHint: 'Vwa aparèy la: peze Koute (Alt+L) si gen yon vwa san entènèt.'
+      },
+      note: 'Pratik sa a mache san entènèt, san kont, ak san AI. Mande pitit ou eksplike kijan li reflechi sou yon pwoblèm ak pwòp mo li oswa ak yon desen.',
+      badge: 'San entènèt · San kont · San AI'
+    },
+    sw: {
+      code: 'sw', voiceLang: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr',
+      heading: 'Ujumbe kwa familia', glossHeading: 'Maneno muhimu',
+      cuesHeading: 'Hatua za msaada',
+      cues: {
+        promptCue: 'Soma swali kwa sauti au tazama mchoro kwanza.',
+        stepA: 'Hatua A: Tafuta kundi la kwanza au sehemu ya kwanza.',
+        stepB: 'Hatua B: Fanya hatua inayofuata kwa kutumia mfano.',
+        finishCue: 'Mwisho: Toa jumla na ueleze jinsi ulivyojua.',
+        speechHint: 'Sauti ya kifaa: bonyeza Sikiliza (Alt+L) ikiwa sauti ya nje ya mtandao ipo.'
+      },
+      note: 'Mazoezi haya hufanya kazi bila intaneti, bila akaunti na bila AI. Mwombe mtoto wako aeleze alivyofikiria swali moja kwa maneno yake au mchoro.',
+      badge: 'Bila intaneti · Bila akaunti · Bila AI'
+    },
+    fa: {
+      code: 'fa', voiceLang: 'fa', name: 'Farsi / Dari', nativeName: 'فارسی / دری', dir: 'rtl',
+      heading: 'یادداشت برای خانواده', glossHeading: 'واژه‌های کلیدی',
+      cuesHeading: 'گام‌های کمکی',
+      cues: {
+        promptCue: 'ابتدا مسئله را با صدای بلند بخوانید یا به شکل نگاه کنید.',
+        stepA: 'گام A: گروه اول یا بخش اول را پیدا کنید.',
+        stepB: 'گام B: با کمک الگو گام بعدی را انجام دهید.',
+        finishCue: 'پایان: پاسخ نهایی را بگویید و توضیح دهید چگونه به آن رسیدید.',
+        speechHint: 'صدای دستگاه: اگر صدای آفلاین نصب است دکمه شنیدن (Alt+L) را بزنید.'
+      },
+      note: 'این تمرین کاملاً بدون اینترنت، بدون حساب کاربری و بدون هوش مصنوعی کار می‌کند. از فرزندتان بخواهید راه حل یک مسئله را با زبان خود یا نقاشی توضیح دهد.',
+      badge: 'بدون اینترنت · بدون حساب · بدون هوش مصنوعی'
+    },
+    ln: {
+      code: 'ln', voiceLang: 'ln', name: 'Lingala', nativeName: 'Lingála', dir: 'ltr',
+      heading: 'Maloba mpo na libota', glossHeading: 'Maloba ya ntina',
+      cuesHeading: 'Matambe ya lisungi',
+      cues: {
+        promptCue: 'Tángá motuna na mongongo makasi to talá elilingi liboso.',
+        stepA: 'Etambe A: Luká etuluku ya liboso to eteni ya liboso.',
+        stepB: 'Etambe B: Salá etambe elandi na lisalisi ya ndakisa.',
+        finishCue: 'Nsuka: Pesá motángo mobimba mpe limbolá ndenge oyebi.',
+        speechHint: 'Mongongo ya esaleli: finá Yoká (Alt+L) soki mongongo ya offline ezali.'
+      },
+      note: 'Bomeki oyo esalaka kozanga intɛrnɛti, kozanga kɔ́ntɛ mpe kozanga AI. Sɛngá mwana alimbola ndenge asalaki motuna moko na maloba na ye to na mayemi.',
+      badge: 'Kozanga intɛrnɛti · Kozanga kɔ́ntɛ · Kozanga AI'
+    },
+    rw: {
+      code: 'rw', voiceLang: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr',
+      heading: 'Ubutumwa bugenewe umuryango', glossHeading: 'Amagambo y’ingenzi',
+      cuesHeading: 'Intambwe zifasha',
+      cues: {
+        promptCue: 'Soma ikibazo mu ijwi riranguruye cyangwa ubanze urebe ishusho.',
+        stepA: 'Intambwe A: Shaka itsinda rya mbere cyangwa igice cya mbere.',
+        stepB: 'Intambwe B: Kora intambwe ikurikira wifashishije icyitegererezo.',
+        finishCue: 'Gusoza: Tanga igiteranyo usobanure uko wabimenye.',
+        speechHint: 'Ijwi rya mudasobwa: kanda Umva (Alt+L) niba hari ijwi ridakenera interineti.'
+      },
+      note: 'Iyi myitozo ikora nta interineti, nta konti kandi nta AI. Saba umwana gusobanura uko yatekereje ku kibazo kimwe akoresheje amagambo ye cyangwa ishusho.',
+      badge: 'Nta interineti · Nta konti · Nta AI'
+    },
+    rn: {
+      code: 'rn', voiceLang: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr',
+      heading: 'Ubutumwa bwagenewe umuryango', glossHeading: 'Amajambo nyamukuru',
+      cuesHeading: 'Intambwe zifasha',
+      cues: {
+        promptCue: 'Soma ikibazo n’ijwi rirenga canke ubanze urabe igishusho.',
+        stepA: 'Intambwe A: Rondera umugwi wa mbere canke igice ca mbere.',
+        stepB: 'Intambwe B: Kora intambwe ikurikira ukoresheje akarorero.',
+        finishCue: 'Gusoza: Tanga igitigiri cose usigure ingene wabimenye.',
+        speechHint: 'Ijwi ryo ku cuma: fyonda Umviriza (Alt+L) nimba hari ijwi rya offline.'
+      },
+      note: 'Iyi myimenyerezo ikora ata interineti, ata konte kandi ata AI. Saba umwana gusigura ingene yiyumviriye ku kibazo kimwe mu majambo yiwe canke igishusho.',
+      badge: 'Ata interineti · Ata konte · Ata AI'
+    },
+    ps: {
+      code: 'ps', voiceLang: 'ps', name: 'Pashto', nativeName: 'پښتو', dir: 'rtl',
+      heading: 'کورنۍ ته یادښت', glossHeading: 'مهمې کلمې',
+      cuesHeading: 'مرستندویه ګامونه',
+      cues: {
+        promptCue: 'لومړی پوښتنه په لوړ غږ ولولئ یا انځور وګورئ.',
+        stepA: 'ګام A: لومړۍ ډله یا لومړۍ برخه پیدا کړئ.',
+        stepB: 'ګام B: د بېلګې په مرسته بل ګام ترسره کړئ.',
+        finishCue: 'پای: ټولیز ځواب ووایاست او تشریح کړئ چې څنګه پوه شوئ.',
+        speechHint: 'د وسیلې غږ: که آفلاین غږ شته وي، واورئ (Alt+L) کښېکاږئ.'
+      },
+      note: 'دا تمرین بې انټرنېټه، بې حسابه او بې مصنوعي ځیرکتیا کار کوي. له خپل ماشوم وغواړئ چې د یوې پوښتنې حل په خپلو ټکو یا انځور کې تشریح کړي.',
+      badge: 'بې انټرنېټه · بې حسابه · بې مصنوعي ځیرکتیا'
     }
   };
   var MATH_GLOSSARY = {
-    ones: { es: 'unidades', pt: 'unidades', fr: 'unités', ar: 'آحاد', vi: 'hàng đơn vị', zh: '个位' },
-    tens: { es: 'decenas', pt: 'dezenas', fr: 'dizaines', ar: 'عشرات', vi: 'hàng chục', zh: '十位' },
-    count: { es: 'contar', pt: 'contar', fr: 'compter', ar: 'عدّ', vi: 'đếm', zh: '数一数' },
-    sum: { es: 'suma', pt: 'soma', fr: 'somme', ar: 'مجموع', vi: 'tổng', zh: '和' },
-    difference: { es: 'diferencia', pt: 'diferença', fr: 'différence', ar: 'الفرق', vi: 'hiệu', zh: '差' },
-    total: { es: 'total', pt: 'total', fr: 'total', ar: 'المجموع الكلي', vi: 'tất cả', zh: '总数' },
-    equal: { es: 'igual', pt: 'igual', fr: 'égal', ar: 'متساوٍ', vi: 'bằng nhau', zh: '相等' },
-    group: { es: 'grupo', pt: 'grupo', fr: 'groupe', ar: 'مجموعة', vi: 'nhóm', zh: '组' },
-    share: { es: 'repartir', pt: 'repartir', fr: 'partager', ar: 'توزيع', vi: 'chia đều', zh: '平分' },
-    remainder: { es: 'sobrante / resto', pt: 'resto', fr: 'reste', ar: 'الباقي', vi: 'phần dư', zh: '余数' },
-    fraction: { es: 'fracción', pt: 'fração', fr: 'fraction', ar: 'كسر', vi: 'phân số', zh: '分数' },
-    numerator: { es: 'numerador (arriba)', pt: 'numerador (em cima)', fr: 'numérateur (en haut)', ar: 'البسط (الأعلى)', vi: 'tử số (trên)', zh: '分子' },
-    denominator: { es: 'denominador (abajo)', pt: 'denominador (em baixo)', fr: 'dénominateur (en bas)', ar: 'المقام (الأسفل)', vi: 'mẫu số (dưới)', zh: '分母' },
-    half: { es: 'mitad (1/2)', pt: 'metade (1/2)', fr: 'moitié (1/2)', ar: 'نصف (1/2)', vi: 'một nửa (1/2)', zh: '一半 (1/2)' },
-    quarter: { es: 'cuarto (1/4)', pt: 'quarto (1/4)', fr: 'quart (1/4)', ar: 'ربع (1/4)', vi: 'một phần tư (1/4)', zh: '四分之一 (1/4)' },
-    decimal: { es: 'decimal', pt: 'decimal', fr: 'décimal', ar: 'عدد عشري', vi: 'số thập phân', zh: '小数' },
-    percent: { es: 'porcentaje (%)', pt: 'porcentagem (%)', fr: 'pourcentage (%)', ar: 'نسبة مئوية (%)', vi: 'phần trăm (%)', zh: '百分数 (%)' },
-    tenths: { es: 'décimos', pt: 'décimos', fr: 'dixièmes', ar: 'أعشار', vi: 'phần mười', zh: '十分位' },
-    hundredths: { es: 'centésimos', pt: 'centésimos', fr: 'centièmes', ar: 'أجزاء من مئة', vi: 'phần trăm', zh: '百分位' },
-    start: { es: 'inicio', pt: 'início', fr: 'début', ar: 'البداية', vi: 'bắt đầu', zh: '开始' },
-    end: { es: 'final', pt: 'final', fr: 'fin', ar: 'النهاية', vi: 'kết thúc', zh: '结束' },
-    hour: { es: 'hora', pt: 'hora', fr: 'heure', ar: 'ساعة', vi: 'giờ', zh: '小时' },
-    minute: { es: 'minuto', pt: 'minuto', fr: 'minute', ar: 'دقيقة', vi: 'phút', zh: '分钟' }
+    ones: { es: 'unidades', pt: 'unidades', fr: 'unités', ar: 'آحاد', vi: 'hàng đơn vị', zh: '个位', so: 'hal-halkii', ht: 'inite yo', sw: 'mamoja', fa: 'یکان', ln: 'boko moko', rw: 'ibinyabumwe', rn: 'ibinyabumwe', ps: 'یووالی' },
+    tens: { es: 'decenas', pt: 'dezenas', fr: 'dizaines', ar: 'عشرات', vi: 'hàng chục', zh: '十位', so: 'tobanleyda', ht: 'dizèn yo', sw: 'makumi', fa: 'دهگان', ln: 'zomi-zomi', rw: 'amacumi', rn: 'amacumi', ps: 'لسګوني' },
+    count: { es: 'contar', pt: 'contar', fr: 'compter', ar: 'عدّ', vi: 'đếm', zh: '数一数', so: 'tiri', ht: 'konte', sw: 'hesabu', fa: 'شمردن', ln: 'tángá', rw: 'kubara', rn: 'guharura', ps: 'شمېرل' },
+    sum: { es: 'suma', pt: 'soma', fr: 'somme', ar: 'مجموع', vi: 'tổng', zh: '和', so: 'wadarta', ht: 'sòm', sw: 'jumla', fa: 'مجموع', ln: 'lisangá', rw: 'igiteranyo', rn: 'igiteranyo', ps: 'مجموعه' },
+    difference: { es: 'diferencia', pt: 'diferença', fr: 'différence', ar: 'الفرق', vi: 'hiệu', zh: '差', so: 'farqiga', ht: 'diferans', sw: 'tofauti', fa: 'اختلاف', ln: 'bokeseni', rw: 'ikinyuranyo', rn: 'isumbane', ps: 'توپیر' },
+    total: { es: 'total', pt: 'total', fr: 'total', ar: 'المجموع الكلي', vi: 'tất cả', zh: '总数', so: 'wadar guud', ht: 'total', sw: 'jumla yote', fa: 'کل / جمع', ln: 'nyonso elongo', rw: 'igiteranyo cyose', rn: 'vyose hamwe', ps: 'ټولیز' },
+    equal: { es: 'igual', pt: 'igual', fr: 'égal', ar: 'متساوٍ', vi: 'bằng nhau', zh: '相等', so: 'siman', ht: 'egal', sw: 'sawa', fa: 'مساوی', ln: 'kokokana', rw: 'bingana', rn: 'bingana', ps: 'مساوي' },
+    group: { es: 'grupo', pt: 'grupo', fr: 'groupe', ar: 'مجموعة', vi: 'nhóm', zh: '组', so: 'koox', ht: 'gwoup', sw: 'kundi', fa: 'گروه', ln: 'etuluku', rw: 'itsinda', rn: 'umugwi', ps: 'ډله' },
+    share: { es: 'repartir', pt: 'repartir', fr: 'partager', ar: 'توزيع', vi: 'chia đều', zh: '平分', so: 'qaybi', ht: 'pataje', sw: 'gawanya sawa', fa: 'تقسیم مساوی', ln: 'kabola', rw: 'kugabanya', rn: 'kugabura', ps: 'برابر وېشل' },
+    remainder: { es: 'sobrante / resto', pt: 'resto', fr: 'reste', ar: 'الباقي', vi: 'phần dư', zh: '余数', so: 'haraaga', ht: 'rès la', sw: 'baki', fa: 'باقی‌مانده', ln: 'ndambo etikali', rw: 'igisigaye', rn: 'ibisigaye', ps: 'پاتې شونی' },
+    fraction: { es: 'fracción', pt: 'fração', fr: 'fraction', ar: 'كسر', vi: 'phân số', zh: '分数', so: 'jajab', ht: 'fraksyon', sw: 'sehemu', fa: 'کسر', ln: 'eteni', rw: 'imigabane', rn: 'igice', ps: 'کسر' },
+    numerator: { es: 'numerador (arriba)', pt: 'numerador (em cima)', fr: 'numérateur (en haut)', ar: 'البسط (الأعلى)', vi: 'tử số (trên)', zh: '分子', so: 'tiriyaha (sare)', ht: 'nimeratè (anwo)', sw: 'kiasi (juu)', fa: 'صورت کسر', ln: 'motángo ya likoló', rw: 'umubare wo hejuru', rn: 'igiharuro co hejuru', ps: 'صورت (پورته)' },
+    denominator: { es: 'denominador (abajo)', pt: 'denominador (em baixo)', fr: 'dénominateur (en bas)', ar: 'المقام (الأسفل)', vi: 'mẫu số (dưới)', zh: '分母', so: 'qaybiyaha (hoose)', ht: 'denominatè (anba)', sw: 'asili (chini)', fa: 'مخرج کسر', ln: 'motángo ya nsé', rw: 'umubare wo hasi', rn: 'igiharuro co hasi', ps: 'مخرج (لاندې)' },
+    half: { es: 'mitad (1/2)', pt: 'metade (1/2)', fr: 'moitié (1/2)', ar: 'نصف (1/2)', vi: 'một nửa (1/2)', zh: '一半 (1/2)', so: 'badh (1/2)', ht: 'mwatye (1/2)', sw: 'nusu (1/2)', fa: 'نصف (1/2)', ln: 'ndambo (1/2)', rw: 'igice (1/2)', rn: 'ica kabiri (1/2)', ps: 'نیم (1/2)' },
+    quarter: { es: 'cuarto (1/4)', pt: 'quarto (1/4)', fr: 'quart (1/4)', ar: 'ربع (1/4)', vi: 'một phần tư (1/4)', zh: '四分之一 (1/4)', so: 'rubuc (1/4)', ht: 'yon ka (1/4)', sw: 'robo (1/4)', fa: 'یک‌چهارم (1/4)', ln: 'moko na minei (1/4)', rw: 'kimwe cya kane (1/4)', rn: 'ica kane (1/4)', ps: 'څلورمه برخه (1/4)' },
+    decimal: { es: 'decimal', pt: 'decimal', fr: 'décimal', ar: 'عدد عشري', vi: 'số thập phân', zh: '小数', so: 'tobanle', ht: 'desimal', sw: 'desimali', fa: 'اعشاری', ln: 'motángo ya nsima ya virgule', rw: 'imibare y’ibice', rn: 'ibiharuro vy’ibice', ps: 'اعشاریه' },
+    percent: { es: 'porcentaje (%)', pt: 'porcentagem (%)', fr: 'pourcentage (%)', ar: 'نسبة مئوية (%)', vi: 'phần trăm (%)', zh: '百分数 (%)', so: 'boqolkiiba (%)', ht: 'pousantaj (%)', sw: 'asilimia (%)', fa: 'درصد (%)', ln: 'na nkama (%)', rw: 'ku ijana (%)', rn: 'kw’ijana (%)', ps: 'سلنه (%)' },
+    tenths: { es: 'décimos', pt: 'décimos', fr: 'dixièmes', ar: 'أعشار', vi: 'phần mười', zh: '十分位', so: 'toban-meelood', ht: 'dizyèm yo', sw: 'sehemu za kumi', fa: 'دهم', ln: 'biteni ya zomi', rw: 'iby’icumi', rn: 'ivy’icumi', ps: 'لسمه برخه' },
+    hundredths: { es: 'centésimos', pt: 'centésimos', fr: 'centièmes', ar: 'أجزاء من مئة', vi: 'phần trăm', zh: '百分位', so: 'boqol-meelood', ht: 'santyèm yo', sw: 'sehemu za mia', fa: 'صدم', ln: 'biteni ya nkama', rw: 'iby’ijana', rn: 'ivy’ijana', ps: 'سلمه برخه' },
+    start: { es: 'inicio', pt: 'início', fr: 'début', ar: 'البداية', vi: 'bắt đầu', zh: '开始', so: 'bilowga', ht: 'kòmansman', sw: 'mwanzo', fa: 'شروع', ln: 'ebandeli', rw: 'intangiriro', rn: 'intango', ps: 'پیل' },
+    end: { es: 'final', pt: 'final', fr: 'fin', ar: 'النهاية', vi: 'kết thúc', zh: '结束', so: 'dhammaadka', ht: 'fen', sw: 'mwisho', fa: 'پایان', ln: 'nsuka', rw: 'iherezo', rn: 'iherezo', ps: 'پای' },
+    hour: { es: 'hora', pt: 'hora', fr: 'heure', ar: 'ساعة', vi: 'giờ', zh: '小时', so: 'saacad', ht: 'èdtan', sw: 'saa', fa: 'ساعت', ln: 'ngonga', rw: 'isaha', rn: 'isaha', ps: 'ساعت' },
+    minute: { es: 'minuto', pt: 'minuto', fr: 'minute', ar: 'دقيقة', vi: 'phút', zh: '分钟', so: 'daqiiqo', ht: 'minit', sw: 'dakika', fa: 'دقیقه', ln: 'moniti', rw: 'umunota', rn: 'umunota', ps: 'دقیقه' }
   };
   var LESSON_TERMS = {
     'five-frame': ['count', 'group', 'equal', 'total'],
@@ -164,14 +280,26 @@
     return key && Object.prototype.hasOwnProperty.call(HOME_LANGS, key) ? key : '';
   }
 
+  function lessonTopicForGlossary(skillId) {
+    if (!skillId) return 'routines';
+    if (/fraction/.test(skillId) || /denominator/.test(skillId)) return 'fr';
+    if (/count-on|make-ten|bridge-ten/.test(skillId)) return 'nl';
+    if (/combine-and-share|groups-then-change|missing-start/.test(skillId)) return 'wp';
+    if (/equal-|full-groups|enough-space/.test(skillId)) return 'am';
+    return 'routines';
+  }
+
   function langGlossary(lessonOrId, code) {
     var lang = normalizeHomeLang(code);
     if (!lang) return null;
     var pack = HOME_LANGS[lang];
     var keys = [];
+    var firstSkill = '';
     function addSkill(skillId) {
-      if (!skillId || !Object.prototype.hasOwnProperty.call(LESSON_TERMS, skillId)) return;
-      LESSON_TERMS[skillId].forEach(function (term) {
+      var clean = String(skillId || '').replace(/-fresh-\d+$/, '');
+      if (!clean || !Object.prototype.hasOwnProperty.call(LESSON_TERMS, clean)) return;
+      if (!firstSkill) firstSkill = clean;
+      LESSON_TERMS[clean].forEach(function (term) {
         if (keys.indexOf(term) < 0 && keys.length < 6) keys.push(term);
       });
     }
@@ -184,16 +312,39 @@
       addSkill(lessonOrId.lessonId.replace(/^math-/, ''));
     }
     if (!keys.length) keys = ['equal', 'group', 'sum', 'difference', 'fraction', 'total'];
-    var terms = keys.filter(function (k) {
-      return Object.prototype.hasOwnProperty.call(MATH_GLOSSARY, k) && MATH_GLOSSARY[k][lang];
-    }).map(function (k) {
-      return { key: k, tr: MATH_GLOSSARY[k][lang] };
+    var seen = Object.create(null);
+    var terms = [];
+    keys.forEach(function (k) {
+      if (Object.prototype.hasOwnProperty.call(MATH_GLOSSARY, k) && MATH_GLOSSARY[k][lang]) {
+        seen[k.toLowerCase()] = true;
+        terms.push({ key: k, tr: MATH_GLOSSARY[k][lang] });
+      }
     });
+    // Enrich from AlloPacketStationBilingual 14-language math glossary when loaded.
+    var sb = typeof stationBi !== 'undefined' && stationBi ? stationBi
+      : (typeof window === 'object' && window && window.AlloPacketStationBilingual ? window.AlloPacketStationBilingual : null);
+    if (sb && typeof sb.getMathTerms === 'function') {
+      var extraTopics = [lessonTopicForGlossary(firstSkill), 'routines'];
+      extraTopics.forEach(function (topic) {
+        if (terms.length >= 8) return;
+        try {
+          var list = sb.getMathTerms(topic, lang) || [];
+          list.forEach(function (entry) {
+            if (terms.length >= 8 || !entry || !entry.term || !entry.translation) return;
+            var low = String(entry.term).toLowerCase();
+            if (!seen[low]) {
+              seen[low] = true;
+              terms.push({ key: entry.term, tr: entry.translation });
+            }
+          });
+        } catch (_) {}
+      });
+    }
     return { pack: pack, terms: terms };
   }
 
   function langPrintHtml(lesson, code) {
-    if (!lesson || (!lesson.extra && !lesson.mix)) return '';
+    if (!lesson) return '';
     var data = langGlossary(lesson, code);
     if (!data) return '';
     var p = data.pack;
@@ -258,13 +409,11 @@
       restore(ok ? onOk : onFail);
       return ok;
     };
-    var cb = win && win.navigator && win.navigator.clipboard;
-    if (cb && typeof cb.writeText === 'function') {
-      try {
-        var pr = cb.writeText(String(text == null ? '' : text));
-        if (pr && typeof pr.then === 'function') return pr.then(function () { restore(onOk); return true; }, fb);
-      } catch (_) {}
-    }
+    try {
+      var nav = win && win.navigator;
+      var pr = nav && nav.clipboard.writeText(String(text == null ? '' : text));
+      if (pr && typeof pr.then === 'function') return pr.then(function () { restore(onOk); return true; }, fb);
+    } catch (_) {}
     return fb();
   }
 
@@ -379,14 +528,146 @@
     return select;
   }
 
-  // Offline-only Web Speech API helper (strictly localService === true voices; never sends text over network).
+  var MR_HEART_FAST_VOICE_ID = 'af_heart_fast';
+  var MR_HEART_FAST_LOADER = 'kokoro_fast_tts_loader.js';
+
+  function cspBlocksNeuralTts(doc) {
+    if (!doc || typeof doc.querySelector !== 'function') return true;
+    var meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    if (!meta) return false;
+    var content = String(meta.getAttribute('content') || '');
+    if (/(?:^|;)\s*connect-src\s+'none'(?:\s*;|$)/i.test(content)) return true;
+    if (/(?:^|;)\s*default-src\s+'none'/i.test(content) && !/(?:^|;)\s*connect-src\s+/i.test(content)) return true;
+    return false;
+  }
+
+  function formatSpokenMath(raw) {
+    var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    var commonFracs = { '1/2': 'one half', '1/3': 'one third', '2/3': 'two thirds', '1/4': 'one fourth', '3/4': 'three fourths', '1/5': 'one fifth' };
+    s = s.replace(/\b(\d+)\s+(\d+)\s*\/\s*(\d+)\b/g, function (_, w, n, d) {
+      var k = n + '/' + d;
+      return w + ' and ' + (commonFracs[k] || (n + ' over ' + d));
+    });
+    s = s.replace(/\b(\d+)\s*\/\s*(\d+)\b/g, function (_, n, d) {
+      var k = n + '/' + d;
+      return commonFracs[k] || (n + ' over ' + d);
+    });
+    s = s.replace(/(^|[(=+×÷,\s])[-−](\d+(?:\.\d+)?)/g, function (m, pre, num, offset, str) {
+      if (pre === ' ' && /\d\s+$/.test(str.slice(0, offset + 1))) return ' minus ' + num;
+      return pre + 'negative ' + num;
+    });
+    s = s.replace(/\s*\+\s*/g, ' plus ');
+    s = s.replace(/\s*−\s*/g, ' minus ');
+    s = s.replace(/(\d)\s+-\s+(\d)/g, '$1 minus $2');
+    s = s.replace(/\s*×\s*/g, ' times ');
+    s = s.replace(/\s*÷\s*/g, ' divided by ');
+    s = s.replace(/\s*=\s*/g, ' equals ');
+    s = s.replace(/\s*≠\s*/g, ' is not equal to ');
+    s = s.replace(/\s*≤\s*/g, ' is less than or equal to ');
+    s = s.replace(/\s*≥\s*/g, ' is greater than or equal to ');
+    s = s.replace(/(\d)\s*%/g, '$1 percent');
+    s = s.replace(/\s*→\s*/g, ' to ');
+    s = s.replace(/\s*←\s*/g, ' back to ');
+    s = s.replace(/\s*·\s*/g, ', ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  function createLiveHeartFast(doc) {
+    var win = doc && doc.defaultView;
+    var loadPromise = null;
+    var failed = false;
+    function canRun() {
+      if (!win || failed || cspBlocksNeuralTts(doc)) return false;
+      if (win._kokoroFastTTS && typeof win._kokoroFastTTS.speak === 'function') return true;
+      if (!win.RuntimeGraphHost) return false;
+      return typeof win.Worker === 'function' && typeof win.WebAssembly === 'object';
+    }
+    function warm(tts) {
+      if (!tts || typeof tts.speak !== 'function') return Promise.resolve(null);
+      if (typeof tts.init === 'function' && (!tts.isVoiceReady || !tts.isVoiceReady(MR_HEART_FAST_VOICE_ID))) {
+        try {
+          return Promise.resolve(tts.init(null, MR_HEART_FAST_VOICE_ID))
+            .then(function (ok) {
+              if (ok === false) { failed = true; return null; }
+              return tts;
+            }, function () { failed = true; return null; });
+        } catch (_) {
+          failed = true;
+          return Promise.resolve(null);
+        }
+      }
+      return Promise.resolve(tts);
+    }
+    function ensure() {
+      if (!canRun()) return Promise.resolve(null);
+      if (win._kokoroFastTTS && typeof win._kokoroFastTTS.speak === 'function') {
+        return warm(win._kokoroFastTTS);
+      }
+      if (loadPromise) return loadPromise;
+      var host = doc && (doc.head || doc.body || doc.documentElement);
+      if (!host || typeof doc.createElement !== 'function') { failed = true; return Promise.resolve(null); }
+      loadPromise = new Promise(function (resolve) {
+        try {
+          var s = doc.createElement('script');
+          s.src = MR_HEART_FAST_LOADER;
+          s.async = true;
+          var settled = false;
+          var tmr = win && typeof win.setTimeout === 'function'
+            ? win.setTimeout(function () { done(false); }, 12000)
+            : null;
+          var done = function (ok) {
+            if (settled) return;
+            settled = true;
+            if (tmr != null && win && typeof win.clearTimeout === 'function') {
+              win.clearTimeout(tmr);
+              tmr = null;
+            }
+            if (s.parentNode) s.parentNode.removeChild(s);
+            if (ok && win._kokoroFastTTS && typeof win._kokoroFastTTS.speak === 'function') {
+              resolve(win._kokoroFastTTS);
+            } else {
+              failed = true;
+              loadPromise = null;
+              resolve(null);
+            }
+          };
+          s.addEventListener('load', function () { done(true); });
+          s.addEventListener('error', function () { done(false); });
+          host.appendChild(s);
+        } catch (_) {
+          failed = true;
+          loadPromise = null;
+          resolve(null);
+        }
+      }).then(function (tts) {
+        if (!tts) return null;
+        return warm(tts).then(function (readyTts) {
+          if (!readyTts) { failed = true; loadPromise = null; }
+          return readyTts;
+        });
+      });
+      return loadPromise;
+    }
+    return {
+      voiceId: MR_HEART_FAST_VOICE_ID,
+      canRun: canRun,
+      ensure: ensure
+    };
+  }
+
+  // On-device Read-Aloud helper: strictly localService === true Web Speech API voices
+  // (never uploads text), honoring HOME_LANGS[code].voiceLang with clean fallback to local English.
   function mrSpeaker(doc) {
     if (doc && doc.__mrSpeech) return doc.__mrSpeech;
     var win = doc && doc.defaultView;
     var ss = win && win.speechSynthesis;
     var Utter = win && win.SpeechSynthesisUtterance;
-    var supported = !!(ss && typeof ss.speak === 'function' && typeof ss.cancel === 'function' && typeof Utter === 'function');
+    var ssSupported = !!(ss && typeof ss.speak === 'function' && typeof ss.cancel === 'function' && typeof Utter === 'function');
     var activeBtn = null;
+    var activeAudio = null;
+    var activeRevoke = null;
+    var speakSeq = 0;
     var timer = null;
     var buttons = [];
 
@@ -395,40 +676,147 @@
       if (el) el.textContent = msg;
     }
 
-    function localVoice() {
-      if (!supported || typeof ss.getVoices !== 'function') return null;
+    function heartFast() {
+      return (doc && doc.__mrHeartFast) || null;
+    }
+
+    function hasHeartFast() {
+      if (cspBlocksNeuralTts(doc)) return false;
+      var direct = win && win._kokoroFastTTS;
+      if (direct && typeof direct.speak === 'function') return true;
+      var hf = heartFast();
+      return !!(hf && typeof hf.canRun === 'function' && hf.canRun());
+    }
+
+    function isSupported() {
+      return ssSupported || hasHeartFast();
+    }
+
+    function localVoice(preferredLang) {
+      if (!ssSupported || typeof ss.getVoices !== 'function') return null;
       var voices = [];
       try { voices = ss.getVoices() || []; } catch (_) { return null; }
       var local = voices.filter(function (v) { return v && v.localService === true; });
       if (!local.length) return null;
+      var code = preferredLang != null ? normalizeHomeLang(preferredLang) : currentHomeLang(doc);
+      var wantLang = code && HOME_LANGS[code] ? String(HOME_LANGS[code].voiceLang || code) : '';
+      if (wantLang && !/^en\b/i.test(wantLang)) {
+        var re = new RegExp('^' + wantLang.replace(/[^a-z-]/gi, '') + '(?:[-_]|$)', 'i');
+        var exact = local.find(function (v) { return v.default && re.test(v.lang || ''); }) ||
+          local.find(function (v) { return re.test(v.lang || ''); });
+        if (exact) return exact;
+      }
       return local.find(function (v) { return v.default && /^en\b/i.test(v.lang || ''); }) ||
         local.find(function (v) { return /^en\b/i.test(v.lang || ''); }) ||
         local[0];
     }
 
-    function stop(announce, message) {
+    function clearAudio() {
+      if (activeAudio) {
+        var a = activeAudio;
+        activeAudio = null;
+        try { a.onended = null; a.onerror = null; } catch (_) {}
+        try { a.pause(); a.currentTime = 0; } catch (_) {}
+        try { a.src = ''; } catch (_) {}
+      }
+      if (activeRevoke) {
+        var rev = activeRevoke;
+        activeRevoke = null;
+        try { rev(); } catch (_) {}
+      }
+    }
+
+    function finishBtn(btn) {
+      if (activeBtn !== btn) return;
       if (timer && win && typeof win.clearTimeout === 'function') {
         win.clearTimeout(timer);
         timer = null;
       }
+      clearAudio();
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = btn.dataset.listenLabel || 'Listen';
+      activeBtn = null;
+      status('');
+    }
+
+    function stop(announce, message) {
+      speakSeq += 1;
+      if (timer && win && typeof win.clearTimeout === 'function') {
+        win.clearTimeout(timer);
+        timer = null;
+      }
+      clearAudio();
       if (activeBtn) {
         activeBtn.setAttribute('aria-pressed', 'false');
         activeBtn.textContent = activeBtn.dataset.listenLabel || 'Listen';
         activeBtn = null;
       }
-      if (supported) {
+      try {
+        if (win && win._kokoroFastTTS && typeof win._kokoroFastTTS.stop === 'function') {
+          win._kokoroFastTTS.stop();
+        }
+      } catch (_) {}
+      if (ssSupported) {
         try { ss.cancel(); } catch (_) {}
       }
       if (announce) status(typeof message === 'string' ? message : '');
     }
 
+    function speakLocal(btn, text, seq, langCode) {
+      if (seq !== speakSeq) return false;
+      var voice = localVoice(langCode);
+      if (!voice) {
+        if (activeBtn === btn) finishBtn(btn);
+        refresh();
+        status('No on-device voice available.');
+        return false;
+      }
+      var spokenText = langCode ? text : formatSpokenMath(text);
+      try {
+        var u = new Utter(spokenText);
+        u.voice = voice;
+        u.lang = voice.lang || 'en-US';
+        u.rate = 0.95;
+        activeBtn = btn;
+        btn.setAttribute('aria-pressed', 'true');
+        btn.textContent = 'Stop';
+        status('Reading aloud on this device.');
+        var done = function () {
+          if (seq !== speakSeq || activeBtn !== btn) return;
+          finishBtn(btn);
+        };
+        u.onend = done;
+        u.onerror = function (ev) {
+          if (seq !== speakSeq || activeBtn !== btn) return;
+          var err = ev && String(ev.error || '');
+          done();
+          if (err !== 'canceled' && err !== 'interrupted') status('Could not read aloud on this device.');
+        };
+        if (win && typeof win.setTimeout === 'function') {
+          timer = win.setTimeout(function () {
+            timer = null;
+            if (seq === speakSeq && activeBtn === btn) stop(true);
+          }, Math.max(8000, Math.min(45000, Math.ceil(spokenText.length * 95) + 3000)));
+        }
+        ss.speak(u);
+        return true;
+      } catch (_) {
+        if (seq === speakSeq) {
+          stop(false);
+          status('Could not read aloud on this device.');
+        }
+        return false;
+      }
+    }
+
     function refresh() {
-      var hasVoice = !!localVoice();
+      var sup = isSupported();
+      var hasVoice = !!localVoice() || hasHeartFast();
       buttons = buttons.filter(function (entry) { return entry.wrap.isConnected !== false; });
       buttons.forEach(function (entry) {
-        entry.wrap.hidden = !supported;
-        entry.btn.disabled = supported && !hasVoice;
-        entry.note.hidden = !supported || hasVoice;
+        entry.wrap.hidden = !sup;
+        entry.btn.disabled = sup && !hasVoice;
+        entry.note.hidden = !sup || hasVoice;
       });
       if (!hasVoice && activeBtn) stop(true, 'No on-device voice available on this browser.');
     }
@@ -447,7 +835,7 @@
         var target = event.target;
         var tag = target && target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
-        if (!supported) { status('Read-aloud is unavailable in this browser.'); return; }
+        if (!isSupported()) { status('Read-aloud is unavailable in this browser.'); return; }
         var board = doc.getElementById('mr-board');
         var scope = (board && !board.hidden) ? board : (doc.getElementById('mr-preview-listen') || doc);
         var btn = Array.from(scope.querySelectorAll('.mr-listen-btn')).find(function (b) {
@@ -455,7 +843,7 @@
         });
         if (!btn) return;
         event.preventDefault();
-        if (btn.disabled || !localVoice()) {
+        if (btn.disabled || (!localVoice() && !hasHeartFast())) {
           refresh();
           status('No on-device voice available.');
           return;
@@ -463,7 +851,7 @@
         btn.click();
       });
     }
-    if (supported) {
+    if (ssSupported) {
       if (typeof ss.addEventListener === 'function') {
         try { ss.addEventListener('voiceschanged', refresh); } catch (_) {}
       } else {
@@ -482,8 +870,9 @@
       buttons.push({ wrap: wrap, btn: btn, note: note });
       btn.addEventListener('click', function () {
         if (activeBtn === btn) { stop(true, 'Stopped reading aloud.'); return; }
+        var canFast = hasHeartFast();
         var voice = localVoice();
-        if (!voice) {
+        if (!canFast && !voice) {
           refresh();
           status('No on-device voice available.');
           return;
@@ -491,47 +880,93 @@
         var text = String(getText() || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
         if (!text) return;
         stop(false);
-        try {
-          var u = new Utter(text);
-          u.voice = voice;
-          u.lang = voice.lang || 'en-US';
-          u.rate = 0.95;
-          activeBtn = btn;
-          btn.setAttribute('aria-pressed', 'true');
-          btn.textContent = 'Stop';
-          status('Reading aloud on this device.');
-          var done = function () {
-            if (activeBtn !== btn) return;
-            if (timer && win && typeof win.clearTimeout === 'function') { win.clearTimeout(timer); timer = null; }
-            btn.setAttribute('aria-pressed', 'false');
-            btn.textContent = btn.dataset.listenLabel || 'Listen';
-            activeBtn = null;
-            status('');
-          };
-          u.onend = done;
-          u.onerror = function (ev) {
-            if (activeBtn !== btn) return;
-            var err = ev && String(ev.error || '');
-            done();
-            if (err !== 'canceled' && err !== 'interrupted') status('Could not read aloud on this device.');
-          };
-          if (win && typeof win.setTimeout === 'function') {
-            timer = win.setTimeout(function () {
-              timer = null;
-              if (activeBtn === btn) stop(true);
-            }, Math.max(8000, Math.min(45000, Math.ceil(text.length * 95) + 3000)));
-          }
-          ss.speak(u);
-        } catch (_) {
-          stop(false);
-          status('Could not read aloud on this device.');
+        var seq = speakSeq;
+        if (!canFast) {
+          speakLocal(btn, text, seq);
+          return;
         }
+        activeBtn = btn;
+        btn.setAttribute('aria-pressed', 'true');
+        btn.textContent = 'Stop';
+        status('Reading aloud on this device.');
+        var fallback = function () {
+          if (seq !== speakSeq) return;
+          clearAudio();
+          if (localVoice()) {
+            speakLocal(btn, text, seq);
+          } else {
+            stop(false);
+            status('Could not read aloud on this device.');
+          }
+        };
+        var hf = heartFast();
+        var direct = win && win._kokoroFastTTS;
+        var readyP = (hf && typeof hf.ensure === 'function')
+          ? hf.ensure()
+          : (direct && typeof direct.speak === 'function' ? Promise.resolve(direct) : Promise.resolve(null));
+        Promise.resolve(readyP).then(function (tts) {
+          if (seq !== speakSeq) return;
+          if (!tts || typeof tts.speak !== 'function') { fallback(); return; }
+          return Promise.resolve(tts.speak(text, 'af_heart_fast', 0.95)).then(function (out) {
+            if (seq !== speakSeq) {
+              if (out && typeof out === 'string' && /^blob:/i.test(out) && !(typeof tts.ownsUrl === 'function' && tts.ownsUrl(out))) {
+                try { if (win && win.URL && typeof win.URL.revokeObjectURL === 'function') win.URL.revokeObjectURL(out); } catch (_) {}
+              }
+              return;
+            }
+            if (!out || !win || typeof win.Audio !== 'function') { fallback(); return; }
+            var srcUrl = '';
+            var ownedByUs = false;
+            if (typeof out === 'string') {
+              srcUrl = out;
+              ownedByUs = /^blob:/i.test(out) && !(typeof tts.ownsUrl === 'function' && tts.ownsUrl(out));
+            } else if (typeof win.Blob === 'function' && out instanceof win.Blob && win.URL && typeof win.URL.createObjectURL === 'function') {
+              srcUrl = win.URL.createObjectURL(out);
+              ownedByUs = true;
+            } else {
+              fallback();
+              return;
+            }
+            var audio = new win.Audio(srcUrl);
+            activeAudio = audio;
+            activeRevoke = ownedByUs ? function () {
+              try { if (win.URL && typeof win.URL.revokeObjectURL === 'function') win.URL.revokeObjectURL(srcUrl); } catch (_) {}
+            } : null;
+            var done = function () {
+              if (seq !== speakSeq || activeBtn !== btn) return;
+              finishBtn(btn);
+            };
+            var onErr = function () {
+              if (seq !== speakSeq || activeBtn !== btn) return;
+              fallback();
+            };
+            audio.onended = done;
+            audio.onerror = onErr;
+            if (win && typeof win.setTimeout === 'function') {
+              timer = win.setTimeout(function () {
+                timer = null;
+                if (seq === speakSeq && activeBtn === btn) stop(true);
+              }, Math.max(12000, Math.min(60000, Math.ceil(text.length * 105) + 4000)));
+            }
+            var playP = audio.play();
+            if (playP && typeof playP.catch === 'function') {
+              playP.catch(onErr);
+            }
+          });
+        }).catch(fallback);
       });
       refresh();
       return wrap;
     }
 
-    var controller = { supported: supported, hasLocalVoice: function () { return !!localVoice(); }, stop: function () { stop(true); }, refresh: refresh, attach: attach };
+    var controller = {
+      get supported() { return isSupported(); },
+      hasLocalVoice: function () { return !!localVoice(); },
+      hasHeartFast: hasHeartFast,
+      stop: function () { stop(true); },
+      refresh: refresh,
+      attach: attach
+    };
     if (doc) doc.__mrSpeech = controller;
     return controller;
   }
@@ -548,7 +983,7 @@
       return { lessonId: 'math-' + r.id, revision: '18', form: 'math-routine', mode: 'practice',
         number: routines.indexOf(r) + 1, title: r.title,
         focus: { names: p.names, ask: p.ask, listen: p.listen, from: from === 1 || from === 2 ? from : 0 },
-        blocks: [{ activity: 'math_studio_worksheet', items: p.items.map(function (item) { return prepare(item); }) }] };
+        blocks: [{ activity: 'math_visual_routine', items: p.items.map(function (item) { return prepare(item); }) }] };
     }
     var extra = set === 'extra';
     var review = set === true;
@@ -558,10 +993,36 @@
     });
     return { lessonId: 'math-' + r.id, revision: '18', form: 'math-routine', mode: 'practice', review: review, extra: extra,
       compare: compare ? r.compare.predict : null,
+      completion: review || extra || compare ? null : (r.completion || null),
       reason: review || extra || compare ? null : Object.assign({}, r.reason, { item: prepare(r.reason.item) }),
       explain: compare ? r.compare.explain : review || extra ? null : r.explain,
       warmup: review || extra ? null : r.warmup,
-      number: routines.indexOf(r) + 1, title: r.title, goal: r.goal, blocks: [{ activity: 'math_studio_worksheet', items: entries }] };
+      number: routines.indexOf(r) + 1, title: r.title, goal: r.goal, blocks: [{ activity: 'math_visual_routine', items: entries }] };
+  }
+
+  function freshLesson(id, seed) {
+    var r = routines.find(function (entry) { return entry.id === id; });
+    if (!r) throw Error('Choose a lesson from the list.');
+    if (typeof bank.generateFreshPractice !== 'function') throw Error('Fresh practice generator is unavailable.');
+    var gen = bank.generateFreshPractice(id, seed);
+    return {
+      lessonId: 'math-' + r.id,
+      revision: '18',
+      form: 'math-routine',
+      mode: 'practice',
+      review: false,
+      extra: true,
+      fresh: true,
+      seed: gen.seed,
+      compare: null,
+      reason: null,
+      explain: r.explain,
+      warmup: null,
+      number: routines.indexOf(r) + 1,
+      title: r.title + ' · Fresh numbers',
+      goal: r.goal,
+      blocks: [{ activity: 'math_visual_routine', items: gen.items.map(function (item) { return prepare(item); }) }]
+    };
   }
 
   // Each skill has its own bank of nine problems. Cycling the first skill
@@ -604,7 +1065,7 @@
     });
     return { lessonId: 'math-mix-' + round.toLowerCase() + '-' + code, revision: '18',
       form: 'math-routine', mode: 'practice', review: true, mix: round, number: code, title: 'Mixed review ' + round + ' · Set ' + code,
-      blocks: [{ activity: 'math_studio_worksheet', items: items }] };
+      blocks: [{ activity: 'math_visual_routine', items: items }] };
   }
 
   // Reconstruct the selected set from the compact code. Do not accept any
@@ -640,24 +1101,83 @@
     host.replaceChildren(host.ownerDocument.importNode(paper.body.firstElementChild, true));
   }
 
+  function gcdInt(a, b) {
+    var x = Math.abs(a), y = Math.abs(b);
+    while (y) { var t = x % y; x = y; y = t; }
+    return x || 1;
+  }
+
+  // Parse integers, US thousands separators ("1,000"), European decimal commas ("0,72"),
+  // negative numbers ("-4"), mixed numbers ("1 1/2"), and simple fractions ("3/4") into
+  // exact reduced rationals { num, den, isFraction, isMixed, rawDen } or null if incomplete/invalid.
+  function parseMathValue(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim()
+      .replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/\s+/g, ' ')
+      .replace(/^-\s+/, '-')
+      .replace(/\s*\/\s*/g, '/');
+    if (!s || /%/.test(s)) return null;
+    var mixed = /^(-?\d{1,6})\s+(\d{1,6})\/(\d{1,6})$/.exec(s);
+    if (mixed) {
+      var dM = Number(mixed[3]);
+      if (!dM) return null;
+      var signM = mixed[1].charAt(0) === '-' ? -1 : 1;
+      var wM = Math.abs(Number(mixed[1]));
+      var nM = Number(mixed[2]);
+      var numM = signM * (wM * dM + nM);
+      var gM = gcdInt(numM, dM);
+      return { num: numM / gM, den: dM / gM, isFraction: true, isMixed: true, rawDen: dM };
+    }
+    var frac = /^(-?\d{1,6})\/(\d{1,6})$/.exec(s);
+    if (frac) {
+      var dF = Number(frac[2]);
+      if (!dF) return null;
+      var nF = Number(frac[1]);
+      var gF = gcdInt(nF, dF);
+      return { num: nF / gF, den: dF / gF, isFraction: true, isMixed: false, rawDen: dF };
+    }
+    var normalized = s;
+    if (/^-?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(normalized)) {
+      normalized = normalized.replace(/,/g, '');
+    } else if (/^-?\d*,\d+$/.test(normalized)) {
+      normalized = normalized.replace(',', '.');
+    } else if (normalized.indexOf(',') >= 0) {
+      return null;
+    }
+    var dec = /^(-?)(?:(\d+)(?:\.(\d+))?|\.(\d+))$/.exec(normalized);
+    if (!dec) return null;
+    var signD = dec[1] === '-' ? -1 : 1;
+    var intPart = dec[2] || '0';
+    var fracPart = dec[3] != null ? dec[3] : (dec[4] != null ? dec[4] : '');
+    if (intPart.length + fracPart.length > 14) return null;
+    var scale = Math.pow(10, fracPart.length);
+    var numD = signD * Number(intPart + fracPart);
+    if (!isFinite(numD) || !isFinite(scale)) return null;
+    var gD = gcdInt(numD, scale);
+    return { num: numD / gD, den: scale / gD, isFraction: false, isMixed: false, rawDen: 1 };
+  }
+
   // An incomplete entry is a formatting prompt, not a scored attempt.
   function checkEntry(item, input) {
-    var value = String(input).trim().replace(/\s*\/\s*/g, '/');
-    var expected = item.answer;
-    if (expected.indexOf('/') >= 0) {
-      if (!/^\d{1,6}\/\d{1,6}$/.test(value)) return null;
-      var parts = value.split('/').map(Number);
-      var key = expected.split('/').map(Number);
-      if (!parts[1]) return null;
-      if (/^equivalent-fractions-/.test(item.id) && parts[1] !== key[1]) return false;
-      return parts[0] * key[1] === parts[1] * key[0];
+    var value = String(input == null ? '' : input).trim();
+    var expected = String(item && item.answer != null ? item.answer : '').trim();
+    if (!value || !expected) return null;
+    var expectPercent = /%$/.test(expected);
+    if (expectPercent) {
+      expected = expected.slice(0, -1).trim();
+      value = value.replace(/\s*%$/, '').trim();
+    } else if (/%$/.test(value)) {
+      return null;
     }
-    if (/%$/.test(expected)) {
-      expected = expected.slice(0, -1);
-      value = value.replace(/\s*%$/, '');
+    var parsed = parseMathValue(value);
+    var key = parseMathValue(expected);
+    if (!parsed || !key) return null;
+    if (/^equivalent-fractions-/.test(item.id || '')) {
+      if (!parsed.isFraction || parsed.isMixed || parsed.rawDen !== key.rawDen) return false;
+      return parsed.num === key.num && parsed.den === key.den;
     }
-    if (!/^(?:\d+|\d*[.,]\d+)$/.test(value)) return null;
-    return Number(value.replace(',', '.')) === Number(expected);
+    return parsed.num === key.num && parsed.den === key.den;
   }
 
   function accepts(item, input) {
@@ -707,7 +1227,7 @@
       if (built && built.match) supports += ';math_build_match';
       rows.push(['alloflow-packet-result/1', sid, lesson.lessonId, lesson.revision,
         lesson.form, lesson.mode, who, new Date(summary.startedAt).toISOString(), new Date(summary.finishedAt).toISOString(),
-        summary.durationSec, index + 1, item.id, 'math_studio_worksheet', lesson.mix ? item.skill.title : lesson.title, 'yes',
+        summary.durationSec, index + 1, item.id, 'math_visual_routine', lesson.mix ? item.skill.title : lesson.title, 'yes',
         (lesson.mix ? 'Mix ' + lesson.mix + ' · ' + (index + 1) :
           lesson.compare ? 'Compare ' + (index ? 'D' : 'C') : lesson.extra ? 'Practice ' + (index + 1) :
           lesson.review ? 'Review ' + (index + 1) : row.isTransfer ? '#4' : '#3') + ' · ' + item.prompt, item.answer,
@@ -718,6 +1238,55 @@
     });
     var prefix = prior ? makeCsv(prior.lesson, prior.summary, code, prior.responses, student, null, sessionSuffix, omitHeader) : (omitHeader ? '' : '\uFEFF');
     return prefix + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  function makeQrResult(lesson, summary, code, answers) {
+    var who = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Student';
+    var sid = lesson.lessonId + '-' + summary.startedAt;
+    var firstCount = 0, retryCount = 0, missedCount = 0;
+    var items = summary.outcomes.map(function (row, index) {
+      var item = row.entry;
+      var supports = {};
+      di.supports(row).split(';').filter(Boolean).forEach(function (tok) { supports[tok] = 1; });
+      var parts = summary.stepHelp && summary.stepHelp[item.id];
+      if (parts) parts.forEach(function (help, step) { supports['math_step_' + (step ? 'b_' : 'a_') + help] = 1; });
+      var built = summary.modelHelp && summary.modelHelp[item.id];
+      if (built && built.cue) supports.math_build_cue = 1;
+      if (built && built.match) supports.math_build_match = 1;
+      if (row.firstTryGotIt) firstCount++;
+      else if (row.finalGotIt) retryCount++;
+      else missedCount++;
+      return {
+        n: index + 1,
+        itemId: item.id,
+        activity: 'math_visual_routine',
+        word: item.prompt,
+        target: item.answer,
+        responses: (answers[item.id] || []).slice(0, 8),
+        correct: !!row.finalGotIt,
+        firstTry: !!row.firstTryGotIt,
+        done: true,
+        attempts: row.tries || 1,
+        ms: row.timeMs || 0,
+        supports: supports,
+        flag: row.rechecked ? 'return' : '',
+        helpMode: 'practice',
+        modeledFirst: !(lesson.review || lesson.extra),
+        phase: row.isTransfer ? 'transfer' : 'independent'
+      };
+    });
+    return {
+      sessionId: sid,
+      packet: { id: lesson.lessonId, version: lesson.revision, form: lesson.form, mode: lesson.mode },
+      lessonTitle: lesson.title,
+      activityTitles: { math_visual_routine: lesson.title },
+      learner: who,
+      startedLocal: new Date(summary.startedAt).toISOString(),
+      finishedLocal: new Date(summary.finishedAt).toISOString(),
+      durationMs: Math.max(1000, (summary.durationSec || 1) * 1000),
+      summary: { items: items.length, done: items.length, firstTry: firstCount, afterRetry: retryCount, missed: missedCount, practised: 0 },
+      items: items
+    };
   }
 
   function parseGroupCodes(raw) {
@@ -753,7 +1322,8 @@
   // quantity or operation without assigning a misconception or saving a label.
   function errorCue(item, raw) {
     if (raw == null || checkEntry(item, raw) !== false) return item.hint;
-    var value = String(raw).replace(/\s|%/g, '').replace(',', '.');
+    var cleaned = String(raw).trim().replace(/[\u2212\u2013\u2014]/g, '-').replace(/\s|%/g, '');
+    var value = /^-?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(cleaned) ? cleaned.replace(/,/g, '') : cleaned.replace(',', '.');
     var match = item.step.match;
     var spec = item.build;
     var fraction = value.indexOf('/') >= 0;
@@ -898,6 +1468,78 @@
     if (percent || item.unit) put(entry, 'span', percent ? '%' : item.unit);
     var warning = put(card, 'p', '', 'hint');
     warning.setAttribute('role', 'status');
+    var padRow = put(card, 'div', '', 'mr-pad-row');
+    var pad = put(card, 'div', '', 'mr-math-pad');
+    pad.hidden = true;
+    pad.setAttribute('role', 'group');
+    pad.setAttribute('aria-label', 'Math keypad');
+    var padToggle = put(padRow, 'button', 'Math pad', 'btn btn-small mr-pad-toggle');
+    padToggle.type = 'button';
+    padToggle.setAttribute('aria-expanded', 'false');
+    padToggle.addEventListener('click', function () {
+      var opening = pad.hidden;
+      pad.hidden = !opening;
+      padToggle.setAttribute('aria-expanded', String(opening));
+      if (opening) {
+        var firstKey = pad.querySelector('button');
+        if (firstKey) firstKey.focus();
+      } else {
+        input.focus();
+      }
+    });
+    var padGrid = put(pad, 'div', '', 'mr-pad-grid');
+    function applyPadKey(k) {
+      var cur = String(input.value || '');
+      var s = typeof input.selectionStart === 'number' ? input.selectionStart : cur.length;
+      var e = typeof input.selectionEnd === 'number' ? input.selectionEnd : cur.length;
+      var nextVal = cur, nextPos = s;
+      if (k === 'clear') {
+        nextVal = '';
+        nextPos = 0;
+      } else if (k === 'back') {
+        if (s !== e) { nextVal = cur.slice(0, s) + cur.slice(e); nextPos = s; }
+        else if (s > 0) { nextVal = cur.slice(0, s - 1) + cur.slice(s); nextPos = s - 1; }
+      } else {
+        var ins = k === '−' ? '-' : k;
+        if (cur.length - (e - s) + ins.length <= (input.maxLength || 18)) {
+          nextVal = cur.slice(0, s) + ins + cur.slice(e);
+          nextPos = s + ins.length;
+        }
+      }
+      input.value = nextVal;
+      try { input.setSelectionRange(nextPos, nextPos); } catch (_) {}
+      input.dispatchEvent(new card.ownerDocument.defaultView.Event('input', { bubbles: true }));
+    }
+    var padKeys = [
+      ['7', '7', '7'], ['8', '8', '8'], ['9', '9', '9'], ['⌫', 'back', 'Backspace'],
+      ['4', '4', '4'], ['5', '5', '5'], ['6', '6', '6'], ['/', '/', 'Fraction slash'],
+      ['1', '1', '1'], ['2', '2', '2'], ['3', '3', '3'], ['.', '.', 'Decimal point'],
+      ['0', '0', '0'], ['−', '−', 'Negative or minus'], ['%', '%', 'Percent'], ['␣', ' ', 'Space for mixed number'],
+      ['Clear', 'clear', 'Clear answer', 'mr-pad-wide'], ['Done', 'done', 'Close math pad', 'mr-pad-wide']
+    ];
+    padKeys.forEach(function (spec) {
+      var kb = put(padGrid, 'button', spec[0], spec[3] || '');
+      kb.type = 'button';
+      kb.dataset.padKey = spec[1];
+      kb.setAttribute('aria-label', spec[2]);
+      kb.addEventListener('click', function () {
+        if (spec[1] === 'done') {
+          pad.hidden = true;
+          padToggle.setAttribute('aria-expanded', 'false');
+          input.focus();
+          return;
+        }
+        applyPadKey(spec[1]);
+      });
+    });
+    pad.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        pad.hidden = true;
+        padToggle.setAttribute('aria-expanded', 'false');
+        input.focus();
+      }
+    });
     var actions = put(card, 'div', '', 'actions');
     function check() {
       var raw = input.value.trim();
@@ -1805,6 +2447,111 @@
         prompt.tabIndex = -1;
         prompt.focus();
       });
+      // Optional Sealed QR Return (offline, encrypted on-device) & Shared-Device Station Kiosk mode
+      var qrLib = (doc.defaultView && doc.defaultView.__mrQrLib) || (typeof mrQrLib !== 'undefined' ? mrQrLib : null);
+      var sealedCode = '';
+      if (student && lesson.qr && lesson.qr.k && qrLib && typeof qrLib.sealResult === 'function') {
+        var qrBox = put(card, 'div', '', 'mr-qr-wrap');
+        put(qrBox, 'h3', 'Sealed QR result (offline)');
+        put(qrBox, 'p', 'Show this encrypted QR code to your teacher to scan into Packets Results. Nothing is sent over the internet.', 'hint');
+        var qrImgHost = put(qrBox, 'div');
+        var qrActions = put(qrBox, 'div', '', 'mr-choices');
+        var qrStatus = put(qrBox, 'p', '', 'hint');
+        qrStatus.setAttribute('role', 'status');
+        function renderSealedQr() {
+          qrImgHost.replaceChildren();
+          try {
+            var resObj = makeQrResult(lesson, end, code ? code.value : '', responses);
+            var sealed = qrLib.sealResult(resObj, lesson.qr.k);
+            sealedCode = sealed && sealed.code ? sealed.code : '';
+            if (sealedCode && typeof qrLib.qrImgEl === 'function') {
+              qrImgHost.appendChild(qrLib.qrImgEl(doc, sealedCode, 'Sealed QR result code for teacher scanning', 4));
+            }
+            qrStatus.textContent = 'Sealed for teacher key ' + (lesson.qr.fp || '') + '.';
+          } catch (_) {
+            sealedCode = '';
+            qrStatus.textContent = 'Could not create QR code on this browser. Save the results CSV instead.';
+          }
+        }
+        renderSealedQr();
+        if (code) code.addEventListener('change', renderSealedQr);
+        button(qrActions, 'Copy sealed code', function () {
+          var impl = doc.__mrCopyText;
+          if (!sealedCode || typeof impl !== 'function') {
+            qrStatus.textContent = 'Could not copy sealed code on this browser.';
+            return;
+          }
+          impl(doc, sealedCode, function () { qrStatus.textContent = 'Copied sealed QR code.'; },
+            function () { qrStatus.textContent = 'Could not copy sealed code on this browser.'; });
+        });
+      }
+      if (student && lesson.stationMode) {
+        var deck = doc.__mrStationDeck || (doc.__mrStationDeck = []);
+        var maxDeck = 15;
+        var stBox = put(card, 'div', '', 'mr-station-bar');
+        var stStatus = put(stBox, 'p', '', 'hint');
+        stStatus.setAttribute('role', 'status');
+        var stActions = put(stBox, 'div', '', 'mr-choices');
+        var deckWrap = put(stBox, 'div', '', 'mr-station-deck');
+        deckWrap.hidden = true;
+        var deckBtn = null;
+        var deckIndex = 0;
+        var queuedThisFinish = false;
+        function queueCurrent() {
+          if (queuedThisFinish) return;
+          queuedThisFinish = true;
+          var label = (code && code.value.trim()) || ('Student ' + (deck.length + 1));
+          var csvSnap = makeCsv(lesson, end, label, responses, true, prior);
+          var codeSnap = sealedCode;
+          if (!codeSnap && lesson.qr && lesson.qr.k && qrLib && typeof qrLib.sealResult === 'function') {
+            try { codeSnap = qrLib.sealResult(makeQrResult(lesson, end, label, responses), lesson.qr.k).code || ''; } catch (_) {}
+          }
+          if (deck.length < maxDeck) {
+            deck.push({ label: label, csv: csvSnap, sealedCode: codeSnap });
+          }
+        }
+        function renderDeck() {
+          deckWrap.replaceChildren();
+          if (!deck.length) {
+            put(deckWrap, 'p', 'No student results in the station deck yet.', 'hint');
+            return;
+          }
+          if (deckIndex >= deck.length) deckIndex = deck.length - 1;
+          if (deckIndex < 0) deckIndex = 0;
+          var rec = deck[deckIndex];
+          put(deckWrap, 'p', 'Teacher Station Deck · Student ' + (deckIndex + 1) + ' of ' + deck.length + ' · ' + rec.label);
+          if (rec.sealedCode && qrLib && typeof qrLib.qrImgEl === 'function') {
+            try { deckWrap.appendChild(qrLib.qrImgEl(doc, rec.sealedCode, 'Sealed QR code for ' + rec.label, 4)); } catch (_) {}
+          }
+          var nav = put(deckWrap, 'div', '', 'mr-choices');
+          button(nav, 'Previous', function () { deckIndex = (deckIndex - 1 + deck.length) % deck.length; renderDeck(); });
+          button(nav, 'Next', function () { deckIndex = (deckIndex + 1) % deck.length; renderDeck(); });
+          button(nav, 'Save this CSV', function () { download(doc, lesson.lessonId + '-station-' + (deckIndex + 1) + '.csv', rec.csv, 'text/csv'); });
+          button(nav, 'Clear deck', function () {
+            deck.length = 0;
+            deckIndex = 0;
+            deckWrap.hidden = true;
+            if (deckBtn) deckBtn.textContent = 'Teacher Station Deck (0 ready)';
+            stStatus.textContent = 'Station deck cleared.';
+          });
+          button(nav, 'Hide deck', function () { deckWrap.hidden = true; });
+          put(deckWrap, 'p', 'Kept in tab memory only, never saved to browser storage. Closing this tab clears the deck.', 'hint');
+        }
+        button(stActions, 'Ready for next student', function () {
+          queueCurrent();
+          if (deck.length >= maxDeck) {
+            stStatus.textContent = 'Station deck is full (' + maxDeck + ' ready). Ask your teacher to scan and clear the deck before the next student.';
+          }
+          board(doc, lesson, true, null, nextLesson, null, printExtra);
+        }, true);
+        deckBtn = button(stActions, 'Teacher Station Deck (' + deck.length + ' ready)', function () {
+          queueCurrent();
+          deckBtn.textContent = 'Teacher Station Deck (' + deck.length + ' ready)';
+          deckWrap.hidden = !deckWrap.hidden;
+          if (!deckWrap.hidden) renderDeck();
+        });
+        stStatus.textContent = 'Shared-device station mode: tap Ready for next student to clear this screen for the next turn (tab memory only, max ' + maxDeck + ').';
+      }
       footer();
       heading.tabIndex = -1;
       heading.focus();
@@ -2050,13 +2797,61 @@
         var list = put(card, 'ol', '', 'mr-steps');
         list.setAttribute('aria-live', 'polite');
         item.steps.slice(0, steps).forEach(function (step) { put(list, 'li', step); });
-        if (!steps) put(card, 'p', student ? 'Look at the picture. What do you notice?' : 'Ask what the learner notices. Think aloud as you reveal each step.', 'hint');
+        if (!steps) put(card, 'p', student ? 'Look at the picture. What do you notice?' : 'Ask what the student notices. Think aloud as you reveal each step.', 'hint');
         var controls = put(card, 'div', '', 'actions');
         button(controls, shown ? 'Solve one together' : 'Show step ' + (steps + 1) + ' of 3', function () {
           if (shown) stage = 1;
           else steps++;
           render();
         }, true);
+        if (shown && lesson.completion && items[1]) {
+          button(controls, 'Try a faded example', function () {
+            mrSpeaker(doc).stop();
+            var targetItem = items[1];
+            var comp = lesson.completion;
+            card.replaceChildren();
+            put(card, 'p', 'Faded worked example · unscored', 'mr-eyebrow');
+            var fHead = put(card, topTag, comp.prompt);
+            showDrawing(put(card, 'div', '', 'mr-art'), targetItem.drawing.working);
+            var fBox = put(card, 'div', '', 'mr-fade-box');
+            put(fBox, 'h3', 'Steps already completed — finish the last step');
+            var fList = put(fBox, 'ul', '', 'mr-fade-list');
+            (comp.givenSteps || []).forEach(function (gs) {
+              put(fList, 'li', '✓ ' + gs.label + ': ' + gs.model);
+            });
+            put(fBox, 'p', 'Your turn: ' + comp.blankPrompt, 'mr-fade-blank');
+            listenBar(fBox, function () {
+              return comp.prompt + ' ' + (comp.givenSteps || []).map(function (gs) { return gs.model; }).join(' ') + ' ' + comp.blankPrompt;
+            }, 'Listen', 'Listen to faded worked example');
+            var fArea = put(card, 'div');
+            function showFaded(right, raw) {
+              fArea.replaceChildren();
+              put(fArea, 'p', student ? (right ? 'You finished the faded example.' : targetItem.correction) : 'Check the final step together.', 'mr-coach').setAttribute('role', 'status');
+              answer(fArea, targetItem, raw);
+              var fNext = put(fArea, 'div', '', 'actions');
+              button(fNext, 'Solve one together', function () { stage = 1; render(); }, true);
+              button(fNext, 'Back to the model', render);
+            }
+            if (student) {
+              respond(fArea, targetItem, function (right, raw, rRow, warn) {
+                if (right) { showFaded(true, raw); return; }
+                warn.textContent = errorCue(targetItem, raw) + ' Try finishing the last step again.';
+                if (!rRow.querySelector('[data-fade-reveal]')) {
+                  var rev = button(rRow, 'Show final step', function () { showFaded(false, raw); });
+                  rev.dataset.fadeReveal = '1';
+                }
+                fArea.querySelector('input').select();
+              });
+            } else {
+              put(fArea, 'p', 'Read the completed steps together, then ask the student to complete only the last step.', 'hint');
+              var fBtns = put(fArea, 'div', '', 'actions');
+              button(fBtns, 'Show final step', function () { showFaded(true); }, true);
+              button(fBtns, 'Back to the model', render);
+            }
+            fHead.tabIndex = -1;
+            fHead.focus();
+          });
+        }
         if (!steps) button(controls, 'Warm up first', warmUp);
         offerModel(card, item, controls, false, null, true);
         if (shown) button(controls, 'Work in steps', function () {
@@ -2268,11 +3063,11 @@
       'h1,h2,p{margin:0 0 .7rem}h1,h2{line-height:1.22}svg{display:block;width:100%;max-height:13rem;margin:.8rem 0}' +
       style + '</style></head><body>' + content + '</body></html>';
   }
-  function policy(script) {
-    return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  function policy(script, allowDataImg) {
+    return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src " + (allowDataImg ? 'data:' : "'none'") + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
   }
 
-  function studentFile(id, set, from, homeLang) {
+  function studentFile(id, set, from, homeLang, opts) {
     var lang = normalizeHomeLang(homeLang);
     var lesson = compile(id, set, from);
     if (lang) { lesson.homeLang = lang; lesson.homeLanguages = [lang]; }
@@ -2280,14 +3075,119 @@
       lesson.followup = compile(id, 'extra');
       if (lang) { lesson.followup.homeLang = lang; lesson.followup.homeLanguages = [lang]; }
     }
-    return packStudent(lesson);
+    return packStudent(lesson, opts);
   }
 
-  function mixStudentFile(ids, round, homeLang) {
+  function mixStudentFile(ids, round, homeLang, opts) {
     var lang = normalizeHomeLang(homeLang);
     var lesson = mixLesson(ids, round);
     if (lang) { lesson.homeLang = lang; lesson.homeLanguages = [lang]; }
-    return packStudent(lesson);
+    return packStudent(lesson, opts);
+  }
+
+  function freshStudentFile(id, seed, homeLang, opts) {
+    var lang = normalizeHomeLang(homeLang);
+    var lesson = freshLesson(id, seed);
+    if (lang) { lesson.homeLang = lang; lesson.homeLanguages = [lang]; }
+    return packStudent(lesson, opts);
+  }
+
+  function freshPrintFile(id, teacher, seed, homeLang) {
+    var lesson = freshLesson(id, seed);
+    var r = routines.find(function (entry) { return entry.id === id; });
+    var title = (teacher ? 'Fresh numbers key' : 'Fresh numbers practice') + ' · Set ' + lesson.number;
+    var content = teacher ? teacherPage(lesson, r.explain) : studentSheet(lesson, homeLang);
+    return printDocument(title, teacher ? 'guide' : 'paper', content);
+  }
+
+  function resolveDocxApi(win) {
+    if (win && win.AlloPacketDocx) return win.AlloPacketDocx;
+    return docxMod || null;
+  }
+
+  function resolveZipApi(win) {
+    if (win && win.AlloPacketZip) return win.AlloPacketZip;
+    return zipMod || null;
+  }
+
+  function svgToDataUri(svgStr) {
+    if (!svgStr || typeof svgStr !== 'string') return '';
+    var full = svgStr.indexOf('xmlns=') >= 0 ? svgStr : svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
+  }
+
+  function docxFile(id, set, homeLang, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var dx = o.docx || resolveDocxApi(o.win);
+    if (!dx || (typeof dx.buildVisualMathDocx !== 'function' && typeof dx.buildMathWorksheetDocx !== 'function')) {
+      throw Error('Editable Word (.docx) export is unavailable in this environment.');
+    }
+    var zp = o.zip || resolveZipApi(o.win);
+    var lang = normalizeHomeLang(homeLang);
+    var lesson = set === 'fresh' ? freshLesson(id, o.seed) : compile(id, set === 'reason' ? false : set, o.from);
+    var items = set === 'reason' && lesson.reason
+      ? [lesson.reason.item]
+      : (lesson.review || lesson.extra || lesson.focus || lesson.compare ? lesson.blocks[0].items : lesson.blocks[0].items.slice(1));
+    var gloss = lang ? langGlossary(lesson, lang) : null;
+    var glossaryArr = gloss ? gloss.terms.map(function (t) { return { term: t.key, translation: t.tr, lang: lang }; }) : [];
+    var setTitle = set === 'focus' ? 'Step Practice' : set === 'compare' ? 'Compare and Check' : set === 'reason' ? 'Check the Reasoning' :
+      set === 'extra' ? 'Extra Practice' : set === 'fresh' ? 'Fresh Numbers Practice' : set === true ? 'Fresh Review' : 'Teaching Lesson';
+    var baseSlug = 'packets-visual-math-' + String(lesson.number).padStart(2, '0') + '-' + (set === true ? 'review' : String(set || 'lesson'));
+    var filename = o.filename || (baseSlug + '.docx');
+    if (typeof dx.buildVisualMathDocx === 'function') {
+      var modelItem = !lesson.review && !lesson.extra && !lesson.focus && lesson.blocks[0].items[0];
+      var workedExamples = modelItem ? [{
+        label: 'Worked Model',
+        prompt: modelItem.prompt,
+        steps: modelItem.steps || [],
+        answer: modelItem.answer + (modelItem.unit ? ' ' + modelItem.unit : ''),
+        note: modelItem.explanation || '',
+        imageUri: modelItem.drawing && modelItem.drawing.model ? svgToDataUri(modelItem.drawing.model) : ''
+      }] : [];
+      var vmLesson = {
+        title: lesson.title + ' — ' + setTitle,
+        subtitle: 'Visual Math Lesson ' + lesson.number + (lesson.goal ? ' · ' + lesson.goal : ''),
+        skillId: id,
+        topicKey: lessonTopicForGlossary(id),
+        directions: set === 'reason'
+          ? 'Solve the problem first, then check each step of the reasoning and explain your decision.'
+          : (lesson.review || lesson.extra ? 'Solve each problem on your own. Show your model or steps clearly.'
+            : 'Work the first problem together, then solve the independent checks on your own.'),
+        bigIdea: lesson.goal || '',
+        strategyCue: lesson.explain ? lesson.explain.question : '',
+        workedExamples: workedExamples,
+        items: items.map(function (it) {
+          var isFrame = /^(five|ten)-frame-/.test(it.id);
+          return {
+            prompt: it.prompt,
+            answer: it.answer + (it.unit ? ' ' + it.unit : ''),
+            hint: it.hint || '',
+            steps: Array.isArray(it.work) ? it.work.map(function (w) { return w.question; }) : [],
+            imageUri: isFrame && it.drawing && it.drawing.question ? svgToDataUri(it.drawing.question) : '',
+            imageAlt: it.prompt,
+            writeLines: 2
+          };
+        }),
+        bilingualLang: lang || '',
+        homeLanguages: lang ? [lang] : [],
+        bilingualGlossary: glossaryArr,
+        mode: lesson.review ? 'check' : 'practice',
+        answerKeyOn: o.answerKeyOn !== false
+      };
+      return dx.buildVisualMathDocx(vmLesson, Object.assign({}, o, { filename: filename, zip: zp || undefined }));
+    }
+    var fallbackModel = {
+      title: lesson.title + ' — ' + setTitle,
+      subtitle: 'Visual Math Lesson ' + lesson.number,
+      directions: lesson.goal || 'Solve each problem and show your work.',
+      bilingualLang: lang || '',
+      bilingualGlossary: glossaryArr,
+      items: items.map(function (it) {
+        return { prompt: it.prompt, answer: it.answer + (it.unit ? ' ' + it.unit : ''), hint: it.hint || '' };
+      }),
+      answerKeyOn: o.answerKeyOn !== false
+    };
+    return dx.buildMathWorksheetDocx(fallbackModel, Object.assign({}, o, { filename: filename, zip: zp || undefined }));
   }
 
   // The Packets viewer allows local downloads but blocks modal dialogs.
@@ -2304,9 +3204,9 @@
     function build(extra, itemId) {
       var active = practice();
       var lang = currentHomeLang(doc, lesson);
-      if (active) return extra === 'mat' ? models.matPage(active) : extra === 'large' ? largeProblem(active, itemId, lang) : practiceSheet(active);
+      if (active) return extra === 'mat' ? models.matPage(active) : extra === 'large' ? largeProblem(active, itemId, lang) : practiceSheet(active, lang);
       if (extra === 'mat') return workMat(lesson, itemId);
-      if (panel.dataset.set === 'reason') return reasoningPage(lesson, false);
+      if (panel.dataset.set === 'reason') return reasoningPage(lesson, false, lang);
       var more = extra === true || panel.dataset.set === 'extra';
       var set = more && lesson.followup ? lesson.followup : lesson;
       return extra === 'large' ? largeProblem(set, itemId, lang) : studentSheet(set, lang);
@@ -2330,7 +3230,22 @@
     return print;
   }
 
-  function packStudent(lesson) {
+  function packStudent(lesson, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var qrSpec = null;
+    var qrKeyRaw = typeof o.qrPublicKey === 'string' ? o.qrPublicKey.trim() : '';
+    var qrLibMod = o.qrCrypto || qrCrypto;
+    if (qrKeyRaw) {
+      if (!qrLibMod || typeof qrLibMod.parsePublicKey !== 'function' || typeof qrLibMod.studentEmbedSource !== 'function') {
+        throw Error('Sealed QR helper is unavailable.');
+      }
+      qrSpec = qrLibMod.parsePublicKey(qrKeyRaw);
+      if (!qrSpec) throw Error('Enter a valid teacher QR public key starting with AFPK1. or AFPK2.');
+      lesson.qr = { k: qrKeyRaw, fp: qrSpec.fingerprint };
+    }
+    if (o.stationMode === true) {
+      lesson.stationMode = true;
+    }
     withPractice(lesson);
     var title = lesson.focus ? 'Step practice · Set ' + lesson.number : lesson.mix ? lesson.title :
       lesson.compare ? 'Compare and check · Set ' + lesson.number :
@@ -2344,11 +3259,13 @@
       'var HOME_LANGS=' + safeJson(HOME_LANGS) + ';',
       'var MATH_GLOSSARY=' + safeJson(MATH_GLOSSARY) + ';',
       'var LESSON_TERMS=' + safeJson(LESSON_TERMS) + ';',
-      normalizeHomeLang.toString(), langGlossary.toString(), langPrintHtml.toString(), currentHomeLang.toString(),
-      familyNoteText.toString(),
+      qrSpec ? 'var mrQrLib=' + qrLibMod.studentEmbedSource() + ';window.__mrQrLib=mrQrLib;' : '',
+      normalizeHomeLang.toString(), lessonTopicForGlossary.toString(), langGlossary.toString(), langPrintHtml.toString(), currentHomeLang.toString(),
+      copyPlainText.toString(), familyNoteText.toString(),
       renderLangBox.toString(), syncBoardLang.toString(), mountLangBar.toString(),
+      cspBlocksNeuralTts.toString(), formatSpokenMath.toString(),
       mrSpeaker.toString(), listenBar.toString(),
-      showDrawing.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
+      showDrawing.toString(), gcdInt.toString(), parseMathValue.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
       mathModels.toString(), 'var models=mathModels();',
       put.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
       runStepPractice.toString(), practiceSheet.toString(), largeProblem.toString(), installSheetPrint.toString(),
@@ -2357,10 +3274,11 @@
       lesson.focus ? '' : [
         di.laterReview.toString(), di.createModelSession.toString(), di.evidence.toString(), di.supports.toString(),
         'var di={createModelSession:createModelSession,evidence:evidence,supports:supports};',
-        makeCsv.toString(), verdictText.toString(), discuss.toString(), reasoningPage.toString(),
+        makeCsv.toString(), makeQrResult.toString(), verdictText.toString(), discuss.toString(), reasoningPage.toString(),
         anotherWay.toString(), offerCheck.toString(), workMat.toString(), offerStepPractice.toString(),
         comparePage.toString(), studentSheet.toString(), board.toString()
       ].join('\n'),
+      'document.__mrCopyText=copyPlainText;',
       'var panel=document.getElementById("mr-board");',
       'mountLangBar(document,lesson);',
       'var printSheet=studentPrinting(document,lesson,panel);',
@@ -2368,16 +3286,18 @@
         'board(document,lesson,true,null,lesson.followup,null,function(){printSheet(true,this);});', '})();'
     ].join('\n').replace(/\r\n?/g, '\n');
     var hash = verify.sha256(new TextEncoder().encode(script));
-    var csp = policy('sha256-' + hash.base64);
+    var csp = policy('sha256-' + hash.base64, !!qrSpec);
     var manifest = { kind: 'alloflow-packet-manifest', version: 1,
       packet: { id: lesson.lessonId, version: lesson.revision, mode: lesson.mode, title: title },
       speech: { engine: 'speechSynthesis',
-        when: 'only when the learner presses Listen on a prompt, worked step or explanation invitation',
+        when: 'only when the student presses Listen on a prompt, worked step or explanation invitation',
         voices: 'a voice that runs on this device (localService); none that needs the internet',
         sends: 'nothing' },
       csp: csp, scriptSha256: hash.hex };
     var packedLang = normalizeHomeLang(lesson.homeLang);
     if (packedLang) manifest.homeLanguages = [packedLang];
+    if (lesson.stationMode) manifest.stationMode = true;
+    if (qrSpec) manifest.qr = { keyFingerprint: qrSpec.fingerprint, algorithm: 'X25519+HKDF-SHA256+ChaCha20-Poly1305', network: 'none' };
     return page(title, csp,
       'body{background:#f6f8fc}h1{font-size:1.2rem}h2{font-size:clamp(1.35rem,4vw,2rem)}h2:focus{outline:none}' +
       '.mr-card{background:white;padding:clamp(.85rem,3vw,1.6rem);border:1px solid #c8d4e1;border-radius:1rem}' +
@@ -2398,6 +3318,16 @@
       'input{display:block;width:12rem;margin:.45rem 0}button{font-weight:650;color:#1e293b;cursor:pointer;background:white}' +
       '.mr-entry{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.45rem 0 .7rem}.mr-entry input{width:min(10rem,70%);margin:0}' +
       '.mr-entry span{font-weight:600}.mr-step-note{margin-bottom:0}' +
+      '.mr-pad-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.35rem 0 .25rem}.mr-pad-toggle{min-height:2.5rem;padding:.3rem .75rem;font-size:.9rem}' +
+      '.mr-math-pad{margin:.55rem 0 .75rem;padding:.65rem;border:1px solid #64748b;border-radius:.65rem;background:#fff;max-width:22rem}.mr-math-pad[hidden]{display:none}' +
+      '.mr-pad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem}.mr-math-pad button{min-height:2.75rem;min-width:2.75rem;padding:.35rem .4rem;font-size:1.05rem;font-weight:700}' +
+      '.mr-math-pad .mr-pad-wide{grid-column:span 2;font-size:.92rem}' +
+      '.mr-fade-box{margin:.75rem 0;padding:.8rem .95rem;border:1px solid #64748b;border-inline-start:4px solid #3730a3;border-radius:.5rem;background:#eef0fb}' +
+      '.mr-fade-list{list-style:none;margin:.4rem 0 .5rem;padding:0;display:grid;gap:.35rem}.mr-fade-list li{padding:.35rem .55rem;background:#fff;border:1px solid #c8d4e1;border-radius:.35rem}' +
+      '.mr-fade-blank{margin:.45rem 0 0;font-weight:700;color:#2a2580}' +
+      '.mr-qr-wrap{margin:.85rem 0;padding:.85rem;border:1px solid #64748b;border-radius:.65rem;background:#fff;text-align:center}.mr-qr-wrap img{display:block;margin:.5rem auto;max-width:220px;width:100%;height:auto;image-rendering:pixelated;background:#fff;padding:6px;border:1px solid #c8d4e1}' +
+      '.mr-station-bar{margin:.85rem 0;padding:.75rem .9rem;border:1px solid #64748b;border-inline-start:4px solid #3730a3;border-radius:.6rem;background:#eef0fb;display:grid;gap:.55rem}' +
+      '.mr-station-deck{margin-top:.55rem;padding:.75rem;border:1px solid #64748b;border-radius:.55rem;background:#fff;text-align:center}.mr-station-deck[hidden]{display:none}' +
       '.btn-primary{color:white;background:#3730a3;border-color:#3730a3}:focus-visible{outline:3px solid #a64a00;outline-offset:3px}' +
       '.mr-outcomes{padding-left:1.35rem}.mr-outcomes p{margin-top:.25rem}.mr-outcomes li::marker{color:#3730a3;font-weight:bold}' +
       '.mr-step>button,.mr-step>p.hint,.mr-step details p{margin-top:.65rem}.mr-step summary{font-weight:650;cursor:pointer;padding:.5rem 0}' +
@@ -2433,8 +3363,8 @@
       '}' +
       '@media (forced-colors:active){' +
       '#mr-board .mr-tools button[aria-pressed=true],.mr-listen-btn[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}' +
-      '.mr-lang-box,.mr-gloss,.mr-lang-bar select{border:1px solid CanvasText}' +
-      '#mr-home-lang:focus-visible,.mr-gloss summary:focus-visible,.mr-listen-btn:focus-visible{outline:3px solid Highlight;outline-offset:2px}' +
+      '.mr-lang-box,.mr-gloss,.mr-lang-bar select,.mr-math-pad,.mr-qr-wrap,.mr-station-bar{border:1px solid CanvasText}' +
+      '#mr-home-lang:focus-visible,.mr-gloss summary:focus-visible,.mr-listen-btn:focus-visible,.mr-math-pad button:focus-visible{outline:3px solid Highlight;outline-offset:2px}' +
       '.mr-build .mr-art svg{forced-color-adjust:none;background:white}' +
       '}' +
       '.mr-lang-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin:.85rem 0;padding:.55rem .8rem;background:#fff;border:1px solid #c8d4e1;border-radius:.6rem}' +
@@ -2451,9 +3381,9 @@
       '.mr-gloss-en{font-weight:650}.mr-lang-cues{list-style:none;margin:.35rem 0 0;padding:.4rem .55rem;background:#fff;border:1px solid #c8d4e1;border-inline-start:3px solid #3730a3;border-radius:.35rem;display:grid;gap:.2rem;font-size:.9rem}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}.mr-lang-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin:.5rem 0 0}.mr-copy-note{min-height:2.75rem;padding:.35rem .75rem;font-size:.9rem}' +
       '@media (max-width:33rem){.mr-lang-bar select{width:100%}}' +
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
-      '@media (prefers-contrast:more){body{background:#fff;color:#000}.mr-card,.mr-step,.mr-coach,.mr-answer,.mr-lang-bar,.mr-gloss,.mr-gloss-list li,button,input,select{border-color:#000;border-width:2px}.mr-step,.mr-gloss{border-inline-start:4px solid #1e1b4b}.btn-primary,.mr-listen-btn[aria-pressed=true]{background:#1e1b4b;border-color:#1e1b4b;color:#fff}}' +
+      '@media (prefers-contrast:more){body{background:#fff;color:#000}.mr-card,.mr-step,.mr-coach,.mr-answer,.mr-lang-bar,.mr-gloss,.mr-gloss-list li,.mr-math-pad,.mr-qr-wrap,.mr-station-bar,button,input,select{border-color:#000;border-width:2px}.mr-step,.mr-gloss{border-inline-start:4px solid #1e1b4b}.btn-primary,.mr-listen-btn[aria-pressed=true]{background:#1e1b4b;border-color:#1e1b4b;color:#fff}}' +
       '#mr-printout{display:none}@page{margin:13mm}@media print{' + paperStyle() +
-      'body{padding:0}body.mr-printing>:not(#mr-printout){display:none!important}.mr-listen-bar,.mr-lang-bar,.mr-listen-status,.mr-gloss{display:none!important}#mr-printout{display:block}}',
+      'body{padding:0}body.mr-printing>:not(#mr-printout){display:none!important}.mr-listen-bar,.mr-lang-bar,.mr-listen-status,.mr-gloss,.mr-math-pad,.mr-pad-toggle,.mr-station-bar,.mr-qr-wrap{display:none!important}#mr-printout{display:block}}',
       '<main><h1>' + escapeHtml(title) + '</h1><div id="mr-board" role="region" aria-label="Math practice"><p>Open this file in a browser with JavaScript enabled.</p></div>' +
       '<p id="mr-listen-status" class="hint mr-listen-status" role="status" aria-live="polite"></p>' +
       '<p class="hint">Works offline. ' + (lesson.focus ? 'Step practice is unscored. No results are saved.' :
@@ -2461,7 +3391,7 @@
       '<script type="application/json" id="packet-manifest">' + safeJson(manifest) + '</script>\n<script>' + script + '</script>');
   }
 
-  function comparePage(lesson) {
+  function comparePage(lesson, homeLang) {
     var items = lesson.blocks[0].items;
     var body = '<main class="mr-sheet mr-compare-sheet"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Compare and check &nbsp; / &nbsp; Set ' +
       lesson.number + '</p><h1>What changed?</h1></header><p>Code name ____________________ &nbsp; Date ____________</p>' +
@@ -2482,7 +3412,7 @@
         (item.build.kind === 'frame' ? item.drawing.question : '<div class="work"></div>') +
         '<p class="answer">Answer _______________________' + (item.unit ? ' ' + escapeHtml(item.unit) : '') + '</p></section>';
     });
-    return body + '</main>';
+    return body + langPrintHtml(lesson, homeLang) + '</main>';
   }
 
   function comparisonKey(lesson) {
@@ -2565,7 +3495,7 @@
     return printDocument(which + ' · Large print' + (paired ? ' with work mats' : ''), 'paper', largeBody(id, choice, paired, set, homeLang));
   }
 
-  function practiceSheet(lesson) {
+  function practiceSheet(lesson, homeLang) {
     var esc = escapeHtml;
     var body = '<main class="mr-sheet mr-practice"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Step practice &nbsp; / &nbsp; Lesson ' +
       lesson.number + '</p><h1>' + esc(lesson.title) + '</h1></header>' +
@@ -2587,7 +3517,7 @@
       if (i === 2) body += '<p>Show how you know. You can draw, write or explain.</p><div class="line"></div>';
       body += '</section>';
     });
-    return body + '</main>';
+    return body + langPrintHtml(lesson, homeLang) + '</main>';
   }
 
   function practiceKey(lesson) {
@@ -2623,8 +3553,8 @@
   }
 
   function studentSheet(lesson, homeLang) {
-    if (lesson.focus) return practiceSheet(lesson);
-    if (lesson.compare) return comparePage(lesson);
+    if (lesson.focus) return practiceSheet(lesson, homeLang);
+    if (lesson.compare) return comparePage(lesson, homeLang);
     var solo = lesson.extra || lesson.review;
     var title = lesson.extra ? 'Extra practice' : lesson.review ? 'Fresh review' : 'Math practice';
     var heading = solo && !lesson.mix ? (lesson.extra ? 'Extra practice' : 'Math review') + ' · Set ' + lesson.number : lesson.title;
@@ -2715,7 +3645,6 @@
       '.mr-record.mr-cols-5 th:nth-child(2),.mr-record.mr-cols-5 th:nth-child(3),.mr-record.mr-cols-5 th:nth-child(4){width:20%}.mr-record.mr-cols-5 th:last-child{width:24%}' +
       '.mr-mark{display:inline-block;width:8.5pt;height:8.5pt;vertical-align:-1pt;border:1px solid #475569;margin-right:2pt}' +
       '.mr-opt{display:inline-block;white-space:nowrap;margin-right:5.5pt}' +
-      '.mr-mark{display:inline-block;width:8pt;height:8pt;vertical-align:baseline;border:1px solid #475569}' +
       '.mr-record section:last-of-type{font-size:10.5pt}.mr-record section:last-of-type p{margin-bottom:6pt}' +
       '@media screen and (max-width:38rem){.mr-record{overflow-wrap:anywhere}.mr-record table{table-layout:auto}}' +
       '.mr-checks section{display:flex;flex-direction:column;margin:7pt 0;min-height:195pt;border:1px dashed #475569;padding:0}' +
@@ -2755,7 +3684,7 @@
       '.checks,main+main{break-before:page}';
   }
 
-  function reasoningPage(lesson, key) {
+  function reasoningPage(lesson, key, homeLang) {
     var reason = lesson.reason;
     var item = reason.item;
     var body = '<main class="' + (key ? 'mr-reason-key' : 'mr-sheet mr-reason') +
@@ -2787,7 +3716,7 @@
         '<section><h2>3. Explain your decision</h2><p>Show how to fix the work. If both steps work, show how you can check them. Use words, numbers or a drawing.</p>' +
         '<div class="work"></div><div class="line"></div><div class="line"></div>';
     }
-    return body + '</section></main>';
+    return body + '</section>' + (key ? '' : langPrintHtml(lesson, homeLang)) + '</main>';
   }
 
   function stripStyle() {
@@ -3034,10 +3963,10 @@
       if (kind === 'mat') return models.matPage(lesson);
       // Preserve front/back order even in an all-lesson run. The optional
       // reverse is always blank, with no key or cut-apart sheet interleaved.
-      if (kind === 'pair') return (set === 'reason' ? reasoningPage(lesson, false) : studentSheet(lesson, homeLang)) +
+      if (kind === 'pair') return (set === 'reason' ? reasoningPage(lesson, false, homeLang) : studentSheet(lesson, homeLang)) +
         '\n' + models.matPage(lesson);
-      if (set === 'reason') return reasoningPage(lesson, kind === 'guide');
-      if (set === 'focus') return kind === 'guide' ? practiceKey(lesson) : practiceSheet(lesson);
+      if (set === 'reason') return reasoningPage(lesson, kind === 'guide', homeLang);
+      if (set === 'focus') return kind === 'guide' ? practiceKey(lesson) : practiceSheet(lesson, homeLang);
       if (kind === 'cards') return cardPage(lesson);
       if (kind === 'checks') return checkCards(lesson);
       if (kind === 'strips' || kind === 'strips-key') return stripPage(lesson, kind === 'strips-key');
@@ -3073,6 +4002,7 @@
   function mount(doc) {
     var view = doc.defaultView;
     doc.__mrCopyText = copyPlainText;
+    doc.__mrHeartFast = createLiveHeartFast(doc);
     function get(id) { return doc.getElementById('mr-' + id); }
     var langSelect = get('home-lang');
     function selectedLang() { return langSelect ? normalizeHomeLang(langSelect.value) : ''; }
@@ -3291,7 +4221,13 @@
         var paired = mode === 'large' && mixAddMat.checked;
         var name = 'Packets-mix-' + mixLesson(ids, letter).number + '-' + (all ? 'ABC' : letter) +
           '-' + (offline ? 'interactive' : mode === 'large' ? 'large-print' + (paired ? '-with-mats' : '') : kind) + '.html';
-        var body = offline ? mixStudentFile(ids, letter, selectedLang()) : mixFile(ids, letter, mode, all, paired, selectedLang());
+        var body;
+        try {
+          body = offline ? mixStudentFile(ids, letter, selectedLang(), studentOpts()) : mixFile(ids, letter, mode, all, paired, selectedLang());
+        } catch (err) {
+          get('mix-status').textContent = err && err.message ? err.message : 'Could not build review file.';
+          return;
+        }
         download(doc, name, body, 'text/html');
         get('mix-status').textContent = offline ? 'Give the learner the file for review ' + letter + '. Ask them to save their results.' :
           'Open ' + name + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep this key private.' : '');
@@ -3551,7 +4487,7 @@
           s.items.length === 3 ? (isExtra(s) ? routine.extra : routine.review) : routine.items.slice(2);
         return s.items.length === expected.length && expected.every(function (item, i) {
           return s.items.some(function (response) {
-            return response.activity === 'math_studio_worksheet' && response.attempted && !response.practice &&
+            return (response.activity === 'math_visual_routine' || response.activity === 'math_studio_worksheet') && response.attempted && !response.practice &&
               response.itemId === item.id && response.target === item.answer && (!mix || response.n === i + 1);
           });
         });
@@ -3683,7 +4619,7 @@
           var gPrint = button(gCopies, 'Print step practice for these skills', function () { printSheet('plan'); });
           var gSave = button(gCopies, 'Save step practice sheets', function () {
             var pages = planSkills.map(function (id) {
-              return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
+              return planLarge ? largeBody(id, 'all', planMat, 'focus', selectedLang()) : paperBody(id, planMat ? 'pair' : 'paper', 'focus', selectedLang());
             }).join('\n');
             var name = 'Packets-step-practice-' + (planLarge ? 'large-print' : 'sheets') + (planMat ? '-with-mats' : '') + '.html';
             download(doc, name, printDocument('Step practice' + (planLarge ? ' · Large print' : '') + (planMat ? ' with work mats' : ''), 'paper', pages), 'text/html');
@@ -3773,7 +4709,7 @@
         var planPrint = button(copies, 'Print step practice for these skills', function () { printSheet('plan'); });
         var planSave = button(copies, 'Save step practice sheets', function () {
           var pages = planSkills.map(function (id) {
-            return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
+            return planLarge ? largeBody(id, 'all', planMat, 'focus', selectedLang()) : paperBody(id, planMat ? 'pair' : 'paper', 'focus', selectedLang());
           }).join('\n');
           var name = 'Packets-step-practice-' + (planLarge ? 'large-print' : 'sheets') + (planMat ? '-with-mats' : '') + '.html';
           var title = 'Step practice' + (planLarge ? ' · Large print' : '') + (planMat ? ' with work mats' : '');
@@ -3883,13 +4819,13 @@
       }
       if (request === 'plan') {
         return planSkills.map(function (id) {
-          return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
+          return planLarge ? largeBody(id, 'all', planMat, 'focus', selectedLang()) : paperBody(id, planMat ? 'pair' : 'paper', 'focus', selectedLang());
         }).join('\n');
       }
       var practice = get('board').dataset.practice;
       if (practice) {
         var id = practice.slice(5);
-        return request === 'large' ? largeProblem(compile(id, 'focus'), itemId) : paperBody(id, request === 'mat' ? 'mat' : 'paper', 'focus');
+        return request === 'large' ? largeProblem(compile(id, 'focus'), itemId, selectedLang()) : paperBody(id, request === 'mat' ? 'mat' : 'paper', 'focus', selectedLang());
       }
       if (request === 'large') {
         var which = get('board').dataset.set;
@@ -3983,7 +4919,52 @@
       discuss(get('board'), compile(chosen.id).reason, false, function () { exitBoard('discuss'); });
     });
     get('extra').addEventListener('click', function () { start('extra'); });
+    if (get('fresh')) {
+      get('fresh').addEventListener('click', function () {
+        enterBoard();
+        var freshSeed = ((Date.now() ^ Math.floor(Math.random() * 999983)) >>> 0) || 1;
+        var fl = withPractice(freshLesson(chosen.id, freshSeed));
+        board(doc, fl, false, function () { exitBoard('fresh'); }, null, null, function () { printSheet(true); }, groupLearners, function () { printSheet('group-record'); });
+      });
+    }
     get('review').addEventListener('click', function () { start(true); });
+    function studentOpts() {
+      var st = get('station-mode');
+      var qk = get('qr-key');
+      var opts = {};
+      if (st && st.checked) opts.stationMode = true;
+      if (qk && qk.value.trim()) opts.qrPublicKey = qk.value.trim();
+      return (opts.stationMode || opts.qrPublicKey) ? opts : undefined;
+    }
+    if (get('docx')) {
+      var dxAvail = resolveDocxApi(view);
+      get('docx').hidden = !(dxAvail && (typeof dxAvail.buildVisualMathDocx === 'function' || typeof dxAvail.buildMathWorksheetDocx === 'function'));
+      get('docx').addEventListener('click', function () {
+        try {
+          var set = selectedSet();
+          var res = docxFile(chosen.id, set, selectedLang(), { win: view });
+          var dx = resolveDocxApi(view);
+          if (dx && typeof dx.downloadDocx === 'function') dx.downloadDocx(res, view, doc);
+          else if (res && res.bytes) download(doc, res.filename || 'visual-math-worksheet.docx', res.bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+          get('status').textContent = 'Saved editable Word worksheet (' + (res.filename || 'worksheet.docx') + ').';
+        } catch (err) {
+          get('status').textContent = err && err.message ? err.message : 'Could not create Word worksheet.';
+        }
+      });
+    }
+    if (get('fresh-offline')) {
+      get('fresh-offline').addEventListener('click', function () {
+        try {
+          var freshSeed = ((Date.now() ^ Math.floor(Math.random() * 999983)) >>> 0) || 1;
+          var number = String(routines.indexOf(chosen) + 1).padStart(2, '0');
+          var fname = 'Packets-fresh-practice-' + number + '-' + freshSeed + '-interactive.html';
+          download(doc, fname, freshStudentFile(chosen.id, freshSeed, selectedLang(), studentOpts()), 'text/html');
+          get('status').textContent = 'Saved fresh numbers practice (' + fname + '). Works offline.';
+        } catch (err) {
+          get('status').textContent = err && err.message ? err.message : 'Could not save fresh numbers practice.';
+        }
+      });
+    }
     function resourceLabels() {
       var set = selectedSet();
       var extra = set === 'extra';
@@ -4067,39 +5048,44 @@
         var otherLarge = kind === 'paper' && (set === 'focus' || set === true || set === false) && get('large-toggle').checked;
         var large = extraLarge || otherLarge;
         if (large) filename = filename.replace('worksheet', 'large-' + (extraLarge && layout !== 'all' ? 'problem-' + layout : 'print'));
-        var content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set, selectedLang()) :
-          kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value), selectedLang()) : paperFile(id, paired ? 'pair' : kind, set, selectedLang());
+        var content;
+        try {
+          content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set, selectedLang()) :
+            kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value), selectedLang(), studentOpts()) : paperFile(id, paired ? 'pair' : kind, set, selectedLang());
+        } catch (err) {
+          get('status').textContent = err && err.message ? err.message : 'Could not build file.';
+          return;
+        }
         download(doc, filename, content, 'text/html');
         get('status').textContent = kind === 'offline' && set === 'focus' ?
           'Share the step practice file. It works offline and saves no answers.' :
-          kind === 'offline' ? 'Give the practice file to the learner. Ask them to save results before closing.'
+          kind === 'offline' ? 'Give the practice file to the student. Ask them to save results before closing.'
           : 'Open ' + filename + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep the answers with the teacher.' : '');
       });
     });
-    var params = new URLSearchParams(view.location.hash.slice(1));
-    var initLang = normalizeHomeLang(params.get('lang'));
-    if (langSelect && initLang) langSelect.value = initLang;
-    var route = routines.find(function (r) { return r.id === params.get('routine'); });
-    var slot = params.get('problem');
-    var incoming = mixFromId(params.get('mix'));
-    var problem = route && /^(?:[3-9]|10|1[3-9]|2[0-3])$/.test(slot) ? Number(slot) : 0;
-    // The skill and the problem number must match the form before the
-    // form can supply a worksheet. Never place a response in the link.
-    var original = incoming && problem >= 15 && mixLesson(incoming.ids, incoming.round).blocks[0].items.some(function (item) {
-      return item.id === route.id + '-' + problem;
-    });
-    select(route || routines[0], problem, original ? incoming : null);
-    if (original) {
-      mixEdited = true;
-      fillMix(incoming.ids, incoming.round);
-    }
-    if (!route && incoming) openMix(incoming.ids, incoming.round);
-    view.addEventListener('hashchange', function () {
-      var hp = new URLSearchParams(view.location.hash.slice(1));
+    function applyDeepLink(hp, initial) {
       var nextLang = normalizeHomeLang(hp.get('lang'));
-      if (langSelect && langSelect.value !== nextLang) {
-        langSelect.value = nextLang;
-        syncBoardLang(doc);
+      if (langSelect && (initial ? nextLang : langSelect.value !== nextLang)) {
+        if (nextLang || !initial) langSelect.value = nextLang;
+        if (!initial) syncBoardLang(doc);
+      }
+      var rawLearners = hp.get('learners');
+      var scrubbed = false;
+      if (rawLearners) {
+        var parsedCodes = parseGroupCodes(rawLearners);
+        if (parsedCodes.length && groupInput) {
+          groupInput.value = parsedCodes.join(', ');
+          updateGroup();
+          if (get('group')) get('group').open = true;
+        }
+        hp.delete('learners');
+        scrubbed = true;
+      }
+      if (scrubbed && view && view.history && typeof view.history.replaceState === 'function' && view.location) {
+        try {
+          var cleanHash = hp.toString();
+          view.history.replaceState(null, '', view.location.pathname + view.location.search + (cleanHash ? '#' + cleanHash : ''));
+        } catch (_) {}
       }
       var nextRoute = routines.find(function (r) { return r.id === hp.get('routine'); });
       var nextSlot = hp.get('problem');
@@ -4108,16 +5094,41 @@
       var nextOrig = nextMix && nextProblem >= 15 && mixLesson(nextMix.ids, nextMix.round).blocks[0].items.some(function (item) {
         return item.id === nextRoute.id + '-' + nextProblem;
       });
-      if (nextRoute && get('board').hidden) {
+      if (initial) {
+        select(nextRoute || routines[0], nextProblem, nextOrig ? nextMix : null);
+        if (nextOrig) { mixEdited = true; fillMix(nextMix.ids, nextMix.round); }
+        if (!nextRoute && nextMix) openMix(nextMix.ids, nextMix.round);
+      } else if (nextRoute && get('board').hidden) {
         select(nextRoute, nextProblem, nextOrig ? nextMix : null);
         if (nextOrig) { mixEdited = true; fillMix(nextMix.ids, nextMix.round); }
       } else {
         updatePreviewLang();
         if (!nextRoute && nextMix && get('board').hidden) openMix(nextMix.ids, nextMix.round);
       }
+      var fromParam = String(hp.get('from') || '').trim().toLowerCase();
+      var banner = get('from-banner');
+      if (banner && fromParam === 'results') {
+        banner.replaceChildren();
+        var msg = 'Opened from Packets Results' + (nextRoute ? ' · Ready to reteach: ' + nextRoute.title : '') +
+          (groupLearners.length ? ' · ' + groupLearners.length + (groupLearners.length === 1 ? ' student code loaded' : ' student codes loaded') : '') + '.';
+        put(banner, 'span', msg);
+        var bActions = put(banner, 'div', '', 'mr-from-actions');
+        var backLink = put(bActions, 'a', 'Back to Results', 'btn btn-small');
+        backLink.href = 'packets-results.html';
+        var dismiss = put(bActions, 'button', 'Dismiss', 'btn btn-small');
+        dismiss.type = 'button';
+        dismiss.addEventListener('click', function () { banner.hidden = true; });
+        banner.hidden = false;
+      }
+    }
+    applyDeepLink(new URLSearchParams(view.location.hash.slice(1)), true);
+    view.addEventListener('hashchange', function () {
+      applyDeepLink(new URLSearchParams(view.location.hash.slice(1)), false);
     });
   }
-  var api = { compile: compile, accepts: accepts, errorCue: errorCue, studentFile: studentFile, printFile: printFile,
+  var api = { compile: compile, accepts: accepts, checkEntry: checkEntry, parseMathValue: parseMathValue, formatSpokenMath: formatSpokenMath,
+    errorCue: errorCue, studentFile: studentFile, printFile: printFile, docxFile: docxFile,
+    freshLesson: freshLesson, freshStudentFile: freshStudentFile, freshPrintFile: freshPrintFile,
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
     mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile,
     homeLangs: HOME_LANGS, langGlossary: langGlossary, mount: mount };

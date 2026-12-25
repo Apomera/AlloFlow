@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
 <script src="packets_time_teach_studio.js" defer></script>
@@ -140,6 +141,9 @@
         <p id="tm-firmup-list" class="small"></p>
         <label class="ack"><input type="checkbox" id="tm-include-firmup" checked> <span>Start with this 1-minute firm-up before new problems</span></label>
         <p class="small">Move-on rule: a firm-up problem graduates after <strong>Got it on the first try</strong> on <select id="tm-move-days" aria-label="Days needed to graduate a firm-up problem"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-small" id="tm-clear-firmup">Clear firm-up list</button>
+        </div>
       </div>
 
       <div class="field">
@@ -147,8 +151,8 @@
         <select id="tm-preset"></select>
       </div>
       <div class="field">
-        <label for="tm-problems">Problems (one per line: <code>2:50</code> to tell time, <code>10:45 + 25m</code> or <code>2:40 + 1h 35m</code> to find end time, or <code>8:20 -&gt; 9:05</code> to find elapsed duration)</label>
-        <textarea id="tm-problems" rows="6" spellcheck="false" placeholder="2:50&#10;10:45 + 25m&#10;8:20 -> 9:05"></textarea>
+        <label for="tm-problems">Problems (one per line: <code>2:50</code> to tell time, <code>11:35 AM + 45m</code> to find end time, <code>3:15 - 40m</code> to find start time, or <code>8:20 -&gt; 9:05</code> to find elapsed duration)</label>
+        <textarea id="tm-problems" rows="6" spellcheck="false" placeholder="2:50&#10;11:35 AM + 45m&#10;3:15 - 40m&#10;8:20 -> 9:05"></textarea>
         <p id="tm-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <details id="tm-custom-builder" class="field">
@@ -189,10 +193,13 @@
         </select>
       </div>
       <div class="field">
-        <label class="ack"><input type="checkbox" id="tm-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+        <label class="ack"><input type="checkbox" id="tm-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional, partitioned by group)</span></label>
+        <label class="ack"><input type="checkbox" id="tm-quick-check"> <span>Quick Check / Retrieval mode (go straight to Step 3 check without I-Do/We-Do)</span></label>
+        <label class="ack"><input type="checkbox" id="tm-transfer-last" checked> <span>Tag final problem as a near-transfer check (logged in Results evidence)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="tm-start">Start live clock lesson</button>
+        <button type="button" class="btn" id="tm-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="tm-print-sheet">Download printable clock worksheet (.html)</button>
         <button type="button" class="btn" id="tm-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="tm-open-offline-quiz">Offline / paper exit ticket</button>
@@ -213,7 +220,7 @@
         <div class="tm-board-tools">
           <button type="button" class="btn" id="tm-text-size" aria-pressed="false">Larger text (A+)</button>
           <button type="button" class="btn" id="tm-board-toggle" aria-pressed="false">Board mode (B)</button>
-          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="tm-live" data-speak-targets="tm-prompt" aria-pressed="false">Read aloud (S)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="tm-live" data-speak-targets="tm-prompt,tm-task-text" aria-pressed="false">Read aloud (S)</button>
           <div data-pace-timer="1" data-pace-live="tm-live" role="group" aria-label="Small-group pacing timer"></div>
         </div>
       </div>
@@ -222,6 +229,7 @@
         <p id="tm-step-label" class="tm-badge">Step 1 · Inspect &amp; Estimate (I do)</p>
         <p id="tm-prompt" class="tm-prompt"></p>
         <div id="tm-bilingual-bar" class="tm-bilingual-bar" hidden></div>
+        <div id="tm-vocab-glossary" class="tm-vocab-glossary" hidden></div>
 
         <div class="tm-headline-row" id="tm-headline-display">
           <span id="tm-task-text"></span>
@@ -301,6 +309,7 @@
         <a class="btn" href="packets-manipulatives.html">Explore Interactive Clock Manipulative</a>
         <a class="btn" href="packets-life-skills.html">Practice Schedules &amp; Life Skills</a>
         <a class="btn" id="tm-done-lesson-block" href="packets-lesson-block.html#preset=time_elapsed_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="tm-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="tm-done-sheet">Download printable clock worksheet (.html)</button>
         <button type="button" class="btn" id="tm-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="tm-done-open-form">Open in Google Form Builder</button>

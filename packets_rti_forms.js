@@ -119,7 +119,7 @@
       const instructions = maze ? 'Read silently. Choose the word that best completes each blank. Work in order for three minutes.'
         : 'Work in order without a calculator. Give one answer per problem. Work until the timer stops or you finish.';
       const caution = maze ? 'Do not reuse this passage after oral reading or practice. Record correct choices in three minutes.'
-        : measure === 'arithmetic' ? 'This measures whole-number computation only. It does not measure algebra or overall grade-level achievement.'
+        : measure === 'arithmetic' ? 'This measures secondary computation (signed integers, order of operations, percents/fractions of whole numbers, and multi-digit operations). It does not measure full grade-level algebra or geometry.'
           : 'Monitoring forms use the same item specifications. Relative difficulty still needs study.';
       const fp = digest([base, instructions, lesson.check, lesson.timeLimitS, block.activity, items]);
       // Keep these results separate even when opened in the general Results reader.
@@ -159,6 +159,31 @@
       name_prompt_add: 'Enter my code'
     } };
     if (form.measure === 'maze') return root.AlloPacketMaze.buildMazePacket({ loader, lesson, ...options }).html;
+    // Include pre-recorded spoken directions for K-1 math RTI checks (and any math RTI check when
+    // AlloPacketCheckDirections is loaded or provided), without altering lesson.revision or fp.
+    const dirBank = (config && config.directions) || root.AlloPacketCheckDirections || null;
+    const checks = root.AlloPacketChecks;
+    const isK1Math = (form.grade === 'K' || form.grade === '1') && ['quantity', 'missing', 'math'].includes(form.measure);
+    if (dirBank && isK1Math && checks && typeof checks.directionsFor === 'function') {
+      const spoken = checks.directionsFor(lesson, loader, dirBank, options.labels);
+      if (spoken && Array.isArray(spoken.clips) && spoken.clips.length) {
+        lesson.audio = Object.assign({}, lesson.audio && typeof lesson.audio === 'object' ? lesson.audio : {});
+        lesson.directions = spoken.clips.map((uri, i) => {
+          const id = 'directions-' + (i + 1);
+          lesson.audio[id] = uri;
+          return id;
+        });
+        options.labels = Object.assign({
+          about_never: 'It never uses the microphone or the camera. It has no cookies and runs no AI. The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.'
+        }, options.labels);
+        options.attributions = ['Recordings of the directions: made ahead of time with ' + spoken.voice + '. No person has listened to each one.'];
+        const html = loader.buildHtml(lesson, options);
+        return typeof checks.withManifest === 'function'
+          ? checks.withManifest(html, { speech: { engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.',
+            recordings: { directions: spoken.clips.length, made: 'ahead of time, with ' + spoken.voice, humanReviewed: false } } })
+          : html;
+      }
+    }
     return loader.buildHtml(lesson, options);
   }
   function oral(form, code, date, attempted, errors, elapsedS) {

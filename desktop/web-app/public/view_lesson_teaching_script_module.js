@@ -1090,6 +1090,16 @@ function LessonTeachingScriptPanel(props) {
   const [saving, setSaving] = React.useState(false);
   const [localError, setLocalError] = React.useState('');
   const [notice, setNotice] = React.useState('');
+  const [scriptCopied, setScriptCopied] = React.useState(false);
+  const [activeStepIdx, setActiveStepIdx] = React.useState(-1);
+  const [stepNavNotice, setStepNavNotice] = React.useState('');
+  const scriptCopyTimerRef = React.useRef(null);
+  const panelRef = React.useRef(null);
+  const stepNavRef = React.useRef({
+    activeIdx: -1,
+    count: 0,
+    jump: null
+  });
   const [regenerateIndex, setRegenerateIndex] = React.useState(null);
   const [regenerateInstruction, setRegenerateInstruction] = React.useState('');
   const [regeneratingStep, setRegeneratingStep] = React.useState(null);
@@ -1248,6 +1258,10 @@ function LessonTeachingScriptPanel(props) {
     return () => {
       mounted.current = false;
       requestOwner.current += 1;
+      if (scriptCopyTimerRef.current) {
+        clearTimeout(scriptCopyTimerRef.current);
+        scriptCopyTimerRef.current = null;
+      }
       focusTimers.current.forEach(tId => clearTimeout(tId));
       focusTimers.current.clear();
       downloads.current.forEach((timer, url) => {
@@ -1257,6 +1271,15 @@ function LessonTeachingScriptPanel(props) {
       downloads.current.clear();
     };
   }, []);
+  React.useEffect(() => {
+    setScriptCopied(false);
+    setActiveStepIdx(-1);
+    setStepNavNotice('');
+    if (scriptCopyTimerRef.current) {
+      clearTimeout(scriptCopyTimerRef.current);
+      scriptCopyTimerRef.current = null;
+    }
+  }, [planId, version?.id]);
   const deliveryStorageKey = version?.id ? 'alloflow:script-done:' + planId + ':' + String(version.id) : '';
   const [completedSteps, setCompletedSteps] = React.useState(() => {
     if (!deliveryStorageKey || typeof window === 'undefined') return new Set();
@@ -1829,7 +1852,7 @@ function LessonTeachingScriptPanel(props) {
   });
   const exportText = async kind => {
     const runtime = typeof window !== 'undefined' ? window.AlloModules?.LessonTeachingScript : null;
-    if (!version || !draft && typeof runtime?.toPlainText !== 'function') {
+    if (!version || !draft && kind !== 'copy' && kind !== 'html' && typeof runtime?.toPlainText !== 'function') {
       setLocalError(tr('export_unavailable', 'Text export is still loading. Please try again.'));
       return;
     }
@@ -1838,7 +1861,7 @@ function LessonTeachingScriptPanel(props) {
       steps: draft
     } : version;
     try {
-      const text = draft ? draftText() : runtime.toPlainText(exportVersion);
+      const text = draft ? draftText() : typeof runtime?.toPlainText === 'function' ? runtime.toPlainText(exportVersion) : _ltsBuildPlainText(exportVersion);
       if (typeof text !== 'string' || !text.trim()) throw new Error(tr('export_incomplete', 'This script could not be exported because its saved data or draft is incomplete. Review the script fields and try again.'));
       if (kind === 'copy') {
         let copied = false;
@@ -1861,8 +1884,8 @@ function LessonTeachingScriptPanel(props) {
           const area = document.createElement('textarea');
           area.value = text;
           area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
+          area.setAttribute('aria-hidden', 'true');
+          area.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
           document.body.appendChild(area);
           try {
             area.select();
@@ -1874,7 +1897,23 @@ function LessonTeachingScriptPanel(props) {
           }
         }
         if (!copied) throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
-        if (mounted.current) setNotice(tr('copied', 'Script text copied.'));
+        if (mounted.current) {
+          const copiedMsg = tr('copied', 'Script text copied.');
+          setScriptCopied(true);
+          setNotice(copiedMsg);
+          try {
+            if (typeof props.announceToSR === 'function') props.announceToSR(copiedMsg);else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(copiedMsg);
+          } catch (_) {}
+          try {
+            const toastFn = typeof props.addToast === 'function' ? props.addToast : typeof window !== 'undefined' && typeof window.__alloAddToast === 'function' ? window.__alloAddToast : null;
+            if (toastFn) toastFn(tr('copied_toast', 'Copied teaching script to clipboard.'), 'success');
+          } catch (_) {}
+          if (scriptCopyTimerRef.current) clearTimeout(scriptCopyTimerRef.current);
+          scriptCopyTimerRef.current = setTimeout(() => {
+            scriptCopyTimerRef.current = null;
+            if (mounted.current) setScriptCopied(false);
+          }, 2000);
+        }
       } else if (kind === 'print') {
         const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
           '&': '&amp;',
@@ -2084,12 +2123,74 @@ function LessonTeachingScriptPanel(props) {
     if (value === '') return;
     const index = Number(value);
     if (!Number.isInteger(index) || index < 0 || index >= steps.length) return;
+    setActiveStepIdx(index);
     const target = document.getElementById(id + '-script-step-' + index);
+    const reduce = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target?.scrollIntoView?.({
+      behavior: reduce ? 'auto' : 'smooth',
       block: 'start'
     });
     target?.querySelector('[data-script-step-heading], input')?.focus();
+    const stepItem = steps[index];
+    const stepMsg = tr('step_jumped_sr', 'Step {n} of {total}: {title}', {
+      n: index + 1,
+      total: steps.length,
+      title: _ltsText(stepItem?.title) || 'Step ' + (index + 1)
+    });
+    setStepNavNotice(stepMsg);
+    try {
+      if (typeof props.announceToSR === 'function') props.announceToSR(stepMsg);else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(stepMsg);
+    } catch (_) {}
   };
+  stepNavRef.current = {
+    activeIdx: activeStepIdx,
+    count: steps.length,
+    jump: jumpToStep
+  };
+  React.useEffect(() => {
+    if (!expanded || !version || spokenOnly || steps.length < 2 || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const onScriptStepNavKeyDown = event => {
+      if (!event || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const isEditableOrDialog = node => {
+        if (!node || typeof node !== 'object') return false;
+        const tag = String(node.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (node.isContentEditable || typeof node.getAttribute === 'function' && node.getAttribute('contenteditable') === 'true') return true;
+        if (typeof node.closest === 'function' && node.closest('[contenteditable="true"], [role="dialog"], [role="alertdialog"], dialog[open]')) return true;
+        return false;
+      };
+      if (isEditableOrDialog(event.target) || typeof document !== 'undefined' && isEditableOrDialog(document.activeElement)) return;
+      if (panelRef.current && typeof panelRef.current.closest === 'function' && panelRef.current.closest('[aria-hidden="true"], [hidden]')) return;
+      if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+        const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]');
+        for (let di = 0; di < dialogs.length; di++) {
+          const dlg = dialogs[di];
+          if (!dlg || dlg.hidden || dlg.getAttribute('aria-hidden') === 'true') continue;
+          if (dlg.style && (dlg.style.display === 'none' || dlg.style.visibility === 'hidden')) continue;
+          if (typeof dlg.closest === 'function' && dlg.closest('[aria-hidden="true"], [hidden]')) continue;
+          if (!panelRef.current || !dlg.contains(panelRef.current)) return;
+        }
+      }
+      const st = stepNavRef.current;
+      if (!st || st.count < 2 || typeof st.jump !== 'function') return;
+      let currentIdx = st.activeIdx;
+      if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.closest === 'function') {
+        const li = document.activeElement.closest('[data-teaching-step]');
+        if (li && panelRef.current && panelRef.current.contains(li)) {
+          const items = Array.from(panelRef.current.querySelectorAll('[data-teaching-step]'));
+          const focusedIdx = items.indexOf(li);
+          if (focusedIdx >= 0) currentIdx = focusedIdx;
+        }
+      }
+      event.preventDefault();
+      const nextIdx = event.key === 'ArrowRight' ? currentIdx < 0 ? 0 : Math.min(st.count - 1, currentIdx + 1) : currentIdx <= 0 ? 0 : currentIdx - 1;
+      st.jump(nextIdx);
+    };
+    window.addEventListener('keydown', onScriptStepNavKeyDown);
+    return () => window.removeEventListener('keydown', onScriptStepNavKeyDown);
+  }, [expanded, !!version, spokenOnly, steps.length]);
   const materialName = resourceId => {
     const recorded = version?.inputSnapshot?.materialTitles?.find?.(item => String(item?.id) === String(resourceId));
     const current = materials.filter(item => String(item.id) === String(resourceId));
@@ -2175,11 +2276,18 @@ function LessonTeachingScriptPanel(props) {
     }
   });
   return /*#__PURE__*/React.createElement("section", {
+    ref: panelRef,
     className: "rounded-xl border border-indigo-200 bg-white shadow-sm",
     "aria-labelledby": id + '-title',
     "data-teaching-script-plan": planId,
+    "data-teaching-script-shortcuts": "Alt+ArrowLeft Alt+ArrowRight",
     "data-help-key": "teaching_script_panel"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only",
+    "data-teaching-script-step-announce": "true"
+  }, stepNavNotice), /*#__PURE__*/React.createElement("div", {
     className: "p-4 sm:p-5"
   }, /*#__PURE__*/React.createElement("h3", {
     id: id + '-title',
@@ -2551,10 +2659,12 @@ function LessonTeachingScriptPanel(props) {
     onClick: () => setSpokenOnly(true)
   }, tr('spoken_view', 'Spoken directions')), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: buttonClass,
+    "data-teaching-script-copy": "true",
+    title: tr('copy_teaching_script_tip', 'Copy teaching script for Google Docs or sub plans'),
+    className: buttonClass + (scriptCopied ? ' border-emerald-500 bg-emerald-50 text-emerald-900' : ''),
     disabled: saving || busy,
     onClick: () => exportText('copy')
-  }, tr('copy', 'Copy text')), /*#__PURE__*/React.createElement("button", {
+  }, scriptCopied ? '✓ ' + tr('copied_short', 'Copied') : tr('copy', 'Copy text')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: buttonClass,
     disabled: saving || busy,
@@ -2669,7 +2779,7 @@ function LessonTeachingScriptPanel(props) {
     className: buttonClass,
     onClick: focusEditIssue
   }, tr('first_issue', 'Go to first issue')))), steps.length > 1 && /*#__PURE__*/React.createElement("nav", {
-    className: "no-print",
+    className: "no-print space-y-1",
     "aria-label": tr('script_navigation', 'Script step navigation')
   }, /*#__PURE__*/React.createElement("label", {
     className: "block text-sm font-bold text-slate-900"
@@ -2683,7 +2793,9 @@ function LessonTeachingScriptPanel(props) {
   }, tr('choose_step', 'Choose a step…')), steps.map((step, index) => /*#__PURE__*/React.createElement("option", {
     key: step.id || index,
     value: index
-  }, index + 1, ". ", _ltsText(step.title)))))), !draft && steps.length >= 2 && /*#__PURE__*/React.createElement("div", {
+  }, index + 1, ". ", _ltsText(step.title))))), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-slate-600"
+  }, tr('step_shortcuts_hint', 'Keyboard tip: Press Alt+← or Alt+→ to move between steps.'))), !draft && steps.length >= 2 && /*#__PURE__*/React.createElement("div", {
     "data-script-delivery-bar": "true",
     className: "no-print space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-sm text-indigo-950"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2725,9 +2837,10 @@ function LessonTeachingScriptPanel(props) {
     const canRehearse = hasSpeechBackend && (_ltsText(step.teacherSays).trim().length > 0 || _ltsText(step.checkQuestion).trim().length > 0);
     return /*#__PURE__*/React.createElement("li", {
       key: step.id || index,
-      className: 'min-w-0 space-y-3 break-words rounded-xl border p-3 sm:p-4 ' + (isStepDone ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-300'),
+      className: 'min-w-0 space-y-3 break-words rounded-xl border p-3 sm:p-4 ' + (isStepDone ? 'border-emerald-300 bg-emerald-50/30' : activeStepIdx === index ? 'border-indigo-500 ring-1 ring-indigo-300' : 'border-slate-300'),
       "data-teaching-step": step.id || index,
       "data-step-done": isStepDone ? 'true' : undefined,
+      "data-script-step-active": activeStepIdx === index ? 'true' : undefined,
       id: id + '-script-step-' + index
     }, draft ? /*#__PURE__*/React.createElement("div", {
       className: "grid gap-3 sm:grid-cols-[1fr_8rem]"
@@ -3264,8 +3377,43 @@ function _ltsBuildScriptHtml(version, opts) {
   const _brandFooter = _bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function' ? _bpApi.brandProfileToFooterHTML(_bp) : '';
   return `<!DOCTYPE html><html lang="${esc(langTag)}" dir="${htmlDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">` + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer">` + `<title>${esc(title)}</title>` + `<style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:${p.fg};line-height:1.55;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:${p.h1}}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${p.muted}}.draft{background:${p.draftBg};border:${p.bw} solid ${p.draftBorder};color:${p.draftFg};padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:14px}.step{background:${p.cardBg};border:${p.bw} solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid;color:${p.fg}}.step-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid ${p.headBorder};padding-bottom:6px;margin-bottom:8px}.step-head h2{margin:0;font-size:15px;color:${p.h2}}.pill{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${p.pillBg};color:${p.pillFg};border:${p.bw} solid ${p.pillBorder}}.field{margin-bottom:6px;font-size:13px}.field strong{color:${p.label};font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.field p{margin:2px 0 0;white-space:pre-wrap;color:${p.fg}}.muted{color:${p.muted};font-style:italic}footer{margin-top:18px;font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#ffffff!important;color:#0f172a!important;padding:0}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}.step{background:#ffffff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.step-head{border-bottom-color:#e2e8f0!important}.step-head h2{color:#312e81!important}.pill{background:#eef2ff!important;color:#3730a3!important;border:1px solid #c7d2fe!important}.field strong{color:#334155!important}.field p{color:#0f172a!important}.draft{background:#fffbeb!important;border:1px solid #d97706!important;color:#78350f!important}.meta,.muted,footer{color:#475569!important}}</style>` + `</head><body>` + _brandHeader + `<header><h1>${esc(title)}</h1><div class="meta">` + (totalMinutes > 0 ? `<span><strong>Total Time:</strong> ${totalMinutes} min</span>` : '') + `<span><strong>Steps:</strong> ${steps.length}</span>` + (grade ? `<span><strong>Grade:</strong> ${esc(grade)}</span>` : '') + (subject ? `<span><strong>Subject:</strong> ${esc(subject)}</span>` : '') + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '') + `</div></header>` + `<main>` + (cfg.isDraft ? `<div class="draft">UNSAVED DRAFT — review and save inside AlloFlow before teaching.</div>` : '') + `${stepCards}</main>` + _brandFooter + `<footer>Generated by AlloFlow Teaching Script &bull; Offline-safe CSP HTML Export</footer>` + `</body></html>`;
 }
+function _ltsBuildPlainText(version, opts) {
+  const v = version && typeof version === 'object' ? version : {};
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const steps = Array.isArray(v.steps) ? v.steps.filter(s => s && typeof s === 'object') : [];
+  if (!steps.length) return '';
+  const settings = v.inputSnapshot?.settings || {};
+  const title = _ltsText(cfg.title || v.title) || 'Teaching Script';
+  const totalMinutes = Number.isFinite(Number(v.durationMinutes)) ? Number(v.durationMinutes) : steps.reduce((sum, s) => sum + (Number.isFinite(Number(s.minutes)) ? Number(s.minutes) : 0), 0);
+  const scope = v.schemaVersion !== 1 && v.scope === 'lesson' ? 'Whole lesson' : 'Direct-instruction segment';
+  const lines = [title];
+  const meta = [scope, totalMinutes > 0 ? totalMinutes + ' minutes' : '', _ltsGradeLabel(cfg.grade || settings.grade)].filter(Boolean);
+  if (meta.length) lines.push(meta.join(' · '));
+  lines.push('Pacing overview: ' + steps.length + ' steps' + (totalMinutes > 0 ? ' · ' + totalMinutes + ' minutes total' : ''));
+  if (_ltsText(settings.subject) || _ltsText(settings.topic)) {
+    lines.push([_ltsText(settings.subject) ? 'Subject: ' + _ltsText(settings.subject) : '', _ltsText(settings.topic) ? 'Topic: ' + _ltsText(settings.topic) : ''].filter(Boolean).join(' · '));
+  }
+  if (_ltsText(settings.goal)) lines.push('Goal: ' + _ltsText(settings.goal));
+  if (_ltsText(settings.standard)) lines.push('Standard: ' + _ltsText(settings.standard));
+  let elapsed = 0;
+  steps.forEach((step, idx) => {
+    const mins = Number.isFinite(Number(step.minutes)) ? Number(step.minutes) : 0;
+    const startMin = elapsed;
+    elapsed += mins;
+    const phase = step.phase && Object.prototype.hasOwnProperty.call(_LTS_PHASES, step.phase) ? _LTS_PHASES[step.phase] : _ltsText(step.phase);
+    const headerMeta = [mins > 0 ? mins + ' min' : '', phase].filter(Boolean).join(' · ');
+    const timingSpan = mins > 0 ? ' [' + startMin + '–' + elapsed + ' min]' : '';
+    lines.push('', idx + 1 + '. ' + (_ltsText(step.title) || 'Step ' + (idx + 1)) + (headerMeta ? ' (' + headerMeta + ')' : '') + timingSpan);
+    [['Teacher says', step.teacherSays], ['Learners do', step.studentDoes], ['Check for understanding', step.checkQuestion], ['Possible learner response', step.possibleResponse], ['If learners need support', step.ifStruggling], ['If learners are ready to go further', step.ifReady]].forEach(([label, val]) => {
+      const clean = _ltsText(val).trim();
+      if (clean) lines.push(label + ': ' + clean);
+    });
+  });
+  return lines.join('\n').trim();
+}
 LessonTeachingScriptView.helpers = Object.freeze({
-  buildScriptHtml: _ltsBuildScriptHtml
+  buildScriptHtml: _ltsBuildScriptHtml,
+  buildPlainText: _ltsBuildPlainText
 });
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.LessonTeachingScriptView = LessonTeachingScriptView;

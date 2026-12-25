@@ -34,9 +34,10 @@ const SpeechDryRun = require('./accessibility_tree_speech_dryrun.cjs');
 const PdfCore = require('./remediation_pdf_core.cjs');
 
 const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
+const GENERIC_TITLE_RE = /^(?:document|untitled(?:\s+document)?|page|index|home|new\s+document|accessible\s+document)$/i;
 const BARE_URL_LINK_RE = /^https?:\/\/\S{24,}$/i;
 const LEFTOVER_PAGE_NUM_RE = /^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s*\/\s*\d+|-\s*\d+\s*-)$/i;
-const HYPHEN_SPLIT_RE = /\b[a-z]{3,}-\s+[a-z]{3,}\b/;
+const HYPHEN_SPLIT_RE = /\b[A-Za-zÀ-ÖØ-öø-ÿ]{3,}-\s+[a-zà-öø-ÿ]{3,}\b/;
 const PHONE_RE = /(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g;
 const DISTRICT_ACRONYMS = ['IEP', 'FAPE', 'LRE', 'ESSA', 'FERPA', 'IDEA', 'ELL', 'MLL', 'PBIS', 'MTSS', 'SBHC', 'CIP', 'CBA', 'MOU'];
 
@@ -98,10 +99,29 @@ function auditAltTextPillar(html) {
       findings.push({ severity: 'warn', code: 'brief-complex-graphic-alt', detail: `Complex graphic alt text may omit key data/trends (${alt.length} chars): "${alt}"` });
     }
   }
+  // Catch <figure> blocks that have a meaningful <figcaption> paired with an empty alt="" image
+  const figRe = /<figure\b[^>]*>([\s\S]*?)<\/figure>/gi;
+  let figM;
+  let emptyAltCaptionedFigures = 0;
+  while ((figM = figRe.exec(html)) !== null) {
+    const inner = figM[1] || '';
+    const capM = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i.exec(inner);
+    if (!capM || !stripTags(capM[1])) continue;
+    if (/<img\b[^>]*\balt\s*=\s*(?:""|'')/i.test(inner)) {
+      emptyAltCaptionedFigures += 1;
+    }
+  }
+  if (emptyAltCaptionedFigures > 0) {
+    findings.push({
+      severity: 'warn',
+      code: 'empty-alt-inside-captioned-figure',
+      detail: `${emptyAltCaptionedFigures} <figure> with a non-empty <figcaption> contains an <img alt="">; verify whether the image is truly decorative or needs descriptive alt text.`,
+    });
+  }
   return {
     pillar: 'visual_and_alt_text',
     status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : (findings.length ? 'review' : 'pass'),
-    metrics: { totalImages, decorativeImages, informativeImages: totalImages - decorativeImages },
+    metrics: { totalImages, decorativeImages, informativeImages: totalImages - decorativeImages, emptyAltCaptionedFigures },
     findings,
     visionQaRecommended: totalImages > 0,
   };
@@ -130,6 +150,15 @@ function auditReadingOrderPillar(html, opts) {
       longAllCapsCount += 1;
     }
     lastLevel = lvl;
+  }
+  if (/<head\b/i.test(html)) {
+    const titleM = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+    const titleText = titleM ? stripTags(titleM[1]) : '';
+    if (!titleText) {
+      findings.push({ severity: 'fail', code: 'missing-document-title', detail: 'Full HTML document is missing a non-empty <title> element (WCAG 2.4.2).' });
+    } else if (GENERIC_TITLE_RE.test(titleText)) {
+      findings.push({ severity: 'warn', code: 'generic-document-title', detail: `Document <title> is generic ("${titleText}"); replace with the specific document title (WCAG 2.4.2).` });
+    }
   }
   if (h1Count === 0) {
     findings.push({ severity: 'fail', code: 'missing-h1', detail: 'Document has no <h1> title heading.' });
@@ -233,9 +262,32 @@ function computeTableRowEffectiveColumnCounts(rows) {
   return counts;
 }
 
+function extractTopLevelTables(html) {
+  const bodies = [];
+  const src = String(html || '');
+  const tagRe = /<(\/?)table\b[^>]*>/gi;
+  let depth = 0;
+  let bodyStart = -1;
+  let m;
+  while ((m = tagRe.exec(src)) !== null) {
+    const isClose = m[1] === '/';
+    if (!isClose) {
+      if (depth === 0) bodyStart = m.index + m[0].length;
+      depth += 1;
+    } else if (depth > 0) {
+      depth -= 1;
+      if (depth === 0 && bodyStart >= 0) {
+        bodies.push(src.slice(bodyStart, m.index));
+        bodyStart = -1;
+      }
+    }
+  }
+  return bodies;
+}
+
 function auditScreenReaderAndTablesPillar(html) {
   const findings = [];
-  const tableRe = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;
+  const tableBodies = extractTopLevelTables(html);
   let tableCount = 0;
   let wideTables = 0;
   let missingCaption = 0;
@@ -243,9 +295,8 @@ function auditScreenReaderAndTablesPillar(html) {
   let unscopedHeaders = 0;
   let unevenTables = 0;
   let m;
-  while ((m = tableRe.exec(html)) !== null) {
+  for (const body of tableBodies) {
     tableCount += 1;
-    const body = m[1] || '';
     if (!/<caption\b/i.test(body)) missingCaption += 1;
     if (!/<th\b/i.test(body)) missingHeaders += 1;
     const thOpens = body.match(/<th\b[^>]*>/gi) || [];
@@ -354,11 +405,24 @@ function auditScreenReaderAndTablesPillar(html) {
 
   // Form control accessible-name audit (WCAG 1.3.1 / 3.3.2 / 4.1.2)
   const labelForIds = new Set();
+  const danglingLabelForIds = [];
   const labelForRe = /<label\b[^>]*\bfor\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
   let lfM;
   while ((lfM = labelForRe.exec(html)) !== null) {
     const target = (lfM[1] || lfM[2] || '').trim();
-    if (target) labelForIds.add(target);
+    if (target) {
+      labelForIds.add(target);
+      if (!idCounts.has(target) && !danglingLabelForIds.includes(target)) {
+        danglingLabelForIds.push(target);
+      }
+    }
+  }
+  if (danglingLabelForIds.length > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'dangling-label-for',
+      detail: `${danglingLabelForIds.length} <label for="..."> attribute(s) point to missing id target(s): ${danglingLabelForIds.slice(0, 5).join(', ')} (WCAG 1.3.1 / 4.1.2).`,
+    });
   }
   const htmlWithoutNestedLabelControls = String(html || '').replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, ' ');
   const controlRe = /<(input|select|textarea)\b([^>]*)>/gi;
@@ -438,32 +502,39 @@ function auditScreenReaderAndTablesPillar(html) {
 
 function auditMultilingualPillar(html, opts) {
   const o = opts || {};
-  const langMatch = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(html);
-  const lang = (o.lang || (langMatch && (langMatch[1] || langMatch[2])) || 'en').toLowerCase().split('-')[0];
+  const hasHtmlTag = /<html\b/i.test(String(html || ''));
+  const langMatch = /<html\b[^>]*\blang\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(html);
+  const declaredLang = langMatch ? String(langMatch[1] !== undefined ? langMatch[1] : langMatch[2] || '').trim() : '';
+  const missingHtmlLang = hasHtmlTag && !o.lang && !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(declaredLang);
+  const lang = (o.lang || declaredLang || 'en').toLowerCase().split('-')[0];
   if (lang === 'en') {
+    const baseFindings = missingHtmlLang
+      ? [{ severity: 'fail', code: 'missing-html-lang', detail: 'Full HTML document <html> element is missing a valid BCP-47 lang attribute (WCAG 3.1.1).' }]
+      : [];
     // Even in English-root multilingual flyers (e.g., 8-language K-12 notices), catch substantial
     // inline Arabic/Hebrew blocks that lack dir="rtl" so RTL reading order is not silently corrupted.
     const plain = stripTags(html);
     const rtlMatches = plain.match(/[\u0600-\u06FF\u0590-\u05FF]/g) || [];
     const hasRtlDir = /\bdir\s*=\s*(?:"rtl"|'rtl')/i.test(String(html || ''));
     if (rtlMatches.length >= 12 && !hasRtlDir) {
+      baseFindings.push({
+        severity: 'warn',
+        code: 'unmarked-inline-rtl-segment',
+        detail: `Document contains ${rtlMatches.length} Arabic/Hebrew character(s) without any dir="rtl" container; wrap RTL sections with lang and dir="rtl" and verify with a native reader.`,
+      });
       return {
         pillar: 'multilingual_and_cultural',
-        status: 'review',
-        metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir: false },
-        findings: [{
-          severity: 'warn',
-          code: 'unmarked-inline-rtl-segment',
-          detail: `Document contains ${rtlMatches.length} Arabic/Hebrew character(s) without any dir="rtl" container; wrap RTL sections with lang and dir="rtl" and verify with a native reader.`,
-        }],
+        status: baseFindings.some((f) => f.severity === 'fail') ? 'needs_fix' : 'review',
+        metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir: false, missingHtmlLang },
+        findings: baseFindings,
         humanBilingualSignOffRequired: true,
       };
     }
     return {
       pillar: 'multilingual_and_cultural',
-      status: 'not_applicable',
-      metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir },
-      findings: [],
+      status: baseFindings.length ? 'needs_fix' : 'not_applicable',
+      metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir, missingHtmlLang },
+      findings: baseFindings,
     };
   }
   const findings = [];
@@ -540,6 +611,7 @@ async function runFullThreeStageQa(opts) {
         pdfPath: o.pdfPath,
         pdfBase64: o.pdfBase64,
         assetsRoot: o.assetsRoot,
+        signal: o.signal || null,
         browser: o.browser || null,
       });
       const rawStage2Issues = dry && Array.isArray(dry.findings)
@@ -602,7 +674,22 @@ async function runFullThreeStageQa(opts) {
     let pdfBuf = null;
     if (Buffer.isBuffer(o.pdfBytes) || o.pdfBytes instanceof Uint8Array) pdfBuf = Buffer.from(o.pdfBytes);
     else if (typeof o.pdfBase64 === 'string' && o.pdfBase64.trim()) pdfBuf = Buffer.from(o.pdfBase64, 'base64');
-    else if (typeof o.pdfPath === 'string' && o.pdfPath.trim() && fs.existsSync(o.pdfPath)) pdfBuf = fs.readFileSync(o.pdfPath);
+    else if (typeof o.pdfPath === 'string' && o.pdfPath.trim() && fs.existsSync(o.pdfPath)) {
+      const ls = fs.lstatSync(o.pdfPath);
+      if (ls.isSymbolicLink() || !ls.isFile() || ls.size > 128 * 1024 * 1024) {
+        throw new Error('PDF path rejected for Stage 1B audit (symlink, non-file, or exceeds 128 MiB).');
+      }
+      const fd = fs.openSync(o.pdfPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+      try {
+        const st = fs.fstatSync(fd);
+        if (!st.isFile() || st.size > 128 * 1024 * 1024) {
+          throw new Error('PDF path rejected for Stage 1B audit (non-file or exceeds 128 MiB).');
+        }
+        pdfBuf = fs.readFileSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
+    }
     if (pdfBuf && pdfBuf.length > 0) {
       pdfMatterhornAudit = PdfCore.inspectPdfTagTreeMatterhorn(pdfBuf);
     }

@@ -1906,6 +1906,42 @@
       benchmarkLink: { href: 'packets-cat.html', label: 'Word Reading Check (optional decoding screen)' },
       isHsReadingPathway: true,
     },
+    {
+      id: 'path_35_math',
+      gradeBand: '3-5',
+      label: 'Self-Paced Upper Elementary Math Pathway (Grades 3-5, Visual Routines & Multi-Digit Fluency)',
+      focus: 'Non-manipulative visual math lesson routines, partial-product multiplication and fraction strategy practice, multiplication fact-family rehearsal, division Cover-Copy-Compare, computation check draft, and a 4-stage Grades 3-5 Math Unit Playlist.',
+      standards: 'CCSS 3.OA.C.7 · 4.NBT.B.5 · 4.NF.A.1-2 · 5.NF.A.1 · IES Assisting Students Struggling with Mathematics (2021)',
+      packIds: ['oer_math_visual_routines_g35', 'oer_math_multidigit_fracs_g35', 'oer_math_rehearsal_mul6_g35', 'oer_math_facts_div4_g35', 'oer_math_check_g4_multidigit', 'oer_math_playlist_g35'],
+      benchmarkLink: { href: 'packets-math-routines.html', label: 'Visual Math Lessons' },
+      isMathPathway: true,
+      mathBand: '3-5',
+      mathTrackId: 'math_g35',
+    },
+    {
+      id: 'path_68_math',
+      gradeBand: '6-8',
+      label: 'Self-Paced Middle School Math Pathway (Grades 6-8, Placement Check & 3-Strand Practice)',
+      focus: 'Start with the 24-item 3-Strand Math Practice-Track Check (Rational Numbers & Integers, Proportions & Algebra, Linear/Geometry/Data), then work through signed integers, rational percents, unit rates and proportions, linear equations, and a structured Middle School Math Unit Playlist.',
+      standards: 'CCSS 6.NS.C · 6.RP.A · 7.NS.A · 7.EE.B · 8.EE.C · IES Assisting Students Struggling with Mathematics (2021)',
+      packIds: ['oer_math_placement_g612', 'oer_math_integers_ops_g68', 'oer_math_rational_pct_g68', 'oer_math_ratios_prop_g68', 'oer_math_linear_eq_g612', 'oer_math_playlist_g68'],
+      benchmarkLink: { href: 'packets-math-placement.html', label: '3-Strand Math Placement Check' },
+      isMathPathway: true,
+      mathBand: '6-8',
+      mathTrackId: 'math_g68',
+    },
+    {
+      id: 'path_912_math',
+      gradeBand: '9-12',
+      label: 'Self-Paced High School Math Foundations Pathway (Grades 9-12, Algebra, Slope & Data)',
+      focus: 'Start with the 24-item 3-Strand Math Practice-Track Check to pinpoint independent Bridge, Builder, or Stretch starting points, then practice rational percents, multi-step equations with variables on both sides, linear slope, geometry, data reasoning, and a High School Math Unit Playlist.',
+      standards: 'CCSS 8.F.B · HSA-REI.B.3 · HSG-GMD · HSS-ID.A · IES Assisting Students Struggling with Mathematics (2021)',
+      packIds: ['oer_math_placement_g612', 'oer_math_rational_pct_g68', 'oer_math_linear_eq_g612', 'oer_math_geo_slope_g912', 'oer_math_playlist_g912'],
+      benchmarkLink: { href: 'packets-math-placement.html', label: '3-Strand Math Placement Check' },
+      isMathPathway: true,
+      mathBand: '9-12',
+      mathTrackId: 'math_g912',
+    },
   ];
 
   // Self-Paced High School Reading Pathway: 3-Strand Placement Check + 36 Weekly Unit Playlists (3 tracks x 12 weeks across Semesters 1 & 2).
@@ -2901,6 +2937,340 @@
 
   var MS_READING_PACKS = [HS_READING_PLACEMENT].concat(MS_READING_UNITS);
 
+  // Grades 3-12 Math Expansion: 3-Strand Math Placement Check + Non-Manipulative Math Starter Packs + Structured Math Unit Playlists.
+  // Kept in dedicated exports (MATH_PLACEMENT_PACK, MATH_EXPANSION_PACKS, MATH_UNIT_PLAYLISTS, MATH_PATHWAY_PACKS) so PACKS stays at 67.
+  var MATH_SECONDARY_GLOSSARY = {
+    Integer: { es: 'Entero', ar: '\u0639\u062f\u062f \u0635\u062d\u064a\u062d', fr: 'Entier', zh: '\u6574\u6570', vi: 'S\u1ed1 nguy\u00ean', pt: 'Inteiro' },
+    Ratio: { es: 'Raz\u00f3n', ar: '\u0646\u0633\u0628\u0629', fr: 'Rapport', zh: '\u6bd4\u7387', vi: 'T\u1ec9 s\u1ed1', pt: 'Raz\u00e3o' },
+    Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629', fr: '\u00c9quation', zh: '\u65b9\u7a0b', vi: 'Ph\u01b0\u01a1ng tr\u00ecnh', pt: 'Equa\u00e7\u00e3o' },
+    Variable: { es: 'Variable', ar: '\u0645\u062a\u063a\u064a\u0631', fr: 'Variable', zh: '\u53d8\u91cf', vi: 'Bi\u1ebfn s\u1ed1', pt: 'Vari\u00e1vel' },
+    Slope: { es: 'Pendiente', ar: '\u0627\u0644\u0645\u064a\u0644', fr: 'Pente', zh: '\u659c\u7387', vi: '\u0110\u1ed9 d\u1ed1c', pt: 'Inclina\u00e7\u00e3o' },
+    Percent: { es: 'Porcentaje', ar: '\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629', fr: 'Pourcentage', zh: '\u767e\u5206\u6bd4', vi: 'Ph\u1ea7n tr\u0103m', pt: 'Porcentagem' },
+  };
+
+  var MATH_PLACEMENT_PACK = {
+    id: 'oer_math_placement_g612',
+    title: 'Grades 6-12 3-Strand Math Practice-Track Check',
+    subject: 'Math',
+    gradeBand: '6-8',
+    mathBand: '6-12',
+    mathTrack: 'placement',
+    standards: 'Informal 3-strand starting check (not a standardized test)',
+    features: ['Check', 'Print-Ready'],
+    summary: 'Short 24-item offline check sampling Rational Numbers & Integers (8), Proportions, Expressions & Equations (8), and Linear Relationships, Geometry & Data (8) to suggest an independent Bridge, Builder, or Stretch track for each strand, with an automatic foundational bridge link when Zone 1 needs extra support.',
+    makerName: 'Math Practice-Track Check',
+    makerHref: 'packets-math-placement.html',
+    directDownload: true,
+    buildKind: 'math_placement',
+    buildConfig: {
+      title: '3-Strand Math Practice-Track Check',
+    },
+  };
+
+  var MATH_EXPANSION_PACKS = [
+    // Grades 3-5 Non-Manipulative Math Starter Packs
+    {
+      id: 'oer_math_multidigit_fracs_g35',
+      title: 'Multi-Digit Multiplication & Fraction Strategy Practice',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 4.NBT.B.5 · 4.NF.A.1 · 5.NF.A.1',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Non-manipulative strategy practice covering partial products, multi-digit regrouping, division with remainders, equivalent fractions, and like-denominator sums with worked models and step hints.',
+      makerName: 'Visual Math Lessons',
+      makerHref: 'packets-math-routines.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'elem_multidigit_fractions_g35',
+        title: 'Multi-Digit & Fraction Strategy Practice',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_visual_routines_g35',
+      title: 'Visual Math Lesson Routines Check-In',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 3.OA · 4.NF · 4.MD · Visual Math Routines',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive visual-routine questions using ten-frames, area partitions, fraction comparisons, and tape-diagram relationships without requiring full manipulative mats.',
+      makerName: 'Visual Math Lessons',
+      makerHref: 'packets-math-routines.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'elem_visual_routines_g35',
+        activity: 'math_visual_routine',
+        title: 'Visual Math Lesson Routines',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_rehearsal_mul6_g35',
+      title: 'Multiplication & Inverse Fact-Family Rehearsal (x6)',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 3.OA.C.7 · Fact-Family Rehearsal',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Guided fact-family rehearsal pairing multiplication facts with friendly anchor splits (x5 + x1) and immediate offline feedback.',
+      makerName: 'Math Fact Practice',
+      makerHref: 'packets-math-practice.html',
+      directDownload: true,
+      buildKind: 'math_practice',
+      buildConfig: {
+        factSet: 'mul-6',
+        mode: 'rehearsal',
+        title: 'Multiplication Fact-Family Rehearsal',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_facts_div4_g35',
+      title: 'Division Facts Cover-Copy-Compare (div 4)',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 3.OA.C.7 · Division Fluency',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Evidence-based Cover-Copy-Compare fluency routine for division by 4, linking quotients to multiplication fact families completely offline.',
+      makerName: 'Math Fact Practice',
+      makerHref: 'packets-math-practice.html',
+      directDownload: true,
+      buildKind: 'math_practice',
+      buildConfig: {
+        factSet: 'div-4',
+        mode: 'ccc',
+        title: 'Division Facts Practice',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_check_g4_multidigit',
+      title: 'Multi-Digit Computation Check Draft (Grades 3-5)',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 4.NBT.B · Computation Progress Check',
+      features: ['Check', 'Print-Ready'],
+      summary: 'Ready-to-customize multi-digit computation check sampling addition, subtraction with regrouping, multi-digit multiplication, and division facts.',
+      makerName: 'Math Computation Check',
+      makerHref: 'packets-check.html',
+      directDownload: false,
+      handoffReason: 'Opens in Math Computation Check so you can choose timed or untimed settings, generate Forms A-C, and attach your class Sealed QR key.',
+      draft: {
+        kind: 'math_check',
+        title: 'Multi-Digit Computation Check',
+        mode: 'probe',
+        sampleProblems: [
+          { expr: '24 x 6 =', answer: '144' },
+          { expr: '135 + 248 =', answer: '383' },
+          { expr: '412 - 165 =', answer: '247' },
+          { expr: '84 / 7 =', answer: '12' },
+          { expr: '32 x 14 =', answer: '448' },
+          { expr: '506 - 239 =', answer: '267' },
+        ],
+      },
+    },
+    // Grades 6-12 Non-Manipulative Math Starter Packs
+    {
+      id: 'oer_math_integers_ops_g68',
+      title: 'Signed Integers & Order of Operations Practice',
+      subject: 'Math',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 6.NS.C.6 · 7.NS.A.1-2 · 6.EE.A.1',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Structured practice with positive and negative integer addition, subtraction, multiplication, division, absolute value, and order of operations with worked models and local read-aloud.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_integers_order_ops',
+        title: 'Signed Integers & Order of Operations',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_rational_pct_g68',
+      title: 'Rational Operations & Benchmark Percents Practice',
+      subject: 'Math',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 7.NS.A.1-3 · 7.RP.A.3',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Compute with signed fractions and decimals, convert rational equivalents, and apply benchmark percents, discounts, and markups with step-by-step hints.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_rational_percents',
+        title: 'Rational Operations & Benchmark Percents',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_ratios_prop_g68',
+      title: 'Ratios, Unit Rates & Proportions Practice',
+      subject: 'Math',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 6.RP.A.2-3 · 7.RP.A.1-2',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Solve unit-rate comparisons, recipe and map scaling, constant of proportionality tables, and real-world ratio problems offline.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_ratios_proportions',
+        title: 'Ratios, Unit Rates & Proportions',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_linear_eq_g612',
+      title: 'Linear Equations, Distribution & Inequalities Practice',
+      subject: 'Math',
+      gradeBand: '9-12',
+      mathBand: '9-12',
+      standards: 'CCSS 7.EE.B.4 · 8.EE.C.7 · HSA-REI.B.3',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Progressive algebra practice spanning distributive property expansion, one- and two-step equations, variables on both sides, and linear inequalities.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_linear_equations',
+        title: 'Linear Equations & Inequalities',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_geo_slope_g912',
+      title: 'Linear Slope, Geometry & Data Reasoning Practice',
+      subject: 'Math',
+      gradeBand: '9-12',
+      mathBand: '9-12',
+      standards: 'CCSS 8.EE.B.5 · 8.F.B.4 · 7.G.B.5-6 · HSS-ID.A',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Calculate slope and rate of change from tables and coordinates, find area, volume, and supplementary/triangle angles, and interpret mean, median, IQR, and simple probability.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_geometry_slope_data',
+        title: 'Linear Slope, Geometry & Data Reasoning',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+  ];
+
+  var MATH_UNIT_PLAYLISTS = [
+    {
+      id: 'oer_math_playlist_g35',
+      title: 'Grades 3-5 Visual Routines, Multi-Digit & Area Model Unit Playlist',
+      subject: 'Unit Playlist',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 4.NBT.B.5 · 4.NF.A.1 · Visual Math Unit',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Four-stage offline math unit combining Visual Math Lesson Routines, Multi-Digit & Fraction Strategy Practice, Partial-Products Area Model, and UDL Reflection.',
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        arcId: 'arc_math_fluency_routines_g35',
+        title: 'Visual Math Routines & Multi-Digit Unit',
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_playlist_g68',
+      title: 'Grades 6-8 Integers, Ratios & Linear Equations Unit Playlist',
+      subject: 'Unit Playlist',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 7.NS.A · 7.RP.A · 7.EE.B · Middle Math Unit',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Four-stage offline secondary math playlist combining Signed Integers, Ratios & Proportions, Linear Equations, and UDL Support Reflection.',
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        arcId: 'arc_math_rational_algebra_g68',
+        title: 'Middle Grades Rational & Algebra Unit',
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_playlist_g912',
+      title: 'Grades 9-12 Percents, Multi-Step Equations & Slope/Data Unit Playlist',
+      subject: 'Unit Playlist',
+      gradeBand: '9-12',
+      mathBand: '9-12',
+      standards: 'CCSS HSA-REI.B · 8.F.B · HSS-ID.A · High School Math Unit',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Four-stage offline high school foundations playlist pairing Rational Percents, Multi-Step Equations & Inequalities, Linear Slope/Geometry/Data, and UDL Reflection.',
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        arcId: 'arc_math_linear_geo_data_g912',
+        title: 'High School Algebra, Slope & Data Unit',
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+  ];
+
+  var MATH_PATHWAY_PACKS = [MATH_PLACEMENT_PACK].concat(MATH_EXPANSION_PACKS, MATH_UNIT_PLAYLISTS);
+
+  var MATH_PATHWAY_TRACKS = [
+    {
+      id: 'math_g35',
+      band: '3-5',
+      label: 'Grades 3-5 Math Fluency & Visual Routines Bundle',
+      shortLabel: 'Grades 3-5 Math',
+      includePlacement: false,
+      summary: 'Visual Math Lesson Routines, Multi-Digit & Fraction Strategy Practice, x6 Fact-Family Rehearsal, div-4 Cover-Copy-Compare, and a 4-stage Upper Elementary Math Unit Playlist.',
+      packIds: ['oer_math_visual_routines_g35', 'oer_math_multidigit_fracs_g35', 'oer_math_rehearsal_mul6_g35', 'oer_math_facts_div4_g35', 'oer_math_playlist_g35'],
+      draftPackIds: ['oer_math_check_g4_multidigit'],
+    },
+    {
+      id: 'math_g68',
+      band: '6-8',
+      label: 'Grades 6-8 Rational Numbers, Ratios & Pre-Algebra Bundle',
+      shortLabel: 'Grades 6-8 Math',
+      includePlacement: true,
+      summary: 'Starts with the 24-item 3-Strand Math Practice-Track Check, then bundles Signed Integers & Order of Operations, Rational Operations & Percents, Ratios & Proportions, Linear Equations, and the Grades 6-8 Math Unit Playlist.',
+      packIds: ['oer_math_integers_ops_g68', 'oer_math_rational_pct_g68', 'oer_math_ratios_prop_g68', 'oer_math_linear_eq_g612', 'oer_math_playlist_g68'],
+      draftPackIds: [],
+    },
+    {
+      id: 'math_g912',
+      band: '9-12',
+      label: 'Grades 9-12 Algebra Foundations, Slope & Data Bundle',
+      shortLabel: 'Grades 9-12 Math',
+      includePlacement: true,
+      summary: 'Starts with the 24-item 3-Strand Math Practice-Track Check, then bundles Rational Percents, Multi-Step Linear Equations & Inequalities, Linear Slope/Geometry/Data Reasoning, and the Grades 9-12 Math Unit Playlist.',
+      packIds: ['oer_math_rational_pct_g68', 'oer_math_linear_eq_g612', 'oer_math_geo_slope_g912', 'oer_math_playlist_g912'],
+      draftPackIds: [],
+    },
+  ];
+
   function clone(v) {
     return JSON.parse(JSON.stringify(v));
   }
@@ -2914,6 +3284,9 @@
     }
     for (var k = 0; k < MS_READING_PACKS.length; k++) {
       if (MS_READING_PACKS[k].id === id) return MS_READING_PACKS[k];
+    }
+    for (var m = 0; m < MATH_PATHWAY_PACKS.length; m++) {
+      if (MATH_PATHWAY_PACKS[m].id === id) return MATH_PATHWAY_PACKS[m];
     }
     return null;
   }
@@ -3050,6 +3423,7 @@
       comprehension: g.comprehension || root.AlloPacketComprehension || null,
       grammar: g.grammar || root.AlloPacketGrammar || null,
       hsPlacement: g.hsPlacement || root.AlloPacketHsPlacement || null,
+      mathPlacement: g.mathPlacement || root.AlloPacketMathPlacement || (typeof require === 'function' ? (function () { try { return require('./packet_math_placement_builder.js'); } catch (_) { return null; } })() : null),
       playlist: g.playlist || root.AlloPacketPlaylist || null,
     };
   }
@@ -3103,6 +3477,12 @@
     } else if (kind === 'math_practice') {
       var fs = String(cfg.factSet || '').toLowerCase();
       return /^(mul|div)/.test(fs) ? MATH_PRACTICE_MUL_DIV_GLOSSARY : MATH_PRACTICE_ADD_SUB_GLOSSARY;
+    } else if (kind === 'math_secondary_practice') {
+      if (deps.stationBilingual && typeof deps.stationBilingual.getMathGlossary === 'function') {
+        var secGloss = deps.stationBilingual.getMathGlossary('secondary', Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages : ['es', 'ar']);
+        if (secGloss && typeof secGloss === 'object' && Object.keys(secGloss).length) return secGloss;
+      }
+      return MATH_SECONDARY_GLOSSARY;
     }
     return src && src.suggestedGlossary && typeof src.suggestedGlossary === 'object' ? src.suggestedGlossary : null;
   }
@@ -3302,6 +3682,23 @@
         loader: deps.loader,
         stationBilingual: deps.stationBilingual,
       }));
+    } else if (kind === 'math_placement') {
+      if (!deps.mathPlacement || typeof deps.mathPlacement.buildHtml !== 'function') {
+        throw new Error('Math Practice-Track Check builder is not loaded.');
+      }
+      res = deps.mathPlacement.buildHtml(Object.assign({}, cfg, {
+        loader: deps.loader,
+        stationBilingual: deps.stationBilingual,
+      }));
+    } else if (kind === 'math_secondary_practice') {
+      if (!deps.mathPlacement || typeof deps.mathPlacement.buildPracticeHtml !== 'function') {
+        throw new Error('Secondary Math Practice builder is not loaded.');
+      }
+      res = deps.mathPlacement.buildPracticeHtml(Object.assign({}, cfg, {
+        loader: deps.loader,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
+        stationBilingual: deps.stationBilingual,
+      }));
     } else if (kind === 'playlist') {
       if (!deps.playlist) throw new Error('Unit Playlist builder is not loaded.');
       res = deps.playlist.buildPlaylistPacket(Object.assign({}, cfg, {
@@ -3317,6 +3714,7 @@
           morphology: deps.morphology,
           comprehension: deps.comprehension,
           grammar: deps.grammar,
+          mathPlacement: deps.mathPlacement,
         },
         stationBilingual: deps.stationBilingual,
       }));
@@ -3552,6 +3950,86 @@
     };
   }
 
+  function mathTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < MATH_PATHWAY_TRACKS.length; i++) {
+      if (MATH_PATHWAY_TRACKS[i].id === key) return MATH_PATHWAY_TRACKS[i];
+    }
+    return null;
+  }
+
+  function buildMathTrackStartHere(track, fileList) {
+    var lines = [
+      'AlloFlow Packets - Self-Paced Math Routine (' + track.label + ')',
+      '==================================================================',
+      '',
+      track.summary,
+      '',
+      'IMPORTANT NOTE (Informal Practice):',
+      '- These files are free, offline practice and informal progress checks.',
+      '- They are NOT a standardized test, diagnostic tool, or school grade.',
+      '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
+      '',
+      'HOW TO RUN THIS MATH ROUTINE (3 to 4 sessions per week, 15-20 minutes each):',
+      track.includePlacement
+        ? '1. Start with 00-Math-Placement-Check.html (about 10-12 minutes) to see independent Bridge, Builder, or Stretch starting points across Rational Numbers & Integers, Proportions & Algebra, and Linear/Geometry/Data.'
+        : '1. Start with Visual Math Lesson Routines to build number sense and visual models before moving to strategy practice.',
+      '2. Work through the strategy practice packets and the multi-stage Math Unit Playlist at your own pace.',
+      '3. Save your results file (.csv) at the end of each session using "Save my work".',
+      '4. Drop your saved CSV files on packets-my-progress.html ("My Learning Progress") to view your Reading & Math strand growth sparklines and printable study plan, or on packets-results.html ("Add up results") to share with a teacher or family.',
+      '',
+      'FILES INCLUDED IN THIS BUNDLE:',
+    ];
+    (fileList || []).forEach(function (entry, idx) {
+      lines.push((idx + 1) + '. ' + entry.fileName + ' - ' + entry.title);
+    });
+    lines.push('');
+    lines.push('Tip: Open any .html file directly in Chrome, Edge, Safari, or Firefox (no Wi-Fi needed).');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildMathTrackZip(trackId, zipApi, depsInput) {
+    var track = mathTrackById(trackId);
+    if (!track) throw new Error('Unknown Math track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var zip = zApi.create();
+    var fileList = [];
+
+    if (track.includePlacement) {
+      var plBuilt = buildPackFile(MATH_PLACEMENT_PACK, depsInput);
+      var plName = '00-Math-Placement-Check.html';
+      zip.add(plName, plBuilt.html);
+      fileList.push({ fileName: plName, packId: MATH_PLACEMENT_PACK.id, title: MATH_PLACEMENT_PACK.title });
+    }
+
+    (track.packIds || []).forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack || !pack.directDownload) return;
+      var built = buildPackFile(pack, depsInput);
+      var n = idx + 1;
+      var prefix = (n < 10 ? '0' : '') + n + '-';
+      var slug = pack.id.replace(/^oer_math_/, '').replace(/_/g, '-');
+      var fileName = prefix + slug + '.html';
+      zip.add(fileName, built.html);
+      fileList.push({ fileName: fileName, packId: pack.id, title: pack.title });
+    });
+
+    var startHere = buildMathTrackStartHere(track, fileList);
+    zip.add('START_HERE.txt', startHere);
+    var parts = zip.finish();
+    return {
+      track: track,
+      zipName: 'alloflow-math-pathway-' + track.band.replace(/[^0-9]+/g, '-') + '.zip',
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: startHere,
+    };
+  }
+
   var api = {
     VERSION: VERSION,
     SUBJECTS: SUBJECTS,
@@ -3565,15 +4043,22 @@
     MS_READING_TRACKS: MS_READING_TRACKS,
     MS_READING_UNITS: MS_READING_UNITS,
     MS_READING_PACKS: MS_READING_PACKS,
+    MATH_PLACEMENT_PACK: MATH_PLACEMENT_PACK,
+    MATH_EXPANSION_PACKS: MATH_EXPANSION_PACKS,
+    MATH_UNIT_PLAYLISTS: MATH_UNIT_PLAYLISTS,
+    MATH_PATHWAY_PACKS: MATH_PATHWAY_PACKS,
+    MATH_PATHWAY_TRACKS: MATH_PATHWAY_TRACKS,
     SCOPE_PATHWAYS: SCOPE_PATHWAYS,
     packById: packById,
     hsTrackById: hsTrackById,
     msTrackById: msTrackById,
+    mathTrackById: mathTrackById,
     filterPacks: filterPacks,
     resolvePackGlossary: resolvePackGlossary,
     buildPackFile: buildPackFile,
     buildHsTrackZip: buildHsTrackZip,
     buildMsTrackZip: buildMsTrackZip,
+    buildMathTrackZip: buildMathTrackZip,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

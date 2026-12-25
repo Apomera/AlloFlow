@@ -61,7 +61,7 @@ function srReadSetup() {
 }
 
 function srWriteSetup(setup) {
-  try { window.localStorage.setItem(SR_SETUP_KEY, JSON.stringify(setup)); return true; } catch (_) { return false; }
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') return window.__alloSafeSetItem(SR_SETUP_KEY, JSON.stringify(setup)); window.localStorage.setItem(SR_SETUP_KEY, JSON.stringify(setup)); return true; } catch (_) { return false; }
 }
 
 // Clipboard writes are refused by permissions policy inside the Gemini Canvas
@@ -602,13 +602,13 @@ function srMarkHandedOff(ids, fileId, now) {
   const handoff = srReadHandoff();
   Object.keys(handoff.ids).forEach((id) => { if (!(Number(handoff.ids[id]) > now - SR_HANDOFF_KEEP_MS)) delete handoff.ids[id]; });
   ids.forEach((id) => { handoff.ids[id] = now; });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
+  (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
 }
 function srUndoLastHandoff() {
   const handoff = srReadHandoff();
   if (!handoff.last) return 0;
   handoff.last.ids.forEach((id) => { delete handoff.ids[id]; });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
+  (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
   return handoff.last.ids.length;
 }
 
@@ -808,7 +808,7 @@ function SchoolRewardsPanel(props) {
     }
     const normalized = raw ? srNormalizePortalUrl(raw) : '';
     if (raw && !normalized) { setUrlMessage({ text: tt('schoolrewards.url_invalid', 'Use the HTTPS Apps Script deployment URL ending in /macros/s/{deployment}/exec.'), tone: 'error' }); return; }
-    try { if (normalized) window.localStorage.setItem(SR_PORTAL_URL_KEY, normalized); else window.localStorage.removeItem(SR_PORTAL_URL_KEY); } catch (_) { setUrlMessage({ text: tt('schoolrewards.url_save_failed', 'This browser could not save the launcher URL.'), tone: 'error' }); return; }
+    try { if (normalized) { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') { if (!window.__alloSafeSetItem(SR_PORTAL_URL_KEY, normalized)) throw new Error('quota'); } else window.localStorage.setItem(SR_PORTAL_URL_KEY, normalized); } else window.localStorage.removeItem(SR_PORTAL_URL_KEY); } catch (_) { setUrlMessage({ text: tt('schoolrewards.url_save_failed', 'This browser could not save the launcher URL.'), tone: 'error' }); return; }
     setPortalUrl(normalized); setUrlDraft(normalized); setLaunchAttempt(null);
     setUrlMessage({ text: normalized ? tt('schoolrewards.url_saved', 'Launcher saved on this device. Open the deployment check to confirm the portal answers.') : tt('schoolrewards.url_cleared', 'Launcher removed from this device.'), tone: 'info' });
   };
@@ -1174,7 +1174,7 @@ function SchoolRewardsPanel(props) {
         <div className="flex shrink-0 items-center gap-1.5">
           <a className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" href="https://alloflow-cdn.pages.dev/school-rewards-manual" target="_blank" rel="noopener noreferrer" data-help-key="schoolrewards_manual">{tt('schoolrewards.manual', 'Manual')}</a>
           {canOpenSrReadingSettings && (
-            <button type="button" data-school-rewards-reading-settings="true" data-help-key="schoolrewards_reading_settings" aria-haspopup="dialog" onClick={openSrReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">Aa</button>
+            <button type="button" data-school-rewards-reading-settings="true" data-help-key="schoolrewards_reading_settings" aria-haspopup="dialog" onClick={openSrReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"><span aria-hidden="true">Aa</span></button>
           )}
           <button type="button" data-school-rewards-listen="true" data-help-key="schoolrewards_listen" aria-pressed={isSpeaking} onClick={toggleSrSpeech} className={'inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ' + (isSpeaking ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
           <button type="button" onClick={safeClose} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-xl text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" aria-label={tt('schoolrewards.close', 'Close School Rewards & Store')}>{'✕'}</button>

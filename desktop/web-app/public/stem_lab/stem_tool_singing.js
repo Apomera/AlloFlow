@@ -277,13 +277,29 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   // ═══════════════════════════════════════════
 
   var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  // Canonical concert enharmonic spelling shared across both engines (C♯/E♭/F♯/A♭/B♭)
+  var CONCERT_NOTE_NAMES = ['C', 'C\u266F', 'D', 'E\u266D', 'E', 'F', 'F\u266F', 'G', 'A\u266D', 'A', 'B\u266D', 'B'];
+  var ENHARMONIC_PAIRS = ['C', 'C\u266F/D\u266D', 'D', 'D\u266F/E\u266D', 'E', 'F', 'F\u266F/G\u266D', 'G', 'G\u266F/A\u266D', 'A', 'A\u266F/B\u266D', 'B'];
+
+  /**
+   * Unified enharmonic note-name formatter used across Engine 1 & Engine 2.
+   * style: 'concert' (C♯4, E♭4 — default), 'ascii' (C#4), or 'enharmonic' (C♯/D♭4).
+   */
+  function formatUnifiedNoteName(midi, style) {
+    if (typeof midi !== 'number' || !isFinite(midi)) return '--';
+    var m = Math.round(midi);
+    var idx = ((m % 12) + 12) % 12;
+    var oct = Math.floor(m / 12) - 1;
+    var table = style === 'ascii' ? NOTE_NAMES : (style === 'enharmonic' ? ENHARMONIC_PAIRS : CONCERT_NOTE_NAMES);
+    return table[idx] + oct;
+  }
 
   /**
    * Convert frequency to note information.
-   * Returns { note, octave, cents, midi, freq }
+   * Returns { note, octave, cents, midi, freq, concertNote, concertStr, enharmonicStr }
    */
   function frequencyToNote(freq) {
-    if (freq <= 0) return { note: '--', octave: 0, cents: 0, midi: 0, freq: 0 };
+    if (freq <= 0) return { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, concertNote: '--', concertStr: '--', enharmonicStr: '--' };
     var midi = 69 + 12 * Math.log2(freq / 440);
     var midiRounded = Math.round(midi);
     var cents = Math.round((midi - midiRounded) * 100);
@@ -291,6 +307,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var octave = Math.floor(midiRounded / 12) - 1;
     return {
       note: NOTE_NAMES[noteIdx],
+      concertNote: CONCERT_NOTE_NAMES[noteIdx],
+      concertStr: CONCERT_NOTE_NAMES[noteIdx] + octave,
+      enharmonicStr: ENHARMONIC_PAIRS[noteIdx] + octave,
       octave: octave,
       cents: cents,
       midi: midiRounded,
@@ -309,8 +328,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var octave = Math.floor(midi / 12) - 1;
     return {
       note: NOTE_NAMES[noteIdx],
+      concertNote: CONCERT_NOTE_NAMES[noteIdx],
       octave: octave,
-      str: NOTE_NAMES[noteIdx] + octave
+      str: NOTE_NAMES[noteIdx] + octave,
+      concertStr: CONCERT_NOTE_NAMES[noteIdx] + octave,
+      enharmonicStr: ENHARMONIC_PAIRS[noteIdx] + octave
     };
   }
 
@@ -329,7 +351,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   var VIBRATO_MIN_SAMPLE_HZ = 18;
 
   function analyzeVibrato(history) {
-    var none = { rate: 0, depth: 0, extentCents: 0, sampleHz: 0, reliable: false };
+    var none = { rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false };
     if (!history || history.length < 10) return none;
     var midiValues = history.map(function(h) { return h.midi; });
     var mean = midiValues.reduce(function(a, b) { return a + b; }, 0) / midiValues.length;
@@ -344,10 +366,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     if (!(durationSec > 0)) return none;
     var rate = (crossings / 2) / durationSec;
     var sampleHz = (history.length - 1) / durationSec;
+    var peakToPeakCents = rms * VIBRATO_RMS_TO_EXTENT;
+    var plusMinusCents = peakToPeakCents / 2;
     return {
       rate: rate,
       depth: rms * 2,                              // legacy index, kept for callers
-      extentCents: rms * VIBRATO_RMS_TO_EXTENT,    // peak-to-peak, the displayed unit
+      extentCents: peakToPeakCents,                // peak-to-peak (2× amplitude), the displayed unit
+      plusMinusCents: plusMinusCents,              // ± half-amplitude (√2·RMS), unified with Engine 2
+      peakToPeakCents: peakToPeakCents,            // explicit peak-to-peak (2·√2·RMS = 2× plusMinusCents)
       sampleHz: sampleHz,
       reliable: sampleHz >= VIBRATO_MIN_SAMPLE_HZ
     };
@@ -644,12 +670,82 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
   }
 
+  // Pre-allocated zero-GC ring buffer for live high-frequency pitch & vibrato streams.
+  function createSingingRingBuffer(capacity) {
+    var cap = Math.max(16, capacity || 300);
+    var slots = new Array(cap);
+    for (var i = 0; i < cap; i++) {
+      slots[i] = { midi: 0, cents: 0, freq: 0, clarity: 0, time: 0, noteStr: '--', ring: 0, centroid: 0 };
+    }
+    var head = 0;
+    var count = 0;
+    return {
+      capacity: cap,
+      get length() { return count; },
+      push: function(entry) {
+        var writeIdx = (head + count) % cap;
+        if (count === cap) head = (head + 1) % cap;
+        else count++;
+        var slot = slots[writeIdx];
+        slot.midi = entry.midi || 0;
+        slot.cents = entry.cents || 0;
+        slot.freq = entry.freq || 0;
+        slot.clarity = entry.clarity || 0;
+        slot.time = entry.time || 0;
+        slot.noteStr = entry.noteStr || '--';
+        slot.ring = entry.ring || 0;
+        slot.centroid = entry.centroid || 0;
+        return slot;
+      },
+      trimBefore: function(cutoffTime) {
+        while (count > 2 && slots[head].time < cutoffTime) {
+          head = (head + 1) % cap;
+          count--;
+        }
+      },
+      at: function(idx) {
+        if (idx < 0 || idx >= count) return null;
+        return slots[(head + idx) % cap];
+      },
+      last: function() {
+        if (count === 0) return null;
+        return slots[(head + count - 1) % cap];
+      },
+      clear: function() {
+        head = 0;
+        count = 0;
+      },
+      toArray: function() {
+        var out = new Array(count);
+        for (var k = 0; k < count; k++) out[k] = slots[(head + k) % cap];
+        return out;
+      }
+    };
+  }
+
+  function _sgSyncHiDPICanvas(canvas, fallbackW, fallbackH) {
+    var c = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    if (!c) return null;
+    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
+    var cssW = (canvas.clientWidth && canvas.clientWidth > 0) ? canvas.clientWidth : (fallbackW || canvas.width || 600);
+    var cssH = (canvas.clientHeight && canvas.clientHeight > 0) ? canvas.clientHeight : (fallbackH || canvas.height || 160);
+    var targetW = Math.max(1, Math.round(cssW * dpr));
+    var targetH = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    if (typeof c.setTransform === 'function') c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, W: cssW, H: cssH, dpr: dpr };
+  }
+
   function drawPitchRoll(canvas, history, opts) {
     if (!canvas) return;
-    var c = canvas.getContext('2d');
-    if (!c) return;
-    var W = canvas.width;
-    var H = canvas.height;
+    var synced = _sgSyncHiDPICanvas(canvas, 600, 200);
+    if (!synced) return;
+    var c = synced.c;
+    var W = synced.W;
+    var H = synced.H;
     var isDark = opts && opts.isDark;
     var minMidi = (opts && opts.minMidi) || 36; // C2
     var maxMidi = (opts && opts.maxMidi) || 84; // C6
@@ -739,8 +835,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var segBounds = [];
     var segStart = -1;
     var histLen = history.length;
+    var hasAt = typeof history.at === 'function';
     for (var i = 0; i < histLen; i++) {
-      var entry = history[i];
+      var entry = hasAt ? history.at(i) : history[i];
       var valid = !!(entry && entry.midi > 0);
       var px = 0, py = 0;
       if (valid) {
@@ -865,7 +962,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     c.restore();
 
     // Current pitch dot with luminous ±10¢ emerald resonance lock halo
-    var last = history[history.length - 1];
+    var last = hasAt ? history.last() : history[history.length - 1];
     if (last && last.midi > 0) {
       var dotY = plotH - ((last.midi - minMidi) / midiRange) * plotH;
       var cAbs = Math.abs(last.cents || 0);
@@ -931,10 +1028,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   function drawCentsMeter(canvas, cents, isDark, labels) {
     var L = labels || {};
     if (!canvas) return;
-    var c = canvas.getContext('2d');
-    if (!c) return;
-    var W = canvas.width;
-    var H = canvas.height;
+    var synced = _sgSyncHiDPICanvas(canvas, 400, 44);
+    if (!synced) return;
+    var c = synced.c;
+    var W = synced.W;
+    var H = synced.H;
     var hc = _sgIsHighContrast(canvas);
     c.clearRect(0, 0, W, H);
 
@@ -1049,10 +1147,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   function drawVibratoTrace(canvas, history, isDark, labels) {
     var L = labels || {};
     if (!canvas) return;
-    var c = canvas.getContext('2d');
-    if (!c) return;
-    var W = canvas.width;
-    var H = canvas.height;
+    var synced = _sgSyncHiDPICanvas(canvas, 600, 160);
+    if (!synced) return;
+    var c = synced.c;
+    var W = synced.W;
+    var H = synced.H;
     var reduced = _sgIsReducedMotion();
     var hc = _sgIsHighContrast(canvas);
     c.clearRect(0, 0, W, H);
@@ -1077,8 +1176,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
     // Calculate mean MIDI & excursion for the window (zero allocation)
     var vLen = history.length;
+    var vHasAt = typeof history.at === 'function';
     var meanSum = 0;
-    for (var mi = 0; mi < vLen; mi++) meanSum += history[mi].midi;
+    for (var mi = 0; mi < vLen; mi++) {
+      var mEntry = vHasAt ? history.at(mi) : history[mi];
+      meanSum += mEntry ? mEntry.midi : 0;
+    }
     var mean = meanSum / vLen;
 
     // Center line at 0
@@ -1123,7 +1226,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     // Populate pre-allocated zero-GC vibrato point buffer
     var peakDev = 0;
     for (var i = 0; i < vLen; i++) {
-      var deviation = (history[i].midi - mean) * 100;
+      var hItem = vHasAt ? history.at(i) : history[i];
+      var deviation = ((hItem ? hItem.midi : mean) - mean) * 100;
       if (Math.abs(deviation) > peakDev) peakDev = Math.abs(deviation);
       var px = 30 + (i / (vLen - 1)) * (W - 30);
       var py = Math.max(4, Math.min(H - 4, centerY - deviation * scaleY));
@@ -6589,7 +6693,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       instrument: { minHz: 40, maxHz: 4200, clarity: 0.8, label: 'Instrument' },
     };
 
-    const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const NOTE_NAMES = CONCERT_NOTE_NAMES;
     const SILENCE_DB = -52; // below this RMS level the frame counts as silence (and loudness 0 sits here)
 
     /**
@@ -6622,7 +6726,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     const PHRASE_GAP = 0.3; // seconds of silence that end a phrase
 
     const midiFromHz = (hz, a4 = 440) => 69 + 12 * Math.log2(hz / a4);
-    const noteName = (midi) => `${NOTE_NAMES[((Math.round(midi) % 12) + 12) % 12]}${Math.floor(Math.round(midi) / 12) - 1}`;
+    const noteName = (midi) => formatUnifiedNoteName(midi, 'concert');
 
     // ---- Pure signal analysis ------------------------------------------------------
 
@@ -6791,9 +6895,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (dur <= 0.25) return null;
       const rate = (crossTimes.length - 1) / 2 / dur;
       const rms = Math.sqrt(core.reduce((s, v) => s + v * v, 0) / core.length);
-      const extent = rms * Math.SQRT2; // sine amplitude from its RMS
+      const extent = rms * Math.SQRT2; // ± sine amplitude from its RMS
+      const peakToPeakCents = extent * 2; // full peak-to-peak excursion (2× ± extent)
       if (rate < 3.5 || rate > 9 || extent < 8) return null;
-      return { rate, extent };
+      return { rate, extent, plusMinusCents: extent, peakToPeakCents, extentCents: peakToPeakCents };
     }
 
     // ---- Audio-thread tap ------------------------------------------------------------
@@ -7187,8 +7292,58 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       }
     }
 
-    return { MODES, ROOMS, loadRoom, saveRoom, midiFromHz, noteName, detectPitch, spectralFeatures, measureVibrato, VoiceAnalyzer };
+    return { MODES, ROOMS, loadRoom, saveRoom, midiFromHz, noteName, detectPitch, spectralFeatures, measureVibrato, createTap, VoiceAnalyzer };
   })();
+
+  // Unified Singing Lab DSP bridge: routes live pitch + spectral analysis through
+  // Engine 2's radix-2 FFT McLeod Pitch Method (NSDF) + singer's formant extractor,
+  // while keeping legacy detectPitch() intact for backwards compatibility.
+  function detectPitchUnified(buf, sampleRate, opts) {
+    if (!buf || !buf.length || !(sampleRate > 0)) return { freq: -1, clarity: 0, engine: 'nsdf-fft' };
+    if (calculateRMS(buf) < 0.01) return { freq: -1, clarity: 0, engine: 'nsdf-fft' };
+    var minHz = (opts && opts.minHz) || PITCH_MIN_HZ;
+    var maxHz = (opts && opts.maxHz) || PITCH_MAX_HZ;
+    var clarityMin = (opts && opts.clarity != null) ? opts.clarity : CLARITY_MIN;
+    if (mod_voice_analyzer && typeof mod_voice_analyzer.detectPitch === 'function') {
+      var res = mod_voice_analyzer.detectPitch(buf, sampleRate, { minHz: minHz, maxHz: maxHz, clarity: clarityMin });
+      if (res && isFinite(res.hz) && res.hz >= minHz && res.hz <= maxHz) {
+        return { freq: res.hz, clarity: Math.min(1, Math.max(0, res.clarity || 0)), engine: 'nsdf-fft' };
+      }
+      return { freq: -1, clarity: 0, engine: 'nsdf-fft' };
+    }
+    var legacy = detectPitch(buf, sampleRate);
+    return { freq: legacy.freq, clarity: legacy.clarity, engine: 'legacy-nsdf' };
+  }
+
+  function extractSpectralTone(freqDb, sampleRate) {
+    if (!freqDb || !freqDb.length || !(sampleRate > 0) || !mod_voice_analyzer || typeof mod_voice_analyzer.spectralFeatures !== 'function') {
+      return { centroid: 0, ring: 0, flatness: 1, ringPct: 0, brightnessPct: 0 };
+    }
+    var sf = mod_voice_analyzer.spectralFeatures(freqDb, sampleRate);
+    var ringNorm = Math.max(0, Math.min(1, (sf.ring || 0) * 4));
+    var brightNorm = Math.max(0, Math.min(1, ((sf.centroid || 0) - 300) / 3500));
+    return {
+      centroid: sf.centroid || 0,
+      ring: sf.ring || 0,
+      flatness: sf.flatness != null ? sf.flatness : 1,
+      ringPct: Math.round(ringNorm * 100),
+      brightnessPct: Math.round(brightNorm * 100)
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloSingingEngine = {
+      detectPitchUnified: detectPitchUnified,
+      detectPitchLegacy: detectPitch,
+      extractSpectralTone: extractSpectralTone,
+      analyzeVibrato: analyzeVibrato,
+      measureVibrato: mod_voice_analyzer.measureVibrato,
+      createSingingRingBuffer: createSingingRingBuffer,
+      formatUnifiedNoteName: formatUnifiedNoteName,
+      CONCERT_NOTE_NAMES: CONCERT_NOTE_NAMES,
+      createTap: mod_voice_analyzer.createTap
+    };
+  }
   var mod_voice_visuals = (function () {
     // Voice visuals: an immersive canvas scene ("Aurora") plus optional formal meters, driven by
     // frames from VoiceAnalyzer. Framework-free, no imports: reusable in AlloFlow.
@@ -8821,7 +8976,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Far from the song's note, cents stop being useful: name the note the song wants instead.
           const far = f.targetCents !== null && Math.abs(f.targetCents) > 150;
           $('cents').textContent = !f.voiced ? '–' : far ? `Song note: ${noteOf(f.target)}` : `${rc > 0 ? '+' : rc < 0 ? '−' : ''}${Math.abs(rc)} cents${f.targetCents !== null ? ' from the song' : ''}`;
-          $('vib').textContent = f.vibrato ? `${f.vibrato.rate.toFixed(1)} per second · ±${Math.round(f.vibrato.extent)} cents` : f.voiced ? 'none' : '–';
+          $('vib').textContent = f.vibrato ? `${f.vibrato.rate.toFixed(1)} per second · ±${Math.round(f.vibrato.plusMinusCents ?? f.vibrato.extent)}¢ (${Math.round(f.vibrato.peakToPeakCents ?? (f.vibrato.extent * 2))}¢ p-p)` : f.voiced ? 'none' : '–';
           $('phrase').textContent = `${f.phrase.current.toFixed(1)} s`;
           $('longest').textContent = `longest ${f.phrase.longest.toFixed(1)} s`;
         },
@@ -10542,8 +10697,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     const MELODY_NAME = /melod|lead|vocal|voice|tune|solo|sing|soprano|canto/i;
     const GM_FAMILY = ['Piano', 'Bells', 'Organ', 'Guitar', 'Bass guitar', 'Strings', 'Strings', 'Brass', 'Reeds', 'Flutes', 'Synth', 'Synth', 'Synth', 'Plucked', 'Percussion', 'Effects'];
     const familyOf = (program) => (program >= 52 && program <= 54 ? 'Choir' : GM_FAMILY[(program ?? 0) >> 3]);
-    const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-    const nameOf = (m) => `${NOTE_NAMES[m % 12]}${Math.floor(m / 12) - 1}`;
+    const NOTE_NAMES = CONCERT_NOTE_NAMES;
+    const nameOf = (m) => formatUnifiedNoteName(m, 'concert');
     const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
     
     const isMidi = (b) => b[0] === 0x4d && b[1] === 0x54 && b[2] === 0x68 && b[3] === 0x64; // "MThd"
@@ -11005,7 +11160,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
     return { isMidi, parseMidi, tickToSec, describeTracks, midiToMusicXML };
   })();
-    return Object.assign({}, mod_transcribe, mod_score_player, mod_common, mod_rhythm, mod_melody_gen, mod_intervals, mod_grade, mod_sing_score, mod_pitch_feedback, mod_voice_analyzer, mod_voice_visuals, mod_note_lane, mod_pitch_scope, mod_warmups, mod_song_packs, mod_library, mod_voice_profile, mod_phrases, mod_take_recorder, mod_find_note, mod_midi);
+    return Object.assign({}, mod_transcribe, mod_score_player, mod_common, mod_rhythm, mod_melody_gen, mod_intervals, mod_grade, mod_sing_score, mod_pitch_feedback, mod_voice_analyzer, mod_voice_visuals, mod_note_lane, mod_pitch_scope, mod_warmups, mod_song_packs, mod_library, mod_voice_profile, mod_phrases, mod_take_recorder, mod_find_note, mod_midi, { detectPitchUnified: detectPitchUnified, extractSpectralTone: extractSpectralTone });
   })();
   // ═══ End voice studio block ═══
 
@@ -13877,6 +14032,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     desc: 'Pitch training, vocal range, vibrato analysis, interval singing & music theory',
     color: 'rose',
     category: 'art',
+    themeMode: 'native',
     questHooks: [
       { id: 'find_range', label: 'Discover your vocal range', icon: '\uD83C\uDFBC',
         check: function(d) { return d.rangeLow && d.rangeHigh; },
@@ -14006,6 +14162,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var streamRef = React.useRef(null);
         var animFrameRef = React.useRef(null);
         var sourceRef = React.useRef(null);
+        var tapNodeRef = React.useRef(null);
+        var workletSamplesRef = React.useRef(null);
+        var audioClockRef = React.useRef('analyser');
+        var canvasRafRef = React.useRef(null);
+        var holdGateActiveRef = React.useRef(false);
 
         // ── Recording state ──
         var recordingState = React.useState(false);
@@ -14016,14 +14177,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var micError = micErrorState[0];
         var setMicError = micErrorState[1];
 
-        // ── Real-time pitch data ──
-        var pitchHistoryState = React.useState([]);
-        var pitchHistory = pitchHistoryState[0];
-        var setPitchHistory = pitchHistoryState[1];
+        // ── High-frequency pitch & vibrato ring-buffer refs (no 25 Hz React re-renders) ──
+        var pitchHistoryRef = React.useRef(null);
+        if (!pitchHistoryRef.current) pitchHistoryRef.current = createSingingRingBuffer(300);
+        var vibratoHistoryRef = React.useRef(null);
+        if (!vibratoHistoryRef.current) vibratoHistoryRef.current = createSingingRingBuffer(150);
+        var latestPitchRef = React.useRef({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--', concertStr: '--', enharmonicStr: '--', clarity: 0, ring: 0, centroid: 0 });
+        var vibratoResultRef = React.useRef({ rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false, sampleCount: 0 });
 
-        var currentNoteState = React.useState({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0 });
+        var currentNoteState = React.useState({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, concertStr: '--', enharmonicStr: '--' });
         var currentNote = currentNoteState[0];
         var setCurrentNote = currentNoteState[1];
+
+        var spectralInfoState = React.useState({ ring: 0, ringPct: 0, centroid: 0, brightnessPct: 0, engine: 'nsdf-fft', clock: 'analyser' });
+        var spectralInfo = spectralInfoState[0];
+        var setSpectralInfo = spectralInfoState[1];
 
         // ── Canvas refs ──
         var pitchRollCanvasRef = React.useRef(null);
@@ -14070,12 +14238,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var rangeStableCountRef = React.useRef(0);
         var rangeLastMidiRef = React.useRef(0);
 
-        // ── Vibrato state ──
-        var vibratoHistoryState = React.useState([]);
-        var vibratoHistory = vibratoHistoryState[0];
-        var setVibratoHistory = vibratoHistoryState[1];
-
-        var vibratoResultState = React.useState({ rate: 0, depth: 0, extentCents: 0, sampleHz: 0, reliable: false });
+        // ── Vibrato HUD state (throttled <= 4.5 Hz; live samples stay in vibratoHistoryRef) ──
+        var vibratoResultState = React.useState({ rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false, sampleCount: 0 });
         var vibratoResult = vibratoResultState[0];
         var setVibratoResult = vibratoResultState[1];
 
@@ -14202,12 +14366,45 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         var sightReadCanvasRef = React.useRef(null);
 
+        // Track whether a timed hold-gate exercise is actively listening so throttled HUD ticks keep hold gates responsive
+        holdGateActiveRef.current = (pitchMatchMode === 'playing') || (rangeStep === 1 || rangeStep === 2) || (srMode === 'singing') || (!!intervalActive && !intervalResult);
+        var achievedVibratoRef = React.useRef(achievedHealthyVibrato);
+        achievedVibratoRef.current = achievedHealthyVibrato;
+
         // ════════════════════════════════════════
-        // Audio Engine: Start / Stop
+        // Audio Engine: Start / Stop (Unified FFT McLeod NSDF + AudioWorklet VoiceTap + Ring Buffers)
         // ══════════════════════════════════════════
 
         var startingMicRef = React.useRef(false);
         var singingMountedRef = React.useRef(true);
+        var _cleanupMicAudio = React.useCallback(function() {
+          if (animFrameRef.current) {
+            cancelAnimationFrame(animFrameRef.current);
+            animFrameRef.current = null;
+          }
+          if (tapNodeRef.current) {
+            try { if (tapNodeRef.current.port) tapNodeRef.current.port.onmessage = null; } catch (_) {}
+            try { tapNodeRef.current.disconnect(); } catch (_) {}
+            tapNodeRef.current = null;
+          }
+          workletSamplesRef.current = null;
+          audioClockRef.current = 'analyser';
+          if (streamRef.current) {
+            try { streamRef.current.getTracks().forEach(function(track) { track.stop(); }); } catch (_) {}
+            streamRef.current = null;
+          }
+          if (sourceRef.current) {
+            try { sourceRef.current.disconnect(); } catch (_) {}
+            sourceRef.current = null;
+          }
+          if (audioCtxRef.current) {
+            var ctxToClose = audioCtxRef.current;
+            audioCtxRef.current = null;
+            try { if (ctxToClose.state !== 'closed') Promise.resolve(ctxToClose.close()).catch(function() {}); } catch (_) {}
+          }
+          analyserRef.current = null;
+        }, []);
+
         var startMic = React.useCallback(function() {
           if (isRecording || startingMicRef.current) return;
           setMicError(null);
@@ -14239,18 +14436,43 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 try { stream.getTracks().forEach(function(tr) { tr.stop(); }); } catch (_) {}
                 return;
               }
-              if (streamRef.current) { try { streamRef.current.getTracks().forEach(function(tr) { tr.stop(); }); } catch (_) {} }
-              if (audioCtxRef.current) { try { audioCtxRef.current.close().catch(function() {}); } catch (_) {} }
+              _cleanupMicAudio();
               streamRef.current = stream;
-              var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              var AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
+              var audioCtx = new AudioCtxCtor();
               audioCtxRef.current = audioCtx;
               if (audioCtx.state === 'suspended') { try { Promise.resolve(audioCtx.resume()).catch(function() {}); } catch (_) {} }
               var source = audioCtx.createMediaStreamSource(stream);
               sourceRef.current = source;
               var analyser = audioCtx.createAnalyser();
               analyser.fftSize = 4096;
+              analyser.smoothingTimeConstant = 0.3;
               source.connect(analyser);
               analyserRef.current = analyser;
+
+              // Attach AudioWorklet VoiceTap (Engine 2) when supported; transparently falls back to AnalyserNode
+              audioClockRef.current = 'analyser';
+              workletSamplesRef.current = null;
+              if (VS && typeof VS.createTap === 'function') {
+                Promise.resolve(VS.createTap(audioCtx)).then(function(tap) {
+                  if (!tap) return;
+                  if (!singingMountedRef.current || audioCtxRef.current !== audioCtx || sourceRef.current !== source) {
+                    try { tap.disconnect(); } catch (_) {}
+                    return;
+                  }
+                  tapNodeRef.current = tap;
+                  audioClockRef.current = 'worklet';
+                  tap.port.onmessage = function(ev) {
+                    if (ev && ev.data && ev.data.samples) workletSamplesRef.current = ev.data.samples;
+                  };
+                  try {
+                    source.connect(tap);
+                    tap.connect(audioCtx.destination);
+                  } catch (_) {
+                    audioClockRef.current = 'analyser';
+                  }
+                }).catch(function() { audioClockRef.current = 'analyser'; });
+              }
 
               setIsRecording(true);
 
@@ -14258,17 +14480,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
               var bufLen = analyser.fftSize;
               var buf = new Float32Array(bufLen);
+              var freqBuf = new Float32Array(analyser.frequencyBinCount);
               var sampleRate = audioCtx.sampleRate;
 
-              // Analysis runs on its own clock rather than once per repaint. 25 Hz is
-              // far more than the eye reads off a cents meter, and it keeps the
-              // detector — plus the React state writes it drives — off 35 of every
-              // 60 frames. History is trimmed by timestamp so the pitch roll spans a
-              // fixed number of seconds instead of silently varying with frame rate.
+              // Analysis runs on its own 25 Hz DSP clock writing into pre-allocated ring-buffer
+              // refs (zero React re-renders per frame). React HUD numeric readouts are throttled
+              // to <= 4.5 Hz (HUD_UPDATE_MS = 220 ms) while HiDPI canvases repaint smoothly in rAF.
               var ANALYSIS_MS = 40;
+              var HUD_UPDATE_MS = 220;
               var ROLL_WINDOW_MS = 6000;
               var VIBRATO_WINDOW_MS = 3000;
               var lastAnalysis = -Infinity;
+              var lastHudEmitMs = -Infinity;
               var recentHz = [];
               var lastEmitted = null;
 
@@ -14281,8 +14504,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 if (stamp - lastAnalysis < ANALYSIS_MS) return;
                 lastAnalysis = stamp;
 
-                analyser.getFloatTimeDomainData(buf);
-                var detected = detectPitch(buf, sampleRate);
+                var sampleInput = workletSamplesRef.current;
+                if (!sampleInput || sampleInput.length < 2048) {
+                  analyser.getFloatTimeDomainData(buf);
+                  sampleInput = buf;
+                }
+                analyser.getFloatFrequencyData(freqBuf);
+
+                var detected = (VS && typeof VS.detectPitchUnified === 'function')
+                  ? VS.detectPitchUnified(sampleInput, sampleRate)
+                  : detectPitch(sampleInput, sampleRate);
+                var spectral = (VS && typeof VS.extractSpectralTone === 'function')
+                  ? VS.extractSpectralTone(freqBuf, sampleRate)
+                  : { centroid: 0, ring: 0, flatness: 1, ringPct: 0, brightnessPct: 0 };
+                var nowWall = Date.now();
 
                 if (detected.freq > 0) {
                   // Median of the last 3 readings: one bad frame can no longer
@@ -14294,39 +14529,64 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
                   var noteInfo = frequencyToNote(pitch);
                   noteInfo.noteStr = noteInfo.note + noteInfo.octave;
-                  noteInfo.time = Date.now();
+                  noteInfo.time = nowWall;
                   noteInfo.clarity = detected.clarity;
+                  noteInfo.ring = spectral.ring;
+                  noteInfo.centroid = spectral.centroid;
                   // Fractional MIDI for smooth vibrato tracking
                   noteInfo.midi = 69 + 12 * Math.log2(pitch / 440);
 
-                  // Only re-render when the reading actually moved. A held note used
-                  // to repaint this whole tool 60 times a second for nothing.
-                  if (!lastEmitted || lastEmitted.noteStr !== noteInfo.noteStr ||
-                      Math.abs((lastEmitted.cents || 0) - (noteInfo.cents || 0)) >= 2) {
+                  latestPitchRef.current = noteInfo;
+
+                  // Append directly to zero-GC ring-buffer refs (no 25 Hz setState re-render storm!)
+                  pitchHistoryRef.current.push(noteInfo);
+                  pitchHistoryRef.current.trimBefore(noteInfo.time - ROLL_WINDOW_MS);
+
+                  vibratoHistoryRef.current.push(noteInfo);
+                  vibratoHistoryRef.current.trimBefore(noteInfo.time - VIBRATO_WINDOW_MS);
+
+                  // Throttle React HUD numeric readouts to <= 4.5 Hz (>= 220 ms) and only when moved (or hold gate active)
+                  var noteMoved = !lastEmitted || lastEmitted.noteStr !== noteInfo.noteStr ||
+                    Math.abs((lastEmitted.cents || 0) - (noteInfo.cents || 0)) >= 2;
+                  if ((nowWall - lastHudEmitMs >= HUD_UPDATE_MS) && (noteMoved || holdGateActiveRef.current)) {
+                    lastHudEmitMs = nowWall;
                     lastEmitted = noteInfo;
                     setCurrentNote(noteInfo);
+                    setSpectralInfo({
+                      ring: spectral.ring,
+                      ringPct: spectral.ringPct,
+                      centroid: Math.round(spectral.centroid || 0),
+                      brightnessPct: spectral.brightnessPct,
+                      engine: detected.engine || 'nsdf-fft',
+                      clock: audioClockRef.current
+                    });
+                    var vibCount = vibratoHistoryRef.current.length;
+                    if (vibCount >= 20) {
+                      var result = analyzeVibrato(vibratoHistoryRef.current.toArray());
+                      result.sampleCount = vibCount;
+                      vibratoResultRef.current = result;
+                      setVibratoResult(result);
+
+                      // Check for healthy vibrato achievement
+                      var _isHealthyVibDone = !!achievedVibratoRef.current;
+                      if (!_isHealthyVibDone && !achievedHealthyVibrato && result.reliable &&
+                          result.rate >= 5 && result.rate <= 7 &&
+                          result.extentCents >= VIB_HEALTHY_MIN && result.extentCents <= VIB_HEALTHY_MAX) {
+                        achievedVibratoRef.current = true;
+                        upd('achievedHealthyVibrato', true);
+                        if (addToast) addToast(__alloT('stem.singing.healthy_vibrato_achieved', 'Healthy vibrato achieved!'), 'success');
+                        if (stemCelebrate) stemCelebrate();
+                        if (awardStemXP) awardStemXP('singing_vibrato', 15, 'Singing: healthy vibrato');
+                      }
+                    }
                   }
-
-                  setPitchHistory(function(prev) {
-                    var next = prev.concat([noteInfo]);
-                    var cutoff = noteInfo.time - ROLL_WINDOW_MS;
-                    while (next.length > 2 && next[0].time < cutoff) next = next.slice(1);
-                    if (next.length > 300) next = next.slice(-300);
-                    return next;
-                  });
-
-                  setVibratoHistory(function(prev) {
-                    var next = prev.concat([{ midi: noteInfo.midi, time: noteInfo.time }]);
-                    var vCutoff = noteInfo.time - VIBRATO_WINDOW_MS;
-                    while (next.length > 2 && next[0].time < vCutoff) next = next.slice(1);
-                    if (next.length > 150) next = next.slice(-150);
-                    return next;
-                  });
                 } else {
                   recentHz.length = 0;
-                  if (!lastEmitted || lastEmitted.note !== '--') {
-                    lastEmitted = { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--' };
-                    setCurrentNote({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, time: Date.now() });
+                  latestPitchRef.current = { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--', concertStr: '--', enharmonicStr: '--', clarity: 0, ring: 0, centroid: 0 };
+                  if ((!lastEmitted || lastEmitted.note !== '--') && (nowWall - lastHudEmitMs >= HUD_UPDATE_MS)) {
+                    lastHudEmitMs = nowWall;
+                    lastEmitted = { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--', concertStr: '--', enharmonicStr: '--' };
+                    setCurrentNote({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, concertStr: '--', enharmonicStr: '--', time: nowWall });
                   }
                 }
               }
@@ -14350,87 +14610,96 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               setMicError(msg);
               if (announceToSR) announceToSR(msg);
             });
-        }, [isRecording]);
+        }, [isRecording, _cleanupMicAudio]);
 
         var stopMic = React.useCallback(function() {
-          if (animFrameRef.current) {
-            cancelAnimationFrame(animFrameRef.current);
-            animFrameRef.current = null;
-          }
-          if (streamRef.current) {
-            streamRef.current.getTracks().forEach(function(track) { track.stop(); });
-            streamRef.current = null;
-          }
-          if (sourceRef.current) {
-            sourceRef.current.disconnect();
-            sourceRef.current = null;
-          }
-          if (audioCtxRef.current) {
-            audioCtxRef.current.close().catch(function() {});
-            audioCtxRef.current = null;
-          }
-          analyserRef.current = null;
+          _cleanupMicAudio();
           setIsRecording(false);
-        }, []);
+        }, [_cleanupMicAudio]);
 
-        // Cleanup on unmount
+        // Cleanup on unmount — guarantees AudioContext, MediaStream, AudioWorklet, and timers never leak
         React.useEffect(function() {
           singingMountedRef.current = true;
           return function() {
             singingMountedRef.current = false;
             startingMicRef.current = false;
-            if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-            if (streamRef.current) {
-              streamRef.current.getTracks().forEach(function(track) { track.stop(); });
-            }
-            if (audioCtxRef.current) {
-              audioCtxRef.current.close().catch(function() {});
+            _cleanupMicAudio();
+            if (canvasRafRef.current) {
+              cancelAnimationFrame(canvasRafRef.current);
+              canvasRafRef.current = null;
             }
             stopRefTone();
             if (warmupTimerRefId.current) clearInterval(warmupTimerRefId.current);
             if (pitchMatchTimerRef.current) clearTimeout(pitchMatchTimerRef.current);
             if (srPreviewTimerRef.current) clearTimeout(srPreviewTimerRef.current);
           };
-        }, []);
+        }, [_cleanupMicAudio]);
 
         // ════════════════════════════════════════
-        // Canvas redraw effects
+        // Direct HiDPI Canvas Render Loop (rAF + ResizeObserver, decoupled from React state)
         // ════════════════════════════════════════
 
-        // Pitch roll canvas
         React.useEffect(function() {
-          drawPitchRoll(pitchRollCanvasRef.current, pitchHistory, { isDark: isDark, emptyLabel: __alloT('stem.singing.roll_empty', 'Start singing to see your pitch') });
-        }, [pitchHistory, isDark]);
-
-        // Cents meter canvas
-        React.useEffect(function() {
-          drawCentsMeter(centsMeterCanvasRef.current, currentNote.cents, isDark, {
+          var rollLabels = { isDark: isDark, emptyLabel: __alloT('stem.singing.roll_empty', 'Start singing to see your pitch') };
+          var centsLabels = {
             flat: __alloT('stem.singing.canvas_flat', 'Flat'),
             sharp: __alloT('stem.singing.canvas_sharp', 'Sharp')
-          });
-        }, [currentNote, isDark]);
-
-        // Vibrato trace canvas
-        React.useEffect(function() {
-          drawVibratoTrace(vibratoCanvasRef.current, vibratoHistory, isDark, {
+          };
+          var vibLabels = {
             empty: __alloT('stem.singing.canvas_vibrato_empty', 'Sustain a note to see vibrato waveform')
-          });
-          // Live vibrato analysis
-          if (vibratoHistory.length >= 20) {
-            var result = analyzeVibrato(vibratoHistory);
-            setVibratoResult(result);
+          };
 
-            // Check for healthy vibrato achievement
-            if (!achievedHealthyVibrato && result.reliable &&
-                result.rate >= 5 && result.rate <= 7 &&
-                result.extentCents >= VIB_HEALTHY_MIN && result.extentCents <= VIB_HEALTHY_MAX) {
-              upd('achievedHealthyVibrato', true);
-              if (addToast) addToast(__alloT('stem.singing.healthy_vibrato_achieved', 'Healthy vibrato achieved!'), 'success');
-              if (stemCelebrate) stemCelebrate();
-              if (awardStemXP) awardStemXP('singing_vibrato', 15, 'Singing: healthy vibrato');
+          function paintLiveCanvases() {
+            if (pitchRollCanvasRef.current) {
+              drawPitchRoll(pitchRollCanvasRef.current, pitchHistoryRef.current, rollLabels);
+            }
+            if (centsMeterCanvasRef.current) {
+              var liveCents = isRecording ? latestPitchRef.current.cents : currentNote.cents;
+              drawCentsMeter(centsMeterCanvasRef.current, liveCents, isDark, centsLabels);
+            }
+            if (vibratoCanvasRef.current) {
+              drawVibratoTrace(vibratoCanvasRef.current, vibratoHistoryRef.current, isDark, vibLabels);
             }
           }
-        }, [vibratoHistory, isDark]);
+
+          paintLiveCanvases();
+
+          var ro = null;
+          if (typeof ResizeObserver === 'function') {
+            ro = new ResizeObserver(function() { paintLiveCanvases(); });
+            if (pitchRollCanvasRef.current) ro.observe(pitchRollCanvasRef.current);
+            if (centsMeterCanvasRef.current) ro.observe(centsMeterCanvasRef.current);
+            if (vibratoCanvasRef.current) ro.observe(vibratoCanvasRef.current);
+          }
+
+          var active = true;
+          function tickCanvas() {
+            if (!active) return;
+            if (typeof document === 'undefined' || !document.hidden) {
+              paintLiveCanvases();
+            }
+            if (isRecording) {
+              canvasRafRef.current = requestAnimationFrame(tickCanvas);
+            } else {
+              canvasRafRef.current = null;
+            }
+          }
+
+          if (isRecording) {
+            canvasRafRef.current = requestAnimationFrame(tickCanvas);
+          }
+
+          return function() {
+            active = false;
+            if (canvasRafRef.current) {
+              cancelAnimationFrame(canvasRafRef.current);
+              canvasRafRef.current = null;
+            }
+            if (ro) {
+              try { ro.disconnect(); } catch (_) {}
+            }
+          };
+        }, [isRecording, isDark, activeTab]);
 
         // Range keyboard canvas
         React.useEffect(function() {
@@ -14845,7 +15114,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 style: { color: noteColor }
               }, noteLabel),
               currentNote.freq > 0 && h('div', { className: subTextClass },
-                Math.round(currentNote.freq) + ' Hz')
+                Math.round(currentNote.freq) + ' Hz' + (currentNote.enharmonicStr && currentNote.enharmonicStr.indexOf('/') !== -1 ? ' \u00B7 ' + currentNote.enharmonicStr : '')),
+              h('div', {
+                'data-sing-spectral-hud': 'true',
+                className: 'mt-2 flex flex-wrap justify-center gap-2 text-[11px] font-mono ' + (isDark ? 'text-slate-300' : 'text-slate-600')
+              },
+                h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-rose-200' : 'bg-rose-50 text-rose-700') },
+                  'Engine: FFT-NSDF' + (spectralInfo.clock === 'worklet' ? ' (AudioWorklet)' : '')),
+                h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-amber-200' : 'bg-amber-50 text-amber-800') },
+                  "Singer's Formant Ring (2.5\u20133.5 kHz): " + (spectralInfo.ringPct || 0) + '%'),
+                h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-sky-200' : 'bg-sky-50 text-sky-800') },
+                  'Spectral Centroid: ' + (spectralInfo.centroid ? spectralInfo.centroid + ' Hz' : '\u2014'))
+              )
             ),
 
             // Cents meter
@@ -15225,15 +15505,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         function renderVibratoLab() {
           var rate = vibratoResult.rate;
           var extentCents = vibratoResult.extentCents || 0;
+          var plusMinusCents = vibratoResult.plusMinusCents != null ? vibratoResult.plusMinusCents : (extentCents / 2);
           var vibratoReliable = !!vibratoResult.reliable;
+          var vibSamples = Math.max(vibratoResult.sampleCount || 0, vibratoHistoryRef.current ? vibratoHistoryRef.current.length : 0);
 
           // Quality assessment
           var quality = { label: t('stem.singing.no_signal', 'No Signal'), color: 'var(--allo-stem-text-soft, #94a3b8)', desc: t('stem.singing.start_singing_a_sustained_note', 'Start singing a sustained note.') };
-          if (vibratoHistory.length >= 20 && currentNote.midi > 0 && !vibratoReliable) {
+          if (vibSamples >= 20 && currentNote.midi > 0 && !vibratoReliable) {
             // Too few pitch readings per second for zero-crossing counting to mean
             // anything. Saying nothing beats calling a healthy vibrato a wobble.
             quality = { label: t('stem.singing.vibrato_measuring', 'Measuring\u2026'), color: '#94a3b8', desc: t('stem.singing.vibrato_low_sample_rate', 'This device is producing too few pitch readings per second to measure vibrato rate. Close other tabs or apps and try again.') };
-          } else if (vibratoHistory.length >= 20 && currentNote.midi > 0) {
+          } else if (vibSamples >= 20 && currentNote.midi > 0) {
             if (extentCents < VIB_STRAIGHT_MAX) {
               quality = { label: t('stem.singing.straight_tone', 'Straight Tone'), color: '#6366f1', desc: t('stem.singing.very_little_pitch_variation_good_for_c', 'Very little pitch variation. Good for choral blend!') };
             } else if (rate > 8) {
@@ -15285,6 +15567,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: cardClass + ' text-center' },
                 h('div', { className: subTextClass + ' mb-1' }, t('stem.singing.width', 'Width')),
                 h('div', { className: headingClass + ' text-2xl' }, Math.round(extentCents) + '\u00A2'),
+                h('div', { className: 'text-xs font-mono font-semibold ' + (isDark ? 'text-sky-300' : 'text-sky-700') }, '\u00B1' + Math.round(plusMinusCents) + '\u00A2 (half-width) \u00B7 ' + Math.round(extentCents) + '\u00A2 peak-to-peak'),
                 h('div', { className: subTextClass }, t('stem.singing.ideal_width_range', 'Ideal: 42-113\u00A2 peak to peak'))),
               h('div', { className: cardClass + ' text-center' },
                 h('div', { className: subTextClass + ' mb-1' }, t('stem.singing.quality', 'Quality')),
@@ -15311,7 +15594,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         : (isDark ? 'transition-colors border-slate-600 bg-slate-700 hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-[0.97]')),
                     onClick: function() {
                       setVibratoExercise(isActive ? null : ex.id);
-                      setVibratoHistory([]);
+                      if (vibratoHistoryRef.current) vibratoHistoryRef.current.clear();
+                      setVibratoResult({ rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false, sampleCount: 0 });
                     }
                   },
                     h('div', { className: headingClass + ' text-xs mb-1' }, ex.label),
@@ -16605,7 +16889,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // inks are designed for a dark page, but the host renders tools on a
           // white card even under the dark theme - the subtitle measured
           // 1.23:1 there. Light mode is untouched.
-          style: isDark ? { background: '#0f172a', borderRadius: 12, padding: 12 } : undefined
+          style: isDark ? { background: 'var(--allo-stem-surface, #0f172a)', color: 'var(--allo-stem-text, #f1f5f9)', borderRadius: 12, padding: 12 } : undefined
         },
           // Header — Bespoke Vocal Acoustics & Singing Studio Workbench
           (function() {

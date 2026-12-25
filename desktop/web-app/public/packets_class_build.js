@@ -75,12 +75,78 @@
     if (!words.size) throw Error('Add the English words to practice.');
     return [...words];
   }
+  const isMathFocus = id => id === 'math_ccc' || id === 'math_rehearsal' || id === 'math_comp_practice' || id === 'missing_number';
+  const activityForFocus = id => id === 'math_comp_practice' ? 'math_computation' : id;
+  function parseMissingNumberItems(value) {
+    const parts = [...String(value || '').matchAll(/[^,;\n]+/g)].filter(m => m[0].trim());
+    if (!parts.length || parts.length > 40) throw Error('Enter 1 to 40 equations, for example __ + 8 = 14, 15 - __ = 9.');
+    const sym = { '+': '+', '-': '−', '−': '−', '–': '−', '—': '−', '×': '×', 'x': '×', 'X': '×', '*': '×', '÷': '÷', '/': '÷', ':': '÷' };
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      const m = parts[i];
+      const raw = m[0].trim().replace(/^\d+[.)]\s+/, '');
+      let display = '', answer = NaN;
+      const fail = msg => { throw Object.assign(Error('Item ' + (i + 1) + ': ' + msg), { start: m.index, end: m.index + m[0].length }); };
+      let eq;
+      if ((eq = /^(?:_{1,4}|\?)\s*([+\-\u2212\u2013\u2014\u00D7xX*\u00F7/:])\s*(-?\d{1,6})\s*=\s*(-?\d{1,6})$/.exec(raw))) {
+        const op = sym[eq[1]], b = Number(eq[2]), c = Number(eq[3]);
+        if (op === '+') answer = c - b;
+        else if (op === '−') answer = c + b;
+        else if (op === '×') { if (b === 0 || c % b !== 0) fail('use an exact whole-number product.'); answer = c / b; }
+        else { if (b === 0) fail('division by 0 is not allowed.'); answer = c * b; }
+        display = '__ ' + op + ' ' + b + ' = ' + c;
+      } else if ((eq = /^(-?\d{1,6})\s*([+\-\u2212\u2013\u2014\u00D7xX*\u00F7/:])\s*(?:_{1,4}|\?)\s*=\s*(-?\d{1,6})$/.exec(raw))) {
+        const a = Number(eq[1]), op = sym[eq[2]], c = Number(eq[3]);
+        if (op === '+') answer = c - a;
+        else if (op === '−') answer = a - c;
+        else if (op === '×') { if (a === 0 || c % a !== 0) fail('use an exact whole-number factor.'); answer = c / a; }
+        else { if (c === 0 || a % c !== 0) fail('use an exact whole-number divisor.'); answer = a / c; }
+        display = a + ' ' + op + ' __ = ' + c;
+      } else if ((eq = /^(-?\d{1,6})\s*([+\-\u2212\u2013\u2014\u00D7xX*\u00F7/:])\s*(-?\d{1,6})\s*=\s*(?:_{1,4}|\?)$/.exec(raw))) {
+        const a = Number(eq[1]), op = sym[eq[2]], b = Number(eq[3]);
+        if (op === '+') answer = a + b;
+        else if (op === '−') answer = a - b;
+        else if (op === '×') answer = a * b;
+        else { if (b === 0 || a % b !== 0) fail('use a division with no remainder.'); answer = a / b; }
+        display = a + ' ' + op + ' ' + b + ' = __';
+      } else {
+        fail('write a missing-number equation like __ + 8 = 14 or 15 - __ = 9.');
+      }
+      if (!Number.isSafeInteger(answer) || Math.abs(answer) > 99999999) fail('answer must be a whole number.');
+      out.push({ display, answer, word: display });
+    }
+    return out;
+  }
+  function parseWideComputationItems(value) {
+    const parts = [...String(value || '').matchAll(/[^,;\n]+/g)].filter(m => m[0].trim());
+    if (!parts.length || parts.length > 40) return null;
+    const opMap = { '+': 'add', '-': 'sub', '−': 'sub', '–': 'sub', '—': 'sub', '×': 'mul', 'x': 'mul', 'X': 'mul', '*': 'mul', '÷': 'div', '/': 'div', ':': 'div' };
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      const raw = parts[i][0].trim().replace(/^\d+[.)]\s+/, '').replace(/\s*=\s*(?:\?|-?\d+)?\s*$/, '');
+      const m = /^(-?\d{1,6})\s*([+\-\u2212\u2013\u2014\u00D7xX*\u00F7/:])\s*(-?\d{1,6})$/.exec(raw);
+      if (!m) return null;
+      const a = Number(m[1]), op = opMap[m[2]], b = Number(m[3]);
+      if (!op || !Number.isSafeInteger(a) || !Number.isSafeInteger(b)) return null;
+      if (op === 'div' && (b === 0 || a % b !== 0)) return null;
+      const ans = op === 'add' ? a + b : op === 'sub' ? a - b : op === 'mul' ? a * b : a / b;
+      if (!Number.isSafeInteger(ans) || Math.abs(ans) > 99999999) return null;
+      out.push({ a, b, op });
+    }
+    return out.length ? out : null;
+  }
   // Use the same parsers before the teacher waits for audio and during generation.
   function inspect(kind, value, requireFour = false) {
     if (kind === 'facts') {
+      if (/(?:_{2,}|\?\s*[+\-\u2212\u00D7xX*\u00F7/=])/.test(String(value || ''))) {
+        const missingItems = parseMissingNumberItems(value);
+        return { count: missingItems.length, facts: missingItems, missingItems };
+      }
       let facts;
       try { facts = w.AlloPacketMathPractice.parseFacts(value); }
       catch (e) {
+        const wide = parseWideComputationItems(value);
+        if (wide) return { count: wide.length, facts: wide, wideComputation: true };
         const n = /^Fact (\d+):/.exec(e.message);
         const part = n && [...value.matchAll(/[^,;\n]+/g)].filter(m => m[0].trim())[Number(n[1]) - 1];
         if (part) { e.start = part.index; e.end = part.index + part[0].length; }
@@ -209,12 +275,68 @@
     });
     if (id === 'math_ccc' || id === 'math_rehearsal') {
       const math = w.AlloPacketMathPractice;
-      const {facts} = inspect('facts', input.facts);
+      const parsed = inspect('facts', input.facts);
+      if (parsed.missingItems) throw Error('Switch to "Solve missing-number & algebra equations" for equations with blanks (__), or enter standard math facts like 7 + 5.');
       const mathMode = id === 'math_rehearsal' ? 'rehearsal' : 'ccc';
-      const lesson = math.lessonFromMathPractice({ loader, facts: facts.slice(0, p.count), mode: mathMode,
+      const lesson = math.lessonFromMathPractice({ loader, facts: parsed.facts.slice(0, p.count), mode: mathMode,
         recallFirst: id === 'math_ccc' && level === 'all', teachMissed: true });
       sample = lesson.blocks[0].items.map(i => i.word).join(', ');
       packet = math.buildMathPracticePacket({ ...options, lesson, repeatMissed: wantGuidedMathRepeat });
+    } else if (id === 'math_comp_practice') {
+      const parsed = inspect('facts', input.facts);
+      if (parsed.missingItems) throw Error('Switch to "Solve missing-number & algebra equations" for equations with blanks (__), or enter computation problems like 48 + 37.');
+      const compAdapter = loader.CHECK_ADAPTERS && loader.CHECK_ADAPTERS.math_computation;
+      if (!compAdapter || typeof compAdapter.prepare !== 'function') throw Error('Math computation practice is unavailable on this page.');
+      const preparedItems = parsed.facts.slice(0, p.count).map((f, idx) => {
+        const prep = compAdapter.prepare(f);
+        if (!prep || !prep.item) throw Error('Check math item ' + (idx + 1) + ': ' + ((prep && prep.missing && prep.missing.join(', ')) || 'invalid problem'));
+        return Object.assign({ id: 'math_computation-' + idx, target: prep.item.answer }, prep.item);
+      });
+      const revSeed = loader.sha256('math_comp_practice|' + preparedItems.map(i => i.word).join('|')).hex.slice(0, 10);
+      const lesson = {
+        schemaVersion: 'alloflow-take-home-lesson/v2',
+        lessonId: packetId || ('math-comp-' + revSeed),
+        revision: 'r' + revSeed,
+        title: kit.focus[id] || 'Math Computation Practice',
+        mode: 'practice',
+        activityTitles: { math_computation: 'Math Computation' },
+        blocks: [{ id: 'b1', activity: 'math_computation', title: 'Math Computation', items: preparedItems }],
+        audio: {}
+      };
+      sample = preparedItems.map(i => i.word).join(', ');
+      packet = { html: options.loader.buildHtml(lesson, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual }) };
+    } else if (id === 'missing_number') {
+      const parsed = inspect('facts', input.facts);
+      const mnAdapter = loader.CHECK_ADAPTERS && loader.CHECK_ADAPTERS.missing_number;
+      if (!mnAdapter || typeof mnAdapter.prepare !== 'function') throw Error('Missing-number practice is unavailable on this page.');
+      const rawPairs = parsed.missingItems
+        ? parsed.missingItems.slice(0, p.count)
+        : parsed.facts.slice(0, p.count).map((f, idx) => {
+            const sym = f.op === 'add' ? '+' : f.op === 'sub' ? '−' : f.op === 'mul' ? '×' : '÷';
+            const res = f.op === 'add' ? (f.a + f.b) : f.op === 'sub' ? (f.a - f.b) : f.op === 'mul' ? (f.a * f.b) : (f.a / f.b);
+            const hideFirst = level !== 'guided' && (idx % 2 === 0 || (f.op === 'mul' && f.a === 0) || (f.op === 'div' && res === 0));
+            return hideFirst
+              ? { display: '__ ' + sym + ' ' + f.b + ' = ' + res, answer: f.a }
+              : { display: f.a + ' ' + sym + ' __ = ' + res, answer: f.b };
+          });
+      const preparedItems = rawPairs.map((item, idx) => {
+        const prep = mnAdapter.prepare(item);
+        if (!prep || !prep.item) throw Error('Check equation ' + (idx + 1) + ': ' + ((prep && prep.missing && prep.missing.join(', ')) || 'invalid equation'));
+        return Object.assign({ id: 'missing_number-' + idx, target: prep.item.answer }, prep.item);
+      });
+      const revSeed = loader.sha256('missing_number|' + preparedItems.map(i => i.word).join('|')).hex.slice(0, 10);
+      const lesson = {
+        schemaVersion: 'alloflow-take-home-lesson/v2',
+        lessonId: packetId || ('math-missing-' + revSeed),
+        revision: 'r' + revSeed,
+        title: kit.focus[id] || 'Missing-Number Practice',
+        mode: 'practice',
+        activityTitles: { missing_number: 'Missing Number' },
+        blocks: [{ id: 'b1', activity: 'missing_number', title: 'Missing Number', items: preparedItems }],
+        audio: {}
+      };
+      sample = preparedItems.map(i => i.word).join(', ');
+      packet = { html: options.loader.buildHtml(lesson, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual }) };
     } else if (id === 'read_along') {
       inspect('passage', input.passage);
       const read = w.AlloPacketReadAlong;
@@ -320,9 +442,10 @@
           banks: await banksFor(asked), toWav, toMp3, clipsAtOnce: 3 });
       }
     }
-    const expectedBlocks = (Array.isArray(input.extraActivities) && input.extraActivities.length && id !== 'vocab_meaning' && id !== 'read_along' && id !== 'math_ccc' && id !== 'math_rehearsal')
+    const expectedBlocks = (Array.isArray(input.extraActivities) && input.extraActivities.length && id !== 'vocab_meaning' && id !== 'read_along' && !isMathFocus(id))
       ? 1 + [...new Set(input.extraActivities.filter(a => a !== id))].length : 1;
-    if (!packet.html || !saved || saved.blocks.length < 1 || saved.blocks.length > expectedBlocks || saved.blocks[0].activity !== id || !saved.blocks.every(b => b.items && b.items.length))
+    const expectedAct = activityForFocus(id);
+    if (!packet.html || !saved || saved.blocks.length < 1 || saved.blocks.length > expectedBlocks || saved.blocks[0].activity !== expectedAct || !saved.blocks.every(b => b.items && b.items.length))
       throw Error('These words could not make this activity. Change the words or choose another skill.');
     const items = saved.blocks.length === 1 ? saved.blocks[0].items : saved.blocks.flatMap(b => b.items);
     if (asked) {
@@ -468,6 +591,18 @@
       lead: w0 => 'Together. Say "' + w0 + '" and its strategy aloud with me before we mix it with known facts.',
       test: 'Your turn. Work through the interleaved known and new facts — say the whole fact when a study card appears.',
       fix: 'Watch for rushing past study cards or losing a new fact after 2 known items. Pause 3 seconds on the study card, model the strategy, and test again.'
+    },
+    math_comp_practice: {
+      model: w0 => 'My turn. Look at "' + w0 + '". Line up place values (or check signs first), estimate the size of the answer, and compute step by step.',
+      lead: w0 => 'Together. Work through "' + w0 + '" column by column (or step by step) with me.',
+      test: 'Your turn. Solve each computation problem carefully and check whether your answer is reasonable.',
+      fix: 'Watch for regrouping slips, subtracting smaller digit from larger, or sign flips. Step back to Place Value blocks, Area Model, or an Open Number Line.'
+    },
+    missing_number: {
+      model: w0 => 'My turn. Read "' + w0 + '" as a balanced equation: both sides have the same value. Use the inverse operation to find the missing number.',
+      lead: w0 => 'Together. Name what both sides must equal in "' + w0 + '" and check the missing number by substituting it back.',
+      test: 'Your turn. Find each missing number and plug it back in to make sure both sides match.',
+      fix: 'Watch for combining the two visible numbers instead of balancing both sides (relational "="). Model one parallel item on the Balance Scale.'
     }
   };
   const escHtml = v => String(v == null ? '' : v)
@@ -488,17 +623,17 @@
       const desc = levels && typeof levels.describe === 'function' ? levels.describe(p.focus, p.difficulty) : '';
       const script = LITERACY_FOCUS_SCRIPT[p.focus];
       const countTxt = p.focus === 'read_along' ? 'Full passage'
-        : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? (r.total + (r.total === 1 ? ' fact' : ' facts'))
+        : isMathFocus(p.focus) ? (r.total + (r.total === 1 ? ' fact' : ' facts'))
           : (r.total + (r.total === 1 ? ' word' : ' words'));
       const rawItems = (r.lesson && r.lesson.blocks && r.lesson.blocks[0] && Array.isArray(r.lesson.blocks[0].items)) ? r.lesson.blocks[0].items : [];
-      const firstWord = (r.choices && r.choices[0] && r.choices[0].word) || (rawItems[0] && (rawItems[0].word || rawItems[0].display)) || ((p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'the first fact' : 'the first word');
+      const firstWord = (r.choices && r.choices[0] && r.choices[0].word) || (rawItems[0] && (rawItems[0].word || rawItems[0].display)) || (isMathFocus(p.focus) ? 'the first fact' : 'the first word');
       let items = [];
       let passage = '';
       if (p.focus === 'read_along') {
         passage = String((data && data.passage) || '').trim();
       } else if (p.focus === 'vocab_meaning' && Array.isArray(r.choices) && r.choices.length) {
         items = r.choices.map(c => ({ primary: String(c.word || '').trim(), secondary: String(c.answer || '').trim() })).filter(x => x.primary);
-      } else if (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') {
+      } else if (isMathFocus(p.focus)) {
         items = rawItems.map(it => ({ primary: String((it && (it.word || it.display)) || '').trim(), secondary: it && it.target != null ? '= ' + String(it.target) : '' })).filter(x => x.primary);
       } else {
         items = rawItems.map(it => ({ primary: String(it && it.word || '').trim(), secondary: '' })).filter(x => x.primary);
@@ -647,7 +782,7 @@
           if (lang && lang !== 'en' && classLangs.indexOf(lang) < 0) classLangs.push(lang);
         });
         if (!classLangs.length || !w.AlloPacketHandoff || typeof w.AlloPacketHandoff.buildBilingualFamilyDiCueBlock !== 'function') return '';
-        const hasMathOnly = model.groups.every(g => g.focus === 'math_ccc' || g.focus === 'math_rehearsal');
+        const hasMathOnly = model.groups.every(g => isMathFocus(g.focus));
         return w.AlloPacketHandoff.buildBilingualFamilyDiCueBlock(classLangs, hasMathOnly ? 'math' : 'general');
       })(),
       '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>',

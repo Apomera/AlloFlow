@@ -603,7 +603,7 @@
     var answered = items.filter(function (one) { return results[one.id]; });
     var stoppable = phase === 'play' && answered.length > 0;
     var shell = function (body) {
-      return <div ref={screenRef} data-fix-it-screen role="region" aria-labelledby="fix-it-desk-title" className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24"><div data-fix-it-desk={phase} className="mx-auto max-w-3xl space-y-4">
+      return <div ref={screenRef} data-fix-it-screen role="region" aria-labelledby="fix-it-desk-title" className="fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24"><div data-fix-it-desk={phase} className="mx-auto max-w-3xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="fix-it-desk-title" ref={phase === 'play' ? null : headingRef} tabIndex={-1} className="flex items-center gap-2 text-xl font-black text-slate-900"><Pencil size={20} aria-hidden="true" />{tr('fix_it_desk.title', 'Fix-It Desk')}</h2>
           <button type="button" data-fixit-close onClick={() => { if (stoppable) setPhase('done'); else p.onClose(); }} className={_fixItQuiet}><XCircle size={16} aria-hidden="true" />{stoppable ? tr('fix_it_desk.stop', 'Stop here') : tr('fix_it_desk.back', 'Back to questions')}</button>

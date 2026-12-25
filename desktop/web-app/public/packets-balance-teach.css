@@ -45,6 +45,37 @@
 .bs-bilingual-bar[dir="rtl"] {
   text-align: right;
 }
+.bs-vocab-glossary {
+  margin: 0.45rem auto 0.65rem;
+  max-width: 46rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  font-size: 0.9rem;
+  text-align: left;
+}
+.bs-vocab-glossary[dir="rtl"] {
+  text-align: right;
+}
+.bs-vocab-glossary .bi-head {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+}
+.bs-vocab-glossary .math-vocab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bs-vocab-glossary .math-vocab-chips li {
+  padding: 0.18rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--line, #c6d6d0);
+  background: var(--soft, #e8f3ef);
+}
 .bs-equation-row {
   display: flex;
   flex-wrap: wrap;

@@ -51,12 +51,59 @@
   function fact(a, b, op) { return { a: a, b: b, op: op }; }
   function keyOf(f) {
     if (!f || typeof f !== 'object') return '';
+    if (f.allowExtended && f.word != null) return 'ext:' + text(f.word) + '=' + text(f.answer);
     return text(f.op) + ':' + text(f.a) + ':' + text(f.b);
   }
   // The same fact with its two numbers swapped (3 + 7 for 7 + 3). Only + and × have one.
   function turnaround(f) {
-    if (!f || typeof f !== 'object') return null;
+    if (!f || typeof f !== 'object' || (f.allowExtended && f.word != null)) return null;
     return f.op === 'add' || f.op === 'mul' ? fact(f.b, f.a, f.op) : null;
+  }
+  // Expand a list of arithmetic facts into interleaved Fact-Family / Inverse Rehearsal items
+  // (e.g. 7 x 8 -> 7 x 8, 8 x 7, 56 / 7, 56 / 8; 7 + 5 -> 7 + 5, 5 + 7, 12 - 7, 12 - 5).
+  function expandFactFamily(facts, opts) {
+    var o = opts || {};
+    var limit = Number(o.max) > 0 ? Math.min(MAX_FACTS, Math.floor(Number(o.max))) : MAX_FACTS;
+    var groups = (Array.isArray(facts) ? facts : []).map(function (f) {
+      if (!f || typeof f !== 'object' || f.allowExtended) return f ? [f] : [];
+      var a = f.a, b = f.b, op = f.op, ans = answerOf(f), fam = [fact(a, b, op)];
+      if (op === 'add') {
+        if (a !== b) fam.push(fact(b, a, 'add'));
+        if (ans <= MAX_NUMBER) {
+          fam.push(fact(ans, a, 'sub'));
+          if (a !== b) fam.push(fact(ans, b, 'sub'));
+        }
+      } else if (op === 'sub' && ans >= 0) {
+        if (ans !== b) fam.push(fact(a, ans, 'sub'));
+        fam.push(fact(b, ans, 'add'));
+        if (ans !== b) fam.push(fact(ans, b, 'add'));
+      } else if (op === 'mul') {
+        if (a !== b) fam.push(fact(b, a, 'mul'));
+        if (ans <= MAX_NUMBER && a > 0 && b > 0) {
+          fam.push(fact(ans, a, 'div'));
+          if (a !== b) fam.push(fact(ans, b, 'div'));
+        }
+      } else if (op === 'div' && b > 0 && Number.isSafeInteger(ans)) {
+        if (ans > 0 && ans !== b) fam.push(fact(a, ans, 'div'));
+        if (b * ans <= MAX_ANSWER) {
+          fam.push(fact(b, ans, 'mul'));
+          if (ans !== b) fam.push(fact(ans, b, 'mul'));
+        }
+      }
+      return fam;
+    });
+    var out = [], seen = Object.create(null);
+    for (var round = 0; round < 4 && out.length < limit; round++) {
+      for (var gi = 0; gi < groups.length && out.length < limit; gi++) {
+        var cand = groups[gi][round];
+        if (!cand) continue;
+        var k = keyOf(cand);
+        if (seen[k]) continue;
+        seen[k] = true;
+        out.push(cand);
+      }
+    }
+    return out;
   }
   // The other take-away of the same fact family (7 − 3 for 7 − 4; 56 ÷ 7 for 56 ÷ 8). Only − and ÷ have one; a fact
   // that is its own (8 − 4, 0 ÷ 5) has none. Used only for which facts the teaching order counts as known (knownByOrder):
@@ -150,25 +197,119 @@
   function earlier(fam) { var list = ORDER[fam.op]; return list.slice(0, list.indexOf(fam.id)).reverse().map(family); }
   function copyFamily(f) { return { id: f.id, op: f.op, opName: OP_NAMES[f.op], name: f.name, title: f.title, line: f.line, facts: f.facts.map(function (g) { return fact(g.a, g.b, g.op); }) }; }
 
-  // One fact of a teacher's list -> { a, b, op }, or an Error with a plain reason.
-  function checkFact(raw, n) {
+  function gcdInt(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function cleanExtendedAnswer(raw) {
+    var s = text(raw).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
+    if (!s) return '';
+    var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(s);
+    if (fm && Math.abs(Number(fm[1])) <= 99999999 && Number(fm[2]) <= 999999) {
+      return String(Number(fm[1])) + '/' + String(Number(fm[2]));
+    }
+    if (/^-?(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(s) && isFinite(Number(s)) && Math.abs(Number(s)) <= 99999999) {
+      return String(Number(s));
+    }
+    return '';
+  }
+  function formatExtendedExpr(raw) {
+    return text(raw).replace(/\s+/g, ' ').trim()
+      .replace(/(^|[\s(])[-\u2013\u2014](?=\s|\d|\()/g, '$1\u2212')
+      .replace(/([\d)_a-zA-Z])\s*[-\u2013\u2014]\s*(?=[\d(_a-zA-Z])/g, '$1 \u2212 ')
+      .replace(/([\d)_])\s*[xX*\u00B7\u22C5]\s*(?=[\d(_])/g, '$1 \u00D7 ')
+      .replace(/([\d)_])\s*:\s*(?=[\d(_])/g, '$1 \u00F7 ');
+  }
+  function evalExtendedFact(clean) {
+    // 1. Piped expression | answer (supports any 1-step equation, fraction, decimal, or signed problem)
+    if (clean.indexOf('|') >= 0) {
+      var pp = clean.split('|');
+      if (pp.length !== 2) return null;
+      var lhs = formatExtendedExpr(pp[0]);
+      var ans = cleanExtendedAnswer(pp[1]);
+      if (!lhs || lhs.length > 40 || !ans) return null;
+      return { word: lhs, answer: ans, allowExtended: true };
+    }
+    // 2. Simple 1-step equations without pipe: "x + 7 = 15", "x - 4 = 9", "3x = 24", "7 * __ = 56"
+    var eqM = /^([a-z]|_{2,})\s*([+\-\u2212])\s*(\d+(?:\.\d+)?)\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
+    if (eqM) {
+      var eop = eqM[2] === '+' ? '+' : '-', eb = Number(eqM[3]), er = Number(eqM[4].replace('\u2212', '-'));
+      var eAns = eop === '+' ? er - eb : er + eb;
+      if (isFinite(eAns)) return { word: formatExtendedExpr(clean), answer: String(Math.round(eAns * 1e6) / 1e6), allowExtended: true };
+    }
+    var coefM = /^([-\u2212]?\d+)\s*\*?\s*([a-z])\s*=\s*([-\u2212]?\d+)$/i.exec(clean);
+    if (coefM) {
+      var ca = Number(coefM[1].replace('\u2212', '-')), cr = Number(coefM[3].replace('\u2212', '-'));
+      if (ca !== 0 && cr % ca === 0) return { word: formatExtendedExpr(clean), answer: String(cr / ca), allowExtended: true };
+    }
+    var blankMulM = /^(\d+)\s*[xX*\u00D7]\s*_{2,}\s*=\s*(\d+)$/.exec(clean);
+    if (blankMulM) {
+      var bmA = Number(blankMulM[1]), bmR = Number(blankMulM[2]);
+      if (bmA > 0 && bmR % bmA === 0) return { word: bmA + ' \u00D7 __ = ' + bmR, answer: String(bmR / bmA), allowExtended: true };
+    }
+    // 3. Fraction binary arithmetic: "1/2 + 1/4", "3/4 - 1/4", "2/3 * 3/4", "3/4 / 1/2"
+    var frM = /^([-\u2212]?\d+)\/([1-9]\d*)\s*([+\-\u2212\u00D7xX*\u00F7/])\s*([-\u2212]?\d+)\/([1-9]\d*)$/.exec(clean);
+    if (frM) {
+      var n1 = Number(frM[1].replace('\u2212', '-')), d1 = Number(frM[2]);
+      var n2 = Number(frM[4].replace('\u2212', '-')), d2 = Number(frM[5]);
+      var fop = OPS[frM[3]], rn = 0, rd = 1;
+      if (fop === 'add') { rn = n1 * d2 + n2 * d1; rd = d1 * d2; }
+      else if (fop === 'sub') { rn = n1 * d2 - n2 * d1; rd = d1 * d2; }
+      else if (fop === 'mul') { rn = n1 * n2; rd = d1 * d2; }
+      else if (fop === 'div' && n2 !== 0) { rn = n1 * d2; rd = d1 * n2; }
+      else return null;
+      if (rd < 0) { rn = -rn; rd = -rd; }
+      var g = gcdInt(rn, rd); rn /= g; rd /= g;
+      var fSym = fop === 'add' ? '+' : fop === 'sub' ? '\u2212' : fop === 'mul' ? '\u00D7' : '\u00F7';
+      return { word: String(n1).replace('-', '\u2212') + '/' + d1 + ' ' + fSym + ' ' + String(n2).replace('-', '\u2212') + '/' + d2, answer: rd === 1 ? String(rn) : (rn + '/' + rd), allowExtended: true };
+    }
+    // 4. Signed or decimal or 4-digit binary arithmetic: "-6 + 9", "3 - 10", "1.5 + 2.25", "1250 + 450"
+    var sdM = /^([-\u2212]?\d+(?:\.\d{1,4})?)\s*([+\-\u2212\u00D7xX*\u00F7/:])\s*\(?([-\u2212]?\d+(?:\.\d{1,4})?)\)?$/.exec(clean);
+    if (sdM) {
+      var sa = Number(sdM[1].replace('\u2212', '-')), sb = Number(sdM[3].replace('\u2212', '-')), sop = OPS[sdM[2]];
+      if (!sop || Math.abs(sa) > 9999 || Math.abs(sb) > 9999) return null;
+      if (sop === 'div' && sb === 0) return null;
+      var sAns = sop === 'add' ? sa + sb : sop === 'sub' ? sa - sb : sop === 'mul' ? sa * sb : sa / sb;
+      sAns = Math.round(sAns * 1e6) / 1e6;
+      if (!isFinite(sAns) || Math.abs(sAns) > 99999999) return null;
+      var sSym = sop === 'add' ? '+' : sop === 'sub' ? '\u2212' : sop === 'mul' ? '\u00D7' : '\u00F7';
+      var bDisp = sb < 0 ? ('(' + String(sb).replace('-', '\u2212') + ')') : String(sb);
+      return { word: String(sa).replace('-', '\u2212') + ' ' + sSym + ' ' + bDisp, answer: String(sAns), allowExtended: true };
+    }
+    return null;
+  }
+
+  // One fact of a teacher's list -> { a, b, op } (or extended { word, answer, allowExtended: true }), or an Error with a plain reason.
+  function checkFact(raw, n, opts) {
     var p = raw && typeof raw === 'object' ? raw : {};
+    var ext = !!(opts && opts.allowExtended === true);
     var fail = function (reason) { throw new Error('Fact ' + n + ': ' + reason); };
+    if (ext && p.allowExtended && p.word != null) {
+      var w = text(p.word).replace(/\s+/g, ' ').trim();
+      var aClean = cleanExtendedAnswer(p.answer);
+      if (!w || w.length > 40) fail('the expression must be 1 to 40 characters.');
+      if (!aClean) fail('the answer must be a whole number, signed integer, decimal, or fraction.');
+      return { word: w, answer: aClean, allowExtended: true };
+    }
+    var maxN = ext ? 9999 : MAX_NUMBER;
+    var maxA = ext ? 99999999 : MAX_ANSWER;
     var whole = function (v) {
       if (v == null || typeof v === 'boolean' || typeof v === 'symbol' || typeof v === 'object') return false;
       if (typeof v === 'string' && !v.trim()) return false;
       var num = Number(v);
-      return Number.isSafeInteger(num) && num >= 0 && num <= MAX_NUMBER;
+      return Number.isSafeInteger(num) && (ext ? Math.abs(num) <= maxN : (num >= 0 && num <= maxN));
     };
-    if (!whole(p.a) || !whole(p.b)) fail('both numbers must be whole numbers from 0 to ' + MAX_NUMBER + '.');
+    if (!whole(p.a) || !whole(p.b)) fail('both numbers must be whole numbers from 0 to ' + maxN + '.');
     var op = own(OPS, text(p.op)) ? OPS[text(p.op)] : '';
     if (!op) fail('the operation must be +, -, x or /.');
     var a = Number(p.a), b = Number(p.b);
     var answer = op === 'add' ? a + b : op === 'sub' ? a - b : op === 'mul' ? a * b : b === 0 ? NaN : a / b;
     if (op === 'div' && b === 0) fail('it divides by 0.');
     if (op === 'div' && a % b !== 0) fail('it does not come out even. Use a division with no remainder.');
-    if (answer < 0) fail('the answer is below 0.');
-    if (answer > MAX_ANSWER) fail('the answer is more than ' + MAX_ANSWER + '.');
+    if (!ext && answer < 0) fail('the answer is below 0.');
+    if (Math.abs(answer) > maxA) fail('the answer is more than ' + maxA + '.');
+    if (ext && (a < 0 || b < 0 || answer < 0 || a > MAX_NUMBER || b > MAX_NUMBER || answer > MAX_ANSWER)) {
+      var sym = op === 'add' ? '+' : op === 'sub' ? '\u2212' : op === 'mul' ? '\u00D7' : '\u00F7';
+      var bStr = b < 0 ? ('(' + String(b).replace('-', '\u2212') + ')') : String(b);
+      return { word: String(a).replace('-', '\u2212') + ' ' + sym + ' ' + bStr, answer: String(answer), allowExtended: true };
+    }
     return fact(a, b, op);
   }
   // "7 x 8, 6+7; 12 - 5" -> [{ a, b, op }]. For a plain text box and the command line.
@@ -179,28 +320,47 @@
       .replace(/\s*=\s*(?:\?|_+|[\u25A1\u2B1C])?$/, '').trim();
   }
   var MAX_PARSE_CHARS = 65536;
-  function parseFacts(value) {
+  function parseFacts(value, opts) {
+    var ext = !!(opts && opts.allowExtended === true);
     var raw = text(value).replace(/^\uFEFF/, '');
     if (raw.length > MAX_PARSE_CHARS) throw new Error('That list is too long to read at once. Paste ' + MAX_FACTS + ' facts or fewer.');
     var shape = new RegExp('^(\\d+)\\s*([-+xX*/:' + String.fromCharCode(0x2212, 0x2013, 0x2014, 0xD7, 0xB7, 0x22C5, 0xF7) + '])\\s*(\\d+)(?:\\s*=\\s*(\\d+))?$');
     return raw.split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean).map(function (part, i) {
       var clean = cleanFactLine(part);
       var m = shape.exec(clean);
-      if (!m) throw new Error('Fact ' + (i + 1) + ': "' + (clean || part) + '" is not a fact. Write it like 7 x 8 or 6 + 7.');
-      var f = checkFact({ a: Number(m[1]), b: Number(m[3]), op: OPS[m[2]] }, i + 1);
-      if (m[4] != null && Number(m[4]) !== answerOf(f)) throw new Error('Fact ' + (i + 1) + ': ' + clean + ' is not right. The answer is ' + answerOf(f) + '.');
-      return f;
+      if (m && (!ext || (Number(m[1]) <= MAX_NUMBER && Number(m[3]) <= MAX_NUMBER))) {
+        try {
+          var f = checkFact({ a: Number(m[1]), b: Number(m[3]), op: OPS[m[2]] }, i + 1, opts);
+          if (m[4] != null && Number(m[4]) !== answerOf(f)) throw new Error('Fact ' + (i + 1) + ': ' + clean + ' is not right. The answer is ' + answerOf(f) + '.');
+          return f;
+        } catch (err) {
+          if (!ext) throw err;
+        }
+      }
+      if (ext) {
+        var parsedExt = evalExtendedFact(clean);
+        if (parsedExt) return parsedExt;
+        throw new Error('Fact ' + (i + 1) + ': "' + (clean || part) + '" could not be read. Write a fact like 7 x 8, -6 + 9, 1/2 + 1/4, 3x = 24, or expr | answer.');
+      }
+      throw new Error('Fact ' + (i + 1) + ': "' + (clean || part) + '" is not a fact. Write it like 7 x 8 or 6 + 7.');
     });
   }
   function answerOf(f) {
     if (!f || typeof f !== 'object') return NaN;
+    if (f.allowExtended && f.answer != null) return f.answer;
     return f.op === 'add' ? f.a + f.b : f.op === 'sub' ? f.a - f.b : f.op === 'mul' ? f.a * f.b : (f.op === 'div' && f.b !== 0) ? f.a / f.b : NaN;
   }
   // A fact in a reason ("3 + 4"), with the signs the file shows (math_computation.js).
-  function sayFact(f) { return f.a + ' ' + (f.op === 'add' ? '+' : String.fromCharCode(f.op === 'sub' ? 0x2212 : f.op === 'mul' ? 0xD7 : 0xF7)) + ' ' + f.b; }
+  function sayFact(f) {
+    if (f && f.allowExtended && f.word != null) return String(f.word);
+    return f.a + ' ' + (f.op === 'add' ? '+' : String.fromCharCode(f.op === 'sub' ? 0x2212 : f.op === 'mul' ? 0xD7 : 0xF7)) + ' ' + f.b;
+  }
 
   // A fact as the take-home loader writes it ("7 × 8"), by the loader's own math check adapter.
   function factWord(f, loader) {
+    if (f && typeof f === 'object' && f.allowExtended && f.word != null && f.answer != null) {
+      return { word: String(f.word), answer: String(f.answer), allowExtended: true };
+    }
     if (!f || typeof f !== 'object' || !loader || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation || typeof loader.CHECK_ADAPTERS.math_computation.prepare !== 'function') {
       throw new Error('A fact cannot be written: ' + keyOf(f));
     }
@@ -252,15 +412,17 @@
     var o = input || {};
     var mode = text(o.mode || 'ccc');
     if (!own(METHODS, mode)) throw new Error('Unknown way to practice "' + mode + '". Use ccc or rehearsal.');
+    var allowExt = o.allowExtended === true;
+    var factFamilyOn = o.factFamily === true;
     var fam = null, facts;
     if (o.factSet != null && o.factSet !== '') {
       fam = family(text(o.factSet));
       if (!fam) throw new Error('Unknown fact family "' + text(o.factSet) + '". Use one of: ' + FAMILIES.map(function (f) { return f.id; }).join(', ') + '.');
       facts = fam.facts.slice();
     } else {
-      var list = Array.isArray(o.facts) ? o.facts : typeof o.facts === 'string' ? parseFacts(o.facts) : [];
+      var list = Array.isArray(o.facts) ? o.facts : typeof o.facts === 'string' ? parseFacts(o.facts, { allowExtended: allowExt }) : [];
       if (list.length < 1 || list.length > MAX_FACTS) throw new Error('A list needs 1 to ' + MAX_FACTS + ' facts. This list has ' + list.length + '.');
-      facts = list.map(function (f, i) { return checkFact(f, i + 1); });
+      facts = list.map(function (f, i) { return checkFact(f, i + 1, { allowExtended: allowExt }); });
       var seen = Object.create(null);
       facts.forEach(function (f, i) {
         if (seen[keyOf(f)]) throw new Error('Fact ' + (i + 1) + ' is in the list twice.');
@@ -268,13 +430,14 @@
       });
     }
     var recallFirst = !!(o.recallFirst || o.hideAnswersFirst || o.studyFirst === false);
-    var out = { mode: mode, recallFirst: recallFirst, activity: METHODS[mode].activity, method: METHODS[mode].name, factSet: fam ? fam.id : '', familyName: fam ? fam.name : '', familyTitle: fam ? fam.title : '',
+    var out = { mode: mode, recallFirst: recallFirst, factFamily: factFamilyOn, allowExtended: allowExt, activity: METHODS[mode].activity, method: METHODS[mode].name, factSet: fam ? fam.id : '', familyName: fam ? fam.name : '', familyTitle: fam ? fam.title : '',
       opName: fam ? OP_NAMES[fam.op] : '', facts: facts, newFacts: [], knownFacts: [], addedKnown: [], addedFrom: [], waiting: [], cards: [] };
     if (mode === 'ccc') {
-      var order = fam ? mixed(facts, 'ccc|' + fam.id) : facts;
+      var order = factFamilyOn ? expandFactFamily(fam ? mixed(facts, 'ccc|' + fam.id) : facts) : (fam ? mixed(facts, 'ccc|' + fam.id) : facts);
       out.cards = order.map(function (f) { return { fact: f, role: '', study: !recallFirst }; });
-      // A typed list keeps the teacher's order, except that a fact and its turnaround are moved apart (2026-11-13).
-      apart(out.cards);
+      // A typed list keeps the teacher's order, except that a fact and its turnaround are moved apart (2026-11-13),
+      // unless Fact-Family / Inverse Rehearsal is explicitly enabled.
+      if (!factFamilyOn) apart(out.cards);
       return out;
     }
     var known = Object.create(null);
@@ -298,8 +461,8 @@
     var slots = [], slotOf = Object.create(null);
     mixed(knownFacts, 'known|' + facts.map(keyOf).join(',') + '|' + knownFacts.map(keyOf).join(',')).forEach(function (f) {
       var t = turnaround(f), tk = t ? keyOf(t) : '';
-      if (tk && isNew[tk]) { out.held.push({ fact: f, gives: t }); return; }
-      if (tk && tk !== keyOf(f) && slotOf[tk]) { slotOf[tk].facts.push(f); slotOf[keyOf(f)] = slotOf[tk]; out.pairs.push([slotOf[tk].facts[0], f]); return; }
+      if (!factFamilyOn && tk && isNew[tk]) { out.held.push({ fact: f, gives: t }); return; }
+      if (!factFamilyOn && tk && tk !== keyOf(f) && slotOf[tk]) { slotOf[tk].facts.push(f); slotOf[keyOf(f)] = slotOf[tk]; out.pairs.push([slotOf[tk].facts[0], f]); return; }
       var slot = { facts: [f], turn: 0 };
       slots.push(slot);
       slotOf[keyOf(f)] = slot;
@@ -346,10 +509,17 @@
     };
     out.newFacts.forEach(function (f, i) {
       run(f);
+      if (factFamilyOn && !f.allowExtended) {
+        var famLinks = expandFactFamily([f], { max: 4 }).slice(1);
+        famLinks.forEach(function (inv) {
+          cards.push({ fact: inv, role: 'new', study: false });
+          take(1).forEach(function (k) { cards.push({ fact: k, role: 'known', study: false }); });
+        });
+      }
       if (i > 0) review(out.newFacts[i - 1]);
     });
     review(out.newFacts[out.newFacts.length - 1]);
-    apart(cards);
+    if (!factFamilyOn) apart(cards);
     return out;
   }
   // Never the same fact or its turnaround twice in a row (as the app's Math Fluency practice): the answer is still in
@@ -397,6 +567,7 @@
     var items = plan.cards.map(function (card, i) {
       var written = factWord(card.fact, loader);
       var raw = { word: written.word, answer: written.answer, study: card.study };
+      if (written.allowExtended) raw.allowExtended = true;
       if (card.role) raw.role = card.role;
       var made = adapter.prepare(raw);
       if (!made || !made.item) throw new Error('Card ' + (i + 1) + ' cannot be used: ' + (made && made.missing ? made.missing.join(', ') : 'no reason given'));
@@ -408,6 +579,7 @@
     // "× 7 facts: cover, copy, compare", "Doubles facts: new and known facts", "My math facts: cover, copy, compare".
     // The results file is named after the title, so a set's two kinds of file save results under different names.
     var titleSuffix = plan.recallFirst ? (plan.mode === 'rehearsal' ? 'recall with known facts' : 'recall from memory') : METHODS[plan.mode].short;
+    if (plan.factFamily) titleSuffix += ' (fact families)';
     var title = text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || (plan.factSet ? plan.familyTitle : 'My math facts') + ': ' + titleSuffix;
     var source = plan.factSet || 'own-' + fnv(plan.facts.map(keyOf).join(','));
     var lesson = { schema: LESSON_SCHEMA, player: PLAYER, lessonId: 'math-facts-' + source + '-' + plan.mode, revision: '', language: 'en', title: title, showLetters: false,
@@ -416,7 +588,8 @@
     lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks]));
     // 2026-12-07: teach a missed fact. Written beside the cards, so the cards, the lesson id and the revision
     // are the same with the switch on or off. teachMissed: false leaves it out.
-    if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader);
+    if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader, plan.factFamily);
+    if (o.readAloud === true) lesson.readAloud = true;
     return lesson;
   }
 
@@ -424,25 +597,30 @@
   // the + or × fact a take-away or a division comes from (4 + 5 for 9 − 4, 4 × 6 for 24 ÷ 4). None when that
   // fact, its turnaround, or the other fact of the same family (9 − 5) is a card of this file: the card must
   // not show the answer to a question the file still asks.
-  function goesWith(f, inFile) {
+  function goesWith(f, inFile, allowFamily) {
+    if (!f || f.allowExtended) return null;
     var answer = answerOf(f), other = null;
     if (f.op === 'add' || f.op === 'mul') other = turnaround(f);
     else if (f.op === 'sub' && answer >= 0) other = fact(f.b, answer, 'add');
     else if (f.op === 'div' && Number.isSafeInteger(answer)) other = fact(f.b, answer, 'mul');
-    if (!other || keyOf(other) === keyOf(f) || inFile[keyOf(other)]) return null;
-    var turned = f.op === 'sub' || f.op === 'div' ? turnaround(other) : null, rel = related(f);
-    if ((turned && inFile[keyOf(turned)]) || (rel && inFile[keyOf(rel)])) return null;
+    if (!other || keyOf(other) === keyOf(f)) return null;
+    if (!allowFamily) {
+      if (inFile[keyOf(other)]) return null;
+      var turned = f.op === 'sub' || f.op === 'div' ? turnaround(other) : null, rel = related(f);
+      if ((turned && inFile[keyOf(turned)]) || (rel && inFile[keyOf(rel)])) return null;
+    }
     return other;
   }
   // lesson.teachFacts: { rows: [{ a, b, op, also? }], by: { cardId: rowIndex } }, one row per fact of the file.
-  function teachFactsFor(cards, items, loader) {
+  function teachFactsFor(cards, items, loader, allowFamily) {
     var inFile = Object.create(null), at = Object.create(null), rows = [], by = {};
     cards.forEach(function (card) { inFile[keyOf(card.fact)] = true; });
     cards.forEach(function (card, i) {
       var f = card.fact, k = keyOf(f);
+      if (f.allowExtended) return;
       if (at[k] === undefined) {
         var row = { a: f.a, b: f.b, op: f.op };
-        var other = goesWith(f, inFile);
+        var other = goesWith(f, inFile, allowFamily);
         if (other) { try { var w = factWord(other, loader); row.also = { word: w.word, answer: w.answer }; } catch (_) {} }
         at[k] = rows.length;
         rows.push(row);
@@ -457,6 +635,18 @@
   // does not need, so a math practice file is given this one: the same whole number.
   var WHOLE_NUMBER_ANSWERS = Object.freeze({
     soundAnswerMatches: function (given, answer) { var t = String(given == null ? '' : given).trim(); return /^[0-9]+$/.test(t) && Number(t) === Number(answer); },
+  });
+  var EXTENDED_ANSWERS = Object.freeze({
+    soundAnswerMatches: function (given, answer) {
+      var parseV = function (s) {
+        var c = String(s == null ? '' : s).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
+        var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(c);
+        if (fm) return Number(fm[1]) / Number(fm[2]);
+        return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) ? Number(c) : NaN;
+      };
+      var tv = parseV(given), wv = parseV(answer);
+      return isFinite(tv) && isFinite(wv) && Math.abs(tv - wv) < 1e-9;
+    },
   });
 
   // The file. buildMathPracticePacket({ lesson, loader, title, labels, learner }) -> { html, manifest, sha256 }
@@ -497,7 +687,9 @@
         : (labels[activity + '_intro'] || adapterLabels[activity + '_intro']);
     }
     var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
-    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: PRINT_CSS };
+    var hasExtended = Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.allowExtended); });
+    var buildOpts = { core: hasExtended ? EXTENDED_ANSWERS : WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: PRINT_CSS };
+    if (o.readAloud === true || lesson.readAloud === true) buildOpts.readAloud = true;
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     if (lesson.mode !== 'probe' && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
@@ -537,7 +729,7 @@
   }
 
   var api = Object.freeze({ VERSION: VERSION, METHODS: METHODS, FAMILIES: FAMILIES.map(copyFamily), MAX_FACTS: MAX_FACTS, MAX_NEW: MAX_NEW, MIN_KNOWN: MIN_KNOWN, STEPS: STEPS,
-    factKey: keyOf, turnaround: turnaround, related: related, answerOf: answerOf, factWord: factWord, checkFact: checkFact, parseFacts: parseFacts, knownByOrder: knownByOrder,
+    factKey: keyOf, turnaround: turnaround, related: related, expandFactFamily: expandFactFamily, answerOf: answerOf, factWord: factWord, checkFact: checkFact, parseFacts: parseFacts, knownByOrder: knownByOrder,
     planMathPractice: planMathPractice, lessonFromMathPractice: lessonFromMathPractice, buildMathPracticePacket: buildMathPracticePacket, codeName: codeName, withCodeName: withCodeName });
   if (root && typeof root === 'object') root.AlloPacketMathPractice = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;

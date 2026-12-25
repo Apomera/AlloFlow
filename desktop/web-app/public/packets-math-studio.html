@@ -120,7 +120,9 @@
   <div class="wrap wrap-narrow">
     <h1>Math Intervention Studio</h1>
     <noscript><p class="note note-problem">Turn on JavaScript to open the hosted Math Intervention Studio links and download controls. The visual lesson links below still work.</p></noscript>
-    <p class="lead">Explicit, visual elementary math intervention lessons designed to be taught live first: worked examples, guided prompting, faded supports, paired practice, story problems, worksheet planning, and delayed independent checks.</p>
+    <p class="lead">Explicit, visual elementary and middle-grades math intervention lessons designed to be taught live first: worked examples, guided prompting, faded supports, paired practice, story problems, worksheet planning, and delayed independent checks.</p>
+
+    <section id="math-studio-context" class="strand" hidden aria-live="polite"></section>
 
     <section class="strand" aria-labelledby="launch-title">
       <h2 id="launch-title">Open a Studio workspace</h2>
@@ -128,16 +130,16 @@
       <p class="sheet-intro">Keep <strong>Teacher Studio</strong> private on your screen. Share only the individual student files saved from inside it (or project the <strong>Class Board</strong>).</p>
       <div data-math-studio-hosted>
         <p class="actions">
-          <a class="btn btn-primary" href="math-studio/Start.html">Open Teacher Studio</a>
-          <a class="btn" href="math-studio/Worksheets.html">Worksheet &amp; Lesson Planner</a>
-          <a class="btn" href="math-studio/Groups.html">Small-Group Mode</a>
-          <a class="btn" href="math-studio/Board.html">Class Board</a>
+          <a class="btn btn-primary" data-math-studio-start href="math-studio/Start.html">Open Teacher Studio</a>
+          <a class="btn btn-primary" data-math-studio-worksheets href="math-studio/Worksheets.html">Worksheet &amp; Lesson Planner</a>
+          <a class="btn" data-math-studio-groups href="math-studio/Groups.html">Small-Group Mode</a>
+          <a class="btn" data-math-studio-board href="math-studio/Board.html">Class Board</a>
         </p>
         <p class="hint">Want a quick walkthrough with a sample lesson? Open <a href="math-studio/Example.html">Worked example walkthrough</a>. Running directly from a local source checkout? Build the offline folder first with <code>node dev-tools/math-di-studio/build.cjs &lt;out-folder&gt;</code> (built automatically when packaging the Packets site).</p>
       </div>
       <div data-math-studio-download>
         <p class="actions">
-          <span class="actions-note" data-math-studio-offline-lead>Or download the whole Studio to use offline:</span>
+          <span class="actions-note" data-math-studio-offline-lead>Optional offline download (save the whole Studio folder to use without internet):</span>
           <a class="btn" data-math-studio-download-link href="https://github.com/Apomera/AlloFlow/releases/download/math-studio-e44/math-intervention-studio-edition-44.zip">Download Math Intervention Studio (zip, 12.5 MB)</a>
         </p>
         <ol class="steps-list">
@@ -145,7 +147,7 @@
           <li>Open <strong>Start.html</strong> in your browser. Keep the other files and the Students folder beside it.</li>
           <li>For a sample lesson from first check to follow-up, open <strong>Example.html</strong>. It contains answers, so keep it with the teacher.</li>
         </ol>
-        <p class="hint">The 18 English lessons then work offline, with no account and no AI. Already downloaded it? Open Start.html from that folder. Saved student results open there or in <a href="packets-results.html">Add up results</a>.</p>
+        <p class="hint">All Studio lessons and worksheets run offline with strict browser security, 14-language student directions and math glossary support, local-only read-aloud, no accounts, and no AI. Saved student results open in Teacher Review or in <a href="packets-results.html">Add up results</a>.</p>
       </div>
     </section>
 

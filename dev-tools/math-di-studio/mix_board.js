@@ -33,21 +33,27 @@ function slide(i){
  const label=pause?'A short break':reserve?'Another try':'Question '+(i+1)+' of '+base;
  const extra=deck.slice(0,base/2).map((t,j)=>{
   const next=deck.findIndex(x=>x.id===t.id&&x.kind===2);
-  return button('Like '+(j+1)+' &amp; '+(j+1+base/2),'slide('+next+')');
+  return button('Like '+(j+1)+' &amp; '+(j+1+base/2),'mb-slide',false,next);
  });
  el('top').innerHTML='<div class="tools"><div><small>Class board · Mixed review</small><h1 id="phase" tabindex="-1">'+label+'</h1></div>'+
-  '<div class="sequence">'+button('Short break',"slide('pause')")+button('Start again','slide(0)')+'</div></div>';
+  '<div class="sequence">'+button('Short break','mb-slide',false,'pause')+button('Start again','mb-slide',false,0)+'</div></div>';
  el('view').innerHTML=pause?'<article class="board-surface"><h2>'+MathMix.spacer+'</h2></article>':
   '<article class="board-surface paired-board"><div class="board-question">'+equation(deck[i].card.q.replace('□','__'))+
    '<h2>How did you decide what to do?</h2></div><div class="board-model" id="board-answer" role="status"></div>'+
    '<div class="board-feedback"><div id="signal" class="response" role="status">Think quietly</div></div></article>'+
-   '<div class="row board-tools">'+(i>0?button('Back',reserve?'slide('+(base-1)+')':'slide('+(i-1)+')'):'')+
-   button('Signal to respond','signal()',true)+
-   '<button id="reveal" aria-expanded="false" aria-controls="board-answer" onclick="showWork()">Show the model</button>'+
-   button('Try again','slide('+i+')')+(i+1<base?button('Next','slide('+(i+1)+')'):'')+'</div>';
+   '<div class="row board-tools">'+(i>0?button('Back','mb-slide',false,reserve?base-1:i-1):'')+
+   button('Signal to respond','mb-signal',true)+
+   '<button type="button" id="reveal" aria-expanded="false" aria-controls="board-answer" data-act="mb-work">Show the model</button>'+
+   button('Try again','mb-slide',false,i)+(i+1<base?button('Next','mb-slide',false,i+1):'')+'</div>';
  el('view').insertAdjacentHTML('beforeend','<div class="row mix-more"><b>More practice</b>'+extra.join('')+'</div>');
  el('phase').focus();
 }
+registerActions({
+ 'mb-blank':()=>blank(),
+ 'mb-signal':()=>signal(),
+ 'mb-work':()=>showWork(),
+ 'mb-slide':(_,arg)=>slide(arg==='pause'?'pause':Number(arg))
+});
 function begin(){
  try{
   deck=MathMix.deck(data,picks?picks.split(','):MathMix.sample());
@@ -56,7 +62,7 @@ function begin(){
   el('view').innerHTML='<section><h2>Open this board from Mixed review in Studio.</h2><p>Choose the skills, then select Project review.</p></section>';
   return;
  }
- el('actions').innerHTML=button('Blank screen','blank()');
+ el('actions').innerHTML=button('Blank screen','mb-blank');
  el('foot').textContent='Point, write, speak or use AAC. Use the arrows for the main questions and Esc to blank the screen. For another try, select the numbers of the related questions.';
  slide(position==='pause'?'pause':Number(position||0));
  window.addEventListener('keydown',e=>{

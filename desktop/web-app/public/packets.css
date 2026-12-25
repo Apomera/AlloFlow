@@ -807,8 +807,11 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .try-think-pill { position: absolute; right: 1rem; top: 3.15rem; z-index: 24; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; max-width: calc(100% - 2rem); padding: 0.32rem 0.55rem; border: 1.5px solid var(--accent); border-radius: 1rem; background: var(--surface); color: var(--ink); box-shadow: 0 12px 28px -10px rgb(15 23 42 / 0.38); }
 .try-think-pill[hidden] { display: none !important; }
 .try-think-pill .btn-small { min-height: 2rem; padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+.try-think-pill button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .try-think-pill[data-try-think-done="true"] { background: #fef3c7; border-color: #d97706; color: #78350f; }
 .try-think-readout { font-weight: 800; font-size: 0.9rem; font-variant-numeric: tabular-nums; margin-inline-end: 0.2rem; }
+.try-timer-inp { width: 3.1rem; min-height: 2rem; padding: 0.15rem 0.3rem; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.try-timer-inp:focus-visible { outline: 3px solid var(--focus, var(--accent)); outline-offset: 2px; }
 .try-di-phase-pill { position: absolute; left: 1rem; top: 0.7rem; z-index: 24; display: flex; flex-wrap: wrap; align-items: center; gap: 0.22rem; max-width: calc(100% - 2rem); padding: 0.3rem 0.5rem; border: 1.5px solid var(--accent); border-radius: 1.15rem; background: var(--surface); color: var(--ink); box-shadow: 0 12px 28px -10px rgb(15 23 42 / 0.38); }
 .try-di-phase-pill[hidden] { display: none !important; }
 .try-di-phase-pill .try-di-phase-btn,
@@ -889,7 +892,7 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .try-di-card { padding: 0.5rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--note); }
 .try-di-card h3 { margin: 0 0 0.25rem; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); }
 .try-di-card p { margin: 0; line-height: 1.4; }
-.try-di-tally { display: inline-flex; gap: 0.3rem; align-items: center; }
+.try-di-tally { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .try-di-tally button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .try-di-summary { font-size: 0.84rem; font-weight: 600; color: var(--accent); padding: 0.15rem 0.45rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--note); }
 .try-di-missed { margin-top: 0.45rem; padding: 0.35rem 0.6rem; border-inline-start: 3px solid var(--accent); background: var(--note); font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }

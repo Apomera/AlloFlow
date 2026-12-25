@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
 <script src="packets_fraction_teach_studio.js" defer></script>
@@ -140,6 +141,9 @@
         <p id="fr-firmup-list" class="small"></p>
         <label class="ack"><input type="checkbox" id="fr-include-firmup" checked> <span>Start with this 1-minute firm-up before new pairs</span></label>
         <p class="small">Move-on rule: a firm-up pair graduates after <strong>Got it on the first try</strong> on <select id="fr-move-days" aria-label="Days needed to graduate a firm-up pair"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-small" id="fr-clear-firmup">Clear firm-up list</button>
+        </div>
       </div>
 
       <div class="field">
@@ -147,8 +151,8 @@
         <select id="fr-preset"></select>
       </div>
       <div class="field">
-        <label for="fr-pairs">Fraction pairs (one per line: <code>a/b vs c/d</code> — denominators 2 to 12; strategy cues are generated automatically)</label>
-        <textarea id="fr-pairs" rows="6" spellcheck="false" placeholder="1/4 vs 1/8&#10;2/3 vs 4/6&#10;3/8 vs 1/2"></textarea>
+        <label for="fr-pairs">Fraction pairs (one per line: <code>a/b vs c/d</code>, mixed numbers like <code>1 1/3 vs 5/4</code>, <code>0/4 vs 1/8</code>, or tenths/hundredths <code>3/10 vs 30/100</code> — denominators 2 to 100)</label>
+        <textarea id="fr-pairs" rows="6" spellcheck="false" placeholder="1/4 vs 1/8&#10;2/3 vs 4/6&#10;1 1/3 vs 5/4&#10;3/10 vs 30/100"></textarea>
         <p id="fr-pairs-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <details id="fr-custom-builder" class="field">
@@ -201,10 +205,13 @@
         </select>
       </div>
       <div class="field">
-        <label class="ack"><input type="checkbox" id="fr-remember-firmup"> <span>Remember <strong>Not yet</strong> pairs on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+        <label class="ack"><input type="checkbox" id="fr-remember-firmup"> <span>Remember <strong>Not yet</strong> pairs on this device for tomorrow’s 1-minute firm-up (optional, partitioned by group)</span></label>
+        <label class="ack"><input type="checkbox" id="fr-quick-check"> <span>Quick Check / Retrieval mode (go straight to Step 3 check without I-Do/We-Do)</span></label>
+        <label class="ack"><input type="checkbox" id="fr-transfer-last" checked> <span>Tag final pair as a near-transfer check (logged in Results evidence)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="fr-start">Start live fraction lesson</button>
+        <button type="button" class="btn" id="fr-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="fr-print-sheet">Download printable strip worksheet (.html)</button>
         <button type="button" class="btn" id="fr-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="fr-open-offline-quiz">Offline / paper exit ticket</button>
@@ -223,9 +230,11 @@
           <span id="fr-tag" class="fr-badge fr-badge-soft">Strategy</span>
         </div>
         <div class="fr-board-tools">
+          <button type="button" class="btn" id="fr-hide-visual-pre" data-fr-hide-visual-pre="true" aria-pressed="true">Hide visual proof until Reveal</button>
+          <button type="button" class="btn" id="fr-common-denom-btn" aria-pressed="false">Common-unit overlay (V)</button>
           <button type="button" class="btn" id="fr-text-size" aria-pressed="false">Larger text (A+)</button>
           <button type="button" class="btn" id="fr-board-toggle" aria-pressed="false">Board mode (B)</button>
-          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="fr-live" data-speak-targets="fr-prompt" aria-pressed="false">Read aloud (S)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="fr-live" data-speak-targets="fr-prompt,fr-pair-display" aria-pressed="false">Read aloud (S)</button>
           <div data-pace-timer="1" data-pace-live="fr-live" role="group" aria-label="Small-group pacing timer"></div>
         </div>
       </div>
@@ -234,15 +243,17 @@
         <p id="fr-step-label" class="fr-badge">Step 1 · Estimate &amp; Reason First (I do)</p>
         <p id="fr-prompt" class="fr-prompt"></p>
         <div id="fr-bilingual-bar" class="fr-bilingual-bar" hidden></div>
+        <div id="fr-vocab-glossary" class="fr-vocab-glossary" hidden></div>
 
         <div class="fr-pair-row" id="fr-pair-display">
-          <span class="fr-frac" aria-label="First fraction"><span id="fr-num-a" class="fr-num"></span><span id="fr-den-a" class="fr-den"></span></span>
+          <span class="fr-mixed-wrap" aria-label="First fraction"><span id="fr-whole-a" class="fr-whole" hidden></span><span class="fr-frac"><span id="fr-num-a" class="fr-num"></span><span class="fr-sr-only"> over </span><span id="fr-den-a" class="fr-den"></span></span></span>
           <span id="fr-rel-box" class="fr-rel-box" aria-label="Comparison symbol">?</span>
-          <span class="fr-frac" aria-label="Second fraction"><span id="fr-num-b" class="fr-num"></span><span id="fr-den-b" class="fr-den"></span></span>
+          <span class="fr-mixed-wrap" aria-label="Second fraction"><span id="fr-whole-b" class="fr-whole" hidden></span><span class="fr-frac"><span id="fr-num-b" class="fr-num"></span><span class="fr-sr-only"> over </span><span id="fr-den-b" class="fr-den"></span></span></span>
         </div>
 
         <div id="fr-cue-box" class="fr-cue-box"></div>
         <div id="fr-visual" class="fr-visual-wrap" hidden></div>
+        <div id="fr-visual-shield" class="fr-cue-box" data-fr-visual-shield="true" hidden></div>
 
         <div id="fr-wait-wrap" class="fr-wait-wrap" hidden>
           <p id="fr-wait-label" class="small">Write &lt;, =, or &gt; on boards and explain why (5-second guide)…</p>
@@ -276,7 +287,7 @@
           </div>
         </div>
 
-        <p class="fr-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal symbol · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+        <p class="fr-kbd-hint">Keys: <code>Space</code> next · <code>V</code> visual proof · <code>R</code> reveal symbol · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
       </div>
 
       <div class="actions">
@@ -314,6 +325,7 @@
         <a class="btn" href="packets-manipulatives.html">Explore Interactive Fraction Bars</a>
         <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
         <a class="btn" id="fr-done-lesson-block" href="packets-lesson-block.html#preset=fractions_mastery_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="fr-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="fr-done-sheet">Download printable strip worksheet (.html)</button>
         <button type="button" class="btn" id="fr-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="fr-done-open-form">Open in Google Form Builder</button>

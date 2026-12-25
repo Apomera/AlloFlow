@@ -481,6 +481,52 @@ function adventureRecentHistory(history) {
   return entries.slice(start);
 }
 
+function adventureBuildStoryPlainText(state, opts) {
+  const st = state && typeof state === 'object' ? state : {};
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const clean = (raw) => String(raw == null ? '' : raw)
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1')
+    .trim();
+  const title = clean(cfg.title || '');
+  const parts = [];
+  const entries = (Array.isArray(st.history) ? st.history : []).filter(e => e && typeof e === 'object');
+  let lastSceneText = '';
+  entries.forEach((entry) => {
+    if (entry.type === 'choice') {
+      const txt = clean(entry.text);
+      if (txt) parts.push('Decision: ' + txt);
+    } else if (entry.type === 'scene') {
+      const txt = clean(entry.text);
+      if (txt) {
+        lastSceneText = txt;
+        parts.push(txt);
+      }
+    } else if (entry.type === 'feedback') {
+      const debrief = entry.consequence && entry.consequence.version === 1 && typeof entry.consequence.explanation === 'string'
+        ? clean(entry.consequence.explanation)
+        : clean(entry.text);
+      if (debrief) parts.push('Feedback: ' + debrief);
+    } else if (entry.type === 'assist') {
+      const txt = clean(entry.text);
+      if (txt) parts.push('Guiding Hand: ' + txt);
+    } else {
+      const txt = clean(entry.text);
+      if (txt) parts.push(txt);
+    }
+  });
+  // Only include the currently visible scene text (never hidden future branches or unchosen option keys).
+  const currentText = st.currentScene && typeof st.currentScene.text === 'string' ? clean(st.currentScene.text) : '';
+  if (currentText && currentText !== lastSceneText) {
+    parts.push(currentText);
+  }
+  if (!parts.length && typeof st.narrativeLedger === 'string' && st.narrativeLedger.trim()) {
+    parts.push(clean(st.narrativeLedger));
+  }
+  if (!parts.length) return '';
+  return (title ? title + '\n\n' : '') + parts.join('\n\n');
+}
+
 function AdventureJourneyNotebook({ history, t, theme, immersive = false, renderFormattedText }) {
   const notebookRef = React.useRef(null);
   const [expanded, setExpanded] = React.useState(false);
@@ -1031,6 +1077,22 @@ function AdventureView(props) {
   const [showOfflinePanel, setShowOfflinePanel] = React.useState(false);
   const [showStudentStoryPanel, setShowStudentStoryPanel] = React.useState(false);
   const [confirmRestart, setConfirmRestart] = React.useState(false);
+  const adventureRootRef = React.useRef(null);
+  const advMountedRef = React.useRef(true);
+  const [storyCopied, setStoryCopied] = React.useState(false);
+  const [storyCopySrStatus, setStoryCopySrStatus] = React.useState('');
+  const storyCopyTimerRef = React.useRef(null);
+  const choiceShortcutRef = React.useRef(null);
+  React.useEffect(() => {
+    advMountedRef.current = true;
+    return () => {
+      advMountedRef.current = false;
+      if (storyCopyTimerRef.current) {
+        clearTimeout(storyCopyTimerRef.current);
+        storyCopyTimerRef.current = null;
+      }
+    };
+  }, []);
   // "Full illustration" opens the scene art at viewport size (2026-09-14). It used to swap
   // object-fit at the same fixed height, which barely changed anything on screen.
   // Immersive reader: the decision debrief can be dismissed per feedback entry (index into
@@ -1459,6 +1521,130 @@ function AdventureView(props) {
       ? adventureSettingsText(t, 'debate_choose_position', 'First, choose a position to explore. You can revise it as you consider the evidence.')
       : adventureSettingsText(t, 'debate_write_position', 'Start by stating the position you want to explore and one reason for it.')}</p>;
   };
+  var hasEmptyAdventureStory = !adventureState.currentScene && (!Array.isArray(adventureState.history) || adventureState.history.length === 0);
+  React.useEffect(() => {
+    if (hasEmptyAdventureStory) {
+      if (storyCopyTimerRef.current) {
+        clearTimeout(storyCopyTimerRef.current);
+        storyCopyTimerRef.current = null;
+      }
+      setStoryCopied(false);
+      setStoryCopySrStatus('');
+    }
+  }, [hasEmptyAdventureStory]);
+  var adventureStoryPlainText = adventureBuildStoryPlainText(adventureState, {
+    title: props.sourceTopic || (typeof t === 'function' && t('adventure.title') !== 'adventure.title' ? t('adventure.title') : '') || 'Adventure Story'
+  });
+  var handleCopyAdventureStory = function () {
+    if (!adventureStoryPlainText) return;
+    var onStoryCopied = function () {
+      if (!advMountedRef.current) return;
+      setStoryCopied(true);
+      var srMsg = adventureSettingsText(t, 'story_copied_sr', 'Story copied to clipboard.');
+      setStoryCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try { props.announceToSR(srMsg); } catch (_) {}
+      }
+      var toastFn = typeof props.addToast === 'function' ? props.addToast : (typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null);
+      if (toastFn) {
+        try { toastFn(adventureSettingsText(t, 'story_copied_toast', 'Story copied to clipboard.'), 'success'); } catch (_) {}
+      }
+      if (storyCopyTimerRef.current) clearTimeout(storyCopyTimerRef.current);
+      storyCopyTimerRef.current = setTimeout(function () {
+        storyCopyTimerRef.current = null;
+        if (advMountedRef.current) setStoryCopied(false);
+      }, 2000);
+    };
+    var fallbackCopyStory = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = adventureStoryPlainText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ta.setSelectionRange(0, adventureStoryPlainText.length); } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+            onStoryCopied();
+          }
+        }
+      } catch (_) {} finally {
+        try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(adventureStoryPlainText)).then(onStoryCopied).catch(fallbackCopyStory);
+    } else {
+      fallbackCopyStory();
+    }
+  };
+  var renderCopyStoryButton = function (immersiveVariant) {
+    var copyLabel = adventureSettingsText(t, 'copy_story', 'Copy story');
+    var copiedLabel = (typeof t === 'function' && t('common.copied') && t('common.copied') !== 'common.copied') ? t('common.copied') : 'Copied';
+    return (
+      <button type="button"
+        data-adventure-copy-story="true"
+        onClick={handleCopyAdventureStory}
+        disabled={!adventureStoryPlainText}
+        title={storyCopied ? copiedLabel : adventureSettingsText(t, 'copy_story_tip', 'Copy story log as plain text')}
+        aria-label={storyCopied ? copiedLabel : copyLabel}
+        className={immersiveVariant
+          ? 'min-w-11 min-h-11 bg-black/50 backdrop-blur-md text-white border border-white/40 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 hover:bg-white/20 transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+          : 'min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)] disabled:opacity-50 disabled:cursor-not-allowed'}
+      >
+        {storyCopied
+          ? <span aria-hidden="true">✓</span>
+          : <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>}
+        <span className="inline">{storyCopied ? copiedLabel : copyLabel}</span>
+      </button>
+    );
+  };
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    var onChoiceShortcutKeyDown = function (event) {
+      var st = choiceShortcutRef.current;
+      if (!st || !st.canTrigger) return;
+      if (!event || event.defaultPrevented || event.repeat) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229)) return;
+      var key = String(event.key || '');
+      if (!/^[1-4]$/.test(key)) return;
+      var isBlockedNode = function (node) {
+        if (!node || typeof node !== 'object') return false;
+        var tag = String(node.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (node.isContentEditable) return true;
+        if (typeof node.getAttribute === 'function') {
+          var ce = node.getAttribute('contenteditable');
+          if (ce === '' || ce === 'true' || ce === 'plaintext-only') return true;
+          var role = node.getAttribute('role');
+          if (role === 'textbox' || role === 'combobox' || role === 'searchbox' || role === 'spinbutton') return true;
+        }
+        if (typeof node.closest === 'function' && node.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"], [role="combobox"], [role="searchbox"], [role="spinbutton"], [role="dialog"], [role="alertdialog"], dialog[open]')) {
+          return true;
+        }
+        return false;
+      };
+      if (isBlockedNode(event.target) || (typeof document !== 'undefined' && isBlockedNode(document.activeElement))) return;
+      if (typeof window !== 'undefined' && Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
+      if (typeof document !== 'undefined') {
+        var openDialogs = document.querySelectorAll('[role="dialog"]:not([aria-hidden="true"]):not([hidden]), [role="alertdialog"]:not([aria-hidden="true"]):not([hidden]), dialog[open]');
+        for (var d = 0; d < openDialogs.length; d++) {
+          if (!adventureRootRef.current || !openDialogs[d].contains(adventureRootRef.current)) return;
+        }
+      }
+      var idx = Number(key) - 1;
+      if (idx < 0 || idx >= Math.min(4, st.options.length)) return;
+      if (typeof st.onChoose !== 'function') return;
+      event.preventDefault();
+      st.onChoose(st.options[idx]);
+    };
+    window.addEventListener('keydown', onChoiceShortcutKeyDown);
+    return function () { window.removeEventListener('keydown', onChoiceShortcutKeyDown); };
+  }, []);
   var renderAdventureChoiceEliminate = function (idx) {
     if (usesWrittenResponse || isDebateSetup || isSocialStoryMode) return null;
     var isCrossed = !!eliminatedOptions[idx];
@@ -1820,7 +2006,7 @@ function AdventureView(props) {
                           drawer.open = true;
                           var sum = drawer.querySelector('summary');
                           if (sum && typeof sum.focus === 'function') sum.focus();
-                          if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'nearest' });
                         }
                       }}
                       className={'cursor-pointer rounded-full border px-2 py-0.5 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] ' + (hasChoiceCite ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}
@@ -2173,7 +2359,7 @@ function AdventureView(props) {
                           drawer.open = true;
                           var sum = drawer.querySelector('summary');
                           if (sum && typeof sum.focus === 'function') sum.focus();
-                          if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'nearest' });
                         }
                       }}
                       className="shrink-0 min-h-11 px-2 py-0.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-xs font-bold text-[var(--av-accent)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
@@ -2311,7 +2497,7 @@ function AdventureView(props) {
                     drawer.open = true;
                     var sum = drawer.querySelector('summary');
                     if (sum && typeof sum.focus === 'function') sum.focus();
-                    if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'nearest' });
                   }
                 }}
                 className={'cursor-pointer rounded-full border px-2 py-0.5 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] ' + (hasValidCite ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}
@@ -2750,7 +2936,7 @@ function AdventureView(props) {
     if (!(isDemocracy && isTeacherMode) && !isMyVote && !isReading) return null;
     return <div className="mx-3 mb-3 pt-2 border-t border-[var(--av-line)] flex flex-wrap items-center gap-2 text-[var(--av-accent)]">
       {isDemocracy && isTeacherMode && <>
-        <span aria-live="polite" aria-atomic="true" className={`text-[11px] font-bold tabular-nums`}>{t('adventure.vote_status', { count: voteCount, percent: percent })}</span>
+        <span aria-live="polite" aria-atomic="true" className={`text-xs font-bold tabular-nums`}>{t('adventure.vote_status', { count: voteCount, percent: percent })}</span>
         <span aria-hidden="true" className="h-1 w-12 rounded-full overflow-hidden bg-[var(--av-wash)] border border-[var(--av-control)]"><span className="block h-full bg-[var(--av-accent)]" style={{ width: percent + '%' }}/></span>
       </>}
       {isMyVote && <span className="text-xs font-bold flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false"><path d="m3 8 3 3 7-7" /></svg>{adventureSettingsText(t, 'your_vote', 'Your vote')}</span>}
@@ -2857,6 +3043,33 @@ function AdventureView(props) {
       </div>
     );
   };
+  choiceShortcutRef.current = {
+    canTrigger: Boolean(
+      (activeView == null || activeView === 'adventure')
+      && adventureState && adventureState.currentScene
+      && Array.isArray(adventureState.currentScene.options) && adventureState.currentScene.options.length > 0
+      && !adventureState.isGameOver
+      && !adventureState.isLoading
+      && !isProcessing
+      && !failedAdventureAction
+      && !isEditingOptions
+      && !usesWrittenResponse
+      && !liveStudentWaiting
+      && !offlinePlay
+      && !showLedger
+      && !selectedInventoryItem
+      && !showImmersiveInventory
+      && !showFullIllustration
+      && !adventureFluencyOpen
+      && !showOfflinePanel
+      && !showStudentStoryPanel
+      && !adventureState.isShopOpen
+      && !adventureState.isReviewingCharacters
+      && (!adventureState.isImmersiveMode || (immersiveShowChoices && !immersiveHideUI))
+    ),
+    options: (adventureState && adventureState.currentScene && Array.isArray(adventureState.currentScene.options)) ? adventureState.currentScene.options : [],
+    onChoose: handleAdventureChoice
+  };
   return (
                   <ErrorBoundary
                       title={t('adventure.error.title')}
@@ -2864,7 +3077,8 @@ function AdventureView(props) {
                       retryLabel={t('adventure.error.retry')}
                       onRetry={handleAdventureCrashRecovery}
                   >
-                  <div data-adventure-view className="flex-1 min-h-0 h-full flex flex-col gap-3 relative">
+                  <div ref={adventureRootRef} data-adventure-view className="flex-1 min-h-0 h-full flex flex-col gap-3 relative">
+                      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{storyCopySrStatus}</span>
                       {showOfflinePanel && isTeacherMode && <AdventureOfflinePanel history={props.history} setHistory={props.setHistory} callGemini={props.callGemini} t={t} theme={theme}
                           settings={adventureOfflineSettings(props, (props.adventureLanguageMode && props.adventureLanguageMode !== 'English') ? (props.adventureLanguageMode === 'All + English' ? (Array.isArray(props.selectedLanguages) && props.selectedLanguages.length ? props.selectedLanguages.join(' + ') : glossLanguage) : props.adventureLanguageMode) : glossLanguage)} onClose={() => setShowOfflinePanel(false)} />}
                       {showStudentStoryPanel && studentStoryAllowed && <AdventureOfflinePanel studentMode history={props.history} setHistory={props.setHistory} t={t} theme={theme} onClose={() => setShowStudentStoryPanel(false)} />}
@@ -2981,6 +3195,7 @@ function AdventureView(props) {
                                 <BookOpen size={14} className="fill-current" aria-hidden="true"/>
                                 <span className="inline">{t('adventure.log_button')}</span>
                             </button>
+                            {!adventureState.isImmersiveMode && Boolean(adventureState.currentScene) && renderCopyStoryButton(false)}
                             <button type="button"
                                 aria-label={adventureState.isImmersiveMode ? t('adventure.exit_immersive') : t('adventure.enter_immersive')}
                                 aria-pressed={adventureState.isImmersiveMode}
@@ -3326,6 +3541,9 @@ function AdventureView(props) {
                                     {studentStoryAllowed && <div data-adventure-student-story-entry className="mt-4 flex justify-center" style={adventureVisualTokens(theme)}>{renderStudentStoryButton()}</div>}
                                 </div>
                             )}
+                            {!adventureState.isImmersiveMode && !adventureState.currentScene && Boolean(adventureStoryPlainText) && (
+                                <div className="w-full max-w-4xl mx-auto flex justify-end">{renderCopyStoryButton(false)}</div>
+                            )}
                             <AdventureJourneyNotebook history={adventureState.history} t={t} theme={theme} renderFormattedText={renderFormattedText} />
                             {adventureRecentHistory(adventureState.history).map((entry, i) => (
                                 <div key={i} data-adventure-recent className="w-full max-w-4xl mx-auto animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-500">
@@ -3652,6 +3870,7 @@ function AdventureView(props) {
                                                 <Minimize size={16} aria-hidden="true" />
                                             </button>
                                         </div>
+                                        {adventureState.isImmersiveMode && Boolean(adventureStoryPlainText) && renderCopyStoryButton(true)}
                                         <button type="button"
                                             onClick={() => setAdventureState(prev => ({ ...prev, isShopOpen: true }))}
                                             aria-label={(t('adventure.shop_title') || 'Adventure Shop') + ' — ' + t('adventure.tooltips.gold', { value: adventureState.gold })}
@@ -3828,6 +4047,7 @@ function AdventureView(props) {
                                                                             <div key={idx} data-adventure-choice data-eliminated={isEliminated || undefined} data-reading={isReadingThisOption || undefined} onContextMenu={function (e) { if (!isDebateSetup && !isSocialStoryMode) { e.preventDefault(); toggleEliminateOption(idx); } }} className={adventureChoiceClass(isMyVote, isReadingThisOption)}>
                                                                                 <div className="flex items-start gap-1">
                                                                                     <button type="button" data-help-key="adventure_choice_btn" onClick={() => handleAdventureChoice(opt)} disabled={adventureState.isLoading || liveStudentWaiting}
+                                                                                        aria-keyshortcuts={idx < 4 ? String(idx + 1) : undefined}
                                                                                         aria-pressed={isDemocracy && !isTeacherMode ? isMyVote : undefined}
                                                                                         className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-start text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
                                                                                         <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold">{idx + 1}</span>
@@ -4029,6 +4249,7 @@ function AdventureView(props) {
                                                         <div key={idx} data-adventure-choice data-eliminated={isEliminated || undefined} data-reading={isReadingThisOption || undefined} onContextMenu={function (e) { if (!isDebateSetup && !isSocialStoryMode) { e.preventDefault(); toggleEliminateOption(idx); } }} className={adventureChoiceClass(isMyVote, isReadingThisOption)}>
                                                             <div className="flex items-start gap-1">
                                                                 <button type="button" data-help-key="adventure_choice_btn" onClick={() => handleAdventureChoice(opt)} disabled={adventureState.isLoading || liveStudentWaiting}
+                                                                    aria-keyshortcuts={idx < 4 ? String(idx + 1) : undefined}
                                                                     aria-pressed={isDemocracy && !isTeacherMode ? isMyVote : undefined}
                                                                     className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-start text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
                                                                     <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold">{isDebateSetup ? <Scale size={14} aria-hidden="true" /> : idx + 1}</span>

@@ -317,10 +317,120 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return { groups: groups, pending: pending, horizonMinutes: Math.max(5, Math.ceil(maximum / 5) * 5) };
   };
   // ── END ATC SEQUENCING AND SHORT-HORIZON WATCH ──
+  // ── PER-CLASS AIRCRAFT PERFORMANCE, BANK-LIMITED TURNS, WIND TRIANGLE & FAA WAKE SEPARATION ──
+  var ATC_CLASS_PERF = {
+    Small:      { maxBankDeg: 20, climbFpm: 700,  descentFpm: 900,  approachFpm: 1200, accelKtS: 1.3, fuelBurnPerMin: 0.70, approachMaxDegS: 6.0 },
+    Light:      { maxBankDeg: 20, climbFpm: 700,  descentFpm: 900,  approachFpm: 1200, accelKtS: 1.3, fuelBurnPerMin: 0.70, approachMaxDegS: 6.0 },
+    Regional:   { maxBankDeg: 25, climbFpm: 1600, descentFpm: 1700, approachFpm: 1800, accelKtS: 2.3, fuelBurnPerMin: 0.92, approachMaxDegS: 6.0 },
+    Medium:     { maxBankDeg: 25, climbFpm: 1200, descentFpm: 1200, approachFpm: 1800, accelKtS: 2.0, fuelBurnPerMin: 1.00, approachMaxDegS: 6.0 },
+    Narrowbody: { maxBankDeg: 25, climbFpm: 1200, descentFpm: 1200, approachFpm: 1800, accelKtS: 2.0, fuelBurnPerMin: 1.00, approachMaxDegS: 6.0 },
+    Heavy:      { maxBankDeg: 25, climbFpm: 1500, descentFpm: 1600, approachFpm: 1800, accelKtS: 1.6, fuelBurnPerMin: 1.35, approachMaxDegS: 5.0 },
+    Super:      { maxBankDeg: 22, climbFpm: 1100, descentFpm: 1400, approachFpm: 1600, accelKtS: 1.25, fuelBurnPerMin: 1.65, approachMaxDegS: 4.5 }
+  };
+  var atcClassPerf = function(ac) {
+    var cat = (ac && ac.type && ac.type.cat) || 'Medium';
+    return ATC_CLASS_PERF[cat] || ATC_CLASS_PERF.Medium;
+  };
+  // Coordinated level-turn kinematics: omega = min(capDegS, g * tan(phi_max) / v)
+  // At 250 kt and 25 deg bank cap -> ~2.04 deg/s (eliminating 53.9 deg airliner bank!).
+  var atcBankLimitedTurnRate = function(speedKt, maxBankDeg, capDegS) {
+    var vMs = Math.max(25, (atcFinite(speedKt) ? speedKt : 140) * 0.514444);
+    var bank = Math.max(5, Math.min(45, atcFinite(maxBankDeg) ? maxBankDeg : 25));
+    var omegaDegS = (9.80665 * Math.tan(toRad(bank)) / vMs) * (180 / Math.PI);
+    var cap = atcFinite(capDegS) && capDegS > 0 ? capDegS : 3;
+    return Math.min(cap, omegaDegS);
+  };
+  // 2D meteorological wind triangle: v_ground = v_air(TAS, hdg) + v_wind
+  // wind.dir is meteorological FROM-bearing (e.g., 270° blows toward 090° / +X).
+  var atcWindTriangle = function(tasKt, headingDeg, wind) {
+    var tas = Math.max(0, atcFinite(tasKt) ? tasKt : 0);
+    var hdgRad = toRad(normalizeHeading(atcFinite(headingDeg) ? headingDeg : 0));
+    var vAirX = Math.sin(hdgRad) * tas;
+    var vAirY = -Math.cos(hdgRad) * tas;
+    var wSpd = wind && atcFinite(wind.speed) ? Math.max(0, wind.speed) : 0;
+    var wToRad = toRad(normalizeHeading((wind && atcFinite(wind.dir) ? wind.dir : 0) + 180));
+    var vWindX = Math.sin(wToRad) * wSpd;
+    var vWindY = -Math.cos(wToRad) * wSpd;
+    var vGndX = vAirX + vWindX;
+    var vGndY = vAirY + vWindY;
+    var gs = Math.hypot(vGndX, vGndY);
+    var track = gs > 0.01 ? normalizeHeading(toDeg(Math.atan2(vGndX, -vGndY))) : normalizeHeading(headingDeg);
+    return {
+      vAirX: vAirX, vAirY: vAirY,
+      vWindX: vWindX, vWindY: vWindY,
+      vGndX: vGndX, vGndY: vGndY,
+      groundSpeed: gs,
+      groundTrack: track,
+      crabAngle: headingDifference(normalizeHeading(headingDeg), track)
+    };
+  };
+  // Directional FAA JO 7110.65 wake-turbulence separation (asymmetric: 4-8 NM behind Heavy/Super, 3 NM otherwise)
+  var atcWakeMinimumNm = function(leadCat, trailCat) {
+    var l = leadCat || 'Medium';
+    var t = trailCat || 'Medium';
+    var isSmall = (t === 'Light' || t === 'Small');
+    var isMed = (t === 'Medium' || t === 'Narrowbody' || t === 'Regional');
+    if (l === 'Super') return isSmall ? 8 : isMed ? 7 : t === 'Heavy' ? 6 : 4;
+    if (l === 'Heavy') return isSmall ? 6 : isMed ? 5 : 4;
+    return 3;
+  };
+  var atcIsBehindWake = function(lead, trail) {
+    if (!lead || !trail) return false;
+    var dx = trail.x - lead.x, dy = trail.y - lead.y;
+    var d = Math.hypot(dx, dy);
+    if (d < 1e-6) return true;
+    var hdgRad = toRad(normalizeHeading(atcFinite(lead.heading) ? lead.heading : 0));
+    // Backward unit vector of lead aircraft is (-sin(hdg), +cos(hdg))
+    var backDot = (dx * (-Math.sin(hdgRad)) + dy * Math.cos(hdgRad)) / d;
+    return backDot > 0.35 && trail.altitude <= lead.altitude + 1000;
+  };
   var aircraftSeparation = function(a, b) {
     var distance = distNm(a.x, a.y, b.x, b.y) / ATC_UNITS_PER_NM;
-    var minimum = (a.type.cat === 'Heavy' || a.type.cat === 'Super' || b.type.cat === 'Heavy' || b.type.cat === 'Super') ? 6 : 3;
-    return { dist: distance, min: minimum, conflict: distance < minimum && Math.abs(a.altitude - b.altitude) < 1000 };
+    var catA = a && a.type ? a.type.cat : 'Medium';
+    var catB = b && b.type ? b.type.cat : 'Medium';
+    var minAB = atcIsBehindWake(a, b) ? atcWakeMinimumNm(catA, catB) : 3;
+    var minBA = atcIsBehindWake(b, a) ? atcWakeMinimumNm(catB, catA) : 3;
+    var minimum = Math.max(minAB, minBA);
+    return { dist: distance, min: minimum, wakeApplied: minimum > 3, conflict: distance < minimum && Math.abs(a.altitude - b.altitude) < 1000 };
+  };
+  // Active convective thunderstorm cells in fixed 400x400 airspace coordinates (synced with NEXRAD overlay)
+  var ATC_WX_CELLS = [
+    { az: 0.72, dist: 0.62, r: 0.19, intensity: 0.85, flashPeriod: 5.4, flashOffset: 0.9 },
+    { az: 2.38, dist: 0.68, r: 0.16, intensity: 0.70, flashPeriod: 7.1, flashOffset: 3.2 },
+    { az: 4.35, dist: 0.64, r: 0.21, intensity: 0.92, flashPeriod: 4.6, flashOffset: 2.1 }
+  ];
+  var atcWeatherCellsWorld = function(timeSec, wind, reducedMotionFlag) {
+    var wSpd = wind && atcFinite(wind.speed) ? wind.speed : 0;
+    var wDir = wind && atcFinite(wind.dir) ? wind.dir : 270;
+    var wxWindRad = toRad((wDir + 180) % 360);
+    var wxDrift = reducedMotionFlag ? 0 : ((atcFinite(timeSec) ? timeSec : 0) * Math.max(4, wSpd) * 0.14);
+    var scopeRWorld = 400 * 0.48;
+    return ATC_WX_CELLS.map(function(cell, ci) {
+      var baseX = 200 + Math.cos(cell.az) * scopeRWorld * cell.dist;
+      var baseY = 200 + Math.sin(cell.az) * scopeRWorld * cell.dist;
+      var shiftX = ((Math.sin(wxWindRad) * wxDrift + ci * 19) % 44) - 22;
+      var shiftY = ((-Math.cos(wxWindRad) * wxDrift + ci * 13) % 44) - 22;
+      var rWorld = scopeRWorld * cell.r * (0.85 + Math.min(wSpd, 30) / 70);
+      return {
+        index: ci,
+        x: baseX + shiftX * 0.55,
+        y: baseY + shiftY * 0.55,
+        r: rWorld,
+        coreR: rWorld * 0.58,
+        intensity: cell.intensity,
+        flashPeriod: cell.flashPeriod,
+        flashOffset: cell.flashOffset
+      };
+    });
+  };
+  var atcCheckStormPenetration = function(ac, timeSec, wind, reducedMotionFlag) {
+    if (!ac || !atcActiveAircraft(ac)) return null;
+    var cells = atcWeatherCellsWorld(timeSec, wind, reducedMotionFlag);
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (distNm(ac.x, ac.y, c.x, c.y) < c.coreR) return c;
+    }
+    return null;
   };
   var aircraftCanLand = function(ac, rwy) {
     if (ac.state !== 'approach' || ac.approachStage !== 'final' || !rwy || ac.altitude > 350) return false;
@@ -337,10 +447,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }).slice(-25).map(function(point) { return { x: point.x, y: point.y, time: point.time }; });
     return history.length && clock - history[history.length - 1].time > 5 + 1e-7 ? [] : history;
   };
-  var advanceAircraft = function(ac, elapsedSeconds, recordTrack) {
+  var advanceAircraft = function(ac, elapsedSeconds, recordTrack, wind) {
     if (!atcFinite(elapsedSeconds) || elapsedSeconds <= 0 || !atcActiveAircraft(ac)) return;
     if (ac.fuel <= 1e-7) { ac.fuel = 0; return; }
     if (ac.x < -20 || ac.x > 420 || ac.y < -20 || ac.y > 420) return;
+    var activeWind = (wind && atcFinite(wind.speed) && wind.speed > 0) ? wind : ((ac.wind && atcFinite(ac.wind.speed) && ac.wind.speed > 0) ? ac.wind : null);
+    var perf = atcClassPerf(ac);
     var tracing = recordTrack !== false;
     if (tracing) {
       ac.trackClock = atcFinite(ac.trackClock) && ac.trackClock >= 0 ? ac.trackClock : 0;
@@ -354,20 +466,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var dt = Math.min(1, remaining);
       remaining -= dt;
       var previousX = ac.x, previousY = ac.y, previousClock = ac.trackClock;
-      var turnRate = 3;
+      var turnRate = atcBankLimitedTurnRate(ac.speed, perf.maxBankDeg, 3);
       if (ac.state === 'approach' && ac.assignedRunway) {
         var geometry = runwayGeometry(ac.assignedRunway);
         if (!ac.approachStage) ac.approachStage = 'entry';
         var entryDistance = distNm(ac.x, ac.y, geometry.finalEntry.x, geometry.finalEntry.y);
         if (ac.approachStage === 'entry' && entryDistance < 3) ac.approachStage = 'final';
         var waypoint = ac.approachStage === 'final' ? geometry.threshold : geometry.finalEntry;
-        ac.targetHeading = bearingDeg(ac.x, ac.y, waypoint.x, waypoint.y);
+        var desiredTrack = bearingDeg(ac.x, ac.y, waypoint.x, waypoint.y);
+        // Crab into crosswind on approach so ground track stays aligned with localizer
+        if (activeWind && ac.speed > 10) {
+          var wCrossAngle = toRad(normalizeHeading(activeWind.dir - desiredTrack));
+          var sinCrab = Math.max(-0.5, Math.min(0.5, (activeWind.speed * Math.sin(wCrossAngle)) / ac.speed));
+          ac.targetHeading = normalizeHeading(desiredTrack + toDeg(Math.asin(sinCrab)));
+        } else {
+          ac.targetHeading = desiredTrack;
+        }
         if (ac.approachStage === 'final') {
           var finalDistance = aircraftDistanceNm(ac, ac.assignedRunway);
           ac.targetAltitude = Math.max(0, finalDistance * 318);
         } else ac.targetAltitude = 3800;
-        // Localizer guidance uses a tighter training turn than manual vectors.
-        turnRate = 6;
+        // Bank-limited localizer turn (capped by maxBankDeg and class limit)
+        turnRate = atcBankLimitedTurnRate(ac.speed, perf.maxBankDeg, perf.approachMaxDegS);
       } else if (ac.state === 'holding') {
         var holdRadius = 24;
         if (!ac.holdCenter) {
@@ -378,7 +498,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         var holdAngle = Math.atan2(ac.y - ac.holdCenter.y, ac.x - ac.holdCenter.x) + Math.PI / 6;
         ac.targetHeading = bearingDeg(ac.x, ac.y, ac.holdCenter.x + Math.cos(holdAngle) * holdRadius, ac.holdCenter.y + Math.sin(holdAngle) * holdRadius);
-        turnRate = 6;
+        turnRate = atcBankLimitedTurnRate(ac.speed, perf.maxBankDeg, perf.approachMaxDegS);
       }
       if (ac.targetHeading != null) {
         var turn = headingDifference(normalizeHeading(ac.targetHeading), ac.heading);
@@ -386,17 +506,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (Math.abs(turn) <= turnRate * dt && ac.state !== 'approach' && ac.state !== 'holding') ac.targetHeading = null;
       }
       if (ac.targetSpeed != null) {
-        ac.speed = moveToward(ac.speed, ac.targetSpeed, 2 * dt);
+        ac.speed = moveToward(ac.speed, ac.targetSpeed, perf.accelKtS * dt);
         if (Math.abs(ac.speed - ac.targetSpeed) < 0.001) ac.targetSpeed = null;
       }
       if (ac.targetAltitude != null) {
-        var verticalRate = ac.state === 'approach' ? 1800 : 1200;
+        var verticalRate = ac.state === 'approach' ? perf.approachFpm : (ac.targetAltitude > ac.altitude ? perf.climbFpm : perf.descentFpm);
         ac.altitude = moveToward(ac.altitude, ac.targetAltitude, verticalRate / 60 * dt);
       }
-      var distance = ac.speed / 3600 * ATC_UNITS_PER_NM * dt;
-      ac.x += Math.sin(toRad(ac.heading)) * distance;
-      ac.y -= Math.cos(toRad(ac.heading)) * distance;
-      ac.fuel = Math.max(0, ac.fuel - dt / 60);
+      var wt = atcWindTriangle(ac.speed, ac.heading, activeWind);
+      ac.groundSpeed = wt.groundSpeed;
+      ac.groundTrack = wt.groundTrack;
+      ac.crabAngle = wt.crabAngle;
+      ac.x += (wt.vGndX / 3600) * ATC_UNITS_PER_NM * dt;
+      ac.y += (wt.vGndY / 3600) * ATC_UNITS_PER_NM * dt;
+      ac.fuel = Math.max(0, ac.fuel - (dt / 60) * perf.fuelBurnPerMin);
       if (ac.fuel <= 1e-7) ac.fuel = 0;
       if (tracing) {
         ac.trackClock += dt;
@@ -560,7 +683,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (ac.assignedRunway && (['x','y','hdg','len'].some(function(key) { return !atcFinite(ac.assignedRunway[key]); }) || ac.assignedRunway.len <= 0)) return null;
     var horizon = atcFinite(seconds) ? Math.max(10, Math.min(120, Math.round(seconds))) : 60;
     var copy = { x: ac.x, y: ac.y, heading: normalizeHeading(ac.heading), speed: ac.speed, altitude: ac.altitude, fuel: ac.fuel <= 1e-7 ? 0 : ac.fuel,
-      state: ac.state, assignedRunway: ac.assignedRunway, approachStage: ac.approachStage, touchdownReady: false,
+      type: ac.type, state: ac.state, assignedRunway: ac.assignedRunway, approachStage: ac.approachStage, touchdownReady: false,
       targetHeading: atcFinite(ac.targetHeading) ? normalizeHeading(ac.targetHeading) : null,
       targetSpeed: atcFinite(ac.targetSpeed) && ac.targetSpeed > 0 && ac.targetSpeed <= 600 ? ac.targetSpeed : null,
       targetAltitude: atcFinite(ac.targetAltitude) && ac.targetAltitude >= 0 && ac.targetAltitude <= 45000 ? ac.targetAltitude : null,
@@ -2233,12 +2356,23 @@ window.StemLab.registerTool('atcTower', {
         gameRef.current.radarAvailable = !!gfx;
 
         var lastFrameTime = null;
+        var dragVector = { active: false, acId: null, startCssX: 0, startCssY: 0, curCssX: 0, curCssY: 0, moved: false, suppressClick: false };
+        var syncCanvasSize = function() {
+          var cw = canvas.offsetWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 0;
+          var ch = canvas.offsetHeight || (canvas.parentElement && canvas.parentElement.clientHeight) || cw;
+          if (cw <= 0 || ch <= 0) return { W: 0, H: 0, dpr: 1 };
+          var pixelRatio = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+          var backingWidth = Math.round(cw * pixelRatio), backingHeight = Math.round(ch * pixelRatio);
+          if (canvas.width !== backingWidth || canvas.height !== backingHeight) { canvas.width = backingWidth; canvas.height = backingHeight; }
+          if (gfx && gfx.setTransform) gfx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          return { W: cw, H: ch, dpr: pixelRatio };
+        };
+        var radarRO = (typeof window !== 'undefined' && typeof window.ResizeObserver === 'function')
+          ? new window.ResizeObserver(function() { syncCanvasSize(); })
+          : null;
+        if (radarRO) radarRO.observe(canvas);
         // Pre-allocated zero-GC NEXRAD storm cell & internal shimmer descriptors
-        var wxCells = [
-          { az: 0.72, dist: 0.62, r: 0.19, intensity: 0.85, flashPeriod: 5.4, flashOffset: 0.9 },
-          { az: 2.38, dist: 0.68, r: 0.16, intensity: 0.7,  flashPeriod: 7.1, flashOffset: 3.2 },
-          { az: 4.35, dist: 0.64, r: 0.21, intensity: 0.92, flashPeriod: 4.6, flashOffset: 2.1 }
-        ];
+        var wxCells = ATC_WX_CELLS;
         var wxShimmerSeeds = [
           { dx: -0.34, dy: -0.22, s: 0.16, ph: 0.4 }, { dx: 0.28, dy: -0.31, s: 0.14, ph: 1.5 },
           { dx: -0.12, dy: 0.29,  s: 0.18, ph: 2.7 }, { dx: 0.36, dy: 0.18,  s: 0.13, ph: 3.9 },
@@ -2260,12 +2394,9 @@ window.StemLab.registerTool('atcTower', {
           var elapsed = lastFrameTime == null ? 0 : Math.max(0, Math.min(0.1, (frameTime - lastFrameTime) / 1000));
           lastFrameTime = frameTime;
           var frozen = atcTrafficFrozen(game, document.hidden);
-          // Resize canvas resolution to match display (only when size changes)
-          var W = canvas.offsetWidth, H = canvas.offsetHeight;
-          var pixelRatio = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-          var backingWidth = Math.round(W * pixelRatio), backingHeight = Math.round(H * pixelRatio);
-          if (canvas.width !== backingWidth || canvas.height !== backingHeight) { canvas.width = backingWidth; canvas.height = backingHeight; }
-          if (gfx && gfx.setTransform) gfx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          // Resize canvas resolution to match display (clamped DPR + ResizeObserver synced)
+          var sized = syncCanvasSize();
+          var W = sized.W, H = sized.H;
           if (gfx) gfx.clearRect(0, 0, W, H);
           var stepping = pendingStepRef.current === game && atcCanStepTraffic(game, document.hidden);
           pendingStepRef.current = false;
@@ -2285,7 +2416,22 @@ window.StemLab.registerTool('atcTower', {
           // Update aircraft positions
           game.aircraft.forEach(function(ac) {
             if (dt <= 0 || ac.state === 'landed' || ac.state === 'departed') return;
-            advanceAircraft(ac, dt);
+            advanceAircraft(ac, dt, true, game.wind);
+            // Active convective storm penetration hazard check against wxCells
+            var stormHit = atcCheckStormPenetration(ac, game.time, game.wind, reducedMotion.current);
+            if (stormHit) {
+              if (!ac.inStorm) {
+                ac.inStorm = true;
+                game.score = Math.max(-1000, game.score - 5);
+                game.streak = 0;
+                recordAtcDecision(game, 'weather', ac, 'Penetrated active convective storm cell.');
+                game.messages.unshift({ text: '⛈️ ' + ac.callsign + ' penetrated active thunderstorm cell (-5 pts) — vector around weather!', time: game.time, color: '#f59e0b' });
+                announce('Weather alert. ' + ac.callsign + ' entered a thunderstorm cell. Vector around convective weather.');
+              }
+              game.stormPenetrationSeconds = (game.stormPenetrationSeconds || 0) + dt;
+            } else {
+              ac.inStorm = false;
+            }
             // Check landing
             if (checkLanding(ac, airport)) {
               if (!runwayAvailable(ac.assignedRunway, airport, game.runwayBusyUntil, game.time)) {
@@ -3197,6 +3343,30 @@ window.StemLab.registerTool('atcTower', {
             gfx.globalAlpha = 1;
           }
 
+          // Direct click-drag heading vectoring line overlay
+          if (dragVector.active && dragVector.moved && dragVector.acId != null) {
+            var dragAc = game.aircraft.find(function(a) { return a.id === dragVector.acId && a.state !== 'landed' && a.state !== 'departed'; });
+            if (dragAc) {
+              var dax = dragAc.x * scale, day = dragAc.y * scale;
+              var dragHdg = Math.round(bearingDeg(dax, day, dragVector.curCssX, dragVector.curCssY)) % 360;
+              gfx.save();
+              gfx.strokeStyle = hc ? '#00ffff' : '#38bdf8';
+              gfx.lineWidth = 2;
+              gfx.setLineDash([6, 4]);
+              gfx.beginPath(); gfx.moveTo(dax, day); gfx.lineTo(dragVector.curCssX, dragVector.curCssY); gfx.stroke();
+              gfx.setLineDash([]);
+              gfx.fillStyle = hc ? '#000000' : 'rgba(7,21,34,0.92)';
+              gfx.strokeStyle = hc ? '#00ffff' : '#38bdf8';
+              gfx.lineWidth = 1.2;
+              gfx.fillRect(dragVector.curCssX + 8, dragVector.curCssY - 12, 68, 18);
+              gfx.strokeRect(dragVector.curCssX + 8, dragVector.curCssY - 12, 68, 18);
+              gfx.fillStyle = hc ? '#ffff00' : '#bae6fd';
+              gfx.font = 'bold 11px monospace'; gfx.textAlign = 'left';
+              gfx.fillText('HDG ' + String(dragHdg || 360).padStart(3, '0') + '°', dragVector.curCssX + 13, dragVector.curCssY + 1);
+              gfx.restore();
+            }
+          }
+
           }
           // ── Conflict sound ──
           if (conflicts.length > 0 && Math.floor(game.time * 2) % 2 === 0 && Math.floor((game.time - dt) * 2) % 2 !== 0) {
@@ -3206,8 +3376,72 @@ window.StemLab.registerTool('atcTower', {
           animRef.current = requestAnimationFrame(loop);
         };
 
+        // Direct click-drag heading vectoring from selected aircraft
+        var onMouseDown = function(e) {
+          var game = gameRef.current;
+          if (!game || !game.aircraft || game.commandEntry || game.gameOver) return;
+          var sel = game.aircraft.find(function(a) { return a.id === game.selected && a.state !== 'landed' && a.state !== 'departed'; });
+          if (!sel) return;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height) return;
+          var cssX = e.clientX - rect.left;
+          var cssY = e.clientY - rect.top;
+          var sclCss = Math.min(rect.width, rect.height) / 400;
+          if (distNm(cssX, cssY, sel.x * sclCss, sel.y * sclCss) <= 34) {
+            dragVector.active = true;
+            dragVector.acId = sel.id;
+            dragVector.startCssX = cssX;
+            dragVector.startCssY = cssY;
+            dragVector.curCssX = cssX;
+            dragVector.curCssY = cssY;
+            dragVector.moved = false;
+          }
+        };
+        var onMouseMove = function(e) {
+          if (!dragVector.active) return;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height) return;
+          dragVector.curCssX = e.clientX - rect.left;
+          dragVector.curCssY = e.clientY - rect.top;
+          if (distNm(dragVector.startCssX, dragVector.startCssY, dragVector.curCssX, dragVector.curCssY) >= 14) {
+            dragVector.moved = true;
+          }
+        };
+        var onMouseUp = function() {
+          if (!dragVector.active) return;
+          var game = gameRef.current;
+          var wasMoved = dragVector.moved;
+          var targetAcId = dragVector.acId;
+          var endX = dragVector.curCssX, endY = dragVector.curCssY;
+          dragVector.active = false;
+          dragVector.moved = false;
+          if (wasMoved && game && game.aircraft) {
+            dragVector.suppressClick = true;
+            var rect = canvas.getBoundingClientRect();
+            var sclCss = rect && rect.width && rect.height ? Math.min(rect.width, rect.height) / 400 : 1;
+            var sel = game.aircraft.find(function(a) { return a.id === targetAcId && a.state !== 'landed' && a.state !== 'departed'; });
+            if (sel) {
+              var hdg = Math.round(bearingDeg(sel.x * sclCss, sel.y * sclCss, endX, endY)) % 360;
+              sel.targetHeading = hdg;
+              if (sel.state === 'approach' || sel.state === 'holding') {
+                sel.state = 'inbound';
+                sel.approachStage = null;
+                sel.holdCenter = null;
+                sel.targetAltitude = sel.altitude;
+              }
+              var hdgTxt = String(hdg || 360).padStart(3, '0');
+              game.messages.unshift({ text: '🧭 ' + sel.callsign + ', fly heading ' + hdgTxt + '° (radar drag vector).', time: game.time, color: '#38bdf8' });
+              recordAtcDecision(game, 'heading', sel, 'Dragged radar vector to heading ' + hdgTxt + '°.');
+              playATCSound('select');
+              announce(sel.callsign + ' vectored to heading ' + hdgTxt + ' degrees.');
+              refreshTower();
+            }
+          }
+        };
+
         // Mouse click handler
         var onClick = function(e) {
+          if (dragVector.suppressClick) { dragVector.suppressClick = false; return; }
           var game = gameRef.current;
           if (!game || !game.aircraft) return;
           if (game.commandEntry) return;
@@ -3341,6 +3575,9 @@ window.StemLab.registerTool('atcTower', {
           }
         };
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('alloflow-mute-changed', onMuteChanged);
+        canvas.addEventListener('mousedown', onMouseDown);
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
         canvas.addEventListener('click', onClick);
         canvas.addEventListener('keydown', onKey);
         runningRef.current = true;
@@ -3349,8 +3586,14 @@ window.StemLab.registerTool('atcTower', {
           runningRef.current = false;
           pendingStepRef.current = false;
           cancelAnimationFrame(animRef.current);
+          if (radarRO) { try { radarRO.disconnect(); } catch (e) {} }
           document.removeEventListener('visibilitychange', resetFrameClock);
-          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+            window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+          }
+          canvas.removeEventListener('mousedown', onMouseDown);
           canvas.removeEventListener('click', onClick);
           canvas.removeEventListener('keydown', onKey);
           commandRef.current = null;

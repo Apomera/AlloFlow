@@ -67,7 +67,21 @@ describe('ATC Tower simulation', () => {
     expect(model.aircraftSeparation(first, aircraft({ x: 8.99, y: 0, altitude: 5999 })).conflict).toBe(true);
     expect(model.aircraftSeparation(first, aircraft({ x: 9, y: 0, altitude: 5000 })).conflict).toBe(false);
     expect(model.aircraftSeparation(first, aircraft({ x: 1, y: 0, altitude: 6000 })).conflict).toBe(false);
-    expect(model.aircraftSeparation(first, aircraft({ x: 17, y: 0, altitude: 5000, type: { speed: 145, cat: 'Heavy' } })).conflict).toBe(true);
+
+    // Directional FAA wake separation: Medium ahead of Heavy needs only 3 NM (17 u = 5.67 NM is clear)
+    const heavyTrailing = aircraft({ x: 17, y: 0, altitude: 5000, type: { speed: 145, cat: 'Heavy' } });
+    expect(model.aircraftSeparation(first, heavyTrailing)).toMatchObject({ min: 3, wakeApplied: false, conflict: false });
+    expect(model.aircraftSeparation(first, aircraft({ x: 8.99, y: 0, altitude: 5000, type: { speed: 145, cat: 'Heavy' } })).conflict).toBe(true);
+
+    // Trailing behind Heavy (5 NM Medium, 6 NM Light) and Super (7 NM Medium, 8 NM Light)
+    const heavyLead = aircraft({ x: 0, y: 0, altitude: 5000, type: { speed: 145, cat: 'Heavy' } });
+    expect(model.aircraftSeparation(heavyLead, aircraft({ x: 14.99, y: 0, altitude: 5000 }))).toMatchObject({ min: 5, wakeApplied: true, conflict: true });
+    expect(model.aircraftSeparation(heavyLead, aircraft({ x: 15, y: 0, altitude: 5000 }))).toMatchObject({ min: 5, wakeApplied: true, conflict: false });
+    expect(model.aircraftSeparation(heavyLead, aircraft({ x: 17, y: 0, altitude: 5000, type: { speed: 95, cat: 'Light' } }))).toMatchObject({ min: 6, wakeApplied: true, conflict: true });
+
+    const superLead = aircraft({ x: 0, y: 0, altitude: 5000, type: { speed: 145, cat: 'Super' } });
+    expect(model.aircraftSeparation(superLead, aircraft({ x: 20.99, y: 0, altitude: 5000 }))).toMatchObject({ min: 7, wakeApplied: true, conflict: true });
+    expect(model.aircraftSeparation(superLead, aircraft({ x: 23.99, y: 0, altitude: 5000, type: { speed: 95, cat: 'Light' } }))).toMatchObject({ min: 8, wakeApplied: true, conflict: true });
   });
 
   it('uses the approach threshold for distance and speed-derived arrival estimates', () => {

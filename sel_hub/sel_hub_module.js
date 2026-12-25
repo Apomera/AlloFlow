@@ -5103,7 +5103,7 @@
             onClick: function() { var fromTool = selHubTool; setSelHubTool(null); announceToSR(__alloT('sel.hub.ui.returned_to_grid', 'Returned to tool grid')); alloFocusToolCard(fromTool); },
             'data-sel-focus': 'back-header',
             'aria-label': __alloT('sel.hub.ui.back_to_tools', 'Back to tools'),
-            style: { background: 'none', border: 'none', color: _t.headerText, cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }
+            style: { background: 'none', border: 'none', color: _t.headerText, cursor: 'pointer', padding: 4, minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }
           }, ArrowLeft ? h(ArrowLeft, { size: 20 }) : '\u2190'),
           h('h2', { style: { margin: 0, fontSize: isCompact ? 18 : 20, fontWeight: 800, color: _t.headerText, whiteSpace: 'nowrap' } },
             '\u2764\uFE0F\u200D\uD83D\uDD25 SEL Hub'
@@ -5147,7 +5147,7 @@
             'data-sel-focus': 'educators',
             'aria-label': __alloT('sel.hub.ui.educators_aria', 'For Educators: how to use this Hub responsibly'),
             title: __alloT('sel.hub.ui.for_educators', 'For Educators'),
-            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, minHeight: isCompact ? 36 : 36 }
+            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minWidth: isCompact ? 44 : undefined, minHeight: 44 }
           }, '\uD83C\uDF93 ', h('span', { style: { display: isCompact ? 'none' : 'inline' } }, __alloT('sel.hub.ui.for_educators', 'For Educators'))),
           // Theme toggle button
           h('button', {
@@ -5156,7 +5156,7 @@
             'data-sel-focus': 'theme',
             'aria-label': (isContrast ? __alloT('sel.hub.ui.theme_contrast_short', 'Hi-Con') : isDark ? __alloT('sel.hub.ui.theme_dark_short', 'Dark') : __alloT('sel.hub.ui.theme_light_short', 'Light')) + ' — ' + __alloT('sel.hub.ui.theme_aria', 'Toggle theme (light / dark / high contrast)'),
             title: isContrast ? __alloT('sel.hub.ui.theme_contrast', 'High Contrast') : isDark ? __alloT('sel.hub.ui.theme_dark', 'Dark Mode') : __alloT('sel.hub.ui.theme_light', 'Light Mode'),
-            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 14, display: 'flex', alignItems: 'center', gap: 4, minHeight: isCompact ? 36 : 36 }
+            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minWidth: isCompact ? 44 : undefined, minHeight: 44 }
           }, isContrast ? '\uD83D\uDC41' : isDark ? '\uD83C\uDF19' : '\u2600\uFE0F', h('span', { style: { display: isCompact ? 'none' : 'inline', fontSize: 10, fontWeight: 700 } }, isContrast ? __alloT('sel.hub.ui.theme_contrast_short', 'Hi-Con') : isDark ? __alloT('sel.hub.ui.theme_dark_short', 'Dark') : __alloT('sel.hub.ui.theme_light_short', 'Light'))),
           // XP badge (fixed: removed bogus role=button from display-only element)
           h('div', {

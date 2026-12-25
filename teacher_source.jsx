@@ -15858,7 +15858,7 @@ function useTeacherReviews(storageKey) {
     }
     for (const apply of pending.current) apply(latest.records);
     try {
-      if (pending.current.length) localStorage.setItem(storageKey, JSON.stringify([...latest.records]));
+      if (pending.current.length) (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(storageKey, JSON.stringify([...latest.records])) : localStorage.setItem(storageKey, JSON.stringify([...latest.records])));
       pending.current = [];
     } catch (_) { latest.problem = 'pending'; }
     setState(latest);
@@ -18846,7 +18846,7 @@ const alloCicoLoad = () => {
   try { return alloCicoNormalize(JSON.parse(localStorage.getItem(ALLO_CICO_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return alloCicoNormalize(null); }
 };
 const alloCicoSave = (store) => {
-  try { localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') return window.__alloSafeSetItem(ALLO_CICO_KEY, JSON.stringify(store)); localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
 };
 // Percent of points earned out of points possible in the periods actually rated,
 // so an absence or a skipped period does not count against the student.
@@ -18889,7 +18889,7 @@ const alloCicoAddToStoreWorksheet = (classId, learnerId, codename, date, now = D
   row.lastAt = Math.max(Number(row.lastAt) || 0, now);
   session.updatedAt = now;
   log.sessions[key] = session;
-  try { localStorage.setItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log)); } catch (_) { return 'failed'; }
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') { if (!window.__alloSafeSetItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log))) return 'failed'; } else localStorage.setItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log)); } catch (_) { return 'failed'; }
   return 'added';
 };
 const alloCicoCsvCell = (value) => { let out = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(out)) out = "'" + out; return '"' + out.replace(/"/g, '""') + '"'; };

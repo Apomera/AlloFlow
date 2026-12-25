@@ -152,6 +152,62 @@ function analysisAuditReport(data, opts) {
     language: String(cfg.language || d.sourceLanguage || 'English').trim() || 'English'
   };
 }
+function _analysisStripInlineMarkdown(value) {
+  return String(value == null ? '' : value).replace(/\[([^\]\n]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
+}
+function analysisBuildPlainText(opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const includeTeacherNotes = cfg.includeTeacherNotes !== false;
+  const audit = analysisAuditReport(cfg.data, {
+    shownPassage: cfg.shownPassage,
+    language: cfg.language
+  });
+  const d = cfg.data && typeof cfg.data === 'object' ? cfg.data : {};
+  const title = String(cfg.title || (includeTeacherNotes ? 'Text Analysis' : 'Reading Passage')).trim();
+  const sections = [];
+  if (title) sections.push(title);
+  if (includeTeacherNotes) {
+    const summaryText = _analysisStripInlineMarkdown(cfg.summary || d.summary || '');
+    if (summaryText) sections.push('Summary:\n' + summaryText);
+    const complexityLines = [];
+    const rangeVal = _analysisStripInlineMarkdown(cfg.readingRange || audit.readingRange || '');
+    if (rangeVal) complexityLines.push('Reading Level: ' + rangeVal);
+    const readingExpl = _analysisStripInlineMarkdown(cfg.readingExplanation || audit.readingExplanation || '');
+    if (readingExpl) complexityLines.push('Complexity Notes: ' + readingExpl);
+    const stats = cfg.localStats && typeof cfg.localStats === 'object' ? cfg.localStats : d.localStats && typeof d.localStats === 'object' ? d.localStats : null;
+    const fkVal = stats && stats.score != null && String(stats.score).trim() ? String(stats.score).trim() : audit.fkScore;
+    if (fkVal) {
+      const metaParts = [];
+      if (stats && Number.isFinite(Number(stats.words))) metaParts.push(stats.words + ' words');
+      if (stats && Number.isFinite(Number(stats.sentences))) metaParts.push(stats.sentences + ' sentences');
+      if (stats && Number.isFinite(Number(stats.syllables))) metaParts.push(stats.syllables + ' syllables');
+      complexityLines.push('Flesch-Kincaid: ' + fkVal + (metaParts.length ? ' (' + metaParts.join(', ') + ')' : ''));
+    } else if (audit.wordCount > 0) {
+      complexityLines.push('Word Count: ' + audit.wordCount);
+    }
+    if (audit.dok && Number(audit.dok.level) >= 1) {
+      complexityLines.push('Depth of Knowledge: DOK ' + audit.dok.level + (audit.dok.reason ? ' — ' + _analysisStripInlineMarkdown(audit.dok.reason) : ''));
+    }
+    const nuance = _analysisStripInlineMarkdown(cfg.checkedLevelSummary || '');
+    if (nuance) complexityLines.push('Detailed Level Check: ' + nuance);
+    if (complexityLines.length) sections.push('Reading Level & Complexity:\n' + complexityLines.join('\n'));
+    if (audit.concepts.length) {
+      sections.push('Key Concepts:\n' + audit.concepts.map(c => '- ' + _analysisStripInlineMarkdown(c)).join('\n'));
+    }
+    if (audit.vocabulary.length) {
+      sections.push('Vocabulary Highlights:\n' + audit.vocabulary.map(v => '- ' + _analysisStripInlineMarkdown(v)).join('\n'));
+    }
+    const verLines = [];
+    if (audit.accuracyRating) verLines.push('Accuracy: ' + _analysisStripInlineMarkdown(audit.accuracyRating));
+    if (audit.accuracyReason) verLines.push(_analysisStripInlineMarkdown(audit.accuracyReason));
+    if (verLines.length) sections.push('Verification Summary:\n' + verLines.join('\n'));
+  }
+  if (!includeTeacherNotes || sections.length <= 1) {
+    const cleanPassage = _analysisCleanTextForSpeech(audit.passage);
+    if (cleanPassage) sections.push('Reading Passage:\n' + cleanPassage);
+  }
+  return sections.length > (title ? 1 : 0) ? sections.join('\n\n') : sections[0] || '';
+}
 function analysisBuildBriefHtml(opts) {
   const cfg = opts && typeof opts === 'object' ? opts : {};
   const esc = _analysisEscapeHtml;
@@ -565,10 +621,17 @@ function AnalysisView(props) {
   const readingFormLabel = readingProfile.form === 'adapted' ? analysisLabel('common.adapted_text', 'Adapted text') : readingProfile.form === 'same-text-supported' ? analysisLabel('analysis.form_supported', 'Original with supports') : analysisLabel('analysis.form_original', 'Original text');
   const mainNeedsReview = readingProfile.form === 'adapted' && readingProfile.role === 'primary' && !(readingProfile.replacementAuthorization?.authorized === true && readingProfile.replacementAuthorization?.source === 'educator');
   const passageMountedRef = React.useRef(true);
+  const [analysisCopied, setAnalysisCopied] = React.useState(false);
+  const [analysisCopySrStatus, setAnalysisCopySrStatus] = React.useState('');
+  const analysisCopyTimerRef = React.useRef(null);
   React.useEffect(() => {
     passageMountedRef.current = true;
     return () => {
       passageMountedRef.current = false;
+      if (analysisCopyTimerRef.current) {
+        clearTimeout(analysisCopyTimerRef.current);
+        analysisCopyTimerRef.current = null;
+      }
     };
   }, []);
   const activeResourceIdRef = React.useRef(generatedContent?.id);
@@ -1540,7 +1603,13 @@ function AnalysisView(props) {
   };
   React.useEffect(() => {
     if (speakingPassageRef.current) stopPassageSpeech();
-  }, [generatedContent?.id, shownPassageLanguage]);
+    if (analysisCopyTimerRef.current) {
+      clearTimeout(analysisCopyTimerRef.current);
+      analysisCopyTimerRef.current = null;
+    }
+    setAnalysisCopied(false);
+    setAnalysisCopySrStatus('');
+  }, [generatedContent?.id, selectedReportLanguage, shownPassageLanguage]);
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onSpeechState = e => {
@@ -1712,6 +1781,80 @@ function AnalysisView(props) {
     return parts;
   };
   const canDownloadAnalysisBrief = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  const analysisPlainText = analysisBuildPlainText({
+    title: generatedContent?.title || (isTeacherMode ? analysisLabel('analysis.default_title', 'Text Analysis') : analysisLabel('analysis.reading_passage', 'Reading Passage')),
+    summary: asText(reportData.summary || analysisData.summary),
+    readingRange: readingLevel ? rangeText(readingLevel.range) || asText(readingLevel.range) : asText(analysisData.readingLevel),
+    readingExplanation: readingLevel ? asText(readingLevel.explanation) : '',
+    checkedLevelSummary: checkedLevel ? asText(checkedLevel.nuanceSummary || checkedLevel.feedback) : '',
+    localStats: fitStats || analysisData.localStats,
+    data: {
+      ...analysisData,
+      concepts: conceptList,
+      vocabulary: vocabularyList,
+      readingLevel: readingLevel || analysisData.readingLevel,
+      depthOfKnowledge: dok || analysisData.depthOfKnowledge,
+      accuracy: accuracy,
+      localStats: fitStats || analysisData.localStats
+    },
+    shownPassage: shownPassage && !isEditingAnalysis ? shownPassage : analysisData.originalText,
+    language: shownPassage && !isEditingAnalysis ? shownPassageLanguage : asText(analysisData.sourceLanguage) || 'English',
+    includeTeacherNotes: !!isTeacherMode
+  });
+  const handleCopyAnalysis = () => {
+    if (!analysisPlainText) return;
+    const onAnalysisCopied = () => {
+      if (!passageMountedRef.current) return;
+      setAnalysisCopied(true);
+      const srMsg = analysisLabel('analysis.copied_sr', 'Analysis copied to clipboard.');
+      setAnalysisCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try {
+          props.announceToSR(srMsg);
+        } catch (_) {}
+      }
+      const toastFn = typeof addToast === 'function' ? addToast : typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null;
+      if (toastFn) {
+        try {
+          toastFn(analysisLabel('analysis.copied_toast', 'Analysis copied to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (analysisCopyTimerRef.current) clearTimeout(analysisCopyTimerRef.current);
+      analysisCopyTimerRef.current = setTimeout(() => {
+        analysisCopyTimerRef.current = null;
+        if (passageMountedRef.current) setAnalysisCopied(false);
+      }, 2000);
+    };
+    const fallbackCopyAnalysis = () => {
+      let ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = analysisPlainText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ta.setSelectionRange(0, analysisPlainText.length);
+          } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+            onAnalysisCopied();
+          }
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(analysisPlainText)).then(onAnalysisCopied).catch(fallbackCopyAnalysis);
+    } else {
+      fallbackCopyAnalysis();
+    }
+  };
   const handleDownloadAnalysisBrief = () => {
     if (!canDownloadAnalysisBrief) return;
     try {
@@ -1764,7 +1907,12 @@ function AnalysisView(props) {
     "data-analysis-view": "true",
     "data-help-key": "analysis_panel",
     className: "space-y-6"
-  }, isTeacherMode ? readingRoleControl : readWithSupportsButton, isTeacherMode && needsRecheck && /*#__PURE__*/React.createElement("section", {
+  }, /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, analysisCopySrStatus), isTeacherMode ? readingRoleControl : readWithSupportsButton, isTeacherMode && needsRecheck && /*#__PURE__*/React.createElement("section", {
     "data-analysis-needs-recheck": true,
     className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("h4", {
@@ -2393,6 +2541,35 @@ ${safeOriginalText}
     hidePlayButton: true
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-analysis-copy": "true",
+    disabled: !analysisPlainText,
+    onClick: handleCopyAnalysis,
+    title: analysisLabel('analysis.copy_analysis_tip', 'Copy text analysis as plain text'),
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
+  }, analysisCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    focusable: "false",
+    width: "14",
+    height: "14",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "9",
+    width: "13",
+    height: "13",
+    rx: "2",
+    ry: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+  })), /*#__PURE__*/React.createElement("span", null, analysisCopied ? analysisLabel('common.copied_short', 'Copied') : analysisLabel('analysis.copy_analysis', 'Copy analysis'))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     "data-analysis-download-brief": "true",
     disabled: !canDownloadAnalysisBrief,
     onClick: handleDownloadAnalysisBrief,
@@ -2599,6 +2776,7 @@ ${safeOriginalText}
 AnalysisView.helpers = Object.freeze({
   analysisAuditReport,
   analysisBuildBriefHtml,
+  analysisBuildPlainText,
   cleanTextForSpeech: _analysisCleanTextForSpeech
 });
 

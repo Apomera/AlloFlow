@@ -174,12 +174,12 @@
       Read: { es: 'Leer', ar: '\u0627\u0642\u0631\u0623' },
     },
     math: {
-      Number: { es: 'N\u00famero', ar: '\u0631\u0642\u0645' },
-      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
-      Double: { es: 'Doble', ar: '\u0636\u0639\u0641' },
-      Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
-      Pattern: { es: 'Patr\u00f3n', ar: '\u0646\u0645\u0637' },
-      'Make 10': { es: 'Formar 10', ar: '\u062a\u0643\u0648\u064a\u0646 10' },
+      Number: { es: 'N\u00famero', pt: 'N\u00famero', fr: 'Nombre', ar: '\u0631\u0642\u0645', vi: 'S\u1ed1', zh: '\u6570\u5b57', so: 'Lambar', ht: 'Nimewo', sw: 'Namba', fa: '\u0639\u062f\u062f', ln: 'Motango', rw: 'Umubare', rn: 'Igiharuro', ps: '\u0634\u0645\u06d0\u0631\u0647' },
+      Sum: { es: 'Suma', pt: 'Soma', fr: 'Somme', ar: '\u0645\u062c\u0645\u0648\u0639', vi: 'T\u1ed5ng', zh: '\u548c', so: 'Wadarta', ht: 'S\u00f2m', sw: 'Jumla', fa: '\u062d\u0627\u0635\u0644 \u062c\u0645\u0639', ln: 'Mosangani', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: '\u0645\u062c\u0645\u0648\u0639\u0647' },
+      Double: { es: 'Doble', pt: 'Dobro', fr: 'Double', ar: '\u0636\u0639\u0641', vi: 'G\u1ea5p \u0111\u00f4i', zh: '\u53cc\u500d', so: 'Laba-laab', ht: 'Doub', sw: 'Maradufu', fa: '\u062f\u0648 \u0628\u0631\u0627\u0628\u0631', ln: 'Mbala mibale', rw: 'Gukuba kabiri', rn: 'Gukuba kabiri', ps: '\u062f\u0648\u0647 \u0686\u0646\u062f\u0647' },
+      Product: { es: 'Producto', pt: 'Produto', fr: 'Produit', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628', vi: 'T\u00edch', zh: '\u79ef', so: 'Natiijada isku-dhufashada', ht: 'Pwodwi', sw: 'Zao', fa: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628', ln: 'Mbano ya kobakisa', rw: 'Igikubwa', rn: 'Igikubwa', ps: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628' },
+      Pattern: { es: 'Patr\u00f3n', pt: 'Padr\u00e3o', fr: 'Motif', ar: '\u0646\u0645\u0637', vi: 'Quy lu\u1eadt', zh: '\u89c4\u5f8b', so: 'Qaab', ht: 'Mod\u00e8l', sw: 'Mfumo', fa: '\u0627\u0644\u06af\u0648', ln: 'Lolenge', rw: 'Uburyo', rn: 'Uburyo', ps: '\u0628\u06d0\u0644\u06ab\u0647' },
+      'Make 10': { es: 'Formar 10', pt: 'Fazer 10', fr: 'Faire 10', ar: '\u062a\u0643\u0648\u064a\u0646 10', vi: 'T\u1ea1o th\u00e0nh 10', zh: '\u51d1\u5341', so: 'Samee 10', ht: 'F\u00e8 10', sw: 'Tengeneza 10', fa: '\u0633\u0627\u062e\u062a\u0646 10', ln: 'Kosala 10', rw: 'Kugira 10', rn: 'Gushitsa 10', ps: '10 \u062c\u0648\u0693\u0648\u0644' },
     },
     focus: {
       Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
@@ -1039,17 +1039,74 @@
     if (srOqLink) {
       srOqLink.hidden = isCheck;
       if (!isCheck) {
-        var srQuizLines = href
-          ? [
-              'What is 7 + 8? | *15 | 14 | 16 | 13',
-              'What is 13 - 6? | *7 | 8 | 6 | 9',
-              'What is 6 x 7? | *42 | 36 | 48 | 49'
-            ]
-          : [
-              'Read each target symbol or letter from today’s set smoothly and accurately.',
-              'Circle or write two tricky look-alike symbols (such as b/d or p/q) and say each sound aloud.'
-            ];
-        srOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent('Quick Naming Fluency Exit Ticket') + '&form-lines=' + encodeURIComponent(srQuizLines.join('\n'));
+        var SR_MODE_EXIT_TICKETS = {
+          math_make_10: [
+            'Which number makes 10: 6 + ? = 10 | *4 | 3 | 5 | 6',
+            'Which number makes 10: 7 + ? = 10 | *3 | 2 | 4 | 5',
+            'Which number makes 10: 8 + ? = 10 | *2 | 1 | 3 | 4',
+          ],
+          math_doubles: [
+            'What is the double 6 + 6? | *12 | 11 | 13 | 14',
+            'Use a double to find 6 + 7. | *13 | 12 | 14 | 15',
+            'Use a double to find 7 + 8. | *15 | 14 | 16 | 13',
+          ],
+          math_mult_2_5_10: [
+            'What is 2 \u00d7 7? | *14 | 12 | 16 | 9',
+            'What is 5 \u00d7 6? | *30 | 25 | 35 | 11',
+            'What is 10 \u00d7 8? | *80 | 18 | 800 | 70',
+          ],
+          math_squares: [
+            'What is 4 \u00d7 4? | *16 | 8 | 12 | 20',
+            'What is 6 \u00d7 6? | *36 | 12 | 30 | 42',
+            'What is 9 \u00d7 9? | *81 | 18 | 72 | 90',
+          ],
+          subitize_dots: [
+            'If a ten-frame has 5 dots on top and 2 dots on the bottom, how many dots in all? | *7 | 6 | 8 | 5',
+            'If you see a group of 4 dots and a group of 3 dots, how many dots in all? | *7 | 6 | 8 | 9',
+            'How many empty spaces remain in a ten-frame with 8 dots? | *2 | 3 | 1 | 4',
+          ],
+          digits_single: [
+            'Which digit comes right after 6? | *7 | 5 | 8 | 9',
+            'Which digit is larger: 4 or 9? | *9 | 4',
+            'Write the digits 0 to 9 in order and circle 6 and 9.',
+          ],
+          digits_teen_decade: [
+            'Which number means 1 ten and 3 ones? | *13 | 30 | 31 | 23',
+            'Which number means 4 tens and 0 ones? | *40 | 14 | 41 | 44',
+            'Which number is greater: 17 or 70? | *70 | 17',
+          ],
+          quantity_stroop: [
+            'When you see 4 dots printed over the digit 6, how many dots are there? | *4 | 6 | 10 | 2',
+            'When you see 3 dots printed over the digit 5, what should you count? | *3 dots | the digit 5',
+          ],
+          number_size_stroop: [
+            'Which number has the greater value: a big 3 or a small 8? | *8 | 3',
+            'Which number has the greater value: a small 9 or a big 2? | *9 | 2',
+          ],
+        };
+        var srQuizLines = Object.prototype.hasOwnProperty.call(SR_MODE_EXIT_TICKETS, modeId)
+          ? SR_MODE_EXIT_TICKETS[modeId]
+          : (modeId === 'custom'
+              ? (function () {
+                  var pool = currentPool();
+                  var picks = pool.slice(0, 4);
+                  if (!picks.length) return ['Read or solve each item from your custom Quick Naming set.'];
+                  return picks.map(function (it) {
+                    var w = String(it.word || it.symbol || '').trim();
+                    var a = String(it.answer != null ? it.answer : w).trim();
+                    if (w && a && w.toLowerCase() !== a.toLowerCase()) {
+                      var dist = pool.map(function (o) { return String(o.answer != null ? o.answer : o.word || '').trim(); })
+                        .filter(function (v, idx, arr) { return v && v.toLowerCase() !== a.toLowerCase() && arr.indexOf(v) === idx; }).slice(0, 3);
+                      return dist.length ? ('What matches ' + w + '? | *' + a + ' | ' + dist.join(' | ')) : ('Write the answer for ' + w + '.');
+                    }
+                    return 'Name or write: ' + w;
+                  });
+                })()
+              : [
+                  'Read each target symbol or letter from today\u2019s set (' + modeName(modeId) + ') smoothly and accurately.',
+                  'Circle or write two tricky items from ' + modeName(modeId) + ' and say each aloud.',
+                ]);
+        srOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent(modeName(modeId) + ' Exit Ticket') + '&form-lines=' + encodeURIComponent(srQuizLines.join('\n'));
       }
     }
   }

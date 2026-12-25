@@ -917,6 +917,10 @@ function DbqView(props) {
     const [manualNote, setManualNote] = React.useState('');
     const [refDrawerOpen, setRefDrawerOpen] = React.useState(false);
     const [refDrawerDocId, setRefDrawerDocId] = React.useState(null);
+    const [essayCopied, setEssayCopied] = React.useState(false);
+    const essayCopyTimerRef = React.useRef(null);
+    const dbqRootRef = React.useRef(null);
+    const setTabRef = React.useRef(null);
     const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
     const bt = s => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
     const excerptBodyRef = React.useRef(null);
@@ -936,7 +940,10 @@ function DbqView(props) {
         else if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
       } catch (_) {}
     };
-    React.useEffect(() => () => { stopActiveDbqSpeech(); }, []);
+    React.useEffect(() => () => {
+      stopActiveDbqSpeech();
+      if (essayCopyTimerRef.current) { clearTimeout(essayCopyTimerRef.current); essayCopyTimerRef.current = null; }
+    }, []);
     React.useEffect(() => {
       stopActiveDbqSpeech();
       setSpeakingDocId(null);
@@ -944,6 +951,8 @@ function DbqView(props) {
       setManualNote('');
       setRefDrawerOpen(false);
       setRefDrawerDocId(null);
+      if (essayCopyTimerRef.current) { clearTimeout(essayCopyTimerRef.current); essayCopyTimerRef.current = null; }
+      setEssayCopied(false);
     }, [resId]);
     const speakDbqText = (slotId, rawText) => {
       const text = String(rawText || '').trim();
@@ -1034,6 +1043,40 @@ function DbqView(props) {
       return message ? <p role="status" className="text-sm text-slate-700 border border-amber-300 bg-amber-50 rounded-lg p-3">{message}</p> : null;
     };
     const setTab = tab => setDbq('_dbqTab', tab);
+    setTabRef.current = setTab;
+    React.useEffect(() => {
+      if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+      function onDbqTabShortcutKeyDown(event) {
+        if (!event || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        const target = event.target;
+        if (target && typeof target === 'object') {
+          const tag = String(target.tagName || '').toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (target.isContentEditable || (typeof target.getAttribute === 'function' && target.getAttribute('contenteditable') === 'true')) return;
+          if (typeof target.closest === 'function' && target.closest('[contenteditable="true"], [role="dialog"], [role="alertdialog"], dialog[open]')) return;
+        }
+        if (typeof document !== 'undefined') {
+          const openModal = document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"], dialog[open]');
+          if (openModal && (!dbqRootRef.current || !openModal.contains(dbqRootRef.current))) return;
+        }
+        let nextIdx = -1;
+        if (event.key === '1' || event.code === 'Digit1') nextIdx = 0;
+        else if (event.key === '2' || event.code === 'Digit2') nextIdx = 1;
+        else if (event.key === '3' || event.code === 'Digit3') nextIdx = 2;
+        else if (event.key === '4' || event.code === 'Digit4') nextIdx = 3;
+        if (nextIdx < 0 || nextIdx >= tabKeys.length) return;
+        event.preventDefault();
+        const nextTab = tabKeys[nextIdx];
+        if (typeof setTabRef.current === 'function') setTabRef.current(nextTab);
+        const tabEl = tabRefs.current[nextTab];
+        if (tabEl && typeof tabEl.focus === 'function') {
+          try { tabEl.focus(); } catch (_) {}
+        }
+      }
+      window.addEventListener('keydown', onDbqTabShortcutKeyDown);
+      return () => window.removeEventListener('keydown', onDbqTabShortcutKeyDown);
+    }, []);
     const onTabKeyDown = (event, tab) => {
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const index = tabKeys.indexOf(tab);
@@ -1158,62 +1201,139 @@ function DbqView(props) {
       try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
       addToast && addToast(L('dbq.portfolio_downloaded', 'DBQ portfolio downloaded'));
     };
+    const copyDbqEssay = () => {
+      const text = String(essayText || '');
+      if (!text.trim()) return;
+      const copyViaTextarea = () => {
+        try {
+          if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return false;
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try {
+            ta.focus();
+            ta.select();
+            return typeof document.execCommand === 'function' ? !!document.execCommand('copy') : true;
+          } finally {
+            ta.remove();
+          }
+        } catch (_) {
+          return false;
+        }
+      };
+      const markCopied = () => {
+        setEssayCopied(true);
+        if (essayCopyTimerRef.current) clearTimeout(essayCopyTimerRef.current);
+        essayCopyTimerRef.current = setTimeout(() => {
+          essayCopyTimerRef.current = null;
+          setEssayCopied(false);
+        }, 2200);
+        addToast && addToast(L('dbq.essay_copied', 'Essay copied to clipboard!'), 'success');
+      };
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          Promise.resolve(navigator.clipboard.writeText(text)).then(
+            () => markCopied(),
+            () => { if (copyViaTextarea()) markCopied(); }
+          );
+          return;
+        }
+      } catch (_) {}
+      if (copyViaTextarea()) markCopied();
+    };
     const analyzeDetail = docsStarted > docsCompleted
       ? L('dbq.step_docs_started_detail', '{done}/{total} docs ({started} started)', { done: docsCompleted, total: docs.length, started: docsStarted })
       : L('dbq.step_docs_detail', '{done}/{total} docs', { done: docsCompleted, total: docs.length });
     const progressSteps = aiAvailable ? [{
       label: L('dbq.step_analyze', 'Analyze'),
+      targetTab: 'documents',
       done: docsCompleted === docs.length && docs.length > 0,
       partial: docsStarted > 0,
       detail: analyzeDetail
     }, {
       label: L('dbq.step_feedback', 'Feedback'),
+      targetTab: 'documents',
       done: docsFeedback === docs.length && docs.length > 0,
       partial: docsFeedback > 0,
       detail: `${docsFeedback}/${docs.length}`
     }, {
       label: L('dbq.step_corroborate', 'Corroborate'),
+      targetTab: 'corroboration',
       done: corrobDone && hasCorrobFb,
       partial: corrobDone,
       detail: hasCorrobFb ? '✓' : corrobDone ? L('dbq.step_started', 'started') : ''
     }, {
       label: L('dbq.step_essay', 'Essay'),
+      targetTab: 'essay',
       done: hasEssayFb,
       partial: essayLen > 0,
       detail: essayLen > 0 ? L('dbq.words_short', '{n}w', { n: essayLen }) : ''
     }, {
       label: L('dbq.step_self_assess', 'Self-Assess'),
+      targetTab: 'rubric',
       done: selfDone,
       partial: rubricScores.length > 0,
       detail: selfDone ? '✓' : ''
     }] : [{
       label: L('dbq.step_analyze', 'Analyze'),
+      targetTab: 'documents',
       done: docsCompleted === docs.length && docs.length > 0,
       partial: docsStarted > 0,
       detail: analyzeDetail
     }, {
       label: L('dbq.step_questions', 'Questions'),
+      targetTab: 'documents',
       done: docQuestionsDone === docs.length && docs.length > 0,
       partial: docQuestionsStarted,
       detail: `${docQuestionsDone}/${docs.length}`
     }, {
       label: L('dbq.step_corroborate', 'Corroborate'),
+      targetTab: 'corroboration',
       done: !!corrobDone,
       partial: !!corrobDone,
       detail: corrobDone ? '✓' : ''
     }, {
       label: L('dbq.step_essay', 'Essay'),
+      targetTab: 'essay',
       done: essayLen > 0 && essayCitesDoc,
       partial: essayLen > 0,
       detail: essayLen > 0 ? L('dbq.words_short', '{n}w', { n: essayLen }) : ''
     }, {
       label: L('dbq.step_self_assess', 'Self-Assess'),
+      targetTab: 'rubric',
       done: selfDone,
       partial: rubricScores.length > 0,
       detail: selfDone ? '✓' : ''
     }];
     const completedStepsCount = progressSteps.filter(s => s.done).length;
     const stepsPct = Math.round(completedStepsCount / progressSteps.length * 100);
+    const nextIncompleteStep = progressSteps.find(s => !s.done) || null;
+    const jumpToNextDbqStep = () => {
+      if (!nextIncompleteStep) return;
+      const targetTab = nextIncompleteStep.targetTab || 'documents';
+      setTab(targetTab);
+      if (targetTab === 'documents' && docs.length > 0) {
+        const nextDoc = docs.find(doc => !['historical', 'audience', 'purpose', 'pointOfView'].every(k => String((happNotes[doc.id] || {})[k] || '').trim()))
+          || docs.find(doc => {
+            const qs = [...(doc.sourcingQuestions || []).map((_, i) => `doc-${doc.id}-sourcing-${i}`), ...(doc.analysisQuestions || []).map((_, i) => `doc-${doc.id}-analysis-${i}`)];
+            return qs.some(key => !String(r[key] || '').trim());
+          })
+          || docs[0];
+        if (nextDoc) setDoc(nextDoc.id);
+      }
+      try {
+        const panel = document.getElementById(panelId);
+        if (panel && typeof panel.focus === 'function') panel.focus({ preventScroll: true });
+        if (panel && typeof panel.scrollIntoView === 'function') {
+          const reduced = document.querySelector('.reduce-motion') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+      } catch (_) {}
+    };
     const happDefs = doc => [
       { key: 'historical', icon: '🕰️', label: L('dbq.happ_historical', 'Historical Context'), prompt: doc.happPrompts?.historical || L('dbq.happ_historical_prompt', 'What was happening when this was created?') },
       { key: 'audience', icon: '👥', label: L('dbq.happ_audience', 'Audience'), prompt: doc.happPrompts?.audience || L('dbq.happ_audience_prompt', 'Who was this written for?') },
@@ -1243,7 +1363,7 @@ function DbqView(props) {
     // min-h-0 lets the tab panel below actually shrink inside this column, and
     // overflow-y-auto means a work pane that hits its own minimum scrolls the
     // whole resource instead of being clipped by the shell.
-    return <div data-dbq-view="true" data-help-key="dbq_workspace" className="space-y-0 max-w-5xl mx-auto h-full min-h-0 flex flex-col overflow-y-auto overflow-x-hidden">{isTeacherMode && docsMissing > 0 && <p role="alert" data-dbq-missing-docs className="text-sm rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 p-3 mb-3"><strong>{dbqT(t, 'dbq.missing_docs_title', 'Documents missing:')}</strong> {dbqT(t, 'dbq.missing_docs_body', '{requested} documents were requested but only {actual} came back. Check that each document you supplied is here before students start, and regenerate if one is missing.', { requested: docCount.requested, actual: docs.length })}{docs.some(doc => doc.sourceMatchedBy === 'position' || doc.sourceMatchedBy === 'none') ? ' ' + dbqT(t, 'dbq.missing_docs_order', 'Some documents could only be matched to your text by order, so check that each one shows the right text and title.') : ''}</p>}{dbqData.sourceDisclosure && <p role="status" className="text-sm rounded-lg border border-slate-300 p-3 mb-3">{dbqData.sourceDisclosure}{docCount && docCount.actual !== docCount.requested ? ' ' + dbqT(t, 'dbq.doc_count_note', 'Requested {requested} documents; available {actual}.', { requested: docCount.requested, actual: docCount.actual }) : ''}</p>}{isTeacherMode && teacherAiDoor?.disabled && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, { t, kind: 'text' }) : null}{!callGemini && <p role="status" className="text-sm bg-slate-50 border border-slate-300 rounded-lg p-3 mb-3">{dbqT(t, 'dbq.ai_unavailable', 'AI feedback is unavailable in this session. You can keep reading, writing, and using the rubric.')}</p>}<div className={`bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl shrink-0 ${headerCollapsed ? 'p-3 mb-2' : 'p-4 sm:p-5 mb-4'}`}><div className="flex flex-col sm:flex-row items-start justify-between gap-3"><div className="flex-1 min-w-0"><h2 className="text-lg sm:text-xl font-black text-amber-900 flex items-center gap-2 break-words"><span aria-hidden="true">📜</span> {dbqData.title || dbqT(t, 'dbq.default_title', 'Document-Based Question')}</h2>{dbqData.historicalContext && !headerCollapsed && <p tabIndex={0} role="region" aria-label={t("ui_common.historical_context") || 'Historical Context'} className="mt-2 text-sm text-amber-800 leading-relaxed bg-white/60 rounded-lg p-3 border border-amber-100 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" style={{
+    return <div ref={dbqRootRef} data-dbq-view="true" data-help-key="dbq_workspace" className="space-y-0 max-w-5xl mx-auto h-full min-h-0 flex flex-col overflow-y-auto overflow-x-hidden">{isTeacherMode && docsMissing > 0 && <p role="alert" data-dbq-missing-docs className="text-sm rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-950 p-3 mb-3"><strong>{dbqT(t, 'dbq.missing_docs_title', 'Documents missing:')}</strong> {dbqT(t, 'dbq.missing_docs_body', '{requested} documents were requested but only {actual} came back. Check that each document you supplied is here before students start, and regenerate if one is missing.', { requested: docCount.requested, actual: docs.length })}{docs.some(doc => doc.sourceMatchedBy === 'position' || doc.sourceMatchedBy === 'none') ? ' ' + dbqT(t, 'dbq.missing_docs_order', 'Some documents could only be matched to your text by order, so check that each one shows the right text and title.') : ''}</p>}{dbqData.sourceDisclosure && <p role="status" className="text-sm rounded-lg border border-slate-300 p-3 mb-3">{dbqData.sourceDisclosure}{docCount && docCount.actual !== docCount.requested ? ' ' + dbqT(t, 'dbq.doc_count_note', 'Requested {requested} documents; available {actual}.', { requested: docCount.requested, actual: docCount.actual }) : ''}</p>}{isTeacherMode && teacherAiDoor?.disabled && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, { t, kind: 'text' }) : null}{!callGemini && <p role="status" className="text-sm bg-slate-50 border border-slate-300 rounded-lg p-3 mb-3">{dbqT(t, 'dbq.ai_unavailable', 'AI feedback is unavailable in this session. You can keep reading, writing, and using the rubric.')}</p>}<div className={`bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl shrink-0 ${headerCollapsed ? 'p-3 mb-2' : 'p-4 sm:p-5 mb-4'}`}><div className="flex flex-col sm:flex-row items-start justify-between gap-3"><div className="flex-1 min-w-0"><h2 className="text-lg sm:text-xl font-black text-amber-900 flex items-center gap-2 break-words"><span aria-hidden="true">📜</span> {dbqData.title || dbqT(t, 'dbq.default_title', 'Document-Based Question')}</h2>{dbqData.historicalContext && !headerCollapsed && <p tabIndex={0} role="region" aria-label={t("ui_common.historical_context") || 'Historical Context'} className="mt-2 text-sm text-amber-800 leading-relaxed bg-white/60 rounded-lg p-3 border border-amber-100 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" style={{
               maxHeight: 'min(30vh, 220px)'
             }}><strong>{dbqT(t, 'ui_common.historical_context', 'Historical Context')}:</strong> {KR && dbqAudio && !bionicOn && dbqAudioData.entriesByGroup.bg?.length ? <KR.KaraokeSentenceText entries={dbqAudioData.entriesByGroup.bg} activeIdx={dbqAudio.activeIdx} onPlayFrom={dbqAudio.playFrom} fallbackText={bt(dbqData.historicalContext)} /> : bt(dbqData.historicalContext)}</p>}</div><div className="text-end shrink-0"><div className="text-2xl font-black text-amber-800">{progress.answered}/{progress.total}</div><div className="text-xs font-bold text-amber-800 uppercase">{L('dbq.prompts_completed', 'Prompts completed')}</div><div className="w-24 h-2 bg-amber-100 rounded-full mt-1 ms-auto overflow-hidden" role="progressbar" aria-label={t("ui_common.completed") || "Completed"} aria-valuemin={0} aria-valuemax={progress.total || 1} aria-valuenow={progress.answered} aria-valuetext={dbqT(t, 'dbq.items_completed_valuetext', '{answered} of {total} items completed').replace('{answered}', String(progress.answered)).replace('{total}', String(progress.total))}><div className="h-full bg-amber-500 rounded-full transition-all duration-500 motion-reduce:transition-none" style={{
                 width: `${progress.total > 0 ? progress.answered / progress.total * 100 : 0}%`
@@ -1423,12 +1543,12 @@ function DbqView(props) {
             } else {
               downloadDbqPacketFallback();
             }
-          }} className="min-h-11 px-3 py-1.5 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-200 transition-all motion-reduce:transition-none flex items-center gap-1.5 border border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"><span aria-hidden="true">🖨️</span> {L('dbq.print_dbq_packet', 'Print DBQ Packet')}</button>{KR && dbqAudio && <KR.KaraokeAudioControls audio={dbqAudio} isTeacherMode={isTeacherMode} t={t} />}{<DbqTimer resourceId={resId} deadline={r._dbqTimerEnd} onDeadlineChange={value => setDbq('_dbqTimerEnd', value)} t={t} />}<button type="button" onClick={() => setDbq('_dbqHeaderCollapsed', !headerCollapsed)} aria-expanded={!headerCollapsed} title={headerCollapsed ? L('dbq.show_briefing_tip', 'Show historical context and 5-step milestone bar') : L('dbq.hide_briefing_tip', 'Hide historical context and 5-step milestone bar to give documents more space')} className="min-h-11 px-3 py-1.5 bg-white text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-50 transition-all motion-reduce:transition-none flex items-center gap-1.5 border border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" style={{ marginInlineStart: 'auto' }}>{headerCollapsed ? `▾ ${t("ui_common.show_briefing") || 'Show briefing'}` : `▴ ${t("ui_common.hide_briefing") || 'Hide briefing'}`}</button></div></div><div className="flex gap-1 border-b border-slate-200 mb-0 shrink-0 bg-slate-50 rounded-t-xl px-2 pt-1 overflow-x-auto" role="tablist" aria-label={t("a11y.dbq_sections") || 'DBQ sections'} data-help-key="dbq_section_tabs">{[['documents', '📄 ' + L('dbq.tab_docs', 'Docs ({n})', { n: docs.length })], ['corroboration', '🔗 ' + L('dbq.step_corroborate', 'Corroborate')], ['essay', '✏️ ' + L('dbq.step_essay', 'Essay')], ['rubric', '📊 ' + L('dbq.rubric', 'Rubric')]].map(([id, label]) => <button key={id} type="button" role="tab" id={tabGroupId + '-' + id} aria-controls={panelId} aria-selected={dbqTab === id} tabIndex={dbqTab === id ? 0 : -1} ref={node => { tabRefs.current[id] = node; }} onKeyDown={event => onTabKeyDown(event, id)} onClick={() => setTab(id)} className={tabBtnClass(id)}>{label}</button>)}</div>{(() => {
+          }} className="min-h-11 px-3 py-1.5 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-200 transition-all motion-reduce:transition-none flex items-center gap-1.5 border border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"><span aria-hidden="true">🖨️</span> {L('dbq.print_dbq_packet', 'Print DBQ Packet')}</button>{KR && dbqAudio && <KR.KaraokeAudioControls audio={dbqAudio} isTeacherMode={isTeacherMode} t={t} />}{<DbqTimer resourceId={resId} deadline={r._dbqTimerEnd} onDeadlineChange={value => setDbq('_dbqTimerEnd', value)} t={t} />}<button type="button" onClick={() => setDbq('_dbqHeaderCollapsed', !headerCollapsed)} aria-expanded={!headerCollapsed} title={headerCollapsed ? L('dbq.show_briefing_tip', 'Show historical context and 5-step milestone bar') : L('dbq.hide_briefing_tip', 'Hide historical context and 5-step milestone bar to give documents more space')} className="min-h-11 px-3 py-1.5 bg-white text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-50 transition-all motion-reduce:transition-none flex items-center gap-1.5 border border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" style={{ marginInlineStart: 'auto' }}>{headerCollapsed ? `▾ ${t("ui_common.show_briefing") || 'Show briefing'}` : `▴ ${t("ui_common.hide_briefing") || 'Hide briefing'}`}</button></div></div><div className="flex gap-1 border-b border-slate-200 mb-0 shrink-0 bg-slate-50 rounded-t-xl px-2 pt-1 overflow-x-auto" role="tablist" aria-label={t("a11y.dbq_sections") || 'DBQ sections'} data-help-key="dbq_section_tabs">{[['documents', '📄 ' + L('dbq.tab_docs', 'Docs ({n})', { n: docs.length })], ['corroboration', '🔗 ' + L('dbq.step_corroborate', 'Corroborate')], ['essay', '✏️ ' + L('dbq.step_essay', 'Essay')], ['rubric', '📊 ' + L('dbq.rubric', 'Rubric')]].map(([id, label], tabIdx) => <button key={id} type="button" role="tab" id={tabGroupId + '-' + id} aria-controls={panelId} aria-selected={dbqTab === id} aria-keyshortcuts={'Alt+' + (tabIdx + 1)} title={label + ' (Alt+' + (tabIdx + 1) + ')'} tabIndex={dbqTab === id ? 0 : -1} ref={node => { tabRefs.current[id] = node; }} onKeyDown={event => onTabKeyDown(event, id)} onClick={() => setTab(id)} className={tabBtnClass(id)}>{label}</button>)}</div>{(() => {
         if (headerCollapsed) return null;
-        return <div className="px-3 py-2 bg-slate-50 border-x border-slate-200 text-xs"><div className="flex items-center gap-2 mb-1"><span className="font-bold text-slate-600">{t("ui_common.progress_label") || 'Progress'}</span><div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-label={t("ui_common.progress_label") || 'DBQ progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stepsPct} aria-valuetext={dbqT(t, 'dbq.steps_progress_valuetext', '{pct}% complete ({completed} of {total} steps)').replace('{pct}', String(stepsPct)).replace('{completed}', String(completedStepsCount)).replace('{total}', String(progressSteps.length))}><div className="h-full rounded-full transition-all duration-500 motion-reduce:transition-none" style={{
+        return <div className="no-print print:hidden px-3 py-2 bg-slate-50 border-x border-slate-200 text-xs"><div className="flex items-center gap-2 mb-1"><span className="font-bold text-slate-600">{t("ui_common.progress_label") || 'Progress'}</span><div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-label={t("ui_common.progress_label") || 'DBQ progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stepsPct} aria-valuetext={dbqT(t, 'dbq.steps_progress_valuetext', '{pct}% complete ({completed} of {total} steps)').replace('{pct}', String(stepsPct)).replace('{completed}', String(completedStepsCount)).replace('{total}', String(progressSteps.length))}><div className="h-full rounded-full transition-all duration-500 motion-reduce:transition-none" style={{
                 width: stepsPct + '%',
                 background: stepsPct === 100 ? '#22c55e' : 'linear-gradient(90deg, #4f46e5, #a78bfa)'
-              }} /></div><span className={`font-bold ${stepsPct === 100 ? 'text-green-800' : 'text-indigo-700'}`}>{stepsPct}%</span></div><div className="flex flex-wrap gap-x-2 gap-y-1 justify-between">{progressSteps.map((s, i) => <div key={i} className="flex items-center gap-1"><span aria-hidden="true" className={`font-bold ${s.done ? 'text-green-800' : s.partial ? 'text-amber-800' : 'text-slate-600'}`}>{s.done ? '●' : s.partial ? '◐' : '○'}</span><span className="text-slate-600">{s.label}</span>{s.detail && <span className="text-slate-600">({s.detail})</span>}</div>)}</div></div>;
+              }} /></div><span className={`font-bold ${stepsPct === 100 ? 'text-green-800' : 'text-indigo-700'}`}>{stepsPct}%</span>{nextIncompleteStep && <button type="button" data-dbq-next-step="true" onClick={jumpToNextDbqStep} className="no-print print:hidden min-h-11 ms-1 shrink-0 inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none">{L('dbq.next_step_btn', 'Next: {step}', { step: nextIncompleteStep.label })} →</button>}</div><div className="flex flex-wrap gap-x-2 gap-y-1 justify-between">{progressSteps.map((s, i) => <div key={i} className="flex items-center gap-1"><span aria-hidden="true" className={`font-bold ${s.done ? 'text-green-800' : s.partial ? 'text-amber-800' : 'text-slate-600'}`}>{s.done ? '●' : s.partial ? '◐' : '○'}</span><span className="text-slate-600">{s.label}</span>{s.detail && <span className="text-slate-600">({s.detail})</span>}</div>)}</div></div>;
       })()}<div className="flex-1 overflow-y-auto bg-white rounded-b-xl border border-t-0 border-slate-200 p-3 sm:p-5" role="tabpanel" id={panelId} aria-labelledby={tabGroupId + '-' + dbqTab} tabIndex={0} style={{
         minHeight: 'min(60vh, 420px)'
       }}>{dbqTab === 'documents' && (docs.length === 0 ? <p role="status" className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-700">{L('dbq.no_documents', 'No documents are available in this DBQ packet yet.')}</p> : <div className="flex flex-col sm:flex-row gap-3 sm:gap-4"><div className="flex sm:flex-col gap-1.5 sm:w-36 shrink-0 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0">{docs.map(doc => {
@@ -1823,7 +1943,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
                   const sep = essayText && !/\s$/.test(essayText) ? ' ' : '';
                   setDbq('_essayText', (essayText + sep + snippet).slice(0, DBQ_LIMITS.essay));
                 }} className="min-h-11 shrink-0 text-xs font-bold px-3 py-1.5 rounded border border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">{L('dbq.insert_quote', 'Insert quote')}</button></div>)}</div>}</div>;
-              })}</div></details><div className="relative"><textarea maxLength={DBQ_LIMITS.essay} value={essayText} onChange={e => setDbq('_essayText', e.target.value.slice(0, DBQ_LIMITS.essay))} rows={14} placeholder={dbqData.thesisStarter || L('dbq.essay_placeholder', 'Write your synthesis essay here. Use evidence from multiple documents to support your argument...')} className="w-full text-base font-serif leading-loose border-2 border-slate-300 rounded-xl p-5 resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus:border-indigo-600" aria-label={L('dbq.synthesis_essay', 'Synthesis Essay')} /><div className="absolute bottom-3 text-xs text-slate-600 font-mono" style={{ insetInlineEnd: '1rem' }}>{L('dbq.word_count', '{n} words', { n: essayText.split(/\s+/).filter(Boolean).length })}</div></div><div className="flex gap-3 items-center flex-wrap">{typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, { t, language: props.language || generatedContent?.config?.language, label: L('dbq.dictate_essay', 'Dictate essay'), onTranscript: spoken => { const sep = essayText && !/\s$/.test(essayText) ? ' ' : ''; setDbq('_essayText', (essayText + sep + spoken).slice(0, DBQ_LIMITS.essay)); } })}<button type="button" data-dbq-listen-essay aria-pressed={speakingDocId === '__essay__'} disabled={!essayText.trim() && speakingDocId !== '__essay__'} onClick={() => speakDbqText('__essay__', essayText)} className={`min-h-11 text-xs font-bold px-4 py-2 rounded-xl border transition-all motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDocId === '__essay__' ? 'bg-red-100 hover:bg-red-200 text-red-900 border-red-300' : 'bg-white hover:bg-blue-50 text-blue-900 border-blue-300'}`}>{speakingDocId === '__essay__' ? '⏹️ ' + L('dbq.stop', 'Stop') : '🔊 ' + L('dbq.listen_essay', 'Listen to my essay')}</button>{!dbqAiHidden && <button type="button" onClick={async () => {
+              })}</div></details><div className="space-y-2"><div className="flex flex-wrap items-center justify-between gap-2"><span data-dbq-essay-word-count="true" role="status" aria-live="polite" aria-atomic="true" className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-900 font-mono">{essayLen === 1 ? L('dbq.word_count_one', '1 word') : L('dbq.word_count', '{n} words', { n: essayLen })}</span><button type="button" data-dbq-copy-essay="true" disabled={!essayText.trim()} onClick={copyDbqEssay} aria-label={L('dbq.copy_essay_aria', 'Copy synthesis essay to clipboard')} className={`min-h-11 text-xs font-bold px-3.5 py-1.5 rounded-xl border transition-all motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${essayCopied ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white hover:bg-indigo-50 text-indigo-800 border-indigo-300'}`}>{essayCopied ? ('✓ ' + L('common.copied', 'Copied')) : ('📋 ' + L('dbq.copy_essay', 'Copy essay'))}</button></div><textarea maxLength={DBQ_LIMITS.essay} value={essayText} onChange={e => setDbq('_essayText', e.target.value.slice(0, DBQ_LIMITS.essay))} rows={14} placeholder={dbqData.thesisStarter || L('dbq.essay_placeholder', 'Write your synthesis essay here. Use evidence from multiple documents to support your argument...')} className="w-full text-base font-serif leading-loose border-2 border-slate-300 rounded-xl p-5 resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus:border-indigo-600" aria-label={L('dbq.synthesis_essay', 'Synthesis Essay')} /></div><div className="flex gap-3 items-center flex-wrap">{typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, { t, language: props.language || generatedContent?.config?.language, label: L('dbq.dictate_essay', 'Dictate essay'), onTranscript: spoken => { const sep = essayText && !/\s$/.test(essayText) ? ' ' : ''; setDbq('_essayText', (essayText + sep + spoken).slice(0, DBQ_LIMITS.essay)); } })}<button type="button" data-dbq-listen-essay aria-pressed={speakingDocId === '__essay__'} disabled={!essayText.trim() && speakingDocId !== '__essay__'} onClick={() => speakDbqText('__essay__', essayText)} className={`min-h-11 text-xs font-bold px-4 py-2 rounded-xl border transition-all motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingDocId === '__essay__' ? 'bg-red-100 hover:bg-red-200 text-red-900 border-red-300' : 'bg-white hover:bg-blue-50 text-blue-900 border-blue-300'}`}>{speakingDocId === '__essay__' ? '⏹️ ' + L('dbq.stop', 'Stop') : '🔊 ' + L('dbq.listen_essay', 'Listen to my essay')}</button>{!dbqAiHidden && <button type="button" onClick={async () => {
               if (!essayText.trim()) {
                 addToast && addToast(t("toasts.write_essay_first"));
                 return;

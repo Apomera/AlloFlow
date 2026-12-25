@@ -23,7 +23,7 @@ const compBank = require('../packets_comp_passages.js');
 const l1Phonology = require('../packets_l1_phonology.js');
 const windowBuilder = require('../packet_pathway_builder.js');
 
-const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'";
+const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|insecure|guarantee[ds]?|certifi(?:ed|cation)|compliant|compliance|tamper-?proof|trusted|bulletproof)\b/i;
 const JUDGING = /at grade level|at[- ]risk|\bnormal\b|below benchmark|\bnorms?\b|\bnormed\b|\bnational(?:ly)?\b|percentile|\bproficien|\bdeficit|\bfailing\b/i;
@@ -71,14 +71,14 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 25 (1 html + 1 icon + 2 css + 21 scripts)
+    // Exact file count = 26 (1 html + 1 icon + 2 css + 22 scripts)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(25);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(26);
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twenty-five');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twenty-six');
 
     // Every local href/src resolves on disk
     for (const node of doc.querySelectorAll('[href], [src]')) {

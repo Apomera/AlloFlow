@@ -21,6 +21,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const { execFileSync } = require('node:child_process');
 const Doctor = require('./alloflow_doctor.cjs');
 
@@ -78,44 +79,83 @@ function readConnectorVersion(rootDir) {
   return null;
 }
 
-function inspectMcpbViaPython(mcpbPath, bar2Modules) {
-  const pyCode = [
-    'import base64, hashlib, json, sys, zipfile',
-    'p = sys.argv[1]',
-    'mods = json.loads(sys.argv[2])',
-    'out = {}',
-    'with zipfile.ZipFile(p, "r") as z:',
-    '    names = set(z.namelist())',
-    '    out["entryCount"] = len(names)',
-    '    out["hasManifest"] = "manifest.json" in names',
-    '    if "manifest.json" in names:',
-    '        out["manifest"] = json.loads(z.read("manifest.json").decode("utf-8"))',
-    '    out["hasIcon"] = "icon.png" in names',
-    '    if "icon.png" in names:',
-    '        out["iconPngBase64"] = base64.b64encode(z.read("icon.png")).decode("ascii")',
-    '    bar2 = {}',
-    '    for m in mods:',
-    '        key = "server/" + m',
-    '        bar2[m] = hashlib.sha256(z.read(key)).hexdigest() if key in names else None',
-    '    out["bar2Hashes"] = bar2',
-    'print(json.dumps(out))',
-  ].join('\n');
-  let lastErr = null;
-  for (const bin of ['python', 'python3']) {
-    try {
-      const stdout = execFileSync(
-        bin,
-        ['-c', pyCode, mcpbPath, JSON.stringify(bar2Modules)],
-        { encoding: 'utf8', shell: false, maxBuffer: 16 * 1024 * 1024, timeout: 30000 }
-      );
-      return JSON.parse(stdout);
-    } catch (err) {
-      lastErr = err;
-      if (err && err.code === 'ENOENT') continue;
-      throw err;
+function inspectMcpbViaNode(mcpbPath, bar2Modules, allServerFiles = []) {
+  const stat = fs.lstatSync(mcpbPath);
+  if (stat.isSymbolicLink() || !stat.isFile() || stat.size < 22) {
+    throw new Error('MCPB archive is missing or unsafe: ' + mcpbPath);
+  }
+  const buf = fs.readFileSync(mcpbPath);
+  let eocdOffset = -1;
+  const minOffset = Math.max(0, buf.length - 22 - 65535);
+  for (let i = buf.length - 22; i >= minOffset; i -= 1) {
+    if (buf.readUInt32LE(i) === 0x06054b50 && i + 22 + buf.readUInt16LE(i + 20) === buf.length) {
+      eocdOffset = i;
+      break;
     }
   }
-  throw lastErr || new Error('Neither python nor python3 was found on PATH.');
+  if (eocdOffset < 0) throw new Error('Invalid ZIP archive: EOCD not found.');
+  const entryCount = buf.readUInt16LE(eocdOffset + 10);
+  const cdSize = buf.readUInt32LE(eocdOffset + 12);
+  const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+  if (cdOffset + cdSize > buf.length) throw new Error('Invalid ZIP archive: Central Directory out of bounds.');
+
+  const wantedServerSet = new Set([
+    ...bar2Modules.map((m) => 'server/' + m),
+    ...allServerFiles.map((m) => 'server/' + m),
+  ]);
+  const readEntryBytes = (entry) => {
+    const lfh = entry.localHeaderOffset;
+    if (lfh + 30 > buf.length || buf.readUInt32LE(lfh) !== 0x04034b50) {
+      throw new Error('Invalid ZIP local header for ' + entry.name);
+    }
+    const nameLen = buf.readUInt16LE(lfh + 26);
+    const extraLen = buf.readUInt16LE(lfh + 28);
+    const start = lfh + 30 + nameLen + extraLen;
+    const comp = buf.subarray(start, start + entry.compressedSize);
+    if (entry.method === 0) return comp;
+    if (entry.method === 8) return zlib.inflateRawSync(comp, { maxOutputLength: Math.max(entry.uncompressedSize, 1) });
+    throw new Error('Unsupported ZIP compression method ' + entry.method + ' for ' + entry.name);
+  };
+
+  let cursor = cdOffset;
+  const entries = new Map();
+  for (let i = 0; i < entryCount; i += 1) {
+    if (cursor + 46 > cdOffset + cdSize || buf.readUInt32LE(cursor) !== 0x02014b50) {
+      throw new Error('Corrupt ZIP Central Directory.');
+    }
+    const method = buf.readUInt16LE(cursor + 10);
+    const compressedSize = buf.readUInt32LE(cursor + 20);
+    const uncompressedSize = buf.readUInt32LE(cursor + 24);
+    const nameLen = buf.readUInt16LE(cursor + 28);
+    const extraLen = buf.readUInt16LE(cursor + 30);
+    const commentLen = buf.readUInt16LE(cursor + 32);
+    const localHeaderOffset = buf.readUInt32LE(cursor + 42);
+    const name = buf.subarray(cursor + 46, cursor + 46 + nameLen).toString('utf8');
+    cursor += 46 + nameLen + extraLen + commentLen;
+    entries.set(name, { name, method, compressedSize, uncompressedSize, localHeaderOffset });
+  }
+
+  const safeParse = (raw) => JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+  const out = {
+    entryCount: entries.size,
+    hasManifest: entries.has('manifest.json'),
+    hasIcon: entries.has('icon.png'),
+    bar2Hashes: {},
+    serverHashes: {},
+  };
+  if (out.hasManifest) {
+    out.manifest = safeParse(readEntryBytes(entries.get('manifest.json')).toString('utf8'));
+  }
+  if (out.hasIcon) {
+    out.iconPngBase64 = readEntryBytes(entries.get('icon.png')).toString('base64');
+  }
+  for (const key of wantedServerSet) {
+    const modName = key.slice('server/'.length);
+    const hash = entries.has(key) ? sha256Buffer(readEntryBytes(entries.get(key))) : null;
+    if (bar2Modules.includes(modName)) out.bar2Hashes[modName] = hash;
+    if (allServerFiles.includes(modName)) out.serverHashes[modName] = hash;
+  }
+  return out;
 }
 
 function verifyMcpbZipContents(opts = {}) {
@@ -126,7 +166,14 @@ function verifyMcpbZipContents(opts = {}) {
   if (!fs.existsSync(mcpbPath)) {
     return { ok: false, error: `Missing .mcpb artifact: ${mcpbPath}` };
   }
-  const zipData = inspectMcpbViaPython(mcpbPath, BAR2_MODULES);
+  let allServerFiles = [];
+  try {
+    const buildMcpb = require(path.join(rootDir, 'desktop', 'mcp', 'build_mcpb.cjs'));
+    if (Array.isArray(buildMcpb.SERVER_FILES)) allServerFiles = buildMcpb.SERVER_FILES.slice();
+  } catch (_) {
+    allServerFiles = [];
+  }
+  const zipData = inspectMcpbViaNode(mcpbPath, BAR2_MODULES, allServerFiles);
   const stagingRemoved = !fs.existsSync(stagingDir);
 
   let iconDims = null;
@@ -156,6 +203,18 @@ function verifyMcpbZipContents(opts = {}) {
   }
   const bar2AllMatch = bar2Matches === BAR2_MODULES.length;
 
+  let serverFilesPresent = 0;
+  let serverFilesMatches = 0;
+  const serverFilesMismatched = [];
+  for (const modName of allServerFiles) {
+    const srcPath = path.join(rootDir, 'desktop', 'mcp', modName);
+    const zipHash = zipData.serverHashes ? zipData.serverHashes[modName] : null;
+    if (zipHash) serverFilesPresent++;
+    const srcHash = fs.existsSync(srcPath) ? sha256Buffer(fs.readFileSync(srcPath)) : null;
+    if (zipHash && srcHash && zipHash === srcHash) serverFilesMatches++;
+    else serverFilesMismatched.push(modName);
+  }
+
   const ok = Boolean(
     stagingRemoved &&
     zipData.hasManifest &&
@@ -163,7 +222,8 @@ function verifyMcpbZipContents(opts = {}) {
     promptsCount >= 4 &&
     toolsCount === 50 &&
     hasToolsetConfig &&
-    bar2AllMatch
+    bar2AllMatch &&
+    (allServerFiles.length === 0 || serverFilesPresent === allServerFiles.length)
   );
 
   return {
@@ -180,6 +240,10 @@ function verifyMcpbZipContents(opts = {}) {
     bar2Total: BAR2_MODULES.length,
     bar2AllMatch,
     bar2Details,
+    serverFilesPresent,
+    serverFilesMatches,
+    serverFilesTotal: allServerFiles.length,
+    serverFilesMismatched,
   };
 }
 
@@ -378,6 +442,7 @@ if (require.main === module) {
 
 module.exports = {
   BAR2_MODULES,
+  inspectMcpbViaNode,
   readPngDimensions,
   verifyVersionParity,
   verifyMcpbZipContents,

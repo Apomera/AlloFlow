@@ -27,17 +27,28 @@ const http = require('node:http');
 const path = require('node:path');
 const { URL } = require('node:url');
 
-const Queue = require(path.join(__dirname, '..', 'desktop', 'mcp', 'day2_intake_queue.cjs'));
-const CmsAdapters = require(path.join(__dirname, '..', 'desktop', 'mcp', 'cms_adapters.cjs'));
-const AccessibleHtmlEdit = require(path.join(__dirname, '..', 'desktop', 'mcp', 'accessible_html_edit.cjs'));
-const SitePdfMonitor = require(path.join(__dirname, '..', 'desktop', 'mcp', 'site_pdf_monitor.cjs'));
-const VisualFidelity = require(path.join(__dirname, '..', 'desktop', 'mcp', 'remediation_visual_fidelity.cjs'));
+function requireMcpModule(name) {
+  const candidates = [
+    path.join(__dirname, name),
+    path.join(__dirname, '..', 'desktop', 'mcp', name),
+  ];
+  for (const cand of candidates) {
+    if (fs.existsSync(cand)) return require(cand);
+  }
+  return require(candidates[1]);
+}
+
+const Queue = requireMcpModule('day2_intake_queue.cjs');
+const CmsAdapters = requireMcpModule('cms_adapters.cjs');
+const AccessibleHtmlEdit = requireMcpModule('accessible_html_edit.cjs');
+const SitePdfMonitor = requireMcpModule('site_pdf_monitor.cjs');
+const VisualFidelity = requireMcpModule('remediation_visual_fidelity.cjs');
 const ValidateShowcasePackage = require(path.join(__dirname, 'validate_showcase_package.cjs'));
-const EvidenceBinder = require(path.join(__dirname, '..', 'desktop', 'mcp', 'compliance_evidence_binder.cjs'));
+const EvidenceBinder = requireMcpModule('compliance_evidence_binder.cjs');
 
 let ReviewHotspotAnalyzer = null;
 try {
-  ReviewHotspotAnalyzer = require(path.join(__dirname, '..', 'desktop', 'mcp', 'review_hotspot_analyzer.cjs'));
+  ReviewHotspotAnalyzer = requireMcpModule('review_hotspot_analyzer.cjs');
 } catch (_) {
   ReviewHotspotAnalyzer = null;
 }

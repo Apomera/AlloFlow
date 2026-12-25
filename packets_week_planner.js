@@ -16,14 +16,14 @@
     vocab: { label: 'Vocabulary', href: 'packets-vocab-teach.html', learners: true, words: true, firmKey: 'alloflow-vocab-teach-firmup/1' },
     fluency: { label: 'Fluency & Echo', href: 'packets-fluency-teach.html', learners: true, words: false, firmKey: 'alloflow-fluency-teach-firmup/1' },
     sentence: { label: 'Sentence Building', href: 'packets-sentence-teach.html', learners: true, words: false, firmKey: 'alloflow-sentence-teach-firmup/1' },
-    math: { label: 'Math Facts', href: 'packets-math-teach.html', learners: true, words: false, firmKey: 'alloflow-math-teach-firmup/1' },
-    place_value: { label: 'Place Value & Regroup', href: 'packets-place-value-teach.html', learners: true, words: false, firmKey: 'alloflow-placeval-teach-firmup/1' },
-    number_line: { label: 'Open Number Lines', href: 'packets-number-line-teach.html', learners: true, words: false, firmKey: 'alloflow-numline-teach-firmup/1' },
-    area_model: { label: 'Area Models', href: 'packets-area-model-teach.html', learners: true, words: false, firmKey: 'alloflow-areamodel-teach-firmup/1' },
-    time: { label: 'Clocks & Elapsed Time', href: 'packets-time-teach.html', learners: true, words: false, firmKey: 'alloflow-time-teach-firmup/1' },
-    word_problem: { label: 'Word-Problem Schemas', href: 'packets-word-problem-teach.html', learners: true, words: false, firmKey: 'alloflow-wordprob-teach-firmup/1' },
-    fractions: { label: 'Fraction Comparison', href: 'packets-fraction-teach.html', learners: true, words: false, firmKey: 'alloflow-fraction-teach-firmup/1' },
-    balance: { label: 'Balance-Scale Equations', href: 'packets-balance-teach.html', learners: true, words: false, firmKey: 'alloflow-balance-teach-firmup/1' },
+    math: { label: 'Math Facts', href: 'packets-math-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-math-teach-firmup/1' },
+    place_value: { label: 'Place Value & Regroup', href: 'packets-place-value-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-placeval-teach-firmup/1' },
+    number_line: { label: 'Open Number Lines', href: 'packets-number-line-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-numline-teach-firmup/1' },
+    area_model: { label: 'Area Models', href: 'packets-area-model-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-areamodel-teach-firmup/1' },
+    time: { label: 'Clocks & Elapsed Time', href: 'packets-time-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-time-teach-firmup/1' },
+    word_problem: { label: 'Word-Problem Schemas', href: 'packets-word-problem-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-wordprob-teach-firmup/1' },
+    fractions: { label: 'Fraction Comparison', href: 'packets-fraction-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-fraction-teach-firmup/1' },
+    balance: { label: 'Balance-Scale Equations', href: 'packets-balance-teach.html', learners: true, words: false, problems: true, firmKey: 'alloflow-balance-teach-firmup/1' },
     math_check: { label: '1-Min Math Check', href: 'packets-check.html', learners: true, words: false, firmKey: '' },
     orf: { label: 'Fluency Check (ORF)', href: 'packets-literacy-cbm.html', learners: true, words: false, firmKey: '' },
     phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', learners: false, words: false, firmKey: '' },
@@ -34,7 +34,8 @@
     vocab_practice: { label: 'Vocabulary Practice', href: 'packets-vocab.html#practice-mode', learners: false, words: false, firmKey: '' },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', learners: false, words: false, firmKey: '' },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', learners: false, words: false, firmKey: '' },
-    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', learners: false, words: false, firmKey: '' },
+    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', learners: true, words: false, problems: true, firmKey: '' },
+    math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', learners: true, words: false, problems: false, firmKey: '' },
     story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', learners: false, words: true, firmKey: '' }
   };
 
@@ -285,7 +286,7 @@
         items.push({ primary: 'Focus words', secondary: g.words.join(', ') });
       }
       var hasMath = (g.days || []).some(function (tok) {
-        return /math|place_value|number_line|area_model|time|word_problem|fractions|balance/.test(String(tok || ''));
+        return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|visual_math|math_studio/.test(String(tok || ''));
       });
       return {
         title: cleanStr(g.label, 90) + ' (' + cleanStr(p.title || 'Weekly Rotation', 60) + ')',
@@ -307,7 +308,32 @@
     return buildWeeklyScheduleHtml(p, o);
   }
 
-  function resolveCellAction(token, learners, words) {
+  function extractMathProblems(words, explicitProblems) {
+    var list = [];
+    if (Array.isArray(explicitProblems) && explicitProblems.length) {
+      list = explicitProblems;
+    } else if (typeof explicitProblems === 'string' && explicitProblems.trim()) {
+      list = explicitProblems.split(/[\r\n;]+/);
+    } else if (Array.isArray(words) && words.length) {
+      list = words.filter(function (item) {
+        var s = String(item || '').trim();
+        return /\d/.test(s) && /[+\-\u2212\u00D7\u00F7*/=<>:xX]|\bvs\b/i.test(s);
+      });
+    }
+    var seen = Object.create(null);
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 12; i++) {
+      var p = cleanStr(list[i], 80);
+      if (!p) continue;
+      var k = p.toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(p);
+    }
+    return out;
+  }
+
+  function resolveCellAction(token, learners, words, problems) {
     var key = cleanStr(token, 64).toLowerCase();
     if (!key || key === '-' || key === 'none' || key === 'off') return null;
 
@@ -320,6 +346,8 @@
       hashParts.push('preset=' + encodeURIComponent(presetId));
       if (hasCustomLearners) hashParts.push('learners=' + encodeURIComponent(learners.join(',')));
       if (Array.isArray(words) && words.length) hashParts.push('words=' + encodeURIComponent(words.join(',')));
+      var blkProbs = extractMathProblems([], problems);
+      if (blkProbs.length) hashParts.push('problems=' + encodeURIComponent(blkProbs.join('\n')));
       return {
         key: key,
         label: 'Lesson Block (' + presetId.replace(/_/g, ' ') + ')',
@@ -332,6 +360,10 @@
     if (!info) return null;
     if (info.learners && hasCustomLearners) hashParts.push('learners=' + encodeURIComponent(learners.join(',')));
     if (info.words && Array.isArray(words) && words.length) hashParts.push('words=' + encodeURIComponent(words.join(',')));
+    if (info.problems) {
+      var probList = extractMathProblems(words, problems);
+      if (probList.length) hashParts.push('problems=' + encodeURIComponent(probList.join('\n')));
+    }
     var sep = info.href.indexOf('#') >= 0 ? '&' : '#';
     return {
       key: key,
@@ -455,6 +487,18 @@
   function countWaitingFirmUps(storage) {
     var counts = Object.create(null);
     if (!storage || typeof storage.getItem !== 'function') return counts;
+    var countBucket = function (bucket) {
+      if (!bucket || typeof bucket !== 'object') return 0;
+      var c = 0;
+      if (bucket.facts && typeof bucket.facts === 'object') {
+        Object.keys(bucket.facts).forEach(function (id) { if (bucket.facts[id] && bucket.facts[id].status === 'firm_up') c += 1; });
+      } else if (bucket.words && typeof bucket.words === 'object') {
+        Object.keys(bucket.words).forEach(function (id) { if (bucket.words[id] && bucket.words[id].status === 'firm_up') c += 1; });
+      } else if (bucket.items && typeof bucket.items === 'object') {
+        Object.keys(bucket.items).forEach(function (id) { if (bucket.items[id] && bucket.items[id].active !== false) c += 1; });
+      }
+      return c;
+    };
     Object.keys(STUDIO_MAP).forEach(function (k) {
       var fk = STUDIO_MAP[k].firmKey;
       if (!fk) return;
@@ -463,13 +507,9 @@
       if (!raw) return;
       var parsed = safeParseJson(raw);
       if (!parsed || typeof parsed !== 'object') return;
-      var n = 0;
-      if (parsed.facts && typeof parsed.facts === 'object') {
-        Object.keys(parsed.facts).forEach(function (id) { if (parsed.facts[id] && parsed.facts[id].status === 'firm_up') n += 1; });
-      } else if (parsed.words && typeof parsed.words === 'object') {
-        Object.keys(parsed.words).forEach(function (id) { if (parsed.words[id] && parsed.words[id].status === 'firm_up') n += 1; });
-      } else if (parsed.items && typeof parsed.items === 'object') {
-        Object.keys(parsed.items).forEach(function (id) { if (parsed.items[id] && parsed.items[id].active !== false) n += 1; });
+      var n = countBucket(parsed);
+      if (parsed.groups && typeof parsed.groups === 'object' && !Array.isArray(parsed.groups)) {
+        Object.keys(parsed.groups).forEach(function (gk) { n += countBucket(parsed.groups[gk]); });
       }
       if (n > 0) counts[fk] = n;
     });

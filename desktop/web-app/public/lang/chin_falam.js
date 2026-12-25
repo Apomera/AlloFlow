@@ -8837,7 +8837,40 @@
     "continue_probe": "Zohnak pehzom",
     "end_probe": "Zohnak cemter",
     "app_sound_muted": "App aw khar a si. Aw khummi pawl thei dingin aw ong aw.",
-    "check_results": "Word Sounds Check Results"
+    "check_results": "Word Sounds Check Results",
+    "take_home_player_decoding_chunk_cue": "Khatlam kehlam in vawrhlam tiang a ṭhenkhat in sim aw la, zuam sal aw.",
+    "take_home_player_decoding_chunk_label": "Siar dingmi aw ṭhen pawl",
+    "take_home_player_decoding_sound_tap_cue": "Kehlam in vawrhlam tiang aw ṭhen pakhat ciar hmet aw la, tongfang ah fonkhawm aw.",
+    "take_home_player_decoding_hear_part": "Aw {part} ngai aw",
+    "take_home_player_mapping_slot_ok": "a hmun dik ah",
+    "take_home_player_mapping_hint_first": "Zohthhiam: aw hmaisabik",
+    "take_home_player_mapping_hint_first_say": "Aw hmaisabik ngai aw la, a cafang kha hmun 1 ah ret aw.",
+    "take_home_player_mapping_di_retry": "Hmun hring pawl an dik zo. A aw ngai dingah cafang hmet aw la, kehlam in vawrhlam tiang rem aw.",
+    "take_home_player_missing_letter_slow": "Nuamte in ngai aw",
+    "take_home_player_missing_letter_cue_start": "Tongfang ih aw hmaisabik tha ten ngai aw.",
+    "take_home_player_missing_letter_cue_middle": "Tongfang ih aw lai tha ten ngai aw.",
+    "take_home_player_missing_letter_cue_end": "Tongfang ih aw netabik tha ten ngai aw.",
+    "take_home_player_missing_letter_pos_start": "Aw 1nak",
+    "take_home_player_missing_letter_pos_middle": "Aw lai",
+    "take_home_player_missing_letter_pos_end": "Aw netabik",
+    "take_home_player_orthography_di_retry": "Mark-mi bawm pawl zoh aw, Nuamte in ngai aw timi hmet aw la, thlen a ṭulmi cafang pawl lawng rem aw.",
+    "take_home_player_orthography_di_ccc": "Copy aw la zohthim aw: cafang pakhat ciar a sining bangin sim aw — {letters}.",
+    "take_home_player_read_passage_di_retry": "A lawng ummi catlang kha siar sal aw la, a sullam theih dingah a hlan catlang zoh aw.",
+    "take_home_player_read_sentence_di_retry": "A lawng hmai le hnu ih tongfang pawl ringzet in siar sal aw la, a tangmi tongfang pakhat hmang aw.",
+    "take_home_player_rhyming_di_rime_cue": "Aw netabik -{rime} kha ngai aw la, a tangmi hril ding pawl pakhat ciar ngai aw.",
+    "take_home_player_rhyming_di_sound_cue": "Tongfang ih aw netabik ngai aw la, a tangmi hril ding pawl pakhat ciar ngai aw.",
+    "take_home_player_sentence_match_di_retry": "Hmun hring pawl cu catlang remdan thawn an dik. Hmun dang pawl rem dingah kehlam in vawrhlam tiang catlang siar sal aw.",
+    "take_home_player_sound_sort_di_first_cue": "Na hril hlan ah tongfang pakhat ciar ih aw hmaisabik tha ten ngai aw.",
+    "take_home_player_sound_sort_di_last_cue": "Na hril hlan ah tongfang pakhat ciar ih aw netabik tha ten ngai aw.",
+    "take_home_player_spelling_bee_di_retry": "Tongfang kha cafang hmun {total} ah sauh aw. Nuamte in ngai aw hmet aw la, mark-mi bawm lawng rem aw.",
+    "take_home_player_spelling_bee_di_ccc": "Copy aw la zohthim aw: cafang pakhat ciar a sining bangin ringzet in sim aw — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "Syllable on aw hmet aw la, cawl lo in a ṭhen pawl hmunkhat ah sim aw.",
+    "take_home_player_syllable_counting_slow": "Nuamte in ngai aw",
+    "take_home_player_syllable_counting_di_retry": "Na khak tang ah na kut ret aw la Nuamte in ngai aw hmet aw — na khak a tlak ciar siar aw.",
+    "take_home_player_word_families_di_rime_cue": "A neta ṭhen -{rime} ah rilru pe aw — tongfang sungkhat pawl cu aw netabik a bang aw.",
+    "take_home_player_word_families_di_sound_cue": "Na hril hlan ah tongfang pakhat ciar ih aw netabik ngai aw.",
+    "take_home_player_word_scramble_slow": "Nuamte in ngai aw",
+    "take_home_player_word_scramble_di_retry": "Bawm hring pawl cu hmun dik ah an um. A tangmi cafang pawl ret dingah nuamte in sim aw."
   },
   "games": {
     "syntax": {
@@ -12028,7 +12061,8 @@
     "share_policy_byok": "Saya nih a timhtuah mi resource cu mah le mah AI thim khawh in hong. Sianginn ngakchia nih an provider anmah tein an pek i an zohfel.",
     "shared_links": "Poll, min cazin le share mi link hna",
     "document_builder_subtitle": "Pungsan zate rem, mawiter le zohcia",
-    "share_with_students": "Share with students"
+    "share_with_students": "Share with students",
+    "document_builder_formats": "PDF · Caan ca · Interactive HTML · Slides"
   },
   "export": {
     "resources": {
@@ -14913,6 +14947,9 @@
       },
       "family_bridge": {
         "inputs_2": "Holh pahnih"
+      },
+      "read_aloud_voices": {
+        "options_4": "Device sungah aw theihnak"
       }
     }
   },

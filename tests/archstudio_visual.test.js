@@ -404,5 +404,41 @@ for (const file of files) {
       expect(workingButton?.disabled).toBe(true);
       delete window.__archAiPendingReqId;
     });
+
+    it('avoids React shorthand/non-shorthand style warnings when toggling view presets and workbench tabs', async () => {
+      const errors = [];
+      const origError = console.error;
+      console.error = (...args) => { errors.push(args.map(String).join(' ')); };
+      let mounted = null;
+      try {
+        mounted = await mountStudio(file, {
+          blocks: [{ x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 }],
+          editorView: '3d',
+          showDesign: true,
+          designTab: 'build',
+          rot3d: { rotX: -24, rotY: -38, scale: 1 },
+        }, { rendererReady: true });
+
+        const frontBtn = mounted.host.querySelector('[data-arch-view="viewFront"]');
+        const isoBtn = mounted.host.querySelector('[data-arch-view="viewIso"]');
+        const regionTab = Array.from(mounted.host.querySelectorAll('.arch-design-tab')).find((b) => b.getAttribute('aria-pressed') === 'false');
+        expect(frontBtn).not.toBeNull();
+        expect(isoBtn?.getAttribute('aria-pressed')).toBe('true');
+        expect(regionTab).not.toBeNull();
+
+        await React.act(async () => { frontBtn.click(); });
+        expect(mounted.host.querySelector('[data-arch-view="viewIso"]')?.getAttribute('aria-pressed')).toBe('false');
+        expect(mounted.host.querySelector('[data-arch-view="viewFront"]')?.getAttribute('aria-pressed')).toBe('true');
+
+        await React.act(async () => { regionTab.click(); });
+        await React.act(async () => { isoBtn.click(); });
+
+        const styleWarnings = errors.filter((msg) => /shorthand|conflicting property|borderColor|marginTop|borderTop/i.test(msg));
+        expect(styleWarnings).toEqual([]);
+      } finally {
+        console.error = origError;
+        if (mounted) await mounted.cleanup();
+      }
+    });
   });
 }

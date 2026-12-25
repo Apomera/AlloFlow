@@ -24,6 +24,8 @@
     '.b10-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
     '.b10-title{font-weight:700;font-size:1rem;margin:0}',
     '.b10-count{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}',
+    '.b10-count[hidden]{display:none}',
+    '.b10-delta{margin:0;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.94rem;font-weight:600;font-variant-numeric:tabular-nums}',
     '.b10-tray{min-height:92px;padding:8px;border-radius:10px;border:1px dashed var(--line);background:var(--soft);display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px}',
     '.b10-tray:empty{align-content:center}',
     '.b10-tray:empty::after{content:"Tap + 1 below";color:var(--muted);font-size:.84rem;font-weight:600;margin:auto}',
@@ -38,13 +40,30 @@
     /* Fraction Bars */
     '.fb-ref-list{display:grid;gap:8px}',
     '.fb-bar-block{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}',
+    '.fb-bar-block[data-fb-bar-side="left"]{border-inline-start:5px solid var(--accent)}',
+    '.fb-bar-block[data-fb-bar-side="right"]{border-inline-start:5px dashed var(--ink)}',
     '.fb-bar-label{margin:0;font-size:.92rem;font-weight:700;color:var(--muted)}',
+    '.fb-bar-label-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--ink)}',
+    '.fb-side-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:700;line-height:1.25}',
+    '.fb-side-pill.fb-side-left{background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent)}',
+    '.fb-side-pill.fb-side-right{background:var(--card);color:var(--ink);border:2px dashed var(--ink)}',
+    '.fb-bar-sub{font-weight:600;font-size:.84rem;color:var(--muted)}',
+    '.fb-cmp-stage{display:grid;gap:12px;justify-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}',
+    '.fb-cmp-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;width:100%}',
+    '.fb-eq-chip{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:92px;padding:8px 14px;border-radius:12px;font-variant-numeric:tabular-nums}',
+    '.fb-eq-chip.fb-side-left{border:2.5px solid var(--accent);background:var(--soft);color:var(--ink)}',
+    '.fb-eq-chip.fb-side-right{border:2.5px dashed var(--ink);background:var(--card);color:var(--ink)}',
+    '.fb-eq-side-tag{font-size:.74rem;font-weight:700;color:var(--muted)}',
+    '.fb-eq-val{font-size:1.35rem;font-weight:700;line-height:1.15}',
+    '.fb-eq-slot{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:56px;padding:4px 10px;border:2.5px dashed var(--line);border-radius:12px;background:var(--soft);color:var(--muted);font-size:1.55rem;font-weight:700;line-height:1}',
+    '.fb-eq-slot[data-filled="true"]{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
     '.fb-strip{position:relative;display:flex;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}',
     '.fb-align-guide{position:absolute;top:0;bottom:0;width:0;border-inline-start:3px dashed var(--ink);pointer-events:none;z-index:2}',
     '.fb-part{flex:1 1 0;min-width:0;min-height:48px;border:0;border-inline-end:1.5px solid var(--line);border-radius:0;padding:4px 1px;background:var(--card);color:var(--ink);font-size:clamp(.62rem,2vw,.86rem);font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;white-space:nowrap}',
     '@media (max-width:480px){.fb-part{font-size:.66rem;padding:2px 0}}',
     '.fb-part:last-child{border-inline-end:0}',
     '.fb-part[aria-pressed=true],.fb-part.fb-on{background:var(--accent);color:var(--accent-ink);outline:none}',
+    '.fb-part[aria-pressed=true]:not(:last-child),.fb-part.fb-on:not(:last-child){border-inline-end-color:var(--card)}',
     '.fb-part:focus-visible,.fb-part[aria-pressed=true]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
     '.fb-part-static{cursor:default}',
     '.fb-denoms{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
@@ -52,7 +71,9 @@
     '.fb-denoms button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
     '.fb-denoms button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.fb-cmp-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}',
-    '.fb-cmp-row button{min-height:52px;min-width:72px;font-size:1.35rem;font-weight:700}',
+    '.fb-cmp-row button{min-height:52px;min-width:84px;padding:6px 12px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}',
+    '.fb-cmp-sym{font-size:1.35rem;line-height:1.05}',
+    '.fb-cmp-word{font-size:.72rem;font-weight:600;line-height:1.1}',
     '.fb-cmp-row button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
     '.fb-cmp-row button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     /* Interactive Number Line */
@@ -71,6 +92,9 @@
     '.nl-stops{position:relative;width:100%;height:56px;margin-top:14px}',
     '.nl-stop{position:absolute;top:0;transform:translateX(-50%);min-width:36px;min-height:48px;padding:6px 3px;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;gap:4px}',
     '.nl-stop::before{content:"";display:block;width:2px;height:10px;background:var(--ink)}',
+    '.nl-stop-unlabeled{min-width:28px;padding-top:6px}',
+    '.nl-stop-unlabeled::before{height:12px;background:var(--muted)}',
+    '.nl-stop-unlabeled[aria-pressed=true]::before{width:3px;background:var(--accent)}',
     '.nl-stop[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--accent);outline:none}',
     '.nl-stop:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.nl-hop-btns{display:flex;flex-wrap:wrap;gap:8px}',
@@ -91,6 +115,11 @@
     '.bal-fulcrum{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:24px solid var(--ink)}',
     '.bal-ops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
     '.bal-ops button{min-height:44px;font-weight:700}',
+    '.bal-custom-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}',
+    '.bal-custom-row label{margin:0;font-weight:700;font-size:.92rem}',
+    '.bal-custom-row select,.bal-custom-row input{min-height:44px;font:inherit;font-size:1rem;font-weight:700;padding:4px 8px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}',
+    '.bal-custom-row input{width:76px;text-align:center;font-variant-numeric:tabular-nums}',
+    '.bal-custom-row button{min-height:44px;font-weight:700}',
     '.bal-lock-note{margin:0;text-align:center;color:var(--muted);font-size:.9rem;font-weight:600}',
     '.bal-lock-note[hidden]{display:none}',
     '.bal-log{margin:0;padding:8px 12px;list-style:none;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.9rem;font-variant-numeric:tabular-nums}',
@@ -148,12 +177,12 @@
     '.clk-read-row input,.clk-read-row select{min-height:44px;font-size:1.15rem;font-weight:700;text-align:center;padding:4px 10px}',
     '.clk-read-row input{width:116px}',
     '@media (prefers-reduced-motion:reduce){.nl-marker,.bal-beam{transition:none}}',
-    '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.fb-denoms button[aria-pressed=true],.fb-cmp-row button[aria-pressed=true],.nl-stop[aria-pressed=true],.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.b10-col,.nl-stage,.bal-stage,.bal-pan,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.fb-denoms button[aria-pressed=true],.fb-cmp-row button[aria-pressed=true],.fb-side-pill.fb-side-left,.fb-eq-slot[data-filled="true"],.nl-stop[aria-pressed=true],.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.fb-cmp-stage,.fb-eq-chip,.fb-eq-slot,.fb-side-pill.fb-side-right,.b10-col,.b10-delta,.nl-stage,.bal-stage,.bal-pan,.bal-custom-row,.bal-custom-row select,.bal-custom-row input,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.fb-side-pill.fb-side-right,.fb-eq-chip.fb-side-right,.fb-bar-block[data-fb-bar-side="right"]{border-style:dashed}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail,.nl-stop::before{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.mn-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
-    '@media print{.mn-actions button,.mn-read-row,[data-read-aloud-btn],.b10-ctrls,.b10-trades,.fb-denoms,.nl-hop-btns,.bal-ops,.clk-hops,.clk-digital-row button,.am-ctrls{display:none!important}}',
+    '@media print{.mn-actions button,.mn-read-row,[data-read-aloud-btn],.b10-ctrls,.b10-trades,.fb-denoms,.nl-hop-btns,.bal-ops,.bal-custom-row,.clk-hops,.clk-digital-row button,.am-ctrls{display:none!important}}',
   ].join('\n');
 
   function str(v, max) {
@@ -238,14 +267,24 @@
   // ---------------------------------------------------------------------------
   function renderBaseTen(item, ctx) {
     var maxH = 9, maxT = 20, maxO = 20;
+    var rawLabelMode = ctx && ctx.check
+      ? 'never'
+      : (item && item.manipLabelMode)
+        || (ctx && ctx.manipLabelMode)
+        || (ctx && ctx.lesson && ctx.lesson.manipLabelMode)
+        || 'after';
+    var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
     var init = item.start && typeof item.start === 'object' ? item.start : {};
-    var state = {
-      h: Math.max(0, Math.min(maxH, Math.floor(Number(init.hundreds) || 0))),
-      t: Math.max(0, Math.min(maxT, Math.floor(Number(init.tens) || 0))),
-      o: Math.max(0, Math.min(maxO, Math.floor(Number(init.ones) || 0))),
-    };
+    var initH = Math.max(0, Math.min(maxH, Math.floor(Number(init.hundreds) || 0)));
+    var initT = Math.max(0, Math.min(maxT, Math.floor(Number(init.tens) || 0)));
+    var initO = Math.max(0, Math.min(maxO, Math.floor(Number(init.ones) || 0)));
+    var hasStartBlocks = initH > 0 || initT > 0 || initO > 0;
+    var state = { h: initH, t: initT, o: initO };
+    var delta = { h: 0, t: 0, o: 0 };
+    var lastAction = '';
     var exact = item.match === 'exact';
-    var hideTotal = !!ctx.check || item.hideTotal !== false;
+    var hideTotal = !!ctx.check || labelMode === 'never' || (item.hideTotal === true ? true : (item.hideTotal === false ? false : (labelMode !== 'always')));
+    var totalRevealed = labelMode === 'always' && !hideTotal;
     var targetVal = Math.max(0, Math.floor(Number(item.targetValue != null ? item.targetValue : item.target) || 0));
     var targetH = item.targetBlocks ? Math.floor(Number(item.targetBlocks.hundreds) || 0) : Math.floor(targetVal / 100);
     var targetT = item.targetBlocks ? Math.floor(Number(item.targetBlocks.tens) || 0) : Math.floor((targetVal % 100) / 10);
@@ -254,7 +293,14 @@
     var tradeNeed = '';
 
     var totalOf = function () { return state.h * 100 + state.t * 10 + state.o; };
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'base_ten' });
+    var fmtPlaceList = function (hN, tN, oN) {
+      var ps = [];
+      if (hN > 0) ps.push(hN + (hN === 1 ? ' hundred' : ' hundreds'));
+      if (tN > 0) ps.push(tN + (tN === 1 ? ' ten' : ' tens'));
+      if (oN > 0) ps.push(oN + (oN === 1 ? ' one' : ' ones'));
+      return ps.join(', ');
+    };
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'base_ten', 'data-mn-label-mode': labelMode });
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: item.prompt || ('Build ' + targetVal + ' with base-ten blocks.') }));
     if (exact && !ctx.check) {
       wrap.appendChild(ctx.el('p', { class: 'mn-sub', text: 'Use regrouping so each column has the standard place-value count (fewer than 10 tens and fewer than 10 ones).' }));
@@ -263,6 +309,8 @@
     // sentence, so a live readout made a screen reader say it twice. The same holds for the other five readouts here.
     var readout = ctx.el('p', { class: 'mn-readout', 'data-b10-readout': '' });
     wrap.appendChild(readout);
+    var deltaEl = hasStartBlocks ? ctx.el('p', { class: 'b10-delta', 'data-b10-delta': '' }) : null;
+    if (deltaEl) wrap.appendChild(deltaEl);
 
     var mat = ctx.el('div', { class: 'b10-mat' });
     var colRefs = {};
@@ -278,14 +326,14 @@
         type: 'button',
         'data-b10-dec': c.key,
         'aria-label': 'Remove 1 ' + c.singular,
-        on: { click: function () { if (locked || state[c.key] <= 0) return; state[c.key]--; paint(true); } },
+        on: { click: function () { if (locked || state[c.key] <= 0) return; state[c.key]--; delta[c.key]--; lastAction = 'Removed 1 ' + c.singular + '.'; paint(true); } },
         text: '\u2212 1',
       });
       var plusBtn = ctx.el('button', {
         type: 'button',
         'data-b10-inc': c.key,
         'aria-label': 'Add 1 ' + c.singular,
-        on: { click: function () { if (locked || state[c.key] >= c.max) return; state[c.key]++; paint(true); } },
+        on: { click: function () { if (locked || state[c.key] >= c.max) return; state[c.key]++; delta[c.key]++; lastAction = 'Added 1 ' + c.singular + '.'; paint(true); } },
         text: '+ 1',
       });
       var box = ctx.el('div', { class: 'b10-col', 'data-b10-col': c.key }, [
@@ -305,6 +353,7 @@
         if (locked || state.o < 10 || state.t >= maxT) return;
         state.o -= 10; state.t += 1;
         tradeNeed = '';
+        lastAction = 'Traded 10 ones for 1 ten.';
         ctx.support('regroup');
         paint(true);
       } },
@@ -317,6 +366,7 @@
         if (locked || state.t < 1 || state.o + 10 > maxO) return;
         state.t -= 1; state.o += 10;
         tradeNeed = '';
+        lastAction = 'Broke 1 ten into 10 ones.';
         ctx.support('regroup');
         paint(true);
       } },
@@ -329,6 +379,7 @@
         if (locked || state.t < 10 || state.h >= maxH) return;
         state.t -= 10; state.h += 1;
         tradeNeed = '';
+        lastAction = 'Traded 10 tens for 1 hundred.';
         ctx.support('regroup');
         paint(true);
       } },
@@ -341,6 +392,7 @@
         if (locked || state.h < 1 || state.t + 10 > maxT) return;
         state.h -= 1; state.t += 10;
         tradeNeed = '';
+        lastAction = 'Broke 1 hundred into 10 tens.';
         ctx.support('regroup');
         paint(true);
       } },
@@ -392,9 +444,14 @@
       'data-b10-reset': '',
       on: { click: function () {
         if (locked) return;
-        state.h = Math.max(0, Math.min(maxH, Math.floor(Number(init.hundreds) || 0)));
-        state.t = Math.max(0, Math.min(maxT, Math.floor(Number(init.tens) || 0)));
-        state.o = Math.max(0, Math.min(maxO, Math.floor(Number(init.ones) || 0)));
+        state.h = initH;
+        state.t = initT;
+        state.o = initO;
+        delta.h = 0;
+        delta.t = 0;
+        delta.o = 0;
+        tradeNeed = '';
+        lastAction = 'Blocks reset.';
         paint(true);
       } },
       text: 'Reset blocks',
@@ -443,7 +500,12 @@
             retryMsg = 'Your mat has too much value. Check your hundreds, tens, and ones columns, remove blocks, and try again.';
           }
         }
-        if (!ok && tradeNeed) paint(false);
+        if (ok && labelMode === 'after') {
+          totalRevealed = true;
+          paint(false);
+        } else if (!ok && tradeNeed) {
+          paint(false);
+        }
         var expParts = [];
         if (state.h > 0) expParts.push(String(state.h * 100));
         if (state.t > 0) expParts.push(String(state.t * 10));
@@ -465,15 +527,28 @@
     ctx.root.appendChild(wrap);
 
     var paint = function (say) {
+      var hideCounts = !!ctx.check || labelMode === 'never';
       cols.forEach(function (c) {
         var r = colRefs[c.key];
         var n = state[c.key];
-        r.countEl.textContent = String(n);
+        r.countEl.hidden = hideCounts;
+        r.countEl.textContent = hideCounts ? '' : String(n);
         r.minusBtn.disabled = locked || n <= 0;
         r.plusBtn.disabled = locked || n >= c.max;
         while (r.tray.firstChild) r.tray.removeChild(r.tray.firstChild);
         for (var i = 0; i < n; i++) r.tray.appendChild(ctx.el('span', { class: c.cls }));
       });
+      if (deltaEl) {
+        var addedStr = fmtPlaceList(Math.max(0, delta.h), Math.max(0, delta.t), Math.max(0, delta.o));
+        var removedStr = fmtPlaceList(Math.max(0, -delta.h), Math.max(0, -delta.t), Math.max(0, -delta.o));
+        deltaEl.textContent = (addedStr && removedStr)
+          ? ('Added so far: ' + addedStr + ' \u00b7 Removed so far: ' + removedStr)
+          : addedStr
+            ? ('Added so far: ' + addedStr)
+            : removedStr
+              ? ('Removed so far: ' + removedStr)
+              : 'Changes from start: none yet';
+      }
       tradeO2T.disabled = locked || state.o < 10 || state.t >= maxT;
       breakT2O.disabled = locked || state.t < 1 || state.o + 10 > maxO;
       tradeT2H.disabled = locked || state.t < 10 || state.h >= maxH;
@@ -491,18 +566,21 @@
           : submitBtn;
         try { if (nextFocus && !nextFocus.disabled) nextFocus.focus(); else submitBtn.focus(); } catch (_) {}
       }
-      var showTotal = !hideTotal || (locked && !ctx.check);
-      var line = showTotal
-        ? ('Total shown: ' + totalOf() + ' (' + state.h + ' hundreds, ' + state.t + ' tens, ' + state.o + ' ones)')
-        : ('Mat: ' + state.h + ' hundreds, ' + state.t + ' tens, ' + state.o + ' ones');
+      var showTotal = !ctx.check && labelMode !== 'never' && (!hideTotal || totalRevealed || locked);
+      var line = hideCounts
+        ? ('Count the blocks in each column on the mat, then press ' + (ctx.check ? 'Submit blocks' : 'Check blocks') + '.')
+        : showTotal
+          ? ('Total shown: ' + totalOf() + ' (' + state.h + ' hundreds, ' + state.t + ' tens, ' + state.o + ' ones)')
+          : ('Mat: ' + state.h + ' hundreds, ' + state.t + ' tens, ' + state.o + ' ones');
       readout.textContent = line;
-      if (say) ctx.announce(line);
+      if (say) ctx.announce(hideCounts && lastAction ? (lastAction + ' ' + line) : line);
     };
     paint(false);
 
     return {
       reveal: function () {
         locked = true;
+        if (!ctx.check && labelMode === 'after') totalRevealed = true;
         if (!ctx.check) {
           state.h = targetH;
           state.t = targetT;
@@ -518,6 +596,16 @@
   // ---------------------------------------------------------------------------
   function renderFractionBars(item, ctx) {
     var mode = item.task === 'compare' ? 'compare' : item.task === 'add' ? 'add' : 'build';
+    var rawLabelMode = ctx && ctx.check
+      ? 'never'
+      : (item && item.fractionLabelMode)
+        || (ctx && ctx.fractionLabelMode)
+        || (ctx && ctx.lesson && ctx.lesson.fractionLabelMode)
+        || 'after';
+    var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
+    var labelsRevealed = labelMode === 'always';
+    var showUnitLabels = function () { return labelMode === 'always' || (labelMode === 'after' && labelsRevealed); };
+
     var denoms = Array.isArray(item.denominators) && item.denominators.length ? item.denominators.slice() : [2, 3, 4, 6, 8, 12];
     var denom = denoms.indexOf(Number(item.startDenom)) >= 0 ? Number(item.startDenom) : denoms[0];
     var shaded = [];
@@ -529,28 +617,161 @@
     var targetDen = Math.max(1, Math.floor(Number(item.targetDen) || 1));
     var matchMode = item.match === 'exact' ? 'exact' : 'equivalent';
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'fraction_bars' });
+    var refSpecs = Array.isArray(item.referenceBars)
+      ? item.referenceBars.filter(function (rb) { return rb && Number(rb.den) > 0; })
+      : [];
+    var cmpLeftFrac = refSpecs[0] ? (Math.floor(Number(refSpecs[0].num) || 0) + '/' + Math.floor(Number(refSpecs[0].den))) : '';
+    var cmpRightFrac = refSpecs[1] ? (Math.floor(Number(refSpecs[1].num) || 0) + '/' + Math.floor(Number(refSpecs[1].den))) : '';
+    if (mode === 'compare' && (!cmpLeftFrac || !cmpRightFrac)) {
+      var wm = /(\d+\s*\/\s*\d+)\s*(?:[?<=>]|and)\s*(\d+\s*\/\s*\d+)/i.exec(String(item.word || '') + ' ' + String(item.prompt || ''));
+      if (wm) {
+        if (!cmpLeftFrac) cmpLeftFrac = wm[1].replace(/\s+/g, '');
+        if (!cmpRightFrac) cmpRightFrac = wm[2].replace(/\s+/g, '');
+      }
+    }
+    var cmpSideInfo = function (barIdx, rb) {
+      if (mode !== 'compare') return null;
+      var fracTxt = rb ? (Math.floor(Number(rb.num) || 0) + '/' + Math.floor(Number(rb.den))) : (barIdx === 0 ? cmpLeftFrac : cmpRightFrac);
+      var side = barIdx === 0 ? 'left' : 'right';
+      return {
+        side: side,
+        pillText: barIdx === 0 ? 'Bar 1 (left)' : 'Bar 2 (right)',
+        fracText: fracTxt || (rb && rb.label) || ('Bar ' + (barIdx + 1)),
+      };
+    };
+    var cmpShaded = refSpecs.map(function () { return []; });
+    var hasCompareTestBars = function () {
+      return mode === 'compare' && labelMode === 'after' && !labelsRevealed && refSpecs.length > 0;
+    };
+
+    var wrap = ctx.el('div', {
+      class: 'mn-wrap',
+      'data-manip': 'fraction_bars',
+      'data-fb-label-mode': labelMode,
+      'data-fb-labels': showUnitLabels() ? 'shown' : 'hidden',
+    });
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: item.prompt || ('Shade ' + targetNum + '/' + targetDen + ' on the fraction bar.') }));
 
-    var buildStaticBar = function (labelText, num, den) {
-      var strip = ctx.el('div', { class: 'fb-strip', role: 'img', 'aria-label': labelText + ': ' + num + ' of ' + den + ' parts shaded' });
+    var buildBarHeader = function (labelText, sideInfo, subNote) {
+      if (!sideInfo) return ctx.el('p', { class: 'fb-bar-label', text: subNote ? (labelText + ' ' + subNote) : labelText });
+      var kids = [
+        ctx.el('span', { class: 'fb-side-pill fb-side-' + sideInfo.side, 'data-fb-side': sideInfo.side, text: sideInfo.pillText }),
+        ctx.el('span', { text: sideInfo.fracText }),
+      ];
+      if (subNote) kids.push(ctx.el('span', { class: 'fb-bar-sub', text: subNote }));
+      return ctx.el('p', { class: 'fb-bar-label fb-bar-label-row' }, kids);
+    };
+
+    var buildStaticBar = function (labelText, num, den, showLabels, sideInfo) {
+      var ariaHead = sideInfo ? (sideInfo.pillText + ' ' + sideInfo.fracText) : labelText;
+      var strip = ctx.el('div', {
+        class: 'fb-strip',
+        role: 'img',
+        'aria-label': showLabels
+          ? (ariaHead + ': ' + num + ' of ' + den + ' parts shaded')
+          : (ariaHead + ': ' + den + ' equal parts, ' + num + ' shaded'),
+      });
       for (var i = 0; i < den; i++) {
-        strip.appendChild(ctx.el('span', { class: 'fb-part fb-part-static' + (i < num ? ' fb-on' : ''), text: '1/' + den }));
+        strip.appendChild(ctx.el('span', {
+          class: 'fb-part fb-part-static' + (i < num ? ' fb-on' : ''),
+          text: showLabels ? ('1/' + den) : '',
+        }));
       }
-      return ctx.el('div', { class: 'fb-bar-block', 'data-fb-ref': '' }, [
-        ctx.el('p', { class: 'fb-bar-label', text: labelText }),
+      var blockAttrs = { class: 'fb-bar-block', 'data-fb-ref': '' };
+      if (sideInfo) blockAttrs['data-fb-bar-side'] = sideInfo.side;
+      return ctx.el('div', blockAttrs, [
+        buildBarHeader(labelText, sideInfo, ''),
         strip,
       ]);
     };
 
-    if (Array.isArray(item.referenceBars) && item.referenceBars.length) {
-      var refList = ctx.el('div', { class: 'fb-ref-list' });
-      item.referenceBars.forEach(function (rb) {
-        if (!rb || !(Number(rb.den) > 0)) return;
-        refList.appendChild(buildStaticBar(rb.label || (rb.num + '/' + rb.den), Math.floor(Number(rb.num) || 0), Math.floor(Number(rb.den))));
+    var buildInteractiveTestBar = function (barIdx, rb, focusInfo) {
+      var den = Math.max(1, Math.floor(Number(rb.den)));
+      var barShaded = cmpShaded[barIdx] || [];
+      var baseLabel = rb.label || (rb.num + '/' + rb.den);
+      var sideInfo = cmpSideInfo(barIdx, rb);
+      var ariaHead = sideInfo ? (sideInfo.pillText + ' ' + sideInfo.fracText) : baseLabel;
+      var strip = ctx.el('div', {
+        class: 'fb-strip',
+        role: 'group',
+        'aria-label': ariaHead + ', ' + den + ' equal parts, optional test bar',
+        'data-fb-test-strip': String(barIdx),
       });
-      wrap.appendChild(refList);
-    }
+      var partBtns = [];
+      for (var i = 0; i < den; i++) {
+        (function (idx) {
+          var on = barShaded.indexOf(idx) >= 0;
+          var pb = ctx.el('button', {
+            type: 'button',
+            class: 'fb-part',
+            'data-fb-test-part': barIdx + '-' + idx,
+            'aria-pressed': on ? 'true' : 'false',
+            'aria-label': (sideInfo ? sideInfo.pillText : ('Bar ' + (barIdx + 1))) + ', part ' + (idx + 1) + ' of ' + den + (on ? ', shaded' : ', unshaded'),
+            on: {
+              click: function () {
+                if (locked) return;
+                var pos = barShaded.indexOf(idx);
+                if (pos >= 0) barShaded.splice(pos, 1); else barShaded.push(idx);
+                paint(true, { testBar: barIdx, partIdx: idx });
+              },
+              keydown: function (e) {
+                if (e.key === 'ArrowRight' && idx + 1 < partBtns.length) { e.preventDefault(); partBtns[idx + 1].focus(); }
+                else if (e.key === 'ArrowLeft' && idx > 0) { e.preventDefault(); partBtns[idx - 1].focus(); }
+              },
+            },
+            text: '',
+          });
+          pb.disabled = locked;
+          partBtns.push(pb);
+          strip.appendChild(pb);
+        })(i);
+      }
+      var blockAttrs = { class: 'fb-bar-block', 'data-fb-test-bar': String(barIdx) };
+      if (sideInfo) blockAttrs['data-fb-bar-side'] = sideInfo.side;
+      return ctx.el('div', blockAttrs, [
+        buildBarHeader(baseLabel, sideInfo, '(optional: tap parts to model)'),
+        strip,
+      ]);
+    };
+
+    var refList = refSpecs.length ? ctx.el('div', { class: 'fb-ref-list' }) : null;
+    if (refList) wrap.appendChild(refList);
+
+    var renderRefs = function (focusInfo) {
+      if (!refList) return;
+      while (refList.firstChild) refList.removeChild(refList.firstChild);
+      if (mode === 'compare') {
+        if (labelMode === 'never') {
+          refList.hidden = true;
+          refList.setAttribute('data-fb-compare-bars', 'hidden');
+          return;
+        }
+        refList.hidden = false;
+        if (hasCompareTestBars()) {
+          refList.setAttribute('data-fb-compare-bars', 'interactive');
+          refSpecs.forEach(function (rb, bi) {
+            refList.appendChild(buildInteractiveTestBar(bi, rb, focusInfo));
+          });
+          if (focusInfo && typeof focusInfo === 'object' && typeof focusInfo.testBar === 'number' && !locked) {
+            var focusTarget = refList.querySelector('[data-fb-test-part="' + focusInfo.testBar + '-' + focusInfo.partIdx + '"]');
+            if (focusTarget && !focusTarget.disabled) {
+              try { focusTarget.focus(); } catch (_) {}
+            }
+          }
+        } else {
+          refList.setAttribute('data-fb-compare-bars', 'proof');
+          refSpecs.forEach(function (rb, bi) {
+            refList.appendChild(buildStaticBar(rb.label || (rb.num + '/' + rb.den), Math.floor(Number(rb.num) || 0), Math.floor(Number(rb.den)), showUnitLabels(), cmpSideInfo(bi, rb)));
+          });
+        }
+        return;
+      }
+      refList.hidden = false;
+      var unitVis = showUnitLabels();
+      refSpecs.forEach(function (rb) {
+        refList.appendChild(buildStaticBar(rb.label || (rb.num + '/' + rb.den), Math.floor(Number(rb.num) || 0), Math.floor(Number(rb.den)), unitVis, null));
+      });
+    };
 
     var readout = ctx.el('p', { class: 'mn-readout', 'data-fb-readout': '' });
     wrap.appendChild(readout);
@@ -558,15 +779,31 @@
     var denomBtns = [];
     var workStrip = ctx.el('div', { class: 'fb-strip', role: 'group', 'aria-label': 'Interactive fraction bar', 'data-fb-strip': '' });
     var cmpBtns = [];
+    var cmpEqEl = null;
+    var cmpSlotEl = null;
 
     if (mode === 'compare') {
+      var leftTagTxt = labelMode === 'never' ? 'Left' : 'Bar 1 (left)';
+      var rightTagTxt = labelMode === 'never' ? 'Right' : 'Bar 2 (right)';
+      cmpSlotEl = ctx.el('span', { class: 'fb-eq-slot', 'data-fb-eq-slot': '', 'data-filled': 'false', text: '?' });
+      cmpEqEl = ctx.el('div', { class: 'fb-cmp-eq', 'data-fb-cmp-equation': '' }, [
+        ctx.el('span', { class: 'fb-eq-chip fb-side-left', 'data-fb-eq-side': 'left' }, [
+          ctx.el('span', { class: 'fb-eq-side-tag', text: leftTagTxt }),
+          ctx.el('span', { class: 'fb-eq-val', 'data-fb-eq-left': '', text: cmpLeftFrac || 'Bar 1' }),
+        ]),
+        cmpSlotEl,
+        ctx.el('span', { class: 'fb-eq-chip fb-side-right', 'data-fb-eq-side': 'right' }, [
+          ctx.el('span', { class: 'fb-eq-side-tag', text: rightTagTxt }),
+          ctx.el('span', { class: 'fb-eq-val', 'data-fb-eq-right': '', text: cmpRightFrac || 'Bar 2' }),
+        ]),
+      ]);
       var cmpRow = ctx.el('div', { class: 'fb-cmp-row', role: 'group', 'aria-label': 'Choose comparison symbol' });
       [
-        { sym: '<', label: 'Less than (<)' },
-        { sym: '=', label: 'Equal to (=)' },
-        { sym: '>', label: 'Greater than (>)' },
+        { sym: '<', label: 'Less than (<)', word: 'less than' },
+        { sym: '=', label: 'Equal to (=)', word: 'equal to' },
+        { sym: '>', label: 'Greater than (>)', word: 'greater than' },
       ].forEach(function (opt) {
-        var b = ctx.el('button', {
+        var btnAttrs = {
           type: 'button',
           'data-fb-cmp': opt.sym,
           'aria-label': opt.label,
@@ -576,12 +813,15 @@
             chosenCmp = opt.sym;
             paint(true);
           } },
-          text: opt.sym,
-        });
+        };
+        if (!ctx.check) btnAttrs.title = opt.label;
+        var btnKids = [ctx.el('span', { class: 'fb-cmp-sym', 'aria-hidden': 'true', text: opt.sym })];
+        if (!ctx.check) btnKids.push(ctx.el('span', { class: 'fb-cmp-word', 'aria-hidden': 'true', text: opt.word }));
+        var b = ctx.el('button', btnAttrs, btnKids);
         cmpBtns.push(b);
         cmpRow.appendChild(b);
       });
-      wrap.appendChild(cmpRow);
+      wrap.appendChild(ctx.el('div', { class: 'fb-cmp-stage' }, [cmpEqEl, cmpRow]));
     } else {
       if (denoms.length > 1) {
         var denomRow = ctx.el('div', { class: 'fb-denoms', role: 'group', 'aria-label': 'Choose denominator bar size' }, [
@@ -596,9 +836,9 @@
               if (locked || denom === d) return;
               denom = d;
               shaded = [];
-              paint(true);
+              paint(true, { denomChanged: true });
             } },
-            text: '1/' + d,
+            text: showUnitLabels() ? ('1/' + d) : (d + ' parts'),
           });
           denomBtns.push(db);
           denomRow.appendChild(db);
@@ -648,12 +888,21 @@
       });
     }
 
-    var clearBtn = mode === 'compare' ? null : ctx.el('button', {
+    var clearBtn = (mode !== 'compare' || (labelMode === 'after' && refSpecs.length > 0)) ? ctx.el('button', {
       type: 'button',
       'data-fb-clear': '',
-      on: { click: function () { if (locked) return; shaded = []; paint(true); } },
-      text: 'Clear shading',
-    });
+      on: { click: function () {
+        if (locked) return;
+        if (mode === 'compare') {
+          cmpShaded = refSpecs.map(function () { return []; });
+          paint(true, { cleared: true });
+        } else {
+          shaded = [];
+          paint(true, { cleared: true });
+        }
+      } },
+      text: mode === 'compare' ? 'Clear test bars' : 'Clear shading',
+    }) : null;
 
     var submitBtn = ctx.el('button', {
       type: 'button',
@@ -671,15 +920,23 @@
           if (ctx.check) { ctx.answer(chosenCmp); return; }
           var wantSym = String(item.targetSymbol || item.target || '=');
           var okCmp = chosenCmp === wantSym;
-          var cmpRetry = 'Compare the shaded lengths on both bars and try again.';
-          if (!okCmp && Array.isArray(item.referenceBars) && item.referenceBars.length >= 2) {
-            var r0 = item.referenceBars[0], r1 = item.referenceBars[1];
+          var cmpRetry = labelMode === 'never'
+            ? 'Compare the size of both fractions and try again.'
+            : 'Compare the shaded lengths on both bars and try again.';
+          if (!okCmp && refSpecs.length >= 2) {
+            var r0 = refSpecs[0], r1 = refSpecs[1];
             var v0 = Number(r0.den) > 0 ? Number(r0.num) / Number(r0.den) : 0;
             var v1 = Number(r1.den) > 0 ? Number(r1.num) / Number(r1.den) : 0;
             if ((chosenCmp === '>' && v0 <= v1 && Number(r0.den) > Number(r1.den)) || (chosenCmp === '<' && v0 >= v1 && Number(r1.den) > Number(r0.den))) {
-              cmpRetry = 'A larger denominator cuts the whole into smaller pieces. Compare the shaded lengths edge-to-edge and try again.';
+              cmpRetry = labelMode === 'never'
+                ? 'A larger denominator cuts the whole into smaller pieces. Compare the size of both fractions and try again.'
+                : 'A larger denominator cuts the whole into smaller pieces. Compare the shaded lengths edge-to-edge and try again.';
               if (typeof ctx.support === 'function') ctx.support('diag_whole_num_bias');
             }
+          }
+          if (labelMode === 'after' && !labelsRevealed) {
+            labelsRevealed = true;
+            paint(false);
           }
           ctx.answer(chosenCmp, okCmp, {
             correctText: 'Right! ' + (item.word || 'Comparison') + ' uses ' + wantSym + '.',
@@ -699,22 +956,27 @@
           if (ok && item.forbidDenom && denom === Number(item.forbidDenom)) ok = false;
         }
         var retryText = 'You shaded ' + num + '/' + denom + '. Check how it lines up with the target and try again.';
+        var shouldRepaint = false;
         if (!ok) {
-          var refs = Array.isArray(item.referenceBars) ? item.referenceBars : [];
           if (item.forbidDenom && denom === Number(item.forbidDenom) && num * targetDen === targetNum * denom) {
             retryText = 'You shaded ' + num + '/' + denom + '. Pick a different bar size to build an equivalent fraction.';
-          } else if (mode === 'add' && refs.length >= 2 && denom === (Number(refs[0].den) + Number(refs[1].den)) && num === (Number(refs[0].num) + Number(refs[1].num))) {
+          } else if (mode === 'add' && refSpecs.length >= 2 && denom === (Number(refSpecs[0].den) + Number(refSpecs[1].den)) && num === (Number(refSpecs[0].num) + Number(refSpecs[1].num))) {
             retryText = 'Do not add denominators together. Pick a shared bar size and combine the shaded lengths.';
             if (typeof ctx.support === 'function') ctx.support('diag_added_denoms');
           } else if (denom !== targetDen && num > 0 && (num - targetNum) === (denom - targetDen)) {
             retryText = 'Adding the same amount to top and bottom changes the fraction size. Match the shaded length instead.';
             if (typeof ctx.support === 'function') ctx.support('diag_additive_equiv');
           }
-          if (mode === 'build' && refs.length === 1 && Number(refs[0].den) > 0) {
+          if (mode === 'build' && refSpecs.length === 1 && Number(refSpecs[0].den) > 0) {
             showAlignGuide = true;
-            paint(false);
+            shouldRepaint = true;
           }
         }
+        if (labelMode === 'after' && !labelsRevealed) {
+          labelsRevealed = true;
+          shouldRepaint = true;
+        }
+        if (shouldRepaint) paint(false);
         ctx.answer(ansStr, ok, {
           correctText: 'Right! ' + ansStr + ' matches the target fraction.',
           retryText: retryText,
@@ -729,20 +991,69 @@
     if (exampleBox) wrap.appendChild(exampleBox);
     ctx.root.appendChild(wrap);
 
-    var paint = function (say, focusIdx) {
+    var paint = function (say, focusInfo) {
+      var unitVis = showUnitLabels();
+      wrap.setAttribute('data-fb-labels', unitVis ? 'shown' : 'hidden');
+      renderRefs(focusInfo);
       if (mode === 'compare') {
         cmpBtns.forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.getAttribute('data-fb-cmp') === chosenCmp));
           b.disabled = locked;
         });
-        var cmpLine = chosenCmp ? ('Selected comparison: ' + chosenCmp) : 'Select <, =, or > to compare the two bars.';
+        if (cmpSlotEl) {
+          cmpSlotEl.textContent = chosenCmp || '?';
+          cmpSlotEl.setAttribute('data-filled', chosenCmp ? 'true' : 'false');
+        }
+        if (clearBtn) {
+          var anyCmpShaded = cmpShaded.some(function (arr) { return arr.length > 0; });
+          clearBtn.hidden = !hasCompareTestBars();
+          clearBtn.disabled = locked || !anyCmpShaded;
+        }
+        var cmpLine;
+        if (chosenCmp) {
+          var symPhrase = chosenCmp === '<' ? 'is less than' : chosenCmp === '>' ? 'is greater than' : 'is equal to';
+          if (cmpLeftFrac && cmpRightFrac) {
+            cmpLine = ctx.check
+              ? (cmpLeftFrac + ' ' + chosenCmp + ' ' + cmpRightFrac)
+              : (cmpLeftFrac + ' ' + symPhrase + ' ' + cmpRightFrac + ' (' + cmpLeftFrac + ' ' + chosenCmp + ' ' + cmpRightFrac + ')');
+          } else {
+            cmpLine = 'Selected comparison: ' + chosenCmp;
+          }
+        } else {
+          var pairStr = (cmpLeftFrac && cmpRightFrac) ? (cmpLeftFrac + ' ? ' + cmpRightFrac) : 'the comparison';
+          cmpLine = hasCompareTestBars()
+            ? ('Choose <, =, or > to complete ' + pairStr + '. Tap the blank bars above if you want to test visually.')
+            : (labelMode === 'never'
+              ? ('Choose <, =, or > to complete ' + pairStr + '.')
+              : ('Choose <, =, or > to complete ' + pairStr + ' using Bar 1 (left) and Bar 2 (right).'));
+        }
+        if (cmpEqEl) {
+          cmpEqEl.setAttribute('aria-label', cmpLine);
+        }
         readout.textContent = cmpLine;
         submitBtn.disabled = locked;
-        if (say) ctx.announce(cmpLine);
+        var activeCmp = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
+        if (activeCmp && activeCmp.disabled && ctx.root.contains(activeCmp) && !locked) {
+          try { (cmpBtns[0] && !cmpBtns[0].disabled ? cmpBtns[0] : submitBtn).focus(); } catch (_) {}
+        }
+        if (say) {
+          if (focusInfo && typeof focusInfo === 'object' && typeof focusInfo.testBar === 'number') {
+            var bDen = Math.max(1, Math.floor(Number(refSpecs[focusInfo.testBar].den)));
+            var bOn = cmpShaded[focusInfo.testBar].indexOf(focusInfo.partIdx) >= 0;
+            var bSide = focusInfo.testBar === 0 ? 'Bar 1 (left)' : 'Bar 2 (right)';
+            ctx.announce(bSide + ', part ' + (focusInfo.partIdx + 1) + ' of ' + bDen + (bOn ? ' shaded.' : ' unshaded.'));
+          } else if (focusInfo && focusInfo.cleared) {
+            ctx.announce('Test bars cleared.');
+          } else {
+            ctx.announce(cmpLine);
+          }
+        }
         return;
       }
       denomBtns.forEach(function (b) {
-        b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fb-denom')) === denom));
+        var dVal = Number(b.getAttribute('data-fb-denom'));
+        b.setAttribute('aria-pressed', String(dVal === denom));
+        b.textContent = unitVis ? ('1/' + dVal) : (dVal + ' parts');
         b.disabled = locked;
       });
       while (workStrip.firstChild) workStrip.removeChild(workStrip.firstChild);
@@ -768,21 +1079,21 @@
                 else if (e.key === 'ArrowLeft' && idx > 0) { e.preventDefault(); partBtns[idx - 1].focus(); }
               },
             },
-            text: '1/' + denom,
+            text: unitVis ? ('1/' + denom) : '',
           });
           pb.disabled = locked;
           partBtns.push(pb);
           workStrip.appendChild(pb);
         })(i);
       }
-      if (showAlignGuide && !ctx.check && mode === 'build' && Array.isArray(item.referenceBars) && item.referenceBars.length === 1 && Number(item.referenceBars[0].den) > 0) {
-        var guidePct = Math.max(0, Math.min(100, (Number(item.referenceBars[0].num) / Number(item.referenceBars[0].den)) * 100));
+      if (showAlignGuide && !ctx.check && labelMode !== 'never' && mode === 'build' && refSpecs.length === 1 && Number(refSpecs[0].den) > 0) {
+        var guidePct = Math.max(0, Math.min(100, (Number(refSpecs[0].num) / Number(refSpecs[0].den)) * 100));
         var guideEl = ctx.el('span', { class: 'fb-align-guide', 'data-fb-align-guide': '', 'aria-hidden': 'true' });
         guideEl.style.left = guidePct.toFixed(3) + '%';
         workStrip.appendChild(guideEl);
       }
-      if (typeof focusIdx === 'number' && partBtns[focusIdx] && !locked) {
-        try { partBtns[focusIdx].focus(); } catch (_) {}
+      if (typeof focusInfo === 'number' && partBtns[focusInfo] && !locked) {
+        try { partBtns[focusInfo].focus(); } catch (_) {}
       }
       if (clearBtn) clearBtn.disabled = locked || shaded.length === 0;
       submitBtn.disabled = locked;
@@ -790,22 +1101,63 @@
       if (activeFb && activeFb.disabled && ctx.root.contains(activeFb) && !locked) {
         try { (partBtns[0] && !partBtns[0].disabled ? partBtns[0] : submitBtn).focus(); } catch (_) {}
       }
-      var line = 'Shaded: ' + shaded.length + '/' + denom + ' (' + shaded.length + ' of ' + denom + ' equal parts)';
+      var actionName = ctx.check ? 'Submit answer' : 'Check fraction';
+      var line = unitVis
+        ? ('Shaded: ' + shaded.length + '/' + denom + ' (' + shaded.length + ' of ' + denom + ' equal parts)')
+        : (shaded.length === 0 && denoms.length > 1
+          ? 'Choose a bar size, then tap parts to shade.'
+          : ('Tap parts to shade your bar, then press ' + actionName + '.'));
       readout.textContent = line;
-      if (say) ctx.announce(line);
+      if (say) {
+        if (unitVis) {
+          ctx.announce(line);
+        } else if (typeof focusInfo === 'number') {
+          var partOn = shaded.indexOf(focusInfo) >= 0;
+          ctx.announce('Part ' + (focusInfo + 1) + ' of ' + denom + (partOn ? ' shaded.' : ' unshaded.'));
+        } else if (focusInfo && focusInfo.denomChanged) {
+          ctx.announce('Bar size changed to ' + denom + ' equal parts.');
+        } else if (focusInfo && focusInfo.cleared) {
+          ctx.announce('Shading cleared.');
+        } else {
+          ctx.announce(line);
+        }
+      }
     };
     paint(false);
 
     return {
-      reveal: function () {
+      reveal: function (wasCorrect) {
         locked = true;
-        if (!ctx.check) {
+        if (!ctx.check && labelMode === 'after') {
+          labelsRevealed = true;
+        }
+        var keepStudentWork = wasCorrect === true && (mode === 'compare' ? !!chosenCmp : (shaded.length > 0 || targetNum === 0));
+        if (!ctx.check && !keepStudentWork) {
           if (mode === 'compare') {
             chosenCmp = String(item.targetSymbol || item.target || '=');
           } else {
-            denom = targetDen;
+            var revNum = targetNum, revDen = targetDen;
+            var forbidD = item.forbidDenom ? Number(item.forbidDenom) : 0;
+            if (forbidD && revDen === forbidD) {
+              var tm = /^(\d+)\s*\/\s*(\d+)$/.exec(String(item.target || '').trim());
+              if (tm && Number(tm[2]) > 0 && Number(tm[2]) !== forbidD && Number(tm[1]) * targetDen === targetNum * Number(tm[2])) {
+                revNum = Number(tm[1]);
+                revDen = Number(tm[2]);
+              }
+            }
+            if (forbidD && revDen === forbidD) {
+              for (var di = 0; di < denoms.length; di++) {
+                var candD = Number(denoms[di]);
+                if (candD > 0 && candD !== forbidD && (targetNum * candD) % targetDen === 0) {
+                  revDen = candD;
+                  revNum = (targetNum * candD) / targetDen;
+                  break;
+                }
+              }
+            }
+            denom = revDen;
             shaded = [];
-            for (var i = 0; i < targetNum && i < denom; i++) shaded.push(i);
+            for (var i = 0; i < revNum && i < denom; i++) shaded.push(i);
           }
         }
         paint(false);
@@ -817,6 +1169,17 @@
   // Adapter 3: Interactive Number Line (manip_number_line)
   // ---------------------------------------------------------------------------
   function renderNumberLine(item, ctx) {
+    var rawLabelMode = ctx && ctx.check
+      ? 'never'
+      : (item && item.manipLabelMode)
+        || (ctx && ctx.manipLabelMode)
+        || (ctx && ctx.lesson && ctx.lesson.manipLabelMode)
+        || 'after';
+    var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
+    var labelsRevealed = labelMode === 'always';
+    var showAllStopLabels = function () { return labelMode === 'always' || (labelMode === 'after' && labelsRevealed); };
+    var nlHiddenAttr = 'data-nl-ti' + 'ck-hidden';
+
     var minVal = Number(item.min != null ? item.min : 0);
     var maxVal = Number(item.max != null ? item.max : 20);
     if (!(maxVal > minVal)) { minVal = 0; maxVal = 20; }
@@ -833,7 +1196,7 @@
       || (item.hidePosition !== false && (
         /[+\u2212]|\s-\s|\b(?:add|subtract|plus|minus|sum|difference|hop\s+[+-]?\d|start at .+ (?:hop|jump|add|subtract|move\s+[+-]?\d))/i.test(promptAndWord)
       ));
-    var hideLivePos = !!ctx.check || isExprTask;
+    var hideLivePos = !!ctx.check || isExprTask || labelMode === 'never';
 
     var formatNum = function (v) {
       if (denom > 1) {
@@ -868,8 +1231,22 @@
       stopValues.push(clamp(minVal + sIdx * step));
     }
     if (Math.abs(stopValues[stopValues.length - 1] - maxVal) > 0.0001) stopValues.push(maxVal);
+    var useBenchmarkOnly = stopValues.length >= 6;
+    var isBenchmarkStop = function (v) {
+      if (Math.abs(v - minVal) < 0.0001 || Math.abs(v - maxVal) < 0.0001 || Math.abs(v - startVal) < 0.0001 || Math.abs(v) < 0.0001) return true;
+      var nearestInt = Math.round(v);
+      var isWhole = Math.abs(v - nearestInt) < 0.0001;
+      if (denom > 1) return isWhole;
+      if (denom === 1 && Math.abs(step - 1) < 0.0001) return isWhole && (nearestInt % 5 === 0);
+      return false;
+    };
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'number_line' });
+    var wrap = ctx.el('div', {
+      class: 'mn-wrap',
+      'data-manip': 'number_line',
+      'data-mn-label-mode': labelMode,
+      'data-nl-labels': (showAllStopLabels() || !useBenchmarkOnly) ? 'all' : 'benchmarks',
+    });
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: item.prompt || ('Move the point to ' + formatNum(targetVal) + '.') }));
 
     var readout = ctx.el('p', { class: 'mn-readout', 'data-nl-readout': '' });
@@ -1041,6 +1418,10 @@
             if (typeof ctx.support === 'function') ctx.support('diag_tick_count');
           }
         }
+        if (labelMode === 'after' && !labelsRevealed) {
+          labelsRevealed = true;
+          paint(false);
+        }
         ctx.answer(ans, ok, {
           correctText: 'Right! Your point landed on ' + ans + '.',
           retryText: retryText,
@@ -1056,6 +1437,8 @@
     ctx.root.appendChild(wrap);
 
     var paint = function (say) {
+      var allLabelsVis = showAllStopLabels() || !useBenchmarkOnly;
+      wrap.setAttribute('data-nl-labels', allLabelsVis ? 'all' : 'benchmarks');
       startDot.style.left = pctOf(startVal) + '%';
       marker.style.left = pctOf(cur) + '%';
       while (arcsLayer.firstChild) arcsLayer.removeChild(arcsLayer.firstChild);
@@ -1084,7 +1467,22 @@
       }
       var activeBtn = null;
       stopBtns.forEach(function (b, idx) {
-        var isHere = Math.abs(stopValues[idx] - cur) < 0.005;
+        var stopVal = stopValues[idx];
+        var isHere = Math.abs(stopVal - cur) < 0.005;
+        var hideStopLbl = !allLabelsVis && !isBenchmarkStop(stopVal);
+        if (hideStopLbl) {
+          b.setAttribute(nlHiddenAttr, 'true');
+          b.className = 'nl-stop nl-stop-unlabeled';
+          b.textContent = '';
+          b.setAttribute('aria-label', hideLivePos
+            ? ('Unlabeled number line position ' + (idx + 1) + ' of ' + stopValues.length)
+            : ('Place point at ' + formatNum(stopVal)));
+        } else {
+          b.removeAttribute(nlHiddenAttr);
+          b.className = 'nl-stop';
+          b.textContent = formatNum(stopVal);
+          b.setAttribute('aria-label', 'Place point at ' + formatNum(stopVal));
+        }
         b.setAttribute('aria-pressed', isHere ? 'true' : 'false');
         b.disabled = locked;
         if (isHere) activeBtn = b;
@@ -1104,7 +1502,7 @@
         var altHop = hopBtns.find(function (entry) { return !entry.btn.disabled; });
         try { (altHop ? altHop.btn : submitBtn).focus(); } catch (_) {}
       }
-      var showPos = !hideLivePos || (locked && !ctx.check);
+      var showPos = !ctx.check && labelMode !== 'never' && (!hideLivePos || locked || (labelMode === 'after' && labelsRevealed));
       var line = showPos
         ? ('Point at ' + formatNum(cur) + (hops.length ? (' (started at ' + formatNum(startVal) + ', ' + hops.length + (hops.length === 1 ? ' hop)' : ' hops)')) : (' (start: ' + formatNum(startVal) + ')')))
         : ('Started at ' + formatNum(startVal) + (hops.length ? (', ' + hops.length + (hops.length === 1 ? ' hop taken (' : ' hops taken (') + hops.map(formatHop).join(', ') + ')') : ' (0 hops taken)'));
@@ -1116,6 +1514,7 @@
     return {
       reveal: function () {
         locked = true;
+        if (!ctx.check && labelMode === 'after') labelsRevealed = true;
         if (!ctx.check && isFinite(targetVal)) cur = clamp(targetVal);
         paint(false);
       },
@@ -1126,6 +1525,14 @@
   // Adapter 4: Balance-Scale Equations (manip_balance_scale)
   // ---------------------------------------------------------------------------
   function renderBalanceScale(item, ctx) {
+    var rawLabelMode = ctx && ctx.check
+      ? 'never'
+      : (item && item.manipLabelMode)
+        || (ctx && ctx.manipLabelMode)
+        || (ctx && ctx.lesson && ctx.lesson.manipLabelMode)
+        || 'after';
+    var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
+
     var initA = Math.max(1, Math.min(6, Math.floor(Number(item.a) || 1)));
     var initB = Math.max(-12, Math.min(18, Math.floor(Number(item.b) || 0)));
     var initC = Math.max(-24, Math.min(36, Math.floor(Number(item.c) || 0)));
@@ -1142,7 +1549,7 @@
       return lhs + ' = ' + c;
     };
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'balance_scale' });
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'balance_scale', 'data-mn-label-mode': labelMode });
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: item.prompt || ('Balance both sides to solve ' + eqText(initA, initB, initC) + '.') }));
 
     var eqEl = ctx.el('p', { class: 'bal-eq', 'data-bal-eq': '' });
@@ -1160,8 +1567,18 @@
     wrap.appendChild(stage);
     wrap.appendChild(readout);
 
+    var customNote = ctx.el('p', { class: 'bal-lock-note', 'data-bal-custom-note': '', hidden: true });
+    var showCustomMsg = function (msg) {
+      customNote.textContent = msg;
+      customNote.hidden = false;
+      readout.textContent = msg;
+      ctx.announce(msg);
+    };
+
     var applyOp = function (label, nextA, nextB, nextC) {
       if (locked) return;
+      customNote.hidden = true;
+      customNote.textContent = '';
       history.push({ a: curA, b: curB, c: curC, label: label });
       curA = nextA; curB = nextB; curC = nextC;
       ctx.support('balanceStep');
@@ -1198,23 +1615,23 @@
       on: { click: function () {
         if (locked || curA <= 1) return;
         if (curB !== 0 || curC % curA !== 0) {
-          if (ctx.check) {
-            var cantMsg = 'Both pans need to divide evenly into equal groups first.';
-            readout.textContent = cantMsg;
-            ctx.announce(cantMsg);
+          if (ctx.check || labelMode === 'never') {
+            showCustomMsg('Both pans need to divide evenly into equal groups first.');
           }
           return;
         }
         var d = curA;
         applyOp('\u00f7' + d + ' both sides', 1, 0, curC / d);
       } },
-      text: ctx.check ? 'Split into equal groups' : ('Split into ' + initA + ' equal groups (\u00f7 ' + initA + ')'),
+      text: labelMode === 'always' ? ('Split into ' + initA + ' equal groups (\u00f7 ' + initA + ')') : 'Split into equal groups',
     });
     var undoBtn = ctx.el('button', {
       type: 'button',
       'data-bal-undo': '',
       on: { click: function () {
         if (locked || !history.length) return;
+        customNote.hidden = true;
+        customNote.textContent = '';
         var prev = history.pop();
         curA = prev.a; curB = prev.b; curC = prev.c;
         paint(true);
@@ -1226,15 +1643,103 @@
       'data-bal-reset': '',
       on: { click: function () {
         if (locked) return;
+        customNote.hidden = true;
+        customNote.textContent = '';
         curA = initA; curB = initB; curC = initC;
         history = [];
         xInput.value = '';
+        customValIn.value = '';
         paint(true);
       } },
       text: 'Reset scale',
     });
     wrap.appendChild(ctx.el('div', { class: 'bal-ops', role: 'group', 'aria-label': 'Balance operations on both sides' }, [sub5Btn, sub1Btn, add1Btn, add5Btn, divBtn, undoBtn, resetBtn]));
-    var divNote = !ctx.check ? ctx.el('p', { class: 'bal-lock-note', 'data-bal-div-note': '', hidden: true }) : null;
+
+    var customUid = String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
+    var customOpOpts = [
+      ctx.el('option', { value: 'sub', text: '\u2212' }),
+      ctx.el('option', { value: 'add', text: '+' }),
+    ];
+    if (initA > 1) customOpOpts.push(ctx.el('option', { value: 'div', text: '\u00f7' }));
+    var customOpSel = ctx.el('select', {
+      id: 'bal-cop-' + customUid,
+      'data-bal-custom-op': '',
+      'aria-label': 'Custom step operation',
+    }, customOpOpts);
+    var applyCustomStep = function () {
+      if (locked) return;
+      var rawN = String(customValIn.value || '').trim();
+      var n = /^\d+$/.test(rawN) ? Number(rawN) : NaN;
+      if (!isFinite(n) || n < 1 || n > 20) {
+        showCustomMsg('Enter a whole number from 1 to 20 for your custom step.');
+        customValIn.focus();
+        return;
+      }
+      var op = String(customOpSel.value || 'sub');
+      if (op === 'div') {
+        if (curA <= 1) {
+          showCustomMsg('Only one x remains on the left pan.');
+          return;
+        }
+        if (n === 1) {
+          showCustomMsg('Dividing both sides by 1 leaves the scale unchanged. Choose a divisor greater than 1.');
+          customValIn.focus();
+          return;
+        }
+        if (curB !== 0) {
+          showCustomMsg('Loose unit weights remain on the left pan. Clear the loose unit weights before dividing both sides.');
+          return;
+        }
+        if (curA % n !== 0 || curC % n !== 0) {
+          showCustomMsg('Dividing by ' + n + ' does not split both pans into equal whole-number groups. Try another divisor.');
+          customValIn.focus();
+          return;
+        }
+        customValIn.value = '';
+        applyOp('\u00f7' + n + ' both sides', curA / n, 0, curC / n);
+        return;
+      }
+      var deltaV = op === 'add' ? n : -n;
+      var nextB = curB + deltaV;
+      var nextC = curC + deltaV;
+      if (nextB < -20 || nextB > 24 || nextC < -40 || nextC > 48) {
+        showCustomMsg('That step moves a pan outside the scale range. Try a smaller amount.');
+        customValIn.focus();
+        return;
+      }
+      customValIn.value = '';
+      applyOp((op === 'add' ? '+' : '\u2212') + n + ' both sides', curA, nextB, nextC);
+    };
+    var customValId = 'bal-cval-' + customUid;
+    var customValIn = ctx.el('input', {
+      id: customValId,
+      type: 'text',
+      inputmode: 'numeric',
+      autocomplete: 'off',
+      'data-bal-custom-val': '',
+      placeholder: '1-20',
+      'aria-label': 'Custom step amount (1 to 20)',
+      on: { keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat && !customApplyBtn.disabled) { e.preventDefault(); applyCustomStep(); } } },
+    });
+    var customApplyBtn = ctx.el('button', {
+      type: 'button',
+      'data-bal-custom-apply': '',
+      on: { click: applyCustomStep },
+      text: 'Apply to both sides',
+    });
+    wrap.appendChild(ctx.el('div', {
+      class: 'bal-custom-row',
+      'data-bal-custom-row': '',
+      role: 'group',
+      'aria-label': 'Custom step on both sides',
+    }, [
+      ctx.el('label', { for: customValId, text: 'Custom step:' }),
+      customOpSel,
+      customValIn,
+      customApplyBtn,
+    ]));
+    wrap.appendChild(customNote);
+    var divNote = (!ctx.check && labelMode !== 'never') ? ctx.el('p', { class: 'bal-lock-note', 'data-bal-div-note': '', hidden: true }) : null;
     if (divNote) wrap.appendChild(divNote);
 
     var xInputId = 'bal-x-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
@@ -1315,6 +1820,8 @@
           xInput.focus();
           return;
         }
+        customNote.hidden = true;
+        customNote.textContent = '';
         var ansStr = 'x=' + guessed;
         if (ctx.check) { ctx.answer(ansStr); return; }
         var ok = Math.abs(guessed - targetX) < 0.001;
@@ -1389,22 +1896,27 @@
         logList.appendChild(ctx.el('li', { text: h.label + ' \u2192 ' + eqText(runA, runB, runC) }));
       });
 
-      sub5Btn.disabled = locked || curB - 5 < -12 || curC - 5 < -24;
-      sub1Btn.disabled = locked || curB <= -12 || curC <= -24;
-      add1Btn.disabled = locked || curB >= 18 || curC >= 36;
-      add5Btn.disabled = locked || curB + 5 > 18 || curC + 5 > 36;
+      sub5Btn.disabled = locked || curB - 5 < -20 || curC - 5 < -40;
+      sub1Btn.disabled = locked || curB <= -20 || curC <= -40;
+      add1Btn.disabled = locked || curB >= 24 || curC >= 48;
+      add5Btn.disabled = locked || curB + 5 > 24 || curC + 5 > 48;
       divBtn.hidden = initA <= 1;
-      divBtn.textContent = ctx.check ? 'Split into equal groups' : ('Split into ' + curA + ' equal groups (\u00f7 ' + curA + ')');
-      divBtn.disabled = ctx.check
+      divBtn.textContent = labelMode === 'always' ? ('Split into ' + curA + ' equal groups (\u00f7 ' + curA + ')') : 'Split into equal groups';
+      divBtn.disabled = (ctx.check || labelMode === 'never')
         ? (locked || curA <= 1)
         : (locked || curA <= 1 || curB !== 0 || (curC % curA !== 0));
       if (divNote) {
         var needsClear = !locked && curA > 1 && (curB !== 0 || (curC % curA !== 0));
         divNote.hidden = !needsClear;
         divNote.textContent = needsClear
-          ? ('Clear the loose unit weights on the left pan first to unlock Split into ' + curA + ' equal groups.')
+          ? (labelMode === 'always'
+            ? ('Clear the loose unit weights on the left pan first to unlock Split into ' + curA + ' equal groups.')
+            : 'Clear the loose unit weights on the left pan first to unlock Split into equal groups.')
           : '';
       }
+      customOpSel.disabled = locked;
+      customValIn.disabled = locked;
+      customApplyBtn.disabled = locked;
       undoBtn.disabled = locked || !history.length;
       resetBtn.disabled = locked || !history.length;
       xInput.disabled = locked;
@@ -1414,7 +1926,8 @@
         try { (curA === 1 && curB === 0 ? xInput : (!sub1Btn.disabled ? sub1Btn : submitBtn)).focus(); } catch (_) {}
       }
       var isolated = curA === 1 && curB === 0;
-      var line = 'Scale balanced: ' + eqText(curA, curB, curC) + (isolated ? (ctx.check ? ' (x is isolated. Type the value of x and press Submit x.)' : ' (x is isolated. Type the value of x and press Check balance.)') : '');
+      var showIsoClue = isolated && !ctx.check && labelMode !== 'never';
+      var line = 'Scale balanced: ' + eqText(curA, curB, curC) + (showIsoClue ? ' (x is isolated. Type the value of x and press Check balance.)' : '');
       readout.textContent = line;
       if (say) ctx.announce(line);
     };
@@ -1423,6 +1936,8 @@
     return {
       reveal: function () {
         locked = true;
+        customNote.hidden = true;
+        customNote.textContent = '';
         if (!ctx.check) {
           curA = 1; curB = 0; curC = targetX;
           xInput.value = String(targetX);
@@ -1484,6 +1999,14 @@
       return (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
     };
 
+    var rawLabelMode = ctx && ctx.check
+      ? 'never'
+      : (item && item.manipLabelMode)
+        || (ctx && ctx.manipLabelMode)
+        || (ctx && ctx.lesson && ctx.lesson.manipLabelMode)
+        || 'after';
+    var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
+
     var task = item.task === 'elapsed' ? 'elapsed' : item.task === 'read' ? 'read' : 'set';
     var isRead = task === 'read';
     var useAmPm = item.useAmPm === true || (task === 'elapsed' && item.useAmPm !== false);
@@ -1492,7 +2015,11 @@
     var curMin = isRead ? targetMin : startMin;
     var hops = [];
     var locked = false;
-    var digitalHidden = isRead ? true : (ctx.check ? (item.hideDigital !== false) : (item.hideDigital === true));
+    var digitalHidden = (isRead || ctx.check)
+      ? true
+      : (item.hideDigital === true ? true : (item.hideDigital === false ? false : (labelMode !== 'always')));
+    var digitalRevealed = false;
+    var minRingShown = labelMode === 'always';
 
     var doc = ctx.root.ownerDocument;
     var SVG_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
@@ -1507,7 +2034,7 @@
       return node;
     };
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'clock', 'data-clk-task': task });
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'clock', 'data-clk-task': task, 'data-mn-label-mode': labelMode });
     wrap.appendChild(ctx.el('p', {
       class: 'mn-prompt',
       'data-mn-prompt': '',
@@ -1549,8 +2076,10 @@
     var hourHand = svgEl('line', { class: 'clk-hand-hour', 'data-clk-hand': 'hour', x1: 110, y1: 110, x2: 110, y2: 60 });
     var minHand = svgEl('line', { class: 'clk-hand-min', 'data-clk-hand': 'minute', x1: 110, y1: 110, x2: 110, y2: 38 });
     var minRingGroup = null;
-    if (!ctx.check) {
-      minRingGroup = svgEl('g', { class: 'clk-min-ring', 'data-clk-min-ring': '', hidden: '' });
+    if (!ctx.check && labelMode !== 'never') {
+      minRingGroup = svgEl('g', minRingShown
+        ? { class: 'clk-min-ring', 'data-clk-min-ring': '' }
+        : { class: 'clk-min-ring', 'data-clk-min-ring': '', hidden: '' });
       for (var mn5 = 1; mn5 <= 12; mn5++) {
         var r5 = (mn5 * 30 * Math.PI) / 180;
         var mVal = (mn5 * 5) % 60;
@@ -1570,7 +2099,7 @@
 
     var digitalEl = ctx.el('p', { class: 'clk-digital', 'data-clk-digital': '' });
     var toggleDigBtn = null;
-    if (!ctx.check && !isRead) {
+    if (!ctx.check && !isRead && labelMode !== 'never') {
       toggleDigBtn = ctx.el('button', {
         type: 'button',
         'data-clk-toggle-digital': '',
@@ -1578,6 +2107,7 @@
         on: { click: function () {
           if (locked) return;
           digitalHidden = !digitalHidden;
+          if (!digitalHidden && typeof ctx.support === 'function') ctx.support('showDigital');
           paint(true);
         } },
         text: digitalHidden ? 'Show digital' : 'Hide digital',
@@ -1776,17 +2306,25 @@
         }
         var ok = useAmPm ? (checkMin === targetMin) : ((checkMin % 720) === (targetMin % 720));
         var wantLabel = fmtTime(targetMin, useAmPm);
-        var retryText = (isRead ? ('You entered ' + ans + '. ') : ('Your clock shows ' + ans + '. '))
+        var showRetryTime = isRead || (!digitalHidden && labelMode !== 'never');
+        var retryText = (isRead ? ('You entered ' + ans + '. ') : (showRetryTime ? ('Your clock shows ' + ans + '. ') : ''))
           + 'Check both the hour and minute hands' + (useAmPm ? ' (and AM/PM)' : '') + ' and try again.';
         if (!ok) {
-          if (minRingGroup) minRingGroup.removeAttribute('hidden');
+          if (labelMode === 'after') {
+            minRingShown = true;
+            paint(false);
+          } else if (minRingGroup) {
+            minRingGroup.removeAttribute('hidden');
+          }
           var tM = targetMin % 60, cM = checkMin % 60;
           var tH = Math.floor((targetMin % 720) / 60), cH = Math.floor((checkMin % 720) / 60);
           if (useAmPm && (checkMin % 720) === (targetMin % 720)) {
             retryText = 'The hands match, but check AM vs. PM when crossing 12:00.';
             if (typeof ctx.support === 'function') ctx.support('diag_clock_ampm');
           } else if ((tM > 0 && tM <= 12 && cM === (tM * 5) % 60) || (cM > 0 && cM <= 12 && tM === (cM * 5) % 60)) {
-            retryText = 'Each big clock number counts 5 minutes (1 = :05, 2 = :10, 3 = :15). Check the 5-minute labels around the dial and try again.';
+            retryText = labelMode === 'never'
+              ? 'Each big clock number counts 5 minutes (1 = :05, 2 = :10, 3 = :15). Count by 5s around the dial and try again.'
+              : 'Each big clock number counts 5 minutes (1 = :05, 2 = :10, 3 = :15). Check the 5-minute labels around the dial and try again.';
             if (typeof ctx.support === 'function') ctx.support('diag_clock_numeral_min');
           } else if (tM >= 45 && cM === tM && cH === ((tH + 1) % 12)) {
             retryText = 'Near the top of the hour, the hour hand gets close to the next number. Check which hour it just passed and try again.';
@@ -1795,6 +2333,10 @@
             retryText = 'The short hand shows the hour and the long hand counts minutes by 5s. Check which hand is which and try again.';
             if (typeof ctx.support === 'function') ctx.support('diag_clock_hand_swap');
           }
+        } else if (labelMode === 'after' || labelMode === 'always') {
+          digitalRevealed = true;
+          minRingShown = true;
+          paint(false);
         }
         ctx.answer(ans, ok, {
           correctText: 'Right! The clock shows ' + wantLabel + '.',
@@ -1824,7 +2366,17 @@
       minHand.setAttribute('y2', (110 - 74 * Math.cos(mRad)).toFixed(2));
       minHand.setAttribute('data-angle', minAngle.toFixed(1));
 
-      var showDigital = !digitalHidden || (locked && !ctx.check);
+      if (minRingGroup) {
+        var showRing = labelMode === 'always' || (labelMode === 'after' && minRingShown);
+        if (showRing) minRingGroup.removeAttribute('hidden');
+        else minRingGroup.setAttribute('hidden', '');
+      }
+      var showDigital = !ctx.check && (
+        labelMode === 'never'
+          ? (item.hideDigital === false && !isRead && !digitalHidden)
+          : (!digitalHidden || digitalRevealed || locked)
+      );
+      wrap.setAttribute('data-clk-digital-shown', showDigital ? 'true' : 'false');
       var period = h24 < 12 ? 'AM' : 'PM';
       var timeLabel = fmtTime(curMin, true);
       var shortLabel = fmtTime(curMin, useAmPm);
@@ -1880,6 +2432,10 @@
     return {
       reveal: function () {
         locked = true;
+        if (!ctx.check && labelMode !== 'never') {
+          digitalRevealed = true;
+          minRingShown = true;
+        }
         if (!ctx.check) {
           curMin = targetMin;
           if (readInput) readInput.value = fmtTime(targetMin, false);
@@ -1894,10 +2450,26 @@
   // Adapter 6: Area Model / Multiplication Array Builder (manip_area_model)
   // ---------------------------------------------------------------------------
   function renderAreaModel(item, ctx) {
+    var rawLabelMode = ctx && ctx.check
+      ? 'never'
+      : (item && item.manipLabelMode)
+        || (ctx && ctx.manipLabelMode)
+        || (ctx && ctx.lesson && ctx.lesson.manipLabelMode)
+        || 'after';
+    var labelMode = rawLabelMode === 'always' ? 'always' : rawLabelMode === 'never' ? 'never' : 'after';
+    var labelsRevealed = labelMode === 'always';
+    var showScaffolds = function () { return labelMode === 'always' || (labelMode === 'after' && labelsRevealed); };
+
     var task = item.task === 'partial2x2' ? 'partial2x2' : item.task === 'partial' ? 'partial' : 'array';
     var locked = false;
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'area_model', 'data-am-task': task });
+    var wrap = ctx.el('div', {
+      class: 'mn-wrap',
+      'data-manip': 'area_model',
+      'data-am-task': task,
+      'data-mn-label-mode': labelMode,
+      'data-am-labels': showScaffolds() ? 'shown' : 'hidden',
+    });
     var promptText = item.prompt || (task === 'partial2x2'
       ? ('Use the 4-box area model to solve ' + (item.factorA || 14) + ' \u00d7 ' + (item.factorB || 23) + '.')
       : task === 'partial'
@@ -1966,29 +2538,27 @@
         inAttrs['data-am-' + key] = '';
         return ctx.el('input', inAttrs);
       };
-      var inTT = mkIn('tt', aT + ' times ' + bT);
-      var inTO = mkIn('to', aT + ' times ' + bO);
-      var inOT = mkIn('ot', aO + ' times ' + bT);
-      var inOO = mkIn('oo', aO + ' times ' + bO);
+      var inTT = mkIn('tt', 'Box 1 partial product (row 1, column 1)');
+      var inTO = mkIn('to', 'Box 2 partial product (row 1, column 2)');
+      var inOT = mkIn('ot', 'Box 3 partial product (row 2, column 1)');
+      var inOO = mkIn('oo', 'Box 4 partial product (row 2, column 2)');
       var inTot = mkIn('total', 'Combined total product for ' + fA + ' times ' + fB);
-      var mkBox = function (key, title, inp) {
-        return ctx.el('div', { class: 'am-box', 'data-am-box': key }, [
-          ctx.el('label', { class: 'am-box-title', for: inp.id, text: title }),
-          inp,
-        ]);
-      };
-      var boxTT = mkBox('tt', aT + ' \u00d7 ' + bT, inTT);
-      var boxTO = mkBox('to', aT + ' \u00d7 ' + bO, inTO);
-      var boxOT = mkBox('ot', aO + ' \u00d7 ' + bT, inOT);
-      var boxOO = mkBox('oo', aO + ' \u00d7 ' + bO, inOO);
+      var lblTT = ctx.el('label', { class: 'am-box-title', for: inTT.id, text: 'Box 1' });
+      var lblTO = ctx.el('label', { class: 'am-box-title', for: inTO.id, text: 'Box 2' });
+      var lblOT = ctx.el('label', { class: 'am-box-title', for: inOT.id, text: 'Box 3' });
+      var lblOO = ctx.el('label', { class: 'am-box-title', for: inOO.id, text: 'Box 4' });
+      var boxTT = ctx.el('div', { class: 'am-box', 'data-am-box': 'tt' }, [lblTT, inTT]);
+      var boxTO = ctx.el('div', { class: 'am-box', 'data-am-box': 'to' }, [lblTO, inTO]);
+      var boxOT = ctx.el('div', { class: 'am-box', 'data-am-box': 'ot' }, [lblOT, inOT]);
+      var boxOO = ctx.el('div', { class: 'am-box', 'data-am-box': 'oo' }, [lblOO, inOO]);
       var grid2 = ctx.el('div', { class: 'am-grid-2x2', 'data-am-2x2': '' }, [
         ctx.el('div', { class: 'am-side-part', 'aria-hidden': 'true', text: '\u00d7' }),
-        ctx.el('div', { class: 'am-top-part', 'aria-hidden': 'true', text: String(bT) }),
-        ctx.el('div', { class: 'am-top-part', 'aria-hidden': 'true', text: String(bO) }),
-        ctx.el('div', { class: 'am-side-part', 'aria-hidden': 'true', text: String(aT) }),
+        ctx.el('div', { class: 'am-top-part', role: 'note', 'data-am-col-dim': 'tens', 'aria-label': 'Column 1 width ' + bT, text: String(bT) }),
+        ctx.el('div', { class: 'am-top-part', role: 'note', 'data-am-col-dim': 'ones', 'aria-label': 'Column 2 width ' + bO, text: String(bO) }),
+        ctx.el('div', { class: 'am-side-part', role: 'note', 'data-am-row-dim': 'tens', 'aria-label': 'Row 1 height ' + aT, text: String(aT) }),
         boxTT,
         boxTO,
-        ctx.el('div', { class: 'am-side-part', 'aria-hidden': 'true', text: String(aO) }),
+        ctx.el('div', { class: 'am-side-part', role: 'note', 'data-am-row-dim': 'ones', 'aria-label': 'Row 2 height ' + aO, text: String(aO) }),
         boxOT,
         boxOO,
       ]);
@@ -2051,6 +2621,10 @@
           } else if (okTT && okTO && okOT && okOO && !okS2) {
             retry2 = 'All four partial products are right. Add ' + eTT + ' + ' + eTO + ' + ' + eOT + ' + ' + eOO + ' for the total.';
           }
+          if (labelMode === 'after' && !labelsRevealed) {
+            labelsRevealed = true;
+            paint2x2(false);
+          }
           ctx.answer(ans2, ok2, {
             correctText: 'Right! ' + fA + ' \u00d7 ' + fB + ' = ' + eTT + ' + ' + eTO + ' + ' + eOT + ' + ' + eOO + ' = ' + eTot + '.',
             retryText: retry2,
@@ -2065,8 +2639,20 @@
       ctx.root.appendChild(wrap);
 
       var paint2x2 = function (say) {
+        var showFormulas = showScaffolds();
+        wrap.setAttribute('data-am-labels', showFormulas ? 'shown' : 'hidden');
         var r1 = String(inTT.value || '').trim(), r2 = String(inTO.value || '').trim(), r3 = String(inOT.value || '').trim(), r4 = String(inOO.value || '').trim(), rS = String(inTot.value || '').trim();
-        eqEl.textContent = fA + ' \u00d7 ' + fB + ' = (' + aT + ' + ' + aO + ') \u00d7 (' + bT + ' + ' + bO + ')';
+        eqEl.textContent = showFormulas
+          ? (fA + ' \u00d7 ' + fB + ' = (' + aT + ' + ' + aO + ') \u00d7 (' + bT + ' + ' + bO + ')')
+          : (fA + ' \u00d7 ' + fB);
+        lblTT.textContent = showFormulas ? (aT + ' \u00d7 ' + bT) : 'Box 1';
+        lblTO.textContent = showFormulas ? (aT + ' \u00d7 ' + bO) : 'Box 2';
+        lblOT.textContent = showFormulas ? (aO + ' \u00d7 ' + bT) : 'Box 3';
+        lblOO.textContent = showFormulas ? (aO + ' \u00d7 ' + bO) : 'Box 4';
+        inTT.setAttribute('aria-label', showFormulas ? (aT + ' times ' + bT) : 'Box 1 partial product (row 1, column 1)');
+        inTO.setAttribute('aria-label', showFormulas ? (aT + ' times ' + bO) : 'Box 2 partial product (row 1, column 2)');
+        inOT.setAttribute('aria-label', showFormulas ? (aO + ' times ' + bT) : 'Box 3 partial product (row 2, column 1)');
+        inOO.setAttribute('aria-label', showFormulas ? (aO + ' times ' + bO) : 'Box 4 partial product (row 2, column 2)');
         sumLbl2.textContent = (r1 || 'Box 1') + ' + ' + (r2 || 'Box 2') + ' + ' + (r3 || 'Box 3') + ' + ' + (r4 || 'Box 4') + ' =';
         [inTT, inTO, inOT, inOO, inTot].forEach(function (el) { el.disabled = locked; });
         clear2Btn.disabled = locked || (!r1 && !r2 && !r3 && !r4 && !rS);
@@ -2079,6 +2665,7 @@
       return {
         reveal: function () {
           locked = true;
+          if (!ctx.check && labelMode === 'after') labelsRevealed = true;
           if (!ctx.check) {
             inTT.value = String(eTT); inTO.value = String(eTO); inOT.value = String(eOT); inOO.value = String(eOO); inTot.value = String(eTot);
             [boxTT, boxTO, boxOT, boxOO].forEach(function (el) { el.setAttribute('data-state', 'ok'); });
@@ -2109,7 +2696,7 @@
         inputmode: 'numeric',
         autocomplete: 'off',
         'data-am-tens': '',
-        'aria-label': 'Tens partial product for ' + tensPart + ' times ' + factorB,
+        'aria-label': 'Tens box partial product',
         placeholder: '?',
         on: { keydown: onEnter, input: function () { paintPartial(false); } },
       });
@@ -2119,7 +2706,7 @@
         inputmode: 'numeric',
         autocomplete: 'off',
         'data-am-ones': '',
-        'aria-label': 'Ones partial product for ' + onesPart + ' times ' + factorB,
+        'aria-label': 'Ones box partial product',
         placeholder: '?',
         on: { keydown: onEnter, input: function () { paintPartial(false); } },
       });
@@ -2134,28 +2721,30 @@
         on: { keydown: onEnter, input: function () { paintPartial(false); } },
       });
 
+      var tensBoxLbl = ctx.el('label', { class: 'am-box-title', for: tensId, text: 'Tens box' });
+      var onesBoxLbl = ctx.el('label', { class: 'am-box-title', for: onesId, text: 'Ones box' });
       var tensBox = ctx.el('div', { class: 'am-box', 'data-am-box': 'tens' }, [
-        ctx.el('label', { class: 'am-box-title', for: tensId, text: 'Tens: ' + tensPart + ' \u00d7 ' + factorB }),
+        tensBoxLbl,
         tensInput,
       ]);
       var onesBox = ctx.el('div', { class: 'am-box', 'data-am-box': 'ones' }, [
-        ctx.el('label', { class: 'am-box-title', for: onesId, text: 'Ones: ' + onesPart + ' \u00d7 ' + factorB }),
+        onesBoxLbl,
         onesInput,
       ]);
       tensBox.style.flex = String(Math.max(2, Math.round(tensPart / 10) + 1)) + ' 1 160px';
       onesBox.style.flex = '1 1 130px';
 
-      var topTens = ctx.el('span', { class: 'am-top-part', text: String(tensPart) });
-      var topOnes = ctx.el('span', { class: 'am-top-part', text: String(onesPart) });
+      var topTens = ctx.el('span', { class: 'am-top-part', 'data-am-col-dim': 'tens', text: String(tensPart) });
+      var topOnes = ctx.el('span', { class: 'am-top-part', 'data-am-col-dim': 'ones', text: String(onesPart) });
       topTens.style.flex = String(Math.max(2, Math.round(tensPart / 10) + 1)) + ' 1 140px';
       topOnes.style.flex = '1 1 110px';
 
       var splitMain = ctx.el('div', { class: 'am-split-main' }, [
-        ctx.el('div', { class: 'am-top-dims', 'aria-hidden': 'true' }, [topTens, ctx.el('span', { text: '+' }), topOnes]),
+        ctx.el('div', { class: 'am-top-dims', role: 'group', 'data-am-top-dims': '', 'aria-label': 'Top side split into ' + tensPart + ' plus ' + onesPart }, [topTens, ctx.el('span', { 'aria-hidden': 'true', text: '+' }), topOnes]),
         ctx.el('div', { class: 'am-boxes' }, [tensBox, onesBox]),
       ]);
       var splitWrap = ctx.el('div', { class: 'am-split-wrap' }, [
-        ctx.el('div', { class: 'am-side-dim', 'aria-hidden': 'true', text: String(factorB) }),
+        ctx.el('div', { class: 'am-side-dim', role: 'note', 'data-am-side-dim': '', 'aria-label': 'Left side ' + factorB, text: String(factorB) }),
         splitMain,
       ]);
 
@@ -2223,10 +2812,20 @@
           } else if ((!okT && gT === tensPart + factorB) || (!okO && gO === onesPart + factorB)) {
             retryMsg = 'Multiply the two sides of each rectangle rather than adding them, then try again.';
             if (typeof ctx.support === 'function') ctx.support('diag_add_not_mul');
-          } else if (!okT && !okO) retryMsg = 'Check both area boxes: multiply ' + tensPart + ' \u00d7 ' + factorB + ' and ' + onesPart + ' \u00d7 ' + factorB + '.';
-          else if (!okT) retryMsg = 'Check your Tens box (' + tensPart + ' \u00d7 ' + factorB + ') and try again.';
-          else if (!okO) retryMsg = 'Check your Ones box (' + onesPart + ' \u00d7 ' + factorB + ') and try again.';
+          } else if (!okT && !okO) retryMsg = labelMode === 'never'
+            ? 'Check both area boxes and try again.'
+            : ('Check both area boxes: multiply ' + tensPart + ' \u00d7 ' + factorB + ' and ' + onesPart + ' \u00d7 ' + factorB + '.');
+          else if (!okT) retryMsg = labelMode === 'never'
+            ? 'Check your Tens box and try again.'
+            : ('Check your Tens box (' + tensPart + ' \u00d7 ' + factorB + ') and try again.');
+          else if (!okO) retryMsg = labelMode === 'never'
+            ? 'Check your Ones box and try again.'
+            : ('Check your Ones box (' + onesPart + ' \u00d7 ' + factorB + ') and try again.');
           else if (!okS) retryMsg = 'Both partial products are right. Add ' + expTens + ' + ' + expOnes + ' for the combined total.';
+          if (labelMode === 'after' && !labelsRevealed) {
+            labelsRevealed = true;
+            paintPartial(false);
+          }
           ctx.answer(ans, ok, {
             correctText: 'Right! ' + factorA + ' \u00d7 ' + factorB + ' = ' + expTens + ' + ' + expOnes + ' = ' + expTotal + '.',
             retryText: retryMsg,
@@ -2242,10 +2841,22 @@
       ctx.root.appendChild(wrap);
 
       var paintPartial = function (say) {
+        var showFormulas = showScaffolds();
+        wrap.setAttribute('data-am-labels', showFormulas ? 'shown' : 'hidden');
         var rT = String(tensInput.value || '').trim();
         var rO = String(onesInput.value || '').trim();
         var rS = String(totalInput.value || '').trim();
-        eqEl.textContent = factorA + ' \u00d7 ' + factorB + ' = (' + tensPart + ' \u00d7 ' + factorB + ') + (' + onesPart + ' \u00d7 ' + factorB + ')';
+        eqEl.textContent = showFormulas
+          ? (factorA + ' \u00d7 ' + factorB + ' = (' + tensPart + ' \u00d7 ' + factorB + ') + (' + onesPart + ' \u00d7 ' + factorB + ')')
+          : (factorA + ' \u00d7 ' + factorB);
+        tensBoxLbl.textContent = showFormulas ? ('Tens: ' + tensPart + ' \u00d7 ' + factorB) : 'Tens box';
+        onesBoxLbl.textContent = showFormulas ? ('Ones: ' + onesPart + ' \u00d7 ' + factorB) : 'Ones box';
+        tensInput.setAttribute('aria-label', showFormulas
+          ? ('Tens partial product for ' + tensPart + ' times ' + factorB)
+          : 'Tens box partial product');
+        onesInput.setAttribute('aria-label', showFormulas
+          ? ('Ones partial product for ' + onesPart + ' times ' + factorB)
+          : 'Ones box partial product');
         sumLabel.textContent = (rT || 'Tens') + ' + ' + (rO || 'Ones') + ' =';
         tensInput.disabled = locked;
         onesInput.disabled = locked;
@@ -2261,6 +2872,7 @@
       return {
         reveal: function () {
           locked = true;
+          if (!ctx.check && labelMode === 'after') labelsRevealed = true;
           if (!ctx.check) {
             tensInput.value = String(expTens);
             onesInput.value = String(expOnes);
@@ -2417,7 +3029,13 @@
         var commOk = (curRows === targetRows && curCols === targetCols) || (curRows === targetCols && curCols === targetRows);
         var ok = exactOrder ? exactOk : commOk;
         var wantProd = targetRows * targetCols;
-        var retryText = 'Your array is ' + curRows + ' \u00d7 ' + curCols + ' = ' + prod + '. Adjust the rows and columns to match ' + targetRows + ' \u00d7 ' + targetCols + ' and try again.';
+        var retryText = labelMode === 'never'
+          ? ('Your array is ' + curRows + ' \u00d7 ' + curCols + '. Adjust the rows and columns to match ' + targetRows + ' \u00d7 ' + targetCols + ' and try again.')
+          : ('Your array is ' + curRows + ' \u00d7 ' + curCols + ' = ' + prod + '. Adjust the rows and columns to match ' + targetRows + ' \u00d7 ' + targetCols + ' and try again.');
+        if (labelMode === 'after' && !labelsRevealed) {
+          labelsRevealed = true;
+          paintArray(false);
+        }
         ctx.answer(ans, ok, {
           correctText: 'Right! ' + curRows + ' \u00d7 ' + curCols + ' = ' + wantProd + '.',
           retryText: retryText,
@@ -2434,6 +3052,8 @@
 
     var paintArray = function (say) {
       var prod = curRows * curCols;
+      var showProd = showScaffolds();
+      wrap.setAttribute('data-am-labels', showProd ? 'shown' : 'hidden');
       rowLbl.textContent = 'Rows: ' + curRows;
       colLbl.textContent = 'Cols: ' + curCols;
       rowDec.disabled = locked || curRows <= 0;
@@ -2459,7 +3079,6 @@
         cellBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
         cellBtns[i].disabled = locked;
       }
-      var showProd = !ctx.check;
       eqEl.textContent = (curRows > 0 && curCols > 0)
         ? (showProd ? (curRows + ' \u00d7 ' + curCols + ' = ' + prod) : (curRows + ' \u00d7 ' + curCols))
         : 'Select rows and columns to build the array';
@@ -2474,9 +3093,10 @@
     paintArray(false);
 
     return {
-      reveal: function () {
+      reveal: function (wasCorrect) {
         locked = true;
-        if (!ctx.check) {
+        if (!ctx.check && labelMode === 'after') labelsRevealed = true;
+        if (!ctx.check && !(wasCorrect === true && curRows > 0 && curCols > 0)) {
           curRows = targetRows;
           curCols = targetCols;
         }
@@ -3017,13 +3637,13 @@
         equiv: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10 covers the exact same length.',
       },
       items: [
-        { id: 'fe-1', skill: 'equiv', word: 'Equivalent to 1/2', prompt: 'Build a fraction equivalent to 1/2 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 2, targetNum: 1, targetDen: 2, target: '2/4', denominators: [2, 3, 4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'Reference: 1/2', num: 1, den: 2 }], hint: 'Try fourths (2/4), sixths (3/6), or eighths (4/8).', workedExample: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10, so shade 2 parts on the tenths bar.' },
-        { id: 'fe-2', skill: 'equiv', word: 'Equivalent to 1/3', prompt: 'Build a fraction equivalent to 1/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 1, targetDen: 3, target: '2/6', denominators: [3, 4, 6, 8, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 1/3', num: 1, den: 3 }], hint: 'Split each third in half to make sixths (2/6) or twelfths (4/12).', workedExample: 'Parallel example (1/4): multiply top and bottom by 2 -> 1/4 = 2/8, which lines up with the 1/4 bar.' },
-        { id: 'fe-3', skill: 'equiv', word: 'Equivalent to 3/4', prompt: 'Build a fraction equivalent to 3/4 using eighths or twelfths.', task: 'build', match: 'equivalent', forbidDenom: 4, targetNum: 3, targetDen: 4, target: '6/8', denominators: [4, 6, 8, 12], startDenom: 8, referenceBars: [{ label: 'Reference: 3/4', num: 3, den: 4 }], hint: 'Multiply top and bottom of 3/4 by 2 to get 6/8.', workedExample: 'Parallel example (2/5): multiply top and bottom by 2 -> 2/5 = 4/10, lining up the shaded right edges.' },
-        { id: 'fe-4', skill: 'equiv', word: 'Equivalent to 2/3', prompt: 'Build a fraction equivalent to 2/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 2, targetDen: 3, target: '4/6', denominators: [3, 4, 6, 9, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 2/3', num: 2, den: 3 }], hint: 'Two thirds equals four sixths (4/6).', workedExample: 'Parallel example (3/5): multiply top and bottom by 2 -> 3/5 = 6/10, covering the same length.' },
+        { id: 'fe-1', skill: 'equiv', word: 'Equivalent to 1/2', prompt: 'Build a fraction equivalent to 1/2 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 2, targetNum: 1, targetDen: 2, target: '2/4', denominators: [2, 3, 4, 6, 8, 12], startDenom: 2, referenceBars: [{ label: 'Reference: 1/2', num: 1, den: 2 }], hint: 'Try fourths (2/4), sixths (3/6), or eighths (4/8).', workedExample: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10, so shade 2 parts on the tenths bar.' },
+        { id: 'fe-2', skill: 'equiv', word: 'Equivalent to 1/3', prompt: 'Build a fraction equivalent to 1/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 1, targetDen: 3, target: '2/6', denominators: [3, 4, 6, 8, 12], startDenom: 3, referenceBars: [{ label: 'Reference: 1/3', num: 1, den: 3 }], hint: 'Split each third in half to make sixths (2/6) or twelfths (4/12).', workedExample: 'Parallel example (1/4): multiply top and bottom by 2 -> 1/4 = 2/8, which lines up with the 1/4 bar.' },
+        { id: 'fe-3', skill: 'equiv', word: 'Equivalent to 3/4', prompt: 'Build a fraction equivalent to 3/4 using eighths or twelfths.', task: 'build', match: 'equivalent', forbidDenom: 4, targetNum: 3, targetDen: 4, target: '6/8', denominators: [4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'Reference: 3/4', num: 3, den: 4 }], hint: 'Multiply top and bottom of 3/4 by 2 to get 6/8.', workedExample: 'Parallel example (2/5): multiply top and bottom by 2 -> 2/5 = 4/10, lining up the shaded right edges.' },
+        { id: 'fe-4', skill: 'equiv', word: 'Equivalent to 2/3', prompt: 'Build a fraction equivalent to 2/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 2, targetDen: 3, target: '4/6', denominators: [3, 4, 6, 9, 12], startDenom: 3, referenceBars: [{ label: 'Reference: 2/3', num: 2, den: 3 }], hint: 'Two thirds equals four sixths (4/6).', workedExample: 'Parallel example (3/5): multiply top and bottom by 2 -> 3/5 = 6/10, covering the same length.' },
       ],
       stretchItems: [
-        { id: 'fe-st1', word: 'Equivalent to 5/6', prompt: 'Stretch Challenge: Build a fraction equivalent to 5/6 using twelfths.', task: 'build', match: 'exact', targetNum: 10, targetDen: 12, target: '10/12', denominators: [6, 8, 10, 12], startDenom: 12, referenceBars: [{ label: 'Reference: 5/6', num: 5, den: 6 }] },
+        { id: 'fe-st1', word: 'Equivalent to 5/6', prompt: 'Stretch Challenge: Build a fraction equivalent to 5/6 using twelfths.', task: 'build', match: 'exact', targetNum: 10, targetDen: 12, target: '10/12', denominators: [6, 8, 10, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 5/6', num: 5, den: 6 }] },
       ],
     },
     {
@@ -3050,11 +3670,11 @@
       items: [
         { id: 'fc-1', skill: 'frac_ops', word: '2/3 ? 3/6', prompt: 'Compare 2/3 and 3/6. Choose <, =, or >.', task: 'compare', targetSymbol: '>', target: '>', referenceBars: [{ label: 'First bar: 2/3', num: 2, den: 3 }, { label: 'Second bar: 3/6', num: 3, den: 6 }], hint: '2/3 equals 4/6, which is longer than 3/6.', workedExample: 'Parallel example (compare 1/4 and 3/4): same bar size, so compare shaded lengths edge-to-edge (1 part vs. 3 parts).' },
         { id: 'fc-2', skill: 'frac_ops', word: '2/4 ? 4/8', prompt: 'Compare 2/4 and 4/8. Choose <, =, or >.', task: 'compare', targetSymbol: '=', target: '=', referenceBars: [{ label: 'First bar: 2/4', num: 2, den: 4 }, { label: 'Second bar: 4/8', num: 4, den: 8 }], hint: 'Both bars cover exactly half the strip.', workedExample: 'Parallel example (compare 1/3 and 2/6): convert 1/3 to 2/6 and check whether the shaded lengths line up.' },
-        { id: 'fc-3', skill: 'frac_ops', word: '1/2 + 1/4', prompt: 'Shade the sum of 1/2 + 1/4 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 4, target: '3/4', denominators: [2, 4, 6, 8], startDenom: 4, referenceBars: [{ label: 'First addend: 1/2', num: 1, den: 2 }, { label: 'Second addend: 1/4', num: 1, den: 4 }], hint: '1/2 is 2/4, so 2/4 + 1/4 = 3/4.', workedExample: 'Parallel example (1/5 + 3/10): rewrite 1/5 as 2/10, then combine 2/10 + 3/10 = 5/10.' },
-        { id: 'fc-4', skill: 'frac_ops', word: '1/3 + 1/6', prompt: 'Shade the sum of 1/3 + 1/6 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 6, target: '3/6', denominators: [2, 3, 6, 12], startDenom: 6, referenceBars: [{ label: 'First addend: 1/3', num: 1, den: 3 }, { label: 'Second addend: 1/6', num: 1, den: 6 }], hint: '1/3 equals 2/6. Combine 2/6 + 1/6 = 3/6 (or 1/2).', workedExample: 'Parallel example (1/4 + 3/8): rewrite 1/4 as 2/8, then combine 2/8 + 3/8 = 5/8.' },
+        { id: 'fc-3', skill: 'frac_ops', word: '1/2 + 1/4', prompt: 'Shade the sum of 1/2 + 1/4 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 4, target: '3/4', denominators: [2, 4, 6, 8], startDenom: 2, referenceBars: [{ label: 'First addend: 1/2', num: 1, den: 2 }, { label: 'Second addend: 1/4', num: 1, den: 4 }], hint: '1/2 is 2/4, so 2/4 + 1/4 = 3/4.', workedExample: 'Parallel example (1/5 + 3/10): rewrite 1/5 as 2/10, then combine 2/10 + 3/10 = 5/10.' },
+        { id: 'fc-4', skill: 'frac_ops', word: '1/3 + 1/6', prompt: 'Shade the sum of 1/3 + 1/6 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 6, target: '3/6', denominators: [2, 3, 6, 12], startDenom: 3, referenceBars: [{ label: 'First addend: 1/3', num: 1, den: 3 }, { label: 'Second addend: 1/6', num: 1, den: 6 }], hint: '1/3 equals 2/6. Combine 2/6 + 1/6 = 3/6 (or 1/2).', workedExample: 'Parallel example (1/4 + 3/8): rewrite 1/4 as 2/8, then combine 2/8 + 3/8 = 5/8.' },
       ],
       stretchItems: [
-        { id: 'fc-st1', word: '1/4 + 3/8', prompt: 'Stretch Challenge: Shade the sum of 1/4 + 3/8 on your bar.', task: 'add', match: 'equivalent', targetNum: 5, targetDen: 8, target: '5/8', denominators: [4, 6, 8, 12], startDenom: 8, referenceBars: [{ label: 'First addend: 1/4', num: 1, den: 4 }, { label: 'Second addend: 3/8', num: 3, den: 8 }] },
+        { id: 'fc-st1', word: '1/4 + 3/8', prompt: 'Stretch Challenge: Shade the sum of 1/4 + 3/8 on your bar.', task: 'add', match: 'equivalent', targetNum: 5, targetDen: 8, target: '5/8', denominators: [4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'First addend: 1/4', num: 1, den: 4 }, { label: 'Second addend: 3/8', num: 3, den: 8 }] },
       ],
     },
     {
@@ -3331,8 +3951,8 @@
       items: [
         { id: 'am-1', skill: 'array_model', task: 'array', word: '4 x 6', prompt: 'Build a 4 \u00d7 6 rectangular array to model 4 \u00d7 6.', targetRows: 4, targetCols: 6, maxRows: 8, maxCols: 8, target: '4x6=24', hint: 'Shade 4 rows with 6 columns in each row (24 total squares).', workedExample: 'Parallel example (5 x 4): shade 5 equal rows of 4 squares -> 4 + 4 + 4 + 4 + 4 = 20.' },
         { id: 'am-2', skill: 'array_model', task: 'array', word: '3 x 7', prompt: 'Build a 3 \u00d7 7 rectangular array to model 3 \u00d7 7.', targetRows: 3, targetCols: 7, maxRows: 8, maxCols: 8, target: '3x7=21', hint: 'Shade 3 rows across 7 columns.', workedExample: 'Parallel example (2 x 8): shade 2 equal rows of 8 squares -> 8 + 8 = 16.' },
-        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Split 14 \u00d7 6 into Tens (10 \u00d7 6) and Ones (4 \u00d7 6), then enter each partial product and the combined total.', factorA: 14, factorB: 6, target: '60+24=84', hint: '10 x 6 = 60 and 4 x 6 = 24. Now add 60 + 24.', workedExample: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.' },
-        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Split 23 \u00d7 4 into Tens (20 \u00d7 4) and Ones (3 \u00d7 4), then enter each partial product and the combined total.', factorA: 23, factorB: 4, target: '80+12=92', hint: '20 x 4 = 80 and 3 x 4 = 12. Add 80 + 12.', workedExample: 'Parallel example (22 x 3): Tens (20 x 3 = 60) + Ones (2 x 3 = 6) = 66.' },
+        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Use the Tens and Ones area boxes to solve 14 \u00d7 6.', factorA: 14, factorB: 6, target: '60+24=84', hint: '10 x 6 = 60 and 4 x 6 = 24. Now add 60 + 24.', workedExample: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.' },
+        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Use the Tens and Ones area boxes to solve 23 \u00d7 4.', factorA: 23, factorB: 4, target: '80+12=92', hint: '20 x 4 = 80 and 3 x 4 = 12. Add 80 + 12.', workedExample: 'Parallel example (22 x 3): Tens (20 x 3 = 60) + Ones (2 x 3 = 6) = 66.' },
       ],
       stretchItems: [
         { id: 'am-st1', task: 'partial', word: '36 x 5', prompt: 'Stretch Challenge: Split 36 \u00d7 5 into Tens and Ones partial products.', factorA: 36, factorB: 5, target: '150+30=180' },
@@ -3609,10 +4229,12 @@
             fItem.referenceBars = refBars;
             if (!isAdd && !isExact && refBars.length === 1 && refBars[0].num * targetF.den === targetF.num * refBars[0].den) {
               fItem.forbidDenom = refBars[0].den;
-              var altDen = denoms.find(function (d) { return d !== refBars[0].den && (d % refBars[0].den === 0 || refBars[0].den % d === 0); })
+              var altDen = denoms.find(function (d) { return d !== refBars[0].den && d % refBars[0].den !== 0 && refBars[0].den % d !== 0; })
                 || denoms.find(function (d) { return d !== refBars[0].den; })
                 || denoms[0];
               fItem.startDenom = altDen;
+            } else if (isExact && refBars.length === 1 && refBars[0].den !== targetF.den && denoms.indexOf(refBars[0].den) >= 0) {
+              fItem.startDenom = refBars[0].den;
             }
           }
           if (fbParts[4]) fItem.hint = fbParts[4];
@@ -3812,7 +4434,7 @@
             skill: 'partial_products',
             task: 'partial',
             word: d1 + ' x ' + d2,
-            prompt: aParts[pAt] || ('Split ' + d1 + ' \u00d7 ' + d2 + ' into Tens (' + tp + ' \u00d7 ' + d2 + ') and Ones (' + op + ' \u00d7 ' + d2 + '), then enter each partial product and the combined total.'),
+            prompt: aParts[pAt] || ('Use the Tens and Ones area boxes to solve ' + d1 + ' \u00d7 ' + d2 + '.'),
             factorA: d1,
             factorB: d2,
             target: (tp * d2) + '+' + (op * d2) + '=' + (d1 * d2),
@@ -3876,6 +4498,18 @@
     return out;
   }
 
+  function normalizeFractionLabelMode(raw) {
+    var s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (s === 'always' || s === 'never' || s === 'after') return s;
+    return 'after';
+  }
+
+  function normalizeManipLabelMode(raw) {
+    var s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (s === 'always' || s === 'never' || s === 'after') return s;
+    return 'after';
+  }
+
   function lessonFromManipulatives(options) {
     var cfg = options && typeof options === 'object' ? options : {};
     var starter = cfg.starterId ? findStarter(cfg.starterId) : null;
@@ -3883,12 +4517,25 @@
     if (!starter || starter.activity !== activity) starter = defaultStarterFor(activity);
 
     var mode = (cfg.mode === 'probe' || cfg.mode === 'check') ? 'probe' : 'practice';
+    var fracLabelMode = activity === 'manip_fraction_bars'
+      ? (mode === 'probe' ? 'never' : normalizeFractionLabelMode(cfg.fractionLabelMode))
+      : undefined;
+    var manipLabelMode = activity !== 'manip_fraction_bars'
+      ? (mode === 'probe' ? 'never' : normalizeManipLabelMode(cfg.manipLabelMode))
+      : undefined;
     var items = Array.isArray(cfg.items) && cfg.items.length ? clone(cfg.items) : clone(starter.items);
     if (!items.length) throw new Error('Add at least one manipulative problem.');
 
     items = items.slice(0, 20).map(function (it, idx) {
       var copy = clone(it);
       copy.id = str(copy.id, 40) || (activity + '-' + (idx + 1));
+      if (activity === 'manip_fraction_bars') {
+        if (mode === 'probe') copy.fractionLabelMode = 'never';
+        else if (!copy.fractionLabelMode) copy.fractionLabelMode = fracLabelMode;
+      } else {
+        if (mode === 'probe') copy.manipLabelMode = 'never';
+        else if (!copy.manipLabelMode) copy.manipLabelMode = manipLabelMode;
+      }
       if (mode === 'probe') {
         if (activity === 'manip_base_ten') copy.word = 'Base-ten ' + (idx + 1);
         else if (activity === 'manip_number_line') copy.word = 'Number line ' + (idx + 1);
@@ -3908,8 +4555,17 @@
     var stretchItems = adaptiveOn
       ? (Array.isArray(cfg.stretchItems) && cfg.stretchItems.length ? clone(cfg.stretchItems) : clone(starter.stretchItems || []))
       : [];
+    if (activity === 'manip_fraction_bars' && stretchItems.length) {
+      stretchItems.forEach(function (si) {
+        if (si && typeof si === 'object' && !si.fractionLabelMode) si.fractionLabelMode = fracLabelMode;
+      });
+    } else if (activity !== 'manip_fraction_bars' && stretchItems.length) {
+      stretchItems.forEach(function (si) {
+        if (si && typeof si === 'object' && !si.manipLabelMode) si.manipLabelMode = manipLabelMode;
+      });
+    }
 
-    var basis = JSON.stringify({
+    var basisObj = {
       v: VERSION,
       activity: activity,
       mode: mode,
@@ -3922,7 +4578,10 @@
       stationMode: !!cfg.stationMode,
       form: mode === 'probe' ? str(cfg.form || 'Form A', 40) : '',
       timeLimitS: mode === 'probe' && Number(cfg.timeLimitS) > 0 ? Math.round(Number(cfg.timeLimitS)) : null,
-    });
+    };
+    if (fracLabelMode) basisObj.fractionLabelMode = fracLabelMode;
+    if (manipLabelMode) basisObj.manipLabelMode = manipLabelMode;
+    var basis = JSON.stringify(basisObj);
     var rev = 'm' + fnv1a(basis);
     var lessonId = slug(title, 34) + '-' + activity.replace(/^manip_/, '').replace(/_/g, '-') + '-' + rev.slice(0, 5);
 
@@ -3940,6 +4599,8 @@
       images: {},
       feedback: { correct: [], retry: null },
     };
+    if (fracLabelMode) lesson.fractionLabelMode = fracLabelMode;
+    if (manipLabelMode) lesson.manipLabelMode = manipLabelMode;
     lesson.activityTitles[activity] = ADAPTERS[activity].title;
     if (mode === 'probe') {
       lesson.form = str(cfg.form || 'Form A', 40);
@@ -3985,6 +4646,46 @@
     var loader = resolveLoader(opts.loader);
     var lesson = opts.lesson && Array.isArray(opts.lesson.blocks) ? clone(opts.lesson) : lessonFromManipulatives(opts);
     var isProbe = lesson.mode === 'probe';
+    var hasFractionBars = lesson.blocks.some(function (b) { return b && b.activity === 'manip_fraction_bars'; });
+    if (hasFractionBars) {
+      var resolvedFbMode = isProbe
+        ? 'never'
+        : normalizeFractionLabelMode(opts.fractionLabelMode != null ? opts.fractionLabelMode : lesson.fractionLabelMode);
+      lesson.fractionLabelMode = resolvedFbMode;
+      lesson.blocks.forEach(function (b) {
+        if (!b || b.activity !== 'manip_fraction_bars' || !Array.isArray(b.items)) return;
+        b.items.forEach(function (it) {
+          if (!it || typeof it !== 'object') return;
+          if (isProbe) it.fractionLabelMode = 'never';
+          else if (!it.fractionLabelMode) it.fractionLabelMode = resolvedFbMode;
+        });
+      });
+      if (Array.isArray(lesson.stretchItems)) {
+        lesson.stretchItems.forEach(function (si) {
+          if (si && typeof si === 'object' && !si.fractionLabelMode) si.fractionLabelMode = resolvedFbMode;
+        });
+      }
+    }
+    var hasOtherManip = lesson.blocks.some(function (b) { return b && b.activity && b.activity !== 'manip_fraction_bars'; });
+    if (hasOtherManip) {
+      var resolvedMnMode = isProbe
+        ? 'never'
+        : normalizeManipLabelMode(opts.manipLabelMode != null ? opts.manipLabelMode : lesson.manipLabelMode);
+      lesson.manipLabelMode = resolvedMnMode;
+      lesson.blocks.forEach(function (b) {
+        if (!b || !b.activity || b.activity === 'manip_fraction_bars' || !Array.isArray(b.items)) return;
+        b.items.forEach(function (it) {
+          if (!it || typeof it !== 'object') return;
+          if (isProbe) it.manipLabelMode = 'never';
+          else if (!it.manipLabelMode) it.manipLabelMode = resolvedMnMode;
+        });
+      });
+      if (Array.isArray(lesson.stretchItems)) {
+        lesson.stretchItems.forEach(function (si) {
+          if (si && typeof si === 'object' && !si.manipLabelMode) si.manipLabelMode = resolvedMnMode;
+        });
+      }
+    }
     if (isProbe) {
       if (opts.allowReadAloudInCheck === true) {
         lesson.check = Object.assign({}, lesson.check || {}, { readAloudAccommodation: true });
@@ -4092,7 +4793,7 @@
     var rawGloss = mode === 'probe' ? null
       : ((lesson.bilingual && lesson.bilingual.glossary && typeof lesson.bilingual.glossary === 'object') ? lesson.bilingual.glossary
         : (lesson.bilingualGlossary && typeof lesson.bilingualGlossary === 'object' ? lesson.bilingualGlossary : null));
-    return {
+    var out = {
       ok: true,
       kind: 'manipulatives',
       title: str(lesson.title || manifest.title, 80),
@@ -4113,6 +4814,14 @@
       teacherCode: teacherCode,
       notes: notes,
     };
+    if (activity === 'manip_fraction_bars') {
+      var firstItemMode = blocks[0].items[0] && blocks[0].items[0].fractionLabelMode;
+      out.fractionLabelMode = mode === 'probe' ? 'never' : normalizeFractionLabelMode(lesson.fractionLabelMode || firstItemMode);
+    } else {
+      var firstItemMnMode = blocks[0].items[0] && blocks[0].items[0].manipLabelMode;
+      out.manipLabelMode = mode === 'probe' ? 'never' : normalizeManipLabelMode(lesson.manipLabelMode || firstItemMnMode);
+    }
+    return out;
   }
 
   var api = {

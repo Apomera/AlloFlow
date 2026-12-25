@@ -52,7 +52,8 @@ describe('Packets RTI fixed forms', () => {
           }
           if (m === 'arithmetic') {
             const rows = f.items.filter(i => !i.practice);
-            expect(rows.map(i => i.answer.length).join('')).toBe('222132'.repeat(5));
+            // 2026-12-25: upgraded RTI secondary arithmetic bank to real G6-8 computation (90 digits, '333243'.repeat(5)).
+            expect(rows.map(i => i.answer.length).join('')).toBe('333243'.repeat(5));
             expect(new Set(rows.map(i => i.word)).size).toBe(30);
           }
           if (!s.digital) expect(F.oral(f, 'P012', '2027-09-14', f.total, 1, 60).result.score.score).toBe(m === 'ran' ? 60 : f.total - 1);

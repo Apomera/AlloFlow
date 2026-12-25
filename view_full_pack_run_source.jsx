@@ -626,7 +626,7 @@ function FullPackRunView(props) {
                                                         <div key={rowKey} className="flex items-start justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2">
                                                             <div className="min-w-0">
                                                                 <div className="truncate text-xs font-bold text-slate-800">{rowTitle}</div>
-                                                                {safeRowReason && <div data-testid="full-pack-failure-reason" data-failure-code={safeRowReason.code} className="mt-0.5 break-words text-[10px] leading-snug text-rose-700">{safeRowReason.summary}</div>}
+                                                                {safeRowReason && <div data-testid="full-pack-failure-reason" data-failure-code={safeRowReason.code} className="mt-0.5 break-words text-xs leading-snug text-rose-700">{safeRowReason.summary}</div>}
                                                             </div>
                                                             {rowStatus}
                                                         </div>

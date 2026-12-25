@@ -27341,7 +27341,40 @@
     "collapse_header_controls": "د سکرین د ځای سپما لپاره د سرلیک کنټرولونه راټول کړئ",
     "header_controls_show": "کنټرولونه او وسایل",
     "header_controls_hide": "کنټرولونه پټ کړئ",
-    "adaptive_summary_pill": "اتومات مرسته · وروستي {count}"
+    "adaptive_summary_pill": "اتومات مرسته · وروستي {count}",
+    "take_home_player_decoding_chunk_cue": "هره برخه له چپ څخه ښي خوا ته تلفظ کړئ، بیا هڅه وکړئ.",
+    "take_home_player_decoding_chunk_label": "د لوستلو لپاره غږیزې برخې",
+    "take_home_player_decoding_sound_tap_cue": "هره غږیزه برخه له چپ څخه ښي خوا ته ووهئ، بیا کلمه یوځای کړئ.",
+    "take_home_player_decoding_hear_part": "د {part} غږ واورئ",
+    "take_home_player_mapping_slot_ok": "په سم ځای کې",
+    "take_home_player_mapping_hint_first": "نښه: لومړی غږ",
+    "take_home_player_mapping_hint_first_say": "لومړی غږ واورئ، بیا یې لیکنه په 1 خانه کې کېږدئ.",
+    "take_home_player_mapping_di_retry": "شنې خانې سمې دي. د غږ اورېدو لپاره پر ټایل ووهئ او په ترتیب یې برابر کړئ.",
+    "take_home_player_missing_letter_slow": "ورو واورئ",
+    "take_home_player_missing_letter_cue_start": "د کلمې لومړي غږ ته په دقت غوږ ونیسئ.",
+    "take_home_player_missing_letter_cue_middle": "د کلمې منځني غږ ته په دقت غوږ ونیسئ.",
+    "take_home_player_missing_letter_cue_end": "د کلمې وروستي غږ ته په دقت غوږ ونیسئ.",
+    "take_home_player_missing_letter_pos_start": "لومړی غږ",
+    "take_home_player_missing_letter_pos_middle": "منځنی غږ",
+    "take_home_player_missing_letter_pos_end": "وروستی غږ",
+    "take_home_player_orthography_di_retry": "نښه شوې خانې وګورئ، ورو واورئ ووهئ، او یوازې هغه توري سم کړئ چې بدلون ته اړتیا لري.",
+    "take_home_player_orthography_di_ccc": "کاپي او پرتله کړئ: هر توری په ترتیب ووایئ — {letters}.",
+    "take_home_player_read_passage_di_retry": "تش ځای لرونکې جمله بیا ولولئ او د مانا د نښې لپاره مخکینۍ جمله وګورئ.",
+    "take_home_player_read_sentence_di_retry": "له تش ځای مخکې او وروسته کلمې په لوړ غږ بیا ولولئ، بیا یوه پاتې کلمه وازمویئ.",
+    "take_home_player_rhyming_di_rime_cue": "وروستي غږ -{rime} ته غوږ ونیسئ، بیا هره پاتې ټاکنه واورئ.",
+    "take_home_player_rhyming_di_sound_cue": "د کلمې وروستي غږ ته غوږ ونیسئ، بیا هره پاتې ټاکنه واورئ.",
+    "take_home_player_sentence_match_di_retry": "شنې خانې د جملې له ترتیب سره سمې دي. د نورو خانو د سمولو لپاره جمله بیا ولولئ.",
+    "take_home_player_sound_sort_di_first_cue": "له ټاکنې مخکې د هرې کلمې لومړي غږ ته په دقت غوږ ونیسئ.",
+    "take_home_player_sound_sort_di_last_cue": "له ټاکنې مخکې د هرې کلمې وروستي غږ ته په دقت غوږ ونیسئ.",
+    "take_home_player_spelling_bee_di_retry": "کلمه په {total} تورو خانو کې وغځوئ. ورو واورئ ووهئ او یوازې نښه شوې خانې سمې کړئ.",
+    "take_home_player_spelling_bee_di_ccc": "کاپي او پرتله کړئ: هر توری په لوړ غږ په ترتیب ووایئ — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "څپې غږوئ ووهئ او برخې پرته له درېدو یوځای په روان ډول ووایئ.",
+    "take_home_player_syllable_counting_slow": "ورو واورئ",
+    "take_home_player_syllable_counting_di_retry": "خپل لاس د زنې لاندې کېږدئ او ورو واورئ ووهئ — هر ځل چې زنه ښکته کېږي حساب یې کړئ.",
+    "take_home_player_word_families_di_rime_cue": "په وروستۍ برخه -{rime} تمرکز وکړئ — د یوې کورنۍ کلمې همدا وروستی غږ شریکوي.",
+    "take_home_player_word_families_di_sound_cue": "له ټاکنې مخکې د هرې کلمې وروستي غږ ته غوږ ونیسئ.",
+    "take_home_player_word_scramble_slow": "ورو واورئ",
+    "take_home_player_word_scramble_di_retry": "شنې خانې په سم ځای کې دي. د پاتې تورو د ایښودلو لپاره کلمه ورو ووایئ."
   },
   "escape_room": {
     "save_config": "محفاوظ کړئ تنظیمات",
@@ -32236,7 +32269,8 @@
         "options_1": "ګړندی یا ورو ووایئ",
         "options_2": "Kokoro: یو وړیا انګلیسي غږ، شاوخوا 88 MB",
         "options_3": "پر وسیله د وینا پېژندنه",
-        "tip": "د Kokoro غږ یو ځل پر شریک ټولګي کمپیوټر ډاونلوډ کړئ. بیا دا پر هماغه وسیله انګلیسي وینا تولیدوي. د زده کوونکي حالت کې ډاونلوډونه بند دي."
+        "tip": "د Kokoro غږ یو ځل پر شریک ټولګي کمپیوټر ډاونلوډ کړئ. بیا دا پر هماغه وسیله انګلیسي وینا تولیدوي. د زده کوونکي حالت کې ډاونلوډونه بند دي.",
+        "options_4": "پر وسیله د غږ پېژندنه"
       },
       "display_settings": {
         "title": "لوستل او ښودنه",
@@ -33157,7 +33191,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "د دې اقدام لپاره یو کال پیل کړئ.",
+      "steward_decision_insufficient": "کافي ساعتونه پاتې نه دي.",
+      "steward_decision_choose_component": "یوه مناسبه برخه وټاکئ.",
+      "steward_decision_after_actions": "ستاسو له اقداماتو وروسته",
+      "steward_decision_routine": "عادي کلنی بدلون",
+      "steward_decision_event": "کلنۍ پېښه",
+      "steward_decision_difficulty": "د سختۍ تنظیم",
+      "steward_decision_connected": "تړلې اغېزې"
     },
     "optics": {
       "optics_lab": "د بصرياتو لابراتوار"

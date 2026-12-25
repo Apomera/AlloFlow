@@ -6383,10 +6383,18 @@ function CircuitActiveLessonLab(props) {
     [data-circuit-builder-root] .circuit-start-steps strong{font-size:13px;color:var(--circuit-mint)}
     [data-circuit-builder-root] .circuit-start-steps span{color:#c9dde3;line-height:1.6}
     [data-circuit-builder-root] .circuit-start-body>p.circuit-help{font-size:12px;color:var(--circuit-muted);line-height:1.65;margin:10px 0 0}
-    [data-circuit-builder-root].circuit-workspace-switch{padding:12px;border-radius:16px;gap:8px;box-shadow:none!important}
-    [data-circuit-builder-root].circuit-workspace-switch>button{flex:1 1 145px;min-height:44px;padding:10px 12px;border-radius:10px;font-size:12px;border-color:#3e5a69;background:#102733;color:#d6e7ed;text-align:center}
-    [data-circuit-builder-root].circuit-workspace-switch>button[aria-pressed=true]{background:var(--circuit-mint);border-color:var(--circuit-mint);color:#123b35;box-shadow:0 3px 12px #6ed7b914}
+    [data-circuit-builder-root].circuit-workspace-switch{padding:14px;border-radius:16px;gap:8px;box-shadow:0 4px 18px rgba(4,19,28,0.28)!important;border:1px solid #35586b;background:linear-gradient(180deg,#0f2633 0%,#0c1e28 100%)}
+    [data-circuit-builder-root].circuit-workspace-switch>button{flex:1 1 145px;min-height:46px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;border:1.5px solid #44687a;background:#102733;color:#e4f1f5;text-align:center;transition:transform .12s ease,border-color .12s ease}
+    [data-circuit-builder-root].circuit-workspace-switch>button:hover{border-color:var(--circuit-mint)}
+    [data-circuit-builder-root].circuit-workspace-switch>button[aria-pressed=true]{background:var(--circuit-mint);border-color:var(--circuit-mint);color:#123b35;box-shadow:0 3px 12px #6ed7b924}
     [data-circuit-builder-root].circuit-workspace-switch>span{flex-basis:100%;font-size:12px;color:var(--circuit-muted);padding:5px 3px}
+    [data-circuit-builder-root] .circuit-workspace-caps{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin-top:2px}
+    [data-circuit-builder-root] .circuit-workspace-cap{font-size:11px;line-height:1.4;color:#a9c5cf;background:#0a1d26;border:1px solid #264250;border-radius:8px;padding:6px 8px}
+    [data-circuit-builder-root] .circuit-workspace-cap[data-active=true]{border-color:var(--circuit-mint);color:#e6fff6;background:#123236}
+    [data-circuit-builder-root] .circuit-advanced-callout{max-width:896px;margin:10px auto 0;padding:11px 14px;border-radius:12px;border:1px solid #3c697a;background:linear-gradient(90deg,#0f2c3a 0%,#122836 100%);color:#dceef5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+    [data-circuit-builder-root] .circuit-advanced-callout-actions{display:flex;flex-wrap:wrap;gap:8px}
+    [data-circuit-builder-root] .circuit-advanced-callout button{padding:7px 12px;border-radius:8px;border:1px solid var(--circuit-mint);background:#15383d;color:#d6fff0;font-size:12px;font-weight:700;cursor:pointer;min-height:44px}
+    [data-circuit-builder-root] .circuit-advanced-callout button:hover{background:var(--circuit-mint);color:#10352f}
     [data-circuit-builder-root] .circuit-workspace-guide{border-top-color:#2e4959;padding-top:2px}
     [data-circuit-builder-root] .circuit-workspace-guide>summary{font-size:13px;color:#dcecf1}
     [data-circuit-builder-root] .circuit-workspace-guide-grid{gap:12px;margin:14px 0 2px}
@@ -28004,10 +28012,19 @@ function CircuitActiveLessonLab(props) {
         {id:'active',title:__alloT('stem.circuit.guide_active_title','Active electronics'),purpose:__alloT('stem.circuit.guide_active_purpose','Use a transistor or light sensor to control a lamp and investigate a small signal.'),action:__alloT('stem.circuit.guide_active_open','Open Active electronics')},
         {id:'connected',title:__alloT('stem.circuit.guide_connected_title','Connected circuits'),purpose:__alloT('stem.circuit.guide_connected_purpose','Choose which nodes each part connects to. Explore bridges, rectifiers, and amplifiers.'),action:__alloT('stem.circuit.guide_connected_open','Open Connected circuits')}
       ];
+      var workbenchCapabilities=[
+        'Series & parallel DC basics · Ohm\u2019s Law',
+        'Multi-branch rails · RC time-constant curves',
+        'BJT / sensors · Signal & threshold control',
+        'Full MNA · Transient C/L · Scope · BJT/Op-Amp'
+      ];
       var __circuitMainView = h(React.Fragment,null,
         h('div',{'data-circuit-builder-root':'true',className:'circuit-workspace-switch',role:'group','aria-label':__alloT('stem.circuit.circuit_workbench_coverage','Circuit workbench coverage')},
-          ['Simple circuits','Mixed circuits','Active electronics','Connected circuits'].map(function(label,i){return h('button',{key:label,type:'button','aria-pressed':workbenchIndex===i,onClick:function(){openWorkbench(i);}},label);}),
-          h('span',null,networkActive?'Bridges, shared loads, and multiple sources':activeElectronics?'Transistors, sensors, and control':mixedActive?'Series paths across parallel branches':'Learn the foundations'),
+          ['Simple circuits','Mixed circuits','Active electronics','Connected circuits'].map(function(label,i){return h('button',{key:label,type:'button','aria-pressed':workbenchIndex===i,title:workbenchCapabilities[i],'data-workbench-capability':workbenchCapabilities[i],onClick:function(){openWorkbench(i);}},label);}),
+          h('div',{className:'circuit-workspace-caps','data-circuit-capability-strip':'true'},
+            workbenchCapabilities.map(function(cap,ci){return h('div',{key:ci,className:'circuit-workspace-cap','data-active':workbenchIndex===ci?'true':undefined},cap);})
+          ),
+          h('span',null,networkActive?'Full MNA · Transient C/L · Scope · BJT/Op-Amp · Bridges & Rectifiers':activeElectronics?'Transistors, sensors, and small-signal control':mixedActive?'Series paths across parallel branches + RC response':'Learn DC foundations — switch to Connected circuits or Free build for full MNA & arbitrary nodes'),
           h('details',{className:'circuit-workspace-guide',onKeyDown:function(event){if(event.isComposing||(event.nativeEvent&&event.nativeEvent.isComposing)||event.keyCode===229||(event.nativeEvent&&event.nativeEvent.keyCode===229)||event.ctrlKey||event.metaKey||event.altKey)return;if(event.key==='Escape'&&event.currentTarget.open){event.preventDefault();event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector('summary').focus();}}},
             h('summary',{'aria-controls':'circuit-workspace-guide-content'},__alloT('stem.circuit.guide_workbench_question','Which workbench should I use?')),
             h('div',{id:'circuit-workspace-guide-content'},
@@ -28017,6 +28034,16 @@ function CircuitActiveLessonLab(props) {
                 h('p',{id:'circuit-workspace-guide-'+item.id},item.purpose),
                 h('button',{type:'button','data-circuit-open-workbench':item.id,'aria-pressed':workbenchIndex===index,'aria-describedby':'circuit-workspace-guide-'+item.id,onClick:function(){openWorkbench(index);if(typeof ctx.announceToSR==='function')ctx.announceToSR(__alloFill(__alloT('stem.circuit.guide_workbench_opened','Opened {value1}. Your circuits are unchanged.'),{value1:item.title}));}},item.action));
               }))))),
+        (workbenchIndex===0||workbenchIndex===1)&&h('div',{'data-circuit-builder-root':'true',className:'circuit-advanced-callout','data-circuit-advanced-callout':'true',role:'note'},
+          h('div',null,
+            h('strong',null,'Need reactive AC/transient C & L, multi-channel Scope, BJT/Op-Amp, or arbitrary multi-node circuits? '),
+            h('span',null,'Jump straight into the full MNA network solver or arbitrary-node breadboard (your current circuit stays saved).')
+          ),
+          h('div',{className:'circuit-advanced-callout-actions'},
+            h('button',{type:'button','data-circuit-jump-mna':'true',onClick:function(){openWorkbench(3);}},'Open Connected circuits (Full MNA · Scope)'),
+            h('button',{type:'button','data-circuit-jump-free':'true',onClick:function(){setExp({workspaceTab:'free'});}},'Open Free build (Arbitrary Node Breadboard)')
+          )
+        ),
         h(CircuitGuideLink,{React:React,ctx:ctx,kind:['simple','mixed',null,'connected'][workbenchIndex],
           request:function(kind){setExp({workspaceTab:'free',copyFromGuided:kind});}}),
         networkActive?h(CircuitNetworkWorkbench,{ctx:ctx,t:ctx.t}):activeElectronics?h(CircuitActiveWorkbench,{ctx:ctx,t:ctx.t}):mixedActive?h(CircuitMixedWorkbench,{ctx:ctx,t:ctx.t}):h(_selfTool._CircuitComponent, { ctx: ctx, t: ctx.t, crisisTrackerRef: crisisTrackerRef, xpCreditedRef: xpCreditedRef }));

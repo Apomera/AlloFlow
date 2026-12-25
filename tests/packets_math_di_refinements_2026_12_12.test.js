@@ -754,11 +754,11 @@ describe('5. Wave 3 Refinements: strategy-coded dots, Quick Naming scaffolds, +4
     expect(d.querySelectorAll('[data-dot-row]')[5].querySelector('[data-dot]').getAttribute('style')).toContain('var(--accent)');
     d.querySelector('[data-next]').click();
 
-    // 7 + 8 -> 3 bridged-to-10 dots in row 2 (10 - 7 = 3), exact 15 dots & 2 rows
+    // 2026-12-25: 7 + 8 bridges from Math.max(7, 8) = 8 -> 2 bridged-to-10 dots (10 - 8 = 2), exact 15 dots & 2 rows.
     missThree();
     expect(d.querySelectorAll('[data-dot]').length).toBe(15);
     expect(d.querySelectorAll('[data-dot-row]').length).toBe(2);
-    expect(d.querySelectorAll('[data-ten-bridge="1"]').length).toBe(3);
+    expect(d.querySelectorAll('[data-ten-bridge="1"]').length).toBe(2);
     d.querySelector('[data-next]').click();
 
     // 15 - 7 -> ten-frame border on row 1, exact 15 dots & 2 rows

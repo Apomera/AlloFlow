@@ -17,17 +17,20 @@
   // A one-lesson change can have a different activity or level. Match the marker
   // written by the class builder. Never infer a level from a score or a file name.
   const markers = new Map();
+  const isMathFocus = f => f === 'math_ccc' || f === 'math_rehearsal' || f === 'math_comp_practice' || f === 'missing_number';
+  const focusForActivity = act => act === 'math_computation' ? 'math_comp_practice' : act;
   function recordedPractice(s, focus, current) {
-    if (s.integrity !== 'ok' || typeof focus !== 'string' || !Object.prototype.hasOwnProperty.call(kit.focus, focus)) return null;
-    if (!markers.has(focus)) {
-      const ids = levels.levels(focus);
-      markers.set(focus, (ids.length ? ids : ['']).map(level => ({
-        level, suffix: '-p' + hash(focus + '|' + level).slice(0, 8)
+    const resolvedFocus = focusForActivity(focus);
+    if (s.integrity !== 'ok' || typeof resolvedFocus !== 'string' || !Object.prototype.hasOwnProperty.call(kit.focus, resolvedFocus)) return null;
+    if (!markers.has(resolvedFocus)) {
+      const ids = levels.levels(resolvedFocus);
+      markers.set(resolvedFocus, (ids.length ? ids : ['']).map(level => ({
+        level, suffix: '-p' + hash(resolvedFocus + '|' + level).slice(0, 8)
       })));
     }
-    const found = markers.get(focus).find(m => String(s.packetVersion || '').endsWith(m.suffix));
+    const found = markers.get(resolvedFocus).find(m => String(s.packetVersion || '').endsWith(m.suffix));
     // Keep a student's general preference if it already gives the recorded level.
-    return found ? {focus, difficulty: levels.effective(focus, current.difficulty) === found.level ?
+    return found ? {focus: resolvedFocus, difficulty: levels.effective(resolvedFocus, current.difficulty) === found.level ?
       current.difficulty : found.level} : null;
   }
   const companion = {
@@ -61,7 +64,7 @@
     }
     return days;
   }
-  const itemKey = (word, focus) => (focus === 'math_ccc' || focus === 'math_rehearsal') ? key(word).replace(/\s+/g, '')
+  const itemKey = (word, focus) => isMathFocus(focus) ? key(word).replace(/\s+/g, '')
     .replace(/−/g, '-').replace(/[×*]/g, 'x').replace(/÷/g, '/') : key(word).replace(/’/g,"'");
   // Explain the same daily decision the teacher sees. Count a repeated set
   // only when every scored item can be identified once on each matching day.
@@ -185,7 +188,7 @@
       }
       const recorded = recordedPractice(s, activity, p);
       if ((trial || unscored) && !recorded) { omissions.unusable++; continue; }
-      if (activity !== p.focus && (before || !recorded)) { omissions.wrongActivity++; continue; }
+      if (focusForActivity(activity) !== p.focus && (before || !recorded)) { omissions.wrongActivity++; continue; }
       if (scored.some(i => !i.attempted || i.flag === 'paused' || i.flag === 'time_up' ||
           (!unscored && (i.modeledFirst || (i.firstTry && i.helpLevel > 0))))) {
         omissions.unusable++; continue;

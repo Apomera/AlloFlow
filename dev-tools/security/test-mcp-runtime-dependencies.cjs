@@ -19,6 +19,9 @@ function assertInstalled(file, specifier) {
 function resolveInstalled(specifier) { return assertInstalled(runtimeRequire.resolve(specifier), specifier); }
 const dependencies = specifier => runtimeRequire(resolveInstalled(specifier));
 dependencies.resolve = resolveInstalled;
+function resolvePlaywrightDependency() {
+  try { return dependencies('playwright-core'); } catch (_) { return dependencies('playwright'); }
+}
 const { makeZip } = require(path.join(server, 'zip_writer.cjs'));
 const validation = require(path.join(server, 'remediation_epub_validation.cjs'));
 const temporaryRoot = path.join(root, 'tmp/mcp-runtime-compatibility');
@@ -93,19 +96,20 @@ test('the installed Puppeteer replacement is fail-closed and the Playwright Ace 
   const { createRunner } = require(path.join(server, 'remediation_ace_playwright_runner.cjs'));
   const chapter = path.join(dir, 'chapter.html');
   fs.writeFileSync(chapter, '<!doctype html><html lang="en"><title>Runtime test</title><body><h1>Classroom</h1><p>Readable text.</p></body></html>');
+  const pwMod = resolvePlaywrightDependency();
   const pwRunner = createRunner({
     epubRoot: dir,
     trustedScriptRoot: path.join(runtime, 'node_modules'),
-    playwright: dependencies('playwright'),
-    executablePath: dependencies('playwright').chromium.executablePath(),
+    playwright: pwMod,
+    executablePath: pwMod.chromium.executablePath(),
   });
   await pwRunner.launch({ timeout: 60000 });
   t.after(() => pwRunner.close());
   // Confirm runner rejects unsafe flags and executes inside the isolated Playwright context.
   const { sanitizeArgs } = require(path.join(server, 'remediation_ace_playwright_runner.cjs'))._internals;
   assert.deepEqual(sanitizeArgs(['--no-sandbox', '--disable-setuid-sandbox', '--safe-flag']), ['--safe-flag']);
-  const titleCheck = await dependencies('playwright').chromium.launch({
-    executablePath: dependencies('playwright').chromium.executablePath(),
+  const titleCheck = await pwMod.chromium.launch({
+    executablePath: pwMod.chromium.executablePath(),
     headless: true,
     timeout: 60000,
   });
@@ -179,7 +183,7 @@ test('the real Ace CLI audits a bounded EPUB through the supported worker withou
   const file = path.join(dir, 'classroom.epub');
   writeEpubFixture(file);
   const reportDir = path.join(dir, 'report');
-  const env = { ...process.env, PUPPETEER_EXECUTABLE_PATH: dependencies('playwright').chromium.executablePath(),
+  const env = { ...process.env, PUPPETEER_EXECUTABLE_PATH: resolvePlaywrightDependency().chromium.executablePath(),
     PUPPETEER_SKIP_DOWNLOAD: 'true', ACE_TIMEOUT_INITIAL: '60000', XDG_CONFIG_HOME: path.join(dir, 'config'),
     APPDATA: path.join(dir, 'config'), LOCALAPPDATA: path.join(dir, 'local') };
   for (const name of Object.keys(env)) if (/(?:API_KEY|TOKEN|SECRET|PASSWORD)/i.test(name)) delete env[name];

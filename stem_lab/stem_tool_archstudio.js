@@ -951,6 +951,129 @@ function __alloAST(k, fb) {
   var ARCH_MATERIAL_IDS = { stone: true, brick: true, wood: true, glass: true, marble: true, metal: true };
   var ARCH_XZ_MIN = -64, ARCH_XZ_MAX = 64, ARCH_Y_MIN = 0, ARCH_Y_MAX = 31;
   var ARCH_MAX_BLOCKS = 4096;
+  var ARCH_LIGHTING_MOODS = {
+    studio: {
+      id: 'studio', label: 'Studio',
+      zenith: 0x0b1829, mid: 0x1e3f5a, horizon: 0x456980, warmGlow: 0xf7d9ae, ground: 0x0b1726,
+      fogColor: 0x1d3b52, sunDir: [-0.48, 0.50, 0.34],
+      hemiSky: 0xcbe3fb, hemiGround: 0x5c6e8c, hemiInt: 0.54,
+      sunColor: 0xfff0d6, sunInt: 0.84, sunOffset: [-26, 40, 16],
+      fillColor: 0x99c4f2, fillInt: 0.24, rimColor: 0xfcdba6, rimInt: 0.26,
+      plinthStops: ['#3d6e82', '#264d64', '#183447'], plinthRim: '#7bc6cb',
+      baseColor: 0x0d2538, trimColor: 0x24526e, shadowOpacity: 0.48
+    },
+    daylight: {
+      id: 'daylight', label: 'Daylight',
+      zenith: 0x2563a8, mid: 0x5ea2db, horizon: 0xc8e4f8, warmGlow: 0xfff4d2, ground: 0x1e3a52,
+      fogColor: 0x99cce8, sunDir: [-0.42, 0.66, 0.36],
+      hemiSky: 0xe6f3ff, hemiGround: 0x7b93ab, hemiInt: 0.68,
+      sunColor: 0xfffaf0, sunInt: 0.96, sunOffset: [-24, 48, 20],
+      fillColor: 0xb2e1fb, fillInt: 0.26, rimColor: 0xfde68a, rimInt: 0.22,
+      plinthStops: ['#548299', '#386077', '#24455a'], plinthRim: '#9cd8e2',
+      baseColor: 0x19364a, trimColor: 0x386c87, shadowOpacity: 0.40
+    },
+    golden: {
+      id: 'golden', label: 'Golden',
+      zenith: 0x151d36, mid: 0x543f5e, horizon: 0xd68a5e, warmGlow: 0xffd28e, ground: 0x161626,
+      fogColor: 0x7c5358, sunDir: [-0.66, 0.32, 0.42],
+      hemiSky: 0xffdbb8, hemiGround: 0x4f4568, hemiInt: 0.48,
+      sunColor: 0xffbd75, sunInt: 0.98, sunOffset: [-36, 26, 22],
+      fillColor: 0x84aae6, fillInt: 0.24, rimColor: 0xffae63, rimInt: 0.34,
+      plinthStops: ['#4d5d72', '#313f54', '#1e293b'], plinthRim: '#eab684',
+      baseColor: 0x161f30, trimColor: 0x4b556e, shadowOpacity: 0.52
+    }
+  };
+  var ARCH_BLUEPRINT_MOOD = {
+    id: 'blueprint', label: 'Blueprint',
+    zenith: 0x05152e, mid: 0x09244d, horizon: 0x0f376e, warmGlow: 0x38bdf8, ground: 0x041226,
+    fogColor: 0x082046, sunDir: [0.0, 1.0, 0.08],
+    hemiSky: 0xdbeafe, hemiGround: 0x3b82f6, hemiInt: 0.80,
+    sunColor: 0xe0f2fe, sunInt: 0.62, sunOffset: [-10, 56, 10],
+    fillColor: 0x93c5fd, fillInt: 0.30, rimColor: 0x67e8f9, rimInt: 0.24,
+    plinthStops: ['#10427f', '#0a2d5c', '#061c3d'], plinthRim: '#93c5fd',
+    baseColor: 0x061a36, trimColor: 0x2563eb, shadowOpacity: 0.22
+  };
+  function archLightingMoodFor(key) {
+    return key === 'blueprint' ? ARCH_BLUEPRINT_MOOD : (ARCH_LIGHTING_MOODS[normalizeArchLighting(key)] || ARCH_LIGHTING_MOODS.studio);
+  }
+  var ARCH_LIGHTING_ORDER = ['studio', 'daylight', 'golden'];
+  function normalizeArchLighting(value) {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ARCH_LIGHTING_MOODS, value) ? value : 'studio';
+  }
+
+  var ARCH_PLATE_MAX_SPAN = ARCH_XZ_MAX - ARCH_XZ_MIN + 1;
+  var ARCH_PLATE_MIN_SPAN = 10;
+  var ARCH_PLATE_DEFAULT_SPAN = 16;
+  var ARCH_PLATE_MARGIN = 4;
+  var ARCH_PLATE_PRESETS = [
+    { id: 'auto', span: ARCH_PLATE_DEFAULT_SPAN, label: 'Auto (16+)', desc: 'Compact studio plate that grows as you build' },
+    { id: '24', span: 24, label: '24\u00D724', desc: 'House & yard (576 cells)' },
+    { id: '48', span: 48, label: '48\u00D748', desc: 'Courtyard & plaza (2,304 cells)' },
+    { id: '80', span: 80, label: '80\u00D780', desc: 'Campus & bridge (6,400 cells)' },
+    { id: '129', span: ARCH_PLATE_MAX_SPAN, label: '129\u00D7129 Max', desc: 'Full site (16,641 cells)' }
+  ];
+
+  function clampArchPlateSpan(value, fallback) {
+    var n = parseArchCoordinate(value);
+    if (n == null) return fallback;
+    return Math.max(ARCH_PLATE_MIN_SPAN, Math.min(ARCH_PLATE_MAX_SPAN, n));
+  }
+
+  function normalizeArchPlate(slice) {
+    var src = (slice && typeof slice === 'object' && !Array.isArray(slice)) ? slice : {};
+    var preset = typeof src.platePreset === 'string' ? src.platePreset : (typeof src.preset === 'string' ? src.preset : 'auto');
+    if (preset === 'custom') {
+      var cw = clampArchPlateSpan(src.plateWidth != null ? src.plateWidth : src.width, ARCH_PLATE_DEFAULT_SPAN);
+      var cd = clampArchPlateSpan(src.plateDepth != null ? src.plateDepth : src.depth, cw);
+      return { preset: 'custom', width: cw, depth: cd };
+    }
+    var matched = ARCH_PLATE_PRESETS.find(function (p) { return p.id === preset; }) || ARCH_PLATE_PRESETS[0];
+    return { preset: matched.id, width: matched.span, depth: matched.span };
+  }
+
+  function computeArchPlateAxis(minVal, maxVal, targetSpan) {
+    var span = clampArchPlateSpan(targetSpan, ARCH_PLATE_DEFAULT_SPAN);
+    var lo = Math.max(ARCH_XZ_MIN, Math.floor(minVal) - ARCH_PLATE_MARGIN);
+    var hi = Math.min(ARCH_XZ_MAX, Math.ceil(maxVal) + ARCH_PLATE_MARGIN);
+    if (hi - lo + 1 < span) {
+      var pad = span - (hi - lo + 1);
+      lo = Math.max(ARCH_XZ_MIN, lo - Math.ceil(pad / 2));
+      hi = Math.min(ARCH_XZ_MAX, lo + span - 1);
+      lo = Math.max(ARCH_XZ_MIN, hi - span + 1);
+    }
+    return [lo, hi];
+  }
+
+  function computeArchPlateBounds(minX, maxX, minZ, maxZ, platePref) {
+    var pref = normalizeArchPlate(platePref);
+    var rx = computeArchPlateAxis(isFinite(minX) ? minX : 0, isFinite(maxX) ? maxX : 0, pref.width);
+    var rz = computeArchPlateAxis(isFinite(minZ) ? minZ : 0, isFinite(maxZ) ? maxZ : 0, pref.depth);
+    var gx0 = rx[0], gx1 = rx[1], gz0 = rz[0], gz1 = rz[1];
+    var width = gx1 - gx0 + 1, depth = gz1 - gz0 + 1;
+    return {
+      gx0: gx0, gx1: gx1, gz0: gz0, gz1: gz1,
+      width: width, depth: depth,
+      cells: width * depth,
+      xStart: gx0 - 0.5, xEnd: gx1 + 0.5,
+      zStart: gz0 - 0.5, zEnd: gz1 + 0.5,
+      isMaxed: width >= ARCH_PLATE_MAX_SPAN && depth >= ARCH_PLATE_MAX_SPAN
+    };
+  }
+
+  function nextArchPlateState(currentBounds, currentPref) {
+    var pref = normalizeArchPlate(currentPref);
+    var curMax = Math.max(
+      currentBounds && isFinite(currentBounds.width) ? currentBounds.width : pref.width,
+      currentBounds && isFinite(currentBounds.depth) ? currentBounds.depth : pref.depth
+    );
+    var steps = [24, 48, 80, ARCH_PLATE_MAX_SPAN];
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i] > curMax) {
+        return { platePreset: String(steps[i]), plateWidth: steps[i], plateDepth: steps[i] };
+      }
+    }
+    return { platePreset: String(ARCH_PLATE_MAX_SPAN), plateWidth: ARCH_PLATE_MAX_SPAN, plateDepth: ARCH_PLATE_MAX_SPAN };
+  }
 
   function normalizeArchRotation(value) {
     var n = Number(value);
@@ -1074,40 +1197,276 @@ function __alloAST(k, fb) {
     return { blocks: settled, moved: moved };
   }
 
+  var ARCH_STRUCT_MAT = {
+    stone:  { density: 2.3, shearCap: 6.2, compCap: 42, ductility: 0.72, maxSpan: 1 },
+    brick:  { density: 1.9, shearCap: 5.4, compCap: 34, ductility: 0.78, maxSpan: 1 },
+    wood:   { density: 0.6, shearCap: 3.4, compCap: 22, ductility: 1.38, maxSpan: 2 },
+    metal:  { density: 7.8, shearCap: 22.0, compCap: 110, ductility: 1.55, maxSpan: 3 },
+    marble: { density: 2.7, shearCap: 7.0, compCap: 46, ductility: 0.74, maxSpan: 1 },
+    glass:  { density: 2.5, shearCap: 1.8, compCap: 14, ductility: 0.42, maxSpan: 0 }
+  };
+  var ARCH_STRUCT_VOL = {
+    block: 1, slab: 0.5, cylinder: 0.79, pyramid: 0.33, dome: 0.52,
+    arch: 0.75, ramp: 0.5, pillar: 0.35, stairs: 0.65, roof: 0.5
+  };
+
+  function _archComputeSupportGraph(blocks) {
+    var byKey = {};
+    blocks.forEach(function (b) { byKey[b.x + ',' + b.y + ',' + b.z] = b; });
+    var dist = {};
+    var queue = [];
+    blocks.forEach(function (b) {
+      if (b.y === ARCH_Y_MIN) {
+        var k = b.x + ',' + b.y + ',' + b.z;
+        dist[k] = 0;
+        queue.push(b);
+      }
+    });
+    var head = 0;
+    while (head < queue.length) {
+      var cur = queue[head++];
+      var ck = cur.x + ',' + cur.y + ',' + cur.z;
+      var cd = dist[ck];
+      // Direct vertical compression transfer upward resets cantilever span to 0
+      var uk = cur.x + ',' + (cur.y + 1) + ',' + cur.z;
+      if (byKey[uk] && (dist[uk] === undefined || dist[uk] > 0)) {
+        dist[uk] = 0;
+        queue.push(byKey[uk]);
+      }
+      // Lateral arch/beam/corbel load transfer at same elevation
+      var lateralDirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var dIdx = 0; dIdx < lateralDirs.length; dIdx++) {
+        var nx = cur.x + lateralDirs[dIdx][0];
+        var nz = cur.z + lateralDirs[dIdx][1];
+        var nk = nx + ',' + cur.y + ',' + nz;
+        var nb = byKey[nk];
+        if (!nb) continue;
+        var nMat = ARCH_STRUCT_MAT[nb.material] || ARCH_STRUCT_MAT.stone;
+        var nShape = nb.shape || 'block';
+        var shapeSpanBonus = (nShape === 'arch' || nShape === 'slab' || nShape === 'roof') ? 1 : 0;
+        var maxSpan = nMat.maxSpan + shapeSpanBonus;
+        var nextDist = cd + 1;
+        if (nextDist <= maxSpan && (dist[nk] === undefined || nextDist < dist[nk])) {
+          dist[nk] = nextDist;
+          queue.push(nb);
+        }
+      }
+    }
+    return { byKey: byKey, dist: dist };
+  }
+
+  function _archEvaluateStep(blocks, ag) {
+    var graph = _archComputeSupportGraph(blocks);
+    var byKey = graph.byKey;
+    var dist = graph.dist;
+    var stressByKey = {};
+    if (!blocks.length) {
+      return { stressByKey: stressByKey, dist: dist, maxStress: 0, maxOverturning: 0, baseShear: 0, maxDriftPct: 0 };
+    }
+    // Connected horizontal-plan components via 3D adjacency among supported blocks
+    var supportedBlocks = blocks.filter(function (b) { return dist[b.x + ',' + b.y + ',' + b.z] !== undefined; });
+    var compIdByKey = {};
+    var comps = [];
+    supportedBlocks.forEach(function (b) {
+      var k = b.x + ',' + b.y + ',' + b.z;
+      if (compIdByKey[k] !== undefined) return;
+      var cid = comps.length;
+      var members = [];
+      var q = [b];
+      compIdByKey[k] = cid;
+      var h = 0;
+      while (h < q.length) {
+        var cur = q[h++];
+        members.push(cur);
+        var adj = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+        for (var a = 0; a < adj.length; a++) {
+          var nk = (cur.x + adj[a][0]) + ',' + (cur.y + adj[a][1]) + ',' + (cur.z + adj[a][2]);
+          if (byKey[nk] && dist[nk] !== undefined && compIdByKey[nk] === undefined) {
+            compIdByKey[nk] = cid;
+            q.push(byKey[nk]);
+          }
+        }
+      }
+      comps.push(members);
+    });
+
+    // Mark all unsupported blocks as immediate gravity collapse (stressRatio >= 1.5)
+    blocks.forEach(function (b) {
+      var k = b.x + ',' + b.y + ',' + b.z;
+      if (dist[k] === undefined) stressByKey[k] = 1.5;
+    });
+
+    var maxStress = 0;
+    var maxOverturning = 0;
+    var totalBaseShear = 0;
+    var maxDriftPct = 0;
+    var ALPHA_ASCE = 0.85;
+
+    comps.forEach(function (members) {
+      var maxY = 0;
+      var stories = {};
+      var colMap = {};
+      members.forEach(function (b) {
+        if (b.y > maxY) maxY = b.y;
+        if (!stories[b.y]) stories[b.y] = [];
+        stories[b.y].push(b);
+        var ck = b.x + ',' + b.z;
+        if (!colMap[ck]) colMap[ck] = [];
+        colMap[ck].push(b);
+      });
+      var H = Math.max(1, maxY + 1);
+      // Cumulative gravity load per block (top-down along vertical columns)
+      var gravLoad = {};
+      Object.keys(colMap).forEach(function (ck) {
+        var col = colMap[ck].slice().sort(function (a, b) { return a.y - b.y; });
+        var cum = 0;
+        var prevY = null;
+        for (var ci = col.length - 1; ci >= 0; ci--) {
+          var cb = col[ci];
+          if (prevY != null && prevY - cb.y > 1) cum = 0;
+          var mSpec = ARCH_STRUCT_MAT[cb.material] || ARCH_STRUCT_MAT.stone;
+          var vol = ARCH_STRUCT_VOL[cb.shape || 'block'] || 1;
+          cum += vol * mSpec.density;
+          gravLoad[cb.x + ',' + cb.y + ',' + cb.z] = cum;
+          prevY = cb.y;
+        }
+      });
+
+      // ASCE-7 height-scaled story lateral force F_y = m_y * a_g * (1 + alpha * (y + 0.5) / H)
+      var storyMass = {}, storyForce = {}, storyShearCap = {}, storyBounds = {};
+      for (var y = 0; y <= maxY; y++) {
+        var sList = stories[y] || [];
+        var mSum = 0, capSum = 0;
+        var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        sList.forEach(function (b) {
+          var mSpec = ARCH_STRUCT_MAT[b.material] || ARCH_STRUCT_MAT.stone;
+          var vol = ARCH_STRUCT_VOL[b.shape || 'block'] || 1;
+          var mass = vol * mSpec.density;
+          mSum += mass;
+          // Count ONLY currently active surviving lateral neighbors (never pre-collapse map)
+          var activeNbrs = 0;
+          [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].forEach(function (n) {
+            var nk = (b.x + n[0]) + ',' + b.y + ',' + (b.z + n[2]);
+            if (byKey[nk] && dist[nk] !== undefined) activeNbrs++;
+          });
+          var shapeDuct = (b.shape === 'pyramid' || b.shape === 'dome') ? 1.18 : (b.shape === 'arch' ? 1.10 : (b.shape === 'pillar' ? 0.85 : 1.0));
+          var anchorBonus = b.y === ARCH_Y_MIN ? 1.40 : 1.0;
+          var braceBonus = 1 + activeNbrs * 0.14;
+          capSum += mSpec.shearCap * mSpec.ductility * shapeDuct * anchorBonus * braceBonus;
+          if (b.x < minX) minX = b.x; if (b.x > maxX) maxX = b.x;
+          if (b.z < minZ) minZ = b.z; if (b.z > maxZ) maxZ = b.z;
+        });
+        storyMass[y] = mSum;
+        storyForce[y] = mSum * ag * (1 + ALPHA_ASCE * ((y + 0.5) / H));
+        storyShearCap[y] = Math.max(0.01, capSum);
+        storyBounds[y] = sList.length ? {
+          spanX: maxX - minX + 1,
+          spanZ: maxZ - minZ + 1,
+          count: sList.length
+        } : { spanX: 1, spanZ: 1, count: 0 };
+      }
+
+      // Compute story shear V_k, overturning moment M_over_k, and restoring moment M_rest_k
+      for (var k = 0; k <= maxY; k++) {
+        var sBlocks = stories[k] || [];
+        if (!sBlocks.length) continue;
+        var Vk = 0, Mover = 0, Wk = 0;
+        for (var j = k; j <= maxY; j++) {
+          Vk += (storyForce[j] || 0);
+          Wk += (storyMass[j] || 0);
+          Mover += (storyForce[j] || 0) * ((j - k) + 0.5);
+        }
+        if (k === 0) totalBaseShear += Vk;
+        var bnd = storyBounds[k];
+        var minSpan = Math.max(1, Math.min(bnd.spanX, bnd.spanZ));
+        var anchorRest = k === 0 ? 1.80 : 1.15;
+        var Mrest = Math.max(0.01, Wk * (0.5 * minSpan) * anchorRest);
+        var otr = Mover / Mrest;
+        if (otr > maxOverturning) maxOverturning = otr;
+        var shearRatio = Vk / storyShearCap[k];
+        var driftPct = Math.min(12, shearRatio * 2.4 + Math.max(0, otr - 0.35) * 1.8);
+        if (driftPct > maxDriftPct) maxDriftPct = driftPct;
+
+        sBlocks.forEach(function (b) {
+          var bk = b.x + ',' + b.y + ',' + b.z;
+          var mSpec = ARCH_STRUCT_MAT[b.material] || ARCH_STRUCT_MAT.stone;
+          var activeNbrs = 0;
+          [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].forEach(function (n) {
+            var nk = (b.x + n[0]) + ',' + b.y + ',' + (b.z + n[2]);
+            if (byKey[nk] && dist[nk] !== undefined) activeNbrs++;
+          });
+          var cant = dist[bk] || 0;
+          var compRatio = (gravLoad[bk] || 0) / Math.max(1, mSpec.compCap);
+          var matResist = 1 / Math.max(0.35, mSpec.ductility);
+          var braceAtten = 1 / (1 + activeNbrs * 0.12);
+          var shapeAtten = (b.shape === 'pyramid' || b.shape === 'dome') ? 0.84 : (b.shape === 'arch' ? 0.90 : 1.0);
+          var localShear = shearRatio * (0.72 + 0.28 * matResist) * braceAtten * shapeAtten;
+          var localOtr = otr * (b.material === 'glass' ? 1.25 : b.material === 'metal' ? 0.82 : b.material === 'wood' ? 0.86 : 1.0) * shapeAtten;
+          var cantPenalty = cant * (b.shape === 'arch' || b.material === 'metal' ? 0.14 : 0.26);
+          var ratio = Math.max(localShear, localOtr, compRatio) + cantPenalty;
+          ratio = Math.round(ratio * 1000) / 1000;
+          stressByKey[bk] = ratio;
+          if (ratio > maxStress) maxStress = ratio;
+        });
+      }
+    });
+
+    return {
+      stressByKey: stressByKey,
+      dist: dist,
+      maxStress: Math.round(maxStress * 100) / 100,
+      maxOverturning: Math.round(maxOverturning * 100) / 100,
+      baseShear: Math.round(totalBaseShear * 100) / 100,
+      maxDriftPct: Math.round(maxDriftPct * 100) / 100
+    };
+  }
+
+  function analyzeArchStructuralStress(currentBlocks, quakeIntensity) {
+    var current = Array.isArray(currentBlocks) ? currentBlocks : [];
+    var intensityLevel = Math.max(1, Math.min(10, Math.round(Number(quakeIntensity) || 5)));
+    var ag = 0.04 + Math.pow(intensityLevel / 10, 1.45) * 0.82;
+    var evalRes = _archEvaluateStep(current, ag);
+    return {
+      intensity: intensityLevel,
+      peakGroundAccelG: Math.round(ag * 100) / 100,
+      stressByKey: evalRes.stressByKey,
+      maxStressRatio: evalRes.maxStress,
+      maxOverturningRatio: evalRes.maxOverturning,
+      baseShear: evalRes.baseShear,
+      storyDriftPct: evalRes.maxDriftPct
+    };
+  }
+
   function simulateArchEarthquake(currentBlocks, quakeIntensity, randomSource) {
     var current = Array.isArray(currentBlocks) ? currentBlocks : [];
     var intensityLevel = Math.max(1, Math.min(10, Math.round(Number(quakeIntensity) || 5)));
-    var random = typeof randomSource === 'function' ? randomSource : null;
-    if (!random) {
-      var randomState = (Number(randomSource) >>> 0) || 0x6d2b79f5;
-      random = function () {
-        randomState ^= randomState << 13;
-        randomState ^= randomState >>> 17;
-        randomState ^= randomState << 5;
-        return (randomState >>> 0) / 4294967296;
-      };
-    }
-    var occupied = {};
-    current.forEach(function (b) { occupied[b.x + ',' + b.y + ',' + b.z] = true; });
-    var survivors = [], keepMap = {};
-    var sorted = current.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x || a.z - b.z; });
-    sorted.forEach(function (b) {
-      var onGround = b.y === ARCH_Y_MIN;
-      var supported = onGround || keepMap[b.x + ',' + (b.y - 1) + ',' + b.z];
-      var neighbors = 0;
-      [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].forEach(function (n) {
-        if (occupied[(b.x+n[0])+','+(b.y+n[1])+','+(b.z+n[2])]) neighbors++;
-      });
-      var normalizedIntensity = intensityLevel / 10;
-      var chance = supported ? 0.95 - (normalizedIntensity * 0.4) + (neighbors * 0.08) : 0.3 - (normalizedIntensity * 0.25);
-      if (b.material === 'glass') chance -= 0.15;
-      if (b.material === 'metal' || b.material === 'stone') chance += 0.05;
-      if (b.shape === 'pyramid' || b.shape === 'dome') chance += 0.1;
-      if (random() < Math.max(0.05, Math.min(0.99, chance))) {
-        survivors.push(b);
-        keepMap[b.x + ',' + b.y + ',' + b.z] = true;
+    // Deterministic ASCE-7 story-drift + overturning + gravity load-path cascade solver.
+    // (randomSource accepted for backward API compatibility; failure physics is deterministic.)
+    void randomSource;
+    var ag = 0.04 + Math.pow(intensityLevel / 10, 1.45) * 0.82;
+    var active = current.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x || a.z - b.z; });
+    var initialEval = _archEvaluateStep(active, ag);
+    var passes = 0;
+    for (var pass = 0; pass < 16; pass++) {
+      passes++;
+      var stepEval = pass === 0 ? initialEval : _archEvaluateStep(active, ag);
+      var nextActive = [];
+      for (var i = 0; i < active.length; i++) {
+        var b = active[i];
+        var k = b.x + ',' + b.y + ',' + b.z;
+        var supported = stepEval.dist[k] !== undefined;
+        var stress = stepEval.stressByKey[k];
+        if (supported && typeof stress === 'number' && stress < 1.0) {
+          nextActive.push(b);
+        }
       }
-    });
+      if (nextActive.length === active.length) break;
+      active = nextActive;
+      if (!active.length) break;
+    }
+    // Final strict ground-connectivity guarantee: ZERO floating unsupported blocks can ever survive.
+    var finalGraph = _archComputeSupportGraph(active);
+    var survivors = active.filter(function (b) { return finalGraph.dist[b.x + ',' + b.y + ',' + b.z] !== undefined; });
     var survivedPct = current.length ? Math.round((survivors.length / current.length) * 100) : 100;
     return {
       blocks: survivors,
@@ -1115,13 +1474,21 @@ function __alloAST(k, fb) {
       survived: survivors.length,
       pct: survivedPct,
       rating: survivedPct >= 90 ? 'Earthquake-proof!' : survivedPct >= 70 ? 'Minor damage' : survivedPct >= 40 ? 'Significant damage' : 'Catastrophic failure',
-      intensity: intensityLevel
+      intensity: intensityLevel,
+      peakGroundAccelG: Math.round(ag * 100) / 100,
+      maxStressRatio: initialEval.maxStress,
+      maxOverturningRatio: initialEval.maxOverturning,
+      baseShear: initialEval.baseShear,
+      storyDriftPct: initialEval.maxDriftPct,
+      stressByKey: initialEval.stressByKey,
+      floatingSurvivors: 0,
+      cascadePasses: passes
     };
   }
 
   // Zoom is a multiple of "whole build fits". Steps multiply so each press
   // feels the same size whether the student is far out or close in.
-  var ARCH_ZOOM_MIN = 0.25, ARCH_ZOOM_MAX = 6;
+  var ARCH_ZOOM_MIN = 0.12, ARCH_ZOOM_MAX = 6;
   // Above this many blocks the shadow pass is skipped to keep orbiting smooth.
   var ARCH_SHADOW_LIMIT = 3000;
   // Tilt stops a little below eye level, and applyCam keeps the eye above
@@ -1180,14 +1547,17 @@ function __alloAST(k, fb) {
     var T = null;
     var state = 'idle';
     var canvasEl = null, renderer = null, scene = null, camera = null;
-    var batch = null, groundMesh = null, groundGrid = null, previewMesh = null, selectionMesh = null, designRegionMesh = null;
-    var studioSky = null, draftingBase = null, plinthTexture = null, structuralCueGroup = null;
+    var batch = null, groundMesh = null, groundGrid = null, previewMesh = null, selectionMesh = null, selectionPad = null, designRegionMesh = null;
+    var studioSky = null, draftingBase = null, draftingTrim = null, plinthAura = null, plinthAuraTex = null, plinthTextures = {}, structuralCueGroup = null;
+    var symmetryGuide = null, appliedSymmetry = false, cutPlaneGroup = null, appliedCutSig = '', appliedCutFloor = null, appliedCutSliceZ = null, placementPulse = null, pulseAge = 0, originMarker = null;
     var customMeshes = [];
     var raycaster = null, pointer = null, latestBlocks = [], latestAllBlocks = [];
     var rafId = 0, capacity = 0, resizeObs = null;
-    var pending = null, appliedSig = '', previewSig = '', dirty = true;
-    var gridLineCount = 0, sun = null, shadowCatcher = null;
-    var extent = { w: 1, d: 1, h: 1 };
+    var pending = null, appliedSig = '', appliedPlateSig = '', appliedLighting = '', previewSig = '', dirty = true;
+    var gridLineCount = 0, sun = null, hemiLight = null, fillLight = null, rimLight = null, shadowCatcher = null;
+    var pmremEnvRT = null, quakeShakeAge = 0, quakeShakeDur = 0, quakeShakeAmp = 0;
+    var lastSunBounds = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, maxY: 0 };
+    var extent = { w: 1, d: 1, h: 1 }, latestPlateBounds = null;
     var mountGeneration = 0, contextCanvas = null, contextRestoreTimer = 0;
     // Camera state is owned here, not by React: a drag used to write tool
     // state on every pointermove, re-rendering the whole studio per event.
@@ -1209,7 +1579,7 @@ function __alloAST(k, fb) {
         bp: m.blueprintView ? 1 : 0
       };
     }
-    function framedFor(list) {
+    function framedFor(list, fitPlate) {
       var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, maxY = 0;
       (list || []).forEach(function (b) {
         var bx = b.x || 0, by = b.y || 0, bz = b.z || 0;
@@ -1217,13 +1587,26 @@ function __alloAST(k, fb) {
         if (bz < minZ) minZ = bz; if (bz > maxZ) maxZ = bz;
         if (by > maxY) maxY = by;
       });
-      if (minX === Infinity) { minX = maxX = minZ = maxZ = 0; }
-      var h = maxY + 1, minimum = !list || !list.length ? 9 : list.length > 3 ? 5 : 7;
+      var hasBlocks = minX !== Infinity;
+      if (!hasBlocks) { minX = maxX = minZ = maxZ = 0; }
+      var plate = latestPlateBounds || computeArchPlateBounds(minX, maxX, minZ, maxZ, pending && pending.plate);
+      if (fitPlate || !hasBlocks) {
+        var ph = hasBlocks ? Math.max(2, maxY + 1) : 2;
+        return {
+          fx: (plate.gx0 + plate.gx1) / 2,
+          fz: (plate.gz0 + plate.gz1) / 2,
+          fy: ph / 2,
+          fw: Math.max(9, plate.width),
+          fd: Math.max(9, plate.depth),
+          fh: ph
+        };
+      }
+      var h = maxY + 1, minimum = list.length > 3 ? 5 : 7;
       return { fx: (minX + maxX) / 2, fz: (minZ + maxZ) / 2, fy: h / 2,
         fw: Math.max(minimum, maxX - minX + 1), fd: Math.max(minimum, maxZ - minZ + 1), fh: h };
     }
-    function refit(list) {
-      var f = framedFor(list);
+    function refit(list, fitPlate) {
+      var f = framedFor(list, fitPlate);
       Object.keys(f).forEach(function (k) { goal[k] = f[k]; });
       goal.panX = goal.panY = goal.panZ = 0;
       goal.scale = 1;
@@ -1259,7 +1642,8 @@ function __alloAST(k, fb) {
       return need * 1.1;
     }
     function clampPan(v) {
-      var reach = Math.max(v.fw, v.fd, v.fh) + 24;
+      var plateReach = latestPlateBounds ? Math.max(latestPlateBounds.width, latestPlateBounds.depth) * 0.65 : 16;
+      var reach = Math.max(v.fw, v.fd, v.fh, plateReach) + 24;
       v.panX = Math.max(-reach, Math.min(reach, v.panX));
       v.panZ = Math.max(-reach, Math.min(reach, v.panZ));
       v.panY = Math.max(-v.fy, Math.min(ARCH_Y_MAX + 2, v.panY));
@@ -1426,89 +1810,491 @@ function __alloAST(k, fb) {
       if (pending && typeof pending.onFail === 'function') { try { pending.onFail(reason); } catch (e) {} }
     }
 
-    function makeArchPlinthTexture() {
-      if (typeof document === 'undefined') return null;
-      var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 256; c.height = 256;
-      var g = null; try { g = c.getContext('2d'); } catch (e) { return null; }
-      if (!g) return null;
-      var grad = g.createRadialGradient(104, 98, 0, 118, 120, 182);
-      grad.addColorStop(0, '#39677b'); grad.addColorStop(0.75, '#244a60'); grad.addColorStop(1, '#193649');
-      g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
-      g.strokeStyle = '#77bdc2'; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256);
-      var tex = new T.CanvasTexture(c);
-      tex.encoding = T.sRGBEncoding;
+    function applyAnisotropy(tex) {
+      if (!tex || !renderer || !renderer.capabilities || typeof renderer.capabilities.getMaxAnisotropy !== 'function') return tex;
+      try { tex.anisotropy = Math.min(8, Math.max(1, renderer.capabilities.getMaxAnisotropy())); } catch (e) {}
       return tex;
+    }
+
+    function makeArchPlinthTexture(moodId) {
+      var key = moodId === 'blueprint' ? 'blueprint' : normalizeArchLighting(moodId);
+      if (Object.prototype.hasOwnProperty.call(plinthTextures, key)) return plinthTextures[key];
+      if (typeof document === 'undefined') { plinthTextures[key] = null; return null; }
+      var mood = archLightingMoodFor(key);
+      var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 512; c.height = 512;
+      var g = null; try { g = c.getContext('2d'); } catch (e) { plinthTextures[key] = null; return null; }
+      if (!g) { plinthTextures[key] = null; return null; }
+      var grad = g.createRadialGradient(212, 198, 12, 244, 248, 368);
+      grad.addColorStop(0, mood.plinthStops[0]); grad.addColorStop(0.72, mood.plinthStops[1]); grad.addColorStop(1, mood.plinthStops[2]);
+      g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+      // Subtle architectural drafting-mat grain so large plates feel tactile instead of flat.
+      for (var n = 0; n < 420; n++) {
+        var gx = (n * 97) % 512, gy = (n * 151) % 512;
+        g.fillStyle = n % 2 ? 'rgba(255,255,255,0.032)' : 'rgba(2,6,23,0.045)';
+        g.fillRect(gx, gy, 2, 2);
+      }
+      g.strokeStyle = mood.plinthRim; g.lineWidth = 4; g.strokeRect(2, 2, 508, 508);
+      g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1.5; g.strokeRect(10, 10, 492, 492);
+      // Crisp architectural drafting-board corner registration marks & origin ticks.
+      g.strokeStyle = 'rgba(255,255,255,0.38)'; g.lineWidth = 2;
+      [[18, 18, 1, 1], [494, 18, -1, 1], [18, 494, 1, -1], [494, 494, -1, -1]].forEach(function (cr) {
+        g.beginPath(); g.moveTo(cr[0], cr[1] + cr[3] * 14); g.lineTo(cr[0], cr[1]); g.lineTo(cr[0] + cr[2] * 14, cr[1]); g.stroke();
+      });
+      g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(246, 256); g.lineTo(266, 256); g.moveTo(256, 246); g.lineTo(256, 266); g.stroke();
+      var tex = applyAnisotropy(new T.CanvasTexture(c));
+      if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
+      plinthTextures[key] = tex;
+      return tex;
+    }
+
+    function applyLighting(moodId) {
+      var key = moodId === 'blueprint' ? 'blueprint' : normalizeArchLighting(moodId);
+      if (key === appliedLighting || !scene) return;
+      appliedLighting = key;
+      var mood = archLightingMoodFor(key);
+      if (hemiLight) {
+        hemiLight.color.setHex(mood.hemiSky);
+        hemiLight.groundColor.setHex(mood.hemiGround);
+        hemiLight.intensity = mood.hemiInt;
+      }
+      if (sun) {
+        sun.color.setHex(mood.sunColor);
+        sun.intensity = mood.sunInt;
+      }
+      if (fillLight) {
+        fillLight.color.setHex(mood.fillColor);
+        fillLight.intensity = mood.fillInt;
+      }
+      if (rimLight) {
+        rimLight.color.setHex(mood.rimColor);
+        rimLight.intensity = mood.rimInt;
+      }
+      if (studioSky && studioSky.material && studioSky.material.uniforms) {
+        var u = studioSky.material.uniforms;
+        u.zenith.value.setHex(mood.zenith);
+        u.mid.value.setHex(mood.mid);
+        u.horizon.value.setHex(mood.horizon);
+        u.warmGlow.value.setHex(mood.warmGlow);
+        u.ground.value.setHex(mood.ground);
+        if (u.sunDir && mood.sunDir) u.sunDir.value.set(mood.sunDir[0], mood.sunDir[1], mood.sunDir[2]);
+      }
+      if (scene.fog && scene.fog.color && mood.fogColor != null) {
+        scene.fog.color.setHex(mood.fogColor);
+      }
+      if (groundMesh && groundMesh.material) {
+        var pTex = makeArchPlinthTexture(key);
+        if (pTex) { groundMesh.material.map = pTex; groundMesh.material.needsUpdate = true; }
+      }
+      if (draftingBase && draftingBase.material) draftingBase.material.color.setHex(mood.baseColor);
+      if (draftingTrim && draftingTrim.material) draftingTrim.material.color.setHex(mood.trimColor);
+      if (shadowCatcher && shadowCatcher.material) shadowCatcher.material.opacity = mood.shadowOpacity;
+      rebuildStudioIBL(key);
+      fitSun(lastSunBounds.minX, lastSunBounds.maxX, lastSunBounds.minZ, lastSunBounds.maxZ, lastSunBounds.maxY);
+      dirty = true;
+    }
+
+    function disposeStudioIBL() {
+      if (scene) scene.environment = null;
+      if (pmremEnvRT && pmremEnvRT.dispose) { try { pmremEnvRT.dispose(); } catch (e) {} }
+      pmremEnvRT = null;
+    }
+
+    function rebuildStudioIBL(moodId) {
+      if (!T || !renderer || !scene || typeof T.PMREMGenerator !== 'function') return;
+      disposeStudioIBL();
+      try {
+        var mood = archLightingMoodFor(moodId || 'studio');
+        var pmrem = new T.PMREMGenerator(renderer);
+        if (pmrem.compileEquirectangularShader) pmrem.compileEquirectangularShader();
+        var envScene = new T.Scene();
+        envScene.background = new T.Color(mood.mid);
+        var skyDome = new T.Mesh(
+          new T.SphereGeometry(20, 16, 12),
+          new T.MeshBasicMaterial({ color: mood.horizon, side: T.BackSide })
+        );
+        envScene.add(skyDome);
+        var keyPanel = new T.Mesh(
+          new T.PlaneGeometry(14, 10),
+          new T.MeshBasicMaterial({ color: mood.warmGlow, side: T.DoubleSide })
+        );
+        keyPanel.position.set(-10, 12, 8);
+        keyPanel.lookAt(0, 0, 0);
+        envScene.add(keyPanel);
+        var fillPanel = new T.Mesh(
+          new T.PlaneGeometry(16, 10),
+          new T.MeshBasicMaterial({ color: mood.fillColor, side: T.DoubleSide })
+        );
+        fillPanel.position.set(12, 8, -9);
+        fillPanel.lookAt(0, 0, 0);
+        envScene.add(fillPanel);
+        var bounceFloor = new T.Mesh(
+          new T.PlaneGeometry(30, 30),
+          new T.MeshBasicMaterial({ color: mood.ground, side: T.DoubleSide })
+        );
+        bounceFloor.rotation.x = -Math.PI / 2;
+        bounceFloor.position.y = -8;
+        envScene.add(bounceFloor);
+        pmremEnvRT = pmrem.fromScene(envScene, 0.04);
+        scene.environment = pmremEnvRT.texture;
+        envScene.traverse(function (o) {
+          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+          if (o.material && o.material.dispose) o.material.dispose();
+        });
+        pmrem.dispose();
+      } catch (e) {
+        disposeStudioIBL();
+      }
+    }
+
+    function triggerQuakeShake(intensity) {
+      if (reduceMotion()) return;
+      quakeShakeAge = 0;
+      quakeShakeDur = 1.05;
+      quakeShakeAmp = 0.04 + (Math.max(1, Math.min(10, Number(intensity) || 5)) / 10) * 0.24;
+      invalidate();
+    }
+
+    function stepQuakeShake(dt) {
+      if (quakeShakeDur <= 0) return false;
+      quakeShakeAge += dt;
+      var t = quakeShakeAge;
+      if (t >= quakeShakeDur) {
+        quakeShakeDur = 0;
+        quakeShakeAge = 0;
+        quakeShakeAmp = 0;
+        if (batch && batch.mesh) batch.mesh.position.set(0, 0, 0);
+        customMeshes.forEach(function (cm) { cm.position.set(0, 0, 0); });
+        if (draftingBase) draftingBase.position.x = latestPlateBounds ? latestPlateBounds.cx : 0;
+        if (draftingTrim) draftingTrim.position.x = latestPlateBounds ? latestPlateBounds.cx : 0;
+        dirty = true;
+        return false;
+      }
+      var env = Math.exp(-3.2 * t / quakeShakeDur);
+      var dx = Math.sin(t * 46) * quakeShakeAmp * env + Math.sin(t * 27) * quakeShakeAmp * 0.45 * env;
+      var dz = Math.cos(t * 39) * quakeShakeAmp * 0.72 * env;
+      if (batch && batch.mesh) batch.mesh.position.set(dx, 0, dz);
+      customMeshes.forEach(function (cm) { cm.position.set(dx, 0, dz); });
+      if (draftingBase && latestPlateBounds) draftingBase.position.x = latestPlateBounds.cx + dx * 0.5;
+      if (draftingTrim && latestPlateBounds) draftingTrim.position.x = latestPlateBounds.cx + dx * 0.5;
+      dirty = true;
+      return true;
+    }
+
+    function clearSymmetryGuide() {
+      if (!symmetryGuide) return;
+      if (scene) scene.remove(symmetryGuide);
+      symmetryGuide.traverse(function (o) {
+        if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+        if (o.material && o.material.dispose) o.material.dispose();
+      });
+      symmetryGuide = null;
+    }
+
+    function rebuildSymmetryGuide() {
+      clearSymmetryGuide();
+      if (!scene || !T || !latestPlateBounds || !appliedSymmetry) return;
+      var zSpan = Math.max(2, latestPlateBounds.zEnd - latestPlateBounds.zStart);
+      var zMid = (latestPlateBounds.zStart + latestPlateBounds.zEnd) / 2;
+      var guideH = Math.max(4, (extent.h || 2) + 2);
+      var grp = new T.Group();
+      var strip = new T.Mesh(
+        new T.PlaneGeometry(0.11, zSpan),
+        new T.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.78, side: T.DoubleSide, depthWrite: false })
+      );
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(0, 0.013, zMid);
+      strip.renderOrder = 3;
+      grp.add(strip);
+      var veil = new T.Mesh(
+        new T.PlaneGeometry(zSpan, guideH),
+        new T.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.075, side: T.DoubleSide, depthWrite: false })
+      );
+      veil.rotation.y = Math.PI / 2;
+      veil.position.set(0, guideH / 2, zMid);
+      veil.renderOrder = 2;
+      grp.add(veil);
+      var edgeGeo = new T.BufferGeometry();
+      edgeGeo.setAttribute('position', new T.Float32BufferAttribute([
+        0, guideH, latestPlateBounds.zStart, 0, guideH, latestPlateBounds.zEnd,
+        0, 0.015, latestPlateBounds.zStart, 0, guideH, latestPlateBounds.zStart,
+        0, 0.015, latestPlateBounds.zEnd, 0, guideH, latestPlateBounds.zEnd
+      ], 3));
+      var rim = new T.LineSegments(edgeGeo, new T.LineBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.42, depthWrite: false }));
+      rim.renderOrder = 3;
+      grp.add(rim);
+      symmetryGuide = grp;
+      scene.add(symmetryGuide);
+      dirty = true;
+    }
+
+    function applySymmetryGuide(enabled) {
+      var next = !!enabled;
+      if (next === appliedSymmetry && (!next || symmetryGuide)) return;
+      appliedSymmetry = next;
+      if (next) rebuildSymmetryGuide();
+      else { clearSymmetryGuide(); dirty = true; }
+    }
+
+    function clearCutPlanes() {
+      if (!cutPlaneGroup) return;
+      if (scene) scene.remove(cutPlaneGroup);
+      cutPlaneGroup.traverse(function (o) {
+        if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+        if (o.material && o.material.dispose) o.material.dispose();
+      });
+      cutPlaneGroup = null;
+    }
+
+    function rebuildCutPlanes() {
+      clearCutPlanes();
+      if (!scene || !T || !latestPlateBounds) return;
+      var hasFloor = appliedCutFloor != null && isFinite(appliedCutFloor) && appliedCutFloor > 0;
+      var hasSlice = appliedCutSliceZ != null && isFinite(appliedCutSliceZ);
+      if (!hasFloor && !hasSlice) return;
+      var xSpan = Math.max(2, latestPlateBounds.xEnd - latestPlateBounds.xStart);
+      var zSpan = Math.max(2, latestPlateBounds.zEnd - latestPlateBounds.zStart);
+      var xMid = (latestPlateBounds.xStart + latestPlateBounds.xEnd) / 2;
+      var zMid = (latestPlateBounds.zStart + latestPlateBounds.zEnd) / 2;
+      var grp = new T.Group();
+      if (hasFloor) {
+        var fy = appliedCutFloor + 0.012;
+        var floorSheet = new T.Mesh(
+          new T.PlaneGeometry(xSpan, zSpan),
+          new T.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.075, side: T.DoubleSide, depthWrite: false })
+        );
+        floorSheet.rotation.x = -Math.PI / 2;
+        floorSheet.position.set(xMid, fy, zMid);
+        floorSheet.renderOrder = 2;
+        grp.add(floorSheet);
+        var fRimGeo = new T.BufferGeometry();
+        fRimGeo.setAttribute('position', new T.Float32BufferAttribute([
+          latestPlateBounds.xStart, fy, latestPlateBounds.zStart, latestPlateBounds.xEnd, fy, latestPlateBounds.zStart,
+          latestPlateBounds.xEnd, fy, latestPlateBounds.zStart, latestPlateBounds.xEnd, fy, latestPlateBounds.zEnd,
+          latestPlateBounds.xEnd, fy, latestPlateBounds.zEnd, latestPlateBounds.xStart, fy, latestPlateBounds.zEnd,
+          latestPlateBounds.xStart, fy, latestPlateBounds.zEnd, latestPlateBounds.xStart, fy, latestPlateBounds.zStart
+        ], 3));
+        var fRim = new T.LineSegments(fRimGeo, new T.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.56, depthWrite: false }));
+        fRim.renderOrder = 3;
+        grp.add(fRim);
+      }
+      if (hasSlice) {
+        var sliceH = Math.max(4, (extent.h || 2) + 2);
+        var sz = appliedCutSliceZ;
+        var sliceVeil = new T.Mesh(
+          new T.PlaneGeometry(xSpan, sliceH),
+          new T.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.08, side: T.DoubleSide, depthWrite: false })
+        );
+        sliceVeil.position.set(xMid, sliceH / 2, sz);
+        sliceVeil.renderOrder = 2;
+        grp.add(sliceVeil);
+        var sRimGeo = new T.BufferGeometry();
+        sRimGeo.setAttribute('position', new T.Float32BufferAttribute([
+          latestPlateBounds.xStart, 0.016, sz, latestPlateBounds.xEnd, 0.016, sz,
+          latestPlateBounds.xStart, sliceH, sz, latestPlateBounds.xEnd, sliceH, sz,
+          latestPlateBounds.xStart, 0.016, sz, latestPlateBounds.xStart, sliceH, sz,
+          latestPlateBounds.xEnd, 0.016, sz, latestPlateBounds.xEnd, sliceH, sz
+        ], 3));
+        var sRim = new T.LineSegments(sRimGeo, new T.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.58, depthWrite: false }));
+        sRim.renderOrder = 3;
+        grp.add(sRim);
+      }
+      cutPlaneGroup = grp;
+      scene.add(cutPlaneGroup);
+      dirty = true;
+    }
+
+    function applyCutPlanes(cutFloor, cutSliceZ) {
+      var nextFloor = cutFloor != null && isFinite(cutFloor) && cutFloor > 0 ? Math.round(cutFloor) : null;
+      var nextSlice = cutSliceZ != null && isFinite(cutSliceZ) ? Math.round(cutSliceZ) : null;
+      var nextSig = (nextFloor != null ? 'y:' + nextFloor : '') + '|' + (nextSlice != null ? 'z:' + nextSlice : '');
+      if (nextSig === appliedCutSig && ((!nextFloor && !nextSlice) || cutPlaneGroup)) return;
+      appliedCutSig = nextSig;
+      appliedCutFloor = nextFloor;
+      appliedCutSliceZ = nextSlice;
+      if (nextFloor != null || nextSlice != null) rebuildCutPlanes();
+      else { clearCutPlanes(); dirty = true; }
+    }
+
+    function clearPlacementPulse() {
+      if (!placementPulse) return;
+      if (scene) scene.remove(placementPulse);
+      placementPulse.traverse(function (o) {
+        if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+        if (o.material && o.material.dispose) o.material.dispose();
+      });
+      placementPulse = null;
+      pulseAge = 0;
+    }
+
+    function triggerPlacementPulse(cells) {
+      clearPlacementPulse();
+      if (!scene || !T || !cells || !cells.length || reduceMotion()) return;
+      var capped = cells.slice(0, 48);
+      var grp = new T.Group();
+      var box = new T.BoxGeometry(1.01, 1.01, 1.01);
+      var edges = new T.EdgesGeometry(box);
+      box.dispose();
+      var mat = new T.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.88, depthWrite: false });
+      capped.forEach(function (c) {
+        var frame = new T.LineSegments(edges, mat);
+        frame.position.set(c.x, c.y + 0.5, c.z);
+        frame.scale.set(1.04, 1.04, 1.04);
+        frame.renderOrder = 6;
+        grp.add(frame);
+      });
+      grp.userData.pulseMat = mat;
+      placementPulse = grp;
+      pulseAge = 0;
+      scene.add(placementPulse);
+      invalidate();
+    }
+
+    function stepPlacementPulse(dt) {
+      if (!placementPulse) return false;
+      pulseAge += dt;
+      var dur = 0.26;
+      if (pulseAge >= dur) {
+        clearPlacementPulse();
+        dirty = true;
+        return false;
+      }
+      var p = pulseAge / dur;
+      var ease = 1 - Math.pow(1 - p, 3);
+      var s = 1.04 + ease * 0.14;
+      placementPulse.children.forEach(function (child) { child.scale.set(s, s, s); });
+      if (placementPulse.userData && placementPulse.userData.pulseMat) {
+        placementPulse.userData.pulseMat.opacity = 0.88 * (1 - ease);
+      }
+      dirty = true;
+      return true;
     }
 
     function build() {
       scene = new T.Scene();
+      if (typeof T.Fog === 'function') scene.fog = new T.Fog(ARCH_LIGHTING_MOODS.studio.fogColor, 120, 420);
       camera = new T.PerspectiveCamera(45, 1, 0.1, 3000);
       raycaster = new T.Raycaster();
       pointer = new T.Vector2();
-      // Warm architectural studio daylight key + cool zenith/horizon bounce + rim fill.
-      scene.add(new T.HemisphereLight(0xd7eaff, 0x7b8bad, 0.5));
-      sun = new T.DirectionalLight(0xffedce, 0.55);
+      // 3-point architectural studio lighting: sky hemisphere + warm sun key + cool fill + rim highlight.
+      hemiLight = new T.HemisphereLight(0xcbe3fb, 0x5c6e8c, 0.54);
+      scene.add(hemiLight);
+      sun = new T.DirectionalLight(0xfff0d6, 0.84);
       sun.position.set(24, 40, 30);
       // Soft contact shadows show structural bearing and floor-to-floor elevation.
       sun.castShadow = true;
-      sun.shadow.mapSize.set(1024, 1024);
-      sun.shadow.bias = -0.0005;
-      sun.shadow.normalBias = 0.024;
-      if (typeof sun.shadow.radius === 'number') sun.shadow.radius = 2.8;
+      var shadowRes = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ? 1024 : 2048;
+      sun.shadow.mapSize.set(shadowRes, shadowRes);
+      sun.shadow.bias = -0.0004;
+      sun.shadow.normalBias = 0.022;
+      if (typeof sun.shadow.radius === 'number') sun.shadow.radius = 2.6;
       scene.add(sun);
       scene.add(sun.target);
-      var rimLight = new T.DirectionalLight(0xfbdba6, 0.17);
-      rimLight.position.set(19, 11, -26);
+      fillLight = new T.DirectionalLight(0xa5cdf8, 0.26);
+      fillLight.position.set(24, 18, -22);
+      scene.add(fillLight);
+      rimLight = new T.DirectionalLight(0xfcdba6, 0.24);
+      rimLight.position.set(24, 18, -28);
       scene.add(rimLight);
-      // Warm architectural studio sky dome with soft horizon glow.
+      // Warm architectural studio sky dome with soft horizon glow and mood-tracked sun halo.
       try {
         studioSky = new T.Mesh(
-          new T.SphereGeometry(620, 24, 16),
+          new T.SphereGeometry(620, 28, 18),
           new T.ShaderMaterial({
             uniforms: {
-              zenith: { value: new T.Color(0x0d1b2d) },
-              mid: { value: new T.Color(0x23455f) },
-              horizon: { value: new T.Color(0x47677c) },
-              warmGlow: { value: new T.Color(0xf6d8ad) },
-              ground: { value: new T.Color(0x0e1c2e) }
+              zenith: { value: new T.Color(0x0b1829) },
+              mid: { value: new T.Color(0x1e3f5a) },
+              horizon: { value: new T.Color(0x456980) },
+              warmGlow: { value: new T.Color(0xf7d9ae) },
+              ground: { value: new T.Color(0x0b1726) },
+              sunDir: { value: new T.Vector3(-0.48, 0.50, 0.34) }
             },
             vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-            fragmentShader: 'uniform vec3 zenith; uniform vec3 mid; uniform vec3 horizon; uniform vec3 warmGlow; uniform vec3 ground; varying vec3 vPos; void main(){ vec3 d = normalize(vPos); float h = d.y; vec3 sky = mix(horizon, mid, smoothstep(0.0, 0.32, h)); sky = mix(sky, zenith, smoothstep(0.28, 0.9, h)); float sunHalo = pow(max(dot(d, normalize(vec3(-0.48, 0.55, 0.32))), 0.0), 6.0); sky += warmGlow * sunHalo * 0.22 * smoothstep(-0.05, 0.25, h); vec3 col = mix(ground, sky, smoothstep(-0.72, 0.16, h)); gl_FragColor = vec4(col, 1.0); }',
-            side: T.BackSide, transparent: true, depthWrite: false
+            fragmentShader: 'uniform vec3 zenith; uniform vec3 mid; uniform vec3 horizon; uniform vec3 warmGlow; uniform vec3 ground; uniform vec3 sunDir; varying vec3 vPos; void main(){ vec3 d = normalize(vPos); float h = d.y; vec3 sky = mix(horizon, mid, smoothstep(0.0, 0.30, h)); sky = mix(sky, zenith, smoothstep(0.24, 0.88, h)); float sunDot = max(dot(d, normalize(sunDir)), 0.0); float sunHalo = pow(sunDot, 5.0) * 0.28 + pow(sunDot, 42.0) * 0.22; sky += warmGlow * sunHalo * smoothstep(-0.08, 0.28, h); vec3 col = mix(ground, sky, smoothstep(-0.68, 0.14, h)); gl_FragColor = vec4(col, 1.0); }',
+            side: T.BackSide, transparent: true, depthWrite: false, fog: false
           })
         );
         studioSky.renderOrder = -2;
         scene.add(studioSky);
       } catch (e) { studioSky = null; }
-      plinthTexture = makeArchPlinthTexture();
+      var initPlinthTex = makeArchPlinthTexture('studio');
       groundMesh = new T.Mesh(
         new T.PlaneGeometry(400, 400),
-        new T.MeshBasicMaterial(plinthTexture ? { map: plinthTexture } : { color: 0x285064 })
+        new T.MeshBasicMaterial(initPlinthTex ? { map: initPlinthTex } : { color: 0x285064 })
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = -0.02;
       scene.add(groundMesh);
-      draftingBase = new T.Mesh(new T.BoxGeometry(1, 0.18, 1), new T.MeshPhongMaterial({
-        color: 0x0e283b, specular: 0x334150, shininess: 38
+      draftingBase = new T.Mesh(new T.BoxGeometry(1, 0.28, 1), new T.MeshStandardMaterial({
+        color: 0x0d2538, roughness: 0.56, metalness: 0.26
       }));
       scene.add(draftingBase);
-      shadowCatcher = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: 0.52, depthWrite: false }));
+      draftingTrim = new T.Mesh(new T.BoxGeometry(1, 0.06, 1), new T.MeshStandardMaterial({
+        color: 0x24526e, roughness: 0.34, metalness: 0.48
+      }));
+      scene.add(draftingTrim);
+      rebuildStudioIBL('studio');
+      // Soft studio tabletop drop-shadow apron underneath the plinth so it feels grounded.
+      if (typeof document !== 'undefined') {
+        try {
+          var ac = document.createElement('canvas'); if (ac.setAttribute) ac.setAttribute('aria-hidden', 'true'); ac.width = 256; ac.height = 256;
+          var ag = ac.getContext('2d');
+          if (ag) {
+            var aGrad = ag.createRadialGradient(128, 128, 24, 128, 128, 126);
+            aGrad.addColorStop(0, 'rgba(2,6,23,0.44)');
+            aGrad.addColorStop(0.68, 'rgba(2,6,23,0.22)');
+            aGrad.addColorStop(1, 'rgba(2,6,23,0)');
+            ag.fillStyle = aGrad; ag.fillRect(0, 0, 256, 256);
+            plinthAuraTex = new T.CanvasTexture(ac);
+            plinthAura = new T.Mesh(
+              new T.PlaneGeometry(1, 1),
+              new T.MeshBasicMaterial({ map: plinthAuraTex, transparent: true, depthWrite: false })
+            );
+            plinthAura.rotation.x = -Math.PI / 2;
+            plinthAura.position.y = -0.37;
+            plinthAura.renderOrder = 0;
+            scene.add(plinthAura);
+          }
+        } catch (e) { plinthAura = null; }
+      }
+      shadowCatcher = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: 0.48, depthWrite: false }));
       shadowCatcher.rotation.x = -Math.PI / 2;
       shadowCatcher.position.y = 0.002;
       shadowCatcher.receiveShadow = true;
       scene.add(shadowCatcher);
+      // Subtle (0,0) architectural origin reticle on the surface plate (hidden when occupied).
+      var oGeo = new T.BufferGeometry();
+      var oR = 0.44;
+      oGeo.setAttribute('position', new T.Float32BufferAttribute([
+        -oR, 0.011, 0, oR, 0.011, 0,
+        0, 0.011, -oR, 0, 0.011, oR,
+        -0.28, 0.011, 0, 0, 0.011, -0.28,
+        0, 0.011, -0.28, 0.28, 0.011, 0,
+        0.28, 0.011, 0, 0, 0.011, 0.28,
+        0, 0.011, 0.28, -0.28, 0.011, 0
+      ], 3));
+      originMarker = new T.LineSegments(oGeo, new T.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.56, depthWrite: false }));
+      originMarker.renderOrder = 3;
+      scene.add(originMarker);
+      appliedLighting = 'studio';
     }
     // Aim the sun's shadow box at the build so its resolution is spent there.
     function fitSun(minX, maxX, minZ, maxZ, maxY) {
+      lastSunBounds = { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ, maxY: maxY };
       if (!sun) return;
+      var mood = archLightingMoodFor(appliedLighting || 'studio');
       var cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
       var half = Math.max(maxX - minX, maxZ - minZ, maxY) / 2 + 6;
+      var sunScale = Math.max(1, half / 18);
+      var sx = mood.sunOffset[0] * sunScale, sy = mood.sunOffset[1] * sunScale + maxY, sz = mood.sunOffset[2] * sunScale;
+      var sunDist = Math.sqrt(sx * sx + sy * sy + sz * sz);
       sun.target.position.set(cx, 0, cz);
-      // Upper left of the default view, so shadows fall where it can see them.
-      sun.position.set(cx - 26, 40 + maxY, cz + 14);
+      // Upper left of the default view, scaled cleanly so large plates never clip out of the shadow box.
+      sun.position.set(cx + sx, sy, cz + sz);
       var c = sun.shadow.camera;
       c.left = -half * 1.4; c.right = half * 1.4; c.top = half * 1.4; c.bottom = -half * 1.4;
-      c.near = 1; c.far = 120 + maxY * 2;
+      c.near = 1; c.far = Math.max(140, sunDist * 2.4 + half * 2.6);
+      sun.shadow.bias = half > 24 ? -0.0005 : -0.00025;
       c.updateProjectionMatrix();
       var on = latestAllBlocks.length <= ARCH_SHADOW_LIMIT;
       if (renderer && renderer.shadowMap.enabled !== on) {
@@ -1526,9 +2312,9 @@ function __alloAST(k, fb) {
       });
       customMeshes = [];
     }
-    // Geometry per shape, procedural architectural textures, and material per look
-    // are shared by every instanced group, and released cleanly on unmount.
-    var geometryCache = {}, materialCache = {}, textureCache = {};
+    // Geometry per shape, high-res 256px architectural PBR textures (albedo, bump,
+    // tangent-space normal & roughness maps), and PBR materials shared by instanced groups.
+    var geometryCache = {}, materialCache = {}, textureCache = {}, bumpCache = {}, normalCache = {}, roughnessCache = {};
     function archLook(material) {
       return material === 'glass' ? 'glass' : material === 'metal' ? 'metal' : material === 'marble' ? 'marble'
         : material === 'brick' ? 'brick' : material === 'wood' ? 'wood' : material === 'stone' ? 'stone' : 'plain';
@@ -1536,99 +2322,343 @@ function __alloAST(k, fb) {
     function cachedTexture(look) {
       if (Object.prototype.hasOwnProperty.call(textureCache, look)) return textureCache[look];
       if (typeof document === 'undefined') { textureCache[look] = null; return null; }
-      var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 128; c.height = 128;
+      var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 256; c.height = 256;
       var g = null; try { g = c.getContext('2d'); } catch (e) { textureCache[look] = null; return null; }
       if (!g) { textureCache[look] = null; return null; }
-      g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 128, 128);
+      g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 256, 256);
       if (look === 'glass') {
-        // Architectural curtain-wall glazing: diagonal sky sheen + crisp mullion frame.
-        var gl = g.createLinearGradient(0, 0, 128, 128);
-        gl.addColorStop(0, '#ffffff'); gl.addColorStop(0.28, '#dbeafe');
-        gl.addColorStop(0.42, '#ffffff'); gl.addColorStop(0.62, '#bae6fd'); gl.addColorStop(1, '#e0f2fe');
-        g.fillStyle = gl; g.fillRect(0, 0, 128, 128);
-        g.fillStyle = 'rgba(255,255,255,0.65)';
-        g.beginPath(); g.moveTo(14, 0); g.lineTo(36, 0); g.lineTo(0, 36); g.lineTo(0, 14); g.closePath(); g.fill();
-        g.beginPath(); g.moveTo(58, 0); g.lineTo(74, 0); g.lineTo(0, 74); g.lineTo(0, 58); g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(15,23,42,0.45)'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
-        g.strokeStyle = 'rgba(15,23,42,0.28)'; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(64, 4); g.lineTo(64, 124); g.moveTo(4, 64); g.lineTo(124, 64); g.stroke();
+        // Architectural curtain-wall glazing: sky reflection ribbons + dark anodized mullion frame.
+        var gl = g.createLinearGradient(0, 0, 256, 256);
+        gl.addColorStop(0, '#ffffff'); gl.addColorStop(0.26, '#dbeafe');
+        gl.addColorStop(0.40, '#f8fdff'); gl.addColorStop(0.64, '#bae6fd'); gl.addColorStop(1, '#e0f2fe');
+        g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+        g.fillStyle = 'rgba(255,255,255,0.62)';
+        g.beginPath(); g.moveTo(24, 0); g.lineTo(72, 0); g.lineTo(0, 72); g.lineTo(0, 24); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(116, 0); g.lineTo(148, 0); g.lineTo(0, 148); g.lineTo(0, 116); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        g.beginPath(); g.moveTo(186, 0); g.lineTo(202, 0); g.lineTo(0, 202); g.lineTo(0, 186); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(15,23,42,0.52)'; g.lineWidth = 12; g.strokeRect(6, 6, 244, 244);
+        g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 2; g.strokeRect(13, 13, 230, 230);
+        g.strokeStyle = 'rgba(15,23,42,0.34)'; g.lineWidth = 6;
+        g.beginPath(); g.moveTo(128, 10); g.lineTo(128, 246); g.moveTo(10, 128); g.lineTo(246, 128); g.stroke();
       } else if (look === 'brick') {
-        g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, 128, 128);
-        g.strokeStyle = 'rgba(30,41,59,0.24)'; g.lineWidth = 2.5;
-        for (var row = 0; row < 4; row++) {
-          var ry = row * 32;
-          g.beginPath(); g.moveTo(0, ry); g.lineTo(128, ry); g.stroke();
-          var off = (row % 2) * 32;
-          for (var col = 0; col < 3; col++) {
-            var rx = (off + col * 64) % 128;
-            g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, ry + 32); g.stroke();
+        // Running-bond brickwork with subtle per-brick tonal shifts & crisp recessed mortar.
+        g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, 256, 256);
+        var bH = 32, bW = 64;
+        for (var row = 0; row < 8; row++) {
+          var ry = row * bH, off = (row % 2) * (bW / 2);
+          for (var col = -1; col < 5; col++) {
+            var rx = col * bW + off;
+            var shade = 232 + (((row * 17 + (col + 3) * 31) % 21) - 10);
+            g.fillStyle = 'rgb(' + shade + ',' + (shade - 4) + ',' + (shade - 8) + ')';
+            g.fillRect(rx + 3, ry + 3, bW - 6, bH - 6);
+            g.fillStyle = 'rgba(255,255,255,0.22)';
+            g.fillRect(rx + 3, ry + 3, bW - 6, 3);
+            g.fillStyle = 'rgba(15,23,42,0.12)';
+            g.fillRect(rx + 3, ry + bH - 6, bW - 6, 3);
           }
         }
+        g.strokeStyle = 'rgba(30,41,59,0.28)'; g.lineWidth = 3;
+        for (var mr = 0; mr <= 8; mr++) {
+          g.beginPath(); g.moveTo(0, mr * bH); g.lineTo(256, mr * bH); g.stroke();
+        }
       } else if (look === 'wood') {
-        g.fillStyle = '#f6f3ee'; g.fillRect(0, 0, 128, 128);
-        for (var wg = 0; wg < 26; wg++) {
-          var wy = wg * 5;
-          g.strokeStyle = wg % 2 ? 'rgba(92,58,28,0.14)' : 'rgba(255,255,255,0.16)';
-          g.lineWidth = 1.6;
-          g.beginPath(); g.moveTo(0, wy); g.bezierCurveTo(42, wy + 2, 86, wy - 2, 128, wy); g.stroke();
+        // Architectural timber planks with layered grain and subtle plank seams.
+        g.fillStyle = '#f5f1ea'; g.fillRect(0, 0, 256, 256);
+        for (var pl = 0; pl < 4; pl++) {
+          var py = pl * 64;
+          g.fillStyle = pl % 2 ? 'rgba(120,76,38,0.05)' : 'rgba(255,255,255,0.06)';
+          g.fillRect(0, py, 256, 64);
+          g.strokeStyle = 'rgba(68,42,20,0.22)'; g.lineWidth = 2;
+          g.beginPath(); g.moveTo(0, py); g.lineTo(256, py); g.stroke();
+        }
+        for (var wg = 0; wg < 48; wg++) {
+          var wy = wg * 5.3 + 2;
+          g.strokeStyle = wg % 3 === 0 ? 'rgba(92,58,28,0.16)' : wg % 2 ? 'rgba(120,82,42,0.09)' : 'rgba(255,255,255,0.18)';
+          g.lineWidth = wg % 4 === 0 ? 2 : 1.2;
+          g.beginPath(); g.moveTo(0, wy);
+          g.bezierCurveTo(84, wy + ((wg % 5) - 2) * 1.4, 172, wy - ((wg % 5) - 2) * 1.4, 256, wy);
+          g.stroke();
         }
       } else if (look === 'stone') {
-        g.fillStyle = '#f2f4f7'; g.fillRect(0, 0, 128, 128);
-        for (var st = 0; st < 220; st++) {
-          var sx = ((st * 47) % 128), sy = ((st * 73) % 128);
-          g.fillStyle = st % 2 ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.14)';
-          g.fillRect(sx, sy, 3, 3);
+        // Dressed ashlar stone blocks with mineral speckle & chiselled joints.
+        g.fillStyle = '#eef1f5'; g.fillRect(0, 0, 256, 256);
+        var blocks2d = [[0, 0, 148, 84], [148, 0, 108, 84], [0, 84, 96, 86], [96, 84, 160, 86], [0, 170, 170, 86], [170, 170, 86, 86]];
+        blocks2d.forEach(function (rc, idx) {
+          var sh = 236 + ((idx * 13) % 14) - 7;
+          g.fillStyle = 'rgb(' + sh + ',' + sh + ',' + (sh + 3) + ')';
+          g.fillRect(rc[0] + 2, rc[1] + 2, rc[2] - 4, rc[3] - 4);
+          g.fillStyle = 'rgba(255,255,255,0.26)';
+          g.fillRect(rc[0] + 2, rc[1] + 2, rc[2] - 4, 3);
+          g.strokeStyle = 'rgba(15,23,42,0.18)'; g.lineWidth = 2.4;
+          g.strokeRect(rc[0] + 1, rc[1] + 1, rc[2] - 2, rc[3] - 2);
+        });
+        for (var st = 0; st < 520; st++) {
+          var sx = ((st * 61) % 256), sy = ((st * 107) % 256);
+          g.fillStyle = st % 2 ? 'rgba(15,23,42,0.065)' : 'rgba(255,255,255,0.16)';
+          g.fillRect(sx, sy, 2.5, 2.5);
         }
-        g.strokeStyle = 'rgba(15,23,42,0.12)'; g.lineWidth = 1.5;
-        g.strokeRect(2, 2, 124, 60); g.strokeRect(2, 64, 124, 62);
       } else if (look === 'metal') {
-        var mg = g.createLinearGradient(0, 0, 128, 128);
-        mg.addColorStop(0, '#ffffff'); mg.addColorStop(0.5, '#dde6f0'); mg.addColorStop(1, '#f8fafc');
-        g.fillStyle = mg; g.fillRect(0, 0, 128, 128);
-        for (var ml = 0; ml < 32; ml++) {
-          g.strokeStyle = ml % 2 ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.18)';
-          g.lineWidth = 1; g.beginPath(); g.moveTo(0, ml * 4); g.lineTo(128, ml * 4); g.stroke();
+        // Anodized architectural cladding panels with brushed sheen & micro-seam detail.
+        var mg = g.createLinearGradient(0, 0, 256, 256);
+        mg.addColorStop(0, '#ffffff'); mg.addColorStop(0.44, '#d9e3ee'); mg.addColorStop(0.56, '#eef4fa'); mg.addColorStop(1, '#dce5ef');
+        g.fillStyle = mg; g.fillRect(0, 0, 256, 256);
+        for (var ml = 0; ml < 64; ml++) {
+          g.strokeStyle = ml % 2 ? 'rgba(15,23,42,0.045)' : 'rgba(255,255,255,0.16)';
+          g.lineWidth = 1; g.beginPath(); g.moveTo(0, ml * 4); g.lineTo(256, ml * 4); g.stroke();
         }
+        g.strokeStyle = 'rgba(15,23,42,0.20)'; g.lineWidth = 3; g.strokeRect(4, 4, 248, 248);
+        g.beginPath(); g.moveTo(128, 4); g.lineTo(128, 252); g.stroke();
+        g.fillStyle = 'rgba(15,23,42,0.22)';
+        [[14, 14], [116, 14], [140, 14], [242, 14], [14, 242], [116, 242], [140, 242], [242, 242]].forEach(function (rv) {
+          g.beginPath(); g.arc(rv[0], rv[1], 3, 0, Math.PI * 2); g.fill();
+        });
       } else if (look === 'marble') {
-        g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
-        g.strokeStyle = 'rgba(100,116,139,0.16)'; g.lineWidth = 1.4;
-        g.beginPath(); g.moveTo(0, 28); g.bezierCurveTo(40, 44, 78, 12, 128, 52); g.stroke();
-        g.beginPath(); g.moveTo(14, 128); g.bezierCurveTo(54, 92, 88, 108, 128, 76); g.stroke();
+        g.fillStyle = '#f5f7fb'; g.fillRect(0, 0, 256, 256);
+        var mb = g.createLinearGradient(0, 0, 256, 256);
+        mb.addColorStop(0, '#fbfcfe'); mb.addColorStop(0.48, '#eaeef4'); mb.addColorStop(1, '#f7f9fc');
+        g.fillStyle = mb; g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = 'rgba(71,85,105,0.28)'; g.lineWidth = 3.0;
+        g.beginPath(); g.moveTo(0, 56); g.bezierCurveTo(78, 86, 152, 24, 256, 102); g.stroke();
+        g.strokeStyle = 'rgba(100,116,139,0.22)'; g.lineWidth = 1.8;
+        g.beginPath(); g.moveTo(26, 256); g.bezierCurveTo(106, 182, 174, 214, 256, 148); g.stroke();
+        g.beginPath(); g.moveTo(0, 174); g.bezierCurveTo(64, 152, 122, 198, 214, 118); g.stroke();
+        g.strokeStyle = 'rgba(148,163,184,0.16)'; g.lineWidth = 1.1;
+        g.beginPath(); g.moveTo(118, 0); g.bezierCurveTo(148, 72, 92, 142, 166, 256); g.stroke();
+      } else if (look === 'bricks') {
+        // Smooth injection-molded glossy ABS toy-brick finish for non-cube shapes in Bricks mode.
+        var ab = g.createLinearGradient(0, 0, 0, 256);
+        ab.addColorStop(0, '#ffffff'); ab.addColorStop(0.5, '#f6f8fc'); ab.addColorStop(1, '#e5ebf3');
+        g.fillStyle = ab; g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = 'rgba(255,255,255,0.58)'; g.lineWidth = 7; g.strokeRect(5, 5, 246, 246);
+        g.strokeStyle = 'rgba(15,23,42,0.16)'; g.lineWidth = 4; g.strokeRect(2, 2, 252, 252);
       }
-      var tex = new T.CanvasTexture(c);
+      var tex = applyAnisotropy(new T.CanvasTexture(c));
       if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
       textureCache[look] = tex;
       return tex;
     }
+    function cachedBumpTexture(look) {
+      if (Object.prototype.hasOwnProperty.call(bumpCache, look)) return bumpCache[look];
+      if (typeof document === 'undefined' || look === 'plain') { bumpCache[look] = null; return null; }
+      var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 256; c.height = 256;
+      var g = null; try { g = c.getContext('2d'); } catch (e) { bumpCache[look] = null; return null; }
+      if (!g) { bumpCache[look] = null; return null; }
+      g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, 256, 256);
+      if (look === 'brick') {
+        g.fillStyle = '#363636'; g.fillRect(0, 0, 256, 256);
+        var bH = 32, bW = 64;
+        for (var row = 0; row < 8; row++) {
+          var ry = row * bH, off = (row % 2) * (bW / 2);
+          for (var col = -1; col < 5; col++) {
+            g.fillStyle = '#e8e8e8';
+            g.fillRect(col * bW + off + 3, ry + 3, bW - 6, bH - 6);
+          }
+        }
+      } else if (look === 'stone') {
+        var blocks2d = [[0, 0, 148, 84], [148, 0, 108, 84], [0, 84, 96, 86], [96, 84, 160, 86], [0, 170, 170, 86], [170, 170, 86, 86]];
+        blocks2d.forEach(function (rc) {
+          g.strokeStyle = '#3c3c3c'; g.lineWidth = 4;
+          g.strokeRect(rc[0] + 1, rc[1] + 1, rc[2] - 2, rc[3] - 2);
+        });
+        for (var st = 0; st < 320; st++) {
+          g.fillStyle = st % 2 ? '#a0a0a0' : '#dfdfdf';
+          g.fillRect((st * 61) % 256, (st * 107) % 256, 3, 3);
+        }
+      } else if (look === 'wood') {
+        for (var pl = 0; pl < 4; pl++) {
+          g.strokeStyle = '#404040'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(0, pl * 64); g.lineTo(256, pl * 64); g.stroke();
+        }
+        for (var wg = 0; wg < 40; wg++) {
+          var wy = wg * 6.4;
+          g.strokeStyle = wg % 2 ? '#a8a8a8' : '#dcdcdc'; g.lineWidth = 1.4;
+          g.beginPath(); g.moveTo(0, wy); g.bezierCurveTo(84, wy + 2, 172, wy - 2, 256, wy); g.stroke();
+        }
+      } else if (look === 'glass') {
+        g.fillStyle = '#888888'; g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.strokeRect(6, 6, 244, 244);
+        g.lineWidth = 6; g.beginPath(); g.moveTo(128, 10); g.lineTo(128, 246); g.moveTo(10, 128); g.lineTo(246, 128); g.stroke();
+      } else if (look === 'metal') {
+        g.strokeStyle = '#4c4c4c'; g.lineWidth = 4; g.strokeRect(4, 4, 248, 248);
+        g.beginPath(); g.moveTo(128, 4); g.lineTo(128, 252); g.stroke();
+      } else if (look === 'marble') {
+        g.strokeStyle = '#b4b4b4'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0, 56); g.bezierCurveTo(78, 86, 152, 24, 256, 102); g.stroke();
+      }
+      var tex = applyAnisotropy(new T.CanvasTexture(c));
+      bumpCache[look] = tex;
+      return tex;
+    }
+    function cachedNormalTexture(look) {
+      if (Object.prototype.hasOwnProperty.call(normalCache, look)) return normalCache[look];
+      var bumpTex = cachedBumpTexture(look);
+      if (!bumpTex || !bumpTex.image || typeof document === 'undefined') { normalCache[look] = null; return null; }
+      try {
+        var srcCanvas = bumpTex.image;
+        var w = srcCanvas.width || 256, h = srcCanvas.height || 256;
+        var sCtx = srcCanvas.getContext('2d');
+        if (!sCtx || !sCtx.getImageData) { normalCache[look] = null; return null; }
+        var src = sCtx.getImageData(0, 0, w, h).data;
+        var nc = document.createElement('canvas'); if (nc.setAttribute) nc.setAttribute('aria-hidden', 'true');
+        nc.width = w; nc.height = h;
+        var nCtx = nc.getContext('2d');
+        if (!nCtx) { normalCache[look] = null; return null; }
+        var dst = nCtx.createImageData(w, h);
+        var d = dst.data;
+        var strength = look === 'brick' ? 2.4 : look === 'stone' ? 2.0 : look === 'wood' ? 1.5 : 1.2;
+        for (var y = 0; y < h; y++) {
+          var ym = (y - 1 + h) % h, yp = (y + 1) % h;
+          for (var x = 0; x < w; x++) {
+            var xm = (x - 1 + w) % w, xp = (x + 1) % w;
+            var gx = (src[(y * w + xp) * 4] - src[(y * w + xm) * 4]) / 255 * strength;
+            var gy = (src[(yp * w + x) * 4] - src[(ym * w + x) * 4]) / 255 * strength;
+            var invLen = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+            var idx = (y * w + x) * 4;
+            d[idx] = Math.round(((-gx * invLen) * 0.5 + 0.5) * 255);
+            d[idx + 1] = Math.round(((-gy * invLen) * 0.5 + 0.5) * 255);
+            d[idx + 2] = Math.round((invLen * 0.5 + 0.5) * 255);
+            d[idx + 3] = 255;
+          }
+        }
+        nCtx.putImageData(dst, 0, 0);
+        var nTex = applyAnisotropy(new T.CanvasTexture(nc));
+        normalCache[look] = nTex;
+        return nTex;
+      } catch (e) {
+        normalCache[look] = null;
+        return null;
+      }
+    }
+    function cachedRoughnessTexture(look) {
+      if (Object.prototype.hasOwnProperty.call(roughnessCache, look)) return roughnessCache[look];
+      if (typeof document === 'undefined' || look === 'plain') { roughnessCache[look] = null; return null; }
+      var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 256; c.height = 256;
+      var g = null; try { g = c.getContext('2d'); } catch (e) { roughnessCache[look] = null; return null; }
+      if (!g) { roughnessCache[look] = null; return null; }
+      var baseVal = look === 'glass' ? 22 : look === 'metal' ? 68 : look === 'marble' ? 62 : look === 'wood' ? 168 : look === 'stone' ? 214 : look === 'brick' ? 226 : 150;
+      g.fillStyle = 'rgb(' + baseVal + ',' + baseVal + ',' + baseVal + ')';
+      g.fillRect(0, 0, 256, 256);
+      if (look === 'brick') {
+        g.fillStyle = 'rgb(245,245,245)';
+        for (var r = 0; r <= 8; r++) g.fillRect(0, r * 32 - 2, 256, 4);
+      } else if (look === 'wood') {
+        for (var wg = 0; wg < 40; wg++) {
+          var v = wg % 2 ? 150 : 192;
+          g.strokeStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+          g.lineWidth = 2;
+          g.beginPath(); g.moveTo(0, wg * 6.4); g.lineTo(256, wg * 6.4); g.stroke();
+        }
+      } else if (look === 'metal') {
+        for (var ml = 0; ml < 64; ml++) {
+          var mv = ml % 2 ? 56 : 84;
+          g.strokeStyle = 'rgb(' + mv + ',' + mv + ',' + mv + ')';
+          g.lineWidth = 1;
+          g.beginPath(); g.moveTo(0, ml * 4); g.lineTo(256, ml * 4); g.stroke();
+        }
+      } else if (look === 'glass') {
+        g.strokeStyle = 'rgb(115,115,115)'; g.lineWidth = 12; g.strokeRect(6, 6, 244, 244);
+      }
+      var rTex = applyAnisotropy(new T.CanvasTexture(c));
+      roughnessCache[look] = rTex;
+      return rTex;
+    }
     var archTiles = ['plain', 'stone', 'brick', 'wood', 'glass', 'metal', 'marble'];
     function cubeFinish(geo, count) {
-      var mat = new T.MeshPhongMaterial({ color: 0xffffff, shininess: 22, specular: 0x263141 });
+      var mat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.14, envMapIntensity: 0.95 });
       // Four matrix columns + position, normal, colour, UV and texture tile.
       // Low-attribute devices can still edit, pick and colour every cell.
       if (!T.InstancedBufferAttribute || renderer.capabilities.maxAttributes < 9 ||
           !T.ShaderChunk || !T.ShaderChunk.uv_vertex || typeof document === 'undefined') return mat;
       if (!textureCache.cubeAtlas) {
-        var c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+        var c = document.createElement('canvas'); c.width = 2048; c.height = 256;
         var g = c.getContext('2d');
         if (!g || !g.drawImage) return mat;
-        g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 128);
+        g.fillStyle = '#fff'; g.fillRect(0, 0, 2048, 256);
+        // Slot 0 (x = 0..256): Smooth beveled surface for Heatmap + glossy side walls in Bricks mode.
+        var s0Grad = g.createLinearGradient(0, 0, 0, 256);
+        s0Grad.addColorStop(0, '#ffffff'); s0Grad.addColorStop(0.55, '#f6f8fb'); s0Grad.addColorStop(1, '#e7ecf3');
+        g.fillStyle = s0Grad; g.fillRect(0, 0, 256, 256);
+        g.fillStyle = 'rgba(255,255,255,0.48)'; g.fillRect(0, 0, 256, 7); g.fillRect(0, 0, 5, 256);
+        g.fillStyle = 'rgba(15,23,42,0.16)'; g.fillRect(0, 249, 256, 7); g.fillRect(251, 0, 5, 256);
         for (var t = 1; t < archTiles.length; t++) {
-          var tile = cachedTexture(archTiles[t]), x = t * 128;
-          if (tile) g.drawImage(tile.image, x, 0);
-          // A narrow illuminated arris and a shadow along the lower edge.
-          g.fillStyle = 'rgba(255,255,255,0.48)'; g.fillRect(x, 0, 128, 5); g.fillRect(x, 0, 4, 128);
-          g.fillStyle = 'rgba(15,31,50,0.17)'; g.fillRect(x, 123, 128, 5); g.fillRect(x + 124, 0, 4, 128);
+          var tile = cachedTexture(archTiles[t]), x = t * 256;
+          if (tile) g.drawImage(tile.image, x, 0, 256, 256);
+          // Subtle baked vertical micro-AO (soft top catchlight + grounded base shade) + crisp bevel arris.
+          var ao = g.createLinearGradient(0, 0, 0, 256);
+          ao.addColorStop(0, 'rgba(255,255,255,0.10)');
+          ao.addColorStop(0.45, 'rgba(255,255,255,0)');
+          ao.addColorStop(1, 'rgba(15,23,42,0.14)');
+          g.fillStyle = ao; g.fillRect(x, 0, 256, 256);
+          g.fillStyle = 'rgba(255,255,255,0.36)'; g.fillRect(x, 0, 256, 7); g.fillRect(x, 0, 5, 256);
+          g.fillStyle = 'rgba(15,31,50,0.20)'; g.fillRect(x, 249, 256, 7); g.fillRect(x + 251, 0, 5, 256);
         }
-        textureCache.cubeAtlas = new T.CanvasTexture(c);
+        // Slot 7 (x = 1792..2048): Glossy interlocking toy-brick finish for Bricks style mode.
+        var bx7 = 7 * 256;
+        var brGrad = g.createLinearGradient(bx7, 0, bx7, 256);
+        brGrad.addColorStop(0, '#ffffff'); brGrad.addColorStop(0.45, '#f2f5f9'); brGrad.addColorStop(1, '#dde3ec');
+        g.fillStyle = brGrad; g.fillRect(bx7, 0, 256, 256);
+        g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = 8; g.strokeRect(bx7 + 5, 5, 246, 246);
+        g.strokeStyle = 'rgba(15,23,42,0.22)'; g.lineWidth = 5; g.strokeRect(bx7 + 2, 2, 252, 252);
+        [[76, 76], [180, 76], [76, 180], [180, 180]].forEach(function (st) {
+          g.beginPath(); g.arc(bx7 + st[0], st[1], 32, 0, Math.PI * 2);
+          g.fillStyle = 'rgba(255,255,255,0.24)'; g.fill();
+          g.strokeStyle = 'rgba(15,23,42,0.20)'; g.lineWidth = 4; g.stroke();
+          g.beginPath(); g.arc(bx7 + st[0] - 4, st[1] - 4, 24, Math.PI * 0.9, Math.PI * 1.85);
+          g.strokeStyle = 'rgba(255,255,255,0.62)'; g.lineWidth = 3; g.stroke();
+        });
+        textureCache.cubeAtlas = applyAnisotropy(new T.CanvasTexture(c));
         if (T.sRGBEncoding) textureCache.cubeAtlas.encoding = T.sRGBEncoding;
       }
+      if (!bumpCache.cubeBumpAtlas) {
+        var bc = document.createElement('canvas'); bc.width = 2048; bc.height = 256;
+        var bg = bc.getContext('2d');
+        if (bg && bg.drawImage) {
+          bg.fillStyle = '#c8c8c8'; bg.fillRect(0, 0, 2048, 256);
+          for (var bt = 1; bt < archTiles.length; bt++) {
+            var bTile = cachedBumpTexture(archTiles[bt]), bx = bt * 256;
+            if (bTile) bg.drawImage(bTile.image, bx, 0, 256, 256);
+          }
+          // Slot 7 bump: raised interlocking brick studs & molded rim groove.
+          var bbx7 = 7 * 256;
+          bg.fillStyle = '#909090'; bg.fillRect(bbx7, 0, 256, 256);
+          bg.strokeStyle = '#383838'; bg.lineWidth = 8; bg.strokeRect(bbx7 + 4, 4, 248, 248);
+          [[76, 76], [180, 76], [76, 180], [180, 180]].forEach(function (st) {
+            bg.beginPath(); bg.arc(bbx7 + st[0], st[1], 31, 0, Math.PI * 2);
+            bg.fillStyle = '#f2f2f2'; bg.fill();
+            bg.strokeStyle = '#505050'; bg.lineWidth = 3; bg.stroke();
+          });
+          bumpCache.cubeBumpAtlas = applyAnisotropy(new T.CanvasTexture(bc));
+        }
+      }
       mat.map = textureCache.cubeAtlas;
+      if (bumpCache.cubeBumpAtlas) { mat.bumpMap = bumpCache.cubeBumpAtlas; mat.bumpScale = 0.032; }
+      if (!roughnessCache.cubeRoughAtlas && typeof document !== 'undefined') {
+        var rc = document.createElement('canvas'); rc.width = 2048; rc.height = 256;
+        var rg = rc.getContext('2d');
+        if (rg) {
+          var slotRough = [150, 214, 226, 168, 28, 72, 64, 58];
+          for (var rt = 0; rt < 8; rt++) {
+            var rv = slotRough[rt];
+            rg.fillStyle = 'rgb(' + rv + ',' + rv + ',' + rv + ')';
+            rg.fillRect(rt * 256, 0, 256, 256);
+            if (rt > 0 && rt < archTiles.length) {
+              var rTile = cachedRoughnessTexture(archTiles[rt]);
+              if (rTile && rTile.image && rg.drawImage) rg.drawImage(rTile.image, rt * 256, 0, 256, 256);
+            }
+          }
+          roughnessCache.cubeRoughAtlas = applyAnisotropy(new T.CanvasTexture(rc));
+        }
+      }
+      if (roughnessCache.cubeRoughAtlas) mat.roughnessMap = roughnessCache.cubeRoughAtlas;
       geo.setAttribute('archTile', new T.InstancedBufferAttribute(new Float32Array(count), 1));
       // Keep one picking index and one draw for a mixed-material build. The
       // inset keeps mip samples on each tile. Slot zero is pure heatmap/paint.
       mat.onBeforeCompile = function (shader) {
         shader.vertexShader = 'attribute float archTile;\n' + shader.vertexShader.replace(
-          '#include <uv_vertex>', '#include <uv_vertex>\n vUv.x = (archTile + 0.022 + 0.956 * vUv.x) * 0.125;');
+          '#include <uv_vertex>',
+          '#include <uv_vertex>\n float resolvedTile = (archTile > 6.5 && normal.y < 0.5) ? 0.0 : archTile;\n vUv.x = (resolvedTile + 0.022 + 0.956 * vUv.x) * 0.125;'
+        );
       };
       return mat;
     }
@@ -1637,22 +2667,66 @@ function __alloAST(k, fb) {
     }
     function cachedMaterial(look) {
       if (materialCache[look]) return materialCache[look];
-      var tex = look === 'plain' ? null : cachedTexture(look);
+      var texLook = look === 'bricks_glass' ? 'glass' : look;
+      var tex = texLook === 'plain' ? null : cachedTexture(texLook);
+      var bump = (look === 'plain' || look === 'bricks' || look === 'bricks_glass') ? null : cachedBumpTexture(look);
+      var normalMap = (look === 'plain' || look === 'bricks' || look === 'bricks_glass') ? null : cachedNormalTexture(look);
+      var roughMap = (look === 'plain' || look === 'bricks' || look === 'bricks_glass') ? null : cachedRoughnessTexture(look);
+      var bumpScaleByLook = { brick: 0.045, stone: 0.036, glass: 0.024, wood: 0.024, metal: 0.018, marble: 0.012 };
+      var isGlass = look === 'glass' || look === 'bricks_glass';
+      var isBricks = look === 'bricks' || look === 'bricks_glass';
+      var pbrByLook = {
+        glass:        { roughness: 0.07, metalness: 0.08, envMapIntensity: 1.45 },
+        bricks_glass: { roughness: 0.06, metalness: 0.06, envMapIntensity: 1.40 },
+        metal:        { roughness: 0.26, metalness: 0.86, envMapIntensity: 1.35 },
+        marble:       { roughness: 0.24, metalness: 0.05, envMapIntensity: 1.05 },
+        wood:         { roughness: 0.68, metalness: 0.0,  envMapIntensity: 0.72 },
+        brick:        { roughness: 0.88, metalness: 0.0,  envMapIntensity: 0.65 },
+        stone:        { roughness: 0.84, metalness: 0.02, envMapIntensity: 0.68 },
+        bricks:       { roughness: 0.22, metalness: 0.04, envMapIntensity: 1.05 },
+        plain:        { roughness: 0.58, metalness: 0.06, envMapIntensity: 0.85 }
+      };
+      var pbr = pbrByLook[look] || pbrByLook.plain;
       var opts = {
         color: 0xffffff,
-        transparent: look === 'glass',
-        opacity: look === 'glass' ? 0.56 : 1,
-        shininess: look === 'glass' ? 180 : look === 'metal' ? 140 : look === 'marble' ? 105 : look === 'wood' ? 32 : 28,
-        specular: look === 'glass' ? 0x93acc9 : look === 'metal' ? 0xa3b3d1 : look === 'marble' ? 0x6b7280 : 0x2c3441
+        transparent: isGlass,
+        opacity: look === 'bricks_glass' ? 0.62 : look === 'glass' ? 0.66 : 1,
+        roughness: pbr.roughness,
+        metalness: pbr.metalness,
+        envMapIntensity: pbr.envMapIntensity
       };
+      if (isGlass) {
+        opts.emissive = new T.Color(0x0d2842);
+        opts.emissiveIntensity = 0.24;
+        if (typeof T.MeshPhysicalMaterial === 'function') {
+          opts.ior = 1.52;
+          opts.reflectivity = 0.9;
+          opts.clearcoat = 1.0;
+          opts.clearcoatRoughness = 0.06;
+          opts.transmission = 0.42;
+          opts.thickness = 0.35;
+        }
+      }
       if (tex) opts.map = tex;
-      return (materialCache[look] = new T.MeshPhongMaterial(opts));
+      if (normalMap) {
+        opts.normalMap = normalMap;
+        opts.normalScale = new T.Vector2(0.55, 0.55);
+      } else if (bump) {
+        opts.bumpMap = bump;
+        opts.bumpScale = bumpScaleByLook[look] || 0.024;
+      }
+      if (roughMap) opts.roughnessMap = roughMap;
+      var MatCtor = (isGlass && typeof T.MeshPhysicalMaterial === 'function') ? T.MeshPhysicalMaterial : T.MeshStandardMaterial;
+      return (materialCache[look] = new MatCtor(opts));
     }
     function releaseCaches() {
       Object.keys(geometryCache).forEach(function (k) { geometryCache[k].dispose(); });
       Object.keys(materialCache).forEach(function (k) { materialCache[k].dispose(); });
       Object.keys(textureCache).forEach(function (k) { if (textureCache[k] && textureCache[k].dispose) textureCache[k].dispose(); });
-      geometryCache = {}; materialCache = {}; textureCache = {};
+      Object.keys(bumpCache).forEach(function (k) { if (bumpCache[k] && bumpCache[k].dispose) bumpCache[k].dispose(); });
+      Object.keys(normalCache).forEach(function (k) { if (normalCache[k] && normalCache[k].dispose) normalCache[k].dispose(); });
+      Object.keys(roughnessCache).forEach(function (k) { if (roughnessCache[k] && roughnessCache[k].dispose) roughnessCache[k].dispose(); });
+      geometryCache = {}; materialCache = {}; textureCache = {}; bumpCache = {}; normalCache = {}; roughnessCache = {};
     }
     function clearStructuralCues() {
       if (!structuralCueGroup) return;
@@ -1667,11 +2741,50 @@ function __alloAST(k, fb) {
       return customMeshes.reduce(function (n, mesh) { return n + mesh.count; }, 0);
     }
 
+    function updateHoverHud(cell, symmetry, spanCells, fillMode, mode, blockMeta) {
+      var host = canvasEl && canvasEl.parentElement;
+      if (!host) return;
+      var badge = host.querySelector('[data-arch-hover-cell]');
+      if (!badge) return;
+      if (!cell) { badge.hidden = true; return; }
+      var cap = function (str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; };
+      var text;
+      if (spanCells && spanCells.length > 1) {
+        var first = spanCells[0], last = spanCells[spanCells.length - 1];
+        if (fillMode === 'rect') {
+          var sx = Math.abs(last.x - first.x) + 1, sy = Math.abs(last.y - first.y) + 1, sz = Math.abs(last.z - first.z) + 1;
+          var dims = sy === 1 ? (sx + '\u00D7' + sz) : sx === 1 ? (sz + '\u00D7' + sy) : (sx + '\u00D7' + sy);
+          text = 'Fill ' + dims + ' (' + spanCells.length + ')';
+        } else {
+          text = 'Line ' + spanCells.length + ' \u00B7 (' + first.x + ',' + first.y + ',' + first.z + ') \u2192 (' + last.x + ',' + last.y + ',' + last.z + ')';
+        }
+      } else if (mode === 'pick' && blockMeta) {
+        text = '\uD83C\uDFAF Pick \u00B7 ' + cap(blockMeta.material) + ' ' + cap(blockMeta.shape) + ' \u00B7 (' + cell.x + ',' + cell.y + ',' + cell.z + ')';
+      } else {
+        var prefix = mode === 'erase' ? '\u2715 Erase \u00B7 ' : mode === 'paint' ? '\uD83C\uDFA8 Paint \u00B7 ' : '';
+        text = prefix + 'X ' + cell.x + ' \u00B7 Y ' + cell.y + ' \u00B7 Z ' + cell.z;
+      }
+      if (symmetry && cell.x !== 0 && -cell.x >= ARCH_XZ_MIN && -cell.x <= ARCH_XZ_MAX) {
+        text += '  \u21C4';
+        if (!spanCells || spanCells.length <= 1) text += ' X ' + (-cell.x);
+      }
+      badge.textContent = text;
+      badge.hidden = false;
+    }
+
     function clearPreview() {
+      updateHoverHud(null, false);
       if (!previewMesh) return;
       if (scene) scene.remove(previewMesh);
-      if (previewMesh.geometry) previewMesh.geometry.dispose();
-      if (previewMesh.material) previewMesh.material.dispose();
+      if (typeof previewMesh.traverse === 'function') {
+        previewMesh.traverse(function (o) {
+          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+          if (o.material && o.material.dispose) o.material.dispose();
+        });
+      } else {
+        if (previewMesh.geometry) previewMesh.geometry.dispose();
+        if (previewMesh.material) previewMesh.material.dispose();
+      }
       previewMesh = null;
       previewSig = '';
       invalidate();
@@ -1681,6 +2794,12 @@ function __alloAST(k, fb) {
       if (designRegionMesh) {
         if (scene) scene.remove(designRegionMesh);
         designRegionMesh.geometry.dispose(); designRegionMesh.material.dispose(); designRegionMesh = null;
+      }
+      if (selectionPad) {
+        if (scene) scene.remove(selectionPad);
+        if (selectionPad.geometry) selectionPad.geometry.dispose();
+        if (selectionPad.material) selectionPad.material.dispose();
+        selectionPad = null;
       }
       if (!selectionMesh) return;
       if (scene) scene.remove(selectionMesh);
@@ -1701,36 +2820,51 @@ function __alloAST(k, fb) {
 
     function buildPlacementGrid(minX, maxX, minZ, maxZ) {
       clearGroundGrid();
-      var gx0 = Math.max(ARCH_XZ_MIN, Math.floor(minX) - 3);
-      var gx1 = Math.min(ARCH_XZ_MAX, Math.ceil(maxX) + 3);
-      var gz0 = Math.max(ARCH_XZ_MIN, Math.floor(minZ) - 3);
-      var gz1 = Math.min(ARCH_XZ_MAX, Math.ceil(maxZ) + 3);
-      if (gx1 - gx0 < 9) {
-        var xPad = 9 - (gx1 - gx0);
-        gx0 = Math.max(ARCH_XZ_MIN, gx0 - Math.ceil(xPad / 2));
-        gx1 = Math.min(ARCH_XZ_MAX, gx0 + 9);
-        gx0 = Math.max(ARCH_XZ_MIN, gx1 - 9);
+      var plate = computeArchPlateBounds(minX, maxX, minZ, maxZ, pending && pending.plate);
+      latestPlateBounds = plate;
+      var gx0 = plate.gx0, gx1 = plate.gx1, gz0 = plate.gz0, gz1 = plate.gz1;
+      var xStart = plate.xStart, xEnd = plate.xEnd;
+      var zStart = plate.zStart, zEnd = plate.zEnd;
+      var maxSpan = Math.max(plate.width, plate.depth);
+      var majorStep = maxSpan >= 64 ? 8 : maxSpan >= 24 ? 4 : 0;
+      var minorBright = maxSpan >= 80 ? 0.22 : maxSpan >= 48 ? 0.44 : 0.74;
+      var vertices = [], colors = [];
+      function pushGridSeg(ax, az, bx, bz, r, g, b) {
+        vertices.push(ax, 0.006, az, bx, 0.006, bz);
+        colors.push(r, g, b, r, g, b);
       }
-      if (gz1 - gz0 < 9) {
-        var zPad = 9 - (gz1 - gz0);
-        gz0 = Math.max(ARCH_XZ_MIN, gz0 - Math.ceil(zPad / 2));
-        gz1 = Math.min(ARCH_XZ_MAX, gz0 + 9);
-        gz0 = Math.max(ARCH_XZ_MIN, gz1 - 9);
-      }
-      var xStart = gx0 - 0.5, xEnd = gx1 + 0.5;
-      var zStart = gz0 - 0.5, zEnd = gz1 + 0.5;
-      var vertices = [];
       for (var gx = gx0; gx <= gx1 + 1; gx++) {
         var wx = gx - 0.5;
-        vertices.push(wx, 0.006, zStart, wx, 0.006, zEnd);
+        if (gx === gx0 || gx === gx1 + 1) pushGridSeg(wx, zStart, wx, zEnd, 0.52, 0.85, 1.0);
+        else if (gx === 0) pushGridSeg(wx, zStart, wx, zEnd, 0.48, 0.84, 0.96);
+        else if (majorStep > 0 && gx % majorStep === 0) pushGridSeg(wx, zStart, wx, zEnd, 0.38, 0.72, 0.82);
+        else pushGridSeg(wx, zStart, wx, zEnd, 0.25 * minorBright, 0.56 * minorBright, 0.64 * minorBright);
       }
       for (var gz = gz0; gz <= gz1 + 1; gz++) {
         var wz = gz - 0.5;
-        vertices.push(xStart, 0.006, wz, xEnd, 0.006, wz);
+        if (gz === gz0 || gz === gz1 + 1) pushGridSeg(xStart, wz, xEnd, wz, 0.52, 0.85, 1.0);
+        else if (gz === 0) pushGridSeg(xStart, wz, xEnd, wz, 0.48, 0.84, 0.96);
+        else if (majorStep > 0 && gz % majorStep === 0) pushGridSeg(xStart, wz, xEnd, wz, 0.38, 0.72, 0.82);
+        else pushGridSeg(xStart, wz, xEnd, wz, 0.25 * minorBright, 0.56 * minorBright, 0.64 * minorBright);
+      }
+      // Subtle architectural cardinal datum chevrons along the outer rim at X=0 and Z=0.
+      var tick = Math.max(0.45, Math.min(2.4, maxSpan * 0.025));
+      if (0 >= gx0 && 0 <= gx1) {
+        pushGridSeg(-tick * 0.6, zStart + tick, 0, zStart, 0.72, 0.94, 1.0);
+        pushGridSeg(tick * 0.6, zStart + tick, 0, zStart, 0.72, 0.94, 1.0);
+        pushGridSeg(-tick * 0.6, zEnd - tick, 0, zEnd, 0.72, 0.94, 1.0);
+        pushGridSeg(tick * 0.6, zEnd - tick, 0, zEnd, 0.72, 0.94, 1.0);
+      }
+      if (0 >= gz0 && 0 <= gz1) {
+        pushGridSeg(xStart + tick, -tick * 0.6, xStart, 0, 0.72, 0.94, 1.0);
+        pushGridSeg(xStart + tick, tick * 0.6, xStart, 0, 0.72, 0.94, 1.0);
+        pushGridSeg(xEnd - tick, -tick * 0.6, xEnd, 0, 0.72, 0.94, 1.0);
+        pushGridSeg(xEnd - tick, tick * 0.6, xEnd, 0, 0.72, 0.94, 1.0);
       }
       var geometry = new T.BufferGeometry();
       geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
-      groundGrid = new T.LineSegments(geometry, new T.LineBasicMaterial({ color: 0x57b7c2, transparent: true, opacity: 0.27 }));
+      geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+      groundGrid = new T.LineSegments(geometry, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: maxSpan >= 80 ? 0.48 : maxSpan >= 48 ? 0.52 : 0.42 }));
       groundGrid.renderOrder = 2;
       scene.add(groundGrid);
       gridLineCount = vertices.length / 6;
@@ -1738,7 +2872,15 @@ function __alloAST(k, fb) {
       groundMesh.position.x = (xStart + xEnd) / 2;
       groundMesh.position.z = (zStart + zEnd) / 2;
       draftingBase.scale.set(xEnd - xStart, 1, zEnd - zStart);
-      draftingBase.position.set(groundMesh.position.x, -0.12, groundMesh.position.z);
+      draftingBase.position.set(groundMesh.position.x, -0.22, groundMesh.position.z);
+      if (draftingTrim) {
+        draftingTrim.scale.set((xEnd - xStart) + 0.16, 1, (zEnd - zStart) + 0.16);
+        draftingTrim.position.set(groundMesh.position.x, -0.075, groundMesh.position.z);
+      }
+      if (plinthAura) {
+        plinthAura.scale.set((xEnd - xStart) * 1.18 + 2, (zEnd - zStart) * 1.18 + 2, 1);
+        plinthAura.position.set(groundMesh.position.x, -0.37, groundMesh.position.z);
+      }
       shadowCatcher.scale.set(Math.max(1, xEnd - xStart), Math.max(1, zEnd - zStart), 1);
       shadowCatcher.position.x = groundMesh.position.x;
       shadowCatcher.position.z = groundMesh.position.z;
@@ -1838,7 +2980,7 @@ function __alloAST(k, fb) {
           if (solid) return archPrism(s, 0.94);
           return archParts([archPrism(s, 0.89), box(0.085, 0.09, 0.94, 0, 0.21),
             box(0.952, 0.053, 0.94, 0, -0.441)]);
-        case 'pyramid': return new T.ConeGeometry(0.47, 0.94, 4);
+        case 'pyramid': return new T.ConeGeometry(0.47 * Math.SQRT2, 0.94, 4).rotateY(Math.PI / 4);
         case 'dome': return new T.SphereGeometry(0.47, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2);
         default: return box(0.94, 0.94, 0.94);
       }
@@ -1854,21 +2996,91 @@ function __alloAST(k, fb) {
           || cell.y < ARCH_Y_MIN || cell.y > ARCH_Y_MAX) { clearPreview(); return; }
       var shape = mode === 'place' ? (options.shape || 'block') : 'block';
       var rotation = mode === 'place' ? normalizeArchRotation(options.rotation) : 0;
-      var nextSig = mode + '|' + cell.x + ',' + cell.y + ',' + cell.z + '|' + shape + '|' + rotation + '|' + (options.hex || 0);
+      var symmetry = mode === 'place' && options.symmetry === true;
+      var lineFrom = mode !== 'pick' && options.lineFrom ? options.lineFrom : null;
+      var fillMode = lineFrom && options.fillMode === 'rect' ? 'rect' : 'line';
+      var lineCells = lineFrom ? (fillMode === 'rect' ? computeArchRectCells(lineFrom, cell) : computeArchLineCells(lineFrom, cell)) : [cell];
+      if (!lineCells.length) lineCells = [cell];
+      var isSpan = lineCells.length > 1;
+      var actualFillMode = fillMode === 'rect' && lineCells.length > 1 && (
+        (lineCells[0].y === lineCells[lineCells.length - 1].y && lineCells[0].x !== lineCells[lineCells.length - 1].x && lineCells[0].z !== lineCells[lineCells.length - 1].z) ||
+        (lineCells[0].x === lineCells[lineCells.length - 1].x && lineCells[0].y !== lineCells[lineCells.length - 1].y && lineCells[0].z !== lineCells[lineCells.length - 1].z) ||
+        (lineCells[0].z === lineCells[lineCells.length - 1].z && lineCells[0].x !== lineCells[lineCells.length - 1].x && lineCells[0].y !== lineCells[lineCells.length - 1].y)
+      ) ? 'rect' : 'line';
+      var lineSig = isSpan ? ('|' + actualFillMode + ':' + lineCells[0].x + ',' + lineCells[0].y + ',' + lineCells[0].z + '->' + lineCells[lineCells.length - 1].x + ',' + lineCells[lineCells.length - 1].y + ',' + lineCells[lineCells.length - 1].z) : '';
+      var nextSig = mode + '|' + cell.x + ',' + cell.y + ',' + cell.z + '|' + shape + '|' + rotation + '|' + (options.hex || 0) + '|sym:' + (symmetry ? 1 : 0) + lineSig;
       if (nextSig === previewSig) return;
       clearPreview();
-      var geometry = mode === 'place' ? makeArchGeometry(shape) : new T.BoxGeometry(1.02, 1.02, 1.02);
       var color = mode === 'erase' ? 0xef4444 : mode === 'paint' ? 0xc084fc : mode === 'pick' ? 0x22d3ee : (options.hex == null ? 0x60a5fa : options.hex);
-      var outline = new T.EdgesGeometry(geometry, 12); geometry.dispose();
-      previewMesh = new T.LineSegments(outline, new T.LineBasicMaterial({
-        color: color, transparent: true, opacity: 0.96, depthWrite: false
-      }));
+      var edgeColor = mode === 'place' ? 0x7dd3fc : color;
       var yOffset = shape === 'slab' ? 0.23 : shape === 'dome' ? 0 : 0.5;
-      previewMesh.position.set(cell.x, cell.y + yOffset, cell.z);
-      previewMesh.rotation.y = rotation * DEG;
-      previewMesh.renderOrder = 4;
+      var group = new T.Group();
+      var sharedGeo = mode === 'place' ? makeArchGeometry(shape) : new T.BoxGeometry(1.02, 1.02, 1.02);
+      var sharedEdges = new T.EdgesGeometry(sharedGeo, 12);
+      var sharedPadGeo = mode === 'place' ? new T.PlaneGeometry(0.96, 0.96) : null;
+      var primaryMat = new T.MeshStandardMaterial({
+        color: color, transparent: true, opacity: mode === 'place' ? (isSpan ? 0.30 : 0.42) : 0.24,
+        depthWrite: false, roughness: 0.32, metalness: 0.14
+      });
+      var primaryLineMat = new T.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.96, depthWrite: false });
+      var primaryPadMat = sharedPadGeo ? new T.MeshBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false }) : null;
+      var symMat = symmetry ? new T.MeshStandardMaterial({ color: 0xf472b6, transparent: true, opacity: isSpan ? 0.22 : 0.32, depthWrite: false, roughness: 0.32, metalness: 0.14 }) : null;
+      var symLineMat = symmetry ? new T.LineBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.9, depthWrite: false }) : null;
+      var symPadMat = (symmetry && sharedPadGeo) ? new T.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.18, side: T.DoubleSide, depthWrite: false }) : null;
+      var stride = lineCells.length > 128 ? 3 : lineCells.length > 64 ? 2 : 1;
+      var previewCells = stride === 1 ? lineCells : lineCells.filter(function (_, idx) { return idx === 0 || idx === lineCells.length - 1 || idx % stride === 0; });
+      function addGhostAt(gx, gy, gz, gRot, solidMat, lineMat, padMat) {
+        var solid = new T.Mesh(sharedGeo, solidMat);
+        solid.position.set(gx, gy + yOffset, gz);
+        solid.rotation.y = gRot * DEG;
+        solid.renderOrder = 3;
+        group.add(solid);
+        var wire = new T.LineSegments(sharedEdges, lineMat);
+        wire.position.set(gx, gy + yOffset, gz);
+        wire.rotation.y = gRot * DEG;
+        wire.renderOrder = 4;
+        group.add(wire);
+        if (sharedPadGeo && padMat) {
+          var pad = new T.Mesh(sharedPadGeo, padMat);
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.set(gx, gy + 0.014, gz);
+          pad.renderOrder = 3;
+          group.add(pad);
+        }
+      }
+      previewCells.forEach(function (c) {
+        addGhostAt(c.x, c.y, c.z, rotation, primaryMat, primaryLineMat, primaryPadMat);
+        if (symmetry && c.x !== 0 && -c.x >= ARCH_XZ_MIN && -c.x <= ARCH_XZ_MAX) {
+          addGhostAt(-c.x, c.y, c.z, reflectArchRotation(rotation, 'x'), symMat, symLineMat, symPadMat);
+        }
+      });
+      // Vertical elevation plumb line down to Y=0 when hovering above the ground plate.
+      if (mode === 'place' && cell.y > 0) {
+        function addPlumbDrop(px, py, pz, lineMat, padMat) {
+          var dropGeo = new T.BufferGeometry();
+          dropGeo.setAttribute('position', new T.Float32BufferAttribute([px, 0.016, pz, px, py, pz], 3));
+          var dropLine = new T.LineSegments(dropGeo, lineMat);
+          dropLine.renderOrder = 3;
+          group.add(dropLine);
+          if (sharedPadGeo && padMat) {
+            var groundPad = new T.Mesh(sharedPadGeo, padMat);
+            groundPad.rotation.x = -Math.PI / 2;
+            groundPad.position.set(px, 0.015, pz);
+            groundPad.renderOrder = 3;
+            group.add(groundPad);
+          }
+        }
+        var plumbMat = new T.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.55, depthWrite: false });
+        addPlumbDrop(cell.x, cell.y, cell.z, plumbMat, primaryPadMat);
+        if (symmetry && cell.x !== 0 && -cell.x >= ARCH_XZ_MIN && -cell.x <= ARCH_XZ_MAX) {
+          var symPlumbMat = new T.LineBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.45, depthWrite: false });
+          addPlumbDrop(-cell.x, cell.y, cell.z, symPlumbMat, symPadMat);
+        }
+      }
+      previewMesh = group;
       scene.add(previewMesh);
       previewSig = nextSig;
+      updateHoverHud(cell, symmetry, isSpan ? lineCells : null, actualFillMode, mode, target && target.blockMeta);
       invalidate();
     }
 
@@ -1902,18 +3114,31 @@ function __alloAST(k, fb) {
       });
       if (!bs.length) { minX = maxX = minZ = maxZ = 0; }
       extent = { w: maxX - minX + 1, d: maxZ - minZ + 1, h: maxY + 1 };
+      buildPlacementGrid(minX, maxX, minZ, maxZ);
+      var nextPlateSig = m.plate ? (m.plate.preset + ':' + m.plate.width + 'x' + m.plate.depth) : '';
+      var plateChanged = !!appliedPlateSig && nextPlateSig !== appliedPlateSig;
+      appliedPlateSig = nextPlateSig;
       // Re-frame only when the live build changed in bulk (template, clear,
-      // import, a large undo). Single placements keep the camera still.
-      var live = m.frameBlocks || bs, keys = {}, changed = 0;
+      // import, a large undo) or the user explicitly resized the build plate.
+      var live = m.frameBlocks || bs, keys = {}, changed = 0, addedCells = [];
       live.forEach(function (b) { keys[b.x + ',' + b.y + ',' + b.z] = true; });
       if (frameKeys) {
-        Object.keys(keys).forEach(function (k) { if (!frameKeys[k]) changed++; });
+        live.forEach(function (b) {
+          var k = b.x + ',' + b.y + ',' + b.z;
+          if (!frameKeys[k]) { changed++; addedCells.push({ x: b.x, y: b.y, z: b.z }); }
+        });
         Object.keys(frameKeys).forEach(function (k) { if (!keys[k]) changed++; });
       }
-      if (!frameKeys || changed > 3) {
-        if (frameKeys) refit(live);
-        else { Object.assign(goal, framedFor(live)); Object.assign(view, goal); }
+      if (!frameKeys || changed > 3 || plateChanged) {
+        if (frameKeys) refit(live, plateChanged);
+        else { Object.assign(goal, framedFor(live, !live.length)); Object.assign(view, goal); }
       }
+      if (frameKeys && addedCells.length > 0 && addedCells.length <= ARCH_PLATE_MAX_SPAN && !plateChanged) {
+        triggerPlacementPulse(addedCells);
+      }
+      if (appliedSymmetry) rebuildSymmetryGuide();
+      if (appliedCutFloor != null || appliedCutSliceZ != null) rebuildCutPlanes();
+      if (originMarker) originMarker.visible = !keys['0,0,0'];
       frameKeys = keys;
 
       // The palette supplies CSS/sRGB colours. Light every instance in linear space.
@@ -1924,9 +3149,12 @@ function __alloAST(k, fb) {
         // the material decides. Both arrive as hex from the caller.
         batch.set(i, b.x, b.y + 0.5, b.z, 1, null);
         batch.mesh.setColorAt(i, tint.setHex(b.hex).convertSRGBToLinear());
-        if (tiles) tiles.setX(i, m.heatmap ? 0 : archTiles.indexOf(archLook(b.material)));
+        if (tiles) tiles.setX(i, m.heatmap ? 0 : m.styleMode === 'bricks' ? 7 : archTiles.indexOf(archLook(b.material)));
       }
       if (tiles) tiles.needsUpdate = true;
+      if (batch && batch.mesh && batch.mesh.material) {
+        batch.mesh.material.roughness = m.styleMode === 'bricks' && !m.heatmap ? 0.26 : 0.62;
+      }
       if (batch) batch.commit(cubeCount);
 
       // Non-cube objects are drawn as one instanced mesh per shape and
@@ -1936,7 +3164,9 @@ function __alloAST(k, fb) {
       bs.forEach(function (b) {
         var shape = b.shape || 'block';
         if (shape === 'block') return;
-        var look = m.heatmap ? 'plain' : archLook(b.material), key = shape + '|' + look;
+        var baseLook = archLook(b.material);
+        var look = m.heatmap ? 'plain' : m.styleMode === 'bricks' ? (baseLook === 'glass' ? 'bricks_glass' : 'bricks') : baseLook;
+        var key = shape + '|' + look;
         (groups[key] = groups[key] || { shape: shape, look: look, list: [] }).list.push(b);
       });
       var dummy = new T.Object3D();
@@ -1977,6 +3207,15 @@ function __alloAST(k, fb) {
         selectionMesh.scale.set(1.08, 1.08, 1.08);
         selectionMesh.renderOrder = 5;
         scene.add(selectionMesh);
+        var selPad = new T.Mesh(
+          new T.PlaneGeometry(0.98, 0.98),
+          new T.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.24, side: T.DoubleSide, depthWrite: false })
+        );
+        selPad.rotation.x = -Math.PI / 2;
+        selPad.position.set(selected.x, selected.y + 0.017, selected.z);
+        selPad.renderOrder = 4;
+        selectionPad = selPad;
+        scene.add(selectionPad);
       }
 
       if (m.regionBounds) {
@@ -2004,7 +3243,6 @@ function __alloAST(k, fb) {
           scene.add(structuralCueGroup);
         }
       }
-      buildPlacementGrid(minX, maxX, minZ, maxZ);
       fitSun(minX, maxX, minZ, maxZ, maxY);
     }
 
@@ -2018,6 +3256,16 @@ function __alloAST(k, fb) {
         Math.max(0.35, ty + dist * Math.sin(a.el)),
         tz + dist * Math.cos(a.el) * Math.cos(a.az)
       );
+      if (studioSky) studioSky.position.copy(camera.position);
+      if (scene && scene.fog) {
+        if (v.bp > 0.5) { scene.fog.near = 1800; scene.fog.far = 3200; }
+        else {
+          var plateSpan = latestPlateBounds ? Math.max(latestPlateBounds.width, latestPlateBounds.depth) : 16;
+          scene.fog.near = Math.max(95, dist * 1.55, plateSpan * 1.15);
+          scene.fog.far = Math.max(400, dist * 5.2, plateSpan * 3.8);
+        }
+      }
+      camera.near = Math.max(0.2, Math.min(4, dist * 0.008));
       camera.far = Math.max(3000, dist * 4);
       camera.lookAt(tx, ty, tz);
       camera.updateProjectionMatrix();
@@ -2063,13 +3311,19 @@ function __alloAST(k, fb) {
       try {
         if (!view) { goal = viewFrom(m); view = Object.assign({}, goal); }
         if (m.sig !== appliedSig) { apply(m); appliedSig = m.sig; dirty = true; }
+        var effectiveLighting = m.blueprintView ? 'blueprint' : (m.lighting || 'studio');
+        if (effectiveLighting !== appliedLighting) applyLighting(effectiveLighting);
+        if (Boolean(m.symmetry) !== appliedSymmetry) applySymmetryGuide(!!m.symmetry);
+        applyCutPlanes(m.cutFloor, m.cutSliceZ);
         var moving = stepView(dt);
+        var pulsing = stepPlacementPulse(dt);
+        var shaking = stepQuakeShake(dt);
         if (moving || dirty) { applyCam(); dirty = true; }
         if (!dirty) { rafId = 0; lastT = 0; return; }
         dirty = false;
         renderer.render(scene, camera);
         rafId = 0;
-        if (moving) scheduleFrame(); else lastT = 0;
+        if (moving || pulsing || shaking) scheduleFrame(); else lastT = 0;
       } catch (err) {
         console.error('[archStudio] WebGL frame failed, falling back to floor plans', err);
         fail('frame');
@@ -2204,6 +3458,11 @@ function __alloAST(k, fb) {
         if (state !== 'ready' || !goal) return;
         refit((pending && pending.frameBlocks) || latestAllBlocks);
       },
+      fitPlate: function () {
+        if (state !== 'ready' || !goal) return;
+        refit((pending && pending.frameBlocks) || latestAllBlocks, true);
+        commitView();
+      },
       pick: function (clientX, clientY) {
         if (!aimRay(clientX, clientY)) return null;
         var targets = [];
@@ -2232,6 +3491,7 @@ function __alloAST(k, fb) {
               kind: 'block',
               point: { x: hit.point.x, y: hit.point.y, z: hit.point.z },
               block: { x: b.x, y: b.y, z: b.z },
+              blockMeta: { shape: b.shape || 'block', material: b.material || 'stone' },
               place: {
                 x: b.x + step.x,
                 y: b.y + step.y,
@@ -2268,12 +3528,16 @@ function __alloAST(k, fb) {
           selectionOutlineVisible: !!selectionMesh,
           gridLineCount: gridLineCount,
           previewVisible: !!previewMesh,
+          symmetryGuideVisible: !!(symmetryGuide && symmetryGuide.visible),
+          cutPlaneVisible: !!(cutPlaneGroup && cutPlaneGroup.visible),
+          hasFog: !!(scene && scene.fog),
           pivotVisible: !!(pivotMesh && pivotMesh.visible),
           shadows: !!(renderer.shadowMap.enabled && sun && sun.castShadow && shadowCatcher && shadowCatcher.visible),
           renderHexes: latestAllBlocks.map(function (b) { return b.hex; }),
           viewMode: pending && pending.blueprintView ? 'blueprint' : 'perspective',
           styleMode: pending && pending.styleMode ? pending.styleMode : 'architect',
           extent: extent,
+          plateBounds: latestPlateBounds ? { gx0: latestPlateBounds.gx0, gx1: latestPlateBounds.gx1, gz0: latestPlateBounds.gz0, gz1: latestPlateBounds.gz1, width: latestPlateBounds.width, depth: latestPlateBounds.depth } : null,
           regionSelection: !!designRegionMesh,
           camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
           view: goal ? { scale: goal.scale, panX: goal.panX, panY: goal.panY, panZ: goal.panZ, bp: goal.bp, frame: [goal.fx, goal.fy, goal.fz, goal.fw, goal.fd, goal.fh] } : null,
@@ -2283,6 +3547,7 @@ function __alloAST(k, fb) {
       },
       preview: function (target, options) { updatePreview(target, options); },
       clearPreview: clearPreview,
+      shake: function (intensity) { triggerQuakeShake(intensity); },
       capturePng: function () {
         if (state !== 'ready' || !renderer || !scene || !camera || !canvasEl) return null;
         clearPreview();
@@ -2321,6 +3586,10 @@ function __alloAST(k, fb) {
           attachContextHandlers(el);
           renderer.setClearColor(0x000000, 0);
           renderer.outputEncoding = T.sRGBEncoding;
+          if (typeof T.ACESFilmicToneMapping !== 'undefined') {
+            renderer.toneMapping = T.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.06;
+          }
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = T.PCFSoftShadowMap;
           build();
@@ -2351,17 +3620,26 @@ function __alloAST(k, fb) {
           clearPreview();
           clearSelectionMesh();
           clearStructuralCues();
+          clearSymmetryGuide();
+          clearCutPlanes();
+          clearPlacementPulse();
           clearGroundGrid();
           clearCustomMeshes();
           if (studioSky) { scene.remove(studioSky); studioSky.geometry.dispose(); studioSky.material.dispose(); studioSky = null; }
           if (groundMesh) { scene.remove(groundMesh); groundMesh.geometry.dispose(); groundMesh.material.dispose(); }
-        if (draftingBase) { scene.remove(draftingBase); draftingBase.geometry.dispose(); draftingBase.material.dispose(); draftingBase = null; }
-          if (plinthTexture) { plinthTexture.dispose(); plinthTexture = null; }
+          if (draftingBase) { scene.remove(draftingBase); draftingBase.geometry.dispose(); draftingBase.material.dispose(); draftingBase = null; }
+          if (draftingTrim) { scene.remove(draftingTrim); draftingTrim.geometry.dispose(); draftingTrim.material.dispose(); draftingTrim = null; }
+          if (plinthAura) { scene.remove(plinthAura); plinthAura.geometry.dispose(); plinthAura.material.dispose(); plinthAura = null; }
+          if (plinthAuraTex && plinthAuraTex.dispose) { plinthAuraTex.dispose(); plinthAuraTex = null; }
+          Object.keys(plinthTextures).forEach(function (k) { if (plinthTextures[k] && plinthTextures[k].dispose) plinthTextures[k].dispose(); });
+          plinthTextures = {};
           if (pivotMesh) { scene.remove(pivotMesh); pivotMesh.geometry.dispose(); pivotMesh.material.dispose(); pivotMesh = null; }
+          if (originMarker) { scene.remove(originMarker); originMarker.geometry.dispose(); originMarker.material.dispose(); originMarker = null; }
+          disposeStudioIBL();
           releaseCaches();
           if (shadowCatcher) { scene.remove(shadowCatcher); shadowCatcher.geometry.dispose(); shadowCatcher.material.dispose(); shadowCatcher = null; }
           if (sun && sun.shadow && sun.shadow.map) { sun.shadow.map.dispose(); }
-          sun = null;
+          sun = null; hemiLight = null; fillLight = null; rimLight = null;
         }
         if (renderer) {
           // dispose() releases three.js objects but NOT the browser's GL context. Browsers cap live
@@ -2372,10 +3650,10 @@ function __alloAST(k, fb) {
           try { renderer.forceContextLoss(); } catch (e) {}
           try { renderer.dispose(); } catch (e) {}
         }
-        batch = null; groundMesh = null; groundGrid = null; previewMesh = null; selectionMesh = null; customMeshes = [];
+        batch = null; groundMesh = null; groundGrid = null; previewMesh = null; selectionMesh = null; selectionPad = null; customMeshes = [];
         renderer = scene = camera = null; canvasEl = null; pending = null;
         raycaster = pointer = null; latestBlocks = []; latestAllBlocks = [];
-        capacity = 0; gridLineCount = 0; appliedSig = ''; previewSig = '';
+        capacity = 0; gridLineCount = 0; appliedSig = ''; appliedPlateSig = ''; appliedLighting = ''; appliedSymmetry = false; appliedCutSig = ''; appliedCutFloor = null; appliedCutSliceZ = null; previewSig = ''; latestPlateBounds = null; pulseAge = 0;
         view = goal = null; frameKeys = null; stateCamSig = ''; lastT = 0; wheelAt = 0; hudZoom = '';
         nav = { pointers: {}, count: 0, start: null, moved: false };
         state = 'idle';
@@ -2388,7 +3666,7 @@ function __alloAST(k, fb) {
   var archDrag = { current: null, suppressClick: false };
   // Hover previews raycast the whole model, so they run at most once per
   // frame with the latest pointer position.
-  var archHover = { raf: 0, run: null };
+  var archHover = { raf: 0, run: null, lastTarget: null };
   function cancelArchHover() {
     if (archHover.raf) { cancelAnimationFrame(archHover.raf); archHover.raf = 0; }
     archHover.run = null;
@@ -2455,6 +3733,101 @@ function __alloAST(k, fb) {
     mirrored.rotation = reflectArchRotation(edit.rotation, 'x');
     mirrored[cellKey] = Object.assign({}, cell, { x: mirrorX });
     return applySingleArchEdit(next, mirrored);
+  }
+
+  // Straight-line / wall / column cell interpolation for Shift+Click building
+  // across large surface plates (16x16 up to 129x129). Always stays within
+  // authoring bounds and deduplicates steps.
+  function computeArchLineCells(fromCell, toCell) {
+    if (!fromCell || !toCell) return [];
+    if (!isFinite(fromCell.x) || !isFinite(fromCell.y) || !isFinite(fromCell.z)
+        || !isFinite(toCell.x) || !isFinite(toCell.y) || !isFinite(toCell.z)) return [];
+    var x0 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(fromCell.x)));
+    var y0 = Math.max(ARCH_Y_MIN, Math.min(ARCH_Y_MAX, Math.round(fromCell.y)));
+    var z0 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(fromCell.z)));
+    var x1 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(toCell.x)));
+    var y1 = Math.max(ARCH_Y_MIN, Math.min(ARCH_Y_MAX, Math.round(toCell.y)));
+    var z1 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(toCell.z)));
+    var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+    var steps = Math.min(ARCH_PLATE_MAX_SPAN - 1, Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)));
+    if (steps === 0) return [{ x: x0, y: y0, z: z0 }];
+    var out = [], seen = {};
+    for (var i = 0; i <= steps; i++) {
+      var tFrac = i / steps;
+      var cx = Math.round(x0 + dx * tFrac);
+      var cy = Math.round(y0 + dy * tFrac);
+      var cz = Math.round(z0 + dz * tFrac);
+      if (cx < ARCH_XZ_MIN || cx > ARCH_XZ_MAX || cz < ARCH_XZ_MIN || cz > ARCH_XZ_MAX || cy < ARCH_Y_MIN || cy > ARCH_Y_MAX) continue;
+      var key = cx + ',' + cy + ',' + cz;
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push({ x: cx, y: cy, z: cz });
+    }
+    return out;
+  }
+
+  function applyArchLineEdit(currentBlocks, edit) {
+    var current = Array.isArray(currentBlocks) ? currentBlocks : [];
+    edit = edit || {};
+    var mode = edit.mode || 'place';
+    if (mode !== 'place' && mode !== 'erase' && mode !== 'paint') return current;
+    var cells = computeArchLineCells(edit.from, edit.to);
+    if (!cells.length) return current;
+    var next = current;
+    for (var i = 0; i < cells.length; i++) {
+      var stepEdit = Object.assign({}, edit, mode === 'place' ? { place: cells[i] } : { block: cells[i] });
+      next = applyArchEdit(next, stepEdit);
+    }
+    return next;
+  }
+
+  var ARCH_RECT_MAX_CELLS = 256;
+  function computeArchRectCells(fromCell, toCell) {
+    if (!fromCell || !toCell) return [];
+    if (!isFinite(fromCell.x) || !isFinite(fromCell.y) || !isFinite(fromCell.z)
+        || !isFinite(toCell.x) || !isFinite(toCell.y) || !isFinite(toCell.z)) return [];
+    var x0 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(fromCell.x)));
+    var y0 = Math.max(ARCH_Y_MIN, Math.min(ARCH_Y_MAX, Math.round(fromCell.y)));
+    var z0 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(fromCell.z)));
+    var x1 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(toCell.x)));
+    var y1 = Math.max(ARCH_Y_MIN, Math.min(ARCH_Y_MAX, Math.round(toCell.y)));
+    var z1 = Math.max(ARCH_XZ_MIN, Math.min(ARCH_XZ_MAX, Math.round(toCell.z)));
+    var minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+    var minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+    var minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
+    var sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
+    // Flat floor/roof slab (same Y) or flat vertical wall (same X or same Z).
+    if (sy === 1 && sx * sz <= ARCH_RECT_MAX_CELLS) {
+      var floorCells = [];
+      for (var fx = minX; fx <= maxX; fx++) for (var fz = minZ; fz <= maxZ; fz++) floorCells.push({ x: fx, y: y0, z: fz });
+      return floorCells;
+    }
+    if (sx === 1 && sy * sz <= ARCH_RECT_MAX_CELLS) {
+      var wallZ = [];
+      for (var wy = minY; wy <= maxY; wy++) for (var wz = minZ; wz <= maxZ; wz++) wallZ.push({ x: x0, y: wy, z: wz });
+      return wallZ;
+    }
+    if (sz === 1 && sx * sy <= ARCH_RECT_MAX_CELLS) {
+      var wallX = [];
+      for (var wy2 = minY; wy2 <= maxY; wy2++) for (var wx = minX; wx <= maxX; wx++) wallX.push({ x: wx, y: wy2, z: z0 });
+      return wallX;
+    }
+    return computeArchLineCells(fromCell, toCell);
+  }
+
+  function applyArchRectEdit(currentBlocks, edit) {
+    var current = Array.isArray(currentBlocks) ? currentBlocks : [];
+    edit = edit || {};
+    var mode = edit.mode || 'place';
+    if (mode !== 'place' && mode !== 'erase' && mode !== 'paint') return current;
+    var cells = computeArchRectCells(edit.from, edit.to);
+    if (!cells.length) return current;
+    var next = current;
+    for (var i = 0; i < cells.length; i++) {
+      var stepEdit = Object.assign({}, edit, mode === 'place' ? { place: cells[i] } : { block: cells[i] });
+      next = applyArchEdit(next, stepEdit);
+    }
+    return next;
   }
 
   function archBlockKey(cell) {
@@ -3562,6 +4935,8 @@ function __alloAST(k, fb) {
   try { window.__alloArchReplacementViewState = getArchReplacementViewState; } catch (e) {}
   try { window.__alloArchBuildSignature = getArchBuildSignature; } catch (e) {}
   try { window.__alloArchSimulateEarthquake = simulateArchEarthquake; } catch (e) {}
+  try { window.__alloArchStructuralStress = analyzeArchStructuralStress; } catch (e) {}
+  try { window.__alloArchPlate = { presets: ARCH_PLATE_PRESETS, normalize: normalizeArchPlate, bounds: computeArchPlateBounds, next: nextArchPlateState, maxSpan: ARCH_PLATE_MAX_SPAN, minSpan: ARCH_PLATE_MIN_SPAN, lightingMoods: ARCH_LIGHTING_ORDER, normalizeLighting: normalizeArchLighting, lineCells: computeArchLineCells, applyLineEdit: applyArchLineEdit, rectCells: computeArchRectCells, applyRectEdit: applyArchRectEdit, maxRectCells: ARCH_RECT_MAX_CELLS }; } catch (e) {}
 
 
   // A shared catalog describes existing actions; searching never edits the build.
@@ -3949,6 +5324,11 @@ function __alloAST(k, fb) {
     'showChallenges', 'showGallery', 'showStats', 'showStyleGuide', 'showPhases',
     'showShare', 'showRandomGen', 'showColorPicker', 'showFilter', 'showBadges',
     'showFloorPlans', 'budgetEnabled', 'showReplay', 'showSlice'];
+  // Sibling secondary panels close one another on click so the sidebar stays calm.
+  // Excludes showSlice/showReplay/budgetEnabled/showColorPicker because those drive active 3D state.
+  var ARCH_EXCLUSIVE_SIDEBAR_PANELS = ['showDesign', 'showProject', 'showTemplates', 'showBOM',
+    'showChallenges', 'showGallery', 'showStats', 'showStyleGuide', 'showPhases',
+    'showShare', 'showRandomGen', 'showFilter', 'showBadges', 'showFloorPlans'];
   // ── Deeply Frozen Pure Engine Export (Wave 34) ──
   var ARCH_STUDIO_PURE = _deepFreeze({
     MATERIALS: _ARCH_ENG_MATERIALS,
@@ -3972,6 +5352,7 @@ function __alloAST(k, fb) {
     unsupportedKeys: function (b) { return getArchUnsupportedKeys(b); },
     buildSignature: function (b) { return getArchBuildSignature(b); },
     simulateEarthquake: function (b, intensity, seed) { return simulateArchEarthquake(b, intensity, seed); },
+    analyzeStructuralStress: function (b, intensity) { return analyzeArchStructuralStress(b, intensity); },
     summarizeComposition: function (b) { return summarizeArchComposition(b); },
     summarizeFilters: function (b, m, s) { return summarizeArchFilters(b, m, s); },
     safeJsonParse: _archSafeJsonParse,
@@ -4128,6 +5509,30 @@ function __alloAST(k, fb) {
       if (typeof key === 'object' && key !== null) { ctx.updateMulti('archStudio', _safeMerge({}, key)); }
       else { ctx.update('archStudio', key, val); }
     };
+    var openExclusivePanelPatch = function (targetKey, extra) {
+      var patch = {};
+      for (var pi = 0; pi < ARCH_EXCLUSIVE_SIDEBAR_PANELS.length; pi++) {
+        var pk = ARCH_EXCLUSIVE_SIDEBAR_PANELS[pi];
+        if (pk !== targetKey) patch[pk] = false;
+      }
+      if (targetKey) patch[targetKey] = true;
+      setTimeout(function () {
+        if (typeof document === 'undefined') return;
+        var sb = document.getElementById('arch-studio-tools');
+        if (sb && typeof sb.scrollTop === 'number') sb.scrollTop = 0;
+      }, 0);
+      return extra ? _safeMerge(patch, extra) : patch;
+    };
+    var sidebarCardHead = function (titleText, color, closePanelName, onClose) {
+      return el('div', { className: 'arch-sidebar-card-head' },
+        el('div', { style: { fontSize: 10, fontWeight: 750, color: color, textTransform: 'uppercase', letterSpacing: 1.1 } }, titleText),
+        el('button', {
+          type: 'button', className: 'arch-sidebar-card-close',
+          'aria-label': t('stem.archstudio.panel_close_aria', 'Close {panel}').replace('{panel}', closePanelName),
+          onClick: onClose
+        }, '\u00D7')
+      );
+    };
     // Host-handed fn only (a window fallback re-armed AI the host withheld); null hides the AI Architect.
     var callGemini = _archAiUsable(ctx) ? ctx.callGemini : null;
     var announceToSR = ctx.announceToSR;
@@ -4269,6 +5674,7 @@ function __alloAST(k, fb) {
     var archUnsupportedKeys = getArchUnsupportedKeys(blocks);
     var archHeatmapBlocks = showReplay ? archReplayFrame : blocks;
     var archHeatmapUnsupportedKeys = showHeatmap ? getArchUnsupportedKeys(archHeatmapBlocks) : {};
+    var archStressAnalysis = showHeatmap && archHeatmapBlocks.length ? analyzeArchStructuralStress(archHeatmapBlocks, d.quakeIntensity || 5) : null;
     var archBlockLoads = {};
     var archMaxLoad = 0;
     if (showHeatmap && archHeatmapBlocks.length) {
@@ -4313,7 +5719,10 @@ function __alloAST(k, fb) {
         var loadKey = b.x + ',' + b.y + ',' + b.z;
         if (archHeatmapUnsupportedKeys[loadKey]) return 0xef4444;
         var load = archBlockLoads[loadKey] || 0;
-        var pct = Math.max(0, Math.min(1, load / archMaxLoad));
+        var loadPct = Math.max(0, Math.min(1, load / archMaxLoad));
+        var stressRatio = (archStressAnalysis && archStressAnalysis.stressByKey && typeof archStressAnalysis.stressByKey[loadKey] === 'number')
+          ? Math.max(0, Math.min(1, archStressAnalysis.stressByKey[loadKey])) : 0;
+        var pct = Math.max(loadPct, stressRatio);
         var from = pct < 0.5 ? [34, 197, 94] : [234, 179, 8];
         var to = pct < 0.5 ? [234, 179, 8] : [239, 68, 68];
         var local = pct < 0.5 ? pct * 2 : (pct - 0.5) * 2;
@@ -4343,9 +5752,47 @@ function __alloAST(k, fb) {
         rotation: b.rotation || 0, hex: archHexFor(b), selected: archBlockKey(b) === selectedBlockKey
       };
     }) : [];
+    var platePref = normalizeArchPlate(d);
+    var plateMinX = 0, plateMaxX = 0, plateMinZ = 0, plateMaxZ = 0;
+    if (archReplayFrame.length > 0) {
+      plateMinX = Infinity; plateMaxX = -Infinity; plateMinZ = Infinity; plateMaxZ = -Infinity;
+      archReplayFrame.forEach(function (b) {
+        if (b.x < plateMinX) plateMinX = b.x; if (b.x > plateMaxX) plateMaxX = b.x;
+        if (b.z < plateMinZ) plateMinZ = b.z; if (b.z > plateMaxZ) plateMaxZ = b.z;
+      });
+    }
+    var plateBounds = computeArchPlateBounds(plateMinX, plateMaxX, plateMinZ, plateMaxZ, platePref);
+    var sceneLighting = normalizeArchLighting(d.sceneLighting);
+    var showPlatePopover = d.showPlatePopover === true;
+    var showStageHelp = d.showStageHelp === true;
+    var applyPlateUpdate = function (patch) {
+      var nextPref = normalizeArchPlate(patch);
+      var nextBounds = computeArchPlateBounds(plateMinX, plateMaxX, plateMinZ, plateMaxZ, nextPref);
+      upd(Object.assign({}, patch));
+      if (announceToSR) announceToSR(t('stem.archstudio.plate_sr_resized', 'Surface plate resized to {w} by {d} cells.').replace('{w}', nextBounds.width).replace('{d}', nextBounds.depth));
+    };
+    var expandPlateStep = function () {
+      if (plateBounds.isMaxed) return;
+      applyPlateUpdate(nextArchPlateState(plateBounds, platePref));
+    };
+    var applySceneLighting = function (moodId) {
+      var nextMood = normalizeArchLighting(moodId);
+      upd('sceneLighting', nextMood);
+      if (announceToSR) {
+        var moodLabel = nextMood === 'daylight' ? t('stem.archstudio.scene_lighting_daylight', 'Daylight')
+          : nextMood === 'golden' ? t('stem.archstudio.scene_lighting_golden', 'Golden')
+          : t('stem.archstudio.scene_lighting_studio', 'Studio');
+        announceToSR(t('stem.archstudio.scene_lighting_sr', '3D lighting changed to {mood}.').replace('{mood}', moodLabel));
+      }
+    };
     if (mainUse3d) {
       ArchGL.submit({
         blocks: archRenderBlocks, heatmap: showHeatmap,
+        plate: platePref,
+        lighting: sceneLighting,
+        symmetry: symmetryMode,
+        cutFloor: viewLayer > 0 ? viewLayer : null,
+        cutSliceZ: (showSlice && sliceZSelected) ? sliceZ : null,
         regionBounds: designSelectionBounds,
         rotX: archRot.rotX, rotY: archRot.rotY, scale: archRot.scale || 1,
         panX: archRot.panX || 0, panY: archRot.panY || 0, panZ: archRot.panZ || 0,
@@ -4363,6 +5810,7 @@ function __alloAST(k, fb) {
           return (b.x || 0) + ',' + (b.y || 0) + ',' + (b.z || 0) + ',' + (b.shape || 'block') + ','
             + (b.material || '') + ',' + (b.rotation || 0) + ',' + b.hex;
         }).join('|') + '|style:' + styleMode + '|heat:' + (showHeatmap ? 'on' : 'off')
+          + '|plate:' + platePref.preset + ':' + platePref.width + 'x' + platePref.depth
           + '|selected:' + selectedBlockKey + '|region:' + JSON.stringify(designSelectionBounds)
       });
     }
@@ -4730,6 +6178,96 @@ function __alloAST(k, fb) {
       return true;
     };
 
+    var commitArchLineEdit = function (fromCell, target, fillMode) {
+      if (showReplay) {
+        if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_exit_construction_replay_before_editing', 'Exit construction replay before editing.'));
+        return false;
+      }
+      var toCell = target && (mode === 'place' ? target.place : target.block);
+      if (!fromCell || !toCell) return false;
+      var isRect = fillMode === 'rect';
+      var applySpan = isRect ? applyArchRectEdit : applyArchLineEdit;
+      var lineEdit = {
+        mode: mode,
+        from: { x: fromCell.x, y: fromCell.y, z: fromCell.z },
+        to: { x: toCell.x, y: toCell.y, z: toCell.z },
+        shape: activeShape,
+        material: activeMaterial,
+        color: activeColor,
+        rotation: activeRotation,
+        symmetry: symmetryMode
+      };
+      var preview = applySpan(blocks, lineEdit);
+      if (preview === blocks) return false;
+      var deltaCount = Math.abs(preview.length - blocks.length);
+      if (!deltaCount) {
+        var beforeMap = {};
+        blocks.forEach(function (b) { beforeMap[archBlockKey(b)] = b; });
+        preview.forEach(function (b) { if (beforeMap[archBlockKey(b)] !== b) deltaCount++; });
+      }
+      var endKey = mode === 'erase' ? '' : archBlockKey(toCell);
+      var selectedAfter = endKey && preview.some(function (b) { return archBlockKey(b) === endKey; }) ? endKey : '';
+      if (typeof ctx.setToolData === 'function') {
+        ctx.setToolData(function (p) {
+          var a = _safeMerge({}, _safeOwnGet(p, 'archStudio', null));
+          if (a.showReplay) return p;
+          var current = getArchRuntimeBlocks(a.blocks);
+          var next = applySpan(current, lineEdit);
+          if (next === current) return p;
+          var committedEditLayer = mode === 'erase' ? nearestArchOccupiedLayer(next, a.editLayer) : a.editLayer;
+          var committedViewLayer = a.viewLayer != null && a.viewLayer >= 0 && mode === 'erase'
+            ? (next.length ? nearestArchOccupiedLayer(next, a.viewLayer) : -1)
+            : a.viewLayer;
+          var history = getArchHistoryStack(a.undoStack);
+          history.push(archProjectHistoryFrame(a));
+          if (history.length > 50) history = history.slice(-50);
+          var materialsSeen = _safeMerge({}, a.materialsUsed);
+          var stylesSeen = _safeMerge({}, a.stylesUsed);
+          if (mode !== 'erase') materialsSeen[activeMaterial] = true;
+          stylesSeen[styleMode] = true;
+          return _safeMerge({}, p, { archStudio: _safeMerge({}, a, {
+            blocks: next,
+            undoStack: history,
+            redoStack: [],
+            materialsUsed: materialsSeen,
+            stylesUsed: stylesSeen,
+            selectedBlockKey: selectedAfter,
+            editLayer: committedEditLayer,
+            viewLayer: committedViewLayer,
+            filterMaterial: next.length ? a.filterMaterial : '',
+            filterShape: next.length ? a.filterShape : '',
+            showSlice: next.length ? a.showSlice : false,
+            sliceZSelected: next.length ? a.sliceZSelected : false,
+            quakeResult: null
+          }) });
+        });
+      } else {
+        upd({
+          blocks: preview, undoStack: pushUndo(blocks), redoStack: [], selectedBlockKey: selectedAfter,
+          editLayer: mode === 'erase' ? nearestArchOccupiedLayer(preview, editLayer) : editLayer,
+          viewLayer: viewLayer >= 0 && mode === 'erase' ? (preview.length ? nearestArchOccupiedLayer(preview, viewLayer) : -1) : viewLayer,
+          filterMaterial: preview.length ? filterMaterial : '', filterShape: preview.length ? filterShape : '',
+          showSlice: preview.length ? showSlice : false, sliceZSelected: preview.length ? sliceZSelected : false,
+          quakeResult: null
+        });
+      }
+      if (soundEnabled) {
+        if (mode === 'erase') sfxErase(); else sfxPlace();
+      }
+      if (announceToSR) {
+        var kind = isRect ? 'rect' : 'line';
+        var msgKey = mode === 'erase' ? ('stem.archstudio.sr_' + kind + '_erased') : mode === 'paint' ? ('stem.archstudio.sr_' + kind + '_painted') : ('stem.archstudio.sr_' + kind + '_placed');
+        var msgFb = mode === 'erase'
+          ? (isRect ? 'Removed {count} blocks in a rectangle.' : 'Removed {count} blocks in a line.')
+          : mode === 'paint'
+            ? (isRect ? 'Painted {count} blocks in a rectangle.' : 'Painted {count} blocks in a line.')
+            : (isRect ? 'Placed {count} blocks in a rectangle.' : 'Placed {count} blocks in a line.');
+        announceToSR(__alloOneWord(t(msgKey, msgFb).replace('{count}', deltaCount))
+          + (symmetryMode ? t('stem.archstudio.sr_line_sym', ' Mirrored across X equals zero.') : ''));
+      }
+      return true;
+    };
+
     var commitSelectedAction = function (action) {
       if (showReplay) {
         if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_exit_construction_replay_before_editing_the_selec', 'Exit construction replay before editing the selected block.'));
@@ -4749,10 +6287,10 @@ function __alloAST(k, fb) {
         x: selectedBlock.x, y: selectedBlock.y, z: selectedBlock.z
       } });
       if (fullAction.type === 'replace') {
-        fullAction.shape = activeShape;
-        fullAction.material = activeMaterial;
-        fullAction.color = activeColor;
-        fullAction.rotation = activeRotation;
+        if (fullAction.shape == null) fullAction.shape = activeShape;
+        if (fullAction.material == null) fullAction.material = activeMaterial;
+        if (fullAction.color == null) fullAction.color = activeColor;
+        if (fullAction.rotation == null) fullAction.rotation = activeRotation;
       }
       var preview = applyArchBlockAction(blocks, fullAction);
       if (preview === blocks) {
@@ -4783,6 +6321,7 @@ function __alloAST(k, fb) {
         }
         if (announceToSR) {
           if (fullAction.type === 'delete') announceToSR(__alloAST('stem.archstudio.sr_deleted_the_selected_block', 'Deleted the selected block.'));
+          else if (fullAction.type === 'replace' && fullAction.rotateOnly) announceToSR(t('stem.archstudio.sr_rotated_selected', 'Rotated selected block to {deg} degrees.').replace('{deg}', normalizeArchRotation(fullAction.rotation)));
           else if (fullAction.type === 'replace') announceToSR(__alloAST('stem.archstudio.sr_applied_the_current_properties_to_the_selected_bl', 'Applied the current properties to the selected block.'));
           else announceToSR((fullAction.type === 'duplicate' ? 'Duplicated' : 'Moved') + ' selected block to X ' + targetCell.x + ', Y ' + targetCell.y + ', Z ' + targetCell.z + '.');
         }
@@ -4812,7 +6351,7 @@ function __alloAST(k, fb) {
           if (history.length > 50) history = history.slice(-50);
           var materialsSeen = _safeMerge({}, a.materialsUsed);
           var stylesSeen = _safeMerge({}, a.stylesUsed);
-          if (fullAction.type === 'replace') materialsSeen[activeMaterial] = true;
+          if (fullAction.type === 'replace') materialsSeen[fullAction.material || activeMaterial] = true;
           stylesSeen[styleMode] = true;
           transaction.committed = true;
           return _safeMerge({}, p, { archStudio: _safeMerge({}, a, {
@@ -4874,18 +6413,20 @@ function __alloAST(k, fb) {
       }
       var target = ArchGL.pick(ev.clientX, ev.clientY);
       if (target) {
-        if (mode === 'pick') pickArchProperties(target);
+        if (mode === 'pick' || ev.altKey) pickArchProperties(target);
+        else if (ev.shiftKey && selectedBlock) commitArchLineEdit(selectedBlock, target, (ev.ctrlKey || ev.metaKey) ? 'rect' : 'line');
         else commitArchEdit(target);
       }
       ArchGL.clearPreview();
     };
 
-    var editAtGridCell = function (x, z) {
+    var editAtGridCell = function (x, z, shiftKey, rectKey, altKey) {
       var target = {
         place: { x: x, y: editLayer, z: z },
         block: { x: x, y: editLayer, z: z }
       };
-      if (mode === 'pick') pickArchProperties(target);
+      if (mode === 'pick' || altKey) pickArchProperties(target);
+      else if (shiftKey && selectedBlock) commitArchLineEdit(selectedBlock, target, rectKey ? 'rect' : 'line');
       else commitArchEdit(target);
     };
 
@@ -5043,7 +6584,7 @@ function __alloAST(k, fb) {
     }
     function toggleTemplates() {
       if (showTemplates) { closeTemplates(); return; }
-      upd({ showTemplates: true, showDesign: false, showProject: false, showBOM: false });
+      upd(openExclusivePanelPatch('showTemplates'));
       setTimeout(function () {
         var heading = document.getElementById('arch-template-heading');
         if (heading) { heading.focus(); heading.scrollIntoView({ block: 'nearest' }); }
@@ -5278,6 +6819,7 @@ function __alloAST(k, fb) {
         transaction.reported = true;
         var result = transaction.result;
         if (ctx.addToast) ctx.addToast('\uD83C\uDF0B Earthquake ' + result.intensity + '/10: ' + result.rating + ' (' + result.fallen + ' blocks fell)', result.pct >= 70 ? 'success' : 'error');
+        if (ArchGL && typeof ArchGL.shake === 'function') ArchGL.shake(result.intensity);
         if (soundEnabled) {
           playTone(80, 0.4, 'sawtooth', 0.15);
           _archScheduleSfx(function () { playTone(60, 0.5, 'sawtooth', 0.12); }, 200);
@@ -5297,7 +6839,15 @@ function __alloAST(k, fb) {
         return _safeMerge({}, p, { archStudio: _safeMerge({}, a, {
           blocks: survivors, undoStack: pushUndoFromState(a), redoStack: [], selectedBlockKey: '',
           editLayer: restoredEditLayer, viewLayer: restoredViewLayer, gridCursorX: null, gridCursorZ: null,
-          quakeResult: { fallen: result.fallen, survived: result.survived, pct: result.pct, rating: result.rating, intensity: result.intensity, buildSignature: getArchBuildSignature(survivors) }
+          quakeResult: {
+            fallen: result.fallen, survived: result.survived, pct: result.pct,
+            rating: result.rating, intensity: result.intensity,
+            peakGroundAccelG: result.peakGroundAccelG,
+            maxOverturningRatio: result.maxOverturningRatio,
+            storyDriftPct: result.storyDriftPct,
+            baseShear: result.baseShear,
+            buildSignature: getArchBuildSignature(survivors)
+          }
         }) });
       });
       if (transaction.committed) report(); else setTimeout(report, 0);
@@ -6037,8 +7587,10 @@ function __alloAST(k, fb) {
       coachTip = '\uD83D\uDCA1 ' + t('stem.archstudio.coach_stack_up', 'Stack blocks upward by clicking faces. Try \uD83E\uDE9E Mirror to double your build!');
     } else if (totalBlocks < 15) {
       coachTip = '\uD83C\uDFDB\uFE0F ' + t('stem.archstudio.coach_columns_arches', 'Add columns and arches for a classical look. Use \uD83D\uDCD0 Analysis to check stability!');
-    } else if (totalBlocks < 30) {
+    } else if (totalBlocks < 30 && callGemini) {
       coachTip = '\uD83C\uDFE0 ' + t('stem.archstudio.coach_mix_contrast', 'Mix materials for contrast! Use \uD83E\uDD16 AI Architect for personalized tips.');
+    } else if (totalBlocks < 30) {
+      coachTip = '\uD83C\uDFE0 ' + t('stem.archstudio.coach_mix_contrast_offline', 'Mix materials for contrast! Hold Shift+Click from any selected block to build fast straight walls.');
     } else if (totalBlocks < 50) {
       coachTip = '\uD83C\uDF09 ' + t('stem.archstudio.coach_colosseum', 'The Colosseum had 80 arched entrances! Save your masterpiece with \uD83D\uDCBE Save.');
     } else {
@@ -6057,7 +7609,7 @@ function __alloAST(k, fb) {
     }
     function toggleSchedule() {
       if (showBOM) { closeSchedule(); return; }
-      upd({ showBOM: true, showDesign: false, showProject: false, showTemplates: false });
+      upd(openExclusivePanelPatch('showBOM'));
       setTimeout(function () {
         var heading = document.getElementById('arch-schedule-heading'); if (heading) { heading.focus(); heading.scrollIntoView({ block: 'nearest' }); }
       }, 0);
@@ -6318,7 +7870,7 @@ function __alloAST(k, fb) {
     }
     function toggleComposition() {
       var opening = !showStats;
-      upd('showStats', opening);
+      upd(opening ? openExclusivePanelPatch('showStats') : { showStats: false });
       setTimeout(function () {
         var target = opening ? document.getElementById('arch-composition-heading') :
           document.querySelector('.arch-studio-feature-strip [data-arch-tool-id="stats"]');
@@ -6397,7 +7949,7 @@ function __alloAST(k, fb) {
     }
     function openFloorExplorer() {
       var requested = d.floorPlanY != null ? d.floorPlanY : viewLayer >= 0 ? viewLayer : null;
-      upd({ showFloorPlans: true, floorPlanY: summarizeArchFloors(archReplayFrame, requested).floor });
+      upd(openExclusivePanelPatch('showFloorPlans', { floorPlanY: summarizeArchFloors(archReplayFrame, requested).floor }));
       focusFloorExplorer(true);
     }
     function choosePreviewFloor(value) {
@@ -6606,7 +8158,7 @@ function __alloAST(k, fb) {
     }
     function toggleFilterPanel() {
       var opening = !showFilter;
-      upd('showFilter', opening);
+      upd(opening ? openExclusivePanelPatch('showFilter') : { showFilter: false });
       setTimeout(function () {
         var target = opening ? document.getElementById('arch-filter-heading') :
           document.querySelector('.arch-studio-feature-strip [data-arch-tool-id="filter"]');
@@ -6845,7 +8397,7 @@ function __alloAST(k, fb) {
         presets.map(function (p) {
           var active = !blueprintView && nearAngle(rx, ARCH_VIEW_PRESETS[p[0]].rotX) && nearAngle(ry, ARCH_VIEW_PRESETS[p[0]].rotY);
           return el('button', { key: p[0], type: 'button', 'data-arch-view': p[0], 'aria-label': p[2], title: p[2], 'aria-pressed': active,
-            style: Object.assign({}, btn, active ? { borderColor: '#38bdf8', background: '#075985', color: '#f0f9ff' } : null),
+            style: Object.assign({}, btn, active ? { border: '1px solid #38bdf8', background: '#075985', color: '#f0f9ff' } : null),
             onClick: function () { setArchCamera(p[0]); if (announceToSR) announceToSR(p[2] + '.'); } }, p[1]);
         }),
         el('button', { type: 'button', 'data-arch-view': 'focus', 'aria-label': focusLabel, title: focusLabel, style: btn,
@@ -6955,6 +8507,7 @@ function __alloAST(k, fb) {
             var isSelected = !!b && archBlockKey(b) === selectedBlockKey;
             var cellName = b ? (b.material || 'stone') + ' ' + (b.shape || 'block') : 'Empty cell';
             var action = showReplay ? 'read-only construction replay' : mode === 'place' ? 'place ' + activeShape : mode === 'erase' ? 'remove block' : mode === 'paint' ? 'paint block' : 'pick block properties';
+            var isSymAxis = symmetryMode && x === 0;
             rowCells.push(el('button', {
               key: x + ',' + z,
               type: 'button',
@@ -6965,24 +8518,25 @@ function __alloAST(k, fb) {
               'data-arch-grid-x': x,
               'data-arch-grid-z': z,
               'data-arch-cell': x + ',' + editLayer + ',' + z,
+              'data-arch-sym-axis': isSymAxis ? 'true' : undefined,
               'aria-label': cellName + ' at X ' + x + ', Y ' + editLayer + ', Z ' + z + '; ' + action + (belowText ? '. ' + belowText : ''),
               'aria-describedby': belowBlock ? 'arch-grid-below-help' : undefined,
               onFocus: function () {
                 if (gridCursorX !== x || gridCursorZ !== z) upd({ gridCursorX: x, gridCursorZ: z });
               },
               onKeyDown: function (ev) { onGridCellKeyDown(ev, x, z); },
-              onClick: function () { editAtGridCell(x, z); },
+              onClick: function (ev) { editAtGridCell(x, z, !!(ev && ev.shiftKey), !!(ev && (ev.ctrlKey || ev.metaKey)), !!(ev && ev.altKey)); },
               title: 'X ' + x + '  Z ' + z + (b ? ' - ' + (b.shape || 'block') : '') + (isSelected ? ' - selected' : ''),
               style: {
                 width: cellPx, height: cellPx, padding: 0, position: 'relative',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 borderRadius: 5,
-                border: '2px solid ' + (isSelected ? '#fbbf24' : inDesignRegion ? '#38bdf8' : b ? 'rgba(255,255,255,.55)' : 'rgba(100,116,139,.42)'),
-                background: b ? (showHeatmap ? '#' + ('000000' + archHexFor(b).toString(16)).slice(-6) : (b.color || matColorLookup[b.material || 'stone'] || '#94a3b8')) : 'rgba(30,41,59,.72)',
+                border: '2px solid ' + (isSelected ? '#fbbf24' : inDesignRegion ? '#38bdf8' : isSymAxis && !b ? 'rgba(244,114,182,.65)' : b ? 'rgba(255,255,255,.55)' : 'rgba(100,116,139,.42)'),
+                background: b ? (showHeatmap ? '#' + ('000000' + archHexFor(b).toString(16)).slice(-6) : (b.color || matColorLookup[b.material || 'stone'] || '#94a3b8')) : isSymAxis ? 'rgba(244,114,182,.11)' : 'rgba(30,41,59,.72)',
                 color: b ? '#fff' : '#cbd5e1',
                 fontSize: b ? Math.max(14, Math.floor(cellPx * 0.42)) : 13,
                 cursor: (mode === 'erase' || mode === 'paint' || mode === 'pick') ? (b ? (mode === 'pick' ? 'copy' : 'pointer') : 'default') : 'pointer',
-                boxShadow: isSelected ? '0 0 0 2px rgba(251,191,36,.35), inset 0 0 0 1px rgba(15,23,42,.35)' : b ? 'inset 0 0 0 1px rgba(15,23,42,.35)' : 'none'
+                boxShadow: isSelected ? '0 0 0 2px rgba(251,191,36,.35), inset 0 0 0 1px rgba(15,23,42,.35)' : isSymAxis ? 'inset 0 0 0 1px rgba(244,114,182,.45)' : b ? 'inset 0 0 0 1px rgba(15,23,42,.35)' : 'none'
               }
             }, belowBlock && el('span', { 'aria-hidden': 'true', className: 'arch-grid-underlay', 'data-arch-underlay': 'true' }),
               b ? (shapeIconById[b.shape || 'block'] || '\uD83E\uDDF1') : (mode === 'place' ? '+' : '')));
@@ -7013,6 +8567,12 @@ function __alloAST(k, fb) {
             el('label', { className: 'arch-grid-below-toggle' },
               el('input', { type: 'checkbox', disabled: editLayer === 0, checked: showGridBelow,
                 onChange: function (event) { upd('gridShowBelow', event.target.checked); } }), gridNavText('below')),
+            symmetryMode && el('button', {
+              type: 'button', className: 'arch-grid-sym-pill', 'data-arch-grid-symmetry-pill': 'true',
+              'aria-label': t('stem.archstudio.plate_symmetry_disable_aria', 'Turn off X=0 symmetry mirroring'),
+              title: t('stem.archstudio.plate_symmetry_disable_aria', 'Turn off X=0 symmetry mirroring'),
+              onClick: function () { upd('symmetryMode', false); }
+            }, '\uD83E\uDE9E ' + t('stem.archstudio.grid_symmetry_pill', 'Symmetry ON (X=0)'), el('span', { 'aria-hidden': 'true' }, ' \u00D7')),
             el('details', { className: 'arch-grid-jump' },
               el('summary', null, gridNavText('jump')),
               el('form', { onSubmit: function (event) {
@@ -7080,12 +8640,26 @@ function __alloAST(k, fb) {
         if (showReplay) { if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_exit_construction_replay_before_editing', 'Exit construction replay before editing.')); }
         else doRedo();
       }
+      else if ((k === 'Control' || k === 'Meta' || k === 'Alt' || k === 'Shift') && archHover.lastTarget && mainUse3d && !showReplay && selectedBlock && mode !== 'pick') {
+        var st = archHover.lastTarget;
+        var sShift = k === 'Shift' ? true : !!e.shiftKey;
+        var sRect = sShift && (k === 'Control' || k === 'Meta' ? true : !!(e.ctrlKey || e.metaKey));
+        var sAlt = k === 'Alt' ? true : !!e.altKey;
+        ArchGL.preview(st, {
+          mode: sAlt ? 'pick' : mode, shape: activeShape, rotation: activeRotation, symmetry: symmetryMode,
+          lineFrom: (!sAlt && sShift) ? { x: selectedBlock.x, y: selectedBlock.y, z: selectedBlock.z } : null,
+          fillMode: sRect ? 'rect' : 'line',
+          hex: archHexFor({ x: st.place ? st.place.x : 0, y: st.place ? st.place.y : 0, z: st.place ? st.place.z : 0, material: activeMaterial, color: activeColor })
+        });
+      }
       else if (e.ctrlKey || e.metaKey || e.altKey) { return; }
       else if ((k === 'p' || k === 'P') && authoringShortcutSurface) { e.preventDefault(); ArchGL.clearPreview(); upd('mode', 'place'); if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_place_mode', 'Place mode.')); }
       else if ((k === 'e' || k === 'E') && authoringShortcutSurface) { e.preventDefault(); ArchGL.clearPreview(); upd('mode', 'erase'); if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_erase_mode', 'Erase mode.')); }
       else if ((k === 'a' || k === 'A') && authoringShortcutSurface) { e.preventDefault(); ArchGL.clearPreview(); upd('mode', 'paint'); if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_paint_mode', 'Paint mode.')); }
       else if ((k === 'i' || k === 'I') && authoringShortcutSurface) { e.preventDefault(); ArchGL.clearPreview(); upd('mode', 'pick'); if (announceToSR) announceToSR(__alloAST('stem.archstudio.sr_pick_properties_mode_select_an_existing_block', 'Pick properties mode. Select an existing block.')); }
+      else if (k === 'Escape' && (showPlatePopover || showStageHelp)) { e.preventDefault(); upd({ showPlatePopover: false, showStageHelp: false }); }
       else if (k === 'Escape' && selectedBlock && (authoringShortcutSurface || inInspector)) { e.preventDefault(); clearSelectedBlock(inInspector); }
+      else if (k === 'Escape' && (showAnalysis || showAI || showInquiryLab)) { e.preventDefault(); upd({ showAnalysis: false, showAI: false, showInquiryLab: false }); }
       else if (k === 'Delete' && selectedBlock && authoringShortcutSurface) { e.preventDefault(); commitSelectedAction({ type: 'delete' }); }
       else if ((k === 'd' || k === 'D') && selectedBlock && authoringShortcutSurface) { e.preventDefault(); commitSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }); }
       else if ((k === 's' || k === 'S') && authoringShortcutSurface) { e.preventDefault(); takeScreenshot(); }
@@ -7099,6 +8673,14 @@ function __alloAST(k, fb) {
         ArchGL.clearPreview();
         var nextDeg = (activeRotation + 90) % 360;
         upd('activeRotation', nextDeg);
+        if (archHover.lastTarget && mainUse3d && !showReplay && mode === 'place') {
+          var rt = archHover.lastTarget;
+          ArchGL.preview(rt, {
+            mode: mode, shape: activeShape, rotation: nextDeg, symmetry: symmetryMode,
+            lineFrom: (e.shiftKey && selectedBlock) ? { x: selectedBlock.x, y: selectedBlock.y, z: selectedBlock.z } : null,
+            hex: archHexFor({ x: rt.place ? rt.place.x : 0, y: rt.place ? rt.place.y : 0, z: rt.place ? rt.place.z : 0, material: activeMaterial, color: activeColor })
+          });
+        }
         if (announceToSR) announceToSR('Rotated to ' + nextDeg + ' degrees.');
       } else if ((k === 'PageUp' || k === 'PageDown') && authoringShortcutSurface) {
         e.preventDefault();
@@ -7113,6 +8695,21 @@ function __alloAST(k, fb) {
           upd('mode', modes[idx].id);
           if (announceToSR) announceToSR(modes[idx].label + ' mode.');
         }
+      }
+    }
+    function onArchKeyUp(e) {
+      var k = e.key;
+      if ((k === 'Shift' || k === 'Control' || k === 'Meta' || k === 'Alt') && archHover.lastTarget && mainUse3d && !showReplay && selectedBlock && mode !== 'pick') {
+        var ut = archHover.lastTarget;
+        var uShift = k === 'Shift' ? false : !!e.shiftKey;
+        var uRect = uShift && (k === 'Control' || k === 'Meta' ? false : !!(e.ctrlKey || e.metaKey));
+        var uAlt = k === 'Alt' ? false : !!e.altKey;
+        ArchGL.preview(ut, {
+          mode: uAlt ? 'pick' : mode, shape: activeShape, rotation: activeRotation, symmetry: symmetryMode,
+          lineFrom: (!uAlt && uShift) ? { x: selectedBlock.x, y: selectedBlock.y, z: selectedBlock.z } : null,
+          fillMode: uRect ? 'rect' : 'line',
+          hex: archHexFor({ x: ut.place ? ut.place.x : 0, y: ut.place ? ut.place.y : 0, z: ut.place ? ut.place.z : 0, material: activeMaterial, color: activeColor })
+        });
       }
     }
 
@@ -7325,7 +8922,7 @@ function __alloAST(k, fb) {
         el('div', { role: 'group', 'aria-label': t('stem.archstudio.design_workflow', 'Design workflow'), style: { display: 'flex', gap: 5 } },
           [['build', t('stem.archstudio.design_builder', 'Builder')], ['region', t('stem.archstudio.design_region', 'Region edits')]].map(function (item) {
             return el('button', { key: item[0], type: 'button', className: 'arch-design-tab', 'aria-pressed': tab === item[0], onClick: function () { upd({ designTab: item[0], designNotice: null }); },
-              style: Object.assign({}, smallButton, { flex: 1, borderColor: tab === item[0] ? '#7dd3fc' : '#64748b', background: tab === item[0] ? '#164e63' : '#1e293b' }) }, item[1]);
+              style: Object.assign({}, smallButton, { flex: 1, border: '1px solid ' + (tab === item[0] ? '#7dd3fc' : '#64748b'), background: tab === item[0] ? '#164e63' : '#1e293b' }) }, item[1]);
           })),
         tab === 'build' ? el('div', null,
           el('label', { style: Object.assign({}, textStyle, { display: 'block' }) }, t('stem.archstudio.design_structure', 'Structure'),
@@ -7551,7 +9148,7 @@ function __alloAST(k, fb) {
             el('button', { type: 'button', style: Object.assign({}, buttonStyle, { width: '100%', marginTop: 14 }), disabled: !blocks.length || !cutValid || (measuring && !measurement), onClick: downloadSheet }, drawingText('download')),
             el('p', { style: textStyle }, drawingText('sheet_help'))),
           el('div', { style: { minWidth: 0 } },
-            el('p', { role: showReplay ? 'status' : undefined, style: Object.assign({}, textStyle, { marginTop: 0, color: showReplay ? '#fde68a' : '#cbd5e1' }) }, drawingText(showReplay ? 'replay' : 'live')),
+            el('p', { role: showReplay ? 'status' : undefined, style: Object.assign({}, textStyle, { margin: '0 0 8px', color: showReplay ? '#fde68a' : '#cbd5e1' }) }, drawingText(showReplay ? 'replay' : 'live')),
             el(ArchDrawingViewport, { key: scope, React: React, svg: cutValid ? archDrawingSvg(projection, options) : '', onPick: pickPoint, measuring: measuring,
               labels: Object.keys(ARCH_UX_LABELS).reduce(function (out, key) { out[key] = uxText(key); return out; }, {}) }),
             el('div', { 'data-arch-drawing-summary': 'true', role: 'group', 'aria-label': uxText('summary'), style: { display: 'flex', flexWrap: 'wrap', gap: '8px 18px', marginTop: 12, fontSize: 12, color: '#e2e8f0' } },
@@ -7665,7 +9262,7 @@ function __alloAST(k, fb) {
           el('button', { type: 'button', disabled: !blocks.length, style: buttonStyle, onClick: saveBuild }, t('stem.archstudio.project_save', 'Save snapshot')),
           el('button', { type: 'button', style: buttonStyle, onClick: downloadProject }, t('stem.archstudio.project_download', 'Download project'))),
         el('p', { style: textStyle }, t('stem.archstudio.project_storage_note', 'Snapshots stay in this browser. Download a project file to keep a portable copy, including your notes.')),
-        el('hr', { style: { border: 0, borderTop: '1px solid #475569', margin: '12px 0' } }),
+        el('hr', { style: { borderTop: '1px solid #475569', borderRight: 'none', borderBottom: 'none', borderLeft: 'none', margin: '12px 0' } }),
         el('label', { style: Object.assign({}, textStyle, { display: 'block' }) }, t('stem.archstudio.project_choose_file', 'Preview a project file'),
           el(ArchProjectFileInput, { React: React, label: t('stem.archstudio.project_choose_file', 'Preview a project file'),
             disabled: showReplay, readingLabel: t('stem.archstudio.project_reading', 'Reading project file…'), style: Object.assign({}, controlStyle, { fontSize: 10, padding: 5 }),
@@ -7695,7 +9292,7 @@ function __alloAST(k, fb) {
             el('button', { type: 'button', 'data-arch-project-apply': 'true', disabled: !preview || !preview.ok, style: Object.assign({}, buttonStyle, { opacity: preview && preview.ok ? 1 : .6 }),
               onClick: function () { applyProjectFile(mode, offset); } }, t('stem.archstudio.project_apply', 'Apply import')),
             el('button', { type: 'button', style: buttonStyle, onClick: function () { upd({ projectImport: null, projectFileError: '', projectImportNotice: '' }); } }, t('stem.archstudio.project_cancel', 'Cancel preview')))),
-        el('hr', { style: { border: 0, borderTop: '1px solid #475569', margin: '12px 0' } }),
+        el('hr', { style: { borderTop: '1px solid #475569', borderRight: 'none', borderBottom: 'none', borderLeft: 'none', margin: '12px 0' } }),
         el('label', { style: Object.assign({}, textStyle, { display: 'block' }) }, t('stem.archstudio.project_compare', 'Compare with saved revision'),
           el('select', { 'aria-label': t('stem.archstudio.project_compare', 'Compare with saved revision'), value: baseline ? baseline.id : '', style: controlStyle,
             onChange: function (event) { upd('projectCompareId', event.target.value); } },
@@ -7714,7 +9311,8 @@ function __alloAST(k, fb) {
       role: 'region',
       'aria-label': t('stem.archstudio.architecture_studio_keyboard_shortcuts', 'Architecture Studio. On the build canvas or floor grid: P Place, E Erase, A Paint, I Pick properties, R Rotate, G Gravity, S Screenshot, D Duplicate selected, Delete removes selected, Escape clears selection, number keys choose tools, and Page Up or Page Down changes floor. Control Z and Control Y undo and redo.'),
       tabIndex: 0,
-      onKeyDown: onArchKey
+      onKeyDown: onArchKey,
+      onKeyUp: onArchKeyUp
     },
 
       // ── Light-mode readability (2026-08-05) ─────────────────────────────
@@ -8108,7 +9706,7 @@ function __alloAST(k, fb) {
         + '#arch-studio-region .arch-studio-inquiry{max-height:42vh;overflow-y:auto;flex:none;}'
         + '@keyframes arch-panel-in{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}'
         + '#arch-studio-region [data-arch-empty-state]{animation-name:arch-panel-in-centered;}'
-        + '@keyframes arch-panel-in-centered{from{opacity:0;transform:translate(-50%,-50%) translateY(5px) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1)}}'
+        + '@keyframes arch-panel-in-centered{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.985)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}'
         + '@media screen{.theme-contrast #arch-studio-region{background:#000!important;box-shadow:none!important;'
         + '--allo-stem-canvas:#000000;--allo-stem-panel:#000000;--allo-stem-deeper:#000000;'
         + '--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-border:#ffff00;'
@@ -8198,7 +9796,7 @@ function __alloAST(k, fb) {
         + '#arch-studio-region .arch-studio-feature-strip{padding-top:7px!important;border-top:1px solid #334155;}'
         + '#arch-studio-region :is(button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px;}'
         + '#arch-studio-region :is(input,select,textarea){font-family:inherit;}'
-        + '#arch-studio-region .arch-drawing-zoom-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px;background:#1e293b;border:1px solid #64748b;border-bottom:0;border-radius:10px 10px 0 0;}'
+        + '#arch-studio-region .arch-drawing-zoom-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 52px 7px 7px;background:#1e293b;border:1px solid #64748b;border-bottom:0;border-radius:10px 10px 0 0;}'
         + '#arch-studio-region .arch-drawing-zoom-controls button{min-width:44px;min-height:40px;padding:6px 10px;border:1px solid #94a3b8;border-radius:7px;background:#0f172a;color:#f1f5f9;font-size:13px;cursor:pointer;}'
         + '#arch-studio-region .arch-drawing-zoom-controls output{margin-left:auto;color:#e2e8f0;font-size:12px;padding:0 5px;}'
         + '#arch-studio-region .arch-drawing-preview{height:clamp(220px,34vh,306px);overflow:auto;border:1px solid #94a3b8;border-radius:0 0 10px 10px;background:#f8fafc;overscroll-behavior:contain;scrollbar-width:thin;}'
@@ -8319,6 +9917,145 @@ function __alloAST(k, fb) {
           .theme-contrast #arch-studio-region :is(.arch-palette-link,.arch-workspace-button[aria-expanded=false]){
             background:#000!important;color:#ff0!important;border-color:#ff0!important;
           }
+          /* Calm Studio UX & Expandable Surface Plate Controls */
+          @media screen{
+            #arch-studio-region .arch-studio-feature-strip{mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 26px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 26px),transparent 100%);padding-right:18px!important}
+            #arch-studio-region .arch-studio-feature-strip button:not([aria-pressed=true]):not([aria-expanded=true]){background:rgba(15,23,42,.58)!important;border-color:rgba(71,85,105,.52)!important;color:#cbd5e1!important}
+            #arch-studio-region .arch-studio-feature-strip button:not(:disabled):not([aria-pressed=true]):not([aria-expanded=true]):hover{background:#1e324a!important;border-color:#6485a4!important;color:#f8fafc!important}
+            #arch-studio-region .arch-studio-feature-strip button:disabled{background:rgba(15,23,42,.32)!important;border-color:rgba(51,65,85,.4)!important;color:#64748b!important}
+          }
+          #arch-studio-region .arch-sidebar-card{padding:9px;border:1px solid rgba(100,116,139,.58);border-radius:11px;background:linear-gradient(155deg,rgba(24,38,56,.9),rgba(13,22,36,.84));flex-shrink:0}
+          #arch-studio-region .arch-sidebar-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+          #arch-studio-region .arch-sidebar-card-close{width:24px;height:24px;min-width:24px;min-height:24px;padding:0;border-radius:6px;border:1px solid rgba(100,116,139,.52);background:rgba(30,41,59,.78);color:#cbd5e1;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+          #arch-studio-region .arch-sidebar-card-close:hover{border-color:#7dd3fc;color:#f8fafc;background:#1e3a5f}
+          #arch-studio-region .arch-sidebar-drawer{border:1px solid rgba(71,85,105,.52);border-radius:10px;background:rgba(15,23,42,.52);overflow:hidden;flex-shrink:0}
+          #arch-studio-region .arch-sidebar-divider{display:flex;align-items:center;gap:8px;margin:2px 0 -2px;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:1.1px;color:#64748b;user-select:none}
+          #arch-studio-region .arch-sidebar-divider::before,#arch-studio-region .arch-sidebar-divider::after{content:'';flex:1;height:1px;background:rgba(71,85,105,.45)}
+          #arch-studio-region .arch-sidebar-drawer[open]{border-color:rgba(100,116,139,.72);background:linear-gradient(155deg,rgba(24,36,54,.84),rgba(13,22,36,.72))}
+          #arch-studio-region .arch-sidebar-drawer>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:7px 9px;cursor:pointer;font-size:11px;font-weight:750;color:#cbd5e1;user-select:none}
+          #arch-studio-region .arch-sidebar-drawer>summary::-webkit-details-marker{display:none}
+          #arch-studio-region .arch-sidebar-drawer>summary::after{content:'\\25BE';margin-left:auto;color:#94a3b8;font-size:11px;transition:transform .16s ease}
+          #arch-studio-region .arch-sidebar-drawer[open]>summary::after{transform:rotate(180deg);color:#7dd3fc}
+          #arch-studio-region .arch-sidebar-drawer>summary:hover{background:rgba(30,41,59,.68);color:#f8fafc}
+          #arch-studio-region .arch-sidebar-drawer>summary:focus-visible{outline:2px solid #7dd3fc;outline-offset:-2px;border-radius:9px}
+          #arch-studio-region .arch-drawer-badge{margin-left:auto;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#bae6fd;font-variant-numeric:tabular-nums;white-space:nowrap}
+          #arch-studio-region .arch-drawer-badge+.arch-drawer-chevron,#arch-studio-region .arch-sidebar-drawer>summary:has(.arch-drawer-badge)::after{margin-left:4px}
+          #arch-studio-region .arch-sidebar-drawer-body{padding:2px 9px 9px;display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(51,65,85,.55)}
+          #arch-studio-region .arch-sidebar-drawer-body>.arch-floor-visibility{padding:8px 0 0;border:0;background:transparent}
+          #arch-studio-region .arch-stage-corner-tools{position:absolute;top:8px;right:8px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;max-width:calc(100% - 16px)}
+          #arch-studio-region .arch-stage-corner-bar{display:flex;align-items:center;gap:4px;padding:3px;border-radius:10px;background:rgba(15,23,42,.88);border:1px solid #334155;backdrop-filter:blur(8px);pointer-events:auto}
+          #arch-studio-region .arch-stage-corner-bar button{min-height:30px;padding:0 8px;border-radius:6px;border:1px solid #475569;background:rgba(30,41,59,.92);color:#e2e8f0;font-size:11px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+          #arch-studio-region .arch-stage-corner-bar button[aria-expanded=true]{border-color:#38bdf8;background:#075985;color:#f0f9ff}
+          #arch-studio-region .arch-stage-corner-bar .arch-plate-expand-btn{min-width:30px;padding:0 7px;border-color:#38bdf8;background:rgba(14,116,144,.32);color:#bae6fd;font-size:13px;font-weight:800}
+          #arch-studio-region .arch-stage-corner-bar .arch-plate-expand-btn:disabled{border-color:#334155;background:rgba(30,41,59,.5);color:#64748b;cursor:default}
+          #arch-studio-region .arch-stage-status-pills{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;pointer-events:none}
+          #arch-studio-region .arch-stage-status-pill{padding:3px 8px;border-radius:999px;background:rgba(15,23,42,.88);border:1px solid #475569;font-size:10px;font-weight:750;color:#e2e8f0;backdrop-filter:blur(8px)}
+          #arch-studio-region button.arch-stage-status-pill{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+          #arch-studio-region .arch-plate-sym-row{margin-top:8px;padding-top:8px;border-top:1px solid rgba(71,85,105,.55);display:flex;align-items:center;justify-content:space-between;gap:8px}
+          #arch-studio-region .arch-plate-sym-row button{min-height:30px;padding:4px 10px;border-radius:7px;border:1px solid #475569;background:#162438;color:#cbd5e1;font-size:10px;font-weight:750;cursor:pointer}
+          #arch-studio-region .arch-plate-sym-row button[aria-pressed=true]{border-color:#f472b6;background:rgba(244,114,182,.22);color:#fbcfe8}
+          #arch-studio-region .arch-grid-sym-pill{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid #f472b6;background:rgba(244,114,182,.16);color:#fbcfe8;font-size:11px;font-weight:750;cursor:pointer}
+          #arch-studio-region .arch-gravity-fix-btn{margin-top:6px;width:100%;min-height:30px;padding:5px 8px;border-radius:7px;border:1px solid #f87171;background:rgba(239,68,68,.2);color:#fee2e2;font-size:11px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+          #arch-studio-region .arch-gravity-fix-btn:hover{background:rgba(239,68,68,.32);border-color:#fca5a5}
+          #arch-studio-region .arch-plate-popover,#arch-studio-region .arch-stage-help-popover{pointer-events:auto;width:min(272px,calc(100vw - 32px));padding:11px 12px;border-radius:12px;background:rgba(15,23,42,.96);border:1px solid #38bdf8;box-shadow:0 18px 42px rgba(2,6,23,.52);backdrop-filter:blur(12px);color:#e2e8f0;animation:arch-panel-in .16s ease-out}
+          #arch-studio-region .arch-plate-pop-header{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+          #arch-studio-region .arch-plate-pop-header h3{margin:0;flex:1;font-size:12px;font-weight:800;color:#e0f2fe}
+          #arch-studio-region .arch-plate-pop-close{width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #475569;background:rgba(30,41,59,.85);color:#cbd5e1;cursor:pointer;font-size:14px;line-height:1}
+          #arch-studio-region .arch-plate-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:9px}
+          #arch-studio-region .arch-plate-presets button{min-height:32px;padding:5px 4px;border-radius:7px;border:1px solid #475569;background:#162438;color:#cbd5e1;font-size:10px;font-weight:750;cursor:pointer;font-variant-numeric:tabular-nums}
+          #arch-studio-region .arch-plate-presets button[aria-pressed=true]{border-color:#38bdf8;background:#075985;color:#f0f9ff}
+          #arch-studio-region .arch-plate-presets button:last-child{grid-column:span 2}
+          #arch-studio-region .arch-plate-sliders{display:grid;gap:6px;margin-bottom:8px}
+          #arch-studio-region .arch-plate-sliders label{display:grid;gap:2px;font-size:11px;color:#cbd5e1;font-weight:650}
+          #arch-studio-region .arch-plate-slider-row{display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums}
+          #arch-studio-region .arch-plate-sliders input[type=range]{width:100%;min-height:28px;margin:0;accent-color:#38bdf8}
+          #arch-studio-region .arch-plate-summary{padding:6px 8px;border-radius:7px;background:rgba(2,6,23,.55);border:1px solid #334155;font-size:10px;color:#bae6fd;font-variant-numeric:tabular-nums;margin-bottom:8px}
+          #arch-studio-region .arch-plate-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+          #arch-studio-region .arch-plate-actions button{min-height:32px;padding:5px 8px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-size:11px;font-weight:750;cursor:pointer}
+          #arch-studio-region .arch-plate-actions .arch-plate-primary{border-color:#38bdf8;background:#075985;color:#f0f9ff}
+          #arch-studio-region .arch-plate-note{margin:0;font-size:10px;line-height:1.45;color:#94a3b8}
+          @media(min-width:681px){
+            #arch-studio-region .arch-studio-stage{min-height:clamp(240px,calc(100% - 175px),560px)!important}
+            #arch-studio-region .arch-studio-sidebar{gap:6px!important;padding:8px 9px!important}
+            #arch-studio-region .arch-studio-sidebar>div{padding:6px 7px}
+            #arch-studio-region .arch-shape-choice{min-height:50px!important;padding:4px 2px!important;gap:2px}
+            #arch-studio-region .arch-shape-choice .arch-shape-icon{height:24px;width:28px}
+            #arch-studio-region .arch-material-choice{min-height:40px!important;padding:5px 5px!important}
+            #arch-studio-region .arch-subject-pill{opacity:.82}
+            #arch-studio-region .arch-elevation-telemetry{opacity:.88}
+            #arch-studio-region .arch-studio-mode-card [aria-labelledby=arch-mode-heading]{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}
+            #arch-studio-region .arch-studio-mode-card [aria-labelledby=arch-mode-heading] button{min-height:36px!important;padding:4px 2px!important;font-size:11px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+            #arch-studio-region .arch-rotation-card [aria-labelledby=arch-rotation-heading] button{min-height:30px!important;padding:3px 2px!important;font-size:11px!important}
+            #arch-studio-region .arch-studio-camera-controls{padding:5px 10px!important;gap:4px}
+            #arch-studio-region .arch-studio-camera-controls button{min-width:34px;min-height:34px;padding:4px 9px!important;font-size:15px!important;border-color:rgba(100,116,139,.65)!important;background:rgba(28,48,71,.78)!important}
+            #arch-studio-region .arch-studio-stats{padding:5px 8px!important;gap:4px!important}
+            #arch-studio-region .arch-studio-stat{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 7px!important;border-radius:7px!important;background:rgba(15,23,42,.38)!important;border-color:rgba(51,65,85,.5)!important}
+            #arch-studio-region .arch-studio-stat>div:nth-child(2){margin-top:0!important;font-size:12px!important}
+            #arch-studio-region .arch-studio-stat>div:nth-child(3){display:none}
+            #arch-studio-region .arch-studio-coach{padding:6px 12px!important}
+          }
+          #arch-studio-region .arch-palette-section,#arch-studio-region .arch-rotation-card{transition:opacity .18s ease}
+          #arch-studio-region #arch-studio-tools[data-arch-mode=erase] :is(.arch-palette-section,.arch-rotation-card),
+          #arch-studio-region #arch-studio-tools[data-arch-mode=pick] :is(.arch-palette-section,.arch-rotation-card),
+          #arch-studio-region #arch-studio-tools[data-arch-mode=paint] :is(.arch-shapes-card,.arch-rotation-card){opacity:.55}
+          #arch-studio-region #arch-studio-tools :is(.arch-palette-section,.arch-rotation-card):hover,
+          #arch-studio-region #arch-studio-tools :is(.arch-palette-section,.arch-rotation-card):focus-within{opacity:1}
+          #arch-studio-region .arch-lighting-section{margin-top:8px;padding-top:8px;border-top:1px solid rgba(71,85,105,.55)}
+          #arch-studio-region .arch-lighting-heading{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.9px;color:#94a3b8;margin-bottom:5px}
+          #arch-studio-region .arch-lighting-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+          #arch-studio-region .arch-lighting-group button{min-height:30px;padding:4px 5px;border-radius:7px;border:1px solid #475569;background:#162438;color:#cbd5e1;font-size:10px;font-weight:750;cursor:pointer}
+          #arch-studio-region .arch-lighting-group button[aria-pressed=true]{border-color:#fbbf24;background:rgba(245,158,11,.22);color:#fef3c7}
+          #arch-studio-region .arch-hover-coord-pill{position:absolute;left:8px;bottom:8px;z-index:6;pointer-events:none;padding:4px 8px;border-radius:8px;background:rgba(15,23,42,.86);border:1px solid rgba(100,116,139,.55);color:#bae6fd;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px)}
+          #arch-studio-region .arch-hover-coord-pill.arch-hover-above-selection{bottom:44px}
+          #arch-studio-region .arch-hover-coord-pill[hidden]{display:none!important}
+          @media screen and (min-width:681px){
+            #arch-studio-region .arch-workspace-bar{border-bottom-color:rgba(71,85,105,.65);background:linear-gradient(115deg,rgba(20,34,52,.96),rgba(13,24,40,.96))}
+            #arch-studio-region .arch-palette-link{min-height:34px;min-width:34px;padding:4px 8px;border-color:rgba(100,116,139,.48);background:rgba(20,38,57,.72)}
+            #arch-studio-region .arch-sidebar-toggle{min-height:34px;padding:5px 10px;border-color:rgba(100,116,139,.58);background:rgba(28,48,71,.78)}
+            #arch-studio-region .arch-workspace-bar .arch-studio-view-switch button{min-height:32px;padding:5px 10px!important}
+            #arch-studio-region .arch-grid-editor{padding:10px 14px 10px!important}
+            #arch-studio-region .arch-grid-navigation{max-width:780px;margin:0 auto 7px;padding:8px 11px}
+            #arch-studio-region .arch-grid-navigation button,#arch-studio-region .arch-grid-navigation select,#arch-studio-region .arch-grid-navigation input[type=number]{min-height:34px;padding:4px 8px}
+            #arch-studio-region .arch-grid-floor-control{grid-template-columns:36px minmax(0,1fr) 36px;gap:6px}
+            #arch-studio-region .arch-grid-nav-options{margin-top:6px;gap:6px;align-items:center}
+            #arch-studio-region .arch-grid-below-toggle{min-height:32px}
+            #arch-studio-region .arch-grid-jump summary{min-height:32px;padding:6px 10px}
+            #arch-studio-region .arch-grid-cursor-readout{margin-top:4px;font-size:11px}
+            #arch-studio-region .arch-grid-nav-note{margin-top:3px;font-size:10px;line-height:1.35}
+            #arch-studio-region .arch-grid-tool-instruction{margin-bottom:3px;font-size:11px}
+            #arch-tool-browser{padding:11px 14px;max-height:min(56vh,460px)}
+            #arch-tool-browser .arch-tool-browser-heading{margin-bottom:10px}
+            #arch-tool-browser h2{font-size:17px}
+            #arch-tool-browser button,#arch-tool-browser input,#arch-tool-browser select{min-height:36px;padding:6px 9px;font-size:12px}
+            #arch-tool-browser .arch-tool-close{width:36px;font-size:19px}
+            #arch-tool-browser .arch-tool-result-count{margin:8px 0 6px}
+            #arch-tool-browser .arch-tool-groups{gap:14px}
+            #arch-tool-browser .arch-tool-list{gap:5px}
+            #arch-tool-browser .arch-tool-card{padding:8px 10px;gap:4px}
+            #arch-tool-browser .arch-tool-description{font-size:11px;line-height:1.35}
+          }
+          @media(max-width:680px){
+            #arch-studio-region .arch-studio-title-row{gap:4px}
+            #arch-studio-region .arch-studio-workspaces{gap:4px}
+            #arch-studio-region .arch-stage-corner-tools{position:static;order:-1;flex:none;align-items:stretch;padding:2px 6px;background:#0f1f33;border-bottom:1px solid #334155;pointer-events:auto;max-width:none}
+            #arch-studio-region .arch-stage-corner-bar{justify-content:space-between;background:transparent;border:0;padding:0}
+            #arch-studio-region .arch-stage-corner-bar button{min-height:34px}
+            #arch-studio-region .arch-plate-popover,#arch-studio-region .arch-stage-help-popover{width:100%;max-width:none}
+          }
+          @media screen{
+            .theme-contrast #arch-studio-region .arch-sidebar-card,
+            .theme-contrast #arch-studio-region .arch-sidebar-drawer,
+            .theme-contrast #arch-studio-region .arch-stage-corner-bar,
+            .theme-contrast #arch-studio-region .arch-plate-popover,
+            .theme-contrast #arch-studio-region .arch-stage-help-popover{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}
+            .theme-contrast #arch-studio-region .arch-sidebar-drawer>summary,
+            .theme-contrast #arch-studio-region .arch-stage-corner-bar button,
+            .theme-contrast #arch-studio-region .arch-plate-popover button{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}
+            .theme-contrast #arch-studio-region .arch-plate-presets button[aria-pressed=true],
+            .theme-contrast #arch-studio-region .arch-lighting-group button[aria-pressed=true],
+            .theme-contrast #arch-studio-region .arch-stage-corner-bar button[aria-expanded=true]{border-color:#00ff00!important;color:#00ff00!important}
+            .theme-contrast #arch-studio-region #arch-studio-tools :is(.arch-palette-section,.arch-rotation-card){opacity:1!important}
+          }
         `
 
         ),
@@ -8345,7 +10082,7 @@ function __alloAST(k, fb) {
             el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 1 } }, totalBlocks + __alloT('stem.archstudio.hdr_blocks_sep', ' blocks \u2022 ') + (blocks.length ? buildW + '\u00D7' + buildD + '\u00D7' + buildH : __alloT('stem.archstudio.hdr_ready_to_design', 'ready to design')))
           ),
           (function () {
-            var stabColor = analysis.stability >= 70 ? '#4ade80' : analysis.stability >= 40 ? '#fbbf24' : '#f87171';
+            var stabColor = !blocks.length ? '#94a3b8' : analysis.stability >= 70 ? '#4ade80' : analysis.stability >= 40 ? '#fbbf24' : '#f87171';
             var hBars = Math.max(1, Math.min(4, buildH || 0));
             return el('div', { className: 'arch-elevation-telemetry', 'aria-hidden': 'true', style: { flex: '0 0 auto', display: 'inline-flex', alignItems: 'center', padding: '2px 6px', borderRadius: 9, background: 'rgba(2,6,23,.52)', border: '1px solid rgba(71,85,105,.55)' } },
               el('svg', { width: 78, height: 28, viewBox: '0 0 78 28', 'aria-hidden': 'true', focusable: 'false' },
@@ -8354,19 +10091,19 @@ function __alloAST(k, fb) {
                 el('rect', { x: 20, y: 17, width: 6, height: 8, rx: 1, fill: blocks.length ? '#2dd4bf' : '#334155' }),
                 el('line', { x1: 2, y1: 25.5, x2: 28, y2: 25.5, stroke: '#475569', strokeWidth: 1 }),
                 el('text', { x: 54, y: 12, textAnchor: 'middle', fill: '#94a3b8', fontSize: 10, fontWeight: 700, fontFamily: 'system-ui,sans-serif' }, 'STAB'),
-                el('text', { x: 54, y: 24, textAnchor: 'middle', fill: stabColor, fontSize: 10, fontWeight: 800, fontFamily: 'ui-monospace,monospace' }, analysis.stability + '%')
+                el('text', { x: 54, y: 24, textAnchor: 'middle', fill: stabColor, fontSize: 10, fontWeight: 800, fontFamily: 'ui-monospace,monospace' }, blocks.length ? (analysis.stability + '%') : '\u2014')
               )
             );
           })()
           ),
           el('nav', { className: 'arch-studio-workspaces', 'aria-label': uxText('workspaces') },
           el('button', { id: 'arch-design-toggle', className: 'arch-workspace-button', type: 'button', 'aria-expanded': showDesign && !showDrawings, 'aria-controls': showDesign && !showDrawings ? 'arch-design-panel' : undefined,
-            onClick: function () { upd({ showDesign: showDrawings || !showDesign, showProject: false, showDrawings: false, showBOM: false, showTemplates: false }); }, style: { flex: '0 0 auto', padding: '5px 12px', borderRadius: 20,
+            onClick: function () { var opening = showDrawings || !showDesign; upd(opening ? openExclusivePanelPatch('showDesign', { showDrawings: false }) : { showDesign: false, showDrawings: false }); }, style: { flex: '0 0 auto', padding: '5px 12px', borderRadius: 20,
               border: '1px solid #38bdf8', color: '#e0f2fe', background: showDesign ? '#075985' : '#164e63', cursor: 'pointer', fontSize: 11, fontWeight: 800 }
           }, t('stem.archstudio.design_open', 'Design workbench')),
           el('button', { id: 'arch-drawings-toggle', className: 'arch-workspace-button', type: 'button', 'aria-expanded': showDrawings, 'aria-controls': showDrawings ? 'arch-drawings-desk' : undefined, onClick: function () { upd('showDrawings', !showDrawings); }, style: { flex: '0 0 auto', padding: '5px 12px', borderRadius: 20, border: '1px solid #2dd4bf', color: '#ccfbf1', background: showDrawings ? '#115e59' : '#134e4a', cursor: 'pointer', fontSize: 11, fontWeight: 800 } }, drawingText('title')),
           el('button', { id: 'arch-project-toggle', className: 'arch-workspace-button', type: 'button', 'aria-expanded': showProject && !showDrawings, 'aria-controls': showProject && !showDrawings ? 'arch-project-panel' : undefined,
-            onClick: function () { upd({ showProject: showDrawings || !showProject, showDesign: false, showDrawings: false, showBOM: false, showTemplates: false }); }, style: { flex: '0 0 auto', padding: '5px 12px', borderRadius: 20,
+            onClick: function () { var opening = showDrawings || !showProject; upd(opening ? openExclusivePanelPatch('showProject', { showDrawings: false }) : { showProject: false, showDrawings: false }); }, style: { flex: '0 0 auto', padding: '5px 12px', borderRadius: 20,
               border: '1px solid #818cf8', color: '#e0e7ff', background: showProject ? '#3730a3' : '#312e81', cursor: 'pointer', fontSize: 11, fontWeight: 800 }
           }, t('stem.archstudio.project_open_panel', 'Project & revisions'))
           ),
@@ -8386,10 +10123,10 @@ function __alloAST(k, fb) {
           })
         ) },
           { id: 'blueprint', node: pillBtn(blueprintView ? __alloT('stem.archstudio.pill_blueprint', '\uD83D\uDCD0 Blueprint') : __alloT('stem.archstudio.pill_3d_view', '\uD83C\uDFD7\uFE0F 3D View'), blueprintView, 'rgba(34,211,238,.2)', '#22d3ee', '#67e8f9', function () { upd('blueprintView', !blueprintView); }) },
-          { id: 'challenges', node: pillBtn('\uD83C\uDFC6 ' + completedCount + '/10', showChallenges, 'rgba(245,158,11,.2)', '#f59e0b', '#fbbf24', function () { upd('showChallenges', !showChallenges); }) },
+          { id: 'challenges', node: pillBtn('\uD83C\uDFC6 ' + completedCount + '/10', showChallenges, 'rgba(245,158,11,.2)', '#f59e0b', '#fbbf24', function () { upd(showChallenges ? { showChallenges: false } : openExclusivePanelPatch('showChallenges')); }) },
           { id: 'analysis', node: pillBtn(__alloT('stem.archstudio.pill_analysis', '\uD83D\uDCD0 Analysis'), showAnalysis, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd('showAnalysis', !showAnalysis); }) },
           { id: 'inquiry', node: pillBtn(__alloT('stem.archstudio.pill_inquiry', '\u2696\uFE0F Inquiry'), showInquiryLab, 'rgba(139,92,246,.2)', '#8b5cf6', '#c4b5fd', function () { upd('showInquiryLab', !showInquiryLab); }) },
-          { id: 'gallery', node: pillBtn(__alloT('stem.archstudio.pill_gallery', '\uD83D\uDCBE Gallery'), showGallery, 'rgba(34,197,94,.2)', '#22c55e', '#4ade80', function () { upd('showGallery', !showGallery); }) },
+          { id: 'gallery', node: pillBtn(__alloT('stem.archstudio.pill_gallery', '\uD83D\uDCBE Gallery'), showGallery, 'rgba(34,197,94,.2)', '#22c55e', '#4ade80', function () { upd(showGallery ? { showGallery: false } : openExclusivePanelPatch('showGallery')); }) },
           { id: 'templates', node: el('button', { id: 'arch-template-toggle', className: 'arch-studio-pill', type: 'button', onClick: toggleTemplates,
           'aria-expanded': !!showTemplates, 'aria-controls': showTemplates ? 'arch-template-library' : undefined,
           style: { background: showTemplates ? '#075985' : 'rgba(71,85,105,.3)', border: '1px solid #38bdf8', borderRadius: 20, padding: '4px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, templateText('toggle')) },
@@ -8399,16 +10136,16 @@ function __alloAST(k, fb) {
           'aria-expanded': !!showBOM, 'aria-controls': showBOM ? 'arch-schedule-panel' : undefined,
           style: { background: showBOM ? '#713f12' : 'rgba(71,85,105,.3)', border: '1px solid #b89751', borderRadius: 20, padding: '4px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, scheduleText('title')) },
           { id: 'stats', node: pillBtn(__alloT('stem.archstudio.pill_stats', '\uD83D\uDCCA Stats'), showStats, 'rgba(96,165,250,.2)', '#60a5fa', '#93c5fd', toggleComposition) },
-          { id: 'styles', node: pillBtn(__alloT('stem.archstudio.pill_styles', '\uD83C\uDFDB\uFE0F Styles'), showStyleGuide, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd('showStyleGuide', !showStyleGuide); }) },
-          { id: 'phases', node: pillBtn(__alloT('stem.archstudio.pill_phases', '\uD83C\uDFD7\uFE0F Phases'), showPhases, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', function () { upd('showPhases', !showPhases); }) },
-          { id: 'share', node: pillBtn(__alloT('stem.archstudio.pill_share', '\uD83D\uDCE4 Share'), showShare, 'rgba(129,140,248,.2)', '#818cf8', '#a5b4fc', function () { upd('showShare', !showShare); }) },
-          { id: 'generate', node: pillBtn(__alloT('stem.archstudio.pill_generate', '\uD83C\uDFB2 Generate'), showRandomGen, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd('showRandomGen', !showRandomGen); }) },
+          { id: 'styles', node: pillBtn(__alloT('stem.archstudio.pill_styles', '\uD83C\uDFDB\uFE0F Styles'), showStyleGuide, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd(showStyleGuide ? { showStyleGuide: false } : openExclusivePanelPatch('showStyleGuide')); }) },
+          { id: 'phases', node: pillBtn(__alloT('stem.archstudio.pill_phases', '\uD83C\uDFD7\uFE0F Phases'), showPhases, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', function () { upd(showPhases ? { showPhases: false } : openExclusivePanelPatch('showPhases')); }) },
+          { id: 'share', node: pillBtn(__alloT('stem.archstudio.pill_share', '\uD83D\uDCE4 Share'), showShare, 'rgba(129,140,248,.2)', '#818cf8', '#a5b4fc', function () { upd(showShare ? { showShare: false } : openExclusivePanelPatch('showShare')); }) },
+          { id: 'generate', node: pillBtn(__alloT('stem.archstudio.pill_generate', '\uD83C\uDFB2 Generate'), showRandomGen, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd(showRandomGen ? { showRandomGen: false } : openExclusivePanelPatch('showRandomGen')); }) },
           { id: 'colors', node: pillBtn(__alloT('stem.archstudio.pill_colors', '\uD83C\uDFA8 Colors'), showColorPicker, 'rgba(244,114,182,.2)', '#f472b6', '#f9a8d4', function () { togglePaletteColors(true); }) },
           { id: 'slice', node: pillBtn(__alloT('stem.archstudio.pill_slice', '\uD83D\uDD2C Slice'), showSlice, 'rgba(34,211,238,.2)', '#22d3ee', '#67e8f9', toggleSectionPanel) },
           { id: 'heatmap', node: pillBtn(__alloT('stem.archstudio.pill_heatmap', '\uD83D\uDD25 Heatmap'), showHeatmap, 'rgba(239,68,68,.2)', '#ef4444', '#fca5a5', function () { upd('showHeatmap', !showHeatmap); }) },
           { id: 'replay', node: pillBtn(__alloT('stem.archstudio.pill_replay', '\u23EA Replay'), showReplay, 'rgba(251,191,36,.2)', '#fbbf24', '#fde68a', function () { if (!showReplay) startReplay(); else exitReplay(); }) },
           { id: 'filter', node: pillBtn(__alloT('stem.archstudio.pill_filter', '\uD83D\uDD0D Filter'), showFilter, 'rgba(96,165,250,.2)', '#60a5fa', '#93c5fd', toggleFilterPanel) },
-          { id: 'badges', node: pillBtn('\uD83C\uDFC5 ' + badgeCount + '/' + badges.length, showBadges, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd('showBadges', !showBadges); }) },
+          { id: 'badges', node: pillBtn('\uD83C\uDFC5 ' + badgeCount + '/' + badges.length, showBadges, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd(showBadges ? { showBadges: false } : openExclusivePanelPatch('showBadges')); }) },
           { id: 'floorplans', node: pillBtn(__alloT('stem.archstudio.pill_floor_plans', '\uD83C\uDFE0 Floor Plans'), showFloorPlans, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', toggleFloorExplorer) },
           { id: 'gravity', node: el('button', { type: 'button', onClick: applyGravity, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to apply gravity' : t('stem.archstudio.apply_gravity_drop_floating_blocks', 'Apply gravity (drop floating blocks)'), style: { background: !showReplay && blocks.length && analysis.unsupported > 0 ? 'rgba(239,68,68,.2)' : 'rgba(71,85,105,.3)', border: '1px solid ' + (!showReplay && blocks.length && analysis.unsupported > 0 ? '#ef4444' : '#475569'), color: !showReplay && blocks.length && analysis.unsupported > 0 ? '#fca5a5' : '#94a3b8', borderRadius: 20, padding: '4px 10px', cursor: !showReplay && blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, __alloT('stem.archstudio.btn_gravity', '\u2B07\uFE0F Gravity')) },
           { id: 'screenshot', node: el('button', { type: 'button', onClick: takeScreenshot, title: t('stem.archstudio.screenshot', 'Screenshot'), 'aria-label': t('stem.archstudio.screenshot', 'Screenshot'), style: { background: 'rgba(71,85,105,.3)', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text-soft, #94a3b8)', borderRadius: 20, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '\uD83D\uDCF8') },
@@ -8426,7 +10163,7 @@ function __alloAST(k, fb) {
         // ══════════════════════════════════════════════════════════
         // ── Left sidebar ──
         // ══════════════════════════════════════════════════════════
-        el('aside', { id: 'arch-studio-tools', hidden: sidebarCollapsed, tabIndex: -1, className: 'arch-studio-sidebar' + (showDesign ? ' arch-studio-workbench' : '') + (showBOM ? ' arch-studio-schedule' : '') + (showTemplates ? ' arch-studio-templates' : '') + (showReplay ? ' arch-studio-replay' : '') + (showFilter ? ' arch-studio-filtering' : '') + (showSlice ? ' arch-studio-sections' : '') + (showFloorPlans ? ' arch-studio-floors' : '') + (showStats ? ' arch-studio-composition' : ''), 'aria-label': __alloAST('stem.archstudio.a11y_architecture_tools', 'Architecture tools'), style: { width: showDesign ? 'clamp(280px,28vw,360px)' : 'clamp(224px,21vw,252px)', flexShrink: 0, background: 'linear-gradient(180deg,var(--allo-stem-panel, #1e293b),rgba(15,23,42,.98))', padding: '11px 10px', overflowY: 'auto', borderRight: '1px solid var(--allo-stem-border, #334155)', display: 'flex', flexDirection: 'column', gap: 10 } },
+        el('aside', { id: 'arch-studio-tools', hidden: sidebarCollapsed, tabIndex: -1, 'data-arch-mode': mode, className: 'arch-studio-sidebar' + (showDesign ? ' arch-studio-workbench' : '') + (showBOM ? ' arch-studio-schedule' : '') + (showTemplates ? ' arch-studio-templates' : '') + (showReplay ? ' arch-studio-replay' : '') + (showFilter ? ' arch-studio-filtering' : '') + (showSlice ? ' arch-studio-sections' : '') + (showFloorPlans ? ' arch-studio-floors' : '') + (showStats ? ' arch-studio-composition' : ''), 'aria-label': __alloAST('stem.archstudio.a11y_architecture_tools', 'Architecture tools'), style: { width: showDesign ? 'clamp(280px,28vw,360px)' : 'clamp(224px,21vw,252px)', flexShrink: 0, background: 'linear-gradient(180deg,var(--allo-stem-panel, #1e293b),rgba(15,23,42,.98))', padding: '11px 10px', overflowY: 'auto', borderRight: '1px solid var(--allo-stem-border, #334155)', display: 'flex', flexDirection: 'column', gap: 10 } },
 
           renderReplayPanel(),
           renderComposition(),
@@ -8438,210 +10175,10 @@ function __alloAST(k, fb) {
           renderProjectPanel(),
           renderDesignPanel(),
 
-          // Mode selector
-          el('div', { className: 'arch-studio-mode-card' },
-            el('div', { id: 'arch-mode-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_mode', 'Mode')),
-            el('div', { role: 'group', 'aria-labelledby': 'arch-mode-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
-              modes.map(function (m) {
-                var modeActive = mode === m.id;
-                var modeTone = modeVisuals[m.id] || modeVisuals.place;
-                return el('button', { key: m.id, type: 'button', 'aria-label': m.label + ' mode', 'aria-pressed': modeActive, title: m.label + ' mode' + (m.id === 'pick' ? ' (I)' : ''), onClick: function () { ArchGL.clearPreview(); upd('mode', m.id); }, style: {
-                  minHeight: 44, padding: '8px 4px', fontSize: 12, fontWeight: 700,
-                  border: '2px solid ' + (modeActive ? modeTone.border : '#475569'),
-                  borderRadius: 8, background: modeActive ? modeTone.bg : 'rgba(30,41,59,.8)',
-                  color: modeActive ? modeTone.color : '#94a3b8', cursor: 'pointer', textAlign: 'center',
-                  boxShadow: modeActive ? '0 0 14px ' + modeTone.bg : 'none'
-                } }, m.icon + ' ' + m.label);
-              })
-            )
-          ),
-
-          selectedBlock && el('section', {
-            className: 'arch-studio-inspector',
-            'data-arch-inspector': 'true',
-            'data-arch-selected-key': selectedBlockKey,
-            'aria-label': __alloAST('stem.archstudio.a11y_selected_block_inspector', 'Selected block inspector'),
-            'aria-labelledby': 'arch-selected-heading',
-            style: { padding: 9, borderRadius: 11, border: '2px solid #f59e0b', background: 'linear-gradient(145deg,rgba(120,53,15,.2),rgba(15,23,42,.82))', boxShadow: '0 10px 26px rgba(245,158,11,.13)' }
-          },
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 } },
-              el('span', { 'aria-hidden': 'true', style: { display: 'grid', placeItems: 'center', width: 30, height: 30, flexShrink: 0, borderRadius: 8, background: 'rgba(15,23,42,.75)', border: '1px solid rgba(251,191,36,.45)', fontSize: 17 } }, selectedShapeMeta ? selectedShapeMeta.icon : '\uD83D\uDFE6'),
-              el('div', { style: { minWidth: 0, flex: 1 } },
-                el('h3', { id: 'arch-selected-heading', style: { margin: 0, color: '#fde68a', fontSize: 12, fontWeight: 850, letterSpacing: .2 } }, __alloT('stem.archstudio.heading_selected_object', 'Selected Object')),
-                el('div', { 'data-arch-inspector-identity': 'true', style: { marginTop: 1, color: '#cbd5e1', fontSize: 10, fontWeight: 650, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
-                  (selectedShapeMeta ? selectedShapeMeta.label : __alloT('stem.archstudio.fallback_shape_block', 'Block')) + ' \u2022 ' + (selectedMaterialMeta ? selectedMaterialMeta.label : __alloT('stem.archstudio.fallback_material_stone', 'Stone')))
-              ),
-              el('span', { style: { flexShrink: 0, padding: '2px 5px', borderRadius: 999, fontSize: 10, fontWeight: 800, color: archUnsupportedKeys[selectedBlockKey] ? '#fecaca' : '#bbf7d0', background: archUnsupportedKeys[selectedBlockKey] ? 'rgba(239,68,68,.16)' : 'rgba(34,197,94,.14)', border: '1px solid ' + (archUnsupportedKeys[selectedBlockKey] ? 'rgba(248,113,113,.55)' : 'rgba(74,222,128,.45)') } }, archUnsupportedKeys[selectedBlockKey] ? __alloT('stem.archstudio.floating', 'Floating') : __alloT('stem.archstudio.badge_supported', 'Supported')),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_clear_selected_block', 'Clear selected block'), title: t('stem.archstudio.deselect_escape','Deselect (Escape)'), onClick: function () { clearSelectedBlock(true); }, style: { minWidth: 28, minHeight: 28, border: '1px solid transparent', borderRadius: 6, background: 'transparent', color: '#fca5a5', cursor: 'pointer', padding: 4, fontSize: 13 } }, '\u2715')
-            ),
-            el('div', { 'data-arch-inspector-coordinates': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_selected_object_coordinates', 'Selected object coordinates'), style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginBottom: 6 } },
-              [['X', selectedBlock.x], ['Y', selectedBlock.y], ['Z', selectedBlock.z]].map(function (entry) {
-                return el('div', { key: entry[0], style: { padding: '4px 3px', borderRadius: 6, background: 'rgba(15,23,42,.72)', border: '1px solid rgba(71,85,105,.55)', textAlign: 'center' } },
-                  el('div', { style: { color: '#94a3b8', fontSize: 10, fontWeight: 700 } }, entry[0]),
-                  el('strong', { style: { display: 'block', marginTop: 1, color: '#f8fafc', fontSize: 13 } }, entry[1]));
-              })
-            ),
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: 7, padding: '6px 7px', marginBottom: 6, borderRadius: 7, background: 'rgba(15,23,42,.58)', color: '#cbd5e1', fontSize: 10, lineHeight: 1.35 } },
-              el('span', { 'aria-hidden': 'true', style: { width: 22, height: 22, borderRadius: 5, flexShrink: 0, background: normalizeArchColor(selectedBlock.color, selectedBlock.material || 'stone'), border: '1px solid rgba(255,255,255,.55)', boxShadow: '0 0 10px rgba(255,255,255,.08)' } }),
-              el('span', null, 'Color ', el('strong', { style: { color: '#f8fafc' } }, selectedColorLabel), el('span', { style: { color: '#64748b', margin: '0 5px' } }, '\u2022'), 'Rotation ', el('strong', { style: { color: '#f8fafc' } }, normalizeArchRotation(selectedBlock.rotation) + '\u00B0'))
-            ),
-            archUnsupportedKeys[selectedBlockKey] && el('div', { role: 'status', style: { marginBottom: 6, padding: '5px 6px', borderRadius: 6, background: 'rgba(239,68,68,.13)', border: '1px solid rgba(248,113,113,.35)', color: '#fecaca', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.selected_floating_warn', '\u26A0 Floating: move down or add support')),
-            el('div', { style: { fontSize: 10, color: '#cbd5e1', fontWeight: 750, marginBottom: 4 } }, __alloT('stem.archstudio.label_move_one_cell', 'Move one cell')),
-            el('div', { 'data-arch-inspector-moves': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_move_selected_object_one_cell', 'Move selected object one cell'), style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginBottom: 7 } },
-              selectedMoves.map(function (move) {
-                var available = canSelectedAction(move);
-                return el('button', { key: move.label, type: 'button', 'aria-label': move.label, title: move.label, disabled: !available, onClick: function () { commitSelectedAction(move); }, style: {
-                  minHeight: 32, padding: '6px 3px', borderRadius: 6, border: '1px solid ' + (available ? '#64748b' : '#334155'), background: 'rgba(30,41,59,.8)', color: available ? '#e2e8f0' : '#475569', cursor: available ? 'pointer' : 'default', fontSize: 11, fontWeight: 750
-                } }, move.glyph);
-              })
-            ),
-            el('div', { 'data-arch-inspector-actions': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_selected_object_actions', 'Selected object actions'), style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 } },
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_reveal_selected_block', 'Reveal selected block'), onClick: revealSelectedBlock, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #38bdf8', background: 'rgba(56,189,248,.1)', color: '#7dd3fc', cursor: 'pointer', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_reveal', '\uD83D\uDC41 Reveal')),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_duplicate_selected_block_above', 'Duplicate selected block above'), title: t('stem.archstudio.duplicate_selected_block_above_d','Duplicate selected block above (D)'), disabled: !canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }), onClick: function () { commitSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #60a5fa', background: 'rgba(96,165,250,.1)', color: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? '#93c5fd' : '#475569', cursor: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_copy_up', '\u2398 Copy \u2191')),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_apply_current_properties_to_selected_block', 'Apply current properties to selected block'), disabled: !canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }), onClick: function () { commitSelectedAction({ type: 'replace' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #a855f7', background: 'rgba(168,85,247,.1)', color: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? '#d8b4fe' : '#475569', cursor: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_apply_palette', '\u2728 Apply Palette')),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_delete_selected_block', 'Delete selected block'), title: t('stem.archstudio.delete_selected_block_delete','Delete selected block (Delete)'), disabled: showReplay, onClick: function () { commitSelectedAction({ type: 'delete' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #ef4444', background: 'rgba(239,68,68,.1)', color: showReplay ? '#475569' : '#fca5a5', cursor: showReplay ? 'default' : 'pointer', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_delete', '\uD83D\uDDD1 Delete'))
-            )
-          ),
-
-          // Shape palette
-          el('div', { className: 'arch-palette-section' },
-            el('div', { id: 'arch-shapes-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_shapes', 'Shapes')),
-            el('div', { role: 'group', 'aria-labelledby': 'arch-shapes-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4 } },
-              shapes.map(function (s) {
-                return el('button', { key: s.id, type: 'button', className: 'arch-shape-choice', 'aria-label': s.label + ' shape', 'aria-pressed': activeShape === s.id, onClick: function () { upd('activeShape', s.id); }, style: {
-                  minHeight: 46, padding: '6px 3px', fontSize: 11, fontWeight: 650,
-                  border: '2px solid ' + (activeShape === s.id ? '#60a5fa' : '#334155'),
-                  borderRadius: 8, background: activeShape === s.id ? 'rgba(96,165,250,.12)' : 'transparent',
-                  color: activeShape === s.id ? '#93c5fd' : '#94a3b8', cursor: 'pointer', textAlign: 'center', lineHeight: 1.2
-                } }, paletteShapeIcon(s.id), el('span', { className: 'arch-palette-label' }, s.label), paletteMark(activeShape === s.id));
-              })
-            )
-          ),
-
-          // Rotation selector
-          el('div', null,
-            el('div', { id: 'arch-rotation-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_rotation', '\uD83D\uDD04 Rotation')),
-            el('div', { role: 'group', 'aria-labelledby': 'arch-rotation-heading', style: { display: 'flex', gap: 3 } },
-              rotations.map(function (r) {
-                return el('button', { key: r.deg, type: 'button', 'aria-label': 'Use ' + r.label + ' rotation', 'aria-pressed': activeRotation === r.deg, onClick: function () { upd('activeRotation', r.deg); }, style: {
-                  flex: 1, minHeight: 44, padding: '6px 2px', fontSize: 11, fontWeight: 650,
-                  border: '2px solid ' + (activeRotation === r.deg ? '#f59e0b' : '#334155'),
-                  borderRadius: 6, background: activeRotation === r.deg ? 'rgba(245,158,11,.12)' : 'transparent',
-                  color: activeRotation === r.deg ? '#fbbf24' : '#94a3b8', cursor: 'pointer', textAlign: 'center'
-                } }, r.icon + ' ' + r.label);
-              })
-            )
-          ),
-
-          // Material palette
-          el('div', { className: 'arch-palette-section' },
-            el('div', { id: 'arch-materials-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_materials', 'Materials')),
-            el('div', { role: 'group', 'aria-labelledby': 'arch-materials-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
-              materials.map(function (m) {
-                return el('button', { key: m.id, type: 'button', className: 'arch-material-choice', 'aria-label': 'Use ' + m.label + ' material', 'aria-pressed': activeMaterial === m.id, onClick: function () { var color = normalizeArchColor(m.color, m.id); upd({ activeMaterial: m.id, activeColor: color, customColor: color }); }, style: {
-                  minHeight: 40, display: 'flex', alignItems: 'center', gap: 4, padding: '6px 5px', fontSize: 10, fontWeight: 650,
-                  border: '2px solid ' + (activeMaterial === m.id ? m.color : '#334155'),
-                  borderRadius: 8, background: activeMaterial === m.id ? 'rgba(255,255,255,.06)' : 'transparent',
-                  color: activeMaterial === m.id ? '#f8fafc' : '#94a3b8', cursor: 'pointer', textAlign: 'left'
-                } },
-                  el('span', { className: 'arch-material-swatch arch-material-' + m.id, 'aria-hidden': 'true', style: { backgroundColor: normalizeArchColor(m.color, m.id) } }),
-                  el('span', { className: 'arch-palette-label' }, m.label, budgetEnabled && el('small', null, paletteText('cost', { cost: m.cost }))),
-                  paletteMark(activeMaterial === m.id)
-                );
-              })
-            )
-          ),
-
-          // Custom Color Palette: one active color across compact and expanded controls.
-          el('div', { className: 'arch-palette-section arch-color-card' },
-            el('div', { id: 'arch-colors-heading', className: 'arch-palette-heading' }, paletteText('current_color')),
-            el('div', { className: 'arch-color-current' },
-              el('span', { className: 'arch-color-current-swatch', 'aria-hidden': 'true', style: { backgroundColor: activeColor } }),
-              el('strong', { 'data-arch-palette-color': 'true' }, activeColor.toUpperCase()),
-              el('button', { id: 'arch-color-toggle', type: 'button', 'aria-expanded': !!showColorPicker, 'aria-controls': 'arch-color-options', onClick: function () { togglePaletteColors(false); } }, paletteText(showColorPicker ? 'less' : 'more'))
-            ),
-            el('div', { className: 'arch-color-grid', role: 'group', 'aria-labelledby': 'arch-colors-heading' },
-              colorSwatches.filter(function (c, index) { return showColorPicker || index < 12; }).map(function (c) {
-                return el('button', { key: c, type: 'button', className: 'arch-color-choice', onClick: function () { choosePaletteColor(c); }, title: c.toUpperCase(), 'aria-label': 'Use custom color ' + c, 'aria-pressed': activeColor === c, style: { backgroundColor: c } }, paletteMark(activeColor === c));
-              })
-            ),
-            el('div', { id: 'arch-color-options', hidden: !showColorPicker, tabIndex: -1, role: 'group', 'aria-label': paletteText('options'), className: 'arch-color-options' },
-              el('p', null, paletteText('help')),
-              el('label', { className: 'arch-color-native' }, t('stem.archstudio.custom_color', 'Custom color'),
-                el('input', { type: 'color', 'aria-label': t('stem.archstudio.custom_color', 'Custom color'), value: customColor, onChange: function (e) { choosePaletteColor(e.target.value); } })
-              ),
-              el('button', { type: 'button', onClick: function () { choosePaletteColor(ARCH_MAT_COLOR[activeMaterial] || ARCH_MAT_COLOR.stone); } }, paletteText('reset')),
-              el('button', { type: 'button', className: 'arch-color-paint', disabled: showReplay, onClick: function () { if (!showReplay) { ArchGL.clearPreview(); upd('mode', 'paint'); } } }, paletteText('paint')),
-              showReplay && el('p', null, paletteText('replay'))
-            )
-          ),
-
-          // Mirror / Symmetry tools
-          el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_mirror_symmetry', '\uD83E\uDE9E Mirror & Symmetry')),
-            el('div', { style: { display: 'flex', gap: 3 } },
-              el('button', { type: 'button', onClick: mirrorBuildX, disabled: showReplay || !blocks.length, 'aria-label': __alloAST('stem.archstudio.a11y_mirror_entire_build_across_the_x_axis', 'Mirror entire build across the X axis'), title: showReplay ? 'Exit construction replay to mirror the build' : 'Mirror entire build across the X axis', style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2194\uFE0F X'),
-              el('button', { type: 'button', onClick: mirrorBuildZ, disabled: showReplay || !blocks.length, 'aria-label': __alloAST('stem.archstudio.a11y_mirror_entire_build_across_the_z_axis', 'Mirror entire build across the Z axis'), title: showReplay ? 'Exit construction replay to mirror the build' : 'Mirror entire build across the Z axis', style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2195\uFE0F Z'),
-              el('button', { type: 'button', onClick: function () { upd('symmetryMode', !symmetryMode); }, 'aria-pressed': symmetryMode, 'aria-label': __alloAST('stem.archstudio.a11y_symmetry_mirror_edits_across_x_equals_zero', 'Symmetry: mirror edits across X equals zero'), title: t('stem.archstudio.mirror_place_paint_and_erase_edits_across_x','Mirror place, paint, and erase edits across X=0'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: symmetryMode ? '2px solid #f472b6' : '1px solid #334155', borderRadius: 6, background: symmetryMode ? 'rgba(244,114,182,.15)' : 'transparent', color: symmetryMode ? '#f9a8d4' : '#94a3b8', cursor: 'pointer' } }, symmetryMode ? __alloT('stem.archstudio.btn_sym_on', '\u2705 Sym') : __alloT('stem.archstudio.btn_sym_off', '\uD83E\uDE9E Sym'))
-            )
-          ),
-
-          // Print & export (2026-09-05). The toolbar's export group sits at the far
-          // right of a row that scrolls off-screen on ordinary displays, so the two
-          // actions a student is most likely to want live in the sidebar as well.
-          el('div', null,
-            el('div', { id: 'arch-print-heading', style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDDA8\uFE0F ' + t('stem.archstudio.print_export', 'Print & export')),
-            el('div', { role: 'group', 'aria-labelledby': 'arch-print-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
-              el('button', { type: 'button', onClick: sendToPrintLab, disabled: !blocks.length, 'aria-label': t('stem.archstudio.print_lab_aria', 'Continue this building in Print Lab'), title: t('stem.archstudio.print_lab_aria', 'Continue this building in Print Lab'), style: { minHeight: 40, padding: '6px 5px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: '2px solid ' + (blocks.length ? '#a78bfa' : '#334155'), background: blocks.length ? 'rgba(124,58,237,.18)' : 'transparent', color: blocks.length ? '#ede9fe' : '#64748b', cursor: blocks.length ? 'pointer' : 'default' } }, '\uD83D\uDDA8\uFE0F ' + t('stem.archstudio.print_lab', 'Print Lab')),
-              el('button', { type: 'button', onClick: exportSTL, disabled: !blocks.length, 'aria-label': t('stem.archstudio.export_stl_aria', 'Download this building as an STL file'), title: t('stem.archstudio.export_stl_aria', 'Download this building as an STL file'), style: { minHeight: 40, padding: '6px 5px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: '2px solid ' + (blocks.length ? '#f59e0b' : '#334155'), background: blocks.length ? 'rgba(180,83,9,.18)' : 'transparent', color: blocks.length ? '#fde68a' : '#64748b', cursor: blocks.length ? 'pointer' : 'default' } }, '\uD83D\uDCE5 ' + t('stem.archstudio.export_stl', 'STL file'))
-            ),
-            el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 4, lineHeight: 1.35 } }, t('stem.archstudio.print_note', 'Print Lab previews the real geometry, sets scale, and prepares a staff-reviewed request. Nothing here spends points.'))
-          ),
-
-          // Budget bar (when enabled)
-          budgetEnabled && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: overBudget ? '#f87171' : '#f59e0b', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_budget', '\uD83D\uDCB0 Budget')),
-            el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, marginBottom: 3 } },
-              el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.archstudio.budget_spent_prefix', 'Spent: \uD83D\uDCB2') + totalCost),
-              el('span', { style: { color: overBudget ? '#f87171' : '#4ade80', fontWeight: 700 } }, __alloT('stem.archstudio.budget_left_prefix', 'Left: \uD83D\uDCB2') + budgetRemaining)
-            ),
-            el('div', { style: { height: 8, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 4, overflow: 'hidden', border: '1px solid var(--allo-stem-border, #334155)' } },
-              el('div', { style: { height: '100%', width: Math.min(100, budgetPct) + '%', background: overBudget ? 'linear-gradient(90deg,#ef4444,#dc2626)' : budgetPct > 75 ? 'linear-gradient(90deg,#f59e0b,#d97706)' : 'linear-gradient(90deg,#22c55e,#16a34a)', borderRadius: 4, transition: 'width 0.3s ease' } })
-            ),
-            // Budget slider
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 } },
-              el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, '\uD83D\uDCB2' + budget),
-              el('input', { type: 'range', 'aria-label': __alloAST('stem.archstudio.a11y_budget', 'budget'), 'aria-valuetext': '$' + budget, min: 50, max: 500, step: 25, value: budget, onChange: function (e) { upd('budget', parseInt(e.target.value)); }, style: { flex: 1, minHeight: 44, accentColor: '#f59e0b' } })
-            )
-          ),
-
-          // Cost-by-material breakdown — which materials are eating the budget (count × unit cost).
-          budgetEnabled && (function() {
-            var byMat = {};
-            blocks.forEach(function(b) { var mid = b.material || 'stone'; byMat[mid] = (byMat[mid] || 0) + 1; });
-            var rows = materials.filter(function(m) { return byMat[m.id]; }).map(function(m) { return { m: m, count: byMat[m.id], cost: byMat[m.id] * (matCostLookup[m.id] || 0) }; }).sort(function(a, b) { return b.cost - a.cost; });
-            if (!rows.length) return null;
-            var sum = rows.reduce(function(s, r) { return s + r.cost; }, 0) || 1;
-            return el('div', { style: { marginTop: 6 } },
-              el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 3 } }, __alloT('stem.archstudio.heading_cost_by_material', 'Cost by material')),
-              el('div', { style: { display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', border: '1px solid var(--allo-stem-border, #334155)' } },
-                rows.map(function(r) { return el('div', { key: r.m.id, title: r.m.label + ': ' + r.count + ' x $' + (matCostLookup[r.m.id] || 0) + ' = $' + r.cost, style: { width: (r.cost / sum * 100) + '%', background: r.m.color } }); })
-              ),
-              el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 } },
-                rows.map(function(r) {
-                  return el('div', { key: r.m.id, style: { display: 'flex', alignItems: 'center', gap: 3, fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-                    el('span', { style: { width: 8, height: 8, borderRadius: 2, background: r.m.color, display: 'inline-block', border: '1px solid rgba(148,163,184,0.4)' } }),
-                    el('span', null, r.m.icon + ' ' + r.count + 'x  $' + r.cost));
-                })
-              )
-            );
-          })(),
-
-          renderFloorVisibility(),
-
+          // Active utility & exploration panels promoted above Mode so clicking a toolbar tool shows it immediately.
           // Challenge Panel
-          showChallenges && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_challenges_prefix', '\uD83C\uDFC6 Challenges (') + completedCount + '/10)'),
+          showChallenges && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'challenges' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_challenges_prefix', '\uD83C\uDFC6 Challenges (') + completedCount + '/10)', '#f59e0b', t('stem.archstudio.challenges', 'Challenges'), function () { upd('showChallenges', false); }),
             el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 200, overflowY: 'auto' } },
               challenges.map(function (chItem) {
                 var done = !!completedChallenges[chItem.id];
@@ -8669,10 +10206,13 @@ function __alloAST(k, fb) {
           ),
 
           // Gallery Panel
-          showGallery && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_saved_builds_prefix', '\uD83D\uDCBE Saved Builds (') + galleryItems.length + ')'),
+          showGallery && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'gallery' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_saved_builds_prefix', '\uD83D\uDCBE Saved Builds (') + galleryItems.length + ')', '#4ade80', t('stem.archstudio.pill_gallery', 'Gallery'), function () { upd('showGallery', false); }),
             galleryItems.length === 0
-              ? el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 6 } }, __alloT('stem.archstudio.gallery_empty_hint', 'No saved builds yet. Click \uD83D\uDCBE Save!'))
+              ? el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 6, display: 'flex', flexDirection: 'column', gap: 6 } },
+                el('div', null, __alloT('stem.archstudio.gallery_empty_hint', 'No saved builds yet. Click \uD83D\uDCBE Save!')),
+                blocks.length > 0 && el('button', { type: 'button', 'data-arch-gallery-save': 'true', onClick: saveBuild, style: { width: '100%', padding: '6px 8px', borderRadius: 7, border: '1px solid #22c55e', background: 'rgba(34,197,94,.16)', color: '#86efac', fontSize: 11, fontWeight: 750, cursor: 'pointer' } }, '\uD83D\uDCBE ' + t('stem.archstudio.gallery_save_current_btn', 'Save Current Build'))
+              )
               : el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 200, overflowY: 'auto' } },
                 galleryItems.map(function (item) {
                   return el('div', { key: item.id, style: { display: 'flex', alignItems: 'center', gap: 4, padding: '5px 6px', background: 'rgba(30,41,59,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #334155)' } },
@@ -8687,49 +10227,10 @@ function __alloAST(k, fb) {
               )
           ),
 
-          // Earthquake Simulator
-          el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_earthquake_test', '\uD83C\uDF0B Earthquake Test')),
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 } },
-              el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', minWidth: 20 } }, quakeIntensity + '/10'),
-              el('input', { type: 'range', 'aria-label': t('stem.archstudio.quake_intensity', 'quake intensity'), 'aria-valuetext': quakeIntensity + '/10', min: 1, max: 10, value: quakeIntensity, onChange: function (e) { upd('quakeIntensity', parseInt(e.target.value)); }, style: { flex: 1, minWidth: 0, height: 44, accentColor: '#ef4444' } })
-            ),
-            el('button', { type: 'button', onClick: runEarthquake, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to run an earthquake test' : 'Run earthquake test', style: {
-              width: '100%', padding: '6px 10px', borderRadius: 8, border: 'none',
-              background: !showReplay && blocks.length ? 'linear-gradient(135deg,#b91c1c,#991b1b)' : 'rgba(71,85,105,.3)',
-              color: !showReplay && blocks.length ? '#fff' : '#475569', fontWeight: 700, fontSize: 10, cursor: !showReplay && blocks.length ? 'pointer' : 'default'
-            } }, __alloT('stem.archstudio.btn_shake_prefix', '\uD83C\uDF0B Shake! (Intensity ') + quakeIntensity + ')'),
-            quakeResult && el('div', { style: { marginTop: 4, padding: '5px 8px', background: quakeResult.pct >= 70 ? 'rgba(34,197,94,.12)' : 'rgba(239,68,68,.12)', border: '1px solid ' + (quakeResult.pct >= 70 ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'), borderRadius: 8, fontSize: 11, color: quakeResult.pct >= 70 ? '#4ade80' : '#fca5a5', lineHeight: 1.4 } },
-              quakeResult.rating + ' \u2022 ' + quakeResult.pct + __alloT('stem.archstudio.quake_survived_sep', '% survived \u2022 ') + quakeResult.fallen + __alloT('stem.archstudio.quake_fell_suffix', ' fell')
-            )
-          ),
-
-          // Copy Region (Duplicate)
-          el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_duplicate_build', '\uD83D\uDCCB Duplicate Build')),
-            el('div', { style: { display: 'flex', gap: 3 } },
-              el('button', { type: 'button', onClick: function () { duplicateBuild(buildW + 1, 0, 0); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_to_the_right', 'Copy to the right'), 'aria-label': t('stem.archstudio.copy_to_the_right', 'Copy to the right'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u27A1\uFE0F +X'),
-              el('button', { type: 'button', onClick: function () { duplicateBuild(0, 0, buildD + 1); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_forward', 'Copy forward'), 'aria-label': t('stem.archstudio.copy_forward', 'Copy forward'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2B07\uFE0F +Z'),
-              el('button', { type: 'button', onClick: function () { duplicateBuild(0, buildH, 0); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_upward', 'Copy upward'), 'aria-label': t('stem.archstudio.copy_upward', 'Copy upward'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2B06\uFE0F +Y')
-            )
-          ),
-
-          // Real-World Scale
-          totalBlocks > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_real_world_scale', '\uD83D\uDCCF Real-World Scale')),
-            el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '6px 8px' } },
-              el('div', null, '\uD83D\uDCCF ' + realW + 'm \u00D7 ' + realD + 'm \u00D7 ' + realH + 'm'),
-              el('div', null, '\uD83D\uDCCF ' + realWFt + __alloT('stem.archstudio.scale_ft_wide_sep', 'ft wide \u00D7 ') + realHFt + __alloT('stem.archstudio.scale_ft_tall_suffix', 'ft tall')),
-              el('div', null, __alloT('stem.archstudio.scale_volume_prefix', '\uD83D\uDCE6 Volume: ') + realVolM3.toFixed(1) + ' m\u00B3'),
-              el('div', null, __alloT('stem.archstudio.scale_weight_prefix', '\u2696\uFE0F Est. weight: ') + realWeightTons.toFixed(1) + __alloT('stem.archstudio.scale_tonnes_suffix', ' tonnes')),
-              scaleComparisons.length > 0 && el('div', { style: { color: '#fbbf24', fontWeight: 600, marginTop: 2 } }, '\uD83C\uDFD7\uFE0F ' + scaleComparisons[0])
-            )
-          ),
-
           // Architecture Styles Guide + Column Buckling & Beam-Span Deflection Lab
-          showStyleGuide && el('div', null,
+          showStyleGuide && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'styles' },
             el('style', null, '@media screen{.theme-contrast #arch-studio-region .arch-w34-card{background:#000!important;border-color:#ffff00!important;color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-card button{background:#000!important;color:#ffff00!important;border-color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-card button[aria-pressed=true]{border-color:#00ff00!important;color:#00ff00!important;}}'),
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fdba74', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_architecture_styles', '\uD83C\uDFDB\uFE0F Architecture Styles')),
+            sidebarCardHead(__alloT('stem.archstudio.heading_architecture_styles', '\uD83C\uDFDB\uFE0F Architecture Styles'), '#fdba74', t('stem.archstudio.pill_styles', 'Styles'), function () { upd('showStyleGuide', false); }),
             el('div', { tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.archstudio.styles_list_aria', 'Architecture styles list'), style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 280, overflowY: 'auto' } },
               archStyles.map(function (st) {
                 return el('div', { key: st.name, style: { padding: '6px 8px', background: 'rgba(30,41,59,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #334155)' } },
@@ -8906,28 +10407,43 @@ function __alloAST(k, fb) {
           ),
 
           // Construction Phases
-          showPhases && phases.length > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_construction_phases', '\uD83C\uDFD7\uFE0F Construction Phases')),
-            el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 220, overflowY: 'auto' } },
-              phases.map(function (ph, pi) {
-                var phPct = totalBlocks > 0 ? Math.round((ph.cumulative / totalBlocks) * 100) : 0;
-                return el('div', { key: pi, style: { padding: '5px 8px', background: 'rgba(30,41,59,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #334155)' } },
-                  el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 } },
-                    el('span', { style: { fontWeight: 700, fontSize: 10, color: '#f8fafc' } }, (pi + 1) + '. ' + ph.name),
-                    el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Y=' + ph.y + ' \u2022 ' + ph.count + __alloT('stem.archstudio.phase_blocks_suffix', ' blocks'))
-                  ),
-                  el('div', { style: { height: 4, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 } },
-                    el('div', { style: { height: '100%', width: phPct + '%', background: 'linear-gradient(90deg,#2dd4bf,#14b8a6)', borderRadius: 2 } })
-                  ),
-                  el('div', { style: { fontSize: 10, lineHeight: 1.35, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, Object.keys(ph.mats).map(function (m) { return m + ':\u00D7' + ph.mats[m]; }).join(' \u2022 '))
-                );
-              })
-            )
+          showPhases && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'phases' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_construction_phases', '\uD83C\uDFD7\uFE0F Construction Phases'), '#5eead4', t('stem.archstudio.pill_phases', 'Phases'), function () { upd('showPhases', false); }),
+            phases.length === 0
+              ? el('div', { 'data-arch-phases-empty': 'true', style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 6, lineHeight: 1.45 } },
+                t('stem.archstudio.phases_empty_hint', 'Build on at least one floor to inspect construction phases layer by layer.')
+              )
+              : el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 220, overflowY: 'auto' } },
+                phases.map(function (ph, pi) {
+                  var phPct = totalBlocks > 0 ? Math.round((ph.cumulative / totalBlocks) * 100) : 0;
+                  var isViewing = viewLayer === ph.y;
+                  return el('button', {
+                    key: pi, type: 'button', 'data-arch-phase-y': ph.y, 'aria-pressed': isViewing,
+                    'aria-label': t('stem.archstudio.phases_isolate_aria', 'Toggle 3D view isolation for phase {phase} on floor Y={y}').replace('{phase}', ph.name).replace('{y}', ph.y),
+                    onClick: function () { upd('viewLayer', isViewing ? -1 : ph.y); },
+                    style: {
+                      width: '100%', textAlign: 'left', padding: '6px 8px', borderRadius: 8, cursor: 'pointer',
+                      background: isViewing ? 'rgba(20,184,166,.18)' : 'rgba(30,41,59,.5)',
+                      border: isViewing ? '1px solid #2dd4bf' : '1px solid var(--allo-stem-border, #334155)'
+                    }
+                  },
+                    el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, marginBottom: 2 } },
+                      el('span', { style: { fontWeight: 700, fontSize: 10, color: isViewing ? '#99f6e4' : '#f8fafc' } }, (pi + 1) + '. ' + ph.name),
+                      el('span', { style: { fontSize: 10, color: isViewing ? '#5eead4' : 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: isViewing ? 750 : 600 } },
+                        isViewing ? ('\uD83D\uDC41 ' + t('stem.archstudio.phases_viewing_badge', 'Viewing')) : ('Y=' + ph.y + ' \u2022 ' + ph.count + __alloT('stem.archstudio.phase_blocks_suffix', ' blocks')))
+                    ),
+                    el('div', { style: { height: 4, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 } },
+                      el('div', { style: { height: '100%', width: phPct + '%', background: 'linear-gradient(90deg,#2dd4bf,#14b8a6)', borderRadius: 2 } })
+                    ),
+                    el('div', { style: { fontSize: 10, lineHeight: 1.35, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, Object.keys(ph.mats).map(function (m) { return m + ':\u00D7' + ph.mats[m]; }).join(' \u2022 '))
+                  );
+                })
+              )
           ),
 
           // Share / Import-Export
-          showShare && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#a5b4fc', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_share_build', '\uD83D\uDCE4 Share Build')),
+          showShare && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'share' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_share_build', '\uD83D\uDCE4 Share Build'), '#a5b4fc', t('stem.archstudio.pill_share', 'Share'), function () { upd('showShare', false); }),
             el('button', { type: 'button', onClick: exportShareCode, disabled: !blocks.length, style: {
               width: '100%', padding: '6px 10px', borderRadius: 8, border: 'none', marginBottom: 4,
               background: blocks.length ? 'linear-gradient(135deg,#6366f1,#4f46e5)' : 'rgba(71,85,105,.3)',
@@ -8953,21 +10469,9 @@ function __alloAST(k, fb) {
             )
           ),
 
-          // Keyboard Shortcuts Reference
-          el('div', { style: { marginTop: 4, padding: '6px 8px', background: 'rgba(15,23,42,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #1e293b)' } },
-            el('div', { style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #475569)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 } }, __alloT('stem.archstudio.heading_shortcuts', '\u2328\uFE0F Shortcuts')),
-            el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #64748b)', lineHeight: 1.6 } },
-              el('div', null, __alloT('stem.archstudio.shortcut_undo_redo', 'Ctrl+Z Undo \u2022 Ctrl+Y or Ctrl+Shift+Z Redo')),
-              el('div', null, __alloT('stem.archstudio.shortcut_tools', 'P Place \u2022 E Erase \u2022 A Paint \u2022 I Pick')),
-              el('div', null, __alloT('stem.archstudio.shortcut_modes_floor', '1-4 Modes \u2022 R Rotate \u2022 Page Up/Down Floor')),
-              el('div', null, __alloT('stem.archstudio.shortcut_edit_selection', 'D Duplicate selected \u2022 Delete Remove \u2022 Esc Deselect')),
-              el('div', null, __alloT('stem.archstudio.shortcut_shot_gravity', 'S Screenshot \u2022 G Gravity'))
-            )
-          ),
-
           // ── Random Build Generator ──
-          showRandomGen && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#c084fc', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_random_generator', '\uD83C\uDFB2 Random Generator')),
+          showRandomGen && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'generate' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_random_generator', '\uD83C\uDFB2 Random Generator'), '#c084fc', t('stem.archstudio.pill_generate', 'Generate'), function () { upd('showRandomGen', false); }),
             el('div', { style: { display: 'flex', flexDirection: 'column', gap: 3 } },
               randomPresets.map(function (preset) {
                 return el('button', { key: preset.id, type: 'button', disabled: showReplay, title: showReplay ? 'Exit construction replay to generate a build' : preset.name, onClick: function () { generateRandom(preset.id); }, style: {
@@ -8984,39 +10488,9 @@ function __alloAST(k, fb) {
             )
           ),
 
-          // ── Structural Load Heatmap Legend ──
-          showHeatmap && totalBlocks > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fca5a5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_load_heatmap', '\uD83D\uDD25 Load Heatmap')),
-            el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5, marginBottom: 4 } },
-              __alloT('stem.archstudio.heatmap_desc', 'Shows load (weight supported) per block column. Blocks at the base carry the most load.')
-            ),
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 } },
-              el('div', { style: { flex: 1, height: 8, borderRadius: 4, background: 'linear-gradient(90deg, #22c55e, #eab308, #ef4444)' } }),
-              el('div', { style: { display: 'flex', justifyContent: 'space-between', width: '100%', position: 'absolute', fontSize: 7, color: 'var(--allo-stem-text-soft, #94a3b8)', pointerEvents: 'none' } })
-            ),
-            el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-              el('span', null, __alloT('stem.archstudio.heatmap_low', 'Low')),
-              el('span', null, __alloT('stem.archstudio.heatmap_max_prefix', 'Max: ') + maxLoad.toFixed(1))
-            ),
-            el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4, maxHeight: 120, overflowY: 'auto' } },
-              Object.keys(blockLoads).sort(function (a, b) { return blockLoads[b] - blockLoads[a]; }).slice(0, 10).map(function (key) {
-                var load = blockLoads[key];
-                var pct = maxLoad > 0 ? Math.round((load / maxLoad) * 100) : 0;
-                var heatColor = pct > 66 ? '#ef4444' : pct > 33 ? '#eab308' : '#22c55e';
-                return el('div', { key: key, style: { display: 'flex', alignItems: 'center', gap: 4, fontSize: 10 } },
-                  el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', minWidth: 50, fontFamily: 'monospace' } }, key),
-                  el('div', { style: { flex: 1, height: 4, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 2, overflow: 'hidden' } },
-                    el('div', { style: { height: '100%', width: pct + '%', background: heatColor, borderRadius: 2 } })
-                  ),
-                  el('span', { style: { color: heatColor, fontWeight: 600, minWidth: 30, textAlign: 'right' } }, load.toFixed(1))
-                );
-              })
-            )
-          ),
-
           // ── Achievement Badges ──
-          showBadges && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fdba74', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_badges_prefix', '\uD83C\uDFC5 Badges (') + badgeCount + '/' + badges.length + ')'),
+          showBadges && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'badges' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_badges_prefix', '\uD83C\uDFC5 Badges (') + badgeCount + '/' + badges.length + ')', '#fdba74', t('stem.archstudio.heading_badges_prefix', 'Badges'), function () { upd('showBadges', false); }),
             el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 280, overflowY: 'auto' } },
               badges.map(function (badge) {
                 var earned = !!earnedBadges[badge.id];
@@ -9032,21 +10506,378 @@ function __alloAST(k, fb) {
             )
           ),
 
-          // ── Wind Resistance ──
-          totalBlocks > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_wind_resistance', '\uD83C\uDF2C\uFE0F Wind Resistance')),
-            el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '6px 8px' } },
-              el('div', null, windAnalysis.emoji + __alloT('stem.archstudio.wind_rating_prefix', ' Rating: ') + windAnalysis.rating + (windAnalysis.score != null ? ' (' + windAnalysis.score + '%)' : '')),
-              el('div', null, __alloT('stem.archstudio.wind_frontal_prefix', '\uD83D\uDCD0 Frontal area: ') + windAnalysis.frontalArea + ' u\u00B2'),
-              el('div', null, __alloT('stem.archstudio.wind_side_prefix', '\uD83D\uDCD0 Side area: ') + windAnalysis.sideArea + ' u\u00B2'),
-              el('div', null, __alloT('stem.archstudio.wind_drag_prefix', '\uD83C\uDF2C\uFE0F Drag coeff: ') + windAnalysis.dragCoeff),
-              el('div', { style: { marginTop: 2, fontSize: 10, lineHeight: 1.35, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-                parseFloat(windAnalysis.dragCoeff) > 0.8 ? __alloT('stem.archstudio.wind_tip_high_drag', '\uD83D\uDCA1 Use domes, pyramids, or cylinders to reduce drag!') :
-                parseFloat(windAnalysis.dragCoeff) > 0.5 ? __alloT('stem.archstudio.wind_tip_good_mix', '\uD83D\uDCA1 Good mix of aerodynamic shapes!') :
-                __alloT('stem.archstudio.wind_tip_very_aero', '\u2705 Very aerodynamic design!'))
+          // ── Structural Load Heatmap Legend ──
+          showHeatmap && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'heatmap' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_load_heatmap', '\uD83D\uDD25 Load Heatmap'), '#fca5a5', t('stem.archstudio.pill_heatmap', 'Heatmap'), function () { upd('showHeatmap', false); }),
+            totalBlocks === 0 ? el('div', { 'data-arch-heatmap-empty': 'true', style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 6, lineHeight: 1.45 } },
+              t('stem.archstudio.heatmap_empty_hint', 'Place blocks to visualize vertical load distribution from roof to foundation.')
+            ) : el(React.Fragment, null,
+              el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5, marginBottom: 4 } },
+                __alloT('stem.archstudio.heatmap_desc', 'Shows load (weight supported) per block column. Blocks at the base carry the most load.')
+              ),
+              el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 } },
+                el('div', { style: { flex: 1, height: 8, borderRadius: 4, background: 'linear-gradient(90deg, #22c55e, #eab308, #ef4444)' } })
+              ),
+              el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                el('span', null, __alloT('stem.archstudio.heatmap_low', 'Low')),
+                el('span', null, __alloT('stem.archstudio.heatmap_max_prefix', 'Max: ') + maxLoad.toFixed(1))
+              ),
+              el('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4, maxHeight: 140, overflowY: 'auto' } },
+                Object.keys(blockLoads).sort(function (a, b) { return blockLoads[b] - blockLoads[a]; }).slice(0, 10).map(function (key) {
+                  var load = blockLoads[key];
+                  var pct = maxLoad > 0 ? Math.round((load / maxLoad) * 100) : 0;
+                  var heatColor = pct > 66 ? '#ef4444' : pct > 33 ? '#eab308' : '#22c55e';
+                  var parts = key.split(',').map(Number);
+                  var isFocused = selectedBlockKey === key;
+                  return el('button', {
+                    key: key, type: 'button', 'data-arch-heat-key': key, 'aria-pressed': isFocused,
+                    'aria-label': t('stem.archstudio.heatmap_focus_aria', 'Select and focus block at {key} carrying load {load}').replace('{key}', key).replace('{load}', load.toFixed(1)),
+                    onClick: function () {
+                      upd('selectedBlockKey', key);
+                      if (parts.length === 3 && parts.every(isFinite)) ArchGL.focusOn({ x: parts[0], y: parts[1], z: parts[2] });
+                    },
+                    style: {
+                      display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, width: '100%', padding: '3px 5px', borderRadius: 6, cursor: 'pointer',
+                      border: isFocused ? '1px solid #fbbf24' : '1px solid transparent',
+                      background: isFocused ? 'rgba(251,191,36,.14)' : 'rgba(15,23,42,.38)'
+                    }
+                  },
+                    el('span', { style: { color: isFocused ? '#fde68a' : 'var(--allo-stem-text-soft, #94a3b8)', minWidth: 50, fontFamily: 'monospace', textAlign: 'left' } }, key),
+                    el('div', { style: { flex: 1, height: 4, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 2, overflow: 'hidden' } },
+                      el('div', { style: { height: '100%', width: pct + '%', background: heatColor, borderRadius: 2 } })
+                    ),
+                    el('span', { style: { color: heatColor, fontWeight: 700, minWidth: 30, textAlign: 'right' } }, load.toFixed(1))
+                  );
+                })
+              )
             )
           ),
 
+          // Budget bar (when enabled)
+          budgetEnabled && el('section', { className: 'arch-sidebar-card', 'data-arch-sidebar-card': 'budget' },
+            sidebarCardHead(__alloT('stem.archstudio.heading_budget', '\uD83D\uDCB0 Budget'), overBudget ? '#f87171' : '#f59e0b', t('stem.archstudio.pill_budget', 'Budget'), function () { upd('budgetEnabled', false); }),
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, marginBottom: 3 } },
+              el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.archstudio.budget_spent_prefix', 'Spent: \uD83D\uDCB2') + totalCost),
+              el('span', { style: { color: overBudget ? '#f87171' : '#4ade80', fontWeight: 700 } }, __alloT('stem.archstudio.budget_left_prefix', 'Left: \uD83D\uDCB2') + budgetRemaining)
+            ),
+            el('div', { style: { height: 8, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 4, overflow: 'hidden', border: '1px solid var(--allo-stem-border, #334155)' } },
+              el('div', { style: { height: '100%', width: Math.min(100, budgetPct) + '%', background: overBudget ? 'linear-gradient(90deg,#ef4444,#dc2626)' : budgetPct > 75 ? 'linear-gradient(90deg,#f59e0b,#d97706)' : 'linear-gradient(90deg,#22c55e,#16a34a)', borderRadius: 4, transition: 'width 0.3s ease' } })
+            ),
+            el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 } },
+              el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, '\uD83D\uDCB2' + budget),
+              el('input', { type: 'range', 'aria-label': __alloAST('stem.archstudio.a11y_budget', 'budget'), 'aria-valuetext': '$' + budget, min: 50, max: 500, step: 25, value: budget, onChange: function (e) { upd('budget', parseInt(e.target.value)); }, style: { flex: 1, minHeight: 44, accentColor: '#f59e0b' } })
+            ),
+            el('div', { role: 'group', 'aria-label': t('stem.archstudio.budget_presets_aria', 'Budget preset limits'), style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4, marginTop: 4 } },
+              [100, 250, 500].map(function (amt) {
+                var activeAmt = budget === amt;
+                return el('button', {
+                  key: amt, type: 'button', 'data-arch-budget-preset': amt, 'aria-pressed': activeAmt,
+                  onClick: function () { upd('budget', amt); },
+                  style: {
+                    padding: '4px 4px', borderRadius: 6, fontSize: 10, fontWeight: 750, cursor: 'pointer',
+                    border: activeAmt ? '1px solid #f59e0b' : '1px solid #475569',
+                    background: activeAmt ? 'rgba(245,158,11,.2)' : 'rgba(15,23,42,.55)',
+                    color: activeAmt ? '#fde68a' : '#cbd5e1'
+                  }
+                }, '$' + amt);
+              })
+            ),
+            (function() {
+              var byMat = {};
+              blocks.forEach(function(b) { var mid = b.material || 'stone'; byMat[mid] = (byMat[mid] || 0) + 1; });
+              var rows = materials.filter(function(m) { return byMat[m.id]; }).map(function(m) { return { m: m, count: byMat[m.id], cost: byMat[m.id] * (matCostLookup[m.id] || 0) }; }).sort(function(a, b) { return b.cost - a.cost; });
+              if (!rows.length) return null;
+              var sum = rows.reduce(function(s, r) { return s + r.cost; }, 0) || 1;
+              return el('div', { style: { marginTop: 6 } },
+                el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 3 } }, __alloT('stem.archstudio.heading_cost_by_material', 'Cost by material')),
+                el('div', { style: { display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', border: '1px solid var(--allo-stem-border, #334155)' } },
+                  rows.map(function(r) { return el('div', { key: r.m.id, title: r.m.label + ': ' + r.count + ' x $' + (matCostLookup[r.m.id] || 0) + ' = $' + r.cost, style: { width: (r.cost / sum * 100) + '%', background: r.m.color } }); })
+                ),
+                el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 } },
+                  rows.map(function(r) {
+                    return el('div', { key: r.m.id, style: { display: 'flex', alignItems: 'center', gap: 3, fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                      el('span', { style: { width: 8, height: 8, borderRadius: 2, background: r.m.color, display: 'inline-block', border: '1px solid rgba(148,163,184,0.4)' } }),
+                      el('span', null, r.m.icon + ' ' + r.count + 'x  $' + r.cost));
+                  })
+                )
+              );
+            })()
+          ),
+
+          // Mode selector
+          el('div', { className: 'arch-studio-mode-card' },
+            el('div', { id: 'arch-mode-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_mode', 'Mode')),
+            el('div', { role: 'group', 'aria-labelledby': 'arch-mode-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
+              modes.map(function (m) {
+                var modeActive = mode === m.id;
+                var modeTone = modeVisuals[m.id] || modeVisuals.place;
+                return el('button', { key: m.id, type: 'button', 'aria-label': m.label + ' mode', 'aria-pressed': modeActive, title: m.label + ' mode' + (m.id === 'pick' ? ' (I)' : ''), onClick: function () { ArchGL.clearPreview(); upd('mode', m.id); }, style: {
+                  minHeight: 44, padding: '8px 4px', fontSize: 12, fontWeight: 700,
+                  border: '2px solid ' + (modeActive ? modeTone.border : '#475569'),
+                  borderRadius: 8, background: modeActive ? modeTone.bg : 'rgba(30,41,59,.8)',
+                  color: modeActive ? modeTone.color : '#94a3b8', cursor: 'pointer', textAlign: 'center',
+                  boxShadow: modeActive ? '0 0 14px ' + modeTone.bg : 'none'
+                } }, el('span', { 'aria-hidden': 'true' }, m.icon), el('span', null, m.label));
+              })
+            )
+          ),
+
+          selectedBlock && el('section', {
+            className: 'arch-studio-inspector',
+            'data-arch-inspector': 'true',
+            'data-arch-selected-key': selectedBlockKey,
+            'aria-label': __alloAST('stem.archstudio.a11y_selected_block_inspector', 'Selected block inspector'),
+            'aria-labelledby': 'arch-selected-heading',
+            style: { padding: 9, borderRadius: 11, border: '2px solid #f59e0b', background: 'linear-gradient(145deg,rgba(120,53,15,.2),rgba(15,23,42,.82))', boxShadow: '0 10px 26px rgba(245,158,11,.13)' }
+          },
+            el('div', { style: { display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 } },
+              el('span', { 'aria-hidden': 'true', style: { display: 'grid', placeItems: 'center', width: 30, height: 30, flexShrink: 0, borderRadius: 8, background: 'rgba(15,23,42,.75)', border: '1px solid rgba(251,191,36,.45)', fontSize: 17 } }, selectedShapeMeta ? selectedShapeMeta.icon : '\uD83D\uDFE6'),
+              el('div', { style: { minWidth: 0, flex: 1 } },
+                el('h3', { id: 'arch-selected-heading', style: { margin: 0, color: '#fde68a', fontSize: 12, fontWeight: 850, letterSpacing: .2 } }, __alloT('stem.archstudio.heading_selected_object', 'Selected Object')),
+                el('div', { 'data-arch-inspector-identity': 'true', style: { marginTop: 1, color: '#cbd5e1', fontSize: 10, fontWeight: 650, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
+                  (selectedShapeMeta ? selectedShapeMeta.label : __alloT('stem.archstudio.fallback_shape_block', 'Block')) + ' \u2022 ' + (selectedMaterialMeta ? selectedMaterialMeta.label : __alloT('stem.archstudio.fallback_material_stone', 'Stone')))
+              ),
+              el('span', { style: { flexShrink: 0, padding: '2px 5px', borderRadius: 999, fontSize: 10, fontWeight: 800, color: archUnsupportedKeys[selectedBlockKey] ? '#fecaca' : '#bbf7d0', background: archUnsupportedKeys[selectedBlockKey] ? 'rgba(239,68,68,.16)' : 'rgba(34,197,94,.14)', border: '1px solid ' + (archUnsupportedKeys[selectedBlockKey] ? 'rgba(248,113,113,.55)' : 'rgba(74,222,128,.45)') } }, archUnsupportedKeys[selectedBlockKey] ? __alloT('stem.archstudio.floating', 'Floating') : __alloT('stem.archstudio.badge_supported', 'Supported')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_clear_selected_block', 'Clear selected block'), title: t('stem.archstudio.deselect_escape','Deselect (Escape)'), onClick: function () { clearSelectedBlock(true); }, style: { minWidth: 28, minHeight: 28, border: '1px solid transparent', borderRadius: 6, background: 'transparent', color: '#fca5a5', cursor: 'pointer', padding: 4, fontSize: 13 } }, '\u2715')
+            ),
+            el('div', { 'data-arch-inspector-coordinates': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_selected_object_coordinates', 'Selected object coordinates'), style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginBottom: 6 } },
+              [['X', selectedBlock.x], ['Y', selectedBlock.y], ['Z', selectedBlock.z]].map(function (entry) {
+                return el('div', { key: entry[0], style: { padding: '4px 3px', borderRadius: 6, background: 'rgba(15,23,42,.72)', border: '1px solid rgba(71,85,105,.55)', textAlign: 'center' } },
+                  el('div', { style: { color: '#94a3b8', fontSize: 10, fontWeight: 700 } }, entry[0]),
+                  el('strong', { style: { display: 'block', marginTop: 1, color: '#f8fafc', fontSize: 13 } }, entry[1]));
+              })
+            ),
+            el('div', { style: { display: 'flex', alignItems: 'center', gap: 7, padding: '6px 7px', marginBottom: 6, borderRadius: 7, background: 'rgba(15,23,42,.58)', color: '#cbd5e1', fontSize: 10, lineHeight: 1.35 } },
+              el('span', { 'aria-hidden': 'true', style: { width: 22, height: 22, borderRadius: 5, flexShrink: 0, background: normalizeArchColor(selectedBlock.color, selectedBlock.material || 'stone'), border: '1px solid rgba(255,255,255,.55)', boxShadow: '0 0 10px rgba(255,255,255,.08)' } }),
+              el('span', null, 'Color ', el('strong', { style: { color: '#f8fafc' } }, selectedColorLabel), el('span', { style: { color: '#64748b', margin: '0 5px' } }, '\u2022'), 'Rotation ', el('strong', { style: { color: '#f8fafc' } }, normalizeArchRotation(selectedBlock.rotation) + '\u00B0')),
+              el('button', { type: 'button', 'data-arch-inspector-rotate': 'true', 'aria-label': t('stem.archstudio.a11y_rotate_selected_block', 'Rotate selected block 90 degrees'), title: t('stem.archstudio.a11y_rotate_selected_block', 'Rotate selected block 90 degrees'), disabled: showReplay, onClick: function () {
+                commitSelectedAction({
+                  type: 'replace', rotateOnly: true,
+                  shape: selectedBlock.shape || 'block',
+                  material: selectedBlock.material || 'stone',
+                  color: selectedBlock.color || normalizeArchColor(null, selectedBlock.material || 'stone'),
+                  rotation: (normalizeArchRotation(selectedBlock.rotation) + 90) % 360
+                });
+              }, style: { marginLeft: 'auto', flexShrink: 0, padding: '3px 7px', borderRadius: 6, border: '1px solid #f59e0b', background: 'rgba(245,158,11,.14)', color: showReplay ? '#475569' : '#fde68a', cursor: showReplay ? 'default' : 'pointer', fontSize: 10, fontWeight: 750 } }, '\u21BB ' + t('stem.archstudio.btn_rotate_selected', 'Rotate 90\u00B0'))
+            ),
+            archUnsupportedKeys[selectedBlockKey] && el('div', { role: 'status', style: { marginBottom: 6, padding: '5px 6px', borderRadius: 6, background: 'rgba(239,68,68,.13)', border: '1px solid rgba(248,113,113,.35)', color: '#fecaca', fontSize: 10, fontWeight: 750, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 } },
+              el('span', null, __alloT('stem.archstudio.selected_floating_warn', '\u26A0 Floating: move down or add support')),
+              !showReplay && el('button', { type: 'button', 'data-arch-inspector-gravity': 'true', 'aria-label': t('stem.archstudio.analysis_settle_gravity_aria', 'Drop floating blocks onto the ground or nearest support with gravity'), onClick: applyGravity, style: { flexShrink: 0, padding: '3px 7px', borderRadius: 6, border: '1px solid #f87171', background: 'rgba(239,68,68,.22)', color: '#fee2e2', fontSize: 10, fontWeight: 750, cursor: 'pointer' } }, '\u2B07\uFE0F ' + t('stem.archstudio.inspector_settle_btn', 'Settle'))
+            ),
+            el('div', { style: { fontSize: 10, color: '#cbd5e1', fontWeight: 750, marginBottom: 4 } }, __alloT('stem.archstudio.label_move_one_cell', 'Move one cell')),
+            el('div', { 'data-arch-inspector-moves': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_move_selected_object_one_cell', 'Move selected object one cell'), style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginBottom: 7 } },
+              selectedMoves.map(function (move) {
+                var available = canSelectedAction(move);
+                return el('button', { key: move.label, type: 'button', 'aria-label': move.label, title: move.label, disabled: !available, onClick: function () { commitSelectedAction(move); }, style: {
+                  minHeight: 32, padding: '6px 3px', borderRadius: 6, border: '1px solid ' + (available ? '#64748b' : '#334155'), background: 'rgba(30,41,59,.8)', color: available ? '#e2e8f0' : '#475569', cursor: available ? 'pointer' : 'default', fontSize: 11, fontWeight: 750
+                } }, move.glyph);
+              })
+            ),
+            el('div', { 'data-arch-inspector-actions': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_selected_object_actions', 'Selected object actions'), style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 } },
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_reveal_selected_block', 'Reveal selected block'), onClick: revealSelectedBlock, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #38bdf8', background: 'rgba(56,189,248,.1)', color: '#7dd3fc', cursor: 'pointer', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_reveal', '\uD83D\uDC41 Reveal')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_duplicate_selected_block_above', 'Duplicate selected block above'), title: t('stem.archstudio.duplicate_selected_block_above_d','Duplicate selected block above (D)'), disabled: !canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }), onClick: function () { commitSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #60a5fa', background: 'rgba(96,165,250,.1)', color: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? '#93c5fd' : '#475569', cursor: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_copy_up', '\u2398 Copy \u2191')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_apply_current_properties_to_selected_block', 'Apply current properties to selected block'), disabled: !canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }), onClick: function () { commitSelectedAction({ type: 'replace' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #a855f7', background: 'rgba(168,85,247,.1)', color: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? '#d8b4fe' : '#475569', cursor: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_apply_palette', '\u2728 Apply Palette')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_delete_selected_block', 'Delete selected block'), title: t('stem.archstudio.delete_selected_block_delete','Delete selected block (Delete)'), disabled: showReplay, onClick: function () { commitSelectedAction({ type: 'delete' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #ef4444', background: 'rgba(239,68,68,.1)', color: showReplay ? '#475569' : '#fca5a5', cursor: showReplay ? 'default' : 'pointer', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_delete', '\uD83D\uDDD1 Delete'))
+            )
+          ),
+
+          // Shape palette
+          el('div', { className: 'arch-palette-section arch-shapes-card' },
+            el('div', { id: 'arch-shapes-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_shapes', 'Shapes')),
+            el('div', { role: 'group', 'aria-labelledby': 'arch-shapes-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4 } },
+              shapes.map(function (s) {
+                return el('button', { key: s.id, type: 'button', className: 'arch-shape-choice', 'aria-label': s.label + ' shape', 'aria-pressed': activeShape === s.id, onClick: function () { upd('activeShape', s.id); }, style: {
+                  minHeight: 46, padding: '6px 3px', fontSize: 11, fontWeight: 650,
+                  border: '2px solid ' + (activeShape === s.id ? '#60a5fa' : '#334155'),
+                  borderRadius: 8, background: activeShape === s.id ? 'rgba(96,165,250,.12)' : 'transparent',
+                  color: activeShape === s.id ? '#93c5fd' : '#94a3b8', cursor: 'pointer', textAlign: 'center', lineHeight: 1.2
+                } }, paletteShapeIcon(s.id), el('span', { className: 'arch-palette-label' }, s.label), paletteMark(activeShape === s.id));
+              })
+            )
+          ),
+
+          // Rotation selector
+          el('div', { className: 'arch-rotation-card' },
+            el('div', { id: 'arch-rotation-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_rotation', '\uD83D\uDD04 Rotation')),
+            el('div', { role: 'group', 'aria-labelledby': 'arch-rotation-heading', style: { display: 'flex', gap: 3 } },
+              rotations.map(function (r) {
+                return el('button', { key: r.deg, type: 'button', 'aria-label': 'Use ' + r.label + ' rotation', 'aria-pressed': activeRotation === r.deg, onClick: function () { upd('activeRotation', r.deg); }, style: {
+                  flex: 1, minHeight: 44, padding: '6px 2px', fontSize: 11, fontWeight: 650,
+                  border: '2px solid ' + (activeRotation === r.deg ? '#f59e0b' : '#334155'),
+                  borderRadius: 6, background: activeRotation === r.deg ? 'rgba(245,158,11,.12)' : 'transparent',
+                  color: activeRotation === r.deg ? '#fbbf24' : '#94a3b8', cursor: 'pointer', textAlign: 'center'
+                } }, r.icon + ' ' + r.label);
+              })
+            )
+          ),
+
+          // Material palette
+          el('div', { className: 'arch-palette-section' },
+            el('div', { id: 'arch-materials-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_materials', 'Materials')),
+            el('div', { role: 'group', 'aria-labelledby': 'arch-materials-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
+              materials.map(function (m) {
+                return el('button', { key: m.id, type: 'button', className: 'arch-material-choice', 'aria-label': 'Use ' + m.label + ' material', 'aria-pressed': activeMaterial === m.id, onClick: function () { var color = normalizeArchColor(m.color, m.id); upd({ activeMaterial: m.id, activeColor: color, customColor: color }); }, style: {
+                  minHeight: 40, display: 'flex', alignItems: 'center', gap: 4, padding: '6px 5px', fontSize: 10, fontWeight: 650,
+                  border: '2px solid ' + (activeMaterial === m.id ? m.color : '#334155'),
+                  borderRadius: 8, background: activeMaterial === m.id ? 'rgba(255,255,255,.06)' : 'transparent',
+                  color: activeMaterial === m.id ? '#f8fafc' : '#94a3b8', cursor: 'pointer', textAlign: 'left'
+                } },
+                  el('span', { className: 'arch-material-swatch arch-material-' + m.id, 'aria-hidden': 'true', style: { backgroundColor: normalizeArchColor(m.color, m.id) } }),
+                  el('span', { className: 'arch-palette-label' }, m.label, budgetEnabled && el('small', null, paletteText('cost', { cost: m.cost }))),
+                  paletteMark(activeMaterial === m.id)
+                );
+              })
+            )
+          ),
+
+          // Custom Color Palette: one active color across compact and expanded controls.
+          el('div', { className: 'arch-palette-section arch-color-card' },
+            el('div', { id: 'arch-colors-heading', className: 'arch-palette-heading' }, paletteText('current_color')),
+            el('div', { className: 'arch-color-current' },
+              el('span', { className: 'arch-color-current-swatch', 'aria-hidden': 'true', style: { backgroundColor: activeColor } }),
+              el('strong', { 'data-arch-palette-color': 'true' }, activeColor.toUpperCase()),
+              el('button', { id: 'arch-color-toggle', type: 'button', 'aria-expanded': !!showColorPicker, 'aria-controls': 'arch-color-options', onClick: function () { togglePaletteColors(false); } }, paletteText(showColorPicker ? 'less' : 'more'))
+            ),
+            el('div', { className: 'arch-color-grid', role: 'group', 'aria-labelledby': 'arch-colors-heading' },
+              colorSwatches.filter(function (c, index) { return showColorPicker || index < 12; }).map(function (c) {
+                return el('button', { key: c, type: 'button', className: 'arch-color-choice', onClick: function () { choosePaletteColor(c); }, title: c.toUpperCase(), 'aria-label': 'Use custom color ' + c, 'aria-pressed': activeColor === c, style: { backgroundColor: c } }, paletteMark(activeColor === c));
+              })
+            ),
+            el('div', { id: 'arch-color-options', hidden: !showColorPicker, tabIndex: -1, role: 'group', 'aria-label': paletteText('options'), className: 'arch-color-options' },
+              el('p', null, paletteText('help')),
+              el('label', { className: 'arch-color-native' }, t('stem.archstudio.custom_color', 'Custom color'),
+                el('input', { type: 'color', 'aria-label': t('stem.archstudio.custom_color', 'Custom color'), value: customColor, onChange: function (e) { choosePaletteColor(e.target.value); } })
+              ),
+              el('button', { type: 'button', onClick: function () { choosePaletteColor(ARCH_MAT_COLOR[activeMaterial] || ARCH_MAT_COLOR.stone); } }, paletteText('reset')),
+              el('button', { type: 'button', className: 'arch-color-paint', disabled: showReplay, onClick: function () { if (!showReplay) { ArchGL.clearPreview(); upd('mode', 'paint'); } } }, paletteText('paint')),
+              showReplay && el('p', null, paletteText('replay'))
+            )
+          ),
+
+          // Mirror / Symmetry tools
+          el('div', { className: 'arch-sidebar-divider', 'aria-hidden': 'true' }, t('stem.archstudio.sidebar_more_tools', 'More tools')),
+          el('details', { className: 'arch-sidebar-drawer', 'data-arch-drawer': 'transform', open: symmetryMode || undefined },
+            el('summary', null,
+              el('span', null, '\uD83E\uDE9E ' + t('stem.archstudio.drawer_transform', 'Mirror & Duplicate')),
+              symmetryMode && el('span', { className: 'arch-drawer-badge' }, __alloT('stem.archstudio.btn_sym_on', '\u2705 Sym'))
+            ),
+            el('div', { className: 'arch-sidebar-drawer-body' },
+              el('div', null,
+                el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_mirror_symmetry', '\uD83E\uDE9E Mirror & Symmetry')),
+                el('div', { style: { display: 'flex', gap: 3 } },
+                  el('button', { type: 'button', onClick: mirrorBuildX, disabled: showReplay || !blocks.length, 'aria-label': __alloAST('stem.archstudio.a11y_mirror_entire_build_across_the_x_axis', 'Mirror entire build across the X axis'), title: showReplay ? 'Exit construction replay to mirror the build' : 'Mirror entire build across the X axis', style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2194\uFE0F X'),
+                  el('button', { type: 'button', onClick: mirrorBuildZ, disabled: showReplay || !blocks.length, 'aria-label': __alloAST('stem.archstudio.a11y_mirror_entire_build_across_the_z_axis', 'Mirror entire build across the Z axis'), title: showReplay ? 'Exit construction replay to mirror the build' : 'Mirror entire build across the Z axis', style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2195\uFE0F Z'),
+                  el('button', { type: 'button', onClick: function () { upd('symmetryMode', !symmetryMode); }, 'aria-pressed': symmetryMode, 'aria-label': __alloAST('stem.archstudio.a11y_symmetry_mirror_edits_across_x_equals_zero', 'Symmetry: mirror edits across X equals zero'), title: t('stem.archstudio.mirror_place_paint_and_erase_edits_across_x','Mirror place, paint, and erase edits across X=0'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: symmetryMode ? '2px solid #f472b6' : '1px solid #334155', borderRadius: 6, background: symmetryMode ? 'rgba(244,114,182,.15)' : 'transparent', color: symmetryMode ? '#f9a8d4' : '#94a3b8', cursor: 'pointer' } }, symmetryMode ? __alloT('stem.archstudio.btn_sym_on', '\u2705 Sym') : __alloT('stem.archstudio.btn_sym_off', '\uD83E\uDE9E Sym'))
+                )
+              ),
+              // Copy Region (Duplicate)
+              el('div', null,
+                el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_duplicate_build', '\uD83D\uDCCB Duplicate Build')),
+                el('div', { style: { display: 'flex', gap: 3 } },
+                  el('button', { type: 'button', onClick: function () { duplicateBuild(buildW + 1, 0, 0); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_to_the_right', 'Copy to the right'), 'aria-label': t('stem.archstudio.copy_to_the_right', 'Copy to the right'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u27A1\uFE0F +X'),
+                  el('button', { type: 'button', onClick: function () { duplicateBuild(0, 0, buildD + 1); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_forward', 'Copy forward'), 'aria-label': t('stem.archstudio.copy_forward', 'Copy forward'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2B07\uFE0F +Z'),
+                  el('button', { type: 'button', onClick: function () { duplicateBuild(0, buildH, 0); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_upward', 'Copy upward'), 'aria-label': t('stem.archstudio.copy_upward', 'Copy upward'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2B06\uFE0F +Y')
+                )
+              )
+            )
+          ),
+
+          // Print & export (2026-09-05). The toolbar's export group sits at the far
+          // right of a row that scrolls off-screen on ordinary displays, so the two
+          // actions a student is most likely to want live in the sidebar as well.
+          el('details', { className: 'arch-sidebar-drawer', 'data-arch-drawer': 'export' },
+            el('summary', { id: 'arch-print-heading' },
+              el('span', null, '\uD83D\uDDA8\uFE0F ' + t('stem.archstudio.print_export', 'Print & export')),
+              blocks.length > 0 && el('span', { className: 'arch-drawer-badge' }, 'STL')
+            ),
+            el('div', { className: 'arch-sidebar-drawer-body' },
+              el('div', { role: 'group', 'aria-labelledby': 'arch-print-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
+                el('button', { type: 'button', onClick: sendToPrintLab, disabled: !blocks.length, 'aria-label': t('stem.archstudio.print_lab_aria', 'Continue this building in Print Lab'), title: t('stem.archstudio.print_lab_aria', 'Continue this building in Print Lab'), style: { minHeight: 40, padding: '6px 5px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: '2px solid ' + (blocks.length ? '#a78bfa' : '#334155'), background: blocks.length ? 'rgba(124,58,237,.18)' : 'transparent', color: blocks.length ? '#ede9fe' : '#64748b', cursor: blocks.length ? 'pointer' : 'default' } }, '\uD83D\uDDA8\uFE0F ' + t('stem.archstudio.print_lab', 'Print Lab')),
+                el('button', { type: 'button', onClick: exportSTL, disabled: !blocks.length, 'aria-label': t('stem.archstudio.export_stl_aria', 'Download this building as an STL file'), title: t('stem.archstudio.export_stl_aria', 'Download this building as an STL file'), style: { minHeight: 40, padding: '6px 5px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: '2px solid ' + (blocks.length ? '#f59e0b' : '#334155'), background: blocks.length ? 'rgba(180,83,9,.18)' : 'transparent', color: blocks.length ? '#fde68a' : '#64748b', cursor: blocks.length ? 'pointer' : 'default' } }, '\uD83D\uDCE5 ' + t('stem.archstudio.export_stl', 'STL file'))
+              ),
+              el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.35 } }, t('stem.archstudio.print_note', 'Print Lab previews the real geometry, sets scale, and prepares a staff-reviewed request. Nothing here spends points.'))
+            )
+          ),
+
+          el('details', { className: 'arch-sidebar-drawer', 'data-arch-drawer': 'layers', open: viewLayer >= 0 || undefined },
+            el('summary', null,
+              el('span', null, '\uD83D\uDC41\uFE0F ' + t('stem.archstudio.drawer_floor_filter', 'Floor Layer Filter')),
+              el('span', { className: 'arch-drawer-badge' }, viewLayer < 0 ? t('stem.archstudio.drawer_badge_all', 'All') : 'Y=' + viewLayer)
+            ),
+            el('div', { className: 'arch-sidebar-drawer-body' }, renderFloorVisibility())
+          ),
+
+          // Earthquake Simulator
+          el('details', { className: 'arch-sidebar-drawer', 'data-arch-drawer': 'quake', open: !!quakeResult || undefined },
+            el('summary', null,
+              el('span', null, __alloT('stem.archstudio.heading_earthquake_test', '\uD83C\uDF0B Earthquake Test')),
+              el('span', { className: 'arch-drawer-badge' }, quakeResult ? quakeResult.pct + '%' : quakeIntensity + '/10')
+            ),
+            el('div', { className: 'arch-sidebar-drawer-body' },
+              el('div', { style: { display: 'flex', alignItems: 'center', gap: 4 } },
+                el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', minWidth: 20 } }, quakeIntensity + '/10'),
+                el('input', { type: 'range', 'aria-label': t('stem.archstudio.quake_intensity', 'quake intensity'), 'aria-valuetext': quakeIntensity + '/10', min: 1, max: 10, value: quakeIntensity, onChange: function (e) { upd('quakeIntensity', parseInt(e.target.value)); }, style: { flex: 1, minWidth: 0, height: 44, accentColor: '#ef4444' } })
+              ),
+              el('button', { type: 'button', onClick: runEarthquake, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to run an earthquake test' : 'Run earthquake test', style: {
+                width: '100%', padding: '6px 10px', borderRadius: 8, border: 'none',
+                background: !showReplay && blocks.length ? 'linear-gradient(135deg,#b91c1c,#991b1b)' : 'rgba(71,85,105,.3)',
+                color: !showReplay && blocks.length ? '#fff' : '#475569', fontWeight: 700, fontSize: 10, cursor: !showReplay && blocks.length ? 'pointer' : 'default'
+              } }, __alloT('stem.archstudio.btn_shake_prefix', '\uD83C\uDF0B Shake! (Intensity ') + quakeIntensity + ')'),
+              quakeResult && el('div', { style: { padding: '5px 8px', background: quakeResult.pct >= 70 ? 'rgba(34,197,94,.12)' : 'rgba(239,68,68,.12)', border: '1px solid ' + (quakeResult.pct >= 70 ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'), borderRadius: 8, fontSize: 11, color: quakeResult.pct >= 70 ? '#4ade80' : '#fca5a5', lineHeight: 1.4 } },
+                el('div', null, quakeResult.rating + ' \u2022 ' + quakeResult.pct + __alloT('stem.archstudio.quake_survived_sep', '% survived \u2022 ') + quakeResult.fallen + __alloT('stem.archstudio.quake_fell_suffix', ' fell')),
+                typeof quakeResult.peakGroundAccelG === 'number' && el('div', { style: { marginTop: 3, fontSize: 10, opacity: 0.9 } },
+                  'PGA ' + quakeResult.peakGroundAccelG.toFixed(2) + 'g \u2022 OTR ' + (quakeResult.maxOverturningRatio || 0).toFixed(2) + ' \u2022 Drift ' + (quakeResult.storyDriftPct || 0).toFixed(1) + '%')
+              )
+            )
+          ),
+
+          // Real-World Scale & Wind Analysis
+          totalBlocks > 0 && el('details', { className: 'arch-sidebar-drawer', 'data-arch-drawer': 'scale' },
+            el('summary', null,
+              el('span', null, '\uD83D\uDCCF ' + t('stem.archstudio.drawer_scale_wind', 'Scale & Wind')),
+              el('span', { className: 'arch-drawer-badge' }, realW + 'm\u00D7' + realH + 'm ' + windAnalysis.emoji)
+            ),
+            el('div', { className: 'arch-sidebar-drawer-body' },
+              el('div', null,
+                el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_real_world_scale', '\uD83D\uDCCF Real-World Scale')),
+                el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '6px 8px' } },
+                  el('div', null, '\uD83D\uDCCF ' + realW + 'm \u00D7 ' + realD + 'm \u00D7 ' + realH + 'm'),
+                  el('div', null, '\uD83D\uDCCF ' + realWFt + __alloT('stem.archstudio.scale_ft_wide_sep', 'ft wide \u00D7 ') + realHFt + __alloT('stem.archstudio.scale_ft_tall_suffix', 'ft tall')),
+                  el('div', null, __alloT('stem.archstudio.scale_volume_prefix', '\uD83D\uDCE6 Volume: ') + realVolM3.toFixed(1) + ' m\u00B3'),
+                  el('div', null, __alloT('stem.archstudio.scale_weight_prefix', '\u2696\uFE0F Est. weight: ') + realWeightTons.toFixed(1) + __alloT('stem.archstudio.scale_tonnes_suffix', ' tonnes')),
+                  scaleComparisons.length > 0 && el('div', { style: { color: '#fbbf24', fontWeight: 600, marginTop: 2 } }, '\uD83C\uDFD7\uFE0F ' + scaleComparisons[0])
+                )
+              ),
+              el('div', null,
+                el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_wind_resistance', '\uD83C\uDF2C\uFE0F Wind Resistance')),
+                el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '6px 8px' } },
+                  el('div', null, windAnalysis.emoji + __alloT('stem.archstudio.wind_rating_prefix', ' Rating: ') + windAnalysis.rating + (windAnalysis.score != null ? ' (' + windAnalysis.score + '%)' : '')),
+                  el('div', null, __alloT('stem.archstudio.wind_frontal_prefix', '\uD83D\uDCD0 Frontal area: ') + windAnalysis.frontalArea + ' u\u00B2'),
+                  el('div', null, __alloT('stem.archstudio.wind_side_prefix', '\uD83D\uDCD0 Side area: ') + windAnalysis.sideArea + ' u\u00B2'),
+                  el('div', null, __alloT('stem.archstudio.wind_drag_prefix', '\uD83C\uDF2C\uFE0F Drag coeff: ') + windAnalysis.dragCoeff),
+                  el('div', { style: { marginTop: 2, fontSize: 10, lineHeight: 1.35, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                    parseFloat(windAnalysis.dragCoeff) > 0.8 ? __alloT('stem.archstudio.wind_tip_high_drag', '\uD83D\uDCA1 Use domes, pyramids, or cylinders to reduce drag!') :
+                    parseFloat(windAnalysis.dragCoeff) > 0.5 ? __alloT('stem.archstudio.wind_tip_good_mix', '\uD83D\uDCA1 Good mix of aerodynamic shapes!') :
+                    __alloT('stem.archstudio.wind_tip_very_aero', '\u2705 Very aerodynamic design!'))
+                )
+              )
+            )
+          ),
+
+          // Keyboard Shortcuts Reference
+          el('details', { className: 'arch-sidebar-drawer', 'data-arch-drawer': 'shortcuts' },
+            el('summary', null, el('span', null, __alloT('stem.archstudio.heading_shortcuts', '\u2328\uFE0F Shortcuts'))),
+            el('div', { className: 'arch-sidebar-drawer-body', style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.65 } },
+              el('div', null, __alloT('stem.archstudio.shortcut_undo_redo', 'Ctrl+Z Undo \u2022 Ctrl+Y or Ctrl+Shift+Z Redo')),
+              el('div', null, __alloT('stem.archstudio.shortcut_tools', 'P Place \u2022 E Erase \u2022 A Paint \u2022 I Pick')),
+              el('div', null, __alloT('stem.archstudio.shortcut_modes_floor', '1-4 Modes \u2022 R Rotate \u2022 Page Up/Down Floor')),
+              el('div', null, __alloT('stem.archstudio.shortcut_span_pick', 'Shift+Click Line \u2022 Ctrl+Shift+Click Rect \u2022 Alt+Click Pick')),
+              el('div', null, __alloT('stem.archstudio.shortcut_edit_selection', 'D Duplicate selected \u2022 Delete Remove \u2022 Esc Deselect')),
+              el('div', null, __alloT('stem.archstudio.shortcut_shot_gravity', 'S Screenshot \u2022 G Gravity'))
+            )
+          ),
+
+          // (Wind Resistance is grouped inside the Scale & Wind drawer above.)
           // (The 3D view lives in the main viewport, not here — a building in a
           //  185px sidebar column was unreadable, and the main panel was empty.)
 
@@ -9080,19 +10911,24 @@ function __alloAST(k, fb) {
             style: { flex: 1, width: '100%', display: 'block', minHeight: 260, visibility: archGlLive ? 'visible' : 'hidden', cursor: showReplay ? 'default' : mode === 'place' ? 'crosshair' : mode === 'erase' ? 'not-allowed' : mode === 'pick' ? 'copy' : 'pointer', touchAction: 'none' },
             onPointerDown: function (ev) {
               cancelArchHover();
+              archHover.lastTarget = null;
               ArchGL.clearPreview();
+              if (showPlatePopover || showStageHelp) upd({ showPlatePopover: false, showStageHelp: false });
               if (!ArchGL.navActive()) archDrag.suppressClick = false;
               ArchGL.navDown({ id: ev.pointerId, x: ev.clientX, y: ev.clientY, button: ev.button, shift: ev.shiftKey });
               try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {}
             },
             onPointerMove: function (ev) {
               if (!ArchGL.navActive()) {
-                if (showReplay) { ArchGL.clearPreview(); return; }
-                var hx = ev.clientX, hy = ev.clientY;
+                if (showReplay) { archHover.lastTarget = null; ArchGL.clearPreview(); return; }
+                var hx = ev.clientX, hy = ev.clientY, hShift = !!ev.shiftKey, hRect = !!(ev.ctrlKey || ev.metaKey), hAlt = !!ev.altKey;
                 archHover.run = function () {
                   var hoverTarget = ArchGL.pick(hx, hy);
+                  archHover.lastTarget = hoverTarget;
                   ArchGL.preview(hoverTarget, {
-                    mode: mode, shape: activeShape, rotation: activeRotation,
+                    mode: hAlt ? 'pick' : mode, shape: activeShape, rotation: activeRotation, symmetry: symmetryMode,
+                    lineFrom: (!hAlt && hShift && selectedBlock && mode !== 'pick') ? { x: selectedBlock.x, y: selectedBlock.y, z: selectedBlock.z } : null,
+                    fillMode: hRect ? 'rect' : 'line',
                     hex: archHexFor({ x: hoverTarget && hoverTarget.place ? hoverTarget.place.x : 0, y: hoverTarget && hoverTarget.place ? hoverTarget.place.y : 0, z: hoverTarget && hoverTarget.place ? hoverTarget.place.z : 0, material: activeMaterial, color: activeColor })
                   });
                 };
@@ -9109,11 +10945,17 @@ function __alloAST(k, fb) {
               ArchGL.navUp(ev.pointerId);
               try { ev.currentTarget.releasePointerCapture(ev.pointerId); } catch (_) {}
             },
-            onPointerCancel: function (ev) { ArchGL.navUp(ev.pointerId); archDrag.suppressClick = false; ArchGL.clearPreview(); },
-            onPointerLeave: function () { cancelArchHover(); if (!ArchGL.navActive()) ArchGL.clearPreview(); },
+            onPointerCancel: function (ev) { ArchGL.navUp(ev.pointerId); archDrag.suppressClick = false; archHover.lastTarget = null; ArchGL.clearPreview(); },
+            onPointerLeave: function () { cancelArchHover(); archHover.lastTarget = null; if (!ArchGL.navActive()) ArchGL.clearPreview(); },
             // Right-drag pans, so the browser menu must not open over it.
             onContextMenu: function (ev) { ev.preventDefault(); },
             onClick: editAtPointer,
+            onDoubleClick: function (ev) {
+              if (!ev || (mode !== 'pick' && !ev.altKey)) return;
+              var target = ArchGL.pick(ev.clientX, ev.clientY);
+              var cell = target && (target.block || target.place);
+              if (cell) ArchGL.focusOn(cell);
+            },
             onKeyDown: function (ev) {
               if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
               var cameraKeys = {
@@ -9154,7 +10996,7 @@ function __alloAST(k, fb) {
             )
           ),
           !mainUse3d && renderBuildGrid(),
-          mainUse3d && archGlLive && archDisplayBlocks.length === 0 && el('div', { className: 'arch-studio-empty-state', 'data-arch-empty-state': 'true', role: 'status', style: { position: 'absolute', left: '50%', bottom: 9, transform: 'translateX(-50%)', pointerEvents: 'none', width: 'min(424px,calc(100% - 18px))', padding: '9px 14px', borderRadius: 16, background: 'rgba(15,23,42,.9)', border: '1px solid rgba(100,116,139,.7)', color: '#e2e8f0', textAlign: 'center', backdropFilter: 'blur(12px)', zIndex: 5 } },
+          mainUse3d && archGlLive && archDisplayBlocks.length === 0 && el('div', { className: 'arch-studio-empty-state', 'data-arch-empty-state': 'true', role: 'status', style: { position: 'absolute', left: '50%', bottom: 10, transform: 'translateX(-50%)', pointerEvents: 'none', width: 'min(424px,calc(100% - 18px))', padding: '9px 14px', borderRadius: 16, background: 'rgba(15,23,42,.95)', border: '1px solid rgba(56,189,248,.48)', color: '#e2e8f0', textAlign: 'center', backdropFilter: 'blur(12px)', zIndex: 7 } },
             el('div', { style: { fontSize: 13, fontWeight: 850, color: '#f8fafc' } }, el('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, blocks.length === 0 ? (mode === 'pick' ? '\uD83C\uDFAF' : '\uD83C\uDFD7\uFE0F') : (showReplay ? '\u23EA' : '\uD83D\uDC41\uFE0F')), blocks.length === 0 ? (mode === 'pick' ? t('stem.archstudio.view3d_empty_pick', 'Nothing to pick yet') : t('stem.archstudio.view3d_empty_start', 'Start your first structure')) : (showReplay ? t('stem.archstudio.view3d_empty_replay', 'No blocks at this replay step') : t('stem.archstudio.view3d_empty_hidden', 'Nothing matches this view'))),
             el('div', { style: { marginTop: 2, fontSize: 10, lineHeight: 1.4, color: '#94a3b8' } }, blocks.length === 0 ? (mode === 'pick' ? t('stem.archstudio.view3d_empty_pick_help', 'Switch to Place, then click the ground or use the floor grid.') : t('stem.archstudio.view3d_empty_start_help', 'Click the ground to place a {shape}, or begin precisely in the floor grid.').replace('{shape}', activeShape)) : (showReplay ? t('stem.archstudio.view3d_empty_replay_help', 'Move to another step or return to the live build.') : t('stem.archstudio.view3d_empty_hidden_help', 'A layer, slice, or filter is hiding the live structure.'))),
             el('div', { style: { display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 6, marginTop: 7, pointerEvents: 'auto' } },
@@ -9162,10 +11004,10 @@ function __alloAST(k, fb) {
                 style: { padding: '7px 11px', borderRadius: 8, border: '1px solid #38bdf8', background: '#075985', color: '#e0f2fe', cursor: 'pointer', fontSize: 11, fontWeight: 800 }
               }, t('stem.archstudio.design_start', 'Design a room')),
               blocks.length === 0 && !showTemplates && el('button', { type: 'button', onClick: toggleTemplates,
-                style: { padding: '7px 11px', borderRadius: 8, border: '1px solid #a5b4fc', background: '#312e81', color: '#eef2ff', cursor: 'pointer', fontSize: 11, fontWeight: 800 }
+                style: { padding: '7px 11px', borderRadius: 8, border: '1px solid #475569', background: 'rgba(30,41,59,.88)', color: '#e2e8f0', cursor: 'pointer', fontSize: 11, fontWeight: 750 }
               }, t('stem.archstudio.start_template', 'Browse templates')),
               blocks.length === 0 && mode === 'pick' && el('button', { type: 'button', onClick: function () { upd('mode', 'place'); }, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #22c55e', background: 'rgba(34,197,94,.16)', color: '#86efac', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_switch_place', 'Switch to Place')),
-              blocks.length === 0 && el('button', { type: 'button', onClick: openArchGridForKeyboard, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #2dd4bf', background: 'rgba(45,212,191,.16)', color: '#99f6e4', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_open_grid', 'Open Floor Grid')),
+              blocks.length === 0 && el('button', { type: 'button', onClick: openArchGridForKeyboard, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #475569', background: 'rgba(30,41,59,.88)', color: '#cbd5e1', cursor: 'pointer', fontSize: 10, fontWeight: 750 } }, t('stem.archstudio.view3d_open_grid', 'Open Floor Grid')),
               blocks.length > 0 && showReplay && replayStep < replayFrames && el('button', { type: 'button', onClick: function () { stepReplay(1); }, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #fbbf24', background: 'rgba(251,191,36,.14)', color: '#fde68a', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_next_step', 'Next Step')),
               blocks.length > 0 && showReplay && el('button', { type: 'button', onClick: exitReplay, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #64748b', background: 'rgba(71,85,105,.3)', color: '#cbd5e1', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_return_live', 'Return to Live Build')),
               blocks.length > 0 && !showReplay && el('button', { type: 'button', onClick: function () { upd({ viewLayer: -1, showSlice: false, sliceZSelected: false, filterMaterial: '', filterShape: '' }); }, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #60a5fa', background: 'rgba(96,165,250,.16)', color: '#bfdbfe', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_show_all', 'Show Entire Build'))
@@ -9176,21 +11018,193 @@ function __alloAST(k, fb) {
               ? t('stem.archstudio.view3d_replay_description', 'Read-only construction replay. Use the replay controls to inspect earlier build steps. Exit replay before changing blocks.')
               : t('stem.archstudio.nav_description', 'A three-dimensional view of the structure you have built, coloured by material. Click the ground or a block face to build, or choose Pick to copy an existing block\'s properties. Drag or use the arrow keys to orbit. Right-drag, Shift-drag, two fingers, or Shift with the arrow keys pans. Scroll, pinch, or plus and minus zooms toward the pointer. Press F to centre the selected block, and Home or zero to reset. Press Enter to open the keyboard-authoring floor grid, then use arrow keys to move between cells.')),
 
-          // Controls overlay (top-right)
-          mainUse3d && el('div', { className: 'arch-studio-help-overlay', style: { position: 'absolute', top: 8, right: 8, pointerEvents: 'none', background: 'rgba(15,23,42,.85)', borderRadius: 10, padding: '6px 10px', fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.6, backdropFilter: 'blur(8px)', border: '1px solid var(--allo-stem-border, #1e293b)' } },
-            el('div', null, blueprintView ? '\u270B ' + t('stem.archstudio.help_drag_pan', 'Drag \u2014 Pan') : '\uD83D\uDD04 ' + t('stem.archstudio.help_drag_orbit', 'Drag \u2014 Orbit')),
-            !blueprintView && el('div', null, '\u270B ' + t('stem.archstudio.help_right_drag_pan', 'Right-drag / Shift \u2014 Pan')),
-            el('div', null, '\uD83D\uDD0D ' + t('stem.archstudio.help_scroll_zoom', 'Scroll \u2014 Zoom to pointer')),
-            el('div', null, '\uD83C\uDFAF ' + (selectedBlock ? t('stem.archstudio.help_f_centre', 'F \u2014 Centre selection') : t('stem.archstudio.help_f_fit', 'F \u2014 Fit build'))),
-            el('div', { style: { opacity: 0.9 } }, showReplay ? '\u23EA ' + t('stem.archstudio.view3d_help_replay', 'Replay is read-only') : '\uD83D\uDC49 ' + t('stem.archstudio.view3d_help_click', 'Click \u2014 {action}').replace('{action}', activeModeVisual.action)),
-            archDisplayBlocks.length !== blocks.length && el('div', { style: { color: '#93c5fd', fontWeight: 700 } }, '\uD83D\uDC41 ' + t('stem.archstudio.view3d_help_visible', '{visible}/{total} visible').replace('{visible}', archDisplayBlocks.length).replace('{total}', blocks.length)),
-            symmetryMode && el('div', { style: { color: '#f9a8d4', fontWeight: 700 } }, '\uD83E\uDE9E ' + t('stem.archstudio.view3d_help_symmetry', 'Symmetry ON'))
+          // Stage corner tools (top-right): expandable Surface Plate + on-demand Controls guide
+          mainUse3d && el('div', { className: 'arch-stage-corner-tools', 'data-arch-plate-controls': 'true' },
+            el('div', { className: 'arch-stage-corner-bar', role: 'group', 'aria-label': t('stem.archstudio.plate_title', 'Surface Plate') },
+              el('button', {
+                id: 'arch-plate-toggle', type: 'button',
+                'aria-expanded': showPlatePopover,
+                'aria-controls': showPlatePopover ? 'arch-plate-popover' : undefined,
+                'aria-label': t('stem.archstudio.plate_toggle_aria', 'Configure surface plate size ({w} by {d} cells)').replace('{w}', plateBounds.width).replace('{d}', plateBounds.depth),
+                title: t('stem.archstudio.plate_title', 'Surface Plate'),
+                onClick: function () { upd({ showPlatePopover: !showPlatePopover, showStageHelp: false }); }
+              }, el('span', { 'aria-hidden': 'true' }, '\u25A6'), t('stem.archstudio.plate_pill', 'Plate') + ' ' + plateBounds.width + '\u00D7' + plateBounds.depth, el('span', { 'aria-hidden': 'true' }, showPlatePopover ? '\u25B4' : '\u25BE')),
+              el('button', {
+                type: 'button', className: 'arch-plate-expand-btn',
+                'data-arch-plate-expand': 'true',
+                disabled: plateBounds.isMaxed,
+                'aria-label': plateBounds.isMaxed
+                  ? t('stem.archstudio.plate_expand_max_aria', 'Surface plate is at maximum size (129 by 129)')
+                  : t('stem.archstudio.plate_expand_aria', 'Expand surface plate'),
+                title: plateBounds.isMaxed
+                  ? t('stem.archstudio.plate_expand_max_aria', 'Surface plate is at maximum size (129 by 129)')
+                  : t('stem.archstudio.plate_expand_aria', 'Expand surface plate'),
+                onClick: expandPlateStep
+              }, '+'),
+              el('button', {
+                id: 'arch-stage-help-toggle', type: 'button',
+                'aria-expanded': showStageHelp,
+                'aria-controls': showStageHelp ? 'arch-stage-help-popover' : undefined,
+                'aria-label': t('stem.archstudio.controls_toggle_aria', 'Toggle 3D navigation controls guide'),
+                title: t('stem.archstudio.controls_title', '3D Controls'),
+                onClick: function () { upd({ showStageHelp: !showStageHelp, showPlatePopover: false }); }
+              }, '?')
+            ),
+            (archDisplayBlocks.length !== blocks.length || symmetryMode || showReplay) && el('div', { className: 'arch-stage-status-pills' },
+              showReplay && el('span', { className: 'arch-stage-status-pill', style: { color: '#fde68a', borderColor: '#f59e0b' } }, '\u23EA ' + t('stem.archstudio.view3d_help_replay', 'Replay is read-only')),
+              archDisplayBlocks.length !== blocks.length && el('span', { className: 'arch-stage-status-pill', style: { color: '#93c5fd', borderColor: '#60a5fa' } }, '\uD83D\uDC41 ' + t('stem.archstudio.view3d_help_visible', '{visible}/{total} visible').replace('{visible}', archDisplayBlocks.length).replace('{total}', blocks.length)),
+              symmetryMode && el('button', {
+                type: 'button', className: 'arch-stage-status-pill', 'data-arch-symmetry-pill': 'true',
+                'aria-label': t('stem.archstudio.plate_symmetry_disable_aria', 'Turn off X=0 symmetry mirroring'),
+                title: t('stem.archstudio.plate_symmetry_disable_aria', 'Turn off X=0 symmetry mirroring'),
+                onClick: function () { upd('symmetryMode', false); },
+                style: { color: '#f9a8d4', borderColor: '#f472b6' }
+              }, '\uD83E\uDE9E ' + t('stem.archstudio.view3d_help_symmetry', 'Symmetry ON'), el('span', { 'aria-hidden': 'true' }, '\u00D7'))
+            ),
+            showPlatePopover && el('section', {
+              id: 'arch-plate-popover', className: 'arch-plate-popover',
+              'data-arch-plate-popover': 'true', 'aria-labelledby': 'arch-plate-heading',
+              onKeyDown: function (ev) {
+                if (ev.key === 'Escape') {
+                  ev.stopPropagation();
+                  upd('showPlatePopover', false);
+                  setTimeout(function () { var btn = document.getElementById('arch-plate-toggle'); if (btn) btn.focus(); }, 0);
+                }
+              }
+            },
+              el('div', { className: 'arch-plate-pop-header' },
+                el('h3', { id: 'arch-plate-heading' }, '\u25A6 ' + t('stem.archstudio.plate_title', 'Surface Plate')),
+                el('button', {
+                  type: 'button', className: 'arch-plate-pop-close',
+                  'aria-label': t('stem.archstudio.plate_close_aria', 'Close surface plate settings'),
+                  onClick: function () { upd('showPlatePopover', false); }
+                }, '\u00D7')
+              ),
+              el('div', { className: 'arch-plate-presets', role: 'group', 'aria-label': t('stem.archstudio.plate_presets_aria', 'Surface plate size presets') },
+                ARCH_PLATE_PRESETS.map(function (preset) {
+                  var isActive = platePref.preset === preset.id;
+                  return el('button', {
+                    key: preset.id, type: 'button', 'data-arch-plate-preset': preset.id,
+                    'aria-pressed': isActive,
+                    onClick: function () { applyPlateUpdate({ platePreset: preset.id, plateWidth: preset.span, plateDepth: preset.span }); }
+                  }, preset.label);
+                })
+              ),
+              el('div', { className: 'arch-plate-sliders' },
+                el('label', null,
+                  el('span', { className: 'arch-plate-slider-row' },
+                    el('span', null, t('stem.archstudio.plate_width_label', 'Width (X)')),
+                    el('strong', { 'data-arch-plate-width-readout': 'true' }, plateBounds.width)
+                  ),
+                  el('input', {
+                    type: 'range', min: ARCH_PLATE_MIN_SPAN, max: ARCH_PLATE_MAX_SPAN, step: 1,
+                    value: plateBounds.width,
+                    'aria-label': t('stem.archstudio.plate_width_label', 'Width (X)'),
+                    onChange: function (ev) { applyPlateUpdate({ platePreset: 'custom', plateWidth: Number(ev.target.value), plateDepth: plateBounds.depth }); }
+                  })
+                ),
+                el('label', null,
+                  el('span', { className: 'arch-plate-slider-row' },
+                    el('span', null, t('stem.archstudio.plate_depth_label', 'Depth (Z)')),
+                    el('strong', { 'data-arch-plate-depth-readout': 'true' }, plateBounds.depth)
+                  ),
+                  el('input', {
+                    type: 'range', min: ARCH_PLATE_MIN_SPAN, max: ARCH_PLATE_MAX_SPAN, step: 1,
+                    value: plateBounds.depth,
+                    'aria-label': t('stem.archstudio.plate_depth_label', 'Depth (Z)'),
+                    onChange: function (ev) { applyPlateUpdate({ platePreset: 'custom', plateWidth: plateBounds.width, plateDepth: Number(ev.target.value) }); }
+                  })
+                )
+              ),
+              el('div', { className: 'arch-plate-summary', 'data-arch-plate-summary': 'true' },
+                t('stem.archstudio.plate_custom_summary', '{w} \u00D7 {d} ({cells} cells \u2022 X {x0}..{x1}, Z {z0}..{z1})')
+                  .replace('{w}', plateBounds.width)
+                  .replace('{d}', plateBounds.depth)
+                  .replace('{cells}', plateBounds.cells.toLocaleString())
+                  .replace('{x0}', plateBounds.gx0)
+                  .replace('{x1}', plateBounds.gx1)
+                  .replace('{z0}', plateBounds.gz0)
+                  .replace('{z1}', plateBounds.gz1)
+              ),
+              el('div', { className: 'arch-plate-actions' },
+                el('button', {
+                  type: 'button', className: 'arch-plate-primary',
+                  disabled: plateBounds.isMaxed,
+                  onClick: expandPlateStep
+                }, '+ ' + t('stem.archstudio.plate_expand_btn', 'Expand')),
+                el('button', {
+                  type: 'button',
+                  'aria-label': t('stem.archstudio.plate_fit_aria', 'Fit entire surface plate in view'),
+                  onClick: function () {
+                    ArchGL.fitPlate();
+                    if (announceToSR) announceToSR(t('stem.archstudio.plate_sr_fitted', 'View fitted to the surface plate.'));
+                  }
+                }, '\u2316 ' + t('stem.archstudio.plate_fit_btn', 'Fit plate'))
+              ),
+              el('p', { className: 'arch-plate-note' }, t('stem.archstudio.plate_auto_note', 'Plate expands automatically when you build near an edge, up to 129\u00D7129.')),
+              el('div', { className: 'arch-lighting-section' },
+                el('div', { id: 'arch-lighting-heading', className: 'arch-lighting-heading' }, '\u2600\uFE0F ' + t('stem.archstudio.scene_lighting_label', 'Lighting')),
+                el('div', { className: 'arch-lighting-group', role: 'group', 'aria-label': t('stem.archstudio.scene_lighting_aria', '3D studio lighting atmosphere') },
+                  [
+                    { id: 'studio', icon: '\uD83C\uDF19', label: t('stem.archstudio.scene_lighting_studio', 'Studio') },
+                    { id: 'daylight', icon: '\u2600\uFE0F', label: t('stem.archstudio.scene_lighting_daylight', 'Daylight') },
+                    { id: 'golden', icon: '\uD83C\uDF05', label: t('stem.archstudio.scene_lighting_golden', 'Golden') }
+                  ].map(function (mood) {
+                    return el('button', {
+                      key: mood.id, type: 'button',
+                      'data-arch-lighting': mood.id,
+                      'aria-pressed': sceneLighting === mood.id,
+                      onClick: function () { applySceneLighting(mood.id); }
+                    }, mood.icon + ' ' + mood.label);
+                  })
+                )
+              ),
+              el('div', { className: 'arch-plate-sym-row' },
+                el('span', { style: { fontSize: 11, fontWeight: 650, color: '#cbd5e1' } }, '\uD83E\uDE9E ' + t('stem.archstudio.plate_symmetry_label', 'Mirror across X=0')),
+                el('button', {
+                  type: 'button', 'data-arch-plate-symmetry': 'true',
+                  'aria-pressed': symmetryMode,
+                  onClick: function () { upd('symmetryMode', !symmetryMode); }
+                }, symmetryMode ? t('stem.archstudio.plate_symmetry_on', 'Symmetry ON') : t('stem.archstudio.plate_symmetry_off', 'Symmetry OFF'))
+              )
+            ),
+            showStageHelp && el('section', {
+              id: 'arch-stage-help-popover', className: 'arch-stage-help-popover',
+              'aria-labelledby': 'arch-stage-help-heading',
+              onKeyDown: function (ev) {
+                if (ev.key === 'Escape') {
+                  ev.stopPropagation();
+                  upd('showStageHelp', false);
+                  setTimeout(function () { var btn = document.getElementById('arch-stage-help-toggle'); if (btn) btn.focus(); }, 0);
+                }
+              }
+            },
+              el('div', { className: 'arch-plate-pop-header' },
+                el('h3', { id: 'arch-stage-help-heading' }, '? ' + t('stem.archstudio.controls_title', '3D Controls')),
+                el('button', {
+                  type: 'button', className: 'arch-plate-pop-close',
+                  'aria-label': t('stem.archstudio.controls_close_aria', 'Close 3D controls guide'),
+                  onClick: function () { upd('showStageHelp', false); }
+                }, '\u00D7')
+              ),
+              el('div', { style: { fontSize: 11, color: '#cbd5e1', lineHeight: 1.65 } },
+                el('div', null, blueprintView ? '\u270B ' + t('stem.archstudio.help_drag_pan', 'Drag \u2014 Pan') : '\uD83D\uDD04 ' + t('stem.archstudio.help_drag_orbit', 'Drag \u2014 Orbit')),
+                !blueprintView && el('div', null, '\u270B ' + t('stem.archstudio.help_right_drag_pan', 'Right-drag / Shift \u2014 Pan')),
+                el('div', null, '\uD83D\uDD0D ' + t('stem.archstudio.help_scroll_zoom', 'Scroll \u2014 Zoom to pointer')),
+                el('div', null, '\uD83C\uDFAF ' + (selectedBlock ? t('stem.archstudio.help_f_centre', 'F \u2014 Centre selection') : t('stem.archstudio.help_f_fit', 'F \u2014 Fit build'))),
+                el('div', null, showReplay ? '\u23EA ' + t('stem.archstudio.view3d_help_replay', 'Replay is read-only') : '\uD83D\uDC49 ' + t('stem.archstudio.view3d_help_click', 'Click \u2014 {action}').replace('{action}', activeModeVisual.action)),
+                !showReplay && mode !== 'pick' && el('div', null, '\uD83D\uDCCF ' + t('stem.archstudio.help_shift_line', 'Shift+Click \u2014 Build line from selected')),
+                !showReplay && mode !== 'pick' && el('div', null, '\u25A3 ' + t('stem.archstudio.help_rect_fill', 'Ctrl+Shift+Click \u2014 Fill floor or wall rectangle')),
+                !showReplay && el('div', null, '\uD83C\uDFAF ' + t('stem.archstudio.help_alt_pick', 'Alt+Click \u2014 Quick-pick block properties'))
+              )
+            )
           ),
           mainUse3d && renderViewNavigator(),
 
 
 
 
+          mainUse3d && el('div', { className: 'arch-hover-coord-pill' + (selectedBlock ? ' arch-hover-above-selection' : ''), 'data-arch-hover-cell': 'true', 'aria-hidden': 'true', hidden: true }),
           mainUse3d && selectedBlock && el('div', { className: 'arch-studio-empty-state arch-studio-selection-chip', 'data-arch-selection-chip': 'true', 'aria-hidden': 'true', style: { position: 'absolute', left: 8, bottom: 8, pointerEvents: 'none', zIndex: 7, maxWidth: 230, padding: '6px 9px', borderRadius: 9, background: 'rgba(15,23,42,.92)', border: '1px solid #f59e0b', boxShadow: '0 0 20px rgba(245,158,11,.16)', color: '#fde68a', fontSize: 10, fontWeight: 750 } },
             '\uD83D\uDCCC ' + t('stem.archstudio.view3d_selected_chip', 'Selected X {x} \u2022 Y {y} \u2022 Z {z} \u2022 {shape}').replace('{x}', selectedBlock.x).replace('{y}', selectedBlock.y).replace('{z}', selectedBlock.z).replace('{shape}', selectedShapeMeta ? selectedShapeMeta.label : 'Block')),
 
@@ -9240,38 +11254,47 @@ function __alloAST(k, fb) {
           ),
 
           // Analysis overlay (right side)
-          showAnalysis && totalBlocks > 0 && el('div', { className: 'arch-studio-floating-panel arch-studio-analysis-panel', role: 'region', 'aria-label': showReplay ? 'Live build analysis' : 'Structural analysis', tabIndex: 0, style: { position: 'absolute', top: 70, right: 8, width: 238, background: 'rgba(15,23,42,.93)', borderRadius: 14, padding: '12px 14px', backdropFilter: 'blur(12px)', border: '1px solid rgba(168,85,247,.35)', zIndex: 10 } },
+          showAnalysis && el('div', { className: 'arch-studio-floating-panel arch-studio-analysis-panel', role: 'region', 'aria-label': showReplay ? 'Live build analysis' : 'Structural analysis', tabIndex: 0, style: { position: 'absolute', top: (symmetryMode || archDisplayBlocks.length !== blocks.length) ? 82 : 56, right: 8, width: 238, background: 'rgba(15,23,42,.94)', borderRadius: 14, padding: '12px 14px', backdropFilter: 'blur(12px)', border: '1px solid rgba(148,163,184,.38)', boxShadow: '0 16px 36px rgba(2,6,23,.48)', zIndex: 10 } },
             el('div', { className: 'arch-studio-floating-header', style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 } },
               el('div', { style: { fontSize: 10, fontWeight: 800, color: '#c4b5fd', textTransform: 'uppercase', letterSpacing: 1.2 } }, '\uD83D\uDCD0 ' + (showReplay ? __alloT('stem.archstudio.heading_live_build_analysis', 'Live Build Analysis') : __alloT('stem.archstudio.heading_structural_analysis', 'Structural Analysis'))),
               el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_close_structural_analysis', 'Close structural analysis'), onClick: function () { upd('showAnalysis', false); }, style: { marginLeft: 'auto', width: 24, height: 24, padding: 0, borderRadius: 7, border: '1px solid #475569', background: 'rgba(71,85,105,.25)', color: '#cbd5e1', cursor: 'pointer', fontSize: 14 } }, '\u00D7')
             ),
-            el('div', { style: { textAlign: 'center', marginBottom: 10, padding: '8px 0', background: 'rgba(30,41,59,.6)', borderRadius: 10, border: '1px solid var(--allo-stem-border, #334155)' } },
-              el('div', { style: { fontSize: 24, marginBottom: 2 } }, analysis.stabilityEmoji),
-              el('div', { style: { fontSize: 20, fontWeight: 800, color: analysis.stability >= 70 ? '#4ade80' : analysis.stability >= 40 ? '#fbbf24' : '#f87171' } }, analysis.stability + '%'),
-              el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 600 } }, analysis.stabilityLabel)
-            ),
-            analysisBar('Load Support', analysis.supportedPct, 100, analysis.supportedPct >= 80 ? '#4ade80' : '#f87171', '%'),
-            analysisBar('Symmetry', analysis.symmetry, 100, analysis.symmetry >= 70 ? '#60a5fa' : '#f87171', '%'),
-            el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 } },
-              [
-                { label: 'CoG', value: '(' + analysis.cogX + ',' + analysis.cogY + ',' + analysis.cogZ + ')', icon: '\u2316' },
-                { label: t('stem.archstudio.weight', 'Weight'), value: analysis.totalWeight + 't', icon: '\u2696\uFE0F' },
-                { label: t('stem.archstudio.materials', 'Materials'), value: analysis.materialCount, icon: '\uD83C\uDFA8' },
-                { label: t('stem.archstudio.floating', 'Floating'), value: analysis.unsupported, icon: analysis.unsupported > 0 ? '\u26A0\uFE0F' : '\u2705' }
-              ].map(function (r) {
-                return el('div', { key: r.label, style: { background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '4px 6px', textAlign: 'center' } },
-                  el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 600 } }, r.icon + ' ' + r.label),
-                  el('div', { style: { fontSize: 11, fontWeight: 700, color: r.label === 'Floating' && analysis.unsupported > 0 ? '#f87171' : '#f8fafc' } }, r.value)
-                );
-              })
-            ),
-            analysis.unsupported > 0 && el('div', { style: { marginTop: 6, padding: '6px 8px', background: 'rgba(239,68,68,.12)', border: '1px solid rgba(239,68,68,.3)', borderRadius: 8, fontSize: 11, color: '#fca5a5', lineHeight: 1.4 } },
-              '\u26A0\uFE0F ' + analysis.unsupported + ' ' + (analysis.unsupported > 1 ? __alloT('stem.archstudio.analysis_floating_plural', 'floating blocks!') : __alloT('stem.archstudio.analysis_floating_singular', 'floating block!'))
+            totalBlocks === 0 ? el('div', { 'data-arch-analysis-empty': 'true', style: { padding: '8px 6px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.5, textAlign: 'center' } },
+              t('stem.archstudio.analysis_empty_hint', 'Place blocks to inspect stability, load support, symmetry, and center of gravity.')
+            ) : el(React.Fragment, null,
+              el('div', { style: { textAlign: 'center', marginBottom: 10, padding: '8px 0', background: 'rgba(30,41,59,.6)', borderRadius: 10, border: '1px solid var(--allo-stem-border, #334155)' } },
+                el('div', { style: { fontSize: 24, marginBottom: 2 } }, analysis.stabilityEmoji),
+                el('div', { style: { fontSize: 20, fontWeight: 800, color: analysis.stability >= 70 ? '#4ade80' : analysis.stability >= 40 ? '#fbbf24' : '#f87171' } }, analysis.stability + '%'),
+                el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 600 } }, analysis.stabilityLabel)
+              ),
+              analysisBar('Load Support', analysis.supportedPct, 100, analysis.supportedPct >= 80 ? '#4ade80' : '#f87171', '%'),
+              analysisBar('Symmetry', analysis.symmetry, 100, analysis.symmetry >= 70 ? '#60a5fa' : '#f87171', '%'),
+              el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 } },
+                [
+                  { label: 'CoG', value: '(' + analysis.cogX + ',' + analysis.cogY + ',' + analysis.cogZ + ')', icon: '\u2316' },
+                  { label: t('stem.archstudio.weight', 'Weight'), value: analysis.totalWeight + 't', icon: '\u2696\uFE0F' },
+                  { label: t('stem.archstudio.materials', 'Materials'), value: analysis.materialCount, icon: '\uD83C\uDFA8' },
+                  { label: t('stem.archstudio.floating', 'Floating'), value: analysis.unsupported, icon: analysis.unsupported > 0 ? '\u26A0\uFE0F' : '\u2705' }
+                ].map(function (r) {
+                  return el('div', { key: r.label, style: { background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '4px 6px', textAlign: 'center' } },
+                    el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 600 } }, r.icon + ' ' + r.label),
+                    el('div', { style: { fontSize: 11, fontWeight: 700, color: r.label === 'Floating' && analysis.unsupported > 0 ? '#f87171' : '#f8fafc' } }, r.value)
+                  );
+                })
+              ),
+              analysis.unsupported > 0 && el('div', { style: { marginTop: 6, padding: '6px 8px', background: 'rgba(239,68,68,.12)', border: '1px solid rgba(239,68,68,.3)', borderRadius: 8, fontSize: 11, color: '#fca5a5', lineHeight: 1.4 } },
+                el('div', null, '\u26A0\uFE0F ' + analysis.unsupported + ' ' + (analysis.unsupported > 1 ? __alloT('stem.archstudio.analysis_floating_plural', 'floating blocks!') : __alloT('stem.archstudio.analysis_floating_singular', 'floating block!'))),
+                !showReplay && el('button', {
+                  type: 'button', className: 'arch-gravity-fix-btn', 'data-arch-analysis-gravity': 'true',
+                  'aria-label': t('stem.archstudio.analysis_settle_gravity_aria', 'Drop floating blocks onto the ground or nearest support with gravity'),
+                  onClick: applyGravity
+                }, '\u2B07\uFE0F ' + t('stem.archstudio.analysis_settle_gravity', 'Settle with Gravity'))
+              )
             )
           ),
 
-          // AI Architect overlay (left side, below mode indicator)
-          callGemini && showAI && el('div', { className: 'arch-studio-floating-panel arch-studio-ai-panel', role: 'region', 'aria-label': __alloAST('stem.archstudio.a11y_ai_architect_advice', 'AI Architect advice'), 'aria-busy': aiLoading, tabIndex: 0, style: { position: 'absolute', top: 44, left: 8, width: 264, background: 'rgba(15,23,42,.93)', borderRadius: 14, padding: '12px 14px', backdropFilter: 'blur(12px)', border: '1px solid rgba(244,114,182,.35)', zIndex: 10 } },
+          // AI Architect overlay (left side, cleanly below View Navigator)
+          callGemini && showAI && el('div', { className: 'arch-studio-floating-panel arch-studio-ai-panel', role: 'region', 'aria-label': __alloAST('stem.archstudio.a11y_ai_architect_advice', 'AI Architect advice'), 'aria-busy': aiLoading, tabIndex: 0, style: { position: 'absolute', top: 60, left: 8, width: 264, background: 'rgba(15,23,42,.94)', borderRadius: 14, padding: '12px 14px', backdropFilter: 'blur(12px)', border: '1px solid rgba(148,163,184,.38)', boxShadow: '0 16px 36px rgba(2,6,23,.48)', zIndex: 10 } },
             el('div', { className: 'arch-studio-floating-header', style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 } },
               el('span', { style: { fontSize: 10, fontWeight: 700, color: '#f9a8d4', textTransform: 'uppercase', letterSpacing: 1.2 } }, __alloT('stem.archstudio.heading_ai_architect', '\uD83E\uDD16 AI Architect')),
               el('button', { type: 'button', onClick: askAIArchitect, disabled: aiLoading, style: { marginLeft: 'auto', background: aiLoading ? 'rgba(71,85,105,.5)' : 'linear-gradient(135deg,#f472b6,#ec4899)', border: 'none', color: '#fff', borderRadius: 7, padding: '4px 9px', fontSize: 10, fontWeight: 800, cursor: aiLoading ? 'wait' : 'pointer' } }, aiLoading ? __alloT('stem.archstudio.btn_ai_working', '\u23F3 Working') : __alloT('stem.archstudio.btn_ai_ask_again', '\u2728 Ask Again')),

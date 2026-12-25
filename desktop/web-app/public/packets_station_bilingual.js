@@ -3648,10 +3648,10 @@
     }
   };
   function bilingualBundle(homeLanguages, rawGlossary, activities, classDelivery) {
-    var extended = classDelivery === 'all' || (Array.isArray(activities) && activities.some(function (id) {
+    var extended = classDelivery === 'all' || ((classDelivery === 'link' || classDelivery === 'file') && Array.isArray(activities) && activities.indexOf('math_computation') >= 0) || (Array.isArray(activities) && activities.some(function (id) {
       return Object.prototype.hasOwnProperty.call(WORD_SOUND_DIRECTIONS.es, id)
         || ['orthography', 'isolation', 'manipulation', 'rhyming', 'sound_sort', 'word_families',
-          'math_ccc', 'math_rehearsal', 'vocab_meaning',
+          'math_ccc', 'math_rehearsal', 'missing_number', 'math_comp_practice', 'math_visual_practice', 'math_visual_routine', 'vocab_meaning',
           'read_along', 'maze_reading', 'choice_board', 'concept_sort', 'sequence_order', 'tiered_writing',
           'compiled_quiz', 'compiled_cloze', 'branching_adventure', 'anchor_study'].indexOf(id) >= 0
         || /^(?:life|manip|sel|stem)_/.test(String(id || ''));
@@ -3677,7 +3677,7 @@
           wait: help.wait, received: help.received, retry: help.retry
         });
         if (Array.isArray(activities)) activities.forEach(function (id) {
-          var hKey = id === 'math_rehearsal' ? 'math_ccc' : id;
+          var hKey = /^(?:math_rehearsal|math_computation|math_comp_practice|missing_number|math_visual_practice|math_visual_routine)$/.test(id) ? 'math_ccc' : id;
           if (!/^(vocab_meaning|math_ccc|rhyming|isolation)$/.test(hKey) || !help[hKey]) return;
           if (id === 'vocab_meaning') Object.assign(packs[code].classNotes, { hint: help.hint, example: help.example });
           if (!packs[code].directions) packs[code].directions = {};
@@ -4698,6 +4698,790 @@
     }
   });
 
+  // 14-language curated K-12 math vocabulary & cognate glossary (zero AI, zero network).
+  // Keyed by studio/topic: mt, pv, am, wp, fr, tm, bs, nl, routines, studio, secondary.
+  var MATH_VOCAB_TERMS = {
+    sum: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'suma', pt: 'soma', fr: 'somme', ar: 'المجموع', vi: 'tổng', zh: '和',
+        so: 'wadarta', ht: 'sòm', sw: 'jumla', fa: 'مجموع', ln: 'lisangá (soma)',
+        rw: 'igiteranyo', rn: 'igiteranyo', ps: 'مجموعه'
+      }
+    },
+    difference: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'diferencia', pt: 'diferença', fr: 'différence', ar: 'الفرق', vi: 'hiệu', zh: '差',
+        so: 'farqiga', ht: 'diferans', sw: 'tofauti', fa: 'تفاضل', ln: 'bokeseni',
+        rw: 'ikinyuranyo', rn: 'itandukaniro', ps: 'تفاوت'
+      }
+    },
+    product: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'producto', pt: 'produto', fr: 'produit', ar: 'ناتج الضرب', vi: 'tích', zh: '积',
+        so: 'natiijada iskudhufashada', ht: 'pwodwi', sw: 'zao', fa: 'حاصل‌ضرب', ln: 'mbano ya bokolisi',
+        rw: 'igikubwa', rn: 'igikubwa', ps: 'د ضرب حاصل'
+      }
+    },
+    quotient: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'cociente', pt: 'quociente', fr: 'quotient', ar: 'ناتج القسمة', vi: 'thương', zh: '商',
+        so: 'natiijada qaybinta', ht: 'kosyan', sw: 'mgawo (hisa)', fa: 'خارج‌قسمت', ln: 'mbano ya bokaboli',
+        rw: 'igisubizo cy’igabanya', rn: 'igisubizo c’igabura', ps: 'د وېش حاصل'
+      }
+    },
+    factor: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'factor', pt: 'fator', fr: 'facteur', ar: 'عامل', vi: 'thừa số', zh: '因数',
+        so: 'qaybiye (factor)', ht: 'faktè', sw: 'kigawe', fa: 'عامل ضربی', ln: 'eteni ya bokolisi',
+        rw: 'umubare ukuba', rn: 'igiharuro gikuba', ps: 'ضربي عامل'
+      }
+    },
+    'fact family': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'familia de operaciones', pt: 'família de fatos', fr: 'famille d’opérations', ar: 'عائلة الحقائق', vi: 'họ phép tính', zh: '相关算式组',
+        so: 'qoyska xisaabta', ht: 'fanmi operasyon', sw: 'familia ya hesabu', fa: 'خانواده رابطه‌های عددی', ln: 'libota ya bakalkile',
+        rw: 'umuryango w’imibare', rn: 'umuryango w’ibiharuro', ps: 'د اړوندو حسابونو کورنۍ'
+      }
+    },
+    'inverse operation': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'operación inversa', pt: 'operação inversa', fr: 'opération inverse', ar: 'العملية العكسية', vi: 'phép toán ngược', zh: '逆运算',
+        so: 'hawlgal caksi ah', ht: 'operasyon envès', sw: 'tendo kinyume', fa: 'عمل معکوس', ln: 'mosala ya kozongisa',
+        rw: 'igikorwa gihabanye', rn: 'igikorwa gihushanye', ps: 'معکوسه عملیه'
+      }
+    },
+    'equal groups': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'grupos iguales', pt: 'grupos iguais', fr: 'groupes égaux', ar: 'مجموعات متساوية', vi: 'nhóm bằng nhau', zh: '相等的组',
+        so: 'kooxo siman', ht: 'gwoup egal', sw: 'makundi sawa', fa: 'گروه‌های مساوی', ln: 'bituluku bikokani',
+        rw: 'amatsinda angana', rn: 'imirwi ingana', ps: 'مساوي ډلې'
+      }
+    },
+    'place value': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'valor posicional', pt: 'valor posicional', fr: 'valeur de position', ar: 'القيمة المكانية', vi: 'giá trị theo hàng', zh: '位值',
+        so: 'qiimaha booska', ht: 'valè plas', sw: 'thamani ya nafasi', fa: 'ارزش مکانی', ln: 'motuya ya esika',
+        rw: 'agaciro k’umwanya', rn: 'agaciro k’ikibanza', ps: 'مکاني ارزښت'
+      }
+    },
+    ones: {
+      cognates: [],
+      t: {
+        es: 'unidades', pt: 'unidades', fr: 'unités', ar: 'الآحاد', vi: 'hàng đơn vị', zh: '个位',
+        so: 'keliyaal', ht: 'inite', sw: 'mamoja', fa: 'یکان', ln: 'boko (unités)',
+        rw: 'ibinyabumwe', rn: 'ibinyabumwe', ps: 'یوې (یکان)'
+      }
+    },
+    tens: {
+      cognates: [],
+      t: {
+        es: 'decenas', pt: 'dezenas', fr: 'dizaines', ar: 'العشرات', vi: 'hàng chục', zh: '十位',
+        so: 'tobnaad', ht: 'dizèn', sw: 'makumi', fa: 'دهگان', ln: 'zomi (dizaines)',
+        rw: 'ibinyacumi', rn: 'ibinyacumi', ps: 'لسګون (دهګان)'
+      }
+    },
+    hundreds: {
+      cognates: [],
+      t: {
+        es: 'centenas', pt: 'centenas', fr: 'centaines', ar: 'المئات', vi: 'hàng trăm', zh: '百位',
+        so: 'boqollaal', ht: 'santèn', sw: 'mamia', fa: 'صدگان', ln: 'nkámá (centaines)',
+        rw: 'ibinyamajana', rn: 'ibinyamajana', ps: 'سلګون (صدګان)'
+      }
+    },
+    thousands: {
+      cognates: [],
+      t: {
+        es: 'millares', pt: 'milhares', fr: 'milliers', ar: 'الآلاف', vi: 'hàng nghìn', zh: '千位',
+        so: 'kumanyaal', ht: 'milye', sw: 'maelfu', fa: 'هزارگان', ln: 'nkóto (milliers)',
+        rw: 'ibinyabihumbi', rn: 'ibinyabihumbi', ps: 'زرګون (هزارګان)'
+      }
+    },
+    regroup: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'reagrupar', pt: 'reagrupar', fr: 'regrouper', ar: 'إعادة التجميع', vi: 'nhớ / mượn (nhóm lại)', zh: '进位 / 退位（重组）',
+        so: 'dib-u-kooxayn', ht: 'regwoupe', sw: 'kupanga upya', fa: 'دسته‌بندی دوباره (انتقال)', ln: 'kosangisa lisusu',
+        rw: 'gushyira mu matsinda bundi bushya', rn: 'gusubiramwo imirwi', ps: 'بیا ډله کول (حاصل وړل)'
+      }
+    },
+    decimal: {
+      cognates: ['es', 'pt', 'fr', 'ht', 'sw'],
+      t: {
+        es: 'decimal', pt: 'decimal', fr: 'nombre décimal', ar: 'عدد عشري', vi: 'số thập phân', zh: '小数',
+        so: 'jajab tobanle', ht: 'desimal', sw: 'desimali', fa: 'اعشاری', ln: 'motuya ya zomi',
+        rw: 'umubare w’igice cya cumi', rn: 'igiharuro c’igice c’icumi', ps: 'اعشاریه'
+      }
+    },
+    'area model': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'modelo de área', pt: 'modelo de área', fr: 'modèle d’aire', ar: 'نموذج المساحة', vi: 'mô hình diện tích', zh: '面积模型',
+        so: 'qaabka bedka', ht: 'modèl sifas', sw: 'kielelezo cha eneo', fa: 'مدل مساحت', ln: 'elilingi ya bonene',
+        rw: 'ishusho y’ubuso', rn: 'igishushanyo c’ubwaguke', ps: 'د مساحت ماډل'
+      }
+    },
+    'partial product': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'producto parcial', pt: 'produto parcial', fr: 'produit partiel', ar: 'ناتج ضرب جزئي', vi: 'tích riêng', zh: '部分积',
+        so: 'natiijo qaybeed', ht: 'pwodwi pasyèl', sw: 'zao la sehemu', fa: 'حاصل‌ضرب جزئی', ln: 'mbano ya eteni',
+        rw: 'igikubwa cy’igice', rn: 'igikubwa c’igice', ps: 'جزئي حاصل‌ضرب'
+      }
+    },
+    'partial quotient': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'cociente parcial', pt: 'quociente parcial', fr: 'quotient partiel', ar: 'ناتج قسمة جزئي', vi: 'thương riêng', zh: '部分商',
+        so: 'qaybin qaybeed', ht: 'kosyan pasyèl', sw: 'mgawo wa sehemu', fa: 'خارج‌قسمت جزئی', ln: 'bokaboli ya eteni',
+        rw: 'igice cy’igisubizo cy’igabanya', rn: 'igice c’igabura', ps: 'جزئي خارج‌قسمت'
+      }
+    },
+    remainder: {
+      cognates: [],
+      t: {
+        es: 'residuo (resto)', pt: 'resto', fr: 'reste', ar: 'الباقي', vi: 'số dư', zh: '余数',
+        so: 'hadhaa', ht: 'rès', sw: 'baki', fa: 'باقی‌مانده', ln: 'oyo etikali',
+        rw: 'igisigara', rn: 'igisigara', ps: 'پاتې شونی'
+      }
+    },
+    'distributive property': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'propiedad distributiva', pt: 'propriedade distributiva', fr: 'propriété distributive', ar: 'خاصية التوزيع', vi: 'tính chất phân phối', zh: '分配律',
+        so: 'sifo qaybinta', ht: 'pwopriyete distribisyon', sw: 'kanuni ya usambazaji', fa: 'خاصیت توزیع‌پذیری', ln: 'mobeko ya kokabola',
+        rw: 'ihame ryo kugabanya', rn: 'itegeko ryo kugabura', ps: 'د وېش خاصیت'
+      }
+    },
+    total: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'total', pt: 'total', fr: 'total', ar: 'الإجمالي', vi: 'tổng cộng', zh: '总数',
+        so: 'wadarta guud', ht: 'total', sw: 'jumla kuu', fa: 'مجموع کل', ln: 'nyonso esangani',
+        rw: 'byose hamwe', rn: 'vyose hamwe', ps: 'ټولټال'
+      }
+    },
+    part: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'parte', pt: 'parte', fr: 'partie', ar: 'جزء', vi: 'phần', zh: '部分',
+        so: 'qayb', ht: 'pati', sw: 'sehemu', fa: 'جزء (بخش)', ln: 'eteni',
+        rw: 'igice', rn: 'igihimba', ps: 'برخه'
+      }
+    },
+    compare: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'comparar', pt: 'comparar', fr: 'comparer', ar: 'مقارنة', vi: 'so sánh', zh: '比较',
+        so: 'isbarbardhig', ht: 'konpare', sw: 'linganisha', fa: 'مقایسه کردن', ln: 'kokokanisa',
+        rw: 'kugereranya', rn: 'kugereranya', ps: 'پرتله کول'
+      }
+    },
+    unknown: {
+      cognates: [],
+      t: {
+        es: 'incógnita (valor desconocido)', pt: 'valor desconhecido', fr: 'inconnue', ar: 'القيمة المجهولة', vi: 'số chưa biết', zh: '未知数',
+        so: 'qiimaha aan la aqoon', ht: 'valè enkoni', sw: 'thamani isiyojulikana', fa: 'مجهول', ln: 'oyo eyebani te',
+        rw: 'ikitazwi', rn: 'ikitazwi', ps: 'نامعلومه اندازه'
+      }
+    },
+    estimate: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'estimar', pt: 'estimar', fr: 'estimer', ar: 'تقدير', vi: 'ước lượng', zh: '估算',
+        so: 'qiyaas', ht: 'estime', sw: 'kadiria', fa: 'تخمین زدن', ln: 'kokanisa motuya',
+        rw: 'kugena hafi', rn: 'kugereranya hafi', ps: 'اټکل کول'
+      }
+    },
+    fraction: {
+      cognates: ['es', 'pt', 'fr', 'ht', 'sw'],
+      t: {
+        es: 'fracción', pt: 'fração', fr: 'fraction', ar: 'كسر', vi: 'phân số', zh: '分数',
+        so: 'jajab', ht: 'fraksyon', sw: 'sehemu (fraksheni)', fa: 'کسر', ln: 'eteni ya mobimba',
+        rw: 'imigabane', rn: 'ibice', ps: 'کسر'
+      }
+    },
+    numerator: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'numerador', pt: 'numerador', fr: 'numérateur', ar: 'البسط', vi: 'tử số', zh: '分子',
+        so: 'tiriyaha (sare)', ht: 'nimeratè', sw: 'kiasi (namba ya juu)', fa: 'صورت کسر', ln: 'motuya ya likoló',
+        rw: 'umubare wo hejuru', rn: 'igiharuro co hejuru', ps: 'د کسر صورت'
+      }
+    },
+    denominator: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'denominador', pt: 'denominador', fr: 'dénominateur', ar: 'المقام', vi: 'mẫu số', zh: '分母',
+        so: 'qaybiyaha (hoose)', ht: 'denominatè', sw: 'asili (namba ya chini)', fa: 'مخرج کسر', ln: 'motuya ya nsé',
+        rw: 'umubare wo hasi', rn: 'igiharuro co hasi', ps: 'د کسر مخرج'
+      }
+    },
+    equivalent: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'equivalente', pt: 'equivalente', fr: 'équivalent', ar: 'مكافئ', vi: 'tương đương', zh: '等值',
+        so: 'u dhigma', ht: 'ekivalan', sw: 'sawa (linganifu)', fa: 'معادل (برابر)', ln: 'ekokani',
+        rw: 'bingana', rn: 'bingana', ps: 'مساوي (معادل)'
+      }
+    },
+    'mixed number': {
+      cognates: ['es', 'pt', 'ht'],
+      t: {
+        es: 'número mixto', pt: 'número misto', fr: 'nombre fractionnaire', ar: 'عدد كسري', vi: 'hỗn số', zh: '带分数',
+        so: 'tiro isku-dhafan', ht: 'nonb miks', sw: 'namba mchanganyiko', fa: 'عدد مخلوط', ln: 'motuya mobimba na eteni',
+        rw: 'umubare uvangavanze', rn: 'igiharuro kivangavanze', ps: 'مخلوط عدد'
+      }
+    },
+    'improper fraction': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'fracción impropia', pt: 'fração imprópria', fr: 'fraction impropre', ar: 'كسر غير فعلي', vi: 'phân số lớn hơn 1', zh: '假分数',
+        so: 'jajab ka weyn hal', ht: 'fraksyon enpwòp', sw: 'sehemu kubwa kuliko moja', fa: 'کسر بزرگ‌تر از واحد', ln: 'eteni eleki mobimba',
+        rw: 'imigabane irenze rimwe', rn: 'ibice birenga rimwe', ps: 'غیر واجب کسر'
+      }
+    },
+    'common denominator': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'denominador común', pt: 'denominador comum', fr: 'dénominateur commun', ar: 'مقام مشترك', vi: 'mẫu số chung', zh: '公分母',
+        so: 'qaybiye wadaag ah', ht: 'denominatè komen', sw: 'asili ya pamoja', fa: 'مخرج مشترک', ln: 'motuya ya nsé moko',
+        rw: 'umubare wo hasi usangiwe', rn: 'igiharuro co hasi gisangiwe', ps: 'ګډ مخرج'
+      }
+    },
+    benchmark: {
+      cognates: [],
+      t: {
+        es: 'punto de referencia', pt: 'valor de referência', fr: 'repère', ar: 'نقطة مرجعية', vi: 'mốc so sánh', zh: '基准数',
+        so: 'bartilmaameed', ht: 'pwen referans', sw: 'kipimo cha rejea', fa: 'نقطه مرجع', ln: 'elembo ya kokokanisa',
+        rw: 'urugero fatizo', rn: 'akarorero ngenderwako', ps: 'د پرتلې معیار'
+      }
+    },
+    'elapsed time': {
+      cognates: [],
+      t: {
+        es: 'tiempo transcurrido', pt: 'tempo decorrido', fr: 'temps écoulé', ar: 'الزمن المنقضي', vi: 'thời gian đã trôi qua', zh: '经过的时间',
+        so: 'waqtiga dhaafay', ht: 'tan ki pase', sw: 'muda uliopita', fa: 'زمان سپری‌شده', ln: 'ntango eleki',
+        rw: 'igihe cyashize', rn: 'umwanya uheze', ps: 'تېر شوی وخت'
+      }
+    },
+    hour: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'hora', pt: 'hora', fr: 'heure', ar: 'ساعة', vi: 'giờ', zh: '小时',
+        so: 'saacad', ht: 'èdtan', sw: 'saa', fa: 'ساعت', ln: 'ngonga',
+        rw: 'isaha', rn: 'isaha', ps: 'ساعت'
+      }
+    },
+    minute: {
+      cognates: ['es', 'pt', 'fr', 'ht', 'ln'],
+      t: {
+        es: 'minuto', pt: 'minuto', fr: 'minute', ar: 'دقيقة', vi: 'phút', zh: '分钟',
+        so: 'daqiiqo', ht: 'minit', sw: 'dakika', fa: 'دقیقه', ln: 'miniti',
+        rw: 'umunota', rn: 'umunota', ps: 'دقیقه'
+      }
+    },
+    'start time': {
+      cognates: [],
+      t: {
+        es: 'hora de inicio', pt: 'hora de início', fr: 'heure de début', ar: 'وقت البداية', vi: 'giờ bắt đầu', zh: '开始时间',
+        so: 'waqtiga bilowga', ht: 'lè kòmansman', sw: 'muda wa kuanza', fa: 'زمان شروع', ln: 'ngonga ya kobanda',
+        rw: 'igihe cyo gutangira', rn: 'isaha yo gutangura', ps: 'د پیل وخت'
+      }
+    },
+    'end time': {
+      cognates: [],
+      t: {
+        es: 'hora de fin', pt: 'hora de término', fr: 'heure de fin', ar: 'وقت النهاية', vi: 'giờ kết thúc', zh: '结束时间',
+        so: 'waqtiga dhammaadka', ht: 'lè fini', sw: 'muda wa kumaliza', fa: 'زمان پایان', ln: 'ngonga ya kosuka',
+        rw: 'igihe cyo kurangiza', rn: 'isaha yo kurangiza', ps: 'د پای وخت'
+      }
+    },
+    'quarter hour': {
+      cognates: ['es', 'pt', 'fr'],
+      t: {
+        es: 'cuarto de hora (15 min)', pt: 'quarto de hora (15 min)', fr: 'quart d’heure (15 min)', ar: 'ربع ساعة (15 دقيقة)', vi: 'một phần tư giờ (15 phút)', zh: '一刻钟（15分钟）',
+        so: 'rubuc saac (15 daqiiqo)', ht: 'ka dèdtan (15 minit)', sw: 'robo saa (dakika 15)', fa: 'ربع ساعت (۱۵ دقیقه)', ln: 'ndambo ya mine ya ngonga (15 min)',
+        rw: 'igice cya kane cy’isaha (min 15)', rn: 'ica kane c’isaha (iminota 15)', ps: 'د ساعت څلورمه برخه (۱۵ دقیقې)'
+      }
+    },
+    'half hour': {
+      cognates: [],
+      t: {
+        es: 'media hora (30 min)', pt: 'meia hora (30 min)', fr: 'demi-heure (30 min)', ar: 'نصف ساعة (30 دقيقة)', vi: 'nửa giờ (30 phút)', zh: '半小时（30分钟）',
+        so: 'nus saac (30 daqiiqo)', ht: 'demi-èdtan (30 minit)', sw: 'nusu saa (dakika 30)', fa: 'نیم ساعت (۳۰ دقیقه)', ln: 'ndambo ya ngonga (30 min)',
+        rw: 'igice cy’isaha (min 30)', rn: 'igice c’isaha (iminota 30)', ps: 'نیم ساعت (۳۰ دقیقې)'
+      }
+    },
+    noon: {
+      cognates: [],
+      t: {
+        es: 'mediodía (12:00 PM)', pt: 'meio-dia (12:00 PM)', fr: 'midi (12h00)', ar: 'الظهر (12:00 ظهرًا)', vi: 'giữa trưa (12:00 trưa)', zh: '正午（中午12点）',
+        so: 'duhur (12:00 PM)', ht: 'midi (12:00 PM)', sw: 'adhuhuri (saa 6 mchana)', fa: 'ظهر (۱۲:۰۰ ظهر)', ln: 'midi (12:00 PM)',
+        rw: 'saa sita z’amanywa', rn: 'saa sita z’umurango', ps: 'غرمه (۱۲:۰۰)'
+      }
+    },
+    midnight: {
+      cognates: [],
+      t: {
+        es: 'medianoche (12:00 AM)', pt: 'meia-noite (12:00 AM)', fr: 'minuit (0h00)', ar: 'منتصف الليل (12:00 ليلاً)', vi: 'nửa đêm (12:00 đêm)', zh: '午夜（凌晨12点）',
+        so: 'saq-dhexe (12:00 AM)', ht: 'minwi (12:00 AM)', sw: 'usiku wa manane', fa: 'نیمه‌شب (۱۲:۰۰ شب)', ln: 'katikati ya butu',
+        rw: 'saa sita z’ijoro', rn: 'saa sita z’ijoro', ps: 'نیمه شپه (۱۲:۰۰)'
+      }
+    },
+    equation: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'ecuación', pt: 'equação', fr: 'équation', ar: 'معادلة', vi: 'phương trình', zh: '方程',
+        so: 'isla’eg', ht: 'ekvasyon', sw: 'mlinganyo', fa: 'معادله', ln: 'ekokani ya motuya',
+        rw: 'ingero ingana (equation)', rn: 'ingero zingana', ps: 'معادله'
+      }
+    },
+    variable: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'variable', pt: 'variável', fr: 'variable', ar: 'متغير', vi: 'biến số', zh: '变量',
+        so: 'doorsoome', ht: 'varyab', sw: 'kibadilika (herufi)', fa: 'متغیر', ln: 'eloko ebongwanaka',
+        rw: 'igihindagurika', rn: 'igihindagurika', ps: 'متحول'
+      }
+    },
+    balance: {
+      cognates: ['es', 'pt', 'fr', 'ht', 'ln'],
+      t: {
+        es: 'equilibrio (balanza)', pt: 'equilíbrio (balança)', fr: 'équilibre (balance)', ar: 'توازن (ميزان)', vi: 'cân bằng', zh: '平衡（天平）',
+        so: 'miisaan', ht: 'balans (ekilib)', sw: 'usawa (mizani)', fa: 'تعادل (ترازو)', ln: 'kokokana (balanse)',
+        rw: 'uburinganire (umunzani)', rn: 'uburinganire (umunzani)', ps: 'توازن (تله)'
+      }
+    },
+    solution: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'solución', pt: 'solução', fr: 'solution', ar: 'الحل', vi: 'nghiệm (lời giải)', zh: '解',
+        so: 'xal', ht: 'solisyon', sw: 'suluhisho (jibu)', fa: 'جواب معادله', ln: 'eyano',
+        rw: 'igisubizo', rn: 'inyishu', ps: 'حل'
+      }
+    },
+    'zero pair': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'par cero', pt: 'par zero', fr: 'paire nulle', ar: 'زوج صفري', vi: 'cặp số đối bằng 0', zh: '零对',
+        so: 'lammaane eber ah', ht: 'pè zewo', sw: 'jozi sifuri', fa: 'جفت صفر', ln: 'mibalé oyo esali zero',
+        rw: 'umugereko wa zeru', rn: 'umugereko wa zero', ps: 'صفري جوړه'
+      }
+    },
+    coefficient: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'coeficiente', pt: 'coeficiente', fr: 'coefficient', ar: 'معامل', vi: 'hệ số', zh: '系数',
+        so: 'weheliye (coefficient)', ht: 'koyefisyan', sw: 'kizidishi cha kibadilika', fa: 'ضریب', ln: 'motuya liboso ya lɛtrɛ',
+        rw: 'umubare ukuba igihindagurika', rn: 'igiharuro gikuba igihindagurika', ps: 'ضریب'
+      }
+    },
+    'number line': {
+      cognates: [],
+      t: {
+        es: 'recta numérica', pt: 'reta numérica', fr: 'droite numérique', ar: 'خط الأعداد', vi: 'trục số', zh: '数轴',
+        so: 'xariiqda tirada', ht: 'liy chif', sw: 'mstari wa namba', fa: 'محور اعداد', ln: 'molɔngɔ ya mituya',
+        rw: 'umurongo w’imibare', rn: 'umurongo w’ibiharuro', ps: 'د عددونو کرښه'
+      }
+    },
+    jump: {
+      cognates: [],
+      t: {
+        es: 'salto', pt: 'salto', fr: 'bond (saut)', ar: 'قفزة', vi: 'bước nhảy', zh: '跳跃',
+        so: 'booddo', ht: 'so', sw: 'mruko', fa: 'پرش', ln: 'kopumbwa',
+        rw: 'ugusimbuka', rn: 'ugusimba', ps: 'ټوپ'
+      }
+    },
+    integer: {
+      cognates: ['es', 'pt', 'fr', 'ht', 'sw'],
+      t: {
+        es: 'número entero', pt: 'número inteiro', fr: 'nombre entier', ar: 'عدد صحيح', vi: 'số nguyên', zh: '整数',
+        so: 'tiro dhan', ht: 'nonb antye', sw: 'namba kamili (intija)', fa: 'عدد صحیح', ln: 'motuya mobimba',
+        rw: 'umubare wuzuye', rn: 'igiharuro c’ukuri', ps: 'صحیح عدد'
+      }
+    },
+    'negative number': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'número negativo', pt: 'número negativo', fr: 'nombre négatif', ar: 'عدد سالب', vi: 'số âm', zh: '负数',
+        so: 'tiro taban', ht: 'nonb negatif', sw: 'namba hasi', fa: 'عدد منفی', ln: 'motuya na nsé ya zero',
+        rw: 'umubare uri munsi ya zeru', rn: 'igiharuro kiri munsi ya zero', ps: 'منفي عدد'
+      }
+    },
+    'rational number': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'número racional', pt: 'número racional', fr: 'nombre rationnel', ar: 'عدد نسبي', vi: 'số hữu tỉ', zh: '有理数',
+        so: 'tiro saamiyeed', ht: 'nonb rasyonèl', sw: 'namba ya uwiano', fa: 'عدد گویا', ln: 'motuya ya eteni',
+        rw: 'umubare w’imigabane', rn: 'igiharuro c’ibice', ps: 'ناطق عدد'
+      }
+    },
+    ratio: {
+      cognates: ['es', 'pt', 'fr', 'ht', 'ln'],
+      t: {
+        es: 'razón', pt: 'razão', fr: 'rapport (ratio)', ar: 'نسبة', vi: 'tỉ số', zh: '比',
+        so: 'saami', ht: 'rapò', sw: 'uwiano', fa: 'نسبت', ln: 'kokokanisa (ratio)',
+        rw: 'igipimo cy’igereranya', rn: 'igipimo c’igereranya', ps: 'نسبت'
+      }
+    },
+    'unit rate': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'tasa unitaria', pt: 'taxa unitária', fr: 'taux unitaire', ar: 'معدل الوحدة', vi: 'tỉ lệ đơn vị', zh: '单位比率',
+        so: 'qiimaha halkii cutub', ht: 'to inite', sw: 'kiwango cha kimoja', fa: 'نرخ واحد', ln: 'motuya mpo na moko',
+        rw: 'igipimo kuri kimwe', rn: 'igipimo kuri kimwe', ps: 'د واحد نرخ'
+      }
+    },
+    proportion: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'proporción', pt: 'proporção', fr: 'proportion', ar: 'تناسب', vi: 'tỉ lệ thức', zh: '比例',
+        so: 'saamiga siman', ht: 'pwopòsyon', sw: 'uwiano sawa', fa: 'تناسب', ln: 'kokokana ya biratio',
+        rw: 'iringanira ry’ibipimo', rn: 'iringanira ry’ibipimo', ps: 'تناسب'
+      }
+    },
+    percent: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'porcentaje', pt: 'porcentagem', fr: 'pourcentage', ar: 'نسبة مئوية', vi: 'phần trăm', zh: '百分比',
+        so: 'boqolkiiba', ht: 'pousantaj', sw: 'asilimia', fa: 'درصد', ln: 'na nkámá (%)',
+        rw: 'ijanisha (%)', rn: 'ibice kw’ijana (%)', ps: 'سلنه'
+      }
+    },
+    inequality: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'desigualdad', pt: 'desigualdade', fr: 'inéquation', ar: 'متباينة', vi: 'bất đẳng thức', zh: '不等式',
+        so: 'kala-duwanaansho', ht: 'inegalite', sw: 'kutokuwa sawa', fa: 'نامعادله', ln: 'ekokani te',
+        rw: 'kutangana', rn: 'kutangana', ps: 'نامساوات'
+      }
+    },
+    slope: {
+      cognates: [],
+      t: {
+        es: 'pendiente', pt: 'inclinação (declive)', fr: 'pente', ar: 'الميل', vi: 'độ dốc (hệ số góc)', zh: '斜率',
+        so: 'jiirada', ht: 'pant', sw: 'mteremko', fa: 'شیب خط', ln: 'mokitelo ya molɔngɔ',
+        rw: 'ubuhaname', rn: 'ubuhaname', ps: 'میل (سلپ)'
+      }
+    },
+    'coordinate plane': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'plano de coordenadas', pt: 'plano cartesiano', fr: 'plan cartésien', ar: 'المستوى الإحداثي', vi: 'mặt phẳng tọa độ', zh: '坐标平面',
+        so: 'dulka isku-duwayaasha', ht: 'plan kowòdone', sw: 'eneo la kuratibu', fa: 'صفحه مختصات', ln: 'esika ya bokoordone',
+        rw: 'igishushanyo cy’imbonerahamwe', rn: 'igishushanyo c’imyanya', ps: 'مختصاتي مستوي'
+      }
+    },
+    area: {
+      cognates: ['es', 'pt', 'fr'],
+      t: {
+        es: 'área', pt: 'área', fr: 'aire', ar: 'المساحة', vi: 'diện tích', zh: '面积',
+        so: 'bedka', ht: 'sifas (è)', sw: 'eneo', fa: 'مساحت', ln: 'bonene ya likoló',
+        rw: 'ubuso', rn: 'ubwaguke', ps: 'مساحت'
+      }
+    },
+    volume: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'volumen', pt: 'volume', fr: 'volume', ar: 'الحجم', vi: 'thể tích', zh: '体积',
+        so: 'mugga', ht: 'volim', sw: 'ujazo', fa: 'حجم', ln: 'bonene ya kati',
+        rw: 'umwanya w’imbere', rn: 'ubunini bw’indani', ps: 'حجم'
+      }
+    },
+    mean: {
+      cognates: [],
+      t: {
+        es: 'media (promedio)', pt: 'média', fr: 'moyenne', ar: 'المتوسط الحسابي', vi: 'trung bình cộng', zh: '平均数',
+        so: 'celcelis', ht: 'mwayèn', sw: 'wastani', fa: 'میانگین', ln: 'katikati ya motuya',
+        rw: 'impuzandengo', rn: 'ikigereranyo rusangi', ps: 'اوسط'
+      }
+    },
+    median: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'mediana', pt: 'mediana', fr: 'médiane', ar: 'الوسيط', vi: 'trung vị', zh: '中位数',
+        so: 'dhexdhexaad', ht: 'medyan', sw: 'namba ya kati', fa: 'میانه', ln: 'motuya ya katikati',
+        rw: 'umubare wo hagati', rn: 'igiharuro co hagati', ps: 'میانه'
+      }
+    },
+    probability: {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'probabilidad', pt: 'probabilidade', fr: 'probabilité', ar: 'الاحتمال', vi: 'xác suất', zh: '概率',
+        so: 'suurtagalnimo', ht: 'pwobabilite', sw: 'uwezekano', fa: 'احتمال', ln: 'likoki ya kosalema',
+        rw: 'amahirwe y’uko biba', rn: 'amahirwe y’uko biba', ps: 'احتمال'
+      }
+    }
+  };
+
+  var MATH_VOCAB_TOPICS = {
+    mt: ['sum', 'difference', 'product', 'quotient', 'factor', 'fact family', 'inverse operation', 'equal groups'],
+    pv: ['place value', 'ones', 'tens', 'hundreds', 'thousands', 'regroup', 'decimal', 'sum', 'difference'],
+    am: ['area model', 'partial product', 'partial quotient', 'factor', 'product', 'quotient', 'remainder', 'distributive property'],
+    wp: ['total', 'part', 'difference', 'compare', 'equal groups', 'unknown', 'equation', 'estimate'],
+    fr: ['fraction', 'numerator', 'denominator', 'equivalent', 'mixed number', 'improper fraction', 'common denominator', 'benchmark'],
+    tm: ['elapsed time', 'hour', 'minute', 'start time', 'end time', 'quarter hour', 'half hour', 'noon', 'midnight'],
+    bs: ['equation', 'variable', 'balance', 'inverse operation', 'solution', 'zero pair', 'coefficient', 'distributive property'],
+    nl: ['number line', 'jump', 'benchmark', 'integer', 'negative number', 'difference', 'sum', 'decimal'],
+    routines: ['sum', 'difference', 'regroup', 'equal groups', 'product', 'quotient', 'fraction', 'numerator', 'denominator', 'equivalent', 'number line', 'equation'],
+    studio: ['place value', 'regroup', 'sum', 'difference', 'partial product', 'quotient', 'remainder', 'fraction', 'numerator', 'denominator', 'equivalent', 'decimal', 'number line', 'equation', 'unknown'],
+    secondary: ['integer', 'rational number', 'negative number', 'ratio', 'unit rate', 'proportion', 'percent', 'variable', 'coefficient', 'equation', 'inequality', 'inverse operation', 'distributive property', 'slope', 'coordinate plane', 'area', 'volume', 'mean', 'median', 'probability']
+  };
+
+  var MATH_TOPIC_ALIASES = {
+    mt: 'mt', mf: 'mt', math_facts: 'mt', facts: 'mt', math_teach: 'mt',
+    pv: 'pv', place_value: 'pv', placevalue: 'pv', base_ten: 'pv',
+    am: 'am', area_model: 'am', areamodel: 'am',
+    wp: 'wp', word_problem: 'wp', word_problems: 'wp', wordproblem: 'wp',
+    fr: 'fr', fraction: 'fr', fractions: 'fr',
+    tm: 'tm', time: 'tm', clocks: 'tm', elapsed_time: 'tm',
+    bs: 'bs', balance: 'bs', balance_scale: 'bs', equations: 'bs',
+    nl: 'nl', number_line: 'nl', numberline: 'nl',
+    routines: 'routines', routine: 'routines', math_routines: 'routines', visual_lessons: 'routines',
+    studio: 'studio', di_studio: 'studio', math_studio: 'studio', intervention_studio: 'studio',
+    secondary: 'secondary', hs: 'secondary', grades_6_12: 'secondary', placement: 'secondary', math_placement: 'secondary',
+    all: 'all'
+  };
+
+  var MATH_VOCAB_GLOSSARY = Object.create(null);
+  Object.keys(MATH_VOCAB_TOPICS).forEach(function (topicKey) {
+    var topicMap = Object.create(null);
+    MATH_VOCAB_TOPICS[topicKey].forEach(function (term) {
+      var entry = MATH_VOCAB_TERMS[term];
+      if (!entry) return;
+      var copy = Object.create(null);
+      SUPPORTED_LANGUAGES.forEach(function (lc) {
+        if (entry.t && typeof entry.t[lc] === 'string') copy[lc] = entry.t[lc];
+      });
+      topicMap[term] = copy;
+    });
+    MATH_VOCAB_GLOSSARY[topicKey] = topicMap;
+  });
+
+  function resolveMathTopicKeys(topicKey) {
+    if (Array.isArray(topicKey)) {
+      var list = [];
+      topicKey.forEach(function (k) {
+        resolveMathTopicKeys(k).forEach(function (r) { if (list.indexOf(r) < 0) list.push(r); });
+      });
+      return list;
+    }
+    var raw = cleanText(topicKey || '', 40).toLowerCase().replace(/[\s-]+/g, '_');
+    var mapped = Object.prototype.hasOwnProperty.call(MATH_TOPIC_ALIASES, raw) ? MATH_TOPIC_ALIASES[raw] : '';
+    if (mapped === 'all') return Object.keys(MATH_VOCAB_TOPICS);
+    return mapped ? [mapped] : [];
+  }
+
+  function normalizeMathLangCode(langCode) {
+    if (langCode == null) return '';
+    var c = String(langCode).trim().toLowerCase().slice(0, 12);
+    if (/[-_]/.test(c)) c = c.split(/[-_]/)[0];
+    return SUPPORTED_LANGUAGES.indexOf(c) >= 0 ? c : '';
+  }
+
+  function collectMathTermNames(topicKey) {
+    var topics = resolveMathTopicKeys(topicKey);
+    var seen = Object.create(null);
+    var names = [];
+    topics.forEach(function (tk) {
+      (MATH_VOCAB_TOPICS[tk] || []).forEach(function (term) {
+        if (!seen[term] && Object.prototype.hasOwnProperty.call(MATH_VOCAB_TERMS, term)) {
+          seen[term] = true;
+          names.push(term);
+        }
+      });
+    });
+    return names;
+  }
+
+  function getMathTerms(topicKey, langCode) {
+    var names = collectMathTermNames(topicKey);
+    if (!names.length) return [];
+    if (langCode === undefined) {
+      return names.map(function (term) {
+        var def = MATH_VOCAB_TERMS[term];
+        var translations = {};
+        SUPPORTED_LANGUAGES.forEach(function (lc) { translations[lc] = def.t[lc]; });
+        return { term: term, translations: translations, cognates: (def.cognates || []).slice() };
+      });
+    }
+    var code = normalizeMathLangCode(langCode);
+    if (!code) return [];
+    var pack = LANGUAGES[code];
+    var dir = pack && pack.dir === 'rtl' ? 'rtl' : 'ltr';
+    var rtl = dir === 'rtl';
+    return names.map(function (term) {
+      var def = MATH_VOCAB_TERMS[term];
+      return {
+        term: term,
+        translation: def.t[code] || '',
+        lang: code,
+        dir: dir,
+        rtl: rtl,
+        cognate: Array.isArray(def.cognates) && def.cognates.indexOf(code) >= 0
+      };
+    }).filter(function (row) { return !!row.translation; });
+  }
+
+  function getMathGlossary(topicKey, langCode) {
+    var topics = resolveMathTopicKeys(topicKey);
+    var topicOut = topics.length === 1 ? topics[0] : (topics.length > 1 ? topics.join(',') : '');
+    var names = collectMathTermNames(topicKey);
+    if (Array.isArray(langCode)) {
+      var codes = normalizeHomeLanguages(langCode, null, false);
+      var multiGloss = {};
+      names.forEach(function (term) {
+        var def = MATH_VOCAB_TERMS[term];
+        var map = {};
+        codes.forEach(function (lc) { if (def.t[lc]) map[lc] = def.t[lc]; });
+        if (Object.keys(map).length) multiGloss[term] = map;
+      });
+      return {
+        topic: topicOut,
+        lang: codes[0] || '',
+        langs: codes,
+        name: codes.length === 1 && LANGUAGES[codes[0]] ? LANGUAGES[codes[0]].name : '',
+        nativeName: codes.length === 1 && LANGUAGES[codes[0]] ? LANGUAGES[codes[0]].nativeName : '',
+        dir: codes.length === 1 && LANGUAGES[codes[0]] && LANGUAGES[codes[0]].dir === 'rtl' ? 'rtl' : 'ltr',
+        rtl: codes.length === 1 && !!(LANGUAGES[codes[0]] && LANGUAGES[codes[0]].dir === 'rtl'),
+        heading: codes.length === 1 && LANGUAGES[codes[0]] && LANGUAGES[codes[0]].strings ? LANGUAGES[codes[0]].strings.glossary_heading : 'Math vocabulary',
+        glossary: multiGloss,
+        map: {},
+        terms: codes.length === 1 ? getMathTerms(topicKey, codes[0]) : []
+      };
+    }
+    if (langCode === undefined) {
+      var allGloss = {};
+      names.forEach(function (term) {
+        var def = MATH_VOCAB_TERMS[term];
+        var map = {};
+        SUPPORTED_LANGUAGES.forEach(function (lc) { if (def.t[lc]) map[lc] = def.t[lc]; });
+        allGloss[term] = map;
+      });
+      return {
+        topic: topicOut,
+        lang: '',
+        langs: SUPPORTED_LANGUAGES.slice(),
+        name: '',
+        nativeName: '',
+        dir: 'ltr',
+        rtl: false,
+        heading: 'Math vocabulary',
+        glossary: allGloss,
+        map: {},
+        terms: getMathTerms(topicKey)
+      };
+    }
+    var code = normalizeMathLangCode(langCode);
+    if (!code || !LANGUAGES[code]) {
+      return {
+        topic: topicOut,
+        lang: '',
+        langs: [],
+        name: '',
+        nativeName: '',
+        dir: 'ltr',
+        rtl: false,
+        heading: 'Math vocabulary',
+        glossary: {},
+        map: {},
+        terms: []
+      };
+    }
+    var pack = LANGUAGES[code];
+    var dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+    var rtl = dir === 'rtl';
+    var terms = getMathTerms(topicKey, code);
+    var glossary = {};
+    var termMap = {};
+    terms.forEach(function (row) {
+      glossary[row.term] = {};
+      glossary[row.term][code] = row.translation;
+      termMap[row.term] = row.translation;
+    });
+    return {
+      topic: topicOut,
+      lang: code,
+      langs: [code],
+      name: pack.name,
+      nativeName: pack.nativeName,
+      dir: dir,
+      rtl: rtl,
+      heading: (pack.strings && pack.strings.glossary_heading) || 'Math vocabulary',
+      glossary: glossary,
+      map: termMap,
+      terms: terms
+    };
+  }
+
+  function escGlossaryHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function buildMathGlossaryHtml(topicKey, langCode, opts) {
+    var g = getMathGlossary(topicKey, langCode);
+    if (!g || !g.lang || !g.terms.length) return '';
+    var maxItems = Math.max(1, Math.min(24, Number(opts && opts.max) || g.terms.length));
+    var slice = g.terms.slice(0, maxItems);
+    return '<div class="bi-glossary math-vocab-box" lang="' + escGlossaryHtml(g.lang) + '" dir="' + escGlossaryHtml(g.dir) + '">' +
+      '<p class="bi-head"><strong>' + escGlossaryHtml(g.heading) + ' (' + escGlossaryHtml(g.nativeName) + ')</strong></p>' +
+      '<ul class="bi-gloss-list">' + slice.map(function (t) {
+        return '<li class="bi-gloss-row"><span class="bi-gloss-en" lang="en" dir="ltr">' + escGlossaryHtml(t.term) +
+          '</span><span>' + escGlossaryHtml(t.translation) + '</span></li>';
+      }).join('') + '</ul></div>';
+  }
+
+  function renderMathGlossaryPanel(doc, hostEl, topicKey, langCode, opts) {
+    if (!doc || !hostEl) return 0;
+    var g = getMathGlossary(topicKey, langCode);
+    hostEl.textContent = '';
+    if (!g || !g.lang || !g.terms.length) {
+      hostEl.hidden = true;
+      hostEl.removeAttribute('lang');
+      hostEl.removeAttribute('dir');
+      return 0;
+    }
+    var maxItems = Math.max(1, Math.min(24, Number(opts && opts.max) || g.terms.length));
+    var slice = g.terms.slice(0, maxItems);
+    hostEl.hidden = false;
+    hostEl.setAttribute('lang', g.lang);
+    hostEl.setAttribute('dir', g.dir);
+    hostEl.setAttribute('data-math-glossary-topic', g.topic);
+    hostEl.setAttribute('data-math-glossary-lang', g.lang);
+    var head = doc.createElement('p');
+    head.className = 'bi-head';
+    var strong = doc.createElement('strong');
+    strong.textContent = g.heading + ' · ' + g.nativeName;
+    head.appendChild(strong);
+    hostEl.appendChild(head);
+    var ul = doc.createElement('ul');
+    ul.className = 'bi-chips math-vocab-chips';
+    slice.forEach(function (t) {
+      var li = doc.createElement('li');
+      var en = doc.createElement('strong');
+      en.setAttribute('lang', 'en');
+      en.setAttribute('dir', 'ltr');
+      en.textContent = t.term;
+      li.appendChild(en);
+      li.appendChild(doc.createTextNode(' — ' + t.translation));
+      if (t.cognate) li.setAttribute('data-cognate', '1');
+      ul.appendChild(li);
+    });
+    hostEl.appendChild(ul);
+    return slice.length;
+  }
+
   var api = {
     STATION_MAX_QUEUE: STATION_MAX_QUEUE,
     STATION_LABELS: STATION_LABELS,
@@ -4709,6 +5493,11 @@
     LANGUAGES: LANGUAGES,
     WORD_SOUND_TEXT_PACKS: WORD_SOUND_TEXT_PACKS,
     CHECK_INTROS: CHECK_INTROS,
+    MATH_VOCAB_GLOSSARY: MATH_VOCAB_GLOSSARY,
+    getMathGlossary: getMathGlossary,
+    getMathTerms: getMathTerms,
+    buildMathGlossaryHtml: buildMathGlossaryHtml,
+    renderMathGlossaryPanel: renderMathGlossaryPanel,
     listLanguages: listLanguages,
     listAllLanguages: listAllLanguages,
     listWordSoundsLanguages: listWordSoundsLanguages,

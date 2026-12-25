@@ -20,8 +20,8 @@ function chooseStory(action){
   phase='number';
  }else if(phase==='number'){
   const value=el('story-number').value.trim();
-  if(!/^\d{1,6}$/.test(value)){el('live').textContent='Enter a whole number or choose another way to respond.';el('story-number').focus();return}
-  if(Number(value)!==c.n){helpStory('Use the model to work through '+c.expr+'. Check each part.');return}
+  if(!parseMathAnswer(value)){el('live').textContent='Enter a number or choose another way to respond.';el('story-number').focus();return}
+  if(!answersMatch(value,c.n)){helpStory('Use the model to work through '+c.expr+'. Check each part.');return}
   phase='verify';
  }else if(phase==='verify'){
   if(action!==c.proposal.issue){helpStory(verifyHint);return}
@@ -53,42 +53,45 @@ function practiceSummary(){
    '<p>'+c.q+'</p>'+(first?'<p>First help · '+noteNames[first]+'</p>':'')+storyProof(c)+'</details>';
  }).join('');
  return '<section><h2 tabindex="-1">How did you decide what to do?</h2><p>Choose a story. Tell a partner what your answer counts and how you checked it.</p>'+
-  list+storyContrast(data)+button('Try the stories again','beginStories()',true)+'</section>';
+  list+storyContrast(data)+button('Try the stories again','sp-begin',true)+'</section>';
 }
 function practiceOptions(c){
- const skip=button('Leave unanswered','completeStory(true)');
+ const skip=button('Leave unanswered','sp-complete',false,'skip');
  if(phase==='model'||phase==='check'){
   const model=phase==='model';
   return '<small>'+(step?(model?'One way to solve it':'You found it'):'Watch the thinking')+'</small>'+
    '<h2 tabindex="-1">'+(step&&!model?'You checked the story':'Find the missing amount')+'</h2>'+
    (step&&!model?'<p>'+storyVerdict(c)+'</p>':'<p>What do we need? <b>'+storyMissing(c)+'</b>.</p>')+storyProof(c)+
    (step===1&&!model?storyContrast(data):'')+
-   (step&&model?row(button('Hide and retry','againStory()',true),skip):
-    button(['Compare the next story','Try a new story','Take a short break','Review my work'][step],'completeStory()',true));
+   (step&&model?row(button('Hide and retry','sp-again',true),skip):
+    button(['Compare the next story','Try a new story','Take a short break','Review my work'][step],'sp-complete',true));
  }
  const goal=phase==='goal',op=phase==='operation',verify=phase==='verify';
  const title=goal?'What are you trying to find?':op?'Which calculation finds it?':verify?'Do the label and number answer the question?':'What is your answer?';
  const prompt=goal?'':op?'<p>Find <b>'+storyMissing(c)+'</b>.</p>':
   verify?'<div class="story-proposal"><small>Proposed answer</small><b>'+proposed(c)+'</b></div>':
   '<div class="story-relation" id="story-solve">'+c.expr+' = ?</div>';
- const choices=goal||op||verify?'<div class="story-choices">'+(verify?verdicts.map((s,i)=>button(s,'chooseStory('+i+')')):
-  goal?c.order.map(i=>button(c.labels[i],'chooseStory('+i+')')):
-  c.expressions.map((s,i)=>button(s,'chooseStory('+i+')'))).join('')+'</div>':
-  '<label for="story-number">Enter a whole number'+(c.unit==='%'?' before the percent sign':'')+'</label>'+
-  row('<input id="story-number" aria-describedby="story-lines story-solve'+(hint?' story-hint':'')+'" inputmode="numeric" autocomplete="off" maxlength="6">',button('Check','chooseStory()',true));
+ const choices=goal||op||verify?'<div class="story-choices">'+(verify?verdicts.map((s,i)=>button(s,'sp-choose',false,i)):
+  goal?c.order.map(i=>button(c.labels[i],'sp-choose',false,i)):
+  c.expressions.map((s,i)=>button(s,'sp-choose',false,i))).join('')+'</div>':
+  '<label for="story-number">Enter your answer'+(c.unit==='%'?' before the percent sign':'')+'</label>'+
+  row('<input id="story-number" aria-describedby="story-lines story-solve'+(hint?' story-hint':'')+'" inputmode="decimal" autocomplete="off" maxlength="10">',button('Check','sp-choose',true))+
+  StudioPad.html('story-number');
  return '<small>'+phaseNames[phase]+'</small><h2 tabindex="-1" aria-describedby="story-lines">'+title+'</h2>'+prompt+
   (hint?'<p class="note" id="story-hint" role="status">'+hint+'</p>':'')+choices+
-  '<div class="gap">'+row(button(hint?'Show a worked solution':'Give me a hint','helpStory()'),skip)+'</div>';
+  '<div class="gap">'+row(button(hint?'Show a worked solution':'Give me a hint','sp-help'),skip)+'</div>';
 }
 function drawPractice(){
+ StudioAudio.stop();
+ StudioBilingual.mount();
  el('live').textContent='';
  el('top').innerHTML='<small>Story lab · Practice</small><h1>'+ (phase==='summary'?'Look back':phase==='pause'?'Switch tasks':storyPhases[step])+'</h1>'+storyProgress(step);
  if(phase==='summary')el('view').innerHTML=practiceSummary();
- else if(phase==='pause')el('view').innerHTML='<section><h2 tabindex="-1">'+storyGap+'</h2><p>Take your time. Then read a different story.</p>'+button('Ready for the last story','againStory()',true)+'</section>';
+ else if(phase==='pause')el('view').innerHTML='<section><h2 tabindex="-1">'+storyGap+'</h2><p>Take your time. Then read a different story.</p>'+button('Ready for the last story','sp-again',true)+'</section>';
  else{
   const c=data.cards[step];
   const support=hint&&phase!=='goal'||step===1&&!first&&phase==='number';
-  el('view').innerHTML='<div class="grid story-grid"><article class="story-card"><div id="story-prompt">'+storyText(c)+'</div>'+
+  el('view').innerHTML='<div class="grid story-grid"><article class="story-card"><div class="studio-audio-bar">'+StudioAudio.button('story-lines','Listen to story')+'</div><div id="story-prompt">'+storyText(c)+'</div>'+
    (support?storyDiagram(c):'')+'</article><aside>'+practiceOptions(c)+'</aside></div>';
  }
  const field=el('story-number');
@@ -97,4 +100,11 @@ function drawPractice(){
   field.focus();
  }else focusTitle();
 }
+registerActions({
+ 'sp-begin':()=>beginStories(),
+ 'sp-choose':(_,arg)=>chooseStory(arg!==undefined&&arg!==''?Number(arg):undefined),
+ 'sp-help':()=>helpStory(),
+ 'sp-again':()=>againStory(),
+ 'sp-complete':(_,arg)=>completeStory(arg==='skip')
+});
 beginStories();

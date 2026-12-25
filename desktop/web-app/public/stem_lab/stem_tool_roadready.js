@@ -288,6 +288,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'sedan', name: 'Compact Sedan', icon: '🚗', type: 'gas',
       mass: 1450, cd: 0.28, area: 2.2, powerKW: 110, fuelCap: 48,
+      cgHeight: 0.52, trackWidth: 1.56, wheelbase: 2.70,
       cityMPG: 32, hwyMPG: 42, tank: 'gasoline',
       desc: 'A fuel-efficient 4-door compact — the most common US driving test vehicle. Manual or automatic.',
       tip: 'Best all-around learning vehicle. Low center of gravity = stable. Good visibility.'
@@ -295,13 +296,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'suv', name: 'Midsize SUV', icon: '🚙', type: 'gas',
       mass: 1950, cd: 0.35, area: 2.9, powerKW: 180, fuelCap: 68,
+      cgHeight: 0.72, trackWidth: 1.64, wheelbase: 2.85,
       cityMPG: 22, hwyMPG: 28, tank: 'gasoline',
       desc: 'Taller ride height, more cargo, but worse aerodynamics and higher rollover risk in sharp turns.',
-      tip: 'Higher blind spots. Longer stopping distance due to mass. Cd × A ≈ 1.02 m² — almost 50% more drag than sedan.'
+      tip: 'Higher blind spots. Ideal μ·m·g braking cancels mass, but heavy SUVs carry ~35% more kinetic energy (½mv²), smaller tire load-sensitivity & brake-fade margins on hard stops, and higher rollover risk from a taller center of gravity. Cd × A ≈ 1.02 m² — almost 50% more drag than sedan.'
     },
     {
       id: 'truck', name: 'Pickup Truck', icon: '🛻', type: 'gas',
       mass: 2350, cd: 0.42, area: 3.2, powerKW: 220, fuelCap: 100,
+      cgHeight: 0.78, trackWidth: 1.72, wheelbase: 3.55,
       cityMPG: 18, hwyMPG: 24, tank: 'gasoline',
       desc: 'Full-size pickup. Tall cab, boxy shape = poor aero. Long wheelbase = wide turning radius.',
       tip: 'Watch for bed load affecting handling. Large blind spots. Tailgate-up improves MPG slightly (turbulence dome).'
@@ -309,6 +312,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'ev', name: 'Electric Sedan', icon: '⚡', type: 'electric',
       mass: 1850, cd: 0.23, area: 2.3, powerKW: 220, fuelCap: 75,
+      cgHeight: 0.46, trackWidth: 1.60, wheelbase: 2.88,
       cityMPG: 130, hwyMPG: 115, tank: 'battery_kwh',
       desc: 'Battery electric. Instant torque, regenerative braking, near-zero idle waste. Very low Cd.',
       tip: 'Regen braking recaptures roughly half the braking energy in normal driving - about 50-60%, and more on a long downgrade where the deceleration is gentle. Hard stops still go mostly to the friction brakes as heat. Efficiency drops less at low speed than gas cars.'
@@ -316,6 +320,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'hybrid', name: 'Hybrid Compact', icon: '🔋', type: 'hybrid',
       mass: 1550, cd: 0.26, area: 2.2, powerKW: 90, fuelCap: 45,
+      cgHeight: 0.52, trackWidth: 1.56, wheelbase: 2.70,
       cityMPG: 55, hwyMPG: 52, tank: 'gasoline',
       desc: 'Gas engine + electric motor. Regen braking captures energy usually lost as heat. Shines in city driving.',
       tip: 'City MPG often beats highway — opposite of gas cars! Stop-and-go is where hybrids win.'
@@ -323,6 +328,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'school_bus', name: 'School Bus', icon: '🚌', type: 'diesel',
       mass: 11000, cd: 0.7, area: 7.5, powerKW: 200, fuelCap: 380,
+      cgHeight: 1.25, trackWidth: 2.15, wheelbase: 6.40,
       cityMPG: 7, hwyMPG: 9, tank: 'diesel',
       desc: 'Class C bus. Commercial operation requires the proper bus/CDL credential. Teaches bus protocol — when YOU must stop for a stopped bus.',
       tip: 'Red flashing lights + extended stop arm = ALL traffic must stop (both directions on undivided roads).'
@@ -3918,9 +3924,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return base;
   }
 
-  // Aerodynamic drag force in Newtons.
+  // Signed aerodynamic drag force in Newtons:
+  // 0.5 * rho * Cd * A * v * |v| so tailwinds stronger than vehicle speed (v < 0)
+  // push/assist the vehicle instead of reversing into resistive drag.
   function dragForce(v_ms, cd, area) {
-    return 0.5 * AIR_DENSITY * v_ms * v_ms * cd * area;
+    return 0.5 * AIR_DENSITY * v_ms * Math.abs(v_ms) * cd * area;
   }
 
   // Rolling resistance force in Newtons.
@@ -3933,18 +3941,94 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return dragForce(v_ms, vehicle.cd, vehicle.area) + rollingForce(vehicle.mass, rollingCoef(weather, tireOk));
   }
 
-  // Stopping distance formula. Returns { reaction_ft, braking_ft, total_ft }.
-  function stoppingDistance(v_mph, weather, reactionSec) {
+  // Stopping distance formula. Returns { reaction_ft, braking_ft, total_ft, mu }.
+  // Ideal Coulomb friction cancels vehicle mass (m*g*mu / m = mu*g). When an
+  // optional vehicle object is provided, also reports kinetic energy (1/2 m v^2),
+  // real-world tire load-sensitivity / brake-fade adjusted stopping distance,
+  // and static stability factor (SSF = track / 2*h_cg) rollover margin.
+  function stoppingDistance(v_mph, weather, reactionSec, vehicle) {
     var v_ms = v_mph * MPH_TO_MS;
     var rt = reactionSec || 1.5;
     var reactionM = v_ms * rt;
     var mu = frictionCoef(weather);
     var brakingM = (v_ms * v_ms) / (2 * mu * 9.81);
-    return {
+    var res = {
       reaction_ft: reactionM * FT_PER_M,
       braking_ft: brakingM * FT_PER_M,
       total_ft: (reactionM + brakingM) * FT_PER_M,
       mu: mu
+    };
+    if (vehicle && typeof vehicle === 'object' && isFinite(vehicle.mass) && vehicle.mass > 0) {
+      var keKJ = 0.5 * vehicle.mass * v_ms * v_ms / 1000;
+      // Tire load sensitivity + thermal brake-fade margin for heavier vehicles (>1450 kg)
+      var loadRatio = Math.max(0, (vehicle.mass - 1450) / 10000);
+      var loadSensFactor = Math.max(0.76, 1 - loadRatio * 0.22);
+      var effMu = mu * loadSensFactor;
+      var heavyBrakingM = (v_ms * v_ms) / (2 * effMu * 9.81);
+      var cgH = vehicle.cgHeight || 0.55;
+      var trk = vehicle.trackWidth || 1.60;
+      res.kineticEnergyKJ = Math.round(keKJ * 10) / 10;
+      res.loadSensitivityFactor = Math.round(loadSensFactor * 1000) / 1000;
+      res.effectiveMu = Math.round(effMu * 1000) / 1000;
+      res.heavyBraking_ft = heavyBrakingM * FT_PER_M;
+      res.heavyTotal_ft = (reactionM + heavyBrakingM) * FT_PER_M;
+      res.rolloverSSF = Math.round((trk / (2 * cgH)) * 100) / 100;
+    }
+    return res;
+  }
+
+  // Dynamic Longitudinal & Lateral Axle Load Transfer + Tire Friction-Circle Utilization.
+  // Longitudinal: dFz_long = m * ax * h_cg / L  (braking ax < 0 loads front axle)
+  // Lateral:      dFz_lat  = m * ay * h_cg / T  (cornering loads outer wheels; rollover if |ay| >= SSF*g)
+  function computeAxleLoadTransfer(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var mass = Math.max(500, Number(o.mass) || 1450);
+    var g = 9.81;
+    var W = mass * g;
+    var hCg = Math.max(0.25, Number(o.cgHeight) || 0.55);
+    var wheelbase = Math.max(1.8, Number(o.wheelbase) || 2.75);
+    var track = Math.max(1.2, Number(o.trackWidth) || 1.60);
+    var mu = Math.max(0.05, Number(o.mu) || 0.72);
+    var ax = Number.isFinite(Number(o.ax)) ? Number(o.ax) : 0; // m/s^2 (+accel, -brake)
+    var ay = Number.isFinite(Number(o.ay)) ? Number(o.ay) : 0; // m/s^2 (+right, -left)
+
+    var staticFrontFrac = 0.52;
+    var dFzLong = (mass * ax * hCg) / wheelbase; // braking (ax < 0) makes dFzLong < 0 -> increases front load
+    var frontLoadN = Math.max(W * 0.12, Math.min(W * 0.88, W * staticFrontFrac - dFzLong));
+    var rearLoadN = Math.max(W * 0.12, W - frontLoadN);
+
+    var dFzLat = (mass * ay * hCg) / track;
+    var leftLoadN = Math.max(0, Math.min(W, W * 0.5 + dFzLat));
+    var rightLoadN = Math.max(0, W - leftLoadN);
+
+    var maxGripAccel = mu * g;
+    var axNorm = ax / maxGripAccel;
+    var ayNorm = ay / maxGripAccel;
+    var gripUsage = Math.hypot(axNorm, ayNorm);
+    var ssf = track / (2 * hCg);
+    var rolloverRatio = Math.abs(ay) / (ssf * g);
+
+    return {
+      weightN: Math.round(W),
+      frontLoadN: Math.round(frontLoadN),
+      rearLoadN: Math.round(rearLoadN),
+      frontShare: Math.round((frontLoadN / W) * 1000) / 1000,
+      rearShare: Math.round((rearLoadN / W) * 1000) / 1000,
+      leftLoadN: Math.round(leftLoadN),
+      rightLoadN: Math.round(rightLoadN),
+      leftShare: Math.round((leftLoadN / W) * 1000) / 1000,
+      rightShare: Math.round((rightLoadN / W) * 1000) / 1000,
+      deltaFzLongN: Math.round(dFzLong),
+      deltaFzLatN: Math.round(dFzLat),
+      axG: Math.round((ax / g) * 1000) / 1000,
+      ayG: Math.round((ay / g) * 1000) / 1000,
+      axNorm: Math.round(axNorm * 1000) / 1000,
+      ayNorm: Math.round(ayNorm * 1000) / 1000,
+      gripUsage: Math.round(gripUsage * 1000) / 1000,
+      exceedingGrip: gripUsage > 1.0,
+      ssf: Math.round(ssf * 100) / 100,
+      rolloverRatio: Math.round(rolloverRatio * 1000) / 1000,
+      rolloverWarning: rolloverRatio > 0.72
     };
   }
 
@@ -3987,7 +4071,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var rollCoefMult = opts.tireUnderinflated ? 1.10 : 1.0; // ~3% MPG on a gas sedan: the fueleconomy.gov worst case
     var Fr = rollingForce(vehicle.mass, rollingCoef(weather, tireOk)) * rollCoefMult;
     var Fa = Math.max(0, vehicle.mass * accel_g * 9.81); // only accel costs; decel is free / regen
-    var mechPowerW = (Fd + Fr + Fa) * v_ms;
+    // Strong tailwinds reduce positive propulsion power needed (clamped at 0 so fuel is never negative)
+    var mechPowerW = Math.max(0, (Fd + Fr + Fa) * v_ms);
     // AC compressor: ~3 kW peak at full cooling, modeled as a parasitic load
     // on the engine's output. Real cars vary widely (1.5–5 kW); 2.5 kW is a
     // mid-range fixed-displacement compressor. EVs pay it directly from the
@@ -7346,9 +7431,41 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (count == null) { try { count = Object.keys(new node.constructor()).length; } catch (e) { count = -1; } keyCounts[node.type] = count; }
     return Object.keys(node).length === count;
   }
+  // Batched PBR MeshStandardMaterial factory for RoadReady 3D world/vehicle/road/foliage materials.
+  // Assigns physically plausible roughness & metalness contrast while staying batch-compatible.
+  function rrCreatePbrMat(T, opts) {
+    var o = Object.assign({}, opts || {});
+    if (o.roughness == null || o.metalness == null) {
+      var hex = typeof o.color === 'number' ? o.color : -1;
+      var r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255;
+      var isGreen = hex >= 0 && g > r * 1.18 && g > b * 1.18;
+      var isNeutralGrey = hex >= 0 && Math.abs(r - g) < 16 && Math.abs(g - b) < 16;
+      var isDarkMetal = isNeutralGrey && r >= 22 && r <= 146;
+      var isSnowTone = isNeutralGrey && r >= 205;
+      if (o.vertexColors) {
+        if (o.roughness == null) o.roughness = 0.90;
+        if (o.metalness == null) o.metalness = 0.02;
+      } else if (isGreen) {
+        if (o.roughness == null) o.roughness = 0.88;
+        if (o.metalness == null) o.metalness = 0.02;
+      } else if (isSnowTone) {
+        if (o.roughness == null) o.roughness = 0.62;
+        if (o.metalness == null) o.metalness = 0.03;
+      } else if (isDarkMetal) {
+        if (o.roughness == null) o.roughness = 0.44;
+        if (o.metalness == null) o.metalness = 0.48;
+      } else {
+        if (o.roughness == null) o.roughness = 0.72;
+        if (o.metalness == null) o.metalness = 0.08;
+      }
+    }
+    var Ctor = (T && T.MeshStandardMaterial) ? T.MeshStandardMaterial : (T && T.MeshLambertMaterial);
+    return new Ctor(o);
+  }
+
   function rrBatchPlainMaterial(T, material, held) {
     if (!material || Array.isArray(material)) return false;
-    if (material.type !== 'MeshLambertMaterial' && material.type !== 'MeshBasicMaterial') return false;
+    if (material.type !== 'MeshStandardMaterial' && material.type !== 'MeshLambertMaterial' && material.type !== 'MeshBasicMaterial') return false;
     if (material.transparent || material.opacity !== 1 || material.vertexColors || material.wireframe || !material.visible || material.alphaTest > 0) return false;
     if (material.map || material.alphaMap || material.envMap || material.lightMap || material.aoMap || material.emissiveMap || material.specularMap) return false;
     if (material.blending !== T.NormalBlending || !material.depthTest || !material.depthWrite || material.colorWrite === false) return false;
@@ -7360,6 +7477,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function rrBatchSignature(mesh, material, sway) {
     return [material.type, material.side, material.flatShading ? 1 : 0, material.fog ? 1 : 0,
       material.emissive ? material.emissive.getHex() : 0, material.emissiveIntensity,
+      material.roughness != null ? Math.round(material.roughness * 100) : -1,
+      material.metalness != null ? Math.round(material.metalness * 100) : -1,
       material.polygonOffset ? material.polygonOffsetFactor + '/' + material.polygonOffsetUnits : 0,
       material.depthFunc, material.toneMapped ? 1 : 0, material.dithering ? 1 : 0, material.shadowSide, material.combine, material.reflectivity,
       mesh.castShadow ? 1 : 0, mesh.receiveShadow ? 1 : 0, mesh.renderOrder, mesh.frustumCulled ? 1 : 0, mesh.layers.mask, sway ? 1 : 0].join('|');
@@ -7783,7 +7902,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (held.indexOf(mesh) >= 0 || !rrBatchPlainObject(mesh, keyCounts)) return false;
     var material = mesh.material, geometry = mesh.geometry;
     if (!material || Array.isArray(material) || held.indexOf(material) >= 0) return false;
-    if (material.type !== 'MeshLambertMaterial' && material.type !== 'MeshPhongMaterial' && material.type !== 'MeshBasicMaterial') return false;
+    if (material.type !== 'MeshStandardMaterial' && material.type !== 'MeshLambertMaterial' && material.type !== 'MeshPhongMaterial' && material.type !== 'MeshBasicMaterial') return false;
     if (material.vertexColors || material.wireframe || !material.visible || material.alphaTest > 0 || material.name || !material.color) return false;
     if (material.map || material.alphaMap || material.envMap || material.lightMap || material.aoMap || material.emissiveMap || material.specularMap) return false;
     if (material.clippingPlanes || material.colorWrite === false || material.onBeforeCompile !== T.Material.prototype.onBeforeCompile) return false;
@@ -7803,6 +7922,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return [material.type, material.transparent ? 1 : 0, material.opacity, material.blending, material.side, material.depthTest ? 1 : 0, material.depthWrite ? 1 : 0,
       material.depthFunc, material.fog ? 1 : 0, material.flatShading ? 1 : 0, material.emissive ? material.emissive.getHex() : 0, material.emissiveIntensity,
       material.specular ? material.specular.getHex() : 0, material.shininess || 0,
+      material.roughness != null ? Math.round(material.roughness * 100) : -1,
+      material.metalness != null ? Math.round(material.metalness * 100) : -1,
       material.polygonOffset ? material.polygonOffsetFactor + '/' + material.polygonOffsetUnits : 0, material.toneMapped ? 1 : 0, material.combine, material.reflectivity,
       mesh.receiveShadow ? 1 : 0, mesh.renderOrder, mesh.frustumCulled ? 1 : 0, mesh.layers.mask].join('|');
   }
@@ -7870,7 +7991,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       for (var c = 0; c < pivot.children.length; c++) {
         var child = pivot.children[c];
         if (!child.isMesh || child.children.length || (child.name !== 'rr_aiWheel' && child.name !== 'rr_aiHub')) return null;
-        if (!child.material || Array.isArray(child.material) || child.material.type !== 'MeshLambertMaterial' || child.material.vertexColors || child.material.map) return null;
+        if (!child.material || Array.isArray(child.material) || (child.material.type !== 'MeshStandardMaterial' && child.material.type !== 'MeshLambertMaterial') || child.material.vertexColors || child.material.map) return null;
         if (!child.geometry || !child.geometry.attributes || !child.geometry.attributes.position || !child.geometry.attributes.normal) return null;
         list.push(child);
       }
@@ -14356,6 +14477,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     dragForce: dragForce,
     rollingForce: rollingForce,
     resistiveForce: resistiveForce,
+    computeAxleLoadTransfer: computeAxleLoadTransfer,
     speedingThresholds: speedingThresholds,
     gradeAdjustedStopping: gradeAdjustedStopping,
     curveGripAndDilemma: curveGripAndDilemma,
@@ -19540,11 +19662,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // as the grade pitch so SB drivers don't get an inverted weight-transfer feel.
           car._pitchTarget = accel * 0.003 * (-aheadDirP) + gradePitch * 0.5;
           car._pitch = (car._pitch || 0) + (car._pitchTarget - (car._pitch || 0)) * dt * 5;
-          // Body roll on turns. Coefficient bumped 0.003 → 0.005 — was so subtle that you
-          // couldn't see the lean unless you slow-mo'd a screenshot. Now visibly tilts on
-          // sharp cornering at speed (~5° at full steering at 20 m/s) which sells the
-          // weight-transfer feel without crossing into cartoon territory.
-          car._rollTarget = -car.steering * Math.abs(car.speed) * 0.005;
+          // Dynamic longitudinal & lateral axle load transfer + live Tire Grip / Friction-Circle telemetry
+          var approxWheelbase = veh.wheelbase || 2.75;
+          var steerAngleRad = (car.steering || 0) * 0.42;
+          var latAccelMs2 = (car.speed * car.speed) * Math.tan(steerAngleRad) / approxWheelbase;
+          var axleLoad = computeAxleLoadTransfer({
+            mass: veh.mass,
+            cgHeight: veh.cgHeight || 0.55,
+            wheelbase: approxWheelbase,
+            trackWidth: veh.trackWidth || 1.60,
+            mu: mu,
+            ax: accel,
+            ay: latAccelMs2
+          });
+          car._axleLoad = axleLoad;
+          // Physical roll angle scales with lateral acceleration divided by Static Stability Factor (SSF)
+          var physRollTarget = -Math.max(-0.14, Math.min(0.14, (latAccelMs2 / (9.81 * Math.max(0.8, axleLoad.ssf))) * 0.16));
+          car._rollTarget = isFinite(physRollTarget) ? physRollTarget : (-car.steering * Math.abs(car.speed) * 0.005);
           car._roll = (car._roll || 0) + (car._rollTarget - (car._roll || 0)) * dt * 4;
           // Suspension bounce — speed-dependent road vibration
           var suspFreq = 3 + absSpeed * 0.3;
@@ -25096,6 +25230,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
           })();
           renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          if (typeof T.ACESFilmicToneMapping !== 'undefined') {
+            renderer.toneMapping = T.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.05;
+          }
+          if (typeof T.sRGBEncoding !== 'undefined') renderer.outputEncoding = T.sRGBEncoding;
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = T.PCFSoftShadowMap;
           // One shadow-map render per frame (requested before the main pass in
@@ -25103,13 +25242,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           renderer.shadowMap.autoUpdate = false;
           renderer.shadowMap.needsUpdate = true;
 
-          // ── Lighting ──
+          // ── PBR Studio/Outdoor Hemisphere + Sun Lighting ──
           var ambientColor = isNight && !isDawn ? 0x1a1a3a : isDawn ? 0xffa060 : 0xffffff;
-          var ambientInt = isNight && !isDawn ? 0.15 : isDawn ? 0.35 : 0.5;
+          var ambientInt = isNight && !isDawn ? 0.18 : isDawn ? 0.36 : 0.44;
           var ambient = new T.AmbientLight(ambientColor, ambientInt);
           scene.add(ambient);
-          var sunColor = isNight && !isDawn ? 0x4466aa : isDawn ? 0xff8844 : 0xfff5e0;
-          var sunInt = isNight && !isDawn ? 0.3 : isDawn ? 0.7 : 0.9;
+          if (typeof T.HemisphereLight === 'function') {
+            var hemiSkyCol = isNight && !isDawn ? 0x1e293b : isDawn ? 0xffb88c : isRain ? 0x94a3b8 : 0xbae6fd;
+            var hemiGndCol = isSnow ? 0xcbd5e1 : 0x2f4b26;
+            var hemiInt = isNight && !isDawn ? 0.20 : 0.52;
+            scene.add(new T.HemisphereLight(hemiSkyCol, hemiGndCol, hemiInt));
+          }
+          var sunColor = isNight && !isDawn ? 0x4466aa : isDawn ? 0xff9452 : 0xfff6e5;
+          var sunInt = isNight && !isDawn ? 0.34 : isDawn ? 0.82 : 1.08;
           var sun = new T.DirectionalLight(sunColor, sunInt);
           sun.position.set(isDawn ? 60 : 20, isDawn ? 5 : 30, isDawn ? -10 : 10);
           sun.castShadow = true;
@@ -25153,7 +25298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           groundGeo.setAttribute('color', new T.BufferAttribute(gCol, 3));
           groundGeo.computeVertexNormals();
-          var groundMat = new T.MeshLambertMaterial({ vertexColors: true });
+          var groundMat = rrCreatePbrMat(T, { vertexColors: true });
           var ground = new T.Mesh(groundGeo, groundMat);
           ground.rotation.x = -Math.PI / 2;
           ground.receiveShadow = true;
@@ -25305,9 +25450,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // We also swap to a Phong material so the directional sun/moon mesh actually
           // creates a specular highlight that reads as "wet shine".
           var roadColor = isSnow ? 0x8899a6 : isRainScene ? 0x1c2028 : 0x333842;
-          var roadMat = isRainScene
-            ? new T.MeshPhongMaterial({ color: roadColor, specular: 0xa6c8ea, shininess: 82 })
-            : new T.MeshLambertMaterial({ color: roadColor });
+          var roadMat = rrCreatePbrMat(T, {
+            color: roadColor,
+            roughness: isRainScene ? 0.16 : isSnow ? 0.62 : 0.84,
+            metalness: isRainScene ? 0.14 : 0.04
+          });
           rrApplyAsphaltReflectionShader(roadMat);
           // Needed below in multiple places — hoisted here so curved helpers see it.
           var _isRuralCurve = ['rural', 'snow', 'fog', 'dawn'].indexOf(currentScenario.id) !== -1;
@@ -25325,9 +25472,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var apRoad = new T.Mesh(new T.PlaneGeometry(ap[2], ap[3]), roadMat);
               apRoad.rotation.x = -Math.PI / 2; apRoad.position.set(raCenterX + ap[0], 0.011, raCenterZ + ap[1]); apRoad.receiveShadow = true; scene.add(apRoad);
             });
-            var raIsland = new T.Mesh(new T.CircleGeometry(5.25, 64), new T.MeshLambertMaterial({ color: 0x567447 }));
+            var raIsland = new T.Mesh(new T.CircleGeometry(5.25, 64), rrCreatePbrMat(T, { color: 0x567447 }));
             raIsland.rotation.x = -Math.PI / 2; raIsland.position.set(raCenterX, 0.018, raCenterZ); scene.add(raIsland);
-            var raCurb = new T.Mesh(new T.RingGeometry(5.25, 5.6, 64), new T.MeshLambertMaterial({ color: 0xb0b0aa }));
+            var raCurb = new T.Mesh(new T.RingGeometry(5.25, 5.6, 64), rrCreatePbrMat(T, { color: 0xb0b0aa }));
             raCurb.rotation.x = -Math.PI / 2; raCurb.position.set(raCenterX, 0.024, raCenterZ); scene.add(raCurb);
             var raEdgeMat = new T.MeshBasicMaterial({ color: 0xffffff });
             [5.72, 10.12].forEach(function(radius) {
@@ -25550,7 +25697,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Curved scenarios get segmented sidewalks so they ride alongside the
           // road instead of floating straight while the asphalt curves away.
           if (!_isRoundaboutRoad) {
-          var sidewalkMat = new T.MeshLambertMaterial({ color: isSnow ? 0xc0c8d0 : 0xb0a890 });
+          var sidewalkMat = rrCreatePbrMat(T, { color: isSnow ? 0xc0c8d0 : 0xb0a890 });
           if (_isRuralCurve || _isHwyCurve) {
             [-4.5, 4.5].forEach(function(offset) {
               for (var _sw = -MAP_SIZE; _sw < MAP_SIZE; _sw += 2) {
@@ -25576,7 +25723,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           // ── Curbs (raised edges between road and sidewalk) ──
-          var curbMat = new T.MeshLambertMaterial({ color: 0x888888 });
+          var curbMat = rrCreatePbrMat(T, { color: 0x888888 });
           if (_isRuralCurve || _isHwyCurve) {
             [-3.5, 3.5].forEach(function(offset) {
               for (var _cb = -MAP_SIZE; _cb < MAP_SIZE; _cb += 2) {
@@ -25600,11 +25747,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Street lamps (poles with point lights — key for night immersion) ──
           var lampMeshes = [];
-          var lampPostMat = new T.MeshLambertMaterial({ color: 0x444444 });
+          var lampPostMat = rrCreatePbrMat(T, { color: 0x444444 });
           // Referenced by the school-zone and parking sign posts below but never
           // created, so both scenarios threw while building the scene. Grey
           // galvanised post, matching the lamp posts above.
-          var signPostMat = new T.MeshLambertMaterial({ color: 0x8a8f98 });
+          var signPostMat = rrCreatePbrMat(T, { color: 0x8a8f98 });
           var lampBulbMat = new T.MeshBasicMaterial({ color: isNight ? 0xfff0cc : 0x999999 });
           for (var li = -MAP_SIZE; !_isRoundaboutRoad && li < MAP_SIZE; li += 8) {
             [-5.5, 5.5].forEach(function(xOff) {
@@ -25687,10 +25834,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // paddle held upright (different from the construction flagger's
             // 45° angled STOP). Reads as "civilian authority figure — slow
             // down now." Students who play this in class remember.
-            var cgVestMat = new T.MeshLambertMaterial({ color: 0xfde047 });
-            var cgPantsMat = new T.MeshLambertMaterial({ color: 0x1e293b });
-            var cgSkinMat = new T.MeshLambertMaterial({ color: 0xd4a373 });
-            var cgHatMat = new T.MeshLambertMaterial({ color: 0xfcd34d });
+            var cgVestMat = rrCreatePbrMat(T, { color: 0xfde047 });
+            var cgPantsMat = rrCreatePbrMat(T, { color: 0x1e293b });
+            var cgSkinMat = rrCreatePbrMat(T, { color: 0xd4a373 });
+            var cgHatMat = rrCreatePbrMat(T, { color: 0xfcd34d });
             var cgX = centerX - MAP_SIZE / 2 - 1.2; // on the crosswalk line
             var cgZ = -8;
             // Torso (yellow hi-vis)
@@ -25735,7 +25882,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var cyRA = Math.floor(MAP_SIZE / 2);
             // Mark all four pedestrian routes outside the curved connectors.
             var raCrosswalkMat = new T.MeshBasicMaterial({ color: 0xffffff });
-            var raLandingMat = new T.MeshLambertMaterial({ color: 0xb6bcc3 });
+            var raLandingMat = rrCreatePbrMat(T, { color: 0xb6bcc3 });
             for (var raArm = 0; raArm < 4; raArm++) {
               var raWalk = roundaboutCrosswalkPose(raArm);
               for (var stripeIndex = 0; stripeIndex < 9; stripeIndex++) {
@@ -25765,7 +25912,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ];
             var yieldRedMat = new T.MeshBasicMaterial({ color: 0xdc2626, side: T.DoubleSide });
             var yieldWhiteMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide });
-            var yieldPoleMat = new T.MeshLambertMaterial({ color: 0x888888 });
+            var yieldPoleMat = rrCreatePbrMat(T, { color: 0x888888 });
             approaches.forEach(function(ap, approachIndex) {
               var apX = ap.sx - MAP_SIZE / 2;
               var apZ = ap.sz - MAP_SIZE / 2;
@@ -25828,7 +25975,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Construction cones (if construction scenario) ──
           if (currentScenario.id === 'construction') {
-            var coneMat = new T.MeshLambertMaterial({ color: 0xf97316 });
+            var coneMat = rrCreatePbrMat(T, { color: 0xf97316 });
             var coneStripeMat = new T.MeshBasicMaterial({ color: 0xffffff });
             for (var ci = 0; ci < 12; ci++) {
               var coneZ = -MAP_SIZE / 2 + 20 + ci * 3;
@@ -25847,8 +25994,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // ── Striped safety barrels along the lane-closure taper ──
             // Bigger than cones; the high-visibility drums with alternating
             // orange/white bands you see at every real MaineDOT work zone.
-            var barrelBandOrangeMat = new T.MeshLambertMaterial({ color: 0xf97316 });
-            var barrelBandWhiteMat = new T.MeshLambertMaterial({ color: 0xf0f0f0 });
+            var barrelBandOrangeMat = rrCreatePbrMat(T, { color: 0xf97316 });
+            var barrelBandWhiteMat = rrCreatePbrMat(T, { color: 0xf0f0f0 });
             for (var bri = 0; bri < 6; bri++) {
               var brZ = -MAP_SIZE / 2 + 14 + bri * 2.4;
               var brX = centerX - MAP_SIZE / 2 - 3.2; // closing off the left lane
@@ -25864,17 +26011,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 scene.add(band);
               });
               // Base plate (wider, black)
-              var basePlate = new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.03, 12), new T.MeshLambertMaterial({ color: 0x1a1a1a }));
+              var basePlate = new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.03, 12), rrCreatePbrMat(T, { color: 0x1a1a1a }));
               basePlate.position.set(brX, 0.015, brZ);
               scene.add(basePlate);
             }
             // ── Flagger (simple standing figure with a yellow hi-vis vest) ──
             // Human silhouette with body, head, arms. Hi-vis vest color says
             // "road worker, slow down." Positioned at the start of the taper.
-            var vestMat = new T.MeshLambertMaterial({ color: 0xfacc15 });
-            var pantsMat = new T.MeshLambertMaterial({ color: 0x444444 });
-            var skinMat = new T.MeshLambertMaterial({ color: 0xd4a373 });
-            var helmetMat = new T.MeshLambertMaterial({ color: 0xf97316 });
+            var vestMat = rrCreatePbrMat(T, { color: 0xfacc15 });
+            var pantsMat = rrCreatePbrMat(T, { color: 0x444444 });
+            var skinMat = rrCreatePbrMat(T, { color: 0xd4a373 });
+            var helmetMat = rrCreatePbrMat(T, { color: 0xf97316 });
             var flaggerX = centerX - MAP_SIZE / 2 - 2.5;
             var flaggerZ = -MAP_SIZE / 2 + 10;
             // Torso
@@ -25910,8 +26057,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Registered as 'rr_chunkFlag' so... no wait, that doesn't work
             // for this. Just a static static bright panel for now — pulsing
             // arrows would need its own per-frame handler.
-            var abPoleMat = new T.MeshLambertMaterial({ color: 0x333333 });
-            var abBoardMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+            var abPoleMat = rrCreatePbrMat(T, { color: 0x333333 });
+            var abBoardMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
             var abLampMat = new T.MeshBasicMaterial({ color: 0xfbbf24 });
             var abX = centerX - MAP_SIZE / 2 - 3.8;
             var abZ = -MAP_SIZE / 2 + 6;
@@ -25968,8 +26115,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Sidewalk furniture: benches, trash cans, newspaper boxes ──
           if (['residential', 'suburban', 'school_zone', 'night'].indexOf(currentScenario.id) !== -1) {
-            var benchMat = new T.MeshLambertMaterial({ color: 0x5c3a1e });
-            var trashMat = new T.MeshLambertMaterial({ color: 0x333333 });
+            var benchMat = rrCreatePbrMat(T, { color: 0x5c3a1e });
+            var trashMat = rrCreatePbrMat(T, { color: 0x333333 });
             for (var fi = 8; fi < MAP_SIZE; fi += 16) {
               // Bench (right sidewalk)
               var benchSeatGeo = new T.BoxGeometry(0.8, 0.05, 0.3);
@@ -26003,7 +26150,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
             // School zone: flag pole
             if (currentScenario.id === 'school_zone') {
-              var flagPoleMat = new T.MeshLambertMaterial({ color: 0xaaaaaa });
+              var flagPoleMat = rrCreatePbrMat(T, { color: 0xaaaaaa });
               var fpGeo = new T.CylinderGeometry(0.04, 0.06, 6, 8);
               var fp = new T.Mesh(fpGeo, flagPoleMat);
               fp.position.set(centerX - MAP_SIZE / 2 - 5.5, 3, -10);
@@ -26020,7 +26167,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Highway guardrails ──
           if (currentScenario.id === 'highway') {
-            var railMat = new T.MeshLambertMaterial({ color: 0x999999 });
+            var railMat = rrCreatePbrMat(T, { color: 0x999999 });
             [-7.5, 7.5].forEach(function(railOff) {
               for (var ri = -MAP_SIZE; ri < MAP_SIZE; ri += 2) {
                 // Post
@@ -26036,7 +26183,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               scene.add(beam);
             });
             // Highway median barrier
-            var medianMat = new T.MeshLambertMaterial({ color: 0x666666 });
+            var medianMat = rrCreatePbrMat(T, { color: 0x666666 });
             var medGeo = new T.BoxGeometry(0.3, 0.8, MAP_SIZE * 2);
             var med = new T.Mesh(medGeo, medianMat);
             med.position.set(centerX - MAP_SIZE / 2, 0.4, 0);
@@ -26048,10 +26195,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // arm + green panel; the sign text is simplified (just a white
             // box representing where "EXIT 12 · PORTLAND" would be printed)
             // to avoid the canvas-texture allocation on every render.
-            var gantryMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
-            var panelMat = new T.MeshLambertMaterial({ color: 0x0b5e2c }); // interstate green
-            var panelTextMat = new T.MeshLambertMaterial({ color: 0xf4f4f2 });
-            var panelBorderMat = new T.MeshLambertMaterial({ color: 0xf4f4f2 });
+            var gantryMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
+            var panelMat = rrCreatePbrMat(T, { color: 0x0b5e2c }); // interstate green
+            var panelTextMat = rrCreatePbrMat(T, { color: 0xf4f4f2 });
+            var panelBorderMat = rrCreatePbrMat(T, { color: 0xf4f4f2 });
             [-30, 0, 30].forEach(function(gzOff) {
               var gantryX = centerX - MAP_SIZE / 2;
               var gantryZ = gzOff;
@@ -26089,8 +26236,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
             // ── I-295 interstate shield markers every ~12m on the shoulder ──
             // Small blue-shield roadside posts that say "you're on the interstate."
-            var shieldMat = new T.MeshLambertMaterial({ color: 0x1e3a8a });
-            var shieldWhiteMat = new T.MeshLambertMaterial({ color: 0xffffff });
+            var shieldMat = rrCreatePbrMat(T, { color: 0x1e3a8a });
+            var shieldWhiteMat = rrCreatePbrMat(T, { color: 0xffffff });
             for (var shZ = -MAP_SIZE + 10; shZ < MAP_SIZE; shZ += 24) {
               var shX = centerX - MAP_SIZE / 2 + 8.0;
               // Short post
@@ -26114,15 +26261,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // (outgoing mail) and lowered on others. Per-box deterministic hash
           // controls color + flag state so the same map looks the same every render.
           if (currentScenario.id === 'residential' || currentScenario.id === 'suburban' || currentScenario.id === 'school_zone') {
-            var hydrantMat = new T.MeshLambertMaterial({ color: 0xef4444 });
-            var mbPostMat = new T.MeshLambertMaterial({ color: 0x666666 });
+            var hydrantMat = rrCreatePbrMat(T, { color: 0xef4444 });
+            var mbPostMat = rrCreatePbrMat(T, { color: 0x666666 });
             var mbBodyMats = [
-              new T.MeshLambertMaterial({ color: 0xa0a4a8 }), // galvanized silver
-              new T.MeshLambertMaterial({ color: 0x2d4a2d }), // dark green
-              new T.MeshLambertMaterial({ color: 0x4a4a4a }), // slate
-              new T.MeshLambertMaterial({ color: 0x8c5a2a })  // rustic brown
+              rrCreatePbrMat(T, { color: 0xa0a4a8 }), // galvanized silver
+              rrCreatePbrMat(T, { color: 0x2d4a2d }), // dark green
+              rrCreatePbrMat(T, { color: 0x4a4a4a }), // slate
+              rrCreatePbrMat(T, { color: 0x8c5a2a })  // rustic brown
             ];
-            var mbFlagMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+            var mbFlagMat = rrCreatePbrMat(T, { color: 0xdc2626 });
             for (var pi = 6; pi < MAP_SIZE; pi += 12) {
               // Fire hydrant (right side) — unchanged
               var hyGeo = new T.CylinderGeometry(0.12, 0.14, 0.5, 8);
@@ -26187,8 +26334,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // urban. Placed along both curbs with enough density to catch the
           // eye from the cockpit.
           if (currentScenario.id === 'downtown') {
-            var pmPostMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
-            var pmHeadMat = new T.MeshLambertMaterial({ color: 0x5a5a5a });
+            var pmPostMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
+            var pmHeadMat = rrCreatePbrMat(T, { color: 0x5a5a5a });
             var pmDisplayMat = new T.MeshBasicMaterial({ color: 0x2a2a2a });
             for (var pmZ = -MAP_SIZE + 2; pmZ < MAP_SIZE; pmZ += 3.2) {
               // Skip occasional spots (crosswalks, fire hydrants — the meter
@@ -26214,7 +26361,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
             // Bike racks in clusters of 3 at ~15m spacing — each rack is
             // the classic inverted-U shape, in a tight row of three.
-            var brMat = new T.MeshLambertMaterial({ color: 0x4a4a4a });
+            var brMat = rrCreatePbrMat(T, { color: 0x4a4a4a });
             for (var brZ = -MAP_SIZE + 8; brZ < MAP_SIZE; brZ += 18) {
               [-1, 1].forEach(function(brSide) {
                 var brX = centerX - MAP_SIZE / 2 + brSide * 5.1;
@@ -26247,13 +26394,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var _wallScenarios = ['rural', 'fog', 'snow', 'dawn'];
           if (_wallScenarios.indexOf(currentScenario.id) !== -1) {
             var stoneMats = [
-              new T.MeshLambertMaterial({ color: 0x7a6e5c }),
-              new T.MeshLambertMaterial({ color: 0x6a6058 }),
-              new T.MeshLambertMaterial({ color: 0x5e5448 })
+              rrCreatePbrMat(T, { color: 0x7a6e5c }),
+              rrCreatePbrMat(T, { color: 0x6a6058 }),
+              rrCreatePbrMat(T, { color: 0x5e5448 })
             ];
             // Mossy stones in snow get paler (frost + snow dusting); in clear
             // rural they keep a hint of green.
-            var mossyMat = new T.MeshLambertMaterial({ color: isSnow ? 0xd0d6dc : 0x7c8872 });
+            var mossyMat = rrCreatePbrMat(T, { color: isSnow ? 0xd0d6dc : 0x7c8872 });
             var wallOff = 4.4; // just inside utility pole line (pole=6.5)
             for (var swY = -MAP_SIZE + 2; swY < MAP_SIZE; swY += 3) {
               // Leave occasional gaps — real walls tumble and crumble
@@ -26306,7 +26453,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // sine-wave road instead of drifting into the woods.
           var _poleScenarios = ['residential', 'suburban', 'school_zone', 'night', 'rural', 'fog', 'snow', 'dawn'];
           if (_poleScenarios.indexOf(currentScenario.id) !== -1) {
-            var telPoleMat = new T.MeshLambertMaterial({ color: 0x6b5b4b });
+            var telPoleMat = rrCreatePbrMat(T, { color: 0x6b5b4b });
             var wireMat = new T.MeshBasicMaterial({ color: 0x333333 });
             var _isRuralPole = ['rural', 'fog', 'snow', 'dawn'].indexOf(currentScenario.id) !== -1;
             var _isHwyPole = currentScenario.id === 'highway'; // not currently hit, but structured for future
@@ -26357,7 +26504,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           // ── Road shoulder gravel strips ──
-          var shoulderMat = new T.MeshLambertMaterial({ color: isSnow ? 0xb0b8c0 : 0x706050 });
+          var shoulderMat = rrCreatePbrMat(T, { color: isSnow ? 0xb0b8c0 : 0x706050 });
           (_isRoundaboutRoad ? [] : [-3.7, 3.7]).forEach(function(offset) {
             var shGeo = new T.PlaneGeometry(0.6, MAP_SIZE * 2);
             var sh = new T.Mesh(shGeo, shoulderMat);
@@ -26490,7 +26637,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           // ── Road surface detail: darker patches for wear + manhole covers ──
-          var patchMat = new T.MeshLambertMaterial({ color: isSnow ? 0x7a8490 : 0x282c32 });
+          var patchMat = rrCreatePbrMat(T, { color: isSnow ? 0x7a8490 : 0x282c32 });
           for (var rpi = 0; rpi < 15; rpi++) {
             var rpx = centerX - MAP_SIZE / 2 + (Math.random() - 0.5) * 5;
             var rpz = (Math.random() - 0.5) * MAP_SIZE * 1.5;
@@ -26502,7 +26649,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             scene.add(rpMesh);
           }
           // Manhole covers
-          var manholeMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
+          var manholeMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
           for (var mhi = 0; mhi < 4; mhi++) {
             var mhGeo = new T.CylinderGeometry(0.25, 0.25, 0.02, 12);
             var mh = new T.Mesh(mhGeo, manholeMat);
@@ -26586,7 +26733,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var buildingMeshes = [];
           var buildColors = [0xb08c64, 0xa09078, 0x8c7a62, 0x9e8878, 0xc0a888];
           var roofColors = [0x7c3a1a, 0x5a3a2a, 0x444444, 0x6a4a3a, 0x8b5a3a];
-          var drivewayMat = new T.MeshLambertMaterial({ color: isSnow ? 0x909aa4 : 0x4a4a4a });
+          var drivewayMat = rrCreatePbrMat(T, { color: isSnow ? 0x909aa4 : 0x4a4a4a });
           if (map) {
             for (var by = 0; by < MAP_SIZE; by++) {
               for (var bx = 0; bx < MAP_SIZE; bx++) {
@@ -26594,7 +26741,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var bH = 3 + ((bx * 37 + by * 73) % 5);
                   var bGeo = new T.BoxGeometry(1, bH, 1);
                   var bCol = buildColors[(bx * 31 + by * 17) % buildColors.length];
-                  var bMat = new T.MeshLambertMaterial({ color: bCol });
+                  var bMat = rrCreatePbrMat(T, { color: bCol });
                   var bMesh = new T.Mesh(bGeo, bMat);
                   bMesh.position.set(bx - MAP_SIZE / 2, bH / 2, by - MAP_SIZE / 2);
                   bMesh.castShadow = true; bMesh.receiveShadow = true;
@@ -26633,7 +26780,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // Rooftop (slightly wider overhang)
                   var roofCol = roofColors[(bx * 13 + by * 29) % roofColors.length];
                   var roofBGeo = new T.BoxGeometry(1.12, 0.12, 1.12);
-                  var roofBMat = new T.MeshLambertMaterial({ color: roofCol });
+                  var roofBMat = rrCreatePbrMat(T, { color: roofCol });
                   var roofB = new T.Mesh(roofBGeo, roofBMat);
                   roofB.position.set(bx - MAP_SIZE / 2, bH + 0.06, by - MAP_SIZE / 2);
                   scene.add(roofB);
@@ -26679,11 +26826,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Rideshare marker — detaches with the old scene; ref would point at
             // a disposed mesh. Clearing forces lazy re-creation on next frame.
             rideshareMarkerRef.current = null;
-            var treeTrunkMat = new T.MeshLambertMaterial({ color: 0x5c3a1e });
-            var pineLeafMat = new T.MeshLambertMaterial({ color: isSnow ? 0xc8d0d8 : 0x1a5c1a });
-            var decidLeafMat = new T.MeshLambertMaterial({ color: isSnow ? 0xd4dce4 : 0x3a8a2a });
-            var autumnLeafMat = new T.MeshLambertMaterial({ color: isSnow ? 0xd0d4d8 : 0xc87020 });
-            var bushMat = new T.MeshLambertMaterial({ color: isSnow ? 0xb8c0c8 : 0x2a6a22 });
+            var treeTrunkMat = rrCreatePbrMat(T, { color: 0x5c3a1e });
+            var pineLeafMat = rrCreatePbrMat(T, { color: isSnow ? 0xc8d0d8 : 0x1a5c1a });
+            var decidLeafMat = rrCreatePbrMat(T, { color: isSnow ? 0xd4dce4 : 0x3a8a2a });
+            var autumnLeafMat = rrCreatePbrMat(T, { color: isSnow ? 0xd0d4d8 : 0xc87020 });
+            var bushMat = rrCreatePbrMat(T, { color: isSnow ? 0xb8c0c8 : 0x2a6a22 });
             for (var ty = 0; ty < MAP_SIZE; ty++) {
               for (var tx = 0; tx < MAP_SIZE; tx++) {
                 if (map[ty][tx] === 5) {
@@ -26755,7 +26902,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── Traffic light + stop sign meshes ──
           // Traffic lights are overhead-mounted on arms extending from roadside poles (US style)
           // (signalObjs is hoisted above the Free-Explore gate.)
-          var sigPoleMat = new T.MeshLambertMaterial({ color: 0x555555 });
+          var sigPoleMat = rrCreatePbrMat(T, { color: 0x555555 });
           signalsRef.current.forEach(function(s) {
             var sx = s.x - MAP_SIZE / 2;
             var sz = s.y - MAP_SIZE / 2;
@@ -26785,7 +26932,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               arm.rotation.z = Math.PI / 2; // horizontal
               scene.add(arm);
               // Light housing — hanging from the arm over the road
-              var housingMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
+              var housingMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
               var housingGeo = new T.BoxGeometry(0.35, 0.9, 0.25);
               var housing = new T.Mesh(housingGeo, housingMat);
               housing.position.set(sx, 3.7, sz);
@@ -26870,10 +27017,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Darken by 12% for hood
           var cr = (customColorHex >> 16) & 0xff, cg = (customColorHex >> 8) & 0xff, cb = customColorHex & 0xff;
           var darkHex = (Math.floor(cr * 0.86) << 16) | (Math.floor(cg * 0.86) << 8) | Math.floor(cb * 0.86);
-          // Main body — subtle metallic clearcoat paint sheen
-          var bodyMat = T.MeshPhongMaterial
-            ? new T.MeshPhongMaterial({ color: customColorHex, specular: 0xa4c8e2, shininess: 72 })
-            : new T.MeshLambertMaterial({ color: customColorHex });
+          // Main body — PBR metallic automotive paint sheen
+          var bodyMat = rrCreatePbrMat(T, { color: customColorHex, roughness: 0.24, metalness: 0.55 });
           var bodyGeo = new T.BoxGeometry(1.9, 0.6, 0.95);
           var body = new T.Mesh(bodyGeo, bodyMat);
           body.position.y = 0.55;
@@ -26881,9 +27026,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           playerCarGroup.add(body);
           // Hood (sloped front)
           var hoodGeo = new T.BoxGeometry(0.5, 0.15, 0.9);
-          var hoodMat = T.MeshPhongMaterial
-            ? new T.MeshPhongMaterial({ color: darkHex, specular: 0x92b8d4, shininess: 62 })
-            : new T.MeshLambertMaterial({ color: darkHex });
+          var hoodMat = rrCreatePbrMat(T, { color: darkHex, roughness: 0.26, metalness: 0.52 });
           var hood = new T.Mesh(hoodGeo, hoodMat);
           hood.position.set(0.8, 0.78, 0);
           hood.rotation.z = -0.15;
@@ -26895,9 +27038,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           playerCarGroup.add(trunk);
           // Roof / cabin
           var roofGeo = new T.BoxGeometry(0.95, 0.42, 0.82);
-          var roofMat = T.MeshPhongMaterial
-            ? new T.MeshPhongMaterial({ color: 0x1ca8c4, specular: 0xa8d0e8, shininess: 76 })
-            : new T.MeshLambertMaterial({ color: 0x1ca8c4 });
+          var roofMat = rrCreatePbrMat(T, { color: 0x1ca8c4, roughness: 0.22, metalness: 0.58 });
           var roofMesh = new T.Mesh(roofGeo, roofMat);
           roofMesh.position.set(-0.1, 0.97, 0);
           playerCarGroup.add(roofMesh);
@@ -26920,7 +27061,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Two pivoting arms sitting at the base of the windshield. They sweep
           // when rain or snow is active (updated in the render loop via wiperL/wiperR refs).
           // Each wiper = a pivot group with an arm + blade so rotation.y sweeps naturally.
-          var wiperMat = new T.MeshLambertMaterial({ color: 0x0a0a0a });
+          var wiperMat = rrCreatePbrMat(T, { color: 0x0a0a0a });
           var wiperL = new T.Group();
           wiperL.position.set(0.5, 0.78, 0.22); // base of windshield, driver side
           var wArmL = new T.Mesh(new T.BoxGeometry(0.01, 0.03, 0.32), wiperMat);
@@ -26957,7 +27098,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           playerCarGroup.add(sideWinR);
           // Front bumper
           var bumperGeo = new T.BoxGeometry(0.1, 0.2, 0.98);
-          var bumperMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
+          var bumperMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
           var fBumper = new T.Mesh(bumperGeo, bumperMat);
           fBumper.position.set(0.98, 0.38, 0);
           playerCarGroup.add(fBumper);
@@ -26975,7 +27116,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var mirGeo = new T.BoxGeometry(0.12, 0.08, 0.06);
           var mirMat = T.MeshPhongMaterial
             ? new T.MeshPhongMaterial({ color: customColorHex, specular: 0xa4c8e2, shininess: 72 })
-            : new T.MeshLambertMaterial({ color: customColorHex });
+            : rrCreatePbrMat(T, { color: customColorHex });
           var mirL = new T.Mesh(mirGeo, mirMat);
           mirL.position.set(0.25, 0.85, 0.52);
           playerCarGroup.add(mirL);
@@ -26988,7 +27129,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // itself around its own axis for the spin animation.
           // Tagged 'rr_playerWheelF' (front) or 'rr_playerWheelR' (rear) — only fronts
           // get the steering yaw applied each frame.
-          var wheelMat = new T.MeshLambertMaterial({ color: 0x111111 });
+          var wheelMat = rrCreatePbrMat(T, { color: 0x111111 });
           [[-0.55, 0.24, 0.5, 'R'], [-0.55, 0.24, -0.5, 'R'], [0.55, 0.24, 0.5, 'F'], [0.55, 0.24, -0.5, 'F']].forEach(function(pos) {
             var pivot = new T.Group();
             pivot.position.set(pos[0], pos[1], pos[2]);
@@ -27302,7 +27443,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           dashGroup.add(dashboardInstrumentGroup);
           // Dashboard panel (dark surface)
           var dashPanelGeo = new T.BoxGeometry(1.6, 0.35, 0.04);
-          var dashPanelMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
+          var dashPanelMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
           var dashPanel = new T.Mesh(dashPanelGeo, dashPanelMat);
           dashPanel.position.set(0, -0.38, -0.7);
           dashGroup.add(dashPanel);
@@ -27382,13 +27523,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           dashboardInstrumentGroup.add(rpmNeedle);
           // Steering wheel (3D ring)
           var swGeo3d = new T.TorusGeometry(0.18, 0.015, 8, 24);
-          var swMat3d = new T.MeshLambertMaterial({ color: 0x333333 });
+          var swMat3d = rrCreatePbrMat(T, { color: 0x333333 });
           var sw3d = new T.Mesh(swGeo3d, swMat3d);
           sw3d.position.set(0, -0.45, -0.55);
           sw3d.rotation.x = -0.35;
           dashGroup.add(sw3d);
           // Steering wheel spokes
-          var spokeMat = new T.MeshLambertMaterial({ color: 0x444444 });
+          var spokeMat = rrCreatePbrMat(T, { color: 0x444444 });
           [0, Math.PI * 2 / 3, Math.PI * 4 / 3].forEach(function(ang) {
             var spokeGeo = new T.CylinderGeometry(0.008, 0.008, 0.15, 6);
             var spoke = new T.Mesh(spokeGeo, spokeMat);
@@ -27512,7 +27653,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // Snow drifts on road edges
           if (isSnow) {
-            var driftMat = new T.MeshLambertMaterial({ color: 0xe8eef4 });
+            var driftMat = rrCreatePbrMat(T, { color: 0xe8eef4 });
             for (var sdi = -MAP_SIZE; sdi < MAP_SIZE; sdi += 5) {
               [-3.8, 3.8].forEach(function(off) {
                 var driftW = 0.4 + Math.random() * 0.3;
@@ -28561,7 +28702,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var bShine = isBus ? 28 : 64;
               var bMat = T.MeshPhongMaterial
                 ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                : new T.MeshLambertMaterial({ color: tCol });
+                : new T.MeshStandardMaterial({ color: tCol, roughness: 0.36, metalness: 0.25 });
               var bdy = new T.Mesh(bGeo, bMat);
               bdy.position.y = bH / 2 + 0.2;
               bdy.castShadow = true;
@@ -28572,7 +28713,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var busRoofGeo = new T.BoxGeometry(bLen * 0.9, 0.15, 0.95);
                 var busRoofMat = T.MeshPhongMaterial
                   ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                  : new T.MeshLambertMaterial({ color: tCol });
+                  : new T.MeshStandardMaterial({ color: tCol, roughness: 0.42, metalness: 0.15 });
                 var busRoof = new T.Mesh(busRoofGeo, busRoofMat);
                 busRoof.position.set(0, bH + 0.28, 0);
                 cg.add(busRoof);
@@ -28603,7 +28744,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var vanRoofGeo = new T.BoxGeometry(bLen * 0.75, 0.5, 0.88);
                 var vanRoofMat = T.MeshPhongMaterial
                   ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                  : new T.MeshLambertMaterial({ color: tCol });
+                  : new T.MeshStandardMaterial({ color: tCol, roughness: 0.38, metalness: 0.22 });
                 var vanRoof = new T.Mesh(vanRoofGeo, vanRoofMat);
                 vanRoof.position.set(-bLen * 0.08, bH + 0.45, 0);
                 cg.add(vanRoof);
@@ -28613,7 +28754,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var rGeo = new T.BoxGeometry(bLen * 0.5, cabH, 0.78);
                 var rMat = T.MeshPhongMaterial
                   ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                  : new T.MeshLambertMaterial({ color: tCol });
+                  : new T.MeshStandardMaterial({ color: tCol, roughness: 0.36, metalness: 0.25 });
                 var roof = new T.Mesh(rGeo, rMat);
                 roof.position.set(-bLen * 0.05, bH + cabH / 2 + 0.18, 0);
                 cg.add(roof);
@@ -28648,13 +28789,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Trucks, buses, vans get bigger wheels (otherwise the tall body looks like
               // it's floating on tiny donuts). Tire width also scales so wheels read
               // clearly from a distance.
-              var wMat = new T.MeshLambertMaterial({ color: 0x0c0c0c });
+              var wMat = new T.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.85, metalness: 0.05 });
               var wR = isBus ? 0.32 : isTruck ? 0.27 : isVan ? 0.25 : isSUV ? 0.23 : 0.20;
               var wWidth = isBus ? 0.18 : isTruck ? 0.17 : isVan ? 0.15 : isSUV ? 0.14 : 0.13;
               var wZOff = 0.40;
               var wXAxle = bLen * 0.30;
               var wLift = 0.04;
-              var hubMat = new T.MeshLambertMaterial({ color: 0x909096 });
+              var hubMat = new T.MeshStandardMaterial({ color: 0x909096, roughness: 0.35, metalness: 0.55 });
               // Wheel positions tagged 'F' (front, +X) or 'R' (rear, -X). Each wheel gets
               // a parent steering pivot Group; only fronts get yaw applied per-frame.
               [[-wXAxle, wR + wLift, wZOff, 'R'], [-wXAxle, wR + wLift, -wZOff, 'R'], [wXAxle, wR + wLift, wZOff, 'F'], [wXAxle, wR + wLift, -wZOff, 'F']].forEach(function(wp) {
@@ -28930,18 +29071,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var pg = new T.Group();
               // Head
               var headGeo = new T.SphereGeometry(0.15, 8, 8);
-              var headMat = new T.MeshLambertMaterial({ color: new T.Color(p.color).getHex() });
+              var headMat = rrCreatePbrMat(T, { color: new T.Color(p.color).getHex() });
               var head = new T.Mesh(headGeo, headMat);
               head.position.y = 1.55; head.name = 'head';
               pg.add(head);
               // Torso
               var torsoGeo = new T.CylinderGeometry(0.12, 0.14, 0.5, 8);
-              var torsoMat = new T.MeshLambertMaterial({ color: 0x445566 });
+              var torsoMat = rrCreatePbrMat(T, { color: 0x445566 });
               var torso = new T.Mesh(torsoGeo, torsoMat);
               torso.position.y = 1.15;
               pg.add(torso);
               // Arms
-              var armMat = new T.MeshLambertMaterial({ color: new T.Color(p.color).getHex() });
+              var armMat = rrCreatePbrMat(T, { color: new T.Color(p.color).getHex() });
               var armGeo = new T.CylinderGeometry(0.04, 0.04, 0.4, 6);
               var armL = new T.Mesh(armGeo, armMat);
               armL.position.set(0, 1.1, 0.18); armL.name = 'armL';
@@ -28950,7 +29091,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               armR.position.set(0, 1.1, -0.18); armR.name = 'armR';
               pg.add(armR);
               // Legs
-              var legMat = new T.MeshLambertMaterial({ color: 0x2a2a3a });
+              var legMat = rrCreatePbrMat(T, { color: 0x2a2a3a });
               var legGeo = new T.CylinderGeometry(0.05, 0.05, 0.55, 6);
               var legL = new T.Mesh(legGeo, legMat);
               legL.position.set(0, 0.45, 0.08); legL.name = 'legL';
@@ -28963,20 +29104,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (p.kind === 'kid') {
                 pg.scale.setScalar(0.65);
               } else if (p.kind === 'jogger') {
-                var band = new T.Mesh(new T.BoxGeometry(0.3, 0.06, 0.32), new T.MeshLambertMaterial({ color: 0xef4444 }));
+                var band = new T.Mesh(new T.BoxGeometry(0.3, 0.06, 0.32), rrCreatePbrMat(T, { color: 0xef4444 }));
                 band.position.y = 1.62;
                 pg.add(band);
               } else if (p.kind === 'dogWalker') {
                 // Small dog — box body + head + 4 tiny legs on a cross-mounted group.
                 var dog = new T.Group();
-                var dogMat = new T.MeshLambertMaterial({ color: 0x78451a });
+                var dogMat = rrCreatePbrMat(T, { color: 0x78451a });
                 var dogBody = new T.Mesh(new T.BoxGeometry(0.28, 0.14, 0.12), dogMat);
                 dogBody.position.y = 0.22; dog.add(dogBody);
                 var dogHead = new T.Mesh(new T.BoxGeometry(0.12, 0.12, 0.12), dogMat);
                 dogHead.position.set(0.18, 0.3, 0); dog.add(dogHead);
                 var tailDog = new T.Mesh(new T.BoxGeometry(0.1, 0.04, 0.04), dogMat);
                 tailDog.position.set(-0.18, 0.26, 0); dog.add(tailDog);
-                var dLegMat = new T.MeshLambertMaterial({ color: 0x5a3214 });
+                var dLegMat = rrCreatePbrMat(T, { color: 0x5a3214 });
                 [[-0.1, 0.05], [-0.1, -0.05], [0.1, 0.05], [0.1, -0.05]].forEach(function(lp2) {
                   var dlg = new T.Mesh(new T.BoxGeometry(0.04, 0.18, 0.04), dLegMat);
                   dlg.position.set(lp2[0], 0.08, lp2[1]);
@@ -29020,8 +29161,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // direction, ±X is left/right of the bike, +Y is up.
               // The group rotates on rotation.y to align with heading at render time.
               var cg = new T.Group();
-              var wheelMat2 = new T.MeshLambertMaterial({ color: 0x1e1e1e });
-              var spokeMat = new T.MeshLambertMaterial({ color: 0xcfcfcf });
+              var wheelMat2 = rrCreatePbrMat(T, { color: 0x1e1e1e });
+              var spokeMat = rrCreatePbrMat(T, { color: 0xcfcfcf });
               var wheelR = isMoto ? 0.30 : 0.33;
               var wheelTube = isMoto ? 0.08 : 0.03;
               // Front wheel (at +Z = front of bike)
@@ -29042,7 +29183,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 cg.add(hub);
               });
               // Frame: triangular — top tube + down tube + seat tube + chain stay
-              var frameMat = new T.MeshLambertMaterial({ color: isMoto ? 0x3a424a : (cy.type === 'cyclist' ? ['#1e40af','#059669','#b91c1c','#d97706','#4c1d95'][ci % 5] : 0xef4444) });
+              var frameMat = rrCreatePbrMat(T, { color: isMoto ? 0x3a424a : (cy.type === 'cyclist' ? ['#1e40af','#059669','#b91c1c','#d97706','#4c1d95'][ci % 5] : 0xef4444) });
               if (typeof frameMat.color.set === 'function' && typeof frameMat.color.getHex() !== 'number') {
                 // Already set via hex string
               }
@@ -29061,7 +29202,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               topTube.rotation.x = Math.PI / 2;
               cg.add(topTube);
               // Seat (small cushion on seat post)
-              var seat = new T.Mesh(new T.BoxGeometry(0.08, 0.04, 0.22), new T.MeshLambertMaterial({ color: 0x1a1a1a }));
+              var seat = new T.Mesh(new T.BoxGeometry(0.08, 0.04, 0.22), rrCreatePbrMat(T, { color: 0x1a1a1a }));
               seat.position.set(0, wheelR + 0.58, -0.3);
               cg.add(seat);
               // Handlebar stem (vertical from front fork to bars)
@@ -29085,22 +29226,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Rider: torso
               var shirtColors = [0x06b6d4, 0xfbbf24, 0x22c55e, 0xec4899, 0xa78bfa];
               var riderColor = isMoto ? 0x1e293b : shirtColors[ci % shirtColors.length];
-              var torso = new T.Mesh(new T.BoxGeometry(0.32, 0.48, 0.22), new T.MeshLambertMaterial({ color: riderColor }));
+              var torso = new T.Mesh(new T.BoxGeometry(0.32, 0.48, 0.22), rrCreatePbrMat(T, { color: riderColor }));
               torso.position.set(0, wheelR + 0.88, -0.15);
               torso.rotation.x = 0.2; // slight lean forward
               cg.add(torso);
               // Rider: head
-              var head = new T.Mesh(new T.SphereGeometry(0.11, 10, 8), new T.MeshLambertMaterial({ color: 0xf5c28b }));
+              var head = new T.Mesh(new T.SphereGeometry(0.11, 10, 8), rrCreatePbrMat(T, { color: 0xf5c28b }));
               head.position.set(0, wheelR + 1.22, -0.05);
               cg.add(head);
               // Helmet — bright color for visibility (brightest cyclist-safety color is fluorescent yellow/green)
               var helmetColor = isMoto ? 0xef4444 : 0xeaff00;
-              var helmet = new T.Mesh(new T.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.8), new T.MeshLambertMaterial({ color: helmetColor }));
+              var helmet = new T.Mesh(new T.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.8), rrCreatePbrMat(T, { color: helmetColor }));
               helmet.position.set(0, wheelR + 1.28, -0.05);
               cg.add(helmet);
               // Arms going forward to the handlebars — two thin cylinders
               [-0.14, 0.14].forEach(function(ax) {
-                var arm = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.5, 6), new T.MeshLambertMaterial({ color: riderColor }));
+                var arm = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.5, 6), rrCreatePbrMat(T, { color: riderColor }));
                 arm.position.set(ax, wheelR + 0.92, 0.15);
                 arm.rotation.x = 1.1; // forward reach
                 cg.add(arm);
@@ -29157,7 +29298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               _clearWl();
               if (wlVehicleAppearance) {
                 var hazardVehicleGroup = new T.Group();
-                var hvBodyMat = new T.MeshLambertMaterial({ color: wlVehicleAppearance.color });
+                var hvBodyMat = rrCreatePbrMat(T, { color: wlVehicleAppearance.color });
                 var hvBody = new T.Mesh(new T.BoxGeometry(
                   wlVehicleAppearance.bodyLength,
                   wlVehicleAppearance.bodyHeight,
@@ -29175,7 +29316,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   wlVehicleAppearance.bodyLength * (wlVehicleAppearance.stopArm ? 0.88 : 0.48),
                   wlVehicleAppearance.stopArm ? 0.28 : 0.42,
                   wlVehicleAppearance.bodyWidth * 0.88),
-                  new T.MeshLambertMaterial({ color: wlVehicleAppearance.color }));
+                  rrCreatePbrMat(T, { color: wlVehicleAppearance.color }));
                 hvCabin.position.set(wlVehicleAppearance.stopArm ? 0 : -0.12,
                   wlVehicleAppearance.bodyHeight + 0.34, 0);
                 hazardVehicleGroup.add(hvCabin);
@@ -29230,7 +29371,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     hazardVehicleGroup.add(hvLadderRung);
                   }
                 } else if (wl.kind === 'cruiser') {
-                  var hvDoorMat = new T.MeshLambertMaterial({ color: 0xf8fafc });
+                  var hvDoorMat = rrCreatePbrMat(T, { color: 0xf8fafc });
                   [1, -1].forEach(function(hvDoorSide) {
                     var hvDoorPanel = new T.Mesh(
                       new T.BoxGeometry(1.45, 0.42, 0.025), hvDoorMat);
@@ -29242,18 +29383,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 } else if (wl.kind === 'tractor') {
                   var hvTractorRoof = new T.Mesh(
                     new T.BoxGeometry(1.7, 0.12, 1.65),
-                    new T.MeshLambertMaterial({ color: 0xf97316 }));
+                    rrCreatePbrMat(T, { color: 0xf97316 }));
                   hvTractorRoof.position.set(-0.75,
                     wlVehicleAppearance.bodyHeight + 0.74, 0);
                   hazardVehicleGroup.add(hvTractorRoof);
                   var hvExhaust = new T.Mesh(
                     new T.CylinderGeometry(0.07, 0.09, 1.0, 8),
-                    new T.MeshLambertMaterial({ color: 0x334155 }));
+                    rrCreatePbrMat(T, { color: 0x334155 }));
                   hvExhaust.position.set(0.75,
                     wlVehicleAppearance.bodyHeight + 0.5, 0.62);
                   hazardVehicleGroup.add(hvExhaust);
                 }
-                var hvWheelMat = new T.MeshLambertMaterial({ color: 0x0b0b0c });
+                var hvWheelMat = rrCreatePbrMat(T, { color: 0x0b0b0c });
                 var hvWheelRadius = wlVehicleAppearance.stopArm ? 0.46
                   : wl.kind === 'firetruck' ? 0.48
                   : wl.kind === 'tractor' ? 0.55
@@ -29315,7 +29456,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var childGroup = new T.Group();
                 var isAdultPedestrian = wl.kind === 'pedestrian';
                 var personScale = isAdultPedestrian ? 1.25 : 1;
-                var bodyMat = new T.MeshLambertMaterial({
+                var bodyMat = rrCreatePbrMat(T, {
                   color: isAdultPedestrian ? 0x2563eb : 0xfbbf24 });
                 var torsoChild = new T.Mesh(new T.CylinderGeometry(
                   0.13 * personScale, 0.16 * personScale,
@@ -29325,14 +29466,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 childGroup.add(torsoChild);
                 var headChild = new T.Mesh(new T.SphereGeometry(
                   0.13 * personScale, 10, 8),
-                  new T.MeshLambertMaterial({ color: 0xf4c8a8 }));
+                  rrCreatePbrMat(T, { color: 0xf4c8a8 }));
                 headChild.position.y = 0.78 * personScale;
                 childGroup.add(headChild);
                 [-1, 1].forEach(function(personSide) {
                   var personLeg = new T.Mesh(new T.CylinderGeometry(
                     0.045 * personScale, 0.05 * personScale,
                     0.32 * personScale, 6),
-                    new T.MeshLambertMaterial({ color: 0x1f2937 }));
+                    rrCreatePbrMat(T, { color: 0x1f2937 }));
                   personLeg.position.set(personSide * 0.07 * personScale,
                     0.16 * personScale, 0);
                   childGroup.add(personLeg);
@@ -29340,7 +29481,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (!isAdultPedestrian) {
                   var packChild = new T.Mesh(
                     new T.BoxGeometry(0.18, 0.22, 0.12),
-                    new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    rrCreatePbrMat(T, { color: 0xdc2626 }));
                   packChild.position.set(-0.13, 0.45, 0);
                   childGroup.add(packChild);
                 }
@@ -29350,7 +29491,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else if (wl.kind === 'ball') {
                 var ballGroup = new T.Group();
                 var ballMesh = new T.Mesh(new T.SphereGeometry(0.22, 14, 10),
-                  new T.MeshLambertMaterial({ color: 0xf8fafc }));
+                  rrCreatePbrMat(T, { color: 0xf8fafc }));
                 ballMesh.position.y = 0.22;
                 ballMesh.castShadow = true;
                 ballGroup.add(ballMesh);
@@ -29367,7 +29508,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var wSize0 = wl.mass === 'massive' ? 1.5
                   : wl.mass === 'medium' ? 0.8 : 0.4;
                 var wGeo = new T.BoxGeometry(wSize0 * 1.5, wSize0, wSize0 * 0.6);
-                var wMat = new T.MeshLambertMaterial({
+                var wMat = rrCreatePbrMat(T, {
                   color: wl.mass === 'massive' ? 0x4a3520 : 0x8b6914 });
                 var wMesh = new T.Mesh(wGeo, wMat);
                 wMesh.castShadow = true;
@@ -29431,7 +29572,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var bodyCol = em.bodyColor || new T.Color(em.color).getHex();
               // Main body
               var eBGeo = new T.BoxGeometry(bodyLen, bodyH, bodyWidth);
-              var eBMat = new T.MeshLambertMaterial({ color: bodyCol });
+              var eBMat = rrCreatePbrMat(T, { color: bodyCol });
               var eBody = new T.Mesh(eBGeo, eBMat);
               eBody.position.y = bodyH / 2 + 0.2;
               eBody.castShadow = true;
@@ -29440,13 +29581,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (!isTruck) {
                 var cabGeo = new T.BoxGeometry(
                   bodyLen * 0.45, 0.4, bodyWidth * 0.9);
-                var cabMat = new T.MeshLambertMaterial({ color: bodyCol });
+                var cabMat = rrCreatePbrMat(T, { color: bodyCol });
                 var cab = new T.Mesh(cabGeo, cabMat);
                 cab.position.set(-bodyLen * 0.1, bodyH + 0.35, 0);
                 eGrp.add(cab);
               }
               // Wheels (4) — lifted by 0.04 to prevent Z-fighting with road surface
-              var ewMat = new T.MeshLambertMaterial({ color: 0x111111 });
+              var ewMat = rrCreatePbrMat(T, { color: 0x111111 });
               var emWheelRadius = isTruck ? 0.48 : em.kind === 'ambulance' ? 0.36 : 0.32;
               [[-bodyLen * 0.3, emWheelRadius + 0.04, bodyWidth * 0.48], [-bodyLen * 0.3, emWheelRadius + 0.04, -bodyWidth * 0.48], [bodyLen * 0.3, emWheelRadius + 0.04, bodyWidth * 0.48], [bodyLen * 0.3, emWheelRadius + 0.04, -bodyWidth * 0.48]].forEach(function(wp) {
                 var ewGeo = new T.CylinderGeometry(
@@ -29458,7 +29599,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               });
               // ── Light bar on roof ──
               var barGeo = new T.BoxGeometry(bodyLen * 0.5, 0.12, 0.7);
-              var barMat = new T.MeshLambertMaterial({ color: 0x222222 });
+              var barMat = rrCreatePbrMat(T, { color: 0x222222 });
               var bar = new T.Mesh(barGeo, barMat);
               var barY = bodyH + (isTruck ? 0.15 : 0.68);
               bar.position.set(0, barY, 0);
@@ -29521,7 +29662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     fireSide * (bodyWidth * 0.5 + 0.014));
                   eGrp.add(fireStripe);
                 });
-                var fireLadderMat = new T.MeshLambertMaterial({ color: 0xcbd5e1 });
+                var fireLadderMat = rrCreatePbrMat(T, { color: 0xcbd5e1 });
                 [-0.42, 0.42].forEach(function(fireRailSide) {
                   var fireRail = new T.Mesh(
                     new T.BoxGeometry(bodyLen * 0.68, 0.08, 0.08),
@@ -29938,7 +30079,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 grassGeo.setAttribute('color', new T.BufferAttribute(grassCols, 3));
                 grassGeo.setIndex(new T.BufferAttribute(grassIdx, 1));
                 grassGeo.computeVertexNormals();
-                var grassMat = new T.MeshLambertMaterial({ vertexColors: true });
+                var grassMat = rrCreatePbrMat(T, { vertexColors: true });
                 var grass = new T.Mesh(grassGeo, grassMat);
                 grass.receiveShadow = true;
                 chunkGroup.add(grass);
@@ -29989,7 +30130,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
               rrBatchCut(chunkGroup, 'ground');
               // Build 3D objects for this chunk
-              var buildMats = [new T.MeshLambertMaterial({ color: 0xb08c64 }), new T.MeshLambertMaterial({ color: 0xa09078 }), new T.MeshLambertMaterial({ color: 0x8c7a62 })];
+              var buildMats = [rrCreatePbrMat(T, { color: 0xb08c64 }), rrCreatePbrMat(T, { color: 0xa09078 }), rrCreatePbrMat(T, { color: 0x8c7a62 })];
               // Tree palette varies by species. Materials reused across all trees
               // in a chunk for batching. Snow biomes desaturate everything.
               // FALL FOLIAGE: dawn / fog scenarios get Maine's iconic autumn
@@ -29997,12 +30138,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // moody-light scenarios are most evocative of October mornings.
               // Pines stay dark green (conifers don't turn).
               // (snowy + fallTinted are hoisted at the top of the chunk loop.)
-              var pineLeaf = new T.MeshLambertMaterial({ color: snowy ? 0xb8c4d0 : 0x1f5d2c });
-              var maple    = new T.MeshLambertMaterial({ color: snowy ? 0xc8d0d8 : (fallTinted ? 0xc62828 : 0x3a8a3a) });
-              var maple2   = new T.MeshLambertMaterial({ color: snowy ? 0xc8d0d8 : (fallTinted ? 0xed7d31 : 0x6ba84f) });
-              var birch    = new T.MeshLambertMaterial({ color: snowy ? 0xd6dde6 : (fallTinted ? 0xfbbf24 : 0xa8c66c) });
-              var darkBark = new T.MeshLambertMaterial({ color: 0x4a2e18 });
-              var lightBark= new T.MeshLambertMaterial({ color: 0xe8e0d4 });
+              var pineLeaf = rrCreatePbrMat(T, { color: snowy ? 0xb8c4d0 : 0x1f5d2c });
+              var maple    = rrCreatePbrMat(T, { color: snowy ? 0xc8d0d8 : (fallTinted ? 0xc62828 : 0x3a8a3a) });
+              var maple2   = rrCreatePbrMat(T, { color: snowy ? 0xc8d0d8 : (fallTinted ? 0xed7d31 : 0x6ba84f) });
+              var birch    = rrCreatePbrMat(T, { color: snowy ? 0xd6dde6 : (fallTinted ? 0xfbbf24 : 0xa8c66c) });
+              var darkBark = rrCreatePbrMat(T, { color: 0x4a2e18 });
+              var lightBark= rrCreatePbrMat(T, { color: 0xe8e0d4 });
               // Trees come in a few sizes. Each size is made once per chunk and shared: a forest
               // chunk used to make 3,000+ identical geometries, about half of its build time.
               var treeGeoCache = {};
@@ -30034,7 +30175,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Roof
                     if (chunk.biome === 'residential' || chunk.biome === 'suburban') {
                       // Peaked roof
-                      var rfMat = new T.MeshLambertMaterial({ color: (bHash & 1) ? 0x7a2a1a : 0x3a2a1a });
+                      var rfMat = rrCreatePbrMat(T, { color: (bHash & 1) ? 0x7a2a1a : 0x3a2a1a });
                       var rfGeo = new T.ConeGeometry(bW * 0.85, bH * 0.35, 4);
                       var rf = new T.Mesh(rfGeo, rfMat);
                       rf.rotation.y = Math.PI / 4;
@@ -30042,7 +30183,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       chunkGroup.add(rf);
                     } else if (chunk.biome === 'industrial') {
                       // Flat roof with a mechanical box on top
-                      var mBox = new T.Mesh(new T.BoxGeometry(bW * 0.4, 0.35, bW * 0.4), new T.MeshLambertMaterial({ color: 0x55606a }));
+                      var mBox = new T.Mesh(new T.BoxGeometry(bW * 0.4, 0.35, bW * 0.4), rrCreatePbrMat(T, { color: 0x55606a }));
                       mBox.position.set(wx, terrainYb + bH + 0.175, wz);
                       chunkGroup.add(mBox);
                       // ── Smokestack on ~30% of industrial buildings ──
@@ -30051,8 +30192,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       // the top. Adds the missing "industrial silhouette" cue
                       // that lets the player ID the biome at distance.
                       if ((bHash & 7) < 2) {
-                        var stkMat = new T.MeshLambertMaterial({ color: 0x8a7a6a });
-                        var stkCapMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
+                        var stkMat = rrCreatePbrMat(T, { color: 0x8a7a6a });
+                        var stkCapMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
                         var stkH = 3.5 + (bHash & 3) * 0.4;
                         var stkX = wx + (bHash & 1 ? 0.25 : -0.25);
                         var stkZ = wz + (bHash & 2 ? 0.25 : -0.25);
@@ -30084,7 +30225,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                     } else if (chunk.biome === 'commercial') {
                       // Flat roof + small parapet cap
-                      var cap = new T.Mesh(new T.BoxGeometry(bW + 0.08, 0.12, bW + 0.08), new T.MeshLambertMaterial({ color: 0x2a2a2a }));
+                      var cap = new T.Mesh(new T.BoxGeometry(bW + 0.08, 0.12, bW + 0.08), rrCreatePbrMat(T, { color: 0x2a2a2a }));
                       cap.position.set(wx, terrainYb + bH + 0.06, wz);
                       chunkGroup.add(cap);
                     }
@@ -30095,7 +30236,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if ((chunk.biome === 'residential' || chunk.biome === 'suburban')
                         && (currentScenario.id === 'dawn' || scn.weather === 'snow')
                         && (bHash & 3) === 0) {
-                      var chimMat = new T.MeshLambertMaterial({ color: 0x8a5a48 });
+                      var chimMat = rrCreatePbrMat(T, { color: 0x8a5a48 });
                       var chimney = new T.Mesh(new T.BoxGeometry(0.18, 0.65, 0.18), chimMat);
                       chimney.position.set(wx + 0.25, terrainYb + bH + 0.32, wz + 0.18);
                       chunkGroup.add(chimney);
@@ -30114,7 +30255,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Snow caps on roofs during snow weather — thin white layer
                     // sitting just above the roof peak/flat.
                     if (scn.weather === 'snow') {
-                      var snowCapMat = new T.MeshLambertMaterial({ color: 0xf8fafc });
+                      var snowCapMat = rrCreatePbrMat(T, { color: 0xf8fafc });
                       var snowCap = new T.Mesh(new T.BoxGeometry(bW + 0.14, 0.10, bW + 0.14), snowCapMat);
                       var capY = (chunk.biome === 'residential' || chunk.biome === 'suburban') ? bH + bH * 0.35 + 0.05
                                  : chunk.biome === 'industrial' ? bH + 0.4 : bH + 0.18;
@@ -30243,8 +30384,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 chunkGroup.add(lmGroup);
                 var _origChunkGroup_lm = chunkGroup;
                 chunkGroup = lmGroup;
-                var lmMainMat = new T.MeshLambertMaterial({ color: lt.color });
-                var lmRoofMat = new T.MeshLambertMaterial({ color: lt.roofColor });
+                var lmMainMat = rrCreatePbrMat(T, { color: lt.color });
+                var lmRoofMat = rrCreatePbrMat(T, { color: lt.roofColor });
 
                 if (lt.id === 'park') {
                   // Park: grass, trees, bench, sign
@@ -30257,13 +30398,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var parkBaseSize = lt.size * 0.55;
                   var parkBaseOffset = lm.side * 1.5;
                   var parkCenterX = lmCenterWX + parkBaseOffset;
-                  var parkBase = new T.Mesh(new T.BoxGeometry(parkBaseSize, 0.1, parkBaseSize), new T.MeshLambertMaterial({ color: 0x4ade80 }));
+                  var parkBase = new T.Mesh(new T.BoxGeometry(parkBaseSize, 0.1, parkBaseSize), rrCreatePbrMat(T, { color: 0x4ade80 }));
                   parkBase.position.set(parkCenterX, 0.05, lmCenterWZ);
                   chunkGroup.add(parkBase);
                   // Short flagstone walkway from the road-facing edge to the bench
                   // so the park reads as a place people actually enter (real town
                   // parks always have a path in from the sidewalk).
-                  var walkMat = new T.MeshLambertMaterial({ color: 0xa8a29e });
+                  var walkMat = rrCreatePbrMat(T, { color: 0xa8a29e });
                   var walkLen = Math.abs(parkBaseOffset) + parkBaseSize * 0.3;
                   var walk = new T.Mesh(new T.BoxGeometry(walkLen, 0.08, 0.5), walkMat);
                   walk.position.set(lmCenterWX + lm.side * (walkLen / 2 - 0.3), 0.09, lmCenterWZ);
@@ -30273,15 +30414,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   for (var pti = 0; pti < 3; pti++) {
                     var ptAngle = (pti / 3) * Math.PI * 2;
                     var ptRadius = parkBaseSize * 0.38;
-                    var ptTrunk = new T.Mesh(new T.CylinderGeometry(0.12, 0.18, 1.2, 6), new T.MeshLambertMaterial({ color: 0x5c3a1e }));
+                    var ptTrunk = new T.Mesh(new T.CylinderGeometry(0.12, 0.18, 1.2, 6), rrCreatePbrMat(T, { color: 0x5c3a1e }));
                     ptTrunk.position.set(parkCenterX + Math.cos(ptAngle) * ptRadius, 0.6, lmCenterWZ + Math.sin(ptAngle) * ptRadius);
                     chunkGroup.add(ptTrunk);
-                    var ptLeaf = new T.Mesh(new T.SphereGeometry(0.9, 8, 6), new T.MeshLambertMaterial({ color: 0x16a34a }));
+                    var ptLeaf = new T.Mesh(new T.SphereGeometry(0.9, 8, 6), rrCreatePbrMat(T, { color: 0x16a34a }));
                     ptLeaf.position.set(parkCenterX + Math.cos(ptAngle) * ptRadius, 1.7, lmCenterWZ + Math.sin(ptAngle) * ptRadius);
                     chunkGroup.add(ptLeaf);
                   }
                   // Bench — on the grass, oriented parallel to the road
-                  var benchMat = new T.MeshLambertMaterial({ color: 0x78350f });
+                  var benchMat = rrCreatePbrMat(T, { color: 0x78350f });
                   var bench = new T.Mesh(new T.BoxGeometry(0.4, 0.15, 1.5), benchMat);
                   bench.position.set(parkCenterX, 0.4, lmCenterWZ);
                   chunkGroup.add(bench);
@@ -30302,7 +30443,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var fbCol = flowerPalette[(fbi * 2 + fbj) % flowerPalette.length];
                       var fbDx = fb.dx + ((fbj & 1) ? 0.18 : -0.18);
                       var fbDz = fb.dz + ((fbj & 2) ? 0.18 : -0.18);
-                      var fbMat = new T.MeshLambertMaterial({ color: fbCol });
+                      var fbMat = rrCreatePbrMat(T, { color: fbCol });
                       var fbMesh = new T.Mesh(new T.SphereGeometry(0.12, 6, 5), fbMat);
                       fbMesh.position.set(parkCenterX + fbDx, 0.22, lmCenterWZ + fbDz);
                       chunkGroup.add(fbMesh);
@@ -30315,7 +30456,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // posts spaced along walkways.
                   var parkLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                   if (parkLit) {
-                    var ppMat = new T.MeshLambertMaterial({ color: 0x2a2a2a });
+                    var ppMat = rrCreatePbrMat(T, { color: 0x2a2a2a });
                     var ppGlowMat = new T.MeshBasicMaterial({
                       color: 0xfff0cc, transparent: true, opacity: 0.75,
                       blending: T.AdditiveBlending, depthWrite: false
@@ -30350,14 +30491,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   lhBase.castShadow = true;
                   chunkGroup.add(lhBase);
                   // Red stripes (characteristic of Maine lighthouses)
-                  var stripeMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+                  var stripeMat = rrCreatePbrMat(T, { color: 0xdc2626 });
                   for (var lsi = 1; lsi < 4; lsi++) {
                     var stripe = new T.Mesh(new T.CylinderGeometry(0.92, 1.02, 0.5, 10), stripeMat);
                     stripe.position.set(lmCenterWX, lsi * (lt.height / 4), lmCenterWZ);
                     chunkGroup.add(stripe);
                   }
                   // Top housing
-                  var lhTop = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.8, 10), new T.MeshLambertMaterial({ color: 0x1a1a2e }));
+                  var lhTop = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.8, 10), rrCreatePbrMat(T, { color: 0x1a1a2e }));
                   lhTop.position.set(lmCenterWX, lt.height + 0.4, lmCenterWZ);
                   chunkGroup.add(lhTop);
                   // Light (glowing)
@@ -30399,8 +30540,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // they only render where they belong (no buoys on inland
                   // schools / libraries).
                   var lhRng = seededRandom(chunk.index * 23117 + 7);
-                  var trapWoodMat = new T.MeshLambertMaterial({ color: 0x6a4a2a });
-                  var trapWireMat = new T.MeshLambertMaterial({ color: 0x808a90 });
+                  var trapWoodMat = rrCreatePbrMat(T, { color: 0x6a4a2a });
+                  var trapWireMat = rrCreatePbrMat(T, { color: 0x808a90 });
                   // Traps stacked 2-2-1 like a small pyramid, off to the side
                   var trapBaseX = lmCenterWX + lm.side * 1.6;
                   var trapBaseZ = lmCenterWZ + 1.4;
@@ -30427,8 +30568,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var buoyRackY = 1.2;
                   var buoyRackX = lmCenterWX + lm.side * 2.6;
                   var buoyRackZ = lmCenterWZ - 1.2;
-                  var rackPostMat = new T.MeshLambertMaterial({ color: 0x5a3a20 });
-                  var rackPoleMat = new T.MeshLambertMaterial({ color: 0x4b3018 });
+                  var rackPostMat = rrCreatePbrMat(T, { color: 0x5a3a20 });
+                  var rackPoleMat = rrCreatePbrMat(T, { color: 0x4b3018 });
                   [-0.7, 0.7].forEach(function(rpZOff) {
                     var rackPost = new T.Mesh(new T.BoxGeometry(0.08, 1.4, 0.08), rackPostMat);
                     rackPost.position.set(buoyRackX, 0.7, buoyRackZ + rpZOff);
@@ -30449,15 +30590,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var bpZ = buoyRackZ - 0.6 + bi * 0.6;
                     var bpColors = buoyPalette[Math.floor(lhRng() * buoyPalette.length)];
                     // Body — short fat capsule (cylinder + two end caps approximated as one cyl)
-                    var buoyBody = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.32, 8), new T.MeshLambertMaterial({ color: bpColors[0] }));
+                    var buoyBody = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.32, 8), rrCreatePbrMat(T, { color: bpColors[0] }));
                     buoyBody.position.set(buoyRackX, buoyRackY - 0.32, bpZ);
                     chunkGroup.add(buoyBody);
                     // Painted stripe — narrow ring of accent color
-                    var buoyStripe = new T.Mesh(new T.CylinderGeometry(0.092, 0.092, 0.07, 8), new T.MeshLambertMaterial({ color: bpColors[1] }));
+                    var buoyStripe = new T.Mesh(new T.CylinderGeometry(0.092, 0.092, 0.07, 8), rrCreatePbrMat(T, { color: bpColors[1] }));
                     buoyStripe.position.set(buoyRackX, buoyRackY - 0.28, bpZ);
                     chunkGroup.add(buoyStripe);
                     // Short rope from cross-pole to buoy top
-                    var buoyRope = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.16, 4), new T.MeshLambertMaterial({ color: 0x2a2a2a }));
+                    var buoyRope = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.16, 4), rrCreatePbrMat(T, { color: 0x2a2a2a }));
                     buoyRope.position.set(buoyRackX, buoyRackY - 0.08, bpZ);
                     chunkGroup.add(buoyRope);
                   }
@@ -30485,7 +30626,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var chCrossLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                   var chCrossMat = chCrossLit
                     ? new T.MeshBasicMaterial({ color: 0xfff4c0 })
-                    : new T.MeshLambertMaterial({ color: 0xfacc15 });
+                    : rrCreatePbrMat(T, { color: 0xfacc15 });
                   var chCrossV = new T.Mesh(new T.BoxGeometry(0.08, 0.6, 0.08), chCrossMat);
                   chCrossV.position.set(lmCenterWX, lt.height * 1.15 + 1.3, lmCenterWZ - lt.size * 0.3);
                   chunkGroup.add(chCrossV);
@@ -30534,10 +30675,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var chCarColors = [0x1e40af, 0xdc2626, 0x059669, 0x4b5563, 0xfef3c7, 0x7c3aed];
                   for (var chCi = 0; chCi < 3; chCi++) {
                     var chCarColor = chCarColors[Math.floor(chRng() * chCarColors.length)];
-                    var chCarBodyMat = new T.MeshLambertMaterial({ color: chCarColor });
-                    var chCarCabMat = new T.MeshLambertMaterial({ color: Math.max(0, chCarColor - 0x202020) });
-                    var chCarWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var chCarWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var chCarBodyMat = rrCreatePbrMat(T, { color: chCarColor });
+                    var chCarCabMat = rrCreatePbrMat(T, { color: Math.max(0, chCarColor - 0x202020) });
+                    var chCarWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var chCarWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var chCarX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var chCarZ = lmCenterWZ - 1.6 + chCi * 1.6;
                     // Body (parallel to road = long axis along Z)
@@ -30574,7 +30715,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   gsCanopy.position.set(lmCenterWX + 1, lt.height * 0.9, lmCenterWZ);
                   chunkGroup.add(gsCanopy);
                   // Canopy pillars
-                  var pillarMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var pillarMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   for (var gpi = -1; gpi <= 1; gpi += 2) {
                     for (var gpj = -1; gpj <= 1; gpj += 2) {
                       var pillar = new T.Mesh(new T.BoxGeometry(0.2, lt.height * 0.9, 0.2), pillarMat);
@@ -30583,7 +30724,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   }
                   // Pumps
-                  var pumpMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+                  var pumpMat = rrCreatePbrMat(T, { color: 0xdc2626 });
                   for (var pmi = -1; pmi <= 1; pmi += 2) {
                     var pump = new T.Mesh(new T.BoxGeometry(0.4, 1.2, 0.3), pumpMat);
                     pump.position.set(lmCenterWX + 1, 0.6, lmCenterWZ + pmi * 0.6);
@@ -30598,10 +30739,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var gsRng = seededRandom(chunk.index * 14563 + 31);
                   var gsCarColors = [0xdc2626, 0x1e40af, 0x059669, 0xf59e0b, 0x4b5563, 0xfef3c7];
                   var gsCarColor = gsCarColors[Math.floor(gsRng() * gsCarColors.length)];
-                  var gsCarBodyMat = new T.MeshLambertMaterial({ color: gsCarColor });
-                  var gsCarCabMat = new T.MeshLambertMaterial({ color: Math.max(0, gsCarColor - 0x202020) });
-                  var gsCarWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                  var gsCarWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                  var gsCarBodyMat = rrCreatePbrMat(T, { color: gsCarColor });
+                  var gsCarCabMat = rrCreatePbrMat(T, { color: Math.max(0, gsCarColor - 0x202020) });
+                  var gsCarWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                  var gsCarWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                   var gsCarX = lmCenterWX + 1.7; // beside the pump on its road-facing side
                   var gsCarZ = lmCenterWZ - 0.6;
                   // Body + cabin
@@ -30627,7 +30768,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     chunkGroup.add(gsCarWheel);
                   });
                   // Fuel hose — thin black wire from pump to car's gas door
-                  var gsHoseMat = new T.MeshLambertMaterial({ color: 0x111111 });
+                  var gsHoseMat = rrCreatePbrMat(T, { color: 0x111111 });
                   var gsHose = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.7, 5), gsHoseMat);
                   gsHose.rotation.z = Math.PI / 2;
                   gsHose.position.set(lmCenterWX + 1.35, 0.65, gsCarZ);
@@ -30672,7 +30813,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     chunkGroup.add(fRoof);
                   }
                   // Entry door (facing road)
-                  var doorMat = new T.MeshLambertMaterial({ color: 0x78350f });
+                  var doorMat = rrCreatePbrMat(T, { color: 0x78350f });
                   var door = new T.Mesh(new T.BoxGeometry(0.6, 1.2, 0.1), doorMat);
                   door.position.set(lmCenterWX + lm.side * (lt.size * 0.4), 0.6, lmCenterWZ);
                   chunkGroup.add(door);
@@ -30681,9 +30822,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // the one thing in the world that ignores the time-of-day.
                   // Some windows are "off" deterministically by index for variety.
                   var lmIsNight = currentScenario.time === 'night' || currentScenario.id === 'dawn';
-                  var lmDayMat = new T.MeshLambertMaterial({ color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.3 });
-                  var lmLitMat = new T.MeshLambertMaterial({ color: 0xffeebb, emissive: 0xffaa44, emissiveIntensity: 0.7 });
-                  var lmDarkMat = new T.MeshLambertMaterial({ color: 0x1a2030, emissive: 0x000000, emissiveIntensity: 0 });
+                  var lmDayMat = rrCreatePbrMat(T, { color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.3 });
+                  var lmLitMat = rrCreatePbrMat(T, { color: 0xffeebb, emissive: 0xffaa44, emissiveIntensity: 0.7 });
+                  var lmDarkMat = rrCreatePbrMat(T, { color: 0x1a2030, emissive: 0x000000, emissiveIntensity: 0 });
                   for (var gwi = -1; gwi <= 1; gwi++) {
                     // Per-window deterministic "is the room lit" decision so the same
                     // landmark looks the same on every render — no flickering noise.
@@ -30710,7 +30851,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var hospLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     var hcMatType = hospLit
                       ? new T.MeshBasicMaterial({ color: 0xff3a3a })
-                      : new T.MeshLambertMaterial({ color: 0xdc2626 });
+                      : rrCreatePbrMat(T, { color: 0xdc2626 });
                     var hcV = new T.Mesh(new T.BoxGeometry(0.3, 1.2, 0.1), hcMatType);
                     hcV.position.set(lmCenterWX, lt.height + 0.9, lmCenterWZ);
                     chunkGroup.add(hcV);
@@ -30740,11 +30881,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // beacons. Completes the hospital-police-fire silhouette
                     // trio so all three emergency landmarks have a parked
                     // emergency vehicle out front.
-                    var amBodyMat = new T.MeshLambertMaterial({ color: 0xfafafa });
-                    var amStripeMat = new T.MeshLambertMaterial({ color: 0xf97316 });
-                    var amCabMat = new T.MeshLambertMaterial({ color: 0xe5e7eb });
-                    var amWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var amWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var amBodyMat = rrCreatePbrMat(T, { color: 0xfafafa });
+                    var amStripeMat = rrCreatePbrMat(T, { color: 0xf97316 });
+                    var amCabMat = rrCreatePbrMat(T, { color: 0xe5e7eb });
+                    var amWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var amWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var amX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var amZ = lmCenterWZ + lt.size * 0.3;
                     // Tall boxy patient body
@@ -30787,10 +30928,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     chunkGroup.add(amBar);
                   } else if (lt.id === 'school') {
                     // Flagpole with American flag (waves in wind via chunk-walk loop)
-                    var flagPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                    var flagPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                     flagPole.position.set(lmCenterWX + lm.side * 2, 2, lmCenterWZ + 1.5);
                     chunkGroup.add(flagPole);
-                    var flag = new T.Mesh(new T.BoxGeometry(0.8, 0.5, 0.02), new T.MeshLambertMaterial({ color: 0xef4444 }));
+                    var flag = new T.Mesh(new T.BoxGeometry(0.8, 0.5, 0.02), rrCreatePbrMat(T, { color: 0xef4444 }));
                     flag.position.set(lmCenterWX + lm.side * 2 + lm.side * 0.4, 3.5, lmCenterWZ + 1.5);
                     flag.name = 'rr_chunkFlag';
                     flag._flagSeed = (ci * 37.3 + lm.centerY * 0.91) % 6.28;
@@ -30803,11 +30944,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // school-bus-stop-arm lesson covers what happens when the
                     // arm is extended; this static version just establishes
                     // the silhouette for "this is a school" recognition.
-                    var sbBodyMat = new T.MeshLambertMaterial({ color: 0xfacc15 });
-                    var sbWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
-                    var sbHoodMat = new T.MeshLambertMaterial({ color: 0x111111 });
-                    var sbWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var sbStopArmMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+                    var sbBodyMat = rrCreatePbrMat(T, { color: 0xfacc15 });
+                    var sbWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
+                    var sbHoodMat = rrCreatePbrMat(T, { color: 0x111111 });
+                    var sbWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var sbStopArmMat = rrCreatePbrMat(T, { color: 0xdc2626 });
                     var sbX = lmCenterWX + lm.side * (lt.size * 0.55);
                     var sbZ = lmCenterWZ - lt.size * 0.25;
                     // Long body (school buses are long)
@@ -30852,7 +30993,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var roadCtr = iw.spline ? (iw.spline.centerAt(beaconZ - chunkWorldZ + ribbonChunkBaseY) - MAP_SIZE / 2) : 0;
                       var bPoleX = roadCtr + bSide * (roadHalfW + 0.8);
                       var bHt = iw.spline ? iw.spline.heightAt(beaconZ - chunkWorldZ + ribbonChunkBaseY) : 0;
-                      var bPole = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 3.0, 6), new T.MeshLambertMaterial({ color: 0x888888 }));
+                      var bPole = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 3.0, 6), rrCreatePbrMat(T, { color: 0x888888 }));
                       bPole.position.set(bPoleX, bHt + 1.5, beaconZ);
                       chunkGroup.add(bPole);
                       // Sign panel (fluorescent yellow-green diamond — school zone warning)
@@ -30872,10 +31013,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   } else if (lt.id === 'post') {
                     // Small American flag out front — real US post offices always have one.
-                    var poFlagPole = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 3.2, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                    var poFlagPole = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 3.2, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                     poFlagPole.position.set(lmCenterWX + lm.side * 1.8, 1.6, lmCenterWZ + 1.2);
                     chunkGroup.add(poFlagPole);
-                    var poFlag = new T.Mesh(new T.BoxGeometry(0.7, 0.42, 0.02), new T.MeshLambertMaterial({ color: 0x1e3a5f }));
+                    var poFlag = new T.Mesh(new T.BoxGeometry(0.7, 0.42, 0.02), rrCreatePbrMat(T, { color: 0x1e3a5f }));
                     poFlag.position.set(lmCenterWX + lm.side * 1.8 + lm.side * 0.35, 2.85, lmCenterWZ + 1.2);
                     poFlag.name = 'rr_chunkFlag';
                     poFlag._flagSeed = (ci * 19.7 + lm.centerY * 0.73 + 3.14) % 6.28;
@@ -30887,11 +31028,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // road-facing side without obstructing mail delivery —
                     // matches the real Grumman LLV that every rural Maine
                     // post office still uses.
-                    var ptBodyMat = new T.MeshLambertMaterial({ color: 0xfafafa });
-                    var ptStripeMat = new T.MeshLambertMaterial({ color: 0x1e40af });
-                    var ptStripeRedMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
-                    var ptWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var ptWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var ptBodyMat = rrCreatePbrMat(T, { color: 0xfafafa });
+                    var ptStripeMat = rrCreatePbrMat(T, { color: 0x1e40af });
+                    var ptStripeRedMat = rrCreatePbrMat(T, { color: 0xdc2626 });
+                    var ptWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var ptWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var ptX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var ptZ = lmCenterWZ - 1.4;
                     // Boxy white step-van body
@@ -30929,7 +31070,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var pharmLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     var pharmMat = pharmLit
                       ? new T.MeshBasicMaterial({ color: 0x4ade80 })
-                      : new T.MeshLambertMaterial({ color: 0x16a34a });
+                      : rrCreatePbrMat(T, { color: 0x16a34a });
                     var pV = new T.Mesh(new T.BoxGeometry(0.22, 0.9, 0.08), pharmMat);
                     pV.position.set(lmCenterWX, lt.height + 0.7, lmCenterWZ);
                     chunkGroup.add(pV);
@@ -30954,7 +31095,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var dinerLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     var dnMarqueeMat = dinerLit
                       ? new T.MeshBasicMaterial({ color: 0xff8b3a })
-                      : new T.MeshLambertMaterial({ color: 0xc8651e });
+                      : rrCreatePbrMat(T, { color: 0xc8651e });
                     var dnMarquee = new T.Mesh(new T.BoxGeometry(2.2, 0.55, 0.15), dnMarqueeMat);
                     dnMarquee.position.set(lmCenterWX, lt.height + 0.9, lmCenterWZ);
                     chunkGroup.add(dnMarquee);
@@ -30979,13 +31120,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var dnRng = seededRandom(chunk.index * 41597 + 13);
                     var dnSedanColors = [0xdc2626, 0x059669, 0x4b5563, 0xfef3c7, 0x7c3aed];
                     var dnSedanColor = dnSedanColors[Math.floor(dnRng() * dnSedanColors.length)];
-                    var dnWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var dnWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var dnWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var dnWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     // Sedan
                     var dnSedanX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var dnSedanZ = lmCenterWZ - 1.0;
-                    var dnSedanBodyMat = new T.MeshLambertMaterial({ color: dnSedanColor });
-                    var dnSedanCabMat = new T.MeshLambertMaterial({ color: Math.max(0, dnSedanColor - 0x202020) });
+                    var dnSedanBodyMat = rrCreatePbrMat(T, { color: dnSedanColor });
+                    var dnSedanCabMat = rrCreatePbrMat(T, { color: Math.max(0, dnSedanColor - 0x202020) });
                     var dnSedanBody = new T.Mesh(new T.BoxGeometry(0.85, 0.55, 1.7), dnSedanBodyMat);
                     dnSedanBody.position.set(dnSedanX, 0.5, dnSedanZ);
                     dnSedanBody.castShadow = true;
@@ -31005,9 +31146,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Pickup truck (rusted blue, open bed)
                     var dnPickupX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var dnPickupZ = lmCenterWZ + 1.0;
-                    var dnPickupBodyMat = new T.MeshLambertMaterial({ color: 0x2d5078 });
-                    var dnPickupCabMat = new T.MeshLambertMaterial({ color: 0x1e3a5f });
-                    var dnPickupBedMat = new T.MeshLambertMaterial({ color: 0x1a3050 });
+                    var dnPickupBodyMat = rrCreatePbrMat(T, { color: 0x2d5078 });
+                    var dnPickupCabMat = rrCreatePbrMat(T, { color: 0x1e3a5f });
+                    var dnPickupBedMat = rrCreatePbrMat(T, { color: 0x1a3050 });
                     // Cab (front 50% of length, taller)
                     var dnPickupCab = new T.Mesh(new T.BoxGeometry(0.85, 0.95, 0.95), dnPickupCabMat);
                     dnPickupCab.position.set(dnPickupX, 0.7, dnPickupZ + 0.4);
@@ -31034,7 +31175,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   } else if (lt.id === 'fire') {
                     // Garage door (larger)
-                    var fdMat = new T.MeshLambertMaterial({ color: 0xfef3c7 });
+                    var fdMat = rrCreatePbrMat(T, { color: 0xfef3c7 });
                     var fd = new T.Mesh(new T.BoxGeometry(1.5, 1.8, 0.1), fdMat);
                     fd.position.set(lmCenterWX + lm.side * (lt.size * 0.4) - 0.5, 0.9, lmCenterWZ);
                     chunkGroup.add(fd);
@@ -31043,10 +31184,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // along the top + 6 wheels (dual rear axle). Positioned on
                     // the apron in front of the bay so the silhouette reads as
                     // "fire engine ready to roll" from the road.
-                    var ftBodyMat = new T.MeshLambertMaterial({ color: 0xc1121f });
-                    var ftCabMat = new T.MeshLambertMaterial({ color: 0x8a0e16 });
-                    var ftWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var ftLadderMat = new T.MeshLambertMaterial({ color: 0xe5e7eb });
+                    var ftBodyMat = rrCreatePbrMat(T, { color: 0xc1121f });
+                    var ftCabMat = rrCreatePbrMat(T, { color: 0x8a0e16 });
+                    var ftWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var ftLadderMat = rrCreatePbrMat(T, { color: 0xe5e7eb });
                     var ftX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var ftZ = lmCenterWZ + lt.size * 0.3;
                     // Body — long rectangle (2.6m), wider than the cruiser
@@ -31059,7 +31200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ftCab.position.set(ftX + 0.85, 1.5, ftZ);
                     chunkGroup.add(ftCab);
                     // Black windshield panel
-                    var ftWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var ftWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var ftWin = new T.Mesh(new T.BoxGeometry(0.08, 0.45, 0.95), ftWinMat);
                     ftWin.position.set(ftX + 1.32, 1.55, ftZ);
                     chunkGroup.add(ftWin);
@@ -31119,9 +31260,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // visible out front. Black-and-white body + light bar
                     // tagged so the cruiser bar pulses on the same beacon
                     // animator as the rooftop dome at night/fog/dawn.
-                    var crBodyMat = new T.MeshLambertMaterial({ color: 0xffffff });
-                    var crHoodMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
-                    var crCabMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var crBodyMat = rrCreatePbrMat(T, { color: 0xffffff });
+                    var crHoodMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
+                    var crCabMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var crX = lmCenterWX + lm.side * (lt.size * 0.45);
                     var crZ = lmCenterWZ + lt.size * 0.25;
                     // Body
@@ -31138,7 +31279,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     crCab.position.set(crX, 0.92, crZ);
                     chunkGroup.add(crCab);
                     // Wheels — four small black cylinders
-                    var crWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                    var crWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
                     [[-0.6, -0.42], [0.6, -0.42], [-0.6, 0.42], [0.6, 0.42]].forEach(function(crwp) {
                       var crWheel = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.12, 8), crWheelMat);
                       crWheel.rotation.x = Math.PI / 2;
@@ -31232,16 +31373,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // is picked from the chunk seed.
                     var mktRng = seededRandom(chunk.index * 27191 + 7);
                     var mktCarColors = [0xdc2626, 0x1e40af, 0x059669, 0xf59e0b, 0x4b5563, 0xfef3c7, 0x7c3aed];
-                    var mktWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var mktWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var mktWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var mktWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var mktLotX = lmCenterWX + lm.side * (lt.size * 0.55);
                     [
                       { dx: 0,    dz: -1.6 }, { dx: 0,    dz: 0 }, { dx: 0,    dz: 1.6 },
                       { dx: -1.4, dz: -0.8 }, { dx: -1.4, dz: 0.8 }
                     ].forEach(function(mp) {
                       var mktColor = mktCarColors[Math.floor(mktRng() * mktCarColors.length)];
-                      var mktBodyMat = new T.MeshLambertMaterial({ color: mktColor });
-                      var mktCabMat = new T.MeshLambertMaterial({ color: Math.max(0, mktColor - 0x202020) });
+                      var mktBodyMat = rrCreatePbrMat(T, { color: mktColor });
+                      var mktCabMat = rrCreatePbrMat(T, { color: Math.max(0, mktColor - 0x202020) });
                       var mcX = mktLotX + mp.dx;
                       var mcZ = lmCenterWZ + mp.dz;
                       var mcBody = new T.Mesh(new T.BoxGeometry(0.85, 0.55, 1.7), mktBodyMat);
@@ -31263,12 +31404,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                     // Shopping cart corral — small wire-frame structure between
                     // the two parking rows so the lot reads as a real grocery lot.
-                    var mktCorralMat = new T.MeshLambertMaterial({ color: 0xa1a1aa });
+                    var mktCorralMat = rrCreatePbrMat(T, { color: 0xa1a1aa });
                     var mktCorralBase = new T.Mesh(new T.BoxGeometry(0.06, 1.0, 1.4), mktCorralMat);
                     mktCorralBase.position.set(mktLotX - 0.7, 0.5, lmCenterWZ);
                     chunkGroup.add(mktCorralBase);
                     // Two stacked carts (small boxes) inside the corral
-                    var mktCartMat = new T.MeshLambertMaterial({ color: 0xef4444 });
+                    var mktCartMat = rrCreatePbrMat(T, { color: 0xef4444 });
                     [-0.3, 0.0].forEach(function(cZOff) {
                       var mktCart = new T.Mesh(new T.BoxGeometry(0.42, 0.3, 0.55), mktCartMat);
                       mktCart.position.set(mktLotX - 0.7, 0.4, lmCenterWZ + cZOff);
@@ -31282,9 +31423,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // the road. All day-active so the farm looks like a farm even
                     // in bright daylight.
                     // Red barn off to one side of the farmhouse
-                    var barnMat = new T.MeshLambertMaterial({ color: 0xa02018 });
-                    var barnRoofMat = new T.MeshLambertMaterial({ color: 0x2a1a10 });
-                    var barnTrimMat = new T.MeshLambertMaterial({ color: 0xf1e8d6 });
+                    var barnMat = rrCreatePbrMat(T, { color: 0xa02018 });
+                    var barnRoofMat = rrCreatePbrMat(T, { color: 0x2a1a10 });
+                    var barnTrimMat = rrCreatePbrMat(T, { color: 0xf1e8d6 });
                     var barnX = lmCenterWX - lt.size * 0.55;
                     var barnZ = lmCenterWZ + lt.size * 0.15;
                     var barn = new T.Mesh(new T.BoxGeometry(2.4, 2.4, 3.2), barnMat);
@@ -31303,8 +31444,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     barnDoor.position.set(barnX + 1.22, 0.85, barnZ);
                     chunkGroup.add(barnDoor);
                     // Grain silo next to the barn
-                    var siloMat = new T.MeshLambertMaterial({ color: 0xb8bec8 });
-                    var siloCapMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                    var siloMat = rrCreatePbrMat(T, { color: 0xb8bec8 });
+                    var siloCapMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
                     var siloX = barnX - 1.6;
                     var silo = new T.Mesh(new T.CylinderGeometry(0.7, 0.75, 4.5, 12), siloMat);
                     silo.position.set(siloX, 2.25, barnZ - 0.2);
@@ -31319,7 +31460,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Classic Maine barn detail; weather sway registered with the
                     // chunk flag system so it waves like the other cloth-in-wind
                     // meshes without needing its own handler.
-                    var wvMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
+                    var wvMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
                     var wvRod = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.6, 6), wvMat);
                     wvRod.position.set(barnX, 3.3, barnZ);
                     chunkGroup.add(wvRod);
@@ -31333,7 +31474,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Rooster vane — a flat silhouette that rotates with wind.
                     // Tagged 'rr_chunkFlag' so the existing wind handler spins it
                     // on Y (flags happen to use the right axis for this).
-                    var wvRoosterMat = new T.MeshLambertMaterial({ color: 0x2a2a2a, side: T.DoubleSide });
+                    var wvRoosterMat = rrCreatePbrMat(T, { color: 0x2a2a2a, side: T.DoubleSide });
                     var wvRooster = new T.Mesh(new T.BoxGeometry(0.5, 0.32, 0.02), wvRoosterMat);
                     wvRooster.position.set(barnX, 3.65, barnZ);
                     wvRooster.name = 'rr_chunkFlag';
@@ -31343,7 +31484,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // ── Round hay bales scattered in the side yard ──
                     // Three big round bales (the modern white-wrapped kind is
                     // common too, but we go with the classic golden straw look).
-                    var hayMat = new T.MeshLambertMaterial({ color: 0xc8a760 });
+                    var hayMat = rrCreatePbrMat(T, { color: 0xc8a760 });
                     [
                       { x: barnX - 2.8, z: barnZ + 2.0 },
                       { x: barnX - 3.6, z: barnZ + 1.3 },
@@ -31357,8 +31498,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       chunkGroup.add(hay);
                     });
                     // White split-rail fence along the road-facing edge — two rails on short posts
-                    var fencePostMat = new T.MeshLambertMaterial({ color: 0xe0d8c0 });
-                    var fenceRailMat = new T.MeshLambertMaterial({ color: 0xe8e0c8 });
+                    var fencePostMat = rrCreatePbrMat(T, { color: 0xe0d8c0 });
+                    var fenceRailMat = rrCreatePbrMat(T, { color: 0xe8e0c8 });
                     var fenceZ = lmCenterWZ + lt.size * 0.55;
                     for (var fenceI = -2; fenceI <= 2; fenceI++) {
                       var fpX = lmCenterWX + fenceI * 1.1;
@@ -31379,7 +31520,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // real color. Active dusk through dawn (any non-clear-day time).
                     var farmLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     if (farmLit) {
-                      var fyPoleMat = new T.MeshLambertMaterial({ color: 0x444444 });
+                      var fyPoleMat = rrCreatePbrMat(T, { color: 0x444444 });
                       var fyPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.08, 5, 6), fyPoleMat);
                       fyPole.position.set(lmCenterWX + lt.size * 0.45, 2.5, lmCenterWZ - lt.size * 0.3);
                       chunkGroup.add(fyPole);
@@ -31402,7 +31543,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // ─── LANDMARK SIGN (always visible from road) ───
                 if (lt.sign) {
                   // Sign post
-                  var spMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var spMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   var signPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 2.5, 6), spMat);
                   signPole.position.set(lmCenterWX - lm.side * (lt.size * 0.55), 1.25, lmCenterWZ);
                   chunkGroup.add(signPole);
@@ -31466,7 +31607,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // splineCenter at the sign's Z.
                 var lmSignSplineCx = iw.spline ? (iw.spline.centerAt(landmarkSignZ - chunkWorldZ + ribbonChunkBaseY) - MAP_SIZE / 2) : 0;
                 var roadShoulderX = lmSignSplineCx + lm.side * roadsideOffsetFor(chunk, 1);
-                var signPost2Mat = new T.MeshLambertMaterial({ color: 0xd1d5db });
+                var signPost2Mat = rrCreatePbrMat(T, { color: 0xd1d5db });
                 function addRoadSign(shape, faceColor, label, labelColor, zOff) {
                   var postZ = landmarkSignZ + (zOff || 0);
                   var post = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 6), signPost2Mat);
@@ -31532,7 +31673,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // by shape — diamond gets a corner wedge, others a flat
                     // ledge along the top width.
                     if (scn.weather === 'snow') {
-                      var sgCapMat = new T.MeshLambertMaterial({ color: 0xf2f5f8 });
+                      var sgCapMat = rrCreatePbrMat(T, { color: 0xf2f5f8 });
                       if (shape === 'diamond') {
                         var sgCapD = new T.Mesh(new T.BoxGeometry(0.04, 0.18, 0.36), sgCapMat);
                         sgCapD.position.set(roadShoulderX, 2.66, postZ);
@@ -31568,7 +31709,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // they get cleaned up when the chunk unloads.
                   s3.schoolBeaconsByChunk = s3.schoolBeaconsByChunk || {};
                   s3.schoolBeaconsByChunk[ci] = s3.schoolBeaconsByChunk[ci] || [];
-                  var _beaconBody = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                  var _beaconBody = rrCreatePbrMat(T, { color: 0x1a1a1a });
                   [-1, 1].forEach(function(beaconSide, bIdx) {
                     // Housing — small black cylinder
                     var bHousing = new T.Mesh(new T.CylinderGeometry(0.09, 0.11, 0.18, 10), _beaconBody);
@@ -31659,7 +31800,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var spSignX = spSplineCX + spOffset * Math.cos(spHeading);
                 var spSignZ = speedZ - spOffset * Math.sin(spHeading);
                 var spGroundY = iw.spline ? iw.spline.heightAt(spGridY - spOffset * Math.sin(spHeading)) : 0;
-                var spPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.4, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                var spPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.4, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                 spPost.position.set(spSignX, spGroundY + 1.2, spSignZ);
                 chunkGroup.add(spPost);
                 try {
@@ -31699,7 +31840,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var cvX = cvCenterX + cvOffset * Math.cos(cvHeading);
                 var cvSignZ = cvZ - cvOffset * Math.sin(cvHeading);
                 var cvGroundY = iw.spline ? iw.spline.heightAt(cvGridY - cvOffset * Math.sin(cvHeading)) : 0;
-                var cvPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                var cvPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                 cvPost.position.set(cvX, cvGroundY + 1.3, cvSignZ);
                 chunkGroup.add(cvPost);
                 try {
@@ -31765,26 +31906,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (ambRoll < 0.25) {
                   // Mailbox (residential biome weighting)
                   if (chunk.biome === 'residential' || chunk.biome === 'suburban' || chunk.biome === 'rural') {
-                    var mbPost = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.0, 5), new T.MeshLambertMaterial({ color: 0x78350f }));
+                    var mbPost = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.0, 5), rrCreatePbrMat(T, { color: 0x78350f }));
                     mbPost.position.set(ambX, 0.5, ambZ);
                     ambElevationGroup.add(mbPost);
-                    var mbBox = new T.Mesh(new T.BoxGeometry(0.4, 0.25, 0.25), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var mbBox = new T.Mesh(new T.BoxGeometry(0.4, 0.25, 0.25), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     mbBox.position.set(ambX, 1.1, ambZ);
                     ambElevationGroup.add(mbBox);
-                    var mbFlag = new T.Mesh(new T.BoxGeometry(0.02, 0.12, 0.18), new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    var mbFlag = new T.Mesh(new T.BoxGeometry(0.02, 0.12, 0.18), rrCreatePbrMat(T, { color: 0xdc2626 }));
                     mbFlag.position.set(ambX + ambSide * 0.22, 1.22, ambZ);
                     ambElevationGroup.add(mbFlag);
                   }
                 } else if (ambRoll < 0.4) {
                   // Fire hydrant (all biomes except rural)
                   if (chunk.biome !== 'rural') {
-                    var fhBase = new T.Mesh(new T.CylinderGeometry(0.15, 0.18, 0.5, 8), new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    var fhBase = new T.Mesh(new T.CylinderGeometry(0.15, 0.18, 0.5, 8), rrCreatePbrMat(T, { color: 0xdc2626 }));
                     fhBase.position.set(ambX, 0.25, ambZ);
                     ambElevationGroup.add(fhBase);
-                    var fhTop = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    var fhTop = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), rrCreatePbrMat(T, { color: 0xdc2626 }));
                     fhTop.position.set(ambX, 0.55, ambZ);
                     ambElevationGroup.add(fhTop);
-                    var fhNozzle = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.2, 5), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var fhNozzle = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.2, 5), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     fhNozzle.rotation.z = Math.PI / 2;
                     fhNozzle.position.set(ambX - ambSide * 0.2, 0.35, ambZ);
                     ambElevationGroup.add(fhNozzle);
@@ -31795,10 +31936,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // Day/Night mid-drive. Previously the lit color + glow were baked at
                   // chunk-load time and never updated.
                   if (chunk.biome === 'commercial' || chunk.biome === 'suburban' || chunk.biome === 'residential') {
-                    var slPole = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 4.2, 6), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var slPole = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 4.2, 6), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     slPole.position.set(ambX, 2.1, ambZ);
                     ambElevationGroup.add(slPole);
-                    var slArm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.2, 4), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var slArm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.2, 4), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     slArm.rotation.z = Math.PI / 2;
                     slArm.position.set(ambX - ambSide * 0.6, 4.0, ambZ);
                     ambElevationGroup.add(slArm);
@@ -31833,10 +31974,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 } else if (ambRoll < 0.72) {
                   // Bench (near parks/schools/libraries in commercial/suburban areas)
                   if (chunk.biome === 'commercial' || chunk.biome === 'suburban') {
-                    var bchBase = new T.Mesh(new T.BoxGeometry(1.3, 0.12, 0.35), new T.MeshLambertMaterial({ color: 0x78350f }));
+                    var bchBase = new T.Mesh(new T.BoxGeometry(1.3, 0.12, 0.35), rrCreatePbrMat(T, { color: 0x78350f }));
                     bchBase.position.set(ambX, 0.35, ambZ);
                     ambElevationGroup.add(bchBase);
-                    var bchBack = new T.Mesh(new T.BoxGeometry(1.3, 0.5, 0.08), new T.MeshLambertMaterial({ color: 0x78350f }));
+                    var bchBack = new T.Mesh(new T.BoxGeometry(1.3, 0.5, 0.08), rrCreatePbrMat(T, { color: 0x78350f }));
                     bchBack.position.set(ambX + ambSide * 0.15, 0.65, ambZ);
                     ambElevationGroup.add(bchBack);
                   }
@@ -31849,16 +31990,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var parkedCarX = ambSplineCenter + ambSide * roadsideOffsetFor(chunk, 0.9);
                     var parkedColor = carColors[Math.floor(ambientRng() * carColors.length)];
                     // Car body
-                    var pcBody = new T.Mesh(new T.BoxGeometry(1.6, 0.8, 0.7), new T.MeshLambertMaterial({ color: parkedColor }));
+                    var pcBody = new T.Mesh(new T.BoxGeometry(1.6, 0.8, 0.7), rrCreatePbrMat(T, { color: parkedColor }));
                     pcBody.position.set(parkedCarX, 0.5, ambZ);
                     pcBody.castShadow = true;
                     ambElevationGroup.add(pcBody);
                     // Car roof/cabin (darker)
-                    var pcCabin = new T.Mesh(new T.BoxGeometry(0.9, 0.45, 0.65), new T.MeshLambertMaterial({ color: Math.max(0, parkedColor - 0x202020) }));
+                    var pcCabin = new T.Mesh(new T.BoxGeometry(0.9, 0.45, 0.65), rrCreatePbrMat(T, { color: Math.max(0, parkedColor - 0x202020) }));
                     pcCabin.position.set(parkedCarX + 0.05, 1.05, ambZ);
                     ambElevationGroup.add(pcCabin);
                     // Windows (glass)
-                    var pcWinMat = new T.MeshLambertMaterial({ color: 0x1e293b, emissive: 0x0f172a });
+                    var pcWinMat = rrCreatePbrMat(T, { color: 0x1e293b, emissive: 0x0f172a });
                     var pcWinFront = new T.Mesh(new T.BoxGeometry(0.1, 0.35, 0.5), pcWinMat);
                     pcWinFront.position.set(parkedCarX + 0.45, 1.05, ambZ);
                     ambElevationGroup.add(pcWinFront);
@@ -31866,7 +32007,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     pcWinBack.position.set(parkedCarX - 0.35, 1.05, ambZ);
                     ambElevationGroup.add(pcWinBack);
                     // Wheels (4 small black cylinders) — lifted to avoid Z-fighting with road
-                    var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                    var wheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
                     [[-0.55, -0.35], [0.55, -0.35], [-0.55, 0.35], [0.55, 0.35]].forEach(function(wp) {
                       var wheel = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.12, 8), wheelMat);
                       wheel.rotation.x = Math.PI / 2;
@@ -31904,8 +32045,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Guardrails on tight curves: place on the OUTSIDE of any bend
                 // where |heading| exceeds a threshold. Two visual elements per
                 // segment — post + horizontal beam — so it reads as W-beam rail.
-                var grMat = new T.MeshLambertMaterial({ color: 0xa8b0bc });
-                var grPostMat = new T.MeshLambertMaterial({ color: 0x4a4a52 });
+                var grMat = rrCreatePbrMat(T, { color: 0xa8b0bc });
+                var grPostMat = rrCreatePbrMat(T, { color: 0x4a4a52 });
                 var crackMat = new T.MeshBasicMaterial({ color: 0x16181c, transparent: true, opacity: 0.55 });
                 // rl42: the rows that hold guardrail cells, as one rail (rrGuardrailRailPlan, the same
                 // rows a car hits): a post on every even metre and at both ends, and a beam from each
@@ -31984,8 +32125,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // the same scan-the-treeline cue here.
                 if (chunk.biome === 'rural' && furnRng() < 0.32) {
                   var deerCount = 1 + Math.floor(furnRng() * 2);
-                  var deerMat = new T.MeshLambertMaterial({ color: 0x8a5a32 });
-                  var deerWhite = new T.MeshLambertMaterial({ color: 0xefe0c8 });
+                  var deerMat = rrCreatePbrMat(T, { color: 0x8a5a32 });
+                  var deerWhite = rrCreatePbrMat(T, { color: 0xefe0c8 });
                   for (var di = 0; di < deerCount; di++) {
                     var dZ = chunkWorldZ + 4 + furnRng() * (CHUNK_SIZE - 8);
                     var dSide = furnRng() < 0.5 ? -1 : 1;
@@ -32023,7 +32164,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Tiny billboards so they read as color specks without adding geometry cost.
                 if (chunk.biome === 'rural' || chunk.biome === 'residential') {
                   var flowerColors = [0xf5e050, 0xe85a7a, 0xb050e0, 0xffffff, 0xff9040];
-                  var tuftMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0xeef2f7 : 0x5a8a3a });
+                  var tuftMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0xeef2f7 : 0x5a8a3a });
                   var flowerCount = chunk.biome === 'rural' ? 14 : 6;
                   for (var fli = 0; fli < flowerCount; fli++) {
                     var flZ = chunkWorldZ + 1 + furnRng() * (CHUNK_SIZE - 2);
@@ -32049,7 +32190,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // with a lamp head. At night the head emits a soft glow sphere.
                 if (chunk.biome === 'commercial' || chunk.biome === 'suburban' || chunk.biome === 'industrial') {
                   var isNightSL = scn.time === 'night' || scn.id === 'night';
-                  var slPoleMat = new T.MeshLambertMaterial({ color: 0x2a2e34 });
+                  var slPoleMat = rrCreatePbrMat(T, { color: 0x2a2e34 });
                   for (var slZ = chunkWorldZ + 6; slZ < chunkWorldZ + CHUNK_SIZE - 6; slZ += 10) {
                     var slSide = ((Math.floor(slZ) / 10) & 1) ? 1 : -1;
                     var slCx = lookupCenterAtZ(slZ);
@@ -32066,7 +32207,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     slArm.rotation.z = Math.PI / 2;
                     chunkGroup.add(slArm);
                     // Lamp head
-                    var slHead = new T.Mesh(new T.BoxGeometry(0.4, 0.14, 0.22), new T.MeshLambertMaterial({ color: 0x1a1a1a }));
+                    var slHead = new T.Mesh(new T.BoxGeometry(0.4, 0.14, 0.22), rrCreatePbrMat(T, { color: 0x1a1a1a }));
                     slHead.position.set(slCx + slSide * (roadsideOffsetFor(chunk, 0.4) - 2.4), slHy + 5.3, slZ);
                     chunkGroup.add(slHead);
                     // Glowing bulb + sodium-halo sphere at night
@@ -32083,7 +32224,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Utility poles & drooping wires (residential/rural) — wooden pole
                 // + crossbar + two droop-shaped line segments per span.
                 if (chunk.biome === 'residential' || chunk.biome === 'rural') {
-                  var upMat = new T.MeshLambertMaterial({ color: 0x6a4a2e });
+                  var upMat = rrCreatePbrMat(T, { color: 0x6a4a2e });
                   var wireMat = new T.MeshBasicMaterial({ color: 0x1a1a1a });
                   var upSpacing = 12;
                   var upStarts = [];
@@ -32103,7 +32244,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                   // Draw wires between consecutive poles — a thin slightly-drooping
                   // cylinder approximates a catenary without per-chunk shader cost.
-                  var crowMat = new T.MeshLambertMaterial({ color: 0x0a0a10 });
+                  var crowMat = rrCreatePbrMat(T, { color: 0x0a0a10 });
                   for (var wi = 0; wi < upStarts.length - 1; wi++) {
                     var pA = upStarts[wi], pB = upStarts[wi + 1];
                     [-0.45, 0.45].forEach(function(attach) {
@@ -32128,7 +32269,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         crBody.rotation.y = furnRng() * Math.PI * 0.4 - 0.2;
                         chunkGroup.add(crBody);
                         // Tiny beak
-                        var crBeak = new T.Mesh(new T.ConeGeometry(0.025, 0.08, 4), new T.MeshLambertMaterial({ color: 0x4a3a20 }));
+                        var crBeak = new T.Mesh(new T.ConeGeometry(0.025, 0.08, 4), rrCreatePbrMat(T, { color: 0x4a3a20 }));
                         crBeak.rotation.z = -Math.PI / 2;
                         crBeak.position.set(pA.x + 0.12, crY + 0.16, crZ);
                         chunkGroup.add(crBeak);
@@ -32146,7 +32287,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var lkX = lkCx + lkSide * 28;
                   var lkR = 6 + furnRng() * 4;
                   // Shore ring
-                  var shoreMat = new T.MeshLambertMaterial({ color: 0x7a6644 });
+                  var shoreMat = rrCreatePbrMat(T, { color: 0x7a6644 });
                   var shore = new T.Mesh(new T.CircleGeometry(lkR + 1.1, 24), shoreMat);
                   shore.rotation.x = -Math.PI / 2;
                   shore.position.set(lkX, lkHy - 0.02, lkZ);
@@ -32161,7 +32302,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   water._basePhase = furnRng() * Math.PI * 2;
                   chunkGroup.add(water);
                   // A couple of dockside reeds as vertical accents
-                  var reedMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0xc4caca : 0x5a7a3a });
+                  var reedMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0xc4caca : 0x5a7a3a });
                   for (var rdi = 0; rdi < 4; rdi++) {
                     var rdAng = rdi / 4 * Math.PI * 2 + furnRng() * 0.5;
                     var reed = new T.Mesh(new T.BoxGeometry(0.05, 0.9, 0.05), reedMat);
@@ -32175,8 +32316,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var bgZ = chunkWorldZ + CHUNK_SIZE / 2;
                   var bgCx = lookupCenterAtZ(bgZ);
                   var bgHy = lookupHeightAtZ(bgZ);
-                  var bridgeMat = new T.MeshLambertMaterial({ color: 0x9aa3ad });
-                  var bridgeShade = new T.MeshLambertMaterial({ color: 0x6f7882 });
+                  var bridgeMat = rrCreatePbrMat(T, { color: 0x9aa3ad });
+                  var bridgeShade = rrCreatePbrMat(T, { color: 0x6f7882 });
                   // Span deck — wide enough to clear a crossing road; thick slab
                   var deck = new T.Mesh(new T.BoxGeometry(20, 0.6, 4), bridgeMat);
                   deck.position.set(bgCx, bgHy + 5.0, bgZ);
@@ -32208,8 +32349,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var barnCx = lookupCenterAtZ(barnZ);
                   var barnHy = lookupHeightAtZ(barnZ);
                   var barnX = barnCx + barnSide * 12;
-                  var barnMat = new T.MeshLambertMaterial({ color: 0xa82828 });
-                  var barnRoofMat = new T.MeshLambertMaterial({ color: 0x3a2418 });
+                  var barnMat = rrCreatePbrMat(T, { color: 0xa82828 });
+                  var barnRoofMat = rrCreatePbrMat(T, { color: 0x3a2418 });
                   var barnBody = new T.Mesh(new T.BoxGeometry(3.5, 2.6, 4.5), barnMat);
                   barnBody.position.set(barnX, barnHy + 1.3, barnZ);
                   barnBody.castShadow = true;
@@ -32219,11 +32360,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   barnRoof.position.set(barnX, barnHy + 3.5, barnZ);
                   barnRoof.scale.set(1.4, 1, 1);
                   chunkGroup.add(barnRoof);
-                  var barnDoor = new T.Mesh(new T.PlaneGeometry(1.0, 1.6), new T.MeshLambertMaterial({ color: 0xf5f0e0 }));
+                  var barnDoor = new T.Mesh(new T.PlaneGeometry(1.0, 1.6), rrCreatePbrMat(T, { color: 0xf5f0e0 }));
                   barnDoor.position.set(barnX + (barnSide < 0 ? 1.76 : -1.76), barnHy + 0.8, barnZ);
                   barnDoor.rotation.y = barnSide < 0 ? -Math.PI / 2 : Math.PI / 2;
                   chunkGroup.add(barnDoor);
-                  var siloMat = new T.MeshLambertMaterial({ color: 0xbcc4cc });
+                  var siloMat = rrCreatePbrMat(T, { color: 0xbcc4cc });
                   var silo = new T.Mesh(new T.CylinderGeometry(0.9, 0.9, 4.5, 14), siloMat);
                   silo.position.set(barnX + barnSide * 2.8, barnHy + 2.25, barnZ - 1.2);
                   silo.castShadow = true;
@@ -32231,7 +32372,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var siloCap = new T.Mesh(new T.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), siloMat);
                   siloCap.position.set(barnX + barnSide * 2.8, barnHy + 4.5, barnZ - 1.2);
                   chunkGroup.add(siloCap);
-                  var hayMat = new T.MeshLambertMaterial({ color: 0xd4b564 });
+                  var hayMat = rrCreatePbrMat(T, { color: 0xd4b564 });
                   for (var hbi = 0; hbi < 2; hbi++) {
                     var hay = new T.Mesh(new T.CylinderGeometry(0.45, 0.45, 0.8, 10), hayMat);
                     hay.rotation.z = Math.PI / 2;
@@ -32256,7 +32397,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Fence lines along pasture-adjacent rural stretches.
                 // White picket-style posts every 2m on one side for ~half the chunk.
                 if (chunk.biome === 'rural' && furnRng() < 0.6) {
-                  var fnMat = new T.MeshLambertMaterial({ color: 0xe8e4d6 });
+                  var fnMat = rrCreatePbrMat(T, { color: 0xe8e4d6 });
                   var fnSide = furnRng() < 0.5 ? -1 : 1;
                   var fnStart = chunkWorldZ + 2;
                   var fnEnd = chunkWorldZ + CHUNK_SIZE / 2 + furnRng() * (CHUNK_SIZE / 2 - 4);
@@ -32292,7 +32433,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var slX = slCx + slSide * (roadHalfW + 1.5);
                   if (visualCrossStreetClearanceAt(slX, slZ, 0.8)) return;
                   // Post
-                  var postMat = new T.MeshLambertMaterial({ color: 0x808888 });
+                  var postMat = rrCreatePbrMat(T, { color: 0x808888 });
                   var post = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 2.4, 5), postMat);
                   post.position.set(slX, slHy + 1.2, slZ);
                   chunkGroup.add(post);
@@ -32328,7 +32469,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Snow cap accumulated on top edge of the sign in snow
                     // weather — small white ledge that follows the panel width.
                     if (scn.weather === 'snow') {
-                      var slCapMat = new T.MeshLambertMaterial({ color: 0xf2f5f8 });
+                      var slCapMat = rrCreatePbrMat(T, { color: 0xf2f5f8 });
                       var slCap = new T.Mesh(new T.BoxGeometry(0.04, 0.08, 0.6), slCapMat);
                       slCap.position.set(slX, slHy + 2.66, slZ);
                       chunkGroup.add(slCap);
@@ -32338,7 +32479,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Driveways in residential/suburban — small asphalt pads cutting
                 // from the curb into the yard, at semi-regular intervals.
                 if (chunk.biome === 'residential' || chunk.biome === 'suburban') {
-                  var dwMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0x8090a0 : 0x444a50 });
+                  var dwMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0x8090a0 : 0x444a50 });
                   var dwCount = chunk.biome === 'residential' ? 3 : 2;
                   for (var dwI = 0; dwI < dwCount; dwI++) {
                     var dwZ = chunkWorldZ + 4 + furnRng() * (CHUNK_SIZE - 8);
@@ -32357,8 +32498,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Mailboxes in residential/rural biomes — small box on a stick.
                 if (chunk.biome === 'residential' || chunk.biome === 'rural') {
                   var mbCount = chunk.biome === 'residential' ? 3 : 1;
-                  var mbBoxMat = new T.MeshLambertMaterial({ color: 0x9a8a72 });
-                  var mbPostMat = new T.MeshLambertMaterial({ color: 0x6a4a2a });
+                  var mbBoxMat = rrCreatePbrMat(T, { color: 0x9a8a72 });
+                  var mbPostMat = rrCreatePbrMat(T, { color: 0x6a4a2a });
                   for (var mbI = 0; mbI < mbCount; mbI++) {
                     var mbZ = chunkWorldZ + 4 + furnRng() * (CHUNK_SIZE - 8);
                     var mbSide = furnRng() < 0.5 ? -1 : 1;
@@ -32394,7 +32535,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // stayed matte even though the wipers were on.
               var roadMat = scn.weather === 'rain'
                 ? new T.MeshPhongMaterial({ vertexColors: true, specular: 0xa6c8ea, shininess: 82 })
-                : new T.MeshLambertMaterial({ vertexColors: true });
+                : rrCreatePbrMat(T, { vertexColors: true });
               // Snow: packed snow on the road, a shade darker than the banks (round 35: 0.8 of 0x8c9ba8...), so the edge reads.
               var asphaltBase = scn.weather === 'snow' ? [0x707c86, 0x64707b, 0x7b8690]
                               : scn.weather === 'rain' ? [0x1c2028, 0x141820, 0x222830, 0x181c24]
@@ -32557,7 +32698,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               : scn.weather === 'rain' ? 0x6e5a40
                               : (chunk.biome === 'rural' || chunk.biome === 'residential') ? 0x9b8364
                               : 0x808288;
-                var shldMat = new T.MeshLambertMaterial({ color: shldColor });
+                var shldMat = rrCreatePbrMat(T, { color: shldColor });
                 var shldWidth = roadLayout.shoulderWidth;
                 [-1, 1].forEach(function(shldSide) {
                   var shldVerts = new Float32Array(ribbonRows * 2 * 3);
@@ -32627,8 +32768,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var sbRng = seededRandom(chunk.index * 60013 + 41);
                 var sbBaseColor = 0xf2f5f8;     // crisp top
                 var sbDirtyColor = 0xc8d0d4;    // road-spray-tinted base
-                var sbBaseMat = new T.MeshLambertMaterial({ color: sbBaseColor });
-                var sbDirtyMat = new T.MeshLambertMaterial({ color: sbDirtyColor });
+                var sbBaseMat = rrCreatePbrMat(T, { color: sbBaseColor });
+                var sbDirtyMat = rrCreatePbrMat(T, { color: sbDirtyColor });
                 for (var sbZ = chunkWorldZ + 1.2; sbZ < chunkWorldZ + CHUNK_SIZE - 1.2; sbZ += 1.7 + sbRng() * 0.6) {
                   // Skip near intersection so cross-street stays plowed open
                   if (chunk.hasIntersection && Math.abs((sbZ - chunkWorldZ) - chunk.intersectionY) < 4) continue;
@@ -32675,7 +32816,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var msHt = iw.spline ? iw.spline.heightAt(msZ - chunkWorldZ + ribbonChunkBaseY) : 0;
                   var msX = msWX + msSide * (roadHalfW + 1.6);
                   // Sign post
-                  var msPostMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var msPostMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   var msPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 6), msPostMat);
                   msPost.position.set(msX, msHt + 1.3, msZ);
                   chunkGroup.add(msPost);
@@ -32686,7 +32827,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var msIsDark = scn.time === 'night' || scn.weather === 'fog' || scn.id === 'dawn';
                   var msPanelMat = msIsDark
                     ? new T.MeshBasicMaterial({ color: 0xfde047 })
-                    : new T.MeshLambertMaterial({ color: 0xfde047 });
+                    : rrCreatePbrMat(T, { color: 0xfde047 });
                   var msPanel = new T.Mesh(new T.BoxGeometry(0.85, 0.85, 0.04), msPanelMat);
                   msPanel.rotation.z = Math.PI / 4;
                   // Shift panel toward the road (away from msSide) so the
@@ -32731,7 +32872,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   } catch (msErr) {}
                   // Snow accumulation on the top diamond corner — small wedge.
                   if (scn.weather === 'snow') {
-                    var msCapMat = new T.MeshLambertMaterial({ color: 0xf2f5f8 });
+                    var msCapMat = rrCreatePbrMat(T, { color: 0xf2f5f8 });
                     var msCap = new T.Mesh(new T.BoxGeometry(0.04, 0.18, 0.32), msCapMat);
                     msCap.position.set(msX, msHt + 3.02, msZ);
                     msCap.rotation.x = Math.PI / 4;
@@ -32760,14 +32901,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var wtHt = iw.spline ? iw.spline.heightAt(wtSampleY) : 0;
                   var wtZ = chunkWorldZ + wtLocalZ;
                   // Tower — tapered tall white cylinder
-                  var wtTowerMat = new T.MeshLambertMaterial({ color: 0xf3f4f6 });
+                  var wtTowerMat = rrCreatePbrMat(T, { color: 0xf3f4f6 });
                   var wtTowerH = 18;
                   var wtTower = new T.Mesh(new T.CylinderGeometry(0.35, 0.7, wtTowerH, 10), wtTowerMat);
                   wtTower.position.set(wtX, wtHt + wtTowerH / 2, wtZ);
                   wtTower.castShadow = true;
                   chunkGroup.add(wtTower);
                   // Nacelle (housing at the top — small horizontal box facing road)
-                  var wtNacelleMat = new T.MeshLambertMaterial({ color: 0xe5e7eb });
+                  var wtNacelleMat = rrCreatePbrMat(T, { color: 0xe5e7eb });
                   var wtNacelle = new T.Mesh(new T.BoxGeometry(2.2, 0.9, 1.0), wtNacelleMat);
                   wtNacelle.position.set(wtX, wtHt + wtTowerH + 0.45, wtZ);
                   // Rotate so the nacelle's long axis (rotor shaft) points toward the road
@@ -32781,7 +32922,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // chunk-seeded base angle so each turbine catches the wind
                   // differently. Blades extend in the plane perpendicular to
                   // the road (horizontal Z-axis spin plane from driver POV).
-                  var wtBladeMat = new T.MeshLambertMaterial({ color: 0xfafafa });
+                  var wtBladeMat = rrCreatePbrMat(T, { color: 0xfafafa });
                   var wtBaseRot = wtRng() * Math.PI * 2;
                   for (var wbi = 0; wbi < 3; wbi++) {
                     var wbAngle = wtBaseRot + (wbi / 3) * Math.PI * 2;
@@ -32833,7 +32974,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var rkHt = iw.spline ? iw.spline.heightAt(rkSampleY) : 0;
                   var rkSize = 0.3 + rkRng() * 0.5;
                   var rkColor = rkPalette[Math.floor(rkRng() * rkPalette.length)];
-                  var rkMat = new T.MeshLambertMaterial({ color: rkColor });
+                  var rkMat = rrCreatePbrMat(T, { color: rkColor });
                   // Sphere with non-uniform scale + slight rotation reads as a
                   // weathered glacial boulder rather than a gray ball.
                   var rkMesh = new T.Mesh(new T.SphereGeometry(rkSize, 7, 5), rkMat);
@@ -32863,7 +33004,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (!mmSkip) {
                   var mmX = mmWX + mmSide * (roadHalfW + 0.85);
                   // Green metal post (shorter than warning sign posts — knee-high)
-                  var mmPostMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var mmPostMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   var mmPost = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1.0, 5), mmPostMat);
                   mmPost.position.set(mmX, mmHt + 0.5, mmZ);
                   chunkGroup.add(mmPost);
@@ -32907,13 +33048,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (chunk.biome === 'rural' && !chunk.hasIntersection) {
                 var rpRng = seededRandom(chunk.index * 81799 + 5);
                 var rpDarkPath = scn.time === 'night' || scn.weather === 'fog' || scn.id === 'dawn';
-                var rpPostMat = new T.MeshLambertMaterial({ color: 0xf3f4f6 });
+                var rpPostMat = rrCreatePbrMat(T, { color: 0xf3f4f6 });
                 var rpAmberMat = rpDarkPath
                   ? new T.MeshBasicMaterial({ color: 0xfbbf24 })
-                  : new T.MeshLambertMaterial({ color: 0xfbbf24 });
+                  : rrCreatePbrMat(T, { color: 0xfbbf24 });
                 var rpRedMat = rpDarkPath
                   ? new T.MeshBasicMaterial({ color: 0xef4444 })
-                  : new T.MeshLambertMaterial({ color: 0xef4444 });
+                  : rrCreatePbrMat(T, { color: 0xef4444 });
                 for (var rpZ = chunkWorldZ + 2; rpZ < chunkWorldZ + CHUNK_SIZE - 2; rpZ += 12) {
                   var rpJitter = (rpRng() - 0.5) * 1.4;
                   var rpZj = rpZ + rpJitter;
@@ -33059,7 +33200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 });
               } else if (chunk.isHighway) {
                 // Limited-access highway: raised center barrier plus dashed white lane dividers.
-                var medianMat = new T.MeshLambertMaterial({ color: 0xb8bec7 });
+                var medianMat = rrCreatePbrMat(T, { color: 0xb8bec7 });
                 for (var medZ = chunkWorldZ + 0.5; medZ < chunkWorldZ + CHUNK_SIZE - 0.5; medZ += 2.0) {
                   var medCtr = markCenterAtZ(medZ);
                   var medHt = iw.spline ? iw.spline.heightAt(medZ - chunkWorldZ + ribbonChunkBaseY) : 0;
@@ -33261,7 +33402,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   chunkGroup.add(rrGatePivot);
                   rrVisual.gates.push(rrGatePivot);
                   // Pole
-                  var cbPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4.0, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                  var cbPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4.0, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                   cbPole.position.set(cbWorldX, cbGroundHt + 2.0, cbWorldZ);
                   chunkGroup.add(cbPole);
                   // Crossbuck: two white boards in an X shape at ~45°. The boards rotate
@@ -33308,14 +33449,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var rrTrain = new T.Group();
                     rrTrain.rotation.y = rrHd;
                     var engine = new T.Mesh(new T.BoxGeometry(5.2, 1.6, 1.7),
-                      new T.MeshLambertMaterial({ color: 0x1f4f78 }));
+                      rrCreatePbrMat(T, { color: 0x1f4f78 }));
                     engine.position.y = 0.9; rrTrain.add(engine);
                     var cab = new T.Mesh(new T.BoxGeometry(1.6, 1.0, 1.55),
-                      new T.MeshLambertMaterial({ color: 0xf59e0b }));
+                      rrCreatePbrMat(T, { color: 0xf59e0b }));
                     cab.position.set(1.25, 1.9, 0); rrTrain.add(cab);
                     [-5.2, -10.4].forEach(function(carOff, trainCarIdx) {
                       var freight = new T.Mesh(new T.BoxGeometry(4.7, 1.7, 1.65),
-                        new T.MeshLambertMaterial({ color: trainCarIdx ? 0x7c3f24 : 0x3f6b42 }));
+                        rrCreatePbrMat(T, { color: trainCarIdx ? 0x7c3f24 : 0x3f6b42 }));
                       freight.position.set(carOff, 0.95, 0); rrTrain.add(freight);
                     });
                     rrTrain.visible = false;
@@ -33555,7 +33696,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (chunk.workZone) {
                 // Streamed taper closes the oncoming-side lane while keeping the
                 // player's right-hand lane open through the active work zone.
-                var wzConeOrange = new T.MeshLambertMaterial({ color: 0xf97316 });
+                var wzConeOrange = rrCreatePbrMat(T, { color: 0xf97316 });
                 var wzConeWhite = new T.MeshBasicMaterial({ color: 0xffffff });
                 for (var wzI = 0; wzI < 9; wzI++) {
                   var wzZ = chunkWorldZ + 3 + wzI * 3.1;
@@ -33590,10 +33731,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var wzFlagLat = (roadHalfW + 0.7) * wzFlagSpec.lateral;
                 var wzFlagX = wzFlagCtr + wzFlagLat * wzFlagPerpX;
                 var wzFlagWorldZ = wzFlagZ + wzFlagLat * wzFlagPerpZ;
-                var wzVest = new T.Mesh(new T.BoxGeometry(0.42, 0.9, 0.28), new T.MeshLambertMaterial({ color: 0xf97316 }));
+                var wzVest = new T.Mesh(new T.BoxGeometry(0.42, 0.9, 0.28), rrCreatePbrMat(T, { color: 0xf97316 }));
                 wzVest.position.set(wzFlagX, wzFlagHt + 0.85, wzFlagWorldZ);
                 chunkGroup.add(wzVest);
-                var wzHead = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), new T.MeshLambertMaterial({ color: 0xd6a06f }));
+                var wzHead = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), rrCreatePbrMat(T, { color: 0xd6a06f }));
                 wzHead.position.set(wzFlagX, wzFlagHt + 1.48, wzFlagWorldZ);
                 chunkGroup.add(wzHead);
                 var wzHelmet = new T.Mesh(new T.SphereGeometry(0.19, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0xfacc15 }));
@@ -33601,7 +33742,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 chunkGroup.add(wzHelmet);
                 var wzPaddleX = wzFlagX - wzFlagSpec.lateral * 0.42 * wzFlagPerpX;
                 var wzPaddleZ = wzFlagWorldZ - wzFlagSpec.lateral * 0.42 * wzFlagPerpZ;
-                var wzPaddlePole = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1.15, 5), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                var wzPaddlePole = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1.15, 5), rrCreatePbrMat(T, { color: 0x4b5563 }));
                 wzPaddlePole.position.set(wzPaddleX, wzFlagHt + 1.05, wzPaddleZ);
                 chunkGroup.add(wzPaddlePole);
                 var wzPaddleCanvas = document.createElement('canvas');
@@ -33864,7 +34005,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // same way a real asphalt bump does. Keep the bump length
                   // in world Z very short (0.6m) so driving over it reads
                   // as a brief jolt rather than a ramp.
-                  var slabMat = new T.MeshLambertMaterial({ color: 0x4a2f1b });
+                  var slabMat = rrCreatePbrMat(T, { color: 0x4a2f1b });
                   var slabBumpHd = bumpHeading;
                   var slabSpan = roadHalfW * 2 - 0.6;
                   var slabSegmentCount = Math.max(5, Math.ceil(slabSpan / 1.0));
@@ -33935,7 +34076,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // reads clearly. Short segments tracking the spline.
                 // Grass shoulder strip — mowed lighter green between curb and
                 // the wild grass/tree line. Short ribbon segments.
-                var shoulderMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0xd8dde4 : 0x4a8a3a });
+                var shoulderMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0xd8dde4 : 0x4a8a3a });
                 var shOff = roadHalfW + 0.4;
                 // Same intersection-clearance pattern as the dashed stripes:
                 // skip a ±3.5m window around the cross-street so the grass
@@ -33967,7 +34108,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // around Y so the BoxGeometry's long axis follows the road tangent
                 // (not raw +Z). On curves this stops the curb from "stepping" off
                 // the road edge.
-                var curbMat = new T.MeshLambertMaterial({ color: 0xb8b8b0 });
+                var curbMat = rrCreatePbrMat(T, { color: 0xb8b8b0 });
                 var edgeOff = roadHalfW + 0.1; // just outside the ribbon edge
                 // Skip the curb across the intersection — otherwise the concrete
                 // strip runs through the cross-street like a sidewalk barrier.
@@ -34074,7 +34215,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 dustGeo.setIndex(new T.BufferAttribute(dustIdx, 1));
                 dustGeo.computeVertexNormals();
                 chunkGroup.add(new T.Mesh(dustGeo, dustMat));
-                var snowPileMat = new T.MeshLambertMaterial({ color: 0xf0f4f8 });
+                var snowPileMat = rrCreatePbrMat(T, { color: 0xf0f4f8 });
                 for (var sI = 0; sI < 5; sI++) {
                   var snSide = sI % 2 === 0 ? -1 : 1;
                   var snZ = chunkWorldZ + 3 + sI * 6 + weatherRng() * 2;
@@ -34092,7 +34233,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   chunkGroup.add(snCap);
                 }
                 // Patches of snow on grass between objects
-                var snowPatchMat = new T.MeshLambertMaterial({ color: 0xffffff });
+                var snowPatchMat = rrCreatePbrMat(T, { color: 0xffffff });
                 for (var spI = 0; spI < 6; spI++) {
                   var spSide = weatherRng() < 0.5 ? -1 : 1;
                   var spZ = chunkWorldZ + weatherRng() * CHUNK_SIZE;
@@ -34243,7 +34384,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var owTexture = rrSharedCanvasTexture(s3, T, 'oneWay:' + (owDir > 0 ? 1 : -1), owCanvas);
                     var owMaterial = new T.MeshBasicMaterial({ map: owTexture, side: T.DoubleSide });
                     [-1, 1].forEach(function(owSide) {
-                      var owPole = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 2.3, 6), new T.MeshLambertMaterial({ color: 0x666666 }));
+                      var owPole = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 2.3, 6), rrCreatePbrMat(T, { color: 0x666666 }));
                       owPole.position.set(owSide * 4.15, 1.15, 3.55);
                       crossGroup.add(owPole);
                       var owFace = new T.Mesh(new T.PlaneGeometry(1.55, 0.65), owMaterial);
@@ -34291,7 +34432,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   crossGroup.add(crossStopBar);
                 });
                 chunkGroup.add(crossGroup);
-                var sigPoleMat2 = new T.MeshLambertMaterial({ color: 0x555555 });
+                var sigPoleMat2 = rrCreatePbrMat(T, { color: 0x555555 });
                 var streamedControlType = chunk.signalType || (ci % 2 === 0 ? 'light' : 'stop');
                 var isTrafficLight = streamedControlType === 'light';
                 // All signal hardware (pole, mast arm, lights, ped signal, stop signs)
@@ -34339,7 +34480,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (chunk.lanesPerDirection > 1 && sp.label === 'main_0') {
                       var arrowHousing = new T.Mesh(
                         new T.BoxGeometry(0.38, 0.38, 0.28),
-                        new T.MeshLambertMaterial({ color: 0x111115 })
+                        rrCreatePbrMat(T, { color: 0x111115 })
                       );
                       arrowHousing.position.set(sp.x - 0.42, 4.48, poleLocalZ);
                       crossGroup.add(arrowHousing);
@@ -34369,12 +34510,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                     // Housing: tall black box holding 3 lights
                     var housingH = 1.2, housingW = 0.38, housingD = 0.28;
-                    var sigHousing = new T.Mesh(new T.BoxGeometry(housingW, housingH, housingD), new T.MeshLambertMaterial({ color: 0x111115 }));
+                    var sigHousing = new T.Mesh(new T.BoxGeometry(housingW, housingH, housingD), rrCreatePbrMat(T, { color: 0x111115 }));
                     sigHousing.position.set(sp.x, 5.1, poleLocalZ);
                     crossGroup.add(sigHousing);
                     // Visor awnings over each light (tiny black rectangles jutting out)
                     [0.38, 0, -0.38].forEach(function(vy) {
-                      var visor = new T.Mesh(new T.BoxGeometry(0.42, 0.04, 0.12), new T.MeshLambertMaterial({ color: 0x080808 }));
+                      var visor = new T.Mesh(new T.BoxGeometry(0.42, 0.04, 0.12), rrCreatePbrMat(T, { color: 0x080808 }));
                       visor.position.set(sp.x, 5.1 + vy + 0.20, poleLocalZ + housingD / 2 + 0.06);
                       crossGroup.add(visor);
                     });
@@ -34444,7 +34585,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var headPole = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 4.9, 8), sigPoleMat2);
                     headPole.position.set(headSpec.x, 2.45, headSpec.z);
                     crossGroup.add(headPole);
-                    var postHousingMat = new T.MeshLambertMaterial({ color: 0x111115 });
+                    var postHousingMat = rrCreatePbrMat(T, { color: 0x111115 });
                     var postHousing = new T.Mesh(new T.BoxGeometry(0.38, 1.2, 0.28), postHousingMat);
                     postHousing.position.set(headSpec.x, 4.35, headSpec.z);
                     if (headSpec.faceNX) postHousing.rotation.y = Math.PI / 2;
@@ -34515,7 +34656,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // the left and a raised hand (orange) on the right — so the
                   // student immediately recognizes the fixture even at distance.
                   var pedSigGeo = new T.BoxGeometry(0.36, 0.32, 0.18);
-                  var pedSigBox = new T.Mesh(pedSigGeo, new T.MeshLambertMaterial({ color: 0x111115 }));
+                  var pedSigBox = new T.Mesh(pedSigGeo, rrCreatePbrMat(T, { color: 0x111115 }));
                   pedSigBox.position.set(poleLocalX, 3.2, poleLocalZ);
                   crossGroup.add(pedSigBox);
                   try {
@@ -34647,10 +34788,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 if (streamedControlType === 'flagger') {
                   // Certified flagger and STOP/SLOW paddle for the temporary control.
-                  var flaggerBody = new T.Mesh(new T.BoxGeometry(0.45, 1.0, 0.3), new T.MeshLambertMaterial({ color: 0xf97316 }));
+                  var flaggerBody = new T.Mesh(new T.BoxGeometry(0.45, 1.0, 0.3), rrCreatePbrMat(T, { color: 0xf97316 }));
                   flaggerBody.position.set(3.9, 0.85, -3.2);
                   crossGroup.add(flaggerBody);
-                  var flaggerHead = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), new T.MeshLambertMaterial({ color: 0xd6a06f }));
+                  var flaggerHead = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), rrCreatePbrMat(T, { color: 0xd6a06f }));
                   flaggerHead.position.set(3.9, 1.55, -3.2);
                   crossGroup.add(flaggerHead);
                   var flaggerHelmet = new T.Mesh(new T.SphereGeometry(0.20, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0xfacc15 }));
@@ -35858,6 +35999,52 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           gfx.fillText(avgMpg > 0 && avgMpg < 999 ? avgMpg.toFixed(1) : '—', W / 2, H - 40);
           gfx.fillStyle = '#94a3b8'; gfx.font = '10px system-ui';
           gfx.fillText(veh.type === 'electric' ? 'MPGe AVG' : 'MPG AVG', W / 2, H - 22);
+          }
+
+          // ── Live Tire Grip / Friction-Circle & Axle Load Transfer HUD ──
+          if (!hudCompact && car._axleLoad) {
+            var al = car._axleLoad;
+            var fcR = 26;
+            var fcX = W - 164;
+            var fcY = H - 52;
+            gfx.save();
+            // Outer glass bezel
+            gfx.fillStyle = 'rgba(15,23,42,0.82)';
+            gfx.beginPath(); gfx.arc(fcX, fcY, fcR + 5, 0, Math.PI * 2); gfx.fill();
+            // Grip limit boundary ring (100% mu*g)
+            var gripPct = Math.min(1.35, al.gripUsage || 0);
+            var ringCol = gripPct >= 0.95 ? '#ef4444' : gripPct >= 0.70 ? '#f59e0b' : '#22c55e';
+            gfx.strokeStyle = ringCol; gfx.lineWidth = 2;
+            gfx.beginPath(); gfx.arc(fcX, fcY, fcR, 0, Math.PI * 2); gfx.stroke();
+            // Inner 50% ring & crosshairs
+            gfx.strokeStyle = 'rgba(148,163,184,0.35)'; gfx.lineWidth = 1;
+            gfx.beginPath(); gfx.arc(fcX, fcY, fcR * 0.5, 0, Math.PI * 2); gfx.stroke();
+            gfx.beginPath();
+            gfx.moveTo(fcX - fcR, fcY); gfx.lineTo(fcX + fcR, fcY);
+            gfx.moveTo(fcX, fcY - fcR); gfx.lineTo(fcX, fcY + fcR);
+            gfx.stroke();
+            // Live G-force vector dot (X = lateral, Y = -longitudinal so braking pushes forward/top)
+            var dotScale = fcR * 0.92;
+            var gxDot = Math.max(-fcR, Math.min(fcR, (al.ayNorm || 0) * dotScale));
+            var gyDot = Math.max(-fcR, Math.min(fcR, -(al.axNorm || 0) * dotScale));
+            gfx.strokeStyle = ringCol; gfx.lineWidth = 1.6;
+            gfx.beginPath(); gfx.moveTo(fcX, fcY); gfx.lineTo(fcX + gxDot, fcY + gyDot); gfx.stroke();
+            gfx.fillStyle = ringCol;
+            gfx.beginPath(); gfx.arc(fcX + gxDot, fcY + gyDot, 3.8, 0, Math.PI * 2); gfx.fill();
+            // Front / Rear axle load transfer bars next to friction circle
+            var barX = fcX + fcR + 10;
+            var barH = 38;
+            var fShare = Math.max(0.1, Math.min(0.9, al.frontShare || 0.52));
+            gfx.fillStyle = 'rgba(15,23,42,0.82)';
+            gfx.fillRect(barX - 2, fcY - barH / 2 - 2, 14, barH + 4);
+            gfx.fillStyle = '#38bdf8';
+            gfx.fillRect(barX, fcY - barH / 2, 10, barH * fShare);
+            gfx.fillStyle = '#f59e0b';
+            gfx.fillRect(barX, fcY - barH / 2 + barH * fShare, 10, barH * (1 - fShare));
+            gfx.fillStyle = '#cbd5e1'; gfx.font = 'bold 9px system-ui'; gfx.textAlign = 'center';
+            gfx.fillText('GRIP ' + Math.round(Math.min(100, gripPct * 100)) + '%', fcX, fcY + fcR + 13);
+            gfx.fillText('F/R', barX + 5, fcY + fcR + 13);
+            gfx.restore();
           }
 
           // ── Fuel gauge — vertical bar on the right side of MPG readout ──

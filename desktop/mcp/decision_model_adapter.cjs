@@ -167,14 +167,27 @@ function loadCalibrationProfile(filePath) {
     return { valid: false, reason: 'PLACEHOLDER_CALIBRATION_PATH', sourcePath: null, tasks: {}, rejectedTasks: [] };
   }
   try {
-    const stat = fs.statSync(cleanPath);
-    if (!stat.isFile()) {
+    const lstat = fs.lstatSync(cleanPath);
+    if (lstat.isSymbolicLink() || !lstat.isFile()) {
       return { valid: false, reason: 'CALIBRATION_PATH_NOT_FILE', sourcePath: cleanPath, tasks: {}, rejectedTasks: [] };
     }
-    if (stat.size > MAX_CALIBRATION_FILE_BYTES) {
+    if (lstat.size > MAX_CALIBRATION_FILE_BYTES) {
       return { valid: false, reason: 'CALIBRATION_FILE_TOO_LARGE', sourcePath: cleanPath, tasks: {}, rejectedTasks: [] };
     }
-    const raw = fs.readFileSync(cleanPath, 'utf8');
+    const fd = fs.openSync(cleanPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+    let raw;
+    try {
+      const fstat = fs.fstatSync(fd);
+      if (!fstat.isFile()) {
+        return { valid: false, reason: 'CALIBRATION_PATH_NOT_FILE', sourcePath: cleanPath, tasks: {}, rejectedTasks: [] };
+      }
+      if (fstat.size > MAX_CALIBRATION_FILE_BYTES) {
+        return { valid: false, reason: 'CALIBRATION_FILE_TOO_LARGE', sourcePath: cleanPath, tasks: {}, rejectedTasks: [] };
+      }
+      raw = fs.readFileSync(fd, 'utf8');
+    } finally {
+      fs.closeSync(fd);
+    }
     const parsed = safeJsonParse(raw);
     if (!parsed) {
       return { valid: false, reason: 'MALFORMED_CALIBRATION_JSON', sourcePath: cleanPath, tasks: {}, rejectedTasks: [] };
@@ -922,6 +935,8 @@ async function evaluateDecisions(opts) {
       method: 'POST',
       headers,
       body: JSON.stringify(bodyObj),
+      redirect: 'error',
+      credentials: 'omit',
       signal: controller.signal,
     });
 
@@ -941,7 +956,56 @@ async function evaluateDecisions(opts) {
       });
     }
 
-    const rawText = typeof res.text === 'function' ? await res.text() : JSON.stringify(await res.json());
+    const MAX_API_RESPONSE_BYTES = 2 * 1024 * 1024;
+    let rawText = '';
+    if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const piece = Buffer.from(value);
+          total += piece.length;
+          if (total > MAX_API_RESPONSE_BYTES) {
+            try { await reader.cancel(); } catch (_) {}
+            return stampGovernanceFlags({
+              providerRequested: resolved.provider,
+              providerUsed: PROVIDER_IDS.OFFLINE,
+              model: resolved.model,
+              routingReason: resolved.reason,
+              externalEgressAttempted: true,
+              fallbackUsed: true,
+              fallbackReason: 'RESPONSE_TOO_LARGE',
+              thresholds: { highThreshold: resolved.highThreshold, lowThreshold: resolved.lowThreshold },
+              decisions: offlineBaseline.decisions,
+              offlineBaseline,
+            });
+          }
+          chunks.push(piece);
+        }
+      } finally {
+        try { reader.releaseLock(); } catch (_) {}
+      }
+      rawText = Buffer.concat(chunks, total).toString('utf8');
+    } else {
+      rawText = typeof res.text === 'function' ? await res.text() : JSON.stringify(await res.json());
+      if (Buffer.byteLength(String(rawText || ''), 'utf8') > MAX_API_RESPONSE_BYTES) {
+        return stampGovernanceFlags({
+          providerRequested: resolved.provider,
+          providerUsed: PROVIDER_IDS.OFFLINE,
+          model: resolved.model,
+          routingReason: resolved.reason,
+          externalEgressAttempted: true,
+          fallbackUsed: true,
+          fallbackReason: 'RESPONSE_TOO_LARGE',
+          thresholds: { highThreshold: resolved.highThreshold, lowThreshold: resolved.lowThreshold },
+          decisions: offlineBaseline.decisions,
+          offlineBaseline,
+        });
+      }
+    }
     const parsedBody = safeJsonParse(rawText);
     const probs = extractModelProbabilities(resolved.provider, parsedBody);
     if (!probs) {

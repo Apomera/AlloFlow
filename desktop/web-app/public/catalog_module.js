@@ -4845,12 +4845,12 @@ function _alloE2T(key, fallback, params) {
                       prefill && prefill.lesson_payload ? JSON.stringify(prefill.lesson_payload, null, 2) : '';
     var initialTitle = (prefill && prefill.title) || '';
 
-    var modalClass = 'fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4';
-    var contentClass = 'bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col';
-    var headerClass = 'flex items-center justify-between px-5 py-4 border-b border-slate-200';
-    var bodyClass = 'flex-1 overflow-y-auto px-5 py-4';
+    var modalClass = 'fixed inset-0 z-[260] bg-black/40 flex items-center justify-center p-2 sm:p-4';
+    var contentClass = 'allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden';
+    var headerClass = 'flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200';
+    var bodyClass = 'flex-1 overflow-y-auto px-4 sm:px-5 py-4';
     var tabBtn = function (active) {
-      return 'px-4 py-1.5 text-sm font-semibold rounded-md transition-colors ' +
+      return 'min-h-11 px-3 sm:px-4 py-1.5 text-sm font-semibold rounded-md transition-colors ' +
         (active ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-slate-100');
     };
 
@@ -4897,12 +4897,12 @@ function _alloE2T(key, fallback, params) {
             e('span', { className: 'text-2xl', 'aria-hidden': 'true' }, '📚'),
             e('div', null,
               e('h2', { className: 'font-bold text-lg text-slate-800' }, 'Community Catalog'),
-              e('p', { className: 'text-xs text-slate-500' }, 'Lessons, professional development, and community sharing')
+              e('p', { className: 'text-xs text-slate-600' }, 'Lessons, professional development, and community sharing')
             )
           ),
-          e('div', { className: 'flex items-center gap-2' },
+          e('div', { className: 'flex flex-wrap items-center gap-2 max-w-full' },
             e('div', {
-              role: 'tablist', 'aria-label': tr('catalog_catalog_sections', 'Catalog sections'), className: 'flex items-center gap-2',
+              role: 'tablist', 'aria-label': tr('catalog_catalog_sections', 'Catalog sections'), className: 'flex flex-wrap items-center gap-2',
               // Roving-tabindex tab semantics: arrows/Home/End move AND focus;
               // only the active tab is in the Tab order (WAI-ARIA tabs pattern).
               onKeyDown: function (ev) {
@@ -4925,7 +4925,7 @@ function _alloE2T(key, fallback, params) {
               e('button', { type: 'button', role: 'tab', id: 'pd-tab-pd', 'aria-selected': tab === 'pd', 'aria-controls': 'pd-tabpanel', tabIndex: tab === 'pd' ? 0 : -1, className: tabBtn(tab === 'pd'), onClick: function () { setTab('pd'); } }, 'Professional Development')
             ),
             e('button', { type: 'button',
-              className: 'ml-3 px-3 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900',
+              className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center px-3 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100',
               onClick: props.onClose,
               'aria-label': tr('catalog_close_community_catalog', 'Close Community Catalog'),
             }, 'Close')

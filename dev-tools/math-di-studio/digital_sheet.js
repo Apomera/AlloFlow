@@ -9,6 +9,21 @@ const DigitalSheet=(()=>{
  const columns=typeof module==='object'&&module.exports?require('./column_tasks.js'):ColumnTasks;
  const strip=typeof module==='object'&&module.exports?require('./strip_markup.js'):StripMarkup;
  const jump=typeof module==='object'&&module.exports?require('./jump_line.js'):JumpLine;
+ const place=typeof module==='object'&&module.exports?require('./place_value.js'):PlaceValue;
+ // Canonical matKind enum coordinated with packets_results_reader.js (math-work/1).
+ function matKindFor(c,tool){
+  const t=tool&&tool!=='none'?tool:c?.id||'';
+  if(t==='digits'||digits.wide.ids.includes(c?.id))return 'digit_columns';
+  if(t==='strips'||['makeWhole','equivalent','compareHalf','equivalentScale','mixedImproper','fractionOps','fraction','quarters','half','tenths'].includes(t)||['makeWhole','equivalent','compareHalf','equivalentScale','mixedImproper','fractionOps','fraction','quarters','half','tenths'].includes(c?.id))return 'fraction_bars';
+  if(t==='blocks'||['columns','trade','unbundle','decimalAdd','decimalSubtract',...columns.ids].includes(t)||['columns','trade','unbundle','decimalAdd','decimalSubtract',...columns.ids].includes(c?.id))return 'place_value';
+  if(['fiveGroups','splitTimes','areaTwoDigit'].includes(t)||['fiveGroups','splitTimes','areaTwoDigit'].includes(c?.id))return 'area_model';
+  if(t==='jumps'||['line','signedOps','ratioRate'].includes(t)||['line','signedOps','ratioRate'].includes(c?.id))return 'number_line';
+  if(t==='counters'||['groups','share','factor','shareTens','shareTrade','shareRemainders','shareThreeDigit','startDivide','missingGroups'].includes(t)||['groups','share','factor','shareTens','shareTrade','shareRemainders','shareThreeDigit','startDivide','missingGroups'].includes(c?.id))return 'equal_groups';
+  if(t==='linearEq'||c?.id==='linearEq')return 'balance_scale';
+  if(['story','box','startMinus','missingTake','written'].includes(t)||['story','box','startMinus','missingTake','written'].includes(c?.id))return 'word_problem';
+  if(['parts','ten','teen','bridge','back','pairs','doubles','nearDoubles'].includes(t)||['parts','ten','teen','bridge','back','pairs','doubles','nearDoubles'].includes(c?.id))return 'ten_frame';
+  return 'word_problem';
+ }
  function words(text){
   const fractions={2:['half','halves'],3:['third','thirds'],4:['fourth','fourths'],5:['fifth','fifths'],
    6:['sixth','sixths'],7:['seventh','sevenths'],8:['eighth','eighths'],9:['ninth','ninths'],
@@ -24,15 +39,23 @@ const DigitalSheet=(()=>{
  // Both ends of a saved worksheet use this description. A marked space
  // on a number line means something different from a space in a ten-frame.
  function matInfo(c,tool){
-  if(chunks.ids.includes(tool))return {title:chunks.label(tool),parts:chunks.labels(tool),groupTask:true};
+  if(chunks.allIds.includes(tool))return {title:chunks.label(tool),parts:chunks.labels(tool),groupTask:true};
   if(tool==='digits')return digits.info(c.digits||digits.layout(c));
   if(unknowns.ids.includes(tool))return {title:unknowns.division(tool)?'Equal groups':'Before and after',parts:unknowns.labels(tool)};
   if(['pairs','doubles','nearDoubles'].includes(tool))return {title:'Pair the rows',paired:true,count:20};
   if(tool==='strips')return strip.info(c);
   if(tool==='jumps')return {title:jump.title(c.jumps),jumps:true,...c.jumps};
-  if(tool==='blocks')return {title:'Tens and ones',blocks:true,start:c.blocks.start};
+  if(tool==='blocks'){
+   const places=place.placesFor(c.blocks.start);
+   const title=places===4?'Thousands, hundreds, tens and ones':places===3?'Hundreds, tens and ones':'Tens and ones';
+   return {title,blocks:true,start:c.blocks.start,...(places>2?{places}:{})};
+  }
   if(tool==='counters')return {title:c.counters.count+' groups',counters:true,...c.counters,limit:20};
   if(tool==='none')return {count:0,title:''};
+  if(['decimalAdd','decimalSubtract'].includes(tool))return {title:'Decimal place values',parts:['Ones','Tenths','Hundredths']};
+  if(tool==='linearEq')return {title:'Balance scale',parts:['Left side','Right side']};
+  if(tool==='ratioRate')return {title:'Ratio table',parts:['First quantity','Second quantity']};
+  if(['equivalentScale','mixedImproper','fractionOps'].includes(tool))return {title:'Fraction steps',parts:['Step 1','Step 2']};
   if(['columns','trade','unbundle',...columns.ids].includes(tool))return {title:'Place value',parts:['Tens','Ones']};
   if(['story','box'].includes(tool))return {title:'Whole and parts',parts:['Whole','First part','Second part']};
   const frames=['parts','ten'].includes(tool)?1:['teen','bridge','back'].includes(tool)?2:0;
@@ -132,9 +155,14 @@ const DigitalSheet=(()=>{
     '<div class="counter-actions js">'+action('round','Add 1 to each')+action('undo','Undo')+action('clear','Clear','Clear groups')+'</div>'+
     '<div class="counter-tally js" role="status" aria-atomic="true"></div>'+rows+'</div>';
   }
-  function blockArt(t,o){
+  function blockArt(t,o,h=0,th=0,places=2){
+   const cube='<span class="pv-cube" aria-hidden="true">1000</span>';
+   const flat='<span class="pv-flat" aria-hidden="true">100</span>';
    const rod='<i>'+'<b></b>'.repeat(10)+'</i>';
-   return '<div class="place-art" aria-hidden="true"><div class="rods">'+rod.repeat(t)+'</div>'+
+   return '<div class="place-art'+(places>2?' place-art-'+places:'')+'" aria-hidden="true">'+
+    (places>=4?'<div class="thousands">'+cube.repeat(th)+'</div>':'')+
+    (places>=3?'<div class="hundreds">'+flat.repeat(h)+'</div>':'')+
+    '<div class="rods">'+rod.repeat(t)+'</div>'+
     '<div class="units">'+'<b></b>'.repeat(o)+'</div></div>';
   }
   function demoGroups(c){
@@ -198,16 +226,27 @@ const DigitalSheet=(()=>{
     '<button type="button" data-demo="next">Next step</button></div></div>';
   }
   function blockMat(c,i){
-   const {start}=c.blocks;
+   const {start}=c.blocks,places=place.placesFor(start);
    const btn=(move,name,label=name)=>'<button type="button" data-place="'+move+'" aria-label="'+label+', problem '+i+'">'+name+'</button>';
    const pair=(which,minus,plus,unit)=>'<div class="place-adjust">'+btn('take-'+which,minus,minus+' Take away '+unit)+
     btn('add-'+which,plus,plus+' Add '+unit)+'</div>';
-   return '<div class="place-board js" data-start="'+start+'">'+
+   const labels=(places>=4?'<strong>Thousands <span></span></strong>':'')+
+    (places>=3?'<strong>Hundreds <span></span></strong>':'')+
+    '<strong>Tens <span></span></strong><strong>Ones <span></span></strong>';
+   const pairsHtml=(places>=4?pair('thousand','−1000','+1000','one thousand'):'')+
+    (places>=3?pair('hundred','−100','+100','one hundred'):'')+
+    pair('ten','−10','+10','one ten')+pair('one','−1','+1','one unit');
+   const exchanges=(places>=4?btn('open-thousand','Open 1 thousand')+btn('bundle-hundred','Make 1 thousand'):'')+
+    (places>=3?btn('open-hundred','Open 1 hundred')+btn('bundle-ten','Make 1 hundred'):'')+
+    btn('open','Open 1 ten')+btn('bundle','Make 1 ten');
+   const desc=places===4?'A cube shows 1,000. A flat shows 100. A rod shows 10. A square shows 1.':
+    places===3?'A flat shows 100. A rod shows 10. A square shows 1.':'A rod shows ten. A square shows one.';
+   return '<div class="place-board js" data-start="'+start+'"'+(places>2?' data-places="'+places+'"':'')+'>'+
     '<input type="hidden" class="place-kept" data-save autocomplete="off"><input type="hidden" class="place-now" data-save autocomplete="off">'+
-    '<p class="place-instruction small">Start at '+start+'. A rod shows ten. A square shows one. Keep a step to show your thinking.</p>'+
-    '<div class="place-surface"><div class="place-labels" aria-hidden="true"><strong>Tens <span></span></strong><strong>Ones <span></span></strong></div>'+
-    blockArt(0,0)+'<div class="place-pairs">'+pair('ten','−10','+10','one ten')+pair('one','−1','+1','one unit')+'</div></div>'+
-    '<div class="place-exchange">'+btn('open','Open 1 ten')+btn('bundle','Make 1 ten')+'</div>'+
+    '<p class="place-instruction small">Start at '+start+'. '+desc+' Keep a step to show your thinking.</p>'+
+    '<div class="place-surface"><div class="place-labels'+(places>2?' place-labels-'+places:'')+'" aria-hidden="true">'+labels+'</div>'+
+    blockArt(0,0,0,0,places)+'<div class="place-pairs'+(places>2?' place-pairs-'+places:'')+'">'+pairsHtml+'</div></div>'+
+    '<div class="place-exchange">'+exchanges+'</div>'+
     '<div class="place-status" role="status" aria-atomic="true"></div>'+
     '<div class="place-controls">'+btn('keep','Keep step')+btn('undo','Undo')+btn('reset','Start over')+'</div>'+
     '<div class="place-note" hidden><span></span> '+btn('drop','Remove step')+'</div></div>'+
@@ -366,7 +405,7 @@ const DigitalSheet=(()=>{
    const cue=c.cue?'<div id="'+start+'"><p>'+phrase(c.cue)+'</p>'+link+'</div>':'';
    const pairDemo=c.onRequest&&['doubles','nearDoubles'].includes(c.pictureId);
    const blockDemo=c.onRequest&&['columns','trade','unbundle',...columns.ids].includes(c.pictureId);
-   const groupDemo=c.onRequest&&chunks.ids.includes(c.pictureId);
+   const groupDemo=c.onRequest&&chunks.allIds.includes(c.pictureId);
    const amountDemo=c.onRequest&&unknowns.ids.includes(c.pictureId),slide=groupDemo||pairDemo||blockDemo||amountDemo||c.onRequest&&c.digits;
    const solution=(c.explain?'<p>'+phrase(c.explain)+'</p> ':'')+
     '<p class="proof">'+phrase(c.proof)+'</p> <p>'+phrase(c.method)+'</p>';
@@ -394,7 +433,7 @@ const DigitalSheet=(()=>{
    const tools=optional?reveal('mat','Work mat',workspace,i):workspace;
    const steps=guidedSteps(c,i,tool,optional);
    const support=hint+(c.decision?steps+tools:tools+steps);
-   const input=c.written?'<textarea rows="3"'+attrs+'></textarea>':'<input type="text"'+(c.rank?'':' inputmode="numeric"')+attrs+'>';
+   const input=c.written?'<textarea rows="3"'+attrs+'></textarea>':'<input type="text"'+(c.rank||c.nonWhole?'':' inputmode="numeric"')+attrs+'>';
    const room=view.writing.settings(s,c),grid=room.kind==='grid';
    const switcher=grid?'<label class="check grid-switch"><input type="checkbox" class="plain-notes" id="plain-'+i+'" data-save aria-controls="steps-'+i+'">Use plain text<span class="sr"> for problem '+i+'</span></label>'+
     '<p class="small grid-tip" id="grid-tip-'+i+'">Use one digit per square. Press Space to line up numbers.</p>':'';
@@ -403,11 +442,13 @@ const DigitalSheet=(()=>{
     '<label for="steps-'+i+'">My steps<span class="sr"> for problem '+i+'</span> <span class="small">Optional</span></label>'+
     '<textarea rows="'+(room.rows||3)+'" id="steps-'+i+'" data-save autocomplete="off" class="'+(room.kind==='none'?'blank':room.kind)+'"'+
     (grid?' spellcheck="false" aria-describedby="grid-tip-'+i+'"':'')+'></textarea></details>';
-   return '<section class="problem panel" aria-labelledby="title-'+i+'" id="problem-'+i+'"'+part+(index&&c.pageBefore?' data-new-page':'')+'>'+
+   const rowMatKind=matKindFor(c,tool);
+   const publicPrompt=safe(String(c.q||'').replace(/\s+/g,' ').trim().slice(0,180));
+   return '<section class="problem panel" aria-labelledby="title-'+i+'" id="problem-'+i+'" data-mat-kind="'+rowMatKind+'"'+part+(index&&c.pageBefore?' data-new-page':'')+'>'+
     '<div class="row"><h2 id="title-'+i+'" tabindex="-1"'+described+'>Problem '+i+' <span>of '+cards.length+'</span>'+step+'</h2>'+
     (c.demo?'':speak(description,'problem '+i))+'</div>'+partHeading(c,index)+workedDemo(c.demo,i)+
     (c.demo?'<div class="row practice-title"><h3 id="try-'+i+'" tabindex="-1">Try problem '+i+'</h3>'+speak(description,'problem '+i)+'</div>':'')+
-    '<div id="'+promptId+'" class="question'+(c.math===c.q?' equation':'')+'">'+question(c)+'</div>'+
+    '<div id="'+promptId+'" class="question'+(c.math===c.q?' equation':'')+'" data-prompt="'+publicPrompt+'">'+question(c)+'</div>'+
     support+notes+
     (c.options?choices(c,i,description):'<label class="answer" for="'+answerId+'">'+(c.prompts?'Final answer':'Answer')+(percent?' in percent':c.rank?' · Use &lt;, =, &gt; or words':'')+'<span class="sr"> for problem '+i+'</span></label>'+input)+
     '<label class="check help"><input id="help-'+i+'" type="checkbox" data-save>I’d like help<span class="sr"> with problem '+i+'</span></label>'+
@@ -419,7 +460,7 @@ const DigitalSheet=(()=>{
    const staged=digital.aids==='ask';
    const steps=model.prompts?'<ol class="model-steps">'+model.prompts.map((p,j)=>'<li><strong>Step '+(j+1)+'. </strong>'+phrase(p.q)+' <b>'+phrase(p.answer)+'</b>. </li>').join('')+'</ol>':'';
    const proof='<p class="proof">'+phrase(model.proof)+'</p><p>'+phrase(model.method)+'</p>'+steps;
-   const pairDemo=['doubles','nearDoubles'].includes(model.id),amountDemo=unknowns.ids.includes(model.id),groupDemo=chunks.ids.includes(model.id),slide=groupDemo||model.digits||amountDemo||pairDemo||model.stripTask||model.blocks||model.jumps;
+   const pairDemo=['doubles','nearDoubles'].includes(model.id),amountDemo=unknowns.ids.includes(model.id),groupDemo=chunks.allIds.includes(model.id),slide=groupDemo||model.digits||amountDemo||pairDemo||model.stripTask||model.blocks||model.jumps;
    const solution='<div id="model">'+(slide?
     (staged?'':'<p class="proof">'+question(model)+'</p>')+(groupDemo?demoGroups(model):model.digits?demoDigits(model):amountDemo?demoAmounts(model):pairDemo?demoPairs(model):model.stripTask?strip.demo(model):model.jumps?demoJumps(model):demonstrate(model))+'<div class="place-result">'+proof+'</div>':
     (!staged&&model.custom?'<p>'+phrase(model.q)+'</p>':'')+proof)+'</div>'+(slide?'':view.visual(model));
@@ -452,16 +493,23 @@ const DigitalSheet=(()=>{
     '<div class="actions"><button type="button" id="entries-cancel">Cancel</button>'+
     '<button type="button" id="entries-use" aria-describedby="entry-warning">Use these entries</button></div></div>'+
    '<p role="alert" id="entry-error"></p><p role="status" id="entry-note"></p><button type="button" id="entry-resume" hidden>Resume</button></details>';
-  const saves='<button class="save primary">Save my work</button><button class="print">Print / PDF</button>';
+  const saves='<button class="save primary">Save my work</button><button type="button" class="save-json">Save compact JSON</button><button class="print">Print / PDF</button>';
+  const sheetSkillId=s.source==='own'?'own':s.skill;
+  const firstMatKind=cards.length?matKindFor(cards[0],aids(plan,0,view).tool):matKindFor({id:sheetSkillId},sheetSkillId);
+  const qrPk=typeof assets.qrPublicKey==='string'&&/^AFPK[12]\.[A-Za-z0-9._-]+$/.test(assets.qrPublicKey.trim())?assets.qrPublicKey.trim():'';
+  const qrBox=qrPk?'<div id="qr-return" class="qr-return js"><button type="button" id="qr-seal-btn">Show sealed QR code</button><p id="qr-seal-status" class="small" role="status"></p><div id="qr-seal-slot"></div></div>':'';
+  const biControls='<div class="bi-studio-bar js"><label for="bi-lang">Home language</label><select id="bi-lang" autocomplete="off"><option value="">English only</option></select><button type="button" id="bi-gloss-btn" hidden aria-expanded="false" aria-controls="bi-gloss-panel">Math glossary</button></div><div id="bi-banner" class="bi-studio-banner js" hidden></div><div id="bi-gloss-panel" class="bi-studio-gloss js" hidden></div>';
+  const playerScript=qrPk&&assets.qrPlayer?assets.qrPlayer:assets.player;
+  const scriptHash=qrPk&&assets.qrHash?assets.qrHash:assets.hash;
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
-   '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'sha256-'+assets.hash+'\'; form-action \'none\'; base-uri \'none\'">'+
+   '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'sha256-'+scriptHash+'\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
    '<title>'+safe(plan.title)+' · Math practice'+version+'</title><style>'+assets.css+pageLabel+'</style></head>'+
-   '<body class="'+classes+'" data-size="'+textSize+'" data-theme="'+theme+'" data-code="'+code+'" data-version="'+(plan.number||1)+'" data-support="'+supportId(plan,view)+'" data-entries="'+safe(JSON.stringify(responseShape(plan,view)))+'" data-position="0">'+
+   '<body class="'+classes+'" data-size="'+textSize+'" data-theme="'+theme+'" data-code="'+code+'" data-version="'+(plan.number||1)+'" data-support="'+supportId(plan,view)+'" data-skill-id="'+safe(sheetSkillId)+'" data-skill-title="'+safe(plan.title)+'" data-mat-kind="'+firstMatKind+'"'+(qrPk?' data-qr-pk="'+safe(qrPk)+'"':'')+' data-entries="'+safe(JSON.stringify(responseShape(plan,view)))+'" data-position="0">'+
    '<template id="math-work"></template><a href="#title-1" id="skip" class="skip">Skip to problems</a>'+
    '<header><div class="wrap row"><div class="brand"><i aria-hidden="true"></i>AlloFlow Packets</div>'+
    '<div class="js actions">'+saves+reminder+'</div></div><div id="top-note" class="wrap js" role="status"></div></header>'+
    '<main class="wrap"><div class="intro"><div class="tag">Math practice'+version+' · '+code+'</div>'+
-   '<h1>'+safe(plan.title)+'</h1><div class="row"><div id="directions">'+phrase(plan.directions)+'</div>'+speak('directions','directions')+'</div>'+
+   '<h1>'+safe(plan.title)+'</h1><div class="row"><div id="directions">'+phrase(plan.directions)+'</div>'+speak('directions','directions')+'</div>'+biControls+
    (s.nameLine?'<div class="identity">'+field('name','Name')+field('date','Date')+'</div>':'')+'</div>'+
    '<p class="notice js">Mark a problem if you’d like help. Save your work before closing. Nothing is sent automatically.</p>'+transfer+
    '<noscript><p>Write in the spaces below. Use your browser’s print command to keep a copy before closing.</p></noscript>'+
@@ -474,11 +522,11 @@ const DigitalSheet=(()=>{
    (optional?'<p class="small support-note">Try a step first. Open a tool whenever you need it. Saved work shows your teacher which tools you opened.</p>':'')+
    example()+'<div id="problems">'+cards.map(problem).join('')+'</div>'+
    '<section id="review" class="panel js" aria-labelledby="review-title"><h2 tabindex="-1" id="review-title">Review work</h2>'+
-   '<p id="summary"></p><div id="list"></div><div class="actions">'+saves+'<button type="button" id="entries-jump">Answers file</button>'+reminder+'</div>'+
-   '<p class="small">Open the saved HTML file to keep working. It includes your entries, notes, work mats and help requests. Share it only with your teacher.</p></section>'+
+   '<p id="summary"></p><div id="list"></div><div class="actions">'+saves+'<button type="button" id="entries-jump">Answers file</button>'+reminder+'</div>'+qrBox+
+   '<p class="small">Open the saved HTML file to keep working, or return the compact JSON file to your teacher (compatible with Add up results). Share only with your teacher.</p></section>'+
    '<div id="notice" class="js" role="status"></div></main>'+
-   '<footer class="wrap">AlloFlow Packets · '+code+version+'</footer><script>'+assets.player+'<\/script></body></html>';
+   '<footer class="wrap">AlloFlow Packets · '+code+version+'</footer><script>'+playerScript+'<\/script></body></html>';
  }
- return {file,words,responseShape,matInfo,supportId,aids,describe};
+ return {file,words,responseShape,matInfo,matKindFor,supportId,aids,describe};
 })();
 if(typeof module==='object'&&module.exports)module.exports=DigitalSheet;

@@ -37,46 +37,105 @@ function javaProbeTimeoutMs(){
   const n=Number(process.env.ALLOFLOW_MCP_JAVA_PROBE_TIMEOUT_MS);
   return Number.isSafeInteger(n)&&n>0?n:60000;
 }
+function discoverJavaCandidates(options){
+  const o=options||{},env=o.env||process.env,plat=o.platform||process.platform,f=o.fsImpl||fs;
+  const exe=plat==='win32'?'java.exe':'java';
+  if(o.explicitBin&&String(o.explicitBin).trim())return [String(o.explicitBin).trim()];
+  const out=[],seen=new Set();
+  const push=(p)=>{if(!p||typeof p!=='string')return;const key=plat==='win32'?p.toLowerCase():p;if(seen.has(key))return;seen.add(key);out.push(p);};
+  if(env.JAVA_HOME&&String(env.JAVA_HOME).trim())push(path.join(String(env.JAVA_HOME).trim(),'bin',exe));
+  push('java');
+  const scanSubdirs=(baseDir,prefixRe,suffixParts)=>{
+    try{
+      if(!baseDir||!f.existsSync(baseDir))return;
+      const entries=f.readdirSync(baseDir,{withFileTypes:true})
+        .filter((e)=>e&&!e.isSymbolicLink()&&e.isDirectory()&&(!prefixRe||prefixRe.test(e.name)))
+        .map((e)=>e.name)
+        .sort((a,b)=>b.localeCompare(a,undefined,{numeric:true,sensitivity:'base'}));
+      for(const name of entries){
+        const cand=path.join(baseDir,name,...suffixParts);
+        try{
+          const st=f.lstatSync(cand);
+          if(!st.isSymbolicLink()&&st.isFile())push(cand);
+        }catch(_){}
+      }
+    }catch(_){}
+  };
+  if(plat==='win32'){
+    const progFiles=env.ProgramFiles||'C:\\Program Files';
+    scanSubdirs(path.join(progFiles,'Eclipse Adoptium'),null,['bin','java.exe']);
+    scanSubdirs(path.join(progFiles,'Microsoft'),/^jdk/i,['bin','java.exe']);
+    scanSubdirs(path.join(progFiles,'Java'),null,['bin','java.exe']);
+    scanSubdirs(path.join(progFiles,'Zulu'),null,['bin','java.exe']);
+  }else if(plat==='darwin'){
+    for(const brewOpt of ['/opt/homebrew/opt','/usr/local/opt']){
+      scanSubdirs(brewOpt,/^openjdk(?:@[\d.]+)?$/i,['libexec','openjdk.jdk','Contents','Home','bin','java']);
+      scanSubdirs(brewOpt,/^openjdk(?:@[\d.]+)?$/i,['bin','java']);
+    }
+    scanSubdirs('/Library/Java/JavaVirtualMachines',null,['Contents','Home','bin','java']);
+  }else{
+    scanSubdirs('/usr/lib/jvm',null,['bin','java']);
+  }
+  return out;
+}
 function javaRuntime(bin,options){
   const o=options||{},run=typeof o.spawnSync==='function'?o.spawnSync:spawnSync;
-  const java=bin||(process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'java.exe':'java'):'java');
+  const explicit=bin&&String(bin).trim()?String(bin).trim():null;
+  const primary=explicit||(process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'java.exe':'java'):'java');
   const now=Date.now(),timeoutMs=Number.isSafeInteger(o.timeoutMs)&&o.timeoutMs>0?o.timeoutMs:javaProbeTimeoutMs();
-  if(!o.spawnSync&&javaProbe&&javaProbe.java===java&&!javaProbe.timedOut&&(javaProbe.present||now-javaProbe.at<60000))return javaProbe;
-  let present=false,version=null,error=null,timedOut=false,notFound=false;
-  try{
-    const r=run(java,['-version'],{encoding:'utf8',timeout:timeoutMs,windowsHide:true,stdio:['ignore','pipe','pipe']});
-    const out=(String(r.stderr||'')+String(r.stdout||'')).trim();
-    if(r.error){error=r.error.message;timedOut=r.error.code==='ETIMEDOUT'||/ETIMEDOUT/.test(error);notFound=r.error.code==='ENOENT'||/ENOENT/.test(error);}
-    else if(r.status!==0)error=out.split(/\r?\n/)[0]||('java -version exited with status '+r.status);
-    else{present=true;const m=out.match(/version "([^"]+)"/);version=m?m[1]:null;}
-  }catch(e){error=e.message;timedOut=e.code==='ETIMEDOUT'||/ETIMEDOUT/.test(String(error));}
-  const probe={java,present,version,error,timedOut,notFound,timeoutMs,at:now};
-  if(!o.spawnSync)javaProbe=probe;
-  return probe;
+  const cacheKey=explicit||'auto:'+(process.env.JAVA_HOME||'');
+  if(!o.spawnSync&&javaProbe&&javaProbe.cacheKey===cacheKey&&!javaProbe.timedOut&&(javaProbe.present||now-javaProbe.at<60000))return javaProbe;
+  const candidates=Array.isArray(o.candidates)?o.candidates:((explicit||o.spawnSync)?[primary]:discoverJavaCandidates({explicitBin:explicit}));
+  let lastProbe=null;
+  for(const java of candidates){
+    let present=false,version=null,error=null,timedOut=false,notFound=false;
+    try{
+      const r=run(java,['-version'],{encoding:'utf8',timeout:timeoutMs,windowsHide:true,stdio:['ignore','pipe','pipe']});
+      const out=(String(r.stderr||'')+String(r.stdout||'')).trim();
+      if(r.error){error=r.error.message;timedOut=r.error.code==='ETIMEDOUT'||/ETIMEDOUT/.test(error);notFound=r.error.code==='ENOENT'||/ENOENT/.test(error);}
+      else if(r.status!==0)error=out.split(/\r?\n/)[0]||('java -version exited with status '+r.status);
+      else{present=true;const m=out.match(/version "([^"]+)"/);version=m?m[1]:null;}
+    }catch(e){error=e.message;timedOut=e.code==='ETIMEDOUT'||/ETIMEDOUT/.test(String(error));}
+    const probe={java,cacheKey,present,version,error,timedOut,notFound,timeoutMs,at:now};
+    if(present||timedOut){if(!o.spawnSync)javaProbe=probe;return probe;}
+    if(!lastProbe)lastProbe=probe;
+  }
+  const finalProbe=lastProbe||{java:primary,cacheKey,present:false,version:null,error:'java not found',timedOut:false,notFound:true,timeoutMs,at:now};
+  if(!o.spawnSync)javaProbe=finalProbe;
+  return finalProbe;
 }
 // Non-blocking Java runtime probe for async validation flows so a slow JVM check
 // never blocks the Node.js MCP event loop or delays cancellation signals.
 async function javaRuntimeAsync(bin,options){
   const o=options||{};
   if(typeof o.spawnSync==='function')return javaRuntime(bin,o);
-  const java=bin||(process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'java.exe':'java'):'java');
+  const explicit=bin&&String(bin).trim()?String(bin).trim():null;
+  const primary=explicit||(process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.platform==='win32'?'java.exe':'java'):'java');
   const now=Date.now(),timeoutMs=Number.isSafeInteger(o.timeoutMs)&&o.timeoutMs>0?o.timeoutMs:javaProbeTimeoutMs();
-  if(javaProbe&&javaProbe.java===java&&!javaProbe.timedOut&&(javaProbe.present||now-javaProbe.at<60000))return javaProbe;
-  let present=false,version=null,error=null,timedOut=false,notFound=false;
-  try{
-    const r=await run(java,['-version'],{signal:o.signal,timeoutMs});
-    const out=String(r.output||'').trim();
-    if(r.code!==0)error=out.split(/\r?\n/)[0]||('java -version exited with status '+r.code);
-    else{present=true;const m=out.match(/version "([^"]+)"/);version=m?m[1]:null;}
-  }catch(e){
-    if(o.signal?.aborted||e.code==='ALLOFLOW_VALIDATION_CANCELLED')throw e;
-    error=String(e.message||e);
-    timedOut=/timed out|ETIMEDOUT/i.test(error)||e.code==='ETIMEDOUT';
-    notFound=e.code==='ENOENT'||/ENOENT/.test(error);
+  const cacheKey=explicit||'auto:'+(process.env.JAVA_HOME||'');
+  if(javaProbe&&javaProbe.cacheKey===cacheKey&&!javaProbe.timedOut&&(javaProbe.present||now-javaProbe.at<60000))return javaProbe;
+  const candidates=explicit?[primary]:discoverJavaCandidates({explicitBin:explicit});
+  let lastProbe=null;
+  for(const java of candidates){
+    let present=false,version=null,error=null,timedOut=false,notFound=false;
+    try{
+      const r=await run(java,['-version'],{signal:o.signal,timeoutMs});
+      const out=String(r.output||'').trim();
+      if(r.code!==0)error=out.split(/\r?\n/)[0]||('java -version exited with status '+r.code);
+      else{present=true;const m=out.match(/version "([^"]+)"/);version=m?m[1]:null;}
+    }catch(e){
+      if(o.signal?.aborted||e.code==='ALLOFLOW_VALIDATION_CANCELLED')throw e;
+      error=String(e.message||e);
+      timedOut=/timed out|ETIMEDOUT/i.test(error)||e.code==='ETIMEDOUT';
+      notFound=e.code==='ENOENT'||/ENOENT/.test(error);
+    }
+    const probe={java,cacheKey,present,version,error,timedOut,notFound,timeoutMs,at:now};
+    if(present||timedOut){javaProbe=probe;return probe;}
+    if(!lastProbe)lastProbe=probe;
   }
-  const probe={java,present,version,error,timedOut,notFound,timeoutMs,at:now};
-  javaProbe=probe;
-  return probe;
+  const finalProbe=lastProbe||{java:primary,cacheKey,present:false,version:null,error:'java not found',timedOut:false,notFound:true,timeoutMs,at:now};
+  javaProbe=finalProbe;
+  return finalProbe;
 }
 // One wording for both validators, so a timeout never reads as "install Java".
 function javaUnavailableMessage(probe,tool){
@@ -653,4 +712,4 @@ async function validate(filePath,options={}) {
     }
   }
 }
-module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,inspectEpubAccessibilityMetadata,run,runPlaywrightAxeEpubAudit,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};
+module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,inspectEpubAccessibilityMetadata,run,runPlaywrightAxeEpubAudit,discoverJavaCandidates,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};

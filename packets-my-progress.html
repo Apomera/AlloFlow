@@ -124,16 +124,18 @@
 
 <main id="main" tabindex="-1" class="my-progress">
   <div class="wrap">
-    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
-      <span class="sec-ribbon-label">Reading workspace</span>
+    <nav class="sec-ribbon no-print" aria-label="Reading and math workspace">
+      <span class="sec-ribbon-label">Learning workspace</span>
       <a href="packets-my-progress.html" aria-current="page">My Progress</a>
       <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
       <a href="packets-morphology.html">Word Study</a>
       <a href="packets-grammar.html">Grammar &amp; Syntax</a>
       <a href="packets-comprehension.html">Comprehension</a>
+      <a href="packets-math-placement.html">Math Check</a>
+      <a href="packets-packs.html#path=path_68_math">Math Pathways</a>
     </nav>
     <h1>My Reading Progress</h1>
-    <p class="progress-lead">Drop your saved weekly results files here to track Word Study, Grammar, Comprehension, and Maze fluency at your own pace, and see what to practice next.</p>
+    <p class="progress-lead">Drop your saved weekly results files here to track Reading (Word Study, Grammar, Comprehension, Maze) and Math (Facts, Visual Math, Rational Numbers, Algebra, Geometry &amp; Data) at your own pace, and see what to practice next.</p>
     <p class="progress-disclaimer" id="progress-disclaimer">For self-paced reading practice — not a standardized test or school grade. Everything stays in this browser tab.</p>
 
     <noscript><p class="note note-problem">This page needs JavaScript to read your results files. Nothing is sent anywhere.</p></noscript>
@@ -143,14 +145,14 @@
       <div id="drop" class="drop">
         <svg class="drop-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 30V8"/><path d="m15 17 9-9 9 9"/><path d="M8 30v8a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-8"/></svg>
         <h2 id="drop-title">Drop your saved results files here</h2>
-        <p class="drop-sub" id="drop-sub">Choose CSV or JSON results files from Morphology, Guided Comprehension, Grammar, Maze Reading, the 3-Strand Placement Check, or Unit Playlists.</p>
+        <p class="drop-sub" id="drop-sub">Choose CSV or JSON results files from Reading (Morphology, Comprehension, Grammar, Maze, Reading Placement), Math (Math Placement Check, Math Fact Practice, Visual Math Lessons, Manipulatives), or Unit Playlists.</p>
         <p class="drop-go"><button type="button" class="btn btn-primary" id="choose" aria-describedby="drop-sub">Choose results files</button></p>
-        <input type="file" id="files" multiple accept=".csv,.json,text/csv,application/json" aria-label="Saved reading results files (CSV or JSON)" hidden>
+        <input type="file" id="files" multiple accept=".csv,.json,text/csv,application/json" aria-label="Saved reading and math results files (CSV or JSON)" hidden>
         <details class="drop-tip">
           <summary>Which files work here?</summary>
-          <p><strong>Weekly results files</strong> — Choose one or many <code>.csv</code> or <code>.json</code> files saved when you pressed <strong>Save my work</strong> at the end of a reading packet or Unit Playlist.</p>
-          <p><strong>Placement Check</strong> — Drop your saved 3-Strand Placement Check file to see your recommended starting track for each strand.</p>
-          <p><strong>Need reading packets first?</strong> — Download a free 6-week offline bundle from the <a href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a> or the <a href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>.</p>
+          <p><strong>Weekly results files</strong> — Choose one or many <code>.csv</code> or <code>.json</code> files saved when you pressed <strong>Save my work</strong> at the end of a reading packet, math packet, or Unit Playlist.</p>
+          <p><strong>Placement Checks</strong> — Drop your saved 3-Strand Reading Placement Check or 3-Strand Math Practice-Track Check file to see your recommended starting track for each strand.</p>
+          <p><strong>Need packets first?</strong> — Download free offline bundles from the <a href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a>, the <a href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>, or the <a href="packets-packs.html#path=path_68_math">Math Pathways</a>.</p>
         </details>
       </div>
 
@@ -160,7 +162,7 @@
         <div class="empty-launchpad-head">
           <div>
             <p class="empty-guide-title">New here? Start in 2 clicks</p>
-            <p class="empty-guide-text">Choose your pathway track, take the short 3-Strand Reading Check (or jump right into a strand), save your work at the end, and drop the file back here each week.</p>
+            <p class="empty-guide-text">Choose a reading or math pathway, take a short 3-Strand Check (or jump right into a strand), save your work at the end, and drop the file back here each week.</p>
           </div>
           <div class="band-switch" role="group" aria-label="Choose reading pathway track">
             <button type="button" class="btn btn-small" data-band-pick="ms" aria-pressed="false">Middle School Track</button>
@@ -169,10 +171,13 @@
         </div>
         <div class="empty-guide-primary">
           <a class="btn btn-primary" id="btn-start-placement" href="packets-packs.html#path=path_912_reading&amp;auto=placement">Start 10-Minute Reading Check &amp; Weekly Bundles</a>
+          <a class="btn" id="btn-start-math-placement" href="packets-math-placement.html">Start 3-Strand Math Check</a>
         </div>
         <div class="empty-guide-links">
           <a class="btn btn-small" href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a>
           <a class="btn btn-small" href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>
+          <a class="btn btn-small" href="packets-packs.html#path=path_68_math">Math Pathways</a>
+          <a class="btn btn-small" href="packets-math-routines.html">Visual Math Lessons</a>
           <a class="btn btn-small" href="packets-morphology.html">Morphology</a>
           <a class="btn btn-small" href="packets-grammar.html">Grammar &amp; Syntax</a>
           <a class="btn btn-small" href="packets-comprehension.html">Guided Comprehension</a>
@@ -184,11 +189,13 @@
     <section id="dashboard" class="dashboard" aria-labelledby="dashboard-title" hidden>
       <div class="dashboard-head">
         <div>
-          <h2 id="dashboard-title" tabindex="-1">Your Reading Dashboard</h2>
+          <h2 id="dashboard-title" tabindex="-1">Your Reading &amp; Math Dashboard</h2>
           <p id="dashboard-sub" class="dashboard-sub"></p>
         </div>
         <div class="dashboard-tools no-print">
           <button type="button" class="btn btn-small" id="add-more">Add more files</button>
+          <button type="button" class="btn btn-small" id="toggle-math-view" aria-expanded="false">Show Math Strands</button>
+          <button type="button" class="btn btn-small" id="download-math-plan" hidden>Download Math Study Plan (.html)</button>
           <button type="button" class="btn btn-small" id="copy-summary">Copy plain-text summary</button>
           <button type="button" class="btn btn-small" id="print-progress">Print summary</button>
         </div>
@@ -251,12 +258,33 @@
       </div>
 
       <div id="placement-banner" class="placement-banner" role="region" aria-label="Latest Placement Check recommendation" hidden></div>
+      <div id="math-placement-banner" class="placement-banner math-placement-banner" role="region" aria-label="Latest Math Placement Check recommendation" hidden></div>
       <div id="pathway-k5-banner" class="placement-banner" role="region" aria-label="Guided Reading Pathway progress" hidden></div>
 
       <section class="strand-section" aria-labelledby="strands-title">
         <h3 id="strands-title">Progress by reading strand</h3>
         <p class="hint">First-try accuracy and hint usage guide your next step for each skill strand.</p>
         <div id="strand-grid" class="strand-grid"></div>
+      </section>
+
+      <section id="math-launchpad-section" class="launchpad-section math-launchpad-section no-print" aria-labelledby="math-launchpad-title" hidden>
+        <div class="launchpad-head">
+          <div>
+            <h3 id="math-launchpad-title">Your Next Math Sessions</h3>
+            <p class="hint">Pick a math strand below to launch your next offline practice set, check, or printable Math Study Plan.</p>
+          </div>
+          <div class="math-plan-bar">
+            <a class="btn btn-small" href="packets-math-placement.html">3-Strand Math Check</a>
+            <button type="button" class="btn btn-primary btn-small" id="btn-math-study-plan">Download 1-Page Math Study Plan (.html)</button>
+          </div>
+        </div>
+        <div id="math-launchpad-grid" class="launchpad-grid"></div>
+      </section>
+
+      <section id="math-strand-section" class="strand-section math-strand-section" aria-labelledby="math-strands-title" hidden>
+        <h3 id="math-strands-title">Progress by math strand</h3>
+        <p class="hint">Tracks Math Facts, Visual Math, Rational Numbers &amp; Integers, Proportions &amp; Algebra, and Linear, Geometry &amp; Data with per-strand growth sparklines.</p>
+        <div id="math-strand-grid" class="strand-grid"></div>
       </section>
 
       <section id="portfolio-section" class="portfolio-section" aria-labelledby="portfolio-title" hidden>

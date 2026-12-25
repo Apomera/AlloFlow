@@ -13,10 +13,10 @@ enterExample('check','2026-09-21',[13,17,14,16,11],2);
 enterExample('review','2026-09-23',[14,15,13,12,11]);
 sample.demo='alone';sample.transfer='alone';
 const stages=['Read the work','Teach the difference','Check again'];
-const advanceExample=(text,i)=>button(text,'exampleStep('+i+')',true);
+const advanceExample=(text,i)=>button(text,'ex-step',true,i);
 function exampleStep(i){
  el('top').innerHTML='<small>Teacher example · Fictional responses · Contains answers</small><h1>Make ten to add</h1>'+
-  '<nav aria-label="Worked example">'+stages.map((name,j)=>'<button '+(i===j?'aria-current="page"':'')+' onclick="exampleStep('+j+')">'+(j+1)+' · '+name+'</button>').join('')+'</nav>';
+  '<nav aria-label="Worked example">'+stages.map((name,j)=>'<button type="button" '+(i===j?'aria-current="page"':'')+' data-act="ex-step" data-arg="'+j+'">'+(j+1)+' · '+name+'</button>').join('')+'</nav>';
  let body='';
  if(i===0){
   const a=ev.series(sample,'A'),hits=ev.patterns(data,a).hits[0].length;
@@ -43,11 +43,12 @@ function exampleStep(i){
    '<details><summary>Does the 5 out of 5 on the review settle it?</summary><p>The review is encouraging. The earlier check still needed a hint. Try a different example without a model. Ask how the learner kept track of the extra ones before deciding what to teach next.</p></details>'+
    '<p>These forms differ in content. The scores alone cannot measure how much the learner has grown.</p>'+
    '<p>Try a six-turn review with making ten, completing a ten and building teen numbers. It opens in a fresh teacher session without these fictional responses.</p>'+
-   row(button('Start the example again','exampleStep(0)'),'<a class="link main" href="Start.html#mixed" target="_blank" rel="noopener">Try mixed review ↗</a>',
+   row(button('Start the example again','ex-step',false,0),'<a class="link main" href="Start.html#mixed" target="_blank" rel="noopener">Try mixed review ↗</a>',
     '<a class="link" href="Students/Mixed-practice.html" target="_blank" rel="noopener">Try as a student ↗</a>','<a class="link" href="Start.html">Open Studio</a>')+'</section>';
  }
  el('view').innerHTML=body;
  el('foot').textContent='This example is separate from teacher records. The numbers and responses are fictional. Keep this page with the teacher.';
  focusTitle();
 }
+registerActions({'ex-step':(_,arg)=>exampleStep(Number(arg))});
 exampleStep(0);

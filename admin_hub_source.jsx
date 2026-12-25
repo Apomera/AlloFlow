@@ -154,7 +154,8 @@ function _adminHubSaveDriveCfg(next) {
       return;
     }
     const { token, ...meta } = next;
-    localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(meta));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(meta));
+    else localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(meta));
     try {
       if (typeof sessionStorage !== 'undefined') {
         if (typeof token === 'string' && token) sessionStorage.setItem(ADMIN_HUB_DRIVE_TOKEN_KEY, token);
@@ -179,7 +180,7 @@ function _adminHubDriveCfg() {
     }
     if (Object.prototype.hasOwnProperty.call(parsed, 'token')) {
       const { token: _legacyTok, ...metaOnly } = parsed;
-      try { localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(metaOnly)); } catch (_) {}
+      try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(metaOnly)); else localStorage.setItem(ADMIN_HUB_DRIVE_CFG_KEY, JSON.stringify(metaOnly)); } catch (_) {}
     }
     if (!token) return null;
     const safeUrl = _adminHubSafeDriveUrl(parsed.url);
@@ -811,7 +812,7 @@ function AdminHubPanel(props) {
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {canOpenAhReadingSettings && (
-              <button type="button" data-admin-hub-reading-settings="true" data-help-key="adminhub_reading_settings" aria-haspopup="dialog" onClick={openAhReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none">Aa</button>
+              <button type="button" data-admin-hub-reading-settings="true" data-help-key="adminhub_reading_settings" aria-haspopup="dialog" onClick={openAhReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none"><span aria-hidden="true">Aa</span></button>
             )}
             <button type="button" data-admin-hub-listen="true" data-help-key="adminhub_listen" aria-pressed={isSpeaking} onClick={toggleAhSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none ' + (isSpeaking ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
             <button type="button" onClick={handleAhClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none text-xl" aria-label={tt('adminhub.close_aria', 'Close Leadership Hub')}>✕</button>
@@ -1020,13 +1021,15 @@ function AdminHubPanel(props) {
                               const current = JSON.parse(localStorage.getItem(k) || 'null', _safeReviver);
                               if (incoming && typeof incoming === 'object' && !incoming.token && current && current.token && (!incoming.execUrl || incoming.execUrl === current.execUrl)) {
                                 incoming.token = current.token;
-                                localStorage.setItem(k, JSON.stringify(incoming));
+                                if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(k, JSON.stringify(incoming));
+      else localStorage.setItem(k, JSON.stringify(incoming));
                                 restoredCount += 1;
                                 continue;
                               }
                             } catch (_) {}
                           }
-                          localStorage.setItem(k, v);
+                          if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(k, v);
+      else localStorage.setItem(k, v);
                           restoredCount += 1;
                         }
                         const totalSkipped = rejected + vaultSkipped;

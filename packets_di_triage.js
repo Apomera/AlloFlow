@@ -62,15 +62,17 @@
     vocab: { label: 'Vocabulary Studio', href: 'packets-vocab-teach.html', supportsLearners: true, supportsWords: true },
     fluency: { label: 'Fluency & Echo-Reading Studio', href: 'packets-fluency-teach.html', supportsLearners: true, supportsWords: false },
     sentence: { label: 'Sentence Building Studio', href: 'packets-sentence-teach.html', supportsLearners: true, supportsWords: false },
-    math: { label: 'Math Facts Studio', href: 'packets-math-teach.html', supportsLearners: true, supportsWords: false },
-    place_value: { label: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', supportsLearners: true, supportsWords: false },
-    area_model: { label: 'Multiplication Area-Model Studio', href: 'packets-area-model-teach.html', supportsLearners: true, supportsWords: false },
-    time: { label: 'Analog Clock & Elapsed Time Studio', href: 'packets-time-teach.html', supportsLearners: true, supportsWords: false },
-    balance: { label: 'Balance-Scale Equations Studio', href: 'packets-balance-teach.html', supportsLearners: true, supportsWords: false },
-    number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsLearners: true, supportsWords: false },
-    word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsLearners: true, supportsWords: false },
-    fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsLearners: true, supportsWords: false },
+    math: { label: 'Math Facts Studio', href: 'packets-math-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    place_value: { label: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    area_model: { label: 'Multiplication Area-Model Studio', href: 'packets-area-model-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    time: { label: 'Analog Clock & Elapsed Time Studio', href: 'packets-time-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    balance: { label: 'Balance-Scale Equations Studio', href: 'packets-balance-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsLearners: false, supportsWords: false },
+    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
+    math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsLearners: true, supportsWords: false, supportsProblems: false },
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsLearners: true, supportsWords: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsLearners: false, supportsWords: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsLearners: false, supportsWords: false },
@@ -289,12 +291,12 @@
       contrastTip: 'Place a regrouping problem beside a non-regrouping one (34 + 8 vs 34 + 3) and ask students to spot which one fills a ten.',
       suggestedWords: [],
       quick10: [
-        { minutes: 6, title: 'Base-10 Trade & Regroup Model', studio: 'place_value', note: 'Expand tens/ones and animate the 10-for-1 trade.' },
+        { minutes: 6, title: 'Base-10 Trade & Regroup Model', studio: 'place_value', note: 'Expand tens/ones (or hundreds/decimals) and step through the 10-for-1 trade beside the vertical algorithm.' },
         { minutes: 4, title: 'Hands-On Base-10 Check', studio: 'manipulatives', note: 'Students build and trade one problem.' }
       ],
       block20: [
         { minutes: 4, title: 'Make-10 Fact Warm-Up', studio: 'math', note: 'Warm up friendly-ten combinations.' },
-        { minutes: 7, title: 'Base-10 Trade & Regroup Model', studio: 'place_value', note: 'Model expand -> trade -> record standard algorithm.' },
+        { minutes: 7, title: 'Base-10 Trade & Regroup Model', studio: 'place_value', note: 'Model expand -> 1- or 2-step across-zero trade -> record vertical standard algorithm.' },
         { minutes: 5, title: 'Hands-On Manipulatives Practice', studio: 'manipulatives', note: 'Build one regroup and one no-regroup pair.' },
         { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Wrap with a short accuracy check.' }
       ],
@@ -394,12 +396,12 @@
       contrastTip: 'Contrast two stories with the exact same numbers (e.g., 12 and 4): one joining total parts vs one comparing how many more.',
       suggestedWords: [],
       quick10: [
-        { minutes: 7, title: 'Schema & Bar-Model Routine', studio: 'word_problem', note: 'Read -> name schema -> map tape diagram -> equation + unit.' },
+        { minutes: 7, title: 'Schema & Bar-Model Routine', studio: 'word_problem', note: 'Cover numbers first (numberless read) -> name schema -> map tape diagram -> equation + unit.' },
         { minutes: 3, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Confirm calculation fluency is ready.' }
       ],
       block20: [
         { minutes: 4, title: 'Math Fact Strategy Warm-Up', studio: 'math', note: 'Quick retrieval warm-up for story numbers.' },
-        { minutes: 8, title: 'Schema & Bar-Model Routine', studio: 'word_problem', note: 'Compare 2 schemas and map SVG tape diagrams.' },
+        { minutes: 8, title: 'Schema & Bar-Model Routine', studio: 'word_problem', note: 'Use Cover numbers toggle, compare 2 schemas, and map SVG tape diagrams.' },
         { minutes: 4, title: 'Manipulatives Representation Check', studio: 'manipulatives', note: 'Model part-whole or comparison bars hands-on.' },
         { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Wrap with fluency progress check.' }
       ],
@@ -415,12 +417,12 @@
       contrastTip: 'Show removing 3 from only the left pan (scale tips) versus removing 3 from BOTH pans (stays level) before writing the inverse step.',
       suggestedWords: [],
       quick10: [
-        { minutes: 7, title: 'Two-Pan Balance Equation Model', studio: 'balance', note: 'Act on BOTH pans -> isolate x -> substitute to verify.' },
+        { minutes: 7, title: 'Two-Pan Balance Equation Model', studio: 'balance', note: 'Demo the 1-sided tilt -> act on BOTH pans (undo +/- then divide) -> substitute to verify.' },
         { minutes: 3, title: 'Signed Jump Verification', studio: 'number_line', note: 'Check integer sign direction on the open line.' }
       ],
       block20: [
         { minutes: 4, title: 'Inverse Fact-Family Warm-Up', studio: 'math', note: 'Link add/sub and mult/div inverse pairs.' },
-        { minutes: 8, title: 'Two-Pan Balance Equation Model', studio: 'balance', note: 'Remove/divide on BOTH pans and substitute back.' },
+        { minutes: 8, title: 'Two-Pan Balance Equation Model', studio: 'balance', note: 'Tilt demo -> undo constant then coefficient on BOTH pans -> substitute back.' },
         { minutes: 4, title: 'Interactive Balance Scale Practice', studio: 'manipulatives', note: 'Students balance one target equation hands-on.' },
         { minutes: 4, title: 'Signed Check on Number Line', studio: 'number_line', note: 'Double-check negative solution steps visually.' }
       ],
@@ -480,6 +482,10 @@
   ACTIVITY_TO_TRIAGE.math_fluency = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.math_rehearsal = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.math_computation = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_comp_practice = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.missing_number = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.quantity_discrimination = { areaId: 'math', signalId: 'number-line-integers', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_number_sense = { areaId: 'math', signalId: 'number-line-integers', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.manip_base_ten = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.manip_fraction_bars = { areaId: 'math', signalId: 'fractions-compare', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.manip_number_line = { areaId: 'math', signalId: 'number-line-integers', intensityId: 'block-20' };
@@ -488,7 +494,45 @@
   ACTIVITY_TO_TRIAGE.manip_balance_scale = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.manip_clock = { areaId: 'math', signalId: 'clocks-elapsed-time', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.word_problem = { areaId: 'math', signalId: 'word-problems-schemas', intensityId: 'block-20' };
-  ACTIVITY_TO_TRIAGE.math_studio_worksheet = { areaId: 'math', signalId: 'word-problems-schemas', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_visual_routine = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_visual_practice = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_studio_worksheet = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_placement_item = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_placement_summary = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.hs_math_placement = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+
+  function resolveMathSignalFromContext(activityKey, opts) {
+    var o = opts || {};
+    var form = cleanStr(o.form || '', 48).toLowerCase();
+    var matKind = cleanStr(o.matKind || '', 48).toLowerCase();
+    var topic = cleanStr(o.topic || o.skillId || o.strand || o.studio || '', 80).toLowerCase();
+    var hint = [form, matKind, topic].filter(Boolean).join(' ');
+    if (form === 'wordprob-teach' || form === 'wp-practice' || matKind === 'word_problem' || /word.?prob|schema|story|bar.?model|tape/.test(hint)) {
+      return 'word-problems-schemas';
+    }
+    if (form === 'fr-practice' || form === 'fraction-teach' || matKind === 'fraction_bars' || /fraction|strip|denom|numer|equiv/.test(hint)) {
+      return 'fractions-compare';
+    }
+    if (form === 'pv-practice' || form === 'place-value-studio' || matKind === 'place_value' || matKind === 'digit_columns' || /place.?val|base.?ten|regroup|borrow|carry|column/.test(hint)) {
+      return 'regrouping-place-value';
+    }
+    if (form === 'am-practice' || form === 'area-model-studio' || matKind === 'area_model' || matKind === 'equal_groups' || /area.?model|partial.?prod|multi.?digit|equal.?group|array|ms_geo/.test(hint)) {
+      return 'multi-digit-multiply';
+    }
+    if (form === 'tm-practice' || form === 'time-studio' || /clock|elapsed|time/.test(hint)) {
+      return 'clocks-elapsed-time';
+    }
+    if (form === 'bs-practice' || form === 'balance-studio' || matKind === 'balance_scale' || /balance|equation|algebra|ms_alg|prop|linear|inequal/.test(hint)) {
+      return 'equations-balance';
+    }
+    if (form === 'nl-practice' || form === 'number-line-studio' || matKind === 'number_line' || /number.?line|jump|integer|decimal|signed|ms_rat|rational|percent/.test(hint)) {
+      return 'number-line-integers';
+    }
+    if (matKind === 'ten_frame' || /fact|ten.?frame|make.?10|double|subit/.test(hint)) {
+      return 'math-facts-slow';
+    }
+    return '';
+  }
 
   function parseTriageHash(hashStr) {
     var raw = String(hashStr || '').replace(/^#/, '').trim();
@@ -541,16 +585,22 @@
     if (!key || !Object.prototype.hasOwnProperty.call(ACTIVITY_TO_TRIAGE, key)) return null;
     var entry = ACTIVITY_TO_TRIAGE[key];
     var o = opts || {};
+    var areaId = entry.areaId;
+    var signalId = entry.signalId;
+    if (areaId === 'math' && (key === 'math_studio_worksheet' || key === 'math_visual_routine' || key === 'math_visual_practice' || key === 'math_placement_item' || key === 'math_placement_summary' || key === 'hs_math_placement')) {
+      var specific = resolveMathSignalFromContext(key, o);
+      if (specific) signalId = specific;
+    }
     var inten = getIntensity(o.intensityId) ? o.intensityId : entry.intensityId;
     var learners = parseLearners(o.learners);
     var words = parseWords(o.words);
-    var parts = ['triage', 'area=' + encodeURIComponent(entry.areaId), 'signal=' + encodeURIComponent(entry.signalId)];
+    var parts = ['triage', 'area=' + encodeURIComponent(areaId), 'signal=' + encodeURIComponent(signalId)];
     if (inten && inten !== 'block-20') parts.push('intensity=' + encodeURIComponent(inten));
     if (learners.length) parts.push('learners=' + encodeURIComponent(learners.join(',')));
     if (words.length) parts.push('words=' + encodeURIComponent(words.slice(0, 12).join(',')));
     return {
-      areaId: entry.areaId,
-      signalId: entry.signalId,
+      areaId: areaId,
+      signalId: signalId,
       intensityId: inten,
       href: 'packets-lesson-block.html#' + parts.join('&')
     };
@@ -652,7 +702,23 @@
     return null;
   }
 
-  function buildStudioHref(studioKey, learners, words) {
+  function parseProblems(raw) {
+    var arr = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n;]+/);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < arr.length && out.length < 12; i++) {
+      var p = cleanStr(arr[i], 80);
+      if (!p) continue;
+      var k = p.toLowerCase();
+      if (!seen[k]) {
+        seen[k] = true;
+        out.push(p);
+      }
+    }
+    return out;
+  }
+
+  function buildStudioHref(studioKey, learners, words, problems) {
     var key = String(studioKey || '').trim().toLowerCase();
     var info = Object.prototype.hasOwnProperty.call(STUDIO_INFO, key) ? STUDIO_INFO[key] : null;
     if (!info) return { key: key, label: 'Packets Home', href: 'packets.html' };
@@ -662,6 +728,9 @@
     }
     if (info.supportsWords && words.length) {
       parts.push('words=' + encodeURIComponent(words.join(',')));
+    }
+    if (info.supportsProblems && Array.isArray(problems) && problems.length) {
+      parts.push('problems=' + encodeURIComponent(problems.slice(0, 12).join('\n')));
     }
     if (info.wordsParam && words.length) {
       parts.push(info.wordsParam + '=' + encodeURIComponent(words.slice(0, 12).join(',')));
@@ -692,9 +761,10 @@
     var totalMinutes = steps.reduce(function (sum, s) { return sum + (Number(s.minutes) || 0); }, 0);
     var learners = parseLearners(o.learners);
     var words = parseWords(o.words);
+    var problems = parseProblems(o.problems);
     var effectiveWords = words.length ? words : signal.suggestedWords.slice();
     var firstStep = steps[0] || { studio: 'phonics' };
-    var firstStudio = buildStudioHref(firstStep.studio, learners, effectiveWords);
+    var firstStudio = buildStudioHref(firstStep.studio, learners, effectiveWords, problems);
 
     var prefix = intensity.id === 'quick-10'
       ? '10-Min '

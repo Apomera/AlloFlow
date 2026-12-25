@@ -158,6 +158,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.opticslab-focus-panel--compact{padding:12px 14px;}',
       '.opticslab-focus-panel--compact .opticslab-focus-grid{grid-template-columns:minmax(0,1fr) auto;align-items:center;}',
       '.opticslab-focus-panel--compact .opticslab-focus-title{font-size:18px;}',
+      '.opticslab-inspector-drawer{margin:8px 0 10px;border:1px solid var(--allo-stem-border,#334155);border-radius:10px;background:rgba(15,23,42,0.52);overflow:hidden;}',
+      '.opticslab-inspector-drawer>summary{min-height:44px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:var(--op-accent-text,#7dd3fc);user-select:none;}',
+      '.opticslab-inspector-drawer>summary::-webkit-details-marker{display:none;}',
+      '.opticslab-inspector-drawer>summary::after{content:"\\25BE";font-size:13px;transition:transform 0.15s ease;opacity:0.85;}',
+      '.opticslab-inspector-drawer[open]>summary::after{transform:rotate(180deg);}',
+      '.opticslab-inspector-drawer-body{padding:10px 12px 12px;border-top:1px solid rgba(148,163,184,0.18);}',
+      '.opticslab-mode-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;}',
+      '.opticslab-mode-pill{min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid rgba(56,189,248,0.38);background:rgba(15,23,42,0.68);color:var(--allo-stem-text,#e2e8f0);font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}',
+      '.opticslab-mode-pill[aria-pressed="true"]{background:linear-gradient(135deg,#0369a1,#0284c7);border-color:#7dd3fc;color:#ffffff;box-shadow:0 0 0 2px rgba(56,189,248,0.25);}',
+      '.opticslab-direct-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;margin-bottom:8px;border-radius:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.24);font-size:12px;color:var(--allo-stem-text,#cbd5e1);}',
       '.opticslab-focus-panel--compact .opticslab-focus-copy{margin:4px 0 0;}',
       '.opticslab-focus-panel--compact .opticslab-route-grid,.opticslab-focus-panel--compact .opticslab-status-grid{display:none;}',
       '.opticslab-focus-panel--compact .opticslab-library-toggle{width:auto;margin:0;white-space:nowrap;}',
@@ -696,6 +706,422 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       isReal: d_i > 0,
       isUpright: m > 0,
       isMagnified: Math.abs(m) > 1
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // Exact Thick-Lens Spherical-Surface Snell Ray Tracer + Cauchy Dispersion
+  // & Multi-Element Compound Optical Bench Engine
+  // ═══════════════════════════════════════════════════════════════════════
+  var OPTICS_GLASS_CAUCHY = {
+    bk7:     { label: 'BK7 Crown Glass',    A: 1.5046, B: 0.00420, abbe: 64.2, tint: 0x67e8f9 },
+    sf11:    { label: 'SF11 Dense Flint',   A: 1.7376, B: 0.01760, abbe: 25.8, tint: 0xa5b4fc },
+    flint:   { label: 'F2 Flint Glass',     A: 1.5860, B: 0.01140, abbe: 36.4, tint: 0x93c5fd },
+    crown:   { label: 'Crown Glass',        A: 1.5000, B: 0.00420, abbe: 60.0, tint: 0x7dd3fc },
+    acrylic: { label: 'PMMA Acrylic',       A: 1.4773, B: 0.00458, abbe: 53.0, tint: 0xbae6fd }
+  };
+
+  var OPTICS_CAUCHY_RGB_RAYS = [
+    { key: 'red',   label: 'Red (C-line)',   lambdaNm: 656.3, color: '#ef4444', hex: 0xef4444 },
+    { key: 'green', label: 'Green (d-line)', lambdaNm: 587.6, color: '#22c55e', hex: 0x22c55e },
+    { key: 'blue',  label: 'Blue (F-line)',  lambdaNm: 486.1, color: '#3b82f6', hex: 0x3b82f6 }
+  ];
+
+  // Cauchy dispersion equation: n(λ) = A + B / λ² (λ in micrometers).
+  function cauchyIndex(lambdaNm, glassKeyOrCoeffs) {
+    var lamUm = clamp((typeof lambdaNm === 'number' && isFinite(lambdaNm) ? lambdaNm : 587.6) * 1e-3, 0.25, 2.5);
+    var coeffs = (glassKeyOrCoeffs && typeof glassKeyOrCoeffs === 'object')
+      ? glassKeyOrCoeffs
+      : (OPTICS_GLASS_CAUCHY[glassKeyOrCoeffs] || OPTICS_GLASS_CAUCHY.bk7);
+    return coeffs.A + coeffs.B / (lamUm * lamUm);
+  }
+
+  // Exact Gullstrand / Thick Lensmaker's formula:
+  //   1/f = (n - 1) * [ 1/R1 - 1/R2 + (n - 1) * t / (n * R1 * R2) ]
+  function thickLensParaxial(R1, R2, thickness, n) {
+    if (!_isNum(n) || n <= 1 || !_isNum(thickness) || thickness < 0) return { error: 'Need n > 1 and thickness ≥ 0.' };
+    var inv1 = (_isNum(R1) && Math.abs(R1) > 1e-9) ? 1 / R1 : 0;
+    var inv2 = (_isNum(R2) && Math.abs(R2) > 1e-9) ? 1 / R2 : 0;
+    var power = (n - 1) * (inv1 - inv2 + ((n - 1) * thickness * inv1 * inv2) / n);
+    if (Math.abs(power) < 1e-9) return { f: Infinity, power: 0, h1: 0, h2: 0, bfl: Infinity, ffl: Infinity };
+    var f = 1 / power;
+    // Principal plane offsets relative to front (V1 = -t/2) and back (V2 = +t/2) vertices
+    var h1 = -f * (n - 1) * thickness * inv2 / n;
+    var h2 = -f * (n - 1) * thickness * inv1 / n;
+    return {
+      f: f,
+      power: power,
+      h1: h1,
+      h2: h2,
+      bfl: f + h2,
+      ffl: f - h1
+    };
+  }
+
+  // Exact 2D ray-sphere intersection + vector Snell's Law at a spherical optical surface.
+  // Surface vertex lies at (vertexX, 0); center of curvature is at (vertexX + radius, 0).
+  // radius > 0 curves convex toward incoming -x light; radius < 0 curves concave toward -x.
+  function traceSphericalSurfaceRay(x0, y0, dx, dy, vertexX, radius, n1, n2, halfAperture) {
+    var dLen = Math.hypot(dx, dy);
+    if (!(dLen > 1e-12)) return { error: 'Zero ray direction.' };
+    var ux = dx / dLen, uy = dy / dLen;
+    var ix, iy, nx, ny;
+
+    if (!isFinite(radius) || Math.abs(radius) > 1e6) {
+      // Planar optical surface at x = vertexX
+      if (Math.abs(ux) < 1e-12) return { error: 'Ray parallel to planar surface.' };
+      var sPlane = (vertexX - x0) / ux;
+      if (sPlane <= 1e-7) return { error: 'Surface behind ray origin.' };
+      ix = x0 + ux * sPlane;
+      iy = y0 + uy * sPlane;
+      nx = ux > 0 ? -1 : 1;
+      ny = 0;
+    } else {
+      var cx = vertexX + radius;
+      var ox = x0 - cx;
+      var oy = y0;
+      var b = ox * ux + oy * uy;
+      var c = ox * ox + oy * oy - radius * radius;
+      var disc = b * b - c;
+      if (disc < 0) return { missed: true, error: 'Ray misses spherical surface.' };
+      var root = Math.sqrt(disc);
+      var s1 = -b - root;
+      var s2 = -b + root;
+      // Pick the intersection on the hemisphere containing the vertex (vertexX, 0)
+      var cand = [];
+      [s1, s2].forEach(function (s) {
+        if (s > 1e-6) {
+          var hx = x0 + ux * s;
+          var hy = y0 + uy * s;
+          var onVertexCap = (hx - cx) * (-radius) >= -1e-6;
+          if (onVertexCap) cand.push({ s: s, x: hx, y: hy, distVertex: Math.abs(hx - vertexX) });
+        }
+      });
+      if (!cand.length) return { missed: true, error: 'No forward vertex-cap intersection.' };
+      cand.sort(function (a, bCand) { return a.distVertex - bCand.distVertex; });
+      ix = cand[0].x;
+      iy = cand[0].y;
+      // Unit normal oriented against the incoming ray (dot(u, N) < 0)
+      var rvx = (ix - cx) / Math.abs(radius);
+      var rvy = iy / Math.abs(radius);
+      if (ux * rvx + uy * rvy > 0) { nx = -rvx; ny = -rvy; }
+      else { nx = rvx; ny = rvy; }
+    }
+
+    if (halfAperture != null && Math.abs(iy) > halfAperture + 1e-6) {
+      return { missed: true, clipped: true, x: ix, y: iy, error: 'Ray outside lens aperture.' };
+    }
+
+    // Vector Snell's Law: d' = eta * u + (eta * cos1 - cos2) * N
+    var cos1 = -(ux * nx + uy * ny);
+    var eta = n1 / n2;
+    var sin2Sq = eta * eta * Math.max(0, 1 - cos1 * cos1);
+    var theta1 = Math.acos(clamp(cos1, -1, 1));
+    if (sin2Sq > 1 + 1e-9) {
+      // Total internal reflection: r = u + 2 cos1 N
+      var rx = ux + 2 * cos1 * nx;
+      var ry = uy + 2 * cos1 * ny;
+      var rLen = Math.hypot(rx, ry) || 1;
+      return { x: ix, y: iy, dx: rx / rLen, dy: ry / rLen, tir: true, theta1: theta1, theta2: null };
+    }
+    var cos2 = Math.sqrt(Math.max(0, 1 - sin2Sq));
+    var tx = eta * ux + (eta * cos1 - cos2) * nx;
+    var ty = eta * uy + (eta * cos1 - cos2) * ny;
+    var tLen = Math.hypot(tx, ty) || 1;
+    return {
+      x: ix, y: iy,
+      dx: tx / tLen, dy: ty / tLen,
+      tir: false,
+      theta1: theta1,
+      theta2: Math.acos(clamp(cos2, -1, 1))
+    };
+  }
+
+  // Solve symmetric biconvex (f > 0, R1 = +R, R2 = -R) or biconcave (f < 0, R1 = -R, R2 = +R)
+  // surface radius from target paraxial focal length f, thickness t, and index n.
+  function _opticsSymmetricThickRadii(fTarget, thickness, n) {
+    var sign = fTarget >= 0 ? 1 : -1;
+    var fAbs = Math.max(2, Math.abs(fTarget));
+    var t = Math.max(0.2, thickness);
+    // 1/f = (n - 1) * (2/R - (n - 1)*t / (n * R^2))  =>  R^2 - 2(n-1)f*R + (n-1)^2 * f * t / n = 0
+    // (for biconcave R1 = -R, R2 = +R, same magnitude quadratic with fAbs and opposite sign on t term)
+    var aQ = 1;
+    var bQ = -2 * (n - 1) * fAbs;
+    var cQ = (sign > 0 ? 1 : -1) * (n - 1) * (n - 1) * fAbs * t / n;
+    var disc = Math.max(0, bQ * bQ - 4 * aQ * cQ);
+    var R = Math.max(t * 0.65 + 2.5, (-bQ + Math.sqrt(disc)) / 2);
+    return { R1: sign * R, R2: -sign * R };
+  }
+
+  // Trace one ray sequentially through a spherical thick lens centered at x = 0.
+  function traceThickLensRay(opts) {
+    var x0 = opts.x0, y0 = opts.y0, dx = opts.dx, dy = opts.dy;
+    var R1 = opts.R1, R2 = opts.R2;
+    var t = clamp(opts.thickness != null ? opts.thickness : 3.0, 0.2, 12);
+    var n = opts.n != null ? opts.n : cauchyIndex(opts.lambdaNm || 587.6, opts.glassKey || 'bk7');
+    var halfAp = opts.halfAperture != null ? opts.halfAperture : 8.5;
+    var endX = opts.endX != null ? opts.endX : 45;
+
+    var hit1 = traceSphericalSurfaceRay(x0, y0, dx, dy, -t / 2, R1, 1.0, n, halfAp);
+    if (hit1.error || hit1.missed) return { missed: true, error: hit1.error, points: [{ x: x0, y: y0 }] };
+    if (hit1.tir) {
+      return {
+        tir: true, surface: 1, n: n,
+        points: [{ x: x0, y: y0 }, { x: hit1.x, y: hit1.y }, { x: hit1.x + hit1.dx * 10, y: hit1.y + hit1.dy * 10 }]
+      };
+    }
+    var hit2 = traceSphericalSurfaceRay(hit1.x, hit1.y, hit1.dx, hit1.dy, t / 2, R2, n, 1.0, halfAp);
+    if (hit2.error || hit2.missed) {
+      return { missed: true, error: hit2.error, points: [{ x: x0, y: y0 }, { x: hit1.x, y: hit1.y }] };
+    }
+    if (hit2.tir) {
+      return {
+        tir: true, surface: 2, n: n,
+        points: [{ x: x0, y: y0 }, { x: hit1.x, y: hit1.y }, { x: hit2.x, y: hit2.y }, { x: hit2.x + hit2.dx * 8, y: hit2.y + hit2.dy * 8 }]
+      };
+    }
+    var sOut = Math.abs(hit2.dx) > 1e-9 ? (endX - hit2.x) / hit2.dx : 30;
+    if (sOut < 0) sOut = 25;
+    var outX = hit2.x + hit2.dx * sOut;
+    var outY = hit2.y + hit2.dy * sOut;
+    // Where the outgoing ray (or its backward virtual extension) crosses the optical axis y = 0
+    var axisCrossX = Math.abs(hit2.dy) > 1e-9 ? hit2.x - hit2.y * (hit2.dx / hit2.dy) : Infinity;
+    return {
+      tir: false, missed: false, n: n,
+      hit1: hit1, hit2: hit2,
+      slopeOut: Math.abs(hit2.dx) > 1e-9 ? hit2.dy / hit2.dx : Infinity,
+      axisCrossX: axisCrossX,
+      points: [{ x: x0, y: y0 }, { x: hit1.x, y: hit1.y }, { x: hit2.x, y: hit2.y }, { x: outX, y: outY }]
+    };
+  }
+
+  // Trace an entire thick-lens ray bundle (collimated marginal/paraxial fan OR object-tip fan)
+  // with optional Cauchy RGB chromatic dispersion (Red 656.3 nm, Green 587.6 nm, Blue 486.1 nm).
+  function traceThickLensBundle(opts) {
+    var lt = (opts && opts.lensType) || 'converging';
+    var fAbs = Math.max(4, Math.abs((opts && opts.focalAbs) || 12));
+    var fTarget = lt === 'converging' ? fAbs : -fAbs;
+    var t = clamp(opts && opts.thickness != null ? +opts.thickness : 3.2, 0.4, 8.0);
+    var glassKey = (opts && opts.glassKey) || 'sf11';
+    var chromatic = !(opts && opts.chromatic === false);
+    var halfAp = clamp(opts && opts.halfAperture != null ? +opts.halfAperture : 7.8, 2.0, 9.5);
+    var nGreen = cauchyIndex(587.6, glassKey);
+    var radii = (opts && opts.R1 != null && opts.R2 != null)
+      ? { R1: opts.R1, R2: opts.R2 }
+      : _opticsSymmetricThickRadii(fTarget, t, nGreen);
+    var maxApFromR = Math.min(Math.abs(radii.R1), Math.abs(radii.R2)) * 0.88;
+    var effAp = Math.min(halfAp, maxApFromR);
+    var paraxial = thickLensParaxial(radii.R1, radii.R2, t, nGreen);
+
+    // Parallel ray fan from x = -42 to directly measure spherical aberration & chromatic focal shift
+    var heights = (opts && Array.isArray(opts.rayHeights)) ? opts.rayHeights
+      : [-effAp * 0.92, -effAp * 0.62, -effAp * 0.22, effAp * 0.22, effAp * 0.62, effAp * 0.92];
+    var wavelengths = chromatic ? OPTICS_CAUCHY_RGB_RAYS : [OPTICS_CAUCHY_RGB_RAYS[1]];
+    var rays = [];
+    var focusByColor = {};
+    var paraxialFocusGreen = null;
+    var marginalFocusGreen = null;
+
+    wavelengths.forEach(function (spec) {
+      var nLam = cauchyIndex(spec.lambdaNm, glassKey);
+      var nearAxisHits = [];
+      var outerHits = [];
+      heights.forEach(function (hY) {
+        var tr = traceThickLensRay({
+          x0: -42, y0: hY, dx: 1, dy: 0,
+          R1: radii.R1, R2: radii.R2, thickness: t, n: nLam,
+          halfAperture: effAp + 0.15, endX: 45
+        });
+        rays.push({
+          colorKey: spec.key,
+          color: spec.color,
+          hex: spec.hex,
+          lambdaNm: spec.lambdaNm,
+          n: nLam,
+          y0: hY,
+          isMarginal: Math.abs(hY) > effAp * 0.5,
+          trace: tr
+        });
+        if (!tr.missed && !tr.tir && isFinite(tr.axisCrossX)) {
+          if (Math.abs(hY) <= effAp * 0.35) nearAxisHits.push(tr.axisCrossX);
+          else if (Math.abs(hY) >= effAp * 0.8) outerHits.push(tr.axisCrossX);
+        }
+      });
+      var meanNear = nearAxisHits.length ? nearAxisHits.reduce(function (a, b) { return a + b; }, 0) / nearAxisHits.length : null;
+      var meanOuter = outerHits.length ? outerHits.reduce(function (a, b) { return a + b; }, 0) / outerHits.length : null;
+      focusByColor[spec.key] = { lambdaNm: spec.lambdaNm, n: nLam, paraxialX: meanNear, marginalX: meanOuter };
+      if (spec.key === 'green') {
+        paraxialFocusGreen = meanNear;
+        marginalFocusGreen = meanOuter;
+      }
+    });
+
+    // Longitudinal Spherical Aberration (LSA = paraxial focus - marginal focus, > 0 for converging undercorrection)
+    var sphericalAberrationCm = (paraxialFocusGreen != null && marginalFocusGreen != null)
+      ? (paraxialFocusGreen - marginalFocusGreen) : 0;
+    // Longitudinal Chromatic Aberration (LCA = f_red - f_blue)
+    var chromaticShiftCm = (focusByColor.red && focusByColor.blue && focusByColor.red.paraxialX != null && focusByColor.blue.paraxialX != null)
+      ? (focusByColor.red.paraxialX - focusByColor.blue.paraxialX) : 0;
+
+    return {
+      lensType: lt,
+      glassKey: glassKey,
+      glass: OPTICS_GLASS_CAUCHY[glassKey] || OPTICS_GLASS_CAUCHY.bk7,
+      thickness: t,
+      R1: radii.R1,
+      R2: radii.R2,
+      halfAperture: effAp,
+      paraxial: paraxial,
+      chromatic: chromatic,
+      rays: rays,
+      focusByColor: focusByColor,
+      paraxialFocusX: paraxialFocusGreen,
+      marginalFocusX: marginalFocusGreen,
+      sphericalAberrationCm: sphericalAberrationCm,
+      chromaticShiftCm: chromaticShiftCm
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // Multi-Element Compound Optical Bench (2-Lens System)
+  // Presets: Keplerian Telescope, Galilean Telescope, Compound Microscope
+  // ═══════════════════════════════════════════════════════════════════════
+  var OPTICS_COMPOUND_PRESETS = {
+    keplerian: {
+      id: 'keplerian',
+      label: 'Keplerian Telescope',
+      desc: 'Two converging lenses separated by d = f₁ + f₂ (afocal astronomical telescope; inverted image, M_θ = −f₁/f₂).',
+      f1: 20, f2: 5, separation: 25, d_o: 120, hObj: 6, afocal: true
+    },
+    galilean: {
+      id: 'galilean',
+      label: 'Galilean Telescope',
+      desc: 'Converging objective + diverging eyepiece at d = f₁ + f₂ (upright opera glass; virtual object for lens 2, M_θ = −f₁/f₂ > 0).',
+      f1: 20, f2: -5, separation: 15, d_o: 120, hObj: 6, afocal: true
+    },
+    microscope: {
+      id: 'microscope',
+      label: 'Compound Microscope',
+      desc: 'Short-focal objective forms a magnified real intermediate image inside the eyepiece focus, creating a huge virtual final image.',
+      f1: 4, f2: 8, separation: 22, d_o: 5.2, hObj: 1.5, afocal: false
+    },
+    custom: {
+      id: 'custom',
+      label: 'Custom 2-Lens Bench',
+      desc: 'Freely vary f₁, f₂, separation d, and object distance d_o1 to explore intermediate and final images.',
+      f1: 12, f2: 10, separation: 26, d_o: 20, hObj: 4, afocal: false
+    }
+  };
+
+  function traceCompoundTwoLens(opts) {
+    var f1 = (opts && _isNum(opts.f1) && Math.abs(opts.f1) >= 0.5) ? opts.f1 : 20;
+    var f2 = (opts && _isNum(opts.f2) && Math.abs(opts.f2) >= 0.5) ? opts.f2 : 5;
+    var d = clamp(opts && _isNum(opts.separation) ? opts.separation : 25, 2, 60);
+    var d_o1 = clamp(opts && _isNum(opts.d_o) ? opts.d_o : 40, 1.5, 500);
+    var hObj = clamp(opts && _isNum(opts.hObj) ? opts.hObj : 4, 0.5, 10);
+
+    // Stage 1: Lens 1 at x = 0
+    var l1 = thinLens(d_o1, f1);
+    var d_i1 = l1.error ? Infinity : l1.d_i;
+    var m1 = l1.error ? null : l1.m;
+    var xI1 = d_i1;
+    var hI1 = m1 != null ? m1 * hObj : null;
+
+    // Stage 2: Lens 2 at x = d; effective object distance d_o2 = d - d_i1 (negative => virtual object!)
+    var d_o2 = isFinite(d_i1) ? (d - d_i1) : Infinity;
+    var virtualObjForL2 = isFinite(d_o2) && d_o2 < 0;
+    var d_i2, m2, finalAtInfinity = false;
+    if (!isFinite(d_o2)) {
+      d_i2 = f2;
+      m2 = 0;
+    } else if (Math.abs(d_o2 - f2) < 1e-4) {
+      d_i2 = Infinity;
+      m2 = null;
+      finalAtInfinity = true;
+    } else {
+      d_i2 = (f2 * d_o2) / (d_o2 - f2);
+      m2 = -d_i2 / d_o2;
+    }
+
+    var xI2 = isFinite(d_i2) ? (d + d_i2) : Infinity;
+    var mTotal = (m1 != null && m2 != null && isFinite(m2)) ? (m1 * m2) : null;
+    var hI2 = mTotal != null ? (mTotal * hObj) : null;
+    // Gullstrand two-thin-lens equivalent focal length: 1/f_eq = 1/f1 + 1/f2 - d/(f1*f2)
+    var powerEq = (1 / f1) + (1 / f2) - (d / (f1 * f2));
+    var fEq = Math.abs(powerEq) < 1e-6 ? Infinity : (1 / powerEq);
+    var isAfocal = Math.abs(d - (f1 + f2)) < 0.35;
+    var angularMag = -f1 / f2;
+
+    // Sequential paraxial matrix ray trace for 3 visual rays from object (-d_o1, hObj)
+    // Each ray: state (y, slope) -> Lens 1 (slope' = slope - y/f1) -> drift d -> Lens 2 (slope'' = slope' - y2/f2) -> drift out
+    var objX = -d_o1;
+    var hitHeightsL1 = [hObj, 0, -Math.min(hObj, 3.2)];
+    var rays = hitHeightsL1.map(function (y1, idx) {
+      var s0 = (y1 - hObj) / (0 - objX);
+      var s1 = s0 - y1 / f1;
+      var y2 = y1 + s1 * d;
+      var s2 = s1 - y2 / f2;
+      return {
+        index: idx,
+        pObj: { x: objX, y: hObj },
+        pL1: { x: 0, y: y1 },
+        pL2: { x: d, y: y2 },
+        slopeIn: s0,
+        slopeMid: s1,
+        slopeOut: s2
+      };
+    });
+
+    return {
+      f1: f1, f2: f2, separation: d, d_o1: d_o1, hObj: hObj,
+      d_i1: d_i1, xI1: xI1, m1: m1, hI1: hI1,
+      d_o2: d_o2, virtualObjForL2: virtualObjForL2,
+      d_i2: d_i2, xI2: xI2, m2: m2,
+      mTotal: mTotal, hI2: hI2,
+      finalAtInfinity: finalAtInfinity,
+      finalIsReal: isFinite(d_i2) && d_i2 > 0,
+      fEq: fEq,
+      isAfocal: isAfocal,
+      angularMag: angularMag,
+      rays: rays
+    };
+  }
+
+  // Exact N-slit grating irradiance driven by real slit count N, spacing d, and opening width a:
+  //   I(θ) / I₀ = [sin(β)/β]² · [sin(Nα)/(N sin α)]²,  β = π a sinθ / λ,  α = π d sinθ / λ
+  function gratingIrradiance(thetaRad, lambdaM, dM, aM, slitCount) {
+    var N = Math.max(1, Math.round(slitCount || 50));
+    var sinT = Math.sin(thetaRad);
+    var beta = Math.PI * aM * sinT / lambdaM;
+    var alpha = Math.PI * dM * sinT / lambdaM;
+    var envAmp = Math.abs(beta) < 1e-12 ? 1 : Math.sin(beta) / beta;
+    var sinA = Math.sin(alpha);
+    var intAmp = Math.abs(sinA) < 1e-10 ? (Math.cos(N * alpha) / Math.cos(alpha)) : (Math.sin(N * alpha) / (N * sinA));
+    var envelope = envAmp * envAmp;
+    var interference = intAmp * intAmp;
+    return {
+      intensity: clamp(envelope * interference, 0, 1),
+      envelope: clamp(envelope, 0, 1),
+      interference: clamp(interference, 0, 1),
+      beta: beta,
+      alpha: alpha,
+      N: N
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloOpticsEngine = {
+      thinLens: thinLens,
+      OPTICS_GLASS_CAUCHY: OPTICS_GLASS_CAUCHY,
+      OPTICS_CAUCHY_RGB_RAYS: OPTICS_CAUCHY_RGB_RAYS,
+      cauchyIndex: cauchyIndex,
+      thickLensParaxial: thickLensParaxial,
+      traceSphericalSurfaceRay: traceSphericalSurfaceRay,
+      traceThickLensRay: traceThickLensRay,
+      traceThickLensBundle: traceThickLensBundle,
+      OPTICS_COMPOUND_PRESETS: OPTICS_COMPOUND_PRESETS,
+      traceCompoundTwoLens: traceCompoundTwoLens,
+      gratingIrradiance: gratingIrradiance
     };
   }
 
@@ -1348,6 +1774,160 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     _opTrackShader(S, mat, pts);
     return pts;
   }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // Shared PBR Optical Bench Rendering Helpers (MeshPhysicalMaterial glass,
+  // brushed aluminum MeshStandardMaterial rails, ACESFilmicToneMapping, soft studio lighting)
+  // ═══════════════════════════════════════════════════════════════════════
+  function _opConfigurePbrRenderer(THREE, renderer) {
+    if (!renderer) return;
+    try {
+      if (THREE && THREE.ACESFilmicToneMapping != null) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+      }
+      if (THREE && THREE.SRGBColorSpace != null && 'outputColorSpace' in renderer) {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+      }
+      if (renderer.shadowMap) {
+        renderer.shadowMap.enabled = true;
+        if (THREE && THREE.PCFSoftShadowMap != null) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
+    } catch (_) {}
+  }
+
+  function _opSetupStudioLights(THREE, scene, renderer) {
+    var envRT = null;
+    try {
+      if (typeof THREE.HemisphereLight === 'function') {
+        var hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.78);
+        scene.add(hemi);
+      } else {
+        scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      }
+      if (typeof THREE.DirectionalLight === 'function') {
+        var key = new THREE.DirectionalLight(0xf8fafc, 1.42);
+        key.position.set(6, 9, 8);
+        key.castShadow = true;
+        if (key.shadow && key.shadow.mapSize) {
+          key.shadow.mapSize.width = 1024;
+          key.shadow.mapSize.height = 1024;
+        }
+        scene.add(key);
+
+        var rim = new THREE.DirectionalLight(0x38bdf8, 0.72);
+        rim.position.set(-7, 5, -6);
+        scene.add(rim);
+      }
+      if (typeof THREE.PointLight === 'function') {
+        var fill = new THREE.PointLight(0xfef3c7, 0.45, 32);
+        fill.position.set(-4, -3, 6);
+        scene.add(fill);
+      }
+      // Lightweight procedural studio PMREM environment map for crisp Fresnel glass & brushed aluminum reflections
+      if (renderer && typeof THREE.PMREMGenerator === 'function') {
+        var pmrem = new THREE.PMREMGenerator(renderer);
+        var envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x0b1528);
+        var panelMat1 = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+        var panelMat2 = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+        var panelGeo = new THREE.PlaneGeometry(14, 6);
+        var pTop = new THREE.Mesh(panelGeo, panelMat1);
+        pTop.position.set(0, 8, 2); pTop.rotation.x = Math.PI / 2;
+        envScene.add(pTop);
+        var pSide = new THREE.Mesh(panelGeo, panelMat2);
+        pSide.position.set(-9, 2, 4); pSide.rotation.y = Math.PI / 2;
+        envScene.add(pSide);
+        envRT = pmrem.fromScene(envScene, 0.04);
+        if (envRT && envRT.texture) scene.environment = envRT.texture;
+        panelGeo.dispose(); panelMat1.dispose(); panelMat2.dispose();
+        pmrem.dispose();
+      }
+    } catch (_) {}
+    return envRT;
+  }
+
+  function _opCreateOpticalGlassPBR(THREE, opts) {
+    var o = opts || {};
+    var color = o.color != null ? o.color : 0x67e8f9;
+    var opacity = o.opacity != null ? o.opacity : 0.86;
+    if (o.hc) {
+      return new THREE.MeshStandardMaterial({
+        color: color, roughness: 0.35, metalness: 0.1, transparent: true, opacity: Math.min(0.6, opacity),
+        side: THREE.DoubleSide, depthWrite: false
+      });
+    }
+    if (typeof THREE.MeshPhysicalMaterial === 'function') {
+      return new THREE.MeshPhysicalMaterial({
+        color: color,
+        emissive: o.emissive != null ? o.emissive : 0x082f49,
+        emissiveIntensity: o.emissiveIntensity != null ? o.emissiveIntensity : 0.18,
+        transmission: o.transmission != null ? o.transmission : 0.84,
+        ior: o.ior != null ? o.ior : 1.52,
+        thickness: o.thickness != null ? o.thickness : 0.72,
+        roughness: o.roughness != null ? o.roughness : 0.06,
+        metalness: o.metalness != null ? o.metalness : 0.02,
+        clearcoat: o.clearcoat != null ? o.clearcoat : 1.0,
+        clearcoatRoughness: o.clearcoatRoughness != null ? o.clearcoatRoughness : 0.05,
+        reflectivity: o.reflectivity != null ? o.reflectivity : 0.92,
+        transparent: true,
+        opacity: opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+    }
+    if (typeof THREE.MeshStandardMaterial === 'function') {
+      return new THREE.MeshStandardMaterial({
+        color: color, roughness: 0.1, metalness: 0.15, transparent: true, opacity: 0.45,
+        side: THREE.DoubleSide, depthWrite: false
+      });
+    }
+    return _opCreateFresnelGlassMat(THREE, color, 0.28, 0.72, !!o.hc);
+  }
+
+  function _opCreateBrushedAluminumPBR(THREE, opts) {
+    var o = opts || {};
+    if (typeof THREE.MeshStandardMaterial === 'function') {
+      return new THREE.MeshStandardMaterial({
+        color: o.color != null ? o.color : 0x94a3b8,
+        emissive: o.emissive != null ? o.emissive : 0x0f172a,
+        emissiveIntensity: o.emissiveIntensity != null ? o.emissiveIntensity : 0.12,
+        metalness: o.metalness != null ? o.metalness : 0.86,
+        roughness: o.roughness != null ? o.roughness : 0.28,
+        transparent: o.opacity != null && o.opacity < 1,
+        opacity: o.opacity != null ? o.opacity : 1
+      });
+    }
+    return new THREE.MeshBasicMaterial({ color: o.color != null ? o.color : 0x94a3b8 });
+  }
+
+  function _opAddOpticalBenchRail(S, THREE, opts) {
+    if (!S || !S.model || typeof THREE.MeshStandardMaterial !== 'function') return;
+    var o = opts || {};
+    var railLen = o.length || 17.6;
+    var railY = o.y != null ? o.y : -2.95;
+    var railMat = _opCreateBrushedAluminumPBR(THREE, { color: 0x64748b, metalness: 0.88, roughness: 0.30 });
+    var trimMat = _opCreateBrushedAluminumPBR(THREE, { color: 0xcbd5e1, metalness: 0.92, roughness: 0.20 });
+    var rail = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.24, 0.88), railMat);
+    rail.position.set(o.xCenter || 0, railY, 0);
+    rail.receiveShadow = true;
+    S.model.add(rail);
+    var groove = new THREE.Mesh(new THREE.BoxGeometry(railLen - 0.2, 0.05, 0.24), trimMat);
+    groove.position.set(o.xCenter || 0, railY + 0.135, 0);
+    S.model.add(groove);
+    var posts = Array.isArray(o.posts) ? o.posts : [];
+    posts.forEach(function (px) {
+      if (!isFinite(px)) return;
+      var postH = Math.max(0.25, Math.abs(railY) - (o.postTopInset || 2.38));
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, postH, 16), trimMat);
+      post.position.set(px, railY + 0.12 + postH / 2, 0);
+      post.castShadow = true;
+      S.model.add(post);
+      var carrier = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.32, 0.96), railMat);
+      carrier.position.set(px, railY + 0.14, 0);
+      S.model.add(carrier);
+    });
+  }
   function _renderOptics3DToolbar(config, h) {
     var camera = config.camera || 'oblique';
     return h('div', { className: 'opticslab-3d-toolbar', role: 'toolbar', 'aria-label': config.label || __alloT('stem.optics.a11y_3d_scene_controls', '3D scene controls') },
@@ -1440,8 +2020,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
     function addMarker(THREE, x, color, dashed) {
       var marker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.13, 12, 8),
-        new THREE.MeshBasicMaterial({ color: color, transparent: !!dashed, opacity: dashed ? 0.62 : 1 })
+        new THREE.SphereGeometry(0.13, 14, 10),
+        _opCreateBrushedAluminumPBR(THREE, { color: color, emissive: color, emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.25, opacity: dashed ? 0.62 : 1 })
       );
       marker.position.set(x, 0, 0);
       S.model.add(marker);
@@ -1467,7 +2047,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       addLine(THREE, [base, new THREE.Vector3(x, height - sign * headH, 0)], color, opacity, dashed);
       var cone = new THREE.Mesh(
         new THREE.ConeGeometry(0.16 * headH / 0.42 + 0.04, headH, 16),
-        new THREE.MeshBasicMaterial({ color: color, transparent: opacity < 1, opacity: opacity })
+        _opCreateBrushedAluminumPBR(THREE, { color: color, emissive: color, emissiveIntensity: 0.32, metalness: 0.35, roughness: 0.28, opacity: opacity })
       );
       cone.position.set(x, height - sign * headH / 2, 0);
       if (height < 0) cone.rotation.z = Math.PI;
@@ -1528,17 +2108,34 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       geometry.computeVertexNormals();
       S.surfaceRimX = positions[positions.length - 3];   // x of the outermost vertex, as built
       var mirrorHc = _opIsHighContrast(S.renderer && S.renderer.domElement);
-      var mirrorTint = type === 'plane' ? 0xc7d2fe : 0xa5b4fc;
-      var mirrorBaseAlpha = type === 'plane' ? 0.34 : 0.28;
-      var mirrorMat = _opCreateFresnelGlassMat(THREE, mirrorTint, mirrorBaseAlpha, 0.54, mirrorHc)
-        || new THREE.MeshPhongMaterial({
-          color: mirrorTint,
-          transparent: true, opacity: mirrorBaseAlpha,
-          shininess: 110, side: THREE.DoubleSide, depthWrite: false
-        });
+      var mirrorTint = type === 'plane' ? 0xdbeafe : 0xc7d2fe;
+      var mirrorBaseAlpha = type === 'plane' ? 0.56 : 0.52;
+      var mirrorMat = _opCreateOpticalGlassPBR(THREE, {
+        color: mirrorTint,
+        emissive: 0x1e293b,
+        emissiveIntensity: 0.22,
+        transmission: 0.28,
+        ior: 1.52,
+        roughness: 0.07,
+        metalness: 0.82,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        opacity: mirrorBaseAlpha,
+        hc: mirrorHc
+      });
       var surface = new THREE.Mesh(geometry, mirrorMat);
+      surface.castShadow = true;
+      surface.receiveShadow = true;
       S.model.add(surface);
       if (mirrorMat && mirrorMat.isShaderMaterial) _opTrackShader(S, mirrorMat, null);
+      // Brushed anodized aluminum optical mirror bezel ring
+      var mirrorRing = new THREE.Mesh(
+        new THREE.TorusGeometry(aperture + 0.04, 0.075, 12, 48),
+        _opCreateBrushedAluminumPBR(THREE, { color: 0x94a3b8, metalness: 0.88, roughness: 0.26 })
+      );
+      mirrorRing.rotation.y = Math.PI / 2;
+      mirrorRing.position.x = depth;
+      S.model.add(mirrorRing);
 
       // Contour rings reveal curvature, while the central aperture ring keeps
       // every ideal ray intersection visibly anchored at x = 0.
@@ -1593,11 +2190,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // incident/reflected ray space. Its spot is the exact circular aperture
       // cross-section at d_s: |1 - d_s / d_i| times the mirror aperture.
       var screenWorld = -screenDistance * unit;
-      var screenMaterial = new THREE.MeshBasicMaterial({
+      var screenMaterial = _opCreateBrushedAluminumPBR(THREE, {
         color: model.screenFocused ? 0x22c55e : 0xe2e8f0,
-        transparent: true, opacity: model.screenFocused ? 0.20 : 0.10,
-        side: THREE.DoubleSide, depthWrite: false
+        emissive: model.screenFocused ? 0x166534 : 0x1e293b,
+        emissiveIntensity: model.screenFocused ? 0.35 : 0.12,
+        metalness: 0.18, roughness: 0.55,
+        opacity: model.screenFocused ? 0.24 : 0.14
       });
+      screenMaterial.side = THREE.DoubleSide;
+      screenMaterial.depthWrite = false;
       var screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 4.9), screenMaterial);
       screenPlane.rotation.y = Math.PI / 2;
       screenPlane.position.x = screenWorld;
@@ -1730,6 +2331,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       S.screenFocused = !!model.screenFocused;
       S.screenCapturable = !!model.screenCapturable;
       _fitOptics3DModelBounds(THREE, S.model, S.target, S.half);
+      _opAddOpticalBenchRail(S, THREE, { length: 17.6, y: -2.95, posts: [0, screenWorld, objectPoint.x] });
       // Volumetric coherent laser-beam sheaths & sunlit bench dust added after
       // camera bounds fit so framing metrics remain identical.
       mirrorGlowRays.forEach(function (g) { _opAddLaserGlow(S, THREE, g.from, g.to, g.color, g.r, g.op, g.sp); });
@@ -1803,6 +2405,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
       renderer.setClearColor(0x08111f, 1);
+      _opConfigurePbrRenderer(THREE, renderer);
       var canvas = renderer.domElement;
       canvas.style.display = 'block';
       canvas.style.width = '100%';
@@ -1815,14 +2418,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(42, width / Math.max(1, height), 0.1, 2000);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.94));
-      var keyLight = new THREE.DirectionalLight(0xdbeafe, 1.22);
-      keyLight.position.set(-5, 7, 8);
-      scene.add(keyLight);
+      var pmremEnv = _opSetupStudioLights(THREE, scene, renderer);
       var model = new THREE.Group();
       scene.add(model);
       S = {
-        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model,
+        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model, pmremEnv: pmremEnv,
         rotY: 34, rotX: 18, zoom: 1, target: new THREE.Vector3(),
         half: new THREE.Vector3(9.5, 4.8, 3.2), contextLost: false,
         lastW: width, lastH: height, raf: 0, rayCount: 0, virtualExtensionCount: 0,
@@ -1920,6 +2520,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (S.resizeObserver) { try { S.resizeObserver.disconnect(); } catch (e) {} }
           _opFlushRetired(S);
           disposeGroup(S.model);
+          if (S.pmremEnv && S.pmremEnv.dispose) { try { S.pmremEnv.dispose(); } catch (e) {} }
           if (S.renderer) {
             try { S.renderer.forceContextLoss(); } catch (e) {}
             try { S.renderer.dispose(); } catch (e) {}
@@ -2571,7 +3172,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
     // Build the SVG
     return h('div', null,
-      h('div', { style: { display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' } },
+      h('div', { className: 'opticslab-direct-hint' },
+        h('span', null, 'Direct bench handles: drag object stem (\u2194 d_o), tip ring (\u2195 h_o), or screen (\u2194 focus)'),
         h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } }, 'Mirror:',
           h('select', {
             value: mt,
@@ -2584,7 +3186,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('option', { value: 'concave' }, 'Concave (converging)'),
             h('option', { value: 'convex' }, 'Convex (diverging)')
           )
-        ),
+        )
+      ),
+      h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'reflection' },
+        h('summary', null, 'Fine-tune mirror parameters (' + (mt !== 'plane' ? '|f|=' + (state.reflFocal || 10).toFixed(1) + ' cm · ' : '') + 'd_o=' + d_o.toFixed(1) + ' cm · h_o=' + hObj.toFixed(1) + ' cm · d_s=' + screenCm.toFixed(1) + ' cm)'),
+        h('div', { className: 'opticslab-inspector-drawer-body' },
+      h('div', { style: { display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' } },
         mt !== 'plane' && h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
           '|f| (cm):',
           h('input', {
@@ -2630,7 +3237,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       ),
       h('div', {
         'data-op-mirror-screen-controls': 'true',
-        style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: 460, marginBottom: 10 }
+        style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: 460, marginBottom: 4 }
       },
         h('label', { style: { display: 'flex', alignItems: 'center', gap: 6, flex: '1 1 250px', minWidth: 0, color: 'var(--allo-stem-text,#cbd5e1)', fontSize: 12 } },
           'Sample screen d_s:',
@@ -2654,6 +3261,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           onClick: function() { upd('reflScreenCm', d_i); },
           'aria-label': __alloT('stem.optics.a11y_place_mirror_screen_real_image', 'Place the mirror sampling screen at the real image plane, {cm} centimeters').replace('{cm}', d_i.toFixed(1))
         }, screenFocused ? 'At image plane' : 'Place at image')
+      )
+        )
       ),
       _renderOpticsFocusGuide(h, {
         kind: 'mirror', state: screenState, imageDistance: d_i, screenDistance: screenCm,
@@ -3352,11 +3961,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var eye = new THREE.Vector3(0, -D, 0);
       var surfaceHalf = Math.max(R * 2.1, 9);
 
-      // The water surface, seen from below.
+      // The water surface, seen from below — refractive PBR dielectric sheet.
+      var owSurfHc = _opIsHighContrast(S.renderer && S.renderer.domElement);
       var surf = new THREE.Mesh(
         new THREE.PlaneGeometry(surfaceHalf * 2, surfaceHalf * 2),
-        new THREE.MeshBasicMaterial({
-          color: 0x1e3a5f, transparent: true, opacity: 0.34, side: THREE.DoubleSide
+        _opCreateOpticalGlassPBR(THREE, {
+          color: 0x1e3a5f, emissive: 0x0c4a6e, emissiveIntensity: 0.2,
+          transmission: 0.72, ior: m.n1 || 1.333, roughness: 0.08, clearcoat: 1.0, opacity: 0.44, hc: owSurfHc
         })
       );
       surf.rotation.x = -Math.PI / 2;
@@ -3429,7 +4040,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // The eye.
       var eyeBall = new THREE.Mesh(
         new THREE.SphereGeometry(0.22, 16, 12),
-        new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+        _opCreateBrushedAluminumPBR(THREE, { color: 0xf8fafc, emissive: 0x94a3b8, emissiveIntensity: 0.25, metalness: 0.2, roughness: 0.25 })
       );
       eyeBall.position.copy(eye);
       S.eyeY = eyeBall.position.y;
@@ -3562,6 +4173,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, hgt);
       renderer.setClearColor(0x081726, 1);
+      _opConfigurePbrRenderer(THREE, renderer);
       var el = renderer.domElement;
       el.style.display = 'block';
       el.style.width = '100%';
@@ -3574,12 +4186,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(42, w / Math.max(1, hgt), 0.1, 2000);
-      scene.add(new THREE.AmbientLight(0xffffff, 1));
+      var pmremEnv = _opSetupStudioLights(THREE, scene, renderer);
       var model = new THREE.Group();
       scene.add(model);
 
       S = {
-        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model,
+        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model, pmremEnv: pmremEnv,
         coneDeg: null, windowRadius: null, skyRays: 0, tirRays: 0, coneApexY: null, tirMirrorErrorDeg: 0, tirMinIncidenceDeg: null,
         rotY: 28, rotX: -18, zoom: 1,     // start below the surface, looking up
         target: new THREE.Vector3(), half: null,
@@ -3651,6 +4263,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
           _opFlushRetired(S);
           disposeGroup(S.model);
+          if (S.pmremEnv && S.pmremEnv.dispose) { try { S.pmremEnv.dispose(); } catch (e) {} }
           if (S.renderer) {
             try { S.renderer.forceContextLoss(); } catch (e) {}
             try { S.renderer.dispose(); } catch (e) {}
@@ -3734,8 +4347,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       direction.normalize();
       var arrow = new THREE.Mesh(
         new THREE.ConeGeometry(0.13, 0.38, 12),
-        new THREE.MeshBasicMaterial({ color: color, transparent: opacity < 1, opacity: opacity, depthWrite: false })
+        _opCreateBrushedAluminumPBR(THREE, { color: color, emissive: color, emissiveIntensity: 0.45, metalness: 0.3, roughness: 0.25, opacity: opacity })
       );
+      arrow.material.depthWrite = false;
       arrow.position.copy(from).lerp(to, 0.62);
       arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
       S.model.add(arrow);
@@ -3768,15 +4382,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var transmittedVisibility = m.held ? 0.68 : 0.2 + 0.8 * Math.sqrt(transmittance);
       var span = 5.4;
 
+      var refrHc = _opIsHighContrast(S.renderer && S.renderer.domElement);
       var upper = new THREE.Mesh(
         new THREE.BoxGeometry(13, 4.2, 9),
-        new THREE.MeshBasicMaterial({ color: 0x0c4a6e, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
+        _opCreateOpticalGlassPBR(THREE, {
+          color: 0x0c4a6e, emissive: 0x082f49, emissiveIntensity: 0.12,
+          transmission: 0.90, ior: m.n1 || 1.0, thickness: 1.0, roughness: 0.08, opacity: 0.16, hc: refrHc
+        })
       );
       upper.position.y = 2.15;
       S.model.add(upper);
       var lower = new THREE.Mesh(
         new THREE.BoxGeometry(13, 4.2, 9),
-        new THREE.MeshBasicMaterial({ color: 0x3730a3, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        _opCreateOpticalGlassPBR(THREE, {
+          color: 0x38bdf8, emissive: 0x1e1b4b, emissiveIntensity: 0.18,
+          transmission: 0.84, ior: m.n2 || 1.52, thickness: 2.2, roughness: 0.05, clearcoat: 1.0, opacity: 0.28, hc: refrHc
+        })
       );
       lower.position.y = -2.15;
       S.model.add(lower);
@@ -3788,9 +4409,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       incidencePlane.position.z = -0.01;
       S.model.add(incidencePlane);
 
-      var refrHc = _opIsHighContrast(S.renderer && S.renderer.domElement);
-      var surfaceMat = _opCreateFresnelGlassMat(THREE, 0x67e8f9, 0.18, 0.58, refrHc)
-        || new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false });
+      var surfaceMat = _opCreateOpticalGlassPBR(THREE, {
+        color: 0x67e8f9, emissive: 0x0284c7, emissiveIntensity: 0.22,
+        transmission: 0.82, ior: m.n2 || 1.52, roughness: 0.04, clearcoat: 1.0, opacity: 0.34, hc: refrHc
+      });
       var surface = new THREE.Mesh(
         new THREE.PlaneGeometry(13, 9),
         surfaceMat
@@ -3882,7 +4504,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var impact = new THREE.Mesh(
         new THREE.SphereGeometry(0.13, 14, 10),
-        new THREE.MeshBasicMaterial({ color: tir ? 0xfb7185 : 0xfef08a })
+        _opCreateBrushedAluminumPBR(THREE, { color: tir ? 0xfb7185 : 0xfef08a, emissive: tir ? 0xfb7185 : 0xfef08a, emissiveIntensity: 0.65, metalness: 0.2, roughness: 0.18 })
       );
       S.model.add(impact);
       _opAddBenchDust(S, THREE, 52, 5.4, 3.4, 3.2, 0xfef08a);
@@ -3949,6 +4571,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
       renderer.setClearColor(0x07111f, 1);
+      _opConfigurePbrRenderer(THREE, renderer);
       var el = renderer.domElement;
       el.style.cssText = 'display:block;width:100%;height:100%;border-radius:8px;touch-action:pan-y';
       el.setAttribute('data-optics-refraction-gl', 'true');
@@ -3956,9 +4579,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       host.appendChild(el);
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(42, width / Math.max(1, height), 0.1, 2000);
+      var pmremEnv = _opSetupStudioLights(THREE, scene, renderer);
       var model = new THREE.Group();
       scene.add(model);
-      S = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model,
+      S = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model, pmremEnv: pmremEnv,
         target: new THREE.Vector3(), half: new THREE.Vector3(6.7, 4.5, 4.8),
         rotY: 36, rotX: 12, zoom: 1, contextLost: false, lastW: width, lastH: height, raf: 0,
         theta1Deg: null, theta2Deg: null, tir: false, reflectance: null, transmittance: null, rays: 0 };
@@ -4019,6 +4643,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (S.resizeObserver) { try { S.resizeObserver.disconnect(); } catch (e) {} }
           _opFlushRetired(S);
           disposeGroup(S.model);
+          if (S.pmremEnv && S.pmremEnv.dispose) { try { S.pmremEnv.dispose(); } catch (e) {} }
           if (S.renderer) {
             try { S.renderer.forceContextLoss(); } catch (e) {}
             try { S.renderer.dispose(); } catch (e) {}
@@ -5083,8 +5708,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
     function addMarker(THREE, x, color) {
       var marker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.12, 12, 8),
-        new THREE.MeshBasicMaterial({ color: color })
+        new THREE.SphereGeometry(0.12, 14, 10),
+        _opCreateBrushedAluminumPBR(THREE, { color: color, emissive: color, emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.25 })
       );
       marker.position.set(x, 0, 0);
       S.model.add(marker);
@@ -5108,7 +5733,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       addLine(THREE, [base, new THREE.Vector3(x, height - sign * headH, 0)], color, opacity, dashed);
       var cone = new THREE.Mesh(
         new THREE.ConeGeometry(0.16 * headH / 0.42 + 0.04, headH, 16),
-        new THREE.MeshBasicMaterial({ color: color, transparent: opacity < 1, opacity: opacity })
+        _opCreateBrushedAluminumPBR(THREE, { color: color, emissive: color, emissiveIntensity: 0.32, metalness: 0.35, roughness: 0.28, opacity: opacity })
       );
       cone.position.set(x, height - sign * headH / 2, 0);
       if (height < 0) cone.rotation.z = Math.PI;
@@ -5168,21 +5793,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       addLine(THREE, [new THREE.Vector3(leftEdge, 0, 0), new THREE.Vector3(rightEdge, 0, 0)], 0x64748b, 0.75, true);
 
-      // Convex glass reads as a flattened ellipsoid; concave glass uses a thin
-      // disc plus a bright rim so the two lens families remain distinguishable.
+      // Refractive optical glass PBR lens (MeshPhysicalMaterial transmission/IOR/clearcoat)
       var lensHc = _opIsHighContrast(S.renderer && S.renderer.domElement);
       var lensTint = model.type === 'converging' ? 0x67e8f9 : 0x818cf8;
-      var lensMaterial = _opCreateFresnelGlassMat(THREE, lensTint, 0.28, 0.72, lensHc)
-        || new THREE.MeshPhongMaterial({
-          color: lensTint,
-          transparent: true, opacity: 0.30, shininess: 90, side: THREE.DoubleSide,
-          depthWrite: false
-        });
+      var lensIor = model.ior || 1.52;
+      var lensThickScale = model.lensModel === 'thick' ? clamp((model.thickness || 3.2) * 0.16, 0.34, 0.92) : 0.34;
+      var lensMaterial = _opCreateOpticalGlassPBR(THREE, {
+        color: lensTint,
+        emissive: model.type === 'converging' ? 0x0e7490 : 0x312e81,
+        emissiveIntensity: 0.18,
+        transmission: 0.88,
+        ior: lensIor,
+        thickness: lensThickScale * 2.4,
+        roughness: 0.05,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        opacity: 0.84,
+        hc: lensHc
+      });
       if (lensMaterial && lensMaterial.isShaderMaterial) _opTrackShader(S, lensMaterial, null);
       var lensMesh;
       if (model.type === 'converging') {
         lensMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), lensMaterial);
-        lensMesh.scale.set(0.34, 2.45, 2.45);
+        lensMesh.scale.set(lensThickScale, 2.45, 2.45);
       } else {
         // Biconcave: thin at the centre, thick at the rim (half-thickness 0.08 → 0.18).
         var concaveProfile = [];
@@ -5193,26 +5826,35 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         S.lensShape = 'biconcave';
         var rim = new THREE.Mesh(
           new THREE.TorusGeometry(2.34, 0.13, 10, 48),
-          new THREE.MeshBasicMaterial({ color: 0xa5b4fc, transparent: true, opacity: 0.72 })
+          _opCreateBrushedAluminumPBR(THREE, { color: 0xa5b4fc, metalness: 0.84, roughness: 0.25, opacity: 0.86 })
         );
         rim.rotation.y = Math.PI / 2;
         S.model.add(rim);
       }
+      lensMesh.castShadow = true;
       S.model.add(lensMesh);
       S.lensMesh = lensMesh;
+      // Anodized aluminum optical carrier ring framing the refractive glass element
+      var mountCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(2.47, 0.07, 12, 48),
+        _opCreateBrushedAluminumPBR(THREE, { color: 0x94a3b8, metalness: 0.88, roughness: 0.24 })
+      );
+      mountCollar.rotation.y = Math.PI / 2;
+      S.model.add(mountCollar);
 
       // A physical screen makes the real/virtual distinction testable. Its
       // spot is the cross-section of the bundle from one object point: it
       // collapses at a real image plane and expands again beyond that plane.
       var screenWorld = screenDistance * unit;
       var screenColor = model.screenFocused ? 0x86efac : 0xe2e8f0;
-      var screenMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.9, 4.9),
-        new THREE.MeshBasicMaterial({
-          color: screenColor, transparent: true, opacity: model.screenFocused ? 0.18 : 0.10,
-          side: THREE.DoubleSide, depthWrite: false
-        })
-      );
+      var lensScreenMat = _opCreateBrushedAluminumPBR(THREE, {
+        color: screenColor, emissive: model.screenFocused ? 0x166534 : 0x1e293b,
+        emissiveIntensity: model.screenFocused ? 0.35 : 0.12,
+        metalness: 0.18, roughness: 0.52, opacity: model.screenFocused ? 0.22 : 0.14
+      });
+      lensScreenMat.side = THREE.DoubleSide;
+      lensScreenMat.depthWrite = false;
+      var screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 4.9), lensScreenMat);
       screenMesh.rotation.y = Math.PI / 2;
       screenMesh.position.x = screenWorld;
       S.model.add(screenMesh);
@@ -5329,6 +5971,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       S.screenFocused = !!model.screenFocused;
       S.screenCapturable = !!model.screenCapturable;
       _fitOptics3DModelBounds(THREE, S.model, S.target, S.half);
+      _opAddOpticalBenchRail(S, THREE, { length: 17.6, y: -2.95, posts: [0, screenWorld, objectPoint.x] });
       lensGlowRays.forEach(function (g) { _opAddLaserGlow(S, THREE, g.from, g.to, g.color, g.r, g.op, g.sp); });
       _opAddBenchDust(S, THREE, 52, Math.min(8.2, S.half.x * 0.85), Math.min(3.4, S.half.y * 0.72), Math.min(2.4, S.half.z * 0.75), 0xe0f2fe);
       // An oversized spot ring (a 380% bundle is 6.5 units across) is drawn but
@@ -5400,6 +6043,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
       renderer.setClearColor(0x08111f, 1);
+      _opConfigurePbrRenderer(THREE, renderer);
       var canvas = renderer.domElement;
       canvas.style.display = 'block';
       canvas.style.width = '100%';
@@ -5412,14 +6056,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(42, width / Math.max(1, height), 0.1, 2000);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.92));
-      var keyLight = new THREE.DirectionalLight(0xbfe8ff, 1.15);
-      keyLight.position.set(5, 7, 8);
-      scene.add(keyLight);
+      var pmremEnv = _opSetupStudioLights(THREE, scene, renderer);
       var model = new THREE.Group();
       scene.add(model);
       S = {
-        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model,
+        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model, pmremEnv: pmremEnv,
         rotY: 34, rotX: 20, zoom: 1, target: new THREE.Vector3(),
         half: new THREE.Vector3(9.5, 4.8, 3.2), contextLost: false,
         lastW: width, lastH: height, raf: 0, rayCount: 0, imageVisible: false,
@@ -5510,6 +6151,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
           _opFlushRetired(S);
           disposeGroup(S.model);
+          if (S.pmremEnv && S.pmremEnv.dispose) { try { S.pmremEnv.dispose(); } catch (e) {} }
           if (S.renderer) {
             try { S.renderer.forceContextLoss(); } catch (e) {}
             try { S.renderer.dispose(); } catch (e) {}
@@ -5603,18 +6245,23 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               + ' focus \u00b7 blur ' + screenBundlePct + '%'
               + (!screenFocusOnBench ? ' \u00b7 focus off range' : '')))));
     var showLens3D = !!state.lensShow3D;
+    var lensModel = (state.lensModel === 'thick' || state.lensModel === 'compound') ? state.lensModel : 'thin';
+    var lensThickness = clamp(state.lensThickness != null && isFinite(+state.lensThickness) ? +state.lensThickness : 3.2, 0.5, 8.0);
+    var lensGlass = (state.lensGlass && OPTICS_GLASS_CAUCHY[state.lensGlass]) ? state.lensGlass : 'sf11';
+    var lensChromatic = state.lensChromatic !== false;
     var lensGlLive = showLens3D && OpticsLensGL.status() === 'ready';
     if (showLens3D) {
       OpticsLensGL.onStatusChange(function () { upd('lensGlTick', ((state.lensGlTick || 0) + 1)); });
       OpticsLensGL.push({
         sig: [lt, fAbs.toFixed(3), d_o.toFixed(3), hObj.toFixed(3),
           d_i == null ? 'infinity' : d_i.toFixed(3), m == null ? 'none' : m.toFixed(4),
-          screenCm.toFixed(3), screenBundleRatio.toFixed(6)].join('|'),
+          screenCm.toFixed(3), screenBundleRatio.toFixed(6), lensModel, lensThickness.toFixed(2), lensGlass, lensChromatic ? '1' : '0'].join('|'),
         type: lt, focalAbs: fAbs, objectDistance: d_o, objectHeight: hObj,
         imageDistance: d_i, imageHeight: hImg, atInfinity: !!lens.error,
         screenDistance: screenCm, screenBundleRatio: screenBundleRatio,
         screenCenterY: screenCenterY, screenFocused: screenFocused,
         screenCapturable: screenCapturable,
+        lensModel: lensModel, thickness: lensThickness, ior: cauchyIndex(587.6, lensGlass), chromatic: lensChromatic,
         rotY: state.lensGlRot ? state.lensGlRot.rotY : 34,
         rotX: state.lensGlRot ? state.lensGlRot.rotX : 20,
         zoom: state.lensGlZoom || 1
@@ -5995,8 +6642,320 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         )
       )
     );
+    // Mode switcher + thick-lens Snell/Cauchy dispersion view + compound 2-lens optical bench
+    var lensModelBar = h('div', {
+      className: 'opticslab-mode-strip',
+      role: 'group',
+      'aria-label': 'Optical lens model mode',
+      'data-op-lens-model-bar': 'true'
+    },
+      [
+        { id: 'thin', label: 'Ideal Thin Lens' },
+        { id: 'thick', label: 'Real Thick Lens (Aberration & Dispersion)' },
+        { id: 'compound', label: 'Compound Bench (2-Lens)' }
+      ].map(function (opt) {
+        return h('button', {
+          key: opt.id,
+          type: 'button',
+          className: 'opticslab-mode-pill',
+          'data-op-focusable': 'true',
+          'data-op-lens-model-btn': opt.id,
+          'aria-pressed': lensModel === opt.id ? 'true' : 'false',
+          style: { minHeight: 44 },
+          onClick: function () { upd('lensModel', opt.id); }
+        }, opt.label);
+      })
+    );
+
+    var thickLensPanel = lensModel === 'thick' ? (function () {
+      var bundle = traceThickLensBundle({
+        lensType: lt, focalAbs: fAbs, thickness: lensThickness, glassKey: lensGlass,
+        chromatic: lensChromatic, halfAperture: 7.8
+      });
+      var tw = W, th = 260;
+      var tsx = _scale(-42, 42, pad.l, tw - pad.r);
+      var tsy = _scale(-11, 11, th - pad.b, pad.t);
+      // Curved spherical thick-lens SVG cross-section
+      var halfAp = bundle.halfAperture;
+      function surfSag(yVal, R) {
+        if (!isFinite(R) || Math.abs(R) > 1e5) return 0;
+        var sq = Math.max(0, R * R - yVal * yVal);
+        return R - (R > 0 ? 1 : -1) * Math.sqrt(sq);
+      }
+      var fPts = [], bPts = [];
+      for (var si = 0; si <= 24; si++) {
+        var yy = -halfAp + (2 * halfAp * si) / 24;
+        fPts.push(tsx(-bundle.thickness / 2 + surfSag(yy, bundle.R1)).toFixed(1) + ',' + tsy(yy).toFixed(1));
+        bPts.push(tsx(bundle.thickness / 2 + surfSag(yy, bundle.R2)).toFixed(1) + ',' + tsy(yy).toFixed(1));
+      }
+      var thickPath = 'M ' + fPts.join(' L ') + ' L ' + bPts.reverse().join(' L ') + ' Z';
+      var redF = bundle.focusByColor.red && bundle.focusByColor.red.paraxialX;
+      var blueF = bundle.focusByColor.blue && bundle.focusByColor.blue.paraxialX;
+      return h('div', {
+        'data-op-thick-lens-bench': 'true',
+        'data-thick-sa-cm': bundle.sphericalAberrationCm.toFixed(3),
+        'data-thick-ca-cm': bundle.chromaticShiftCm.toFixed(3),
+        style: {
+          marginBottom: 12, padding: 10, borderRadius: 10,
+          background: 'rgba(15,23,42,0.72)', border: '1px solid rgba(56,189,248,0.38)', maxWidth: 460
+        }
+      },
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
+          h('strong', { style: { fontSize: 12.5, color: '#7dd3fc' } }, 'Real Thick Lens — Exact Spherical Snell & Cauchy n(\u03BB)'),
+          h('label', { style: { fontSize: 12, color: '#e2e8f0', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', minHeight: 36 } },
+            h('input', {
+              type: 'checkbox', checked: lensChromatic,
+              'data-op-focusable': 'true', 'data-op-thick-chromatic': 'true',
+              onChange: function (e) { upd('lensChromatic', e.target.checked); }
+            }),
+            'Cauchy RGB (656 / 587 / 486 nm)'
+          )
+        ),
+        h('details', { className: 'opticslab-inspector-drawer', open: true },
+          h('summary', null, 'Thick-lens optics (' + bundle.glass.label + ' · t = ' + lensThickness.toFixed(1) + ' cm · R = ' + Math.abs(bundle.R1).toFixed(1) + ' cm)'),
+          h('div', { className: 'opticslab-inspector-drawer-body', style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
+            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+              'Glass:',
+              h('select', {
+                value: lensGlass,
+                'data-op-focusable': 'true', 'aria-label': 'Optical glass material',
+                onChange: function (e) { upd('lensGlass', e.target.value); },
+                style: { padding: '4px 8px', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e0e7ff)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12 }
+              }, Object.keys(OPTICS_GLASS_CAUCHY).map(function (gk) {
+                return h('option', { key: gk, value: gk }, OPTICS_GLASS_CAUCHY[gk].label + ' (V=' + OPTICS_GLASS_CAUCHY[gk].abbe + ')');
+              }))
+            ),
+            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+              'Thickness t (cm):',
+              h('input', {
+                type: 'range', min: 0.6, max: 7.0, step: 0.2, value: lensThickness,
+                'data-op-focusable': 'true', 'aria-label': 'Lens center thickness',
+                onChange: function (e) { upd('lensThickness', parseFloat(e.target.value)); },
+                style: { width: 110 }
+              }),
+              h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', fontWeight: 700 } }, lensThickness.toFixed(1))
+            )
+          )
+        ),
+        h('svg', {
+          width: '100%', height: th, viewBox: '0 0 ' + tw + ' ' + th,
+          role: 'img',
+          'aria-label': 'Real thick lens spherical-surface Snell ray trace showing spherical aberration and Cauchy chromatic focal shift',
+          style: { background: '#070e1c', borderRadius: 8, display: 'block' }
+        },
+          h('line', { x1: pad.l, y1: tsy(0), x2: tw - pad.r, y2: tsy(0), stroke: '#475569', strokeDasharray: '3 3', strokeWidth: 1 }),
+          h('path', { d: thickPath, fill: 'rgba(103,232,249,0.22)', stroke: '#67e8f9', strokeWidth: 1.6 }),
+          bundle.rays.map(function (r, idx) {
+            if (!r.trace || !r.trace.points || r.trace.points.length < 2) return null;
+            var pts = r.trace.points.map(function (p) {
+              return tsx(clamp(p.x, -44, 44)).toFixed(1) + ',' + tsy(clamp(p.y, -11.5, 11.5)).toFixed(1);
+            }).join(' ');
+            return h('polyline', {
+              key: 'tr-' + idx,
+              'data-op-thick-ray': r.colorKey,
+              points: pts, fill: 'none',
+              stroke: r.color, strokeWidth: r.isMarginal ? 1.55 : 1.15,
+              opacity: r.trace.tir ? 0.5 : 0.88
+            });
+          }),
+          bundle.paraxialFocusX != null && isFinite(bundle.paraxialFocusX) && Math.abs(bundle.paraxialFocusX) < 41 && h('circle', {
+            cx: tsx(bundle.paraxialFocusX), cy: tsy(0), r: 4, fill: '#22c55e', stroke: '#070e1c', strokeWidth: 1
+          }),
+          bundle.marginalFocusX != null && isFinite(bundle.marginalFocusX) && Math.abs(bundle.marginalFocusX) < 41 && h('circle', {
+            cx: tsx(bundle.marginalFocusX), cy: tsy(0), r: 3.5, fill: '#fbbf24', stroke: '#070e1c', strokeWidth: 1
+          }),
+          redF != null && isFinite(redF) && Math.abs(redF) < 41 && h('line', {
+            x1: tsx(redF), y1: tsy(-1.8), x2: tsx(redF), y2: tsy(1.8), stroke: '#ef4444', strokeWidth: 1.8
+          }),
+          blueF != null && isFinite(blueF) && Math.abs(blueF) < 41 && h('line', {
+            x1: tsx(blueF), y1: tsy(-1.8), x2: tsx(blueF), y2: tsy(1.8), stroke: '#3b82f6', strokeWidth: 1.8
+          }),
+          h('text', { x: pad.l + 6, y: th - 8, fill: '#94a3b8', fontSize: 11 },
+            'Snell at both spherical faces (R\u2081=' + bundle.R1.toFixed(1) + ', R\u2082=' + bundle.R2.toFixed(1) + ' cm) \u00B7 Green=paraxial · Gold=marginal')
+        ),
+        h('div', {
+          style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 6, marginTop: 8, fontSize: 11.5, fontFamily: 'monospace' }
+        },
+          h('div', { style: { padding: '6px 8px', borderRadius: 6, background: 'rgba(2,6,23,0.55)', border: '1px solid #334155' } },
+            h('div', { style: { color: '#94a3b8', fontSize: 10.5 } }, 'SPHERICAL ABERRATION'),
+            h('div', { style: { color: '#fbbf24', fontWeight: 800 } }, '\u0394f_SA = ' + bundle.sphericalAberrationCm.toFixed(2) + ' cm')
+          ),
+          h('div', { style: { padding: '6px 8px', borderRadius: 6, background: 'rgba(2,6,23,0.55)', border: '1px solid #334155' } },
+            h('div', { style: { color: '#94a3b8', fontSize: 10.5 } }, 'CHROMATIC SHIFT (R\u2212B)'),
+            h('div', { style: { color: '#60a5fa', fontWeight: 800 } }, lensChromatic ? ('\u0394f_CA = ' + bundle.chromaticShiftCm.toFixed(2) + ' cm') : 'Monochromatic (587 nm)')
+          ),
+          h('div', { style: { padding: '6px 8px', borderRadius: 6, background: 'rgba(2,6,23,0.55)', border: '1px solid #334155' } },
+            h('div', { style: { color: '#94a3b8', fontSize: 10.5 } }, 'CAUCHY n(\u03BB) R/G/B'),
+            h('div', { style: { color: '#e2e8f0', fontWeight: 700 } },
+              cauchyIndex(656.3, lensGlass).toFixed(3) + ' / ' + cauchyIndex(587.6, lensGlass).toFixed(3) + ' / ' + cauchyIndex(486.1, lensGlass).toFixed(3))
+          )
+        )
+      );
+    })() : null;
+
+    var compoundBenchPanel = lensModel === 'compound' ? (function () {
+      var cPresetId = (state.compoundPreset && OPTICS_COMPOUND_PRESETS[state.compoundPreset]) ? state.compoundPreset : 'keplerian';
+      var preset = OPTICS_COMPOUND_PRESETS[cPresetId];
+      var cf1 = _isNum(state.compoundF1) ? state.compoundF1 : preset.f1;
+      var cf2 = _isNum(state.compoundF2) ? state.compoundF2 : preset.f2;
+      var cSep = _isNum(state.compoundSep) ? state.compoundSep : preset.separation;
+      var cDo = _isNum(state.compoundDo) ? state.compoundDo : preset.d_o;
+      var cH = preset.hObj;
+      var comp = traceCompoundTwoLens({ f1: cf1, f2: cf2, separation: cSep, d_o: cDo, hObj: cH });
+      var cw = W, ch = 260;
+      var minWorldX = Math.min(-24, -Math.min(cDo, 36) - 4);
+      var maxWorldX = Math.max(cSep + 20, 42);
+      var csx = _scale(minWorldX, maxWorldX, pad.l, cw - pad.r);
+      var csy = _scale(-11, 11, ch - pad.b, pad.t);
+      var drawObjX = Math.max(minWorldX + 3, -cDo);
+      return h('div', {
+        'data-op-compound-bench': 'true',
+        'data-compound-preset': cPresetId,
+        'data-compound-di1': isFinite(comp.d_i1) ? comp.d_i1.toFixed(3) : 'infinity',
+        'data-compound-di2': isFinite(comp.d_i2) ? comp.d_i2.toFixed(3) : 'infinity',
+        'data-compound-mtotal': comp.mTotal != null ? comp.mTotal.toFixed(3) : 'afocal',
+        style: {
+          marginBottom: 12, padding: 10, borderRadius: 10,
+          background: 'rgba(15,23,42,0.72)', border: '1px solid rgba(168,85,247,0.42)', maxWidth: 460
+        }
+      },
+        h('div', { style: { fontSize: 12.5, fontWeight: 800, color: '#d8b4fe', marginBottom: 6 } }, 'Multi-Element Compound Optical Bench (2-Lens System)'),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': 'Compound optical instrument presets' },
+          ['keplerian', 'galilean', 'microscope', 'custom'].map(function (pid) {
+            var p = OPTICS_COMPOUND_PRESETS[pid];
+            var active = cPresetId === pid;
+            return h('button', {
+              key: pid, type: 'button', className: 'opticslab-mode-pill',
+              'data-op-focusable': 'true', 'data-op-compound-preset': pid,
+              'aria-pressed': active ? 'true' : 'false',
+              style: { minHeight: 44, padding: '6px 10px', fontSize: 11.5 },
+              onClick: function () {
+                upd({
+                  compoundPreset: pid,
+                  compoundF1: p.f1,
+                  compoundF2: p.f2,
+                  compoundSep: p.separation,
+                  compoundDo: p.d_o
+                });
+              }
+            }, p.label);
+          })
+        ),
+        h('p', { style: { margin: '0 0 8px', fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.45 } }, preset.desc),
+        h('details', { className: 'opticslab-inspector-drawer', open: true },
+          h('summary', null, '2-Lens parameters (f\u2081=' + cf1.toFixed(1) + ' cm · f\u2082=' + cf2.toFixed(1) + ' cm · d=' + cSep.toFixed(1) + ' cm · d_o=' + cDo.toFixed(1) + ' cm)'),
+          h('div', { className: 'opticslab-inspector-drawer-body', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 8 } },
+            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+              'f\u2081 (cm):',
+              h('input', {
+                type: 'range', min: -25, max: 30, step: 0.5, value: cf1,
+                'data-op-focusable': 'true', 'aria-label': 'Objective focal length f1',
+                onChange: function (e) { var v = parseFloat(e.target.value); if (Math.abs(v) < 1) v = v >= 0 ? 1 : -1; upd({ compoundPreset: 'custom', compoundF1: v }); },
+                style: { flex: 1 }
+              }),
+              h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cf1.toFixed(1))
+            ),
+            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+              'f\u2082 (cm):',
+              h('input', {
+                type: 'range', min: -25, max: 30, step: 0.5, value: cf2,
+                'data-op-focusable': 'true', 'aria-label': 'Eyepiece focal length f2',
+                onChange: function (e) { var v = parseFloat(e.target.value); if (Math.abs(v) < 1) v = v >= 0 ? 1 : -1; upd({ compoundPreset: 'custom', compoundF2: v }); },
+                style: { flex: 1 }
+              }),
+              h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cf2.toFixed(1))
+            ),
+            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+              'Sep d (cm):',
+              h('input', {
+                type: 'range', min: 4, max: 45, step: 0.5, value: cSep,
+                'data-op-focusable': 'true', 'aria-label': 'Lens separation d',
+                onChange: function (e) { upd({ compoundPreset: 'custom', compoundSep: parseFloat(e.target.value) }); },
+                style: { flex: 1 }
+              }),
+              h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cSep.toFixed(1))
+            ),
+            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+              'd_o1 (cm):',
+              h('input', {
+                type: 'range', min: 2, max: 150, step: 0.5, value: cDo,
+                'data-op-focusable': 'true', 'aria-label': 'Compound object distance',
+                onChange: function (e) { upd({ compoundPreset: 'custom', compoundDo: parseFloat(e.target.value) }); },
+                style: { flex: 1 }
+              }),
+              h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cDo.toFixed(1))
+            )
+          )
+        ),
+        h('svg', {
+          width: '100%', height: ch, viewBox: '0 0 ' + cw + ' ' + ch,
+          role: 'img',
+          'aria-label': 'Compound 2-lens ray diagram showing objective lens 1, intermediate image, eyepiece lens 2, and final image',
+          style: { background: '#070e1c', borderRadius: 8, display: 'block' }
+        },
+          h('line', { x1: pad.l, y1: csy(0), x2: cw - pad.r, y2: csy(0), stroke: '#475569', strokeDasharray: '3 3', strokeWidth: 1 }),
+          // Lens 1 at x = 0
+          h('ellipse', { cx: csx(0), cy: csy(0), rx: cf1 > 0 ? 5.5 : 3.5, ry: 72, fill: cf1 > 0 ? 'rgba(56,189,248,0.26)' : 'rgba(129,140,248,0.24)', stroke: '#7dd3fc', strokeWidth: 1.8 }),
+          h('text', { x: csx(0), y: pad.t + 12, fill: '#7dd3fc', fontSize: 11, textAnchor: 'middle', fontWeight: 800 }, 'L\u2081 (' + (cf1 > 0 ? '+' : '') + cf1.toFixed(0) + ')'),
+          // Lens 2 at x = d
+          h('ellipse', { cx: csx(cSep), cy: csy(0), rx: cf2 > 0 ? 5.5 : 3.5, ry: 72, fill: cf2 > 0 ? 'rgba(192,132,252,0.26)' : 'rgba(244,114,182,0.24)', stroke: '#d8b4fe', strokeWidth: 1.8 }),
+          h('text', { x: csx(cSep), y: pad.t + 12, fill: '#d8b4fe', fontSize: 11, textAnchor: 'middle', fontWeight: 800 }, 'L\u2082 (' + (cf2 > 0 ? '+' : '') + cf2.toFixed(0) + ')'),
+          // Object arrow (clamped visually if very distant telescope target)
+          h('line', { x1: csx(drawObjX), y1: csy(0), x2: csx(drawObjX), y2: csy(cH), stroke: '#fbbf24', strokeWidth: 2.6 }),
+          h('text', { x: csx(drawObjX), y: csy(cH) - 6, fill: '#fbbf24', fontSize: 10.5, textAnchor: 'middle', fontWeight: 700 }, cDo > 50 ? 'Obj (far)' : 'Obj'),
+          // Traced 3-ray bundle through Lens 1 -> Lens 2 -> Output
+          comp.rays.map(function (ray, rIdx) {
+            var yStart = ray.pL1.y - ray.slopeIn * (0 - drawObjX);
+            var endX = maxWorldX - 2;
+            var yEnd = ray.pL2.y + ray.slopeOut * (endX - cSep);
+            return h('g', { key: 'cray-' + rIdx },
+              h('line', { x1: csx(drawObjX), y1: csy(clamp(yStart, -10.5, 10.5)), x2: csx(0), y2: csy(clamp(ray.pL1.y, -10.5, 10.5)), stroke: '#fbbf24', strokeWidth: 1.3, opacity: 0.8 }),
+              h('line', { x1: csx(0), y1: csy(clamp(ray.pL1.y, -10.5, 10.5)), x2: csx(cSep), y2: csy(clamp(ray.pL2.y, -10.5, 10.5)), stroke: '#38bdf8', strokeWidth: 1.5, opacity: 0.9 }),
+              h('line', { x1: csx(cSep), y1: csy(clamp(ray.pL2.y, -10.5, 10.5)), x2: csx(endX), y2: csy(clamp(yEnd, -10.5, 10.5)), stroke: '#a78bfa', strokeWidth: 1.6, opacity: 0.92 }),
+              // Dashed virtual extension when final image is virtual and in-frame
+              !comp.finalIsReal && isFinite(comp.xI2) && comp.xI2 >= minWorldX && comp.xI2 <= maxWorldX && h('line', {
+                x1: csx(cSep), y1: csy(clamp(ray.pL2.y, -10.5, 10.5)),
+                x2: csx(comp.xI2), y2: csy(clamp(comp.hI2 || 0, -10.5, 10.5)),
+                stroke: '#f472b6', strokeWidth: 1.0, strokeDasharray: '4 3', opacity: 0.65
+              })
+            );
+          }),
+          // Intermediate image I1
+          isFinite(comp.xI1) && comp.xI1 >= minWorldX && comp.xI1 <= maxWorldX && h('g', { 'data-op-compound-i1': 'true' },
+            h('line', { x1: csx(comp.xI1), y1: csy(0), x2: csx(comp.xI1), y2: csy(clamp(comp.hI1 || 0, -9.8, 9.8)), stroke: '#38bdf8', strokeWidth: 2.4, strokeDasharray: comp.virtualObjForL2 ? '3 2' : null }),
+            h('text', { x: csx(comp.xI1), y: (comp.hI1 || 0) >= 0 ? csy(clamp(comp.hI1 || 0, -9.5, 9.5)) - 6 : csy(clamp(comp.hI1 || 0, -9.5, 9.5)) + 13, fill: '#7dd3fc', fontSize: 10.5, textAnchor: 'middle', fontWeight: 700 }, 'I\u2081')
+          ),
+          // Final image I2
+          isFinite(comp.xI2) && comp.xI2 >= minWorldX && comp.xI2 <= maxWorldX && h('g', { 'data-op-compound-i2': 'true' },
+            h('line', { x1: csx(comp.xI2), y1: csy(0), x2: csx(comp.xI2), y2: csy(clamp(comp.hI2 || 0, -9.8, 9.8)), stroke: comp.finalIsReal ? '#ef4444' : '#f472b6', strokeWidth: 2.8, strokeDasharray: comp.finalIsReal ? null : '4 3' }),
+            h('text', { x: csx(comp.xI2), y: (comp.hI2 || 0) >= 0 ? csy(clamp(comp.hI2 || 0, -9.5, 9.5)) - 6 : csy(clamp(comp.hI2 || 0, -9.5, 9.5)) + 13, fill: comp.finalIsReal ? '#fca5a5' : '#f9a8d4', fontSize: 10.5, textAnchor: 'middle', fontWeight: 800 }, comp.finalIsReal ? 'I\u2082 (real)' : 'I\u2082 (virtual)')
+          ),
+          h('text', { x: cw / 2, y: ch - 7, fill: '#94a3b8', fontSize: 10.5, textAnchor: 'middle' },
+            'Gold = incident · Cyan = between L\u2081 & L\u2082 · Violet = exit rays · Dashed pink = virtual extension')
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 6, marginTop: 8, fontSize: 11.5, fontFamily: 'monospace' } },
+          h('div', { style: { padding: '6px 8px', borderRadius: 6, background: 'rgba(2,6,23,0.55)', border: '1px solid #334155' } },
+            h('div', { style: { color: '#94a3b8', fontSize: 10.5 } }, 'INTERMEDIATE I\u2081'),
+            h('div', { style: { color: '#7dd3fc', fontWeight: 800 } }, 'd_i1=' + (isFinite(comp.d_i1) ? comp.d_i1.toFixed(1) + 'cm' : '\u221e') + ' · d_o2=' + (isFinite(comp.d_o2) ? comp.d_o2.toFixed(1) + 'cm' : '\u221e'))
+          ),
+          h('div', { style: { padding: '6px 8px', borderRadius: 6, background: 'rgba(2,6,23,0.55)', border: '1px solid #334155' } },
+            h('div', { style: { color: '#94a3b8', fontSize: 10.5 } }, 'FINAL IMAGE I\u2082'),
+            h('div', { style: { color: '#f9a8d4', fontWeight: 800 } }, comp.finalAtInfinity ? 'd_i2 = \u221e (collimated)' : ('d_i2=' + comp.d_i2.toFixed(1) + 'cm (' + (comp.finalIsReal ? 'real' : 'virtual') + ')'))
+          ),
+          h('div', { style: { padding: '6px 8px', borderRadius: 6, background: 'rgba(2,6,23,0.55)', border: '1px solid #334155' } },
+            h('div', { style: { color: '#94a3b8', fontSize: 10.5 } }, comp.isAfocal ? 'ANGULAR MAG M_\u03B8' : 'TOTAL MAG m\u2081\u00B7m\u2082'),
+            h('div', { style: { color: '#fbbf24', fontWeight: 800 } }, comp.isAfocal ? (comp.angularMag.toFixed(2) + '\u00D7 (afocal)') : (comp.mTotal != null ? comp.mTotal.toFixed(2) + '\u00D7' : '\u2014'))
+          )
+        )
+      );
+    })() : null;
+
     return h('div', null,
-      h('div', { style: { display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' } },
+      lensModelBar,
+      thickLensPanel,
+      compoundBenchPanel,
+      h('div', { className: 'opticslab-direct-hint' },
+        h('span', null, 'Direct bench handles: drag object stem (\u2194 d_o), tip ring (\u2195 h_o), or screen (\u2194 focus)'),
         h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } }, 'Lens:',
           h('select', {
             value: lt,
@@ -6008,7 +6967,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('option', { value: 'converging' }, 'Converging (f > 0)'),
             h('option', { value: 'diverging' }, 'Diverging (f < 0)')
           )
-        ),
+        )
+      ),
+      h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'lenses' },
+        h('summary', null, 'Fine-tune lens parameters (|f|=' + fAbs.toFixed(1) + ' cm · d_o=' + d_o.toFixed(1) + ' cm · h_o=' + hObj.toFixed(1) + ' cm · d_s=' + screenCm.toFixed(1) + ' cm)'),
+        h('div', { className: 'opticslab-inspector-drawer-body' },
+      h('div', { style: { display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'center' } },
         h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
           '|f| (cm):',
           h('input', {
@@ -6054,7 +7018,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       ),
       h('div', {
         'data-op-lens-screen-controls': 'true',
-        style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: 460, marginBottom: 10 }
+        style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: 460, marginBottom: 4 }
       },
         h('label', { style: { display: 'flex', alignItems: 'center', gap: 6, flex: '1 1 250px', minWidth: 0, color: 'var(--allo-stem-text,#cbd5e1)', fontSize: 12 } },
           'Screen d_s:',
@@ -6078,6 +7042,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           onClick: function() { upd('lensScreenCm', d_i); },
           'aria-label': __alloT('stem.optics.a11y_place_screen_real_image', 'Place screen at the real image plane, {cm} centimeters').replace('{cm}', d_i.toFixed(1))
         }, screenFocused ? 'Screen at image ✓' : 'Place at image')
+      )
+        )
       ),
       _renderOpticsFocusGuide(h, {
         kind: 'lens', state: screenState, imageDistance: d_i, screenDistance: screenCm,
@@ -6616,8 +7582,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var dutyPercent = state && state.diffGratingDuty != null ? +state.diffGratingDuty : 50;
     if (!isFinite(dutyPercent)) dutyPercent = 50;
     dutyPercent = clamp(dutyPercent, 10, 90);
+    var rawN = state && state.diffSlitCount != null ? +state.diffSlitCount : 50;
+    var slitCount = isFinite(rawN) ? Math.round(clamp(rawN, 2, 100)) : 50;
     var spacingM = 1 / (density * 1000);
-    return { density: density, dutyPercent: dutyPercent, spacingM: spacingM, openingM: spacingM * dutyPercent / 100 };
+    return { density: density, dutyPercent: dutyPercent, slitCount: slitCount, spacingM: spacingM, openingM: spacingM * dutyPercent / 100 };
   }
   var opticsWavefieldSampleCache = { groups: Object.create(null), order: [] };
   function _opticsWaveModel(tab, state) {
@@ -6679,7 +7647,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   function _opticsApertureSpanM(tab, state) {
     if (tab === 'interference') return _opticsWaveSetting(tab, state, 'SlitSep', .1) * 1e-3 + _opticsWaveSetting(tab, state, 'SlitWidth', 50) * 1e-6;
     if ((state.diffMode || 'single') === 'single') return _opticsWaveSetting(tab, state, 'SlitWidth', 30) * 1e-6;
-    return 50 * _opticsGratingGeometry(state).spacingM;
+    var g = _opticsGratingGeometry(state);
+    return g.slitCount * g.spacingM;
   }
   // Largest path difference across the aperture anywhere on the bench screen.
   function _opticsMaxPathDifferenceM(tab, state) {
@@ -6748,6 +7717,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
     var aperture = _opticsGratingGeometry(state);
     var count = 50;
+    if (aperture.slitCount != null) count = aperture.slitCount;
     for (var i = 0; i < count; i++) {
       var center = (i - (count - 1) / 2) * aperture.spacingM;
       intervals.push({ start: center - aperture.openingM / 2, end: center + aperture.openingM / 2 });
@@ -6768,10 +7738,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       amplitude = _opticsSinc(Math.PI * _opticsWaveSetting(tab, state, 'SlitWidth', 30) * 1e-6 * sinTheta / lambda);
     } else {
       var aperture = _opticsGratingGeometry(state);
+      var Nslits = aperture.slitCount;
       var beta = Math.PI * aperture.openingM * sinTheta / lambda;
       var alpha = Math.PI * aperture.spacingM * sinTheta / lambda;
       var denominator = Math.sin(alpha);
-      var gratingAmplitude = Math.abs(denominator) < 1e-9 ? Math.cos(50 * alpha) / Math.cos(alpha) : Math.sin(50 * alpha) / (50 * denominator);
+      var gratingAmplitude = Math.abs(denominator) < 1e-9
+        ? Math.cos(Nslits * alpha) / Math.cos(alpha)
+        : (Nslits === 50 ? Math.sin(50 * alpha) / (50 * denominator) : Math.sin(Nslits * alpha) / (Nslits * denominator));
       amplitude = _opticsSinc(beta) * gratingAmplitude;
     }
     // Relative to the spherical carrier (see the Fresnel field): the far-field
@@ -8042,8 +9015,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }
     }
     return h('div', null,
-      // Sliders
-      h('div', { className: 'opticslab-control-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 8, marginBottom: 10 } },
+      h('div', { className: 'opticslab-direct-hint' },
+        h('span', null, 'Direct bench handles: drag slit handle (\u2195 d), screen (\u2194 L), or detector probe (\u2195 y)')
+      ),
+      // Sliders wrapped in collapsible inspector drawer
+      h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'interference' },
+        h('summary', null, 'Fine-tune double-slit parameters (\u03BB=' + lambdaNm.toFixed(0) + ' nm · d=' + d_mm.toFixed(2) + ' mm · L=' + L_m.toFixed(1) + ' m · a=' + slitWidth_um.toFixed(0) + ' \u03BCm)'),
+        h('div', { className: 'opticslab-inspector-drawer-body' },
+      h('div', { className: 'opticslab-control-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 8 } },
         h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
           'λ (nm):',
           h('input', {
@@ -8095,6 +9074,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, slitWidth_um.toFixed(0))
+        )
+      )
         )
       ),
       slitWidth_um >= d_mm * 1000 && h('div', { role: 'status', 'data-op-slit-overlap': 'true', style: { margin: '0 0 8px', padding: '6px 9px', borderRadius: 7, fontSize: 12, lineHeight: 1.45, color: 'var(--allo-stem-text, #e2e8f0)', background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.45)' } },
@@ -8428,17 +9409,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var screenMaxX = W - pad.r - 14;
     var screenX = _scale(0.3, 3.0, screenMinX, screenMaxX)(clamp(L_m, 0.3, 3.0));
     var slitHeightPx = _scale(5, 100, 2, 14)(clamp(slitWidth_um, 5, 100));
-    var visualGratingCount = 9;   // schematic: only the spacing changes (the model is always 50 lines)
+    var gratingN = gratingGeometry.slitCount;
     var visualGratingSpacing = _scale(200, 1500, 10, 3.5)(clamp(grooveDensity, 200, 1500));
     var visualGratingOpening = clamp(visualGratingSpacing * gratingDuty / 100, .8, Math.max(.8, visualGratingSpacing - .5));
+    // Driven by real slit count N and physical spacing rather than a fixed schematic 9
+    var visualGratingCount = Math.min(gratingN, Math.max(2, Math.floor((H - pad.t - pad.b - 18) / Math.max(3, visualGratingSpacing))));
     var detectorHalfMm = screenWindow_m * 500;
     var detectorMm = clamp(state.diffScreenProbeMm == null ? 0 : +state.diffScreenProbeMm, -detectorHalfMm, detectorHalfMm);
     var detectorY = midY - (detectorMm / detectorHalfMm) * (screenHeight / 2);
     var detectorSample = _opticsDetectorSample('diffraction', state, detectorMm * 1e-3, L_m);
     var detectorIntensity = detectorSample.measured;
     var detectorTheta = Math.atan2(detectorMm * 1e-3, L_m);
-    var detectorAlpha = Math.PI * dGrating * Math.sin(detectorTheta) / lambda;
-    var detectorGratingFactor = Math.abs(Math.sin(detectorAlpha)) < 1e-9 ? 1 : Math.pow(Math.sin(50 * detectorAlpha) / (50 * Math.sin(detectorAlpha)), 2);
+    var detectorIrr = gratingIrradiance(detectorTheta, lambda, dGrating, a, gratingN);
+    var detectorAlpha = detectorIrr.alpha;
+    var detectorGratingFactor = detectorIrr.interference;
     var detectorOrderValue = dGrating * Math.sin(detectorTheta) / lambda;
     var detectorNearestOrder = Math.round(detectorOrderValue);
     var idealDetector = _opticsWaveModel('diffraction', state) === 'fraunhofer'
@@ -8567,9 +9551,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             : (lambda / dGrating >= 1
               ? 'Physical-scale view: m = 1 does not exist here (mλ ≥ d), so only the central peak forms; moving the screen cannot bring it back.'
               : 'Physical-scale view: the first orders land off this fixed 1000 mm screen. Move the screen closer, use fewer lines per mm, or pick the Grating quick setup to bring them into view.'))
-            + ' The 50-slit model uses a physical opening fraction, so every opening stays narrower than its groove spacing.'
+            + ' The ' + gratingN + '-slit model uses a physical opening fraction, so every opening stays narrower than its groove spacing.'
       ),
-      // Mode toggle + sliders
+      // Mode toggle + collapsible parameter drawer
       h('div', { style: { display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center', flexWrap: 'wrap' } },
         h('div', { role: 'tablist', 'aria-label': __alloT('stem.optics.a11y_diffraction_mode', 'Diffraction mode'), style: { display: 'flex', gap: 4 } },
           ['single', 'grating'].map(function(m) {
@@ -8580,7 +9564,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onClick: function() { upd('diffMode', m); },
               onKeyDown: function(e) { opTabKeyDown(e, function(value) { upd('diffMode', value); }); },
               style: {
-                padding: '4px 10px',
+                padding: '4px 10px', minHeight: 44,
                 background: sel ? 'linear-gradient(135deg,#0369a1,#075985)' : 'rgba(56,189,248,0.10)',
                 color: sel ? '#fff' : 'var(--op-accent-text, #7dd3fc)',
                 border: '1px solid ' + (sel ? '#0369a1' : 'rgba(56,189,248,0.40)'),
@@ -8590,7 +9574,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           })
         )
       ),
-      h('div', { className: 'opticslab-control-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 8, marginBottom: 10 } },
+      h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'diffraction' },
+        h('summary', null, 'Fine-tune ' + (mode === 'single' ? 'single-slit' : 'grating') + ' parameters (\u03BB=' + lambdaNm.toFixed(0) + ' nm · ' + (mode === 'single' ? 'a=' + slitWidth_um.toFixed(0) + ' \u03BCm' : grooveDensity.toFixed(0) + '/mm · N=' + gratingN + ' · ' + gratingDuty.toFixed(0) + '% open') + ' · L=' + L_m.toFixed(1) + ' m)'),
+        h('div', { className: 'opticslab-inspector-drawer-body' },
+      h('div', { className: 'opticslab-control-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 8 } },
         h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
           'λ (nm):',
           h('input', {
@@ -8639,6 +9626,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 40, textAlign: 'right' } }, gratingDuty.toFixed(0) + '%')
         ),
+        mode === 'grating' && h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
+          'slits N:',
+          h('input', {
+            type: 'range', min: 2, max: 100, step: 1, value: gratingN,
+            'data-op-variable': 'diffSlitCount',
+            onChange: function(e) { upd('diffSlitCount', parseInt(e.target.value, 10)); },
+            'data-op-focusable': 'true', 'aria-label': 'Grating illuminated slit count N',
+            style: { flex: 1 }
+          }),
+          h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, gratingN)
+        ),
         h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
           'L (m):',
           h('input', {
@@ -8650,6 +9648,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, L_m.toFixed(1))
+        )
+      )
         )
       ),
       _renderOpticsMeasurementStudio('diffraction', state, upd, h),
@@ -8680,7 +9680,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               })
             )
           : (function() {
-              // More lines per millimeter are shown as more, tighter openings.
+              // Driven by real slit count N and physical groove density
               var nSlits = visualGratingCount;
               var spacing = visualGratingSpacing;
               var start = midY - ((nSlits - 1) / 2) * spacing;
@@ -8690,6 +9690,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }
               return h('g', {
                 'data-op-grating-aperture': 'true', 'data-op-grating-duty': gratingDuty,
+                'data-op-grating-slit-count': gratingN,
                 'data-op-grating-visible-openings': nSlits, 'aria-hidden': 'true'
               }, rects);
             })(),
@@ -8752,7 +9753,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (mode === 'single') {
             origins = [midY];
           } else {
-            var nSlits = visualGratingCount;
+            var nSlits = Math.min(visualGratingCount, 11);
             var spacing = visualGratingSpacing;
             var startY = midY - ((nSlits - 1) / 2) * spacing;
             origins = [];
@@ -8849,6 +9850,72 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('text', { x: screenX + 4, y: pad.t + 10, fill: '#94a3b8', fontSize: 12, textAnchor: 'middle' }, 'screen'),
         h('text', { x: W / 2, y: H - 6, fill: '#94a3b8', fontSize: 12, textAnchor: 'middle' }, mode === 'single' ? 'fixed 180 mm window • drag setup handles or the white detector' : 'fixed 1000 mm window • density sets spacing; open % shapes brightness')
       ),
+      // Accurate N-slit interference-envelope irradiance plot driven by real slit count N & opening width a
+      mode === 'grating' && (function () {
+        var pw = W, ph = 112;
+        var pl = 28, pr = 12, pt = 14, pb = 22;
+        var plotW = pw - pl - pr, plotH = ph - pt - pb;
+        var ptsN = 241;
+        var irrPts = [], envPts = [];
+        for (var pi = 0; pi < ptsN; pi++) {
+          var frac = pi / (ptsN - 1);
+          var yMm = -detectorHalfMm + frac * (2 * detectorHalfMm);
+          var th = Math.atan2(yMm * 1e-3, L_m);
+          var res = gratingIrradiance(th, lambda, dGrating, a, gratingN);
+          // Capture exact order peaks inside each bin when N is large
+          var peakI = res.intensity;
+          if (pi > 0 && pi < ptsN - 1) {
+            var thPrev = Math.atan2((yMm - (detectorHalfMm / ptsN)) * 1e-3, L_m);
+            var thNext = Math.atan2((yMm + (detectorHalfMm / ptsN)) * 1e-3, L_m);
+            var mLo = Math.ceil(dGrating * Math.sin(thPrev) / lambda);
+            var mHi = Math.floor(dGrating * Math.sin(thNext) / lambda);
+            for (var mo = mLo; mo <= mHi; mo++) {
+              var sMo = mo * lambda / dGrating;
+              if (Math.abs(sMo) < 1) {
+                var moRes = gratingIrradiance(Math.asin(sMo), lambda, dGrating, a, gratingN);
+                if (moRes.intensity > peakI) peakI = moRes.intensity;
+              }
+            }
+          }
+          var px = pl + frac * plotW;
+          var pyI = pt + (1 - clamp(peakI, 0, 1)) * plotH;
+          var pyE = pt + (1 - clamp(res.envelope, 0, 1)) * plotH;
+          irrPts.push(px.toFixed(1) + ',' + pyI.toFixed(1));
+          envPts.push(px.toFixed(1) + ',' + pyE.toFixed(1));
+        }
+        var fillPoly = (pl + ',' + (pt + plotH)) + ' ' + irrPts.join(' ') + ' ' + ((pl + plotW) + ',' + (pt + plotH));
+        var probeX = pl + ((detectorMm + detectorHalfMm) / (2 * detectorHalfMm)) * plotW;
+        return h('div', {
+          'data-op-grating-irradiance-plot': 'true',
+          'data-grating-n': gratingN,
+          'data-grating-a-um': (a * 1e6).toFixed(3),
+          style: {
+            marginTop: 8, padding: '8px 10px', borderRadius: 8, maxWidth: 460,
+            background: 'rgba(2,6,23,0.78)', border: '1px solid rgba(56,189,248,0.28)'
+          }
+        },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#cbd5e1', marginBottom: 4 } },
+            h('strong', { style: { color: '#7dd3fc' } }, 'Irradiance I(\u03B8)/I\u2080 — N=' + gratingN + ' slits × sinc\u00B2 envelope (a=' + (a * 1e6).toFixed(2) + ' \u03BCm)'),
+            h('span', { style: { color: '#fbbf24', fontSize: 10.5 } }, '--- envelope')
+          ),
+          h('svg', {
+            width: '100%', height: ph, viewBox: '0 0 ' + pw + ' ' + ph,
+            role: 'img',
+            'aria-label': 'Grating irradiance curve and single-slit diffraction envelope for ' + gratingN + ' illuminated slits',
+            style: { display: 'block', background: '#050b16', borderRadius: 6 }
+          },
+            h('line', { x1: pl, y1: pt + plotH, x2: pl + plotW, y2: pt + plotH, stroke: '#475569', strokeWidth: 1 }),
+            h('line', { x1: pl, y1: pt, x2: pl, y2: pt + plotH, stroke: '#475569', strokeWidth: 1 }),
+            h('polygon', { points: fillPoly, fill: color, opacity: 0.24 }),
+            h('polyline', { 'data-op-grating-envelope-curve': 'true', points: envPts.join(' '), fill: 'none', stroke: '#fbbf24', strokeWidth: 1.2, strokeDasharray: '4 3', opacity: 0.85 }),
+            h('polyline', { 'data-op-grating-irradiance-curve': 'true', points: irrPts.join(' '), fill: 'none', stroke: color, strokeWidth: 1.55 }),
+            h('line', { x1: probeX, y1: pt, x2: probeX, y2: pt + plotH, stroke: '#f8fafc', strokeWidth: 1, strokeDasharray: '2 2', opacity: 0.75 }),
+            h('text', { x: pl - 4, y: pt + 5, fill: '#94a3b8', fontSize: 9.5, textAnchor: 'end' }, '1.0'),
+            h('text', { x: pl - 4, y: pt + plotH, fill: '#94a3b8', fontSize: 9.5, textAnchor: 'end' }, '0'),
+            h('text', { x: pl + plotW / 2, y: ph - 5, fill: '#94a3b8', fontSize: 10, textAnchor: 'middle' }, 'Screen position y (\u2212500 mm to +500 mm)')
+          )
+        );
+      })(),
       h('div', {
         className: 'opticslab-screen-probe-readout', role: 'note', 'aria-live': 'polite', 'aria-atomic': 'true',
         'aria-label': __alloT('stem.optics.a11y_diffraction_screen_detector_reading', 'Diffraction screen detector reading'), 'data-op-screen-probe-readout': 'diffraction'
@@ -9223,19 +10290,27 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         buildSegment(THREE, seg, src.color || 0xfacc15, 1, true);
       }
 
-      // Polarizer discs, edge-on to the beam, with Fresnel optical-glass birefringent iridescence.
+      // Polarizer discs, edge-on to the beam, with PBR transmissive optical glass & brushed aluminum mounts.
       var polHc = _opIsHighContrast(S.renderer && S.renderer.domElement);
       S.discCount = 0;
       S.discAxes = [];
+      var polPostXs = [];
       for (var p = 0; p < m.discs.length; p++) {
         var disc = m.discs[p];
         var dx = x0 + disc.at * span;
+        polPostXs.push(dx);
         var discTint = disc.plate ? 0x38bdf8 : 0x6366f1;
-        var discMat = _opCreateFresnelGlassMat(THREE, discTint, 0.16, disc.plate ? 0.85 : 0.45, polHc)
-          || new THREE.MeshBasicMaterial({
-            color: discTint,
-            transparent: true, opacity: 0.16, side: THREE.DoubleSide
-          });
+        var discMat = _opCreateOpticalGlassPBR(THREE, {
+          color: discTint,
+          emissive: disc.plate ? 0x0369a1 : 0x312e81,
+          emissiveIntensity: 0.22,
+          transmission: 0.80,
+          ior: disc.plate ? 1.54 : 1.50,
+          roughness: 0.06,
+          clearcoat: 1.0,
+          opacity: 0.52,
+          hc: polHc
+        });
         var ring = new THREE.Mesh(
           new THREE.CircleGeometry(OP_DISC_R, 40),
           discMat
@@ -9244,6 +10319,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ring.rotation.y = Math.PI / 2;
         S.model.add(ring);
         if (discMat && discMat.isShaderMaterial) _opTrackShader(S, discMat, null);
+        // Brushed aluminum polarizer mount frame
+        var frameRing = new THREE.Mesh(
+          new THREE.TorusGeometry(OP_DISC_R + 0.05, 0.075, 12, 48),
+          _opCreateBrushedAluminumPBR(THREE, { color: disc.plate ? 0x7dd3fc : 0x94a3b8, metalness: 0.88, roughness: 0.24 })
+        );
+        frameRing.rotation.y = Math.PI / 2;
+        frameRing.position.set(dx, 0, 0);
+        S.model.add(frameRing);
         // The transmission axis: the line the field gets projected onto.
         var av = opAxisVec(THREE, disc.deg).multiplyScalar(OP_DISC_R * 0.96);
         var axG = new THREE.BufferGeometry().setFromPoints([
@@ -9256,7 +10339,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         S.discCount++;
       }
 
-      // Coherent beam-axis laser glow & optical-bench dust motes
+      // Coherent beam-axis laser glow, brushed aluminum rail & optical-bench dust motes
+      _opAddOpticalBenchRail(S, THREE, { length: span + 2.4, y: -OP_DISC_R - 0.55, posts: polPostXs, postTopInset: OP_DISC_R + 0.05 });
       _opAddLaserGlow(S, THREE, new THREE.Vector3(x0 - 0.6, 0, 0), new THREE.Vector3(x0 + span + 0.6, 0, 0), 0xfde047, 0.11, 0.28, 4.0);
       _opAddBenchDust(S, THREE, 48, span * 0.48, OP_DISC_R * 0.85, OP_DISC_R * 0.85, 0xfef3c7);
 
@@ -9342,8 +10426,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(tubePos, 3));
       g.setIndex(opTubeIndex());
-      var line = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-        color: color, transparent: opacity < 1, opacity: opacity
+      var line = new THREE.Mesh(g, _opCreateBrushedAluminumPBR(THREE, {
+        color: color, emissive: color, emissiveIntensity: 0.65, metalness: 0.15, roughness: 0.25, opacity: opacity
       }));
       line.frustumCulled = false;
       seg._locus = line;
@@ -9453,6 +10537,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, hgt);
       renderer.setClearColor(0x0b1220, 1);
+      _opConfigurePbrRenderer(THREE, renderer);
       var el = renderer.domElement;
       el.style.display = 'block';
       el.style.width = '100%';
@@ -9465,12 +10550,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(40, w / Math.max(1, hgt), 0.1, 2000);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      var pmremEnv = _opSetupStudioLights(THREE, scene, renderer);
       var model = new THREE.Group();
       scene.add(model);
 
       S = {
-        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model,
+        THREE: THREE, renderer: renderer, scene: scene, camera: camera, model: model, pmremEnv: pmremEnv,
         segs: [], segCount: 0, discCount: 0, mode: null, lastSpread: null,
         rotY: 34, rotX: 23, zoom: 1, animate: false, t0: 0,
         target: new THREE.Vector3(), half: null,
@@ -9551,6 +10636,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
           _opFlushRetired(S);
           disposeGroup(S.model);
+          if (S.pmremEnv && S.pmremEnv.dispose) { try { S.pmremEnv.dispose(); } catch (e) {} }
           if (S.renderer) {
             try { S.renderer.forceContextLoss(); } catch (e) {}
             try { S.renderer.dispose(); } catch (e) {}
@@ -11794,13 +12880,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             refrShowMath: false,
             // Lenses
             lensType: 'converging', lensFocal: 12, lensDo: 25, lensObjH: 5, lensScreenCm: 20,
+            lensModel: 'thin', lensThickness: 3.2, lensGlass: 'sf11', lensChromatic: true,
+            compoundPreset: 'keplerian', compoundF1: 20, compoundF2: 5, compoundSep: 25, compoundDo: 120,
             lensShowMath: false, lensShow3D: false,
             // Interference (Young's double-slit)
             intLambda: 600, intSlitSep: 0.10, intScreenL: 1.0, intSlitWidth: 50,
             intPropagationModel: 'fraunhofer', intBandwidthNm: 0, intDetectorWidthMm: 0, intNoisePct: 0,
             intShowMath: false,
             // Diffraction (single slit + grating)
-            diffMode: 'single', diffLambda: 600, diffSlitWidth: 30, diffScreenL: 1.5, diffGrating: 600, diffGratingDuty: 50,
+            diffMode: 'single', diffLambda: 600, diffSlitWidth: 30, diffScreenL: 1.5, diffGrating: 600, diffGratingDuty: 50, diffSlitCount: 50,
             diffPropagationModel: 'fraunhofer', diffBandwidthNm: 0, diffDetectorWidthMm: 0, diffNoisePct: 0,
             diffShowMath: false,
             // Polarization
@@ -22236,7 +23324,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, margin: 0 } }, "At Brewster's angle, the reflected beam is 100% s-polarized (perpendicular to the plane of incidence). The reflected p-polarization component vanishes. Used in polarized sunglasses, laser windows, polarimeters.")),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 14 } },
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(168,85,247,0.30)', borderRadius: 10, padding: 14 } },
-          h('div', { style: { fontSize: 12, fontWeight: 800, color: '#d8b4fe', marginBottom: 8 } }, 'Controls'),
+          h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'brewster', style: { margin: '0 0 10px' } },
+            h('summary', null, 'Controls (n\u2081=' + n1.toFixed(2) + ' · n\u2082=' + n2.toFixed(2) + ' · \u03B8=' + theta + '\u00B0)'),
+            h('div', { className: 'opticslab-inspector-drawer-body' },
           h('div', { style: { marginBottom: 8 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'n₁ (incident medium): ' + n1.toFixed(3)),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_n_incident_medium', 'n₁ (incident medium)'), type: 'range', min: 1.0, max: 3.0, step: 0.01, value: n1,
@@ -22247,14 +23337,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('input', { 'aria-label': __alloT('stem.optics.a11y_n_refracted_medium', 'n₂ (refracted medium)'), type: 'range', min: 1.0, max: 3.0, step: 0.01, value: n2,
               onChange: function(e) { upd('brewsterN2', parseFloat(e.target.value)); },
               style: { width: '100%' } })),
-          h('div', { style: { marginBottom: 10 } },
+          h('div', { style: { marginBottom: 6 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Incidence angle θ: ' + theta + '°'),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_incidence_angle', 'Incidence angle θ'), type: 'range', min: 0, max: 89, step: 0.5, value: theta,
               onChange: function(e) { upd('brewsterTheta', parseFloat(e.target.value)); },
-              style: { width: '100%' } })),
+              style: { width: '100%' } }))
+            )
+          ),
           h('button', { type: 'button',
             onClick: function() { upd('brewsterTheta', Math.round(thetaB * 10) / 10); },
-            style: { padding: '8px 14px', background: 'rgba(168,85,247,0.20)', color: '#d8b4fe', border: '1px solid #a855f7', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700, width: '100%' }
+            style: { minHeight: 44, padding: '8px 14px', background: 'rgba(168,85,247,0.20)', color: '#d8b4fe', border: '1px solid #a855f7', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700, width: '100%' }
           }, "↪ Jump to Brewster's angle (" + thetaB.toFixed(1) + '°)')
         ),
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(168,85,247,0.30)', borderRadius: 10, padding: 14 } },
@@ -22439,7 +23531,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, margin: 0 } }, "Going from denser to less-dense medium, light beyond the critical angle reflects 100% back. Basis of fiber optics, prisms, and diamond brilliance.")),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 14 } },
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(251,146,60,0.30)', borderRadius: 10, padding: 14 } },
-          h('div', { style: { fontSize: 12, fontWeight: 800, color: '#fdba74', marginBottom: 8 } }, 'Setup'),
+          h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'tir', style: { margin: '0 0 10px' } },
+            h('summary', null, 'Setup sliders (n\u2081=' + n1.toFixed(2) + ' · n\u2082=' + n2.toFixed(2) + ' · \u03B8=' + theta + '\u00B0)'),
+            h('div', { className: 'opticslab-inspector-drawer-body' },
           h('div', { style: { marginBottom: 8 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'n₁ (incident, denser): ' + n1.toFixed(3)),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_n_incident_denser', 'n₁ (incident, denser)'), type: 'range', min: 1.0, max: 3.0, step: 0.01, value: n1,
@@ -22450,11 +23544,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('input', { 'aria-label': __alloT('stem.optics.a11y_n_refracted_less_dense', 'n₂ (refracted, less dense)'), type: 'range', min: 1.0, max: 3.0, step: 0.01, value: n2,
               onChange: function(e) { upd('tirN2', parseFloat(e.target.value)); },
               style: { width: '100%' } })),
-          h('div', { style: { marginBottom: 10 } },
+          h('div', { style: { marginBottom: 6 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Incidence angle θ: ' + theta + '°'),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_incidence_angle', 'Incidence angle θ'), type: 'range', min: 0, max: 89, step: 0.5, value: theta,
               onChange: function(e) { upd('tirTheta', parseFloat(e.target.value)); },
-              style: { width: '100%' } })),
+              style: { width: '100%' } }))
+            )
+          ),
           theta_c && h('button', { type: 'button',
             onClick: function() { upd('tirTheta', Math.round(theta_c * 10) / 10); },
             style: { padding: '8px 14px', background: 'rgba(251,146,60,0.20)', color: '#fdba74', border: '1px solid #fb923c', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700, width: '100%', marginBottom: 6 }
@@ -22557,7 +23653,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, margin: 0 } }, "1/f = (n − 1)(1/R₁ − 1/R₂) (thin lens: thickness ignored). Sign convention: R positive if center of curvature is on the OUTGOING side.")),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 14 } },
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(99,102,241,0.30)', borderRadius: 10, padding: 14 } },
-          h('div', { style: { fontSize: 12, fontWeight: 800, color: '#a5b4fc', marginBottom: 8 } }, 'Lens parameters'),
+          h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'lensmaker', style: { margin: 0 } },
+            h('summary', null, 'Lens parameters (n=' + n.toFixed(2) + ' · R\u2081=' + (r1 === 0 ? '\u221e' : r1.toFixed(0)) + ' · R\u2082=' + (r2 === 0 ? '\u221e' : r2.toFixed(0)) + ')'),
+            h('div', { className: 'opticslab-inspector-drawer-body' },
           h('div', { style: { marginBottom: 8 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Refractive index n: ' + n.toFixed(3)),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_refractive_index_n', 'Refractive index n'), type: 'range', min: 1.0, max: 2.5, step: 0.01, value: n,
@@ -22566,10 +23664,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'R₁ (first surface): ' + (r1 === 0 ? '∞ (flat)' : r1.toFixed(1) + ' cm')),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_r_first_surface', 'R₁ (first surface)'), type: 'range', min: -100, max: 100, step: 1, value: r1,
               onChange: function(e) { upd('lmkrR1', parseFloat(e.target.value)); }, style: { width: '100%' } })),
-          h('div', { style: { marginBottom: 8 } },
+          h('div', { style: { marginBottom: 4 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'R₂ (second surface): ' + (r2 === 0 ? '∞ (flat)' : r2.toFixed(1) + ' cm')),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_r_second_surface', 'R₂ (second surface)'), type: 'range', min: -100, max: 100, step: 1, value: r2,
               onChange: function(e) { upd('lmkrR2', parseFloat(e.target.value)); }, style: { width: '100%' } }))
+            )
+          )
         ),
         h('div', { style: { background: f > 0 ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.10)', border: '1px solid ' + (f > 0 ? 'rgba(34,197,94,0.40)' : 'rgba(239,68,68,0.40)'), borderRadius: 10, padding: 14 } },
           h('div', { style: { fontSize: 12, fontWeight: 800, color: f > 0 ? '#86efac' : '#fca5a5', marginBottom: 8 } }, 'Results'),
@@ -22875,7 +23975,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, margin: 0 } }, "Light entering at angles within the acceptance cone undergoes TIR inside the fiber core. NA = √(n_core² − n_clad²).")),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 14 } },
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(56,189,248,0.30)', borderRadius: 10, padding: 14 } },
-          h('div', { style: { fontSize: 12, fontWeight: 800, color: '#7dd3fc', marginBottom: 8 } }, 'Fiber configuration'),
+          h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'fiber', style: { margin: '0 0 8px' } },
+            h('summary', null, 'Fiber configuration (n_core=' + nCore.toFixed(3) + ' · n_clad=' + nClad.toFixed(3) + ' · n_ext=' + nExt.toFixed(2) + ')'),
+            h('div', { className: 'opticslab-inspector-drawer-body' },
           h('div', { style: { marginBottom: 8 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Core n: ' + nCore.toFixed(3)),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_core_n', 'Core n'), type: 'range', min: 1.40, max: 2.00, step: 0.001, value: nCore,
@@ -22884,10 +23986,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Cladding n: ' + nClad.toFixed(3)),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_cladding_n', 'Cladding n'), type: 'range', min: 1.30, max: 1.99, step: 0.001, value: nClad,
               onChange: function(e) { upd('fiberNClad', parseFloat(e.target.value)); }, style: { width: '100%' } })),
-          h('div', { style: { marginBottom: 8 } },
+          h('div', { style: { marginBottom: 4 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'External n (air typical): ' + nExt.toFixed(3)),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_external_n_air_typical', 'External n (air typical)'), type: 'range', min: 1.00, max: 1.50, step: 0.01, value: nExt,
-              onChange: function(e) { upd('fiberNExt', parseFloat(e.target.value)); }, style: { width: '100%' } })),
+              onChange: function(e) { upd('fiberNExt', parseFloat(e.target.value)); }, style: { width: '100%' } }))
+            )
+          ),
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
             [{ l: 'Single-mode telecom (like SMF-28)', c: 1.450, cl: 1.444 }, { l: 'Multimode glass (large NA)', c: 1.500, cl: 1.470 }, { l: 'Plastic fiber (PMMA)', c: 1.490, cl: 1.402 }].map(function(p) {
               return h('button', { type: 'button', key: p.l, onClick: function() { upd('fiberNCore', p.c); upd('fiberNClad', p.cl); },
@@ -22988,7 +24092,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, margin: 0 } }, "A quarter-wave thin film cancels reflection. Optimal: n_coat = √n_glass, t = λ/(4 n_coat).")),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 14 } },
         h('div', { style: { background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(34,197,94,0.30)', borderRadius: 10, padding: 14 } },
-          h('div', { style: { fontSize: 12, fontWeight: 800, color: '#86efac', marginBottom: 8 } }, 'Coating design'),
+          h('details', { className: 'opticslab-inspector-drawer', 'data-op-slider-drawer': 'arcoat', style: { margin: '0 0 8px' } },
+            h('summary', null, 'Coating parameters (\u03BB=' + lambdaNm + ' nm · n_glass=' + nGlass.toFixed(2) + ' · n_coat=' + nCoat.toFixed(2) + ' · t=' + t + ' nm)'),
+            h('div', { className: 'opticslab-inspector-drawer-body' },
           h('div', { style: { marginBottom: 8 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Target wavelength λ: ' + lambdaNm + ' nm'),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_target_wavelength', 'Target wavelength λ'), type: 'range', min: 380, max: 780, step: 5, value: lambdaNm,
@@ -23001,10 +24107,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Coating n: ' + nCoat.toFixed(2) + ' (ideal: ' + idealN.toFixed(3) + ')'),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_coating_n', 'Coating n'), type: 'range', min: 1.10, max: 2.00, step: 0.01, value: nCoat,
               onChange: function(e) { upd('arNCoat', parseFloat(e.target.value)); }, style: { width: '100%' } })),
-          h('div', { style: { marginBottom: 8 } },
+          h('div', { style: { marginBottom: 4 } },
             h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'block', marginBottom: 4 } }, 'Coating thickness t: ' + t + ' nm (ideal: ' + idealT.toFixed(1) + ' nm)'),
             h('input', { 'aria-label': __alloT('stem.optics.a11y_coating_thickness_t', 'Coating thickness t'), type: 'range', min: 20, max: 400, step: 1, value: t,
-              onChange: function(e) { upd('arT', parseFloat(e.target.value)); }, style: { width: '100%' } })),
+              onChange: function(e) { upd('arT', parseFloat(e.target.value)); }, style: { width: '100%' } }))
+            )
+          ),
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
             // Thickness for the NEW index: it used λ/(4n) of the old one, leaving 4.2%
             // reflectance after "optimizing" at 400 nm on n = 2.2 glass.

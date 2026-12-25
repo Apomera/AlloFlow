@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Visual Math Lessons</title>
 <meta name="description" content="Teach a short math lesson with a visual model, guided practice, an independent check and a new application. Save a printable sheet or an offline student file.">
@@ -17,6 +17,10 @@
 <script src="packets_math_instruction.js" defer></script>
 <script src="packets_math_routines.js" defer></script>
 <script src="packets_math_models.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
 <script src="packets-math-routines.js" defer></script>
 </head>
 <body>
@@ -27,6 +31,79 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html" aria-current="page">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My Reading Progress (Students)</a>
+          <a href="packets-district-console.html">District Progress Console</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
+    </details>
     <a class="top-link" href="packets-math-studio.html">Math Intervention Studio</a>
   </div>
   <details class="proof">
@@ -56,16 +133,25 @@
         <option value="ar">العربية (Arabic)</option>
         <option value="vi">Tiếng Việt (Vietnamese)</option>
         <option value="zh">简体中文 (Chinese)</option>
+        <option value="so">Soomaali (Somali)</option>
+        <option value="ht">Kreyòl Ayisyen (Haitian Creole)</option>
+        <option value="sw">Kiswahili (Swahili)</option>
+        <option value="fa">فارسی / دری (Farsi / Dari)</option>
+        <option value="ln">Lingála (Lingala)</option>
+        <option value="rw">Ikinyarwanda (Kinyarwanda)</option>
+        <option value="rn">Ikirundi (Kirundi)</option>
+        <option value="ps">پښتو (Pashto)</option>
       </select>
-      <span id="mr-home-lang-note" class="hint">Key words &amp; family note. Built in offline.</span>
+      <span id="mr-home-lang-note" class="hint">Key words &amp; family note (14 languages). Built in offline.</span>
       <label class="mr-shortcut-opt"><input type="checkbox" id="mr-alt-l" checked> Alt+L reads aloud</label>
     </div>
     <section id="mr-picker" aria-labelledby="mr-title">
       <h1 id="mr-title">Visual math lessons</h1>
-      <p class="lead">Show one example, build a model together, then see whether the learner can use the idea twice without help.</p>
+      <div id="mr-from-banner" class="mr-from-banner" role="status" hidden></div>
+      <p class="lead">Show one example, build a model together, then see whether the student can use the idea twice without help.</p>
       <details id="mr-return">
         <summary>Plan from a returned CSV</summary>
-        <p class="hint" id="mr-return-help">Teacher only. On a private screen, open one CSV or select up to three mixed reviews from the same set for one learner. Use the same code on each day. Closing this section clears the results.</p>
+        <p class="hint" id="mr-return-help">Teacher only. On a private screen, open one CSV or select up to three mixed reviews from the same set for one student. Use the same code on each day. Closing this section clears the results.</p>
         <label for="mr-file">Lesson, comparison, extra practice, fresh review or mixed review CSV</label>
         <input type="file" id="mr-file" accept=".csv,text/csv" aria-describedby="mr-return-help" multiple>
         <p id="mr-return-status" role="status"></p>
@@ -74,7 +160,7 @@
       </details>
       <details id="mr-mix">
         <summary>Mix skills for a three-day review</summary>
-        <p>Use three problems on each of three different days. Start with a set or choose up to three skills the learner has practiced.</p>
+        <p>Use three problems on each of three different days. Start with a set or choose up to three skills the student has practiced.</p>
         <div class="mr-choices mr-mix-options">
           <label>Ready-made set
             <select id="mr-mix-preset"><option value="">Choose my own</option></select>
@@ -124,13 +210,13 @@
         <p id="mr-mix-status" role="status"></p>
       </details>
       <details id="mr-group">
-        <summary>Small group (optional · 2–6 learner codes)</summary>
-        <label for="mr-group-codes">Private learner codes, separated by commas</label>
+        <summary>Small group (optional · 2–6 student codes)</summary>
+        <label for="mr-group-codes">Private student codes, separated by commas</label>
         <div class="mr-group-row">
           <input type="text" id="mr-group-codes" autocomplete="off" maxlength="140" placeholder="e.g. Blue1, Green2, Red3" aria-describedby="mr-group-help">
           <button type="button" class="btn btn-small" id="mr-group-clear">Clear codes</button>
         </div>
-        <p class="hint" id="mr-group-help">Codes only — never enter student names. Leave blank for one learner. Closing this section or leaving the page clears the codes.</p>
+        <p class="hint" id="mr-group-help">Codes only — never enter student names. Leave blank for one student. Closing this section or leaving the page clears the codes.</p>
         <div class="mr-choices">
           <button type="button" class="btn btn-small" id="mr-group-print">Print blank group record</button>
           <button type="button" class="btn btn-small" id="mr-group-save">Save blank group record</button>
@@ -176,6 +262,7 @@
             <button type="button" id="mr-start" class="btn btn-primary">Teach this lesson</button>
             <button type="button" id="mr-discuss" class="btn">Check the reasoning</button>
             <button type="button" id="mr-extra" class="btn">Start extra practice</button>
+            <button type="button" id="mr-fresh" class="btn">Fresh numbers practice</button>
             <button type="button" id="mr-review" class="btn" aria-describedby="mr-review-note">Start a fresh review</button>
             <button type="button" id="mr-compare" class="btn" aria-describedby="mr-compare-note">Compare and check</button>
             <button type="button" id="mr-practice" class="btn" aria-describedby="mr-practice-note">Reteach a step</button>
@@ -228,6 +315,7 @@
         <div class="mr-choices">
           <button type="button" id="mr-print" class="btn btn-primary">Print student sheet</button>
           <button type="button" id="mr-paper" class="btn">Save printable worksheet</button>
+          <button type="button" id="mr-docx" class="btn">Save Word worksheet (.docx)</button>
           <button type="button" id="mr-cards" class="btn" hidden>Save hint cards</button>
           <button type="button" id="mr-checks" class="btn" hidden>Save self-check cards</button>
           <button type="button" id="mr-guide" class="btn">Save teacher guide</button>
@@ -251,8 +339,20 @@
             <button type="button" id="mr-strips-key" class="btn">Save step key</button>
           </div>
         </details>
+        <details id="mr-student-opts">
+          <summary>Offline student file options · Station mode &amp; Sealed QR</summary>
+          <div class="mr-student-opts-body">
+            <label class="mr-pair"><input type="checkbox" id="mr-station-mode"> Shared-device station mode (clears screen between students; holds up to 15 results in tab memory only)</label>
+            <div class="mr-qr-row">
+              <label for="mr-qr-key">Sealed QR return key (optional)</label>
+              <input type="text" id="mr-qr-key" autocomplete="off" spellcheck="false" placeholder="AFPK1... or AFPK2... (from Collect results by QR code)" aria-describedby="mr-qr-help">
+              <p id="mr-qr-help" class="hint">Optional lock-only public key from <a href="packets-qr.html">Collect results by QR code</a>. Student results encrypt on their device with zero internet.</p>
+            </div>
+          </div>
+        </details>
         <div class="mr-choices mr-download">
           <button type="button" id="mr-offline" class="btn">Save student practice</button>
+          <button type="button" id="mr-fresh-offline" class="btn">Save fresh numbers practice</button>
           <span class="hint">One interactive file for the selected lesson. Works offline.</span>
         </div>
         <p id="mr-status" role="status"></p>

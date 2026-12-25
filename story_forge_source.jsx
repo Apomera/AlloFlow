@@ -12944,7 +12944,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     </div>
                     <p className="mt-1 text-xs font-medium text-slate-600">{bt(projectReadiness.summary)}</p>
                   </div>
-                  <div role="group" className="grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-1 text-[10px] font-bold text-slate-600" aria-label={ta('a11y.storyforge_attr_production_coverage')}>
+                  <div role="group" className="grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-1 text-xs font-bold text-slate-600" aria-label={ta('a11y.storyforge_attr_production_coverage')}>
                     <span>{_alloE2T("story_forge.ui.words_2", "Words")} <strong className="text-slate-900">{projectReadiness.metrics.totalWords}</strong></span>
                     <span>{ta('a11y.storyforge_ui_art')} <strong className="text-slate-900">{projectReadiness.metrics.illustratedSections}/{projectReadiness.metrics.totalSections}</strong></span>
                     <span>{ta('a11y.storyforge_ui_audio')} <strong className="text-slate-900">{projectReadiness.metrics.narratedSections}/{projectReadiness.metrics.totalSections}</strong></span>

@@ -1789,7 +1789,40 @@
     "continue_probe": "ဆဲးမၤတၢ်သမံသမိး",
     "end_probe": "မၤကတၢၢ်တၢ်သမံသမိး",
     "app_sound_muted": "အဲးပ်အသီၣ်တၢ်ပာ်ဘှီၣ်အီၤလံ. အိးထီၣ်အသီၣ်ဒ်သိးကနၢ်ဟူတၢ်မၤနီၣ်အသီၣ်တဖၣ်.",
-    "check_results": "Word Sounds Check Results"
+    "check_results": "Word Sounds Check Results",
+    "take_home_player_decoding_chunk_cue": "ဖးထီၣ်တကူာ်စုာ်စုာ် စးထီၣ်လၢအစ့ၣ်ဆူအထွဲ, ဝံၤဒီးမၤကွၢ်ကဒါက့ၤ.",
+    "take_home_player_decoding_chunk_label": "တၢ်သီၣ်အကူာ်လၢတၢ်ဖးအဂီၢ်",
+    "take_home_player_decoding_sound_tap_cue": "ကျဲးတကူာ်စုာ်စုာ် စးထီၣ်လၢအစ့ၣ်ဆူအထွဲ, ဝံၤဒီးပာ်ဖှိၣ်တၢ်ကတိၤတဘီ.",
+    "take_home_player_decoding_hear_part": "နၢ်ဟူတၢ်သီၣ် {part}",
+    "take_home_player_mapping_slot_ok": "အိၣ်လၢအလီၢ်အဘၣ်",
+    "take_home_player_mapping_hint_first": "တၢ်ပနီၣ်- တၢ်သီၣ်အဆိကတၢၢ်",
+    "take_home_player_mapping_hint_first_say": "ဒိကနၣ်တၢ်သီၣ်အဆိကတၢၢ်, ဝံၤဒီးပာ်အလံာ်ဖျၢၣ်လၢတလါ ၁ အပူၤ.",
+    "take_home_player_mapping_di_retry": "တလါအလါဟီၣ်တဖၣ် ဘၣ်လီၤ. ကျဲးလံာ်ဖျၢၣ်တဘ့ၣ်လၢကနၢ်ဟူအသီၣ်, ဝံၤဒီးထွဲထီၣ်လၢအစ့ၣ်ဆူအထွဲ.",
+    "take_home_player_missing_letter_slow": "နၢ်ဟူအီၤကယီကယီ",
+    "take_home_player_missing_letter_cue_start": "ဒိကနၣ်ဂ့ၤဂ့ၤ တၢ်သီၣ်အဆိကတၢၢ်လၢတၢ်ကတိၤအပူၤ.",
+    "take_home_player_missing_letter_cue_middle": "ဒိကနၣ်ဂ့ၤဂ့ၤ တၢ်သီၣ်အခၢၣ်သးလၢတၢ်ကတိၤအပူၤ.",
+    "take_home_player_missing_letter_cue_end": "ဒိကနၣ်ဂ့ၤဂ့ၤ တၢ်သီၣ်အကတၢၢ်လၢတၢ်ကတိၤအပူၤ.",
+    "take_home_player_missing_letter_pos_start": "တၢ်သီၣ်အဆိ",
+    "take_home_player_missing_letter_pos_middle": "တၢ်သီၣ်အခၢၣ်သး",
+    "take_home_player_missing_letter_pos_end": "တၢ်သီၣ်အကတၢၢ်",
+    "take_home_player_orthography_di_retry": "ကွၢ်တလါလၢဘၣ်တၢ်ပာ်ပနီၣ်တဖၣ်, ကျဲး နၢ်ဟူအီၤကယီကယီ, ဒီးဘှီဘၣ်ထဲလံာ်ဖျၢၣ်လၢလိၣ်ဘၣ်တၢ်ဆီတလဲ.",
+    "take_home_player_orthography_di_ccc": "ကွဲးကဒါဒီးထိၣ်သတြီၤ- စံးလံာ်ဖျၢၣ်တဖျၢၣ်စုာ်စုာ်ဒ်အရဲၣ်အသိး — {letters}.",
+    "take_home_player_read_passage_di_retry": "ဖးကဒါက့ၤတၢ်ကတိၤပူၤလၢအလီၢ်ဟိ ဒီးကွၢ်တၢ်ကတိၤပူၤလၢအအိၣ်အမဲာ်ညါလၢအခီပညီအဂီၢ်.",
+    "take_home_player_read_sentence_di_retry": "ဖးကဒါက့ၤသီၣ်ဒိၣ်ဒိၣ် တၢ်ကတိၤလၢအအိၣ်မဲာ်ညါဒီးလီၢ်ခံလၢအလီၢ်ဟိ, ဝံၤဒီးမၤကွၢ်တၢ်ကတိၤလၢအအိၣ်တ့ၢ်.",
+    "take_home_player_rhyming_di_rime_cue": "ဒိကနၣ်တၢ်သီၣ်အကတၢၢ် -{rime}, ဝံၤဒီးနၢ်ဟူတၢ်ဃုထၢလၢအအိၣ်တ့ၢ်တဖၣ်.",
+    "take_home_player_rhyming_di_sound_cue": "ဒိကနၣ်တၢ်သီၣ်အကတၢၢ်လၢတၢ်ကတိၤအပူၤ, ဝံၤဒီးနၢ်ဟူတၢ်ဃုထၢလၢအအိၣ်တ့ၢ်တဖၣ်.",
+    "take_home_player_sentence_match_di_retry": "တလါအလါဟီၣ်တဖၣ် ဘၣ်ဒီးတၢ်ကတိၤပူၤအရဲၣ်. ဖးကဒါက့ၤတၢ်ကတိၤပူၤလၢအစ့ၣ်ဆူအထွဲလၢကဘှီတလါအဂၤ.",
+    "take_home_player_sound_sort_di_first_cue": "ဒိကနၣ်ဂ့ၤဂ့ၤ တၢ်သီၣ်အဆိကတၢၢ်လၢတၢ်ကတိၤတဘီစုာ်စုာ် တချုးနဃုထၢ.",
+    "take_home_player_sound_sort_di_last_cue": "ဒိကနၣ်ဂ့ၤဂ့ၤ တၢ်သီၣ်အကတၢၢ်လၢတၢ်ကတိၤတဘီစုာ်စုာ် တချုးနဃုထၢ.",
+    "take_home_player_spelling_bee_di_retry": "ထူထီၣ်တၢ်ကတိၤလၢလံာ်ဖျၢၣ်တလါ {total} ခါ. ကျဲး နၢ်ဟူအီၤကယီကယီ, ဝံၤဒီးဘှီဘၣ်ထဲတလါလၢဘၣ်တၢ်ပာ်ပနီၣ်.",
+    "take_home_player_spelling_bee_di_ccc": "ကွဲးကဒါဒီးထိၣ်သတြီၤ- စံးသီၣ်ဒိၣ်ဒိၣ် လံာ်ဖျၢၣ်တဖျၢၣ်စုာ်စုာ်ဒ်အရဲၣ်အသိး — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "ကျဲး ဒုးအိၣ်ထီၣ်တၢ်သီၣ်ကူာ် ဒီးစံးပာ်ဖှိၣ်တကူာ်စုာ်စုာ်ကယီကယီတဘျီဃီ.",
+    "take_home_player_syllable_counting_slow": "နၢ်ဟူအီၤကယီကယီ",
+    "take_home_player_syllable_counting_di_retry": "ပာ်နစုလၢနခါဖီလာ် ဒီးကျဲး နၢ်ဟူအီၤကယီကယီ — ဂံၢ်တဘျီဘျီဖဲနခါလီၤ.",
+    "take_home_player_word_families_di_rime_cue": "ကွၢ်ဆၢၣ်မဲာ်လၢအကတၢၢ်ကူာ် -{rime} — တၢ်ကတိၤဟံၣ်ဖိဃီဖိအိၣ်ဒီးတၢ်သီၣ်အကတၢၢ်တမံၤဃီ.",
+    "take_home_player_word_families_di_sound_cue": "ဒိကနၣ်တၢ်သီၣ်အကတၢၢ်လၢတၢ်ကတိၤတဘီစုာ်စုာ် တချုးနဃုထၢ.",
+    "take_home_player_word_scramble_slow": "နၢ်ဟူအီၤကယီကယီ",
+    "take_home_player_word_scramble_di_retry": "တလါအလါဟီၣ်တဖၣ် အိၣ်လၢအလီၢ်အဘၣ်လီၤ. စံးတၢ်ကတိၤကယီကယီလၢကပာ်လံာ်ဖျၢၣ်လၢအအိၣ်တ့ၢ်."
   },
   "common": {
     "enter_value": "နုၥ်လီၤ value",
@@ -10162,7 +10195,8 @@
     "share_policy_byok": "သရၣ်ကတဲာ်ကတီၤပာ် resource တဖၣ် အိးထီၣ်ဃုာ်ဒီး နီၢ်ကစၢ် AI လၢတၢ်ဃုထၢအီၤသ့လီၤ။ ကၠိဖိတဖၣ် ဟ့ၣ်လီၤဒီးမၤကွၢ် အဝဲသ့ၣ် provider တက့ၢ်။",
     "shared_links": "Poll, တၢ်ဆဲးလီၤမံၤ ဒီး link လၢတၢ်နီၤလီၤအီၤတဖၣ်",
     "document_builder_subtitle": "ဘှီဘၣ်, မၤဃံမၤလၤ ဒီးကွၢ်ဆိက့ၤက့ၢ်ဂီၤခဲလၢာ်",
-    "share_with_students": "Share with students"
+    "share_with_students": "Share with students",
+    "document_builder_formats": "PDF · လံာ်ဖီမၤတၢ် · HTML လၢအမၤသကိးသ့ · စလဲၢ်ဒ်"
   },
   "export": {
     "district_resource": "AlloFlow District Resource",
@@ -14531,6 +14565,9 @@
       },
       "family_bridge": {
         "inputs_2": "ကျိာ်ခံကျိာ်"
+      },
+      "read_aloud_voices": {
+        "options_4": "တၢ်သ့ၣ်ညါတၢ်ကတိၤလၢစဲးအပူၤ"
       }
     },
     "udl_rep_p4_label": "ဖးကလုၢ်ဖးဒိၣ်:"

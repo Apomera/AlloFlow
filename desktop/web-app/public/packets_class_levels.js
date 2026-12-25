@@ -12,7 +12,9 @@
     spelling_bee: { guided: null, medium: null },
     vocab_meaning: { guided: 2, easy: 3, medium: 4 },
     math_ccc: { medium: null, all: null },
-    math_rehearsal: { guided: null, medium: null, all: null }
+    math_rehearsal: { guided: null, medium: null, all: null },
+    math_comp_practice: { guided: null, medium: null, all: null },
+    missing_number: { guided: null, medium: null, all: null }
   };
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function levels(focus) {
@@ -58,6 +60,16 @@
         : level === 'all'
           ? 'Incremental rehearsal emphasizing independent retrieval across mixed new and already-known facts.'
           : 'Incremental rehearsal mixing new facts with already-known facts (study + interleaved retrieval).';
+      case 'math_comp_practice': return level === 'guided'
+        ? 'Untimed multi-digit and secondary computation practice with immediate feedback and step retry support (example: 48 + 37 = ___).'
+        : level === 'all'
+          ? 'Independent multi-digit and secondary computation challenge with immediate feedback (example: 24 × 13 = ___).'
+          : 'Standard multi-digit and secondary computation practice with immediate feedback (example: 48 + 37 = ___).';
+      case 'missing_number': return level === 'guided'
+        ? 'Solve guided missing-number equations with the blank in the second operand position (example: 7 + __ = 12).'
+        : level === 'all'
+          ? 'Solve mixed missing-number and inverse-operation equations in any position (example: __ − 6 = 8).'
+          : 'Solve missing-number and pre-algebra equations across operations (example: __ + 8 = 14).';
       case 'read_along': return 'Read the full passage at your own pace with sentence highlighting.';
       case 'syllable_counting': return 'Count the syllables in each word (example: sunset → 2 beats).';
       default: return '';

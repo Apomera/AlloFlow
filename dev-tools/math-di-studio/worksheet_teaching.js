@@ -33,6 +33,17 @@ function createWorksheetTeaching(math,view,digital,pictures){
   quarters:['Deal the whole set into four equal groups. Point to one group.','How could you put the four equal groups back together?'],
   fraction:['Make four equal groups. Count one fourth first. Then mark how many fourths you need.','How many groups did you count? What fraction is still unmarked?'],
   factor:['Make one row for each known group. Share the total across those rows.','What happens when you multiply by your missing number?'],
+  equivalentScale:['Multiply or divide numerator and denominator by the same factor so the shaded length stays equal.','Why does multiplying top and bottom by the same whole number preserve value?'],
+  mixedImproper:['Count full wholes of d/d first, then name the leftover parts.','How many parts make one whole?'],
+  fractionOps:['Model equal fraction parts first. Check whether the operation makes parts smaller or counts how many fit.','Does the size of your answer make sense?'],
+  areaTwoDigit:['Split both two-digit factors into tens and ones. Compute all four partial products and add them.','Did you include all four boxes of the area model?'],
+  shareRemainders:['Share equally until fewer than the divisor remain. Record the quotient and remainder.','How can multiplication plus the remainder check your answer?'],
+  shareThreeDigit:['Share hundreds, trade leftovers to tens, share tens, then share ones.','How does multiplying the divisor by the quotient check your work?'],
+  decimalAdd:['Line up the decimal points first, then add hundredths, tenths, and ones.','Are digits of the same place value lined up vertically?'],
+  decimalSubtract:['Line up decimal points. Trade from the next left place when needed, then add back to check.','Can you add your difference to the subtracted amount to check?'],
+  signedOps:['Start at the first integer on the number line. Move right for positive change and left for negative change.','How does the sign tell you which direction to jump?'],
+  ratioRate:['Find the unit rate for 1 unit, or scale both terms of the ratio by the same factor.','Do both parts of the ratio scale by the same multiplier?'],
+  linearEq:['Undo addition or subtraction on both sides first, then divide both sides by the coefficient of x.','Put your value of x back into the equation. Do both sides balance?'],
   own:['Name what you know and what the box asks for. Model one move, then pause.','Put the missing number back. Do both sides match?'],
   written:['Restate the question. Show the first move with objects, words or a sketch.','What in the question supports your answer?']
  };

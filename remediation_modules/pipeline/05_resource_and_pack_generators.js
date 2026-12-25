@@ -6307,7 +6307,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       const imgSrc = doc.imageUrl || doc.image;
                       const starters = (!isTeacher && cfg.assessmentMode === true) ? [] : (Array.isArray(doc.sentenceStarters) ? doc.sentenceStarters.filter((s) => typeof s === 'string' && s.trim()) : []);
                       const showHapp = item.data.includeHapp !== false && item.data.happ !== false;
-                      const happHtml = showHapp ? `<div class="alloflow-dbq-happ" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:12px;margin:12px 0;"><strong style="display:block;color:#3730a3;font-size:max(12px,0.85em);margin-bottom:8px;">${_uiL('dbq.happ_heading', 'HAPP Source Analysis')}</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">${happDefs(doc).map((h) => `<div class="alloflow-dbq-happ-card" style="background:#ffffff;border:1px solid #e0e7ff;border-radius:6px;padding:8px;"><div style="font-weight:700;font-size:0.85em;color:#4338ca;">${h.label}</div><div style="font-size:0.8em;color:#64748b;font-style:italic;margin-bottom:4px;">${_escTxt(h.prompt)}</div>${isWorksheet ? ruledLines(2) : dbqField(di + ':happ:' + h.key, (doc.title || 'Doc') + ' ' + h.label, 2, starters[0] || '', dbqResp[`happ-${doc.id}-${h.key}`] || '')}</div>`).join('')}</div></div>` : '';
+                      const happHtml = showHapp ? `<div class="alloflow-dbq-happ" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:12px;margin:12px 0;"><strong style="display:block;color:#3730a3;font-size:max(12px,0.85em);margin-bottom:8px;">${_uiL('dbq.happ_heading', 'HAPP Source Analysis')}</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">${happDefs(doc).map((h) => `<div class="alloflow-dbq-happ-card" style="background:#ffffff;border:1px solid #e0e7ff;border-radius:6px;padding:8px;"><div style="font-weight:700;font-size:0.85em;color:#4338ca;">${h.label}</div><div style="font-size:0.8em;color:#475569;font-style:italic;margin-bottom:4px;">${_escTxt(h.prompt)}</div>${isWorksheet ? ruledLines(2) : dbqField(di + ':happ:' + h.key, (doc.title || 'Doc') + ' ' + h.label, 2, starters[0] || '', dbqResp[`happ-${doc.id}-${h.key}`] || '')}</div>`).join('')}</div></div>` : '';
                       const relSaved = dbqResp[`_reliability_${doc.id}`] && typeof dbqResp[`_reliability_${doc.id}`] === 'object' ? dbqResp[`_reliability_${doc.id}`] : {};
                       const reliabilityHtml = `<div class="alloflow-dbq-reliability" style="background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:12px;margin:12px 0;break-inside:avoid;"><strong style="display:block;color:#9f1239;font-size:max(12px,0.85em);margin-bottom:6px;"><span aria-hidden="true">🔎 </span>${_uiL('dbq.reliability_heading', 'Source Reliability Check')}</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;font-size:0.88em;"><div><strong>${_uiL('dbq.reliability_rating', 'Reliability Rating')}:</strong> ${isWorksheet ? '☐ Very Reliable ☐ Somewhat ☐ Questionable ☐ Unreliable' : dbqField(di + ':reliability:rating', (doc.title || 'Doc') + ' Reliability Rating', 1, 'Very reliable / Somewhat / Questionable / Unreliable', relSaved.rating || '')}</div><div><strong>${_uiL('dbq.potential_bias', 'Potential Bias')}:</strong> ${isWorksheet ? ruledLines(1) : dbqField(di + ':reliability:bias', (doc.title || 'Doc') + ' Potential Bias', 1, '', relSaved.bias || '')}</div></div><div style="margin-top:6px;font-size:0.88em;"><strong>${_uiL('dbq.reliability_reasoning', 'Reasoning')}:</strong> ${isWorksheet ? ruledLines(2) : dbqField(di + ':reliability:reasoning', (doc.title || 'Doc') + ' Reliability Reasoning', 2, '', relSaved.reasoning || '')}</div></div>`;
                       const safeDocUrl = typeof doc.sourceUrl === 'string' && /^https:\/\//i.test(doc.sourceUrl.trim()) ? doc.sourceUrl.trim() : '';
@@ -6323,7 +6323,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   </div>
                               </div>
                               ${doc._byline ? `<div style="font-size:0.85em;color:#475569;margin-top:4px;font-weight:600;">${_escTxt(doc._byline)}</div>` : ''}
-                              ${doc._sourceText ? `<div style="font-size:0.85em;color:#64748b;margin-top:4px;font-style:italic;">${exMeta.prefix} ${_escTxt(doc._sourceText)}</div>` : ''}
+                              ${doc._sourceText ? `<div style="font-size:0.85em;color:#475569;margin-top:4px;font-style:italic;">${exMeta.prefix} ${_escTxt(doc._sourceText)}</div>` : ''}
                               ${safeDocUrl ? `<div style="font-size:0.82em;margin-top:4px;"><a href="${_escTxt(safeDocUrl)}" target="_blank" rel="noopener noreferrer" style="color:#4f46e5;text-decoration:underline;">${_uiL('dbq.view_original', 'View Original Source')}</a></div>` : ''}
                           </div>
                           <div style="padding:16px;">
@@ -6465,6 +6465,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               html[data-alloflow-theme="dark"] .alloflow-fluency-section .alloflow-fluency-legend-correct { color:#4ade80 !important; }
               html[data-alloflow-theme="dark"] .alloflow-fluency-section .alloflow-fluency-legend-stumbled { color:#fbbf24 !important; }
               html[data-alloflow-theme="dark"] .alloflow-fluency-section .alloflow-fluency-legend-missed { color:#f87171 !important; }
+              html[data-alloflow-theme="dark"] .alloflow-fluency-section .alloflow-fluency-legend-sub { color:#fecaca !important; background:#7f1d1d !important; }
+              html[data-alloflow-theme="dark"] .alloflow-fluency-section .alloflow-fluency-legend-sc { color:#bfdbfe !important; background:#1e3a8a !important; }
+              html[data-alloflow-theme="dark"] .alloflow-fluency-section .alloflow-fluency-legend-lowconf { color:#fde68a !important; }
+              html[data-alloflow-theme="sepia"] .alloflow-fluency-section .alloflow-fluency-legend { color:#4a3728 !important; }
+              html[data-alloflow-theme="hc"] .alloflow-fluency-section .alloflow-fluency-legend,
+              html[data-alloflow-theme="hc"] .alloflow-fluency-section .alloflow-fluency-legend span { color:#000000 !important; background:#ffffff !important; border-color:#000000 !important; }
             </style>
             <div class="section alloflow-fluency-section" id="${_escTxt(item.id)}">
                 <h2 class="resource-header" role="heading" aria-level="2">${_escTxt(title)}${_metaShown ? ` (${_escTxt(_metaShown)})` : ''}</h2>
@@ -6498,8 +6504,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                 <div class="alloflow-fluency-passage" style="line-height: 1.9; font-family: serif; font-size: 1.1em; background: white; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
                     ${heatmapHtml}
                 </div>
-                <div class="alloflow-fluency-legend" style="margin-top: 10px; font-size: max(12px, 0.75em); color: #64748b; text-align: center;">
-                    Legend: <span class="alloflow-fluency-legend-correct" style="color:#15803d; font-weight:bold;">Correct</span> | <span class="alloflow-fluency-legend-stumbled" style="color:#b45309; border-bottom: 2px dotted #f59e0b;">Hesitation [~]</span> | <span class="alloflow-fluency-legend-missed" style="color:#b91c1c; text-decoration: line-through;">Omitted [×]</span> | <span style="color:#991b1b; background:#fee2e2; padding:0 3px;">Substitution [≠]</span> | <span style="color:#1d4ed8; background:#dbeafe; padding:0 3px;">Self-Corrected [SC]</span> | <span style="color:#92400e;">Low Confidence ⚠</span>
+                <div class="alloflow-fluency-legend" style="margin-top: 10px; font-size: max(12px, 0.75em); color: #475569; text-align: center;">
+                    Legend: <span class="alloflow-fluency-legend-correct" style="color:#15803d; font-weight:bold;">Correct</span> | <span class="alloflow-fluency-legend-stumbled" style="color:#b45309; border-bottom: 2px dotted #f59e0b;">Hesitation [~]</span> | <span class="alloflow-fluency-legend-missed" style="color:#b91c1c; text-decoration: line-through;">Omitted [×]</span> | <span class="alloflow-fluency-legend-sub" style="color:#991b1b; background:#fee2e2; padding:0 3px;">Substitution [≠]</span> | <span class="alloflow-fluency-legend-sc" style="color:#1d4ed8; background:#dbeafe; padding:0 3px;">Self-Corrected [SC]</span> | <span class="alloflow-fluency-legend-lowconf" style="color:#92400e;">Low Confidence ⚠</span>
                 </div>
                 ${reviewHtml}
             </div>
@@ -8010,7 +8016,7 @@ function projectStudentGuideData(data, mode) {
               : (layout === 'comparison' && sections.length > 1) ? (_uiL('export.ac_compare', 'Compare side by side') + ' &#8596;')
               : (layout === 'concept-map') ? (_uiL('export.ac_branches', 'Central idea branches into') + '&#8230;')
               : (_acType.caption ? escapeHtml(_acType.caption) : '');
-          const _acCaptionHtml = _acBaseCaption ? ('<div class="alloflow-own-font" style="text-align:center;' + _acBFStyle + 'font-size:0.95em;color:#a16207;font-style:italic;margin-bottom:10px;">' + _acBaseCaption + '</div>') : '';
+          const _acCaptionHtml = _acBaseCaption ? ('<div class="alloflow-own-font" style="text-align:center;' + _acBFStyle + 'font-size:0.95em;color:#713f12;font-style:italic;margin-bottom:10px;">' + _acBaseCaption + '</div>') : '';
           const _acBigIdeaHtml = (typeof d.bigIdea === 'string' && d.bigIdea.trim())
               ? ('<div class="alloflow-anchor-big-idea alloflow-own-font" style="margin:0 0 12px;padding:10px 14px;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:8px;color:#78350f;text-align:center;' + _acBFStyle + 'font-size:1.05em;"><strong>' + _uiL('anchor_chart.big_idea', 'Big Idea') + ':</strong> ' + escapeHtml(d.bigIdea.trim()) + '</div>')
               : '';

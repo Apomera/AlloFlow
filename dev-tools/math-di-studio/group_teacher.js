@@ -7,8 +7,8 @@ const lesson=id=>data.find(l=>l.id===id);
 const opening=lesson(location.hash.slice(1))||lesson('bridge');
 const openLink=(href,label,primary=false)=>'<a class="link'+(primary?' main':'')+'" href="'+href+'" target="_blank" rel="noopener">'+label+' ↗</a>';
 const title2=text=>'<h2 tabindex="-1">'+text+'</h2>';
-const fileInput=(id,action)=>'<input hidden id="'+id+'" type="file" accept=".json" onchange="'+action+'">';
-const fileButton=(id,label)=>button(label,"el('"+id+"').click()");
+const fileInput=(id,chg,arg='')=>'<input hidden id="'+id+'" type="file" accept=".json" data-chg="'+chg+'"'+(arg!==''?' data-arg="'+arg+'"':'')+'>';
+const fileButton=(id,label)=>button(label,'gt-file',false,id);
 const choices=(items,current)=>items.map(([id,label])=>'<option value="'+id+'" '+(id===current?'selected':'')+'>'+label+'</option>').join('');
 let skill=opening,focusPath=0,records=Array(3).fill(null),offset=0,demo=false,session=null,stamp=0;
 function say(text){
@@ -17,10 +17,10 @@ function say(text){
 }
 function header(){
  el('actions').innerHTML=row(
-  session?button('Save group','saveGroup()'):fileButton('resumeGroup','Resume group'),
-  session?button('New group','newGroup()'):button(demo?'Leave sample':'Try a sample group',demo?'newGroup()':'sampleGroup()'),
+  session?button('Save group','gt-save'):fileButton('resumeGroup','Resume group'),
+  session?button('New group','gt-new'):button(demo?'Leave sample':'Try a sample group',demo?'gt-new':'gt-sample'),
   openLink('Start.html','Studio'),
-  !session?fileInput('resumeGroup','loadGroup(this)'):'');
+  !session?fileInput('resumeGroup','gt-load-group'):'');
  el('foot').textContent='Private teacher copy · Keep this tab off the projector. Group practice leaves check scores unchanged. Only downloaded files survive a reload. Files are unencrypted.';
 }
 function signal(record){
@@ -31,14 +31,14 @@ function signal(record){
 function recordPanel(open){
  const matches=groups.shared(records);
  const rows=records.map((r,i)=>'<div class="g-seat">'+badge(i)+'<div><b>'+seatName(i)+'</b><div class="muted">'+
-  (r?signal(r):'No record needed')+'</div></div>'+(demo?'':r?button('Remove '+letters[i],'forget('+i+')'):
-  fileButton('seat'+i,'Load '+letters[i])+fileInput('seat'+i,'loadSeat(this,'+i+')'))+'</div>').join('');
+  (r?signal(r):'No record needed')+'</div></div>'+(demo?'':r?button('Remove '+letters[i],'gt-forget',false,i):
+  fileButton('seat'+i,'Load '+letters[i])+fileInput('seat'+i,'gt-load-seat',String(i)))+'</div>').join('');
  return '<details class="g-records" '+(open?'open':'')+'><summary>'+(demo?'Fictional records':'Compare individual records · Optional')+'</summary>'+
-  '<p>Use one Studio teacher JSON per person. Confirm that they are different learners. Only temporary suggestions and duplicate checks stay in memory until the lesson starts.</p>'+
+  '<p>Use one Studio teacher JSON per person. Confirm that they are different students. Only temporary suggestions and duplicate checks stay in memory until the lesson starts.</p>'+
   '<div class="g-register">'+rows+'</div>'+
   (matches.length?'<h3>Possible shared focus</h3>'+row(...matches.map(m=>button(
    m.seats.map(i=>letters[i]).join(' + ')+' · '+lesson(m.id).title+' · '+lesson(m.id).paths[m.path].title,
-   "pickFocus('"+m.id+"',"+m.path+")"))):
+   'gt-focus',false,m.id+'|'+m.path))):
    '<p class="muted">No shared pattern yet. You can still choose either set.</p>')+
   '<p class="muted">A suggestion needs at least two records. In each selected series, two or more responses on checks below 4 of 5 must fit one pattern with no competing match on those forms. Ask how each learner thought before deciding. No one is assigned automatically.</p></details>';
 }
@@ -48,21 +48,21 @@ function setup(open=false,target=''){
  const path=skill.paths[focusPath];
  el('top').innerHTML='<small>Private teacher guide · 2–6 learners</small><h1>Teach a small group</h1>'+
   '<p>Teach one move together. Listen to each learner privately, then return to the skill with a different problem for everyone.</p>';
- const select=(id,label,options,action)=>'<div><label for="'+id+'">'+label+'</label><select id="'+id+'" onchange="'+action+'">'+options+'</select></div>';
+ const select=(id,label,options,chg)=>'<div><label for="'+id+'">'+label+'</label><select id="'+id+'" data-chg="'+chg+'">'+options+'</select></div>';
  const readiness=skill.probes.map(p=>'<li>'+p.ask+'<br><span class="muted">Look for '+p.expected+'</span></li>').join('');
  el('view').innerHTML=(demo?'<div class="note"><b>Fictional group</b> · '+(skill.id==='bridge'?'A and B may stop at ten. Check how C is answering before you offer a math clue. Try the first set.':'Choose Make ten to add to see the example pattern.')+'</div>':'')+
   '<div class="g-grid"><section>'+title2('Choose the teaching focus')+
-  '<div class="g-picks">'+select('g-skill','Skill',choices(data.map(l=>[l.id,l.title]),skill.id),"pickFocus(this.value,0,'g-skill')")+
-  (demo?'<div><label>Seats</label>3 learners</div>':select('g-size','Seats',choices([2,3,4,5,6].map(n=>[n,n+' learners']),records.length),'resizeGroup(+this.value)'))+'</div>'+
+  '<div class="g-picks">'+select('g-skill','Skill',choices(data.map(l=>[l.id,l.title]),skill.id),'gt-skill')+
+  (demo?'<div><label>Seats</label>3 students</div>':select('g-size','Seats',choices([2,3,4,5,6].map(n=>[n,n+' students']),records.length),'gt-size'))+'</div>'+
   '<div class="g-focus" role="group" aria-label="Choose a teaching set">'+skill.paths.map((p,i)=>
-   '<button id="set'+i+'" aria-pressed="'+(i===focusPath)+'" onclick="pickFocus(\''+skill.id+'\','+i+',this.id)"><span>Set '+(i+1)+'</span><b>'+p.title+'</b>'+p.ask+'</button>').join('')+'</div>'+
+   '<button type="button" id="set'+i+'" aria-pressed="'+(i===focusPath)+'" data-act="gt-focus" data-arg="'+skill.id+'|'+i+'|set'+i+'"><span>Set '+(i+1)+'</span><b>'+p.title+'</b>'+p.ask+'</button>').join('')+'</div>'+
   '<details><summary>Check readiness before grouping</summary><p>Ask privately. Use familiar response tools. Pause for an earlier skill if needed.</p><ol>'+readiness+'</ol></details>'+
-  recordPanel(open)+'<div class="g-assign"><div class="tools"><strong>Seat → exit slip</strong>'+button('Rotate slips','rotateSlips()')+'</div>'+
+  recordPanel(open)+'<div class="g-assign"><div class="tools"><strong>Seat → exit slip</strong>'+button('Rotate slips','gt-rotate')+'</div>'+
   '<div id="g-map" role="status">'+assignments()+'</div><p class="muted">Use letters only. Give out slips face down. Keep your seating key private.</p></div></section>'+
   '<aside class="g-preview"><small>Lesson preview · Set '+(focusPath+1)+'</small><h2>'+path.title+'</h2><p>'+path.model+'</p>'+
   '<div class="g-sample"><small>First model</small>'+path.cards[0].q+'<b>'+path.cards[0].proof+'</b></div>'+
-  button(demo?'Start sample lesson':'Start group lesson','startGroup()',true)+
-  '<div class="row pair-tools">'+button('Print guide','printGroup(false)')+button('Print exit slips','printGroup(true)')+'</div></aside></div>';
+  button(demo?'Start sample lesson':'Start group lesson','gt-start',true)+
+  '<div class="row pair-tools">'+button('Print guide','gt-print',false,'0')+button('Print exit slips','gt-print',false,'1')+'</div></aside></div>';
  el('paper').innerHTML=groupGuide(draft());
  if(target)el(target)?.focus();
 }
@@ -142,4 +142,19 @@ function saveGroup(){
  setTimeout(()=>URL.revokeObjectURL(url),30000);
  say('Keep this unencrypted file private. Use Resume group in this guide to continue on another day.');
 }
+registerActions({
+ 'gt-file':(_,arg)=>el(arg)?.click(),
+ 'gt-save':()=>saveGroup(),
+ 'gt-new':()=>newGroup(),
+ 'gt-sample':()=>sampleGroup(),
+ 'gt-load-group':node=>loadGroup(node),
+ 'gt-load-seat':(node,arg)=>loadSeat(node,Number(arg)),
+ 'gt-forget':(_,arg)=>forget(Number(arg)),
+ 'gt-focus':(_,arg)=>{const [id,p,t]=String(arg||'').split('|');pickFocus(id,Number(p),t||undefined)},
+ 'gt-skill':node=>pickFocus(node.value,0,'g-skill'),
+ 'gt-size':node=>resizeGroup(+node.value),
+ 'gt-rotate':()=>rotateSlips(),
+ 'gt-start':()=>startGroup(),
+ 'gt-print':(_,arg)=>printGroup(arg==='1')
+});
 setup();

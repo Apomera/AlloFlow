@@ -223,7 +223,8 @@
         <label for="mt-wait-seconds">Wait time on Cover &amp; ask (You do)</label>
         <select id="mt-wait-seconds">
           <option value="3" selected>3 seconds (standard fluency pace)</option>
-          <option value="5">5 seconds (extended processing time)</option>
+          <option value="5">5 seconds (moderate processing time)</option>
+          <option value="10">10 seconds (extended processing time)</option>
           <option value="0">Untimed (AAC / switch / calm pace)</option>
         </select>
       </div>
@@ -285,8 +286,9 @@
         </div>
         <div>
           <span id="mt-timer-readout" class="mt-badge" aria-live="off">5:00</span>
-          <button type="button" class="btn" id="mt-timer-toggle" aria-pressed="false">Timer (T)</button>
+          <button type="button" class="btn" id="mt-timer-toggle" aria-pressed="false">Timer (P)</button>
           <button type="button" class="btn" id="mt-timer-reset">Reset</button>
+          <button type="button" class="btn" id="mt-hide-visual-pre" data-mt-hide-visual-pre="true" aria-pressed="true">Hide visual proof until Reveal (V)</button>
           <button type="button" class="btn" id="mt-visual-toggle" aria-pressed="true">Visual model: On (V)</button>
           <button type="button" class="btn" id="mt-visual-style" aria-pressed="false">Model: Auto (M)</button>
           <button type="button" class="btn" id="mt-cue-toggle" aria-pressed="true">Strategy cue: On (H)</button>
@@ -301,8 +303,10 @@
         <p id="mt-step-label" class="mt-badge">Step 1 · Show (I do)</p>
         <div id="mt-equation" class="mt-equation"></div>
         <div id="mt-visual" class="mt-visual" hidden></div>
+        <div id="mt-visual-shield" class="mt-cue" data-mt-visual-shield="true" hidden></div>
         <p id="mt-prompt" class="mt-prompt"></p>
         <div id="mt-bilingual-bar" class="mt-bilingual-bar" hidden></div>
+        <div id="mt-bilingual-gloss" class="mt-bilingual-bar" hidden></div>
         <div id="mt-cue" class="mt-cue"></div>
 
         <div id="mt-wait-wrap" class="mt-wait-wrap" hidden>
@@ -337,7 +341,7 @@
           </div>
         </div>
 
-        <p class="mt-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>V</code> visual model · <code>M</code> model style · <code>H</code> strategy cue · <code>S</code> read aloud · <code>T</code> timer · <code>B</code> Board mode · <code>A</code> text size</p>
+        <p class="mt-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>V</code> visual model · <code>M</code> model style · <code>H</code> strategy cue · <code>S</code> read aloud · <code>P</code> pace timer · <code>B</code> Board mode · <code>A</code> text size</p>
       </div>
 
       <div class="actions">
@@ -382,7 +386,7 @@
         <button type="button" class="btn" id="mt-send-sheets">Send to Google Sheets</button>
         <button type="button" class="btn" id="mt-save-firmup">Save firm-up file (.json)</button>
         <button type="button" class="btn" id="mt-print-summary">Download 1-page session summary (.html)</button>
-        <button type="button" class="btn" id="mt-copy-summary">Copy session summary</button>
+        <button type="button" class="btn" id="mt-copy-summary" data-mt-copy-recap="true">Copy session recap</button>
       </div>
 
       <h3>Teach first, check after</h3>

@@ -1014,33 +1014,126 @@ window.StemLab = window.StemLab || {
         });
       }
       if (!seqLen) return;
-      // The rounded coloured halves point along local Y from bead to
-      // midpoint. Their faces meet off-axis so the two grooves stay distinct.
-      var halfLength = DNA_RADIUS * Math.sin(DNA_MINOR_DEG * DEG / 2);
-      var end = halfLength / 2;
-      var outline = [[.62,-end],[.62,-end+1.32],[.96,-end+1.96],[1.13,-end+2.34],
-        [1.13,end-.49],[1.08,end-.22],[.94,end-.08],[.76,end],[0,end]];
-      var baseShape = new T.LatheGeometry(outline.map(function (p) { return new T.Vector2(p[0], p[1]); }), 16);
-      var pairMaterial = new T.MeshPhongMaterial({ shininess: 35, specular: 0x415368 });
-      var bars = new T.InstancedMesh(baseShape, pairMaterial, n);
-      bars.name = 'pair-halves';
-      bars.frustumCulled = false;
-      var pose = new T.Object3D(), up = new T.Vector3(0,1,0), axis = new T.Vector3();
+      // Distinguish double-ring purines (A/G, longer & wider fused 6+5 ring
+      // profile) from single-ring pyrimidines (T/C/U, compact 6-ring profile),
+      // and bridge each pair with 2 (A=T/U) or 3 (G≡C) hydrogen-bond rods.
+      var rungSpan = 2 * DNA_RADIUS * Math.sin(DNA_MINOR_DEG * DEG / 2);
+      var purineLen = rungSpan * 0.50;
+      var pyrLen = rungSpan * 0.34;
+      var purineOutline = [
+        [0.0, 0.0], [0.64, 0.0], [0.70, purineLen * 0.14], [1.26, purineLen * 0.30],
+        [1.30, purineLen * 0.50], [0.92, purineLen * 0.62], [1.14, purineLen * 0.78],
+        [1.04, purineLen * 0.94], [0.68, purineLen], [0.0, purineLen]
+      ];
+      var pyrOutline = [
+        [0.0, 0.0], [0.56, 0.0], [0.64, pyrLen * 0.18], [1.02, pyrLen * 0.44],
+        [1.00, pyrLen * 0.76], [0.72, pyrLen * 0.94], [0.46, pyrLen], [0.0, pyrLen]
+      ];
+      var purineGeo = new T.LatheGeometry(purineOutline.map(function (p) { return new T.Vector2(p[0], p[1]); }), 16);
+      var pyrGeo = new T.LatheGeometry(pyrOutline.map(function (p) { return new T.Vector2(p[0], p[1]); }), 16);
+      var purineMat = new T.MeshPhongMaterial({ shininess: 42, specular: 0x516880 });
+      var pyrMat = new T.MeshPhongMaterial({ shininess: 35, specular: 0x415368 });
+      var purineInstances = [];
+      var pyrInstances = [];
+      var hbondInstances = [];
+      var up = new T.Vector3(0, 1, 0), axis = new T.Vector3(), perp = new T.Vector3();
       for (var j = 0; j < seqLen; j++) {
         var p0 = strandPoint(j, 0), p1 = strandPoint(j, 1);
-        var mid = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, z: (p0.z + p1.z) / 2 };
-        [[p0, seq[j]], [p1, comp[j]]].forEach(function (pair, side) {
-          var p = pair[0], baseChar = pair[1];
-          pose.position.set((p.x + mid.x) / 2, (p.y + mid.y) / 2, (p.z + mid.z) / 2);
-          pose.quaternion.setFromUnitVectors(up, axis.set(mid.x-p.x, mid.y-p.y, mid.z-p.z).normalize());
-          pose.updateMatrix();
-          bars.setMatrixAt(2*j+side, pose.matrix);
-          bars.setColorAt(2*j+side, new T.Color(BASE_COLORS[baseChar] || '#888888'));
-        });
+        var b0 = String(seq[j] || '').toUpperCase();
+        var b1 = String(comp[j] || '').toUpperCase();
+        var dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
+        var span = Math.hypot(dx, dy, dz) || rungSpan;
+        var dir = new T.Vector3(dx / span, dy / span, dz / span);
+        var b0Purine = (b0 === 'A' || b0 === 'G');
+        var b1Purine = (b1 === 'A' || b1 === 'G');
+        var len0 = b0Purine ? purineLen : pyrLen;
+        var len1 = b1Purine ? purineLen : pyrLen;
+        var rec0 = { pos: new T.Vector3(p0.x, p0.y, p0.z), dir: dir.clone(), base: b0 };
+        var rec1 = { pos: new T.Vector3(p1.x, p1.y, p1.z), dir: dir.clone().negate(), base: b1 };
+        (b0Purine ? purineInstances : pyrInstances).push(rec0);
+        (b1Purine ? purineInstances : pyrInstances).push(rec1);
+
+        // Bridge the Watson-Crick gap with 3 H-bonds for G≡C, 2 H-bonds for A=T/U
+        var isGC = (b0 === 'G' && b1 === 'C') || (b0 === 'C' && b1 === 'G');
+        var bondCount = isGC ? 3 : 2;
+        var gapStart = len0 + 0.14;
+        var gapEnd = Math.max(gapStart + 0.35, span - len1 - 0.14);
+        var gapMid = (gapStart + gapEnd) * 0.5;
+        var gapLen = Math.max(0.35, gapEnd - gapStart);
+        perp.crossVectors(dir, up);
+        if (perp.lengthSq() < 1e-4) perp.set(1, 0, 0);
+        perp.normalize();
+        var bondSpread = isGC ? 0.62 : 0.42;
+        var bondColor = isGC ? 0x34d399 : 0x60a5fa;
+        for (var hb = 0; hb < bondCount; hb++) {
+          var frac = bondCount === 1 ? 0 : (hb / (bondCount - 1) - 0.5) * 2;
+          var off = frac * bondSpread;
+          hbondInstances.push({
+            pos: new T.Vector3(
+              p0.x + dir.x * gapMid + perp.x * off,
+              p0.y + dir.y * gapMid + perp.y * off,
+              p0.z + dir.z * gapMid + perp.z * off
+            ),
+            dir: dir.clone(),
+            len: gapLen,
+            color: bondColor
+          });
+        }
       }
-      bars.instanceMatrix.needsUpdate = true;
-      bars.instanceColor.needsUpdate = true;
-      rungGroup.add(bars);
+      var pose = new T.Object3D();
+      if (purineInstances.length) {
+        var purineMesh = new T.InstancedMesh(purineGeo, purineMat, purineInstances.length);
+        purineMesh.name = 'purine-double-rings';
+        purineMesh.frustumCulled = false;
+        for (var pi = 0; pi < purineInstances.length; pi++) {
+          var pr = purineInstances[pi];
+          pose.position.copy(pr.pos);
+          pose.scale.set(1, 1, 1);
+          pose.quaternion.setFromUnitVectors(up, axis.copy(pr.dir).normalize());
+          pose.updateMatrix();
+          purineMesh.setMatrixAt(pi, pose.matrix);
+          purineMesh.setColorAt(pi, new T.Color(BASE_COLORS[pr.base] || '#888888'));
+        }
+        purineMesh.instanceMatrix.needsUpdate = true;
+        purineMesh.instanceColor.needsUpdate = true;
+        rungGroup.add(purineMesh);
+      }
+      if (pyrInstances.length) {
+        var pyrMesh = new T.InstancedMesh(pyrGeo, pyrMat, pyrInstances.length);
+        pyrMesh.name = 'pyrimidine-single-rings';
+        pyrMesh.frustumCulled = false;
+        for (var qi = 0; qi < pyrInstances.length; qi++) {
+          var qr = pyrInstances[qi];
+          pose.position.copy(qr.pos);
+          pose.scale.set(1, 1, 1);
+          pose.quaternion.setFromUnitVectors(up, axis.copy(qr.dir).normalize());
+          pose.updateMatrix();
+          pyrMesh.setMatrixAt(qi, pose.matrix);
+          pyrMesh.setColorAt(qi, new T.Color(BASE_COLORS[qr.base] || '#888888'));
+        }
+        pyrMesh.instanceMatrix.needsUpdate = true;
+        pyrMesh.instanceColor.needsUpdate = true;
+        rungGroup.add(pyrMesh);
+      }
+      if (hbondInstances.length) {
+        var hbGeo = new T.CylinderGeometry(0.14, 0.14, 1, 8);
+        var hbMat = new T.MeshPhongMaterial({ shininess: 60, emissive: 0x0b2538, specular: 0xcbeeff });
+        var hbMesh = new T.InstancedMesh(hbGeo, hbMat, hbondInstances.length);
+        hbMesh.name = 'hydrogen-bonds';
+        hbMesh.frustumCulled = false;
+        for (var hi = 0; hi < hbondInstances.length; hi++) {
+          var hbi = hbondInstances[hi];
+          pose.position.copy(hbi.pos);
+          pose.quaternion.setFromUnitVectors(up, axis.copy(hbi.dir).normalize());
+          pose.scale.set(1, hbi.len, 1);
+          pose.updateMatrix();
+          hbMesh.setMatrixAt(hi, pose.matrix);
+          hbMesh.setColorAt(hi, new T.Color(hbi.color));
+        }
+        hbMesh.instanceMatrix.needsUpdate = true;
+        hbMesh.instanceColor.needsUpdate = true;
+        rungGroup.add(hbMesh);
+      }
     }
 
     function applyCam(m) {
@@ -1250,16 +1343,171 @@ window.StemLab = window.StemLab || {
     return out;
   }
 
+  var AA_RESIDUE_MASS_DA = {
+    Gly: 57.05, Ala: 71.08, Ser: 87.08, Pro: 97.12, Val: 99.13,
+    Thr: 101.10, Cys: 103.14, Ile: 113.16, Leu: 113.16, Asn: 114.10,
+    Asp: 115.09, Gln: 128.13, Lys: 128.17, Glu: 129.12, Met: 131.20,
+    His: 137.14, Phe: 147.18, Arg: 156.19, Tyr: 163.18, Trp: 186.21
+  };
+
+  function pureBaseRingClass(base) {
+    var b = String(base || '').toUpperCase();
+    if (b === 'A' || b === 'G') return 'purine';
+    if (b === 'T' || b === 'C' || b === 'U') return 'pyrimidine';
+    return 'unknown';
+  }
+
+  function pureHydrogenBondCount(b1, b2) {
+    var a = String(b1 || '').toUpperCase();
+    var b = String(b2 || '').toUpperCase();
+    if ((a === 'G' && b === 'C') || (a === 'C' && b === 'G')) return 3;
+    if ((a === 'A' && (b === 'T' || b === 'U')) || ((a === 'T' || a === 'U') && b === 'A')) return 2;
+    return 0;
+  }
+
+  function pureComputeProteinMW(protein) {
+    var list = Array.isArray(protein) ? protein.filter(function (p) { return p && p.aa && p.aa !== 'Stop'; }) : [];
+    if (!list.length) return { daltons: 0, kilodaltons: 0, netCharge: 0, count: 0 };
+    var da = 18.015; // terminal H + OH (water)
+    var netCharge = 0;
+    for (var i = 0; i < list.length; i++) {
+      var aa = list[i].aa;
+      da += _safeOwnGet(AA_RESIDUE_MASS_DA, aa, 110);
+      var prop = _safeOwnGet(AA_PROPS, aa, null);
+      if (prop) {
+        if (prop.type === 'positive') netCharge += (aa === 'His' ? 0.1 : 1);
+        else if (prop.type === 'negative') netCharge -= 1;
+      }
+    }
+    return {
+      daltons: Number(da.toFixed(1)),
+      kilodaltons: Number((da / 1000).toFixed(2)),
+      netCharge: Number(netCharge.toFixed(1)),
+      count: list.length
+    };
+  }
+
+  // Deterministic 2D hydrophobic-core folding layout:
+  // Hydrophobic (nonpolar) residues collapse inward toward the core radius;
+  // polar and charged residues orient toward the aqueous outer shell while
+  // preserving peptide-bond connectivity along the backbone.
+  function pureComputeProteinFold2D(protein) {
+    var list = Array.isArray(protein) ? protein.filter(function (p) { return p && p.aa && p.aa !== 'Stop'; }) : [];
+    var n = list.length;
+    if (!n) return { nodes: [], coreRadius: 28, saltBridges: [], disulfideBonds: [] };
+    var cx = 140, cy = 92;
+    var nodes = [];
+    for (var i = 0; i < n; i++) {
+      var prop = _safeOwnGet(AA_PROPS, list[i].aa, null) || { type: 'nonpolar', color: '#94a3b8', abbr: '?', full: list[i].aa };
+      var isHydrophobic = prop.type === 'nonpolar';
+      var angle = (i * 2.399963) - Math.PI / 2; // golden-angle spiral initialization
+      var baseR = isHydrophobic
+        ? (10 + 24 * Math.sqrt((i + 0.5) / n))
+        : (46 + 26 * Math.sqrt((i + 0.5) / n));
+      nodes.push({
+        idx: i,
+        aa: list[i].aa,
+        abbr: prop.abbr || '?',
+        type: prop.type || 'nonpolar',
+        color: prop.color || '#94a3b8',
+        x: cx + Math.cos(angle) * baseR,
+        y: cy + Math.sin(angle) * baseR * 0.82
+      });
+    }
+    var targetBond = Math.max(16, Math.min(26, 175 / Math.max(4, Math.sqrt(n) * 3)));
+    for (var iter = 0; iter < 42; iter++) {
+      // 1. Hydrophobic-inward / hydrophilic-outward radial drive
+      for (var k = 0; k < n; k++) {
+        var nd = nodes[k];
+        var rx = nd.x - cx, ry = (nd.y - cy) / 0.82;
+        var r = Math.hypot(rx, ry) || 1;
+        var wantR = nd.type === 'nonpolar' ? 20 : (nd.type === 'polar' ? 54 : 62);
+        var pull = (wantR - r) * 0.085;
+        nd.x += (rx / r) * pull;
+        nd.y += (ry / r) * pull * 0.82;
+      }
+      // 2. Peptide backbone spring constraints between adjacent residues
+      for (var b = 0; b < n - 1; b++) {
+        var a1 = nodes[b], a2 = nodes[b + 1];
+        var dx = a2.x - a1.x, dy = a2.y - a1.y;
+        var dist = Math.hypot(dx, dy) || 1;
+        var diff = (dist - targetBond) * 0.28;
+        var ux = (dx / dist) * diff, uy = (dy / dist) * diff;
+        a1.x += ux; a1.y += uy;
+        a2.x -= ux; a2.y -= uy;
+      }
+      // 3. Pairwise steric exclusion + electrostatic attraction/repulsion
+      for (var p = 0; p < n; p++) {
+        for (var q = p + 1; q < n; q++) {
+          var np = nodes[p], nq = nodes[q];
+          var ddx = nq.x - np.x, ddy = nq.y - np.y;
+          var d = Math.hypot(ddx, ddy) || 0.01;
+          if (d < 17) {
+            var push = (17 - d) * 0.35;
+            var px = (ddx / d) * push, py = (ddy / d) * push;
+            np.x -= px; np.y -= py; nq.x += px; nq.y += py;
+          } else if (d < 68 && q > p + 1) {
+            var oppCharge = (np.type === 'positive' && nq.type === 'negative') || (np.type === 'negative' && nq.type === 'positive');
+            var sameCharge = (np.type === 'positive' && nq.type === 'positive') || (np.type === 'negative' && nq.type === 'negative');
+            if (oppCharge) {
+              var attr = 0.32;
+              np.x += (ddx / d) * attr; np.y += (ddy / d) * attr;
+              nq.x -= (ddx / d) * attr; nq.y -= (ddy / d) * attr;
+            } else if (sameCharge && d < 42) {
+              var rep = 0.45;
+              np.x -= (ddx / d) * rep; np.y -= (ddy / d) * rep;
+              nq.x += (ddx / d) * rep; nq.y += (ddy / d) * rep;
+            }
+          }
+        }
+      }
+      // 4. Keep inside viewport bounds
+      for (var c = 0; c < n; c++) {
+        nodes[c].x = Math.max(18, Math.min(262, nodes[c].x));
+        nodes[c].y = Math.max(18, Math.min(166, nodes[c].y));
+      }
+    }
+    var saltBridges = [];
+    var disulfideBonds = [];
+    for (var s1 = 0; s1 < n; s1++) {
+      for (var s2 = s1 + 2; s2 < n; s2++) {
+        var distS = Math.hypot(nodes[s2].x - nodes[s1].x, nodes[s2].y - nodes[s1].y);
+        if (distS < 44 && ((nodes[s1].type === 'positive' && nodes[s2].type === 'negative') || (nodes[s1].type === 'negative' && nodes[s2].type === 'positive'))) {
+          saltBridges.push({ from: s1, to: s2 });
+        }
+        if (nodes[s1].aa === 'Cys' && nodes[s2].aa === 'Cys' && distS < 64) {
+          disulfideBonds.push({ from: s1, to: s2 });
+        }
+      }
+    }
+    return {
+      nodes: nodes.map(function (nd) {
+        return {
+          idx: nd.idx, aa: nd.aa, abbr: nd.abbr, type: nd.type, color: nd.color,
+          x: Number(nd.x.toFixed(1)), y: Number(nd.y.toFixed(1)),
+          rFromCore: Number(Math.hypot(nd.x - cx, (nd.y - cy) / 0.82).toFixed(1))
+        };
+      }),
+      coreCenter: { x: cx, y: cy },
+      coreRadius: 34,
+      saltBridges: saltBridges,
+      disulfideBonds: disulfideBonds
+    };
+  }
+
   function pureTranslateMRNA(mrna) {
-    var s = String(mrna || '').toUpperCase();
+    var s = String(mrna || '').toUpperCase().replace(/T/g, 'U');
     var result = [];
-    var started = false;
-    for (var i = 0; i <= s.length - 3; i += 3) {
+    // Scan nucleotide-by-nucleotide like the 43S ribosome pre-initiation complex
+    // so frame +2 (offset 1) and frame +3 (offset 2) ORFs are never skipped.
+    var startPos = s.indexOf('AUG');
+    if (startPos < 0) return result;
+    result.startPos = startPos;
+    result.frame = (startPos % 3) + 1;
+    for (var i = startPos; i <= s.length - 3; i += 3) {
       var codon = s.substring(i, i + 3);
       var aa = _safeOwnGet(CODON_TABLE, codon, null);
       if (!aa) continue;
-      if (!started && aa === 'Met') started = true;
-      if (!started) continue;
       if (aa === 'Stop') { result.stop = { codon: codon, pos: i }; break; }
       result.push({ codon: codon, aa: aa, pos: i });
     }
@@ -2048,6 +2296,10 @@ window.StemLab = window.StemLab || {
     complementDNA: pureComplementDNA,
     transcribeCoding: pureTranscribeCoding,
     translateMRNA: pureTranslateMRNA,
+    baseRingClass: pureBaseRingClass,
+    hydrogenBondCount: pureHydrogenBondCount,
+    computeProteinMW: pureComputeProteinMW,
+    computeProteinFold2D: pureComputeProteinFold2D,
     isTransition: pureIsTransition,
     classifyPointMutation: pureClassifyPointMutation,
     analyzeCodonDegeneracy: analyzeCodonDegeneracy,
@@ -2702,18 +2954,7 @@ window.StemLab = window.StemLab || {
       var fullMRNA = dnaSeq.split('').map(function(b) { return CODING_TO_RNA[b] || 'N'; }).join('');
 
       function translateMRNA(mrna) {
-        var result = [];
-        var started = false;
-        for (var i = 0; i <= mrna.length - 3; i += 3) {
-          var codon = mrna.substring(i, i + 3);
-          var aa = _safeOwnGet(CODON_TABLE, codon, null);
-          if (!aa) continue;
-          if (!started && aa === 'Met') started = true;
-          if (!started) continue;
-          if (aa === 'Stop') { result.stop = { codon: codon, pos: i }; break; }
-          result.push({ codon: codon, aa: aa, pos: i });
-        }
-        return result;
+        return pureTranslateMRNA(mrna);
       }
       var fullProtein = translateMRNA(fullMRNA);
       var translationStop = fullProtein.stop || null;
@@ -3811,6 +4052,76 @@ window.StemLab = window.StemLab || {
           ctx2d.fillText("5' \u2192 3' (upper template)", w - 10, 36);
           ctx2d.textAlign = 'left';
           ctx2d.fillText("3' \u2192 5' (lower template)", 10, h2 - 18);
+
+          // Optional Leading vs Lagging (Okazaki fragments + 5'->3' polarity) overlay
+          if (d.replForkMode === 'okazaki' && currentReplStep > 0) {
+            ctx2d.save();
+            // Lower daughter = Leading strand (continuous 5' -> 3' toward helicase fork)
+            var leadX0 = startX + baseW * 0.25;
+            var leadX1 = startX + Math.max(0, currentReplStep - 0.15) * baseW;
+            var leadY = midY + 48 - baseW * 0.9 - 16;
+            ctx2d.strokeStyle = '#38bdf8';
+            ctx2d.lineWidth = 2.5;
+            ctx2d.beginPath();
+            ctx2d.moveTo(leadX0, leadY);
+            ctx2d.lineTo(leadX1, leadY);
+            ctx2d.stroke();
+            // 3' arrowhead pointing right (into the fork)
+            ctx2d.fillStyle = '#38bdf8';
+            ctx2d.beginPath();
+            ctx2d.moveTo(leadX1 + 5, leadY);
+            ctx2d.lineTo(leadX1 - 3, leadY - 4);
+            ctx2d.lineTo(leadX1 - 3, leadY + 4);
+            ctx2d.closePath();
+            ctx2d.fill();
+            ctx2d.font = 'bold 8.5px sans-serif';
+            ctx2d.textAlign = 'left';
+            ctx2d.fillText("5' Leading (continuous) \u2192 3'", leadX0, leadY - 7);
+
+            // Upper daughter = Lagging strand (discontinuous Okazaki fragments 5' -> 3' away from fork)
+            var fragSize = 4;
+            var lagY = midY - 48 + baseW * 0.9 + 16;
+            for (var fi = 0; fi < currentReplStep; fi += fragSize) {
+              var fEnd = Math.min(currentReplStep - 1, fi + fragSize - 1);
+              var fxLeft = startX + fi * baseW + baseW * 0.2;
+              var fxRight = startX + fEnd * baseW + baseW * 0.8;
+              var primerX = Math.max(fxLeft, fxRight - baseW * 0.85);
+              // Orange RNA primer at the 5' end (fork side) of each Okazaki fragment
+              ctx2d.strokeStyle = '#fb923c';
+              ctx2d.lineWidth = 3.2;
+              ctx2d.beginPath();
+              ctx2d.moveTo(fxRight, lagY);
+              ctx2d.lineTo(primerX, lagY);
+              ctx2d.stroke();
+              // Amber/violet DNA segment synthesized 5' -> 3' leftward (away from fork)
+              ctx2d.strokeStyle = '#f59e0b';
+              ctx2d.lineWidth = 2.2;
+              ctx2d.beginPath();
+              ctx2d.moveTo(primerX, lagY);
+              ctx2d.lineTo(fxLeft, lagY);
+              ctx2d.stroke();
+              // 3' arrowhead pointing left (away from fork)
+              ctx2d.fillStyle = '#f59e0b';
+              ctx2d.beginPath();
+              ctx2d.moveTo(fxLeft - 4, lagY);
+              ctx2d.lineTo(fxLeft + 3, lagY - 3.5);
+              ctx2d.lineTo(fxLeft + 3, lagY + 3.5);
+              ctx2d.closePath();
+              ctx2d.fill();
+              // DNA Ligase nick seal between adjacent completed fragments
+              if (fi > 0) {
+                ctx2d.fillStyle = '#fde047';
+                ctx2d.beginPath();
+                ctx2d.arc(fxLeft - baseW * 0.2, lagY, 3, 0, Math.PI * 2);
+                ctx2d.fill();
+              }
+            }
+            ctx2d.fillStyle = '#fdba74';
+            ctx2d.font = 'bold 8.5px sans-serif';
+            ctx2d.textAlign = 'left';
+            ctx2d.fillText("3' \u2190 5' Lagging Okazaki fragments (RNA primer + DNA Ligase)", startX + 4, lagY + 12);
+            ctx2d.restore();
+          }
 
           _tick++;
           cv._dnaReplTick = _tick; // preserve helix phase when each replication step reattaches the callback ref
@@ -7214,8 +7525,59 @@ window.StemLab = window.StemLab || {
             h("div", { className: "flex items-center gap-2 flex-wrap", role: "group", "aria-label": __alloT('stem.dna.replicationSpeed', 'Replication speed') },
               h("span", { className: "text-xs text-slate-700" }, 'Speed:'),
               [0.5, 1, 2, 4].map(function(rate) { return h("button", { type: "button", key: rate, "data-dna-repl-speed": rate, "aria-pressed": replSpeed === rate, "aria-label": __alloAriaFill(__alloT('stem.dna.a11y_x_replication_speed', '{rate}x replication speed'), { rate: rate }), onClick: function() { controlDnaReplication('speed', rate); }, className: "px-2 py-1 text-xs font-bold rounded-lg " + (replSpeed === rate ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700') }, rate + 'x'); })
+            ),
+            h("div", { className: "flex items-center gap-1.5 flex-wrap", role: "group", "aria-label": "Replication fork view mode" },
+              h("button", {
+                type: "button",
+                id: "dna-repl-mode-simple",
+                "data-dna-repl-mode": "simple",
+                "aria-pressed": d.replForkMode !== 'okazaki',
+                onClick: function() { upd('replForkMode', 'simple'); },
+                className: "px-2.5 py-1 text-xs font-bold rounded-lg border " + (d.replForkMode !== 'okazaki' ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-300')
+              }, "Paired fork"),
+              h("button", {
+                type: "button",
+                id: "dna-repl-mode-okazaki",
+                "data-dna-repl-mode": "okazaki",
+                "aria-pressed": d.replForkMode === 'okazaki',
+                onClick: function() { upd('replForkMode', 'okazaki'); },
+                className: "px-2.5 py-1 text-xs font-bold rounded-lg border " + (d.replForkMode === 'okazaki' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-700 border-slate-300')
+              }, "Leading vs. Lagging (Okazaki 5\u2032\u21923\u2032)")
             )
           ),
+          d.replForkMode === 'okazaki' && (function() {
+            var fragSize = 4;
+            var fragCount = Math.ceil(replStep / fragSize);
+            var okFrags = [];
+            for (var fi = 0; fi < replStep; fi += fragSize) {
+              var endPos = Math.min(replStep, fi + fragSize);
+              okFrags.push({
+                num: okFrags.length + 1,
+                range: (fi + 1) + '\u2013' + endPos,
+                bases: replComplement.substring(fi, endPos),
+                sealed: endPos < replStep
+              });
+            }
+            return h("section", { "data-dna-okazaki-panel": "true", className: "rounded-xl border border-orange-400 bg-orange-50/70 p-3 space-y-2 text-xs text-slate-800" },
+              h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                h("h4", { className: "font-black text-orange-900 m-0" }, "Antiparallel Leading vs. Lagging Synthesis (5\u2032 \u2192 3\u2032)"),
+                h("span", { className: "font-mono text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-white border border-orange-300 text-orange-900" },
+                  fragCount + " Okazaki fragment" + (fragCount === 1 ? "" : "s"))
+              ),
+              h("div", { className: "grid gap-2 sm:grid-cols-2" },
+                h("div", { className: "rounded-lg bg-white border border-sky-300 p-2.5" },
+                  h("p", { className: "font-bold text-sky-900 m-0" }, "Leading Strand (Continuous 5\u2032 \u2192 3\u2032)"),
+                  h("p", { className: "text-[0.6875rem] text-slate-700 mt-1 mb-0" }, "Follows helicase smoothly along the 3\u2032 \u2192 5\u2032 lower template: ", h("span", { className: "font-mono font-bold" }, replSequence.substring(0, replStep) || 'awaiting fork'))
+                ),
+                h("div", { className: "rounded-lg bg-white border border-orange-300 p-2.5" },
+                  h("p", { className: "font-bold text-orange-900 m-0" }, "Lagging Strand (Discontinuous 5\u2032 \u2192 3\u2032)"),
+                  h("p", { className: "text-[0.6875rem] text-slate-700 mt-1 mb-0" }, okFrags.length
+                    ? okFrags.map(function(f) { return "Frag " + f.num + " [pos " + f.range + ": RNA primer + " + f.bases + (f.sealed ? ", Ligase sealed" : ", active") + "]"; }).join(" · ")
+                    : "Step or play the fork to watch Primase lay RNA primers and DNA Pol III build Okazaki fragments away from helicase.")
+                )
+              )
+            );
+          })(),
           h("p", { id: "dna-repl-controls-help", className: "text-xs text-slate-700" }, "Copy one base pair advances once and stays paused. Replicate or Resume starts automatic copying; Pause lets you inspect the fork. Reopening this activity keeps it paused. Reset starts with the current DNA. " + (prefersReducedMotion ? "Reduced motion is enabled; use single steps at your own pace." : "There is no time limit for predictions or reflection.")),
           h("p", { id: "dna-repl-status", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "rounded-xl border border-teal-600 bg-white p-3 text-xs font-bold text-slate-800" }, replStatus),
           replValid && (function() {
@@ -8770,9 +9132,62 @@ window.StemLab = window.StemLab || {
                   h("p", { className: "text-[0.6875rem] text-purple-700" }, t('stem.dna.asp_glu', 'Asp, Glu'))
                 )
               ),
-              h("div", { className: "bg-slate-50 rounded-lg p-2 border border-slate-400 mt-1" },
-                h("p", { className: "text-[0.6875rem] font-bold text-slate-600" }, '\u2696\uFE0F Estimated MW: ~' + (fullProtein.length * 110) + ' Da (' + (fullProtein.length * 110 / 1000).toFixed(1) + ' kDa) | Seq: ' + fullProtein.filter(function(p) { return p.aa !== 'Stop'; }).map(function(p) { return (AA_PROPS[p.aa] || {}).abbr || '?'; }).join(''))
-              ),
+              (function() {
+                var mwInfo = pureComputeProteinMW(fullProtein);
+                var fold = pureComputeProteinFold2D(fullProtein);
+                var polyPts = fold.nodes.map(function(nd) { return nd.x + ',' + nd.y; }).join(' ');
+                return h("div", { className: "space-y-3" },
+                  h("div", { "data-dna-protein-fold": "true", className: "rounded-xl border border-indigo-200 bg-slate-950 p-3 space-y-2" },
+                    h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                      h("span", { className: "text-xs font-black text-indigo-200" }, "2D Hydrophobic-Core Folding Preview"),
+                      h("span", { className: "text-[0.6875rem] text-slate-300" },
+                        "Nonpolar core inward · Polar & charged shell outward" +
+                        (fold.saltBridges.length ? (" · " + fold.saltBridges.length + " salt bridge" + (fold.saltBridges.length === 1 ? "" : "s")) : "") +
+                        (fold.disulfideBonds.length ? (" · " + fold.disulfideBonds.length + " S\u2013S bond" + (fold.disulfideBonds.length === 1 ? "" : "s")) : "")
+                      )
+                    ),
+                    h("svg", {
+                      viewBox: "0 0 280 184",
+                      role: "img",
+                      "aria-label": "2D hydrophobic-core folding preview for " + fullProtein.length + " amino acids showing nonpolar residues clustered near the core and polar or charged residues facing the aqueous exterior.",
+                      className: "w-full rounded-lg bg-slate-900/90 border border-slate-800",
+                      style: { maxHeight: 200, display: 'block' }
+                    },
+                      h("defs", null,
+                        h("radialGradient", { id: "dna-hp-core-glow", cx: "50%", cy: "50%", r: "50%" },
+                          h("stop", { offset: "0%", stopColor: "#f59e0b", stopOpacity: 0.28 }),
+                          h("stop", { offset: "70%", stopColor: "#f59e0b", stopOpacity: 0.08 }),
+                          h("stop", { offset: "100%", stopColor: "#0f172a", stopOpacity: 0 })
+                        )
+                      ),
+                      h("ellipse", { cx: fold.coreCenter.x, cy: fold.coreCenter.y, rx: fold.coreRadius + 16, ry: (fold.coreRadius + 12) * 0.82, fill: "url(#dna-hp-core-glow)", stroke: "#f59e0b", strokeOpacity: 0.35, strokeDasharray: "4 3" }),
+                      h("text", { x: fold.coreCenter.x, y: 14, textAnchor: "middle", fill: "#93c5fd", fontSize: 8.5, fontWeight: 700 }, "Aqueous Exterior (Polar / Charged)"),
+                      h("text", { x: fold.coreCenter.x, y: fold.coreCenter.y + 3, textAnchor: "middle", fill: "#fcd34d", fontSize: 8, fontWeight: 700, opacity: 0.72 }, "Hydrophobic Core"),
+                      polyPts && h("polyline", { points: polyPts, fill: "none", stroke: "#94a3b8", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", opacity: 0.75 }),
+                      fold.saltBridges.map(function(sb, sbi) {
+                        var a = fold.nodes[sb.from], b = fold.nodes[sb.to];
+                        return h("line", { key: 'sb-' + sbi, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#f472b6", strokeWidth: 1.5, strokeDasharray: "2 2" });
+                      }),
+                      fold.disulfideBonds.map(function(db, dbi) {
+                        var a = fold.nodes[db.from], b = fold.nodes[db.to];
+                        return h("line", { key: 'ss-' + dbi, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#fde047", strokeWidth: 2 });
+                      }),
+                      fold.nodes.map(function(nd) {
+                        var badgeFill = nd.type === 'nonpolar' ? '#f59e0b' : nd.type === 'polar' ? '#3b82f6' : nd.type === 'positive' ? '#ef4444' : '#a855f7';
+                        return h("g", { key: 'fn-' + nd.idx },
+                          h("circle", { cx: nd.x, cy: nd.y, r: 8.5, fill: badgeFill, stroke: nd.idx === 0 ? '#22c55e' : '#0f172a', strokeWidth: nd.idx === 0 ? 2.2 : 1.3 },
+                            h("title", null, (nd.idx + 1) + ". " + nd.aa + " (" + nd.type + ")")),
+                          h("text", { x: nd.x, y: nd.y + 3, textAnchor: "middle", fill: "#ffffff", fontSize: 8, fontWeight: 800 }, nd.abbr)
+                        );
+                      })
+                    )
+                  ),
+                  h("div", { className: "bg-slate-50 rounded-lg p-2 border border-slate-400 mt-1" },
+                    h("p", { "data-dna-exact-mw": mwInfo.daltons, className: "text-[0.6875rem] font-bold text-slate-700 m-0" },
+                      '\u2696\uFE0F Exact MW: ' + mwInfo.daltons.toFixed(1) + ' Da (' + mwInfo.kilodaltons.toFixed(2) + ' kDa) | Net charge (pH 7.4): ' + (mwInfo.netCharge > 0 ? '+' : '') + mwInfo.netCharge.toFixed(1) + ' | Seq: ' + fullProtein.filter(function(p) { return p.aa !== 'Stop'; }).map(function(p) { return (AA_PROPS[p.aa] || {}).abbr || '?'; }).join(''))
+                  )
+                );
+              })(),
               h("div", { className: "flex gap-3 text-[0.6875rem] text-slate-600 pt-2 border-t flex-wrap" },
                 [{ t: 'nonpolar', c: '#f59e0b', l: 'Nonpolar' }, { t: 'polar', c: '#3b82f6', l: 'Polar' }, { t: 'positive', c: '#ef4444', l: 'Positive (+)' }, { t: 'negative', c: '#a855f7', l: 'Negative (\u2212)' }].map(function(lg) { return h("span", { key: lg.t, className: "flex items-center gap-1" }, h("span", { className: "w-3 h-3 rounded-full", style: { background: lg.c } }), lg.l); })
               ),

@@ -88,6 +88,158 @@ var CheckSquare = _lazyIcon('CheckSquare');
 var ClipboardList = _lazyIcon('ClipboardList');
 var AlertCircle = _lazyIcon('AlertCircle');
 var Sparkles = _lazyIcon('Sparkles');
+var Copy = _lazyIcon('Copy');
+function _arCopyPlainText(text, onSuccess, onFail) {
+  var payload = String(text || '');
+  if (!payload.trim()) {
+    if (typeof onFail === 'function') onFail();
+    return;
+  }
+  var okCb = typeof onSuccess === 'function' ? onSuccess : function () {};
+  var errCb = typeof onFail === 'function' ? onFail : function () {};
+  var fallbackExec = function () {
+    var ta = null;
+    var copied = false;
+    try {
+      if (typeof document !== 'undefined' && document.body) {
+        ta = document.createElement('textarea');
+        ta.value = payload;
+        ta.setAttribute('readonly', '');
+        ta.setAttribute('aria-hidden', 'true');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = typeof document.execCommand === 'function' && !!document.execCommand('copy');
+      }
+    } catch (_) {
+      copied = false;
+    } finally {
+      try {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      } catch (_) {}
+    }
+    if (copied) okCb();else errCb();
+  };
+  var navCopy = function () {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(payload)).then(okCb).catch(fallbackExec);
+    } else {
+      fallbackExec();
+    }
+  };
+  if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+    Promise.resolve(window.alloCopyText(payload)).then(function (ok) {
+      if (ok) {
+        okCb();
+        return;
+      }
+      navCopy();
+    }).catch(navCopy);
+  } else {
+    navCopy();
+  }
+}
+function _arAnnounce(props, msg) {
+  var clean = String(msg || '').trim();
+  if (!clean) return;
+  try {
+    if (props && typeof props.announceToSR === 'function') {
+      props.announceToSR(clean);
+      return;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(clean);
+  } catch (_) {}
+}
+function _arToast(props, msg, tone) {
+  var clean = String(msg || '').trim();
+  if (!clean) return;
+  try {
+    var fn = props && typeof props.addToast === 'function' ? props.addToast : typeof window !== 'undefined' && typeof window.__alloAddToast === 'function' ? window.__alloAddToast : null;
+    if (fn) fn(clean, tone || 'success');
+  } catch (_) {}
+}
+function _arIsStandardAligned(report) {
+  return alignmentMapStatus(report && (report.overallDetermination || report.status || report.alignment || report.rating)) === 'Aligned';
+}
+function _arIsStandardGap(report) {
+  var st = alignmentMapStatus(report && (report.overallDetermination || report.status || report.alignment || report.rating));
+  return st !== 'Aligned' && st !== 'Not evaluated' && st !== 'Not applicable';
+}
+function CopyAlignmentBriefButton(p) {
+  var _copiedState = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState(false) : [false, function () {}];
+  var briefCopied = _copiedState[0],
+    setBriefCopied = _copiedState[1];
+  var _srState = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState('') : ['', function () {}];
+  var srNotice = _srState[0],
+    setSrNotice = _srState[1];
+  var timerRef = typeof React !== 'undefined' && typeof React.useRef === 'function' ? React.useRef(null) : {
+    current: null
+  };
+  var mountedRef = typeof React !== 'undefined' && typeof React.useRef === 'function' ? React.useRef(true) : {
+    current: true
+  };
+  if (typeof React !== 'undefined' && typeof React.useEffect === 'function') {
+    React.useEffect(function () {
+      mountedRef.current = true;
+      return function () {
+        mountedRef.current = false;
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
+        }
+      };
+    }, []);
+    React.useEffect(function () {
+      setBriefCopied(false);
+      setSrNotice('');
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    }, [p && p.resourceKey]);
+  }
+  var briefText = String(p && p.briefText || '').trim();
+  var handleCopyBrief = function () {
+    if (!briefText) return;
+    _arCopyPlainText(briefText, function () {
+      if (!mountedRef.current) return;
+      setBriefCopied(true);
+      var msg = atr('brief_copied', 'Alignment brief copied to clipboard.');
+      setSrNotice(msg);
+      if (p && typeof p.onStatusChange === 'function') p.onStatusChange(msg);
+      _arAnnounce(p, msg);
+      _arToast(p, msg, 'success');
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(function () {
+        timerRef.current = null;
+        if (mountedRef.current) setBriefCopied(false);
+      }, 2000);
+    }, function () {
+      if (!mountedRef.current) return;
+      var failMsg = atr('brief_copy_failed', 'Could not copy alignment brief.');
+      setSrNotice(failMsg);
+      if (p && typeof p.onStatusChange === 'function') p.onStatusChange(failMsg);
+      _arAnnounce(p, failMsg);
+    });
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-alignment-copy": "true",
+    disabled: !briefText,
+    onClick: handleCopyBrief,
+    title: atr('copy_brief_tip', 'Copy overall alignment summary, standards covered, aligned items, and gap recommendations'),
+    className: 'min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-sm font-semibold transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2 ' + (briefCopied ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800')
+  }, briefCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement(Copy, {
+    size: 14,
+    "aria-hidden": "true"
+  }), briefCopied ? ' ' : null, /*#__PURE__*/React.createElement("span", null, briefCopied ? atr('copied_short', 'Copied') : atr('copy_brief', 'Copy alignment brief'))), !(p && typeof p.onStatusChange === 'function') && /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    className: "sr-only"
+  }, srNotice));
+}
 
 // ─── Plan O: Comprehensive section renderers ───────────────────────────
 // Each curriculum-readiness dimension renders as a card with a status and
@@ -919,6 +1071,18 @@ function AlignmentEvidenceMap(p) {
   })));
 }
 function StandardsSection(p) {
+  var _stdFilterState = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState('all') : ['all', function () {}];
+  var stdFilter = _stdFilterState[0],
+    setStdFilter = _stdFilterState[1];
+  var _stdNoticeState = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState('') : ['', function () {}];
+  var stdNotice = _stdNoticeState[0],
+    setStdNotice = _stdNoticeState[1];
+  if (typeof React !== 'undefined' && typeof React.useEffect === 'function') {
+    React.useEffect(function () {
+      setStdFilter('all');
+      setStdNotice('');
+    }, [p && p.resourceKey]);
+  }
   var s = p.standards;
   if (!s) return null;
   var perStandard = Array.isArray(s.perStandard) ? s.perStandard : [];
@@ -958,18 +1122,61 @@ function StandardsSection(p) {
     onExportAlignmentGraph: p.onExportAlignmentGraph,
     onOpenArtifact: p.onOpenArtifact
   }));
+  var alignedStdCount = perStandard.filter(_arIsStandardAligned).length;
+  var gapStdCount = perStandard.filter(_arIsStandardGap).length;
+  var hasMixedStandards = perStandard.length >= 2 && alignedStdCount > 0 && gapStdCount > 0;
+  var effectiveStdFilter = hasMixedStandards ? stdFilter : 'all';
+  var visibleStandards = effectiveStdFilter === 'aligned' ? perStandard.filter(_arIsStandardAligned) : effectiveStdFilter === 'gaps' ? perStandard.filter(_arIsStandardGap) : perStandard;
+  var selectStdFilter = function (nextFilter, count) {
+    setStdFilter(nextFilter);
+    var label = nextFilter === 'aligned' ? atr('filter_aligned', 'Aligned') : nextFilter === 'gaps' ? atr('filter_gaps', 'Gaps') : atr('filter_all', 'All');
+    var msg = atr('filter_standards_sr', 'Showing {label} standards ({count} of {total}).', {
+      label: label,
+      count: count,
+      total: perStandard.length
+    });
+    setStdNotice(msg);
+    _arAnnounce(p, msg);
+  };
   return /*#__PURE__*/React.createElement(ComprehensiveSection, {
     id: "audit-standards",
     empty: !anyItems(perStandard, auditText(s.notes))
-  },
+  }, hasMixedStandards && /*#__PURE__*/React.createElement("div", {
+    className: "mb-3 flex flex-wrap items-center justify-between gap-2 print:hidden"
+  }, /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "data-alignment-filter": !p.parentHasFilter ? 'true' : undefined,
+    "data-alignment-standards-filter": "true",
+    "aria-label": atr('filter_standards_aria', 'Filter standards by alignment status'),
+    className: "flex flex-wrap items-center gap-1.5"
+  }, [['all', atr('filter_all', 'All'), perStandard.length], ['aligned', atr('filter_aligned', 'Aligned'), alignedStdCount], ['gaps', atr('filter_gaps', 'Gaps'), gapStdCount]].map(function (opt) {
+    var key = opt[0],
+      lbl = opt[1],
+      cnt = opt[2];
+    var active = effectiveStdFilter === key;
+    return /*#__PURE__*/React.createElement("button", {
+      key: key,
+      type: "button",
+      "data-alignment-filter-option": key,
+      "aria-pressed": active,
+      onClick: function () {
+        selectStdFilter(key, cnt);
+      },
+      className: 'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ' + (active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')
+    }, lbl + ' (' + cnt + ')');
+  })), /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    className: "sr-only"
+  }, stdNotice)),
   // Per-standard collapsible cards
-  perStandard.length > 0 && /*#__PURE__*/React.createElement("div", {
+  visibleStandards.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "space-y-3"
-  }, perStandard.map(function (report, idx) {
-    var passColor = report && report.overallDetermination === 'Pass';
-    var pendingColor = report && report.overallDetermination === 'Not evaluated';
+  }, visibleStandards.map(function (report, idx) {
+    var passColor = _arIsStandardAligned(report);
+    var pendingColor = alignmentMapStatus(report && (report.overallDetermination || report.status || report.alignment || report.rating)) === 'Not evaluated';
     return /*#__PURE__*/React.createElement("details", {
-      key: idx,
+      key: report && (report.standard || report.code || report.id) || idx,
       open: !passColor,
       className: 'rounded-lg border ' + (passColor ? 'border-emerald-200 bg-emerald-50' : pendingColor ? 'border-slate-300 bg-slate-50' : 'border-rose-200 bg-rose-50')
     }, /*#__PURE__*/React.createElement("summary", {
@@ -978,7 +1185,7 @@ function StandardsSection(p) {
       className: "flex-1 min-w-0 break-words"
     }, auditText(report && report.standard) || _alloW2T("alignment_report.ui.standard", "Standard") + " " + (idx + 1)), /*#__PURE__*/React.createElement("span", {
       className: 'text-xs uppercase font-bold px-2 py-0.5 rounded ' + (passColor ? 'bg-emerald-200 text-emerald-900' : pendingColor ? 'bg-slate-200 text-slate-900' : 'bg-rose-200 text-rose-900')
-    }, auditText(report && report.overallDetermination) || _alloW2T("alignment_report.ui.not_evaluated", "Not evaluated"))), /*#__PURE__*/React.createElement("div", {
+    }, auditText(report && (report.overallDetermination || report.status)) || _alloW2T("alignment_report.ui.not_evaluated", "Not evaluated"))), /*#__PURE__*/React.createElement("div", {
       className: "px-3 pb-3 pt-2 bg-white rounded-b-lg space-y-2 text-xs"
     }, report && report.standardBreakdown && (auditText(report.standardBreakdown.cognitiveDemand) || auditText(report.standardBreakdown.contentFocus)) && /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 md:grid-cols-2 gap-2 mb-2 pb-2 border-b border-slate-200"
@@ -2130,6 +2337,13 @@ function ExecutiveSummary(p) {
         }
       };
     }, []);
+    React.useEffect(function () {
+      setCopyStatus('');
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    }, [p && p.resourceKey]);
   }
   var c = p.comp;
   var t = typeof p.t === 'function' ? p.t : function () {
@@ -2187,7 +2401,10 @@ function ExecutiveSummary(p) {
     var summary = buildAdminSummaryText();
     var onCopied = function () {
       if (!mountedRef.current) return;
-      setCopyStatus(atr('summary_copied', 'Summary copied.'));
+      var msg = atr('summary_copied', 'Summary copied.');
+      setCopyStatus(msg);
+      _arAnnounce(p, msg);
+      _arToast(p, msg, 'success');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(function () {
         copyTimerRef.current = null;
@@ -2197,23 +2414,21 @@ function ExecutiveSummary(p) {
     var onCopyFail = function () {
       if (mountedRef.current) setCopyStatus(atr('summary_copy_failed', 'Could not copy summary.'));
     };
-    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
-      Promise.resolve(window.alloCopyText(summary)).then(function (ok) {
-        if (ok) {
-          onCopied();
-          return;
-        }
-        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(summary).then(onCopied).catch(onCopyFail);
-        } else {
-          onCopyFail();
-        }
-      }).catch(onCopyFail);
-    } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(summary).then(onCopied).catch(onCopyFail);
-    } else if (mountedRef.current) {
-      setCopyStatus(atr('summary_copy_failed', 'Could not copy summary.'));
-    }
+    _arCopyPlainText(summary, onCopied, onCopyFail);
+  };
+  var briefText = alignmentBuildBriefText(c, {
+    title: p.reportTitle,
+    standardsReportCount: standardsReportCount,
+    topRecs: extractTopRecommendations(c, 12)
+  });
+  var handleBriefStatusChange = function (msg) {
+    if (!mountedRef.current) return;
+    setCopyStatus(msg);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(function () {
+      copyTimerRef.current = null;
+      if (mountedRef.current) setCopyStatus('');
+    }, 2500);
   };
   var handlePrintAuditSummary = function () {
     if (typeof window === 'undefined') return;
@@ -2447,7 +2662,15 @@ function ExecutiveSummary(p) {
     dateTime: generatedAt
   }, generatedDateLabel)) : null)), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col items-start gap-1 print:hidden"
-  }, /*#__PURE__*/React.createElement("details", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, /*#__PURE__*/React.createElement(CopyAlignmentBriefButton, {
+    briefText: briefText,
+    resourceKey: p.resourceKey,
+    addToast: p.addToast,
+    announceToSR: p.announceToSR,
+    onStatusChange: handleBriefStatusChange
+  }), /*#__PURE__*/React.createElement("details", {
     className: "relative",
     "data-audit-share": "true",
     onKeyDown: function (ev) {
@@ -2473,7 +2696,7 @@ function ExecutiveSummary(p) {
   }), shareItem(atr('download_report', 'Download as a web page'), handleDownloadAuditHtml, {
     'data-alignment-download-html': 'true',
     disabled: !canDownloadAuditHtml
-  }))), /*#__PURE__*/React.createElement("span", {
+  })))), /*#__PURE__*/React.createElement("span", {
     role: "status",
     "aria-live": "polite",
     className: "text-xs font-semibold text-emerald-800"
@@ -2764,7 +2987,10 @@ function checkView(p, key, part) {
     alignmentMapGraph: p.alignmentMapGraph,
     onConfirmAttribution: p.onConfirmAttribution,
     onExportAlignmentGraph: p.onExportAlignmentGraph,
-    onOpenArtifact: p.onOpenArtifact
+    onOpenArtifact: p.onOpenArtifact,
+    parentHasFilter: p.parentHasFilter,
+    resourceKey: p.resourceKey,
+    announceToSR: p.announceToSR
   };
   props[CHECK_VIEWS[key][1]] = c[key];
   return React.createElement(CHECK_VIEWS[key][0], props);
@@ -2819,6 +3045,18 @@ function AuditFold(p) {
   }, p.children));
 }
 function ComprehensiveBlock(p) {
+  var _filterState = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState('all') : ['all', function () {}];
+  var statusFilter = _filterState[0],
+    setStatusFilter = _filterState[1];
+  var _filterNoticeState = typeof React !== 'undefined' && typeof React.useState === 'function' ? React.useState('') : ['', function () {}];
+  var filterNotice = _filterNoticeState[0],
+    setFilterNotice = _filterNoticeState[1];
+  if (typeof React !== 'undefined' && typeof React.useEffect === 'function') {
+    React.useEffect(function () {
+      setStatusFilter('all');
+      setFilterNotice('');
+    }, [p && p.resourceKey]);
+  }
   var c = p.comp;
   if (!c) return null;
   var order = ['fix', 'better', 'none', 'good', 'na'];
@@ -2832,6 +3070,32 @@ function ComprehensiveBlock(p) {
   }).map(function (row) {
     return row.key;
   });
+  var alignedCheckCount = dims.filter(function (key) {
+    return checkKind(c[key]) === 'good';
+  }).length;
+  var gapCheckCount = dims.filter(function (key) {
+    var kind = checkKind(c[key]);
+    return kind === 'fix' || kind === 'better';
+  }).length;
+  var hasMixedChecks = alignedCheckCount > 0 && gapCheckCount > 0;
+  var effectiveFilter = hasMixedChecks ? statusFilter : 'all';
+  var visibleDims = effectiveFilter === 'aligned' ? dims.filter(function (key) {
+    return checkKind(c[key]) === 'good';
+  }) : effectiveFilter === 'gaps' ? dims.filter(function (key) {
+    var kind = checkKind(c[key]);
+    return kind === 'fix' || kind === 'better';
+  }) : dims;
+  var selectFilter = function (nextFilter, count) {
+    setStatusFilter(nextFilter);
+    var lbl = nextFilter === 'aligned' ? atr('filter_aligned', 'Aligned') : nextFilter === 'gaps' ? atr('filter_gaps', 'Gaps') : atr('filter_all', 'All');
+    var msg = atr('filter_checks_sr', 'Showing {label} checks ({count} of {total}).', {
+      label: lbl,
+      count: count,
+      total: dims.length
+    });
+    setFilterNotice(msg);
+    _arAnnounce(p, msg);
+  };
   var scope = c.auditScope && typeof c.auditScope === 'object' ? c.auditScope : null;
   var checked = scope && Array.isArray(scope.includedArtifactIds) ? scope.includedArtifactIds.length : 0;
   var titles = scope && Array.isArray(scope.includedArtifacts) ? scope.includedArtifacts.map(function (item) {
@@ -2849,14 +3113,41 @@ function ComprehensiveBlock(p) {
     className: "space-y-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: AUDIT_CARD_CLASS
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-2 mb-2"
   }, /*#__PURE__*/React.createElement("h2", {
     id: "audit-findings-heading",
-    className: "text-lg font-bold text-slate-900 m-0 mb-2"
-  }, atr('findings_heading', 'All 9 checks')), dims.map(function (key) {
+    className: "text-lg font-bold text-slate-900 m-0"
+  }, atr('findings_heading', 'All 9 checks')), hasMixedChecks && /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "data-alignment-filter": "true",
+    "aria-label": atr('filter_status_aria', 'Filter checks by alignment status'),
+    className: "flex flex-wrap items-center gap-1.5 print:hidden"
+  }, [['all', atr('filter_all', 'All'), dims.length], ['aligned', atr('filter_aligned', 'Aligned'), alignedCheckCount], ['gaps', atr('filter_gaps', 'Gaps'), gapCheckCount]].map(function (opt) {
+    var key = opt[0],
+      lbl = opt[1],
+      cnt = opt[2];
+    var active = effectiveFilter === key;
+    return /*#__PURE__*/React.createElement("button", {
+      key: key,
+      type: "button",
+      "data-alignment-filter-option": key,
+      "aria-pressed": active,
+      onClick: function () {
+        selectFilter(key, cnt);
+      },
+      className: 'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ' + (active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')
+    }, lbl + ' (' + cnt + ')');
+  }))), hasMixedChecks && /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    className: "sr-only"
+  }, filterNotice), visibleDims.map(function (key) {
     return /*#__PURE__*/React.createElement(CheckRow, _extends({}, p, {
       key: key,
       dim: key,
-      comp: c
+      comp: c,
+      parentHasFilter: hasMixedChecks
     }));
   })), /*#__PURE__*/React.createElement("div", {
     className: AUDIT_CARD_CLASS + ' py-2',
@@ -3267,13 +3558,10 @@ function AlignmentReportView(props) {
   var showAiNotice = (_arHardAiBlocked() || !!(textDoor && textDoor.disabled)) && typeof window !== 'undefined' && window.AlloAiSetupNotice;
   // All-chrome empty state: follows the page language when its strings are translated.
   var emptyTranslated = typeof t === 'function' && typeof t('audit_report.unavailable_title') === 'string' && t('audit_report.unavailable_title') !== 'audit_report.unavailable_title';
+  var auditResourceKey = String(generatedContent && generatedContent.id || '') + ':' + String(comprehensive && comprehensive.auditMetadata && comprehensive.auditMetadata.generatedAt || generatedContent && generatedContent.timestamp || '');
   if (!comprehensive && reports.length > 0) {
-    var legacyPass = reports.filter(function (r) {
-      return r && r.overallDetermination === 'Pass';
-    }).length;
-    var legacyRevise = reports.filter(function (r) {
-      return r && r.overallDetermination && r.overallDetermination !== 'Pass' && r.overallDetermination !== 'Not evaluated';
-    }).length;
+    var legacyPass = reports.filter(_arIsStandardAligned).length;
+    var legacyRevise = reports.filter(_arIsStandardGap).length;
     var legacyStatus = legacyRevise > 0 ? 'Needs Attention' : legacyPass > 0 ? 'Aligned' : 'Not evaluated';
     var legacyStandards = {
       totalStandards: reports.length,
@@ -3282,6 +3570,13 @@ function AlignmentReportView(props) {
       status: legacyStatus,
       perStandard: reports
     };
+    var legacyBrief = alignmentBuildBriefText({
+      standards: legacyStandards
+    }, {
+      title: generatedContent && generatedContent.title,
+      reports: reports,
+      standardsReportCount: reports.length
+    });
     return /*#__PURE__*/React.createElement("section", {
       "data-help-key": "alignment_report_panel",
       "data-alignment-legacy-reports": "true",
@@ -3289,10 +3584,17 @@ function AlignmentReportView(props) {
       role: "region",
       "aria-labelledby": "curriculum-audit-report-heading",
       tabIndex: 0
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center justify-between gap-3"
     }, /*#__PURE__*/React.createElement("h1", {
       id: "curriculum-audit-report-heading",
-      className: "text-xl font-black text-slate-800"
-    }, atr('report_title', 'Lesson audit report')), /*#__PURE__*/React.createElement("div", {
+      className: "text-xl font-black text-slate-800 m-0"
+    }, atr('report_title', 'Lesson audit report')), /*#__PURE__*/React.createElement(CopyAlignmentBriefButton, {
+      briefText: legacyBrief,
+      resourceKey: auditResourceKey,
+      addToast: props.addToast,
+      announceToSR: props.announceToSR
+    })), /*#__PURE__*/React.createElement("div", {
       role: "status",
       className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3"
     }, /*#__PURE__*/React.createElement("span", null, atr('legacy_notice', 'This audit was saved in an older format, so it only covers standards. Run it again to get all nine checks.')), typeof props.onRerunAudit === 'function' && /*#__PURE__*/React.createElement("button", {
@@ -3306,7 +3608,9 @@ function AlignmentReportView(props) {
       id: "audit-standards-heading",
       className: "text-lg font-bold text-slate-900 m-0 mb-2"
     }, dimLabel('standards')), /*#__PURE__*/React.createElement(StandardsSection, {
-      standards: legacyStandards
+      standards: legacyStandards,
+      resourceKey: auditResourceKey,
+      announceToSR: props.announceToSR
     }), /*#__PURE__*/React.createElement(StandardsSection, {
       standards: legacyStandards,
       part: "numbers"
@@ -3353,6 +3657,10 @@ function AlignmentReportView(props) {
   }), comprehensive && /*#__PURE__*/React.createElement(ExecutiveSummary, {
     t: t,
     comp: comprehensive,
+    reportTitle: generatedContent && generatedContent.title,
+    resourceKey: auditResourceKey,
+    addToast: props.addToast,
+    announceToSR: props.announceToSR,
     isProcessing: props.isProcessing,
     standardsReportCount: standardsReportCount,
     onApplyFixes: props.onApplyFixes,
@@ -3362,6 +3670,8 @@ function AlignmentReportView(props) {
     onGeneratePreCheck: props.onGeneratePreCheck
   }), comprehensive && /*#__PURE__*/React.createElement(ComprehensiveBlock, {
     comp: comprehensive,
+    resourceKey: auditResourceKey,
+    announceToSR: props.announceToSR,
     alignmentMapGraph: comprehensive.alignmentMapGraph,
     onConfirmAttribution: props.onConfirmAttribution,
     onExportAlignmentGraph: props.onExportAlignmentGraph,
@@ -3584,11 +3894,105 @@ function alignmentBuildReportHtml(comp, opts) {
   var bw = readingTheme === 'highContrast' ? '2px' : '1px';
   return '<!DOCTYPE html><html lang="' + esc(reportLang) + '" dir="' + reportDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}table{width:100%;border-collapse:collapse;font-size:12.5px;page-break-inside:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:' + bw + ' solid ' + pal.border + ';padding:7px 9px;text-align:start;vertical-align:top;color:' + pal.fg + '}thead th{background:' + pal.thBg + ';color:' + pal.heading + '}ol,ul{margin:0;padding-inline-start:18px}li{margin:4px 0;font-size:13px}footer{margin-top:16px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.stat,.card{background:#fff;border:1px solid #cbd5e1}h2{color:#4338ca}th,td{border:1px solid #cbd5e1;color:#0f172a}thead th{background:#eef2ff;color:#312e81}.meta,.stat-lbl,footer{color:#475569}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1><div class="meta">' + '<span><strong>Result:</strong> ' + esc(audit.score !== null && comp && comp.overall && comp.overall.status ? auditHeadline(comp.overall, audit.score, true) : audit.label) + '</span>' + '<span><strong>Standards checked:</strong> ' + audit.standardsCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header><main>' + '<div class="stats">' + '<div class="stat"><div class="stat-val">' + (audit.score !== null ? audit.score + '/100' + (audit.isProvisional ? '*' : '') : '—') + '</div><div class="stat-lbl">Score</div></div>' + '<div class="stat"><div class="stat-val">' + audit.standardsCount + '</div><div class="stat-lbl">Standards</div></div>' + '<div class="stat"><div class="stat-val">' + audit.dimensionCount + '</div><div class="stat-lbl">Checks</div></div>' + '</div>' + blockingHtml + recsHtml + stdHtml + dimsHtml + summaryLinesHtml + '</main><footer>Made with AlloFlow Lesson Audit</footer>' + '</body></html>';
 }
+function alignmentBuildBriefText(comp, opts) {
+  var c = comp && typeof comp === 'object' ? comp : {};
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var overall = c.overall && typeof c.overall === 'object' ? c.overall : {};
+  var certifiedScore = boundedReportPercent(overall.score);
+  var score = certifiedScore !== null ? certifiedScore : boundedReportPercent(overall.provisionalScore);
+  var scoreIsProvisional = certifiedScore === null && score !== null;
+  var dimTotal = boundedReportCount(overall.totalDimensions, ALL_DIMENSIONS_FOR_RENDER.length);
+  var dimApplicable = boundedReportCount(overall.dimensionsApplicable, dimTotal, dimTotal);
+  var dimEvaluated = boundedReportCount(overall.dimensionsEvaluated, 0, dimApplicable);
+  var perStandard = c.standards && Array.isArray(c.standards.perStandard) && c.standards.perStandard.length ? c.standards.perStandard : Array.isArray(cfg.reports) ? cfg.reports : [];
+  var standardsCount = Number.isFinite(cfg.standardsReportCount) ? cfg.standardsReportCount : perStandard.length || (c.standards && typeof c.standards.totalStandards === 'number' ? c.standards.totalStandards : 0);
+  var title = auditText(cfg.title) || 'AlloFlow Alignment Brief';
+  var lines = [title];
+  if (score !== null && (dimEvaluated > 0 || overall.status || overall.label)) {
+    lines.push('Overall Alignment: ' + score + '/100' + (scoreIsProvisional ? ' (provisional)' : '') + ' · ' + auditHeadline(overall, score, Math.max(1, dimEvaluated)));
+  } else if (c.standards && c.standards.status) {
+    lines.push('Overall Alignment: ' + alignmentMapStatus(c.standards.status));
+  } else {
+    lines.push('Overall Alignment: ' + auditHeadline(overall, score, dimEvaluated));
+  }
+  var metaParts = [];
+  if (dimEvaluated > 0) metaParts.push(dimEvaluated + ' of ' + dimApplicable + ' checks evaluated');
+  if (standardsCount > 0) metaParts.push(standardsCount + (standardsCount === 1 ? ' standard covered' : ' standards covered'));
+  if (metaParts.length) lines.push(metaParts.join(' · '));
+  if (perStandard.length > 0) {
+    lines.push('', 'STANDARDS COVERED');
+    perStandard.forEach(function (rep, idx) {
+      if (!rep || typeof rep !== 'object') return;
+      var code = auditText(rep.standard || rep.code || rep.standardCode || rep.id) || 'Standard ' + (idx + 1);
+      var st = alignmentMapStatus(rep.overallDetermination || rep.status || rep.alignment || rep.rating);
+      var ev = auditText(rep.analysis && rep.analysis.textAlignment && rep.analysis.textAlignment.evidence || rep.summary || rep.evidence);
+      lines.push('- ' + code + ' [' + st + ']' + (ev ? ': ' + ev : ''));
+    });
+  }
+  var alignedItems = [];
+  ALL_DIMENSIONS_FOR_RENDER.forEach(function (dim) {
+    if (checkKind(c[dim]) === 'good') {
+      var sent = checkSentence(dim, c[dim], 'good');
+      alignedItems.push('- ' + dimLabel(dim) + (sent ? ': ' + sent : ''));
+    }
+  });
+  perStandard.forEach(function (rep) {
+    if (_arIsStandardAligned(rep)) {
+      var code = auditText(rep.standard || rep.code || rep.standardCode);
+      if (code) alignedItems.push('- Standard ' + code + ': Aligned');
+    }
+  });
+  if (alignedItems.length > 0) {
+    lines.push('', 'ALIGNED ITEMS');
+    alignedItems.forEach(function (item) {
+      lines.push(item);
+    });
+  }
+  var gapLines = [];
+  var seenGaps = Object.create(null);
+  var pushGap = function (label, text) {
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    var dedupKey = clean.toLowerCase();
+    if (seenGaps[dedupKey]) return;
+    seenGaps[dedupKey] = true;
+    gapLines.push('- ' + (label ? '[' + label + '] ' : '') + clean);
+  };
+  var recs = Array.isArray(cfg.topRecs) && cfg.topRecs.length ? cfg.topRecs : extractTopRecommendations(c, 12);
+  recs.forEach(function (r) {
+    if (!r) return;
+    if (typeof r === 'string') pushGap('', r);else pushGap(auditText(r.dimension), auditText(r.text || r.fix || r.recommendation || r.action));
+  });
+  ALL_DIMENSIONS_FOR_RENDER.forEach(function (dim) {
+    var kind = checkKind(c[dim]);
+    if (kind === 'fix' || kind === 'better') {
+      pushGap(dimLabel(dim), checkSentence(dim, c[dim], kind));
+    }
+  });
+  perStandard.forEach(function (rep) {
+    if (!_arIsStandardGap(rep)) return;
+    var code = auditText(rep.standard || rep.code || rep.standardCode || 'Standard');
+    if (Array.isArray(rep.gaps)) {
+      rep.gaps.forEach(function (g) {
+        pushGap(code, auditText(g));
+      });
+    }
+    if (rep.adminRecommendation || rep.recommendation) pushGap(code, auditText(rep.adminRecommendation || rep.recommendation));
+  });
+  if (gapLines.length > 0) {
+    lines.push('', 'GAP RECOMMENDATIONS');
+    gapLines.forEach(function (item) {
+      lines.push(item);
+    });
+  }
+  return lines.join('\n').trim();
+}
 AlignmentReportView.helpers = Object.freeze({
   swapAudit: swapAudit,
   earlierAudit: earlierAudit,
   alignmentAuditSummary: alignmentAuditSummary,
-  alignmentBuildReportHtml: alignmentBuildReportHtml
+  alignmentBuildReportHtml: alignmentBuildReportHtml,
+  alignmentBuildBriefText: alignmentBuildBriefText
 });
 
   window.AlloModules = window.AlloModules || {};

@@ -196,24 +196,39 @@
  // the file. The starting number alone is never counted as student work.
  for(const board of all('.place-board')){
   const find=selector=>board.querySelector(selector);
-  const start=+board.dataset.start,initial=PlaceValue.split(start);
+  const start=+board.dataset.start,places=+board.dataset.places||PlaceValue.placesFor(start),initial=PlaceValue.split(start,places);
   const step=find('.place-kept'),current=find('.place-now'),note=find('.place-note'),status=find('.place-status');
   const undo=find('[data-place=undo]'),keep=find('[data-place=keep]'),history=[];
   let now=PlaceValue.decode(current.value)||null;
   let kept=now?PlaceValue.decode(step.value)||null:null;
-  function pieces(box,count,rod){
+  function pieces(box,count,kind){
+   if(!box)return;
    while(box.childElementCount>count)box.lastChild.remove();
    while(box.childElementCount<count){
-    const item=document.createElement(rod?'i':'b');
-    if(rod)for(let n=0;n<10;n++)item.append(document.createElement('b'));
-    box.append(item);
+    if(kind==='cube'||kind==='flat'){
+     const span=document.createElement('span');
+     span.className=kind==='cube'?'pv-cube':'pv-flat';
+     span.textContent=kind==='cube'?'1000':'100';
+     box.append(span);
+    }else{
+     const item=document.createElement(kind==='rod'?'i':'b');
+     if(kind==='rod')for(let n=0;n<10;n++)item.append(document.createElement('b'));
+     box.append(item);
+    }
    }
   }
   function paint(message=''){
    const pair=now||initial;
    current.value=PlaceValue.encode(now);step.value=PlaceValue.encode(kept);
    board.querySelectorAll('.place-labels span').forEach((span,i)=>span.textContent=pair[i]);
-   pieces(find('.rods'),pair[0],true);pieces(find('.units'),pair[1],false);
+   if(places===4){
+    pieces(find('.thousands'),pair[0],'cube');pieces(find('.hundreds'),pair[1],'flat');
+    pieces(find('.rods'),pair[2],'rod');pieces(find('.units'),pair[3],'unit');
+   }else if(places===3){
+    pieces(find('.hundreds'),pair[0],'flat');pieces(find('.rods'),pair[1],'rod');pieces(find('.units'),pair[2],'unit');
+   }else{
+    pieces(find('.rods'),pair[0],'rod');pieces(find('.units'),pair[1],'unit');
+   }
    undo.setAttribute('aria-disabled',String(!history.length));
    note.hidden=!kept;
    note.querySelector('span').textContent=kept?'My step · '+PlaceValue.describe(kept):'';
@@ -318,17 +333,44 @@
  all('.print').forEach(button=>button.onclick=()=>window.print());
  // Inert data only. The teacher can read a saved copy as text without
  // opening it as a webpage. Replace this snapshot on every save.
+ // Includes non-key metadata fields coordinated with packets_results_reader.js.
+ function columnDiagFor(item,answerText){
+  const board=item.querySelector('.digit-board');
+  if(!board)return '';
+  const marks=Array.from(board.querySelectorAll('input[data-line="0"]'),x=>x.value.trim()).filter(Boolean);
+  const resCells=Array.from(board.querySelectorAll('input[data-line="3"]'),x=>x.value.trim());
+  const rawRes=resCells.map(x=>x||' ').join('').trimStart();
+  const cleanAns=String(answerText||'').replace(/,/g,'').trim();
+  if(rawRes&&!/^\d+$/.test(rawRes))return 'incomplete_column_row';
+  if(rawRes&&cleanAns&&/^\d+$/.test(cleanAns)&&rawRes.replace(/^0+(?=\d)/,'')!==cleanAns.replace(/^0+(?=\d)/,''))return 'column_answer_mismatch';
+  if(marks.length)return 'regroup_mark_used';
+  return '';
+ }
  function returnedWork(){
-  const rows=items.map((item,i)=>({
-   answer:responseValue(answers[i]),steps:$('steps-'+(i+1))?.value||'',help:$('help-'+(i+1)).checked,
-   tools:toolsIn(item),
-   parts:Array.from(item.querySelectorAll('[data-step-entry]'),field=>
-    field.matches('.step-picks')?field.querySelector('input:checked')?.value||'':field.value),
-   mat:Array.from(item.querySelectorAll('.mat [data-save]'),input=>input.type==='checkbox'?input.checked:
-    input.tagName==='SELECT'?Number(input.value):input.value)
-  }));
-  return {format:'math-work/1',code:body.dataset.code,version:+body.dataset.version,support:body.dataset.support,
-   name:$('name')?.value||'',date:$('date')?.value||'',example:toolsIn(document.querySelector('.example')),rows};
+  const rows=items.map((item,i)=>{
+   const answer=responseValue(answers[i]);
+   const parts=Array.from(item.querySelectorAll('[data-step-entry]'),field=>
+    field.matches('.step-picks')?field.querySelector('input:checked')?.value||'':field.value);
+   const mat=Array.from(item.querySelectorAll('.mat [data-save]'),input=>input.type==='checkbox'?input.checked:
+    input.tagName==='SELECT'?Number(input.value):input.value);
+   const matUsed=mat.some(v=>typeof v==='string'?v.trim()!=='':Boolean(v));
+   const partsFilled=parts.filter(x=>typeof x==='string'&&x.trim()!=='').length;
+   const prompt=(item.querySelector('.question')?.dataset.prompt||item.dataset.prompt||'').slice(0,180);
+   const rowMatKind=item.dataset.matKind||body.dataset.matKind||'';
+   const columnDiag=columnDiagFor(item,answer);
+   return {
+    answer,steps:$('steps-'+(i+1))?.value||'',help:$('help-'+(i+1)).checked,
+    tools:toolsIn(item),parts,mat,prompt,matUsed,partsFilled,
+    ...(rowMatKind?{matKind:rowMatKind}:{}),
+    ...(columnDiag?{columnDiag}:{})
+   };
+  });
+  return {
+   format:'math-work/1',code:body.dataset.code,version:+body.dataset.version,support:body.dataset.support,
+   name:$('name')?.value||'',date:$('date')?.value||'',example:toolsIn(document.querySelector('.example')),
+   skillId:body.dataset.skillId||'',skillTitle:body.dataset.skillTitle||'',matKind:body.dataset.matKind||'',
+   rows
+  };
  }
  function applyRecord(data){
   stopReading();dismissPad(true);
@@ -410,9 +452,10 @@
   announce('Check Downloads for '+name+'. '+message,top);
  }
  all('.save').forEach(button=>button.onclick=save);
- // Optional English read-aloud only when this device advertises a local
- // voice. Screen reader wording and the Math in words control always work.
- let voice=null,reading=null,synth=null,speaking=null;
+ all('.save-json').forEach(button=>button.onclick=()=>$('entries-save')?.click());
+ // Optional local-only read-aloud (`localService === true`). Honors selected home language
+ // voice when installed locally, otherwise falls back to a local English voice.
+ let voice=null,reading=null,synth=null,speaking=null,selectedLang='';
  const listen=all('.listen,.digit-speak');
  function stopReading(){
   if(!reading)return;
@@ -457,9 +500,89 @@
   try{synth.speak(u)}catch{u.onerror()}
  }
  function voices(){
-  voice=synth.getVoices().find(v=>v.localService===true&&/^en(-|_|$)/i.test(v.lang));
+  if(!synth)return;
+  const local=synth.getVoices().filter(v=>v.localService===true);
+  const langMatch=selectedLang?local.find(v=>new RegExp('^'+selectedLang+'(-|_|$)','i').test(v.lang)):null;
+  voice=langMatch||local.find(v=>/^en(-|_|$)/i.test(v.lang))||null;
   listen.forEach(button=>button.hidden=!voice);
  }
+ // 14-language bilingual student direction banner + math glossary toggle (static offline pack, zero AI)
+ (function initBilingual(){
+  const pack=typeof STUDIO_BILINGUAL==='object'&&STUDIO_BILINGUAL?STUDIO_BILINGUAL:null;
+  const sel=$('bi-lang'),banner=$('bi-banner'),glossBtn=$('bi-gloss-btn'),glossPanel=$('bi-gloss-panel');
+  if(!sel||!pack||!pack.langs){
+   sel?.closest('.bi-studio-bar')?.setAttribute('hidden','');
+   return;
+  }
+  Object.keys(pack.langs).forEach(code=>{
+   const info=pack.langs[code];
+   const opt=document.createElement('option');
+   opt.value=code;opt.textContent=info.nativeName+' ('+info.name+')';
+   sel.append(opt);
+  });
+  function paintBi(){
+   const code=sel.value;
+   selectedLang=code;
+   voices();
+   banner.replaceChildren();glossPanel.replaceChildren();
+   if(!code||!pack.langs[code]){
+    banner.hidden=true;glossBtn.hidden=true;glossPanel.hidden=true;
+    glossBtn.setAttribute('aria-expanded','false');return;
+   }
+   const info=pack.langs[code];
+   banner.dir=info.dir||'ltr';banner.lang=code;
+   const h=document.createElement('strong');h.textContent=info.heading||'Directions';
+   const p=document.createElement('p');p.textContent=info.intro||'';
+   banner.append(h,p);banner.hidden=false;
+   const terms=info.terms||[];
+   glossBtn.hidden=!terms.length;
+   glossBtn.textContent=(info.glossaryHeading||'Math glossary')+' ('+terms.length+')';
+   if(terms.length){
+    glossPanel.dir=info.dir||'ltr';glossPanel.lang=code;
+    const ul=document.createElement('ul');ul.className='bi-gloss-list';
+    terms.forEach(pair=>{
+     const li=document.createElement('li');
+     const en=document.createElement('strong');en.textContent=pair[0];
+     const tr=document.createElement('span');tr.textContent=pair[1];
+     li.append(en,document.createTextNode(' — '),tr);ul.append(li);
+    });
+    glossPanel.append(ul);
+   }
+  }
+  sel.addEventListener('change',paintBi);
+  glossBtn.onclick=()=>{
+   const open=glossPanel.hidden;
+   glossPanel.hidden=!open;glossBtn.setAttribute('aria-expanded',String(open));
+  };
+  paintBi();
+ })();
+ // Optional sealed QR return when teacher configured an AFPK1 public key.
+ (function initQrReturn(){
+  const btn=$('qr-seal-btn'),slot=$('qr-seal-slot'),status=$('qr-seal-status'),pk=body.dataset.qrPk;
+  const qr=typeof STUDIO_QR==='object'&&STUDIO_QR?STUDIO_QR:(typeof AlloPacketQrCrypto==='object'?AlloPacketQrCrypto:null);
+  if(!btn||!pk||!qr||!qr.sealResult)return;
+  btn.onclick=()=>{
+   try{
+    const rec=returnedWork();
+    const compact={format:rec.format,code:rec.code,version:rec.version,support:rec.support,name:rec.name,date:rec.date,
+     skillId:rec.skillId,skillTitle:rec.skillTitle,matKind:rec.matKind,
+     rows:rec.rows.map(r=>({answer:r.answer,help:r.help,matUsed:r.matUsed,partsFilled:r.partsFilled}))};
+    const sealed=qr.sealResult(compact,pk);
+    const token=typeof sealed==='string'?sealed:(sealed&&sealed.qrCode)||'';
+    if(!token)throw Error('Could not seal work.');
+    slot.replaceChildren();
+    if(qr.qrImgEl){
+     slot.append(qr.qrImgEl(token,{size:220,alt:'Sealed QR code for teacher review'}));
+    }else{
+     const pre=document.createElement('p');pre.className='small';pre.textContent='QR token ready: '+token.slice(0,28)+'…';
+     slot.append(pre);
+    }
+    status.textContent='Sealed QR ready. Show this screen to your teacher to scan in Collect results by QR code.';
+   }catch(e){
+    status.textContent='Could not create sealed QR: '+(e&&e.message?e.message:'check key');
+   }
+  };
+ })();
  files=attachWorkFiles({read:returnedWork,apply:applyRecord,download,visit:i=>i<0?openAt($('review-title')):go(i,true)});
  all('.identity input').forEach(field=>field.addEventListener('input',files.update));
  appearance();progress();go(position);

@@ -27,9 +27,20 @@
   function SaProbeFullscreen(props) {
     var React = window.React;
     var theme = props.theme === 'dark' || props.theme === 'contrast' ? props.theme : 'light';
+    var readingTheme = '';
+    try {
+      readingTheme = (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-reading-theme')) || '';
+    } catch (_) {}
+    var sheetRef = React.useRef(null);
+    if (window.__alloHooks && typeof window.__alloHooks.useFocusTrap === 'function') {
+      window.__alloHooks.useFocusTrap(sheetRef, true);
+    }
     var sheet = React.createElement('div', {
+      ref: sheetRef,
+      tabIndex: -1,
       role: 'dialog', 'aria-modal': 'true', 'aria-label': props.label, 'data-probe-fullscreen': props.kind,
-      className: `theme-${theme} bg-slate-50`,
+      'data-reading-theme': readingTheme && readingTheme !== 'default' ? readingTheme : undefined,
+      className: `theme-${theme} bg-slate-50 no-print print:hidden`,
       style: { position: 'fixed', inset: 0, zIndex: 350, overflowY: 'auto', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '16px' }
     }, React.createElement('div', { className: props.className, style: { width: '100%', maxWidth: '44rem', marginTop: '6vh' } }, props.children));
     var RD = window.ReactDOM;
@@ -2615,6 +2626,8 @@ try {
       };
       var hasHelp = rawItems.some(function(it) { return it && (it.helpMode != null || it.helpLevel != null); }) || !!_acThScalar(packet.helpMode) || !!_acThScalar(packet.phase);
       var hasDynamicParts = rawItems.some(function(it) { return it && (it.part || it.teach || it.taughtSound || it.transferType); });
+      var hasTeachDetail = rawItems.some(function(it) { return it && (it.teachKind || it.taughtFrom || it.missedSound); });
+      var hasRecallMs = rawItems.some(function(it) { return it && it.recallMs != null && it.recallMs !== '' && Number.isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0; });
       var wholeCount = function(v) { return v == null || v === '' || !Number.isFinite(Number(v)) ? '' : Math.max(0, Math.round(Number(v))); };
       lines = rawItems.map(function(it, i) {
         var activity = _acThScalar(it.activity);
@@ -2634,6 +2647,8 @@ try {
           .concat(hasHelp ? [_acThScalar(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : wholeCount(it.helpLevel),
             Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, _acThScalar(it.soundSource), _acThScalar(it.phase || packet.phase || data.phase)] : [])
           .concat(hasDynamicParts ? [_acThScalar(it.part), taughtSound, pickedSound, teachSupports, _acThScalar(it.transferType), wholeCount(it.itemsAfterTeaching)] : [])
+          .concat(hasTeachDetail ? [_acThScalar(it.teachKind), _acThScalar(it.taughtFrom), _acThScalar(it.missedSound)] : [])
+          .concat(hasRecallMs ? [wholeCount(it.recallMs)] : [])
           .map(cellOf).join(',');
       });
     }
@@ -9554,7 +9569,7 @@ try {
       // theme-${theme} on the portal root (a document.body sibling of the app's
       // theme root) makes the scoped `.theme-dark .allo-docsuite` remap rules reach
       // the card below; the card carries the `allo-docsuite` scope class.
-      className: "fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 animate-in fade-in theme-" + (theme || 'light')
+      className: "fixed inset-0 bg-black/50 z-[260] flex items-center justify-center p-4 animate-in fade-in theme-" + (theme || 'light')
     }, /*#__PURE__*/React.createElement("div", {
       ref: dialogRef,
       role: "dialog",
@@ -9584,37 +9599,63 @@ try {
     })))), /*#__PURE__*/React.createElement("button", { type: 'button',
       "aria-label": t('common.close') || 'Close',
       onClick: onClose,
-      className: "p-2 hover:bg-slate-200 rounded-lg transition-colors"
+      className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 hover:bg-slate-200 rounded-lg transition-colors shrink-0"
     }, /*#__PURE__*/React.createElement(X, {
       size: 20,
       className: "text-slate-600"
     }))), !isIndependentMode && !researchSuiteOnly && /*#__PURE__*/React.createElement("div", {
-      className: "flex border-b border-slate-200 bg-slate-50/50 px-4 shrink-0"
-    }, [{
-      id: 'assessments',
-      label: '🎯 Administer',
-      desc: 'Run probes'
-    }, {
-      id: 'students',
-      label: '📋 Student Data',
-      desc: 'Import & review'
-    }, {
-      id: 'research',
-      label: '📊 Research',
-      desc: 'Insights & growth'
-    }].filter(tab => !isParentMode || tab.id === 'assessments').map(tab => /*#__PURE__*/React.createElement("button", { type: 'button',
-      key: tab.id,
-      onClick: () => {
-        setAssessmentCenterTab(tab.id);
-        if (tab.id === 'research' && researchFirstVisit) {
+      role: "tablist",
+      "aria-label": t('class_analytics.tabs_aria') || 'Assessment Center sections',
+      className: "flex flex-wrap sm:flex-nowrap overflow-x-auto border-b border-slate-200 bg-slate-50/50 px-4 shrink-0"
+    }, (() => {
+      const saTabs = [{
+        id: 'assessments',
+        label: '🎯 Administer',
+        desc: 'Run probes'
+      }, {
+        id: 'students',
+        label: '📋 Student Data',
+        desc: 'Import & review'
+      }, {
+        id: 'research',
+        label: '📊 Research',
+        desc: 'Insights & growth'
+      }].filter(tab => !isParentMode || tab.id === 'assessments');
+      const selectSaTab = (tabId) => {
+        setAssessmentCenterTab(tabId);
+        if (tabId === 'research' && researchFirstVisit) {
           setResearchFirstVisit(false);
           if (typeof renderResearchSetupModal === 'function') setShowResearchSetup(true);
         }
-      },
-      className: `flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-all ${effectiveTab === tab.id ? 'border-indigo-600 text-indigo-700 bg-white' : 'border-transparent text-slate-600 hover:text-slate-700 hover:bg-slate-100'}`
-    }, /*#__PURE__*/React.createElement("span", null, tab.label), /*#__PURE__*/React.createElement("span", {
-      className: `text-xs font-normal ${effectiveTab === tab.id ? 'text-indigo-700' : 'text-slate-600'}`
-    }, tab.desc)))), /*#__PURE__*/React.createElement("div", {
+      };
+      return saTabs.map((tab, tabIdx) => /*#__PURE__*/React.createElement("button", { type: 'button',
+        key: tab.id,
+        role: "tab",
+        "aria-selected": effectiveTab === tab.id,
+        tabIndex: effectiveTab === tab.id ? 0 : -1,
+        onClick: () => selectSaTab(tab.id),
+        onKeyDown: (e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          const isRtl = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl';
+          const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+          const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+          let nextIdx = -1;
+          if (e.key === nextKey) nextIdx = (tabIdx + 1) % saTabs.length;
+          else if (e.key === prevKey) nextIdx = (tabIdx - 1 + saTabs.length) % saTabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = saTabs.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            selectSaTab(saTabs[nextIdx].id);
+            const tabBtns = e.currentTarget.closest('[role="tablist"]')?.querySelectorAll('[role="tab"]');
+            if (tabBtns && tabBtns[nextIdx] && typeof tabBtns[nextIdx].focus === 'function') tabBtns[nextIdx].focus();
+          }
+        },
+        className: `min-h-11 shrink-0 flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-all ${effectiveTab === tab.id ? 'border-indigo-600 text-indigo-700 bg-white' : 'border-transparent text-slate-600 hover:text-slate-700 hover:bg-slate-100'}`
+      }, /*#__PURE__*/React.createElement("span", null, tab.label), /*#__PURE__*/React.createElement("span", {
+        className: `text-xs font-normal ${effectiveTab === tab.id ? 'text-indigo-700' : 'text-slate-600'}`
+      }, tab.desc)));
+    })()), /*#__PURE__*/React.createElement("div", {
       className: "flex-1 overflow-y-auto p-4",
       style: {
         display: !isIndependentMode && (effectiveTab === 'research' || effectiveTab === 'students') ? 'none' : undefined
@@ -9950,13 +9991,13 @@ try {
         }
       }, students.length), /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: t.color
         }
       }, t.label), /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           color: '#64748b',
           marginTop: '2px'
         }
@@ -9992,7 +10033,7 @@ try {
       className: "bg-white rounded-lg p-2 border border-rose-100"
     }, /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: '10px',
+        fontSize: '0.75rem',
         fontWeight: 700,
         color: '#dc2626',
         marginBottom: '4px'
@@ -10006,7 +10047,7 @@ try {
       className: "bg-white rounded-lg p-2 border border-amber-100"
     }, /*#__PURE__*/React.createElement("div", {
       style: {
-        fontSize: '10px',
+        fontSize: '0.75rem',
         fontWeight: 700,
         color: '#d97706',
         marginBottom: '4px'
@@ -11928,7 +11969,7 @@ try {
     }, student.isLive && /*#__PURE__*/React.createElement("span", {
       title: t('common.live_sync'),
       style: {
-        fontSize: '10px',
+        fontSize: '0.75rem',
         marginRight: '4px',
         verticalAlign: 'middle'
       }
@@ -11939,7 +11980,7 @@ try {
       return /*#__PURE__*/React.createElement("span", {
         'aria-label': rti.label, title: rti.label, // text equivalent of the color+emoji+digit tier (WCAG 1.4.1)
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           padding: '2px 8px',
           borderRadius: '12px',
@@ -11962,7 +12003,7 @@ try {
       className: "p-2 text-center"
     }, student.stats.focusRatio != null ? /*#__PURE__*/React.createElement("span", {
       style: {
-        fontSize: '11px',
+        fontSize: '0.75rem',
         fontWeight: 700,
         padding: '2px 8px',
         borderRadius: '12px',
@@ -12098,7 +12139,7 @@ try {
             },
               React.createElement("div", { style: { fontSize: '20px' } }, t.emoji),
               React.createElement("div", { style: { fontSize: '24px', fontWeight: 800, color: t.color } }, students.length),
-              React.createElement("div", { style: { fontSize: '11px', fontWeight: 700, color: t.color } }, t.label),
+              React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 700, color: t.color } }, t.label),
               React.createElement("div", { className: "flex flex-wrap gap-1 mt-1 justify-center" },
                 students.slice(0, 5).map(function(name, i) {
                   return React.createElement("span", { key: i, className: "text-xs px-1.5 py-0.5 rounded-full bg-white/70 font-medium", style: { color: t.color } }, name);
@@ -12171,7 +12212,7 @@ try {
                   React.createElement("td", { className: "p-2 text-center" }, saFluencyScore(student.stats) ?? '—'),
                   React.createElement("td", { className: "p-2 text-center" }, student.stats.totalActivities || 0),
                   React.createElement("td", { className: "p-2 text-center" },
-                    student.isLive ? React.createElement("span", { className: "text-xs text-slate-400" }, '\u2014')
+                    student.isLive ? React.createElement("span", { className: "text-xs text-slate-600" }, '\u2014')
                     : (rosterKey && rosterKey.students && Object.keys(rosterKey.students).length > 0)
                       ? React.createElement("div", null,
                           React.createElement("select", {
@@ -12712,7 +12753,7 @@ try {
           }
         }, trend), aimlineCoords && /*#__PURE__*/React.createElement("span", {
           style: {
-            fontSize: '9px',
+            fontSize: '0.75rem',
             fontWeight: 600,
             color: '#f59e0b'
           }
@@ -12741,13 +12782,13 @@ try {
         }
       }, rti.label), /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           color: '#64748b',
           fontWeight: 600
         }
       }, t('rti.progress_monitor')))), /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           color: '#475569'
         }
       }, new Date().toLocaleDateString())), /*#__PURE__*/React.createElement("div", {
@@ -12760,7 +12801,7 @@ try {
         }
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           marginBottom: '2px'
         }
       }, m.icon), /*#__PURE__*/React.createElement("div", {
@@ -12771,7 +12812,7 @@ try {
         }
       }, m.value), /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           color: '#64748b',
           fontWeight: 600
         }
@@ -12781,7 +12822,7 @@ try {
         className: "bg-white rounded-lg p-2 border border-slate-100"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           marginBottom: '4px'
@@ -12793,7 +12834,7 @@ try {
         className: "bg-white rounded-lg p-2 border border-slate-100"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           marginBottom: '4px'
@@ -12802,7 +12843,7 @@ try {
         className: "bg-white rounded-lg p-2 border border-slate-100"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: "10px",
+          fontSize: "0.75rem",
           fontWeight: 700,
           color: "#64748b",
           marginBottom: "4px"
@@ -12824,7 +12865,7 @@ try {
           }
         }, React.createElement("div", {
           style: {
-            fontSize: "11px",
+            fontSize: "0.75rem",
             fontWeight: 800,
             color: "#7c3aed",
             marginBottom: "8px",
@@ -12838,7 +12879,7 @@ try {
           className: "bg-white rounded-lg p-2 border border-purple-100"
         }, React.createElement("div", {
           style: {
-            fontSize: "10px",
+            fontSize: "0.75rem",
             fontWeight: 700,
             color: "#64748b",
             marginBottom: "4px"
@@ -12847,7 +12888,7 @@ try {
           className: "bg-white rounded-lg p-2 border border-purple-100"
         }, React.createElement("div", {
           style: {
-            fontSize: "10px",
+            fontSize: "0.75rem",
             fontWeight: 700,
             color: "#64748b",
             marginBottom: "4px"
@@ -12856,7 +12897,7 @@ try {
           className: "bg-white rounded-lg p-2 border border-purple-100"
         }, React.createElement("div", {
           style: {
-            fontSize: "10px",
+            fontSize: "0.75rem",
             fontWeight: 700,
             color: "#64748b",
             marginBottom: "4px"
@@ -12866,7 +12907,7 @@ try {
           target: rtiGoals[codename].target
         } : null)) : null), React.createElement("div", {
           style: {
-            fontSize: "9px",
+            fontSize: "0.75rem",
             color: "#475569",
             marginTop: "6px",
             textAlign: "right"
@@ -12876,7 +12917,7 @@ try {
         className: "mb-2"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#475569',
           marginBottom: '4px'
@@ -12894,7 +12935,7 @@ try {
         }
       }, r)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#475569',
           marginBottom: '4px'
@@ -12913,7 +12954,7 @@ try {
         className: "mt-3 p-3 bg-white rounded-lg border border-slate-400"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#4338ca',
           marginBottom: '6px',
@@ -12941,7 +12982,7 @@ try {
         return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
           style: { marginBottom: '6px' }
         }, /*#__PURE__*/React.createElement("label", {
-          style: { fontSize: '10px', fontWeight: 700, color: '#64748b', display: 'block', marginBottom: '2px' }
+          style: { fontSize: '0.75rem', fontWeight: 700, color: '#64748b', display: 'block', marginBottom: '2px' }
         }, "Measure"), /*#__PURE__*/React.createElement("select", {
           id: `rti-metric-${selectedStudent.name}`,
           defaultValue: goalMetric,
@@ -12956,7 +12997,7 @@ try {
           }
         }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
           style: {
-            fontSize: '10px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#64748b',
             display: 'block',
@@ -12978,7 +13019,7 @@ try {
           }
         })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
           style: {
-            fontSize: '10px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#64748b',
             display: 'block',
@@ -13000,7 +13041,7 @@ try {
           }
         })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
           style: {
-            fontSize: '10px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#64748b',
             display: 'block',
@@ -13039,7 +13080,7 @@ try {
             }
           },
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: 'white',
             background: '#4f46e5',
@@ -13055,7 +13096,7 @@ try {
           }
         }, /*#__PURE__*/React.createElement("div", {
           style: {
-            fontSize: '10px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#475569',
             marginBottom: '4px'
@@ -13066,7 +13107,7 @@ try {
           }
         }, " (+", aimline.slope.toFixed(1), "/wk)")), aimline.alert === 'critical' && /*#__PURE__*/React.createElement("div", {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#991b1b',
             background: '#fee2e2',
@@ -13076,7 +13117,7 @@ try {
           }
         }, "\uD83D\uDD34 ", aimline.detail, " \u2014 Educator team review of progress and supports"), aimline.alert === 'warning' && /*#__PURE__*/React.createElement("div", {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#92400e',
             background: '#fef9c3',
@@ -13086,7 +13127,7 @@ try {
           }
         }, "\uD83D\uDFE1 ", aimline.detail, " \u2014 Review the intervention"), aimline.alert === 'insufficient' && /*#__PURE__*/React.createElement("div", {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#475569',
             background: '#f1f5f9',
@@ -13096,7 +13137,7 @@ try {
           }
         }, "\u26AA ", aimline.detail, " \u2014 No decision yet"), aimline.alert === 'ok' && studentGoal && /*#__PURE__*/React.createElement("div", {
           style: {
-            fontSize: '11px',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: '#166534',
             background: '#dcfce7',
@@ -13108,13 +13149,13 @@ try {
           // These rules are decision AIDS. Slope and level estimates from short
           // CBM series are unstable, and the rules disagree with one another on
           // real data; the choice between them is a team judgement.
-          style: { fontSize: '9px', color: '#64748b', marginTop: '4px', fontStyle: 'italic' }
+          style: { fontSize: '0.75rem', color: '#64748b', marginTop: '4px', fontStyle: 'italic' }
         }, "Decision aid only. Interpret alongside instructional context and other data.")));
       })()), /*#__PURE__*/React.createElement("div", {
         className: "mt-3 p-3 bg-white rounded-lg border border-slate-400"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: "11px",
+          fontSize: "0.75rem",
           fontWeight: 700,
           color: "#7c3aed",
           marginBottom: "6px",
@@ -13123,7 +13164,7 @@ try {
           gap: "4px"
         }
       }, "\u2699\uFE0F Decision Rule Settings"), /*#__PURE__*/React.createElement("div", {
-        style: { fontSize: "10px", color: "#64748b", marginBottom: "6px", fontStyle: "italic" }
+        style: { fontSize: "0.75rem", color: "#64748b", marginBottom: "6px", fontStyle: "italic" }
       }, "Display reference. The progress-monitoring alert uses a fixed rule \u2014 4 consecutive points below the aimline (review supports) / 6 (priority team review) \u2014 and does not change with this selection."), /*#__PURE__*/React.createElement("div", {
         style: {
           display: "flex",
@@ -13136,7 +13177,7 @@ try {
         value: rtiDecisionRuleMethod,
         onChange: e => setRtiDecisionRuleMethod(e.target.value),
         style: {
-          fontSize: "10px",
+          fontSize: "0.75rem",
           padding: "3px 6px",
           borderRadius: "6px",
           border: "1px solid #e2e8f0",
@@ -13156,7 +13197,7 @@ try {
         }
       }, /*#__PURE__*/React.createElement("span", {
         style: {
-          fontSize: "10px",
+          fontSize: "0.75rem",
           color: "#64748b",
           fontWeight: 600
         }
@@ -13165,7 +13206,7 @@ try {
         value: rtiDecisionRuleThreshold,
         onChange: e => setRtiDecisionRuleThreshold(parseInt(e.target.value)),
         style: {
-          fontSize: "10px",
+          fontSize: "0.75rem",
           padding: "2px 4px",
           borderRadius: "4px",
           border: "1px solid #e2e8f0",
@@ -13181,7 +13222,7 @@ try {
         value: 6
       }, "6 points"))), /*#__PURE__*/React.createElement("span", {
         style: {
-          fontSize: "9px",
+          fontSize: "0.75rem",
           color: "#475569",
           fontStyle: "italic"
         }
@@ -13189,7 +13230,7 @@ try {
         className: "mt-3 p-3 bg-white rounded-lg border border-slate-400"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#0e7490',
           marginBottom: '6px',
@@ -13204,7 +13245,7 @@ try {
       }, (interventionLogs[selectedStudent.name] || []).map(log => /*#__PURE__*/React.createElement("div", {
         key: log.id,
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           background: '#f0fdfa',
           border: '1px solid #99f6e4',
           borderRadius: '8px',
@@ -13231,7 +13272,7 @@ try {
       }, log.frequency, ", ", log.minutes, " min, group of ", log.groupSize)), /*#__PURE__*/React.createElement("button", { type: 'button',
         onClick: () => deleteInterventionLog(selectedStudent.name, log.id),
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           color: '#475569',
           cursor: 'pointer',
           background: 'none',
@@ -13241,14 +13282,14 @@ try {
         "aria-label": t('common.delete_log')
       }, "\u2715")), log.notes && /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           color: '#64748b',
           marginTop: '4px',
           fontStyle: 'italic'
         }
       }, "\"", log.notes, "\""), /*#__PURE__*/React.createElement("div", {
         style: {
-          fontSize: '9px',
+          fontSize: '0.75rem',
           color: '#475569',
           marginTop: '2px'
         }
@@ -13261,7 +13302,7 @@ try {
         }
       }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           display: 'block',
@@ -13282,7 +13323,7 @@ try {
         }
       })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           display: 'block',
@@ -13309,7 +13350,7 @@ try {
         value: "weekly"
       }, "Weekly"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           display: 'block',
@@ -13330,7 +13371,7 @@ try {
         }
       })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           display: 'block',
@@ -13358,7 +13399,7 @@ try {
         }
       }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           display: 'block',
@@ -13378,7 +13419,7 @@ try {
         }
       })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
         style: {
-          fontSize: '10px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: '#64748b',
           display: 'block',
@@ -13416,7 +13457,7 @@ try {
           }
         },
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           fontWeight: 700,
           color: 'white',
           background: '#0e7490',

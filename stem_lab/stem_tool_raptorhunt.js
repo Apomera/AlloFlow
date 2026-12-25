@@ -46942,7 +46942,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 } },
             FIELD_ID.silhouettes.map(function(s) {
               return h('button', { key: s.id, type: 'button', 'data-rh-fid-jump': s.id, 'aria-label': __alloFill(__alloT('stem.raptorhunt.fid_jump', 'Jump to {name}'), { name: s.label }),
-                onClick: function() { var el = document.getElementById('rh-fid-' + s.id); if (el) { try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } if (el.focus) el.focus({ preventScroll: true }); } },
+                onClick: function() { var el = document.getElementById('rh-fid-' + s.id); if (el) { try { el.scrollIntoView({ block: 'start', behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') }); } catch (e) { el.scrollIntoView(); } if (el.focus) el.focus({ preventScroll: true }); } },
                 style: { background: '#0f172a', border: '1px solid #475569', borderRadius: 10, padding: '8px 8px 6px', cursor: 'pointer', color: '#fde68a', fontWeight: 700, fontSize: 12, textAlign: 'center' } },
                 rhSilSvg(s.id, '#fde047'),
                 h('span', { style: { display: 'block', marginTop: 4 } }, s.label.split(' (')[0]));

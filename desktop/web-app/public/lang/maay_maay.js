@@ -9551,7 +9551,40 @@
     "continue_probe": "Sii wad baaritaanka",
     "end_probe": "Dhammee baaritaanka",
     "app_sound_muted": "Codka abka waa la aamusiyey. Fur codka si aad u maqashid duubista.",
-    "check_results": "Word Sounds Check Results"
+    "check_results": "Word Sounds Check Results",
+    "take_home_player_decoding_chunk_cue": "Qayb walbi bidix ilaa midig u dhawaaq, kedibne mar kale isku day.",
+    "take_home_player_decoding_chunk_label": "Qaybaha codka ee aqriska",
+    "take_home_player_decoding_sound_tap_cue": "Taabo qayb walbi oo cod ah bidix ilaa midig, kedibne isku dar erayga.",
+    "take_home_player_decoding_hear_part": "Maqal codka {part}",
+    "take_home_player_mapping_slot_ok": "meesha saxda ah",
+    "take_home_player_mapping_hint_first": "Tilmaan: codka koowaad",
+    "take_home_player_mapping_hint_first_say": "Dhageyso codka koowaad, kedibne higgaaddiisa geli booska 1.",
+    "take_home_player_mapping_di_retry": "Boosaska cagaaran way is waafaqaan. Taabo kaar si aad u maqasho codkiisa, kedibne bidix ilaa midig u waafaji.",
+    "take_home_player_missing_letter_slow": "Tartiib u dhageyso",
+    "take_home_player_missing_letter_cue_start": "Si fiican u dhageyso codka koowaad ee erayga.",
+    "take_home_player_missing_letter_cue_middle": "Si fiican u dhageyso codka dhexe ee erayga.",
+    "take_home_player_missing_letter_cue_end": "Si fiican u dhageyso codka u dambeeya ee erayga.",
+    "take_home_player_missing_letter_pos_start": "Codka 1aad",
+    "take_home_player_missing_letter_pos_middle": "Codka dhexe",
+    "take_home_player_missing_letter_pos_end": "Codka u dambeeya",
+    "take_home_player_orthography_di_retry": "Eeg sanduuqyada la calaamadeeyay, taabo Tartiib u dhageyso, saxna kaliya xarfaha u baahan beddel.",
+    "take_home_player_orthography_di_ccc": "Nuqul oo barbar dhig: xaraf walbi si isku xigta u sheeg — {letters}.",
+    "take_home_player_read_passage_di_retry": "Mar kale aqri weedha meesha bannaan leh oo eeg weedha ka horreysa si aad tilmaam macne u hesho.",
+    "take_home_player_read_sentence_di_retry": "Kor u aqri erayada ka hor iyo ka dib meesha bannaan, kedibne isku day eray haray.",
+    "take_home_player_rhyming_di_rime_cue": "Dhageyso codka dhammaadka -{rime}, kedibne maqal doorasho walbi oo haray.",
+    "take_home_player_rhyming_di_sound_cue": "Dhageyso codka dhammaadka erayga, kedibne maqal doorasho walbi oo haray.",
+    "take_home_player_sentence_match_di_retry": "Boosaska cagaaran way la mid yihiin habka weedha. Bidix ilaa midig u aqri si aad kuwa kale u saxdo.",
+    "take_home_player_sound_sort_di_first_cue": "Si fiican u dhageyso codka koowaad ee eray walbi ka hor intaadan dooran.",
+    "take_home_player_sound_sort_di_last_cue": "Si fiican u dhageyso codka u dambeeya ee eray walbi ka hor intaadan dooran.",
+    "take_home_player_spelling_bee_di_retry": "Erayga u fidi {total} boos xaraf ah. Taabo Tartiib u dhageyso, saxna kaliya sanduuqyada la calaamadeeyay.",
+    "take_home_player_spelling_bee_di_ccc": "Nuqul oo barbar dhig: xaraf walbi kor si isku xigta u sheeg — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "Taabo Daar alanada oo qaybaha isku dar adigoon joogsan.",
+    "take_home_player_syllable_counting_slow": "Tartiib u dhageyso",
+    "take_home_player_syllable_counting_di_retry": "Gacantaada garka hoostiisa saar oo taabo Tartiib u dhageyso — tiri mar walbi garkaagu hoos u dego.",
+    "take_home_player_word_families_di_rime_cue": "Diiradda saar dhammaadka -{rime} — erayada isku qoyska ahi waxay wadaagaan codkaas.",
+    "take_home_player_word_families_di_sound_cue": "Dhageyso codka dhammaadka eray walbi ka hor intaadan dooran.",
+    "take_home_player_word_scramble_slow": "Tartiib u dhageyso",
+    "take_home_player_word_scramble_di_retry": "Sanduuqyada cagaaran meesha saxda ah bay ku jiraan. Erayga tartiib u dheh si aad xarfaha haray u dhigto."
   },
   "common": {
     "enter_value": "Geli value",
@@ -19713,7 +19746,8 @@
     "share_policy_byok": "Khayraadka macallinku diyaariyey way furmaan iyadoo AI gaar ahi ikhtiyaari yahay. Ardaydu waxay keenaan oo tijaabiyaan adeeg-bixiyahooda.",
     "shared_links": "Codbixinno, isqorid iyo xiriirro la wadaagay",
     "document_builder_subtitle": "Tafatir, qaabee i hori u eeg kulligii qaabal",
-    "share_with_students": "Share with students"
+    "share_with_students": "Share with students",
+    "document_builder_formats": "PDF · Xaashida Shaqada · HTML is-dhexgal ah · Slides"
   },
   "export": {
     "resources": {
@@ -25504,7 +25538,8 @@
         "steps_1": "Wahay akhrisaa qayb kasta, iyadoo leh ka-boodid iyo ku-celin",
         "steps_2": "Wahay sharaxdaa sawirrada marka aad weydiiso",
         "tip": "Mar soo deji codka Kokoro kombiyuutarka fasalka la wadaago. Ka dib wuhuu qalabkaas ku sameeyaa hadal Ingiriisi ah. Soo dejintu way dansan tahay Qaabka Ardayga.",
-        "title": "Kor-u-Akhrin iyo Codad"
+        "title": "Kor-u-Akhrin iyo Codad",
+        "options_4": "Aqoonsiga codka ee qalabka"
       },
       "reading_library": {
         "desc": "In ka badan 2,900 buug iyo akhris shati furan leh oo 60 luuqadood ku qoran, laga bilaabo buugaag sawir leh ilaa buugaag dugsi iyo ilo koowaad.",

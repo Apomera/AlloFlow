@@ -817,7 +817,7 @@ function SpeechSetupPanel(props) {
         <h2 id="allo-ss-title">{say(t('speech_setup.title'), 'Speech setup')}</h2>
         <div className="allo-ss-head-actions">
           {canOpenReadingSettings && (
-            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={dsay("reading_settings.title", "Reading settings")} title={dsay("reading_settings.title", "Reading settings")}>Aa</button>
+            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={dsay("reading_settings.title", "Reading settings")} title={dsay("reading_settings.title", "Reading settings")}><span aria-hidden="true">Aa</span></button>
           )}
           <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-listen="true" data-help-key="speech_setup_listen" aria-pressed={isSpeaking} disabled={testBusy} onClick={toggleSetupSpeech}>
             {isSpeaking ? dsay("common.stop", "Stop") : dsay("common.listen", "Listen")}

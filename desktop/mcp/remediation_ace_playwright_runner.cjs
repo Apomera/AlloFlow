@@ -83,9 +83,15 @@ function resolvePlaywright(config) {
   if (config && config.playwright && config.playwright.chromium) return config.playwright;
   const searchPaths = [];
   if (config && config.trustedScriptRoot) searchPaths.push(config.trustedScriptRoot, path.dirname(config.trustedScriptRoot));
-  searchPaths.push(__dirname, path.join(__dirname, 'runtime'));
-  const resolved = require.resolve('playwright', { paths: searchPaths });
-  return require(resolved);
+  searchPaths.push(__dirname, path.join(__dirname, '..'), path.join(__dirname, 'runtime'));
+  for (const pkg of ['playwright-core', 'playwright', '@playwright/test']) {
+    try {
+      const resolved = require.resolve(pkg, { paths: searchPaths });
+      const mod = require(resolved);
+      if (mod && mod.chromium) return mod;
+    } catch (_) {}
+  }
+  throw new Error('Playwright runtime (playwright-core or playwright) could not be resolved for Ace runner.');
 }
 
 function createRunner(initialConfig = {}) {

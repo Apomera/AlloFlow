@@ -3366,7 +3366,9 @@ function QuizReadingSettingsButton(p) {
     "aria-label": lbl,
     title: lbl,
     className: p && p.className || 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600'
-  }, "Aa");
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa"));
 }
 function AssessmentReviewDialog(p) {
   var dialogRef = React.useRef(null);
@@ -3437,7 +3439,7 @@ function AssessmentReviewDialog(p) {
     p.onGo(questionIdx);
   }
   return /*#__PURE__*/React.createElement("div", {
-    className: "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60",
+    className: "fixed inset-0 z-[260] flex items-center justify-center p-4 bg-slate-950/60",
     onMouseDown: function (e) {
       if (e.target === e.currentTarget && typeof p.onClose === 'function') p.onClose();
     }
@@ -3579,7 +3581,7 @@ function AssessmentReviewDialog(p) {
     tabIndex: -1,
     className: "mt-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900"
   }, p.submissionError), /*#__PURE__*/React.createElement("div", {
-    className: "sticky bottom-0 mt-5 flex items-center justify-end gap-2 flex-wrap border-t border-slate-200 bg-white pt-3"
+    className: "sticky bottom-0 mt-5 flex items-center justify-end gap-2 flex-wrap border-t border-slate-200 bg-white pt-3 no-print print:hidden"
   }, !p.preview && typeof p.onDownloadDraft === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: p.onDownloadDraft,
@@ -5530,7 +5532,7 @@ function AssessmentItemAnalysisPanel(p) {
       className: "text-xs text-slate-600 mt-2"
     }, _quizGradedCopy("quiz.ui.early_signal_only_no_quality_flag", "Early signal only—no quality flag is assigned until 5 learners respond.")));
   })), handoffOpen && /*#__PURE__*/React.createElement("div", {
-    className: "fixed inset-0 z-[120] grid place-items-center bg-slate-950/75 p-4",
+    className: "fixed inset-0 z-[270] grid place-items-center bg-slate-950/75 p-4",
     role: "presentation"
   }, /*#__PURE__*/React.createElement("div", {
     ref: handoffDialogRef,
@@ -6461,7 +6463,7 @@ function LiveResultsDashboard(p) {
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: exportCsv,
-      className: "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded border border-slate-300 text-slate-700 bg-white hover:bg-slate-100 transition-colors motion-reduce:transition-none",
+      className: "min-h-11 inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded border border-slate-300 text-slate-700 bg-white hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
       "aria-label": t("a11y.export_gradebook_csv"),
       "data-help-key": "quiz_csv_export_btn",
       title: t("tooltips.download_gradebook_csv")
@@ -6475,7 +6477,7 @@ function LiveResultsDashboard(p) {
       className: "bg-slate-100"
     }, /*#__PURE__*/React.createElement("th", {
       scope: "col",
-      className: "w-7 px-1 py-1.5",
+      className: "w-11 px-1 py-1.5",
       "aria-label": t("a11y.expand_row")
     }), /*#__PURE__*/React.createElement("th", {
       scope: "col",
@@ -6508,7 +6510,7 @@ function LiveResultsDashboard(p) {
         type: "button",
         "aria-expanded": isExpanded,
         "aria-label": (isExpanded ? _quizGradedCopy("quiz.ui.collapse", "Collapse") : _quizGradedCopy("quiz.ui.expand", "Expand")) + ' ' + row.displayName + (" " + _quizGradedCopy("quiz.ui.details", "details")),
-        className: "min-w-6 min-h-6 inline-flex items-center justify-center rounded text-slate-600 hover:text-indigo-700 transition-colors motion-reduce:transition-none text-xs font-mono",
+        className: "min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-indigo-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 text-xs font-mono",
         onClick: function (e) {
           e.stopPropagation();
           toggleRowExpanded(row.uid);
@@ -6628,7 +6630,7 @@ function LiveResultsDashboard(p) {
               e.stopPropagation();
               setTeacherOverride(row.uid, qIdx, isActive ? null : opt.s);
             },
-            className: 'text-xs font-bold w-6 h-6 rounded transition-colors motion-reduce:transition-none ' + (isActive ? 'bg-' + opt.color + '-600 text-white border border-' + opt.color + '-700' : 'bg-white text-slate-700 border border-slate-300 hover:bg-' + opt.color + '-50 hover:border-' + opt.color + '-300'),
+            className: 'text-xs font-bold min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isActive ? 'bg-' + opt.color + '-600 text-white border border-' + opt.color + '-700' : 'bg-white text-slate-700 border border-slate-300 hover:bg-' + opt.color + '-50 hover:border-' + opt.color + '-300'),
             "aria-label": _quizGradedCopy("quiz.ui.override_status_to", "Override status to") + " " + opt.label + (isActive ? " " + _quizGradedCopy("quiz.ui.currently_set_click_to_undo", "(currently set, click to undo)") : ''),
             "aria-pressed": isActive,
             title: _quizGradedCopy("quiz.ui.set_status_to", "Set status to") + " " + opt.s + (isActive ? " " + _quizGradedCopy("quiz.ui.click_again_to_undo", "(click again to undo)") : '')
@@ -6641,7 +6643,7 @@ function LiveResultsDashboard(p) {
             e.stopPropagation();
             setTeacherOverride(row.uid, qIdx, null);
           },
-          className: "text-xs font-bold px-2 h-6 rounded bg-white text-slate-700 border border-slate-300 hover:bg-slate-100",
+          className: "text-xs font-bold px-3 min-h-11 inline-flex items-center justify-center rounded bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
           "aria-label": t("a11y.remove_teacher_override"),
           title: t("tooltips.remove_teacher_override")
         }, /*#__PURE__*/React.createElement("span", {
@@ -6939,7 +6941,7 @@ function LiveResultsDashboard(p) {
   var explainerModalEl = explainerModal.open ? /*#__PURE__*/React.createElement("div", {
     ref: explainerDialogRef,
     tabIndex: -1,
-    className: "fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4",
+    className: "fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/50 p-4",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "quiz-concept-explainer-title",
@@ -6969,7 +6971,7 @@ function LiveResultsDashboard(p) {
     ref: explainerCloseBtnRef,
     onClick: closeExplainer,
     "aria-label": t("a11y.close_concept_explainer"),
-    className: "flex-shrink-0 text-slate-600 hover:text-slate-700 text-xl leading-none  focus-visible:ring-2 focus-visible:ring-indigo-400 rounded"
+    className: "min-w-11 min-h-11 inline-flex items-center justify-center flex-shrink-0 text-slate-600 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg"
   }, "×"))), explainerModal.loading ? /*#__PURE__*/React.createElement("div", {
     className: "p-4 text-center text-sm text-slate-600",
     role: "status",
@@ -10179,14 +10181,14 @@ function AssessmentTextListEditor(p) {
       onChange: function (event) {
         change(index, event.target.value);
       },
-      className: "flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white"
+      className: "flex-1 min-w-0 min-h-11 text-xs border-slate-300 rounded-md p-2 bg-white"
     }), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function () {
         remove(index);
       },
       disabled: values.length <= (p.minimum || 0),
-      className: "w-7 h-7 rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-30",
+      className: "min-w-11 min-h-11 inline-flex items-center justify-center rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
       "aria-label": _quizGradedCopy("quiz.ui.remove", "Remove") + " " + p.label + ' ' + (index + 1)
     }, "×"));
   }), /*#__PURE__*/React.createElement("button", {
@@ -10197,7 +10199,7 @@ function AssessmentTextListEditor(p) {
         index: values.length
       });
     },
-    className: "text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+    className: "min-h-11 inline-flex items-center px-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, _quizGradedCopy("quiz.ui.add", "+ Add"), " ", p.itemLabel || 'item'));
 }
 // With every item deleted there is no edit bar left, so the list offers the first item here.
@@ -10937,7 +10939,7 @@ function AssessmentDiagnosticFields(p) {
       onClick: function () {
         swapPresented(0, 1);
       },
-      className: "rounded border border-indigo-200 bg-white px-2 py-0.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-50"
+      className: "min-h-11 rounded border border-indigo-200 bg-white px-3 py-1 text-xs font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, _quizGradedCopy("quiz.ui.swap_1_2", "Swap 1 & 2")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function () {
@@ -10948,7 +10950,7 @@ function AssessmentDiagnosticFields(p) {
           intentionallyWrongIndex: null
         });
       },
-      className: "rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+      className: "min-h-11 rounded border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, _quizGradedCopy("quiz.ui.reset_to_canonical", "Reset to correct order")))), /*#__PURE__*/React.createElement("ol", {
       className: "space-y-1"
     }, safePresented.map(function (canonicalIdx, pos) {
@@ -10968,7 +10970,7 @@ function AssessmentDiagnosticFields(p) {
         onClick: function () {
           swapPresented(pos, pos - 1);
         },
-        className: "min-h-7 min-w-7 rounded border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-40"
+        className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
       }, "↑"), /*#__PURE__*/React.createElement("button", {
         type: "button",
         disabled: pos === safePresented.length - 1,
@@ -10976,7 +10978,7 @@ function AssessmentDiagnosticFields(p) {
         onClick: function () {
           swapPresented(pos, pos + 1);
         },
-        className: "min-h-7 min-w-7 rounded border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-40"
+        className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
       }, "↓"));
     }))), /*#__PURE__*/React.createElement("label", {
       className: "block text-xs font-bold text-slate-700"
@@ -11110,7 +11112,7 @@ function AssessmentDiagnosticFields(p) {
           index: index
         }));
       },
-      className: "w-7 rounded border border-rose-200 text-rose-700 disabled:opacity-30",
+      className: "min-w-11 min-h-11 inline-flex items-center justify-center rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
       "aria-label": _quizGradedCopy("quiz.ui.remove_pair", "Remove pair") + " " + (index + 1)
     }, "×"));
   }), /*#__PURE__*/React.createElement("button", {
@@ -11124,7 +11126,7 @@ function AssessmentDiagnosticFields(p) {
         index: pairs.length
       }));
     },
-    className: "text-xs font-semibold text-indigo-700"
+    className: "min-h-11 inline-flex items-center px-2 text-xs font-semibold text-indigo-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, _quizGradedCopy("quiz.ui.add_pair", "+ Add pair"))), /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-bold text-slate-700"
   }, _quizGradedCopy("quiz.ui.incorrect_pair", "Incorrect pair"), /*#__PURE__*/React.createElement("select", {
@@ -15823,10 +15825,10 @@ function QuizViewContent(props) {
     var isOpen = !!refineOpen[key];
     var isLoading = !!isRefiningQuizImage[key];
     var inputValue = quizImageRefineInputs[key] || '';
-    var btnSize = isCompact ? 'h-6 w-6 text-xs' : 'h-7 w-7 text-xs';
+    var btnSize = isCompact ? 'min-h-10 min-w-10 text-xs' : 'min-h-11 min-w-11 text-xs';
     var removeId = target + '-' + qIdx + (optIdx != null ? '-' + optIdx : '');
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-      className: "absolute top-1 end-1 flex items-center gap-1"
+      className: "absolute top-1 end-1 flex items-center gap-1 no-print print:hidden"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function (e) {
@@ -15834,7 +15836,7 @@ function QuizViewContent(props) {
         toggleRefinePanel(key);
       },
       disabled: isLoading || !!_quizAiDoor(t, 'imageEdit')?.disabled,
-      className: btnSize + ' rounded-full bg-white/95 hover:bg-indigo-50 border border-slate-300 hover:border-indigo-400 text-slate-700 shadow-sm flex items-center justify-center transition-colors motion-reduce:transition-none disabled:opacity-50',
+      className: btnSize + ' rounded-full bg-white/95 hover:bg-indigo-50 border border-slate-300 hover:border-indigo-400 text-slate-700 shadow-sm flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50',
       title: isLoading ? _quizGradedCopy("quiz.ui.refining", "Refining…") : _quizAiDoor(t, 'imageEdit')?.title || _quizGradedCopy("quiz.ui.refine_this_image", "Refine this image"),
       "aria-label": t("a11y.refine_image"),
       "data-help-key": "quiz_image_refine_btn"
@@ -15846,7 +15848,7 @@ function QuizViewContent(props) {
         removeQuizImage(qIdx, target, optIdx);
       },
       disabled: isLoading,
-      className: (isCompact ? 'h-6 w-6 justify-center' : 'h-7 px-2 gap-1') + ' rounded-full bg-white/95 hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold shadow-sm inline-flex items-center transition-colors motion-reduce:transition-none disabled:opacity-50',
+      className: (isCompact ? 'min-h-10 min-w-10 justify-center' : 'min-h-11 px-3 gap-1') + ' rounded-full bg-white/95 hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold shadow-sm inline-flex items-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50',
       title: _quizGradedCopy("quiz.ui.remove_picture", "Remove picture"),
       "aria-label": _quizGradedCopy("quiz.ui.remove_picture", "Remove picture")
     }, /*#__PURE__*/React.createElement("span", {
@@ -16954,9 +16956,76 @@ function QuizViewContent(props) {
       window.removeEventListener('alloflow:assessment-draft-synced', onDraftTick);
     };
   }, [draftNamespace]);
+  React.useEffect(function () {
+    if (!draftNamespace || isEditingQuiz || isPresentationMode || isReviewGame || escapeRoomState.isActive || reviewOpen || assessmentQuestionCount <= 0) return undefined;
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    function onStudentQuizKeyDown(e) {
+      if (!e || e.defaultPrevented || e.ctrlKey || e.metaKey || e.isComposing || e.keyCode === 229) return;
+      var target = e.target;
+      var tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target && target.isContentEditable) return;
+      if (target && typeof target.closest === 'function' && target.closest('[role="dialog"]')) return;
+      var questions = Array.isArray(assessmentData.questions) ? assessmentData.questions : [];
+      var idx = Math.max(0, Math.min(questions.length - 1, Number(currentQuestionIdx) || 0));
+      var q = questions[idx];
+      if (e.key === '[' && !e.altKey || e.altKey && e.key === 'ArrowLeft') {
+        if (idx > 0) {
+          e.preventDefault();
+          goToAssessmentQuestion(idx - 1);
+        }
+        return;
+      }
+      if (e.key === ']' && !e.altKey || e.altKey && e.key === 'ArrowRight') {
+        if (idx < questions.length - 1) {
+          e.preventDefault();
+          goToAssessmentQuestion(idx + 1);
+        }
+        return;
+      }
+      if (e.altKey) return;
+      if ((e.key === 'f' || e.key === 'F') && !e.shiftKey && deliverySettings.allowFlagging) {
+        e.preventDefault();
+        toggleQuestionFlag(idx);
+        return;
+      }
+      if (q && (!q.type || q.type === 'mcq') && Array.isArray(q.options) && q.options.length > 0 && !e.shiftKey) {
+        var optIdx = -1;
+        if (/^[1-6]$/.test(e.key)) optIdx = Number(e.key) - 1;else if (/^[a-f]$/i.test(e.key)) optIdx = e.key.toUpperCase().charCodeAt(0) - 65;
+        if (optIdx >= 0 && optIdx < q.options.length) {
+          e.preventDefault();
+          selectMcqOption(idx, optIdx, q.options[optIdx], q);
+        }
+      }
+    }
+    window.addEventListener('keydown', onStudentQuizKeyDown);
+    return function () {
+      window.removeEventListener('keydown', onStudentQuizKeyDown);
+    };
+  }, [draftNamespace, isEditingQuiz, isPresentationMode, isReviewGame, escapeRoomState.isActive, reviewOpen, assessmentQuestionCount, currentQuestionIdx, deliverySettings.allowFlagging, studentMcqAnswers, studentMcqConfidence, quickCheckActive, assessmentData]);
   var reviewProgress = draftNamespace ? _quizBuildAttemptProgress(assessmentData, _quizReadWorkingDraft(draftNamespace)) : null;
   var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? 'Practice feedback is available as you check responses.' : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
   var stepperItems = reviewProgress && Array.isArray(reviewProgress.items) ? reviewProgress.items : [];
+  var quizProgressPct = reviewProgress && reviewProgress.total > 0 ? Math.round(reviewProgress.answered / reviewProgress.total * 100) : 0;
+  var jumpToNextFlagged = function () {
+    var flaggedList = stepperItems.filter(function (it) {
+      return it && it.flagged;
+    });
+    if (!flaggedList.length) return;
+    var nextItem = flaggedList.find(function (it) {
+      return it.questionIdx > currentQuestionIdx;
+    }) || flaggedList[0];
+    goToAssessmentQuestion(nextItem.questionIdx);
+  };
+  var jumpToNextUnanswered = function () {
+    var unansweredList = stepperItems.filter(function (it) {
+      return it && !it.answered;
+    });
+    if (!unansweredList.length) return;
+    var nextItem = unansweredList.find(function (it) {
+      return it.questionIdx > currentQuestionIdx;
+    }) || unansweredList[0];
+    goToAssessmentQuestion(nextItem.questionIdx);
+  };
   // Both rows keep `pe-20 md:pe-0` (backed by [data-quiz-tools-pad]): on phones the Student Tools
   // launcher is pinned to the bottom-right corner (view_fab_stack, 12px in),
   // and Review & submit (top row) and Next (progress row) are right-most, so without
@@ -16964,7 +17033,7 @@ function QuizViewContent(props) {
   // bottom of the screen.
   var learnerAttemptPanel = draftNamespace && !isEditingQuiz && !isPresentationMode && !isReviewGame ? /*#__PURE__*/React.createElement("section", {
     "data-assessment-student-view": !canFacilitateAssessment ? '' : undefined,
-    className: "sticky top-2 z-20 rounded-2xl border border-indigo-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-sm space-y-2.5",
+    className: "no-print print:hidden sticky top-2 z-20 rounded-2xl border border-indigo-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-sm space-y-2.5",
     "aria-label": _quizGradedCopy("quiz.ui.assessment_progress_and_submission", "Assessment progress and submission")
   }, /*#__PURE__*/React.createElement("div", {
     "data-quiz-tools-pad": true,
@@ -16985,14 +17054,40 @@ function QuizViewContent(props) {
   }, !props._assessmentPreview && draftStatusPanel, deliverySettings.showProgress && reviewProgress && /*#__PURE__*/React.createElement("span", {
     "data-assessment-answered-count": true,
     className: "rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-900"
-  }, reviewProgress.answered + ' / ' + reviewProgress.total), /*#__PURE__*/React.createElement("button", {
+  }, reviewProgress.answered + ' / ' + reviewProgress.total), deliverySettings.showProgress && reviewProgress && reviewProgress.unanswered > 0 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-assessment-unanswered-jump": "true",
+    onClick: jumpToNextUnanswered,
+    title: _quizGradedCopy("quiz.ui.jump_to_unanswered_question", "Jump to next unanswered question"),
+    "aria-label": _quizGradedCopy("quiz.ui.jump_to_unanswered_question", "Jump to next unanswered question") + ' (' + reviewProgress.unanswered + ')',
+    className: "min-h-11 rounded-full border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
+  }, _quizGradedCopy("quiz.ui.next_unanswered", "Next unanswered"), " →"), deliverySettings.showProgress && reviewProgress && reviewProgress.flagged > 0 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-assessment-flagged-jump": true,
+    onClick: jumpToNextFlagged,
+    title: _quizGradedCopy("quiz.ui.jump_to_flagged_question", "Jump to next flagged question"),
+    className: "min-h-11 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-amber-600 transition-colors motion-reduce:transition-none"
+  }, "⚑ ", reviewProgress.flagged, " ", _quizGradedCopy("quiz.review.flagged", "flagged").toLowerCase()), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-haspopup": "dialog",
     onClick: function () {
       setReviewOpen(true);
     },
     className: "min-h-11 text-xs font-black px-3.5 py-2 rounded-lg bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
-  }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit')))), gradedMode && /*#__PURE__*/React.createElement("p", {
+  }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit')))), deliverySettings.showProgress && reviewProgress && reviewProgress.total > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-assessment-progress-bar": true,
+    role: "progressbar",
+    "aria-label": _quizGradedCopy("quiz.ui.assessment_completion_progress", "Assessment completion progress"),
+    "aria-valuenow": reviewProgress.answered,
+    "aria-valuemin": 0,
+    "aria-valuemax": reviewProgress.total,
+    className: "h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "h-full rounded-full bg-indigo-600 transition-all duration-300 motion-reduce:transition-none",
+    style: {
+      width: quizProgressPct + '%'
+    }
+  })), gradedMode && /*#__PURE__*/React.createElement("p", {
     "data-assessment-graded-banner": true,
     className: "rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-950"
   }, quizT('quiz.graded.student_banner', 'Graded: answers are not shown here. Your teacher will check them after you submit.')), /*#__PURE__*/React.createElement(AssessmentTimerBar, {
@@ -17014,7 +17109,7 @@ function QuizViewContent(props) {
     "data-assessment-stepper": true,
     className: "flex flex-wrap items-center gap-1"
   }, stepperItems.map(function (item) {
-    var isCurrent = oneQuestionAtATime && item.questionIdx === currentQuestionIdx;
+    var isCurrent = item.questionIdx === currentQuestionIdx;
     var stateText = (item.answered ? 'answered' : 'unanswered') + (item.flagged ? ', flagged' : '');
     return /*#__PURE__*/React.createElement("button", {
       key: item.questionIdx,
@@ -17024,10 +17119,10 @@ function QuizViewContent(props) {
       },
       "aria-current": isCurrent ? 'step' : undefined,
       "aria-label": _quizGradedCopy("quiz.ui.question", "Question") + " " + (item.questionIdx + 1) + ', ' + stateText,
-      className: 'min-w-11 h-8 px-1.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-0.5 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none ' + (isCurrent ? 'border-indigo-700 bg-indigo-700 text-white' : item.flagged ? 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100' : item.answered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')
+      className: 'min-w-11 h-8 px-1.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-0.5 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none ' + (isCurrent && oneQuestionAtATime ? 'border-indigo-700 bg-indigo-700 text-white' : item.flagged ? 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100' + (isCurrent ? ' ring-2 ring-indigo-500' : '') : item.answered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' + (isCurrent ? ' ring-2 ring-indigo-500' : '') : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' + (isCurrent ? ' ring-2 ring-indigo-500' : ''))
     }, /*#__PURE__*/React.createElement("span", null, item.questionIdx + 1), item.flagged ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
-    }, "⚑") : item.answered && !isCurrent ? /*#__PURE__*/React.createElement("span", {
+    }, "⚑") : item.answered && !(isCurrent && oneQuestionAtATime) ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "✓") : null);
   })), deliverySettings.showProgress && stepperItems.length > 25 && /*#__PURE__*/React.createElement("label", {
@@ -17045,9 +17140,15 @@ function QuizViewContent(props) {
       key: item.questionIdx,
       value: item.questionIdx
     }, _quizGradedCopy("quiz.ui.question", "Question") + " " + (item.questionIdx + 1) + (item.answered ? ' ✓' : '') + (item.flagged ? ' ⚑' : ''));
-  }))), oneQuestionAtATime && /*#__PURE__*/React.createElement("div", {
+  }))), !oneQuestionAtATime && /*#__PURE__*/React.createElement("span", {
+    "data-assessment-kbd-hint": true,
+    className: "hidden lg:inline-flex ms-auto text-xs font-medium text-slate-600"
+  }, _quizGradedCopy("quiz.ui.kbd_shortcuts_hint", "Keys: 1–4 choose · F flag · [ / ] jump")), oneQuestionAtATime && /*#__PURE__*/React.createElement("div", {
     className: "ms-auto flex items-center gap-2"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "data-assessment-kbd-hint": true,
+    className: "hidden lg:inline-flex text-xs font-medium text-slate-600"
+  }, _quizGradedCopy("quiz.ui.kbd_shortcuts_hint", "Keys: 1–4 choose · F flag · [ / ] jump")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: function () {
       goToAssessmentQuestion(currentQuestionIdx - 1);
@@ -19501,7 +19602,7 @@ function QuizViewContent(props) {
       onClick: function () {
         setPresentationQuestionIndex(pos);
       },
-      className: 'min-w-11 h-7 px-2 rounded text-xs font-bold transition-colors motion-reduce:transition-none ' + (isCur ? 'bg-teal-400 text-slate-950' : revealed ? 'bg-emerald-800 text-emerald-100 border border-emerald-500/60' : 'bg-slate-800 text-slate-300 hover:bg-slate-700')
+      className: 'min-w-11 min-h-11 px-2 rounded text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' + (isCur ? 'bg-teal-400 text-slate-950' : revealed ? 'bg-emerald-800 text-emerald-100 border border-emerald-500/60' : 'bg-slate-800 text-slate-300 hover:bg-slate-700')
     }, pos + 1 + (revealed && !isCur ? ' ✓' : ''));
   })), !presentationCleanView && /*#__PURE__*/React.createElement("span", {
     "data-presentation-shortcuts": true,
@@ -19804,6 +19905,9 @@ function QuizViewContent(props) {
   }), isFactChecking[i] ? t('quiz.verifying') : t('quiz.fact_check'))))) : /*#__PURE__*/React.createElement("div", {
     key: i,
     id: 'assessment-question-' + i,
+    "data-quiz-active-question": !isEditingQuiz && currentQuestionIdx === i ? 'true' : undefined,
+    onFocus: !isEditingQuiz ? () => setCurrentQuestionIdx(i) : undefined,
+    onClick: !isEditingQuiz ? () => setCurrentQuestionIdx(i) : undefined,
     "data-karaoke-active": quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined,
     className: `p-6 rounded-xl border shadow-sm relative group/question scroll-mt-24 transition-colors motion-reduce:transition-none ${quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'bg-amber-50/40 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`
   }, q.imageUrl && /*#__PURE__*/React.createElement("div", {
@@ -19949,6 +20053,7 @@ function QuizViewContent(props) {
     role: !isEditingQuiz ? 'button' : undefined,
     tabIndex: !isEditingQuiz ? 0 : undefined,
     "aria-pressed": !isEditingQuiz ? studentMcqAnswers[i] === optIdx : undefined,
+    "aria-keyshortcuts": !isEditingQuiz && optIdx < 6 ? `${optIdx + 1} ${String.fromCharCode(65 + optIdx)}` : undefined,
     "aria-disabled": !isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? true : undefined,
     onClick: !isEditingQuiz ? () => selectMcqOption(i, optIdx, opt, q) : undefined,
     onKeyDown: !isEditingQuiz ? e => {
@@ -22116,7 +22221,7 @@ function FixItDesk(p) {
       "data-fix-it-screen": true,
       role: "region",
       "aria-labelledby": "fix-it-desk-title",
-      className: "fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24"
+      className: "fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24"
     }, /*#__PURE__*/React.createElement("div", {
       "data-fix-it-desk": phase,
       className: "mx-auto max-w-3xl space-y-4"

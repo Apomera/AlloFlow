@@ -549,8 +549,24 @@ function applySourceMastheadToHtml(html, masthead, opts = {}) {
  * Headless Chromium runner for standalone / batch use (reuses the repo's local pdf.js asset, zero network).
  */
 async function extractSourceMasthead(pdfInput, opts = {}) {
-  const { chromium } = require('playwright');
-  const assetsRoot = opts.assetsRoot || process.env.ALLOFLOW_MCP_ASSETS_DIR || path.resolve(__dirname, '..', '..');
+  const existingBrowser = opts.browser && typeof opts.browser.newContext === 'function' ? opts.browser : null;
+  let chromium = null;
+  if (!existingBrowser) {
+    for (const pkg of ['playwright-core', 'playwright', '@playwright/test']) {
+      try {
+        const m = require(pkg);
+        if (m && m.chromium) { chromium = m.chromium; break; }
+      } catch (_) {}
+    }
+    if (!chromium) throw new Error('Playwright (playwright-core or playwright) is unavailable for masthead extraction');
+  }
+  const assetRoots = Array.from(new Set([
+    opts.assetsRoot ? path.resolve(opts.assetsRoot) : null,
+    process.env.ALLOFLOW_MCP_ASSETS_DIR ? path.resolve(process.env.ALLOFLOW_MCP_ASSETS_DIR) : null,
+    path.resolve(__dirname, '..', 'assets'),
+    path.resolve(__dirname, '..', '..'),
+    __dirname,
+  ].filter(Boolean)));
   let b64;
   if (Buffer.isBuffer(pdfInput)) {
     b64 = pdfInput.toString('base64');
@@ -572,9 +588,11 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
 
   // Locate local offline pdf.js + worker inside vendor/ or runtime_assets/
   const findAsset = (cands) => {
-    for (const rel of cands) {
-      const full = path.join(assetsRoot, rel);
-      if (fs.existsSync(full)) return full;
+    for (const root of assetRoots) {
+      for (const rel of cands) {
+        const full = path.join(root, rel);
+        if (fs.existsSync(full)) return full;
+      }
     }
     return null;
   };
@@ -585,25 +603,23 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
     'desktop/web-app/public/vendor/pdf.min.js',
     'vendor/pdfjs.min.js',
     'vendor/pdf.min.js',
-  ]) || [
-    path.join(__dirname, 'vendor', 'pdfjs.min.js'),
-    path.join(__dirname, 'vendor', 'pdf.min.js'),
-  ].find((p) => fs.existsSync(p)) || null;
+  ]);
   const workerPath = findAsset([
     'runtime_assets/document/pdfjs-3.11.174/pdf.worker.min.js',
     'runtime_assets/document/pdf.worker.min.js',
     'desktop/mcp/vendor/pdf.worker.min.js',
     'desktop/web-app/public/vendor/pdf.worker.min.js',
     'vendor/pdf.worker.min.js',
-  ]) || [
-    path.join(__dirname, 'vendor', 'pdf.worker.min.js'),
-  ].find((p) => fs.existsSync(p)) || null;
-  if (!pdfjsPath) throw new Error('Local pdf.min.js asset not found under ' + assetsRoot);
+  ]);
+  if (!pdfjsPath) throw new Error('Local pdf.min.js asset not found under ' + assetRoots.join(', '));
 
-  let browser = null;
-  const baseLaunch = { headless: true, args: [...CHROMIUM_PRIVACY_ARGS] };
-  for (const launchOpts of [baseLaunch, { ...baseLaunch, channel: 'chrome' }, { ...baseLaunch, channel: 'msedge' }]) {
-    try { browser = await chromium.launch(launchOpts); break; } catch (_) {}
+  let browser = existingBrowser;
+  const ownsBrowser = !existingBrowser;
+  if (!browser) {
+    const baseLaunch = { headless: true, args: [...CHROMIUM_PRIVACY_ARGS] };
+    for (const launchOpts of [baseLaunch, { ...baseLaunch, channel: 'chrome' }, { ...baseLaunch, channel: 'msedge' }]) {
+      try { browser = await chromium.launch(launchOpts); break; } catch (_) {}
+    }
   }
   if (!browser) throw new Error('No Chromium/Chrome/Edge browser available');
   let context = null;
@@ -630,7 +646,7 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
     });
   } finally {
     if (context) { try { await context.close(); } catch (_) {} }
-    await browser.close();
+    if (ownsBrowser) { try { await browser.close(); } catch (_) {} }
   }
 }
 

@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
 <script src="packets_number_line_teach_studio.js" defer></script>
@@ -140,6 +141,9 @@
         <p id="nl-firmup-list" class="small"></p>
         <label class="ack"><input type="checkbox" id="nl-include-firmup" checked> <span>Start with this 1-minute firm-up before new problems</span></label>
         <p class="small">Move-on rule: a firm-up problem graduates after <strong>Got it on the first try</strong> on <select id="nl-move-days" aria-label="Days needed to graduate a firm-up problem"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-small" id="nl-clear-firmup">Clear firm-up list</button>
+        </div>
       </div>
 
       <div class="field">
@@ -147,8 +151,8 @@
         <select id="nl-preset"></select>
       </div>
       <div class="field">
-        <label for="nl-problems">Problems (one per line: <code>28 + 15</code>, <code>1.4 + 0.8</code>, <code>-5 + 8</code>, or <code>3 - 7</code> — landmark jumps are computed automatically)</label>
-        <textarea id="nl-problems" rows="6" spellcheck="false" placeholder="28 + 15&#10;1.4 + 0.8&#10;-5 + 8&#10;3 - 7"></textarea>
+        <label for="nl-problems">Problems (one per line: <code>28 + 15</code>, <code>1.4 + 0.8</code>, <code>-3 + (-5)</code>, <code>4 - (-3)</code>, <code>1/2 + 3/4</code>, <code>148 + 235</code>, or <code>67 -&gt; 82</code>)</label>
+        <textarea id="nl-problems" rows="6" spellcheck="false" placeholder="28 + 15&#10;1.4 + 0.8&#10;-3 + (-5)&#10;1/2 + 3/4"></textarea>
         <p id="nl-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <details id="nl-custom-builder" class="field">
@@ -188,10 +192,14 @@
         </select>
       </div>
       <div class="field">
-        <label class="ack"><input type="checkbox" id="nl-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+        <label class="ack"><input type="checkbox" id="nl-count-up"> <span>Use Count-Up Subtraction (start at the smaller number and add up to find the difference, e.g., <code>82 - 67</code> from <code>67</code>)</span></label>
+        <label class="ack"><input type="checkbox" id="nl-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional, partitioned by group)</span></label>
+        <label class="ack"><input type="checkbox" id="nl-quick-check"> <span>Quick Check / Retrieval mode (go straight to Step 3 check without I-Do/We-Do)</span></label>
+        <label class="ack"><input type="checkbox" id="nl-transfer-last" checked> <span>Tag final problem as a near-transfer check (logged in Results evidence)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="nl-start">Start live number-line lesson</button>
+        <button type="button" class="btn" id="nl-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="nl-print-sheet">Download printable number-line worksheet (.html)</button>
         <button type="button" class="btn" id="nl-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="nl-open-offline-quiz">Offline / paper exit ticket</button>
@@ -212,7 +220,7 @@
         <div class="nl-board-tools">
           <button type="button" class="btn" id="nl-text-size" aria-pressed="false">Larger text (A+)</button>
           <button type="button" class="btn" id="nl-board-toggle" aria-pressed="false">Board mode (B)</button>
-          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="nl-live" data-speak-targets="nl-prompt" aria-pressed="false">Read aloud (S)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="nl-live" data-speak-targets="nl-prompt,nl-expr-text" aria-pressed="false">Read aloud (S)</button>
           <div data-pace-timer="1" data-pace-live="nl-live" role="group" aria-label="Small-group pacing timer"></div>
         </div>
       </div>
@@ -221,6 +229,7 @@
         <p id="nl-step-label" class="nl-badge">Step 1 · Predict Direction &amp; Landmark (I do)</p>
         <p id="nl-prompt" class="nl-prompt"></p>
         <div id="nl-bilingual-bar" class="nl-bilingual-bar" hidden></div>
+        <div id="nl-vocab-glossary" class="nl-vocab-glossary" hidden></div>
 
         <div class="nl-equation-row" id="nl-equation-display">
           <span id="nl-expr-text"></span>
@@ -302,6 +311,7 @@
         <a class="btn" href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
         <a class="btn" href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
         <a class="btn" id="nl-done-lesson-block" href="packets-lesson-block.html#preset=number_line_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="nl-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="nl-done-sheet">Download printable number-line worksheet (.html)</button>
         <button type="button" class="btn" id="nl-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="nl-done-open-form">Open in Google Form Builder</button>

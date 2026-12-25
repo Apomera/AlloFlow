@@ -286,6 +286,9 @@
 }
 
 .manual-card a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     margin-top: auto;
     color: #4338ca;
     font-weight: 800;

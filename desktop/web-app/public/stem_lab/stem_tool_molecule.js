@@ -2459,7 +2459,7 @@ window.StemLab = window.StemLab || {
     var title = props.titles[props.step];
     return h('div', {
       role: 'presentation',
-      className: 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4',
+      className: 'fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4',
       style: { backdropFilter: 'blur(2px)' },
       onClick: function(event) {
         if (event.target === event.currentTarget) dismissHandlerRef.current();

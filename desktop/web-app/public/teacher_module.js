@@ -12214,7 +12214,7 @@ function useTeacherReviews(storageKey) {
     }
     for (const apply of pending.current) apply(latest.records);
     try {
-      if (pending.current.length) localStorage.setItem(storageKey, JSON.stringify([...latest.records]));
+      if (pending.current.length) typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function" ? window.__alloSafeSetItem(storageKey, JSON.stringify([...latest.records])) : localStorage.setItem(storageKey, JSON.stringify([...latest.records]));
       pending.current = [];
     } catch (_) {
       latest.problem = "pending";
@@ -14871,6 +14871,7 @@ const alloCicoLoad = () => {
 };
 const alloCicoSave = (store) => {
   try {
+    if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") return window.__alloSafeSetItem(ALLO_CICO_KEY, JSON.stringify(store));
     localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store));
     return true;
   } catch (_) {
@@ -14920,7 +14921,9 @@ const alloCicoAddToStoreWorksheet = (classId, learnerId, codename, date, now = D
   session.updatedAt = now;
   log.sessions[key] = session;
   try {
-    localStorage.setItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log));
+    if (typeof window !== "undefined" && typeof window.__alloSafeSetItem === "function") {
+      if (!window.__alloSafeSetItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log))) return "failed";
+    } else localStorage.setItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log));
   } catch (_) {
     return "failed";
   }

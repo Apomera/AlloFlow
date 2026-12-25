@@ -12,6 +12,7 @@
   var activePreviewUrl = '';
   var highlightedPackId = '';
   var activeReadingBand = '9-12';
+  var activeMathBand = '6-8';
   // 2026-12-10: which packs have More options open. It survives a change of filter, "Show all details" fills it,
   // and a pack reached by its own link starts in it.
   var openPackIds = Object.create(null);
@@ -640,6 +641,23 @@
     });
   }
 
+  function ensureMathPlacementBuilder() {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    if (/jsdom/i.test(ua)) return null;
+    if (window.AlloPacketMathPlacement) return null;
+    return loadLocalScript('packet_math_placement_builder.js', 'data-allo-math-place', function () {
+      return !!window.AlloPacketMathPlacement;
+    });
+  }
+
+  function packNeedsMathPlacementBuilder(pack) {
+    if (!pack) return false;
+    if (pack.buildKind === 'math_placement' || pack.buildKind === 'math_secondary_practice' || pack.mathTrack || pack.mathBand) return true;
+    var cfg = pack.buildConfig || {};
+    if (cfg.arcId && /^arc_math_/.test(String(cfg.arcId))) return true;
+    return false;
+  }
+
   function ensureDocxTools() {
     var hasZip = function () {
       return !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
@@ -715,6 +733,7 @@
       comprehension: window.AlloPacketComprehension || null,
       grammar: window.AlloPacketGrammar || null,
       hsPlacement: window.AlloPacketHsPlacement || null,
+      mathPlacement: window.AlloPacketMathPlacement || null,
     });
   }
 
@@ -2139,6 +2158,10 @@
           activeReadingBand = pw.isMsReadingPathway ? '6-8' : '9-12';
           drawHsReadingPathway();
         }
+        if (pw.isMathPathway && pw.mathBand) {
+          activeMathBand = pw.mathBand;
+          drawMathPathway();
+        }
         drawFeaturePills();
         drawGrid();
         showStatus('Filtered starter library to suggested ' + pw.label + ' pathway (student files stay grade-label free).');
@@ -2168,6 +2191,182 @@
       grid.appendChild(card);
     });
     drawHsReadingPathway();
+    drawMathPathway();
+  }
+
+  function downloadMathTrackZip(trackId) {
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildMathTrackZip !== 'function') {
+          showStatus('Math pathway track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual math files below.');
+          return;
+        }
+        var res = catalog.buildMathTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          mathPlacement: window.AlloPacketMathPlacement || null,
+        });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with ' + res.files.length + ' offline math files and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that Math Pathway ZIP bundle.');
+      }
+    };
+    var wait = ensureMathPlacementBuilder();
+    if (wait) { showStatus('Loading Math Pathway builders for your bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function drawMathPathway() {
+    var body = document.querySelector('#scope-pathways .scope-panel-body');
+    if (!body || !catalog || !Array.isArray(catalog.MATH_PATHWAY_TRACKS) || !catalog.MATH_PLACEMENT_PACK) return;
+    var existing = $('math-pathway-panel');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var tracks = catalog.MATH_PATHWAY_TRACKS;
+    var activeTrack = tracks.filter(function (t) { return t.band === activeMathBand; })[0] || tracks[1] || tracks[0];
+
+    var panel = el('section', 'hs-reading-panel');
+    panel.id = 'math-pathway-panel';
+    panel.setAttribute('aria-labelledby', 'math-pathway-title');
+    panel.setAttribute('data-math-band-active', activeTrack.band);
+
+    var head = el('div', 'hs-reading-head');
+    var title = el('h3', 'hs-reading-title', 'Self-Paced Math Pathways (Grades 3\u20135, 6\u20138 & 9\u201312)');
+    title.id = 'math-pathway-title';
+    head.appendChild(title);
+    head.appendChild(el('p', 'hs-reading-note', 'Informal practice, visual routines, and a 3-strand placement check \u2014 not a standardized test. Every file runs offline with zero AI and no accounts. Student screens stay grade-label free.'));
+
+    var switcher = el('div', 'hs-band-switch');
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', 'Choose math pathway grade band');
+    [
+      { band: '3-5', label: 'Upper Elementary (Grades 3\u20135)' },
+      { band: '6-8', label: 'Middle School (Grades 6\u20138)' },
+      { band: '9-12', label: 'High School (Grades 9\u201312)' },
+    ].forEach(function (opt) {
+      var bBtn = el('button', 'hs-band-btn', opt.label);
+      bBtn.type = 'button';
+      bBtn.setAttribute('data-math-band', opt.band);
+      bBtn.setAttribute('aria-pressed', activeTrack.band === opt.band ? 'true' : 'false');
+      bBtn.addEventListener('click', function () {
+        if (activeMathBand === opt.band) return;
+        activeMathBand = opt.band;
+        drawMathPathway();
+        var targetBtn = document.querySelector('#math-pathway-panel [data-math-band="' + opt.band + '"]');
+        if (targetBtn && typeof targetBtn.focus === 'function') {
+          try { targetBtn.focus(); } catch (_) {}
+        }
+        showStatus('Switched to Self-Paced Math Pathway (' + opt.label + ').');
+      });
+      switcher.appendChild(bBtn);
+    });
+    head.appendChild(switcher);
+    panel.appendChild(head);
+
+    var ribbon = el('nav', 'sec-ribbon no-print');
+    ribbon.setAttribute('aria-label', 'Math workspace');
+    ribbon.appendChild(el('span', 'sec-ribbon-label', 'Math workspace'));
+    [
+      { label: 'Math Pathways', href: 'packets-packs.html#path=path_' + activeTrack.band.replace('-', '') + '_math', cur: true },
+      { label: 'Math Placement Check', href: 'packets-math-placement.html', cur: false },
+      { label: 'Visual Math Lessons', href: 'packets-math-routines.html', cur: false },
+      { label: 'Math Intervention Studio', href: 'packets-math-studio.html', cur: false },
+      { label: 'My Progress', href: 'packets-my-progress.html#main', cur: false },
+      { label: 'Add up results', href: 'packets-results.html', cur: false },
+    ].forEach(function (lnk) {
+      var a = el('a', '', lnk.label);
+      a.href = lnk.href;
+      if (lnk.cur) a.setAttribute('aria-current', 'page');
+      ribbon.appendChild(a);
+    });
+    panel.appendChild(ribbon);
+
+    var step1 = el('div', 'hs-reading-step');
+    step1.id = 'math-placement-step';
+    step1.appendChild(el('p', 'hs-step-title', 'Step 1 (Grades 6\u201312): Take the 3-Strand Math Practice-Track Check (~10\u201312 min)'));
+    step1.appendChild(el('p', 'hs-step-desc', 'Samples Rational Numbers & Integers (8), Proportions & Algebra (8), and Linear, Geometry & Data (8) to suggest an independent Bridge, Builder, or Stretch track per strand.'));
+    var s1Row = el('div', 'pathway-actions');
+    var placePack = catalog.MATH_PLACEMENT_PACK;
+    var placeDl = el('button', 'btn btn-primary btn-small', 'Download Math Placement Check (.html)');
+    placeDl.type = 'button';
+    placeDl.setAttribute('data-math-placement-download', placePack.id);
+    placeDl.addEventListener('click', function () { downloadPack(placePack); });
+    s1Row.appendChild(placeDl);
+    var placeTry = el('button', 'btn btn-small', 'Try Math Placement Check');
+    placeTry.type = 'button';
+    placeTry.setAttribute('data-math-placement-try', placePack.id);
+    placeTry.addEventListener('click', function () { previewPack(placePack); });
+    s1Row.appendChild(placeTry);
+    var liveLink = el('a', 'btn btn-small', 'Open Live Check & Printable Key');
+    liveLink.href = 'packets-math-placement.html';
+    s1Row.appendChild(liveLink);
+    var progLink = el('a', 'btn btn-small', 'Track My Learning Progress');
+    progLink.href = 'packets-my-progress.html';
+    s1Row.appendChild(progLink);
+    step1.appendChild(s1Row);
+    panel.appendChild(step1);
+
+    var tracksWrap = el('div', 'hs-tracks-grid');
+    [activeTrack].forEach(function (track) {
+      var tCard = el('article', 'hs-track-card');
+      tCard.setAttribute('data-math-track', track.id);
+      tCard.appendChild(el('h4', 'hs-track-title', track.label));
+      tCard.appendChild(el('p', 'hs-track-summary', track.summary));
+
+      var tActions = el('div', 'pathway-actions hs-track-zips');
+      var zipBtn = el('button', 'btn btn-primary btn-small', 'Download ' + track.shortLabel + ' Bundle (.zip)');
+      zipBtn.type = 'button';
+      zipBtn.setAttribute('data-math-track-zip', track.id);
+      zipBtn.addEventListener('click', function () { downloadMathTrackZip(track.id); });
+      tActions.appendChild(zipBtn);
+      tCard.appendChild(tActions);
+
+      var allIds = (track.packIds || []).concat(track.draftPackIds || []);
+      var fold = el('details', 'hs-weeks-fold');
+      fold.open = true;
+      fold.appendChild(el('summary', '', 'Included Math Starter Packs & Unit Playlist (' + allIds.length + ' files)'));
+      var ul = el('ul', 'hs-weeks-list');
+      allIds.forEach(function (pid) {
+        var unit = catalog.packById(pid);
+        if (!unit) return;
+        var li = el('li', 'hs-week-item');
+        li.appendChild(el('span', 'hs-week-name', unit.title));
+        var wBtns = el('span', 'hs-week-actions');
+        if (unit.directDownload) {
+          var dlW = el('button', 'btn btn-small', 'Download');
+          dlW.type = 'button';
+          dlW.setAttribute('aria-label', 'Download ' + unit.title);
+          dlW.setAttribute('data-math-unit-download', unit.id);
+          dlW.addEventListener('click', function () { downloadPack(unit); });
+          var tryW = el('button', 'btn btn-text btn-small', 'Try');
+          tryW.type = 'button';
+          tryW.setAttribute('aria-label', 'Try ' + unit.title);
+          tryW.setAttribute('data-math-unit-try', unit.id);
+          tryW.addEventListener('click', function () { previewPack(unit); });
+          wBtns.appendChild(dlW);
+          wBtns.appendChild(tryW);
+        } else {
+          var custW = el('button', 'btn btn-small', 'Customize in ' + unit.makerName);
+          custW.type = 'button';
+          custW.setAttribute('data-math-unit-customize', unit.id);
+          custW.addEventListener('click', function () { customizePack(unit); });
+          wBtns.appendChild(custW);
+        }
+        li.appendChild(wBtns);
+        ul.appendChild(li);
+      });
+      fold.appendChild(ul);
+      tCard.appendChild(fold);
+      tracksWrap.appendChild(tCard);
+    });
+    panel.appendChild(tracksWrap);
+    body.appendChild(panel);
   }
 
   function downloadHsTrackZip(trackId, semester) {
@@ -2656,6 +2855,19 @@
             }
           }, 0);
         }
+      } else if (matched && matched.isMathPathway && matched.mathBand) {
+        activeMathBand = matched.mathBand;
+        filters.gradeBand = matched.gradeBand;
+        if ($('f-grade')) $('f-grade').value = matched.gradeBand;
+        showStatus('Opened Self-Paced Math Pathway (Grades ' + matched.mathBand + ').');
+        if (typeof window.setTimeout === 'function') {
+          window.setTimeout(function () {
+            var targetEl = $('math-pathway-panel');
+            if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+              try { targetEl.scrollIntoView({ block: 'start' }); } catch (_) {}
+            }
+          }, 0);
+        }
       } else if (matched && matched.gradeBand) {
         filters.gradeBand = matched.gradeBand;
         if ($('f-grade')) $('f-grade').value = matched.gradeBand;
@@ -2726,7 +2938,9 @@
         showStatus((err && err.message) || 'Could not build that starter packet.');
       }
     };
-    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders(pack) : ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    var wait = packNeedsHsBuilders(pack)
+      ? ensureHsReadingBuilders(pack)
+      : (packNeedsMathPlacementBuilder(pack) ? ensureMathPlacementBuilder() : ensureReadAloudClipsForKinds(pack && pack.buildKind));
     if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
@@ -3017,7 +3231,9 @@
         showStatus((err && err.message) || 'Could not open preview.');
       }
     };
-    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders(pack) : ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    var wait = packNeedsHsBuilders(pack)
+      ? ensureHsReadingBuilders(pack)
+      : (packNeedsMathPlacementBuilder(pack) ? ensureMathPlacementBuilder() : ensureReadAloudClipsForKinds(pack && pack.buildKind));
     if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
@@ -3578,6 +3794,7 @@
     window.addEventListener('hashchange', function () {
       if (applyHashFilters()) {
         drawHsReadingPathway();
+        drawMathPathway();
         drawFeaturePills();
         drawGrid();
       }
@@ -3604,6 +3821,7 @@
     packOfflineQuizHref: packOfflineQuizHref,
     downloadHsTrackZip: downloadHsTrackZip,
     downloadMsTrackZip: downloadMsTrackZip,
+    downloadMathTrackZip: downloadMathTrackZip,
   };
   window.AlloPacketPacks = publicApi;
 

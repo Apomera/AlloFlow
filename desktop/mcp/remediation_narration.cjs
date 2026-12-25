@@ -237,32 +237,87 @@ function wavInfo(bytes) {
   if(!fmt || fmt.length < 16 || !length || (length % 2 !== 0) || fmt.readUInt16LE(0)!==1 || fmt.readUInt16LE(2)!==1 || blockAlign !== 2 || fmt.readUInt16LE(14)!==16 || !sampleRate || byteRate !== sampleRate * 2) throw Error('Unsupported or empty narration WAV');
   return {fmt,start,length,duration:length/byteRate};
 }
+function wavInfoFromFile(file) {
+  const ls = fs.lstatSync(file);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw Error('Refusing non-regular or symlinked narration WAV');
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size < 44) throw Error('Invalid narration WAV');
+    const riff = Buffer.alloc(12);
+    if (fs.readSync(fd, riff, 0, 12, 0) !== 12 || riff.toString('ascii', 0, 4) !== 'RIFF' || riff.toString('ascii', 8, 12) !== 'WAVE') {
+      throw Error('Invalid narration WAV');
+    }
+    const hdr = Buffer.alloc(8);
+    let fmt = null, start = null, length = null;
+    for (let p = 12; p + 8 <= st.size;) {
+      if (fs.readSync(fd, hdr, 0, 8, p) !== 8) throw Error('Truncated narration WAV');
+      const tag = hdr.toString('ascii', 0, 4);
+      const size = hdr.readUInt32LE(4);
+      const end = p + 8 + size;
+      if (end > st.size) throw Error('Truncated narration WAV');
+      if (tag === 'fmt ' && size >= 16) {
+        if (size > 4096) throw Error('Unsupported or empty narration WAV');
+        fmt = Buffer.alloc(size);
+        if (fs.readSync(fd, fmt, 0, size, p + 8) !== size) throw Error('Truncated narration WAV');
+      } else if (tag === 'data') {
+        start = p + 8;
+        length = size;
+      }
+      p = end + (size % 2);
+    }
+    const sampleRate = fmt ? fmt.readUInt32LE(4) : 0;
+    const byteRate = fmt ? fmt.readUInt32LE(8) : 0;
+    const blockAlign = fmt ? fmt.readUInt16LE(12) : 0;
+    if (!fmt || fmt.length < 16 || !length || (length % 2 !== 0) || fmt.readUInt16LE(0) !== 1 || fmt.readUInt16LE(2) !== 1 || blockAlign !== 2 || fmt.readUInt16LE(14) !== 16 || !sampleRate || byteRate !== sampleRate * 2) {
+      throw Error('Unsupported or empty narration WAV');
+    }
+    return { fmt, start, length, duration: length / byteRate };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
 function mergeWavs(files, target) {
-  // Stream PCM from disk: an entire textbook must not require all audio in RAM.
-  const infos=files.map(file=>{const bytes=fs.readFileSync(file);return wavInfo(bytes);});
-  const first=infos[0]; if(!first) throw Error('No audio to merge');
-  if(infos.some(i=>!i.fmt.equals(first.fmt))) throw Error('Narration WAV formats differ');
-  const total=infos.reduce((n,i)=>n+i.length,0);
-  if(total>0xffffffff-36) throw Error('Narration exceeds WAV size limit; split the document');
-  const header=Buffer.alloc(44); header.write('RIFF');header.writeUInt32LE(total+36,4);header.write('WAVEfmt ',8);header.writeUInt32LE(16,16);first.fmt.copy(header,20,0,16);header.write('data',36);header.writeUInt32LE(total,40);
-  const fd=fs.openSync(target,'wx',0o600);
+  // Truly stream PCM from disk (O(1) RAM): pass 1 parses only WAV chunk headers;
+  // pass 2 copies PCM payloads in bounded 1 MiB slices without loading full clips.
+  const infos = files.map((file) => wavInfoFromFile(file));
+  const first = infos[0]; if (!first) throw Error('No audio to merge');
+  if (infos.some((i) => !i.fmt.equals(first.fmt))) throw Error('Narration WAV formats differ');
+  const total = infos.reduce((n, i) => n + i.length, 0);
+  if (total > 0xffffffff - 36) throw Error('Narration exceeds WAV size limit; split the document');
+  const header = Buffer.alloc(44);
+  header.write('RIFF'); header.writeUInt32LE(total + 36, 4); header.write('WAVEfmt ', 8); header.writeUInt32LE(16, 16);
+  first.fmt.copy(header, 20, 0, 16); header.write('data', 36); header.writeUInt32LE(total, 40);
+  const fd = fs.openSync(target, 'wx', 0o600);
+  const chunkBuf = Buffer.allocUnsafe(1024 * 1024);
   let mergeOk = false;
   try {
-    writeAllSync(fd,header);
-    for(let k=0;k<files.length;k++) {
-      const bytes=fs.readFileSync(files[k]);
-      const slice=bytes.subarray(infos[k].start,infos[k].start+infos[k].length);
-      if (slice.length !== infos[k].length) throw Error('Narration WAV changed or truncated during merge');
-      writeAllSync(fd,slice);
+    writeAllSync(fd, header);
+    for (let k = 0; k < files.length; k++) {
+      const info = infos[k];
+      const srcFd = fs.openSync(files[k], fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+      try {
+        let pos = info.start;
+        let remaining = info.length;
+        while (remaining > 0) {
+          const want = Math.min(chunkBuf.length, remaining);
+          const got = fs.readSync(srcFd, chunkBuf, 0, want, pos);
+          if (got <= 0) throw Error('Narration WAV changed or truncated during merge');
+          writeAllSync(fd, got === chunkBuf.length ? chunkBuf : chunkBuf.subarray(0, got));
+          pos += got;
+          remaining -= got;
+        }
+      } finally {
+        fs.closeSync(srcFd);
+      }
     }
     fs.fsyncSync(fd);
     mergeOk = true;
-  }
-  finally {
+  } finally {
     fs.closeSync(fd);
     if (!mergeOk) { try { fs.unlinkSync(target); } catch (_) {} }
   }
-  return infos.reduce((n,i)=>n+i.duration,0);
+  return infos.reduce((n, i) => n + i.duration, 0);
 }
 
 // Completed packages survive restarts. Reuse requires the same source, options,
@@ -1013,4 +1068,4 @@ async function narrate(o) {
     return result;
   } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);if(context)await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
-module.exports={narrate,preflight,prepareSegmentSpeechText,buildNarrationSsml,resolveNarrationLexicon,clipCachePath,legacyClipCachePath,resolveClipCacheHit,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};
+module.exports={narrate,preflight,prepareSegmentSpeechText,buildNarrationSsml,resolveNarrationLexicon,clipCachePath,legacyClipCachePath,resolveClipCacheHit,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,wavInfoFromFile,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};

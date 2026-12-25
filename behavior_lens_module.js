@@ -3005,7 +3005,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         'data-bl-abc-pattern-strip': true,
                         className: 'flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3.5 py-2 text-xs text-slate-800'
                     },
-                        h('span', { className: 'font-black text-indigo-900 uppercase tracking-wide text-[11px]' }, '⚡ Pattern Snapshot'),
+                        h('span', { className: 'font-black text-indigo-900 uppercase tracking-wide text-xs' }, '⚡ Pattern Snapshot'),
                         h('span', null, h('strong', null, `${sorted.length}`), ` ${sorted.length === 1 ? 'record' : 'records'}`),
                         intStats.n > 0 && h('span', null, 'Avg intensity: ', h('strong', null, `${Number(intStats.mean).toFixed(1)}/5`), ` (n=${intStats.n})`),
                         topHourEntry && h('span', null, 'Peak hour: ', h('strong', null, formatHourWindow(Number(topHourEntry[0]))), ` (${topHourEntry[1]})`),
@@ -3705,7 +3705,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 h('div', { className: 'flex items-center justify-between gap-2 text-xs font-bold text-indigo-950' },
                     h('span', null, tt('behavior_lens.bipdoc.completeness', 'Plan completeness: {done} of {total} core sections', { done: completedCount, total: completenessItems.length })),
                     h('div', { className: 'flex items-center gap-2' },
-                        hasUnsavedChanges && h('span', { role: 'status', 'data-bl-bip-unsaved': true, className: 'px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold' }, tt('behavior_lens.bipdoc.unsaved', 'Unsaved edits')),
+                        hasUnsavedChanges && h('span', { role: 'status', 'data-bl-bip-unsaved': true, className: 'px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold' }, tt('behavior_lens.bipdoc.unsaved', 'Unsaved edits')),
                         h('span', null, pctComplete + '%')
                     )
                 ),
@@ -4885,7 +4885,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         'aria-label': 'Session notes',
                         className: 'w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500'
                     }),
-                    h('p', { className: 'hidden sm:block text-center text-[11px] text-slate-400', 'data-bl-obs-shortcuts': true }, 'Keys: P start/pause · Space log event/episode')
+                    h('p', { className: 'hidden sm:block text-center text-xs text-slate-200', 'data-bl-obs-shortcuts': true }, 'Keys: P start/pause · Space log event/episode')
                 )
             )
         );
@@ -5944,7 +5944,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                             title: counters.length === 1 ? 'Tap or press 1 / Space' : `Tap or press ${idx + 1}`,
                             className: `${counters.length === 1 ? 'bl-freq-tap-solo w-32 h-32' : 'w-20 h-20'} rounded-full active:scale-95 transition-all shadow-xl flex flex-col items-center justify-center text-xl font-black`,
                             style: { background: color, color: '#0f172a', boxShadow: `0 8px 24px ${color}40` }
-                        }, h('span', null, '+1'), h('span', { 'aria-hidden': 'true', className: 'text-[10px] font-bold opacity-75' }, `Key ${idx + 1}`)),
+                        }, h('span', null, '+1'), h('span', { 'aria-hidden': 'true', className: 'text-xs font-bold opacity-75' }, `Key ${idx + 1}`)),
                         // Decrement
                         h('button', { type: 'button', "aria-label": 'Subtract one from ' + (counter.label || 'unlabeled behavior'),
                             onClick: () => decrementCounter(counter.id),
@@ -5978,16 +5978,16 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 ),
                 h('button', { type: 'button', "aria-label": running ? 'Pause recording' : 'Start recording', 'data-bl-initial-focus': true,
                     onClick: toggleRunning,
-                    className: `px-5 py-2 rounded-full text-sm font-bold transition-colors ${running ? 'bg-amber-500 hover:bg-amber-400 text-slate-900' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}`
+                    className: `min-h-11 px-5 py-2 rounded-full text-sm font-bold transition-colors ${running ? 'bg-amber-500 hover:bg-amber-400 text-slate-900' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}`
                 }, running ? '⏸ Pause' : '▶ Start'),
                 tapHistory.length > 0 && h('button', {
                     type: 'button',
                     'aria-label': 'Undo last tally',
                     'data-bl-freq-undo': true,
                     onClick: undoLastTap,
-                    className: 'px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition-colors'
+                    className: 'min-h-11 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition-colors'
                 }, '↩ Undo tap (Z)'),
-                h('span', { className: 'hidden sm:inline text-[11px] text-slate-400', 'data-bl-freq-shortcuts': true }, counters.length === 1 ? 'Keys: 1/Space +1 · Z undo · P pause' : `Keys: 1–${counters.length} +1 · Z undo · P pause`),
+                h('span', { className: 'hidden sm:inline text-xs text-slate-200', 'data-bl-freq-shortcuts': true }, counters.length === 1 ? 'Keys: 1/Space +1 · Z undo · P pause' : `Keys: 1–${counters.length} +1 · Z undo · P pause`),
                 h('p', { role: 'status', 'aria-live': 'polite', className: 'bl-sr-only', 'data-freq-announcement': true }, announcement),
                 suspendedFor != null && h('p', { role: 'status', 'data-freq-suspended': suspendedFor, className: 'w-full text-center text-sm text-amber-200' },
                     tt('behavior_lens.interval.suspended', 'Recording paused: this page stopped running for {n} seconds (screen locked or another app). That time is not counted. Resume when you are watching again.', { n: suspendedFor })),
@@ -6300,7 +6300,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         'data-bl-interval-countdown': true,
                         className: 'px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-xs font-bold text-indigo-200 tabular-nums'
                     }, `Interval #${currentInterval + 1} · ${Math.max(0, Math.ceil(secondsLeft == null ? intervalSec : secondsLeft))}s left`),
-                    h('span', { className: 'hidden sm:inline text-[11px] text-slate-400', 'data-bl-interval-shortcuts': true }, 'Keys: Space/M mark · P pause')
+                    h('span', { className: 'hidden sm:inline text-xs text-slate-200', 'data-bl-interval-shortcuts': true }, 'Keys: Space/M mark · P pause')
                 ),
                 h('div', { className: 'max-w-xl mx-auto' },
                     h('input', {
@@ -6470,7 +6470,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                     className: 'flex flex-col items-center gap-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 transition-colors'
                 },
                     h('img', { src: hit.dataUri, alt: hit.label || hit.word || '', className: 'w-8 h-8 object-contain' }),
-                    h('span', { className: 'text-[10px] font-bold text-slate-700 truncate w-full text-center' }, hit.label || hit.word)
+                    h('span', { className: 'text-xs font-bold text-slate-700 truncate w-full text-center' }, hit.label || hit.word)
                 ))
             )
         );
@@ -7171,7 +7171,7 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
             // AI analyze button
             callGemini && h('button', { type: 'button', onClick: handleAnalyze,
                 disabled: analyzing || Object.values(matrix).every(v => v === 0), 'aria-busy': analyzing,
-                className: 'w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:from-orange-400 disabled:opacity-50 transition-all flex items-center justify-center gap-2'
+                className: 'w-full py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:from-orange-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2'
             }, analyzing ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.hotspot.analyze', 'Analyze Hotspots')))),
             // Analysis results
             analysis && h('div', { className: 'bg-orange-50 rounded-xl border border-orange-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
@@ -7957,7 +7957,7 @@ Analyze this document and return ONLY valid JSON:
                     redaction && redaction.risky.length ? ' ' + tt('behavior_lens.record.redaction_risky', 'Kept because they are also common words: {names}.', { names: redaction.risky.join(', ') }) : ''),
                 h('button', { type: 'button', onClick: handleSummarize,
                     disabled: loading || text.trim().length < 50, 'aria-busy': loading,
-                    className: 'w-full py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all flex items-center justify-center gap-2'
+                    className: 'w-full py-3 bg-gradient-to-r from-cyan-700 to-cyan-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all flex items-center justify-center gap-2'
                 }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.record.analyze', 'AI Summarize'))))
             ),
             summary && h('div', { className: 'bg-cyan-50 rounded-xl border border-cyan-200 p-5 animate-in slide-in-from-bottom-4 duration-300 space-y-2' },
@@ -8465,7 +8465,7 @@ Generate 3 SMART behavioral goals and return ONLY valid JSON:
                 }, '⚡ ' + tt('behavior_lens.goals.offline_suggest', 'Suggest Function-Matched Goals (Offline)')),
                 callGemini && h('button', { type: 'button', onClick: handleSuggest,
                     disabled: suggesting,
-                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-lime-500 to-emerald-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-sm'
+                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-lime-700 to-emerald-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-sm'
                 }, suggesting ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.goals.suggest', 'AI Suggest Goals'))))
             ),
             // Suggestions
@@ -8793,7 +8793,7 @@ Generate a behavior contract and return ONLY valid JSON:
                         h('div', { className: 'text-sm font-semibold text-slate-700' }, c.target ? c.target.slice(0, 60) + (c.target.length > 60 ? '…' : '') : 'Untitled'),
                         h('div', { className: 'text-xs text-slate-600 mt-0.5' }, `${fmtDate(c.savedAt)} • ${c.duration || '—'} • ${c.status || 'active'}`)
                     ),
-                    h('span', { style: { fontSize: '8px', padding: '2px 6px', borderRadius: 8, background: (statusColors[c.status] || statusColors.active).bg, color: (statusColors[c.status] || statusColors.active).text, border: `1px solid ${(statusColors[c.status] || statusColors.active).border}`, fontWeight: 700, textTransform: 'uppercase' } }, c.status || 'active'),
+                    h('span', { style: { fontSize: '0.75rem', padding: '2px 6px', borderRadius: 8, background: (statusColors[c.status] || statusColors.active).bg, color: (statusColors[c.status] || statusColors.active).text, border: `1px solid ${(statusColors[c.status] || statusColors.active).border}`, fontWeight: 700, textTransform: 'uppercase' } }, c.status || 'active'),
                     h('button', { type: 'button', onClick: () => deleteHistoryItem(c.id), 'aria-label': (tt('behavior_lens.raw.delete', 'Delete')) + ' ' + (c.target || 'contract'), className: 'ms-2 text-slate-600 hover:text-red-500 text-sm transition-colors', title: (tt('behavior_lens.raw.delete', 'Delete')) }, '✕')
                 ))
             ),
@@ -8801,7 +8801,7 @@ Generate a behavior contract and return ONLY valid JSON:
             h('div', { className: 'flex items-center gap-2' },
                 h('span', { className: 'text-xs font-bold text-slate-600 uppercase' }, tt('behavior_lens.status', 'Status:')),
                 ['active', 'expired', 'renewed'].map(s => h('button', { type: 'button', key: s, onClick: () => setStatus(s),
-                    style: { fontSize: '10px', padding: '3px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', border: `1.5px solid ${statusColors[s].border}`, background: status === s ? statusColors[s].bg : 'transparent', color: status === s ? statusColors[s].text : '#94a3b8', cursor: 'pointer', transition: 'all .15s' }
+                    style: { fontSize: '0.75rem', padding: '3px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', border: `1.5px solid ${statusColors[s].border}`, background: status === s ? statusColors[s].bg : 'transparent', color: status === s ? statusColors[s].text : '#94a3b8', cursor: 'pointer', transition: 'all .15s' }
                 }, s))
             ),
             // Contract form
@@ -8809,7 +8809,7 @@ Generate a behavior contract and return ONLY valid JSON:
                 h('div', { className: 'text-center border-b border-slate-200 pb-4 mb-4' },
                     h('h2', { className: 'text-xl font-black text-slate-800' }, '📜 ' + (tt('behavior_lens.contract.title', 'Behavior Contract'))),
                     h('p', { className: 'text-xs text-slate-600 mt-1' }, `Student: ${studentName || '___'} | Duration: ${duration}`),
-                    h('span', { style: { display: 'inline-block', marginTop: 6, fontSize: '10px', padding: '2px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', background: sc.bg, color: sc.text, border: `1px solid ${sc.border}` } }, status)
+                    h('span', { style: { display: 'inline-block', marginTop: 6, fontSize: '0.75rem', padding: '2px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', background: sc.bg, color: sc.text, border: `1px solid ${sc.border}` } }, status)
                 ),
                 // Target behavior
                 h('div', null,
@@ -9601,11 +9601,11 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
             return h('div', { ref: dialogRef, tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'First-Then board', className: 'fixed inset-0 z-[300] bg-slate-900 flex flex-col' },
                 h('div', { className: 'flex flex-wrap items-center gap-2 p-4 shrink-0' },
                     h('div', { className: 'flex gap-2' },
-                        h('button', { type: 'button', "aria-label": 'Show choice board', onClick: () => setMode('choice'), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '🔲 Choices'),
-                        h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit')
+                        h('button', { type: 'button', "aria-label": 'Show choice board', onClick: () => setMode('choice'), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '🔲 Choices'),
+                        h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit')
                     ),
-                    h('span', { className: 'text-white/60 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, tt('behavior_lens.first_then', 'First → Then')),
-                    h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
+                    h('span', { className: 'text-slate-200 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, tt('behavior_lens.first_then', 'First → Then')),
+                    h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'min-h-11 order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
                 ),
                 h('div', { className: 'flex-1 grid grid-cols-2 gap-6 p-6 overflow-y-auto sm:overflow-hidden' },
                     // FIRST panel
@@ -9637,7 +9637,7 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                 firstDone && h('div', { className: 'p-4 flex justify-center' },
                     h('button', { type: 'button', "aria-label": "Reset",
                         onClick: () => setFirstDone(false),
-                        className: 'px-6 py-2 rounded-full bg-white/10 text-white text-sm font-bold hover:bg-white/20 transition-colors'
+                        className: 'min-h-11 px-6 py-2 rounded-full bg-white/10 text-white text-sm font-bold hover:bg-white/20 transition-colors'
                     }, '↺ Reset')
                 )
             );
@@ -9647,12 +9647,12 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
             // Toolbar
             h('div', { className: 'flex flex-wrap items-center gap-2 p-4 shrink-0' },
                 h('div', { className: 'flex gap-2 flex-wrap' },
-                    h('button', { type: 'button', "aria-label": 'Show first-then board', onClick: () => setMode('firstThen'), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '➡️ First/Then'),
-                    h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit'),
-                    log.length > 0 && h('button', { type: 'button', 'aria-expanded': showLog ? 'true' : 'false', onClick: () => setShowLog(v => !v), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, `📋 ${log.length} chosen`)
+                    h('button', { type: 'button', "aria-label": 'Show first-then board', onClick: () => setMode('firstThen'), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '➡️ First/Then'),
+                    h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit'),
+                    log.length > 0 && h('button', { type: 'button', 'aria-expanded': showLog ? 'true' : 'false', onClick: () => setShowLog(v => !v), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, `📋 ${log.length} chosen`)
                 ),
-                h('span', { className: 'text-white/60 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, studentName ? `For: ${studentName} ` : 'Choice Board'),
-                h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
+                h('span', { className: 'text-slate-200 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, studentName ? `For: ${studentName} ` : 'Choice Board'),
+                h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'min-h-11 order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
             ),
             showLog && log.length > 0 && h('div', { className: 'mx-6 mb-2 rounded-xl bg-slate-800 border border-slate-700 p-3 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2' },
                 h('div', { className: 'flex flex-wrap gap-1.5 items-center' },
@@ -10206,7 +10206,7 @@ Provide a brief impact interpretation and return ONLY valid JSON:
             // AI interpret
             callGemini && freq > 0 && dur > 0 && h('button', { type: 'button', onClick: handleInterpret,
                 disabled: loading, 'aria-busy': loading,
-                className: 'w-full py-3 bg-gradient-to-r from-yellow-500 to-amber-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                className: 'w-full py-3 bg-gradient-to-r from-yellow-700 to-amber-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
             }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.impact.interpret', 'AI Interpret Impact')))),
             aiInsight && h('div', { className: 'bg-amber-50 rounded-xl border border-amber-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
                 aiInsight.severity && h('span', { className: `px-2 py-0.5 rounded-full text-xs font-bold ${aiInsight.severity === 'high' || aiInsight.severity === 'severe' ? 'bg-red-100 text-red-700' : aiInsight.severity === 'significant' ? 'bg-orange-100 text-orange-700' : aiInsight.severity === 'moderate' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}` }, aiInsight.severity),
@@ -11324,7 +11324,7 @@ Generate a daily fidelity checklist (5-8 items) and return ONLY valid JSON:
                     className: 'px-4 py-3 bg-indigo-50 border border-indigo-400 text-indigo-900 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-all'
                 }, '📋 Build from Unified BIP'),
                 callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating, 'aria-busy': generating,
-                    className: 'flex-1 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                    className: 'flex-1 py-3 bg-gradient-to-r from-emerald-700 to-emerald-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                 }, generating ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.fidelity.generate', 'AI Generate Checklist from BIP')))),
                 h('button', { type: 'button', "aria-label": "Quick Fill",
                     onClick: handleQuickFill,
@@ -11526,7 +11526,7 @@ Provide recommendations to improve feasibility. Return ONLY valid JSON:
                 h('button', { type: 'button', onClick: blPrintPanel, className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100' }, '🖨️ Print'),
                 callGemini && h('button', { type: 'button', onClick: handleRecommend,
                     disabled: loading || score.rated < 3, 'aria-busy': loading,
-                    className: 'flex-1 min-h-11 py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                    className: 'flex-1 min-h-11 py-3 px-4 bg-gradient-to-r from-amber-700 to-amber-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                 }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.feasibility.recommend', 'AI Recommendations'))))
             ),
             aiRecs && h('div', { className: 'bg-amber-50 rounded-xl border border-amber-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
@@ -13001,7 +13001,7 @@ Write 2-3 sentences that are professional, warm, and collaborative. Focus on par
                         h('button', { type: 'button', "aria-label": "Merge Data",
                             onClick: handleMerge,
                             disabled: importPreview.newAbc.length === 0 && importPreview.newObs.length === 0 && !(importPreview.newHome || []).length && !(importPreview.newSelf || []).length,
-                            className: 'flex-1 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                            className: 'flex-1 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                         }, '✅ Merge Data')
                     )
                 )
@@ -13924,32 +13924,32 @@ Use professional, objective language. Do NOT use the student codename — use "t
         if (!currentStep) return null;
 
         const progress = Math.round(((currentStep.id - 1) / (FBA_STEPS.length - 1)) * 100);
-        const stepColors = currentStep.id <= 2 ? 'from-indigo-500 to-blue-600' : currentStep.id <= 4 ? 'from-purple-500 to-violet-600' : currentStep.id <= 6 ? 'from-emerald-500 to-teal-600' : 'from-amber-500 to-orange-500';
+        const stepColors = currentStep.id <= 2 ? 'from-indigo-700 to-blue-700' : currentStep.id <= 4 ? 'from-purple-700 to-violet-700' : currentStep.id <= 6 ? 'from-emerald-700 to-teal-700' : 'from-amber-700 to-orange-700';
 
         return h('div', { className: `bg-gradient-to-r ${stepColors} rounded-xl p-4 text-white shadow-lg relative overflow-hidden` },
             h('div', { className: 'absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2' }),
             h('button', { type: 'button', 'aria-label': 'Dismiss',
                 onClick: () => setDismissed(true),
-                className: 'absolute top-2 right-2 text-white/40 hover:text-white/80 text-sm z-10'
+                className: 'absolute top-1.5 right-1.5 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-white/90 hover:text-white hover:bg-white/15 text-sm font-bold z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
             }, '✕'),
-            h('div', { className: 'flex items-center gap-3 mb-3' },
+            h('div', { className: 'flex items-center gap-3 mb-3 pe-11' },
                 h('div', { className: 'w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl' }, currentStep.icon),
                 h('div', null,
-                    h('div', { className: 'text-xs font-bold text-white/60 uppercase tracking-wider' }, `🧭 Step ${currentStep.id} of ${FBA_STEPS.length}`),
+                    h('div', { className: 'text-xs font-bold text-white/95 uppercase tracking-wider' }, `🧭 Step ${currentStep.id} of ${FBA_STEPS.length}`),
                     h('div', { className: 'text-sm font-black' }, currentStep.label)
                 )
             ),
-            h('p', { className: 'text-xs text-white/80 mb-3' }, currentStep.desc),
+            h('p', { className: 'text-xs text-white/95 mb-3' }, currentStep.desc),
             h('div', { className: 'flex items-center gap-3' },
                 currentStep.tool && onOpenTool && h('button', { type: 'button', 'aria-label': 'Open the tool for: ' + currentStep.label,
                     onClick: () => onOpenTool(currentStep.tool),
-                    className: 'px-4 py-1.5 bg-white text-slate-800 rounded-lg text-xs font-black hover:bg-white/90 transition-all shadow-sm'
+                    className: 'min-h-11 px-4 py-1.5 bg-white text-slate-900 rounded-lg text-xs font-black hover:bg-white/90 transition-all shadow-sm'
                 }, tt('behavior_lens.fba.open_tool', '→ Open Tool')),
                 h('div', { className: 'flex-1' },
                     h('div', { className: 'w-full bg-white/20 rounded-full h-1.5 overflow-hidden' },
-                        h('div', { role: 'progressbar', 'aria-label': 'Observation workflow progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(progress), className: 'h-full bg-white/80 rounded-full transition-all duration-700', style: { width: `${progress}%` } })
+                        h('div', { role: 'progressbar', 'aria-label': 'Observation workflow progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(progress), className: 'h-full bg-white/90 rounded-full transition-all duration-700', style: { width: `${progress}%` } })
                     ),
-                    h('div', { className: 'text-xs text-white/50 mt-1 text-end' }, tt('behavior_lens.fba.progress_pct_v2', '{pct}% through FBA workflow', { pct: progress }))
+                    h('div', { className: 'text-xs text-white/95 mt-1 text-end' }, tt('behavior_lens.fba.progress_pct_v2', '{pct}% through FBA workflow', { pct: progress }))
                 )
             )
         );
@@ -16235,7 +16235,7 @@ Provide:
                 }),
                 callGemini && h('button', { type: 'button', onClick: handleReframe,
                     disabled: loading || !input.trim(), 'aria-busy': loading,
-                    className: 'w-full mt-3 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
+                    className: 'w-full mt-3 py-2.5 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
                 }, loading ? '⏳ Reframing...' : '✨ Reframe Through Strengths Lens')
             ),
             // Output
@@ -16390,7 +16390,7 @@ Remember: this is about growth, not guilt. Keep the tone supportive and empoweri
             ),
             callGemini && abcEntries.length >= 5 && h('button', { type: 'button', onClick: handleAIAnalysis,
                 disabled: analyzing, 'aria-busy': analyzing,
-                className: 'w-full py-3 bg-gradient-to-r from-teal-500 to-cyan-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                className: 'w-full py-3 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
             }, analyzing ? '⏳ Reflecting...' : '🪞 Run AI Bias Reflection Analysis'),
             aiReport && h('div', { className: 'bg-white rounded-xl border border-teal-200 p-5 shadow-sm' },
                 h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed' }, aiReport),
@@ -16639,7 +16639,7 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
                         h('input', { value: whatDamaged, onChange: e => setWhatDamaged(e.target.value), 'aria-label': 'Property, feeling of safety, learning', placeholder: 'Property, feeling of safety, learning...', className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-300' })
                     )
                 ),
-                callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating || !incident.trim(), 'aria-busy': generating, className: 'w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all' }, generating ? '⏳ Generating restitution options...' : '🧠 AI Suggest Restitution Options')
+                callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating || !incident.trim(), 'aria-busy': generating, className: 'w-full min-h-11 py-3 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all' }, generating ? '⏳ Generating restitution options...' : '🧠 AI Suggest Restitution Options')
             ),
             // Suggestions cards
             suggestions && !selectedPlan && h('div', { className: 'space-y-3' },
@@ -18398,7 +18398,7 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
             // AI analysis button
             callGemini && abcEntries.length >= 3 && h('button', { type: 'button', onClick: handleAIAnalysis,
                 disabled: analyzing, 'aria-busy': analyzing,
-                className: 'w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                className: 'w-full py-3 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
             }, analyzing ? '⏳ Analyzing antecedents...' : '🛠️ Generate AI Modification Plan'),
             // AI suggestions
             aiSuggestions && h('div', { className: 'bg-white rounded-xl border border-amber-200 p-5 shadow-sm' },
@@ -18436,7 +18436,7 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
                 h('button', { type: 'button', "aria-label": "Track This Modification",
                     onClick: handleAddMod,
                     disabled: !newMod.change.trim(),
-                    className: 'w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
+                    className: 'w-full py-2.5 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
                 }, '📋 Track This Modification')
             ),
             // Tracked modifications
@@ -22646,7 +22646,7 @@ Keep under 250 words. Use clear sections.`);
                 }, '📑 Sync to Unified BIP'),
                 callGemini && h('button', { type: 'button', onClick: handleGenerate,
                     disabled: loading || !func || !modality, 'aria-busy': loading,
-                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-bold text-sm hover:from-emerald-600 hover:to-teal-700 transition-all disabled:opacity-50 shadow-lg'
+                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold text-sm hover:from-emerald-800 hover:to-teal-700 transition-all disabled:opacity-50 shadow-lg'
                 }, loading ? '⏳ Generating Plan...' : '🧠 AI Generate FCT Plan')
             ),
             // Generated plan (editable + print-clean)
@@ -24285,7 +24285,7 @@ Keep it under 150 words.`);
                     mediaUrl && mediaType === 'audio' && h('audio', { ref: bindMediaPlayer, src: mediaUrl, controls: true, className: 'w-full mt-3' })
                 ),
                 // Process Button
-                h('button', { type: 'button', "aria-label": "Process Interaction Analysis", onClick: processInteractionAnalysis, disabled: !mediaFile || !targetBehaviors.trim() || iaProcessing, className: 'w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base' }, iaProcessing ? '🎥 Analyzing interaction...' : '🎥 Analyze Interaction'),
+                h('button', { type: 'button', "aria-label": "Process Interaction Analysis", onClick: processInteractionAnalysis, disabled: !mediaFile || !targetBehaviors.trim() || iaProcessing, className: 'w-full py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base' }, iaProcessing ? '🎥 Analyzing interaction...' : '🎥 Analyze Interaction'),
 
                 // ── RESULTS ──
                 iaResults && h('div', { className: 'space-y-4' },
@@ -28104,7 +28104,7 @@ Keep the language professional but accessible.`;
 
                     h('div', { className: 'text-xs text-slate-600' }, '📋 ' + abcEntries.length + ' ABC entries • 🔍 ' + observationSessions.length + ' sessions'),
 
-                    h('button', { type: 'button', onClick: handleCoach, disabled: loading, 'aria-busy': loading, className: 'px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold rounded-lg text-sm hover:from-amber-600 hover:to-yellow-600 disabled:opacity-40' }, loading ? '⏳ Analyzing...' : '🎓 Get Coaching Tips')
+                    h('button', { type: 'button', onClick: handleCoach, disabled: loading, 'aria-busy': loading, className: 'px-4 py-2 bg-gradient-to-r from-amber-700 to-yellow-700 text-white font-bold rounded-lg text-sm hover:from-amber-800 hover:to-yellow-700 disabled:opacity-40' }, loading ? '⏳ Analyzing...' : '🎓 Get Coaching Tips')
 
                 )
 
@@ -35064,8 +35064,8 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     onClick: () => setHubView(st.id),
                                     className: `rounded-lg border px-2.5 py-1.5 text-start transition-colors ${st.ready ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`
                                 },
-                                    h('div', { className: 'text-[11px] font-black leading-tight' }, (st.ready ? '✓ ' : '○ ') + st.label),
-                                    h('div', { className: 'text-[11px] opacity-80 truncate' }, st.status)
+                                    h('div', { className: 'text-xs font-black leading-tight' }, (st.ready ? '✓ ' : '○ ') + st.label),
+                                    h('div', { className: 'text-xs opacity-80 truncate' }, st.status)
                                 ))
                             )
                         );
@@ -35555,7 +35555,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     title: isFav ? 'Remove from favorites' : 'Add to favorites'
                                 }, h('span', { 'aria-hidden': 'true' }, isFav ? '★' : '☆')),
                                 h('div', { className: 'flex items-center justify-between gap-2 pt-1' },
-                                    h('span', { className: `inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
+                                    h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
                                     h('button', {
                                         type: 'button',
                                         disabled: isDisabled,
@@ -35593,8 +35593,8 @@ Use professional language. Refer to "the student" (not the codename).`;
                             ),
                             h('div', { className: 'mt-3 space-y-2.5' },
                                 h('div', { className: 'flex flex-wrap items-center gap-1.5' },
-                                    h('span', { className: `inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
-                                    showBadge && h('span', { className: `inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${cc.bg} text-slate-600` }, tool.badge)
+                                    h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
+                                    showBadge && h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${cc.bg} text-slate-600` }, tool.badge)
                                 ),
                                 h('button', {
                                     type: 'button',
@@ -36025,7 +36025,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         onClick: () => { setQuickJumpQuery(''); setQuickJumpIndex(0); setShowQuickJump(true); },
                         className: 'shrink-0 ms-auto min-h-10 px-3 py-1.5 rounded-full border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors flex items-center gap-1.5',
                         title: tt('behavior_lens.quick_jump.title_hint', 'Jump to any tool (Ctrl+K)')
-                    }, '🔍 ', h('span', { className: 'hidden sm:inline' }, tt('behavior_lens.quick_jump.button', 'Jump')), h('kbd', { className: 'hidden md:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-600' }, 'Ctrl+K')),
+                    }, '🔍 ', h('span', { className: 'hidden sm:inline' }, tt('behavior_lens.quick_jump.button', 'Jump')), h('kbd', { className: 'hidden md:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-300 text-xs font-mono text-slate-600' }, 'Ctrl+K')),
                     h('button', { type: 'button', ref: behaviorLensCloseRef, 'aria-label': tt('behavior_lens.header.close_aria', 'Close BehaviorLens'), onClick: onClose,
                         className: 'shrink-0 min-w-11 min-h-11 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors' }, h(X, { size: 24, 'aria-hidden': 'true' })),
                     h('div', { className: 'w-full flex flex-wrap items-center gap-2' },
@@ -36201,7 +36201,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         selectedStudent && h('div', { className: 'flex flex-wrap items-center gap-2 min-w-0' },
                             !isParentMode && switchableNames.length > 1
                                 ? h('div', { className: 'flex items-center gap-1.5' },
-                                    h('label', { htmlFor: 'bl-inpanel-student-switch', className: 'text-[11px] font-bold uppercase tracking-wide text-slate-600 shrink-0' }, 'Student:'),
+                                    h('label', { htmlFor: 'bl-inpanel-student-switch', className: 'text-xs font-bold uppercase tracking-wide text-slate-600 shrink-0' }, 'Student:'),
                                     h('select', {
                                         id: 'bl-inpanel-student-switch',
                                         'aria-label': tt('behavior_lens.header.switch_active_student_aria', 'Switch active student'),
@@ -36211,8 +36211,8 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     }, switchableNames.map(name => h('option', { key: name, value: name }, name)))
                                 )
                                 : h('span', { className: 'inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900' }, '👤 ', selectedStudent),
-                            activePrivateLabel && h('span', { className: 'rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800' }, activePrivateLabel),
-                            h('span', { className: 'text-[11px] font-semibold text-slate-600 hidden md:inline' }, `${abcEntries.length} ABC · ${observationSessions.length} timed`),
+                            activePrivateLabel && h('span', { className: 'rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-xs font-bold text-indigo-800' }, activePrivateLabel),
+                            h('span', { className: 'text-xs font-semibold text-slate-600 hidden md:inline' }, `${abcEntries.length} ABC · ${observationSessions.length} timed`),
                             !isParentMode && h('button', {
                                 type: 'button',
                                 'data-bl-global-quick-abc-trigger': true,
@@ -36226,7 +36226,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                             'data-bl-recent-bar': true,
                             'aria-label': tt('behavior_lens.header.recent_favorite_tools_aria', 'Recent and favorite BehaviorLens tools')
                         },
-                            h('span', { className: 'text-[11px] font-bold text-slate-600 uppercase tracking-wide shrink-0 me-1' }, 'Switch:'),
+                            h('span', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wide shrink-0 me-1' }, 'Switch:'),
                             quickTools.map(tool => h('button', {
                                 key: tool.id,
                                 type: 'button',
@@ -36380,7 +36380,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                             }, 'Esc')
                         ),
                         h('div', { className: 'max-h-[55vh] overflow-y-auto p-2 space-y-1', role: 'listbox', 'aria-label': tt('behavior_lens.quick_jump.matching_tools_aria', 'Matching BehaviorLens tools') },
-                            !q && h('div', { className: 'px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500' },
+                            !q && h('div', { className: 'px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-slate-600' },
                                 recentToolIds.length > 0 ? 'Quick Actions, Recent & Students' : 'Quick Actions & Launch'
                             ),
                             ranked.length === 0
@@ -36404,21 +36404,21 @@ Use professional language. Refer to "the student" (not the codename).`;
                                             h('div', { className: 'min-w-0' },
                                                 h('div', { className: 'text-sm font-bold truncate' }, item.title, isFav && h('span', { className: 'ms-1.5 text-amber-600', 'aria-label': tt('behavior_lens.quick_jump.favorite_aria', 'Favorite') }, '★')),
                                                 (item.plain || item.desc) && h('div', { className: 'text-xs text-slate-600 truncate' }, item.plain || item.desc),
-                                                prereq && h('div', { className: 'text-[11px] font-bold text-amber-800 truncate' }, prereq)
+                                                prereq && h('div', { className: 'text-xs font-bold text-amber-800 truncate' }, prereq)
                                             )
                                         ),
                                         h('div', { className: 'flex items-center gap-1.5 shrink-0' },
-                                            item.stage && h('span', { className: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200' }, item.stage),
+                                            item.stage && h('span', { className: 'px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200' }, item.stage),
                                             item.kind === 'tool' && h('span', {
-                                                className: `px-2 py-0.5 rounded-full text-[10px] font-bold ${item.aiMode === 'ai-only' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}`
+                                                className: `px-2 py-0.5 rounded-full text-xs font-bold ${item.aiMode === 'ai-only' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}`
                                             }, item.aiMode === 'ai-only' ? 'AI' : 'Offline')
                                         )
                                     );
                                 })
                         ),
-                        h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-600' },
+                        h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-600' },
                             h('span', null, '↑↓ Move · Enter Open · Esc Close'),
-                            !isParentMode && h('span', null, 'Tip: ', h('kbd', { className: 'px-1 py-0.5 rounded border border-slate-300 bg-white font-mono text-[10px]' }, 'Ctrl+Shift+L'), ' opens Quick ABC anywhere')
+                            !isParentMode && h('span', null, 'Tip: ', h('kbd', { className: 'px-1 py-0.5 rounded border border-slate-300 bg-white font-mono text-xs' }, 'Ctrl+Shift+L'), ' opens Quick ABC anywhere')
                         )
                     )
                 );

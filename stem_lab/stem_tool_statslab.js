@@ -270,12 +270,14 @@ window.StemLab = window.StemLab || {
   function skewness(arr) {
     var x = _clean(arr); if (x.length < 3) return NaN;
     var m = mean(x), sd = stdDev(x), n = x.length, s = 0;
+    if (!_isNum(sd) || sd === 0) return NaN;
     for (var i = 0; i < n; i++) s += Math.pow((x[i] - m) / sd, 3);
     return (n / ((n - 1) * (n - 2))) * s;
   }
   function kurtosis(arr) {
     var x = _clean(arr); if (x.length < 4) return NaN;
     var m = mean(x), sd = stdDev(x), n = x.length, s = 0;
+    if (!_isNum(sd) || sd === 0) return NaN;
     for (var i = 0; i < n; i++) s += Math.pow((x[i] - m) / sd, 4);
     return (n * (n + 1) / ((n - 1) * (n - 2) * (n - 3))) * s - (3 * (n - 1) * (n - 1)) / ((n - 2) * (n - 3));
   }
@@ -301,31 +303,77 @@ window.StemLab = window.StemLab || {
   //   jStat.normal.cdf(z, 0, 1) — standard normal
   // ──────────────────────────────────────────────────────────────────
 
-  // p-value helpers (jStat must be loaded)
-  function _pTwoTailedT(t, df) {
-    if (!window.jStat) return NaN;
-    return 2 * (1 - window.jStat.studentt.cdf(Math.abs(t), df));
+  // Pure-JS exact distribution helpers (offline/desktop native; zero CDN dependency)
+  function _stdNormalInv(p) {
+    if (typeof p !== 'number' || isNaN(p) || p < 0 || p > 1) return NaN;
+    if (p === 0) return -Infinity;
+    if (p === 1) return Infinity;
+    if (p === 0.5) return 0;
+    if (p < 0.5) return -_stdNormalInv(1 - p);
+    // Acklam rational approximation (|rel. error| < 1.2e-9)
+    if (p > 0.97575) {
+      var qt = Math.sqrt(-2 * Math.log(1 - p));
+      return -(((((-7.784894002430293e-03 * qt - 3.223964580411365e-01) * qt - 2.400758277161838e+00) * qt - 2.549732539343734e+00) * qt + 4.374664141464968e+00) * qt + 2.938163982698783e+00)
+        / ((((7.784695709041462e-03 * qt + 3.224671290700398e-01) * qt + 2.445134137142996e+00) * qt + 3.754408661907416e+00) * qt + 1);
+    }
+    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239];
+    var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    var q = p - 0.5;
+    var r = q * q;
+    return q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5])
+      / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
   }
-  function _pOneTailedT(t, df) {
-    if (!window.jStat) return NaN;
-    return 1 - window.jStat.studentt.cdf(Math.abs(t), df);
+  function _zCrit(alpha) {
+    var a = alpha == null ? 0.05 : alpha;
+    if (!(a > 0 && a < 1)) return NaN;
+    return _stdNormalInv(1 - a / 2);
+  }
+  function _studentTCdf(t, df) {
+    if (typeof t !== 'number' || isNaN(t) || !(df > 0)) return NaN;
+    if (!isFinite(t)) return t > 0 ? 1 : 0;
+    var halfTwoTail = 0.5 * _ibeta(df / (df + t * t), df / 2, 0.5);
+    var cdf = t >= 0 ? 1 - halfTwoTail : halfTwoTail;
+    return Math.max(0, Math.min(1, cdf));
+  }
+  function _pTwoTailedT(t, df) {
+    if (typeof t !== 'number' || isNaN(t) || !(df > 0)) return NaN;
+    if (!isFinite(t)) return 0;
+    return Math.max(0, Math.min(1, _ibeta(df / (df + t * t), df / 2, 0.5)));
+  }
+  // Directional one-tailed t-test p-value:
+  //   tail = 'greater' | 'right' (default): P(T >= t) = 1 - CDF(t)
+  //   tail = 'less'    | 'left'           : P(T <= t) = CDF(t)
+  // Opposite-sign t yields 1 - p (never takes Math.abs(t)).
+  function _pOneTailedT(t, df, tail) {
+    if (typeof t !== 'number' || isNaN(t) || !(df > 0)) return NaN;
+    var cdf = _studentTCdf(t, df);
+    if (tail === 'less' || tail === 'left') return Math.max(0, Math.min(1, cdf));
+    return Math.max(0, Math.min(1, 1 - cdf));
   }
   function _pF(F, df1, df2) {
-    if (!window.jStat) return NaN;
-    return 1 - window.jStat.centralF.cdf(F, df1, df2);
+    if (typeof F !== 'number' || isNaN(F) || !(df1 > 0) || !(df2 > 0)) return NaN;
+    if (F <= 0) return 1;
+    if (!isFinite(F)) return 0;
+    return Math.max(0, Math.min(1, _ibeta(df2 / (df2 + df1 * F), df2 / 2, df1 / 2)));
   }
   function _pChiSq(x, df) {
-    if (!window.jStat) return NaN;
-    return 1 - window.jStat.chisquare.cdf(x, df);
+    if (typeof x !== 'number' || isNaN(x) || !(df > 0)) return NaN;
+    if (x <= 0) return 1;
+    if (!isFinite(x)) return 0;
+    return Math.max(0, Math.min(1, 1 - _gammaP(df / 2, x / 2)));
   }
   function _tCrit(df, alpha) {
-    if (!window.jStat) return NaN;
-    return window.jStat.studentt.inv(1 - alpha / 2, df);
+    var a = alpha == null ? 0.05 : alpha;
+    if (!(df > 0) || !(a > 0 && a < 1)) return NaN;
+    return _quantileUp(function(x) {
+      return 1 - 0.5 * _ibeta(df / (df + x * x), df / 2, 0.5);
+    }, 1 - a / 2);
   }
 
   // ── One-sample t-test ──
   // H0: μ = mu0
-  function ttest_oneSample(arr, mu0) {
+  function ttest_oneSample(arr, mu0, opts) {
+    opts = opts || {};
     var x = _clean(arr); var n = x.length;
     if (n < 2) return { error: 'Need at least 2 data points.' };
     var m = mean(x), sd = stdDev(x);
@@ -333,14 +381,20 @@ window.StemLab = window.StemLab || {
     var se = sd / Math.sqrt(n);
     var t = (m - mu0) / se;
     var df = n - 1;
+    var isDir = opts.tail === 'greater' || opts.tail === 'right' || opts.tail === 'less' || opts.tail === 'left';
+    var dirTail = isDir ? opts.tail : 'greater';
     var p2 = _pTwoTailedT(t, df);
-    var p1 = _pOneTailedT(t, df);
+    var p1Greater = _pOneTailedT(t, df, 'greater');
+    var p1Less = _pOneTailedT(t, df, 'less');
+    var p1 = (dirTail === 'less' || dirTail === 'left') ? p1Less : p1Greater;
     var d = (m - mu0) / sd; // Cohen's d
     var crit = _tCrit(df, 0.05);
     return {
       test: 'One-sample t-test',
+      tail: isDir ? dirTail : 'two',
       n: n, mean: m, mu0: mu0, sd: sd, se: se, t: t, df: df,
-      p: p2, pTwoTailed: p2, pOneTailed: p1,
+      p: isDir ? p1 : p2, pTwoTailed: p2, pOneTailed: p1,
+      pOneTailedGreater: p1Greater, pOneTailedLess: p1Less,
       cohensD: d,
       ci95: [m - crit * se, m + crit * se],
       formula: 't = (M - μ₀) / (s / √n)',
@@ -349,7 +403,8 @@ window.StemLab = window.StemLab || {
   }
 
   // ── Paired t-test ──
-  function ttest_paired(a, b) {
+  function ttest_paired(a, b, opts) {
+    opts = opts || {};
     var paired = _pairedRows(a, b);
     if (paired.error) return { error: paired.error };
     var diffs = paired.differences;
@@ -360,13 +415,20 @@ window.StemLab = window.StemLab || {
     var se = sd / Math.sqrt(n);
     var t = md / se;
     var df = n - 1;
+    var isDir = opts.tail === 'greater' || opts.tail === 'right' || opts.tail === 'less' || opts.tail === 'left';
+    var dirTail = isDir ? opts.tail : 'greater';
     var p2 = _pTwoTailedT(t, df);
+    var p1Greater = _pOneTailedT(t, df, 'greater');
+    var p1Less = _pOneTailedT(t, df, 'less');
+    var p1 = (dirTail === 'less' || dirTail === 'left') ? p1Less : p1Greater;
     var d = md / sd; // Cohen's d for paired (within)
     var crit = _tCrit(df, 0.05);
     return {
       test: 'Paired-samples t-test',
+      tail: isDir ? dirTail : 'two',
       n: n, meanDiff: md, sd: sd, se: se, t: t, df: df,
-      p: p2, pTwoTailed: p2, pOneTailed: _pOneTailedT(t, df),
+      p: isDir ? p1 : p2, pTwoTailed: p2, pOneTailed: p1,
+      pOneTailedGreater: p1Greater, pOneTailedLess: p1Less,
       cohensD: d,
       ci95: [md - crit * se, md + crit * se],
       groupAMean: mean(paired.a), groupBMean: mean(paired.b),
@@ -400,7 +462,12 @@ window.StemLab = window.StemLab || {
            (Math.pow(v1 / n1, 2) / (n1 - 1) + Math.pow(v2 / n2, 2) / (n2 - 1));
     }
     if (!_isNum(se) || se === 0) return { error: 'The groups have no variability, so the independent t statistic is undefined.' };
+    var isDir = opts.tail === 'greater' || opts.tail === 'right' || opts.tail === 'less' || opts.tail === 'left';
+    var dirTail = isDir ? opts.tail : 'greater';
     var p2 = _pTwoTailedT(t, df);
+    var p1Greater = _pOneTailedT(t, df, 'greater');
+    var p1Less = _pOneTailedT(t, df, 'less');
+    var p1 = (dirTail === 'less' || dirTail === 'left') ? p1Less : p1Greater;
     // Cohen's d (pooled SD)
     var pooledSD = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2));
     var d = (m1 - m2) / pooledSD;
@@ -408,9 +475,11 @@ window.StemLab = window.StemLab || {
     return {
       test: opts.welch === false ? "Independent t-test (pooled)" : "Independent t-test (Welch's)",
       welch: opts.welch !== false,
+      tail: isDir ? dirTail : 'two',
       n1: n1, n2: n2, mean1: m1, mean2: m2, sd1: s1, sd2: s2,
       meanDiff: m1 - m2, se: se, t: t, df: df,
-      p: p2, pTwoTailed: p2, pOneTailed: _pOneTailedT(t, df),
+      p: isDir ? p1 : p2, pTwoTailed: p2, pOneTailed: p1,
+      pOneTailedGreater: p1Greater, pOneTailedLess: p1Less,
       cohensD: d,
       ci95: [(m1 - m2) - crit * se, (m1 - m2) + crit * se],
       formula: opts.welch === false
@@ -576,16 +645,18 @@ window.StemLab = window.StemLab || {
     if (ssTot === 0) return { error: 'Regression is undefined when the outcome has no variability.' };
     var rSq = 1 - ssRes / ssTot;
     var adjRSq = 1 - (1 - rSq) * (n - 1) / (n - 2);
-    // SE of slope
-    var seRes = Math.sqrt(ssRes / (n - 2));
-    var seSlope = seRes / Math.sqrt(denom);
-    var t = slope / seSlope;
+    // SE of slope (guard perfect linear fit where ssRes === 0 / seSlope === 0)
     var df = n - 2;
-    var p = _pTwoTailedT(t, df);
+    var seRes = Math.sqrt(Math.max(0, ssRes) / df);
+    var seSlope = seRes / Math.sqrt(denom);
+    var perfectFit = seSlope === 0 || ssRes <= 1e-15 * ssTot;
+    var t = perfectFit ? (slope === 0 ? 0 : (slope > 0 ? Infinity : -Infinity)) : (slope / seSlope);
+    var p = perfectFit ? (slope === 0 ? 1 : 0) : _pTwoTailedT(t, df);
     var crit = _tCrit(df, 0.05);
     // Overall F
-    var F = (rSq / 1) / ((1 - rSq) / df);
-    var pF = _pF(F, 1, df);
+    var F = perfectFit ? (slope === 0 ? 0 : Infinity) : ((rSq / 1) / ((1 - rSq) / df));
+    var pF = perfectFit ? (slope === 0 ? 1 : 0) : _pF(F, 1, df);
+    var ci95Slope = (perfectFit || !_isNum(crit)) ? [slope, slope] : [slope - crit * seSlope, slope + crit * seSlope];
     return {
       test: 'Linear regression',
       n: n, slope: slope, intercept: intercept,
@@ -593,7 +664,8 @@ window.StemLab = window.StemLab || {
       t: t, df: df, p: p,
       F: F, pF: pF,
       rSquared: rSq, adjRSquared: adjRSq,
-      ci95Slope: [slope - crit * seSlope, slope + crit * seSlope],
+      perfectFit: perfectFit,
+      ci95Slope: ci95Slope,
       equation: 'ŷ = ' + slope.toFixed(3) + 'x + ' + intercept.toFixed(3),
       formula: 'b = Σ(xᵢ - x̄)(yᵢ - ȳ) / Σ(xᵢ - x̄)²',
       formulaPlugged: 'b = ' + num.toFixed(2) + ' / ' + denom.toFixed(2),
@@ -862,9 +934,9 @@ window.StemLab = window.StemLab || {
   // TIER B — Research methods extensions
   // ──────────────────────────────────────────────────────────────────
 
-  // ── Two-way ANOVA (between-subjects, balanced design) ──
+  // ── Two-way ANOVA (between-subjects: balanced orthogonal SS + unbalanced Type-III SS) ──
   // data = { matrix: [[cell_A1B1, cell_A1B2, ...], [cell_A2B1, ...]], factorAName, factorBName }
-  // Each cell is an array of values.
+  // Each cell is an array of values. Self-contained (only needs _clean, mean, _pF in scope).
   function anova_twoWay(matrix, factorAName, factorBName) {
     if (!matrix || matrix.length < 2 || !matrix[0] || matrix[0].length < 2) {
       return { error: 'Need at least a 2×2 design.' };
@@ -873,11 +945,15 @@ window.StemLab = window.StemLab || {
     var grandSum = 0, grandN = 0;
     var rowSums = new Array(rows).fill(0), rowNs = new Array(rows).fill(0);
     var colSums = new Array(cols).fill(0), colNs = new Array(cols).fill(0);
-    var cellMeans = [], cellNs = [];
+    var cellMeans = [], cellNs = [], cellVals = [];
     for (var i = 0; i < rows; i++) {
-      cellMeans[i] = []; cellNs[i] = [];
+      if (!matrix[i] || matrix[i].length !== cols) {
+        return { error: 'Two-way ANOVA table must be rectangular (every row needs the same number of columns).' };
+      }
+      cellMeans[i] = []; cellNs[i] = []; cellVals[i] = [];
       for (var j = 0; j < cols; j++) {
         var cell = _clean(matrix[i][j] || []);
+        cellVals[i][j] = cell;
         var cm = cell.length ? mean(cell) : NaN;
         cellMeans[i][j] = cm; cellNs[i][j] = cell.length;
         for (var k = 0; k < cell.length; k++) {
@@ -888,51 +964,149 @@ window.StemLab = window.StemLab || {
       }
     }
     if (grandN === 0) return { error: 'No data.' };
-    var grandMean = grandSum / grandN;
-    // SS calculations
-    var ssA = 0;  // factor A (rows) main effect
-    for (var i2 = 0; i2 < rows; i2++) {
-      if (rowNs[i2] > 0) ssA += rowNs[i2] * Math.pow(rowSums[i2] / rowNs[i2] - grandMean, 2);
-    }
-    var ssB = 0;  // factor B (cols) main effect
-    for (var j2 = 0; j2 < cols; j2++) {
-      if (colNs[j2] > 0) ssB += colNs[j2] * Math.pow(colSums[j2] / colNs[j2] - grandMean, 2);
-    }
-    var ssWithin = 0, ssAB = 0;
-    for (var i3 = 0; i3 < rows; i3++) {
-      for (var j3 = 0; j3 < cols; j3++) {
-        var cell3 = _clean(matrix[i3][j3] || []);
-        var cm3 = cellMeans[i3][j3];
-        if (!isFinite(cm3)) continue;
-        var rowMean = rowSums[i3] / rowNs[i3];
-        var colMean = colSums[j3] / colNs[j3];
-        ssAB += cell3.length * Math.pow(cm3 - rowMean - colMean + grandMean, 2);
-        cell3.forEach(function(v) { ssWithin += (v - cm3) * (v - cm3); });
+    var firstN = cellNs[0][0], isBalanced = true;
+    for (var ci = 0; ci < rows; ci++) {
+      for (var cj = 0; cj < cols; cj++) {
+        if (cellNs[ci][cj] < 1) return { error: 'Every cell in a two-way ANOVA needs at least 1 observation.' };
+        if (cellNs[ci][cj] !== firstN) isBalanced = false;
       }
     }
-    var ssTotal = ssA + ssB + ssAB + ssWithin;
     var dfA = rows - 1, dfB = cols - 1, dfAB = dfA * dfB, dfW = grandN - rows * cols;
-    if (dfW <= 0) return { error: 'Not enough data per cell (need >1 observation in each cell).' };
-    var msA = ssA / dfA, msB = ssB / dfB, msAB = ssAB / dfAB, msW = ssWithin / dfW;
+    if (dfW <= 0) return { error: 'Not enough data per cell (need >1 observation in at least one cell).' };
+    var grandMean = grandSum / grandN;
+    var ssWithin = 0, ssTotalObs = 0;
+    for (var wi = 0; wi < rows; wi++) {
+      for (var wj = 0; wj < cols; wj++) {
+        var cv = cellVals[wi][wj], cMean = cellMeans[wi][wj];
+        for (var wk = 0; wk < cv.length; wk++) {
+          ssWithin += (cv[wk] - cMean) * (cv[wk] - cMean);
+          ssTotalObs += (cv[wk] - grandMean) * (cv[wk] - grandMean);
+        }
+      }
+    }
+    var msW = ssWithin / dfW;
+    if (msW <= 0 || ssWithin <= 1e-12 * Math.max(1, ssTotalObs)) {
+      return { error: 'Zero within-cell variance — F statistics are undefined.' };
+    }
+    var ssA = 0, ssB = 0, ssAB = 0, ssTotal = ssTotalObs;
+    if (isBalanced) {
+      for (var i2 = 0; i2 < rows; i2++) {
+        ssA += rowNs[i2] * Math.pow(rowSums[i2] / rowNs[i2] - grandMean, 2);
+      }
+      for (var j2 = 0; j2 < cols; j2++) {
+        ssB += colNs[j2] * Math.pow(colSums[j2] / colNs[j2] - grandMean, 2);
+      }
+      for (var i3 = 0; i3 < rows; i3++) {
+        for (var j3 = 0; j3 < cols; j3++) {
+          var rowMean = rowSums[i3] / rowNs[i3];
+          var colMean = colSums[j3] / colNs[j3];
+          ssAB += cellNs[i3][j3] * Math.pow(cellMeans[i3][j3] - rowMean - colMean + grandMean, 2);
+        }
+      }
+      ssTotal = ssA + ssB + ssAB + ssWithin;
+    } else {
+      // Exact Type-III (marginal) Sums of Squares via effect-coded cell-means OLS:
+      // SS_III(S) = beta_S' * [((X'X)^-1)_{S,S}]^-1 * beta_S
+      var _invLocal = function(m) {
+        var n = m.length, aug = [];
+        for (var r = 0; r < n; r++) {
+          aug[r] = m[r].slice();
+          for (var c = 0; c < n; c++) aug[r].push(r === c ? 1 : 0);
+        }
+        for (var col = 0; col < n; col++) {
+          var pivRow = col;
+          for (var r2 = col + 1; r2 < n; r2++) {
+            if (Math.abs(aug[r2][col]) > Math.abs(aug[pivRow][col])) pivRow = r2;
+          }
+          if (Math.abs(aug[pivRow][col]) < 1e-12) return null;
+          var tmp = aug[col]; aug[col] = aug[pivRow]; aug[pivRow] = tmp;
+          var piv = aug[col][col];
+          for (var c2 = 0; c2 < 2 * n; c2++) aug[col][c2] /= piv;
+          for (var r3 = 0; r3 < n; r3++) {
+            if (r3 === col) continue;
+            var f = aug[r3][col];
+            for (var c3 = 0; c3 < 2 * n; c3++) aug[r3][c3] -= f * aug[col][c3];
+          }
+        }
+        var out = [];
+        for (var r4 = 0; r4 < n; r4++) out[r4] = aug[r4].slice(n);
+        return out;
+      };
+      var pDim = rows * cols;
+      var XtX = [], Xty = [];
+      for (var p0 = 0; p0 < pDim; p0++) {
+        XtX[p0] = new Array(pDim).fill(0);
+        Xty[p0] = 0;
+      }
+      for (var ri = 0; ri < rows; ri++) {
+        for (var cj2 = 0; cj2 < cols; cj2++) {
+          var aCode = [];
+          for (var ar = 0; ar < dfA; ar++) aCode.push(ri === rows - 1 ? -1 : (ri === ar ? 1 : 0));
+          var bCode = [];
+          for (var bc = 0; bc < dfB; bc++) bCode.push(cj2 === cols - 1 ? -1 : (cj2 === bc ? 1 : 0));
+          var xRow = [1].concat(aCode, bCode);
+          for (var ar2 = 0; ar2 < dfA; ar2++) {
+            for (var bc2 = 0; bc2 < dfB; bc2++) xRow.push(aCode[ar2] * bCode[bc2]);
+          }
+          var nCell = cellNs[ri][cj2], sumCell = nCell * cellMeans[ri][cj2];
+          for (var u = 0; u < pDim; u++) {
+            Xty[u] += xRow[u] * sumCell;
+            for (var v = 0; v < pDim; v++) XtX[u][v] += nCell * xRow[u] * xRow[v];
+          }
+        }
+      }
+      var C = _invLocal(XtX);
+      if (!C) return { error: 'Two-way ANOVA design matrix is singular.' };
+      var beta = new Array(pDim).fill(0);
+      for (var u2 = 0; u2 < pDim; u2++) {
+        for (var v2 = 0; v2 < pDim; v2++) beta[u2] += C[u2][v2] * Xty[v2];
+      }
+      var _quadType3 = function(startIdx, len) {
+        var subC = [], subB = [];
+        for (var a1 = 0; a1 < len; a1++) {
+          subB.push(beta[startIdx + a1]);
+          subC[a1] = [];
+          for (var a2 = 0; a2 < len; a2++) subC[a1][a2] = C[startIdx + a1][startIdx + a2];
+        }
+        var invSub = _invLocal(subC);
+        if (!invSub) return NaN;
+        var qVal = 0;
+        for (var q1 = 0; q1 < len; q1++) {
+          for (var q2 = 0; q2 < len; q2++) qVal += subB[q1] * invSub[q1][q2] * subB[q2];
+        }
+        return Math.max(0, qVal);
+      };
+      ssA = _quadType3(1, dfA);
+      ssB = _quadType3(1 + dfA, dfB);
+      ssAB = _quadType3(1 + dfA + dfB, dfAB);
+    }
+    var msA = ssA / dfA, msB = ssB / dfB, msAB = ssAB / dfAB;
     var fA = msA / msW, fB = msB / msW, fAB = msAB / msW;
     var pA = _pF(fA, dfA, dfW), pB = _pF(fB, dfB, dfW), pAB = _pF(fAB, dfAB, dfW);
     return {
       test: 'Two-way ANOVA',
       factorA: factorAName || 'Factor A', factorB: factorBName || 'Factor B',
       n: grandN, rows: rows, cols: cols,
+      balanced: isBalanced, unbalanced: !isBalanced,
+      ssMethod: isBalanced ? 'balanced' : 'Type III',
+      designNote: isBalanced ? null : 'Unbalanced cell sizes detected — computed Type-III (marginal) sums of squares (non-orthogonal, so SS_A + SS_B + SS_AB + SS_within need not equal SS_total).',
       ssA: ssA, ssB: ssB, ssAB: ssAB, ssWithin: ssWithin, ssTotal: ssTotal,
       dfA: dfA, dfB: dfB, dfAB: dfAB, dfWithin: dfW,
       msA: msA, msB: msB, msAB: msAB, msWithin: msW,
       fA: fA, fB: fB, fAB: fAB,
       pA: pA, pB: pB, pAB: pAB,
-      etaSqA: ssA / ssTotal, etaSqB: ssB / ssTotal, etaSqAB: ssAB / ssTotal,
-      partialEtaSqA: ssA / (ssA + ssWithin),
-      partialEtaSqB: ssB / (ssB + ssWithin),
-      partialEtaSqAB: ssAB / (ssAB + ssWithin),
+      etaSqA: ssTotal > 0 ? ssA / ssTotal : 0,
+      etaSqB: ssTotal > 0 ? ssB / ssTotal : 0,
+      etaSqAB: ssTotal > 0 ? ssAB / ssTotal : 0,
+      partialEtaSqA: (ssA + ssWithin) > 0 ? ssA / (ssA + ssWithin) : 0,
+      partialEtaSqB: (ssB + ssWithin) > 0 ? ssB / (ssB + ssWithin) : 0,
+      partialEtaSqAB: (ssAB + ssWithin) > 0 ? ssAB / (ssAB + ssWithin) : 0,
       cellMeans: cellMeans, cellNs: cellNs,
       // Composite p (the "main" verdict — interaction takes precedence)
       p: pAB,
-      formula: 'Variance partitioned: SS_total = SS_A + SS_B + SS_AB + SS_within'
+      formula: isBalanced
+        ? 'Variance partitioned: SS_total = SS_A + SS_B + SS_AB + SS_within'
+        : 'Type-III (marginal) SS via effect-coded OLS (unbalanced cell sizes)'
     };
   }
 
@@ -1113,30 +1287,85 @@ window.StemLab = window.StemLab || {
     return inv;
   }
 
+  // Tie-sum helper: Σ(t_k³ - t_k) over tied value groups
+  function _tieCubeSum(arr) {
+    var sorted = arr.slice().sort(function(a, b) { return a - b; });
+    var sumT = 0, i = 0;
+    while (i < sorted.length) {
+      var j = i + 1;
+      while (j < sorted.length && sorted[j] === sorted[i]) j++;
+      var cnt = j - i;
+      if (cnt > 1) sumT += cnt * cnt * cnt - cnt;
+      i = j;
+    }
+    return sumT;
+  }
+
+  // Exact two-tailed Mann-Whitney U p-value for untied small samples (n1, n2 <= 10)
+  function _mannWhitneyExactP(n1, n2, U) {
+    var N = n1 + n2, maxU = n1 * n2;
+    var dp = [];
+    for (var k = 0; k <= n1; k++) dp.push(new Array(maxU + 1).fill(0));
+    dp[0][0] = 1;
+    for (var item = 0; item < N; item++) {
+      var kMax = Math.min(item + 1, n1);
+      for (var k2 = kMax; k2 >= 1; k2--) {
+        var add = item - (k2 - 1);
+        var prevRow = dp[k2 - 1], curRow = dp[k2];
+        for (var u = maxU; u >= add; u--) {
+          if (prevRow[u - add]) curRow[u] += prevRow[u - add];
+        }
+      }
+    }
+    var total = 0, tailCount = 0, uCut = Math.floor(U + 1e-9);
+    for (var u2 = 0; u2 <= maxU; u2++) {
+      total += dp[n1][u2];
+      if (u2 <= uCut || u2 >= maxU - uCut) tailCount += dp[n1][u2];
+    }
+    return total > 0 ? Math.min(1, tailCount / total) : 1;
+  }
+
   // ── Mann-Whitney U test (independent samples, non-parametric) ──
   function mannWhitneyU(a, b) {
     var x = _clean(a), y = _clean(b);
     if (x.length < 2 || y.length < 2) return { error: 'Each group needs ≥2 values.' };
-    var n1 = x.length, n2 = y.length;
+    var n1 = x.length, n2 = y.length, N = n1 + n2;
     var combined = x.concat(y);
     var ranks = _ranks(combined);
+    var tieSum = _tieCubeSum(combined);
+    var tieFactor = N > 1 ? Math.max(0, 1 - tieSum / (N * N * N - N)) : 1;
     var R1 = 0;
     for (var i = 0; i < n1; i++) R1 += ranks[i];
     var U1 = R1 - n1 * (n1 + 1) / 2;
     var U2 = n1 * n2 - U1;
     var U = Math.min(U1, U2);
-    // Normal approximation (good for n > 8)
     var meanU = n1 * n2 / 2;
-    var sdU = Math.sqrt(n1 * n2 * (n1 + n2 + 1) / 12);
-    var z = (U - meanU) / sdU;
-    var p = window.jStat ? 2 * (1 - window.jStat.normal.cdf(Math.abs(z), 0, 1)) : NaN;
+    var varU = (n1 * n2 * (N + 1) / 12) * tieFactor;
+    var sdU = varU > 0 ? Math.sqrt(varU) : 0;
+    // Continuity-corrected z-score
+    var diffU = Math.abs(U - meanU);
+    var zMag = sdU > 0 ? Math.max(0, diffU - 0.5) / sdU : 0;
+    var z = U <= meanU ? -zMag : zMag;
+    var usedExact = false;
+    var p;
+    if (sdU === 0) {
+      p = 1;
+    } else if (n1 <= 10 && n2 <= 10 && tieSum === 0) {
+      p = _mannWhitneyExactP(n1, n2, U);
+      usedExact = true;
+    } else {
+      p = Math.max(0, Math.min(1, 2 * (1 - _stdNormalCdf(zMag))));
+    }
     var rRankBiserial = 1 - (2 * U) / (n1 * n2);  // Cliff's delta-style effect size
     return {
       test: 'Mann-Whitney U test',
       n1: n1, n2: n2, U: U, U1: U1, U2: U2,
       z: z, p: p,
+      exact: usedExact,
+      tieCorrection: tieFactor,
+      hasTies: tieSum > 0,
       rankBiserial: rRankBiserial,
-      formula: 'U = R₁ - n₁(n₁+1)/2;  z = (U - μ_U) / σ_U'
+      formula: 'U = R₁ - n₁(n₁+1)/2;  z = (|U - μ_U| - 0.5) / σ_U (tie-corrected)'
     };
   }
 
@@ -1147,8 +1376,10 @@ window.StemLab = window.StemLab || {
     var diffs = paired.differences.filter(function(d) { return d !== 0; });
     var n = diffs.length;
     if (diffs.length < 2) return { error: 'Need ≥2 non-zero paired differences.' };
-    n = diffs.length;
-    var absRanks = _ranks(diffs.map(Math.abs));
+    var absDiffs = diffs.map(Math.abs);
+    var absRanks = _ranks(absDiffs);
+    var tieSum = _tieCubeSum(absDiffs);
+    var tieFactor = n > 1 ? Math.max(0, 1 - tieSum / (n * n * n - n)) : 1;
     var Wplus = 0, Wminus = 0;
     for (var i2 = 0; i2 < n; i2++) {
       if (diffs[i2] > 0) Wplus += absRanks[i2];
@@ -1156,16 +1387,43 @@ window.StemLab = window.StemLab || {
     }
     var W = Math.min(Wplus, Wminus);
     var meanW = n * (n + 1) / 4;
-    var sdW = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24);
-    var z = (W - meanW) / sdW;
-    var p = window.jStat ? 2 * (1 - window.jStat.normal.cdf(Math.abs(z), 0, 1)) : NaN;
+    var varW = n * (n + 1) * (2 * n + 1) / 24 - tieSum / 48;
+    var sdW = varW > 0 ? Math.sqrt(varW) : 0;
+    var diffW = Math.abs(W - meanW);
+    var zMag = sdW > 0 ? Math.max(0, diffW - 0.5) / sdW : 0;
+    var z = W <= meanW ? -zMag : zMag;
+    var usedExact = false;
+    var p;
+    if (sdW === 0) {
+      p = 1;
+    } else if (n <= 10) {
+      // Exact two-tailed permutation over all 2^n sign assignments (handles ties cleanly)
+      var totalRankSum = n * (n + 1) / 2;
+      var totalMasks = 1 << n;
+      var extreme = 0;
+      for (var mask = 0; mask < totalMasks; mask++) {
+        var wp = 0;
+        for (var bit = 0; bit < n; bit++) {
+          if (mask & (1 << bit)) wp += absRanks[bit];
+        }
+        var wMin = Math.min(wp, totalRankSum - wp);
+        if (wMin <= W + 1e-9) extreme++;
+      }
+      p = Math.min(1, extreme / totalMasks);
+      usedExact = true;
+    } else {
+      p = Math.max(0, Math.min(1, 2 * (1 - _stdNormalCdf(zMag))));
+    }
     var rRankBiserial = (Wplus - Wminus) / (n * (n + 1) / 2);
     return {
       test: 'Wilcoxon signed-rank test',
       n: n, W: W, Wplus: Wplus, Wminus: Wminus,
       z: z, p: p,
+      exact: usedExact,
+      tieCorrection: tieFactor,
+      hasTies: tieSum > 0,
       rankBiserial: rRankBiserial,
-      formula: 'W = min(W₊, W₋);  z = (W - μ_W) / σ_W'
+      formula: 'W = min(W₊, W₋);  z = (|W - μ_W| - 0.5) / σ_W (tie-corrected)'
     };
   }
 
@@ -1178,28 +1436,80 @@ window.StemLab = window.StemLab || {
     cleaned.forEach(function(g) { combined = combined.concat(g); });
     var N = combined.length;
     var ranks = _ranks(combined);
+    var tieSum = _tieCubeSum(combined);
+    var tieFactor = N > 1 ? Math.max(0, 1 - tieSum / (N * N * N - N)) : 1;
     var groupRankSums = [];
+    var groupNs = cleaned.map(function(g) { return g.length; });
     var idx = 0;
     for (var i = 0; i < k; i++) {
       var sumR = 0;
       for (var j = 0; j < cleaned[i].length; j++) sumR += ranks[idx++];
       groupRankSums.push(sumR);
     }
-    var H = 0;
-    for (var i2 = 0; i2 < k; i2++) {
-      H += (groupRankSums[i2] * groupRankSums[i2]) / cleaned[i2].length;
-    }
-    H = (12 / (N * (N + 1))) * H - 3 * (N + 1);
     var df = k - 1;
-    var p = _pChiSq(H, df);
+    var Hraw = 0;
+    for (var i2 = 0; i2 < k; i2++) {
+      Hraw += (groupRankSums[i2] * groupRankSums[i2]) / groupNs[i2];
+    }
+    Hraw = (12 / (N * (N + 1))) * Hraw - 3 * (N + 1);
+    var H = tieFactor > 0 ? Math.max(0, Hraw / tieFactor) : 0;
+    var usedExact = false;
+    var p;
+    if (tieFactor <= 0) {
+      p = 1;
+    } else {
+      // Exact small-n permutation when N <= 10 and multinomial partitions <= 5000
+      var totalPerms = 1;
+      var remN = N;
+      for (var gi = 0; gi < k; gi++) {
+        var gn = groupNs[gi];
+        for (var m = 1; m <= gn; m++) {
+          totalPerms = totalPerms * (remN - m + 1) / m;
+        }
+        remN -= gn;
+      }
+      if (N <= 10 && totalPerms <= 5000) {
+        var extremeH = 0, totalH = 0;
+        var curSums = new Array(k).fill(0);
+        var remCap = groupNs.slice();
+        var recKW = function(pos) {
+          if (pos === N) {
+            totalH++;
+            var hVal = 0;
+            for (var g2 = 0; g2 < k; g2++) hVal += (curSums[g2] * curSums[g2]) / groupNs[g2];
+            hVal = ((12 / (N * (N + 1))) * hVal - 3 * (N + 1)) / tieFactor;
+            if (hVal >= H - 1e-9) extremeH++;
+            return;
+          }
+          var rk = ranks[pos];
+          for (var g3 = 0; g3 < k; g3++) {
+            if (remCap[g3] > 0) {
+              remCap[g3]--;
+              curSums[g3] += rk;
+              recKW(pos + 1);
+              curSums[g3] -= rk;
+              remCap[g3]++;
+            }
+          }
+        };
+        recKW(0);
+        p = totalH > 0 ? Math.min(1, extremeH / totalH) : _pChiSq(H, df);
+        usedExact = true;
+      } else {
+        p = _pChiSq(H, df);
+      }
+    }
     var etaSqH = N > k ? (H - k + 1) / (N - k) : 0;  // approximate η²H
     return {
       test: 'Kruskal-Wallis H test',
-      k: k, N: N, H: H, df: df, p: p,
+      k: k, N: N, H: H, Hraw: Hraw, df: df, p: p,
+      exact: usedExact,
+      tieCorrection: tieFactor,
+      hasTies: tieSum > 0,
       etaSquaredH: Math.max(0, etaSqH),
-      groupNs: cleaned.map(function(g) { return g.length; }),
+      groupNs: groupNs,
       groupRankSums: groupRankSums,
-      formula: 'H = [12 / (N(N+1))] · Σ(Rᵢ²/nᵢ) - 3(N+1)'
+      formula: 'H = ([12 / (N(N+1))] · Σ(Rᵢ²/nᵢ) - 3(N+1)) / [1 - Σ(t³-t)/(N³-N)]'
     };
   }
 
@@ -1247,7 +1557,6 @@ window.StemLab = window.StemLab || {
     return { error: 'Specify what to solve for: solve=n, solve=power, or solve=d.' };
   }
   function powerCorrelation(opts) {
-    if (!window.jStat) return { error: 'jStat library required.' };
     opts = opts || {};
     var r = Number(opts.r), alpha = opts.alpha == null ? 0.05 : Number(opts.alpha);
     var power = opts.power == null ? 0.8 : Number(opts.power);
@@ -1258,10 +1567,10 @@ window.StemLab = window.StemLab || {
       }
       var bad = _powerInputError(Math.abs(r), alpha, power);
       if (bad) return { error: bad };
-      // Fisher z transform
+      // Fisher z transform (offline-native via exact pure-JS _stdNormalInv)
       var zr = 0.5 * Math.log((1 + r) / (1 - r));
-      var zAlpha = window.jStat.normal.inv(1 - alpha / 2, 0, 1);
-      var zBeta = window.jStat.normal.inv(power, 0, 1);
+      var zAlpha = _stdNormalInv(1 - alpha / 2);
+      var zBeta = _stdNormalInv(power);
       var n_req = Math.ceil(Math.pow((zAlpha + zBeta) / zr, 2) + 3);
       if (!isFinite(n_req) || n_req < 4) return { error: 'Unable to compute sample size for these parameters.' };
       return { n: n_req, r: r, alpha: alpha, power: power };
@@ -1466,12 +1775,11 @@ window.StemLab = window.StemLab || {
   function ciMean(arr, level) {
     var x = _clean(arr);
     if (x.length < 2) return { error: 'Need ≥2 values.' };
-    if (!window.jStat) return { error: 'jStat library required for CIs.' };
     level = level || 0.95;
     var alpha = 1 - level;
     var n = x.length, m = mean(x), sd = stdDev(x), se = sd / Math.sqrt(n);
     var df = n - 1;
-    var crit = window.jStat.studentt.inv(1 - alpha / 2, df);
+    var crit = _tCrit(df, alpha);
     return { n: n, mean: m, sd: sd, se: se, df: df, level: level, ci: [m - crit * se, m + crit * se] };
   }
 
@@ -2801,14 +3109,28 @@ window.StemLab = window.StemLab || {
     sensitivityData: _sensitivityData,
     ttestOneSample: ttest_oneSample,
     ttestPaired: ttest_paired,
+    ttestIndependent: ttest_independent,
+    anovaOneWay: anova_oneWay,
+    anovaTwoWay: anova_twoWay,
+    anovaRepeatedMeasures: anova_repeatedMeasures,
     pearson: pearson,
     linearRegression: linearRegression,
+    mannWhitneyU: mannWhitneyU,
     wilcoxonSignedRank: wilcoxonSignedRank,
+    kruskalWallis: kruskalWallis,
+    ciMean: ciMean,
     powerANOVA: powerANOVA,
     powerChiSquare: powerChiSquare,
     powerTTest: powerTTest_independent,
+    powerCorrelation: powerCorrelation,
     powerNoncentralT: _powerNoncentralT,
     nctCdf: _nctCdf,
+    pTwoTailedT: _pTwoTailedT,
+    pOneTailedT: _pOneTailedT,
+    pF: _pF,
+    pChiSq: _pChiSq,
+    tCrit: _tCrit,
+    zCrit: _zCrit,
     tCritOffline: _tCritOffline,
     tTwoTailedPOffline: _tTwoTailedPOffline,
     bootstrapCI: bootstrapCI,
@@ -2905,6 +3227,7 @@ window.StemLab = window.StemLab || {
     desc: 'Inferential statistics: t-tests, ANOVA, correlation, regression, chi-square, non-parametric, power analysis. AP Psych / AP Bio focus. Transparent computation, plain-English results, APA write-ups, AI interpretation grader.',
     color: 'indigo',
     category: 'math',
+    themeMode: 'native',
     _engine: __statsLabEngine,
     questHooks: [
       { id: 'sl_first_test', label: 'Run your first hypothesis test', icon: '📊',
@@ -3407,21 +3730,37 @@ window.StemLab = window.StemLab || {
         });
       }
 
-      // jStat preload — fire once on mount so first test is instant
+      // jStat preload — optional enhancement for Tukey HSD; core inferential math is 100% pure-JS offline-native
       React.useEffect(function() {
         _ensureJStat();
       }, []);
+
+      // Responsive SVG container observer (ResizeObserver tracks [data-sl-fig] widths cleanly)
+      var _slRootRef = React.useRef(null);
+      React.useEffect(function() {
+        var rootEl = _slRootRef.current;
+        if (!rootEl || typeof ResizeObserver !== 'function') return;
+        var ro = new ResizeObserver(function(entries) {
+          for (var ei = 0; ei < entries.length; ei++) {
+            var target = entries[ei].target;
+            var rect = entries[ei].contentRect;
+            if (!target || !rect) continue;
+            var w = Math.round(rect.width);
+            if (w > 0) target.setAttribute('data-sl-width', String(w));
+          }
+        });
+        ro.observe(rootEl);
+        var figs = rootEl.querySelectorAll ? rootEl.querySelectorAll('[data-sl-fig]') : [];
+        for (var fi = 0; fi < figs.length; fi++) ro.observe(figs[fi]);
+        return function() { ro.disconnect(); };
+      }, [d.mode, d.selectedTest, d.lastTestType, d.powerLabView]);
 
       // ── Run a test ──
       // excludeOutliers: when true, strip 1.5×IQR outliers from the relevant
       // arrays before running. Used by the "Re-run minus outliers" button.
       function runTest(testType, excludeOutliers) {
-        return _ensureJStat().then(function(ok) {
+        return _ensureJStat().then(function() {
           if (!_mountedRef.current) return;
-          if (!ok) {
-            if (addToast) addToast(t('stem.statslab.toast_jstat_load_failed', 'Stats library failed to load — check connection.'), 'error');
-            return;
-          }
           var result = null;
           // Sensitivity analyses remove only observations used by this test.
           // Paired and repeated-measures designs always remove complete rows.
@@ -3751,6 +4090,7 @@ window.StemLab = window.StemLab || {
       };
       var isReduceMotion = _slReducedMotion();
       return h('div', {
+        ref: _slRootRef,
         className: 'statslab-tool-shell',
         'data-reduce-motion': isReduceMotion ? 'true' : undefined,
         style: {
@@ -6673,21 +7013,7 @@ window.StemLab = window.StemLab || {
     return z < 0 ? 1 - p : p;
   }
   function _normalInv(p) {
-    if (window.jStat) return window.jStat.normal.inv(p, 0, 1);
-    // Acklam rational fallback (central region + upper tail, |rel. error| < 1.2e-9)
-    if (p < 0.5) return -_normalInv(1 - p);
-    if (p >= 1) return Infinity;
-    if (p > 0.97575) {
-      var qt = Math.sqrt(-2 * Math.log(1 - p));
-      return -(((((-7.784894002430293e-03 * qt - 3.223964580411365e-01) * qt - 2.400758277161838e+00) * qt - 2.549732539343734e+00) * qt + 4.374664141464968e+00) * qt + 2.938163982698783e+00)
-        / ((((7.784695709041462e-03 * qt + 3.224671290700398e-01) * qt + 2.445134137142996e+00) * qt + 3.754408661907416e+00) * qt + 1);
-    }
-    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239];
-    var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
-    var q = p - 0.5;
-    var r = q * q;
-    return q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5])
-              / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    return _stdNormalInv(p);
   }
 
   function _statsInquiryPowerModel(effect, alpha, nPerGroup) {
@@ -7528,16 +7854,9 @@ window.StemLab = window.StemLab || {
       chiSquare: "Cohen's w (small=.10, medium=.30, large=.50)"
     };
     var es_label = _safeGet(esLabelMap, p.test) || "Effect size";
-    // The t-test, ANOVA and chi-square sizes are computed here (exact, offline).
-    // Only the correlation calculator still needs jStat, so only it waits for the CDN.
+    // All power calculators (t-test, ANOVA, chi-square, and correlation) run offline natively.
     function runPower() {
-      if (p.test !== 'pearson') { computePower(); return; }
-      _ensureJStat().then(function(ok) {
-        if (ok) { computePower(); return; }
-        var msg = __alloSLT('stem.statslab.power_err_needs_jstat', 'The correlation calculator needs the jStat statistics library, which could not be loaded. Check the internet connection and try again. The t-test, ANOVA and chi-square calculators work offline.');
-        if (addToast) addToast(msg, 'error');
-        upd({ powerInputs: Object.assign({}, p, { _lastResult: { error: msg } }) });
-      });
+      computePower();
     }
     function computePower() {
       var result = null;
@@ -8057,7 +8376,6 @@ window.StemLab = window.StemLab || {
   function _renderQQPlot(values, label, h, opts) {
     opts = opts || {};
     if (_clean(values).length < 4) return _slNeed(h, '(need ≥4 values for Q-Q plot)');
-    if (!window.jStat) return _slNeed(h, '(loading distribution lib…)');
     var m = _slQQModel(values);
     if (!m) return null;
     var W = SL_FIG_W, H = 256, top = 30, base = H - 50, pr = 14;
@@ -8235,7 +8553,26 @@ window.StemLab = window.StemLab || {
           ? _slFill('stem.statslab.viz2_scatter_fit', 'Dashed line: the best-fit line, {fit}.', { fit: eq + '  (r=' + m.r.toFixed(2) + ', r²=' + (m.r * m.r).toFixed(2) + ')' })
           : __alloSLT('stem.statslab.viz2_scatter_line', 'Dashed line: the best-fit line.')) : '',
         stems.length ? ' ' + __alloSLT('stem.statslab.viz2_scatter_stems', 'Thin dotted lines: how far each dot is from the line.') : '',
-        m.n > 400 ? ' ' + __alloSLT('stem.statslab.viz2_scatter_capped', 'Showing the first 400 dots; the line uses every pair.') : '')
+        m.n > 400 ? ' ' + __alloSLT('stem.statslab.viz2_scatter_capped', 'Showing the first 400 dots; the line uses every pair.') : ''),
+      (function() {
+        var ga = (typeof window !== 'undefined') && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess);
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || !m.hasFit) return null;
+        return h('div', { style: { marginTop: 6 } },
+          h('button', {
+            type: 'button',
+            'data-sl-focusable': 'true',
+            'data-sl-graph-access': 'scatter-sonify',
+            onClick: function() {
+              try {
+                var samples = ga.sample(function(xv) { return m.intercept + m.slope * xv; }, m.xMin, m.xMax, 60);
+                var plan = ga.sonifyPlan(samples, { xmin: m.xMin, xmax: m.xMax, ymin: m.yMin, ymax: m.yMax });
+                if (plan) ga.playPlan(plan);
+              } catch (e) {}
+            },
+            style: { padding: '4px 10px', minHeight: 28, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid var(--sl-border)', background: 'var(--sl-panel)', color: 'var(--sl-text)', cursor: 'pointer' }
+          }, '🔊 Hear regression trend')
+        );
+      })()
     );
   }
 
@@ -10805,9 +11142,15 @@ window.StemLab = window.StemLab || {
     sum: sum, mean: mean, median: median, mode: mode, variance: variance, stdDev: stdDev,
     quantile: quantile, quartiles: quartiles, iqr: iqr, range: range,
     skewness: skewness, kurtosis: kurtosis, summary: summary,
+    _pTwoTailedT: _pTwoTailedT, _pOneTailedT: _pOneTailedT, _pF: _pF, _pChiSq: _pChiSq,
+    _tCrit: _tCrit, _zCrit: _zCrit, _stdNormalCdf: _stdNormalCdf, _stdNormalInv: _stdNormalInv,
     ttest_oneSample: ttest_oneSample, ttest_paired: ttest_paired, ttest_independent: ttest_independent,
-    anova_oneWay: anova_oneWay, pearson: pearson, spearman: spearman, linearRegression: linearRegression,
+    anova_oneWay: anova_oneWay, anova_twoWay: anova_twoWay, anova_repeatedMeasures: anova_repeatedMeasures,
+    pearson: pearson, spearman: spearman, linearRegression: linearRegression, multipleRegression: multipleRegression,
     chiSquareGoodnessOfFit: chiSquareGoodnessOfFit, chiSquareIndependence: chiSquareIndependence,
+    mannWhitneyU: mannWhitneyU, wilcoxonSignedRank: wilcoxonSignedRank, kruskalWallis: kruskalWallis,
+    powerTTest_independent: powerTTest_independent, powerCorrelation: powerCorrelation,
+    powerChiSquare: powerChiSquare, powerANOVA: powerANOVA, ciMean: ciMean,
     effectSizeLabel: effectSizeLabel, assumptionChecks: assumptionChecks,
     plainEnglish: plainEnglish, apaWriteup: apaWriteup,
     _ensureJStat: _ensureJStat,

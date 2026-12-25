@@ -659,7 +659,9 @@ async function ensureBundle({
 }
 
 function verifyVendorManifestIfPresent(bundleDir) {
-  const vendorRoot = path.join(path.resolve(bundleDir), 'server', 'vendor');
+  const absBundle = path.resolve(bundleDir);
+  const vendorRoot = path.join(absBundle, 'server', 'vendor');
+  const assetsRoot = path.join(absBundle, 'assets');
   const manifestPath = path.join(vendorRoot, 'manifest.json');
   if (!fs.existsSync(manifestPath)) return { checked: 0 };
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
@@ -670,11 +672,25 @@ function verifyVendorManifestIfPresent(bundleDir) {
       || !/^[A-Za-z0-9._/-]+$/.test(entry.path) || !Number.isSafeInteger(entry.bytes) || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
       throw new Error('Unsafe vendor manifest entry in cached bundle: ' + JSON.stringify(entry));
     }
-    const target = path.resolve(vendorRoot, ...entry.path.split('/'));
-    if (!target.startsWith(vendorRoot + path.sep)) throw new Error('Vendor manifest entry escapes vendor root: ' + entry.path);
+    let target;
+    if (entry.assetsAlias !== undefined) {
+      if (typeof entry.assetsAlias !== 'string'
+        || entry.assetsAlias.startsWith('/')
+        || entry.assetsAlias.includes('..')
+        || !/^runtime_assets\/document\/[A-Za-z0-9._/-]+$/.test(entry.assetsAlias)) {
+        throw new Error('Unsafe vendor manifest assetsAlias in cached bundle: ' + JSON.stringify(entry));
+      }
+      target = path.resolve(assetsRoot, ...entry.assetsAlias.split('/'));
+      if (!target.startsWith(assetsRoot + path.sep)) {
+        throw new Error('Vendor manifest assetsAlias escapes assets root: ' + entry.assetsAlias);
+      }
+    } else {
+      target = path.resolve(vendorRoot, ...entry.path.split('/'));
+      if (!target.startsWith(vendorRoot + path.sep)) throw new Error('Vendor manifest entry escapes vendor root: ' + entry.path);
+    }
     const st = fs.lstatSync(target);
     if (st.isSymbolicLink() || !st.isFile()) throw new Error('Cached vendor file missing or unsafe: ' + entry.path);
-    if (entry.normalize === 'lf') continue; // text notice normalized only at stage time
+    if (entry.normalization === 'lf' || entry.normalize === 'lf') continue; // text notice normalized only at stage time
     if (st.size !== entry.bytes) throw new Error('Cached vendor file size mismatch: ' + entry.path);
     if (sha256File(target) !== entry.sha256) throw new Error('Cached vendor file SHA-256 mismatch: ' + entry.path);
     checked += 1;

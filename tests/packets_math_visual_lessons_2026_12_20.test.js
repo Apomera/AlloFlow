@@ -931,15 +931,17 @@ describe('Visual math reviews across days', () => {
       expect(read(page), page).toContain('<noscript');
     }
     const lb = require('../packets_lesson_block.js');
+    // 2026-12-25: Visual Math Lessons now supports #learners= & #problems= handoff from Lesson Block and Week Planner.
     expect(lb.STUDIO_CATALOG.visual_math).toEqual({
       label: 'Visual Math Lessons (20)',
       href: 'packets-math-routines.html',
       supportsWords: false,
-      supportsLearners: false
+      supportsLearners: true,
+      supportsProblems: true
     });
     expect(lb.resolveStudioHref('visual_math', ['BlueFox'], ['half'])).toEqual({
       label: 'Visual Math Lessons (20)',
-      href: 'packets-math-routines.html'
+      href: 'packets-math-routines.html#learners=BlueFox'
     });
     const dirHtml = lb.buildStudioDirectoryHtml({});
     expect(dirHtml).toContain('packets-math-routines.html');
@@ -951,13 +953,14 @@ describe('Visual math reviews across days', () => {
     expect(wp.STUDIO_MAP.visual_math).toEqual({
       label: 'Visual Math Lessons (20)',
       href: 'packets-math-routines.html',
-      learners: false,
+      learners: true,
       words: false,
+      problems: true,
       firmKey: ''
     });
     expect(wp.resolveCellAction('visual_math', ['BlueFox'], ['half'])).toMatchObject({
       key: 'visual_math',
-      href: 'packets-math-routines.html',
+      href: 'packets-math-routines.html#learners=BlueFox',
       firmKey: ''
     });
     expect(read('packets-present-export.js')).toContain('data-awp-shell-theme');
@@ -1052,8 +1055,11 @@ describe('Visual math reviews across days', () => {
     const mbLite = read('packets_mailbox_lite_turnin.js');
     expect(mbLite).toContain('async function copyTextSafe(text)');
     expect((mbLite.match(/await copyTextSafe\(/g) || []).length).toBe(3);
-    expect(tryJs).toContain("copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';");
-    expect(tryJs).toContain("copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';");
+    expect(tryJs).toContain('function copyTextOffline(text, onOk, onFail)');
+    expect(tryJs).toContain("copyTryBtn.textContent = 'Copied tally';");
+    expect(tryJs).toContain("copyTryBtn.textContent = 'Copy unavailable';");
+    expect(tryJs).toContain("copyBtn.textContent = 'Tally copied';");
+    expect(tryJs).toContain("copyBtn.textContent = 'Copy unavailable';");
     const audioRefJs = read('packets_di_audio_refresher.js');
     expect(audioRefJs).toContain("root.addEventListener('pagehide', stopAudio);");
     expect(audioRefJs).toContain('window.addEventListener("pagehide", function(){');
@@ -1795,7 +1801,16 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(a.supports).toBe('math_corrected;math_build_cue');
     expect(b.supports).toBe('math_corrected;math_hint');
     expect(a.responses).toEqual(['3', '4']);
-    expect(u.saved()).not.toContain('981');
+    const csvLines = u.saved().replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    const csvCols = csvLines[0].split(',').map(c => c.replace(/^"|"$/g, ''));
+    const timingCols = new Set(['session_id', 'started_local', 'finished_local', 'duration_s', 'time_ms']);
+    for (const line of csvLines.slice(1)) {
+      const cells = line.match(/"(?:[^"]|"")*"/g) || [];
+      expect(cells).toHaveLength(csvCols.length);
+      cells.forEach((cell, idx) => {
+        if (!timingCols.has(csvCols[idx])) expect(cell, csvCols[idx]).not.toContain('981');
+      });
+    }
     const report = reader.mathTeachingReport(sessions);
     expect(report.reviewLessons[0].problems[0].modelNote).toContain('Work in steps, then Build a model');
     expect(report.evidence[0].helped).toBe(1);

@@ -207,7 +207,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
             )}
             {safeStats.conceptsFound.length > 0 && (
                 <div className="mt-4 pt-4 border-t border-slate-700/50 relative z-20">
-                    <div className="text-[11px] text-slate-300 font-bold uppercase mb-2">{t('adventure.mission_report.concepts_secured')}</div>
+                    <div className="text-xs text-slate-300 font-bold uppercase mb-2">{t('adventure.mission_report.concepts_secured')}</div>
                     <div className="flex flex-wrap gap-2">
                         {safeStats.conceptsFound.map((c, i) => (
                             <span key={i} className="px-2 py-1 rounded-md bg-cyan-900/30 text-cyan-200 text-xs border border-cyan-800/50">
@@ -2245,7 +2245,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
         role="dialog"
         aria-modal="true"
         aria-label={t('adventure.shop')}
-        className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+        className="fixed inset-0 z-[260] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
         onClick={onClose}
     >
       <div className="bg-slate-900 border-4 border-indigo-500 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden relative flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>

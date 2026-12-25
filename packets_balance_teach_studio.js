@@ -56,6 +56,23 @@
     }
   ];
 
+  var EXTENDED_PRESETS = [
+    {
+      id: 'extended_algebra_g78',
+      label: 'Grades 7–8: Reversed, Negatives, Both Sides, Division & Distributive',
+      title: 'Multi-Step & Extended Balance Equations',
+      lines: [
+        '11 = 2n + 3',
+        'x + 7 = 3',
+        '3x + 2 = x + 10',
+        'x/3 + 2 = 7',
+        '2(y + 3) = 14'
+      ]
+    }
+  ];
+
+  function allPresets() { return PRESETS.concat(EXTENDED_PRESETS); }
+
   function cleanStr(v, max) { return CORE.cleanStr(v, max || 220); }
   function escHtml(v) { return CORE.escHtml(v); }
   function todayIso(now) { return CORE.todayIso(now); }
@@ -64,58 +81,229 @@
   function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
   function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
+  function parseLinearSide(sideRaw) {
+    var s = String(sideRaw || '').replace(/−/g, '-').trim();
+    if (!s) return null;
+
+    // Distributive: k(v ± b) or k(b + v)
+    var mDist = /^(\d+)\s*\(\s*([a-zA-Z])\s*([+-])\s*(\d+)\s*\)$/.exec(s);
+    if (mDist) {
+      var k = Number(mDist[1]), vName = mDist[2].toLowerCase(), bIn = mDist[3] === '-' ? -Number(mDist[4]) : Number(mDist[4]);
+      if (k < 2 || k > 6 || Math.abs(bIn) > 15) return null;
+      return { kind: 'distributive', varName: vName, outer: k, innerB: bIn, a: k, b: k * bIn, divisor: 1 };
+    }
+
+    // Division: v/d [± b]
+    var mDiv = /^([a-zA-Z])\s*\/\s*(\d+)(?:\s*([+-])\s*(\d+))?$/.exec(s);
+    if (mDiv) {
+      var dv = mDiv[1].toLowerCase(), div = Number(mDiv[2]);
+      var db = mDiv[4] ? (mDiv[3] === '-' ? -Number(mDiv[4]) : Number(mDiv[4])) : 0;
+      if (div < 2 || div > 10 || Math.abs(db) > 20) return null;
+      return { kind: 'division', varName: dv, divisor: div, a: 1 / div, b: db, outer: 1, innerB: 0 };
+    }
+
+    // Standard: [a]v [± b]
+    var mStd = /^(-?\d*)\s*([a-zA-Z])(?:\s*([+-])\s*(\d+))?$/.exec(s);
+    if (mStd) {
+      var rawA = mStd[1];
+      var coeff = rawA === '' ? 1 : (rawA === '-' ? -1 : Number(rawA));
+      var bVal = mStd[4] ? (mStd[3] === '-' ? -Number(mStd[4]) : Number(mStd[4])) : 0;
+      if (!Number.isFinite(coeff) || coeff === 0 || Math.abs(coeff) > 8 || Math.abs(bVal) > 40) return null;
+      return { kind: 'linear', varName: mStd[2].toLowerCase(), a: coeff, b: bVal, divisor: 1, outer: 1, innerB: 0 };
+    }
+
+    // Reversed term order: b ± [a]v
+    var mRev = /^(-?\d+)\s*([+-])\s*(\d*)\s*([a-zA-Z])$/.exec(s);
+    if (mRev) {
+      var b2 = Number(mRev[1]);
+      var aMag = mRev[3] ? Number(mRev[3]) : 1;
+      var coeff2 = mRev[2] === '-' ? -aMag : aMag;
+      if (!Number.isFinite(coeff2) || coeff2 === 0 || Math.abs(coeff2) > 8 || Math.abs(b2) > 40) return null;
+      return { kind: 'linear', varName: mRev[4].toLowerCase(), a: coeff2, b: b2, divisor: 1, outer: 1, innerB: 0 };
+    }
+
+    // Pure constant: ±c
+    var mConst = /^(-?\d+)$/.exec(s);
+    if (mConst) {
+      var cVal = Number(mConst[1]);
+      if (!Number.isFinite(cVal) || Math.abs(cVal) > 60) return null;
+      return { kind: 'const', varName: '', a: 0, b: cVal, divisor: 1, outer: 1, innerB: 0 };
+    }
+    return null;
+  }
+
+  function formatSideExpr(side) {
+    if (!side) return '0';
+    var v = side.varName || 'x';
+    if (side.kind === 'const') return side.b < 0 ? ('−' + (-side.b)) : String(side.b);
+    if (side.kind === 'distributive') {
+      return side.outer + '(' + v + (side.innerB >= 0 ? (' + ' + side.innerB) : (' − ' + (-side.innerB))) + ')';
+    }
+    if (side.kind === 'division') {
+      var baseD = v + '/' + side.divisor;
+      return side.b > 0 ? (baseD + ' + ' + side.b) : (side.b < 0 ? (baseD + ' − ' + (-side.b)) : baseD);
+    }
+    var ax = side.a === 1 ? v : (side.a === -1 ? ('−' + v) : ((side.a < 0 ? '−' + (-side.a) : String(side.a)) + v));
+    return side.b > 0 ? (ax + ' + ' + side.b) : (side.b < 0 ? (ax + ' − ' + (-side.b)) : ax);
+  }
+
+  function fmtSigned(n) {
+    return n < 0 ? ('−' + (-n)) : String(n);
+  }
+
   function analyzeEquation(rawLine) {
     var line = cleanStr(rawLine, 80).replace(/−/g, '-');
     if (!line) return null;
-    var a = 0, b = 0, c = 0;
+    var eqParts = line.split('=');
+    if (eqParts.length !== 2) return null;
+    var L = parseLinearSide(eqParts[0]);
+    var R = parseLinearSide(eqParts[1]);
+    if (!L || !R) return null;
+    if (L.kind === 'const' && R.kind === 'const') return null;
+    if (L.varName && R.varName && L.varName !== R.varName) return null;
 
-    // Form 1: [a]x [± b] = c
-    var m1 = /^(\d*)\s*[xX](?:\s*([+-])\s*(\d+))?\s*=\s*(\d+)$/.exec(line);
-    // Form 2: b + [a]x = c
-    var m2 = !m1 ? /^(\d+)\s*\+\s*(\d*)\s*[xX]\s*=\s*(\d+)$/.exec(line) : null;
+    var varName = L.varName || R.varName || 'x';
+    var reversed = L.kind === 'const' && R.kind !== 'const';
+    var hasBothSides = L.kind !== 'const' && R.kind !== 'const';
+    var isDivision = L.kind === 'division' || R.kind === 'division';
+    var isDistributive = L.kind === 'distributive' || R.kind === 'distributive';
+    if (hasBothSides && (isDivision || isDistributive)) return null;
 
-    if (m1) {
-      a = m1[1] ? Number(m1[1]) : 1;
-      b = m1[3] ? (m1[2] === '-' ? -Number(m1[3]) : Number(m1[3])) : 0;
-      c = Number(m1[4]);
-    } else if (m2) {
-      b = Number(m2[1]);
-      a = m2[2] ? Number(m2[2]) : 1;
-      c = Number(m2[3]);
+    var varSide = reversed ? R : L;
+    var constSide = reversed ? L : R;
+    var a = 0, b = 0, c = 0, x = 0, afterAddSub = 0, divisor = 1, outerFactor = 1, innerB = 0;
+
+    if (hasBothSides) {
+      if (L.a <= 0 || R.a <= 0 || L.a === R.a) return null;
+      var bigLeft = L.a > R.a;
+      var hiSide = bigLeft ? L : R;
+      var loSide = bigLeft ? R : L;
+      a = hiSide.a - loSide.a;
+      b = hiSide.b;
+      c = loSide.b;
+      afterAddSub = c - b;
+      if (afterAddSub % a !== 0) return null;
+      x = afterAddSub / a;
+    } else if (isDivision) {
+      divisor = varSide.divisor;
+      a = 1;
+      b = varSide.b;
+      c = constSide.b;
+      afterAddSub = c - b;
+      x = afterAddSub * divisor;
+    } else if (isDistributive) {
+      outerFactor = varSide.outer;
+      innerB = varSide.innerB;
+      a = outerFactor;
+      b = varSide.b;
+      c = constSide.b;
+      if (c % outerFactor !== 0) return null;
+      afterAddSub = c - b;
+      x = (c / outerFactor) - innerB;
     } else {
-      return null;
+      a = varSide.a;
+      b = varSide.b;
+      c = constSide.b;
+      if (a < 1 || a > 6) return null;
+      afterAddSub = c - b;
+      if (afterAddSub % a !== 0) return null;
+      x = afterAddSub / a;
     }
 
-    if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) return null;
-    if (a < 1 || a > 6 || Math.abs(b) > 20 || c < 1 || c > 60) return null;
-    var afterAddSub = c - b;
-    if (afterAddSub < 1 || afterAddSub % a !== 0) return null;
-    var x = afterAddSub / a;
-    if (x < 1 || x > 20) return null;
+    if (!Number.isFinite(x) || Math.round(x) !== x || x < -20 || x > 20) return null;
+    if (Math.abs(b) > 40 || Math.abs(c) > 60) return null;
 
-    var axStr = a > 1 ? (a + 'x') : 'x';
-    var lhs = b > 0 ? (axStr + ' + ' + b) : (b < 0 ? (axStr + ' − ' + (-b)) : axStr);
-    var displayEq = lhs + ' = ' + c;
-    var id = a + 'x' + (b >= 0 ? ('+' + b) : String(b)) + '=' + c;
-    var isTwoStep = a > 1 && b !== 0;
-    var tag = isTwoStep
-      ? 'Two-Step Linear Equation'
-      : (a > 1 ? 'One-Step Multiplication' : (b > 0 ? 'One-Step Addition' : 'One-Step Subtraction'));
+    var axStr = isDivision ? (varName + '/' + divisor) : (a > 1 ? (a + varName) : varName);
+    var displayLeft = formatSideExpr(L);
+    var displayRight = formatSideExpr(R);
+    var displayEq = displayLeft + ' = ' + displayRight;
+    var id = (displayLeft + '=' + displayRight).replace(/\s+/g, '').replace(/−/g, '-');
+    var isTwoStep = hasBothSides || isDistributive || (isDivision && b !== 0) || (a > 1 && b !== 0);
+    var hasNegativeOrZero = x <= 0 || b < 0 || c < 0;
+
+    var tag = hasBothSides
+      ? 'Variables on Both Sides'
+      : (isDistributive ? 'Distributive Equation'
+        : (isDivision ? (b !== 0 ? 'Two-Step Division Equation' : 'One-Step Division Equation')
+          : (reversed ? 'Reversed Equality'
+            : (isTwoStep ? 'Two-Step Linear Equation'
+              : (a > 1 ? 'One-Step Multiplication' : (b > 0 ? 'One-Step Addition' : 'One-Step Subtraction'))))));
 
     var steps = [];
-    if (b > 0) steps.push('Subtract ' + b + ' from BOTH sides → ' + axStr + ' = ' + afterAddSub + '.');
-    else if (b < 0) steps.push('Add ' + (-b) + ' to BOTH sides (zero pairs cancel!) → ' + axStr + ' = ' + afterAddSub + '.');
-    if (a > 1) steps.push('Divide BOTH sides into ' + a + ' equal groups → x = ' + x + '.');
+    var stepA = '';
+    var stepB = '';
+    if (hasBothSides) {
+      var removeA = Math.min(L.a, R.a);
+      var remStr = removeA > 1 ? (removeA + varName) : varName;
+      stepA = 'Subtract ' + remStr + ' from BOTH pans → ' + (a > 1 ? (a + varName) : varName) + (b > 0 ? (' + ' + b) : (b < 0 ? (' − ' + (-b)) : '')) + ' = ' + fmtSigned(c) + '.';
+      steps.push(stepA);
+      if (b !== 0) {
+        steps.push((b > 0 ? ('Subtract ' + b) : ('Add ' + (-b))) + ' on BOTH pans → ' + axStr + ' = ' + fmtSigned(afterAddSub) + '.');
+      }
+      if (a > 1) {
+        stepB = 'Divide BOTH pans into ' + a + ' equal groups → ' + varName + ' = ' + fmtSigned(x) + '.';
+        steps.push(stepB);
+      } else {
+        stepB = (b > 0 ? ('Subtract ' + b) : ('Add ' + (-b))) + ' on BOTH pans → ' + varName + ' = ' + fmtSigned(x) + '.';
+      }
+    } else if (isDistributive) {
+      stepA = 'Divide BOTH pans by ' + outerFactor + ' equal groups → ' + varName + (innerB >= 0 ? (' + ' + innerB) : (' − ' + (-innerB))) + ' = ' + fmtSigned(c / outerFactor) + ' (or expand to ' + outerFactor + varName + (b >= 0 ? (' + ' + b) : (' − ' + (-b))) + ' = ' + fmtSigned(c) + ').';
+      stepB = (innerB > 0 ? ('Subtract ' + innerB) : ('Add ' + (-innerB))) + ' on BOTH pans → ' + varName + ' = ' + fmtSigned(x) + '.';
+      steps.push(stepA, stepB);
+    } else if (isDivision) {
+      if (b !== 0) {
+        stepA = (b > 0 ? ('Subtract ' + b) : ('Add ' + (-b))) + ' on BOTH pans → ' + varName + '/' + divisor + ' = ' + fmtSigned(afterAddSub) + '.';
+        steps.push(stepA);
+      }
+      stepB = 'Multiply BOTH pans by ' + divisor + ' → ' + varName + ' = ' + fmtSigned(x) + '.';
+      steps.push(stepB);
+    } else {
+      if (b > 0) {
+        stepA = 'Subtract ' + b + ' from BOTH sides → ' + axStr + ' = ' + fmtSigned(afterAddSub) + '.';
+        steps.push(stepA);
+      } else if (b < 0) {
+        stepA = 'Add ' + (-b) + ' to BOTH sides (zero pairs cancel!) → ' + axStr + ' = ' + fmtSigned(afterAddSub) + '.';
+        steps.push(stepA);
+      }
+      if (a > 1) {
+        stepB = 'Divide BOTH sides into ' + a + ' equal groups → ' + varName + ' = ' + fmtSigned(x) + '.';
+        steps.push(stepB);
+      }
+    }
 
-    var subExpr = (a > 1 ? (a + '(' + x + ')') : String(x)) + (b > 0 ? (' + ' + b) : (b < 0 ? (' − ' + (-b)) : ''));
-    var checkText = 'Check: ' + subExpr + ' = ' + (a * x + b) + ' ✓';
-    var cue = b !== 0
-      ? ('Ask: What is attached to ' + axStr + '? Undo ' + (b > 0 ? ('+' + b) : ('−' + (-b))) + ' on BOTH pans first to keep the scale balanced' + (a > 1 ? (', then divide equally into ' + a + ' groups.') : '.'))
-      : ('Ask: How many x-tiles balance ' + c + '? Split both pans into ' + a + ' equal groups.');
+    function evalDisplay(side) {
+      if (side.kind === 'const') return fmtSigned(side.b);
+      if (side.kind === 'distributive') return side.outer + '(' + fmtSigned(x) + (side.innerB >= 0 ? (' + ' + side.innerB) : (' − ' + (-side.innerB))) + ')';
+      if (side.kind === 'division') return fmtSigned(x) + '/' + side.divisor + (side.b > 0 ? (' + ' + side.b) : (side.b < 0 ? (' − ' + (-side.b)) : ''));
+      var base = side.a === 1 ? fmtSigned(x) : (side.a + '(' + fmtSigned(x) + ')');
+      return base + (side.b > 0 ? (' + ' + side.b) : (side.b < 0 ? (' − ' + (-side.b)) : ''));
+    }
+    var leftVal = L.kind === 'const' ? L.b : (L.kind === 'division' ? (x / L.divisor + L.b) : (L.a * x + L.b));
+    var checkText = 'Check: ' + evalDisplay(L) + ' = ' + (R.kind === 'const' ? fmtSigned(leftVal) : (evalDisplay(R) + ' = ' + fmtSigned(leftVal))) + ' ✓';
+    var cue = hasBothSides
+      ? ('Variables appear on BOTH pans! Remove the smaller ' + varName + '-group from BOTH sides first, then undo the constant and divide.')
+      : (isDistributive
+        ? ('There are ' + outerFactor + ' equal groups of (' + varName + (innerB >= 0 ? (' + ' + innerB) : (' − ' + (-innerB))) + '). Divide both pans by ' + outerFactor + ' first (or distribute), then isolate ' + varName + '.')
+        : (isDivision
+          ? ((b !== 0 ? ('Undo ' + (b > 0 ? ('+' + b) : ('−' + (-b))) + ' on BOTH pans first, then ') : '') + 'multiply BOTH pans by ' + divisor + ' to build 1 whole ' + varName + '.')
+          : (b !== 0
+            ? ('Ask: What is attached to ' + axStr + '? Undo ' + (b > 0 ? ('+' + b) : ('−' + (-b))) + ' on BOTH pans first to keep the scale balanced' + (a > 1 ? (', then divide equally into ' + a + ' groups.') : '.'))
+            : ('Ask: How many ' + varName + '-tiles balance ' + fmtSigned(c) + '? Split both pans into ' + a + ' equal groups.'))));
 
     return {
       id: id,
       raw: line,
+      varName: varName,
+      leftSide: L,
+      rightSide: R,
+      reversed: reversed,
+      hasBothSides: hasBothSides,
+      isDivision: isDivision,
+      isDistributive: isDistributive,
+      hasNegativeOrZero: hasNegativeOrZero,
+      divisor: divisor,
+      outerFactor: outerFactor,
+      innerB: innerB,
       a: a,
       b: b,
       c: c,
@@ -125,12 +313,16 @@
       displayEq: displayEq,
       isTwoStep: isTwoStep,
       tag: tag,
+      stepA: stepA,
+      stepB: stepB,
       steps: steps,
       stepsText: steps.join(' '),
       checkText: checkText,
       cue: cue
     };
   }
+
+  var parseEquation = analyzeEquation;
 
   function parseEquationLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
@@ -154,175 +346,367 @@
     return el;
   }
 
+  // Bounded, non-overlapping unit token renderer (supports red/yellow zero-pairs + compact 10-bars with visual cross/add marks for >18).
   function drawUnitTokens(doc, parent, x0, yBottom, count, opts) {
     var o = opts || {};
+    var maxW = Math.max(84, Number(o.maxW) || 226);
     var crossCount = Math.max(0, Number(o.crossCount) || 0);
     var addedCount = Math.max(0, Number(o.addedCount) || 0);
+    var zeroPairCount = Math.max(0, Number(o.zeroPairCount) || 0);
     var negative = !!o.negative;
+    var absCount = Math.max(0, Math.round(Math.abs(count)));
+    if (!absCount && !addedCount && !zeroPairCount) return;
 
-    if (count > 24 && !negative) {
-      // Compact 10-bars + 1-chips for larger constants (up to 60)
-      var tens = Math.floor(count / 10);
-      var ones = count % 10;
-      var cx = x0;
+    var step = 16;
+    var perRow = Math.max(4, Math.floor(maxW / step));
+    var maxSmall = perRow * 4;
+
+    if (absCount > maxSmall) {
+      // Compact 10-bars + 1-chips strictly inside maxW WITH real visual cross-out & green added bars!
+      var tens = Math.floor(absCount / 10);
+      var ones = absCount % 10;
+      var crossTens = Math.min(tens, Math.floor(crossCount / 10));
+      var crossOnesRem = Math.max(0, crossCount - crossTens * 10);
+      var addedTens = Math.min(tens, Math.floor(addedCount / 10));
+      var addedOnes = Math.max(0, addedCount - addedTens * 10);
+      var barW = Math.min(32, Math.floor((maxW - 4) / Math.max(1, Math.min(6, tens))) - 4);
+      var barPerRow = Math.max(1, Math.floor(maxW / (barW + 4)));
       for (var t = 0; t < tens; t++) {
+        var bCol = t % barPerRow;
+        var bRow = Math.floor(t / barPerRow);
+        var bx = x0 + bCol * (barW + 4);
+        var by = yBottom - 22 - bRow * 24;
+        var isAddedBar = addedTens > 0 && t >= (tens - addedTens);
+        var isCrossBar = crossTens > 0 && t >= (tens - crossTens);
         parent.appendChild(svgEl(doc, 'rect', {
-          x: cx, y: yBottom - 26, width: 32, height: 22, rx: 4,
-          fill: '#f59e0b', stroke: '#92400e', 'stroke-width': 1.4
+          x: bx, y: by, width: barW, height: 19, rx: 4,
+          fill: negative ? '#fecaca' : (isAddedBar ? '#d1fae5' : '#f59e0b'),
+          stroke: negative ? '#b91c1c' : (isAddedBar ? '#047857' : '#92400e'),
+          'stroke-width': isAddedBar ? 1.8 : 1.3
         }));
-        parent.appendChild(svgEl(doc, 'text', { x: cx + 16, y: yBottom - 11, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#451a03' }, '10'));
-        cx += 36;
+        parent.appendChild(svgEl(doc, 'text', {
+          x: bx + barW / 2, y: by + 13.5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800,
+          fill: negative ? '#991b1b' : (isAddedBar ? '#065f46' : '#451a03')
+        }, negative ? '−10' : '10'));
+        if (isCrossBar) {
+          parent.appendChild(svgEl(doc, 'line', { x1: bx - 1, y1: by + 20, x2: bx + barW + 1, y2: by - 1, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+        }
       }
+      var tenRows = Math.ceil(tens / barPerRow);
+      var onesBaseY = yBottom - tenRows * 24 - 16;
       for (var u = 0; u < ones; u++) {
-        var ux = x0 + u * 18;
-        var uy = yBottom - 50;
+        var uCol = u % perRow;
+        var uRow = Math.floor(u / perRow);
+        var ux = x0 + uCol * step;
+        var uy = onesBaseY - uRow * step;
+        var isAddedOne = addedOnes > 0 && u >= (ones - addedOnes);
+        var isCrossOne = crossOnesRem > 0 && u >= (ones - crossOnesRem);
         parent.appendChild(svgEl(doc, 'rect', {
-          x: ux, y: uy, width: 14, height: 14, rx: 3,
-          fill: '#fbbf24', stroke: '#92400e', 'stroke-width': 1.2
+          x: ux, y: uy, width: 13.5, height: 13.5, rx: 3,
+          fill: negative ? '#fee2e2' : (isAddedOne ? '#d1fae5' : '#fbbf24'),
+          stroke: negative ? '#b91c1c' : (isAddedOne ? '#047857' : '#92400e'),
+          'stroke-width': 1.2
         }));
+        if (isCrossOne) {
+          parent.appendChild(svgEl(doc, 'line', { x1: ux - 1, y1: uy + 14.5, x2: ux + 14.5, y2: uy - 1, stroke: '#b91c1c', 'stroke-width': 2 }));
+        }
       }
       if (crossCount > 0) {
-        parent.appendChild(svgEl(doc, 'text', { x: x0, y: yBottom - 60, 'font-size': 12, 'font-weight': 800, fill: '#b91c1c' }, 'Cross out ' + crossCount + ' units (−' + crossCount + ')'));
+        parent.appendChild(svgEl(doc, 'text', { x: x0, y: Math.max(66, onesBaseY - 12), 'font-size': 11, 'font-weight': 800, fill: '#b91c1c' }, 'Cross out ' + crossCount + ' (−' + crossCount + ')'));
+      } else if (addedCount > 0) {
+        parent.appendChild(svgEl(doc, 'text', { x: x0, y: Math.max(66, onesBaseY - 12), 'font-size': 11, 'font-weight': 800, fill: '#047857' }, 'Added +' + addedCount));
       }
       return;
     }
 
-    var perRow = 8;
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < absCount; i++) {
       var col = i % perRow;
       var row = Math.floor(i / perRow);
-      var x = x0 + col * 18;
-      var y = yBottom - 18 - row * 18;
-      var isAdded = addedCount > 0 && i >= (count - addedCount);
+      var x = x0 + col * step;
+      var y = yBottom - 15 - row * step;
+      var isAdded = addedCount > 0 && i >= (absCount - addedCount);
+      var isZeroPair = zeroPairCount > 0 && i < zeroPairCount;
       parent.appendChild(svgEl(doc, 'rect', {
-        x: x, y: y, width: 15, height: 15, rx: 3,
-        fill: negative ? '#fee2e2' : (isAdded ? '#d1fae5' : '#fbbf24'),
-        stroke: negative ? '#b91c1c' : (isAdded ? '#047857' : '#92400e'),
+        x: x, y: y, width: 13.5, height: 13.5, rx: 3,
+        fill: negative ? '#fee2e2' : (isAdded ? '#d1fae5' : '#fde047'),
+        stroke: negative ? '#b91c1c' : (isAdded ? '#047857' : '#a16207'),
         'stroke-width': isAdded ? 1.8 : 1.2,
-        'stroke-dasharray': negative ? '3 2' : ''
+        'stroke-dasharray': negative ? '3 1.5' : ''
       }));
       parent.appendChild(svgEl(doc, 'text', {
-        x: x + 7.5, y: y + 11.5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800,
-        fill: negative ? '#991b1b' : (isAdded ? '#065f46' : '#451a03')
-      }, negative ? '−' : '1'));
-      if (crossCount > 0 && i >= (count - crossCount)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 17, x2: x + 17, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+        x: x + 6.75, y: y + 10.5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800,
+        fill: negative ? '#991b1b' : (isAdded ? '#065f46' : '#713f12')
+      }, negative ? '−' : '+'));
+      if ((crossCount > 0 && i >= (absCount - crossCount)) || isZeroPair) {
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 1.5, y1: y + 15, x2: x + 15, y2: y - 1.5, stroke: '#b91c1c', 'stroke-width': 2 }));
       }
+    }
+  }
+
+  function drawPanSide(doc, parent, panX0, panW, yBottom, side, spec) {
+    var s = spec || {};
+    var v = side.varName || 'x';
+    var hasVars = side.kind !== 'const';
+    var varZoneW = hasVars && (side.b !== 0 || s.extraConst) ? 106 : (hasVars ? panW - 12 : 0);
+    var constX0 = hasVars ? (panX0 + varZoneW + 8) : (panX0 + 8);
+    var constMaxW = hasVars ? (panW - varZoneW - 14) : (panW - 16);
+
+    if (side.kind === 'distributive') {
+      // Draw k grouped packets: (v ± innerB)
+      var k = side.outer;
+      var boxW = Math.min(68, Math.floor((panW - 16) / Math.min(3, k)) - 6);
+      for (var g = 0; g < k; g++) {
+        var gc = g % 3;
+        var gr = Math.floor(g / 3);
+        var gx = panX0 + 8 + gc * (boxW + 6);
+        var gy = yBottom - 34 - gr * 38;
+        parent.appendChild(svgEl(doc, 'rect', {
+          x: gx, y: gy, width: boxW, height: 30, rx: 7,
+          fill: '#ccfbf1', stroke: '#0f766e', 'stroke-width': 1.8,
+          'stroke-dasharray': s.stepB ? '4 2' : ''
+        }));
+        parent.appendChild(svgEl(doc, 'text', {
+          x: gx + boxW / 2, y: gy + 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#115e59'
+        }, v + (side.innerB >= 0 ? ('+' + side.innerB) : ('−' + (-side.innerB)))));
+      }
+      return;
+    }
+
+    if (side.kind === 'division') {
+      // Draw 1/d fractional variable bar
+      var d = side.divisor;
+      var barW = Math.min(96, varZoneW - 6);
+      var segW = barW / d;
+      for (var p = 0; p < d; p++) {
+        parent.appendChild(svgEl(doc, 'rect', {
+          x: (panX0 + 8 + p * segW).toFixed(1), y: yBottom - 32, width: segW.toFixed(1), height: 28,
+          fill: (p === 0 || s.stepB) ? '#0f766e' : '#f1f5f9',
+          stroke: '#115e59', 'stroke-width': 1.5,
+          'stroke-dasharray': (p > 0 && !s.stepB) ? '3 2' : ''
+        }));
+      }
+      parent.appendChild(svgEl(doc, 'text', {
+        x: panX0 + 8 + barW / 2, y: yBottom - 38, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#0f766e'
+      }, s.stepB ? ('×' + d + ' → 1 whole ' + v) : (v + '/' + d)));
+    } else if (hasVars) {
+      var xCount = Math.abs(side.a);
+      var cols = xCount <= 2 ? xCount : 3;
+      var xW = Math.min(34, Math.floor((varZoneW - 6) / cols) - 4);
+      var crossVars = Math.max(0, Number(s.crossVars) || 0);
+      for (var i = 0; i < xCount; i++) {
+        var col = i % cols;
+        var row = Math.floor(i / cols);
+        var tx = panX0 + 6 + col * (xW + 4);
+        var ty = yBottom - 28 - row * 31;
+        parent.appendChild(svgEl(doc, 'rect', { x: tx, y: ty, width: xW, height: 25, rx: 5, fill: '#0f766e', stroke: '#115e59', 'stroke-width': 1.6 }));
+        parent.appendChild(svgEl(doc, 'text', { x: tx + xW / 2, y: ty + 17, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: '#ffffff' }, v));
+        if (crossVars > 0 && i >= (xCount - crossVars)) {
+          parent.appendChild(svgEl(doc, 'line', { x1: tx - 2, y1: ty + 27, x2: tx + xW + 2, y2: ty - 2, stroke: '#b91c1c', 'stroke-width': 2.4 }));
+        }
+      }
+    }
+
+    var constVal = side.b;
+    var crossConst = Math.max(0, Number(s.crossConst) || 0);
+    var addPos = Math.max(0, Number(s.addPos) || 0);
+    var addNeg = Math.max(0, Number(s.addNeg) || 0);
+
+    if (constVal > 0) {
+      if (addNeg > 0) {
+        // Zero-pair visual: yellow (+1) canceled with red (−1) tiles!
+        var zp = Math.min(constVal, addNeg);
+        drawUnitTokens(doc, parent, constX0, yBottom, constVal, { maxW: constMaxW, zeroPairCount: zp });
+        var remNeg = addNeg - zp;
+        if (remNeg > 0) {
+          drawUnitTokens(doc, parent, constX0, yBottom - 36, remNeg, { maxW: constMaxW, negative: true });
+        }
+      } else {
+        drawUnitTokens(doc, parent, constX0, yBottom, constVal + addPos, { maxW: constMaxW, crossCount: crossConst, addedCount: addPos });
+      }
+    } else if (constVal < 0) {
+      if (addPos > 0) {
+        var zp2 = Math.min(-constVal, addPos);
+        drawUnitTokens(doc, parent, constX0, yBottom, -constVal, { maxW: constMaxW, negative: true, zeroPairCount: zp2 });
+        var remPos = addPos - zp2;
+        if (remPos > 0) {
+          drawUnitTokens(doc, parent, constX0, yBottom - 36, remPos, { maxW: constMaxW, addedCount: remPos });
+        }
+      } else {
+        drawUnitTokens(doc, parent, constX0, yBottom, (-constVal) + addNeg, { maxW: constMaxW, negative: true, crossCount: crossConst, addedCount: addNeg });
+      }
+    } else if (addPos > 0) {
+      drawUnitTokens(doc, parent, constX0, yBottom, addPos, { maxW: constMaxW, addedCount: addPos });
+    } else if (addNeg > 0) {
+      drawUnitTokens(doc, parent, constX0, yBottom, addNeg, { maxW: constMaxW, negative: true, addedCount: addNeg });
     }
   }
 
   function buildBalanceScaleSvg(doc, prob, stage, opts) {
     var o = opts || {};
-    var showInverse = stage === 'inverse';
+    var isTilt = !!o.tilt;
+    var isStepA = stage === 'step_a';
+    var isStepB = stage === 'step_b';
+    var showInverse = stage === 'inverse' || isStepA || isStepB;
     var revealAnswer = !!o.revealAnswer;
-    var W = 640, H = 278;
+    var v = prob.varName || 'x';
+    var W = 640, H = 296;
 
     var svg = svgEl(doc, 'svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'bs-visual-svg',
       role: 'img',
-      'aria-label': 'Balance scale diagram for ' + prob.displayEq + (showInverse ? ' showing equal inverse operations on both pans' : '')
+      'aria-label': 'Balance scale diagram for ' + prob.displayEq + (isTilt ? ' tilted to show changing only one side breaks equality' : (showInverse ? ' showing equal inverse operations on both pans' : ''))
     });
 
     svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
 
-    // Fulcrum & level beam
-    svg.appendChild(svgEl(doc, 'polygon', { points: '320,176 286,228 354,228', fill: '#124e45' }));
-    svg.appendChild(svgEl(doc, 'line', { x1: 68, y1: 176, x2: 572, y2: 176, stroke: '#0f172a', 'stroke-width': 6, 'stroke-linecap': 'round' }));
-    svg.appendChild(svgEl(doc, 'circle', { cx: 320, cy: 176, r: 16, fill: '#eef6f3', stroke: '#124e45', 'stroke-width': 2.5 }));
-    svg.appendChild(svgEl(doc, 'text', { x: 320, y: 182, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: '#124e45' }, '='));
+    // Static Fulcrum triangle
+    svg.appendChild(svgEl(doc, 'polygon', { points: '320,180 286,232 354,232', fill: isTilt ? '#b91c1c' : '#124e45' }));
 
-    // Left & Right pan plates
-    svg.appendChild(svgEl(doc, 'rect', { x: 46, y: 164, width: 244, height: 10, rx: 5, fill: '#334155' }));
-    svg.appendChild(svgEl(doc, 'rect', { x: 350, y: 164, width: 244, height: 10, rx: 5, fill: '#334155' }));
+    // Beam + pans group (rotates ±10° during interactive one-side tilt demo!)
+    var tiltDeg = isTilt ? (o.tilt === 'right' ? 10 : (prob.b < 0 ? -10 : 10)) : 0;
+    var beamGroup = svgEl(doc, 'g', isTilt ? { transform: 'rotate(' + tiltDeg + ', 320, 180)', 'data-bs-tilted': '1' } : { 'data-bs-tilted': '0' });
+    svg.appendChild(beamGroup);
+
+    beamGroup.appendChild(svgEl(doc, 'line', { x1: 68, y1: 180, x2: 572, y2: 180, stroke: '#0f172a', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+    beamGroup.appendChild(svgEl(doc, 'rect', { x: 46, y: 168, width: 244, height: 10, rx: 5, fill: '#334155' }));
+    beamGroup.appendChild(svgEl(doc, 'rect', { x: 350, y: 168, width: 244, height: 10, rx: 5, fill: '#334155' }));
 
     // Column labels
-    svg.appendChild(svgEl(doc, 'text', { x: 168, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' }, 'Left Pan'));
-    svg.appendChild(svgEl(doc, 'text', { x: 472, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#1d4ed8' }, 'Right Pan'));
+    svg.appendChild(svgEl(doc, 'text', { x: 168, y: 24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' }, 'Left Pan'));
+    svg.appendChild(svgEl(doc, 'text', { x: 472, y: 24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#1d4ed8' }, 'Right Pan'));
 
-    // Action badge above each pan when showing inverse move
-    if (showInverse) {
-      var badge = prob.b > 0
-        ? ('− ' + prob.b + ' on BOTH pans')
-        : (prob.b < 0 ? ('+ ' + (-prob.b) + ' on BOTH pans') : ('÷ ' + prob.a + ' equal groups'));
+    // Fulcrum equality / inequality badge
+    svg.appendChild(svgEl(doc, 'circle', { cx: 320, cy: 180, r: 16, fill: isTilt ? '#fee2e2' : '#eef6f3', stroke: isTilt ? '#b91c1c' : '#124e45', 'stroke-width': 2.5 }));
+    svg.appendChild(svgEl(doc, 'text', { x: 320, y: 186, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: isTilt ? '#b91c1c' : '#124e45' }, isTilt ? '≠' : '='));
+
+    // Determine action badge & per-pan move specs
+    var leftSpec = {}, rightSpec = {};
+    var badgeText = '';
+    if (isTilt) {
+      badgeText = prob.b > 0 ? ('− ' + prob.b + ' on ONE pan ONLY!') : (prob.b < 0 ? ('+ ' + (-prob.b) + ' on ONE pan ONLY!') : ('Changed ONE pan ONLY!'));
+      var onlyTarget = prob.reversed ? rightSpec : leftSpec;
+      if (prob.b > 0) onlyTarget.crossConst = prob.b;
+      else if (prob.b < 0) onlyTarget.addPos = -prob.b;
+      else onlyTarget.crossVars = 1;
+      var bxTilt = prob.reversed ? 472 : 168;
+      svg.appendChild(svgEl(doc, 'rect', { x: bxTilt - 92, y: 32, width: 184, height: 22, rx: 11, fill: '#fee2e2', stroke: '#b91c1c', 'stroke-width': 1.4 }));
+      svg.appendChild(svgEl(doc, 'text', { x: bxTilt, y: 47, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#991b1b' }, badgeText));
+    } else if (showInverse) {
+      if (prob.hasBothSides) {
+        var remA = Math.min(prob.leftSide.a, prob.rightSide.a);
+        leftSpec.crossVars = remA;
+        rightSpec.crossVars = remA;
+        badgeText = isStepB ? ('Step B: Isolate & ÷ ' + prob.a) : ('Step A: − ' + (remA > 1 ? (remA + v) : v) + ' on BOTH pans');
+      } else if (prob.isDistributive) {
+        badgeText = isStepB ? ('Step B: Undo ' + (prob.innerB >= 0 ? ('+' + prob.innerB) : ('−' + (-prob.innerB))) + ' on BOTH pans') : ('Step A: ÷ ' + prob.outerFactor + ' equal groups');
+        if (prob.reversed) rightSpec.stepB = true; else leftSpec.stepB = true;
+      } else if (prob.isDivision) {
+        badgeText = (isStepB || prob.b === 0) ? ('Step B: × ' + prob.divisor + ' on BOTH pans') : ('Step A: ' + (prob.b > 0 ? ('− ' + prob.b) : ('+ ' + (-prob.b))) + ' on BOTH pans');
+        if (prob.b > 0) { leftSpec.crossConst = prob.b; rightSpec.crossConst = prob.b; }
+        else if (prob.b < 0) { leftSpec.addPos = -prob.b; rightSpec.addPos = -prob.b; }
+        if (isStepB || prob.b === 0) { if (prob.reversed) rightSpec.stepB = true; else leftSpec.stepB = true; }
+      } else if (prob.b > 0) {
+        badgeText = isStepB && prob.a > 1 ? ('Step B: ÷ ' + prob.a + ' equal groups') : ('− ' + prob.b + ' on BOTH pans');
+        var vSideSpec = prob.reversed ? rightSpec : leftSpec;
+        var cSideSpec = prob.reversed ? leftSpec : rightSpec;
+        vSideSpec.crossConst = prob.b;
+        if (prob.c >= prob.b) cSideSpec.crossConst = prob.b;
+        else cSideSpec.addNeg = prob.b;
+      } else if (prob.b < 0) {
+        badgeText = isStepB && prob.a > 1 ? ('Step B: ÷ ' + prob.a + ' equal groups') : ('+ ' + (-prob.b) + ' on BOTH pans');
+        var vSideSpec2 = prob.reversed ? rightSpec : leftSpec;
+        var cSideSpec2 = prob.reversed ? leftSpec : rightSpec;
+        vSideSpec2.addPos = -prob.b;
+        cSideSpec2.addPos = -prob.b;
+      } else {
+        badgeText = '÷ ' + prob.a + ' equal groups';
+      }
       [168, 472].forEach(function (bx) {
-        svg.appendChild(svgEl(doc, 'rect', { x: bx - 78, y: 34, width: 156, height: 22, rx: 11, fill: '#d1fae5', stroke: '#047857', 'stroke-width': 1.2 }));
-        svg.appendChild(svgEl(doc, 'text', { x: bx, y: 49, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#065f46' }, badge));
+        svg.appendChild(svgEl(doc, 'rect', { x: bx - 88, y: 32, width: 176, height: 22, rx: 11, fill: isStepB ? '#e0f2fe' : '#d1fae5', stroke: isStepB ? '#0284c7' : '#047857', 'stroke-width': 1.2 }));
+        svg.appendChild(svgEl(doc, 'text', { x: bx, y: 47, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: isStepB ? '#0c4a6e' : '#065f46' }, badgeText));
       });
     }
 
-    // Left Pan contents: a x-tiles + b unit chips
-    var xCount = prob.a;
-    var xW = xCount > 4 ? 32 : 38;
-    for (var i = 0; i < xCount; i++) {
-      var col = i % 3;
-      var row = Math.floor(i / 3);
-      var tx = 58 + col * (xW + 6);
-      var ty = 130 - row * 34;
-      svg.appendChild(svgEl(doc, 'rect', { x: tx, y: ty, width: xW, height: 28, rx: 6, fill: '#0f766e', stroke: '#115e59', 'stroke-width': 1.8 }));
-      svg.appendChild(svgEl(doc, 'text', { x: tx + xW / 2, y: ty + 19, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#ffffff' }, 'x'));
+    drawPanSide(doc, beamGroup, 48, 240, 165, prob.leftSide, leftSpec);
+    drawPanSide(doc, beamGroup, 352, 240, 165, prob.rightSide, rightSpec);
+
+    // Zero-pair legend when negatives/zero-pairs are present
+    if (prob.hasNegativeOrZero) {
+      svg.appendChild(svgEl(doc, 'text', { x: 168, y: 204, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569' }, 'Yellow (+) + Red (−) = 0 (zero pair)'));
     }
 
-    // Constant b on Left Pan (placed to the right of x tiles)
-    var bX0 = xCount >= 3 ? 192 : (58 + xCount * (xW + 6) + 10);
-    if (prob.b > 0) {
-      drawUnitTokens(doc, svg, Math.min(bX0, 174), 162, prob.b, { crossCount: showInverse ? prob.b : 0 });
-    } else if (prob.b < 0) {
-      drawUnitTokens(doc, svg, Math.min(bX0, 174), 162, -prob.b, { negative: true, crossCount: showInverse ? (-prob.b) : 0 });
-    }
-
-    // Right Pan contents: c unit chips (or c + |b| if adding to both sides!)
-    if (prob.b > 0) {
-      drawUnitTokens(doc, svg, 366, 162, prob.c, { crossCount: showInverse ? prob.b : 0 });
-    } else if (prob.b < 0 && showInverse) {
-      drawUnitTokens(doc, svg, 366, 162, prob.c + (-prob.b), { addedCount: -prob.b });
-    } else {
-      drawUnitTokens(doc, svg, 366, 162, prob.c);
-    }
-
-    // Division equal-groups callout when a > 1 and showInverse
-    if (showInverse && prob.a > 1) {
-      svg.appendChild(svgEl(doc, 'text', { x: 472, y: 196, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 800, fill: '#1d4ed8' },
-        prob.axStr + ' = ' + prob.afterAddSub + '  →  split into ' + prob.a + ' equal groups' + (revealAnswer ? (' (' + prob.x + ' each)') : '')));
+    // Step B / Equal-groups callout when a > 1 and showing inverse
+    if (!isTilt && showInverse && (prob.a > 1 || prob.isDivision)) {
+      var stepBCallout = prob.isDivision
+        ? (prob.axStr + ' = ' + fmtSigned(prob.afterAddSub) + '  →  × ' + prob.divisor + ' on BOTH pans' + (revealAnswer ? (' (' + v + ' = ' + fmtSigned(prob.x) + ')') : ''))
+        : (prob.axStr + ' = ' + fmtSigned(prob.afterAddSub) + '  →  split into ' + prob.a + ' equal groups' + (revealAnswer ? (' (' + fmtSigned(prob.x) + ' each)') : ''));
+      svg.appendChild(svgEl(doc, 'text', { x: 472, y: 204, 'text-anchor': 'middle', 'font-size': 11.8, 'font-weight': 800, fill: '#1d4ed8' }, stepBCallout));
     }
 
     // Bottom status bar inside SVG
-    var bannerText = revealAnswer
-      ? ('Solved: x = ' + prob.x + '   |   ' + prob.checkText)
-      : (showInverse
-        ? (prob.a > 1 ? ('Balanced after inverse move: ' + prob.axStr + ' = ' + prob.afterAddSub + '  |  Divide both sides by ' + prob.a + ' to find x!') : 'After the same move on both sides, count the units left. What is x?')
-        : ('Both pans balance (' + prob.displayEq + ')  |  Press "Show inverse move (V)" to act on both sides'));
+    var bannerText = isTilt
+      ? 'UNBALANCED (≠)! Changing only ONE pan tilts the scale — make the SAME move on BOTH sides!'
+      : (revealAnswer
+        ? ('Solved: ' + v + ' = ' + fmtSigned(prob.x) + '   |   ' + prob.checkText)
+        : (isStepA
+          ? ('Step A complete: ' + prob.stepA + '  Press V again for Step B!')
+          : (isStepB
+            ? ('Step B: ' + (prob.stepB || prob.stepsText))
+            : (showInverse
+              ? (prob.a > 1 ? ('Balanced after inverse move: ' + prob.axStr + ' = ' + fmtSigned(prob.afterAddSub) + '  |  Divide both sides by ' + prob.a + ' to find ' + v + '!') : ('After the same move on both sides, count the units left. What is ' + v + '?'))
+              : ('Both pans balance (' + prob.displayEq + ')  |  Press V for Step A / Step B, or T to test tilting one side')))));
 
     svg.appendChild(svgEl(doc, 'rect', {
       x: 16, y: H - 36, width: W - 32, height: 26, rx: 7,
-      fill: revealAnswer ? '#d1fae5' : (showInverse ? '#e0f2fe' : '#fef3c7'),
-      stroke: revealAnswer ? '#047857' : (showInverse ? '#0284c7' : '#d97706'),
+      fill: isTilt ? '#fee2e2' : (revealAnswer ? '#d1fae5' : (showInverse ? '#e0f2fe' : '#fef3c7')),
+      stroke: isTilt ? '#b91c1c' : (revealAnswer ? '#047857' : (showInverse ? '#0284c7' : '#d97706')),
       'stroke-width': 1.2
     }));
     svg.appendChild(svgEl(doc, 'text', {
-      x: W / 2, y: H - 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
-      fill: revealAnswer ? '#065f46' : (showInverse ? '#0c4a6e' : '#78350f')
+      x: W / 2, y: H - 19, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700,
+      fill: isTilt ? '#991b1b' : (revealAnswer ? '#065f46' : (showInverse ? '#0c4a6e' : '#78350f'))
     }, bannerText));
 
     return svg;
+  }
+
+  function buildBalanceSvgString(eq) {
+    if (!eq) return '';
+    var L = formatSideExpr(eq.leftSide);
+    var R = formatSideExpr(eq.rightSide);
+    return '<svg viewBox="0 0 420 120" width="100%" height="110" role="img" aria-label="Balance scale showing ' + escHtml(eq.displayEq) + '">' +
+      '<rect x="2" y="2" width="416" height="116" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<polygon points="210,74 190,104 230,104" fill="#124e45"/>' +
+      '<line x1="40" y1="74" x2="380" y2="74" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="28" y="64" width="144" height="8" rx="4" fill="#334155"/>' +
+      '<rect x="248" y="64" width="144" height="8" rx="4" fill="#334155"/>' +
+      '<circle cx="210" cy="74" r="13" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
+      '<text x="210" y="79" text-anchor="middle" font-size="16" font-weight="900" fill="#124e45">=</text>' +
+      '<text x="100" y="48" text-anchor="middle" font-size="18" font-weight="800" fill="#124e45" font-family="system-ui,sans-serif">' + escHtml(L) + '</text>' +
+      '<text x="320" y="48" text-anchor="middle" font-size="18" font-weight="800" fill="#1d4ed8" font-family="system-ui,sans-serif">' + escHtml(R) + '</text>' +
+      '</svg>';
   }
 
   function buildEquationFormLines(equations) {
     var list = Array.isArray(equations) ? equations : [];
     var lines = list.map(function (eq) {
       var ans = eq.x;
+      var v = eq.varName || 'x';
       var cands = [];
       // Authentic algebra misconceptions!
       if (eq.b > 0) cands.push(Math.round((eq.c + eq.b) / eq.a)); // added b instead of subtracting b!
-      if (eq.b < 0) cands.push(Math.max(1, Math.round((eq.c + eq.b) / eq.a))); // subtracted |b| instead of adding!
+      if (eq.b < 0) cands.push(Math.round((eq.c + eq.b) / eq.a)); // subtracted |b| instead of adding!
       if (eq.a > 1) cands.push(eq.afterAddSub); // forgot to divide by a!
+      if (eq.isDivision) cands.push(Math.round(eq.afterAddSub / eq.divisor)); // divided instead of multiplied!
+      if (ans < 0) cands.push(-ans); // sign flip!
       cands.push(ans + 1, ans - 1, ans + 2, ans + eq.a);
 
       var distractors = [];
       for (var i = 0; i < cands.length && distractors.length < 3; i++) {
-        var v = cands[i];
-        if (Number.isFinite(v) && v >= 0 && v !== ans && distractors.indexOf(v) < 0) {
-          distractors.push(v);
+        var val = cands[i];
+        if (Number.isFinite(val) && val !== ans && distractors.indexOf(val) < 0 && (eq.hasNegativeOrZero || val >= 0)) {
+          distractors.push(val);
         }
       }
       var bump = 3;
@@ -330,7 +714,7 @@
         if (distractors.indexOf(ans + bump) < 0) distractors.push(ans + bump);
         bump += 1;
       }
-      return 'Solve for x: ' + eq.displayEq + ' | *x = ' + ans + ' | ' + distractors.map(function (d) { return 'x = ' + d; }).join(' | ');
+      return 'Solve for ' + v + ': ' + eq.displayEq + ' | *' + v + ' = ' + ans + ' | ' + distractors.map(function (d) { return v + ' = ' + d; }).join(' | ');
     });
     return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
@@ -416,9 +800,14 @@
   }
 
   function createBalanceSession(equations, opts) {
-    return mathDI.createModelSession(equations, opts, {
+    var o = opts || {};
+    var list = Array.isArray(equations) ? equations : [];
+    var transferId = o.transferId || (o.markLastTransfer && list.length >= 2 ? list[list.length - 1].id : '');
+    return mathDI.createModelSession(list, o, {
       model: 'identify', guided: 'balance', control: 'inverse', showGuided: true,
-      parseLearners: parseLearnerCodes, gap: RECHECK_GAP
+      parseLearners: parseLearnerCodes, gap: RECHECK_GAP,
+      transferId: transferId || undefined,
+      startAtCheck: !!o.startAtCheck
     });
   }
 
@@ -459,7 +848,7 @@
           started, finished, duration,
           idx + 1, 'manip_balance_scale-' + String(idx + 1).padStart(2, '0'), 'manip_balance_scale', 'Balance-Scale Equations Studio', '1',
           eq.displayEq, eq.tag,
-          'x = ' + eq.x,
+          finalRight ? ((eq.varName || 'x') + ' = ' + eq.x) : 'not_yet',
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
@@ -480,16 +869,18 @@
     var learners = parseLearnerCodes(o.learners).join(', ');
 
     var cards = list.map(function (eq, i) {
+      var v = eq.varName || 'x';
       return '<div class="card">' +
         '<p class="prob"><strong>' + (i + 1) + '.</strong> &nbsp; <span class="eq">' + escHtml(eq.displayEq) + '</span> &nbsp; <span class="tag">[' + escHtml(eq.tag) + ']</span></p>' +
         '<table><thead><tr><th>Left Pan</th><th class="eqc">=</th><th>Right Pan</th></tr></thead>' +
         '<tbody><tr><td class="pan"></td><td class="eqc">=</td><td class="pan"></td></tr></tbody></table>' +
-        '<p class="q">Inverse move on BOTH sides: _______________________ &nbsp; Solution: <strong>x = _____</strong> &nbsp; Check: ________________</p>' +
+        '<p class="q">Inverse move on BOTH sides: _______________________ &nbsp; Solution: <strong>' + escHtml(v) + ' = _____</strong> &nbsp; Check: ________________</p>' +
         '</div>';
     }).join('\n');
 
     var keys = list.map(function (eq, i) {
-      return '<li><strong>' + (i + 1) + '. ' + escHtml(eq.displayEq) + ' → x = ' + eq.x + '</strong> — ' + escHtml(eq.stepsText) + ' (' + escHtml(eq.checkText) + ')</li>';
+      var v = eq.varName || 'x';
+      return '<li><strong>' + (i + 1) + '. ' + escHtml(eq.displayEq) + ' → ' + escHtml(v) + ' = ' + eq.x + '</strong> — ' + escHtml(eq.stepsText) + ' (' + escHtml(eq.checkText) + ')</li>';
     }).join('\n');
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
@@ -548,6 +939,15 @@
       opt.textContent = p.label;
       presetSel.appendChild(opt);
     });
+    var extGrp = doc.createElement('optgroup');
+    extGrp.label = 'Extended decks (Reversed, Negatives, Both Sides, Division & Distributive)';
+    EXTENDED_PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      extGrp.appendChild(opt);
+    });
+    presetSel.appendChild(extGrp);
     var customOpt = doc.createElement('option');
     customOpt.value = '__custom__';
     customOpt.textContent = 'Custom equations (edit below)';
@@ -565,39 +965,6 @@
       });
     }
 
-    try {
-      var hash = String((win.location && win.location.hash) || '');
-      var m = hash.match(/(?:^|[#&])learners=([^&]+)/i);
-      if (m && m[1]) {
-        var decoded = decodeURIComponent(m[1]).replace(/[+]/g, ' ');
-        var codes = parseLearnerCodes(decoded);
-        if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup')) {
-          $('bs-learner').value = codes.join(', ');
-        }
-        if (win.history && typeof win.history.replaceState === 'function') {
-          win.history.replaceState(null, '', win.location.pathname + win.location.search);
-        }
-      }
-    } catch (_) {}
-
-    function loadLocalFirmUp() {
-      try {
-        var raw = win.localStorage && win.localStorage.getItem(LOCAL_KEY);
-        if (raw) {
-          firmUpStore = normalizeFirmUpStore(safeParseJson(raw));
-          if ($('bs-remember-firmup')) $('bs-remember-firmup').checked = true;
-        }
-      } catch (_) {}
-      renderFirmUpBanner();
-    }
-
-    function persistFirmUpIfOptedIn() {
-      if (!$('bs-remember-firmup') || !$('bs-remember-firmup').checked) return;
-      try {
-        if (win.localStorage) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
-      } catch (_) {}
-    }
-
     function renderFirmUpBanner() {
       var active = activeFirmUpEntries(firmUpStore);
       var box = $('bs-firmup-banner');
@@ -613,11 +980,11 @@
       var list = parseEquationLines($('bs-equations').value);
       $('bs-equations-hint').textContent = list.length
         ? (list.length + (list.length === 1 ? ' linear equation ready.' : ' linear equations ready.'))
-        : 'Enter equations like x + 5 = 12, 3x = 12, or 2x + 3 = 11 (integer x = 1..20).';
+        : 'Enter equations like 2x + 3 = 11, 11 = 2n + 3, x + 7 = 3, 3x + 2 = x + 10, x/3 + 2 = 7, or 2(y + 3) = 14.';
     }
 
     function applyPreset(id) {
-      var found = PRESETS.find(function (p) { return p.id === id; });
+      var found = allPresets().find(function (p) { return p.id === id; });
       if (!found) return;
       activeTitle = found.title;
       $('bs-equations').value = found.lines.join('\n');
@@ -653,11 +1020,48 @@
       $('bs-gen-build').addEventListener('click', function () { bsGenSeed = 20261218; runBsGen(false); });
       $('bs-gen-next').addEventListener('click', function () { runBsGen(true); });
     }
-    if ($('bs-move-days')) {
-      $('bs-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('bs-move-days').value) || 2));
-        persistFirmUpIfOptedIn();
+
+    applyPreset(PRESETS[0].id);
+
+    if (CORE && typeof CORE.applySharedStudioHash === 'function') {
+      CORE.applySharedStudioHash(doc, win, {
+        learnerInput: $('bs-learner'),
+        presetSelect: presetSel,
+        problemsInput: $('bs-equations'),
+        problemJoin: '\n',
+        langSelect: langSel,
+        quickCheckbox: $('bs-quick-check')
       });
+    }
+    if (CORE && typeof CORE.applyOfflineOnlyStudioGuards === 'function') CORE.applyOfflineOnlyStudioGuards(doc);
+
+    var firmUpCtrl = (CORE && typeof CORE.wireFirmUpControls === 'function')
+      ? CORE.wireFirmUpControls({
+          doc: doc,
+          win: win,
+          storageKey: LOCAL_KEY,
+          kind: FIRMUP_KIND,
+          bucket: 'items',
+          rememberCheckbox: $('bs-remember-firmup'),
+          moveDaysSelect: $('bs-move-days'),
+          bannerEl: $('bs-firmup-banner'),
+          clearBtn: $('bs-clear-firmup'),
+          learnerInput: $('bs-learner'),
+          statusEl: $('bs-setup-status'),
+          normalizeStore: normalizeFirmUpStore,
+          mergeStores: mergeFirmUpStores,
+          activeEntries: activeFirmUpEntries,
+          onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
+        })
+      : null;
+
+    function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) { firmUpCtrl.setStore(firmUpStore, true); return; }
+      try {
+        if (!win.localStorage) return;
+        if ($('bs-remember-firmup') && $('bs-remember-firmup').checked) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
+        else win.localStorage.removeItem(LOCAL_KEY);
+      } catch (_) {}
     }
 
     $('bs-load-firmup').addEventListener('click', function () { $('bs-firmup-file').click(); });
@@ -676,14 +1080,16 @@
           $('bs-setup-status').textContent = 'That file is not a Balance-Scale Studio firm-up (.json) file.';
           return;
         }
-        firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-        renderFirmUpBanner();
+        if (firmUpCtrl) {
+          firmUpCtrl.mergeImported(parsed);
+        } else {
+          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+          persistFirmUpIfOptedIn();
+          renderFirmUpBanner();
+        }
         $('bs-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up equation(s)).';
       }, function () { $('bs-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
-
-    applyPreset(PRESETS[0].id);
-    loadLocalFirmUp();
 
     function stopWaitTimer() {
       if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
@@ -708,10 +1114,35 @@
       }, 100);
     }
 
+    var tiltDemoOn = false;
+    var twoStepStage = 0; // 0: start, 1: step_a, 2: step_b
+
     function resetGroupMarks() {
       pendingGroupMarks = {};
+      tiltDemoOn = false;
+      twoStepStage = 0;
       if (!session) return;
       session.learners().forEach(function (c) { pendingGroupMarks[c] = true; });
+    }
+
+    function hasCustomGroupMarks() {
+      if (!session || session.learners().length <= 1) return false;
+      return session.learners().some(function (c) { return pendingGroupMarks[c] !== true; });
+    }
+
+    function cycleBalanceStep() {
+      if (!session || session.done()) return;
+      tiltDemoOn = false;
+      var eq = session.current().entry;
+      if (eq && eq.isTwoStep) {
+        twoStepStage = (twoStepStage + 1) % 3;
+        if (twoStepStage > 0 && !session.inverseShown()) session.toggleInverse();
+        else if (twoStepStage === 0 && session.inverseShown()) session.toggleInverse();
+      } else {
+        session.toggleInverse();
+        twoStepStage = session.inverseShown() ? 1 : 0;
+      }
+      renderLive();
     }
 
     function renderGroupChips(visible) {
@@ -733,11 +1164,20 @@
 
     function renderBilingualBar(ph) {
       var bar = $('bs-bilingual-bar');
+      var glossHost = $('bs-vocab-glossary');
       var code = langSel.value;
-      if (!code || !win.AlloPacketStationBilingual) { bar.hidden = true; return; }
+      if (!code || !win.AlloPacketStationBilingual) {
+        bar.hidden = true;
+        if (glossHost) { glossHost.hidden = true; glossHost.textContent = ''; }
+        return;
+      }
       var pack = typeof win.AlloPacketStationBilingual.getLanguagePack === 'function'
         ? win.AlloPacketStationBilingual.getLanguagePack(code) : null;
-      if (!pack) { bar.hidden = true; return; }
+      if (!pack) {
+        bar.hidden = true;
+        if (glossHost) { glossHost.hidden = true; glossHost.textContent = ''; }
+        return;
+      }
       bar.hidden = false;
       bar.setAttribute('dir', (pack.dir === 'rtl' || !!pack.rtl) ? 'rtl' : 'ltr');
       var s = pack.strings || {};
@@ -745,8 +1185,11 @@
         ? (s.intro || s.directions_heading || pack.startLine || 'Keep both sides of the equation balanced.')
         : (ph === 'balance' ? (s.show_worked_example || s.show_how || s.intro || 'Do the same inverse move on both sides.')
           : (ph === 'fix' ? (s.try_again || s.missed || s.intro || 'Try again together.')
-            : (s.intro_check || s.check || s.intro || 'Solve for x and check your answer.')));
+            : (s.intro_check || s.check || s.intro || 'Solve for the variable and check your answer.')));
       bar.textContent = (pack.nativeName ? pack.nativeName + ': ' : '') + line;
+      if (glossHost && typeof win.AlloPacketStationBilingual.renderMathGlossaryPanel === 'function') {
+        win.AlloPacketStationBilingual.renderMathGlossaryPanel(doc, glossHost, 'bs', code, { max: 8 });
+      }
     }
 
     function renderLive() {
@@ -754,26 +1197,34 @@
       if (session.done()) { finishSession(); return; }
       var item = session.current();
       var eq = item.entry;
+      var v = eq.varName || 'x';
       var ph = session.phase();
       var rev = session.revealed();
       var independent = ph === 'check' && !rev && !session.hintShown();
       var showInv = session.inverseShown();
       var isMulti = session.learners().length > 1;
 
+      if (showInv && twoStepStage === 0) twoStepStage = 1;
+      if (!showInv) twoStepStage = 0;
+
       $('bs-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('bs-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : eq.tag);
+      $('bs-tag').textContent = item.isTransfer && ph === 'check' ? 'Near-transfer check'
+        : (independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : eq.tag));
       $('bs-eq-text').textContent = eq.displayEq;
 
       var ansBox = $('bs-ans-box');
-      ansBox.textContent = rev ? ('x = ' + eq.x) : 'x = ?';
+      ansBox.textContent = rev ? (v + ' = ' + fmtSigned(eq.x)) : (v + ' = ?');
       ansBox.classList.toggle('bs-ans-revealed', rev);
 
-      $('bs-cue-box').hidden = independent;
-      $('bs-cue-box').textContent = independent ? '' : rev ? (eq.stepsText + '  ' + eq.checkText) : eq.cue;
+      $('bs-cue-box').hidden = independent && !tiltDemoOn;
+      $('bs-cue-box').textContent = tiltDemoOn
+        ? 'Tilt demo: Removing or adding on ONE pan breaks balance (≠). Always apply the same inverse move to BOTH sides!'
+        : (independent ? '' : rev ? (eq.stepsText + '  ' + eq.checkText) : eq.cue);
 
+      var svgStage = !showInv ? 'start' : (eq.isTwoStep ? (twoStepStage === 2 ? 'step_b' : 'step_a') : 'inverse');
       var visWrap = $('bs-visual');
       visWrap.replaceChildren();
-      visWrap.appendChild(buildBalanceScaleSvg(doc, eq, showInv ? 'inverse' : 'start', { revealAnswer: rev }));
+      visWrap.appendChild(buildBalanceScaleSvg(doc, eq, svgStage, { revealAnswer: rev, tilt: tiltDemoOn ? 'left' : '' }));
 
       renderBilingualBar(ph);
       $('bs-correction').hidden = ph !== 'fix';
@@ -781,7 +1232,15 @@
 
       var invBtn = $('bs-toggle-inverse');
       invBtn.hidden = !(ph === 'identify' || ph === 'balance' || ph === 'check');
-      invBtn.textContent = showInv ? 'Show starting balance (V)' : 'Show inverse move on both pans (V)';
+      invBtn.textContent = eq.isTwoStep
+        ? (twoStepStage === 0 ? 'Step A: Undo constant / group (V)' : (twoStepStage === 1 ? 'Step B: Divide / isolate ' + v + ' (V)' : 'Show starting balance (V)'))
+        : (showInv ? 'Show starting balance (V)' : 'Show inverse move on both pans (V)');
+      var tiltBtn = $('bs-tilt-demo');
+      if (tiltBtn) {
+        tiltBtn.hidden = !(ph === 'identify' || ph === 'balance' || ph === 'fix');
+        tiltBtn.setAttribute('aria-pressed', String(tiltDemoOn));
+        tiltBtn.textContent = tiltDemoOn ? 'Re-balance both sides (T)' : 'What if we only change one side? (T)';
+      }
 
       if (ph === 'identify') {
         stopWaitTimer(); renderGroupChips(false);
@@ -881,9 +1340,18 @@
         $('bs-setup-status').textContent = 'Enter at least one equation (e.g., x + 5 = 12 or 2x + 3 = 11) first.';
         return;
       }
-      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var sel = allPresets().find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Balance-Scale Equations';
-      session = createBalanceSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('bs-learner').value) });
+      var quickCheck = !!($('bs-quick-check') && $('bs-quick-check').checked);
+      var markTransfer = !!($('bs-transfer-last') && $('bs-transfer-last').checked && list.length >= 2);
+      session = createBalanceSession(list, {
+        firmUpEntries: useFirmUp,
+        firmUpStore: firmUpStore,
+        day: todayIso(),
+        learners: parseLearnerCodes($('bs-learner').value),
+        startAtCheck: quickCheck,
+        markLastTransfer: markTransfer
+      });
       resetGroupMarks();
       $('bs-setup-status').textContent = '';
       $('bs-setup').hidden = true;
@@ -902,18 +1370,71 @@
     }
     $('bs-print-sheet').addEventListener('click', function () { downloadSheet(null, $('bs-setup-status')); });
     $('bs-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('bs-done-status')); });
+    function downloadVisualPractice(list, statusEl) {
+      var entries = list && list.length ? list : parseEquationLines($('bs-equations').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one equation first.'; return; }
+      var vp = win.AlloPacketMathVisualPractice;
+      if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline visual practice builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSel ? String(langSel.value || '') : '';
+      var res = vp.downloadPracticeHtml(doc, win, {
+        prefix: 'bs',
+        studioTitle: 'Balance-Scale Equations',
+        title: activeTitle + ' — Visual Practice',
+        learners: parseLearnerCodes($('bs-learner') ? $('bs-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: entries.map(function (eq, i) {
+          var v = eq.varName || 'x';
+          var promptSvg = vp.svgToStaticMarkup(buildBalanceScaleSvg(doc, eq, 'start', { revealAnswer: false }));
+          var hintSvg = vp.svgToStaticMarkup(buildBalanceScaleSvg(doc, eq, eq.isTwoStep ? 'step_a' : 'inverse', { revealAnswer: false }));
+          return {
+            id: 'bs-vp-' + (i + 1),
+            prompt: 'Solve for ' + v + ': ' + eq.displayEq,
+            word: eq.displayEq,
+            target: String(eq.x),
+            acceptedAnswers: [String(eq.x), v + '=' + eq.x, v + ' = ' + eq.x],
+            answerKind: 'number',
+            inputMode: 'constructed',
+            svgPrompt: promptSvg,
+            svgHint: hintSvg,
+            hintText: eq.cue,
+            solutionText: eq.stepsText + ' ' + eq.checkText,
+            tag: eq.tag
+          };
+        })
+      });
+      if (statusEl) statusEl.textContent = res && res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive visual balance-scale practice).') : 'Could not download offline visual practice.';
+    }
+    if ($('bs-visual-practice')) $('bs-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('bs-setup-status')); });
+    if ($('bs-done-visual-practice')) $('bs-done-visual-practice').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadVisualPractice(missed || (lastSummary && lastSummary.taughtEntries), $('bs-done-status'));
+    });
     if ($('bs-done-family-note')) {
       $('bs-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;
         var entries = (lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length)
           ? lastSummary.taughtEntries : parseEquationLines($('bs-equations').value);
         var name = 'Packets-equations-family-note-' + todayIso() + '.html';
+        var langCode = langSel ? String(langSel.value || '') : '';
+        var vocabTip = '';
+        if (langCode && win.AlloPacketStationBilingual && typeof win.AlloPacketStationBilingual.getMathGlossary === 'function') {
+          var g = win.AlloPacketStationBilingual.getMathGlossary('bs', langCode);
+          if (g && g.terms && g.terms.length) {
+            vocabTip = ' Key words (' + g.nativeName + '): ' + g.terms.slice(0, 3).map(function (t) { return t.term + ' = ' + t.translation; }).join(', ') + '.';
+          }
+        }
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
           title: activeTitle,
           studioLabel: 'Balance-Scale Equations',
-          items: entries.map(function (eq) { return { primary: eq.displayEq + ' → x = ' + eq.x, secondary: eq.checkText }; }),
-          homeTip: 'Ask your child to explain how doing the same move on BOTH sides keeps the equation balanced, then plug x back in to check!',
-          homeLang: langSel ? String(langSel.value || '') : '',
+          topicKey: 'bs',
+          items: entries.map(function (eq) { return { primary: eq.displayEq + ' → ' + (eq.varName || 'x') + ' = ' + eq.x, secondary: eq.checkText }; }),
+          homeTip: 'Ask your child to explain how doing the same move on BOTH sides keeps the scale balanced, then plug the answer back in to check!' + vocabTip,
+          homeLang: langCode,
           stationBilingual: win.AlloPacketStationBilingual
         });
         $('bs-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
@@ -951,7 +1472,14 @@
       copyOrDownloadFormLines(doc, win, buildEquationFormLines(list), list.length, $('bs-done-status'));
     });
 
-    $('bs-toggle-inverse').addEventListener('click', function () { if (session) { session.toggleInverse(); renderLive(); } });
+    $('bs-toggle-inverse').addEventListener('click', cycleBalanceStep);
+    if ($('bs-tilt-demo')) {
+      $('bs-tilt-demo').addEventListener('click', function () {
+        if (!session) return;
+        tiltDemoOn = !tiltDemoOn;
+        renderLive();
+      });
+    }
     $('bs-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
     $('bs-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
     $('bs-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
@@ -1009,9 +1537,11 @@
     doc.addEventListener('keydown', function (ev) {
       if ($('bs-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (doc.querySelector && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('bs-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'bs-board-toggle' }); return; }
@@ -1019,16 +1549,30 @@
       if (k === 'a' && $('bs-text-size')) { ev.preventDefault(); $('bs-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('bs-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); session.toggleInverse(); renderLive(); return; }
+      if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); cycleBalanceStep(); return; }
+      if (k === 't' && (ph === 'identify' || ph === 'balance' || ph === 'fix') && $('bs-tilt-demo')) { ev.preventDefault(); $('bs-tilt-demo').click(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
         if (ph === 'identify' || ph === 'balance' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
-      } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
-      } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      } else if ((k === 'g' || k === 'n') && ph === 'check') {
+        ev.preventDefault();
+        if (CORE && typeof CORE.handleGroupMarkShortcut === 'function') {
+          if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) {
+            resetGroupMarks(); renderLive();
+          } else if (k === 'n' && $('bs-save-group-turn')) {
+            $('bs-save-group-turn').focus();
+          }
+        } else if (k === 'g') {
+          if (hasCustomGroupMarks()) session.markGroup(pendingGroupMarks);
+          else session.mark(true);
+          resetGroupMarks(); renderLive();
+        } else if (hasCustomGroupMarks()) {
+          if ($('bs-save-group-turn')) $('bs-save-group-turn').focus();
+        } else {
+          session.mark(false); resetGroupMarks(); renderLive();
+        }
       }
     });
 
@@ -1073,10 +1617,13 @@
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
+    EXTENDED_PRESETS: EXTENDED_PRESETS,
     parseLearnerCodes: parseLearnerCodes,
     analyzeEquation: analyzeEquation,
+    parseEquation: parseEquation,
     parseEquationLines: parseEquationLines,
     buildBalanceScaleSvg: buildBalanceScaleSvg,
+    buildBalanceSvgString: buildBalanceSvgString,
     buildEquationFormLines: buildEquationFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

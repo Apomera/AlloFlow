@@ -70,7 +70,14 @@ if (typeof window === 'undefined') return;
       '.pt-tool button:focus-visible, .pt-tool input:focus-visible, .pt-tool textarea:focus-visible, .pt-tool select:focus-visible, .pt-tool [tabindex]:focus-visible { outline: 3px solid #0f766e !important; outline-offset: 2px !important; }',
       '@media (forced-colors: active) { .pt-tool button:focus-visible, .pt-tool input:focus-visible, .pt-tool textarea:focus-visible, .pt-tool select:focus-visible, .pt-tool [tabindex]:focus-visible { outline-color: CanvasText !important; } }',
       '.pt-erasure-word { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; }',
-      '.theme-contrast .pt-tool [style*="gradient"] { background-image: none !important; background-color: #000000 !important; color: #ffff00 !important; }',
+      '.theme-dark .pt-tool [role="dialog"] { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }',
+      '.theme-dark .pt-tool [data-pt-header="true"] { background-image: none !important; background-color: #1e293b !important; border-bottom-color: #334155 !important; }',
+      '.theme-dark .pt-tool #pt-poettree-title { color: #5eead4 !important; }',
+      '.theme-dark .pt-tool #pt-poettree-title + p { color: #cbd5e1 !important; }',
+      '.theme-dark .pt-tool [data-pt-header="true"] button { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      '.theme-contrast .pt-tool [role="dialog"] { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      '.theme-contrast .pt-tool [data-pt-header="true"], .theme-contrast .pt-tool [style*="gradient"] { background-image: none !important; background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast .pt-tool [data-pt-header="true"] button { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
       '.theme-contrast .pt-tool #pt-poettree-title, .theme-contrast .pt-tool #pt-poettree-title + p { color: #ffff00 !important; }',
       '.pt-erasure-word:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }'
     ].join('\n');
@@ -3815,44 +3822,44 @@ if (typeof window === 'undefined') return;
         var leftNumber = diff.leftIndex >= 0 ? (diff.leftIndex + 1) + '.' : '—';
         var rightNumber = diff.rightIndex >= 0 ? (diff.rightIndex + 1) + '.' : '—';
         return e('div', { key: diffIndex, 'data-pt-diff-type': diff.type, style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', borderTop: '1px solid #e2e8f0', background: rowBackground } },
-          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginRight: '5px', fontSize: '9px' } }, leftNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: leftColor } }, diff.left === '' ? ' ' : diff.left)),
-          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginRight: '5px', fontSize: '9px' } }, rightNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: rightColor } }, diff.right === '' ? ' ' : diff.right))
+          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginRight: '5px', fontSize: '0.75rem' } }, leftNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: leftColor } }, diff.left === '' ? ' ' : diff.left)),
+          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginRight: '5px', fontSize: '0.75rem' } }, rightNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: rightColor } }, diff.right === '' ? ' ' : diff.right))
         );
       });
       return e('div', { role: 'region', 'aria-label': 'Revision comparison', style: { background: '#fff', border: '1px solid #99f6e4', borderRadius: '9px', padding: '10px', marginBottom: '8px' } },
         e('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', alignItems: 'baseline' } },
           e('h4', { style: { fontSize: '12px', fontWeight: 800, color: TEAL_DARK, margin: 0 } }, 'Revision comparison'),
-          e('span', { style: { fontSize: '10px', color: '#475569' } }, 'Changed lines: ' + changedLines + ' of ' + maxLines + ' · Words: ' + leftWordCount + ' → ' + rightWordCount + ' (' + (wordDelta >= 0 ? '+' : '') + wordDelta + ')')
+          e('span', { style: { fontSize: '0.75rem', color: '#475569' } }, 'Changed lines: ' + changedLines + ' of ' + maxLines + ' · Words: ' + leftWordCount + ' → ' + rightWordCount + ' (' + (wordDelta >= 0 ? '+' : '') + wordDelta + ')')
         ),
-        e('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '6px 6px 5px', fontSize: '10px', fontWeight: 800, color: '#475569' } },
+        e('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '6px 6px 5px', fontSize: '0.75rem', fontWeight: 800, color: '#475569' } },
           e('div', null, left.label || 'Version A', ' - ', left.title || 'Untitled'),
           e('div', null, right.label || 'Version B', ' - ', right.title || 'Untitled')
         ),
-        e('div', { style: { maxHeight: '260px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: '10px' } }, rows),
-        maxLines > 80 && e('p', { style: { fontSize: '10px', color: '#64748b', margin: '6px 0 0' } }, 'Showing the first 80 lines. Restore a version to read the complete poem.')
+        e('div', { style: { maxHeight: '260px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: '0.75rem' } }, rows),
+        maxLines > 80 && e('p', { style: { fontSize: '0.75rem', color: '#64748b', margin: '6px 0 0' } }, 'Showing the first 80 lines. Restore a version to read the complete poem.')
       );
     })();
     var revisionHistoryPanel = (revisionHistory.length > 0 || !!poemText.trim()) && e('div', { role: 'region', 'aria-label': 'Revision history', style: { background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '12px' } },
       e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' } },
         e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#334155', margin: 0 } }, 'Revision history'),
-        e('span', { style: { fontSize: '10px', color: '#64748b' } }, revisionHistory.length + ' local version' + (revisionHistory.length === 1 ? '' : 's'))
+        e('span', { style: { fontSize: '0.75rem', color: '#64748b' } }, revisionHistory.length + ' local version' + (revisionHistory.length === 1 ? '' : 's'))
       ),
-      e('p', { style: { fontSize: '11px', color: '#475569', margin: '4px 0 8px', lineHeight: 1.45 } }, revisionHistory.length > 0 ? 'Earlier versions stay on this device. Restore one to keep exploring without losing the current draft.' : 'Save a local checkpoint to preserve this draft before you make a bigger change.'),
+      e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '4px 0 8px', lineHeight: 1.45 } }, revisionHistory.length > 0 ? 'Earlier versions stay on this device. Restore one to keep exploring without losing the current draft.' : 'Save a local checkpoint to preserve this draft before you make a bigger change.'),
       e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' } },
-        poemText.trim() && e('button', { type: 'button', onClick: saveRevisionCheckpoint, 'aria-label': 'Save a local revision checkpoint', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Save checkpoint'),
-        e('button', { type: 'button', onClick: function () { if (revisionImportRef.current) revisionImportRef.current.click(); }, 'aria-label': 'Import revision history from JSON', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Import JSON'),
-        e('button', { type: 'button', onClick: exportRevisionHistory, 'aria-label': 'Download revision history as JSON', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Export JSON'),
-        e('button', { type: 'button', onClick: clearRevisionHistory, 'aria-label': 'Clear local revision history', style: { padding: '5px 9px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Clear history'),
+        poemText.trim() && e('button', { type: 'button', onClick: saveRevisionCheckpoint, 'aria-label': 'Save a local revision checkpoint', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Save checkpoint'),
+        e('button', { type: 'button', onClick: function () { if (revisionImportRef.current) revisionImportRef.current.click(); }, 'aria-label': 'Import revision history from JSON', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Import JSON'),
+        e('button', { type: 'button', onClick: exportRevisionHistory, 'aria-label': 'Download revision history as JSON', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Export JSON'),
+        e('button', { type: 'button', onClick: clearRevisionHistory, 'aria-label': 'Clear local revision history', style: { padding: '5px 9px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Clear history'),
         e('input', { ref: revisionImportRef, type: 'file', accept: 'application/json,.json', onChange: importRevisionHistory, tabIndex: -1, 'aria-hidden': 'true', 'aria-label': 'Choose a PoetTree revision history JSON file', style: { position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' } })
       ),
       currentDraftCompare && e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 8px', marginBottom: '8px', background: '#ecfeff', border: '1px solid #99f6e4', borderRadius: '7px', flexWrap: 'wrap' } },
         e('div', { style: { flex: 1, minWidth: '180px' } },
-          e('strong', { style: { display: 'block', fontSize: '11px', color: TEAL_DARK } }, 'Current draft'),
-          e('span', { style: { display: 'block', fontSize: '10px', color: '#475569' } }, (currentDraftCompare.title || 'Untitled') + ' - ' + (form ? form.name : 'Free Verse') + ' - live')
+          e('strong', { style: { display: 'block', fontSize: '0.75rem', color: TEAL_DARK } }, 'Current draft'),
+          e('span', { style: { display: 'block', fontSize: '0.75rem', color: '#475569' } }, (currentDraftCompare.title || 'Untitled') + ' - ' + (form ? form.name : 'Free Verse') + ' - live')
         ),
-        e('button', { type: 'button', onClick: function () { toggleRevisionCompare(CURRENT_DRAFT_COMPARE_ID); }, 'aria-pressed': compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? 'true' : 'false', 'aria-label': compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? 'Remove current draft from comparison' : 'Compare current draft', style: { padding: '5px 9px', background: compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? TEAL_LIGHT : '#fff', color: TEAL_DARK, border: '1px solid ' + (compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? TEAL : '#99f6e4'), borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? 'Selected' : 'Compare')
+        e('button', { type: 'button', onClick: function () { toggleRevisionCompare(CURRENT_DRAFT_COMPARE_ID); }, 'aria-pressed': compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? 'true' : 'false', 'aria-label': compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? 'Remove current draft from comparison' : 'Compare current draft', style: { padding: '5px 9px', background: compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? TEAL_LIGHT : '#fff', color: TEAL_DARK, border: '1px solid ' + (compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? TEAL : '#99f6e4'), borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, compareRevisionIds.indexOf(CURRENT_DRAFT_COMPARE_ID) >= 0 ? 'Selected' : 'Compare')
       ),
-      compareRevisionIds.length === 1 && e('p', { style: { fontSize: '10px', color: '#475569', margin: '0 0 8px' } }, 'Select one more version to compare side by side.'),
+      compareRevisionIds.length === 1 && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '0 0 8px' } }, 'Select one more version to compare side by side.'),
       revisionComparePanel,
       e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
         revisionHistory.slice(0, 8).map(function (revision) {
@@ -3860,11 +3867,11 @@ if (typeof window === 'undefined') return;
           var isCompared = compareRevisionIds.indexOf(revision.id) >= 0;
           return e('div', { key: revision.id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 8px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '7px', flexWrap: 'wrap' } },
             e('div', { style: { flex: 1, minWidth: '180px' } },
-              e('strong', { style: { display: 'block', fontSize: '11px', color: '#334155' } }, revision.label || 'Saved version'),
-              e('span', { style: { display: 'block', fontSize: '10px', color: '#64748b' } }, (revision.title || 'Untitled') + ' - ' + (revisionForm ? revisionForm.name : 'Free Verse') + ' - ' + (revision.savedAt ? new Date(revision.savedAt).toLocaleString() : 'local'))
+              e('strong', { style: { display: 'block', fontSize: '0.75rem', color: '#334155' } }, revision.label || 'Saved version'),
+              e('span', { style: { display: 'block', fontSize: '0.75rem', color: '#64748b' } }, (revision.title || 'Untitled') + ' - ' + (revisionForm ? revisionForm.name : 'Free Verse') + ' - ' + (revision.savedAt ? new Date(revision.savedAt).toLocaleString() : 'local'))
             ),
-            e('button', { type: 'button', onClick: function () { restoreRevision(revision); }, 'aria-label': 'Restore ' + (revision.label || 'revision') + ' of ' + (revision.title || 'Untitled'), style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Restore'),
-            e('button', { type: 'button', onClick: function () { toggleRevisionCompare(revision.id); }, 'aria-pressed': isCompared ? 'true' : 'false', 'aria-label': (isCompared ? 'Remove ' : 'Compare ') + (revision.label || 'revision') + ' ' + (revision.title || 'Untitled'), style: { padding: '5px 9px', background: isCompared ? TEAL_LIGHT : '#fff', color: isCompared ? TEAL_DARK : '#475569', border: '1px solid ' + (isCompared ? TEAL : '#cbd5e1'), borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, isCompared ? 'Selected' : 'Compare')
+            e('button', { type: 'button', onClick: function () { restoreRevision(revision); }, 'aria-label': 'Restore ' + (revision.label || 'revision') + ' of ' + (revision.title || 'Untitled'), style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Restore'),
+            e('button', { type: 'button', onClick: function () { toggleRevisionCompare(revision.id); }, 'aria-pressed': isCompared ? 'true' : 'false', 'aria-label': (isCompared ? 'Remove ' : 'Compare ') + (revision.label || 'revision') + ' ' + (revision.title || 'Untitled'), style: { padding: '5px 9px', background: isCompared ? TEAL_LIGHT : '#fff', color: isCompared ? TEAL_DARK : '#475569', border: '1px solid ' + (isCompared ? TEAL : '#cbd5e1'), borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, isCompared ? 'Selected' : 'Compare')
           );
         })
       )
@@ -3872,29 +3879,29 @@ if (typeof window === 'undefined') return;
 
     var libraryBackupPanel = e('div', { role: 'region', 'aria-label': 'Library backup and restore', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', padding: '9px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px' } },
       e('div', { style: { flex: 1, minWidth: '170px' } },
-        e('strong', { style: { display: 'block', fontSize: '11px', color: '#334155' } }, 'Library backup'),
-        e('span', { style: { display: 'block', fontSize: '10px', color: '#64748b' } }, 'Keep a local JSON copy of your saved poems.')
+        e('strong', { style: { display: 'block', fontSize: '0.75rem', color: '#334155' } }, 'Library backup'),
+        e('span', { style: { display: 'block', fontSize: '0.75rem', color: '#64748b' } }, 'Keep a local JSON copy of your saved poems.')
       ),
       e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-        e('button', { type: 'button', onClick: function () { if (libraryImportRef.current) libraryImportRef.current.click(); }, 'aria-label': 'Import saved Library from JSON', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Import library'),
-        e('button', { type: 'button', onClick: exportLibrary, disabled: !saved.length, 'aria-label': 'Download saved Library as JSON', style: { padding: '5px 9px', background: saved.length ? '#fff' : '#e2e8f0', color: saved.length ? TEAL_DARK : '#94a3b8', border: '1px solid ' + (saved.length ? '#99f6e4' : '#cbd5e1'), borderRadius: '6px', cursor: saved.length ? 'pointer' : 'not-allowed', fontSize: '10px', fontWeight: 700 } }, 'Export library'),
+        e('button', { type: 'button', onClick: function () { if (libraryImportRef.current) libraryImportRef.current.click(); }, 'aria-label': 'Import saved Library from JSON', style: { padding: '5px 9px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Import library'),
+        e('button', { type: 'button', onClick: exportLibrary, disabled: !saved.length, 'aria-label': 'Download saved Library as JSON', style: { padding: '5px 9px', background: saved.length ? '#fff' : '#e2e8f0', color: saved.length ? TEAL_DARK : '#94a3b8', border: '1px solid ' + (saved.length ? '#99f6e4' : '#cbd5e1'), borderRadius: '6px', cursor: saved.length ? 'pointer' : 'not-allowed', fontSize: '0.75rem', fontWeight: 700 } }, 'Export library'),
         e('input', { ref: libraryImportRef, type: 'file', accept: 'application/json,.json', onChange: importLibrary, tabIndex: -1, 'aria-hidden': 'true', 'aria-label': 'Choose a PoetTree Library JSON file', style: { position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' } })
       )
     );
     return e('div', { className: 'fixed inset-0 pt-tool', style: modalStyle, onClick: function (ev) { if (ev.target === ev.currentTarget && onClose) onClose(); } },
       e('div', { ref: modalRef, style: panelStyle, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pt-poettree-title' },
         // Header
-        e('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 18px', borderBottom: '1px solid #e5e7eb', background: 'linear-gradient(135deg, #f0fdfa, #ecfeff)' } },
+        e('div', { 'data-pt-header': 'true', style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 18px', borderBottom: '1px solid #e5e7eb', background: 'linear-gradient(135deg, #f0fdfa, #ecfeff)' } },
           e('span', { style: { fontSize: '32px' }, 'aria-hidden': 'true' }, '🌳'),
           e('div', { style: { flex: 1 } },
             e('h2', { id: 'pt-poettree-title', style: { fontSize: '18px', fontWeight: 800, color: TEAL_DARK, margin: 0 } }, 'PoetTree'),
-            e('p', { style: { fontSize: '11px', color: '#475569', margin: 0 } }, tr('Form, write, hear, share — your poems with structure and AI feedback.'))
+            e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0 } }, tr('Form, write, hear, share — your poems with structure and AI feedback.'))
           ),
           e('button', { type: 'button', onClick: function () { setPrivacyOpen(function (open) { return !open; }); }, 'aria-expanded': privacyOpen ? 'true' : 'false', 'aria-controls': 'pt-privacy-panel', 'aria-label': 'Open privacy and data controls',
-            style: { padding: '6px 10px', background: privacyOpen ? TEAL : '#fff', color: privacyOpen ? '#fff' : TEAL_DARK, border: '1px solid ' + TEAL, borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 700 }
+            style: { minHeight: '44px', padding: '6px 10px', background: privacyOpen ? TEAL : '#fff', color: privacyOpen ? '#fff' : TEAL_DARK, border: '1px solid ' + TEAL, borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 700 }
           }, 'Privacy'),
           onClose && e('button', { type: 'button', onClick: onClose, autoFocus: true, 'data-alloflow-close-on-escape': 'true', 'aria-label': tr('Close PoetTree'),
-            style: { padding: '6px 14px', background: '#fff', color: '#0f172a', border: '1px solid #94a3b8', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 700 }
+            style: { minHeight: '44px', padding: '6px 14px', background: '#fff', color: '#0f172a', border: '1px solid #94a3b8', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 700 }
           }, '✕ Close')
         ),
 
@@ -3942,8 +3949,8 @@ if (typeof window === 'undefined') return;
             e('h3', { style: { margin: 0, fontSize: '14px', color: TEAL_DARK } }, 'Privacy and data controls'),
             e('button', { type: 'button', onClick: function () { setPrivacyOpen(false); }, 'aria-label': 'Close privacy and data controls', style: { border: 'none', background: 'transparent', color: '#475569', cursor: 'pointer', fontSize: '12px', fontWeight: 700 } }, 'Close')
           ),
-          e('p', { style: { margin: '6px 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 } }, 'Poet Tree keeps drafts, Library poems, and revision history on this device. Cloud helpers send the text needed for the selected feature to the configured provider.'),
-          e('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '11px', color: '#334155' } },
+          e('p', { style: { margin: '6px 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 } }, 'Poet Tree keeps drafts, Library poems, and revision history on this device. Cloud helpers send the text needed for the selected feature to the configured provider.'),
+          e('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.75rem', color: '#334155' } },
             e('div', null, 'Local only: drafts, workspaces, Library saves, revision history, and form checks.'),
             e('div', null, 'Cloud when enabled: AI feedback, writing helpers, mentor search, and image tools.'),
             e('div', null, 'Mentor Match asks separately before sending public-web keywords.'),
@@ -3953,36 +3960,36 @@ if (typeof window === 'undefined') return;
               'Disable cloud AI and image features'
             )
           ),
-          storageStatus && e('div', { role: 'status', 'aria-live': 'polite', style: { marginTop: '7px', padding: '6px 8px', borderRadius: '6px', background: storageStatus.kind === 'error' ? '#fff1f2' : '#ecfdf5', color: storageStatus.kind === 'error' ? '#9f1239' : '#166534', fontSize: '10px', fontWeight: 700 } }, storageStatus.message),
-          backupPreviewError && e('div', { role: 'alert', style: { marginTop: '8px', padding: '7px 9px', borderRadius: '7px', background: '#fff1f2', border: '1px solid #fda4af', color: '#9f1239', fontSize: '10px', fontWeight: 700 } }, backupPreviewError),
+          storageStatus && e('div', { role: 'status', 'aria-live': 'polite', style: { marginTop: '7px', padding: '6px 8px', borderRadius: '6px', background: storageStatus.kind === 'error' ? '#fff1f2' : '#ecfdf5', color: storageStatus.kind === 'error' ? '#9f1239' : '#166534', fontSize: '0.75rem', fontWeight: 700 } }, storageStatus.message),
+          backupPreviewError && e('div', { role: 'alert', style: { marginTop: '8px', padding: '7px 9px', borderRadius: '7px', background: '#fff1f2', border: '1px solid #fda4af', color: '#9f1239', fontSize: '0.75rem', fontWeight: 700 } }, backupPreviewError),
           backupPreview && e('div', { role: 'region', 'aria-label': 'Backup restore preview', style: { marginTop: '9px', padding: '9px 10px', background: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '8px' } },
-            e('strong', { style: { display: 'block', fontSize: '11px', color: '#1e3a8a' } }, 'Backup ready to review'),
-            e('div', { style: { marginTop: '3px', fontSize: '10px', color: '#475569', overflowWrap: 'anywhere' } }, backupPreview.fileName + ' · Backup version ' + backupPreview.backup.fileVersion),
-            e('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '7px', fontSize: '10px', color: '#1e3a8a', fontWeight: 700 } },
+            e('strong', { style: { display: 'block', fontSize: '0.75rem', color: '#1e3a8a' } }, 'Backup ready to review'),
+            e('div', { style: { marginTop: '3px', fontSize: '0.75rem', color: '#475569', overflowWrap: 'anywhere' } }, backupPreview.fileName + ' · Backup version ' + backupPreview.backup.fileVersion),
+            e('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '7px', fontSize: '0.75rem', color: '#1e3a8a', fontWeight: 700 } },
               e('span', null, backupPreview.backup.poems.length + ' poems'),
               e('span', null, '· ' + backupPreview.backup.revisions.length + ' revisions'),
               e('span', null, '· ' + backupPreview.backup.workspaces.length + ' workspaces'),
               backupPreview.backup.draft && e('span', null, '· 1 draft'),
               backupPreview.backup.recoveredDraft && e('span', null, '· 1 pending draft')
             ),
-            e('p', { style: { margin: '7px 0', fontSize: '10px', color: '#334155', lineHeight: 1.45 } }, 'A safety copy of your current writing data downloads before either action. Replace swaps in the backup; Merge adds its Library, revisions, and workspaces while leaving your current draft open.'),
+            e('p', { style: { margin: '7px 0', fontSize: '0.75rem', color: '#334155', lineHeight: 1.45 } }, 'A safety copy of your current writing data downloads before either action. Replace swaps in the backup; Merge adds its Library, revisions, and workspaces while leaving your current draft open.'),
             e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-              e('button', { type: 'button', onClick: function () { restoreLocalBackup('replace'); }, 'aria-label': 'Replace current local writing data with this backup', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #fda4af', background: '#fff1f2', color: '#9f1239', cursor: 'pointer', fontSize: '10px', fontWeight: 800 } }, 'Replace current data'),
-              e('button', { type: 'button', onClick: function () { restoreLocalBackup('merge'); }, 'aria-label': 'Merge this backup with current local writing data', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #0f766e', background: TEAL, color: '#fff', cursor: 'pointer', fontSize: '10px', fontWeight: 800 } }, 'Merge with current data'),
-              e('button', { type: 'button', onClick: function () { setBackupPreview(null); setBackupPreviewError(''); announcePT('Backup restore canceled.'); }, 'aria-label': 'Cancel backup restore', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Cancel')
+              e('button', { type: 'button', onClick: function () { restoreLocalBackup('replace'); }, 'aria-label': 'Replace current local writing data with this backup', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #fda4af', background: '#fff1f2', color: '#9f1239', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 } }, 'Replace current data'),
+              e('button', { type: 'button', onClick: function () { restoreLocalBackup('merge'); }, 'aria-label': 'Merge this backup with current local writing data', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #0f766e', background: TEAL, color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 } }, 'Merge with current data'),
+              e('button', { type: 'button', onClick: function () { setBackupPreview(null); setBackupPreviewError(''); announcePT('Backup restore canceled.'); }, 'aria-label': 'Cancel backup restore', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Cancel')
             )
           ),
-          restoreUndoSnapshot && e('div', { role: 'status', 'aria-label': 'Restore undo available', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginTop: '9px', padding: '7px 9px', background: '#fefce8', border: '1px solid #fde68a', borderRadius: '7px', color: '#854d0e', fontSize: '10px' } },
+          restoreUndoSnapshot && e('div', { role: 'status', 'aria-label': 'Restore undo available', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginTop: '9px', padding: '7px 9px', background: '#fefce8', border: '1px solid #fde68a', borderRadius: '7px', color: '#854d0e', fontSize: '0.75rem' } },
             e('span', null, 'A previous local state is available for one-step undo.'),
-            e('button', { type: 'button', onClick: undoLocalRestore, 'aria-label': 'Undo last local data restore', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #ca8a04', background: '#fff', color: '#854d0e', cursor: 'pointer', fontSize: '10px', fontWeight: 800 } }, 'Undo last restore')
+            e('button', { type: 'button', onClick: undoLocalRestore, 'aria-label': 'Undo last local data restore', style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #ca8a04', background: '#fff', color: '#854d0e', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 } }, 'Undo last restore')
           ),
           e('div', { style: { display: 'flex', gap: '7px', marginTop: '9px', flexWrap: 'wrap' } },
-            e('button', { type: 'button', onClick: discardDraft, disabled: !draftCandidate && !draftStatus, style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', cursor: draftCandidate || draftStatus ? 'pointer' : 'not-allowed', fontSize: '10px', fontWeight: 700 } }, 'Clear local draft'),
-            e('button', { type: 'button', onClick: function () { if (localBackupImportRef.current) localBackupImportRef.current.click(); }, 'aria-label': 'Restore all local Poet Tree data from JSON', style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #99f6e4', background: '#fff', color: TEAL_DARK, cursor: 'pointer', fontSize: '10px', fontWeight: 800 } }, 'Restore local backup'),
-            e('button', { type: 'button', onClick: exportAllLocalData, 'aria-label': 'Download all local Poet Tree data as JSON', style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #99f6e4', background: '#ecfeff', color: TEAL_DARK, cursor: 'pointer', fontSize: '10px', fontWeight: 800 } }, 'Export all local data'),
+            e('button', { type: 'button', onClick: discardDraft, disabled: !draftCandidate && !draftStatus, style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#475569', cursor: draftCandidate || draftStatus ? 'pointer' : 'not-allowed', fontSize: '0.75rem', fontWeight: 700 } }, 'Clear local draft'),
+            e('button', { type: 'button', onClick: function () { if (localBackupImportRef.current) localBackupImportRef.current.click(); }, 'aria-label': 'Restore all local Poet Tree data from JSON', style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #99f6e4', background: '#fff', color: TEAL_DARK, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 } }, 'Restore local backup'),
+            e('button', { type: 'button', onClick: exportAllLocalData, 'aria-label': 'Download all local Poet Tree data as JSON', style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #99f6e4', background: '#ecfeff', color: TEAL_DARK, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 } }, 'Export all local data'),
             e('input', { ref: localBackupImportRef, type: 'file', accept: 'application/json,.json', onChange: importAllLocalData, tabIndex: -1, 'aria-hidden': 'true', 'aria-label': 'Choose a PoetTree local backup JSON file', style: { position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' } }),
-            e('button', { type: 'button', onClick: eraseAllLocalData, 'aria-label': 'Erase all local Poet Tree data', style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #fda4af', background: '#fff1f2', color: '#9f1239', cursor: 'pointer', fontSize: '10px', fontWeight: 800 } }, 'Erase all local data'),
-            e('span', { style: { alignSelf: 'center', fontSize: '10px', color: '#64748b' } }, 'Erasing writing data preserves your cloud privacy preference. You can re-enable cloud tools at any time.')
+            e('button', { type: 'button', onClick: eraseAllLocalData, 'aria-label': 'Erase all local Poet Tree data', style: { padding: '5px 9px', borderRadius: '6px', border: '1px solid #fda4af', background: '#fff1f2', color: '#9f1239', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 } }, 'Erase all local data'),
+            e('span', { style: { alignSelf: 'center', fontSize: '0.75rem', color: '#64748b' } }, 'Erasing writing data preserves your cloud privacy preference. You can re-enable cloud tools at any time.')
           )
         ),
 
@@ -3993,21 +4000,21 @@ if (typeof window === 'undefined') return;
 
             // ── Assignment prompt banner (visible to students when teacher set a prompt) ──
             teacherPrompt && !onSaveConfig && e('div', { role: 'note', 'aria-label': 'Assignment prompt from teacher', style: { background: '#fffbeb', border: '2px solid #fde68a', borderRadius: '12px', padding: '12px 14px' } },
-              e('div', { style: { fontSize: '11px', fontWeight: 800, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, '📋 Assignment'),
+              e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, '📋 Assignment'),
               e('p', { style: { fontSize: '13px', color: '#78350f', margin: 0, lineHeight: 1.6 } }, teacherPrompt),
-              suggestedTitle && e('p', { style: { fontSize: '11px', color: '#92400e', margin: '6px 0 0', fontStyle: 'italic' } }, 'Suggested title: ' + suggestedTitle)
+              suggestedTitle && e('p', { style: { fontSize: '0.75rem', color: '#92400e', margin: '6px 0 0', fontStyle: 'italic' } }, 'Suggested title: ' + suggestedTitle)
             ),
 
             // ── Teacher Assignment Builder (visible only when onSaveConfig is provided) ──
             onSaveConfig && e('div', { role: 'region', 'aria-label': tr('Teacher Assignment Builder'), style: { background: '#eff6ff', border: '2px solid #bfdbfe', borderRadius: '12px', padding: '14px' } },
               e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' } },
                 e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#1e40af', margin: 0 } }, '🧑‍🏫 Teacher Assignment Builder'),
-                e('span', { style: { fontSize: '10px', color: '#1e40af', background: '#dbeafe', padding: '2px 8px', borderRadius: '999px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, tr('Teacher mode'))
+                e('span', { style: { fontSize: '0.75rem', color: '#1e40af', background: '#dbeafe', padding: '2px 8px', borderRadius: '999px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, tr('Teacher mode'))
               ),
-              e('p', { style: { fontSize: '11px', color: '#1e3a8a', margin: '0 0 10px', lineHeight: 1.5 } },
+              e('p', { style: { fontSize: '0.75rem', color: '#1e3a8a', margin: '0 0 10px', lineHeight: 1.5 } },
                 'Pick a form below, then add a prompt and optional title hint. Save it as an assignment so students can load it from My Resources.'
               ),
-              e('label', { htmlFor: 'pt-teacher-prompt', style: { display: 'block', fontSize: '11px', fontWeight: 700, color: '#1e40af', marginBottom: '4px' } }, tr('Writing prompt for students')),
+              e('label', { htmlFor: 'pt-teacher-prompt', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#1e40af', marginBottom: '4px' } }, tr('Writing prompt for students')),
               e('textarea', {
                 id: 'pt-teacher-prompt',
                 value: teacherPrompt,
@@ -4016,7 +4023,7 @@ if (typeof window === 'undefined') return;
                 rows: 3,
                 style: { width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #bfdbfe', fontSize: '13px', fontFamily: 'inherit', resize: 'vertical', background: '#fff', boxSizing: 'border-box' }
               }),
-              e('label', { htmlFor: 'pt-suggested-title', style: { display: 'block', fontSize: '11px', fontWeight: 700, color: '#1e40af', margin: '8px 0 4px' } }, tr('Suggested title (optional)')),
+              e('label', { htmlFor: 'pt-suggested-title', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#1e40af', margin: '8px 0 4px' } }, tr('Suggested title (optional)')),
               e('input', {
                 id: 'pt-suggested-title',
                 type: 'text',
@@ -4047,8 +4054,8 @@ if (typeof window === 'undefined') return;
                     e('span', { style: { fontSize: '24px' }, 'aria-hidden': 'true' }, f.icon),
                     e('h4', { style: { fontSize: '14px', fontWeight: 800, color: TEAL_DARK, margin: 0 } }, tr(f.name))
                   ),
-                  e('p', { style: { fontSize: '11px', color: '#475569', margin: '0 0 6px', fontStyle: 'italic' } }, tr(f.tagline)),
-                  e('p', { style: { fontSize: '11px', color: '#374151', margin: 0, lineHeight: 1.5 } }, tr(f.structure))
+                  e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '0 0 6px', fontStyle: 'italic' } }, tr(f.tagline)),
+                  e('p', { style: { fontSize: '0.75rem', color: '#374151', margin: 0, lineHeight: 1.5 } }, tr(f.structure))
                 );
               })
             ),
@@ -4065,17 +4072,17 @@ if (typeof window === 'undefined') return;
                 e('summary', { style: { cursor: 'pointer', fontSize: '13px', fontWeight: 800, color: TEAL_DARK, listStyle: 'none', display: 'flex', alignItems: 'center', gap: '6px' }, 'aria-label': tr('Show more example poems in this form') },
                   e('span', { 'aria-hidden': 'true' }, '📚'),
                   e('span', null, tr('Inspiration gallery (') + form.moreExamples.length + ' more example' + (form.moreExamples.length === 1 ? '' : 's') + ')'),
-                  e('span', { 'aria-hidden': 'true', style: { marginLeft: 'auto', color: '#475569', fontSize: '11px', fontWeight: 500 } }, 'click to expand')
+                  e('span', { 'aria-hidden': 'true', style: { marginLeft: 'auto', color: '#475569', fontSize: '0.75rem', fontWeight: 500 } }, 'click to expand')
                 ),
                 e('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' } },
                   form.moreExamples.map(function (ex, ei) {
                     return e('article', { key: ei, style: { background: '#fff', border: '1px solid #cffafe', borderRadius: '10px', padding: '12px' } },
                       e('header', { style: { marginBottom: '6px' } },
                         e('h5', { style: { fontSize: '13px', fontWeight: 800, color: TEAL_DARK, margin: 0 } }, ex.title),
-                        e('p', { style: { fontSize: '11px', color: '#475569', margin: '2px 0 0', fontStyle: 'italic' } }, '— ' + ex.author + (ex.year ? ', ' + ex.year : '') + ' (public domain)')
+                        e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '2px 0 0', fontStyle: 'italic' } }, '— ' + ex.author + (ex.year ? ', ' + ex.year : '') + ' (public domain)')
                       ),
                       e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: '13px', color: '#1e293b', margin: '0 0 8px', lineHeight: 1.6 } }, ex.text),
-                      ex.note && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, padding: '6px 8px', background: '#f0fdfa', borderRadius: '6px', borderLeft: '3px solid #99f6e4', fontStyle: 'italic' } }, '✏️ ' + ex.note)
+                      ex.note && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, padding: '6px 8px', background: '#f0fdfa', borderRadius: '6px', borderLeft: '3px solid #99f6e4', fontStyle: 'italic' } }, '✏️ ' + ex.note)
                     );
                   })
                 )
@@ -4088,23 +4095,23 @@ if (typeof window === 'undefined') return;
 
           // ── WRITE TAB ──
           activeTab === 'write' && e('div', { role: 'tabpanel', id: 'pt-panel-write', 'aria-labelledby': 'pt-tab-write', tabIndex: 0, style: { maxWidth: '700px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px' } },
-            draftCandidate && e('div', { role: 'status', style: { background: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '10px', padding: '10px 12px', color: '#1e3a8a', fontSize: '11px' } },
+            draftCandidate && e('div', { role: 'status', style: { background: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '10px', padding: '10px 12px', color: '#1e3a8a', fontSize: '0.75rem' } },
               e('strong', null, 'A local draft is available'),
               e('span', null, ' from ' + (draftCandidate.savedAt ? new Date(draftCandidate.savedAt).toLocaleString() : 'your last session') + '.'),
               e('div', { style: { display: 'flex', gap: '6px', marginTop: '7px', flexWrap: 'wrap' } },
-                e('button', { type: 'button', onClick: restoreDraft, style: { padding: '5px 10px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } }, 'Restore draft'),
-                e('button', { type: 'button', onClick: discardDraft, style: { padding: '5px 10px', background: '#fff', color: '#1e3a8a', border: '1px solid #93c5fd', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } }, 'Discard')
+                e('button', { type: 'button', onClick: restoreDraft, style: { padding: '5px 10px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Restore draft'),
+                e('button', { type: 'button', onClick: discardDraft, style: { padding: '5px 10px', background: '#fff', color: '#1e3a8a', border: '1px solid #93c5fd', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Discard')
               )
             ),
-            draftStatus && e('div', { role: 'status', 'aria-live': 'polite', style: { color: '#475569', fontSize: '10px' } }, draftStatus + (draftSavedAt ? ' ' + new Date(draftSavedAt).toLocaleTimeString() : '')),
-            storageStatus && storageStatus.kind === 'error' && e('div', { role: 'alert', 'aria-live': 'assertive', style: { color: '#9f1239', fontSize: '10px', fontWeight: 700 } }, storageStatus.message),
+            draftStatus && e('div', { role: 'status', 'aria-live': 'polite', style: { color: '#475569', fontSize: '0.75rem' } }, draftStatus + (draftSavedAt ? ' ' + new Date(draftSavedAt).toLocaleTimeString() : '')),
+            storageStatus && storageStatus.kind === 'error' && e('div', { role: 'alert', 'aria-live': 'assertive', style: { color: '#9f1239', fontSize: '0.75rem', fontWeight: 700 } }, storageStatus.message),
             (workspaces.length > 0 || poemText.trim()) && e('div', { role: 'region', 'aria-label': 'Draft workspaces', style: { background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: '10px', padding: '10px 12px' } },
               e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
                 e('div', { style: { flex: 1, minWidth: '180px' } },
-                  e('strong', { style: { display: 'block', fontSize: '11px', color: TEAL_DARK } }, 'Draft workspaces'),
-                  e('span', { style: { display: 'block', fontSize: '10px', color: '#475569' } }, activeWorkspaceId ? 'This draft autosaves to its named workspace.' : 'Save this draft as a named workspace before starting another.')
+                  e('strong', { style: { display: 'block', fontSize: '0.75rem', color: TEAL_DARK } }, 'Draft workspaces'),
+                  e('span', { style: { display: 'block', fontSize: '0.75rem', color: '#475569' } }, activeWorkspaceId ? 'This draft autosaves to its named workspace.' : 'Save this draft as a named workspace before starting another.')
                 ),
-                workspaces.length > 0 && e('select', { id: 'pt-workspace-select', value: activeWorkspaceId, onChange: function (ev) { switchWorkspace(ev.target.value); }, 'aria-label': 'Switch draft workspace', style: { minWidth: '170px', padding: '6px 8px', border: '1px solid #5eead4', borderRadius: '6px', background: '#fff', fontSize: '11px' } },
+                workspaces.length > 0 && e('select', { id: 'pt-workspace-select', value: activeWorkspaceId, onChange: function (ev) { switchWorkspace(ev.target.value); }, 'aria-label': 'Switch draft workspace', style: { minWidth: '170px', padding: '6px 8px', border: '1px solid #5eead4', borderRadius: '6px', background: '#fff', fontSize: '0.75rem' } },
                   e('option', { value: '' }, 'Current unnamed draft'),
                   workspaces.map(function (workspace) {
                     return e('option', { key: workspace.id, value: workspace.id }, workspace.name + ' · ' + new Date(workspace.updatedAt).toLocaleDateString());
@@ -4112,15 +4119,15 @@ if (typeof window === 'undefined') return;
                 )
               ),
               e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '8px' } },
-                e('button', { type: 'button', onClick: saveCurrentWorkspace, 'aria-label': activeWorkspaceId ? 'Update current workspace' : 'Save current draft as a workspace', style: { padding: '5px 10px', background: TEAL, color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, activeWorkspaceId ? 'Update workspace' : 'Save as workspace'),
-                e('button', { type: 'button', onClick: startNewWorkspace, 'aria-label': 'Start a new draft workspace', style: { padding: '5px 10px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'New workspace'),
-                activeWorkspaceId && e('button', { type: 'button', onClick: deleteActiveWorkspace, 'aria-label': 'Delete current draft workspace', style: { padding: '5px 10px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 } }, 'Delete workspace'),
-                workspaceStatus && e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '10px', color: '#475569' } }, workspaceStatus)
+                e('button', { type: 'button', onClick: saveCurrentWorkspace, 'aria-label': activeWorkspaceId ? 'Update current workspace' : 'Save current draft as a workspace', style: { padding: '5px 10px', background: TEAL, color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, activeWorkspaceId ? 'Update workspace' : 'Save as workspace'),
+                e('button', { type: 'button', onClick: startNewWorkspace, 'aria-label': 'Start a new draft workspace', style: { padding: '5px 10px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'New workspace'),
+                activeWorkspaceId && e('button', { type: 'button', onClick: deleteActiveWorkspace, 'aria-label': 'Delete current draft workspace', style: { padding: '5px 10px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Delete workspace'),
+                workspaceStatus && e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: '#475569' } }, workspaceStatus)
               )
             ),
-            rewriteUndo && e('div', { role: 'status', style: { background: '#fefce8', border: '1px solid #fde68a', borderRadius: '8px', padding: '7px 10px', color: '#78350f', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+            rewriteUndo && e('div', { role: 'status', style: { background: '#fefce8', border: '1px solid #fde68a', borderRadius: '8px', padding: '7px 10px', color: '#78350f', fontSize: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
               e('span', null, 'Your pre-rewrite version is still available.'),
-              e('button', { type: 'button', onClick: undoRewrite, style: { padding: '4px 9px', background: '#fff', color: '#78350f', border: '1px solid #f59e0b', borderRadius: '5px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } }, 'Undo rewrite')
+              e('button', { type: 'button', onClick: undoRewrite, style: { padding: '4px 9px', background: '#fff', color: '#78350f', border: '1px solid #f59e0b', borderRadius: '5px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Undo rewrite')
             ),
 
             // Form badge + reading-mode toggle
@@ -4128,24 +4135,24 @@ if (typeof window === 'undefined') return;
               form
                 ? e('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: TEAL_LIGHT, borderRadius: '14px', border: '1px solid #99f6e4', fontSize: '12px', fontWeight: 700, color: TEAL_DARK } },
                     e('span', { 'aria-hidden': 'true' }, form.icon), form.name,
-                    e('button', { type: 'button', onClick: function () { setForm(null); }, 'aria-label': tr('Switch form'), style: { background: 'transparent', border: 'none', color: TEAL_DARK, cursor: 'pointer', fontSize: '11px', textDecoration: 'underline', marginLeft: '4px' } }, 'switch'))
+                    e('button', { type: 'button', onClick: function () { setForm(null); }, 'aria-label': tr('Switch form'), style: { background: 'transparent', border: 'none', color: TEAL_DARK, cursor: 'pointer', fontSize: '0.75rem', textDecoration: 'underline', marginLeft: '4px' } }, 'switch'))
                 : e('span', { style: { fontSize: '12px', color: '#6b7280', fontStyle: 'italic' } }, tr('No form chosen — free verse')),
               e('button', { type: 'button', onClick: function () { var next = !largeText; setLargeText(next); var prefs = loadJson(STORAGE_PREFS, {}); prefs.largeText = next; savePrefs(prefs); announcePT(next ? tr('Reading-friendly text on.') : tr('Reading-friendly text off.')); },
                 'aria-pressed': largeText ? 'true' : 'false',
                 'aria-label': largeText ? tr('Turn off reading-friendly text') : tr('Turn on reading-friendly text'),
-                style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid ' + (largeText ? TEAL : '#d1d5db'), background: largeText ? TEAL_LIGHT : '#fff', color: largeText ? TEAL_DARK : '#475569', fontWeight: 600, fontSize: '11px', cursor: 'pointer' }
+                style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid ' + (largeText ? TEAL : '#d1d5db'), background: largeText ? TEAL_LIGHT : '#fff', color: largeText ? TEAL_DARK : '#475569', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer' }
               }, '🔠 ' + (largeText ? 'Reading mode on' : tr('Reading mode')))
             ),
 
             // Title with inline AI title generator
             e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' } },
-              e('label', { htmlFor: 'pt-title', style: { fontSize: '11px', fontWeight: 700, color: '#374151' } }, tr('Title (optional)')),
+              e('label', { htmlFor: 'pt-title', style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151' } }, tr('Title (optional)')),
               onCallGemini && e('button', { type: 'button',
                 onClick: generateTitles,
                 disabled: !poemText.trim() || titleLoading,
                 'aria-busy': titleLoading ? 'true' : 'false',
                 'aria-label': titleLoading ? tr('Generating title suggestions') : 'Suggest 5 titles based on the poem',
-                style: { padding: '3px 10px', borderRadius: '6px', border: 'none', background: poemText.trim() && !titleLoading ? '#7c3aed' : '#e5e7eb', color: poemText.trim() && !titleLoading ? '#fff' : '#94a3b8', fontSize: '10px', fontWeight: 700, cursor: poemText.trim() && !titleLoading ? 'pointer' : 'not-allowed' }
+                style: { padding: '3px 10px', borderRadius: '6px', border: 'none', background: poemText.trim() && !titleLoading ? '#7c3aed' : '#e5e7eb', color: poemText.trim() && !titleLoading ? '#fff' : '#94a3b8', fontSize: '0.75rem', fontWeight: 700, cursor: poemText.trim() && !titleLoading ? 'pointer' : 'not-allowed' }
               }, titleLoading ? '⏳…' : '✨ Suggest titles')
             ),
             e('input', { id: 'pt-title', type: 'text', value: poemTitle, onChange: function (ev) { setPoemTitle(ev.target.value); },
@@ -4165,10 +4172,10 @@ if (typeof window === 'undefined') return;
 
             // Found-poetry source (only when form is found)
             form && form.id === 'found' && e('div', null,
-              e('label', { htmlFor: 'pt-found-source', style: { fontSize: '11px', fontWeight: 700, color: '#374151' } }, tr('Source text (paste any text here, then click words to add)')),
+              e('label', { htmlFor: 'pt-found-source', style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151' } }, tr('Source text (paste any text here, then click words to add)')),
               // Starter sources — public-domain seeds students can mine when they don't have their own text yet
               e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' } },
-                e('span', { style: { fontSize: '10px', color: '#475569', fontStyle: 'italic' } }, '📰 Or pick a starter source:'),
+                e('span', { style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' } }, '📰 Or pick a starter source:'),
                 [
                   {
                     label: _alloF2T("poet_tree.ui.weather_forecast", "🌤️ Weather forecast"),
@@ -4186,7 +4193,7 @@ if (typeof window === 'undefined') return;
                   return e('button', { type: 'button', key: si,
                     onClick: function () { setFoundSource(src.text); announcePT('Loaded ' + src.label + ' as source.'); },
                     'aria-label': 'Use ' + src.label + ' as source text',
-                    style: { padding: '3px 10px', borderRadius: '12px', border: '1px solid #fde68a', background: '#fffbeb', color: '#78350f', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                    style: { padding: '3px 10px', borderRadius: '12px', border: '1px solid #fde68a', background: '#fffbeb', color: '#78350f', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                   }, src.label);
                 })
               ),
@@ -4195,7 +4202,7 @@ if (typeof window === 'undefined') return;
                 style: { width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: largeText ? '14px' : '12px', fontFamily: 'Georgia, serif', resize: 'vertical', boxSizing: 'border-box' }
               }),
               foundSource && e('div', { style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '10px', marginTop: '6px', maxHeight: '160px', overflowY: 'auto' } },
-                e('p', { style: { fontSize: '10px', color: '#78350f', margin: '0 0 6px', fontWeight: 700 } }, tr('Click words to add them to your poem:')),
+                e('p', { style: { fontSize: '0.75rem', color: '#78350f', margin: '0 0 6px', fontWeight: 700 } }, tr('Click words to add them to your poem:')),
                 e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                   foundSource.split(/\s+/).filter(Boolean).slice(0, 200).map(function (w, wi) {
                     return e('button', { type: 'button', key: wi, onClick: function () { addFoundWord(w); },
@@ -4211,7 +4218,7 @@ if (typeof window === 'undefined') return;
             // Two stages: paste/seed source text → click words to keep. Kept words form
             // the extracted poem in original reading order, preserving line breaks.
             form && form.id === 'erasure' && e('div', { role: 'region', 'aria-label': tr('Erasure Workshop'), style: { background: '#fafafa', border: '2px solid #1e293b', borderRadius: '10px', padding: '12px' } },
-              e('div', { style: { fontSize: '11px', fontWeight: 800, color: '#1e293b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, '⬛ Erasure Workshop'),
+              e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#1e293b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, '⬛ Erasure Workshop'),
               !erasureSource && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                 e('p', { style: { fontSize: '12px', color: '#475569', margin: 0, lineHeight: 1.5 } }, 'Paste a source text below, then click the words you want to KEEP. Everything else gets blacked out.'),
                 e('textarea', {
@@ -4222,7 +4229,7 @@ if (typeof window === 'undefined') return;
                   'aria-label': tr('Source text for erasure'),
                   style: { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '12px', fontFamily: 'Georgia, serif', resize: 'vertical', boxSizing: 'border-box' }
                 }),
-                e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '10px', color: '#475569' } },
+                e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', color: '#475569' } },
                   e('span', { style: { fontStyle: 'italic' } }, 'Or seed from:'),
                   [
                     { label: _alloF2T("poet_tree.ui.weather", "🌤️ Weather"), text: 'A coastal storm will bring widespread rain, gusty winds, and the threat of minor flooding to the region tonight into Tuesday morning. Wind gusts may exceed forty miles per hour, especially near the coast. By Tuesday afternoon, the storm will move offshore and conditions will gradually improve. Sunshine returns Wednesday with cooler temperatures and a brisk northwesterly breeze.' },
@@ -4232,7 +4239,7 @@ if (typeof window === 'undefined') return;
                     return e('button', { type: 'button', key: seed.label,
                       onClick: function () { setErasureSource(seed.text); setErasureKept({}); announcePT(tr('Seed source loaded.')); },
                       'aria-label': 'Use ' + seed.label + ' as source text',
-                      style: { padding: '3px 8px', borderRadius: '999px', border: '1px solid #94a3b8', background: '#fff', fontSize: '10px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }
+                      style: { padding: '3px 8px', borderRadius: '999px', border: '1px solid #94a3b8', background: '#fff', fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }
                     }, seed.label);
                   })
                 )
@@ -4266,11 +4273,11 @@ if (typeof window === 'undefined') return;
                 var keptCount = Object.keys(erasureKept).filter(function (k) { return erasureKept[k]; }).length;
                 return e('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                   e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' } },
-                    e('span', { style: { fontSize: '11px', color: '#475569' } }, tr('Click words to keep · ') + keptCount + ' kept of ' + globalIdx + ' total'),
+                    e('span', { style: { fontSize: '0.75rem', color: '#475569' } }, tr('Click words to keep · ') + keptCount + ' kept of ' + globalIdx + ' total'),
                     e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                       e('button', { type: 'button', onClick: function () { setErasureKept({}); announcePT(tr('Erasure cleared. All words restored.')); },
                         'aria-label': tr('Clear all kept words'),
-                        style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', fontSize: '10px', fontWeight: 700, color: '#475569', cursor: 'pointer' }
+                        style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', fontSize: '0.75rem', fontWeight: 700, color: '#475569', cursor: 'pointer' }
                       }, '↻ Reset'),
                       e('button', { type: 'button', onClick: function () {
                           var allKept = {};
@@ -4278,11 +4285,11 @@ if (typeof window === 'undefined') return;
                           setErasureKept(allKept);
                         },
                         'aria-label': tr('Keep all words'),
-                        style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', fontSize: '10px', fontWeight: 700, color: '#475569', cursor: 'pointer' }
+                        style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', fontSize: '0.75rem', fontWeight: 700, color: '#475569', cursor: 'pointer' }
                       }, '◻ All'),
                       e('button', { type: 'button', onClick: function () { setErasureSource(''); setErasureKept({}); },
                         'aria-label': tr('Replace source text'),
-                        style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', fontSize: '10px', fontWeight: 700, color: '#475569', cursor: 'pointer' }
+                        style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', fontSize: '0.75rem', fontWeight: 700, color: '#475569', cursor: 'pointer' }
                       }, '✎ Replace')
                     )
                   ),
@@ -4327,11 +4334,11 @@ if (typeof window === 'undefined') return;
                   ),
                   // Extracted poem preview
                   extractedPoem.trim() && e('div', { style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px' } },
-                    e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, '✨ Your erasure poem'),
+                    e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, '✨ Your erasure poem'),
                     e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: largeText ? '15px' : '13px', color: '#1e293b', margin: 0, lineHeight: 1.7 } }, extractedPoem),
                     e('button', { type: 'button', onClick: function () { setPoemText(extractedPoem); announcePT(tr('Erasure poem copied into editor.')); addToast && addToast(tr('Copied to editor!'), 'success'); },
                       'aria-label': tr('Copy this erasure into the main poem editor below'),
-                      style: { marginTop: '8px', padding: '5px 12px', borderRadius: '6px', border: 'none', background: '#0f766e', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                      style: { marginTop: '8px', padding: '5px 12px', borderRadius: '6px', border: 'none', background: '#0f766e', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                     }, '↓ Use as poem')
                   )
                 );
@@ -4339,21 +4346,21 @@ if (typeof window === 'undefined') return;
             ),
 
             form && form.id === 'acrostic' && e('div', { style: { background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: '10px', padding: '10px 12px' } },
-              e('label', { htmlFor: 'pt-acrostic-target', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: TEAL_DARK, marginBottom: '4px' } }, 'Acrostic target word or phrase'),
+              e('label', { htmlFor: 'pt-acrostic-target', style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: TEAL_DARK, marginBottom: '4px' } }, 'Acrostic target word or phrase'),
               e('input', { id: 'pt-acrostic-target', value: acrosticTarget, onChange: function (ev) { setAcrosticTarget(ev.target.value); }, placeholder: _alloF2T("poet_tree.ui.e_g_hope", "e.g. HOPE"), 'aria-describedby': 'pt-acrostic-help', style: { width: '100%', padding: '7px 9px', borderRadius: '7px', border: '1px solid #5eead4', fontSize: '13px', boxSizing: 'border-box' } }),
-              e('p', { id: 'pt-acrostic-help', style: { margin: '5px 0 0', color: '#475569', fontSize: '10px' } }, 'The first letter of each non-blank line should spell this target.')
+              e('p', { id: 'pt-acrostic-help', style: { margin: '5px 0 0', color: '#475569', fontSize: '0.75rem' } }, 'The first letter of each non-blank line should spell this target.')
             ),
 
             // Editor
-            e('label', { htmlFor: 'pt-editor', style: { fontSize: '11px', fontWeight: 700, color: '#374151' } }, tr('Your poem')),
+            e('label', { htmlFor: 'pt-editor', style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151' } }, tr('Your poem')),
             e('textarea', { id: 'pt-editor', value: poemText, onChange: function (ev) { setPoemText(ev.target.value); },
               autoFocus: true,
               rows: 12, placeholder: form && form.id === 'haiku' ? 'Line 1 (5 syllables)\nLine 2 (7 syllables)\nLine 3 (5 syllables)' : tr('Start writing…'),
               style: { width: '100%', padding: '12px', borderRadius: '10px', border: '2px solid ' + TEAL, fontSize: largeText ? '17px' : '15px', fontFamily: largeText ? 'system-ui, -apple-system, sans-serif' : 'Georgia, serif', lineHeight: largeText ? 1.85 : 1.7, letterSpacing: largeText ? '0.02em' : 'normal', resize: 'vertical', minHeight: '180px', boxSizing: 'border-box' }
             }),
 
-            e('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Draft statistics', style: { display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap', padding: '8px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#475569', fontSize: '10px' } },
-              e('strong', { style: { color: TEAL_DARK, fontSize: '10px' } }, 'Draft at a glance'),
+            e('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Draft statistics', style: { display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap', padding: '8px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#475569', fontSize: '0.75rem' } },
+              e('strong', { style: { color: TEAL_DARK, fontSize: '0.75rem' } }, 'Draft at a glance'),
               e('span', { 'data-pt-draft-stat': 'words' }, draftWordCount + ' words'),
               e('span', { 'data-pt-draft-stat': 'lines' }, draftLineCount + ' lines'),
               e('span', { 'data-pt-draft-stat': 'stanzas' }, draftStanzaCount + ' stanzas'),
@@ -4363,9 +4370,9 @@ if (typeof window === 'undefined') return;
 
             // Live structure check
             e('div', { style: { background: '#f8fafc', borderRadius: '10px', padding: '10px 12px', border: '1px solid #e2e8f0' } },
-              e('h4', { style: { fontSize: '11px', fontWeight: 800, color: TEAL_DARK, margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, tr('Live structure check')),
+              e('h4', { style: { fontSize: '0.75rem', fontWeight: 800, color: TEAL_DARK, margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, tr('Live structure check')),
               // Per-line table
-              lines.length > 0 && e('div', { style: { fontFamily: 'monospace', fontSize: '11px', color: '#374151', maxHeight: '200px', overflowY: 'auto' } },
+              lines.length > 0 && e('div', { style: { fontFamily: 'monospace', fontSize: '0.75rem', color: '#374151', maxHeight: '200px', overflowY: 'auto' } },
                 (function () {
                   var poemLineIndex = 0;
                   return lines.map(function (line, li) {
@@ -4386,10 +4393,10 @@ if (typeof window === 'undefined') return;
                 });
               })()
               ),
-              syllablesEstimated && e('p', { 'data-pt-syllable-note': 'estimated', style: { fontSize: '10px', color: '#475569', fontStyle: 'italic', margin: '6px 0 0' } }, tr('~ includes a word counted by estimate, because it is not in the word list.')),
-              structureSummary && e('div', { role: 'status', 'aria-live': 'polite', style: { marginTop: '8px', padding: '8px 10px', borderRadius: '8px', background: structureSummary.ok ? '#f0fdf4' : '#fffbeb', color: structureSummary.ok ? '#166534' : '#92400e', border: '1px solid ' + (structureSummary.ok ? '#86efac' : '#fde68a'), fontSize: '11px', fontWeight: 700 } }, (structureSummary.ok ? '✓ ' : 'Check: ') + structureSummary.detail),
+              syllablesEstimated && e('p', { 'data-pt-syllable-note': 'estimated', style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', margin: '6px 0 0' } }, tr('~ includes a word counted by estimate, because it is not in the word list.')),
+              structureSummary && e('div', { role: 'status', 'aria-live': 'polite', style: { marginTop: '8px', padding: '8px 10px', borderRadius: '8px', background: structureSummary.ok ? '#f0fdf4' : '#fffbeb', color: structureSummary.ok ? '#166534' : '#92400e', border: '1px solid ' + (structureSummary.ok ? '#86efac' : '#fde68a'), fontSize: '0.75rem', fontWeight: 700 } }, (structureSummary.ok ? '✓ ' : 'Check: ') + structureSummary.detail),
               // Form-level summary
-              form && e('div', { style: { marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #cbd5e1', fontSize: '11px', color: '#475569' } },
+              form && e('div', { style: { marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #cbd5e1', fontSize: '0.75rem', color: '#475569' } },
                 form.lineCount && e('span', null, 'Lines: ' + nonEmptyLines.length + (form.lineCount ? ' / ' + form.lineCount : '') + ' · '),
                 form.rhymeScheme && e('span', null, 'Expected rhyme: ' + form.rhymeScheme + ' · Detected: ' + rhymeGroups.filter(Boolean).join(' '))
               )
@@ -4435,7 +4442,7 @@ if (typeof window === 'undefined') return;
             // Pedagogical: makes form constraints visible. The student sees how their image shifts.
             onCallGemini && poemText.trim() && e('div', { style: { background: '#faf5ff', border: '1px solid #ddd6fe', borderRadius: '10px', padding: '10px 12px' } },
               e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-                e('label', { htmlFor: 'pt-rewrite-target', style: { fontSize: '11px', fontWeight: 800, color: '#581c87', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🔁 Rewrite as'),
+                e('label', { htmlFor: 'pt-rewrite-target', style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🔁 Rewrite as'),
                 e('select', { id: 'pt-rewrite-target', value: rewriteTargetId,
                   onChange: function (ev) { setRewriteTargetId(ev.target.value); },
                   'aria-label': tr('Choose target form for rewrite'),
@@ -4450,20 +4457,20 @@ if (typeof window === 'undefined') return;
                   disabled: !rewriteTargetId || rewriteLoading,
                   'aria-busy': rewriteLoading ? 'true' : 'false',
                   'aria-label': rewriteLoading ? tr('Rewriting, please wait') : tr('Rewrite the poem in the chosen form'),
-                  style: { padding: '5px 12px', borderRadius: '6px', border: 'none', background: rewriteTargetId && !rewriteLoading ? '#7c3aed' : '#e5e7eb', color: rewriteTargetId && !rewriteLoading ? '#fff' : '#94a3b8', fontSize: '11px', fontWeight: 700, cursor: rewriteTargetId && !rewriteLoading ? 'pointer' : 'not-allowed' }
+                  style: { padding: '5px 12px', borderRadius: '6px', border: 'none', background: rewriteTargetId && !rewriteLoading ? '#7c3aed' : '#e5e7eb', color: rewriteTargetId && !rewriteLoading ? '#fff' : '#94a3b8', fontSize: '0.75rem', fontWeight: 700, cursor: rewriteTargetId && !rewriteLoading ? 'pointer' : 'not-allowed' }
                 }, rewriteLoading ? '⏳ Rewriting…' : '🔁 Rewrite'),
                 rewriteResult && e('button', { type: 'button', onClick: function () { setRewriteResult(null); setRewriteTargetId(''); },
                   'aria-label': 'Dismiss rewrite preview',
-                  style: { marginLeft: 'auto', padding: '4px 10px', background: 'transparent', border: '1px solid #94a3b8', color: '#475569', borderRadius: '6px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }
+                  style: { marginLeft: 'auto', padding: '4px 10px', background: 'transparent', border: '1px solid #94a3b8', color: '#475569', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, '✕ Dismiss')
               ),
-              !rewriteResult && !rewriteLoading && e('p', { style: { fontSize: '10px', color: '#581c87', margin: '6px 0 0', fontStyle: 'italic' } }, 'See how your image holds up in a different form. Original stays intact unless you replace it.'),
-              rewriteResult && rewriteResult.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, rewriteResult.error),
+              !rewriteResult && !rewriteLoading && e('p', { style: { fontSize: '0.75rem', color: '#581c87', margin: '6px 0 0', fontStyle: 'italic' } }, 'See how your image holds up in a different form. Original stays intact unless you replace it.'),
+              rewriteResult && rewriteResult.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, rewriteResult.error),
               rewriteResult && !rewriteResult.error && e('div', { role: 'region', 'aria-label': tr('Rewrite preview'), 'aria-live': 'polite', style: { marginTop: '10px' } },
                 e('div', { style: { background: '#fff', border: '2px solid #c4b5fd', borderRadius: '10px', padding: '14px 16px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, tr('Rewrite preview') + (rewriteResult.targetForm ? ' (' + rewriteResult.targetForm.icon + ' ' + rewriteResult.targetForm.name + ')' : '')),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, tr('Rewrite preview') + (rewriteResult.targetForm ? ' (' + rewriteResult.targetForm.icon + ' ' + rewriteResult.targetForm.name + ')' : '')),
                   e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: largeText ? '15px' : '14px', color: '#1e293b', margin: 0, lineHeight: largeText ? 1.85 : 1.7 } }, rewriteResult.poem),
-                  rewriteResult.note && e('p', { style: { fontSize: '11px', color: '#475569', margin: '10px 0 0', fontStyle: 'italic', borderTop: '1px dashed #e5e7eb', paddingTop: '8px' } }, '✏️ ' + rewriteResult.note)
+                  rewriteResult.note && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '10px 0 0', fontStyle: 'italic', borderTop: '1px dashed #e5e7eb', paddingTop: '8px' } }, '✏️ ' + rewriteResult.note)
                 ),
                 e('div', { style: { display: 'flex', gap: '6px', marginTop: '8px' } },
                   e('button', { type: 'button', onClick: applyRewrite,
@@ -4485,7 +4492,7 @@ if (typeof window === 'undefined') return;
             // Inline meter analysis (rendered here so writers see it next to their text)
             meterAnalysis && !meterAnalysis.error && meterAnalysis.lines && e('div', { style: { background: '#ecfeff', borderRadius: '10px', padding: '12px', border: '1px solid #67e8f9' } },
               e('h4', { style: { fontSize: '12px', fontWeight: 800, color: '#155e75', margin: '0 0 8px' } }, '📏 Meter analysis'),
-              e('table', { style: { width: '100%', fontSize: '11px', borderCollapse: 'collapse' } },
+              e('table', { style: { width: '100%', fontSize: '0.75rem', borderCollapse: 'collapse' } },
                 e('thead', null, e('tr', null,
                   e('th', { style: { textAlign: 'left', padding: '4px', color: '#475569' } }, 'Line'),
                   e('th', { style: { textAlign: 'left', padding: '4px', color: '#475569' } }, 'Stress'),
@@ -4505,7 +4512,7 @@ if (typeof window === 'undefined') return;
                   })
                 )
               ),
-              e('p', { style: { fontSize: '10px', color: '#475569', fontStyle: 'italic', margin: '6px 0 0' } }, '/ = stressed syllable, u = unstressed. Read the line aloud to verify.')
+              e('p', { style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', margin: '6px 0 0' } }, '/ = stressed syllable, u = unstressed. Read the line aloud to verify.')
             ),
 
             // ── CMU dictionary verification panel (Phase 5) ──
@@ -4514,24 +4521,24 @@ if (typeof window === 'undefined') return;
             cmuResult && e('div', { style: { background: '#fdf4ff', borderRadius: '10px', padding: '12px', border: '1px solid #f0abfc' } },
               e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' } },
                 e('h4', { style: { fontSize: '12px', fontWeight: 800, color: '#86198f', margin: 0 } }, '🐍 CMU dictionary verification'),
-                e('span', { style: { fontSize: '10px', color: '#a21caf', fontWeight: 700, padding: '2px 8px', background: '#fae8ff', borderRadius: '10px' } },
+                e('span', { style: { fontSize: '0.75rem', color: '#a21caf', fontWeight: 700, padding: '2px 8px', background: '#fae8ff', borderRadius: '10px' } },
                   cmuResult.error ? 'error' : (cmuResult.overall_match ? '✓ all checks passed' : ((cmuResult.findings || []).length + ' finding' + ((cmuResult.findings || []).length === 1 ? '' : 's')))
                 )
               ),
-              cmuResult.error && e('p', { style: { fontSize: '11px', color: '#9a1234', margin: 0 } }, cmuResult.error),
+              cmuResult.error && e('p', { style: { fontSize: '0.75rem', color: '#9a1234', margin: 0 } }, cmuResult.error),
               !cmuResult.error && Array.isArray(cmuResult.findings) && cmuResult.findings.length > 0 && e('ul', { style: { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' } },
                 cmuResult.findings.map(function (f, fi) {
-                  return e('li', { key: fi, style: { fontSize: '11px', color: '#581c87', padding: '6px 8px', background: '#fff', borderRadius: '6px', border: '1px solid #f0abfc', display: 'flex', alignItems: 'flex-start', gap: '6px' } },
+                  return e('li', { key: fi, style: { fontSize: '0.75rem', color: '#581c87', padding: '6px 8px', background: '#fff', borderRadius: '6px', border: '1px solid #f0abfc', display: 'flex', alignItems: 'flex-start', gap: '6px' } },
                     e('span', { 'aria-hidden': 'true', style: { fontSize: '12px', flexShrink: 0 } }, f.severity === 'high' ? '🔴' : '🟡'),
                     e('span', { style: { flex: 1 } }, f.message)
                   );
                 })
               ),
-              !cmuResult.error && cmuResult.overall_match && e('p', { style: { fontSize: '11px', color: '#15803d', margin: 0 } }, 'All structural checks pass for this form.'),
+              !cmuResult.error && cmuResult.overall_match && e('p', { style: { fontSize: '0.75rem', color: '#15803d', margin: 0 } }, 'All structural checks pass for this form.'),
               // Per-line table — shows actual vs expected syllable counts using CMU
               !cmuResult.error && Array.isArray(cmuResult.lines) && cmuResult.lines.length > 0 && e('details', { style: { marginTop: '8px' } },
-                e('summary', { style: { fontSize: '10px', color: '#86198f', cursor: 'pointer', fontWeight: 700 } }, 'per-line details'),
-                e('table', { style: { width: '100%', fontSize: '10px', borderCollapse: 'collapse', marginTop: '6px' } },
+                e('summary', { style: { fontSize: '0.75rem', color: '#86198f', cursor: 'pointer', fontWeight: 700 } }, 'per-line details'),
+                e('table', { style: { width: '100%', fontSize: '0.75rem', borderCollapse: 'collapse', marginTop: '6px' } },
                   e('thead', null, e('tr', null,
                     e('th', { style: { textAlign: 'left', padding: '3px', color: '#86198f' } }, 'Line'),
                     e('th', { style: { textAlign: 'left', padding: '3px', color: '#86198f' } }, 'Syl (CMU)'),
@@ -4553,7 +4560,7 @@ if (typeof window === 'undefined') return;
                     })
                   )
                 ),
-                e('p', { style: { fontSize: '9px', color: '#86198f', fontStyle: 'italic', margin: '4px 0 0' } }, '* = word not in CMU dict; counted by heuristic')
+                e('p', { style: { fontSize: '0.75rem', color: '#86198f', fontStyle: 'italic', margin: '4px 0 0' } }, '* = word not in CMU dict; counted by heuristic')
               )
             ),
 
@@ -4567,7 +4574,7 @@ if (typeof window === 'undefined') return;
                 style: { width: '100%', padding: '10px 14px', background: 'transparent', border: 'none', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13px', fontWeight: 800, color: TEAL_DARK }
               },
                 e('span', null, '✨ Writing helpers'),
-                e('span', { 'aria-hidden': 'true', style: { fontSize: '11px', color: '#475569' } }, helpersOpen ? '▼' : '▶')
+                e('span', { 'aria-hidden': 'true', style: { fontSize: '0.75rem', color: '#475569' } }, helpersOpen ? '▼' : '▶')
               ),
               helpersOpen && e('div', { id: 'pt-helpers-panel', style: { padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: '14px', borderTop: '1px solid #e2e8f0' } },
                 // ── Daily Prompt ──
@@ -4577,17 +4584,17 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: generateDailyPrompt, disabled: dailyPromptLoading,
                       'aria-busy': dailyPromptLoading ? 'true' : 'false',
                       'aria-label': dailyPromptLoading ? tr('Fetching prompt, please wait') : (dailyPrompt ? tr('Get another prompt') : tr('Get a prompt')),
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: dailyPromptLoading ? '#cbd5e1' : TEAL, color: '#fff', fontSize: '11px', fontWeight: 700, cursor: dailyPromptLoading ? 'wait' : 'pointer' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: dailyPromptLoading ? '#cbd5e1' : TEAL, color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: dailyPromptLoading ? 'wait' : 'pointer' }
                     }, dailyPromptLoading ? '⏳…' : (dailyPrompt ? '🔄 New prompt' : '💡 Inspire me'))
                   ),
                   dailyPrompt && e('div', { role: 'region', 'aria-live': 'polite', style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '10px 12px', fontSize: '13px', color: '#78350f', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.5 } },
                     '"' + dailyPrompt + '"',
                     e('button', { type: 'button', onClick: function () { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(dailyPrompt)).then(function (ok) { if (ok !== false) addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(dailyPrompt)).then(function () { addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } },
                       'aria-label': tr('Copy prompt to clipboard'),
-                      style: { marginLeft: '8px', padding: '2px 8px', background: 'transparent', border: '1px solid #fcd34d', color: '#78350f', borderRadius: '4px', fontSize: '10px', fontWeight: 700, cursor: 'pointer', verticalAlign: 'middle' }
+                      style: { marginLeft: '8px', padding: '2px 8px', background: 'transparent', border: '1px solid #fcd34d', color: '#78350f', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', verticalAlign: 'middle' }
                     }, '📋 copy')
                   ),
-                  !dailyPrompt && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, tr('Stuck? Get a fresh idea to start from.'))
+                  !dailyPrompt && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, tr('Stuck? Get a fresh idea to start from.'))
                 ),
 
                 // ── Rhymes ──
@@ -4605,13 +4612,13 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: fetchRhymes, disabled: !rhymeQuery.trim() || rhymeLoading,
                       'aria-busy': rhymeLoading ? 'true' : 'false',
                       'aria-label': rhymeLoading ? tr('Fetching rhymes') : tr('Find rhymes'),
-                      style: { padding: '6px 12px', borderRadius: '6px', border: 'none', background: rhymeQuery.trim() && !rhymeLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: rhymeQuery.trim() && !rhymeLoading ? 'pointer' : 'not-allowed' }
+                      style: { padding: '6px 12px', borderRadius: '6px', border: 'none', background: rhymeQuery.trim() && !rhymeLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: rhymeQuery.trim() && !rhymeLoading ? 'pointer' : 'not-allowed' }
                     }, rhymeLoading ? '⏳' : '🔍')
                   ),
-                  rhymeResults && rhymeResults.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, rhymeResults.error),
+                  rhymeResults && rhymeResults.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, rhymeResults.error),
                   rhymeResults && !rhymeResults.error && e('div', { role: 'region', 'aria-label': 'Rhyme results', 'aria-live': 'polite', style: { marginTop: '8px' } },
                     rhymeResults.perfect && rhymeResults.perfect.length > 0 && e('div', { style: { marginBottom: '6px' } },
-                      e('div', { style: { fontSize: '10px', fontWeight: 700, color: '#475569', marginBottom: '4px' } }, 'Perfect rhymes for "' + rhymeResults.word + '"'),
+                      e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '4px' } }, 'Perfect rhymes for "' + rhymeResults.word + '"'),
                       e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                         rhymeResults.perfect.map(function (w, wi) {
                           return e('button', { type: 'button', key: 'p' + wi, onClick: function () { copyRhyme(w); },
@@ -4622,7 +4629,7 @@ if (typeof window === 'undefined') return;
                       )
                     ),
                     rhymeResults.slant && rhymeResults.slant.length > 0 && e('div', null,
-                      e('div', { style: { fontSize: '10px', fontWeight: 700, color: '#475569', marginBottom: '4px' } }, 'Slant rhymes (close, not exact)'),
+                      e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '4px' } }, 'Slant rhymes (close, not exact)'),
                       e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                         rhymeResults.slant.map(function (w, wi) {
                           return e('button', { type: 'button', key: 's' + wi, onClick: function () { copyRhyme(w); },
@@ -4632,7 +4639,7 @@ if (typeof window === 'undefined') return;
                         })
                       )
                     ),
-                    (!rhymeResults.perfect || rhymeResults.perfect.length === 0) && (!rhymeResults.slant || rhymeResults.slant.length === 0) && e('p', { style: { fontSize: '11px', color: '#475569', fontStyle: 'italic', margin: 0 } }, tr('No rhymes found — try a more common word.'))
+                    (!rhymeResults.perfect || rhymeResults.perfect.length === 0) && (!rhymeResults.slant || rhymeResults.slant.length === 0) && e('p', { style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', margin: 0 } }, tr('No rhymes found — try a more common word.'))
                   )
                 ),
 
@@ -4643,30 +4650,30 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: findStrongerVerbs, disabled: !poemText.trim() || verbLoading,
                       'aria-busy': verbLoading ? 'true' : 'false',
                       'aria-label': verbLoading ? tr('Analyzing verbs') : tr('Find stronger verbs'),
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !verbLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: poemText.trim() && !verbLoading ? 'pointer' : 'not-allowed' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !verbLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: poemText.trim() && !verbLoading ? 'pointer' : 'not-allowed' }
                     }, verbLoading ? '⏳…' : '🔍 Scan')
                   ),
-                  verbSuggestions && verbSuggestions.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, verbSuggestions.error),
+                  verbSuggestions && verbSuggestions.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, verbSuggestions.error),
                   verbSuggestions && Array.isArray(verbSuggestions) && verbSuggestions.length === 0 && e('p', { style: { fontSize: '12px', color: '#166534', fontStyle: 'italic', margin: 0, background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '6px', padding: '8px 10px' } }, '✓ No weak verbs detected — your verbs are working hard.'),
                   verbSuggestions && Array.isArray(verbSuggestions) && verbSuggestions.length > 0 && e('div', { role: 'region', 'aria-label': tr('Verb suggestions'), 'aria-live': 'polite', style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                     verbSuggestions.map(function (s, si) {
                       return e('div', { key: si, style: { background: '#fff', border: '1px solid #fde68a', borderRadius: '8px', padding: '8px 10px' } },
                         e('p', { style: { fontFamily: 'Georgia, serif', fontSize: '12px', color: '#1e293b', margin: '0 0 4px', fontStyle: 'italic' } }, '"' + s.line + '"'),
-                        e('div', { style: { fontSize: '10px', color: '#475569' } },
+                        e('div', { style: { fontSize: '0.75rem', color: '#475569' } },
                           e('span', null, 'Weak verb: '),
                           e('span', { style: { fontWeight: 700, color: '#b45309' } }, s.weakVerb),
                           e('span', null, ' → try: '),
                           (s.alternatives || []).map(function (alt, ai) {
                             return e('button', { type: 'button', key: ai, onClick: function () { copyRhyme(alt); },
                               'aria-label': 'Stronger verb ' + alt + ' — copy to clipboard',
-                              style: { display: 'inline-block', margin: '0 3px 2px 0', padding: '2px 8px', background: TEAL_LIGHT, border: '1px solid #99f6e4', borderRadius: '10px', fontSize: '11px', cursor: 'pointer', color: TEAL_DARK }
+                              style: { display: 'inline-block', margin: '0 3px 2px 0', padding: '2px 8px', background: TEAL_LIGHT, border: '1px solid #99f6e4', borderRadius: '10px', fontSize: '0.75rem', cursor: 'pointer', color: TEAL_DARK }
                             }, alt);
                           })
                         )
                       );
                     })
                   ),
-                  !verbSuggestions && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'Find weak verbs (is, was, have…) and get stronger alternatives.')
+                  !verbSuggestions && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'Find weak verbs (is, was, have…) and get stronger alternatives.')
                 ),
 
                 // ── Senses Check ──
@@ -4676,10 +4683,10 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: checkSenses, disabled: !poemText.trim() || sensesLoading,
                       'aria-busy': sensesLoading ? 'true' : 'false',
                       'aria-label': sensesLoading ? tr('Auditing sensory imagery') : tr('Audit which senses your poem uses'),
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !sensesLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: poemText.trim() && !sensesLoading ? 'pointer' : 'not-allowed' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !sensesLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: poemText.trim() && !sensesLoading ? 'pointer' : 'not-allowed' }
                     }, sensesLoading ? '⏳…' : '🌈 Audit')
                   ),
-                  sensesResult && sensesResult.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, sensesResult.error),
+                  sensesResult && sensesResult.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, sensesResult.error),
                   sensesResult && !sensesResult.error && e('div', { role: 'region', 'aria-label': 'Senses audit results', 'aria-live': 'polite', style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                     // Per-sense bars
                     e('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px' } },
@@ -4691,7 +4698,7 @@ if (typeof window === 'undefined') return;
                         var isStrong = sensesResult.strongest && sensesResult.strongest.toLowerCase() === sense;
                         var isMissing = sensesResult.missing && sensesResult.missing.toLowerCase() === sense;
                         var iconMap = { sight: '👁️', sound: '🔊', smell: '👃', taste: '👅', touch: '✋', motion: '💨', emotion: '💗' };
-                        return e('div', { key: sense, style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }, 'aria-label': sense + ': ' + count + (isStrong ? ' (strongest)' : isMissing ? ' (missing — try adding)' : '') },
+                        return e('div', { key: sense, style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem' }, 'aria-label': sense + ': ' + count + (isStrong ? ' (strongest)' : isMissing ? ' (missing — try adding)' : '') },
                           e('span', { style: { width: '70px', color: isMissing ? '#b45309' : isStrong ? TEAL_DARK : '#475569', fontWeight: isStrong || isMissing ? 800 : 500 } }, (iconMap[sense] || '') + ' ' + sense),
                           e('div', { style: { flex: 1, height: '8px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' }, 'aria-hidden': 'true' },
                             e('div', { style: { height: '100%', width: pct + '%', background: isMissing && count === 0 ? '#fde68a' : isStrong ? TEAL : '#cbd5e1' } })
@@ -4702,11 +4709,11 @@ if (typeof window === 'undefined') return;
                     ),
                     // Targeted suggestion
                     sensesResult.suggestion && e('div', { style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '8px 10px' } },
-                      e('p', { style: { fontSize: '10px', color: '#78350f', margin: '0 0 2px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '💡 Try adding'),
+                      e('p', { style: { fontSize: '0.75rem', color: '#78350f', margin: '0 0 2px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '💡 Try adding'),
                       e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.5 } }, sensesResult.suggestion)
                     )
                   ),
-                  !sensesResult && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'See which senses your poem already uses, and which one would add the most.')
+                  !sensesResult && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'See which senses your poem already uses, and which one would add the most.')
                 ),
 
                 // ── Sound Device Coach (alliteration / assonance / consonance / internal rhyme) ──
@@ -4716,10 +4723,10 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: analyzeSoundDevices, disabled: !poemText.trim() || soundDeviceLoading,
                       'aria-busy': soundDeviceLoading ? 'true' : 'false',
                       'aria-label': soundDeviceLoading ? tr('Analyzing sound devices') : 'Analyze alliteration, assonance, consonance, and internal rhyme',
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !soundDeviceLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: poemText.trim() && !soundDeviceLoading ? 'pointer' : 'not-allowed' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !soundDeviceLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: poemText.trim() && !soundDeviceLoading ? 'pointer' : 'not-allowed' }
                     }, soundDeviceLoading ? '⏳…' : '🎶 Listen')
                   ),
-                  soundDeviceResult && soundDeviceResult.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, soundDeviceResult.error),
+                  soundDeviceResult && soundDeviceResult.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, soundDeviceResult.error),
                   soundDeviceResult && !soundDeviceResult.error && e('div', { role: 'region', 'aria-label': 'Sound device coach results', 'aria-live': 'polite', style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                     // Per-device sections
                     [
@@ -4734,18 +4741,18 @@ if (typeof window === 'undefined') return;
                       var borderColor = isWeakest ? '#fde68a' : (items.length === 0 ? '#e2e8f0' : '#99f6e4');
                       return e('div', { key: d.key, style: { background: bg, border: '1px solid ' + borderColor, borderRadius: '8px', padding: '8px 10px' } },
                         e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: items.length > 0 ? '6px' : '0' } },
-                          e('div', { style: { fontSize: '11px', fontWeight: 700, color: items.length === 0 ? '#64748b' : TEAL_DARK, display: 'flex', alignItems: 'center', gap: '6px' } },
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: items.length === 0 ? '#64748b' : TEAL_DARK, display: 'flex', alignItems: 'center', gap: '6px' } },
                             e('span', { 'aria-hidden': 'true' }, d.icon),
                             e('span', null, d.label),
-                            e('span', { style: { fontSize: '10px', fontWeight: 500, color: '#64748b', fontStyle: 'italic' } }, '— ' + d.desc)
+                            e('span', { style: { fontSize: '0.75rem', fontWeight: 500, color: '#64748b', fontStyle: 'italic' } }, '— ' + d.desc)
                           ),
-                          isWeakest && e('span', { style: { fontSize: '9px', fontWeight: 700, color: '#b45309', background: '#fef3c7', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'lean in here')
+                          isWeakest && e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#b45309', background: '#fef3c7', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'lean in here')
                         ),
                         items.length === 0
-                          ? e('p', { style: { fontSize: '11px', color: '#64748b', margin: 0, fontStyle: 'italic' } }, 'Not found in this draft.')
+                          ? e('p', { style: { fontSize: '0.75rem', color: '#64748b', margin: 0, fontStyle: 'italic' } }, 'Not found in this draft.')
                           : e('ul', { style: { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' } },
                               items.map(function (it, ii) {
-                                return e('li', { key: ii, style: { fontSize: '11px', color: '#1e293b', lineHeight: 1.5 } },
+                                return e('li', { key: ii, style: { fontSize: '0.75rem', color: '#1e293b', lineHeight: 1.5 } },
                                   e('span', { style: { fontFamily: 'Georgia, serif', fontWeight: 700 } }, '"' + (it.excerpt || '') + '"'),
                                   it.note && e('span', { style: { color: '#475569', fontStyle: 'italic' } }, ' — ' + it.note)
                                 );
@@ -4755,11 +4762,11 @@ if (typeof window === 'undefined') return;
                     }),
                     // Targeted suggestion
                     soundDeviceResult.suggestion && e('div', { style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '8px 10px' } },
-                      e('p', { style: { fontSize: '10px', color: '#78350f', margin: '0 0 2px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '💡 Try this'),
+                      e('p', { style: { fontSize: '0.75rem', color: '#78350f', margin: '0 0 2px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '💡 Try this'),
                       e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.5 } }, soundDeviceResult.suggestion)
                     )
                   ),
-                  !soundDeviceResult && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'Hear what your poem is doing with sound — alliteration, assonance, consonance, internal rhyme.')
+                  !soundDeviceResult && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'Hear what your poem is doing with sound — alliteration, assonance, consonance, internal rhyme.')
                 ),
 
                 // ── Metaphor Visualizer (figurative-language detector + per-metaphor image gen + edit) ──
@@ -4769,11 +4776,11 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: detectMetaphors, disabled: !poemText.trim() || metaphorLoading,
                       'aria-busy': metaphorLoading ? 'true' : 'false',
                       'aria-label': metaphorLoading ? tr('Scanning for metaphors and similes') : (metaphors && Array.isArray(metaphors) ? tr('Re-scan for metaphors') : tr('Find metaphors and similes in this poem')),
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !metaphorLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: poemText.trim() && !metaphorLoading ? 'pointer' : 'not-allowed' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !metaphorLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: poemText.trim() && !metaphorLoading ? 'pointer' : 'not-allowed' }
                     }, metaphorLoading ? '⏳…' : (metaphors && Array.isArray(metaphors) ? '🔄 Re-scan' : '🔍 Find them'))
                   ),
-                  metaphors && metaphors.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, metaphors.error),
-                  metaphors && Array.isArray(metaphors) && metaphors.length === 0 && e('p', { style: { fontSize: '11px', color: '#475569', fontStyle: 'italic', margin: 0 } }, 'No metaphors or similes found in this draft. Try adding one — "X is a Y" or "X like Y".'),
+                  metaphors && metaphors.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: 0 } }, metaphors.error),
+                  metaphors && Array.isArray(metaphors) && metaphors.length === 0 && e('p', { style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', margin: 0 } }, 'No metaphors or similes found in this draft. Try adding one — "X is a Y" or "X like Y".'),
                   metaphors && Array.isArray(metaphors) && metaphors.length > 0 && e('div', { role: 'region', 'aria-label': 'Detected metaphors and similes', style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                     metaphors.map(function (m) {
                       var url = metaphorImages[m.id];
@@ -4782,10 +4789,10 @@ if (typeof window === 'undefined') return;
                       return e('article', { key: m.id, style: { background: '#fff', border: '1px solid #99f6e4', borderRadius: '10px', padding: '10px 12px' } },
                         // Header — type badge + excerpt + tenor/vehicle
                         e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' } },
-                          e('span', { style: { fontSize: '9px', fontWeight: 800, color: m.type === 'simile' ? '#0891b2' : '#7c3aed', background: m.type === 'simile' ? '#cffafe' : '#ede9fe', padding: '2px 8px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.06em' } }, m.type || 'metaphor'),
+                          e('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: m.type === 'simile' ? '#0891b2' : '#7c3aed', background: m.type === 'simile' ? '#cffafe' : '#ede9fe', padding: '2px 8px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.06em' } }, m.type || 'metaphor'),
                           e('span', { style: { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#1e293b', fontStyle: 'italic' } }, '"' + (m.excerpt || '') + '"')
                         ),
-                        e('div', { style: { fontSize: '10px', color: '#475569', marginBottom: url ? '8px' : '6px' } },
+                        e('div', { style: { fontSize: '0.75rem', color: '#475569', marginBottom: url ? '8px' : '6px' } },
                           e('strong', null, 'Tenor: '), (m.tenor || '—'), '  ',
                           e('strong', null, 'Vehicle: '), (m.vehicle || '—')
                         ),
@@ -4793,7 +4800,7 @@ if (typeof window === 'undefined') return;
                         !url && e('button', { type: 'button', onClick: function () { visualizeMetaphor(m); }, disabled: loading,
                           'aria-busy': loading ? 'true' : 'false',
                           'aria-label': loading ? 'Visualizing ' + (m.vehicle || m.excerpt) : 'Visualize "' + (m.excerpt || '') + '"',
-                          style: { padding: '5px 12px', borderRadius: '6px', border: 'none', background: loading ? '#cbd5e1' : '#7c3aed', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: loading ? 'wait' : 'pointer' }
+                          style: { padding: '5px 12px', borderRadius: '6px', border: 'none', background: loading ? '#cbd5e1' : '#7c3aed', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer' }
                         }, loading ? '⏳ Painting…' : '🎨 Visualize'),
                         // Image + edit row
                         url && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
@@ -4810,23 +4817,23 @@ if (typeof window === 'undefined') return;
                               placeholder: _alloF2T("poet_tree.ui.tweak_this_image_e_g_make", "Tweak this image (e.g. \"make it sunset\", \"add stars\")"),
                               'aria-label': 'Image edit instruction for ' + (m.vehicle || m.excerpt),
                               disabled: loading,
-                              style: { flex: 1, minWidth: '140px', padding: '5px 10px', borderRadius: '6px', border: '1px solid #94a3b8', fontSize: '11px', background: '#fff' }
+                              style: { flex: 1, minWidth: '140px', padding: '5px 10px', borderRadius: '6px', border: '1px solid #94a3b8', fontSize: '0.75rem', background: '#fff' }
                             }),
                             e('button', { type: 'button', onClick: function () { refineMetaphorImage(m); }, disabled: loading || !edit.trim(),
                               'aria-busy': loading ? 'true' : 'false',
                               'aria-label': 'Apply edit to image',
-                              style: { padding: '5px 12px', borderRadius: '6px', border: 'none', background: loading || !edit.trim() ? '#cbd5e1' : '#0891b2', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: loading || !edit.trim() ? 'not-allowed' : 'pointer' }
+                              style: { padding: '5px 12px', borderRadius: '6px', border: 'none', background: loading || !edit.trim() ? '#cbd5e1' : '#0891b2', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: loading || !edit.trim() ? 'not-allowed' : 'pointer' }
                             }, loading ? '⏳' : '✨ Edit')
                           ),
                           e('button', { type: 'button', onClick: function () { visualizeMetaphor(m); }, disabled: loading,
                             'aria-label': tr('Re-roll the image with same prompt'),
-                            style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', color: '#475569', fontSize: '10px', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', alignSelf: 'flex-start' }
+                            style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', color: '#475569', fontSize: '0.75rem', fontWeight: 700, cursor: loading ? 'wait' : 'pointer', alignSelf: 'flex-start' }
                           }, loading ? '⏳' : '🔄 Re-roll')
                         )
                       );
                     })
                   ),
-                  !metaphors && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'Find metaphors and similes in your poem, then see them rendered as images. Edit the images to refine your figurative language.')
+                  !metaphors && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'Find metaphors and similes in your poem, then see them rendered as images. Edit the images to refine your figurative language.')
                 ),
 
                 // ── Mood Board: one image per stanza ──
@@ -4836,7 +4843,7 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: generateMoodBoard, disabled: !poemText.trim() || stanzaBoardLoading,
                       'aria-busy': stanzaBoardLoading ? 'true' : 'false',
                       'aria-label': stanzaBoardLoading ? tr('Building mood board, please wait') : (stanzaImages.length > 0 ? tr('Rebuild mood board') : tr('Build mood board for this poem')),
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !stanzaBoardLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: poemText.trim() && !stanzaBoardLoading ? 'pointer' : 'not-allowed' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: poemText.trim() && !stanzaBoardLoading ? TEAL : '#cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: poemText.trim() && !stanzaBoardLoading ? 'pointer' : 'not-allowed' }
                     }, stanzaBoardLoading ? '⏳…' : (stanzaImages.length > 0 ? '🔄 Rebuild' : '🎬 Build'))
                   ),
                   // Active board — horizontal scroll grid of stanza cards
@@ -4844,23 +4851,23 @@ if (typeof window === 'undefined') return;
                     stanzaImages.map(function (s, si) {
                       return e('div', { key: si, role: 'listitem', style: { flex: '0 0 220px', scrollSnapAlign: 'start', background: '#fff', border: '1px solid #99f6e4', borderRadius: '10px', padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px' } },
                         // Stanza number + text preview
-                        e('div', { style: { fontSize: '10px', fontWeight: 800, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Stanza ' + (si + 1)),
-                        e('p', { style: { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#1e293b', margin: 0, lineHeight: 1.5, maxHeight: '4.5em', overflow: 'hidden', textOverflow: 'ellipsis' } }, s.text.split('\n').slice(0, 3).join(' / ')),
+                        e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Stanza ' + (si + 1)),
+                        e('p', { style: { fontFamily: 'Georgia, serif', fontSize: '0.75rem', color: '#1e293b', margin: 0, lineHeight: 1.5, maxHeight: '4.5em', overflow: 'hidden', textOverflow: 'ellipsis' } }, s.text.split('\n').slice(0, 3).join(' / ')),
                         // Image slot — skeleton when loading, error state, or rendered image
                         s.loading
                           ? e('div', { 'aria-busy': 'true', 'aria-label': 'Rendering stanza ' + (si + 1), style: { width: '100%', aspectRatio: '1', background: '#f1f5f9', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', fontSize: '12px' } }, '⏳')
                           : s.url
                             ? e('img', { src: s.url, alt: 'AI rendering of stanza ' + (si + 1) + ': ' + s.text.split('\n')[0], style: { width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: '8px', display: 'block' } })
-                            : e('div', { style: { width: '100%', aspectRatio: '1', background: '#fef2f2', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#b91c1c', fontSize: '11px', fontStyle: 'italic', textAlign: 'center', padding: '8px' } }, s.error ? 'Failed to render' : tr('No image yet')),
+                            : e('div', { style: { width: '100%', aspectRatio: '1', background: '#fef2f2', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#b91c1c', fontSize: '0.75rem', fontStyle: 'italic', textAlign: 'center', padding: '8px' } }, s.error ? 'Failed to render' : tr('No image yet')),
                         // Per-stanza re-roll
                         e('button', { type: 'button', onClick: function () { rerollStanzaImage(si); }, disabled: s.loading,
                           'aria-label': 'Re-roll stanza ' + (si + 1) + ' image',
-                          style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', color: '#475569', fontSize: '10px', fontWeight: 700, cursor: s.loading ? 'wait' : 'pointer', alignSelf: 'flex-start' }
+                          style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid #94a3b8', background: '#fff', color: '#475569', fontSize: '0.75rem', fontWeight: 700, cursor: s.loading ? 'wait' : 'pointer', alignSelf: 'flex-start' }
                         }, s.loading ? '⏳' : '🔄 Re-roll')
                       );
                     })
                   ),
-                  stanzaImages.length === 0 && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'See your poem\'s mood arc — one AI image per stanza, scrollable as a series. Separate stanzas with a blank line.')
+                  stanzaImages.length === 0 && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, 'See your poem\'s mood arc — one AI image per stanza, scrollable as a series. Separate stanzas with a blank line.')
                 ),
 
                 // ── Spark Words ──
@@ -4870,7 +4877,7 @@ if (typeof window === 'undefined') return;
                     e('button', { type: 'button', onClick: generateSparks, disabled: sparkLoading,
                       'aria-busy': sparkLoading ? 'true' : 'false',
                       'aria-label': sparkLoading ? tr('Generating spark words') : (sparkWords ? tr('Generate 5 fresh spark words') : tr('Generate 5 spark words')),
-                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: sparkLoading ? '#cbd5e1' : TEAL, color: '#fff', fontSize: '11px', fontWeight: 700, cursor: sparkLoading ? 'wait' : 'pointer' }
+                      style: { padding: '4px 12px', borderRadius: '6px', border: 'none', background: sparkLoading ? '#cbd5e1' : TEAL, color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: sparkLoading ? 'wait' : 'pointer' }
                     }, sparkLoading ? '⏳…' : (sparkWords ? '🔄 Re-roll' : '🎲 Roll'))
                   ),
                   sparkWords && Array.isArray(sparkWords) && sparkWords.length > 0 && e('div', { role: 'region', 'aria-live': 'polite', style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
@@ -4881,7 +4888,7 @@ if (typeof window === 'undefined') return;
                       }, w);
                     })
                   ),
-                  !sparkWords && e('p', { style: { fontSize: '11px', color: '#475569', margin: 0, fontStyle: 'italic' } }, tr('Stuck? Get 5 vivid concrete words to seed an image.'))
+                  !sparkWords && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, tr('Stuck? Get 5 vivid concrete words to seed an image.'))
                 )
               )
             )
@@ -4901,12 +4908,12 @@ if (typeof window === 'undefined') return;
                   e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#7c3aed', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' } },
                     e('span', { 'aria-hidden': 'true' }, '⭐'), tr('Rate yourself first')
                   ),
-                  e('p', { style: { fontSize: '11px', color: '#6b21a8', margin: '2px 0 0' } }, 'Score your own poem on these 5 craft moves before the AI does. Builds reflection.')
+                  e('p', { style: { fontSize: '0.75rem', color: '#6b21a8', margin: '2px 0 0' } }, 'Score your own poem on these 5 craft moves before the AI does. Builds reflection.')
                 ),
                 e('button', { type: 'button',
                   onClick: function () { setSelfAssessmentSubmitted(true); announcePT(tr('Self-assessment skipped. AI feedback unlocked.')); },
                   'aria-label': tr('Skip self-assessment'),
-                  style: { fontSize: '10px', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
+                  style: { fontSize: '0.75rem', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
                 }, 'Skip')
               ),
               e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' } },
@@ -4914,8 +4921,8 @@ if (typeof window === 'undefined') return;
                   var val = selfAssessment[c.id] || 3;
                   return e('div', { key: c.id, style: { display: 'flex', alignItems: 'center', gap: '10px', background: '#fff', border: '1px solid #e9d5ff', borderRadius: '8px', padding: '6px 10px', flexWrap: 'wrap' } },
                     e('div', { style: { flex: 1, minWidth: 0 } },
-                      e('label', { htmlFor: 'pt-self-' + c.id, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: '#581c87' } }, c.label),
-                      e('p', { style: { fontSize: '10px', color: '#6b21a8', margin: '1px 0 0', fontStyle: 'italic' } }, c.desc)
+                      e('label', { htmlFor: 'pt-self-' + c.id, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#581c87' } }, c.label),
+                      e('p', { style: { fontSize: '0.75rem', color: '#6b21a8', margin: '1px 0 0', fontStyle: 'italic' } }, c.desc)
                     ),
                     e('input', {
                       id: 'pt-self-' + c.id, type: 'range', min: '1', max: '5', step: '1', value: val,
@@ -4927,7 +4934,7 @@ if (typeof window === 'undefined') return;
                       'aria-valuetext': val + ' / 5',
                       style: { width: '110px', accentColor: '#7c3aed' }
                     }),
-                    e('div', { style: { background: '#ede9fe', color: '#6b21a8', fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', minWidth: '36px', textAlign: 'center' } }, val + '/5')
+                    e('div', { style: { background: '#ede9fe', color: '#6b21a8', fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', minWidth: '36px', textAlign: 'center' } }, val + '/5')
                   );
                 })
               ),
@@ -4947,7 +4954,7 @@ if (typeof window === 'undefined') return;
             ),
             // Self-assessment summary card after submit
             poemText.trim() && selfAssessmentSubmitted && Object.keys(selfAssessment).length > 0 && e('div', { style: { background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: '10px', padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
-              e('div', { style: { fontSize: '11px', color: '#6b21a8' } },
+              e('div', { style: { fontSize: '0.75rem', color: '#6b21a8' } },
                 e('strong', null, '⭐ Your self-rating: '),
                 POETRY_RUBRIC_CRITERIA.map(function (c, i) {
                   return c.label.split(' ')[0] + ' ' + (selfAssessment[c.id] || 3) + (i < POETRY_RUBRIC_CRITERIA.length - 1 ? ' · ' : '');
@@ -4956,7 +4963,7 @@ if (typeof window === 'undefined') return;
               e('button', { type: 'button',
                 onClick: function () { setSelfAssessmentSubmitted(false); },
                 'aria-label': tr('Edit self-assessment'),
-                style: { fontSize: '10px', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
+                style: { fontSize: '0.75rem', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
               }, 'Edit')
             ),
 
@@ -4968,20 +4975,20 @@ if (typeof window === 'undefined') return;
             aiFeedback && aiFeedback.error && e('p', { style: { color: '#b91c1c', fontSize: '12px', fontStyle: 'italic' } }, aiFeedback.error),
             aiFeedback && !aiFeedback.error && e('div', { role: 'region', 'aria-label': tr('AI feedback'), 'aria-live': 'polite', style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               aiFeedback.strongestLine && e('div', { style: { background: '#f0fdf4', borderRadius: '10px', padding: '12px', border: '1px solid #86efac' } },
-                e('h4', { style: { fontSize: '11px', fontWeight: 800, color: '#166534', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Strongest line'),
+                e('h4', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#166534', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Strongest line'),
                 e('p', { style: { fontFamily: 'Georgia, serif', fontSize: '14px', color: '#1e293b', margin: '0 0 6px', fontStyle: 'italic' } }, '"' + aiFeedback.strongestLine + '"'),
                 aiFeedback.strongestWhy && e('p', { style: { fontSize: '12px', color: '#166534', margin: 0 } }, aiFeedback.strongestWhy)
               ),
               aiFeedback.imagery && e('div', { style: { background: TEAL_LIGHT, borderRadius: '10px', padding: '12px', border: '1px solid #99f6e4' } },
-                e('h4', { style: { fontSize: '11px', fontWeight: 800, color: TEAL_DARK, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Imagery'),
+                e('h4', { style: { fontSize: '0.75rem', fontWeight: 800, color: TEAL_DARK, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Imagery'),
                 e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, aiFeedback.imagery)
               ),
               aiFeedback.formNotes && e('div', { style: { background: '#fffbeb', borderRadius: '10px', padding: '12px', border: '1px solid #fde68a' } },
-                e('h4', { style: { fontSize: '11px', fontWeight: 800, color: '#78350f', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Form'),
+                e('h4', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#78350f', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Form'),
                 e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, aiFeedback.formNotes)
               ),
               aiFeedback.suggestion && e('div', { style: { background: '#faf5ff', borderRadius: '10px', padding: '12px', border: '1px solid #d8b4fe' } },
-                e('h4', { style: { fontSize: '11px', fontWeight: 800, color: '#581c87', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'One revision idea'),
+                e('h4', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'One revision idea'),
                 e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, aiFeedback.suggestion)
               ),
               aiFeedback.encouragement && e('p', { style: { fontSize: '13px', color: '#475569', fontStyle: 'italic', margin: '4px 0 0', textAlign: 'center' } }, aiFeedback.encouragement)
@@ -4991,7 +4998,7 @@ if (typeof window === 'undefined') return;
               e('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' } },
                 e('div', { style: { flex: 1, minWidth: '180px' } },
                   e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#86198f', margin: 0 } }, '🎓 Mentor Match'),
-                  e('p', { style: { fontSize: '11px', color: '#475569', margin: '2px 0 0' } }, 'Sit with a master poet on a similar theme. Read theirs, then come back to yours.')
+                  e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '2px 0 0' } }, 'Sit with a master poet on a similar theme. Read theirs, then come back to yours.')
                 ),
                 e('button', { type: 'button', onClick: findMentorPoem,
                   disabled: mentorLoading,
@@ -5000,31 +5007,31 @@ if (typeof window === 'undefined') return;
                   style: { padding: '7px 14px', background: mentorLoading ? '#cbd5e1' : '#a21caf', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12px', cursor: mentorLoading ? 'wait' : 'pointer' }
                 }, mentorLoading ? '⏳ Searching…' : (mentorMatch ? '🔄 Find another' : '🎓 Find a mentor'))
               ),
-              (typeof window !== 'undefined' && window.WebSearchProvider) && e('label', { style: { display: 'flex', gap: '7px', alignItems: 'flex-start', marginTop: '8px', padding: '8px 10px', background: '#fff', borderRadius: '7px', color: '#581c87', fontSize: '10px', lineHeight: 1.4, cursor: 'pointer' } },
+              (typeof window !== 'undefined' && window.WebSearchProvider) && e('label', { style: { display: 'flex', gap: '7px', alignItems: 'flex-start', marginTop: '8px', padding: '8px 10px', background: '#fff', borderRadius: '7px', color: '#581c87', fontSize: '0.75rem', lineHeight: 1.4, cursor: 'pointer' } },
                 e('input', { type: 'checkbox', checked: mentorSearchConsent, onChange: function (ev) { setMentorSearchConsent(ev.target.checked); setMentorConsentNeeded(false); }, style: { marginTop: '2px' } }),
                 e('span', null, 'Allow a short keyword summary of this poem to be sent to public web search for a source-grounded mentor recommendation.')
               ),
-              mentorConsentNeeded && e('p', { role: 'alert', style: { fontSize: '10px', color: '#b91c1c', margin: '6px 0 0', fontWeight: 700 } }, 'Check the consent box before searching the public web.'),
-              mentorMatch && mentorMatch.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, mentorMatch.error),
+              mentorConsentNeeded && e('p', { role: 'alert', style: { fontSize: '0.75rem', color: '#b91c1c', margin: '6px 0 0', fontWeight: 700 } }, 'Check the consent box before searching the public web.'),
+              mentorMatch && mentorMatch.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, mentorMatch.error),
               mentorMatch && !mentorMatch.error && e('div', { role: 'region', 'aria-label': 'Mentor poem and analysis', 'aria-live': 'polite', style: { display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' } },
                 // Mentor poem card
                 mentorMatch.mentor && e('article', { style: { background: '#fff', border: '1px solid #f5d0fe', borderRadius: '10px', padding: '14px' } },
                   e('header', { style: { marginBottom: '8px' } },
                     e('h5', { style: { fontSize: '14px', fontWeight: 800, color: '#86198f', margin: 0 } }, mentorMatch.mentor.title || 'Untitled'),
-                    e('p', { style: { fontSize: '11px', color: '#475569', margin: '2px 0 0', fontStyle: 'italic' } }, '— ' + (mentorMatch.mentor.author || 'Unknown') + (mentorMatch.mentor.year ? ', ' + mentorMatch.mentor.year : '') + ' (public domain)')
+                    e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '2px 0 0', fontStyle: 'italic' } }, '— ' + (mentorMatch.mentor.author || 'Unknown') + (mentorMatch.mentor.year ? ', ' + mentorMatch.mentor.year : '') + ' (public domain)')
                   ),
                   mentorMatch.mentor.uncertain
                     ? e('p', { style: { fontSize: '12px', color: '#475569', fontStyle: 'italic', margin: 0, padding: '8px 10px', background: '#fefce8', borderRadius: '6px', borderLeft: '3px solid #facc15' } }, 'The mentor recommends this poem but couldn\'t verify the exact text — use the link below to read the original.')
                     : e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: largeText ? '15px' : '14px', color: '#1e293b', margin: 0, lineHeight: largeText ? 1.85 : 1.7 } }, mentorMatch.mentor.text || ''),
                   // Source URL (when search grounded the recommendation) — student can click to verify / read full poem
-                  mentorMatch.mentor.sourceUrl && e('p', { style: { fontSize: '11px', margin: '10px 0 0' } },
+                  mentorMatch.mentor.sourceUrl && e('p', { style: { fontSize: '0.75rem', margin: '10px 0 0' } },
                     e('a', { href: mentorMatch.mentor.sourceUrl, target: '_blank', rel: 'noopener noreferrer',
                       'aria-label': tr('Open the source for ') + (mentorMatch.mentor.title || 'this poem') + ' in a new tab',
                       style: { color: '#86198f', textDecoration: 'underline', fontWeight: 700 }
                     }, '🔗 Read full poem at source ↗')
                   ),
                   // Grounding disclosure — tells the user whether the recommendation came from real search results or canonical-only fallback
-                  mentorMatch._grounding && e('p', { style: { fontSize: '10px', color: '#64748b', margin: '8px 0 0', fontStyle: 'italic' } },
+                  mentorMatch._grounding && e('p', { style: { fontSize: '0.75rem', color: '#64748b', margin: '8px 0 0', fontStyle: 'italic' } },
                     mentorMatch._grounding.searchUsed
                       ? '✓ Verified via web search (' + mentorMatch._grounding.resultCount + ' candidates considered, keyword search: "' + mentorMatch._grounding.keywords + '")'
                       : 'ℹ Web search unavailable; recommendation drawn from canonical public-domain poets only.'
@@ -5032,15 +5039,15 @@ if (typeof window === 'undefined') return;
                 ),
                 // Analysis cards
                 mentorMatch.sharedTheme && e('div', { style: { background: '#fff', border: '1px solid #f5d0fe', borderRadius: '10px', padding: '10px 12px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#86198f', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🔗 What you share'),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#86198f', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🔗 What you share'),
                   e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, mentorMatch.sharedTheme)
                 ),
                 mentorMatch.craftToBorrow && e('div', { style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '10px 12px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🛠️ Craft move to borrow'),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🛠️ Craft move to borrow'),
                   e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, mentorMatch.craftToBorrow)
                 ),
                 mentorMatch.studentEcho && e('div', { style: { background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '10px', padding: '10px 12px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '✨ You\'re already doing this'),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '✨ You\'re already doing this'),
                   e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, mentorMatch.studentEcho)
                 )
               )
@@ -5057,7 +5064,7 @@ if (typeof window === 'undefined') return;
                   e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#6d28d9', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' } },
                     e('span', { 'aria-hidden': 'true' }, '🗺️'), 'Revision Plan'
                   ),
-                  e('p', { style: { fontSize: '11px', color: '#5b21b6', margin: '2px 0 0' } }, tr('Pulls from your helpers above into ONE prioritized 3-task plan.'))
+                  e('p', { style: { fontSize: '0.75rem', color: '#5b21b6', margin: '2px 0 0' } }, tr('Pulls from your helpers above into ONE prioritized 3-task plan.'))
                 ),
                 e('button', { type: 'button',
                   onClick: synthesizeRevisionPlan, disabled: revisionPlanLoading,
@@ -5066,10 +5073,10 @@ if (typeof window === 'undefined') return;
                   style: { padding: '7px 14px', background: revisionPlanLoading ? '#cbd5e1' : '#7c3aed', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12px', cursor: revisionPlanLoading ? 'wait' : 'pointer' }
                 }, revisionPlanLoading ? '⏳ Synthesizing…' : (revisionPlan && !revisionPlan.error ? '🔄 Rebuild' : '🗺️ Build plan'))
               ),
-              revisionPlan && revisionPlan.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, revisionPlan.error),
+              revisionPlan && revisionPlan.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, revisionPlan.error),
               revisionPlan && !revisionPlan.error && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' } },
                 revisionPlan.encouragement && e('div', { style: { background: '#fff', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '8px 10px' } },
-                  e('p', { style: { fontSize: '11px', color: '#166534', margin: 0, lineHeight: 1.6 } }, '✨ ' + revisionPlan.encouragement)
+                  e('p', { style: { fontSize: '0.75rem', color: '#166534', margin: 0, lineHeight: 1.6 } }, '✨ ' + revisionPlan.encouragement)
                 ),
                 e('ol', { 'aria-label': tr('Prioritized revision tasks'), style: { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' } },
                   (revisionPlan.tasks || []).map(function (t, ti) {
@@ -5079,17 +5086,17 @@ if (typeof window === 'undefined') return;
                         e('div', { style: { minWidth: 0, flex: 1 } },
                           e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' } },
                             e('h5', { style: { fontSize: '12px', fontWeight: 800, color: '#581c87', margin: 0 } }, t.title || 'Task ' + (ti + 1)),
-                            t.source && e('span', { style: { fontSize: '9px', fontWeight: 700, color: '#7c3aed', background: '#ede9fe', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, t.source)
+                            t.source && e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#7c3aed', background: '#ede9fe', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, t.source)
                           ),
                           t.detail && e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.55 } }, t.detail),
-                          t.why && e('p', { style: { fontSize: '11px', color: '#6b21a8', margin: '4px 0 0', fontStyle: 'italic' } }, t.why)
+                          t.why && e('p', { style: { fontSize: '0.75rem', color: '#6b21a8', margin: '4px 0 0', fontStyle: 'italic' } }, t.why)
                         )
                       )
                     );
                   })
                 )
               ),
-              !revisionPlan && e('p', { style: { fontSize: '11px', color: '#5b21b6', fontStyle: 'italic', margin: '6px 0 0' } }, 'Click "Build plan" to weave your helper outputs into one prioritized next step.')
+              !revisionPlan && e('p', { style: { fontSize: '0.75rem', color: '#5b21b6', fontStyle: 'italic', margin: '6px 0 0' } }, 'Click "Build plan" to weave your helper outputs into one prioritized next step.')
             )
           ),
 
@@ -5105,14 +5112,14 @@ if (typeof window === 'undefined') return;
               ),
               // Emotion picker
               e('div', null,
-                e('label', { style: { fontSize: '11px', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' } }, tr('Reading mood')),
+                e('label', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' } }, tr('Reading mood')),
                 e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                   ['neutral', 'somber', 'joyful', 'urgent', 'contemplative'].map(function (em) {
                     var sel = emotion === em;
                     return e('button', { type: 'button', key: em, onClick: function () { setEmotion(em); },
                       'aria-pressed': sel ? 'true' : 'false',
                       'aria-label': 'Reading mood: ' + em,
-                      style: { padding: '4px 10px', borderRadius: '14px', border: '1px solid ' + (sel ? TEAL : '#d1d5db'), background: sel ? TEAL_LIGHT : '#fff', color: sel ? TEAL_DARK : '#475569', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                      style: { padding: '4px 10px', borderRadius: '14px', border: '1px solid ' + (sel ? TEAL : '#d1d5db'), background: sel ? TEAL_LIGHT : '#fff', color: sel ? TEAL_DARK : '#475569', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                     }, em);
                   })
                 )
@@ -5128,7 +5135,7 @@ if (typeof window === 'undefined') return;
                   : e('button', { type: 'button', onClick: stopPoem, 'aria-label': tr('Stop playback'),
                       style: { padding: '10px 20px', background: '#b91c1c', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
                     }, '⏹ Stop'),
-                form && form.id === 'image-poem' && onCallImagen && e('p', { role: 'note', style: { margin: 0, padding: '8px 10px', background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: '8px', color: '#5b21b6', fontSize: '10px', lineHeight: 1.45 } }, 'Privacy note: the poem text is sent to the configured image model as the image prompt.'),
+                form && form.id === 'image-poem' && onCallImagen && e('p', { role: 'note', style: { margin: 0, padding: '8px 10px', background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: '8px', color: '#5b21b6', fontSize: '0.75rem', lineHeight: 1.45 } }, 'Privacy note: the poem text is sent to the configured image model as the image prompt.'),
                 // Image Poem: primary "Imagine It" button shown only when this form is active.
                 onCallImagen && form && form.id === 'image-poem' && e('button', { type: 'button', onClick: generateImagePoem, disabled: imagePoemLoading || !poemText.trim(),
                   'aria-busy': imagePoemLoading ? 'true' : 'false',
@@ -5152,11 +5159,11 @@ if (typeof window === 'undefined') return;
               // Image Poem result — rendered as a primary first-class output, not a sidebar decoration.
               imagePoemUrl && form && form.id === 'image-poem' && e('figure', { style: { margin: 0, borderRadius: '12px', overflow: 'hidden', border: '2px solid #c4b5fd', background: 'linear-gradient(135deg, #faf5ff, #ede9fe)' } },
                 e('img', { src: imagePoemUrl, alt: 'AI rendering of your image poem' + (poemTitle ? ' titled ' + poemTitle : ''), style: { width: '100%', display: 'block' } }),
-                e('figcaption', { style: { padding: '10px 14px', fontSize: '11px', color: '#5b21b6', fontStyle: 'italic', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
+                e('figcaption', { style: { padding: '10px 14px', fontSize: '0.75rem', color: '#5b21b6', fontStyle: 'italic', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
                   e('span', null, '🖼️ Your poem, made visible. Edit your words and re-imagine to see how the image changes.'),
                   e('button', { type: 'button', onClick: function () { setImagePoemUrl(null); announcePT(tr('Image poem cleared.')); },
                     'aria-label': tr('Clear the rendered image poem'),
-                    style: { fontSize: '10px', color: '#7c3aed', background: 'none', border: '1px solid #c4b5fd', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer', fontWeight: 700 }
+                    style: { fontSize: '0.75rem', color: '#7c3aed', background: 'none', border: '1px solid #c4b5fd', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer', fontWeight: 700 }
                   }, 'Clear')
                 )
               ),
@@ -5208,7 +5215,7 @@ if (typeof window === 'undefined') return;
                     style: { padding: '8px 14px', background: 'transparent', color: '#cbd5e1', border: '1px solid #475569', borderRadius: '8px', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }
                   }, '✕ Done')
                 ),
-                e('p', { style: { color: '#cbd5e1', fontSize: '11px', fontFamily: 'system-ui, sans-serif', margin: 0, textAlign: 'center' } }, tr('Tap or press Space to advance · ← / → to step · Esc to exit'))
+                e('p', { style: { color: '#cbd5e1', fontSize: '0.75rem', fontFamily: 'system-ui, sans-serif', margin: 0, textAlign: 'center' } }, tr('Tap or press Space to advance · ← / → to step · Esc to exit'))
               )
             );
           })(),
@@ -5250,22 +5257,22 @@ if (typeof window === 'undefined') return;
                     revisionHistoryPanel,
                     libraryBackupPanel,
                     e('div', { role: 'search', 'aria-label': 'Search and sort saved poems', style: { display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap', padding: '9px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '9px' } },
-                      e('label', { htmlFor: 'pt-library-search', style: { fontSize: '11px', fontWeight: 800, color: '#334155' } }, 'Search'),
-                      e('input', { id: 'pt-library-search', value: libraryQuery, onChange: function (ev) { setLibraryQuery(ev.target.value); }, placeholder: _alloF2T("poet_tree.ui.title_words_or_form", "Title, words, or form"), 'aria-label': 'Search saved poems by title, words, or form', style: { flex: 1, minWidth: '150px', padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '11px' } }),
-                      e('select', { id: 'pt-library-sort', value: librarySort, onChange: function (ev) { setLibrarySort(ev.target.value); }, 'aria-label': 'Sort saved poems', style: { padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#fff', fontSize: '11px' } },
+                      e('label', { htmlFor: 'pt-library-search', style: { fontSize: '0.75rem', fontWeight: 800, color: '#334155' } }, 'Search'),
+                      e('input', { id: 'pt-library-search', value: libraryQuery, onChange: function (ev) { setLibraryQuery(ev.target.value); }, placeholder: _alloF2T("poet_tree.ui.title_words_or_form", "Title, words, or form"), 'aria-label': 'Search saved poems by title, words, or form', style: { flex: 1, minWidth: '150px', padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.75rem' } }),
+                      e('select', { id: 'pt-library-sort', value: librarySort, onChange: function (ev) { setLibrarySort(ev.target.value); }, 'aria-label': 'Sort saved poems', style: { padding: '6px 8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#fff', fontSize: '0.75rem' } },
                         e('option', { value: 'newest' }, 'Newest'),
                         e('option', { value: 'oldest' }, 'Oldest'),
                         e('option', { value: 'title' }, 'Title A-Z'),
                         e('option', { value: 'form' }, 'Form')
                       ),
-                      e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '10px', color: '#64748b', whiteSpace: 'nowrap' } }, visibleSaved.length + ' of ' + saved.length + ' poems')
+                      e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: '#64748b', whiteSpace: 'nowrap' } }, visibleSaved.length + ' of ' + saved.length + ' poems')
                     ),
                     // Print Chapbook panel
                     e('div', { style: { background: TEAL_LIGHT, border: '1px solid #99f6e4', borderRadius: '10px', padding: '12px' } },
                       e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                         e('div', { style: { flex: 1, minWidth: '180px' } },
                           e('h4', { style: { fontSize: '13px', fontWeight: 800, color: TEAL_DARK, margin: 0 } }, '📖 Print as a chapbook'),
-                          e('p', { style: { fontSize: '11px', color: '#cbd5e1', margin: '2px 0 0' } }, chapbookCurating
+                          e('p', { style: { fontSize: '0.75rem', color: '#cbd5e1', margin: '2px 0 0' } }, chapbookCurating
                             ? 'Choose the poems you want in this portfolio.'
                             : 'Cover, table of contents, and one page per poem. Print to paper or save as PDF.')
                         ),
@@ -5284,7 +5291,7 @@ if (typeof window === 'undefined') return;
                           onClick: chapbookCurating ? exitChapbookCuration : enterChapbookCuration,
                           'aria-pressed': chapbookCurating ? 'true' : 'false',
                           'aria-label': chapbookCurating ? 'Finish chapbook curation' : 'Choose poems for a custom chapbook',
-                          style: { padding: '8px 11px', background: chapbookCurating ? '#fff' : '#fff', color: TEAL_DARK, border: '1px solid #0f766e', borderRadius: '8px', fontWeight: 700, fontSize: '11px', cursor: 'pointer' }
+                          style: { padding: '8px 11px', background: chapbookCurating ? '#fff' : '#fff', color: TEAL_DARK, border: '1px solid #0f766e', borderRadius: '8px', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
                         }, chapbookCurating ? '✓ Done curating' : '✚ Curate selection'),
                         e('button', { type: 'button', onClick: function () { printChapbook(chapbookCurating ? '' : chapbookFilter); },
                           'aria-label': (chapbookCurating ? 'Print selected chapbook of ' : 'Print chapbook of ') + chapbookPrintCount + ' poems',
@@ -5293,10 +5300,10 @@ if (typeof window === 'undefined') return;
                         }, '🖨️ Print ' + chapbookPrintCount + ' poem' + (chapbookPrintCount === 1 ? '' : 's'))
                       ),
                       chapbookCurating && e('div', { role: 'group', 'aria-label': 'Chapbook selection controls', style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '9px', paddingTop: '8px', borderTop: '1px solid #99f6e4' } },
-                        e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '10px', color: TEAL_DARK, fontWeight: 800, marginRight: '2px' } }, chapbookSelectedCount + ' of ' + saved.length + ' selected'),
-                        e('button', { type: 'button', onClick: selectAllChapbookPoems, 'aria-label': 'Select all saved poems for chapbook', style: { padding: '5px 8px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' } }, 'Select all'),
-                        e('button', { type: 'button', onClick: clearChapbookSelection, 'aria-label': 'Clear chapbook selection', style: { padding: '5px 8px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' } }, 'Clear selection'),
-                        e('span', { style: { fontSize: '10px', color: '#475569' } }, 'Check or uncheck poems below to shape the collection.')
+                        e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: TEAL_DARK, fontWeight: 800, marginRight: '2px' } }, chapbookSelectedCount + ' of ' + saved.length + ' selected'),
+                        e('button', { type: 'button', onClick: selectAllChapbookPoems, 'aria-label': 'Select all saved poems for chapbook', style: { padding: '5px 8px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Select all'),
+                        e('button', { type: 'button', onClick: clearChapbookSelection, 'aria-label': 'Clear chapbook selection', style: { padding: '5px 8px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Clear selection'),
+                        e('span', { style: { fontSize: '0.75rem', color: '#475569' } }, 'Check or uncheck poems below to shape the collection.')
                       )
                     ),
                     // Theme Tracker panel — patterns across saved poems (3+ required for meaningful analysis)
@@ -5304,7 +5311,7 @@ if (typeof window === 'undefined') return;
                       e('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
                         e('div', { style: { flex: 1, minWidth: '180px' } },
                           e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#581c87', margin: 0 } }, '🌿 Patterns across my poems'),
-                          e('p', { style: { fontSize: '11px', color: '#cbd5e1', margin: '2px 0 0' } }, saved.length < 3
+                          e('p', { style: { fontSize: '0.75rem', color: '#cbd5e1', margin: '2px 0 0' } }, saved.length < 3
                             ? ('Save at least 3 poems first (' + saved.length + ' so far). Then come back to see what patterns are emerging.')
                             : 'A craft-only reflection: what images, sounds, and forms keep showing up.')
                         ),
@@ -5315,18 +5322,18 @@ if (typeof window === 'undefined') return;
                           style: { padding: '8px 14px', background: saved.length >= 3 && !themeLoading ? '#7c3aed' : '#cbd5e1', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12px', cursor: saved.length >= 3 && !themeLoading ? 'pointer' : 'not-allowed' }
                         }, themeLoading ? '⏳ Reading…' : (themeReport ? '🔄 Re-analyze' : '🌿 Find patterns'))
                       ),
-                      themeReport && themeReport.error && e('p', { style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: '8px 0 0' } }, themeReport.error),
+                      themeReport && themeReport.error && e('p', { style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: '8px 0 0' } }, themeReport.error),
                       themeReport && !themeReport.error && e('div', { role: 'region', 'aria-label': 'Pattern analysis results', 'aria-live': 'polite', style: { marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
                         themeReport.celebration && e('div', { style: { background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', padding: '10px 12px' } },
-                          e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '✨ Already strong'),
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '✨ Already strong'),
                           e('p', { style: { fontSize: '13px', color: '#166534', margin: 0, lineHeight: 1.6 } }, themeReport.celebration)
                         ),
                         themeReport.voiceStrength && e('div', { style: { background: '#fff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px 12px' } },
-                          e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🎙️ Your voice'),
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🎙️ Your voice'),
                           e('p', { style: { fontSize: '13px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, themeReport.voiceStrength)
                         ),
                         themeReport.recurringImages && themeReport.recurringImages.length > 0 && e('div', { style: { background: '#fff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px 12px' } },
-                          e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, '🖼️ Images that come back'),
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, '🖼️ Images that come back'),
                           e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                             themeReport.recurringImages.map(function (img, ii) {
                               return e('span', { key: ii, style: { padding: '2px 8px', background: '#faf5ff', border: '1px solid #ddd6fe', borderRadius: '12px', fontSize: '12px', color: '#6b21a8', fontFamily: 'Georgia, serif', fontStyle: 'italic' } }, img);
@@ -5334,17 +5341,17 @@ if (typeof window === 'undefined') return;
                           )
                         ),
                         themeReport.recurringSounds && themeReport.recurringSounds.length > 0 && e('div', { style: { background: '#fff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px 12px' } },
-                          e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, '🔊 Sound habits'),
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, '🔊 Sound habits'),
                           e('ul', { style: { margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#374151', lineHeight: 1.6 } },
                             themeReport.recurringSounds.map(function (s, si) { return e('li', { key: si }, s); })
                           )
                         ),
                         themeReport.favoredForms && e('div', { style: { background: '#fff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px 12px' } },
-                          e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '📐 Forms you choose'),
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '📐 Forms you choose'),
                           e('p', { style: { fontSize: '13px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, themeReport.favoredForms)
                         ),
                         themeReport.growthEdge && e('div', { style: { background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '10px 12px' } },
-                          e('div', { style: { fontSize: '10px', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🌱 Try next'),
+                          e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '🌱 Try next'),
                           e('p', { style: { fontSize: '13px', color: '#1e293b', margin: 0, lineHeight: 1.6 } }, themeReport.growthEdge)
                         )
                       )
@@ -5382,13 +5389,13 @@ if (typeof window === 'undefined') return;
                           chapbookCurating && e('input', { type: 'checkbox', checked: chapbookSelectedIds.indexOf(p.id) >= 0, onChange: function () { toggleChapbookPoem(p.id); }, 'aria-label': 'Include ' + p.title + ' in chapbook', style: { marginTop: '3px' } }),
                           e('div', null,
                             e('h4', { style: { fontSize: '14px', fontWeight: 800, color: '#1e293b', margin: 0 } }, p.title),
-                          e('p', { style: { fontSize: '10px', color: '#475569', margin: '2px 0 0' } },
+                          e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '2px 0 0' } },
                             (f ? f.icon + ' ' + f.name : 'Free verse') + ' · ' + new Date(p.savedAt).toLocaleDateString())
                           ),
                         ),
                         e('div', { style: { display: 'flex', gap: '6px' } },
-                          e('button', { type: 'button', onClick: function () { loadPoem(p); }, 'aria-label': 'Load ' + p.title, style: { padding: '4px 10px', background: TEAL, color: '#fff', border: 'none', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } }, 'Open'),
-                          e('button', { type: 'button', onClick: function (ev) { requestPoemDelete(p, ev.currentTarget); }, 'aria-label': 'Delete ' + p.title, style: { padding: '4px 10px', background: '#fff', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } }, 'Delete')
+                          e('button', { type: 'button', onClick: function () { loadPoem(p); }, 'aria-label': 'Load ' + p.title, style: { padding: '4px 10px', background: TEAL, color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Open'),
+                          e('button', { type: 'button', onClick: function (ev) { requestPoemDelete(p, ev.currentTarget); }, 'aria-label': 'Delete ' + p.title, style: { padding: '4px 10px', background: '#fff', color: '#b91c1c', border: '1px solid #fca5a5', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Delete')
                         )
                       ),
                       e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: '12px', color: '#374151', margin: 0, maxHeight: '120px', overflowY: 'auto', lineHeight: 1.5 } }, p.text.length > 320 ? p.text.slice(0, 320) + '…' : p.text)

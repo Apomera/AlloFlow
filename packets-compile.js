@@ -37,6 +37,7 @@
 
   var KIND_LABELS = {
     quiz: 'Quiz (Multiple-Choice & Short Answer)',
+    math_set: 'Math Problem Set (Formatted Math & Worked Steps)',
     cloze: 'Cloze (Fill in the Blanks)',
     concept_sort: 'Concept Sort',
     timeline: 'Timeline Sequence',
@@ -494,7 +495,17 @@
   function syncStep2() {
     var insp = inspectLive();
     renderStripReport(insp);
-    if ($('f-kind-override')) $('f-kind-override').value = state.kindOverride || 'auto';
+    var kindSel = $('f-kind-override');
+    if (kindSel) {
+      if (!kindSel.querySelector('option[value="math_set"]')) {
+        var mathOpt = el('option', '', KIND_LABELS.math_set);
+        mathOpt.value = 'math_set';
+        var quizOpt = kindSel.querySelector('option[value="quiz"]');
+        if (quizOpt && quizOpt.nextSibling) kindSel.insertBefore(mathOpt, quizOpt.nextSibling);
+        else kindSel.appendChild(mathOpt);
+      }
+      kindSel.value = state.kindOverride || 'auto';
+    }
     if (insp.ok && (!state.title || state.title === 'Offline Activity')) state.title = insp.title;
     if ($('f-step2-title')) $('f-step2-title').value = state.title || (insp.ok ? insp.title : '');
     syncModeUi();
@@ -707,18 +718,30 @@
     var items = insp.items;
     var keyEntries = [];
 
-    if (kind === 'quiz') {
+    if (kind === 'quiz' || kind === 'math_set') {
+      var fmtPlain = (compiler && typeof compiler.formatMathPlain === 'function')
+        ? compiler.formatMathPlain
+        : function (v) { return String(v == null ? '' : v); };
       var ol = el('ol', 'paper-comp-qs');
+      var lastSec = '';
       items.forEach(function (it, idx) {
         var li = el('li', 'paper-comp-q');
-        li.appendChild(el('span', '', it.prompt || ''));
+        if (kind === 'math_set' && it.sectionLabel && it.sectionLabel !== lastSec) {
+          lastSec = it.sectionLabel;
+          li.appendChild(el('p', 'paper-comp-sub', it.sectionLabel));
+        }
+        var pTxt = kind === 'math_set' ? fmtPlain(it.prompt || '') : (it.prompt || '');
+        li.appendChild(el('span', '', pTxt));
+        if (kind === 'math_set' && it.expression) {
+          li.appendChild(el('p', 'paper-comp-prompt', fmtPlain(it.expression)));
+        }
         if (Array.isArray(it.choices) && it.choices.length) {
-          appendCompChoices(li, it.choices);
+          appendCompChoices(li, kind === 'math_set' ? it.choices.map(fmtPlain) : it.choices);
         } else {
           appendCompLines(li, 2);
         }
         ol.appendChild(li);
-        if (it.answer) keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer);
+        if (it.answer) keyEntries.push((kind === 'math_set' ? 'Problem ' : 'Item ') + (idx + 1) + ': ' + (kind === 'math_set' ? fmtPlain(it.answer) : it.answer));
       });
       sheet.appendChild(ol);
     } else if (kind === 'cloze') {
@@ -1028,6 +1051,9 @@
       '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
       '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      '.mth-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.1; font-size: 0.92em; }',
+      '.mth-num { padding: 0 2px 1px; } .mth-bar { display: block; width: 100%; min-width: 1em; height: 1.5px; background: #000000; } .mth-den { padding: 1px 2px 0; }',
+      '.mth-sqrt { display: inline-flex; align-items: baseline; } .mth-radicand { border-top: 1.5px solid #000000; padding: 0 2px; }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
@@ -1077,6 +1103,46 @@
         else body.push(writeLinesHtml(2));
         body.push('</li>');
         if (it.answer) keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer);
+      });
+      body.push('</ol>');
+    } else if (kind === 'math_set') {
+      var fmtHtml = (compiler && typeof compiler.formatMathHtml === 'function')
+        ? compiler.formatMathHtml
+        : wsEsc;
+      var fmtPlainWs = (compiler && typeof compiler.formatMathPlain === 'function')
+        ? compiler.formatMathPlain
+        : function (v) { return String(v == null ? '' : v); };
+      body.push('<ol class="ws-qs">');
+      var lastWsSec = '';
+      items.forEach(function (it, idx) {
+        body.push('<li class="ws-q">');
+        if (it.sectionLabel && it.sectionLabel !== lastWsSec) {
+          lastWsSec = it.sectionLabel;
+          body.push('<p class="ws-sub">' + wsEsc(it.sectionLabel) + '</p>');
+        }
+        body.push('<span>' + fmtHtml(it.prompt || '') + '</span>');
+        if (it.expression) body.push('<p class="ws-prompt">' + fmtHtml(it.expression) + '</p>');
+        if (Array.isArray(it.choices) && it.choices.length) {
+          body.push('<ul class="ws-choices">');
+          it.choices.forEach(function (ch) {
+            body.push('<li><span class="ws-box" aria-hidden="true"></span><span>' + fmtHtml(ch) + '</span></li>');
+          });
+          body.push('</ul>');
+        } else {
+          body.push(writeLinesHtml(2));
+        }
+        body.push('</li>');
+        if (it.answer) {
+          var stepNote = '';
+          if (Array.isArray(it.steps) && it.steps.length) {
+            stepNote = ' (' + it.steps.map(function (st) {
+              var a = st.expression ? fmtPlainWs(st.expression) : '';
+              var b = st.explanation ? fmtPlainWs(st.explanation) : '';
+              return a && b ? (a + ' - ' + b) : (a || b);
+            }).filter(Boolean).join(' ; ') + ')';
+          }
+          keyEntries.push('Problem ' + (idx + 1) + ': ' + fmtPlainWs(it.answer) + stepNote);
+        }
       });
       body.push('</ol>');
     } else if (kind === 'cloze') {
@@ -1311,16 +1377,26 @@
       });
     }
 
-    if (kind === 'quiz') {
+    if (kind === 'quiz' || kind === 'math_set') {
+      var fmtDocxPlain = (kind === 'math_set' && compiler && typeof compiler.formatMathPlain === 'function')
+        ? compiler.formatMathPlain
+        : function (v) { return String(v == null ? '' : v); };
       sections.push({
-        heading: 'Questions',
-        directions: 'Answer each question below.',
+        heading: kind === 'math_set' ? 'Math Problems' : 'Questions',
+        directions: kind === 'math_set' ? 'Show your steps and write each answer clearly.' : 'Answer each question below.',
         type: 'questions',
         items: items.map(function (it, idx) {
-          if (it.answer) keyEntries.push('Item ' + (idx + 1) + ': ' + it.answer);
+          if (it.answer) keyEntries.push((kind === 'math_set' ? 'Problem ' : 'Item ') + (idx + 1) + ': ' + fmtDocxPlain(it.answer));
+          var promptOut = (it.sectionLabel ? ('[' + it.sectionLabel + '] ') : '')
+            + fmtDocxPlain(it.prompt || '')
+            + (it.expression ? ('  ' + fmtDocxPlain(it.expression)) : '');
           return {
-            prompt: it.prompt || '',
-            choices: Array.isArray(it.choices) && it.choices.length ? it.choices.slice() : undefined,
+            prompt: promptOut,
+            expression: it.expression || undefined,
+            answer: it.answer || undefined,
+            steps: Array.isArray(it.steps) ? it.steps : undefined,
+            hint: it.hint || undefined,
+            choices: Array.isArray(it.choices) && it.choices.length ? it.choices.map(fmtDocxPlain) : undefined,
             writeLines: 2,
           };
         }),
@@ -1568,7 +1644,20 @@
         return false;
       }
       var docxOpts = buildCompileDocxOptions();
-      var res = docxLib.buildGeneralHandoutDocx(payload, docxOpts);
+      var res = (builtResult && builtResult.kind === 'math_set' && typeof docxLib.buildVisualMathDocx === 'function')
+        ? docxLib.buildVisualMathDocx({
+          title: payload.title,
+          subtitle: payload.subtitle,
+          mode: payload.mode,
+          directions: 'Show your steps and write each answer clearly.',
+          items: Array.isArray(lastInspected && lastInspected.items) ? lastInspected.items : [],
+          bilingualLang: payload.bilingualLang,
+          homeLanguages: payload.homeLanguages,
+          bilingualGlossary: payload.bilingualGlossary,
+          answerKeyOn: payload.answerKeyOn,
+          selfReflection: payload.selfReflection
+        }, docxOpts)
+        : docxLib.buildGeneralHandoutDocx(payload, docxOpts);
       if (docxLib.downloadDocx(res, window, document)) {
         announce('Downloaded ' + res.filename + '.');
         return true;
@@ -1657,7 +1746,22 @@
       if (!docxLib) return finishBundle(null);
       var payload = buildCompileDocxPayload(builtResult, lastInspected);
       var docxOpts = Object.assign(buildCompileDocxOptions(), { filename: '04-Worksheet-Editable.docx' });
-      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
+      var docxRes = payload
+        ? ((builtResult && builtResult.kind === 'math_set' && typeof docxLib.buildVisualMathDocx === 'function')
+          ? docxLib.buildVisualMathDocx({
+            title: payload.title,
+            subtitle: payload.subtitle,
+            mode: payload.mode,
+            directions: 'Show your steps and write each answer clearly.',
+            items: Array.isArray(lastInspected && lastInspected.items) ? lastInspected.items : [],
+            bilingualLang: payload.bilingualLang,
+            homeLanguages: payload.homeLanguages,
+            bilingualGlossary: payload.bilingualGlossary,
+            answerKeyOn: payload.answerKeyOn,
+            selfReflection: payload.selfReflection
+          }, docxOpts)
+          : docxLib.buildGeneralHandoutDocx(payload, docxOpts))
+        : null;
       return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
     }).catch(function () {
       return finishBundle(null);
@@ -2187,6 +2291,12 @@
       if ($('reopen-page')) $('reopen-page').hidden = true;
       if ($('reopen-note')) $('reopen-note').hidden = false;
       announce('That packet file is over 10 MB. Choose a smaller compiled packet HTML file.');
+      return;
+    }
+    if (typeof file.text === 'function') {
+      file.text().then(function (txt) {
+        handleReopenText(String(txt || ''), file.name, null);
+      }, function () {});
       return;
     }
     var reader = new FileReader();

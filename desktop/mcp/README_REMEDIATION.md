@@ -775,6 +775,8 @@ no retry grind); 429s are classified per-minute (throttle, retried/deferred) vs 
 | `ALLOFLOW_MCP_ALLOW_BROWSER_VERAPDF_EGRESS` | off | `1` explicitly enables the legacy network-dependent CheerpJ browser validator for direct driver integrations; the MCP tool remains local-CLI-first and fail-closed |
 | `ALLOFLOW_MCP_STATE_DIR` | `~/.alloflow-mcp/jobs` | where job records persist (kept 30 days) |
 | `ALLOFLOW_MCP_ALLOWED_ROOTS` | unrestricted | OS path list; when set, every file/folder argument must resolve inside one of these roots |
+| `ALLOFLOW_MCP_TOOLSETS` | `all` (50 tools) | comma-separated toolset filter (`quick` / `auditor` low-token presets ~3K tokens, `all,day2` 65 tools, `all,day2,compliance` 67 tools including Title II Evidence Binder & offline OCR pack inventory) |
+| `ALLOFLOW_MCP_JAVA_BIN` | auto-discovered | explicit `java` binary override; when unset, probes `JAVA_HOME`, `PATH`, and standard Windows/macOS/Linux JDK install directories for GUI hosts with minimal `PATH` |
 | `ALLOFLOW_MCP_VERBOSE` | off | forward ALL page console lines to stderr |
 | `ALLOFLOW_MCP_HEADFUL` | off | visible Chromium (debugging) |
 

@@ -112,6 +112,70 @@
   display: block;
   margin: 0 auto;
 }
+.pv-visual-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+.pv-visual-split .pv-visual-svg {
+  flex: 1 1 26rem;
+}
+.pv-algo-box {
+  flex: 0 0 auto;
+  min-width: 9.5rem;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  padding: 0.65rem 0.9rem;
+  background: var(--soft, #e8f3ef);
+}
+.pv-algo-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent, #124e45);
+}
+.pv-algo-table {
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.pv-algo-table th,
+.pv-algo-table td {
+  padding: 0.12rem 0.35rem;
+  text-align: center;
+  min-width: 1.45rem;
+}
+.pv-algo-places th {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+.pv-algo-carry td {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #047857;
+  min-height: 1.1rem;
+}
+.pv-algo-num td {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+.pv-algo-bar td {
+  border-bottom: 2.5px solid var(--ink, #163531);
+}
+.pv-algo-crossed {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.pv-algo-ans td {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent, #124e45);
+  padding-top: 0.2rem;
+}
 .pv-wait-wrap {
   margin: 0.85rem auto 0.5rem;
   max-width: 24rem;

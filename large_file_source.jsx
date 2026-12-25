@@ -890,7 +890,7 @@ const LargeFileTranscriptionModal = React.memo(({
                             aria-label={_alloE2T('reading_settings.title', 'Reading settings')}
                             title={_alloE2T('reading_settings.title', 'Reading settings')}
                             className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600"
-                        >{_alloE2T('reading_settings.abbr', 'Aa')}</button>
+                        ><span aria-hidden="true">{_alloE2T('reading_settings.abbr', 'Aa')}</span></button>
                     )}
                     <button
                         type="button"

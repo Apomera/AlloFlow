@@ -384,6 +384,12 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
   function renderVerticalStackHtml(item) {
+    if (item && item.op === 'div') {
+      return '<div class="ws-div" aria-label="' + escHtml(item.expr) + '">' +
+        '<span class="ws-div-by">' + escHtml(item.b) + '</span>' +
+        '<span class="ws-div-in">' + escHtml(item.a) + '</span>' +
+        '</div>';
+    }
     var sym = opSymbol(item.op);
     return '<div class="ws-stack" aria-label="' + escHtml(item.expr) + '">' +
       '<span class="ws-stack-a">' + escHtml(item.a) + '</span>' +
@@ -569,8 +575,9 @@
     var pageSize = resolveWsPageSize(opts.pageSize);
     var hasExplicitForm = opts.form != null && String(opts.form).trim() !== '';
     var form = resolveWsForm(opts.form);
-    var includeAnswerKey = opts.includeAnswerKey !== false;
-    var selfReflection = !!opts.selfReflection;
+    var answerKeyOnly = opts.answerKeyOnly === true;
+    var includeAnswerKey = answerKeyOnly || opts.includeAnswerKey !== false;
+    var selfReflection = !answerKeyOnly && !!opts.selfReflection;
     var directions = opts.directions != null ? String(opts.directions).trim()
       : (scaffolded ? 'Use the visual model and workspace to solve each fact.' : 'Write the answer for each math fact.');
     var rawFacts = Array.isArray(opts.facts) ? opts.facts : [];
@@ -627,6 +634,9 @@
       '.ws-stack-op { grid-column: 1; padding-right: 8px; border-bottom: 2px solid #000000; }',
       '.ws-stack-b { grid-column: 2; text-align: right; padding-left: 6px; border-bottom: 2px solid #000000; }',
       '.ws-stack-ans { grid-column: 1 / -1; height: ' + den.stackAnsH + '; }',
+      '.ws-div { display: inline-flex; align-items: flex-start; font-size: ' + den.stackSize + '; font-weight: 700; line-height: 1.15; margin: 18px auto 4px; font-variant-numeric: tabular-nums lining-nums; }',
+      '.ws-div-by { padding: 3px 6px 0 0; }',
+      '.ws-div-in { padding: 3px 4px 0 8px; border-top: 2px solid #000000; border-left: 2px solid #000000; border-top-left-radius: 6px; }',
       '.ws-num { font-weight: 700; min-width: 24px; color: #000000; }',
       '.ws-expr { font-weight: 600; color: #000000; }',
       '.ws-blank { display: inline-block; min-width: 44px; border-bottom: 1.5px solid #000000; margin-left: 4px; }',
@@ -638,7 +648,7 @@
       '.ws-aid { margin: 6px 0 8px; }',
       '.aid-svg { display: block; max-width: 100%; height: auto; }',
       '.ws-work { min-height: ' + den.workMinH + '; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #000000; }',
-      'section.answer-key { break-before: page; page-break-before: always; padding-top: 4px; }',
+      'section.answer-key { ' + (answerKeyOnly ? '' : 'break-before: page; page-break-before: always; ') + 'padding-top: 4px; }',
       '.ak-head { border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; }',
       '.ak-head h2 { margin: 0 0 4px; font-size: 18px; color: #000000; }',
       '.ak-note { margin: 0; font-size: 12px; color: #000000; }',
@@ -667,69 +677,71 @@
     var showFormBadge = hasExplicitForm || form !== 'A';
     var formTag = showFormBadge ? (' <span class="ws-form-badge">Form ' + escHtml(form) + '</span>') : '';
     var body = [];
-    body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '"' + (biLangsClean.length ? (' data-bilingual-lang="' + escHtml(biLangsClean[0]) + '"') : '') + '>');
-    body.push('<header class="ws-head">');
-    body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div>' + formTag + '</div>');
-    body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
-    if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
-    body.push('</header>');
-    if (biBannerHtml) body.push(biBannerHtml);
-    if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
-      var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
-      if (wsGlossHtml) body.push(wsGlossHtml);
-    }
-    if (opts.workedExamples !== false) {
-      var mathExList = Array.isArray(opts.workedExamples) ? opts.workedExamples : workedExamplesForMathFacts(items);
-      if (mathExList.length) {
-        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
-          var exHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(mathExList, { mode: opts.mode || 'practice' });
-          if (exHtml) body.push(exHtml);
-        } else {
-          body.push('<section class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
-            + mathExList.map(function (ex) {
-                return '<li class="paper-examples-item"><strong>' + escHtml(ex.label || 'Example') + ':</strong> ' + escHtml(ex.text || '') + '</li>';
-              }).join('')
-            + '</ul></section>');
+    if (!answerKeyOnly) {
+      body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '"' + (biLangsClean.length ? (' data-bilingual-lang="' + escHtml(biLangsClean[0]) + '"') : '') + '>');
+      body.push('<header class="ws-head">');
+      body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div>' + formTag + '</div>');
+      body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
+      if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
+      body.push('</header>');
+      if (biBannerHtml) body.push(biBannerHtml);
+      if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+        var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
+        if (wsGlossHtml) body.push(wsGlossHtml);
+      }
+      if (opts.workedExamples !== false) {
+        var mathExList = Array.isArray(opts.workedExamples) ? opts.workedExamples : workedExamplesForMathFacts(items);
+        if (mathExList.length) {
+          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+            var exHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(mathExList, { mode: opts.mode || 'practice' });
+            if (exHtml) body.push(exHtml);
+          } else {
+            body.push('<section class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
+              + mathExList.map(function (ex) {
+                  return '<li class="paper-examples-item"><strong>' + escHtml(ex.label || 'Example') + ':</strong> ' + escHtml(ex.text || '') + '</li>';
+                }).join('')
+              + '</ul></section>');
+          }
         }
       }
-    }
 
-    if (scaffolded) {
-      body.push('<div class="ws-scaffold-list">');
-      for (var s = 0; s < items.length; s++) {
-        var it = items[s];
-        var stackCard = layout === 'vertical' && isStackableFact(it);
-        body.push('<article class="ws-card">');
-        if (stackCard) {
-          body.push('<div class="ws-card-top ws-card-top-vertical"><span class="ws-num">' + (s + 1) + '.</span>' + renderVerticalStackHtml(it) + '</div>');
-        } else {
-          var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
-          body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
+      if (scaffolded) {
+        body.push('<div class="ws-scaffold-list">');
+        for (var s = 0; s < items.length; s++) {
+          var it = items[s];
+          var stackCard = layout === 'vertical' && isStackableFact(it);
+          body.push('<article class="ws-card">');
+          if (stackCard) {
+            body.push('<div class="ws-card-top ws-card-top-vertical"><span class="ws-num">' + (s + 1) + '.</span>' + renderVerticalStackHtml(it) + '</div>');
+          } else {
+            var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+            body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
+          }
+          body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
+          body.push('<div class="ws-work">Workspace</div>');
+          body.push('</article>');
         }
-        body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
-        body.push('<div class="ws-work">Workspace</div>');
-        body.push('</article>');
-      }
-      body.push('</div>');
-    } else {
-      body.push('<div class="ws-grid' + (layout === 'vertical' ? ' ws-grid-vertical' : '') + '">');
-      for (var k = 0; k < items.length; k++) {
-        var item = items[k];
-        if (layout === 'vertical' && isStackableFact(item)) {
-          body.push('<div class="ws-item ws-item-vertical"><span class="ws-num">' + (k + 1) + '.</span>' + renderVerticalStackHtml(item) + '</div>');
-        } else {
-          var lineHtml = item.hasEquals ? escHtml(item.expr) : (escHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
-          body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + '</span></div>');
+        body.push('</div>');
+      } else {
+        body.push('<div class="ws-grid' + (layout === 'vertical' ? ' ws-grid-vertical' : '') + '">');
+        for (var k = 0; k < items.length; k++) {
+          var item = items[k];
+          if (layout === 'vertical' && isStackableFact(item)) {
+            body.push('<div class="ws-item ws-item-vertical"><span class="ws-num">' + (k + 1) + '.</span>' + renderVerticalStackHtml(item) + '</div>');
+          } else {
+            var lineHtml = item.hasEquals ? escHtml(item.expr) : (escHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+            body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + '</span></div>');
+          }
         }
+        body.push('</div>');
       }
-      body.push('</div>');
+      if (selfReflection) body.push(wsSelfReflectionHtml(true));
+      body.push('</main>');
     }
-    if (selfReflection) body.push(wsSelfReflectionHtml(true));
-    body.push('</main>');
 
     if (includeAnswerKey) {
       var akSuffix = showFormBadge ? (' (Form ' + escHtml(form) + ')') : '';
-      body.push('<section class="answer-key" aria-label="Teacher Answer Key">');
+      body.push('<section class="answer-key" data-answer-key-only="' + (answerKeyOnly ? 'true' : 'false') + '" aria-label="Teacher Answer Key">');
       body.push('<div class="ak-head"><h2>' + escHtml(title) + akSuffix + ' &mdash; Teacher Answer Key</h2><p class="ak-note">Teacher copy. Keep separate from student sheets.</p></div>');
       body.push('<ol class="ak-grid">');
       for (var j = 0; j < items.length; j++) {
@@ -788,7 +800,7 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, factFamily: false, allowExtended: false, readAloud: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -806,7 +818,7 @@
       var map = raw[rawTerm];
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
-      Object.keys(map).slice(0, 12).forEach(function (code) {
+      Object.keys(map).slice(0, 16).forEach(function (code) {
         var lc = String(code || '').trim().toLowerCase();
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
         if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
@@ -844,44 +856,44 @@
   }
   var MATH_STARTER_GLOSSARIES = {
     add: {
-      Add: { es: 'Sumar', ar: '\u062c\u0645\u0639' },
-      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
-      Plus: { es: 'M\u00e1s', ar: '\u0632\u0627\u0626\u062f' },
-      Total: { es: 'Total', ar: '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a' },
-      'Make ten': { es: 'Formar diez', ar: '\u062a\u0643\u0648\u064a\u0646 \u0639\u0634\u0631\u0629' },
-      Doubles: { es: 'Dobles', ar: '\u0627\u0644\u0645\u0636\u0627\u0639\u0641\u0627\u062a' },
+      Add: { es: 'Sumar', pt: 'Somar', fr: 'Additionner', ar: '\u062c\u0645\u0639', vi: 'C\u1ed9ng', zh: '\u52a0', so: 'Ku dar', ht: 'Adisyone', sw: 'Jumlisha', fa: '\u062c\u0645\u0639 \u06a9\u0631\u062f\u0646', ln: 'Kobakisa', rw: 'Guteranya', rn: 'Guteranya', ps: '\u062c\u0645\u0639 \u06a9\u0648\u0644' },
+      Sum: { es: 'Suma', pt: 'Soma', fr: 'Somme', ar: '\u0645\u062c\u0645\u0648\u0639', vi: 'T\u1ed5ng', zh: '\u548c', so: 'Wadarta', ht: 'S\u00f2m', sw: 'Jumla', fa: '\u062d\u0627\u0635\u0644 \u062c\u0645\u0639', ln: 'Mosangani', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: '\u0645\u062c\u0645\u0648\u0639\u0647' },
+      Plus: { es: 'M\u00e1s', pt: 'Mais', fr: 'Plus', ar: '\u0632\u0627\u0626\u062f', vi: 'C\u1ed9ng v\u1edbi', zh: '\u52a0\u4e0a', so: 'Iyo', ht: 'Plis', sw: 'Zaidi ya', fa: '\u0628\u0647 \u0639\u0644\u0627\u0648\u0647', ln: 'Na', rw: 'Guteranyaho', rn: 'Guteranyako', ps: '\u062c\u0645\u0639' },
+      Total: { es: 'Total', pt: 'Total', fr: 'Total', ar: '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a', vi: 'T\u1ed5ng s\u1ed1', zh: '\u603b\u6570', so: 'Isugeyn', ht: 'Total', sw: 'Jumla yote', fa: '\u0645\u062c\u0645\u0648\u0639 \u06a9\u0644', ln: 'Nyonso', rw: 'Byose hamwe', rn: 'Vyose hamwe', ps: '\u067c\u0648\u0644' },
+      'Make ten': { es: 'Formar diez', pt: 'Fazer dez', fr: 'Faire dix', ar: '\u062a\u0643\u0648\u064a\u0646 \u0639\u0634\u0631\u0629', vi: 'T\u1ea1o th\u00e0nh m\u01b0\u1eddi', zh: '\u51d1\u5341', so: 'Samee toban', ht: 'F\u00e8 dis', sw: 'Tengeneza kumi', fa: '\u062f\u0647 \u0633\u0627\u062e\u062a\u0646', ln: 'Kosala zomi', rw: 'Kugira icumi', rn: 'Gushitsa icumi', ps: '\u0644\u0633 \u062c\u0648\u0693\u0648\u0644' },
+      Doubles: { es: 'Dobles', pt: 'Dobros', fr: 'Doubles', ar: '\u0627\u0644\u0645\u0636\u0627\u0639\u0641\u0627\u062a', vi: 'G\u1ea5p \u0111\u00f4i', zh: '\u53cc\u500d', so: 'Laba-laab', ht: 'Doub', sw: 'Maradufu', fa: '\u062f\u0648 \u0628\u0631\u0627\u0628\u0631', ln: 'Mbala mibale', rw: 'Gukuba kabiri', rn: 'Gukuba kabiri', ps: '\u062f\u0648\u0647 \u0686\u0646\u062f\u0647' },
     },
     sub: {
-      Subtract: { es: 'Restar', ar: '\u0637\u0631\u062d' },
-      Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642' },
-      Minus: { es: 'Menos', ar: '\u0646\u0627\u0642\u0635' },
-      'Take away': { es: 'Quitar', ar: '\u0625\u0632\u0627\u0644\u0629' },
-      'Count back': { es: 'Contar hacia atr\u00e1s', ar: '\u0627\u0644\u0639\u062f \u062a\u0646\u0627\u0632\u0644\u064a\u0627' },
-      'Related fact': { es: 'Operaci\u00f3n relacionada', ar: '\u062d\u0642\u064a\u0642\u0629 \u0645\u0631\u062a\u0628\u0637\u0629' },
+      Subtract: { es: 'Restar', pt: 'Subtrair', fr: 'Soustraire', ar: '\u0637\u0631\u062d', vi: 'Tr\u1eeb', zh: '\u51cf', so: 'Ka jar', ht: 'Soustr\u00e8', sw: 'Toa', fa: '\u062a\u0641\u0631\u06cc\u0642 \u06a9\u0631\u062f\u0646', ln: 'Kolongola', rw: 'Gukuramo', rn: 'Gukuramwo', ps: '\u0645\u0646\u0641\u064a \u06a9\u0648\u0644' },
+      Difference: { es: 'Diferencia', pt: 'Diferen\u00e7a', fr: 'Diff\u00e9rence', ar: '\u0627\u0644\u0641\u0631\u0642', vi: 'Hi\u1ec7u', zh: '\u5dee', so: 'Farqi', ht: 'Diferans', sw: 'Tofauti', fa: '\u062a\u0641\u0627\u0648\u062a', ln: 'Bokeseni', rw: 'Ikinyuranyo', rn: 'Itandukaniro', ps: '\u062a\u0648\u067e\u06cc\u0631' },
+      Minus: { es: 'Menos', pt: 'Menos', fr: 'Moins', ar: '\u0646\u0627\u0642\u0635', vi: 'Tr\u1eeb \u0111i', zh: '\u51cf\u53bb', so: 'Ka go', ht: 'Mwens', sw: 'Kasoro', fa: '\u0645\u0646\u0647\u0627\u06cc', ln: 'Kolongola', rw: 'Gukuraho', rn: 'Gukurako', ps: '\u0645\u0646\u0641\u064a' },
+      'Take away': { es: 'Quitar', pt: 'Tirar', fr: 'Enlever', ar: '\u0625\u0632\u0627\u0644\u0629', vi: 'B\u1edbt \u0111i', zh: '\u62ff\u8d70', so: 'Ka qaad', ht: 'Retire', sw: 'Ondoa', fa: '\u0628\u0631\u062f\u0627\u0634\u062a\u0646', ln: 'Kolongola', rw: 'Gukuraho', rn: 'Gukura', ps: '\u0644\u0631\u06d0 \u06a9\u0648\u0644' },
+      'Count back': { es: 'Contar hacia atr\u00e1s', pt: 'Contar para tr\u00e1s', fr: 'Compter \u00e0 rebours', ar: '\u0627\u0644\u0639\u062f \u062a\u0646\u0627\u0632\u0644\u064a\u0627', vi: '\u0110\u1ebfm l\u00f9i', zh: '\u5012\u6570', so: 'Dib u tiri', ht: 'Konte bak', sw: 'Hesabu nyuma', fa: '\u0634\u0645\u0627\u0631\u0634 \u0645\u0639\u06a9\u0648\u0633', ln: 'Kotanga na nsima', rw: 'Kubara usubira inyuma', rn: 'Guharura usubira inyuma', ps: '\u0634\u0627 \u062a\u0647 \u0634\u0645\u06d0\u0631\u0644' },
+      'Related fact': { es: 'Operaci\u00f3n relacionada', pt: 'Fato relacionado', fr: 'Fait li\u00e9', ar: '\u062d\u0642\u064a\u0642\u0629 \u0645\u0631\u062a\u0628\u0637\u0629', vi: 'Ph\u00e9p t\u00ednh li\u00ean quan', zh: '\u76f8\u5173\u7b97\u5f0f', so: 'Xaqiiqo la xiriirta', ht: 'Operasyon ki gen rap\u00f2', sw: 'Uhusiano wa hesabu', fa: '\u0631\u0627\u0628\u0637\u0647 \u0645\u0631\u062a\u0628\u0637', ln: 'Bosangani ya motango', rw: 'Imibare bifitanye isano', rn: 'Ibiharuro bifitaniye isano', ps: '\u0627\u0693\u0648\u0646\u062f \u062d\u0642\u06cc\u0642\u062a' },
     },
     mul: {
-      Multiply: { es: 'Multiplicar', ar: '\u0636\u0631\u0628' },
-      Product: { es: 'Producto', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628' },
-      Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644' },
-      'Equal groups': { es: 'Grupos iguales', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629' },
-      Array: { es: 'Matriz', ar: '\u0645\u0635\u0641\u0648\u0641\u0629' },
-      'Skip count': { es: 'Contar de salto en salto', ar: '\u0627\u0644\u0639\u062f \u0627\u0644\u0642\u0641\u0632\u064a' },
+      Multiply: { es: 'Multiplicar', pt: 'Multiplicar', fr: 'Multiplier', ar: '\u0636\u0631\u0628', vi: 'Nh\u00e2n', zh: '\u4e58', so: 'Ku dhufo', ht: 'Miltipliye', sw: 'Zidisha', fa: '\u0636\u0631\u0628 \u06a9\u0631\u062f\u0646', ln: 'Kobakisa mbala mingi', rw: 'Gukuba', rn: 'Gukuba', ps: '\u0636\u0631\u0628 \u06a9\u0648\u0644' },
+      Product: { es: 'Producto', pt: 'Produto', fr: 'Produit', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628', vi: 'T\u00edch', zh: '\u79ef', so: 'Natiijada isku-dhufashada', ht: 'Pwodwi', sw: 'Zao', fa: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628', ln: 'Mbano ya kobakisa', rw: 'Igikubwa', rn: 'Igikubwa', ps: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628' },
+      Factor: { es: 'Factor', pt: 'Fator', fr: 'Facteur', ar: '\u0639\u0627\u0645\u0644', vi: 'Th\u1eeba s\u1ed1', zh: '\u56e0\u6570', so: 'Qaybiye', ht: 'Fakt\u00e8', sw: 'Kigawe', fa: '\u0639\u0627\u0645\u0644', ln: 'Motango ya kobakisa', rw: 'Ikigabanya', rn: 'Ikigabanya', ps: '\u0639\u0627\u0645\u0644' },
+      'Equal groups': { es: 'Grupos iguales', pt: 'Grupos iguais', fr: 'Groupes \u00e9gaux', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629', vi: 'Nh\u00f3m b\u1eb1ng nhau', zh: '\u7b49\u91cf\u5206\u7ec4', so: 'Kooxo siman', ht: 'Gwoup egal', sw: 'Makundi sawa', fa: '\u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u0645\u0633\u0627\u0648\u06cc', ln: 'Bituluku ya ndenge moko', rw: 'Amatsinda angana', rn: 'Imigwi ingana', ps: '\u0645\u0633\u0627\u0648\u064a \u0689\u0644\u06d0' },
+      Array: { es: 'Matriz', pt: 'Matriz', fr: 'Tableau', ar: '\u0645\u0635\u0641\u0648\u0641\u0629', vi: 'M\u1ea3ng h\u00e0ng c\u1ed9t', zh: '\u9635\u5217', so: 'Safaf', ht: 'Tablo ranje', sw: 'Mpangilio wa safu', fa: '\u0622\u0631\u0627\u06cc\u0647', ln: 'Milongo', rw: 'Imirongo', rn: 'Imirongo', ps: '\u0642\u0637\u0627\u0631\u0648\u0646\u0647' },
+      'Skip count': { es: 'Contar de salto en salto', pt: 'Contar pulando', fr: 'Compter par bonds', ar: '\u0627\u0644\u0639\u062f \u0627\u0644\u0642\u0641\u0632\u064a', vi: '\u0110\u1ebfm c\u00e1ch qu\u00e3ng', zh: '\u8df3\u6570', so: 'Tiri booddo', ht: 'Konte pa so', sw: 'Hesabu kwa kuruka', fa: '\u0634\u0645\u0627\u0631\u0634 \u067e\u0631\u0634\u06cc', ln: 'Kotanga na kopumbwa', rw: 'Kubara usimbuka', rn: 'Guharura usimba', ps: '\u067e\u0647 \u067c\u0648\u067e \u0634\u0645\u06d0\u0631\u0644' },
     },
     div: {
-      Divide: { es: 'Dividir', ar: '\u0642\u0633\u0645\u0629' },
-      Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
-      'Share equally': { es: 'Repartir en partes iguales', ar: '\u0627\u0644\u062a\u0642\u0633\u064a\u0645 \u0628\u0627\u0644\u062a\u0633\u0627\u0648\u064a' },
-      Divisor: { es: 'Divisor', ar: '\u0627\u0644\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u064a\u0647' },
-      'Fact family': { es: 'Familia de operaciones', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642' },
-      Inverse: { es: 'Inverso', ar: '\u0639\u0643\u0633\u064a' },
+      Divide: { es: 'Dividir', pt: 'Dividir', fr: 'Diviser', ar: '\u0642\u0633\u0645\u0629', vi: 'Chia', zh: '\u9664', so: 'Qaybi', ht: 'Divize', sw: 'Gawanya', fa: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0631\u062f\u0646', ln: 'Kokabola', rw: 'Kugabanya', rn: 'Kugabura', ps: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0648\u0644' },
+      Quotient: { es: 'Cociente', pt: 'Quociente', fr: 'Quotient', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', vi: 'Th\u01b0\u01a1ng', zh: '\u5546', so: 'Qaybta', ht: 'Kosyan', sw: 'Hisa', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a', ln: 'Mbano ya kokabola', rw: 'Ikigabanyo', rn: 'Ikigaburo', ps: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a' },
+      'Share equally': { es: 'Repartir en partes iguales', pt: 'Repartir igualmente', fr: 'Partager \u00e9galement', ar: '\u0627\u0644\u062a\u0642\u0633\u064a\u0645 \u0628\u0627\u0644\u062a\u0633\u0627\u0648\u064a', vi: 'Chia \u0111\u1ec1u', zh: '\u5e73\u5747\u5206', so: 'U qaybi si siman', ht: 'Pataje egal', sw: 'Gawa sawa', fa: '\u062a\u0642\u0633\u06cc\u0645 \u0645\u0633\u0627\u0648\u06cc', ln: 'Kokabola ndenge moko', rw: 'Gusaranganya kimwe', rn: 'Gusaranganya neza', ps: '\u0645\u0633\u0627\u0648\u064a \u0648\u06d0\u0634\u0644' },
+      Divisor: { es: 'Divisor', pt: 'Divisor', fr: 'Diviseur', ar: '\u0627\u0644\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u064a\u0647', vi: 'S\u1ed1 chia', zh: '\u9664\u6570', so: 'Qaybiyaha', ht: 'Diviz\u00e8', sw: 'Kigawanyi', fa: '\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u06cc\u0647', ln: 'Mokaboli', rw: 'Ikigabanya', rn: 'Ikigabura', ps: '\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u06cc\u0647' },
+      'Fact family': { es: 'Familia de operaciones', pt: 'Fam\u00edlia de fatos', fr: 'Famille d\u2019op\u00e9rations', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642', vi: 'Gia \u0111\u00ecnh ph\u00e9p t\u00ednh', zh: '\u7b97\u5f0f\u5bb6\u65cf', so: 'Qoyska xaqiiqooyinka', ht: 'Fanmi operasyon', sw: 'Familia ya hesabu', fa: '\u062e\u0627\u0646\u0648\u0627\u062f\u0647 \u0639\u062f\u062f\u06cc', ln: 'Libota ya mitango', rw: 'Umuryango w\u2019imibare', rn: 'Umuryango w\u2019ibiharuro', ps: '\u062f \u062d\u0642\u0627\u06cc\u0642\u0648 \u06a9\u0648\u0631\u0646\u06cd' },
+      Inverse: { es: 'Inverso', pt: 'Inverso', fr: 'Inverse', ar: '\u0639\u0643\u0633\u064a', vi: 'Ph\u00e9p t\u00ednh ng\u01b0\u1ee3c', zh: '\u9006\u8fd0\u7b97', so: 'Liddi', ht: 'Env\u00e8s', sw: 'Kinyume', fa: '\u0645\u0639\u06a9\u0648\u0633', ln: 'Na ngambo mosusu', rw: 'Ikinyuranyo', rn: 'Igihushane', ps: '\u0645\u0639\u06a9\u0648\u0633' },
     },
     own: {
-      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
-      Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642' },
-      Product: { es: 'Producto', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628' },
-      Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
-      Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
-      'Fact family': { es: 'Familia de operaciones', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642' },
+      Sum: { es: 'Suma', pt: 'Soma', fr: 'Somme', ar: '\u0645\u062c\u0645\u0648\u0639', vi: 'T\u1ed5ng', zh: '\u548c', so: 'Wadarta', ht: 'S\u00f2m', sw: 'Jumla', fa: '\u062d\u0627\u0635\u0644 \u062c\u0645\u0639', ln: 'Mosangani', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: '\u0645\u062c\u0645\u0648\u0639\u0647' },
+      Difference: { es: 'Diferencia', pt: 'Diferen\u00e7a', fr: 'Diff\u00e9rence', ar: '\u0627\u0644\u0641\u0631\u0642', vi: 'Hi\u1ec7u', zh: '\u5dee', so: 'Farqi', ht: 'Diferans', sw: 'Tofauti', fa: '\u062a\u0641\u0627\u0648\u062a', ln: 'Bokeseni', rw: 'Ikinyuranyo', rn: 'Itandukaniro', ps: '\u062a\u0648\u067e\u06cc\u0631' },
+      Product: { es: 'Producto', pt: 'Produto', fr: 'Produit', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628', vi: 'T\u00edch', zh: '\u79ef', so: 'Natiijada isku-dhufashada', ht: 'Pwodwi', sw: 'Zao', fa: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628', ln: 'Mbano ya kobakisa', rw: 'Igikubwa', rn: 'Igikubwa', ps: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628' },
+      Quotient: { es: 'Cociente', pt: 'Quociente', fr: 'Quotient', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', vi: 'Th\u01b0\u01a1ng', zh: '\u5546', so: 'Qaybta', ht: 'Kosyan', sw: 'Hisa', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a', ln: 'Mbano ya kokabola', rw: 'Ikigabanyo', rn: 'Ikigaburo', ps: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a' },
+      Equation: { es: 'Ecuaci\u00f3n', pt: 'Equa\u00e7\u00e3o', fr: '\u00c9quation', ar: '\u0645\u0639\u0627\u062f\u0644\u0629', vi: 'Ph\u01b0\u01a1ng tr\u00ecnh', zh: '\u65b9\u7a0b', so: 'Isla\u2019eg', ht: 'Ekwasyon', sw: 'Mlinganyo', fa: '\u0645\u0639\u0627\u062f\u0644\u0647', ln: 'Bokokani', rw: 'Ingano', rn: 'Ubungane', ps: '\u0645\u0639\u0627\u062f\u0644\u0647' },
+      'Fact family': { es: 'Familia de operaciones', pt: 'Fam\u00edlia de fatos', fr: 'Famille d\u2019op\u00e9rations', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642', vi: 'Gia \u0111\u00ecnh ph\u00e9p t\u00ednh', zh: '\u7b97\u5f0f\u5bb6\u65cf', so: 'Qoyska xaqiiqooyinka', ht: 'Fanmi operasyon', sw: 'Familia ya hesabu', fa: '\u062e\u0627\u0646\u0648\u0627\u062f\u0647 \u0639\u062f\u062f\u06cc', ln: 'Libota ya mitango', rw: 'Umuryango w\u2019imibare', rn: 'Umuryango w\u2019ibiharuro', ps: '\u062f \u062d\u0642\u0627\u06cc\u0642\u0648 \u06a9\u0648\u0631\u0646\u06cd' },
     },
   };
   function activeMathStarterGlossary() {
@@ -1000,7 +1012,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, factFamily: !!state.factFamily, allowExtended: !!state.allowExtended, readAloud: !!state.readAloud, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -1078,6 +1090,9 @@
     if (typeof saved.title === 'string') fresh.title = saved.title.slice(0, 80);
     if (METHOD_IDS.indexOf(saved.method) >= 0) fresh.method = saved.method;
     fresh.recallFirst = !!saved.recallFirst;
+    fresh.factFamily = saved.factFamily === true;
+    fresh.allowExtended = saved.allowExtended === true;
+    fresh.readAloud = saved.readAloud === true;
     fresh.stationMode = saved.stationMode === true;
     fresh.wsReflection = saved.wsReflection === true;
     if (saved.teachMissed === false) fresh.teachMissed = false;
@@ -1155,10 +1170,10 @@
   function typedParts() { return String(state.facts || '').replace(/^\uFEFF/, '').split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean); }
   function reason(error) { return capital(said(error).replace(/^Fact [^:]*: /, '').replace(/^".*" is not a fact\./, 'This is not a fact.')); }
   function checkPart(part, seen) {
-    var parsed;
-    // A number with a decimal point ("2.5 + 1") is a fact, with a number this practice does not take.
-    if (/\d\.\d|(?:^|[^\d])\.\d/.test(part)) return { text: part, ok: false, says: 'Whole numbers only.' };
-    try { parsed = builder.parseFacts(part); } catch (error) { return { text: part, ok: false, says: reason(error) }; }
+    var parsed, allowExt = !!(state && state.allowExtended);
+    // A number with a decimal point ("2.5 + 1") is a fact, with a number this practice does not take unless extended mode is enabled.
+    if (!allowExt && /\d\.\d|(?:^|[^\d])\.\d/.test(part)) return { text: part, ok: false, says: 'Whole numbers only.' };
+    try { parsed = builder.parseFacts(part, { allowExtended: allowExt }); } catch (error) { return { text: part, ok: false, says: reason(error) }; }
     if (parsed.length !== 1) return { text: part, ok: false, says: 'This is not a fact.' };
     var f = parsed[0], key = builder.factKey(f), written;
     try { written = builder.factWord(f, loader); } catch (error) { return { text: part, ok: false, says: reason(error) }; }
@@ -1346,6 +1361,10 @@
     if (sets) { drawSets(); drawSetResult(); } else show('set-result', false);
     if (state.kind === OWN) {
       if ($('f-facts').value !== state.facts) $('f-facts').value = state.facts;
+      if ($('f-allow-extended')) {
+        $('f-allow-extended').checked = !!state.allowExtended;
+        if ($('f-allow-extended').parentNode) $('f-allow-extended').parentNode.classList.toggle('is-on', !!state.allowExtended);
+      }
       drawOwn();
     }
   }
@@ -1364,7 +1383,7 @@
     return pick.set ? builder.knownByOrder(pick.set.id) : [];
   }
   function planNow(pick, mode) {
-    var input = { mode: mode, recallFirst: !!state.recallFirst, known: knownNow(pick) };
+    var input = { mode: mode, recallFirst: !!state.recallFirst, factFamily: !!state.factFamily, allowExtended: !!state.allowExtended, known: knownNow(pick) };
     if (pick.set) input.factSet = pick.set.id; else input.facts = pick.facts;
     return builder.planMathPractice(input);
   }
@@ -1443,7 +1462,9 @@
   function showMathHelp() {
     setText('math-help-now', (state.recallFirst ? 'Answer from memory' : 'Study first')
       + (state.teachMissed === false ? ' · Extra help off' : ' · Teach after a miss')
-      + (state.repeatMissed ? ' · Repeat missed at end' : ''));
+      + (state.repeatMissed ? ' · Repeat missed at end' : '')
+      + (state.factFamily ? ' · Fact families' : '')
+      + (state.readAloud ? ' · Hear problem' : ''));
   }
   function drawStep2() {
     var pick = chosen();
@@ -1460,6 +1481,8 @@
     syncRadios('recall', state.recallFirst ? 'memory' : 'study');
     if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed !== false;
     if ($('f-repeat-missed')) $('f-repeat-missed').checked = !!state.repeatMissed;
+    if ($('f-fact-family')) $('f-fact-family').checked = !!state.factFamily;
+    if ($('f-read-aloud')) $('f-read-aloud').checked = !!state.readAloud;
     drawKnown();
   }
   function stopAtStep2() {
@@ -1516,6 +1539,123 @@
     show('save', false);
     show('after-save', false);
     show('build-problem', false);
+    syncCopyProblemSetUi(false);
+  }
+  function copyMathTextSafe(text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(payload, doc, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      var ta = null;
+      var prev = doc && doc.activeElement ? doc.activeElement : null;
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          ta = doc.createElement('textarea');
+          ta.value = payload;
+          ta.readOnly = true;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.tabIndex = -1;
+          ta.className = 'sr-only';
+          doc.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
+          if (typeof ta.select === 'function') ta.select();
+          if (typeof ta.setSelectionRange === 'function') {
+            try { ta.setSelectionRange(0, ta.value.length); } catch (_) {}
+          }
+          ok = !!doc.execCommand('copy');
+        }
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+        if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+      }
+      if (ok) { if (typeof onOk === 'function') onOk(); }
+      else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      var clip = window.navigator && window.navigator.clipboard;
+      if (clip && typeof clip.writeText === 'function') {
+        var p = clip.writeText(payload);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+          return;
+        }
+      }
+    } catch (_) {}
+    runFb();
+  }
+  function buildProblemSetText() {
+    var title = (built && built.title) || String(state.title || '').trim() || titleFallback() || 'Math Fact Practice';
+    var prompts = [];
+    if (built && built.plan && Array.isArray(built.plan.cards) && built.plan.cards.length) {
+      prompts = built.plan.cards.map(function (c) { return builder.factWord(c.fact, loader).word; });
+    } else {
+      var pick = chosen();
+      if (pick && Array.isArray(pick.facts) && pick.facts.length) {
+        prompts = pick.facts.map(word);
+      }
+    }
+    if (!prompts.length) return { text: '', count: 0 };
+    var lines = [
+      title,
+      'Name: ________________________    Date: ____________',
+      '',
+    ];
+    prompts.forEach(function (expr, idx) {
+      var text = String(expr || '');
+      lines.push((idx + 1) + '. ' + (text.indexOf('=') >= 0 ? text : (text + ' = ____')));
+    });
+    return { text: lines.join('\n'), count: prompts.length };
+  }
+  var copyProblemsResetTimer = 0;
+  function mountCopyProblemSetButton() {
+    var box = $('summary');
+    if (!box || $('mp-copy-problems')) return;
+    var row = el('p', 'row');
+    row.id = 'mp-copy-problems-row';
+    row.hidden = true;
+    var btn = el('button', 'btn btn-small', 'Copy problem set');
+    btn.type = 'button';
+    btn.id = 'mp-copy-problems';
+    btn.setAttribute('data-math-practice-copy', 'true');
+    var status = el('span', 'hint', '');
+    status.id = 'mp-copy-problems-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    btn.addEventListener('click', function () {
+      var payload = buildProblemSetText();
+      if (!payload.text) {
+        status.textContent = 'Choose math facts first to copy a problem set.';
+        return;
+      }
+      copyMathTextSafe(payload.text, function () {
+        btn.textContent = 'Copied problem set';
+        status.textContent = 'Copied ' + count(payload.count, 'practice problem') + ' (prompts only, no answers).';
+        clearTimeout(copyProblemsResetTimer);
+        copyProblemsResetTimer = setTimeout(function () { btn.textContent = 'Copy problem set'; }, 2000);
+      }, function () {
+        status.textContent = 'Could not copy the problem set on this browser.';
+      });
+    });
+    row.appendChild(btn);
+    row.appendChild(status);
+    box.appendChild(row);
+  }
+  function syncCopyProblemSetUi(ready) {
+    clearTimeout(copyProblemsResetTimer);
+    copyProblemsResetTimer = 0;
+    var btn = $('mp-copy-problems');
+    if (btn) btn.textContent = 'Copy problem set';
+    var row = $('mp-copy-problems-row');
+    var status = $('mp-copy-problems-status');
+    if (status) status.textContent = '';
+    if (row) row.hidden = !ready;
   }
   function making(text) { show('making', true); setText('making-line', text); }
   function problem(text) {
@@ -1533,15 +1673,17 @@
   function planSpec(pick, mode) {
     var omitKeys = Object.keys(previewOmit);
     var recallFirst = !!state.recallFirst;
+    var factFamily = !!state.factFamily;
+    var allowExtended = !!state.allowExtended;
     if (!omitKeys.length) {
-      var plain = { mode: mode, recallFirst: recallFirst, known: knownNow(pick) };
+      var plain = { mode: mode, recallFirst: recallFirst, factFamily: factFamily, allowExtended: allowExtended, known: knownNow(pick) };
       if (pick.set) plain.factSet = pick.set.id; else plain.facts = pick.facts;
       return { input: plain, edited: false, facts: pick.facts };
     }
     var sourceFacts = pick.facts;
     if (pick.set && mode === 'ccc') {
       try {
-        var basePlan = builder.planMathPractice({ mode: mode, recallFirst: recallFirst, factSet: pick.set.id });
+        var basePlan = builder.planMathPractice({ mode: mode, recallFirst: recallFirst, factFamily: factFamily, factSet: pick.set.id });
         if (basePlan && Array.isArray(basePlan.cards) && basePlan.cards.length) {
           sourceFacts = basePlan.cards.map(function (c) { return c.fact; });
         }
@@ -1563,7 +1705,7 @@
         });
       } catch (_) {}
     }
-    return { input: { mode: mode, recallFirst: recallFirst, facts: keptFacts, known: knownKeys }, edited: true, facts: keptFacts };
+    return { input: { mode: mode, recallFirst: recallFirst, factFamily: factFamily, allowExtended: allowExtended, facts: keptFacts, known: knownKeys }, edited: true, facts: keptFacts };
   }
   function make() {
     clearTimeout(buildTimer);
@@ -1582,6 +1724,7 @@
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var pktOpts = { lesson: lesson, loader: activeLoader, title: state.title };
       if (state.repeatMissed) pktOpts.repeatMissed = true;
+      if (state.readAloud) pktOpts.readAloud = true;
       if (state.stationMode) pktOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) pktOpts.homeLanguages = homeLangs;
@@ -1863,6 +2006,7 @@
     show('paper-choices', true);
     show('math-ws-options', true);
     show('save', true);
+    syncCopyProblemSetUi(true);
     try { drawPaper(result, plan); } catch (_) { clearPaper(); }
     setText('making-said', 'The file is ready: ' + count(cards, 'card') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
@@ -1892,13 +2036,23 @@
   function drawPaper(result, plan) {
     var host = $('paper');
     if (!host || !plan || !Array.isArray(plan.cards) || !plan.cards.length) { clearPaper(); return; }
+    var pOpts = mathWorksheetOpts();
+    var fontEntry = resolveWsFont(pOpts.fontFamily);
     var title = (result && result.lesson && result.lesson.title) || 'Math fact practice';
-    var items = plan.cards.map(function (c) { return builder.factWord(c.fact, loader); });
+    var baseItems = plan.cards.map(function (c) { return builder.factWord(c.fact, loader); });
+    var items = pOpts.form !== 'A' ? shuffleFactsForForm(baseItems, pOpts.form, title) : baseItems;
     host.textContent = '';
+    host.setAttribute('data-density', pOpts.density);
+    host.setAttribute('data-page-size', pOpts.pageSize);
+    host.setAttribute('data-font', fontEntry.key);
+    host.setAttribute('data-form', pOpts.form);
+    host.style.fontFamily = fontEntry.stack;
+    host.style.letterSpacing = fontEntry.letterSpacing;
+    host.style.wordSpacing = fontEntry.wordSpacing;
 
     var sheet = el('section', 'paper-sheet');
     sheet.setAttribute('aria-label', 'Practice sheet');
-    sheet.appendChild(el('h2', 'paper-title', title));
+    sheet.appendChild(el('h2', 'paper-title', title + (pOpts.form !== 'A' ? (' (Form ' + pOpts.form + ')') : '')));
     var who = el('div', 'paper-who');
     who.appendChild(paperField('Name', false));
     who.appendChild(paperField('Date', true));
@@ -1907,8 +2061,30 @@
     sheet.appendChild(el('p', 'paper-how', recallSheet
       ? '1. Read each fact and write the answer from memory. 2. Compare your answers with the teacher answer key on the separate sheet. 3. Write any missed fact once on the right.'
       : '1. Look at the fact on the left and say it to yourself. 2. Fold or cover the left column. 3. Write the answer from memory in the middle column. 4. Uncover and compare. If it does not match, write the whole fact once on the right.'));
+    var sbPaper = window.AlloPacketStationBilingual || window.AlloStationBilingual || null;
+    var paperLangs = cleanHomeLanguages(state && state.homeLanguages);
+    if (paperLangs.length && sbPaper && sbPaper.LANGUAGES) {
+      paperLangs.forEach(function (code) {
+        var pack = sbPaper.LANGUAGES[code];
+        var s = pack && pack.strings;
+        var biText = (s && s.intro_practice) || (s && s.intro) || '';
+        if (!biText) return;
+        var box = el('div', 'paper-bilingual-box');
+        box.setAttribute('lang', code);
+        box.setAttribute('dir', (pack && pack.dir === 'rtl') ? 'rtl' : 'ltr');
+        box.setAttribute('data-bilingual-lang', code);
+        box.style.margin = '4px 0 6px';
+        box.style.padding = '5px 8px';
+        box.style.border = '1.5px solid #000000';
+        box.style.color = '#000000';
+        box.style.background = '#ffffff';
+        box.appendChild(el('p', 'paper-bilingual-head', (s && s.directions_heading) || (pack && pack.name) || code));
+        box.appendChild(el('p', 'paper-bilingual-text', biText));
+        sheet.appendChild(box);
+      });
+    }
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
-      var mpGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(doc, cleanGlossaryObj(state && state.bilingualGlossary), { homeLanguages: cleanHomeLanguages(state && state.homeLanguages) });
+      var mpGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(doc, cleanGlossaryObj(state && state.bilingualGlossary), { homeLanguages: paperLangs });
       if (mpGlossCard) sheet.appendChild(mpGlossCard);
     }
 
@@ -1965,23 +2141,25 @@
     }
     host.appendChild(sheet);
 
-    var teacher = el('section', 'paper-teacher');
-    teacher.setAttribute('aria-label', 'Answer key');
-    teacher.appendChild(el('h2', 'paper-title', title + ' \u2014 Answer key'));
-    teacher.appendChild(el('p', 'paper-keep', 'For the teacher. Keep this sheet apart from the student copy.'));
-    if (plan.mode === 'rehearsal') {
-      teacher.appendChild(el('p', 'paper-meta', 'New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ': ' + listed(plan.newFacts.map(word)) + '. Known facts: ' + listed(plan.knownFacts.map(word)) + '.'));
+    if (pOpts.includeAnswerKey) {
+      var teacher = el('section', 'paper-teacher');
+      teacher.setAttribute('aria-label', 'Answer key');
+      teacher.appendChild(el('h2', 'paper-title', title + (pOpts.form !== 'A' ? (' (Form ' + pOpts.form + ')') : '') + ' \u2014 Answer key'));
+      teacher.appendChild(el('p', 'paper-keep', 'For the teacher. Keep this sheet apart from the student copy.'));
+      if (plan.mode === 'rehearsal') {
+        teacher.appendChild(el('p', 'paper-meta', 'New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ': ' + listed(plan.newFacts.map(word)) + '. Known facts: ' + listed(plan.knownFacts.map(word)) + '.'));
+      }
+      var keyList = el('ol', items.length > 20 ? 'paper-key key-cols-3' : 'paper-key');
+      items.forEach(function (it, idx) {
+        var li = el('li');
+        li.appendChild(el('span', 'kn', String(idx + 1) + '.'));
+        li.appendChild(el('span', 'kw', it.word));
+        li.appendChild(el('span', 'ka', '= ' + it.answer));
+        keyList.appendChild(li);
+      });
+      teacher.appendChild(keyList);
+      host.appendChild(teacher);
     }
-    var keyList = el('ol', items.length > 20 ? 'paper-key key-cols-3' : 'paper-key');
-    items.forEach(function (it, idx) {
-      var li = el('li');
-      li.appendChild(el('span', 'kn', String(idx + 1) + '.'));
-      li.appendChild(el('span', 'kw', it.word));
-      li.appendChild(el('span', 'ka', '= ' + it.answer));
-      keyList.appendChild(li);
-    });
-    teacher.appendChild(keyList);
-    host.appendChild(teacher);
 
     if (doc.body) doc.body.classList.add('paper-on');
     paperOn = true;
@@ -2572,7 +2750,7 @@
         };
         var wsScaffolded = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: true, includeAnswerKey: false }));
         var wsIndependent = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: false, workedExamples: false }));
-        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true, workedExamples: false }));
+        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true, answerKeyOnly: true, workedExamples: false }));
         var bundleFiles = [
           { name: '01-Interactive-Math-Practice.html', role: 'Student digital', note: 'Offline interactive Math Fact Practice (open in any browser)' },
           { name: '02-Worksheet-Scaffolded.html', role: 'Student paper', note: 'Printable scaffolded worksheet with visual models (no answer key)' },
@@ -2694,6 +2872,15 @@
       facts: typeof raw.facts === 'string' ? raw.facts.slice(0, MAX_TYPED) : '',
       method: METHOD_IDS.indexOf(raw.method) >= 0 ? raw.method : '',
       recallFirst: !!raw.recallFirst,
+      factFamily: !!raw.factFamily,
+      allowExtended: !!raw.allowExtended,
+      readAloud: !!raw.readAloud,
+      teachMissed: raw.teachMissed === false ? false : true,
+      repeatMissed: !!raw.repeatMissed,
+      stationMode: !!raw.stationMode,
+      homeLanguages: cleanHomeLanguages(raw.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(raw.bilingualGlossary),
+      wsReflection: !!raw.wsReflection,
       known: Object.create(null),
       title: typeof raw.title === 'string' ? raw.title.slice(0, 80) : '',
     };
@@ -2778,6 +2965,15 @@
       facts: state.facts,
       method: state.method,
       recallFirst: !!state.recallFirst,
+      factFamily: !!state.factFamily,
+      allowExtended: !!state.allowExtended,
+      readAloud: !!state.readAloud,
+      teachMissed: state.teachMissed !== false,
+      repeatMissed: !!state.repeatMissed,
+      stationMode: !!state.stationMode,
+      homeLanguages: cleanHomeLanguages(state.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
+      wsReflection: !!state.wsReflection,
       known: knownCopy,
       title: state.title,
     };
@@ -2824,13 +3020,22 @@
     fresh.facts = match.facts;
     fresh.method = match.method;
     fresh.recallFirst = !!match.recallFirst;
-    fresh.teachMissed = state.teachMissed !== false;
+    fresh.factFamily = !!match.factFamily;
+    fresh.allowExtended = !!match.allowExtended;
+    fresh.readAloud = !!match.readAloud;
+    fresh.teachMissed = match.teachMissed === false ? false : true;
+    fresh.repeatMissed = !!match.repeatMissed;
+    fresh.stationMode = !!match.stationMode;
+    fresh.homeLanguages = cleanHomeLanguages(match.homeLanguages);
+    fresh.bilingualGlossary = cleanGlossaryObj(match.bilingualGlossary);
+    fresh.wsReflection = !!match.wsReflection;
     fresh.title = match.title;
     Object.keys(match.known || {}).forEach(function (source) {
       if (Array.isArray(match.known[source])) fresh.known[source] = match.known[source].slice();
     });
     state = fresh;
     remember();
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     if (typeof syncStationBilingualUi === 'function') syncStationBilingualUi();
     drawStep1();
     if (step === 2) drawStep2();
@@ -3413,6 +3618,15 @@
     });
     if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; showMathHelp(); remember(); });
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; showMathHelp(); remember(); });
+    if ($('f-fact-family')) $('f-fact-family').addEventListener('change', function () { state.factFamily = this.checked; resetPreview(false); showMathHelp(); remember(); if (step === 2) drawStep2(); });
+    if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = this.checked; showMathHelp(); remember(); });
+    if ($('f-allow-extended')) $('f-allow-extended').addEventListener('change', function () {
+      state.allowExtended = this.checked;
+      if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
+      resetPreview(false);
+      remember();
+      drawOwn();
+    });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="recall"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.recallFirst = radio.value === 'memory'; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
@@ -3424,6 +3638,7 @@
     $('retry').addEventListener('click', function () { makeSoon(30); });
     mountMpQuickRecipes();
     mountQuickFactBar();
+    mountCopyProblemSetButton();
     $('f-facts').addEventListener('input', function () {
       state.facts = this.value.slice(0, MAX_TYPED);
       resetPreview(false);
@@ -3468,10 +3683,16 @@
       });
     }
     if ($('print')) $('print').addEventListener('click', printPaper);
+    var syncPaperOpts = function () {
+      if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
+    };
+    ['f-ws-density', 'f-ws-font', 'f-ws-page-size', 'f-ws-form', 'f-ws-key'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('change', syncPaperOpts);
+    });
     if ($('f-ws-reflection')) $('f-ws-reflection').addEventListener('change', function () {
       state.wsReflection = !!this.checked;
       remember();
-      if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
+      syncPaperOpts();
     });
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
     if ($('view-di-script')) $('view-di-script').addEventListener('click', openMathRoutineModal);

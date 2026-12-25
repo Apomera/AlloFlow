@@ -1004,7 +1004,9 @@ function SpeechSetupPanel(props) {
     onClick: openSpeechReadingSettings,
     "aria-label": dsay("reading_settings.title", "Reading settings"),
     title: dsay("reading_settings.title", "Reading settings")
-  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "allo-ss-button",
     "data-quiet": "true",

@@ -18,6 +18,7 @@
   var BUNDLE_KIND = 'alloflow-packet-results-bundle';
   var BUNDLE_VERSION = 1;
   var MAX_BYTES = 2 * 1024 * 1024;   // one file
+  var MAX_MATH_WORK_BYTES = 8 * 1024 * 1024; // saved math-work/1 HTML snapshots (matches work_record.js)
   var MAX_FILES = 500;               // one drop
   var MAX_ITEMS = 600;               // one result
   var MAX_SESSIONS = 5000;           // one page
@@ -33,8 +34,9 @@
   // A check (mode "check"; files saved before 2026-11-12 say "probe") has two more cells in every item row, after "flag".
   var PROBE_COLUMNS = ['digits_correct', 'digits_possible'];
   // 2026-12-07: teach_kind, taught_from and missed_sound are read when a file has columns of those names (found by name, in any place).
+  // 2026-12-25: recall_ms carries per-item math fact latency in milliseconds.
   var HELP_COLUMNS = ['help_mode', 'help_level', 'steps_seen', 'modeled_first', 'sound_source', 'phase', 'part', 'taught_sound', 'picked_sound', 'teach_supports', 'transfer_type', 'items_after_teaching',
-    'teach_kind', 'taught_from', 'missed_sound'];
+    'teach_kind', 'taught_from', 'missed_sound', 'recall_ms'];
   // Both file values are a check. Inside this reader (and in what it keeps on the device) a check is mode 'probe'.
   function isCheckMode(value) { return value === 'check' || value === 'probe'; }
   // 2026-11-13: four columns appended (append only: every earlier column keeps its place and its meaning).
@@ -116,6 +118,7 @@
     ['comprehension_strategy', 'Guided comprehension'],
     ['grammar_syntax', 'Grammar & academic syntax'],
     ['hs_reading_placement', 'HS reading placement'],
+    ['hs_math_placement', 'Grades 6\u201312 math placement'],
     ['guided_pathway', 'Guided Reading Pathway'],
     ['compiled_activities', 'Compiled activities'],
   ];
@@ -132,6 +135,8 @@
     manip_clock: ['Analog Clock & Elapsed Time', 'visual_math'],
     manip_area_model: ['Area Model & Partial Products', 'visual_math'],
     math_studio_worksheet: ['Math Intervention Studio Worksheet', 'visual_math'],
+    math_visual_routine: ['Visual Math Lesson', 'visual_math'],
+    math_visual_practice: ['Visual Math Practice', 'visual_math'],
     stem_circuit: ['Circuit Lab', 'stem_labs'],
     stem_data_explorer: ['Data Explorer Lab', 'stem_labs'],
     stem_geometry_grid: ['Geometry Grid Lab', 'stem_labs'],
@@ -152,6 +157,7 @@
     sel_calm_toolkit: ['Calm-Down Strategy Cards', 'aac_sel'],
     sel_udl_reflect: ['UDL Reflection & Goal Check', 'aac_sel'],
     compiled_quiz: ['Quiz Activity', 'compiled_activities'],
+    compiled_math: ['Math Problem Set', 'compiled_activities'],
     exit_ticket: ['Offline Exit Ticket', 'compiled_activities'],
     compiled_cloze: ['Fill-in-the-Blank Activity', 'compiled_activities'],
     branching_adventure: ['Branching Adventure', 'compiled_activities'],
@@ -185,6 +191,8 @@
     gram_clause_tag: ['Visual Clause Tagging', 'grammar_syntax'],
     hs_placement_item: ['Reading Placement Item', 'hs_reading_placement'],
     hs_placement_summary: ['Reading Track Summary', 'hs_reading_placement'],
+    math_placement_item: ['Math Placement Item', 'hs_math_placement'],
+    math_placement_summary: ['Math Track Summary', 'hs_math_placement'],
     pathway_step: ['Guided Reading Pathway', 'guided_pathway'],
     pathway_needs_teacher: ['Needs 5-Min Teacher Lesson', 'guided_pathway'],
   };
@@ -209,6 +217,7 @@
     life_signs: 'Community Signs check',
     life_calendar: 'Calendar & Appointment Planning check',
     compiled_quiz: 'Quiz check',
+    compiled_math: 'Math set check',
     compiled_cloze: 'Cloze check',
     audio_companion: 'Audio Companion check',
     nwf: 'Nonsense Word Fluency (NWF)',
@@ -225,6 +234,9 @@
     comprehension_items: 'Guided Comprehension check',
     grammar_items: 'Grammar & Academic Syntax check',
     hs_reading_placement: 'HS Reading 3-Strand Placement Check',
+    hs_math_placement: 'Grades 6\u201312 3-Strand Math Placement Check',
+    math_visual_routine: 'Visual Math Lesson check',
+    math_visual_practice: 'Visual Math Practice check',
     guided_pathway: 'Guided Reading Pathway',
   };
   var EXTENDED_MEASURE_UNITS = {
@@ -247,6 +259,8 @@
     comprehension_items: 'items_correct',
     grammar_items: 'items_correct',
     hs_reading_placement: 'items_correct',
+    hs_math_placement: 'items_correct',
+    compiled_math: 'items_correct',
     guided_pathway: 'milestone_1_to_10',
   };
   var EXTENDED_UNITS = {
@@ -521,8 +535,8 @@
     // 2026-11-23: a read-along page's answers hold "read" or "played" and then the student's answers to its
     // "Check your understanding" questions, typed ones up to 240 characters: those are kept whole.
     var answerMax = (activity === 'read_along' || activity === 'comp_reflect') ? 260 : 40;
-    // Math worksheets use the word column for a complete problem, including story questions.
-    var promptMax = activity === 'math_studio_worksheet' ? 160 : 40;
+    // Math worksheets and visual lessons use the word column for a complete problem, including story questions.
+    var promptMax = (activity === 'math_studio_worksheet' || activity === 'math_visual_routine' || activity === 'math_visual_practice') ? 160 : 40;
     var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, 8).map(function (r) { return text(r, answerMax); }).filter(Boolean);
     var tries = Math.max(0, Math.min(99, Math.floor(Number(raw.tries)) || 0));
     var flag = idOf(raw.flag, 40);
@@ -597,6 +611,20 @@
     }
     var phase = text(raw.phase, 60);
     if (phase) item.phase = phase;
+    if (raw.recallMs !== '' && raw.recallMs != null && isFinite(Number(raw.recallMs)) && Number(raw.recallMs) >= 0) {
+      item.recallMs = whole(raw.recallMs, 86400000);
+    }
+    var skillIdVal = text(raw.skillId, 64);
+    if (skillIdVal) item.skillId = skillIdVal;
+    var skillTitleVal = text(raw.skillTitle, 100);
+    if (skillTitleVal) item.skillTitle = skillTitleVal;
+    var matKindVal = idOf(raw.matKind, 40);
+    if (matKindVal) item.matKind = matKindVal;
+    if (raw.matUsed === true) item.matUsed = true;
+    var partsFilledVal = whole(raw.partsFilled, 200);
+    if (partsFilledVal != null && partsFilledVal > 0) item.partsFilled = partsFilledVal;
+    var columnDiagVal = idOf(raw.columnDiag, 48);
+    if (columnDiagVal) item.columnDiag = columnDiagVal;
     if (Array.isArray(raw.questionMeta) && raw.questionMeta.length) {
       var qmOut = [];
       raw.questionMeta.slice(0, 12).forEach(function (qm) {
@@ -889,7 +917,7 @@
         timeMs: get('time_ms'), supports: get('supports'), flag: get('flag'), digitsCorrect: get('digits_correct'), digitsPossible: get('digits_possible'),
         helpMode: get('help_mode'), helpLevel: get('help_level'), stepsSeen: get('steps_seen'), modeledFirst: get('modeled_first'), soundSource: get('sound_source'), phase: get('phase'),
         part: get('part'), taughtSound: get('taught_sound'), pickedSound: get('picked_sound'), teachSupports: get('teach_supports'), transferType: get('transfer_type'), itemsAfterTeaching: get('items_after_teaching'),
-        teachKind: get('teach_kind'), taughtFrom: get('taught_from'), missedSound: get('missed_sound') }));
+        teachKind: get('teach_kind'), taughtFrom: get('taught_from'), missedSound: get('missed_sound'), recallMs: get('recall_ms') }));
     });
     if (!order.length) return { ok: false, reason: newer ? 'newer' : 'no_items' };
     // The check line covers the file's one result.
@@ -909,6 +937,15 @@
       group.activeS = counted && typeof counted.active_s === 'string' ? whole(counted.active_s, 864000) : null;
       // From 2026-11-17 a math fact practice file also says its typical recall time ("recall_items=8", "recall_median_ms=2100").
       group.recall = counted ? cleanRecall({ items: counted.recall_items, medianMs: counted.recall_median_ms }) : null;
+      if (!group.recall) {
+        var csvRecalls = [];
+        group.items.forEach(function (it) {
+          if (it && it.recallMs != null && it.firstTry && !it.practice && it.flag !== 'paused' && it.flag !== 'time_up') {
+            csvRecalls.push(it.recallMs);
+          }
+        });
+        if (csvRecalls.length) group.recall = { items: csvRecalls.length, medianMs: median(csvRecalls) };
+      }
       // From 2026-11-23 a file written by Collect by sealed QR says so ("source=sealed_qr"), and how much was left out
       // of the code to fit ("qr_left_out=0" to 3: nothing; the times; the wording of some questions). Every question is
       // always in it, so the counts are whole; what is left out is detail. The row is outside the check value.
@@ -954,6 +991,8 @@
     var hasDynamicParts = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && (it.part || it.teach || it.taughtSound || it.transferType); });
     // 2026-12-07: the same three cells the loader writes (teach_kind, taught_from, missed_sound), under the same rule.
     var hasTeachDetail = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && (it.teachKind || it.taughtFrom || it.missedSound); });
+    // 2026-12-25: optional recall_ms latency cell written by the loader after teach detail.
+    var hasRecallMs = data.items.slice(0, MAX_ITEMS).some(function (it) { return it && it.recallMs != null && it.recallMs !== '' && isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0; });
     return data.items.slice(0, MAX_ITEMS).map(function (it, i) {
       it = it && typeof it === 'object' ? it : {};
       var activity = plain(it.activity);
@@ -972,8 +1011,53 @@
           Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, plain(it.soundSource), plain(it.phase || packet.phase || data.phase)] : [])
         .concat(hasDynamicParts ? [plain(it.part), taughtSound, pickedSound, teachSupports, plain(it.transferType), count(it.itemsAfterTeaching)] : [])
         .concat(hasTeachDetail ? [plain(it.teachKind), plain(it.taughtFrom), plain(it.missedSound)] : [])
+        .concat(hasRecallMs ? [count(it.recallMs)] : [])
         .map(csvCell).join(',');
     });
+  }
+  function hasNonEmptyMat(mat) {
+    if (!mat) return false;
+    if (typeof mat === 'string') return mat.trim().length > 0;
+    if (Array.isArray(mat)) {
+      return mat.some(function (entry) {
+        if (entry == null) return false;
+        if (typeof entry === 'string') return entry.trim().length > 0;
+        if (typeof entry === 'number') return isFinite(entry);
+        if (typeof entry === 'boolean') return entry;
+        if (Array.isArray(entry)) return entry.length > 0;
+        if (typeof entry === 'object') return Object.keys(entry).length > 0;
+        return false;
+      });
+    }
+    if (typeof mat === 'object') {
+      return Object.keys(mat).some(function (k) {
+        var v = mat[k];
+        if (v == null || v === false || v === '' || v === 0) return false;
+        if (Array.isArray(v)) return hasNonEmptyMat(v);
+        if (typeof v === 'object') return hasNonEmptyMat(v);
+        return true;
+      });
+    }
+    return false;
+  }
+  function countFilledParts(parts) {
+    if (!parts) return 0;
+    if (Array.isArray(parts)) {
+      var c = 0;
+      parts.forEach(function (p) {
+        if (p != null && String(p).trim() !== '') c += 1;
+      });
+      return c;
+    }
+    if (typeof parts === 'object') {
+      var objC = 0;
+      Object.keys(parts).forEach(function (k) {
+        var v = parts[k];
+        if (v != null && String(v).trim() !== '') objC += 1;
+      });
+      return objC;
+    }
+    return 0;
   }
   function readMathWork(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, reason: 'not_results' };
@@ -985,26 +1069,40 @@
     var learner = text(data.name, 60);
     var dateText = text(data.date, 40);
     var support = text(data.support, 40) || 'worksheet';
+    var skillId = text(data.skillId, 64);
+    var skillTitle = text(data.skillTitle, 100);
+    var topMatKind = idOf(data.matKind, 40);
     var rows = data.rows.slice(0, MAX_ITEMS);
-    var digestParts = [code, ver, support, learner, dateText, rows.length];
+    var digestParts = [code, ver, support, learner, dateText, skillId, topMatKind, rows.length];
     var items = rows.map(function (row, i) {
       row = row && typeof row === 'object' ? row : {};
       var ans = text(row.answer, 120);
       var steps = text(row.steps, 240);
       var askedHelp = row.help === true;
       var tools = Array.isArray(row.tools) ? row.tools.slice(0, 8).map(function (t) { return text(t, 24); }).filter(Boolean) : [];
-      var attempted = !!(ans || steps || askedHelp || tools.length);
-      digestParts.push(ans.slice(0, 24) + ':' + (askedHelp ? '1' : '0') + ':' + (steps ? '1' : '0'));
+      var matUsed = row.matUsed === true || hasNonEmptyMat(row.mat);
+      var partsFilled = (typeof row.partsFilled === 'number' && isFinite(row.partsFilled) && row.partsFilled > 0)
+        ? Math.min(200, Math.round(row.partsFilled))
+        : countFilledParts(row.parts);
+      var rowPrompt = text(row.prompt, 160);
+      var rowMatKind = idOf(row.matKind, 40) || topMatKind;
+      var rowColDiag = idOf(row.columnDiag, 48);
+      var attempted = !!(ans || steps || askedHelp || tools.length || matUsed || partsFilled > 0);
+      digestParts.push(ans.slice(0, 24) + ':' + (askedHelp ? '1' : '0') + ':' + (steps ? '1' : '0') + ':' + (matUsed ? '1' : '0') + ':' + partsFilled);
       var sup = [];
       if (askedHelp) sup.push('help:1');
       if (steps) sup.push('steps_shown:1');
+      if (matUsed) sup.push('mat_used:1');
+      if (partsFilled > 0) sup.push('parts_filled:' + partsFilled);
+      if (rowMatKind) sup.push('mat_kind:' + rowMatKind);
+      if (rowColDiag) sup.push('diag_' + rowColDiag.replace(/^diag_/, '') + ':1');
       if (tools.length) sup.push('tools:' + tools.join('+'));
       return makeItem({
         n: i + 1,
         itemId: code + '-' + (i + 1),
         activity: 'math_studio_worksheet',
         activityTitle: 'Math Intervention Studio Worksheet',
-        word: 'Problem ' + (i + 1),
+        word: rowPrompt || ('Problem ' + (i + 1)),
         target: '',
         responses: ans ? [ans] : [],
         correct: false,
@@ -1014,39 +1112,46 @@
         scored: false,
         supports: sup.join(';'),
         flag: askedHelp ? 'asked_help' : (!attempted ? 'skipped' : ''),
+        skillId: skillId,
+        skillTitle: skillTitle,
+        matKind: rowMatKind,
+        matUsed: matUsed,
+        partsFilled: partsFilled,
+        columnDiag: rowColDiag,
       });
     });
     var sid = 'mathwork-' + fnv1a(digestParts.join('|'));
-    return {
-      ok: true,
-      sessions: [{
-        source: 'json',
-        sid: sid,
-        learner: learner,
-        examiner: '',
-        grade: '',
-        administration: '',
-        packetId: 'math-studio-' + code,
-        packetVersion: 'v' + ver,
-        form: support,
-        mode: 'practice',
-        title: 'Math Intervention Studio (' + code + ')',
-        activeS: null,
-        recall: null,
-        stamps: [dateText],
-        startedLocal: dateText,
-        finishedLocal: dateText,
-        startedText: dateText,
-        durationS: null,
-        prefix: '',
-        items: items,
-        lines: null,
-        linesAll: null,
-        integrity: null,
-        score: null,
-        attempt: null,
-      }],
+    var sess = {
+      source: 'json',
+      sid: sid,
+      learner: learner,
+      examiner: '',
+      grade: '',
+      administration: '',
+      packetId: 'math-studio-' + (skillId || code),
+      packetVersion: 'v' + ver,
+      form: support,
+      mode: 'practice',
+      title: skillTitle ? ('Math Intervention Studio: ' + skillTitle) : ('Math Intervention Studio (' + code + ')'),
+      activeS: null,
+      recall: null,
+      stamps: [dateText],
+      startedLocal: dateText,
+      finishedLocal: dateText,
+      startedText: dateText,
+      durationS: null,
+      prefix: '',
+      items: items,
+      lines: null,
+      linesAll: null,
+      integrity: null,
+      score: null,
+      attempt: null,
     };
+    if (skillId) sess.skillId = skillId;
+    if (skillTitle) sess.skillTitle = skillTitle;
+    if (topMatKind) sess.matKind = topMatKind;
+    return { ok: true, sessions: [sess] };
   }
   function readJson(data) {
     if (data && typeof data === 'object' && data.kind === 'alloflow-take-home-submission' && data.takeHomeResult && typeof data.takeHomeResult === 'object') data = data.takeHomeResult;
@@ -1104,7 +1209,7 @@
           soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase || packet.phase || data.phase, questionMeta: it.questionMeta,
           part: it.part, teach: it.teach, taughtSound: it.taughtSound, pickedSound: it.pickedSound, supportsUsed: it.supportsUsed,
           transferType: it.transferType, itemsAfterTeaching: it.itemsAfterTeaching,
-          teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound });
+          teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound, recallMs: it.recallMs });
       }), lines: lines, linesAll: null, integrity: integrity, score: score, attempt: score ? score.attempt : null })] };
   }
 
@@ -1378,6 +1483,9 @@
     if (raw.examiner) sessionObj.examiner = text(raw.examiner, 60);
     if (raw.grade) sessionObj.grade = text(raw.grade, 12);
     if (raw.administration) sessionObj.administration = idOf(raw.administration, 24);
+    if (raw.skillId) sessionObj.skillId = text(raw.skillId, 64);
+    if (raw.skillTitle) sessionObj.skillTitle = text(raw.skillTitle, 100);
+    if (raw.matKind) sessionObj.matKind = idOf(raw.matKind, 40);
     // Present only when the result names a sound-bridge language: an older result reads exactly as before.
     if (bridgeCode(raw.soundBridge)) sessionObj.soundBridge = bridgeCode(raw.soundBridge);
     return tally(sessionObj);
@@ -1392,7 +1500,13 @@
     var name = text(meta && meta.name, 120) || 'file';
     try {
       if (typeof source !== 'string') return refuse('unreadable', name);
-      if (source.length > MAX_BYTES) return refuse('too_big', name);
+      if (source.length > MAX_BYTES) {
+        var looksMathWork = source.length <= MAX_MATH_WORK_BYTES && (
+          source.indexOf('<template id="math-work">') >= 0
+          || (source.slice(0, 80).replace(/^\s+/, '').charAt(0) === '{' && source.slice(0, 600).indexOf('"math-work/1"') >= 0)
+        );
+        if (!looksMathWork) return refuse('too_big', name);
+      }
       if (source.charCodeAt(0) === 0xFEFF) source = source.slice(1);
       var head = source.slice(0, 400).replace(/^\s+/, '').charAt(0);
       if (!head) return refuse('empty', name);
@@ -1444,7 +1558,9 @@
         soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase, questionMeta: it.questionMeta,
         part: it.part, teach: it.teach, taughtSound: it.taughtSound, pickedSound: it.pickedSound, supportsUsed: it.supportsUsed,
         transferType: it.transferType, itemsAfterTeaching: it.itemsAfterTeaching,
-        teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound });
+        teachKind: it.teachKind, taughtFrom: it.taughtFrom, missedSound: it.missedSound,
+        recallMs: it.recallMs, skillId: it.skillId, skillTitle: it.skillTitle, matKind: it.matKind,
+        matUsed: it.matUsed, partsFilled: it.partsFilled, columnDiag: it.columnDiag });
     });
     var sid = text(s.sessionId, 64);
     var probe = isCheckMode(s.mode);
@@ -1463,6 +1579,9 @@
     if (s.examiner) cleanBase.examiner = text(s.examiner, 60);
     if (s.grade) cleanBase.grade = text(s.grade, 12);
     if (s.administration) cleanBase.administration = idOf(s.administration, 24);
+    if (s.skillId) cleanBase.skillId = text(s.skillId, 64);
+    if (s.skillTitle) cleanBase.skillTitle = text(s.skillTitle, 100);
+    if (s.matKind) cleanBase.matKind = idOf(s.matKind, 40);
     // 2026-12-08 (round 6): the file's sound-bridge language, when the result named one (checked again on the way in).
     if (bridgeCode(s.soundBridge)) cleanBase.soundBridge = bridgeCode(s.soundBridge);
     var out = tally(cleanBase);
@@ -3355,6 +3474,15 @@
     diag_laundry_symbol: 'Needed garment care-tag or load-sorting cue',
     diag_safety_sign: 'Needed safety sign icon / action cue',
     diag_calendar_grid: 'Needed week-row (+7 days) calendar grid cue',
+    diag_regroup_mark_used: 'Used column regrouping helper cue',
+    diag_column_answer_mismatch: 'Column digit entry did not match final answer',
+    diag_incomplete_column_row: 'Left column place-value step incomplete',
+    diag_smaller_from_larger: 'Subtracted smaller digit from larger instead of regrouping',
+    diag_bigger_denom: 'Treated larger denominator as larger fraction piece',
+    diag_one_side_only: 'Changed only one side of the balance equation',
+    diag_keyword_guess: 'Picked operation from a single word instead of story schema',
+    diag_group_count: 'Off by one equal group in multiplication',
+    diag_wrong_operation: 'Applied the wrong operation for the sign shown',
   };
 
   function parseSupportsBag(raw) {
@@ -3422,6 +3550,64 @@
     return '';
   }
 
+  function resolveStudioTopicMeta(matKind, skillId, toolsList, flags) {
+    var mk = String(matKind || '').toLowerCase();
+    var sk = String(skillId || '').toLowerCase();
+    var tools = Array.isArray(toolsList) ? toolsList : [];
+    var fl = flags && typeof flags === 'object' ? flags : {};
+    var hasTool = function (re) { return tools.some(function (t) { return re.test(String(t || '')); }); };
+    if (mk === 'fraction_bars' || /fraction|strip/.test(sk) || hasTool(/fraction|strip/i)) {
+      return { topic: 'fractions', label: 'Fractions', href: 'packets-fraction-teach.html#from=results', liveBase: 'packets-fraction-teach.html' };
+    }
+    if (fl.placeValue || mk === 'place_value' || mk === 'digit_columns' || /place.?value|base.?ten|regroup|digit.?column/.test(sk) || hasTool(/base.?ten|place.?value|regroup|digit.?column/i)) {
+      return { topic: 'place_value', label: 'Place Value & Regrouping', href: 'packets-place-value-teach.html#from=results', liveBase: 'packets-place-value-teach.html' };
+    }
+    if (fl.areaModel || mk === 'area_model' || /area.?model|partial.?product|multi.?digit.?mult/.test(sk) || hasTool(/area.?model|partial.?product/i)) {
+      return { topic: 'area_model', label: 'Area Model Multiplication', href: 'packets-area-model-teach.html#from=results', liveBase: 'packets-area-model-teach.html' };
+    }
+    if (fl.time || mk === 'clock' || /clock|elapsed|time/.test(sk) || hasTool(/clock|elapsed|time/i)) {
+      return { topic: 'time', label: 'Time & Clocks', href: 'packets-time-teach.html#from=results', liveBase: 'packets-time-teach.html' };
+    }
+    if (fl.balance || mk === 'balance_scale' || /balance|scale|equation|algebra/.test(sk) || hasTool(/balance|scale|equation|algebra/i)) {
+      return { topic: 'equations', label: 'Balance-Scale Equations', href: 'packets-balance-teach.html#from=results', liveBase: 'packets-balance-teach.html' };
+    }
+    if (fl.numberLine || mk === 'number_line' || /number.?line|jump|integer|decimal/.test(sk) || hasTool(/number.?line|jump|integer|decimal/i)) {
+      return { topic: 'number_line', label: 'Open Number Line', href: 'packets-number-line-teach.html#from=results', liveBase: 'packets-number-line-teach.html' };
+    }
+    if (fl.wordProblem || mk === 'word_problem' || /word.?prob|bar.?model|schema|tape|story/.test(sk) || hasTool(/bar|tape|schema|story|word/i)) {
+      return { topic: 'word_problems', label: 'Word-Problem Schemas', href: 'packets-word-problem-teach.html#from=results', liveBase: 'packets-word-problem-teach.html' };
+    }
+    if (mk === 'ten_frame' || mk === 'equal_groups' || /ten.?frame|equal.?group|fact/.test(sk) || hasTool(/ten.?frame|array|counter|dot|equal.?group/i)) {
+      return { topic: 'math_facts', label: 'Math Facts & Equal Groups', href: 'packets-math-teach.html#from=results', liveBase: 'packets-math-teach.html' };
+    }
+    return { topic: 'general', label: 'Math Intervention Studio', href: 'packets-math-studio.html#from=results', liveBase: 'packets-math-studio.html' };
+  }
+
+  function chunkStudentBatches(students, baseHref, extraParams, batchSize) {
+    var list = Array.isArray(students) ? students.filter(Boolean) : [];
+    var size = batchSize && batchSize > 0 ? batchSize : 6;
+    var extra = String(extraParams || '').replace(/^[#&]+/, '');
+    if (!list.length) {
+      return [{ batchIndex: 1, label: 'Group', students: [], href: baseHref + (extra ? ('#' + extra) : '') }];
+    }
+    var batches = [];
+    for (var i = 0; i < list.length; i += size) {
+      var chunk = list.slice(i, i + size);
+      var idx = batches.length + 1;
+      var parts = [];
+      if (extra) parts.push(extra);
+      parts.push('learners=' + encodeURIComponent(chunk.join(',')));
+      var sep = baseHref.indexOf('#') >= 0 ? '&' : '#';
+      batches.push({
+        batchIndex: idx,
+        label: list.length > size ? ('Group ' + idx + ' (' + (i + 1) + '\u2013' + (i + chunk.length) + ')') : 'Group',
+        students: chunk,
+        href: baseHref + sep + parts.join('&'),
+      });
+    }
+    return batches;
+  }
+
   function mathTeachingReport(sessions) {
     var factMap = Object.create(null);
     var factList = [];
@@ -3435,6 +3621,10 @@
     var studioHelpCount = 0;
     var studioStepsCount = 0;
     var studioToolsMap = Object.create(null);
+    var studioSkillsMap = Object.create(null);
+    var latencyBands = { automatic: 0, strategic: 0, hesitant: 0, total: 0 };
+    var slowFactMap = Object.create(null);
+    var visualPracticeMap = Object.create(null);
     var fractionLiveTotal = 0;
     var fractionLiveMissed = [];
     var placeValueLiveTotal = 0;
@@ -3453,6 +3643,27 @@
     var wordProblemMissedItems = [];
     var factMissDates = Object.create(null);
     var diagMissDates = Object.create(null);
+    var recordLatency = function (factLabel, msVal, act) {
+      if (!isFinite(msVal) || msVal <= 0) return;
+      latencyBands.total += 1;
+      if (msVal < 2000) {
+        latencyBands.automatic += 1;
+      } else if (msVal <= 4000) {
+        latencyBands.strategic += 1;
+      } else {
+        latencyBands.hesitant += 1;
+        var lbl = String(factLabel || '').replace(/\s+/g, ' ').trim();
+        if (!lbl) return;
+        var fk = lbl.toLowerCase();
+        if (!slowFactMap[fk]) {
+          slowFactMap[fk] = { fact: lbl, maxRecallMs: msVal, sumRecallMs: msVal, count: 1, activity: act || '' };
+        } else {
+          slowFactMap[fk].count += 1;
+          slowFactMap[fk].sumRecallMs += msVal;
+          if (msVal > slowFactMap[fk].maxRecallMs) slowFactMap[fk].maxRecallMs = msVal;
+        }
+      }
+    };
     var recordMissDate = function (map, key, label, day, meta) {
       if (!day || !key) return;
       if (!map[key]) map[key] = { label: label, dates: Object.create(null), activity: (meta && meta.activity) || '', kind: (meta && meta.kind) || 'fact' };
@@ -3501,31 +3712,41 @@
       var dayMatch = /^(\d{4}-\d{2}-\d{2})/.exec(String(s.date || s.start || s.startedLocal || ''));
       var sessDay = dayMatch ? dayMatch[1] : '';
       var isProbeSess = s.mode === 'probe';
-      var lessonId = s.form === 'math-routine' && /^math-([a-z][a-z0-9-]{0,57})$/.exec(s.packetId || '');
+      var formLow = String(s.form || '').toLowerCase();
+      var hasRoutineItem = Array.isArray(s.items) && s.items.some(function (x) { return x && String(x.activity || '') === 'math_visual_routine'; });
+      var lessonId = (formLow === 'math-routine' || hasRoutineItem) && /^math-([a-z][a-z0-9-]{0,57})$/.exec(s.packetId || '');
       // A mixed review can revisit several lessons, including two or
       // three problems from the same lesson. Keep one group per skill.
       var mixed = lessonId && /^mix-([abc])-(?:0[1-9]|1[0-9]|20)(?:-(?:0[1-9]|1[0-9]|20)){0,2}$/.exec(lessonId[1]);
       var sessionLessons = Object.create(null);
       var original = Object.create(null);
-      var isFracTeachSess = String(s.form || '').toLowerCase() === 'fraction-teach';
-      var isPlaceValueTeachSess = String(s.form || '').toLowerCase() === 'place-value-studio';
-      var isAreaModelTeachSess = String(s.form || '').toLowerCase() === 'area-model-studio';
-      var isTimeTeachSess = String(s.form || '').toLowerCase() === 'time-studio';
-      var isBalanceTeachSess = String(s.form || '').toLowerCase() === 'balance-studio';
-      var isNumberLineTeachSess = String(s.form || '').toLowerCase() === 'number-line-studio';
-      var isWordProbTeachSess = String(s.form || '').toLowerCase() === 'wordprob-teach';
+      var isFracTeachSess = formLow === 'fraction-teach' || formLow === 'fr-practice';
+      var isPlaceValueTeachSess = formLow === 'place-value-studio' || formLow === 'pv-practice';
+      var isAreaModelTeachSess = formLow === 'area-model-studio' || formLow === 'am-practice';
+      var isTimeTeachSess = formLow === 'time-studio' || formLow === 'tm-practice';
+      var isBalanceTeachSess = formLow === 'balance-studio' || formLow === 'bs-practice';
+      var isNumberLineTeachSess = formLow === 'number-line-studio' || formLow === 'nl-practice';
+      var isWordProbTeachSess = formLow === 'wordprob-teach' || formLow === 'wp-practice';
       (s.items || []).forEach(function (it) {
         if (!it) return;
         var act = String(it.activity || '');
         if (isProbeSess) {
-          if (act === 'math_computation' && !it.practice && it.attempted && !it.correct && sessDay) {
+          if (act === 'math_computation' && !it.practice && it.attempted) {
             var chkFact = String(it.word || '').replace(/\s+/g, ' ').trim();
-            if (chkFact) recordMissDate(factMissDates, chkFact.toLowerCase(), chkFact, sessDay, { kind: 'fact', activity: 'math_computation' });
+            if (!it.correct && sessDay && chkFact) {
+              recordMissDate(factMissDates, chkFact.toLowerCase(), chkFact, sessDay, { kind: 'fact', activity: 'math_computation' });
+            }
+            if (it.correct && isFinite(it.recallMs) && it.recallMs > 0) {
+              recordLatency(chkFact, it.recallMs, act);
+            }
           }
           return;
         }
         var bag = parseSupportsBag(it.supports);
         var factActivity = act === 'math_ccc' || act === 'math_rehearsal';
+        if ((factActivity || act === 'math_computation') && !it.practice && it.attempted !== false && it.done !== false && it.correct && isFinite(it.recallMs) && it.recallMs > 0) {
+          recordLatency(String(it.word || it.target || '').trim(), it.recallMs, act);
+        }
         var outcome = Object.keys(MATH_EVIDENCE).find(function (k) { return bag['math_' + k]; });
         if ((factActivity || outcome) && it.attempted !== false && it.done !== false) {
           var id = String(it.itemId || '');
@@ -3543,7 +3764,8 @@
             var entry = { outcome: outcome, helped: mathAssisted(bag), label: String(it.word || it.target || it.activityTitle || '').trim() };
             checks.push(entry);
             if (id) original[id] = entry;
-            var problemId = lessonId && act === 'math_studio_worksheet' && (mixed ?
+            var isRoutineAct = act === 'math_visual_routine' || (act === 'math_studio_worksheet' && !!lessonId);
+            var problemId = lessonId && isRoutineAct && (mixed ?
               /^([a-z][a-z0-9-]{0,57})-(1[5-9]|2[0-3])$/.exec(id) : /^(.+)-([3-9]|10|13|14)$/.exec(id));
             if (problemId && (mixed ? it.n >= 1 && it.n <= 3 && Number(problemId[2]) === 14 + 3 * 'abc'.indexOf(mixed[1]) + it.n :
                 problemId[1] === lessonId[1])) {
@@ -3563,14 +3785,14 @@
                 var given = it.helpMode === 'practice' && Array.isArray(it.responses) ? it.responses : [];
                 var firstAnswer = String(given[0] || '');
                 var latestAnswer = given.length > 1 ? String(given[given.length - 1]) : '';
-                var responseNote = /^[\d.,% /]{1,18}$/.test(firstAnswer) ? 'First response ' + firstAnswer : '';
-                if (responseNote && /^[\d.,% /]{1,18}$/.test(latestAnswer)) responseNote += ' · Last response ' + latestAnswer;
+                var responseNote = /^[\d.,% /\-\u2212]{1,18}$/.test(firstAnswer) ? 'First response ' + firstAnswer : '';
+                if (responseNote && /^[\d.,% /\-\u2212]{1,18}$/.test(latestAnswer)) responseNote += ' \u00b7 Last response ' + latestAnswer;
                 // This form allows one return. A corrected return was unaided,
                 // so any scored help in these two tries was on the first one.
                 if (outcome === 'corrected' && bag.math_corrected && bag.math_hint && it.tries === 2 && it.flag === 'return') {
-                  responseNote += (responseNote ? ' · ' : '') + 'Help on the first try. Correct without help on the retry.';
+                  responseNote += (responseNote ? ' \u00b7 ' : '') + 'Help on the first try. Correct without help on the retry.';
                 }
-                lessonCheck.problems.push({ slot: slot, number: mixed ? 'Mix ' + mixed[1].toUpperCase() + ' · Problem ' + it.n :
+                lessonCheck.problems.push({ slot: slot, number: mixed ? 'Mix ' + mixed[1].toUpperCase() + ' \u00b7 Problem ' + it.n :
                   slot > 12 ? 'Compare ' + (slot === 13 ? 'C' : 'D') :
                   slot > 7 ? 'Practice ' + (slot - 7) : slot > 4 ? 'Review ' + (slot - 4) : 'Problem ' + slot,
                   prompt: entry.label, outcome: MATH_EVIDENCE[outcome][0], response: responseNote,
@@ -3791,6 +4013,51 @@
           });
           return;
         }
+        if (act === 'math_visual_routine') {
+          Object.keys(bag).forEach(addCue);
+          return;
+        }
+        if (act === 'math_visual_practice') {
+          Object.keys(bag).forEach(addCue);
+          var vpForm = formLow || 'visual-practice';
+          var vpMeta = isFracTeachSess ? { topic: 'fractions', title: 'Fraction Visual Practice', href: 'packets-fraction-teach.html#from=results', liveArr: fractionLiveMissed, kind: 'fr' }
+            : isPlaceValueTeachSess ? { topic: 'place_value', title: 'Place-Value Visual Practice', href: 'packets-place-value-teach.html#from=results', liveArr: placeValueLiveMissed, kind: 'pv' }
+            : isAreaModelTeachSess ? { topic: 'area_model', title: 'Area-Model Visual Practice', href: 'packets-area-model-teach.html#from=results', liveArr: areaModelLiveMissed, kind: 'am' }
+            : isTimeTeachSess ? { topic: 'time', title: 'Clock & Time Visual Practice', href: 'packets-time-teach.html#from=results', liveArr: timeLiveMissed, kind: 'tm' }
+            : isBalanceTeachSess ? { topic: 'equations', title: 'Balance-Scale Visual Practice', href: 'packets-balance-teach.html#from=results', liveArr: balanceLiveMissed, kind: 'bs' }
+            : isNumberLineTeachSess ? { topic: 'number_line', title: 'Number-Line Visual Practice', href: 'packets-number-line-teach.html#from=results', liveArr: numberLineLiveMissed, kind: 'nl' }
+            : isWordProbTeachSess ? { topic: 'word_problems', title: 'Word-Problem Visual Practice', href: 'packets-word-problem-teach.html#from=results', liveArr: wordProblemMissedItems, kind: 'wp' }
+            : { topic: 'general', title: String(it.activityTitle || 'Visual Math Practice').slice(0, 80), href: 'packets-math-routines.html', liveArr: null, kind: '' };
+          if (vpMeta.kind === 'fr') fractionLiveTotal += 1;
+          else if (vpMeta.kind === 'pv') placeValueLiveTotal += 1;
+          else if (vpMeta.kind === 'am') areaModelLiveTotal += 1;
+          else if (vpMeta.kind === 'tm') timeLiveTotal += 1;
+          else if (vpMeta.kind === 'bs') balanceLiveTotal += 1;
+          else if (vpMeta.kind === 'nl') numberLineLiveTotal += 1;
+          else if (vpMeta.kind === 'wp') wordProblemTotal += 1;
+          if (!visualPracticeMap[vpForm]) {
+            visualPracticeMap[vpForm] = { form: vpForm, topic: vpMeta.topic, title: vpMeta.title, href: vpMeta.href, total: 0, missedCount: 0, missedItems: [] };
+          }
+          visualPracticeMap[vpForm].total += 1;
+          if (it.attempted !== false && (!it.correct || !it.firstTry)) {
+            visualPracticeMap[vpForm].missedCount += 1;
+            var vpPrompt = String(it.word || it.target || '').replace(/\s+/g, ' ').trim();
+            if (vpPrompt && visualPracticeMap[vpForm].missedItems.indexOf(vpPrompt) < 0 && visualPracticeMap[vpForm].missedItems.length < 12) {
+              visualPracticeMap[vpForm].missedItems.push(vpPrompt);
+            }
+            if (vpMeta.kind === 'wp') {
+              wordProblemMissedCount += 1;
+              var wpSm = /^(total|change|compare|groups)\s*:/i.exec(String(it.target || '').trim());
+              var wpSk = wpSm ? wpSm[1].toLowerCase() : 'schema';
+              wordProblemSchemaCounts[wpSk] = (wordProblemSchemaCounts[wpSk] || 0) + 1;
+            }
+            if (vpMeta.liveArr && vpPrompt && vpMeta.liveArr.indexOf(vpPrompt) < 0 && vpMeta.liveArr.length < 12) {
+              vpMeta.liveArr.push(vpPrompt);
+            }
+            if (sessDay && vpPrompt) recordMissDate(diagMissDates, 'vp:' + vpForm + ':' + vpPrompt.toLowerCase(), vpMeta.title + ' (' + vpPrompt + ')', sessDay, { kind: 'misconception', activity: 'math_visual_practice' });
+          }
+          return;
+        }
         if (act === 'math_studio_worksheet') {
           if (lessonId) return;
           if (isWordProbTeachSess || (bag.bar_model || 0) > 0) {
@@ -3807,16 +4074,69 @@
             return;
           }
           studioTotal += 1;
-          if ((bag.help || 0) > 0 || it.flag === 'asked_help') studioHelpCount += 1;
-          if ((bag.steps_shown || 0) > 0) studioStepsCount += 1;
+          var itemHelp = (bag.help || 0) > 0 || it.flag === 'asked_help';
+          var itemSteps = (bag.steps_shown || 0) > 0;
+          if (itemHelp) studioHelpCount += 1;
+          if (itemSteps) studioStepsCount += 1;
+          var itemTools = [];
           String(it.supports || '').split(';').forEach(function (tok) {
             var mTool = /^tools:(.+)$/i.exec(String(tok || '').trim());
             if (!mTool) return;
             mTool[1].split('+').forEach(function (tName) {
               var cleanT = String(tName || '').trim();
-              if (cleanT) studioToolsMap[cleanT] = (studioToolsMap[cleanT] || 0) + 1;
+              if (cleanT) {
+                studioToolsMap[cleanT] = (studioToolsMap[cleanT] || 0) + 1;
+                if (itemTools.indexOf(cleanT) < 0) itemTools.push(cleanT);
+              }
             });
           });
+          var itemSkillId = String(it.skillId || '').trim();
+          var itemSkillTitle = String(it.skillTitle || '').trim();
+          var itemMatKind = String(it.matKind || '').trim();
+          var itemColDiag = String(it.columnDiag || '').trim();
+          if (itemColDiag === 'column_answer_mismatch' || itemColDiag === 'incomplete_column_row') {
+            var colCode = 'diag_' + itemColDiag;
+            var cdk = act + '\t' + colCode;
+            if (!diagMap[cdk]) {
+              diagMap[cdk] = {
+                code: colCode,
+                label: own(MATH_DIAG_LABELS, colCode) ? MATH_DIAG_LABELS[colCode] : itemColDiag.replace(/_/g, ' '),
+                count: 0,
+                activity: act,
+                activityName: extActName(act),
+              };
+            }
+            diagMap[cdk].count += 1;
+          }
+          var skMeta = resolveStudioTopicMeta(itemMatKind, itemSkillId, itemTools, {});
+          var skGroupKey = itemSkillId || itemMatKind || skMeta.topic || 'general';
+          if (!studioSkillsMap[skGroupKey]) {
+            studioSkillsMap[skGroupKey] = {
+              key: skGroupKey,
+              skillId: itemSkillId,
+              skillTitle: itemSkillTitle || skMeta.label,
+              matKind: itemMatKind,
+              topic: skMeta.topic,
+              targetHref: skMeta.href,
+              liveBase: skMeta.liveBase,
+              total: 0,
+              helpCount: 0,
+              stepsCount: 0,
+              matUsedCount: 0,
+              toolsMap: Object.create(null),
+              prompts: [],
+            };
+          }
+          var skRow = studioSkillsMap[skGroupKey];
+          skRow.total += 1;
+          if (itemHelp) skRow.helpCount += 1;
+          if (itemSteps) skRow.stepsCount += 1;
+          if (it.matUsed) skRow.matUsedCount += 1;
+          itemTools.forEach(function (tName) { skRow.toolsMap[tName] = (skRow.toolsMap[tName] || 0) + 1; });
+          var itemPrompt = String(it.word || '').replace(/\s+/g, ' ').trim();
+          if (itemPrompt && !/^Problem \d+$/i.test(itemPrompt) && skRow.prompts.indexOf(itemPrompt) < 0 && skRow.prompts.length < 8) {
+            skRow.prompts.push(itemPrompt);
+          }
         }
       });
     });
@@ -3894,6 +4214,42 @@
       summaryParts.push('Misconception cues triggered: ' + totalDiag + ' across ' + misconceptions.length + (misconceptions.length === 1 ? ' pattern.' : ' patterns.'));
     }
     var studioToolsUsed = Object.keys(studioToolsMap).sort();
+    var studioSkills = Object.keys(studioSkillsMap).map(function (k) {
+      var r = studioSkillsMap[k];
+      return {
+        key: r.key,
+        skillId: r.skillId,
+        skillTitle: r.skillTitle,
+        matKind: r.matKind,
+        topic: r.topic,
+        targetHref: r.targetHref,
+        liveBase: r.liveBase,
+        total: r.total,
+        helpCount: r.helpCount,
+        stepsCount: r.stepsCount,
+        matUsedCount: r.matUsedCount,
+        toolsUsed: Object.keys(r.toolsMap).sort(),
+        prompts: r.prompts.slice(),
+      };
+    }).sort(function (a, b) {
+      return (b.helpCount - a.helpCount) || (b.total - a.total) || (a.skillTitle < b.skillTitle ? -1 : 1);
+    });
+    var visualPracticeRows = Object.keys(visualPracticeMap).map(function (k) { return visualPracticeMap[k]; }).sort(function (a, b) {
+      return (b.missedCount - a.missedCount) || (b.total - a.total) || (a.title < b.title ? -1 : 1);
+    });
+    var accurateButSlowFacts = Object.keys(slowFactMap).map(function (k) {
+      var r = slowFactMap[k];
+      return {
+        fact: r.fact,
+        recallMs: r.maxRecallMs,
+        avgRecallMs: Math.round(r.sumRecallMs / Math.max(1, r.count)),
+        count: r.count,
+        band: 'hesitant',
+        activity: r.activity,
+      };
+    }).sort(function (a, b) {
+      return (b.recallMs - a.recallMs) || (a.fact < b.fact ? -1 : 1);
+    });
     var studioFollowup = studioHelpCount > 0;
     var wordProblemMissedSchemas = Object.keys(wordProblemSchemaCounts).sort(function (a, b) {
       return (wordProblemSchemaCounts[b] - wordProblemSchemaCounts[a]) || (a < b ? -1 : 1);
@@ -3905,32 +4261,25 @@
     var timeLiveFollowup = timeLiveMissed.length > 0;
     var balanceLiveFollowup = balanceLiveMissed.length > 0;
     var numberLineLiveFollowup = numberLineLiveMissed.length > 0;
-    var studioTopic = 'general';
-    var studioTargetHref = 'packets-math-studio.html#from=results';
-    if (studioToolsUsed.some(function (t) { return /fraction|strip/i.test(t); })) {
-      studioTopic = 'fractions';
-      studioTargetHref = 'packets-fraction-teach.html#from=results';
-    } else if (placeValueFollowup || studioToolsUsed.some(function (t) { return /base.?ten|place.?value|regroup/i.test(t); })) {
-      studioTopic = 'place_value';
-      studioTargetHref = 'packets-place-value-teach.html#from=results';
-    } else if (areaModelFollowup || studioToolsUsed.some(function (t) { return /area.?model|partial.?product/i.test(t); })) {
-      studioTopic = 'area_model';
-      studioTargetHref = 'packets-area-model-teach.html#from=results';
-    } else if (timeLiveFollowup || studioToolsUsed.some(function (t) { return /clock|elapsed|time/i.test(t); })) {
-      studioTopic = 'time';
-      studioTargetHref = 'packets-time-teach.html#from=results';
-    } else if (balanceLiveFollowup || studioToolsUsed.some(function (t) { return /balance|scale|equation|algebra/i.test(t); })) {
-      studioTopic = 'equations';
-      studioTargetHref = 'packets-balance-teach.html#from=results';
-    } else if (numberLineLiveFollowup || studioToolsUsed.some(function (t) { return /number.?line|jump|integer|decimal/i.test(t); })) {
-      studioTopic = 'number_line';
-      studioTargetHref = 'packets-number-line-teach.html#from=results';
-    } else if (wordProblemFollowup || studioToolsUsed.some(function (t) { return /bar|tape|schema|story|word/i.test(t); })) {
-      studioTopic = 'word_problems';
-      studioTargetHref = 'packets-word-problem-teach.html#from=results';
-    } else if (studioToolsUsed.some(function (t) { return /ten.?frame|array|counter|dot/i.test(t); })) {
-      studioTopic = 'math_facts';
-      studioTargetHref = 'packets-math-teach.html#from=results';
+    var primarySkill = studioSkills.length ? studioSkills[0] : null;
+    var resolvedTopicMeta = resolveStudioTopicMeta(
+      primarySkill ? primarySkill.matKind : '',
+      primarySkill ? primarySkill.skillId : '',
+      studioToolsUsed,
+      {
+        placeValue: placeValueFollowup,
+        areaModel: areaModelFollowup,
+        time: timeLiveFollowup,
+        balance: balanceLiveFollowup,
+        numberLine: numberLineLiveFollowup,
+        wordProblem: wordProblemFollowup,
+      }
+    );
+    var studioTopic = fractionLiveFollowup ? 'fractions' : resolvedTopicMeta.topic;
+    var studioTargetHref = fractionLiveFollowup ? 'packets-fraction-teach.html#from=results' : resolvedTopicMeta.href;
+    if (accurateButSlowFacts.length) {
+      summaryParts.push('Accurate but slow (>4s): ' + accurateButSlowFacts.length + (accurateButSlowFacts.length === 1 ? ' fact (' : ' facts (')
+        + accurateButSlowFacts.slice(0, 4).map(function (r) { return r.fact + ' ' + (r.recallMs / 1000).toFixed(1) + 's'; }).join(', ') + ').');
     }
     var persistentItems = [];
     [factMissDates, diagMissDates].forEach(function (bucket) {
@@ -3976,7 +4325,7 @@
     })[0] || '';
 
     return {
-      hasData: evidence.length > 0 || taughtFacts.length > 0 || misconceptions.length > 0 || manipRows.length > 0 || studioFollowup || wordProblemFollowup || persistentItems.length > 0,
+      hasData: evidence.length > 0 || taughtFacts.length > 0 || misconceptions.length > 0 || manipRows.length > 0 || studioFollowup || wordProblemFollowup || persistentItems.length > 0 || accurateButSlowFacts.length > 0 || visualPracticeRows.some(function (vp) { return vp.missedCount > 0; }),
       evidence: evidence,
       reviewLessons: Object.values(latestLessons).filter(function (lesson) { return lesson.needsReview; })
         .sort(function (a, b) { return b.started - a.started; }),
@@ -3993,10 +4342,14 @@
       studioHelpCount: studioHelpCount,
       studioStepsCount: studioStepsCount,
       studioToolsUsed: studioToolsUsed,
+      studioSkills: studioSkills,
       studioTopic: studioTopic,
       studioTargetHref: studioTargetHref,
       studioFollowup: studioFollowup,
       studioSummary: studioSummary,
+      visualPracticeRows: visualPracticeRows,
+      latencyBands: latencyBands,
+      accurateButSlowFacts: accurateButSlowFacts,
       fractionLiveTotal: fractionLiveTotal,
       fractionLiveMissed: fractionLiveMissed,
       fractionLiveFollowup: fractionLiveFollowup,
@@ -4092,6 +4445,18 @@
         rep.studioToolsUsed.length ? ('Concrete tools: ' + rep.studioToolsUsed.join(', ')) : 'Follow up in Math Intervention Studio',
       ].map(csvCell).join(','));
     }
+    (rep.accurateButSlowFacts || []).forEach(function (sf) {
+      lines.push([
+        who,
+        'accurate_but_slow',
+        sf.fact,
+        'Math fluency latency',
+        String(sf.count),
+        '',
+        '',
+        'Accurate but slow (>4s): ' + (sf.recallMs / 1000).toFixed(1) + 's max (' + (sf.avgRecallMs / 1000).toFixed(1) + 's avg) — build automaticity.',
+      ].map(csvCell).join(','));
+    });
     adultRatingLines(adultRating).forEach(function (r) {
       lines.push([who, 'adult_observation', 'Adult observation', 'Math DI', '', '', '', r.question + ' ' + r.answer].map(csvCell).join(','));
     });
@@ -6068,11 +6433,18 @@
     return '\ufeff' + lines.join('\r\n') + '\r\n';
   }
 
-  function mathCheckPatternMeta(code) {
+  function mathCheckPatternMeta(code, examples) {
+    var exList = Array.isArray(examples) ? examples.map(function (ex) {
+      return String(ex || '').split('->')[0].trim();
+    }).filter(Boolean).slice(0, 6) : [];
+    var probParam = exList.length ? ('#problems=' + encodeURIComponent(exList.join(','))) : '#from=results';
     if (code === 'smaller_from_larger_sub') {
       return {
         href: 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_regroup_sub_g3&script=1',
         linkLabel: 'Open Base-Ten Subtraction Regrouping DI script',
+        studioHref: 'packets-place-value-teach.html' + probParam,
+        studioLabel: 'Teach subtraction regrouping live in Place-Value Studio',
+        visualLessonHref: 'packets-math-routines.html#routine=sub-two-digit-regroup',
         cue: 'Model breaking 1 ten rod into 10 ones cubes on Base-Ten Blocks before subtracting the ones column (never subtract bottom minus top).',
       };
     }
@@ -6080,6 +6452,9 @@
       return {
         href: 'packets-math-practice.html#script=1',
         linkLabel: 'Open Zero & Ones Strategy Teacher script',
+        studioHref: 'packets-math-teach.html' + (exList.length ? ('#rehearse=' + encodeURIComponent(exList.join(','))) : '#from=results'),
+        studioLabel: 'Teach 0 & 1 facts live in Math Teach Studio',
+        visualLessonHref: 'packets-math-routines.html',
         cue: 'Contrast 0 groups (0 \u00d7 n = 0) and 1 group (1 \u00d7 n = n) with empty vs. filled circles before contrasting +0 and \u00d70.',
       };
     }
@@ -6087,33 +6462,136 @@
       return {
         href: 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_regroup_add_g3&script=1',
         linkLabel: 'Open Base-Ten Regrouping DI script',
+        studioHref: 'packets-place-value-teach.html' + probParam,
+        studioLabel: 'Teach regrouping live in Place-Value Studio',
+        visualLessonHref: 'packets-math-routines.html#routine=add-two-digit-regroup',
         cue: 'Model trading 10 ones for 1 ten (or breaking 1 ten into 10 ones) with Base-Ten Blocks before returning to written vertical columns.',
+      };
+    }
+    if (code === 'regrouping_multi_column') {
+      return {
+        href: 'packets-place-value-teach.html' + probParam,
+        linkLabel: 'Teach multi-column & across-zero regrouping live',
+        studioHref: 'packets-place-value-teach.html' + probParam,
+        studioLabel: 'Teach multi-column regrouping live in Place-Value Studio',
+        visualLessonHref: 'packets-math-routines.html#routine=sub-across-zero',
+        cue: 'Model trading flats, rods, and cubes across hundreds and zeros in Place-Value Studio before returning to vertical columns.',
+      };
+    }
+    if (code === 'partial_product_zero_drop') {
+      return {
+        href: 'packets-area-model-teach.html' + probParam,
+        linkLabel: 'Teach partial products live in Area-Model Studio',
+        studioHref: 'packets-area-model-teach.html' + probParam,
+        studioLabel: 'Teach partial products live in Area-Model Studio',
+        visualLessonHref: 'packets-math-routines.html#routine=mult-area-model',
+        cue: 'Build each tens-by-tens and tens-by-ones box in Area-Model Studio so every place-value zero is visible before adding partial products.',
+      };
+    }
+    if (code === 'multiplication_group_slip') {
+      return {
+        href: 'packets-math-teach.html' + (exList.length ? ('#rehearse=' + encodeURIComponent(exList.join(','))) : '#from=results'),
+        linkLabel: 'Teach derived multiplication facts live',
+        studioHref: 'packets-math-teach.html' + (exList.length ? ('#rehearse=' + encodeURIComponent(exList.join(','))) : '#from=results'),
+        studioLabel: 'Teach derived multiplication facts live in Math Teach Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: 'Anchor to a known helper fact (5s or doubles), then add or subtract one equal group aloud with an array model.',
+      };
+    }
+    if (code === 'division_mixup') {
+      return {
+        href: 'packets-area-model-teach.html' + probParam,
+        linkLabel: 'Teach division & inverse groups live',
+        studioHref: 'packets-area-model-teach.html' + probParam,
+        studioLabel: 'Teach division & inverse groups live in Area-Model Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: 'Connect division to equal sharing and missing-factor multiplication ("how many groups of b make a?") before timed recall.',
+      };
+    }
+    if (code === 'subtraction_missing_inversion') {
+      return {
+        href: 'packets-balance-teach.html' + probParam,
+        linkLabel: 'Teach missing-number equations live in Balance-Scale Studio',
+        studioHref: 'packets-balance-teach.html' + probParam,
+        studioLabel: 'Teach missing-number equations live in Balance-Scale Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: 'Distinguish whole-minus-part (14 \u2212 __ = 8) from unknown-whole (__ \u2212 6 = 8) using a part-whole bar or balance scale before solving.',
+      };
+    }
+    if (code === 'negative_sign_flip') {
+      return {
+        href: 'packets-number-line-teach.html' + probParam,
+        linkLabel: 'Teach signed numbers live in Number-Line Studio',
+        studioHref: 'packets-number-line-teach.html' + probParam,
+        studioLabel: 'Teach signed numbers live in Number-Line Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: 'Plot the starting integer and jump left (negative) or right (positive) across zero on the Open Number Line.',
+      };
+    }
+    if (code === 'fraction_decimal_error') {
+      var isDecOnly = exList.length > 0 && exList.every(function (x) { return /\d\.\d/.test(x) && !/\d\/\d/.test(x); });
+      var fdHref = (isDecOnly ? 'packets-place-value-teach.html' : 'packets-fraction-teach.html') + probParam;
+      return {
+        href: fdHref,
+        linkLabel: isDecOnly ? 'Teach decimal place value live in Place-Value Studio' : 'Teach fractions live in Fraction Studio',
+        studioHref: fdHref,
+        studioLabel: isDecOnly ? 'Teach decimal place value live in Place-Value Studio' : 'Teach fractions live in Fraction Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: isDecOnly
+          ? 'Align tenths and hundredths columns on a place-value chart and estimate the size before computing.'
+          : 'Build equal-size fraction bars or common denominators before adding or subtracting numerators (never add denominators).',
       };
     }
     if (code === 'relational_equals') {
       return {
-        href: 'packets-manipulatives.html#activity=manip_balance_scale&starter=bal_one_step_g6&script=1',
-        linkLabel: 'Open Balance Scale DI script',
+        href: 'packets-balance-teach.html' + probParam,
+        linkLabel: 'Teach relational equals live in Balance-Scale Studio',
+        studioHref: 'packets-balance-teach.html' + probParam,
+        studioLabel: 'Teach relational equals live in Balance-Scale Studio',
+        visualLessonHref: 'packets-math-routines.html',
         cue: 'Show on a Balance Scale that "=" means "same value on both sides", not "put the answer here".',
       };
     }
-    if (code === 'qd_digit_reversal') {
+    if (code === 'qd_digit_reversal' || code === 'qd_same_tens_ones') {
       return {
-        href: 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1',
-        linkLabel: 'Open Place-Value Blocks DI script',
-        cue: 'Build both numbers side by side in tens rods and ones cubes to contrast teens vs. decades and reversed digits.',
+        href: 'packets-place-value-teach.html' + probParam,
+        linkLabel: 'Teach place-value comparison live in Place-Value Studio',
+        studioHref: 'packets-place-value-teach.html' + probParam,
+        studioLabel: 'Teach place-value comparison live in Place-Value Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: code === 'qd_same_tens_ones'
+          ? 'Compare tens first, then point explicitly to the ones column when both numbers share the same tens digit.'
+          : 'Build both numbers side by side in tens rods and ones cubes to contrast teens vs. decades and reversed digits.',
+      };
+    }
+    if (code === 'qd_close_magnitude' || code === 'qd_position_bias') {
+      return {
+        href: 'packets-number-line-teach.html' + probParam,
+        linkLabel: 'Teach magnitude comparison live in Number-Line Studio',
+        studioHref: 'packets-number-line-teach.html' + probParam,
+        studioLabel: 'Teach magnitude comparison live in Number-Line Studio',
+        visualLessonHref: 'packets-math-routines.html',
+        cue: code === 'qd_position_bias'
+          ? 'Have the student read both numbers aloud and point to the greater value on a Number Line before choosing left or right.'
+          : 'Place close-magnitude numbers on an Open Number Line to see which lands farther right.',
       };
     }
     if (code === 'off_by_one') {
       return {
-        href: 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1',
-        linkLabel: 'Open Number Line DI script',
+        href: 'packets-number-line-teach.html' + probParam,
+        linkLabel: 'Teach jump counting live in Number-Line Studio',
+        studioHref: 'packets-number-line-teach.html' + probParam,
+        studioLabel: 'Teach jump counting live in Number-Line Studio',
+        visualLessonHref: 'packets-math-routines.html',
         cue: 'Slow counting slips by grouping dots in 5s and counting hops (spaces) on a Number Line instead of hash marks.',
       };
     }
     return {
       href: 'packets-math-practice.html#script=1',
       linkLabel: 'Open Math Fact Teacher script',
+      studioHref: 'packets-math-teach.html' + (exList.length ? ('#rehearse=' + encodeURIComponent(exList.join(','))) : '#from=results'),
+      studioLabel: 'Teach facts live in Math Teach Studio',
+      visualLessonHref: 'packets-math-routines.html',
       cue: 'Point to the operation sign first, name what it means aloud ("times means equal groups"), and model one parallel fact before independent tries.',
     };
   }
@@ -7679,11 +8157,11 @@
   // 2026-12-13 (Wave 10 / P10 & Wave 11 / P11): Group-level Math Facts, Math Check patterns, Math Studio, Manipulative, STEM, & Life Skills DI rollup.
   function groupMathTeachingReport(learners) {
     var factMap = Object.create(null);
+    var slowMap = Object.create(null);
     var miscMap = Object.create(null);
     var checkPatMap = Object.create(null);
-    var studioStudents = [];
+    var studioSkillMap = Object.create(null);
     var studioTotalHelp = 0;
-    var studioToolsMap = Object.create(null);
     var wordProblemStudents = [];
     var wordProblemSchemaMap = Object.create(null);
     var wordProblemTotalMissed = 0;
@@ -7736,9 +8214,61 @@
         if (rep.studioFollowup) {
           hadHit = true;
           studioTotalHelp += (rep.studioHelpCount || 1);
-          if (studioStudents.indexOf(who) < 0) studioStudents.push(who);
-          (rep.studioToolsUsed || []).forEach(function (t) { studioToolsMap[t] = (studioToolsMap[t] || 0) + 1; });
+          var learnerSkills = (Array.isArray(rep.studioSkills) && rep.studioSkills.length)
+            ? rep.studioSkills.filter(function (sk) { return sk && sk.helpCount > 0; })
+            : [];
+          if (!learnerSkills.length) {
+            var fbMeta = resolveStudioTopicMeta('', '', rep.studioToolsUsed || [], {});
+            learnerSkills = [{
+              key: fbMeta.topic || 'general',
+              skillId: '',
+              skillTitle: fbMeta.label,
+              matKind: '',
+              topic: fbMeta.topic,
+              liveBase: fbMeta.liveBase,
+              helpCount: rep.studioHelpCount || 1,
+              toolsUsed: rep.studioToolsUsed || [],
+              prompts: [],
+            }];
+          }
+          learnerSkills.forEach(function (sk) {
+            var gk = sk.key || sk.skillId || sk.matKind || sk.topic || 'general';
+            if (!studioSkillMap[gk]) {
+              studioSkillMap[gk] = {
+                key: gk,
+                skillId: sk.skillId || '',
+                skillTitle: sk.skillTitle || 'Math Intervention Studio',
+                matKind: sk.matKind || '',
+                topic: sk.topic || 'general',
+                liveBase: sk.liveBase || 'packets-math-studio.html',
+                students: [],
+                totalHelp: 0,
+                toolsMap: Object.create(null),
+                prompts: [],
+              };
+            }
+            var bucket = studioSkillMap[gk];
+            bucket.totalHelp += (sk.helpCount || 1);
+            if (bucket.students.indexOf(who) < 0) bucket.students.push(who);
+            (sk.toolsUsed || []).forEach(function (t) { bucket.toolsMap[t] = (bucket.toolsMap[t] || 0) + 1; });
+            (sk.prompts || []).forEach(function (pr) {
+              if (bucket.prompts.indexOf(pr) < 0 && bucket.prompts.length < 8) bucket.prompts.push(pr);
+            });
+          });
         }
+        (rep.accurateButSlowFacts || []).forEach(function (sf) {
+          var fk = String(sf.fact || '').trim();
+          if (!fk) return;
+          hadHit = true;
+          if (!slowMap[fk]) {
+            slowMap[fk] = { fact: fk, students: [], maxRecallMs: sf.recallMs || 0, sumRecallMs: 0, totalCount: 0 };
+          }
+          var sr = slowMap[fk];
+          sr.totalCount += (sf.count || 1);
+          sr.sumRecallMs += (sf.avgRecallMs || sf.recallMs || 0) * (sf.count || 1);
+          if ((sf.recallMs || 0) > sr.maxRecallMs) sr.maxRecallMs = sf.recallMs;
+          if (sr.students.indexOf(who) < 0) sr.students.push(who);
+        });
         if (rep.wordProblemFollowup) {
           hadHit = true;
           wordProblemTotalMissed += (rep.wordProblemMissedCount || 1);
@@ -7776,7 +8306,7 @@
         chkPats.patterns.forEach(function (p) {
           hadHit = true;
           if (!checkPatMap[p.code]) {
-            var meta = mathCheckPatternMeta(p.code);
+            var meta = mathCheckPatternMeta(p.code, p.examples);
             checkPatMap[p.code] = {
               code: p.code,
               label: p.label,
@@ -7785,6 +8315,9 @@
               examples: [],
               href: meta.href,
               linkLabel: meta.linkLabel,
+              studioHref: meta.studioHref || meta.href,
+              studioLabel: meta.studioLabel || meta.linkLabel,
+              visualLessonHref: meta.visualLessonHref || 'packets-math-routines.html',
               cue: meta.cue,
             };
           }
@@ -7853,7 +8386,8 @@
 
     var checkPatternRows = Object.keys(checkPatMap).map(function (k) {
       var r = checkPatMap[k];
-      var resolvedHref = r.href;
+      var resolvedMeta = mathCheckPatternMeta(r.code, r.examples);
+      var resolvedHref = resolvedMeta.href;
       if ((r.code === 'operation_mixup' || r.code === 'zero_or_identity_rule') && factsToReteach.length) {
         resolvedHref = 'packets-math-practice.html#rehearse=' + encodeURIComponent(factsToReteach.slice(0, 8).join(',')) + '&script=1';
       }
@@ -7865,50 +8399,80 @@
         totalCount: r.totalCount,
         examples: r.examples.slice(),
         href: resolvedHref,
-        linkLabel: r.linkLabel,
-        cue: r.cue,
+        linkLabel: resolvedMeta.linkLabel,
+        studioHref: resolvedMeta.studioHref || resolvedHref,
+        studioLabel: resolvedMeta.studioLabel || resolvedMeta.linkLabel,
+        visualLessonHref: resolvedMeta.visualLessonHref || 'packets-math-routines.html',
+        cue: resolvedMeta.cue,
       };
     }).sort(function (a, b) {
       return (b.studentCount - a.studentCount) || (b.totalCount - a.totalCount) || (a.code < b.code ? -1 : 1);
     });
 
-    var studioToolsSorted = Object.keys(studioToolsMap).sort();
-    var studioLiveHref = studioToolsSorted.some(function (t) { return /fraction|strip/i.test(t); })
-      ? ('packets-fraction-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-      : (studioToolsSorted.some(function (t) { return /base.?ten|place.?value|regroup/i.test(t); })
-        ? ('packets-place-value-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-        : (studioToolsSorted.some(function (t) { return /area.?model|partial.?product/i.test(t); })
-          ? ('packets-area-model-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-          : (studioToolsSorted.some(function (t) { return /clock|elapsed|time/i.test(t); })
-            ? ('packets-time-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-            : (studioToolsSorted.some(function (t) { return /balance|scale|equation|algebra/i.test(t); })
-              ? ('packets-balance-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-              : (studioToolsSorted.some(function (t) { return /number.?line|jump|integer|decimal/i.test(t); })
-                ? ('packets-number-line-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-                : (studioToolsSorted.some(function (t) { return /bar|tape|schema|story|word/i.test(t); })
-                  ? ('packets-word-problem-teach.html#learners=' + encodeURIComponent(studioStudents.slice(0, 6).join(',')))
-                  : 'packets-math-studio.html#from=results'))))));
-    var studioRows = studioStudents.length ? [{
-      activityName: 'Math Intervention Studio',
-      label: 'Requested worked-example help',
-      students: studioStudents.slice().sort(),
-      studentCount: studioStudents.length,
-      totalHelp: studioTotalHelp,
-      toolsUsed: studioToolsSorted,
-      href: 'packets-math-studio.html#from=results',
-      liveStudioHref: studioLiveHref,
-    }] : [];
+    var accurateButSlowRows = Object.keys(slowMap).map(function (k) {
+      var r = slowMap[k];
+      return {
+        fact: r.fact,
+        students: r.students.slice().sort(),
+        studentCount: r.students.length,
+        maxRecallMs: r.maxRecallMs,
+        avgRecallMs: Math.round(r.sumRecallMs / Math.max(1, r.totalCount)),
+        totalCount: r.totalCount,
+      };
+    }).sort(function (a, b) {
+      return (b.studentCount - a.studentCount) || (b.maxRecallMs - a.maxRecallMs) || (a.fact < b.fact ? -1 : 1);
+    });
+    var slowFactsToRehearse = accurateButSlowRows.slice(0, 12).map(function (r) { return r.fact; });
+
+    var studioRows = Object.keys(studioSkillMap).map(function (k) {
+      var b = studioSkillMap[k];
+      var sortedStudents = b.students.slice().sort();
+      var toolsSorted = Object.keys(b.toolsMap).sort();
+      var resolved = resolveStudioTopicMeta(b.matKind, b.skillId, toolsSorted, {});
+      var studioHref = 'packets-math-studio.html#from=results' + (b.skillId ? ('&skill=' + encodeURIComponent(b.skillId)) : '');
+      var extraProb = (resolved.liveBase !== 'packets-math-studio.html' && b.prompts.length)
+        ? ('problems=' + encodeURIComponent(b.prompts.slice(0, 6).join(',')))
+        : (b.skillId && resolved.liveBase === 'packets-math-studio.html' ? ('from=results&skill=' + encodeURIComponent(b.skillId)) : (resolved.liveBase === 'packets-math-studio.html' ? 'from=results' : ''));
+      var batches = chunkStudentBatches(sortedStudents, resolved.liveBase, extraProb, 6);
+      var liveHref = resolved.liveBase === 'packets-math-studio.html'
+        ? studioHref
+        : batches[0].href;
+      var rowLabel = b.skillTitle && b.skillTitle !== 'Math Intervention Studio'
+        ? ('Requested worked-example help — ' + b.skillTitle)
+        : 'Requested worked-example help';
+      return {
+        key: b.key,
+        skillId: b.skillId,
+        skillTitle: b.skillTitle,
+        matKind: b.matKind,
+        topic: resolved.topic,
+        activityName: 'Math Intervention Studio',
+        label: rowLabel,
+        students: sortedStudents,
+        studentCount: sortedStudents.length,
+        totalHelp: b.totalHelp,
+        toolsUsed: toolsSorted,
+        href: studioHref,
+        liveStudioHref: liveHref,
+        groupBatches: batches,
+      };
+    }).sort(function (a, b) {
+      return (b.studentCount - a.studentCount) || (b.totalHelp - a.totalHelp) || (a.label < b.label ? -1 : 1);
+    });
     var wpSchemasSorted = Object.keys(wordProblemSchemaMap).sort(function (a, b) {
       return (wordProblemSchemaMap[b] - wordProblemSchemaMap[a]) || (a < b ? -1 : 1);
     });
-    var wordProblemRows = wordProblemStudents.length ? [{
+    var wpStudentsSorted = wordProblemStudents.slice().sort();
+    var wpBatches = chunkStudentBatches(wpStudentsSorted, 'packets-word-problem-teach.html', '', 6);
+    var wordProblemRows = wpStudentsSorted.length ? [{
       activityName: 'Word-Problem Schemas',
       label: 'Needed guided bar-model support' + (wpSchemasSorted.length ? (' (' + wpSchemasSorted.join(', ') + ')') : ''),
       schemas: wpSchemasSorted,
-      students: wordProblemStudents.slice().sort(),
-      studentCount: wordProblemStudents.length,
+      students: wpStudentsSorted,
+      studentCount: wpStudentsSorted.length,
       totalMissed: wordProblemTotalMissed,
-      href: 'packets-word-problem-teach.html#learners=' + encodeURIComponent(wordProblemStudents.slice().sort().slice(0, 6).join(',')),
+      href: wpBatches[0].href,
+      groupBatches: wpBatches,
     }] : [];
     var persistentRows = Object.keys(persistentMap).map(function (k) {
       var pr = persistentMap[k];
@@ -7924,22 +8488,25 @@
 
     var routineRows = Object.keys(routineMap).map(function (k) {
       var rm = routineMap[k];
-      var href = 'packets-math-routines.html#routine=' + encodeURIComponent(rm.id) +
-        (rm.slots.length === 1 ? '&problem=' + encodeURIComponent(String(rm.slots[0])) : '');
+      var sortedSt = rm.students.slice().sort();
+      var extraR = 'routine=' + encodeURIComponent(rm.id) + (rm.slots.length === 1 ? ('&problem=' + encodeURIComponent(String(rm.slots[0]))) : '');
+      var href = 'packets-math-routines.html#' + extraR;
       return {
         id: rm.id,
         title: rm.title,
-        students: rm.students.slice().sort(),
-        studentCount: rm.students.length,
+        students: sortedSt,
+        studentCount: sortedSt.length,
         totalProblems: rm.totalProblems,
         slots: rm.slots.slice().sort(function (a, b) { return a - b; }),
         href: href,
+        groupBatches: chunkStudentBatches(sortedSt, 'packets-math-routines.html', extraR, 6),
       };
     }).sort(function (a, b) { return (b.studentCount - a.studentCount) || (b.totalProblems - a.totalProblems) || (a.title < b.title ? -1 : 1); });
 
     var parts = [];
     if (routineRows.length) parts.push(routineRows.length + (routineRows.length === 1 ? ' visual math lesson' : ' visual math lessons'));
     if (factRows.length) parts.push(factRows.length + (factRows.length === 1 ? ' missed fact' : ' missed facts'));
+    if (accurateButSlowRows.length) parts.push(accurateButSlowRows.length + (accurateButSlowRows.length === 1 ? ' accurate-but-slow (>4s) fact' : ' accurate-but-slow (>4s) facts'));
     if (misconceptionRows.length) parts.push(misconceptionRows.length + (misconceptionRows.length === 1 ? ' misconception pattern' : ' misconception patterns'));
     if (checkPatternRows.length) parts.push(checkPatternRows.length + (checkPatternRows.length === 1 ? ' check error pattern' : ' check error patterns'));
     if (studioRows.length) parts.push(studioTotalHelp + (studioTotalHelp === 1 ? ' Studio help request' : ' Studio help requests'));
@@ -7950,10 +8517,12 @@
       : '';
 
     return {
-      hasData: routineRows.length > 0 || factRows.length > 0 || misconceptionRows.length > 0 || checkPatternRows.length > 0 || studioRows.length > 0 || wordProblemRows.length > 0 || persistentRows.length > 0,
+      hasData: routineRows.length > 0 || factRows.length > 0 || accurateButSlowRows.length > 0 || misconceptionRows.length > 0 || checkPatternRows.length > 0 || studioRows.length > 0 || wordProblemRows.length > 0 || persistentRows.length > 0,
       studentCount: activeStudentCount,
       routineRows: routineRows,
       factRows: factRows,
+      accurateButSlowRows: accurateButSlowRows,
+      slowFactsToRehearse: slowFactsToRehearse,
       misconceptionRows: misconceptionRows,
       checkPatternRows: checkPatternRows,
       studioRows: studioRows,
@@ -7989,6 +8558,17 @@
         String(r.totalTaught),
         r.students.join('; '),
         'Model derived strategy (Make 10 / Split at 5 / Double) with dot picture, then fold back after 2 known facts.',
+      ].map(csvCell).join(','));
+    });
+    (rep.accurateButSlowRows || []).forEach(function (r) {
+      lines.push([
+        'Accurate but Slow (>4s)',
+        'Math Fact Fluency',
+        r.fact + ' (' + (r.maxRecallMs / 1000).toFixed(1) + 's max)',
+        String(r.studentCount),
+        String(r.totalCount),
+        r.students.join('; '),
+        'Build automaticity with 2-minute Incremental Rehearsal or strategy shortcut cue in Math Teach Studio.',
       ].map(csvCell).join(','));
     });
     rep.misconceptionRows.forEach(function (r) {
@@ -8052,35 +8632,67 @@
   function classifyMathCheckErrors(sessions) {
     var counts = {
       operation_mixup: 0,
+      division_mixup: 0,
       off_by_one: 0,
       relational_equals: 0,
+      subtraction_missing_inversion: 0,
       regrouping_tens: 0,
+      regrouping_multi_column: 0,
       smaller_from_larger_sub: 0,
       zero_or_identity_rule: 0,
+      partial_product_zero_drop: 0,
+      multiplication_group_slip: 0,
+      negative_sign_flip: 0,
+      fraction_decimal_error: 0,
       qd_digit_reversal: 0,
+      qd_same_tens_ones: 0,
+      qd_close_magnitude: 0,
+      qd_position_bias: 0,
     };
     var examples = {
       operation_mixup: [],
+      division_mixup: [],
       off_by_one: [],
       relational_equals: [],
+      subtraction_missing_inversion: [],
       regrouping_tens: [],
+      regrouping_multi_column: [],
       smaller_from_larger_sub: [],
       zero_or_identity_rule: [],
+      partial_product_zero_drop: [],
+      multiplication_group_slip: [],
+      negative_sign_flip: [],
+      fraction_decimal_error: [],
       qd_digit_reversal: [],
+      qd_same_tens_ones: [],
+      qd_close_magnitude: [],
+      qd_position_bias: [],
     };
     var labels = {
       operation_mixup: 'mixed up the operation (e.g., added instead of multiplying)',
+      division_mixup: 'mixed up division (e.g., multiplied, subtracted, or echoed a number instead of dividing)',
       off_by_one: 'off by 1 (counting slip)',
       relational_equals: 'treated = as "combine the two shown numbers" on missing-number items',
+      subtraction_missing_inversion: 'inverted the missing-number subtraction equation (e.g., 14 \u2212 __ = 8 \u2192 22 or __ \u2212 6 = 8 \u2192 2)',
       regrouping_tens: 'off by 1 ten (multi-digit regrouping carry/borrow)',
+      regrouping_multi_column: 'multi-column or across-zero regrouping error (e.g., \u00b1100/\u00b11000, across-zero borrow, or no-trade concatenation)',
       smaller_from_larger_sub: 'subtracted smaller digit from larger instead of regrouping a ten',
       zero_or_identity_rule: 'mixed up the 0 or 1 rule (e.g., 6 \u00d7 0 \u2192 6 or 5 + 0 \u2192 0)',
+      partial_product_zero_drop: 'dropped a place-value zero or partial product in multi-digit multiplication',
+      multiplication_group_slip: 'off by one equal group in multiplication (\u00b1a or \u00b1b)',
+      negative_sign_flip: 'signed-number or negative sign error (e.g., flipped sign or ignored negative)',
+      fraction_decimal_error: 'fraction or decimal place-value error (e.g., adding denominators or misplacing the decimal point)',
       qd_digit_reversal: 'teen/decade or reversed-digit confusion on number comparison',
+      qd_same_tens_ones: 'missed comparison when both numbers share the same tens digit',
+      qd_close_magnitude: 'missed comparison on close-magnitude numbers (small distance apart)',
+      qd_position_bias: 'left/right position bias on number comparison (repeatedly chose the same side)',
     };
     var addPat = function (code, ex) {
       counts[code] += 1;
       if (ex && examples[code].length < 4 && examples[code].indexOf(ex) < 0) examples[code].push(ex);
     };
+    var qdLeftMiss = 0;
+    var qdRightMiss = 0;
 
     (sessions || []).forEach(function (s) {
       if (!s) return;
@@ -8091,19 +8703,50 @@
         var rawResp = Array.isArray(it.responses) && it.responses.length
           ? String(it.responses[it.responses.length - 1] || '').trim()
           : '';
+        var cleanResp = rawResp.replace(/\u2212/g, '-');
         if (act === 'math_computation') {
-          var m = /^(\d+)\s*([+\-\u2212\u00D7xX*\u00F7/])\s*(\d+)$/.exec(wordStr);
-          var ansNum = /^-?\d+$/.test(rawResp) ? Number(rawResp) : NaN;
-          if (!m || !isFinite(ansNum)) return;
-          var a = Number(m[1]), op = m[2], b = Number(m[3]);
-          var expected = op === '+' ? (a + b)
-            : (op === '-' || op === '\u2212') ? (a - b)
-            : (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') ? (a * b)
-            : (b !== 0 ? a / b : NaN);
-          if (!isFinite(expected)) return;
           var exLabel = wordStr + ' -> ' + rawResp;
+          var fracM = /^(\d+)\s*\/\s*(\d+)\s*([+\-\u2212\u00D7xX*\u00F7])\s*(\d+)\s*\/\s*(\d+)$/.exec(wordStr);
+          if (fracM && rawResp) {
+            addPat('fraction_decimal_error', exLabel);
+            return;
+          }
+          var m = /^\(?([-\u2212+]?\d+(?:\.\d+)?)\)?\s*([+\-\u2212\u00D7xX*\u00F7/])\s*\(?([-\u2212+]?\d+(?:\.\d+)?)\)?$/.exec(wordStr);
+          var ansNum = /^-?\d+(?:\.\d+)?$/.test(cleanResp) ? Number(cleanResp) : NaN;
+          if (!m || !isFinite(ansNum)) {
+            if ((/\d+\s*\/\s*\d+/.test(wordStr) || /\d+\.\d+/.test(wordStr)) && rawResp) {
+              addPat('fraction_decimal_error', exLabel);
+            }
+            return;
+          }
+          var aStr = m[1].replace(/\u2212/g, '-');
+          var bStr = m[3].replace(/\u2212/g, '-');
+          var a = Number(aStr), op = m[2], b = Number(bStr);
+          var hasDecimal = aStr.indexOf('.') >= 0 || bStr.indexOf('.') >= 0 || cleanResp.indexOf('.') >= 0;
           var isMulOp = (op === '\u00D7' || op === 'x' || op === 'X' || op === '*');
           var isSubOp = (op === '-' || op === '\u2212');
+          var isDivOp = (op === '\u00F7' || op === '/');
+          var expected = op === '+' ? (a + b)
+            : isSubOp ? (a - b)
+            : isMulOp ? (a * b)
+            : (b !== 0 ? a / b : NaN);
+          if (!isFinite(expected)) return;
+          if (hasDecimal) {
+            if (Math.abs(ansNum - expected) > 1e-9) {
+              addPat('fraction_decimal_error', exLabel);
+            }
+            return;
+          }
+          if ((a < 0 || b < 0 || expected < 0) && expected !== 0) {
+            if (ansNum === -expected) {
+              addPat('negative_sign_flip', exLabel);
+              return;
+            }
+            if ((op === '+' || isSubOp) && (a < 0 || b < 0) && Math.abs(ansNum) === Math.abs(a) + Math.abs(b) && ansNum !== expected) {
+              addPat('negative_sign_flip', exLabel);
+              return;
+            }
+          }
           if (isMulOp && (((a === 0 || b === 0) && ansNum === a + b) || (((a === 1 && b > 1) || (b === 1 && a > 1)) && ansNum === a + b))) {
             addPat('zero_or_identity_rule', exLabel);
             return;
@@ -8115,6 +8758,15 @@
           if (isSubOp && b === 0 && a > 0 && ansNum === 0) {
             addPat('zero_or_identity_rule', exLabel);
             return;
+          }
+          if (isDivOp && a >= 0 && b > 0) {
+            if ((ansNum === a * b && a * b !== expected)
+              || (ansNum === a - b && a - b !== expected)
+              || (ansNum === a + b && a + b !== expected)
+              || (b > 1 && (ansNum === a || (ansNum === b && b !== expected)))) {
+              addPat('division_mixup', exLabel);
+              return;
+            }
           }
           if (isSubOp && a >= 10 && b >= 1 && a > b && (a % 10) < (b % 10)) {
             var sflBuggy = (Math.floor(a / 10) - Math.floor(b / 10)) * 10 + ((b % 10) - (a % 10));
@@ -8135,9 +8787,42 @@
             addPat('operation_mixup', exLabel);
             return;
           }
+          if (op === '+' && a >= 10 && b >= 10 && (a % 10) + (b % 10) >= 10) {
+            var concatNoTrade = Number(String(Math.floor(a / 10) + Math.floor(b / 10)) + String((a % 10) + (b % 10)));
+            var concatWithCarry = Number(String(Math.floor(a / 10) + Math.floor(b / 10) + 1) + String((a % 10) + (b % 10)));
+            if ((ansNum === concatNoTrade || ansNum === concatWithCarry) && ansNum !== expected) {
+              addPat('regrouping_multi_column', exLabel);
+              return;
+            }
+          }
+          if (isMulOp && a >= 2 && b >= 2 && (a >= 10 || b >= 10)) {
+            var dropZeroB = b >= 10 ? (a * (b % 10) + a * Math.floor(b / 10)) : NaN;
+            var dropZeroA = a >= 10 ? (b * (a % 10) + b * Math.floor(a / 10)) : NaN;
+            var trailingDrop = expected % 10 === 0 && (ansNum * 10 === expected || ansNum * 100 === expected);
+            var crossDrop = a >= 10 && a < 100 && b >= 10 && b < 100
+              && String(ansNum) === String(Math.floor(a / 10) * Math.floor(b / 10)) + String((a % 10) * (b % 10));
+            if (ansNum === dropZeroB || ansNum === dropZeroA || trailingDrop || crossDrop) {
+              addPat('partial_product_zero_drop', exLabel);
+              return;
+            }
+          }
           if (Math.abs(ansNum - expected) === 1) {
             addPat('off_by_one', exLabel);
             return;
+          }
+          if (isMulOp && a >= 2 && b >= 2 && (Math.abs(ansNum - expected) === a || Math.abs(ansNum - expected) === b)) {
+            addPat('multiplication_group_slip', exLabel);
+            return;
+          }
+          if ((op === '+' || isSubOp) && (a >= 100 || b >= 100 || expected >= 100)) {
+            var diffAbs = Math.abs(ansNum - expected);
+            var hasInteriorZero = isSubOp && a >= 100 && /0/.test(String(Math.abs(a)).slice(1));
+            if ((diffAbs === 100 && (((ansNum % 100) + 100) % 100) === (((expected % 100) + 100) % 100))
+              || (diffAbs === 1000 && (((ansNum % 1000) + 1000) % 1000) === (((expected % 1000) + 1000) % 1000))
+              || (hasInteriorZero && (diffAbs === 10 || diffAbs === 90 || diffAbs === 100 || diffAbs === 110 || diffAbs % 10 === 0))) {
+              addPat('regrouping_multi_column', exLabel);
+              return;
+            }
           }
           if ((a >= 10 || b >= 10) && expected >= 10 && Math.abs(ansNum - expected) === 10 && (((ansNum % 10) + 10) % 10) === (((expected % 10) + 10) % 10)) {
             addPat('regrouping_tens', exLabel);
@@ -8145,9 +8830,19 @@
           return;
         }
         if (act === 'missing_number') {
-          var mnAns = /^-?\d+$/.test(rawResp) ? Number(rawResp) : NaN;
-          var mnExp = /^-?\d+$/.test(String(it.target == null ? '' : it.target).trim()) ? Number(it.target) : NaN;
+          var mnAns = /^-?\d+$/.test(cleanResp) ? Number(cleanResp) : NaN;
+          var mnExp = /^-?\d+$/.test(String(it.target == null ? '' : it.target).replace(/\u2212/g, '-').trim()) ? Number(String(it.target).replace(/\u2212/g, '-').trim()) : NaN;
           if (!isFinite(mnAns)) return;
+          var subEq1 = /^(\d+)\s*[-\u2212]\s*(?:_|__|\?)\s*=\s*(\d+)$/.exec(wordStr);
+          var subEq2 = /^(?:_|__|\?)\s*[-\u2212]\s*(\d+)\s*=\s*(\d+)$/.exec(wordStr);
+          if (subEq1 && mnAns === Number(subEq1[1]) + Number(subEq1[2])) {
+            addPat('subtraction_missing_inversion', wordStr + ' -> ' + rawResp);
+            return;
+          }
+          if (subEq2 && mnAns === Math.abs(Number(subEq2[2]) - Number(subEq2[1]))) {
+            addPat('subtraction_missing_inversion', wordStr + ' -> ' + rawResp);
+            return;
+          }
           var eq1 = /^(?:_|__|\?)\s*\+\s*(\d+)\s*=\s*(\d+)$/.exec(wordStr);
           var eq2 = /^(\d+)\s*\+\s*(?:_|__|\?)\s*=\s*(\d+)$/.exec(wordStr);
           var eq3 = /^(\d+)\s*\+\s*(\d+)\s*=\s*(?:_|__|\?)\s*\+\s*(\d+)$/.exec(wordStr);
@@ -8163,6 +8858,10 @@
             addPat('relational_equals', wordStr + ' -> ' + rawResp);
             return;
           }
+          if (isFinite(mnExp) && mnExp !== 0 && mnAns === -mnExp) {
+            addPat('negative_sign_flip', wordStr + ' -> ' + rawResp);
+            return;
+          }
           if (isFinite(mnExp) && Math.abs(mnAns - mnExp) === 1) {
             addPat('off_by_one', wordStr + ' -> ' + rawResp);
           }
@@ -8172,17 +8871,42 @@
           var nums = wordStr.match(/\d+/g);
           if (!nums || nums.length < 2) return;
           var n1 = Number(nums[0]), n2 = Number(nums[1]);
+          var qdRespNum = /^\d+$/.test(cleanResp) ? Number(cleanResp) : NaN;
+          if (isFinite(qdRespNum) && n1 !== n2) {
+            if (qdRespNum === n1) qdLeftMiss += 1;
+            else if (qdRespNum === n2) qdRightMiss += 1;
+          }
           if (n1 >= 10 && n1 <= 99 && n2 >= 10 && n2 <= 99 && n1 !== n2) {
             var s1 = String(n1), s2 = String(n2);
             var isRev = s1.charAt(0) === s2.charAt(1) && s1.charAt(1) === s2.charAt(0);
             var isTeenDec = (n1 >= 12 && n1 <= 19 && n2 === (n1 % 10) * 10) || (n2 >= 12 && n2 <= 19 && n1 === (n2 % 10) * 10);
             if (isRev || isTeenDec) {
               addPat('qd_digit_reversal', n1 + ' vs ' + n2);
+              return;
             }
+          }
+          if (n1 >= 10 && n2 >= 10 && n1 !== n2 && Math.floor(n1 / 10) === Math.floor(n2 / 10)) {
+            addPat('qd_same_tens_ones', n1 + ' vs ' + n2);
+            return;
+          }
+          var qdMax = Math.max(n1, n2);
+          if (n1 !== n2 && qdMax >= 10 && (Math.abs(n1 - n2) <= 3 || (Math.abs(n1 - n2) / qdMax) <= 0.12)) {
+            addPat('qd_close_magnitude', n1 + ' vs ' + n2);
           }
         }
       });
     });
+
+    var qdPosTotal = qdLeftMiss + qdRightMiss;
+    if (qdPosTotal >= 3) {
+      if (qdLeftMiss / qdPosTotal >= 0.8) {
+        counts.qd_position_bias = qdLeftMiss;
+        examples.qd_position_bias.push('Picked left choice on ' + qdLeftMiss + ' of ' + qdPosTotal + ' misses');
+      } else if (qdRightMiss / qdPosTotal >= 0.8) {
+        counts.qd_position_bias = qdRightMiss;
+        examples.qd_position_bias.push('Picked right choice on ' + qdRightMiss + ' of ' + qdPosTotal + ' misses');
+      }
+    }
 
     var patterns = Object.keys(counts).filter(function (code) { return counts[code] > 0; }).map(function (code) {
       return { code: code, label: labels[code], count: counts[code], examples: examples[code].slice() };
@@ -8198,6 +8922,272 @@
       patterns: patterns,
       summaryLine: summaryLine,
     };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Grades 6–12 3-Strand Math Placement Check Report & Group Rollup
+  // ---------------------------------------------------------------------------
+  var MATH_PLACEMENT_STRANDS = [
+    { key: 'rational_ops', prefix: 'ms_rat_', label: 'Rational Numbers & Operations', studioHref: 'packets-number-line-teach.html', practiceBase: 'packets-math-placement.html' },
+    { key: 'proportions_algebra', prefix: 'ms_alg_', label: 'Proportional Reasoning & Linear Algebra', studioHref: 'packets-balance-teach.html', practiceBase: 'packets-math-placement.html' },
+    { key: 'geometry_data', prefix: 'ms_geo_', label: 'Geometry, Measurement & Data', studioHref: 'packets-math-routines.html', practiceBase: 'packets-math-placement.html' },
+  ];
+
+  function mathPlacementTrackMeta(track) {
+    if (track === 'bridge') return { track: 'bridge', label: 'Foundational Bridge', band: 'reteach', nextStep: 'Reteach foundational concept with visual model, then assign Bridge practice.' };
+    if (track === 'stretch') return { track: 'stretch', label: 'Stretch & Mastery', band: 'advance', nextStep: 'Advance to Stretch practice or next secondary math unit.' };
+    return { track: 'builder', label: 'Core Builder', band: 'parallel', nextStep: 'Assign Core Builder parallel practice before advancing.' };
+  }
+
+  function mathPlacementReport(sessions, learnerLabel) {
+    var list = (Array.isArray(sessions) ? sessions : []).slice().sort(function (a, b) {
+      return ((a && Number(a.start)) || 0) - ((b && Number(b.start)) || 0);
+    });
+    var buckets = {};
+    MATH_PLACEMENT_STRANDS.forEach(function (st) {
+      buckets[st.key] = {
+        strand: st.key,
+        label: st.label,
+        studioHref: st.studioHref,
+        total: 0,
+        correct: 0,
+        z1Total: 0,
+        z1Correct: 0,
+        missedIds: [],
+        summaryTrack: '',
+      };
+    });
+    var dates = [];
+    var hasAny = false;
+    var classifyItem = function (it) {
+      var idLow = String((it && (it.itemId || it.id)) || '').toLowerCase();
+      var wLow = String((it && it.word) || '').toLowerCase();
+      if (/^ms_rat_/.test(idLow) || /^ms_rat_/.test(wLow)) return 'rational_ops';
+      if (/^ms_alg_/.test(idLow) || /^ms_alg_/.test(wLow)) return 'proportions_algebra';
+      if (/^ms_geo_/.test(idLow) || /^ms_geo_/.test(wLow)) return 'geometry_data';
+      return '';
+    };
+
+    list.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var sDate = String(s.date || '').slice(0, 10);
+      var sMeasure = String(s.measure || '').toLowerCase();
+      var sItems = Array.isArray(s.items) ? s.items : [];
+      var hitThisSess = sMeasure === 'hs_math_placement';
+      sItems.forEach(function (it) {
+        if (!it) return;
+        var act = String(it.activity || '').toLowerCase();
+        if (act === 'math_placement_item') {
+          var sk = classifyItem(it);
+          if (!sk || !buckets[sk]) return;
+          hitThisSess = true;
+          hasAny = true;
+          var b = buckets[sk];
+          b.total += 1;
+          var ok = it.correct === true;
+          if (ok) b.correct += 1;
+          var zStr = String(it.word || it.itemId || '').toLowerCase();
+          if (/_z1\b|zone1|bridge/.test(zStr)) {
+            b.z1Total += 1;
+            if (ok) b.z1Correct += 1;
+          }
+          if (!ok && b.missedIds.length < 8) {
+            var mLabel = String(it.itemId || it.word || '').trim();
+            if (mLabel && b.missedIds.indexOf(mLabel) < 0) b.missedIds.push(mLabel);
+          }
+          return;
+        }
+        if (act === 'math_placement_summary') {
+          hitThisSess = true;
+          hasAny = true;
+          var rArr = Array.isArray(it.responses) ? it.responses : [];
+          var tokStr = String(rArr[rArr.length - 1] || '').trim();
+          tokStr.split(';').forEach(function (part) {
+            var pm = /^(rational_ops|proportions_algebra|geometry_data):(bridge|builder|stretch):(\d+)\/(\d+)$/i.exec(part.trim());
+            if (!pm) return;
+            var bk = buckets[pm[1].toLowerCase()];
+            if (!bk) return;
+            bk.summaryTrack = pm[2].toLowerCase();
+            if (bk.total === 0) {
+              bk.correct = Number(pm[3]) || 0;
+              bk.total = Number(pm[4]) || 0;
+            }
+          });
+        }
+      });
+      if (hitThisSess && sDate) dates.push(sDate);
+    });
+
+    var strands = [];
+    var tracks = {};
+    var k5BridgeNudge = false;
+    var totalItems = 0;
+    var totalCorrect = 0;
+    MATH_PLACEMENT_STRANDS.forEach(function (def) {
+      var b = buckets[def.key];
+      if (!b.total && !b.summaryTrack) return;
+      totalItems += b.total;
+      totalCorrect += b.correct;
+      var pct = b.total ? Math.round((b.correct / b.total) * 100) : null;
+      var trKey = b.summaryTrack || (pct == null ? 'builder' : (pct < 60 ? 'bridge' : (pct < 85 ? 'builder' : 'stretch')));
+      var tMeta = mathPlacementTrackMeta(trKey);
+      var z1Pct = b.z1Total ? Math.round((b.z1Correct / b.z1Total) * 100) : null;
+      if (b.z1Total > 0 && (b.z1Correct / b.z1Total) < 0.6) k5BridgeNudge = true;
+      tracks[def.key] = trKey;
+      strands.push({
+        strand: def.key,
+        label: def.label,
+        total: b.total,
+        correct: b.correct,
+        pct: pct,
+        z1Total: b.z1Total,
+        z1Correct: b.z1Correct,
+        z1Pct: z1Pct,
+        track: tMeta.track,
+        trackLabel: tMeta.label,
+        band: tMeta.band,
+        nextStep: tMeta.nextStep,
+        missedIds: b.missedIds.slice(),
+        studioHref: def.studioHref + '#from=results',
+        practiceHref: 'packets-math-placement.html#strand=' + encodeURIComponent(def.key) + '&track=' + encodeURIComponent(tMeta.track),
+      });
+    });
+
+    dates.sort();
+    var overallPct = totalItems ? Math.round((totalCorrect / totalItems) * 100) : null;
+    var summaryLine = strands.map(function (st) {
+      return st.label + ': ' + st.trackLabel + (st.pct != null ? (' (' + st.correct + '/' + st.total + ', ' + st.pct + '%)') : '');
+    }).join('; ');
+    if (summaryLine) summaryLine += '.';
+
+    return {
+      hasData: hasAny && strands.length > 0,
+      learner: String(learnerLabel || '').trim(),
+      dateStart: dates.length ? dates[0] : '',
+      dateEnd: dates.length ? dates[dates.length - 1] : '',
+      strands: strands,
+      tracks: tracks,
+      k5BridgeNudge: k5BridgeNudge,
+      totalItems: totalItems,
+      totalCorrect: totalCorrect,
+      overallPct: overallPct,
+      summaryLine: summaryLine,
+      disclaimer: 'Informal 3-strand math placement check from loaded offline files only; not a standardized test or formal placement. Confirm with teacher judgment.',
+    };
+  }
+
+  function mathPlacementCsv(report, learnerLabel) {
+    var who = String(learnerLabel || (report && report.learner) || NO_NAME).trim();
+    var cols = ['student', 'strand', 'correct', 'total', 'pct', 'track', 'k5_bridge_nudge', 'next_step'];
+    var lines = [cols.map(csvCell).join(',')];
+    if (report && Array.isArray(report.strands)) {
+      report.strands.forEach(function (st) {
+        lines.push([
+          who,
+          st.label,
+          String(st.correct),
+          String(st.total),
+          st.pct != null ? (st.pct + '%') : '',
+          st.trackLabel,
+          report.k5BridgeNudge ? 'yes' : 'no',
+          st.nextStep,
+        ].map(csvCell).join(','));
+      });
+    }
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  function groupMathPlacementReport(learners) {
+    var list = Array.isArray(learners) ? learners : [];
+    var groupDefs = {
+      rational_bridge: { key: 'rational_bridge', label: 'Rational Numbers & Operations — Foundational Bridge', students: [], actionLabel: 'Teach Rational Ops live in Number-Line Studio', baseHref: 'packets-number-line-teach.html' },
+      algebra_bridge: { key: 'algebra_bridge', label: 'Proportional Reasoning & Linear Algebra — Foundational Bridge', students: [], actionLabel: 'Teach Equations live in Balance-Scale Studio', baseHref: 'packets-balance-teach.html' },
+      geometry_bridge: { key: 'geometry_bridge', label: 'Geometry, Measurement & Data — Foundational Bridge', students: [], actionLabel: 'Open Visual Math Lessons', baseHref: 'packets-math-routines.html' },
+      k5_bridge: { key: 'k5_bridge', label: 'K\u20135 Foundational Math Bridge Check (Zone 1 < 60%)', students: [], actionLabel: 'Open K\u20135 Foundational Math Check', baseHref: 'packets-check.html' },
+      stretch_ready: { key: 'stretch_ready', label: 'Ready for Stretch & Extension', students: [], actionLabel: 'Open 6\u201312 Math Placement & Practice', baseHref: 'packets-math-placement.html' },
+    };
+    var studentRows = [];
+
+    list.forEach(function (lrn) {
+      if (!lrn || !Array.isArray(lrn.sessions)) return;
+      var code = String(lrn.label || lrn.learner || NO_NAME).trim();
+      var rep = mathPlacementReport(lrn.sessions, code);
+      if (!rep || !rep.hasData) return;
+      var bySt = {};
+      rep.strands.forEach(function (st) { bySt[st.strand] = st; });
+      var anyBridge = false;
+      var allStretch = rep.strands.length > 0;
+      if (bySt.rational_ops) {
+        if (bySt.rational_ops.track === 'bridge') { anyBridge = true; groupDefs.rational_bridge.students.push(code); }
+        if (bySt.rational_ops.track !== 'stretch') allStretch = false;
+      }
+      if (bySt.proportions_algebra) {
+        if (bySt.proportions_algebra.track === 'bridge') { anyBridge = true; groupDefs.algebra_bridge.students.push(code); }
+        if (bySt.proportions_algebra.track !== 'stretch') allStretch = false;
+      }
+      if (bySt.geometry_data) {
+        if (bySt.geometry_data.track === 'bridge') { anyBridge = true; groupDefs.geometry_bridge.students.push(code); }
+        if (bySt.geometry_data.track !== 'stretch') allStretch = false;
+      }
+      if (rep.k5BridgeNudge) {
+        anyBridge = true;
+        groupDefs.k5_bridge.students.push(code);
+      }
+      if (!anyBridge && allStretch) {
+        groupDefs.stretch_ready.students.push(code);
+      }
+      var fmt = function (st) {
+        if (!st) return '\u2014';
+        return st.trackLabel + (st.pct != null ? (' (' + st.correct + '/' + st.total + ', ' + st.pct + '%)') : '');
+      };
+      studentRows.push({
+        learner: code,
+        rationalOps: fmt(bySt.rational_ops),
+        proportionsAlgebra: fmt(bySt.proportions_algebra),
+        geometryData: fmt(bySt.geometry_data),
+        k5BridgeNudge: rep.k5BridgeNudge,
+        nextMove: rep.k5BridgeNudge ? 'K\u20135 foundational bridge + visual model' : (anyBridge ? 'Small-group Bridge reteach' : (allStretch ? 'Stretch & Mastery track' : 'Core Builder parallel practice')),
+      });
+    });
+
+    var activeGroups = [groupDefs.rational_bridge, groupDefs.algebra_bridge, groupDefs.geometry_bridge, groupDefs.k5_bridge, groupDefs.stretch_ready]
+      .filter(function (g) { return g.students.length > 0; })
+      .map(function (g) {
+        var sorted = g.students.slice().sort();
+        var batches = chunkStudentBatches(sorted, g.baseHref, '', 6);
+        return {
+          key: g.key,
+          label: g.label,
+          studentCount: sorted.length,
+          students: sorted,
+          actionLabel: g.actionLabel,
+          href: batches[0].href,
+          groupBatches: batches,
+        };
+      });
+
+    var summaryLine = studentRows.length
+      ? (studentRows.length + ' student' + (studentRows.length === 1 ? '' : 's') + ' with Grades 6\u201312 Math Placement data; ' + activeGroups.length + ' flexible instructional group' + (activeGroups.length === 1 ? '' : 's') + ' identified.')
+      : '';
+
+    return {
+      hasData: studentRows.length > 0,
+      studentCount: studentRows.length,
+      groups: activeGroups,
+      studentRows: studentRows,
+      summaryLine: summaryLine,
+      disclaimer: 'Flexible grouping suggestions from loaded offline Math Placement files only; not a standardized test or formal placement. Confirm with teacher judgment.',
+    };
+  }
+
+  function groupMathPlacementCsv(learners) {
+    var rep = groupMathPlacementReport(learners);
+    var cols = ['Student Code', 'Rational Numbers & Operations', 'Proportional Reasoning & Linear Algebra', 'Geometry, Measurement & Data', 'K-5 Bridge Check', 'Suggested Next Move'];
+    var lines = [cols.map(csvCell).join(',')];
+    rep.studentRows.forEach(function (r) {
+      lines.push([r.learner, r.rationalOps, r.proportionsAlgebra, r.geometryData, r.k5BridgeNudge ? 'Yes (Zone 1 < 60%)' : 'No', r.nextMove].map(csvCell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
   }
 
   // ---------------------------------------------------------------------------
@@ -8968,7 +9958,8 @@
     dynamicMakerLink: dynamicMakerLink, soundBridgeOf: soundBridgeOf, followupKindLabel: followupKindLabel, soundKey: soundKey, HELP_MODE_NAMES: HELP_MODE_NAMES, HELP_FORMAT_NAMES: HELP_FORMAT_NAMES,
     dynamicTeachingCsv: dynamicTeachingCsv, adultRatingLines: adultRatingLines, DATE_NOT_SAVED: DATE_NOT_SAVED,
     readAlongComprehensionReport: readAlongComprehensionReport, readAlongComprehensionCsv: readAlongComprehensionCsv, readAlongComprehensionGuide: readAlongComprehensionGuide, groupHelpNeededReport: groupHelpNeededReport, groupHelpNeededCsv: groupHelpNeededCsv, openMarkKey: openMarkKey, cleanOpenMarks: cleanOpenMarks,
-    MATH_DIAG_LABELS: MATH_DIAG_LABELS, mathTeachingReport: mathTeachingReport, mathTeachingCsv: mathTeachingCsv, classifyMathCheckErrors: classifyMathCheckErrors,
+    MATH_DIAG_LABELS: MATH_DIAG_LABELS, mathTeachingReport: mathTeachingReport, mathTeachingCsv: mathTeachingCsv, classifyMathCheckErrors: classifyMathCheckErrors, mathCheckPatternMeta: mathCheckPatternMeta,
+    mathPlacementReport: mathPlacementReport, mathPlacementCsv: mathPlacementCsv, groupMathPlacementReport: groupMathPlacementReport, groupMathPlacementCsv: groupMathPlacementCsv,
     mathFamilyMasteryReport: mathFamilyMasteryReport, groupMathFamilyMasteryReport: groupMathFamilyMasteryReport,
     mathFamilyMasteryCsv: mathFamilyMasteryCsv, mathFamilyFocusOfflineQuizHref: mathFamilyFocusOfflineQuizHref,
     literacySkillMasteryReport: literacySkillMasteryReport, groupLiteracySkillMasteryReport: groupLiteracySkillMasteryReport,

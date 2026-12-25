@@ -104,7 +104,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   var NUM_RAYS = 120;
   var RAY_STEP = (Math.PI * 2) / NUM_RAYS;
   var SONAR_DECAY = 0.97;
-  var PULSE_SPEED = 5; // px per frame
+  var PULSE_SPEED = 5;
+  var PULSE_SPEED_PX_PER_SEC = PULSE_SPEED * 60; // 300 px/s = 12 m/s scaled visualization velocity (frame-rate independent)
+  var WAVEFRONT_BASE_RADIUS = 1; // unit sphere so Three.js scale == exact physical world radius
 
   // ── CAVE SCENE TEMPLATES ──
   var SCENE_CAVE = {
@@ -795,6 +797,54 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // Caught when the bat touches a located moth: centers closer than the catch radius plus the moth's size.
     canCatch: function (loc, nowSec, gapPx, catchRadius, mothRadius) {
       return EchoModel.isLocated(loc, nowSec) && gapPx < (catchRadius || 20) + (mothRadius || 0);
+    },
+    // Unit-radius 3D wavefront parity helper (visible radius === hit radius === age * speed).
+    WAVEFRONT_BASE_RADIUS: WAVEFRONT_BASE_RADIUS,
+    PULSE_SPEED_PX_PER_SEC: PULSE_SPEED_PX_PER_SEC,
+    wavefrontRadius3D: function (ageSec, speedUnitsPerSec) {
+      return Math.max(0, Number(ageSec) || 0) * (speedUnitsPerSec != null ? Number(speedUnitsPerSec) : 10) * WAVEFRONT_BASE_RADIUS;
+    },
+    // Physical two-way Doppler echo frequency against a stationary wall/target when the bat moves at vRel (m/s, +toward):
+    //   f_echo = f_0 * (c + v_rel) / (c - v_rel)
+    twoWayDopplerWall: function (callHz, vRelMs, v) {
+      var c = v || SPEED_OF_SOUND_AIR;
+      var vr = Math.max(-c * 0.5, Math.min(c * 0.5, Number(vRelMs) || 0));
+      return (Number(callHz) || 46000) * (c + vr) / (c - vr);
+    },
+    // ISO 9613-1 inspired atmospheric ultrasonic absorption coefficient alpha(f) in dB/m.
+    // Includes classical + O2 & N2 molecular relaxation so high-frequency calls (80 kHz) attenuate
+    // significantly faster in air than lower-frequency calls (20 kHz).
+    ultrasonicAbsorptionDbPerM: function (freqHz, tempC, relHumidityPct) {
+      var f = Math.max(100, Number(freqHz) || 46000);
+      var T = (tempC != null ? Number(tempC) : 20) + 273.15;
+      var T0 = 293.15;
+      var T01 = 273.16;
+      var rh = Math.max(1, Math.min(100, relHumidityPct != null ? Number(relHumidityPct) : 50));
+      // Saturation vapor pressure ratio (psat / p0) and molar concentration of water vapor h (%)
+      var psatRatio = Math.pow(10, -6.8346 * Math.pow(T01 / T, 1.261) + 4.6151);
+      var h = rh * psatRatio;
+      var frO = 24 + 4.04e4 * h * ((0.02 + h) / (0.391 + h));
+      var frN = Math.pow(T / T0, -0.5) * (9 + 280 * h * Math.exp(-4.17 * (Math.pow(T / T0, -1 / 3) - 1)));
+      var f2 = f * f;
+      var tr = T / T0;
+      var classical = 1.84e-11 * Math.sqrt(tr);
+      var relaxO = 0.01275 * Math.exp(-2239.1 / T) / (frO + f2 / frO);
+      var relaxN = 0.1068 * Math.exp(-3352.0 / T) / (frN + f2 / frN);
+      var alphaNpPerM = f2 * (classical + Math.pow(tr, -2.5) * (relaxO + relaxN));
+      return 8.686 * alphaNpPerM;
+    },
+    // Two-way echo intensity attenuation factor combining spherical spreading and air absorption:
+    //   I_echo / I_ref = 10^(-2 * alpha(f) * d / 10) / max(1, d^2)
+    twoWayEchoAttenuation: function (distM, freqHz, tempC, relHumidityPct) {
+      var d = Math.max(0.25, Number(distM) || 0.25);
+      var alphaDb = EchoModel.ultrasonicAbsorptionDbPerM(freqHz, tempC, relHumidityPct);
+      var absFactor = Math.pow(10, -(2 * alphaDb * d) / 10);
+      return absFactor / Math.max(1, d * d);
+    },
+    // Frame-rate-independent 2D pulse radius step (px) from dt (seconds)
+    stepPulseRadius2D: function (currentRadiusPx, dtSec) {
+      var dtClamped = Math.max(0, Math.min(0.05, Number(dtSec) || 0));
+      return (Number(currentRadiusPx) || 0) + PULSE_SPEED_PX_PER_SEC * dtClamped;
     }
   };
   if (typeof window !== 'undefined') window.__alloEcholocationModel = EchoModel;
@@ -1231,8 +1281,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               setWebglError(true);
             });
           }
-          eng.renderer.setSize(container.clientWidth, container.clientHeight);
-          eng.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+          function resizeCave3dViewport() {
+            if (!container || !eng.renderer || !eng.camera) return;
+            var cw = Math.max(240, container.clientWidth || 640);
+            var ch = Math.max(200, container.clientHeight || 400);
+            eng.camera.aspect = cw / ch;
+            eng.camera.updateProjectionMatrix();
+            eng.renderer.setSize(cw, ch, false);
+            if (eng.renderer._alloComposer && typeof eng.renderer._alloComposer.setSize === 'function') {
+              try { eng.renderer._alloComposer.setSize(cw, ch); } catch (_) {}
+            }
+          }
+          resizeCave3dViewport();
+          eng.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          eng._resizeObserver = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(resizeCave3dViewport) : null;
+          if (eng._resizeObserver) eng._resizeObserver.observe(container);
+          window.addEventListener('resize', resizeCave3dViewport);
+          eng._onWindowResize = resizeCave3dViewport;
 
           // ── Bloom post-processing (guarded, auto-fallback) — AlloFlow FX rollout ──
           // Dark cave scene: low threshold so the sonar-pulse highlights glow. Plain
@@ -1358,56 +1423,114 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
           }
 
-          // ── Build cave geometry ──
-          // Floor
-          var floorGeo = new THREE.PlaneGeometry(40, 40);
-          var floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.95 });
+          // ── Build sculpted limestone cave geometry (displaced karst rock walls + subtle stalactites) ──
+          function sculptLimestoneBox(w, h, d, seed) {
+            var geo = new THREE.BoxGeometry(w, h, d, 5, 6, 5);
+            var pos = geo.attributes.position;
+            for (var vi = 0; vi < pos.count; vi++) {
+              var vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
+              // Sedimentary bedding strata + organic karst fracture relief
+              var strata = Math.sin(vy * 2.1 + seed * 1.7) * 0.16;
+              var fracture = Math.sin(vx * 1.35 + vz * 0.95 + seed * 3.1) * Math.cos(vy * 1.25 - vz * 0.75 + seed) * 0.24;
+              var micro = Math.cos(vx * 3.1 - vy * 2.6 + vz * 2.2 + seed * 5.3) * 0.08;
+              var disp = strata + fracture + micro;
+              var nLen = Math.hypot(vx, vz) || 1;
+              pos.setXYZ(vi, vx + (vx / nLen) * disp, vy + micro * 0.35, vz + (vz / nLen) * disp);
+            }
+            pos.needsUpdate = true;
+            geo.computeVertexNormals();
+            return geo;
+          }
+          function sculptCavePlane(w, d, segs, amp, seed) {
+            var geo = new THREE.PlaneGeometry(w, d, segs, segs);
+            var pos = geo.attributes.position;
+            for (var vi = 0; vi < pos.count; vi++) {
+              var px = pos.getX(vi), py = pos.getY(vi);
+              var relief = (Math.sin(px * 0.45 + seed) * Math.cos(py * 0.38 - seed * 0.6) + 0.5 * Math.sin((px - py) * 0.9 + seed * 2.1)) * amp;
+              pos.setZ(vi, relief);
+            }
+            pos.needsUpdate = true;
+            geo.computeVertexNormals();
+            return geo;
+          }
+          // Floor (sculpted limestone floor relief)
+          var floorGeo = sculptCavePlane(40, 40, 22, 0.14, 1.2);
+          var floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.93, metalness: 0.05 });
           var floor = new THREE.Mesh(floorGeo, floorMat);
           floor.rotation.x = -Math.PI / 2; floor.position.y = 0;
           eng.scene.add(floor);
 
-          // Ceiling
-          var ceilGeo = new THREE.PlaneGeometry(40, 40);
-          var ceilMat = new THREE.MeshStandardMaterial({ color: 0x0a0a18, roughness: 0.9 });
+          // Ceiling (sculpted karst vault)
+          var ceilGeo = sculptCavePlane(40, 40, 22, 0.22, 4.7);
+          var ceilMat = new THREE.MeshStandardMaterial({ color: 0x0c0e1d, roughness: 0.9, metalness: 0.06 });
           var ceil = new THREE.Mesh(ceilGeo, ceilMat);
           ceil.rotation.x = Math.PI / 2; ceil.position.y = 6;
           eng.scene.add(ceil);
 
-          // Cave walls (irregular tunnel using boxes)
+          // Cave walls (sculpted noise-displaced limestone rock segments)
           eng.walls = [];
-          var wallMat = new THREE.MeshStandardMaterial({ color: 0x1e1e3a, roughness: 0.85 });
+          var wallMat = new THREE.MeshStandardMaterial({ color: 0x222542, roughness: 0.88, metalness: 0.06 });
           // Left wall segments
           for (var wi = 0; wi < 10; wi++) {
-            var wGeo = new THREE.BoxGeometry(2 + Math.random() * 2, 7, 4);
+            var wGeo = sculptLimestoneBox(2.4 + (wi % 3) * 0.55, 7.2, 4.4, wi * 2.13 + 0.5);
             var wMesh = new THREE.Mesh(wGeo, wallMat.clone());
-            wMesh.position.set(-8 - Math.random() * 2, 3, wi * 4 - 18 + Math.random() * 2);
+            wMesh.position.set(-8.2 - ((wi * 37) % 10) * 0.18, 3, wi * 4 - 18 + ((wi * 19) % 10 - 5) * 0.22);
             eng.scene.add(wMesh); eng.walls.push(wMesh);
           }
-          // Right wall segments
+          // Right wall segments (leaving side-chamber entrance gap near z=0..3)
           for (var wr = 0; wr < 10; wr++) {
-            var rwGeo = new THREE.BoxGeometry(2 + Math.random() * 2, 7, 4);
+            var rwGeo = sculptLimestoneBox(2.4 + ((wr + 1) % 3) * 0.55, 7.2, 4.4, wr * 3.07 + 7.1);
             var rwMesh = new THREE.Mesh(rwGeo, wallMat.clone());
-            rwMesh.position.set(8 + Math.random() * 2, 3, wr * 4 - 18 + Math.random() * 2);
+            rwMesh.position.set(8.2 + ((wr * 29) % 10) * 0.18, 3, wr * 4 - 18 + ((wr * 23) % 10 - 5) * 0.22);
             eng.scene.add(rwMesh); eng.walls.push(rwMesh);
+          }
+          // Subtle limestone stalactites hanging from cave vault (kept outside the r < 2.5 spawn clearance zone)
+          var stalMat = new THREE.MeshStandardMaterial({ color: 0x2a2f4f, roughness: 0.82, metalness: 0.08 });
+          for (var sti = 0; sti < 14; sti++) {
+            var stX = ((sti * 53) % 110) * 0.1 - 5.5;
+            var stZ = ((sti * 97) % 320) * 0.1 - 16;
+            if (Math.hypot(stX, stZ) < 2.8) stZ += 4.2;
+            var stLen = 0.75 + ((sti * 29) % 10) * 0.14;
+            var stRad = 0.16 + ((sti * 17) % 7) * 0.025;
+            var stGeo = new THREE.ConeGeometry(stRad, stLen, 7, 3);
+            var stPos = stGeo.attributes.position;
+            for (var svi = 0; svi < stPos.count; svi++) {
+              var sx = stPos.getX(svi), sy = stPos.getY(svi), sz = stPos.getZ(svi);
+              var flute = 1 + 0.18 * Math.sin(Math.atan2(sz, sx) * 5 + sy * 4 + sti);
+              stPos.setXYZ(svi, sx * flute, sy, sz * flute);
+            }
+            stPos.needsUpdate = true;
+            stGeo.computeVertexNormals();
+            var stMesh = new THREE.Mesh(stGeo, stalMat.clone());
+            stMesh.rotation.x = Math.PI;
+            stMesh.position.set(stX, 6.0 - stLen * 0.45, stZ);
+            eng.scene.add(stMesh);
+            eng.walls.push(stMesh);
           }
 
           // ── Side chamber (branching passage with high-value insects) ──
-          var chamberMat = new THREE.MeshStandardMaterial({ color: 0x1a1a30, roughness: 0.85 });
-          // Entrance (gap in right wall at z=0)
-          // Chamber walls
+          var chamberMat = new THREE.MeshStandardMaterial({ color: 0x1c1f38, roughness: 0.87, metalness: 0.06 });
           var chamberWalls = [
-            { pos: [14, 3, -2], size: [2, 7, 8] },  // back wall
-            { pos: [14, 3, 6], size: [2, 7, 8] },   // front wall
-            { pos: [18, 3, 2], size: [2, 7, 12] },   // far wall
-            { pos: [10, 3, -2], size: [2, 7, 2] },   // entrance right
-            { pos: [10, 3, 4], size: [2, 7, 2] },    // entrance left
+            { pos: [14, 3, -2], size: [2.2, 7.2, 8] },  // back wall
+            { pos: [14, 3, 6], size: [2.2, 7.2, 8] },   // front wall
+            { pos: [18, 3, 2], size: [2.2, 7.2, 12] },  // far wall
+            { pos: [10, 3, -2], size: [2.2, 7.2, 2.2] }, // entrance right
+            { pos: [10, 3, 4], size: [2.2, 7.2, 2.2] },  // entrance left
           ];
-          chamberWalls.forEach(function(cw) {
-            var cwGeo = new THREE.BoxGeometry(cw.size[0], cw.size[1], cw.size[2]);
+          chamberWalls.forEach(function(cw, cwi) {
+            var cwGeo = sculptLimestoneBox(cw.size[0], cw.size[1], cw.size[2], 31.4 + cwi * 5.7);
             var cwMesh = new THREE.Mesh(cwGeo, chamberMat.clone());
             cwMesh.position.set(cw.pos[0], cw.pos[1], cw.pos[2]);
             eng.scene.add(cwMesh); eng.walls.push(cwMesh);
           });
+          eng._sonarRaycaster = typeof THREE.Raycaster === 'function' ? new THREE.Raycaster() : null;
+          eng._sonarConeOffsets = [
+            [0, 0],
+            [0.21, 0], [-0.21, 0], [0, 0.21], [0, -0.21],
+            [0.15, 0.15], [-0.15, 0.15], [0.15, -0.15], [-0.15, -0.15],
+            [0.44, 0], [-0.44, 0], [0, 0.44], [0, -0.44],
+            [0.31, 0.31], [-0.31, 0.31], [0.31, -0.31], [-0.31, -0.31]
+          ];
           // Chamber floor
           var chFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 14), new THREE.MeshStandardMaterial({ color: 0x15152a, roughness: 0.9 }));
           chFloor.rotation.x = -Math.PI / 2; chFloor.position.set(14, 0.01, 2);
@@ -1850,14 +1973,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               eng._echoArcs.push(arcMesh);
             }
 
-            // Emit sonar pulse (E key, costs 2 energy) — GLSL Doppler-shifted multi-crest ultrasonic wavefront shell
+            // Emit sonar pulse (E key, costs 2 energy) — unit-radius concentric wavefront + directional Raycaster cone + physical two-way Doppler
             if (eng.keys['KeyE'] && (!eng._lastPulse || t - eng._lastPulse > 0.5) && eng.energy > 2) {
               eng.energy -= 2;
               eng._lastPulse = t;
               var moveDeltaVec = eng.camera.position.clone().sub(prevPos);
-              var dopplerVel = dt > 0.0001 ? clamp(moveDeltaVec.dot(fwd) / (4 * dt), -1, 1) : 0;
-              var carrierFreq = 46.0 + dopplerVel * 14.0;
-              var pulseGeo = new THREE.SphereGeometry(0.3, 28, 20);
+              var vRelMs = dt > 0.0001 ? clamp(moveDeltaVec.dot(fwd) / dt, -12, 12) : 0;
+              var baseCallHz = 46000;
+              var echoFreqHz = EchoModel.twoWayDopplerWall(baseCallHz, vRelMs, SPEED_OF_SOUND_AIR);
+              var dopplerShiftHz = echoFreqHz - baseCallHz;
+              var dopplerVel = clamp(vRelMs / 8, -1, 1);
+              var carrierFreq = echoFreqHz / 1000; // kHz, physical ~46 +/- 1.5 kHz (fixes legacy Mach-0.3 +/- 14 kHz shift)
+              eng._lastCallFreqHz = baseCallHz;
+              eng._lastEchoFreqHz = echoFreqHz;
+              eng._lastDopplerShiftHz = dopplerShiftHz;
+              eng._lastAlphaDbPerM = EchoModel.ultrasonicAbsorptionDbPerM(baseCallHz, 16, 70);
+              // Unit sphere geometry (radius = 1) so p.scale.setScalar(radius) matches physical world radius 1:1!
+              var pulseGeo = new THREE.SphereGeometry(WAVEFRONT_BASE_RADIUS, 28, 20);
               var pulseMat;
               if (!eng._isHc && typeof THREE.ShaderMaterial === 'function') {
                 pulseMat = new THREE.ShaderMaterial({
@@ -1925,6 +2057,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               pulse._born = t;
               pulse._origin = eng.camera.position.clone();
               pulse._dir = fwd.clone();
+              pulse._callHz = baseCallHz;
+              pulse._dopplerShiftHz = dopplerShiftHz;
+              pulse._rayHits = [];
+              // Directional acoustic Raycaster cone sampling for true surface occlusion & range
+              if (eng._sonarRaycaster && eng.walls && eng.walls.length) {
+                var upRef = new THREE.Vector3(0, 1, 0);
+                var rightVec = new THREE.Vector3().crossVectors(fwd, upRef);
+                if (rightVec.lengthSq() < 1e-4) rightVec.set(1, 0, 0);
+                else rightVec.normalize();
+                var camUp = new THREE.Vector3().crossVectors(rightVec, fwd).normalize();
+                eng._sonarRaycaster.far = 30;
+                var rayDir = new THREE.Vector3();
+                var coneOffsets = eng._sonarConeOffsets || [[0, 0]];
+                for (var rci = 0; rci < coneOffsets.length; rci++) {
+                  var co = coneOffsets[rci];
+                  rayDir.copy(fwd).addScaledVector(rightVec, co[0]).addScaledVector(camUp, co[1]).normalize();
+                  eng._sonarRaycaster.set(pulse._origin, rayDir);
+                  var isects = eng._sonarRaycaster.intersectObjects(eng.walls, false);
+                  if (isects && isects.length > 0) {
+                    var firstHit = isects[0];
+                    var atten = EchoModel.twoWayEchoAttenuation(firstHit.distance, baseCallHz, 16, 70);
+                    pulse._rayHits.push({
+                      point: firstHit.point.clone(),
+                      distance: firstHit.distance,
+                      object: firstHit.object,
+                      atten: clamp(atten * 18, 0.12, 1.0),
+                      fired: false
+                    });
+                  }
+                }
+              }
               eng.scene.add(pulse);
               eng.pulses.push(pulse);
               if (eng._dustUniforms) eng._dustUniforms.uSonarFlash.value = 1.0;
@@ -1932,13 +2095,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (typeof beep === 'function') beep(2000, 0.05, 0.08);
             }
 
-            // Update sonar pulses — sphere expands outward from origin, reveal objects
+            // Update sonar pulses — wavefront expands concentrically from fixed emission origin (radius === world shell radius)
             for (var pi = eng.pulses.length - 1; pi >= 0; pi--) {
               var p = eng.pulses[pi];
               var age = t - p._born;
-              var radius = age * 10; // expands at 10 units/sec (sphere radiates from origin)
-              p.scale.setScalar(radius);
-              var pOp = Math.max(0, 0.72 - age * 0.27);
+              var radius = EchoModel.wavefrontRadius3D(age, 10);
+              p.scale.setScalar(Math.max(0.01, radius));
+              var airAtten = Math.pow(10, -(EchoModel.ultrasonicAbsorptionDbPerM(p._callHz || 46000, 16, 70) * radius) / 20);
+              var pOp = Math.max(0, (0.72 - age * 0.22) * clamp(airAtten, 0.15, 1.0));
               if (p.material && p.material.uniforms && p.material.uniforms.uOpacity) {
                 p.material.uniforms.uOpacity.value = pOp;
                 if (p.material.uniforms.uPhase) p.material.uniforms.uPhase.value = age;
@@ -1946,71 +2110,64 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else if (p.material) {
                 p.material.opacity = Math.max(0, 0.5 - age * 0.25);
               }
-              // Sphere stays at origin (expands in place, like real sonar)
-              // but moves slightly forward for visual directional feel
-              p.position.addScaledVector(p._dir, 3 * dt);
 
-              // Crystal chamber acoustic resonance flash
+              // Crystal chamber acoustic resonance flash (exact 1:1 world radius match)
               if (eng._crystalPos && eng._crystalUniforms) {
-                var crysDist = p.position.distanceTo(eng._crystalPos);
-                if (crysDist < radius + 1.8 && crysDist > radius - 1.8) {
+                var crysDist = p._origin.distanceTo(eng._crystalPos);
+                if (Math.abs(crysDist - radius) < 1.2) {
                   eng._crystalUniforms.uSonarResonance.value = Math.max(eng._crystalUniforms.uSonarResonance.value, Math.max(0, 1.0 - age * 0.45));
                 }
               }
 
-              // Check proximity to walls — light them up + spawn impact point light + echo-return arc
-              eng.walls.forEach(function(w) {
-                var dist = p.position.distanceTo(w.position);
-                if (dist < radius + 2 && dist > radius - 2) {
-                  // Illuminate wall emissive
-                  w.material.emissive = w.material.emissive || new THREE.Color(0);
-                  w.material.emissive.setHex(0x1a3a5a);
-                  w.material.emissiveIntensity = Math.max(w.material.emissiveIntensity || 0, 0.8 - age * 0.5);
-                  // Spawn brief point light at impact (max 5 active for performance)
-                  if (!eng._impactLights) eng._impactLights = [];
-                  if (eng._impactLights.length < 5 && Math.random() < 0.15) {
-                    var il = new THREE.PointLight(0x00ffaa, 1.5, 6);
-                    il.position.copy(w.position);
-                    il._born = t;
-                    eng.scene.add(il);
-                    eng._impactLights.push(il);
-                    spawnEchoArc(w.position, 0x38bdf8);
+              // Trigger occluded raycast surface hits at the exact instant the concentric shell reaches hit.distance
+              if (p._rayHits && p._rayHits.length) {
+                var closestWallDist = Infinity;
+                for (var rhi = 0; rhi < p._rayHits.length; rhi++) {
+                  var rh = p._rayHits[rhi];
+                  if (rh.distance < closestWallDist) closestWallDist = rh.distance;
+                  if (!rh.fired && radius >= rh.distance) {
+                    rh.fired = true;
+                    var hitMesh = rh.object;
+                    if (hitMesh && hitMesh.material) {
+                      hitMesh.material.emissive = hitMesh.material.emissive || new THREE.Color(0);
+                      hitMesh.material.emissive.setHex(0x1a3a5a);
+                      hitMesh.material.emissiveIntensity = Math.max(hitMesh.material.emissiveIntensity || 0, 0.9 * rh.atten);
+                    }
+                    if (!eng._impactLights) eng._impactLights = [];
+                    if (eng._impactLights.length < 5 && rhi % 3 === 0) {
+                      var il = new THREE.PointLight(0x00ffaa, 1.4 * rh.atten, 6);
+                      il.position.copy(rh.point);
+                      il._born = t;
+                      eng.scene.add(il);
+                      eng._impactLights.push(il);
+                      spawnEchoArc(rh.point, 0x38bdf8);
+                    }
                   }
                 }
-              });
-              // Distance calculation for educational HUD
-              if (!eng._lastEchoDistance && age > 0.1 && radius > 2) {
-                // Find closest wall hit
-                var closestWallDist = Infinity;
-                eng.walls.forEach(function(w) {
-                  var d2 = p._origin.distanceTo(w.position);
-                  if (d2 < closestWallDist) closestWallDist = d2;
-                });
-                if (closestWallDist < 20) {
+                if (!p._telemetryRecorded && closestWallDist < 30 && radius >= closestWallDist) {
+                  p._telemetryRecorded = true;
                   eng._lastEchoDistance = closestWallDist;
-                  // Round trip (out AND back): this was d / 343, one way, while the HUD
-                  // printed d = 343 x t / 2, which then gave HALF the distance it showed.
                   eng._lastEchoTime = EchoModel.echoDelaySec(closestWallDist);
-                  eng._echoDisplayUntil = t + 3; // show for 3 seconds
+                  eng._echoDisplayUntil = t + 3.5;
                 }
               }
 
-              // Check insects — reveal with sonar, spawn warm prey echo-return arc, then catch by flying close
+              // Check insects — reveal with sonar when shell reaches exact insect distance
               eng.moths.forEach(function(m) {
                 if (m._caught) return;
-                var dist = p.position.distanceTo(m.position);
-                if (dist < radius + 1.5) {
-                  // Sonar reveals the insect
-                  m.material.opacity = Math.min(1, m.material.opacity + 0.25);
+                var dist = p._origin.distanceTo(m.position);
+                if (dist <= radius + 0.8 && dist >= radius - 1.2) {
+                  var mAtten = clamp(EchoModel.twoWayEchoAttenuation(dist, p._callHz || 46000, 16, 70) * 24, 0.2, 1.0);
+                  m.material.opacity = Math.min(1, m.material.opacity + 0.35 * mAtten);
                   if (!m._found && m.material.opacity > 0.6) {
                     m._found = true;
                     m.material.color.setHex(0xffff00);
                     eng.mothsFound++;
                     spawnEchoArc(m.position, 0xfbbf24);
                   }
-                  // Flee behavior: revealed insects scatter away from sonar source
+                  // Flee behavior: revealed insects scatter away from sonar emission origin
                   if (m._found) {
-                    var fleeDir = m.position.clone().sub(p.position).normalize();
+                    var fleeDir = m.position.clone().sub(p._origin).normalize();
                     m._fleeVx = (m._fleeVx || 0) + fleeDir.x * 2;
                     m._fleeVz = (m._fleeVz || 0) + fleeDir.z * 2;
                     m._fleeVy = (m._fleeVy || 0) + (Math.random() - 0.3) * 1.5;
@@ -2255,6 +2412,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return function() {
             try { if (_caveVRBtnOff) _caveVRBtnOff(); } catch (e) {}
             try { if (_caveVR && _caveVR.destroy) _caveVR.destroy(); _caveVR = null; } catch (e) {}
+            if (eng._resizeObserver) { try { eng._resizeObserver.disconnect(); } catch (e) {} eng._resizeObserver = null; }
+            if (eng._onWindowResize) { window.removeEventListener('resize', eng._onWindowResize); eng._onWindowResize = null; }
             cancelAnimationFrame(cave3dAnimRef.current);
             document.removeEventListener('keydown', eng._keyDown);
             document.removeEventListener('keyup', eng._keyUp);
@@ -2451,13 +2610,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 cave3dEngineRef.current.highScore && cave3dEngineRef.current.highScore.score > 0 && h('div', { style: { color: '#c4b5fd', fontSize: '12px' } }, '\uD83C\uDFC6 Best: ' + cave3dEngineRef.current.highScore.score + ' (' + (cave3dEngineRef.current.highScore.time || 0) + 's)'),
                 cave3dEngineRef.current.perching && h('div', { style: { color: '#60a5fa', fontWeight: 700, marginTop: '2px' } }, t('stem.echolocation.perching_resting', '\uD83E\uDD87 Perching (resting...)')),
                 cave3dEngineRef.current.survivalTime > 5 && h('div', { style: { color: '#cbd5e1', fontSize: '11px', marginTop: '2px' } }, '\u26A0 Difficulty: x' + (1 + (cave3dEngineRef.current.survivalTime / 120) * 0.5).toFixed(1)),
-                // Echolocation distance calculation (educational)
-                cave3dEngineRef.current._lastEchoDistance && h('div', { style: { maxWidth: '240px', marginTop: '4px', background: 'rgba(0,40,30,0.8)', borderRadius: '6px', padding: '4px 6px', border: '1px solid rgba(0,255,170,0.2)' } },
+                // Echolocation telemetry: live Echo Delay (t = 2d/c) & physical two-way Doppler shift
+                cave3dEngineRef.current._lastEchoDistance && h('div', { 'data-echolocation-3d-telemetry': 'true', style: { maxWidth: '260px', marginTop: '4px', background: 'rgba(0,40,30,0.84)', borderRadius: '6px', padding: '5px 7px', border: '1px solid rgba(0,255,170,0.28)' } },
                   h('div', { style: { color: '#4ade80', fontSize: '12px', fontWeight: 700 } }, t('stem.echolocation.echo_return', '\uD83D\uDCCF Echo Return:')),
                   h('div', { style: { color: '#e2e8f0', fontSize: '12px', fontFamily: 'monospace' } },
                     __alloFill(t('stem.echolocation.cave_echo_time_v2', 'echo back after t = {value1} ms'), { value1: (cave3dEngineRef.current._lastEchoTime * 1000).toFixed(1) })),
                   h('div', { style: { color: '#e2e8f0', fontSize: '12px', fontFamily: 'monospace' } },
                     'd = 343 \u00d7 t \u00f7 2 = ' + EchoModel.distanceFromDelay(cave3dEngineRef.current._lastEchoTime).toFixed(1) + ' m'),
+                  h('div', { style: { color: '#7dd3fc', fontSize: '11px', fontFamily: 'monospace' } },
+                    'Doppler \u0394f = ' + ((cave3dEngineRef.current._lastDopplerShiftHz || 0) >= 0 ? '+' : '') + Math.round(cave3dEngineRef.current._lastDopplerShiftHz || 0) + ' Hz' +
+                    ' | \u03B1 = ' + (cave3dEngineRef.current._lastAlphaDbPerM || EchoModel.ultrasonicAbsorptionDbPerM(46000, 16, 70)).toFixed(2) + ' dB/m'),
                   h('div', { style: { color: '#cbd5e1', fontSize: '11px' } },
                     t('stem.echolocation.cave_echo_round_trip', 'nearest wall; sound went there and back'))
                 )
@@ -3210,6 +3372,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var sp = currentSpeciesData || PLAYABLE_SPECIES[0];
         var isFrug = sp.diet === 'fruit';
 
+        // Responsive HiDPI backing store via ResizeObserver (logical coordinates remain 800x500)
+        function syncSonar2DSize() {
+          if (!canvas) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var cssW = canvas.clientWidth || 800;
+          var targetW = Math.round(800 * dpr);
+          var targetH = Math.round(500 * dpr);
+          if (cssW > 0 && (canvas.width !== targetW || canvas.height !== targetH)) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+          if (typeof gfx.setTransform === 'function') gfx.setTransform(canvas.width / 800, 0, 0, canvas.height / 500, 0, 0);
+        }
+        syncSonar2DSize();
+        var sonar2dResizeObserver = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(syncSonar2DSize) : null;
+        if (sonar2dResizeObserver) sonar2dResizeObserver.observe(canvas);
+        window.addEventListener('resize', syncSonar2DSize);
+
         // Create offscreen sonar buffer
         if (!sonarBufferRef.current) {
           sonarBufferRef.current = document.createElement('canvas');
@@ -3483,11 +3663,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (drip.ripple > 0) drip.ripple -= dt * 8;
           });
 
-          // Update pulses & check hits
+          // Update pulses & check hits (frame-rate-independent dt-scaled velocity + ultrasonic absorption)
           var nearestDist = 999;
+          var spCallHz = ((sp.callKHzMin || 40) + (sp.callKHzMax || 80)) * 500; // midpoint call frequency in Hz
+          var spAlphaDb = EchoModel.ultrasonicAbsorptionDbPerM(spCallHz, 20, 55);
           for (var pi = st.pulses.length - 1; pi >= 0; pi--) {
             var pulse = st.pulses[pi];
-            pulse.radius += PULSE_SPEED;
+            pulse.radius = EchoModel.stepPulseRadius2D(pulse.radius, dt);
             if (pulse.radius >= pulse.maxRadius) {
               // The closest thing this call found is what the HUD reports, in meters.
               st.lastEchoDist = pulse.nearest || null;
@@ -3510,7 +3692,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var dist = Math.sqrt((hit.x - st.batX) * (hit.x - st.batX) + (hit.y - st.batY) * (hit.y - st.batY));
               if (dist < nearestDist) nearestDist = dist;
               if (!pulse.nearest || dist < pulse.nearest) pulse.nearest = dist;
-              var brightness = Math.min(1, hit.reflectivity / (1 + dist * dist / 40000));
+              var distM = EchoModel.pxToM(dist);
+              var airFactor = Math.pow(10, -(2 * spAlphaDb * distM) / 20);
+              var brightness = Math.min(1, (hit.reflectivity * airFactor) / (1 + dist * dist / 40000));
               if (st.sonarJammed) brightness *= 0.3;
 
               // Draw echo on sonar buffer
@@ -3673,7 +3857,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var newlyLocated = null;
             for (var ebi = st.echoesBack.length - 1; ebi >= 0; ebi--) {
               var eb = st.echoesBack[ebi];
-              if (--eb.frames > 0) continue;
+              eb.frames -= dt * 60;
+              if (eb.frames > 0) continue;
               st.echoesBack.splice(ebi, 1);
               if (eb.jammed || st.sonarJammed) {
                 // A tiger moth's clicks covered the echo: nothing is located from this call.
@@ -3932,6 +4117,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           gfx.textAlign = 'left';
           gfx.fillText('\u26A1 ' + Math.round(st.energy) + '%', 16, 24);
 
+          // Live Echo Delay (t = 2d/c) & Doppler telemetry pill (bottom-left of 2D sonar viewport)
+          if (st.lastEchoDist && isFinite(st.lastEchoDist)) {
+            var rep2d = EchoModel.locateReport(st.lastEchoDist);
+            var batVelMs = EchoModel.pxToM(Math.hypot(st.batVx || 0, st.batVy || 0));
+            var dopp2dHz = Math.round(EchoModel.twoWayDopplerWall(spCallHz, batVelMs * 0.5, SPEED_OF_SOUND_AIR) - spCallHz);
+            gfx.fillStyle = 'rgba(2,12,24,0.78)';
+            gfx.fillRect(10, 456, 266, 34);
+            gfx.strokeStyle = 'rgba(56,189,248,0.35)';
+            gfx.lineWidth = 1;
+            gfx.strokeRect(10, 456, 266, 34);
+            gfx.fillStyle = '#7dd3fc';
+            gfx.font = 'bold 11px ui-monospace, Menlo, monospace';
+            gfx.textAlign = 'left';
+            gfx.fillText('t=2d/c: ' + rep2d.delayMs.toFixed(1) + ' ms (' + rep2d.distM.toFixed(1) + ' m)', 18, 470);
+            gfx.fillStyle = '#a5f3fc';
+            gfx.fillText('Doppler \u0394f: ' + (dopp2dHz >= 0 ? '+' : '') + dopp2dHz + ' Hz  \u03B1:' + spAlphaDb.toFixed(2) + ' dB/m', 18, 484);
+          }
+
           // Species label
           gfx.fillStyle = 'rgba(255,255,255,0.7)';
           gfx.font = '13px system-ui';
@@ -3946,6 +4149,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return function() {
           running = false;
           if (sonarAnimRef.current) cancelAnimationFrame(sonarAnimRef.current);
+          if (sonar2dResizeObserver) sonar2dResizeObserver.disconnect();
+          window.removeEventListener('resize', syncSonar2DSize);
           window.removeEventListener('keydown', onKey);
           window.removeEventListener('keyup', onKey);
         };

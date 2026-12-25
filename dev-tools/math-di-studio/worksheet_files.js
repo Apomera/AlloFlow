@@ -25,9 +25,12 @@ function createWorksheetFiles({sheets,view,digital,assets,css,Zip,shell,program}
  function editor(plans,selected=0){
   const record=encode(plans,selected);
   check(shell.length===2&&program&&typeof program==='string');
+  // Preserve strict SHA-256 CSP on reopened private teacher HTML copies.
+  const cspHash=typeof document==='object'&&document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content.match(/sha256-([A-Za-z0-9+/=]+)/)?.[1]||'';
+  const head=cspHash?shell[0].replace('__CSP__',cspHash):shell[0];
   // Only a template parser sees the JSON, not a script parser. Escaping
   // both < and & protects end tags and literal entity-like teacher text.
-  return shell[0]+'<template id="local-worksheet">'+record+'</template>\n'+
+  return head+'<template id="local-worksheet">'+record+'</template>\n'+
    '<script>'+program+'<'+'/script>'+shell[1];
  }
  function item(plan,which){

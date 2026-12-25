@@ -436,12 +436,58 @@ window.StemLab = window.StemLab || {
     return Math.exp(Math.max(-740, Math.min(700, Math.log(mat.ni) + 1.5*Math.log(T/300)
       + mat.bandGap/(2*8.617333262e-5*300) - gap/(2*8.617333262e-5*T))));
   }
-  function semiJunction(bias) {
-    var V = Math.max(-3, Math.min(3, Number(bias) || 0)), barrier = .7-V;
-    return { bias:V, regime:V>0?'Forward bias':V<0?'Reverse bias':'Equilibrium', valid:barrier>.05,
-      widthUm:Math.sqrt(2*11.7*8.854e-14*Math.max(0,barrier)/1.602e-19*2e-16)*1e4,
-      // Illustrative ideal diode: Is=1 pA, ideality=1.5, T=300 K.
-      currentA:V<.65 ? 1e-12*Math.expm1(V/(1.5*8.617333262e-5*300)) : null };
+  function semiJunction(bias, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var V = Math.max(-3, Math.min(3, Number(bias) || 0));
+    var T = Math.max(100, Math.min(600, Number(o.temperature) || 300));
+    var kT = 8.617333262e-5 * T; // thermal voltage V_T = kT/q (eV == V)
+    // Realistic default Si doping (NA = 6.77436e15, ND = 1.90896e16 cm^-3) yields
+    // exact V_bi = V_T * ln(NA*ND/ni^2) = 0.700 V and (1/NA + 1/ND) = 2.0e-16 cm^3 at 300 K.
+    var NA = Math.max(1e13, Math.min(1e20, Number(o.NA) || 6.774358791173783e15));
+    var ND = Math.max(1e13, Math.min(1e20, Number(o.ND) || 1.9089596830335468e16));
+    var epsR = Math.max(1, Number(o.epsR) || 11.7);
+    var matRef = (o.material && typeof o.material === 'object') ? o.material : { bandGap: 1.12, tempCoeff: -2.7e-4, ni: 1.5e10 };
+    var gap = semiBandGap(matRef, T, o.materialKey || 'silicon');
+    var ni = Math.max(1, Number(o.ni) || semiIntrinsic(matRef, T, gap) || 1.5e10);
+    var vbi = Math.max(0.05, kT * Math.log((NA * ND) / (ni * ni)));
+    var barrier = vbi - V;
+    var invDoping = (1 / NA) + (1 / ND);
+    var widthUm = Math.sqrt(2 * epsR * 8.854e-14 * Math.max(0, barrier) / 1.602e-19 * invDoping) * 1e4;
+    var xpUm = widthUm * (ND / (NA + ND));
+    var xnUm = widthUm * (NA / (NA + ND));
+    // Unified Shockley + series resistance Rs across ALL voltages (-3 V to +3 V):
+    // eliminates the former currentA: null cliff at V >= 0.65 V.
+    var ideality = Math.max(1, Math.min(3, Number(o.ideality) || 1.5));
+    var rs = Math.max(0.1, Number(o.rs) || 10);
+    var isat = (Number(o.isat) || 1e-12) * Math.pow(T / 300, 3) * Math.exp((gap / 8.617333262e-5) * (1 / 300 - 1 / T));
+    var currentA;
+    if (V <= 0) {
+      currentA = isat * Math.expm1(V / (ideality * kT));
+    } else {
+      var lo = 0, hi = V / rs;
+      for (var k = 0; k < 72; k++) {
+        var mid = (lo + hi) / 2;
+        var drop = ideality * kT * Math.log1p(mid / isat) + rs * mid;
+        if (drop < V) lo = mid; else hi = mid;
+      }
+      currentA = (lo + hi) / 2;
+    }
+    return {
+      bias: V,
+      temperature: T,
+      NA: NA,
+      ND: ND,
+      ni: ni,
+      vbi: vbi,
+      barrier: barrier,
+      regime: V > 0 ? 'Forward bias' : V < 0 ? 'Reverse bias' : 'Equilibrium',
+      valid: barrier > 0.05,
+      widthUm: widthUm,
+      xpUm: xpUm,
+      xnUm: xnUm,
+      rs: rs,
+      currentA: currentA
+    };
   }
   function semiCarriers(ni, donors) {
     // Fully ionized, uncompensated donors at equilibrium: n-p=ND and np=ni².
@@ -453,37 +499,152 @@ window.StemLab = window.StemLab || {
     var n=Number(value);
     return Math.max(min,Math.min(max,value==null||!isFinite(n)?fallback:n));
   }
-  function semiMOS(type, gate, drain) {
+  function semiMOS(type, gate, drain, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : null;
     var polarity=type==='mosfet-p'?-1:1;
     var vg=semiNumber(gate,0,-5,5),vd=semiNumber(drain,polarity*5,-10,10);
-    var overdrive=polarity*vg-1.5,ds=polarity*vd,beta=polarity===1?.001:.0005;
+    var vth = o && isFinite(Number(o.vth)) ? Math.max(0.2, Number(o.vth)) : 1.5;
+    var overdrive=polarity*vg-vth,ds=polarity*vd,beta=polarity===1?.001:.0005;
+    var T = o && isFinite(Number(o.temperature)) ? Math.max(150, Math.min(500, Number(o.temperature))) : 300;
+    var kT = 8.617333262e-5 * T;
+    var nSub = o && isFinite(Number(o.subthresholdN)) ? Math.max(1, Number(o.subthresholdN)) : 1.25;
+    var subthresholdSwingMvDec = nSub * kT * Math.LN10 * 1000;
+    var defaultLambda = 0.02; // 1/V channel-length modulation parameter
+    var lambda = o && isFinite(Number(o.lambda)) ? Math.max(0, Number(o.lambda)) : (o && o.physical ? defaultLambda : 0);
+    var applySubthreshold = !!(o && (o.subthreshold || o.physical));
     var valid=ds>=0,channel=overdrive>0,id=0,region='Cutoff';
-    if(!valid)region='Reverse drain polarity: outside model';
-    else if(channel){
+    // Weak-inversion exponential subthreshold current (always computed for inspection)
+    var iSub = (valid && !channel && ds > 0)
+      ? (beta * Math.pow(nSub * kT, 2) * Math.exp(Math.max(-45, overdrive / (nSub * kT))) * (1 - Math.exp(-ds / kT)))
+      : 0;
+    var idMod = 0;
+    if(!valid){
+      region='Reverse drain polarity: outside model';
+    } else if(channel){
       region=ds===0?'Zero drain bias':ds<overdrive?'Linear (triode)':'Saturation';
-      id=ds<overdrive?beta*(overdrive*ds-ds*ds/2):beta*overdrive*overdrive/2;
+      var baseId = ds<overdrive ? beta*(overdrive*ds-ds*ds/2) : (beta*overdrive*overdrive/2);
+      // Smooth channel-length modulation (1 + lambda * (Vds - Vdsat)) in saturation
+      var satExcess = ds > overdrive ? (ds - overdrive) : 0;
+      idMod = baseId * (1 + defaultLambda * satExcess);
+      id = baseId * (1 + lambda * satExcess);
+    } else if (applySubthreshold && ds > 0 && polarity * vg > 0.2) {
+      region = 'Subthreshold (weak inversion)';
+      id = iSub;
+      idMod = iSub;
     }
-    return {gate:vg,drain:vd,polarity:polarity,overdrive:Math.max(0,overdrive),channel:channel,
-      currentA:valid?polarity*id:null,region:region,valid:valid,beta:beta};
+    return {
+      gate:vg, drain:vd, polarity:polarity, vth:vth, overdrive:Math.max(0,overdrive), channel:channel,
+      currentA:valid?(polarity*id):null,
+      modulatedCurrentA:valid?(polarity*idMod):null,
+      subthresholdCurrentA:valid?(polarity*iSub):null,
+      subthresholdSwingMvDec:subthresholdSwingMvDec,
+      lambda:o && isFinite(Number(o.lambda)) ? Math.max(0, Number(o.lambda)) : defaultLambda,
+      region:region, valid:valid, beta:beta
+    };
   }
-  function semiSolar(mat, light, temperature, areaCm2, resistance, openCircuit) {
+  function semiSolar(mat, light, temperature, areaCm2, resistance, openCircuit, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
     var G=semiNumber(light,1000,0,1200),T=semiNumber(temperature,300,270,370);
     var area=semiNumber(areaCm2,100,10,500)/10000,R=semiNumber(resistance,100,0,1e5);
-    // Empirical I-V shape: exponent 10; its analytic maximum calibrates efficiency.
-    // This is a consistent teaching curve, not a detailed cell/MPPT device model.
-    var exponent=10,xmp=Math.pow(1/(exponent+1),1/exponent),ff=xmp*exponent/(exponent+1);
     var input=G*area;
-    var isc=mat.eff*1000*area/(mat.Voc*ff)*(G/1000)*(1+.0005*(T-298));
-    var voc=G>0?Math.max(0,mat.Voc*(1-.0045*(T-298))+1.5*8.617333262e-5*T*Math.log(G/1000)):0;
-    function current(v){return voc>0?isc*Math.max(0,1-Math.pow(Math.max(0,v)/voc,exponent)):0;}
-    var vmp=xmp*voc,imp=current(vmp),pmax=vmp*imp;
-    var lo=0,hi=voc;
-    if(!openCircuit && R>0)for(var k=0;k<60;k++){var v=(lo+hi)/2;if(current(v)>v/R)lo=v;else hi=v;}
-    var loadV=openCircuit?voc:R===0?0:(lo+hi)/2;
-    var loadI=openCircuit?0:R===0?isc:loadV/R;
-    return {G:G,T:T,area:area,R:R,Voc:voc,Isc:isc,Vmp:vmp,Imp:imp,Pmax:pmax,
-      efficiency:input>0?pmax/input:0,FF:voc*isc>0?pmax/(voc*isc):0,
-      loadV:loadV,loadI:loadI,loadPower:loadV*loadI,current:current};
+    if (G <= 0 || !mat || !(mat.Voc > 0) || !(mat.eff > 0)) {
+      return { G:G, T:T, area:area, R:R, Voc:0, Isc:0, Vmp:0, Imp:0, Pmax:0, efficiency:0, FF:0, loadV:0, loadI:0, loadPower:0, rs:0, rsh:0, current:function(){return 0;} };
+    }
+    // Single-diode photovoltaic equation:
+    // I(V) = I_ph - I_0 * (exp((V + I*Rs) / (n*V_T)) - 1) - (V + I*Rs) / R_sh
+    var n = Math.max(1.0, Math.min(3.0, Number(o.ideality) || 1.2));
+    var vtStc = 8.617333262e-5 * 298;
+    var nVtStc = n * vtStc;
+    var vt = 8.617333262e-5 * T;
+    var nVt = n * vt;
+    // Area-normalized specific parasitic resistances (commercial Si cell) so scaling area preserves Voc & FF
+    var rsSpec = 0.00004;  // ohm * m^2 (~0.004 ohm for 100 cm^2)
+    var rshSpec = 2.5;     // ohm * m^2 (~250 ohm for 100 cm^2)
+    var rsRef = rsSpec / Math.max(1e-6, area);
+    var rshRef = rshSpec / Math.max(1e-6, area);
+    var rs = (o.rs != null && isFinite(Number(o.rs))) ? Math.max(0, Number(o.rs)) : rsRef;
+    var rsh = (o.rsh != null && isFinite(Number(o.rsh))) ? Math.max(0.5, Number(o.rsh)) : rshRef;
+
+    function solveDiodeI(iph, i0, nvt, rsVal, rshVal, v) {
+      if (v < 0) v = 0;
+      var f0 = iph - i0 * Math.expm1(Math.min(500, v / nvt)) - v / rshVal;
+      if (f0 <= 0) return 0;
+      if (rsVal <= 1e-12) return Math.max(0, f0);
+      // Safeguarded Newton-Raphson inside bracket [lo, hi] for machine-precision implicit I(V)
+      var lo = 0, hi = Math.max(0, f0);
+      var cur = Math.min(hi, iph / (1 + rsVal / rshVal));
+      var tol = 1e-15 * Math.max(1, iph);
+      for (var iter = 0; iter < 60; iter++) {
+        var vj = v + cur * rsVal;
+        var expv = Math.exp(Math.min(500, vj / nvt));
+        var f = iph - i0 * (expv - 1) - vj / rshVal - cur;
+        if (f > 0) lo = Math.max(lo, cur); else hi = Math.min(hi, cur);
+        if (Math.abs(f) <= tol && (hi - lo) <= tol * 10) break;
+        var df = -i0 * expv * (rsVal / nvt) - rsVal / rshVal - 1;
+        var next = cur - f / df;
+        if (next > lo && next < hi) cur = next; else cur = (lo + hi) * 0.5;
+      }
+      return cur;
+    }
+    function findMPP(iFn, vHi) {
+      var phi = (Math.sqrt(5) - 1) * 0.5;
+      var a = 0, b = vHi;
+      var c = b - phi * (b - a), d = a + phi * (b - a);
+      var fc = c * iFn(c), fd = d * iFn(d);
+      for (var k = 0; k < 80; k++) {
+        if (fc < fd) { a = c; c = d; fc = fd; d = a + phi * (b - a); fd = d * iFn(d); }
+        else { b = d; d = c; fd = fc; c = b - phi * (b - a); fc = c * iFn(c); }
+      }
+      var vmp = (a + b) * 0.5;
+      var imp = iFn(vmp);
+      return { vmp: vmp, imp: imp, pmax: vmp * imp };
+    }
+
+    // Calibrate STC photocurrent I_ph,stc so Pmax(1000 W/m^2, 298 K) matches mat.eff * 1000 * area
+    var targetPmaxStc = mat.eff * 1000 * area;
+    var iphStc = targetPmaxStc / Math.max(0.05, mat.Voc * 0.80);
+    var i0Stc = 1e-12;
+    for (var cal = 0; cal < 16; cal++) {
+      i0Stc = Math.max(1e-24, (iphStc - mat.Voc / rshRef) / Math.expm1(Math.min(500, mat.Voc / nVtStc)));
+      var mppStc = findMPP(function (v) { return solveDiodeI(iphStc, i0Stc, nVtStc, rsRef, rshRef, v); }, mat.Voc);
+      if (mppStc.pmax > 0) iphStc *= targetPmaxStc / mppStc.pmax;
+      if (Math.abs(mppStc.pmax - targetPmaxStc) <= 1e-14 * targetPmaxStc) break;
+    }
+    i0Stc = Math.max(1e-24, (iphStc - mat.Voc / rshRef) / Math.expm1(Math.min(500, mat.Voc / nVtStc)));
+
+    // Operating irradiance G & temperature T
+    var iph = iphStc * (G / 1000) * (1 + 0.0005 * (T - 298));
+    var vocNominal = Math.max(0, mat.Voc * (1 - 0.0045 * (T - 298)) + nVt * Math.log(G / 1000));
+    var i0 = vocNominal > 0
+      ? Math.max(1e-24, (iph - vocNominal / rshRef) / Math.expm1(Math.min(500, vocNominal / nVt)))
+      : i0Stc;
+    function current(v) { return vocNominal > 0 ? solveDiodeI(iph, i0, nVt, rs, rsh, Math.max(0, v)) : 0; }
+    // Solve actual Voc where current(v) === 0 (reflects R_sh degradation too)
+    var vLo = 0, vHi = Math.max(0.01, vocNominal * 1.05);
+    for (var vk = 0; vk < 64; vk++) {
+      var vm = (vLo + vHi) * 0.5;
+      var fOc = iph - i0 * Math.expm1(Math.min(500, vm / nVt)) - vm / rsh;
+      if (fOc > 0) vLo = vm; else vHi = vm;
+    }
+    var voc = (o.rsh != null && isFinite(Number(o.rsh))) ? (vLo + vHi) * 0.5 : vocNominal;
+    var isc = current(0);
+    var mpp = findMPP(current, voc);
+    var vmp = mpp.vmp, imp = mpp.imp, pmax = mpp.pmax;
+    var lo = 0, hi = voc;
+    if (!openCircuit && R > 0) {
+      for (var k = 0; k < 64; k++) {
+        var v = (lo + hi) * 0.5;
+        if (current(v) > v / R) lo = v; else hi = v;
+      }
+    }
+    var loadV = openCircuit ? voc : R === 0 ? 0 : (lo + hi) * 0.5;
+    var loadI = openCircuit ? 0 : R === 0 ? isc : loadV / R;
+    return {
+      G:G, T:T, area:area, R:R, rs:rs, rsh:rsh, ideality:n,
+      Voc:voc, Isc:isc, Vmp:vmp, Imp:imp, Pmax:pmax,
+      efficiency:input>0?pmax/input:0, FF:voc*isc>0?pmax/(voc*isc):0,
+      loadV:loadV, loadI:loadI, loadPower:loadV*loadI, current:current
+    };
   }
   function semiAmplifier(baseGain, vin, freq, supply, resistance, bias, follower) {
     var Vdd=semiNumber(supply,5,1,12),f=semiNumber(freq,1000,10,100000);
@@ -2502,8 +2663,8 @@ window.StemLab = window.StemLab || {
       solids.box(0, floorY - 0.08, 0, 7.2, 0.12, 3.0, 0x0f1f33);
       solids.box(0, floorY - 0.01, 1.46, 7.2, 0.03, 0.05, 0x38bdf8);
       function slab(yCenter, h, color, opacity, rimColor, name) {
-        var mesh = new T.Mesh(new T.BoxGeometry(5.4, h, 2.0), new T.MeshPhongMaterial({
-          color: color, transparent: opacity < 1, opacity: opacity, shininess: 32, specular: 0x1f3042
+        var mesh = new T.Mesh(new T.BoxGeometry(5.4, h, 2.0), new T.MeshStandardMaterial({
+          color: color, transparent: opacity < 1, opacity: opacity, roughness: 0.28, metalness: 0.35
         }));
         mesh.position.set(0, yCenter, 0);
         mesh.name = name;
@@ -2554,7 +2715,7 @@ window.StemLab = window.StemLab || {
         var tip = new T.Mesh(new T.ConeGeometry(0.15, 0.25, 12), new T.MeshBasicMaterial({ color: riseCol }));
         tip.position.set(-0.5, vTop + arrowH + 0.08, pz);
         S.model.add(tip);
-        var electron = new T.Mesh(new T.SphereGeometry(0.19, 16, 12), new T.MeshPhongMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.55 }));
+        var electron = new T.Mesh(new T.SphereGeometry(0.19, 16, 12), new T.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.3 }));
         electron.position.set(-0.5, m.photonAllowed ? cBot + 0.24 : vTop + 0.18, pz);
         electron.name = 'Excited electron';
         S.model.add(electron);
@@ -2601,24 +2762,38 @@ window.StemLab = window.StemLab || {
       shade(0, -1.16, 0, 5.4, 2.8, 0.88);
       solids.box(0, -1.12, 0, 7.6, 0.12, 2.85, 0x0f1f33);
       function slab(x, w, color, opacity, name) {
-        var mesh = new T.Mesh(new T.BoxGeometry(w, slabH, slabD), new T.MeshPhongMaterial({
-          color: color, transparent: opacity < 1, opacity: opacity, shininess: 30, specular: 0x1f2f3f
+        var isDep = name === 'Depletion zone';
+        var mesh = new T.Mesh(new T.BoxGeometry(w, slabH, slabD), new T.MeshStandardMaterial({
+          color: color,
+          transparent: opacity < 1,
+          opacity: opacity,
+          roughness: isDep ? 0.18 : 0.32,
+          metalness: isDep ? 0.12 : 0.45,
+          emissive: isDep ? gold : 0x000000,
+          emissiveIntensity: isDep ? 0.24 : 0
         }));
         mesh.position.set(x, -0.22, 0);
         mesh.name = name;
         S.model.add(mesh);
       }
-      slab(-(depW + sideW) / 2, sideW, m.hc ? 0x00ffff : 0x1d4ed8, 0.72, 'P-type slab');
-      slab((depW + sideW) / 2, sideW, m.hc ? 0xff00ff : 0xb91c1c, 0.72, 'N-type slab');
+      slab(-(depW + sideW) / 2, sideW, m.hc ? 0x00ffff : 0x1d4ed8, 0.78, 'P-type slab');
+      slab((depW + sideW) / 2, sideW, m.hc ? 0xff00ff : 0xb91c1c, 0.78, 'N-type slab');
       if (m.showDep) {
-        slab(0, depW, gold, 0.18, 'Depletion zone');
+        slab(0, depW, gold, 0.24, 'Depletion zone');
+        // Clean depletion-zone core lighting highlighting space-charge region
+        if (typeof T.PointLight === 'function' && !m.hc) {
+          var depLight = new T.PointLight(gold, m.bias > 0.2 ? 1.4 : 0.85, 4.5);
+          depLight.position.set(0, 0.15, slabD * 0.55);
+          depLight.name = 'Depletion glow light';
+          S.model.add(depLight);
+        }
         [-depW / 2, depW / 2].forEach(function (ex) {
           solids.box(ex, -0.22, slabD / 2, 0.035, slabH + 0.04, 0.04, gold);
           solids.box(ex, -0.22, -slabD / 2, 0.035, slabH + 0.04, 0.04, gold);
         });
         if (m.valid && depW > 0.35) {
-          var accMat = new T.MeshPhongMaterial({ color: m.hc ? 0x00ffff : 0x93c5fd });
-          var donMat = new T.MeshPhongMaterial({ color: m.hc ? 0xffff00 : 0xfca5a5 });
+          var accMat = new T.MeshStandardMaterial({ color: m.hc ? 0x00ffff : 0x93c5fd, roughness: 0.25, metalness: 0.35, emissive: 0x1d4ed8, emissiveIntensity: 0.25 });
+          var donMat = new T.MeshStandardMaterial({ color: m.hc ? 0xffff00 : 0xfca5a5, roughness: 0.25, metalness: 0.35, emissive: 0xb91c1c, emissiveIntensity: 0.25 });
           for (var r = -1; r <= 1; r++) {
             var iy = -0.22 + r * 0.48;
             var neg = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), accMat);
@@ -2714,7 +2889,7 @@ window.StemLab = window.StemLab || {
         solids.box(1.6, -1.1, 0.55, 2.1, 0.14, 0.28, 0x94a3b8);
         solids.box(0, 0.28, 0, 3.6, 0.18, 0.34, 0xfbbf24);
         solids.column(0, 0.37, 0, 0.08, 0.08, 0.36, outCol, 12);
-        var beacon = new T.Mesh(new T.SphereGeometry(0.42, 18, 12), new T.MeshPhongMaterial({ color: outCol, emissive: outCol, emissiveIntensity: 0.45 }));
+        var beacon = new T.Mesh(new T.SphereGeometry(0.42, 18, 12), new T.MeshStandardMaterial({ color: outCol, emissive: outCol, emissiveIntensity: 0.55, roughness: 0.22, metalness: 0.3 }));
         beacon.position.set(0, 1.0, 0); beacon.name = 'CMOS output'; S.model.add(beacon);
         solids.box(-1.6, 0.14, 0.1, 1.4, 0.16, 1.2, 0x93c5fd);
         solids.box(1.6, 0.14, 0.1, 1.4, 0.16, 1.2, 0xfca5a5);
@@ -2761,8 +2936,8 @@ window.StemLab = window.StemLab || {
       solids.box(-1.85, -0.34, 0.02, 1.45, 0.64, 2.42, wellCol);
       solids.box(1.85, -0.34, 0.02, 1.45, 0.64, 2.42, wellCol);
       // Gate oxide (translucent SiO2 slab cleanly above body and wells)
-      var oxide = new T.Mesh(new T.BoxGeometry(2.58, 0.2, 2.38), new T.MeshPhongMaterial({
-        color: m.hc ? 0xffffff : 0x93c5fd, transparent: true, opacity: 0.56, shininess: 60
+      var oxide = new T.Mesh(new T.BoxGeometry(2.58, 0.2, 2.38), new T.MeshStandardMaterial({
+        color: m.hc ? 0xffffff : 0x93c5fd, transparent: true, opacity: 0.54, roughness: 0.14, metalness: 0.15
       }));
       oxide.position.set(0, 0.05, 0.02); oxide.name = 'Gate oxide'; S.model.add(oxide);
       // Raised metal electrodes: Source, Gate, Drain

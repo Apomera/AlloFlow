@@ -17902,7 +17902,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 {!isWorking && (
                                   <div className={`text-base font-black shrink-0 ${scoreText}`}>
                                     {_hasScore
-                                      ? <>{chunk.score}<span className="text-[11px] opacity-60">/100</span></>
+                                      ? <>{chunk.score}<span className="text-xs opacity-80">/100</span></>
                                       : <span className="text-xs font-bold">{t('pdf_audit.live_chunk.not_scored') || 'not scored (AI throttled)'}</span>}
                                   </div>
                                 )}
@@ -18246,7 +18246,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     {f.nodes > 0 && <span className="ms-1">{f.nodes} {f.nodes === 1 ? (t('pdf_audit.review_queue.element') || 'element') : (t('pdf_audit.review_queue.elements') || 'elements')}</span>}
                                     {(f.wcagCriteria || []).length > 0 && <span className="ms-1">WCAG {f.wcagCriteria.join(', ')}</span>}
                                   </span>
-                                  {(f.where || []).length > 0 && <span className="block mt-0.5 font-mono text-[10px] opacity-80">→ {f.where.map((w, wi) => <span key={wi}>{wi > 0 ? ' · ' : ''}“{w}”</span>)}</span>}
+                                  {(f.where || []).length > 0 && <span className="block mt-0.5 font-mono text-xs opacity-85">→ {f.where.map((w, wi) => <span key={wi}>{wi > 0 ? ' · ' : ''}“{w}”</span>)}</span>}
                                   {_triageFor(f) && <span className="block mt-0.5 text-xs font-bold text-indigo-900">{_triageLabel(_triageFor(f))}</span>}
                                   {(() => {
                                     const ev = _sourceEvidence(f);
@@ -23426,15 +23426,15 @@ Return ONLY the plain-language summary.`, false));
 
       {/* ═══ PDF Preview & Edit Modal ═══ */}
       {pdfPreviewOpen && pdfFixResult && (
-        <div className="allo-docsuite fixed inset-0 z-[70] bg-black/50 flex items-stretch" role="dialog" aria-modal="true" aria-label={t('pdf_audit.preview.modal_aria') || 'Accessible document preview and editor'}
+        <div className="allo-docsuite fixed inset-0 z-[260] bg-black/50 flex items-stretch" role="dialog" aria-modal="true" aria-label={t('pdf_audit.preview.modal_aria') || 'Accessible document preview and editor'}
           ref={pdfPreviewTrapRef} tabIndex={-1}
           onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); } }}>
-          <div className="flex flex-1 m-4 gap-0 animate-in motion-reduce:animate-none fade-in duration-200">
+          <div className="flex flex-col md:flex-row flex-1 m-2 sm:m-4 gap-0 overflow-hidden animate-in motion-reduce:animate-none fade-in duration-200">
             {/* Left panel: controls */}
-            <div data-pdf-rounded-s="2xl" className="w-72 bg-white rounded-s-2xl border-2 border-e-0 border-indigo-600 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
-              <div className="flex items-center justify-between">
+            <div data-pdf-rounded-s="2xl" className="w-full md:w-72 max-h-[45vh] md:max-h-none bg-white rounded-t-2xl md:rounded-t-none md:rounded-s-2xl border-2 border-b-0 md:border-b-2 md:border-e-0 border-indigo-600 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-indigo-800">{__t("pdf_audit.ui.preview_edit_2", "♿ Preview & Edit")}</h3>
-                <button type="button" onClick={() => { _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); }} className="p-1 hover:bg-slate-100 rounded-lg transition-colors" aria-label={t('pdf_audit.preview.close_aria') || 'Close preview'}>
+                <button type="button" onClick={() => { _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); }} className="min-w-11 min-h-11 inline-flex items-center justify-center shrink-0 p-2 hover:bg-slate-100 rounded-lg transition-colors" aria-label={t('pdf_audit.preview.close_aria') || 'Close preview'}>
                   <X size={18} />
                 </button>
               </div>

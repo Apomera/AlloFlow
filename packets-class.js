@@ -64,7 +64,7 @@
       ['Phonological awareness', ['rhyming', 'syllable_counting']],
       ['Phonemic awareness', ['isolation', 'blending', 'segmentation']],
       ['Phonics and reading', ['missing_letter', 'vocab_meaning', 'read_along']],
-      ['Mathematics', ['math_ccc']]
+      ['Mathematics', ['math_ccc', 'math_rehearsal', 'math_comp_practice', 'missing_number']]
     ]) {
       const group = add(el, 'optgroup');
       group.label = label;
@@ -356,6 +356,13 @@
     $('zip-groups').open = false;
     $('download').onclick = null;
     if ($('class-di-script')) { $('class-di-script').hidden = true; $('class-di-script').onclick = null; }
+    if ($('class-copy-overview')) {
+      $('class-copy-overview').hidden = true;
+      $('class-copy-overview').textContent = 'Copy lesson overview';
+      $('class-copy-overview').onclick = null;
+    }
+    if ($('class-overview-status')) { $('class-overview-status').textContent = ''; $('class-overview-status').hidden = true; }
+    if ($('class-overview-box')) { $('class-overview-box').replaceChildren(); $('class-overview-box').hidden = true; }
     if ($('class-teach-sounds')) { $('class-teach-sounds').hidden = true; $('class-teach-sounds').href = 'packets-make.html#teach=words'; }
     if ($('class-script-panel')) {
       show('class-script-panel', false);
@@ -484,6 +491,7 @@
       const p = v.profile;
       const heading = add(row, 'summary');
       const vExtras = extrasFor(v);
+      v._extraActivities = vExtras;
       const focusTitle = vExtras.length
         ? [kit.focus[p.focus]].concat(vExtras.map(a => kit.focus[a] || a)).join(' + ')
         : kit.focus[p.focus];
@@ -508,7 +516,7 @@
         const r = v.ready;
         ready += v.codes.length;
         title.textContent = description.concat(p.focus === 'read_along' ? r.sample :
-          many(r.total, (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'fact' : 'word')).join(' · ');
+          many(r.total, (kit.isMathFocus ? kit.isMathFocus(p.focus) : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal')) ? 'fact' : 'word')).join(' · ');
         if (p.focus === 'read_along') {
           const passage = add(row, 'p', data.passage, 'passage-sample');
           passage.lang = data.lang;
@@ -641,6 +649,7 @@
       scriptBtn.hidden = !hasScript;
       scriptBtn.onclick = hasScript ? () => openClassScript(variants, data) : null;
     }
+    syncCopyLessonOverview(variants, data);
     const teachFirst = $('class-teach-first');
     if (teachFirst) {
       const firstReady = variants.find(v => v && v.ready && v.ready.html);
@@ -724,6 +733,194 @@
       }
     }
     go('review');
+  }
+  function buildLessonOverviewText(list, data) {
+    const readyList = (Array.isArray(list) ? list : []).filter(v => v && v.ready && v.profile);
+    if (!readyList.length) return '';
+    const d = data && typeof data === 'object' ? data : {};
+    const day = new Date().toISOString().slice(0, 10);
+    const allSelected = [...new Set(readyList.flatMap(v => Array.isArray(v.codes) ? v.codes : []))].filter(Boolean);
+    const activityNames = [];
+    const seenAct = new Set();
+    const pushAct = label => {
+      const clean = String(label || '').trim();
+      if (clean && !seenAct.has(clean)) { seenAct.add(clean); activityNames.push(clean); }
+    };
+    readyList.forEach(v => {
+      pushAct((kit.focus && kit.focus[v.profile.focus]) || v.profile.focus);
+      (Array.isArray(v._extraActivities) ? v._extraActivities : []).forEach(a => pushAct((kit.focus && kit.focus[a]) || a));
+    });
+    const lines = [
+      'Lesson Overview \u2014 ' + day + ' (' + many(allSelected.length, 'student') + ', ' + many(readyList.length, 'group') + ')',
+      'Selected activities: ' + (activityNames.length ? activityNames.join(', ') : 'Practice')
+    ];
+    readyList.forEach((v, idx) => {
+      const p = v.profile;
+      const r = v.ready;
+      const eff = levels && typeof levels.effective === 'function' ? levels.effective(p.focus, p.difficulty) : p.difficulty;
+      const vExtras = Array.isArray(v._extraActivities) ? v._extraActivities : [];
+      const focusLabel = vExtras.length
+        ? [(kit.focus && kit.focus[p.focus]) || p.focus].concat(vExtras.map(a => (kit.focus && kit.focus[a]) || a)).join(' + ')
+        : ((kit.focus && kit.focus[p.focus]) || p.focus);
+      const diffLabel = (kit.difficulty && kit.difficulty[eff]) || eff || '';
+      const isMath = p.focus === 'math_ccc' || p.focus === 'math_rehearsal';
+      const countTxt = p.focus === 'read_along'
+        ? 'Full passage'
+        : many(r.total, isMath ? 'fact' : 'word');
+      lines.push('');
+      lines.push('Group ' + (idx + 1) + ': ' + [focusLabel, diffLabel, v.targeted ? 'Retry list' : '', countTxt].filter(Boolean).join(' \u00b7 '));
+      lines.push('  Students (' + (v.codes || []).length + '): ' + (v.codes || []).join(', '));
+      const supportBits = [];
+      if (p.language && p.language !== 'en' && kit.language && kit.language[p.language]) {
+        supportBits.push('Help in ' + kit.language[p.language]);
+      }
+      Object.keys(kit.supports || {}).forEach(k => { if (p[k]) supportBits.push(kit.supports[k]); });
+      if (supportBits.length) lines.push('  Supports: ' + supportBits.join(' \u00b7 '));
+      if (p.focus === 'read_along') {
+        const rawPassage = String((v.input && v.input.passage) || d.passage || '').replace(/\s+/g, ' ').trim();
+        if (rawPassage) {
+          lines.push('  Passage: ' + rawPassage.slice(0, 300) + (rawPassage.length > 300 ? '\u2026' : ''));
+        }
+      } else {
+        const items = [];
+        const seenItem = new Set();
+        const pushItem = raw => {
+          const clean = String(raw || '').trim();
+          const low = clean.toLowerCase();
+          if (!clean || seenItem.has(low)) return;
+          seenItem.add(low);
+          items.push(clean);
+        };
+        const blocks = (r.lesson && Array.isArray(r.lesson.blocks)) ? r.lesson.blocks : [];
+        blocks.forEach(b => {
+          if (!b || !Array.isArray(b.items)) return;
+          b.items.forEach(it => { if (it) pushItem(it.word || it.display); });
+        });
+        if (!items.length && Array.isArray(r.choices)) {
+          r.choices.forEach(c => { if (c && c.word) pushItem(c.word); });
+        }
+        if (!items.length) {
+          const fallbackSrc = isMath
+            ? ((v.input && v.input.facts) || d.facts || r.sample || '')
+            : ((v.input && v.input.words) || d.words || r.sample || '');
+          String(fallbackSrc).split(/[,;\n]+/).forEach(pushItem);
+        }
+        if (items.length) {
+          lines.push((isMath ? '  Math facts: ' : '  Words: ') + items.join(', '));
+        }
+      }
+    });
+    if (group && Array.isArray(group.students)) {
+      const selectedSet = new Set(allSelected);
+      const notIncluded = group.students.map(s => s.code).filter(c => !selectedSet.has(c));
+      if (notIncluded.length) {
+        lines.push('');
+        lines.push('Not included today: ' + notIncluded.join(', '));
+      }
+    }
+    lines.push('');
+    lines.push('Code names only. Prepared offline for classroom / substitute plans and LMS.');
+    return lines.join('\n');
+  }
+  function syncCopyLessonOverview(list, data) {
+    const reviewSec = $('review');
+    if (!reviewSec) return;
+    const shareBtn = $('share');
+    const actionsRow = shareBtn && shareBtn.parentNode ? shareBtn.parentNode : reviewSec.querySelector('.actions:last-of-type');
+    if (!actionsRow) return;
+    let btn = $('class-copy-overview');
+    if (!btn) {
+      btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.id = 'class-copy-overview';
+      btn.className = 'btn no-print';
+      btn.setAttribute('data-class-copy-overview', 'true');
+      btn.textContent = 'Copy lesson overview';
+      const reviseBtn = $('revise');
+      if (reviseBtn && reviseBtn.parentNode === actionsRow) actionsRow.insertBefore(btn, reviseBtn);
+      else actionsRow.appendChild(btn);
+    }
+    let statusEl = $('class-overview-status');
+    if (!statusEl) {
+      statusEl = doc.createElement('p');
+      statusEl.id = 'class-overview-status';
+      statusEl.className = 'small no-print';
+      statusEl.setAttribute('role', 'status');
+      statusEl.setAttribute('aria-live', 'polite');
+      statusEl.hidden = true;
+      actionsRow.insertAdjacentElement('afterend', statusEl);
+    }
+    let boxEl = $('class-overview-box');
+    if (!boxEl) {
+      boxEl = doc.createElement('div');
+      boxEl.id = 'class-overview-box';
+      boxEl.className = 'no-print';
+      boxEl.hidden = true;
+      statusEl.insertAdjacentElement('afterend', boxEl);
+    }
+    const readyList = (Array.isArray(list) ? list : []).filter(v => v && v.ready && v.profile);
+    btn.hidden = !readyList.length;
+    btn.textContent = 'Copy lesson overview';
+    statusEl.textContent = '';
+    statusEl.hidden = true;
+    boxEl.replaceChildren();
+    boxEl.hidden = true;
+    if (!readyList.length) { btn.onclick = null; return; }
+    btn.onclick = () => {
+      const plain = buildLessonOverviewText(readyList, data);
+      if (!plain) return;
+      const totalStudents = [...new Set(readyList.flatMap(v => Array.isArray(v.codes) ? v.codes : []))].length;
+      const onOk = () => {
+        boxEl.replaceChildren();
+        boxEl.hidden = true;
+        btn.textContent = 'Copied';
+        w.setTimeout(() => { if ($('class-copy-overview')) $('class-copy-overview').textContent = 'Copy lesson overview'; }, 2000);
+        statusEl.textContent = 'Copied lesson overview for ' + many(totalStudents, 'student') + ' (' + many(readyList.length, 'group') + ').';
+        statusEl.hidden = false;
+      };
+      const onFail = () => {
+        boxEl.replaceChildren();
+        const area = doc.createElement('textarea');
+        area.readOnly = true;
+        area.rows = 8;
+        area.setAttribute('aria-label', 'Lesson overview text');
+        area.value = plain;
+        boxEl.appendChild(area);
+        boxEl.hidden = false;
+        statusEl.textContent = 'Copy unavailable in this browser. Select and copy the lesson overview below.';
+        statusEl.hidden = false;
+        try { area.focus(); area.select(); } catch (_) {}
+      };
+      const sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(plain, doc, w, { onOk, onFail });
+        return;
+      }
+      const viaTa = () => {
+        try {
+          if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+          const prev = doc.activeElement;
+          const ta = doc.createElement('textarea');
+          ta.value = plain;
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          let ok = false;
+          try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+          doc.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          return ok;
+        } catch (_) { return false; }
+      };
+      const fb = () => { if (viaTa()) onOk(); else onFail(); };
+      if (w.navigator && w.navigator.clipboard && typeof w.navigator.clipboard.writeText === 'function') {
+        w.navigator.clipboard.writeText(plain).then(onOk, fb);
+      } else {
+        fb();
+      }
+    };
   }
   let classTimerId = 0;
   let classTimerResetFn = null;
@@ -852,7 +1049,7 @@
         if (missedMathFacts.length) {
           const mathCodes = [];
           byFocus.forEach((bkt, foc) => {
-            if (foc === 'math_ccc' || foc === 'math_rehearsal') {
+            if (kit.isMathFocus ? kit.isMathFocus(foc) : (foc === 'math_ccc' || foc === 'math_rehearsal')) {
               bkt.codes.forEach(c => { if (mathCodes.indexOf(c) < 0 && mathCodes.length < 6) mathCodes.push(c); });
             }
           });
@@ -985,6 +1182,8 @@
       const studioKeyForFocus = foc => {
         const f = String(foc || '').toLowerCase();
         if (f === 'math_ccc' || f === 'math_rehearsal') return 'math';
+        if (f === 'math_comp_practice') return 'place_value';
+        if (f === 'missing_number') return 'balance';
         if (f === 'vocab_meaning' || f === 'vocab_cloze') return 'vocab';
         if (f === 'syllable_blending' || f === 'syllable_counting') return 'morphology';
         if (f === 'orthography' || f === 'mapping' || f === 'missing_letter' || f === 'decoding') return 'spelling';
@@ -1054,6 +1253,22 @@
           + (g.codes.length ? ('&learner=' + encodeURIComponent(g.codes.slice(0, 6).join(', '))) : '');
         groupLiveBtn.target = '_blank';
         groupLiveBtn.rel = 'noopener';
+      } else if (g.focus === 'math_comp_practice' && g.items.length) {
+        const groupCompBtn = add(sec, 'a', 'Teach computation live', 'btn no-print');
+        groupCompBtn.setAttribute('data-class-math-comp-live', '1');
+        groupCompBtn.href = 'packets-place-value-teach.html#problems='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join('\n'))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupCompBtn.target = '_blank';
+        groupCompBtn.rel = 'noopener';
+      } else if (g.focus === 'missing_number' && g.items.length) {
+        const groupBalBtn = add(sec, 'a', 'Teach equations live', 'btn no-print');
+        groupBalBtn.setAttribute('data-class-math-balance-live', '1');
+        groupBalBtn.href = 'packets-balance-teach.html#problems='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join('\n'))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupBalBtn.target = '_blank';
+        groupBalBtn.rel = 'noopener';
       } else if ((g.focus === 'vocab_meaning' || g.focus === 'vocab_cloze') && g.items.length) {
         const groupVocBtn = add(sec, 'a', 'Teach vocab live', 'btn no-print');
         groupVocBtn.setAttribute('data-class-vocab-teach-live', '1');
@@ -2413,6 +2628,7 @@
       try {
         const parsed = build.inspect(type,$(type).value);
         items = type === 'words' ? parsed.words :
+          parsed.missingItems ? parsed.missingItems.map(m => m.display) :
           parsed.facts.map(f => w.AlloPacketMathPractice.factWord(f,w.AlloWordSoundsTakeHome).word);
       } catch (_) { items = []; }
     }

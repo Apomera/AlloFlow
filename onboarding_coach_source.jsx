@@ -943,7 +943,7 @@ function OnboardingCoach(props) {
                       minWidth: '44px', minHeight: '44px',
                       cursor: 'pointer', fontSize: '12px', fontWeight: 700,
                     }}
-                  >Aa</button>
+                  ><span aria-hidden="true">Aa</span></button>
                 )}
                 <button
                   type="button"

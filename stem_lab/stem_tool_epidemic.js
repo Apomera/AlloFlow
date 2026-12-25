@@ -932,34 +932,100 @@ window.StemLab = window.StemLab || {
     return { peakInfected: peakInfected, peakDay: peakDay, attackRate: attackRate, initialEffectiveR: initialEffectiveR };
   }
 
+  // Exact continuous-time step transition probability for a constant hazard rate over dt days:
+  //   P(event in dt) = 1 - exp(-rate * dt)
+  function exactStepProbability(ratePerDay, dtDays) {
+    var rate = Math.max(0, Number(ratePerDay) || 0);
+    var dt = Math.max(0, Number(dtDays) || 1);
+    return 1 - Math.exp(-rate * dt);
+  }
+
+  // Calibrate per-tick particle transmission probability from R0, infectious period,
+  // arena dimensions, population size, and infection radius via 2D kinetic collision rate.
+  function calibrateParticlePInf(r0, infectPeriod, numP, infRadius, cw, ch) {
+    var safeR0 = Math.max(0, Number(r0) || 0);
+    if (safeR0 <= 0) return 0;
+    var period = Math.max(1, Number(infectPeriod) || 10);
+    var nAgents = Math.max(2, Number(numP) || 80);
+    var rad = Math.max(2, Number(infRadius) || 12);
+    var area = Math.max(400, (Number(cw) || 360) * (Number(ch) || 180));
+    var recoveryTicks = Math.max(8, Math.round(period * 8));
+    var vRel = 1.35; // mean relative speed in px/tick for uniform [-1.05, 1.05] velocities
+    var dwellTicks = Math.max(3, (Math.PI * rad) / (2 * vRel));
+    var expectedEncounters = Math.max(0.5, ((nAgents - 1) / area) * (2 * rad * vRel) * recoveryTicks);
+    var pEncounter = Math.min(0.985, safeR0 / expectedEncounters);
+    var pTick = 1 - Math.pow(Math.max(1e-6, 1 - pEncounter), 1 / dwellTicks);
+    return Math.max(0, Math.min(0.85, pTick));
+  }
+
+  // ── 4th-order Runge-Kutta (RK4) SIR / SIRS Solver ──
+  // Adaptive substeps ensure beta*h <= 0.2 even for high-R0 Measles/Malaria, eliminating
+  // Forward-Euler overshoot/renormalization distortion and conserving S + I + R = 100%.
+  // Optional parameters:
+  //   waningRate (omega, 1/day): immunity loss R -> S (SIRS)
+  //   vaccineEfficacy (VE, 0..1, default 1): leaky vaccine protection fraction
+  //   hospRate (0..1, default 0.15): fraction of active infections requiring hospital/ICU care
+  //   icuCapacityPct (default 5% active infected ceiling matching HOSP_CAPACITY_PCT)
   function solveSIR(params) {
-    var r0 = params.r0, vaccRate = params.vaccRate || 0, infectPeriod = params.infectPeriod, popSize = params.popSize;
+    var r0 = Math.max(0, Number(params.r0) || 0);
+    var vaccRate = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+    var infectPeriod = Math.max(0.5, Number(params.infectPeriod) || 10);
     var gamma = 1 / infectPeriod;
     var beta = r0 * gamma;
-    var dt = 0.5, simDays = Math.max(30, Math.min(730, Number(params.simDays) || 300));
-    var initR = Math.max(0, Math.min(100, Number(vaccRate) || 0)) / 100;
+    var omega = Math.max(0, Number(params.waningRate) || (params.immunityDays > 0 ? 1 / Number(params.immunityDays) : 0));
+    var ve = params.vaccineEfficacy != null ? Math.max(0, Math.min(1, Number(params.vaccineEfficacy))) : 1;
+    var hospRate = params.hospRate != null ? Math.max(0, Math.min(1, Number(params.hospRate))) : 0.15;
+    var icuCapI = params.icuCapacityPct != null ? Math.max(0.1, Number(params.icuCapacityPct)) : (typeof HOSP_CAPACITY_PCT === 'number' ? HOSP_CAPACITY_PCT : 5);
+    var simDays = Math.max(30, Math.min(730, Math.round(Number(params.simDays) || 300)));
+    var initR = (vaccRate / 100) * ve;
     var requestedSeed = Math.max(0.01, Number(params.initialInfectedPct) || 0.1) / 100;
     var initI = Math.min(requestedSeed, Math.max(0.00001, 1 - initR - 0.00001));
     var S = Math.max(0, 1 - initR - initI);
     var I = initI;
     var R = initR;
-    var data = [{ day: 0, S: S * 100, I: I * 100, R: R * 100 }];
-    for (var t = dt; t <= simDays; t += dt) {
-      var dS = -beta * S * I * dt;
-      var dI = (beta * S * I - gamma * I) * dt;
-      var dR = gamma * I * dt;
-      S = Math.max(0, S + dS);
-      I = Math.max(0, I + dI);
-      R = Math.max(0, R + dR);
-      // Clamping each compartment to [0,1] independently let the population quietly grow
-      // or shrink when a large R₀ made an Euler step overshoot — the three curves are
-      // supposed to sum to the whole population at every instant. Renormalising restores
-      // that and is a no-op on well-behaved runs.
-      var total = S + I + R;
-      if (total > 0) { S /= total; I /= total; R /= total; }
-      if (Math.round(t * 2) % 2 === 0) {
-        data.push({ day: Math.round(t), S: S * 100, I: I * 100, R: R * 100 });
+
+    // Choose substeps/day so RK4 stays strictly inside its stability region (dt <= 0.25 day, beta*dt <= 0.2)
+    var maxRate = Math.max(beta, gamma, omega, 0.5);
+    var substeps = Math.max(4, Math.min(40, Math.ceil(maxRate * 5)));
+    var h = 1 / substeps;
+
+    function deriv(s, i, r) {
+      var inf = beta * s * i;
+      var rec = gamma * i;
+      var wane = omega * r;
+      return [-inf + wane, inf - rec, rec - wane];
+    }
+
+    function pushRow(day) {
+      var iPct = I * 100;
+      var hPct = iPct * hospRate;
+      var icuCapH = icuCapI * hospRate;
+      data.push({
+        day: day,
+        S: S * 100,
+        I: iPct,
+        R: R * 100,
+        H: hPct,
+        icuLoadPct: icuCapH > 0 ? (hPct / icuCapH) * 100 : 0,
+        icuOverCapacity: iPct > icuCapI
+      });
+    }
+
+    var data = [];
+    pushRow(0);
+    for (var day = 1; day <= simDays; day++) {
+      for (var step = 0; step < substeps; step++) {
+        var k1 = deriv(S, I, R);
+        var k2 = deriv(S + 0.5 * h * k1[0], I + 0.5 * h * k1[1], R + 0.5 * h * k1[2]);
+        var k3 = deriv(S + 0.5 * h * k2[0], I + 0.5 * h * k2[1], R + 0.5 * h * k2[2]);
+        var k4 = deriv(S + h * k3[0], I + h * k3[1], R + h * k3[2]);
+        S = Math.max(0, S + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+        I = Math.max(0, I + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+        R = Math.max(0, R + (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]));
       }
+      var total = S + I + R;
+      if (total > 0 && Math.abs(total - 1) > 1e-12) { S /= total; I /= total; R /= total; }
+      pushRow(day);
     }
     return data;
   }
@@ -1026,7 +1092,7 @@ window.StemLab = window.StemLab || {
     var immune = Math.max(0, Math.min(100, Number(params.vaccRate) || 0)) / 100;
     var requestedSeed = Math.max(0.01, Number(params.initialInfectedPct) || 0.1) / 100;
     var beta = r0 / infectPeriod;
-    var recoveryProb = Math.min(1, 1 / infectPeriod);
+    var recoveryProb = exactStepProbability(1 / infectPeriod, 1);
     var trajectories = [];
 
     for (var run = 0; run < runs; run++) {
@@ -1071,34 +1137,72 @@ window.StemLab = window.StemLab || {
     if (!_epiEnsembleCache || _epiEnsembleCache.key !== key) _epiEnsembleCache = { key: key, trajectories: _epiStochasticRuns(params).trajectories };
     return _epiEnsembleCache.trajectories;
   }
+  // ── 4th-order Runge-Kutta (RK4) SEIR / SEIRS Solver ──
   function solveSEIR(params) {
-    var r0 = params.r0, vaccRate = params.vaccRate || 0, infectPeriod = params.infectPeriod, latentPeriod = params.latentPeriod || 5, popSize = params.popSize;
+    var r0 = Math.max(0, Number(params.r0) || 0);
+    var vaccRate = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+    var infectPeriod = Math.max(0.5, Number(params.infectPeriod) || 10);
+    var latentPeriod = Math.max(0.5, Number(params.latentPeriod) || 5);
     var gamma = 1 / infectPeriod;
     var sigma = 1 / latentPeriod;
     var beta = r0 * gamma;
-    var dt = 0.5, simDays = Math.max(30, Math.min(730, Number(params.simDays) || 300));
-    var initR = Math.max(0, Math.min(100, Number(vaccRate) || 0)) / 100;
+    var omega = Math.max(0, Number(params.waningRate) || (params.immunityDays > 0 ? 1 / Number(params.immunityDays) : 0));
+    var ve = params.vaccineEfficacy != null ? Math.max(0, Math.min(1, Number(params.vaccineEfficacy))) : 1;
+    var hospRate = params.hospRate != null ? Math.max(0, Math.min(1, Number(params.hospRate))) : 0.15;
+    var icuCapI = params.icuCapacityPct != null ? Math.max(0.1, Number(params.icuCapacityPct)) : (typeof HOSP_CAPACITY_PCT === 'number' ? HOSP_CAPACITY_PCT : 5);
+    var simDays = Math.max(30, Math.min(730, Math.round(Number(params.simDays) || 300)));
+    var initR = (vaccRate / 100) * ve;
     var requestedSeed = Math.max(0.01, Number(params.initialInfectedPct) || 0.1) / 100;
     var initSeed = Math.min(requestedSeed, Math.max(0.00002, 1 - initR - 0.00001));
     var S = Math.max(0, 1 - initR - initSeed);
     var E = initSeed * 0.5;
     var I = initSeed * 0.5;
     var R = initR;
-    var data = [{ day: 0, S: S * 100, E: E * 100, I: I * 100, R: R * 100 }];
-    for (var t = dt; t <= simDays; t += dt) {
-      var dS = -beta * S * I * dt;
-      var dE = (beta * S * I - sigma * E) * dt;
-      var dI = (sigma * E - gamma * I) * dt;
-      var dR = gamma * I * dt;
-      S = Math.max(0, S + dS);
-      E = Math.max(0, E + dE);
-      I = Math.max(0, I + dI);
-      R = Math.max(0, R + dR);
-      var totalSEIR = S + E + I + R;   // same conservation fix as solveSIR
-      if (totalSEIR > 0) { S /= totalSEIR; E /= totalSEIR; I /= totalSEIR; R /= totalSEIR; }
-      if (Math.round(t * 2) % 2 === 0) {
-        data.push({ day: Math.round(t), S: S * 100, E: E * 100, I: I * 100, R: R * 100 });
+
+    var maxRate = Math.max(beta, gamma, sigma, omega, 0.5);
+    var substeps = Math.max(4, Math.min(40, Math.ceil(maxRate * 5)));
+    var h = 1 / substeps;
+
+    function deriv(s, e, i, r) {
+      var inf = beta * s * i;
+      var prog = sigma * e;
+      var rec = gamma * i;
+      var wane = omega * r;
+      return [-inf + wane, inf - prog, prog - rec, rec - wane];
+    }
+
+    function pushRow(day) {
+      var iPct = I * 100;
+      var hPct = iPct * hospRate;
+      var icuCapH = icuCapI * hospRate;
+      data.push({
+        day: day,
+        S: S * 100,
+        E: E * 100,
+        I: iPct,
+        R: R * 100,
+        H: hPct,
+        icuLoadPct: icuCapH > 0 ? (hPct / icuCapH) * 100 : 0,
+        icuOverCapacity: iPct > icuCapI
+      });
+    }
+
+    var data = [];
+    pushRow(0);
+    for (var day = 1; day <= simDays; day++) {
+      for (var step = 0; step < substeps; step++) {
+        var k1 = deriv(S, E, I, R);
+        var k2 = deriv(S + 0.5 * h * k1[0], E + 0.5 * h * k1[1], I + 0.5 * h * k1[2], R + 0.5 * h * k1[3]);
+        var k3 = deriv(S + 0.5 * h * k2[0], E + 0.5 * h * k2[1], I + 0.5 * h * k2[2], R + 0.5 * h * k2[3]);
+        var k4 = deriv(S + h * k3[0], E + h * k3[1], I + h * k3[2], R + h * k3[3]);
+        S = Math.max(0, S + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+        E = Math.max(0, E + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+        I = Math.max(0, I + (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]));
+        R = Math.max(0, R + (h / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]));
       }
+      var totalSEIR = S + E + I + R;
+      if (totalSEIR > 0 && Math.abs(totalSEIR - 1) > 1e-12) { S /= totalSEIR; E /= totalSEIR; I /= totalSEIR; R /= totalSEIR; }
+      pushRow(day);
     }
     return data;
   }
@@ -1887,6 +1991,8 @@ window.StemLab = window.StemLab || {
     compareMapHistories: compareMapHistories,
     solveSIR: solveSIR,
     solveSEIR: solveSEIR,
+    exactStepProbability: exactStepProbability,
+    calibrateParticlePInf: calibrateParticlePInf,
     gridRates: gridRates,
     pathogenGridRates: pathogenGridRates,
     getPathogenInterventions: getPathogenInterventions,
@@ -3841,9 +3947,20 @@ window.StemLab = window.StemLab || {
       // Rendered straight into the tree; an object makes React throw.
       var historySimulationNote = typeof d.historySimulationNote === 'string' ? d.historySimulationNote : null;
       var selectedPreset = (Number.isInteger(d.selectedPreset) && d.selectedPreset >= 0 && d.selectedPreset < PRESETS.length) ? d.selectedPreset : 0;
+      var EPI_TAB_GROUPS = [
+        { id: 'all', label: 'All workspaces', ids: null },
+        { id: 'models', label: 'Core Models', ids: ['sir', 'seir', 'r0explorer'] },
+        { id: 'policy', label: 'Vaccines & Policy', ids: ['vaccination', 'interventions', 'outbreak'] },
+        { id: 'spatial', label: 'Spatial & Tracing', ids: ['outbreakmap', 'contacttrace'] },
+        { id: 'practice', label: 'History & Practice', ids: ['history', 'scenarios', 'challenge', 'battle', 'learn', 'inquiry'] }
+      ];
+      var epiNavGroup = typeof d.epiNavGroup === 'string' && EPI_TAB_GROUPS.some(function(g) { return g.id === d.epiNavGroup; }) ? d.epiNavGroup : 'all';
+      var activeGroupObj = EPI_TAB_GROUPS.find(function(g) { return g.id === epiNavGroup; }) || EPI_TAB_GROUPS[0];
       var EPI_CORE_TABS = ['sir', 'seir', 'r0explorer', 'vaccination', 'interventions', 'outbreak', 'challenge', 'inquiry'];
-      var showFullEpiNav = !!d.showEpiLibrary || EPI_CORE_TABS.indexOf(tab) === -1;
-      var visibleSubtools = (showFullEpiNav ? SUBTOOLS : SUBTOOLS.filter(function(st) { return EPI_CORE_TABS.indexOf(st.id) !== -1; })).filter(function(st) { return st.id !== 'scenarios' || !!callGemini; });
+      var showFullEpiNav = !!d.showEpiLibrary || EPI_CORE_TABS.indexOf(tab) === -1 || epiNavGroup !== 'all';
+      var visibleSubtools = (showFullEpiNav ? SUBTOOLS : SUBTOOLS.filter(function(st) { return EPI_CORE_TABS.indexOf(st.id) !== -1; }))
+        .filter(function(st) { return st.id !== 'scenarios' || !!callGemini; })
+        .filter(function(st) { return !activeGroupObj.ids || activeGroupObj.ids.indexOf(st.id) !== -1 || st.id === tab; });
       var currentSubtool = SUBTOOLS.find(function(st) { return st.id === tab; }) || SUBTOOLS[0];
       var epiRoutes = [
         { id: 'sir', label: 'Model spread', hint: 'Start with SIR curves.' },
@@ -4046,7 +4163,7 @@ window.StemLab = window.StemLab || {
         var infRadius = 12;
         var infRadiusSq = infRadius * infRadius;
         var shieldRadiusSq = (infRadius * 1.15) * (infRadius * 1.15);
-        var pInf = Math.min(0.7, r0 * 0.04);
+        var pInf = calibrateParticlePInf(r0, infectPeriod, numP, infRadius, cw, ch);
         var recoveryTicks = Math.round(infectPeriod * 8);
         var frameCount = 0;
         var ambientPhase = 0;
@@ -4217,22 +4334,75 @@ window.StemLab = window.StemLab || {
           }
           cx.fillRect(0, 0, cw, ch);
 
-          // Subtle epidemiological arena coordinate grid & soft district zones
+          // Spatial community zones: 4 household clusters + central School/Work hub + Hospital wing & ICU bar
           cx.save();
-          cx.strokeStyle = isHC ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.10)';
+          cx.strokeStyle = isHC ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.09)';
           cx.lineWidth = 0.75;
           var gridStep = 28;
           cx.beginPath();
           for (var gx = gridStep; gx < cw; gx += gridStep) { cx.moveTo(gx, 0); cx.lineTo(gx, ch); }
           for (var gy = gridStep; gy < ch; gy += gridStep) { cx.moveTo(0, gy); cx.lineTo(cw, gy); }
           cx.stroke();
-          // Soft concentric radar/zone rings
-          cx.strokeStyle = isHC ? 'rgba(255,255,0,0.45)' : 'rgba(56,189,248,0.08)';
-          cx.lineWidth = 1;
-          cx.beginPath();
-          cx.arc(cw * 0.5, ch * 0.5, Math.min(cw, ch) * 0.28, 0, Math.PI * 2);
-          cx.arc(cw * 0.5, ch * 0.5, Math.min(cw, ch) * 0.44, 0, Math.PI * 2);
-          cx.stroke();
+
+          // Household community districts (4 corners)
+          var hhW = Math.min(82, cw * 0.22), hhH = Math.min(54, ch * 0.28);
+          var homes = [
+            { x: 8, y: 44, label: 'Homes NW' },
+            { x: 8, y: ch - hhH - 8, label: 'Homes SW' },
+            { x: cw - hhW - 8, y: ch - hhH - 8, label: 'Homes SE' }
+          ];
+          homes.forEach(function(hm) {
+            cx.fillStyle = isHC ? 'rgba(255,255,255,0.06)' : 'rgba(56,189,248,0.07)';
+            cx.strokeStyle = isHC ? 'rgba(255,255,255,0.55)' : 'rgba(56,189,248,0.28)';
+            cx.lineWidth = 1;
+            cx.fillRect(hm.x, hm.y, hhW, hhH);
+            cx.strokeRect(hm.x, hm.y, hhW, hhH);
+            cx.fillStyle = isHC ? '#ffffff' : 'rgba(186,230,253,0.75)';
+            cx.font = 'bold 9px system-ui, sans-serif';
+            cx.textAlign = 'left';
+            cx.fillText(hm.label, hm.x + 5, hm.y + 11);
+          });
+
+          // Central School / Work Transit Hub
+          var hubW = Math.min(116, cw * 0.30), hubH = Math.min(72, ch * 0.38);
+          var hubX = (cw - hubW) * 0.5, hubY = (ch - hubH) * 0.5;
+          cx.fillStyle = isHC ? 'rgba(255,255,0,0.08)' : 'rgba(251,191,36,0.08)';
+          cx.strokeStyle = isHC ? '#ffff00' : 'rgba(251,191,36,0.38)';
+          cx.lineWidth = 1.2;
+          cx.setLineDash([4, 3]);
+          cx.fillRect(hubX, hubY, hubW, hubH);
+          cx.strokeRect(hubX, hubY, hubW, hubH);
+          cx.setLineDash([]);
+          cx.fillStyle = isHC ? '#ffff00' : 'rgba(253,230,138,0.85)';
+          cx.font = 'bold 9px system-ui, sans-serif';
+          cx.textAlign = 'center';
+          cx.fillText('SCHOOL / WORK HUB', cw * 0.5, hubY + 11);
+
+          // Top-right Hospital Wing + Live ICU Capacity Bar
+          var hospW = Math.min(114, cw * 0.31), hospH = 38;
+          var hospX = cw - hospW - 6, hospY = 4;
+          var icuCapFrac = (typeof HOSP_CAPACITY_PCT === 'number' ? HOSP_CAPACITY_PCT : 5) / 100;
+          var icuRatio = Math.min(1.6, infFrac / Math.max(0.01, icuCapFrac));
+          var icuOver = infFrac > icuCapFrac;
+          cx.fillStyle = isHC ? '#000000' : (icuOver ? 'rgba(127,29,29,0.82)' : 'rgba(15,23,42,0.82)');
+          cx.strokeStyle = isHC ? (icuOver ? '#ff5555' : '#00ff00') : (icuOver ? '#f87171' : 'rgba(56,189,248,0.45)');
+          cx.lineWidth = icuOver ? 1.5 : 1;
+          cx.fillRect(hospX, hospY, hospW, hospH);
+          cx.strokeRect(hospX, hospY, hospW, hospH);
+          cx.fillStyle = icuOver ? '#fca5a5' : (isHC ? '#00ff00' : '#bae6fd');
+          cx.font = 'bold 9px system-ui, sans-serif';
+          cx.textAlign = 'left';
+          cx.fillText('+ HOSPITAL ICU ' + Math.round(icuRatio * 100) + '%', hospX + 6, hospY + 13);
+          var barX = hospX + 6, barY = hospY + 20, barW = hospW - 12, barH = 9;
+          cx.fillStyle = 'rgba(148,163,184,0.22)';
+          cx.fillRect(barX, barY, barW, barH);
+          var fillW = Math.min(barW, barW * Math.min(1, icuRatio));
+          cx.fillStyle = icuOver ? '#ef4444' : (icuRatio > 0.7 ? '#f59e0b' : '#22c55e');
+          cx.fillRect(barX, barY, fillW, barH);
+          // 100% capacity threshold tick
+          cx.strokeStyle = '#ffffff';
+          cx.lineWidth = 1.2;
+          cx.beginPath(); cx.moveTo(barX + barW - 1, barY - 2); cx.lineTo(barX + barW - 1, barY + barH + 2); cx.stroke();
 
           // R0 Supercriticality ambient radar pulses around active outbreak centroid (bypassed in High-Contrast)
           if (!isHC) {
@@ -6156,6 +6326,25 @@ window.StemLab = window.StemLab || {
                 showFullEpiNav ? 'Hide full tool library' : 'Show full tool library')
             )
           )
+        ),
+
+        h('div', { className: 'flex flex-wrap items-center gap-1.5', 'data-epi-nav-groups': 'true', role: 'group', 'aria-label': 'Epidemic workspace groups' },
+          EPI_TAB_GROUPS.map(function(grp) {
+            var isGrpActive = epiNavGroup === grp.id;
+            return h('button', {
+              key: grp.id,
+              type: 'button',
+              'aria-pressed': isGrpActive ? 'true' : 'false',
+              onClick: function() {
+                var patch = { epiNavGroup: grp.id, showEpiLibrary: true };
+                if (grp.ids && grp.ids.indexOf(tab) === -1) patch.tab = grp.ids[0];
+                updMulti(patch);
+              },
+              className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-extrabold transition-colors ' + (isGrpActive
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-700 hover:bg-indigo-100 border border-slate-300')
+            }, grp.label);
+          })
         ),
 
         h('div', { className: 'flex flex-wrap gap-1.5', role: 'tablist', 'aria-label': __alloT('stem.epidemic.a11y_subtools', 'Epidemic modeling tools') },

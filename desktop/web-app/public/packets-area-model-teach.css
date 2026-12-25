@@ -45,6 +45,25 @@
 .am-bilingual-bar[dir="rtl"] {
   text-align: right;
 }
+.am-bilingual-gloss {
+  margin: 0.35rem auto 0.65rem;
+  max-width: 46rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  font-size: 0.9rem;
+}
+.am-bilingual-gloss[dir="rtl"] {
+  text-align: right;
+}
+.am-cell-btn {
+  cursor: pointer;
+}
+.am-cell-btn:focus-visible rect {
+  stroke: #1d4ed8;
+  stroke-width: 3.5;
+}
 .am-equation-row {
   display: flex;
   flex-wrap: wrap;

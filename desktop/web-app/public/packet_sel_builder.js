@@ -122,6 +122,17 @@
     '.tm-presets button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.tm-adj-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
     '.tm-adj-row button{min-height:44px;min-width:74px;font-weight:700}',
+    '.tm-custom-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center;padding-top:4px}',
+    '.tm-custom-field{display:grid;gap:4px;text-align:start;font-size:.86rem;font-weight:700}',
+    '.tm-custom-inp{width:4.8rem;min-height:44px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.tm-custom-inp:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.tm-custom-row button{min-height:44px;padding:8px 14px;font-weight:700}',
+    '.tm-ring-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}',
+    '.tm-ring-row button,.ck-ring-btn{min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}',
+    '.tm-ring-row button[aria-pressed=true],.ck-ring-btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}',
+    '.tm-ring-row button:focus-visible,.ck-ring-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.ck-timer-ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.ck-timer-ctrls button{min-height:44px;font-weight:700}',
     '.tm-stage[data-tm-heads-up]{border-color:var(--warn)}',
     /* Calm-Down & Strategy Cards */
     '.cm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}',
@@ -156,12 +167,12 @@
     '.sel-consent{display:flex;align-items:center;min-height:48px;gap:12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-size:.94rem;line-height:1.4;cursor:pointer}',
     '.sel-consent input{width:22px;height:22px;min-width:22px;min-height:22px;flex:0 0 auto;margin:0;accent-color:var(--accent)}',
     '@media (prefers-reduced-motion:reduce){.ft-bar-fill,.tm-bar-fill,.cm-breath-fill,.ck-timer-fill{transition:none}}',
-    '@media (forced-colors:active){.ft-box,.tm-stage,.cm-panel,.cm-break-card,.sel-privacy,.sel-consent,.ck-spotlight,.ck-timer-box,.ck-milestone{border:2px solid CanvasText}.ft-step-btn,.cm-state-btn,.cm-body-btn,.ur-chip,.ck-focus-btn{border:2px solid ButtonText}.ft-step-btn[aria-pressed=true]{border-color:Highlight}.ft-bar,.tm-bar,.cm-breath-meter,.ck-timer-bar{border:1px solid CanvasText}.ft-bar-fill,.tm-bar-fill,.cm-breath-fill,.ck-timer-fill,.ck-focus-btn[aria-pressed=true],.cm-state-btn[aria-pressed=true],.cm-body-btn[aria-pressed=true],.ft-step-btn[aria-pressed=true] .ft-check,.cm-tabs button[aria-pressed=true],.ur-chip[aria-pressed=true],.tm-presets button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.ft-box,.tm-stage,.cm-panel,.cm-break-card,.sel-privacy,.sel-consent,.ck-spotlight,.ck-timer-box,.ck-milestone{border:2px solid CanvasText}.ft-step-btn,.cm-state-btn,.cm-body-btn,.ur-chip,.ck-focus-btn,.tm-ring-row button,.ck-ring-btn,.tm-custom-inp{border:2px solid ButtonText}.ft-step-btn[aria-pressed=true]{border-color:Highlight}.ft-bar,.tm-bar,.cm-breath-meter,.ck-timer-bar{border:1px solid CanvasText}.ft-bar-fill,.tm-bar-fill,.cm-breath-fill,.ck-timer-fill,.ck-focus-btn[aria-pressed=true],.cm-state-btn[aria-pressed=true],.cm-body-btn[aria-pressed=true],.ft-step-btn[aria-pressed=true] .ft-check,.cm-tabs button[aria-pressed=true],.ur-chip[aria-pressed=true],.tm-presets button[aria-pressed=true],.tm-ring-row button[aria-pressed=true],.ck-ring-btn[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.sel-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
-    '@media print{.progress,.ft-bar,.sel-readout,.sel-privacy,.sel-read-row,[data-read-aloud-btn],.sel-actions button,.ft-add-row,.tm-presets,.cm-tabs,.sel-consent,.ck-focus-btn,.ck-timer-box,.ck-milestone{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.ft-board,.ft-steps,.cm-break-card{break-inside:avoid}}',
+    '@media print{.progress,.ft-bar,.sel-readout,.sel-privacy,.sel-read-row,[data-read-aloud-btn],.sel-actions button,.ft-add-row,.tm-presets,.tm-adj-row,.tm-custom-row,.tm-ring-row,.cm-tabs,.sel-consent,.ck-focus-btn,.ck-timer-box,.ck-milestone{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0}.ft-board,.ft-steps,.cm-break-card{break-inside:avoid}}',
   ].join('\n');
 
   function str(v, max) {
@@ -468,11 +479,71 @@
     };
   }
 
+  // Offline gentle harmonic bell triad (C5 -> E5 -> G5) with soft fade-in/out envelope.
+  // Never startling, zero network, try/catch safe when Web Audio is absent or suspended.
+  function playGentleTimerRing(win) {
+    try {
+      var Ctx = win && (win.AudioContext || win.webkitAudioContext);
+      if (typeof Ctx !== 'function') return false;
+      var audioCtx = win.__alloSelRingCtx || new Ctx();
+      win.__alloSelRingCtx = audioCtx;
+      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+        audioCtx.resume().catch(function () {});
+      }
+      var now = audioCtx.currentTime || 0;
+      var notes = [
+        { freq: 523.25, delay: 0, dur: 0.55 },
+        { freq: 659.25, delay: 0.16, dur: 0.58 },
+        { freq: 783.99, delay: 0.32, dur: 0.72 },
+      ];
+      notes.forEach(function (n) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, now + n.delay);
+        gain.gain.setValueAtTime(0.0001, now + n.delay);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + n.delay + 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + n.delay);
+        osc.stop(now + n.delay + n.dur + 0.04);
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Adapter 1B: Step-by-Step Task Breakdown / "Chunk It" Checklist (sel_task_chunks)
   // ---------------------------------------------------------------------------
   function renderTaskChunks(item, ctx) {
     var win = ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+    var playGentleTimerRing = function (w) {
+      try {
+        var Ctx = w && (w.AudioContext || w.webkitAudioContext);
+        if (typeof Ctx !== 'function') return false;
+        var audioCtx = w.__alloSelRingCtx || new Ctx();
+        w.__alloSelRingCtx = audioCtx;
+        if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') audioCtx.resume().catch(function () {});
+        var now = audioCtx.currentTime || 0;
+        [[523.25, 0, 0.55], [659.25, 0.16, 0.58], [783.99, 0.32, 0.72]].forEach(function (p) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p[0], now + p[1]);
+          gain.gain.setValueAtTime(0.0001, now + p[1]);
+          gain.gain.exponentialRampToValueAtTime(0.07, now + p[1] + 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + p[1] + p[2]);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + p[1]);
+          osc.stop(now + p[1] + p[2] + 0.04);
+        });
+        return true;
+      } catch (_) { return false; }
+    };
     var rawSteps = Array.isArray(item.steps) && item.steps.length
       ? item.steps
       : [
@@ -488,6 +559,7 @@
       return { id: 'k' + (i + 1), text: String((st && st.text) || ''), minutes: mins, done: false, custom: false };
     }).filter(function (s) { return !!s.text; });
     var focusOnly = item.defaultFocusOnly === true;
+    var ringEnabled = item.ringOnDone !== false;
     var locked = false;
 
     var timerRunning = false;
@@ -602,6 +674,7 @@
               timerLeftSec = Math.max(0, timerLeftSec - 1);
               if (timerLeftSec === 0) {
                 stopStepTimer();
+                if (ringEnabled) playGentleTimerRing(win);
                 timerNote = 'Step ' + (timerStepIdx + 1) + ' timer finished. Check off this chunk when ready or take a quick breath.';
                 paintTimer(true);
                 return;
@@ -646,11 +719,59 @@
       },
       text: 'Reset timer',
     });
+    var adjustStepMinutes = function (deltaMin) {
+      if (locked) return;
+      var curStep = steps[timerStepIdx] || steps[0];
+      if (!curStep) return;
+      if (!timerRunning && timerLeftSec === timerTotalSec) {
+        var baseMins = curStep.minutes > 0 ? curStep.minutes : 3;
+        var nextMins = Math.max(1, Math.min(60, baseMins + deltaMin));
+        curStep.minutes = nextMins;
+        timerTotalSec = nextMins * 60;
+        timerLeftSec = timerTotalSec;
+        timerNote = 'Step ' + (timerStepIdx + 1) + ' timer adjusted to ' + nextMins + ' min.';
+        paint(false);
+        ctx.announce(timerNote);
+        return;
+      }
+      var nextLeft = Math.max(10, Math.min(60 * 60, timerLeftSec + deltaMin * 60));
+      timerLeftSec = nextLeft;
+      if (timerLeftSec > timerTotalSec) timerTotalSec = timerLeftSec;
+      timerNote = 'Step ' + (timerStepIdx + 1) + ' time remaining adjusted to ' + fmtClock(timerLeftSec) + '.';
+      paintTimer(true);
+    };
+    var timerMinusBtn = ctx.el('button', {
+      type: 'button',
+      'data-ck-timer-adj': '-1',
+      on: { click: function () { adjustStepMinutes(-1); } },
+      text: '\u22121 min',
+    });
+    var timerPlusBtn = ctx.el('button', {
+      type: 'button',
+      'data-ck-timer-adj': '1',
+      on: { click: function () { adjustStepMinutes(1); } },
+      text: '+1 min',
+    });
+    var timerRingBtn = ctx.el('button', {
+      type: 'button',
+      class: 'ck-ring-btn',
+      'data-ck-ring-toggle': '1',
+      'aria-pressed': ringEnabled ? 'true' : 'false',
+      on: {
+        click: function () {
+          if (locked) return;
+          ringEnabled = !ringEnabled;
+          timerNote = ringEnabled ? 'Gentle step timer ring turned on.' : 'Gentle step timer ring muted.';
+          paintTimer(true);
+        },
+      },
+      text: ringEnabled ? 'Ring: On' : 'Ring: Off',
+    });
     var timerBox = ctx.el('div', { class: 'ck-timer-box', 'data-ck-timer': '' }, [
       ctx.el('div', { class: 'ck-timer-top' }, [timerLbl, clockEl]),
       ctx.el('div', { class: 'ck-timer-bar', 'aria-hidden': 'true' }, [timerFill]),
       timerStatus,
-      ctx.el('div', { class: 'sel-actions' }, [timerToggleBtn, timerResetBtn]),
+      ctx.el('div', { class: 'sel-actions ck-timer-ctrls' }, [timerToggleBtn, timerResetBtn, timerMinusBtn, timerPlusBtn, timerRingBtn]),
     ]);
     wrap.appendChild(timerBox);
 
@@ -807,6 +928,11 @@
       timerToggleBtn.textContent = timerRunning ? 'Pause timer' : (timerLeftSec < timerTotalSec && timerLeftSec > 0 ? 'Resume timer' : 'Start step timer');
       timerToggleBtn.disabled = locked;
       timerResetBtn.disabled = locked || (!timerRunning && timerLeftSec === timerTotalSec);
+      timerMinusBtn.disabled = locked || (!timerRunning && timerLeftSec === timerTotalSec ? estMins <= 1 : timerLeftSec <= 10);
+      timerPlusBtn.disabled = locked || (!timerRunning && timerLeftSec === timerTotalSec ? estMins >= 60 : timerLeftSec >= 60 * 60);
+      timerRingBtn.disabled = locked;
+      timerRingBtn.setAttribute('aria-pressed', ringEnabled ? 'true' : 'false');
+      timerRingBtn.textContent = ringEnabled ? 'Ring: On' : 'Ring: Off';
       var stLine = timerNote || (timerRunning ? ('Running Step ' + (timerStepIdx + 1) + ' timer: ' + fmtClock(timerLeftSec) + ' remaining.') : ('Ready: ' + fmtClock(timerLeftSec) + ' for Step ' + (timerStepIdx + 1) + '.'));
       timerStatus.textContent = stLine;
       if (say) ctx.announce(stLine);
@@ -927,8 +1053,32 @@
   // ---------------------------------------------------------------------------
   function renderFocusTimer(item, ctx) {
     var win = ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
-    var focusMin = Math.max(1, Math.min(30, Math.floor(Number(item.focusMinutes) || 5)));
-    var breakMin = Math.max(1, Math.min(15, Math.floor(Number(item.breakMinutes) || 2)));
+    var playGentleTimerRing = function (w) {
+      try {
+        var Ctx = w && (w.AudioContext || w.webkitAudioContext);
+        if (typeof Ctx !== 'function') return false;
+        var audioCtx = w.__alloSelRingCtx || new Ctx();
+        w.__alloSelRingCtx = audioCtx;
+        if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') audioCtx.resume().catch(function () {});
+        var now = audioCtx.currentTime || 0;
+        [[523.25, 0, 0.55], [659.25, 0.16, 0.58], [783.99, 0.32, 0.72]].forEach(function (p) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p[0], now + p[1]);
+          gain.gain.setValueAtTime(0.0001, now + p[1]);
+          gain.gain.exponentialRampToValueAtTime(0.07, now + p[1] + 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + p[1] + p[2]);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + p[1]);
+          osc.stop(now + p[1] + p[2] + 0.04);
+        });
+        return true;
+      } catch (_) { return false; }
+    };
+    var focusMin = Math.max(1, Math.min(60, Math.floor(Number(item.focusMinutes) || 5)));
+    var breakMin = Math.max(1, Math.min(30, Math.floor(Number(item.breakMinutes) || 2)));
     var phase = 'focus'; // 'focus' | 'break'
     var totalSec = focusMin * 60;
     var leftSec = totalSec;
@@ -936,7 +1086,9 @@
     var completedBlocks = 0;
     var intervalId = null;
     var headsUp = '';
+    var ringEnabled = item.ringOnDone !== false;
     var locked = false;
+    var uid = String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
 
     var fmtClock = function (sec) {
       var s = Math.max(0, Math.floor(sec));
@@ -992,10 +1144,10 @@
       if (locked) return;
       if (!running && leftSec === totalSec) {
         if (phase === 'focus') {
-          focusMin = Math.max(1, Math.min(30, focusMin + deltaMin));
+          focusMin = Math.max(1, Math.min(60, focusMin + deltaMin));
           totalSec = focusMin * 60;
         } else {
-          breakMin = Math.max(1, Math.min(15, breakMin + deltaMin));
+          breakMin = Math.max(1, Math.min(30, breakMin + deltaMin));
           totalSec = breakMin * 60;
         }
         leftSec = totalSec;
@@ -1003,7 +1155,7 @@
         paint(true, (phase === 'focus' ? 'Focus' : 'Break') + ' timer adjusted to ' + fmtClock(leftSec) + '.');
         return;
       }
-      var nextLeft = Math.max(10, Math.min(30 * 60, leftSec + deltaMin * 60));
+      var nextLeft = Math.max(10, Math.min(60 * 60, leftSec + deltaMin * 60));
       leftSec = nextLeft;
       if (leftSec > totalSec) totalSec = leftSec;
       headsUp = leftSec <= 30 ? '30' : leftSec <= 60 ? '60' : '';
@@ -1022,6 +1174,95 @@
       text: '+1 min',
     });
     var adjRow = ctx.el('div', { class: 'tm-adj-row', role: 'group', 'aria-label': 'Adjust timer by 1 minute' }, [minusMinBtn, plusMinBtn]);
+
+    var applyCustomDuration = function () {
+      if (locked) return;
+      var rawM = Math.floor(Number(customMinInp.value));
+      var rawS = Math.floor(Number(customSecInp.value));
+      var m = Number.isFinite(rawM) ? Math.max(0, Math.min(60, rawM)) : 0;
+      var s = Number.isFinite(rawS) ? Math.max(0, Math.min(59, rawS)) : 0;
+      var nextSec = m * 60 + s;
+      if (nextSec < 5) nextSec = 5;
+      if (nextSec > 3600) nextSec = 3600;
+      stopClock();
+      headsUp = '';
+      totalSec = nextSec;
+      leftSec = nextSec;
+      var wholeMin = Math.floor(nextSec / 60);
+      if (nextSec % 60 === 0 && wholeMin >= 1) {
+        if (phase === 'focus') focusMin = Math.min(60, wholeMin);
+        else breakMin = Math.min(30, wholeMin);
+      }
+      customMinInp.value = String(Math.floor(nextSec / 60));
+      customSecInp.value = String(nextSec % 60);
+      paint(true, (phase === 'focus' ? 'Focus' : 'Break') + ' timer set to ' + fmtClock(leftSec) + '.');
+    };
+    var onCustomKey = function (e) {
+      if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        applyCustomDuration();
+      }
+    };
+    var customMinId = 'tm-cmin-' + uid;
+    var customSecId = 'tm-csec-' + uid;
+    var customMinInp = ctx.el('input', {
+      id: customMinId,
+      type: 'number',
+      min: '0',
+      max: '60',
+      step: '1',
+      class: 'tm-custom-inp',
+      value: String(focusMin),
+      'data-tm-custom-min': '1',
+      'aria-label': 'Custom minutes (0 to 60)',
+      on: { keydown: onCustomKey },
+    });
+    var customSecInp = ctx.el('input', {
+      id: customSecId,
+      type: 'number',
+      min: '0',
+      max: '59',
+      step: '1',
+      class: 'tm-custom-inp',
+      value: '0',
+      'data-tm-custom-sec': '1',
+      'aria-label': 'Custom seconds (0 to 59)',
+      on: { keydown: onCustomKey },
+    });
+    var setCustomBtn = ctx.el('button', {
+      type: 'button',
+      'data-tm-set-custom': '1',
+      on: { click: applyCustomDuration },
+      text: 'Set time',
+    });
+    var customRow = ctx.el('div', { class: 'tm-custom-row', 'data-tm-custom-form': '1', role: 'group', 'aria-label': 'Custom timer duration' }, [
+      ctx.el('label', { class: 'tm-custom-field', for: customMinId }, ['Minutes', customMinInp]),
+      ctx.el('label', { class: 'tm-custom-field', for: customSecId }, ['Seconds', customSecInp]),
+      setCustomBtn,
+    ]);
+
+    var ringToggleBtn = ctx.el('button', {
+      type: 'button',
+      'data-tm-ring-toggle': '1',
+      'aria-pressed': ringEnabled ? 'true' : 'false',
+      on: { click: function () {
+        if (locked) return;
+        ringEnabled = !ringEnabled;
+        paint(true, ringEnabled ? 'Gentle timer ring turned on.' : 'Gentle timer ring muted.');
+      } },
+      text: ringEnabled ? 'Gentle ring: On' : 'Gentle ring: Off',
+    });
+    var ringTestBtn = ctx.el('button', {
+      type: 'button',
+      'data-tm-ring-test': '1',
+      on: { click: function () {
+        if (locked) return;
+        playGentleTimerRing(win);
+        ctx.announce('Played gentle timer ring.');
+      } },
+      text: 'Test ring',
+    });
+    var ringRow = ctx.el('div', { class: 'tm-ring-row', 'data-tm-ring-row': '1', role: 'group', 'aria-label': 'Optional gentle ring when time is up' }, [ringToggleBtn, ringTestBtn]);
 
     var startPauseBtn = ctx.el('button', {
       type: 'button',
@@ -1045,6 +1286,7 @@
               stopClock();
               headsUp = '';
               completedBlocks++;
+              if (ringEnabled) playGentleTimerRing(win);
               paint(true, phase === 'focus'
                 ? 'Focus block finished. You can take a ' + breakMin + '-minute break now.'
                 : 'Break finished. Ready when you are.');
@@ -1116,25 +1358,38 @@
       text: 'Finish focus block',
     });
 
-    var stageEl = ctx.el('div', { class: 'tm-stage', 'data-tm-stage': '' }, [phaseEl, clockEl, barWrap, presetRow, adjRow]);
+    var stageEl = ctx.el('div', { class: 'tm-stage', 'data-tm-stage': '' }, [phaseEl, clockEl, barWrap, presetRow, adjRow, customRow, ringRow]);
     wrap.appendChild(stageEl);
     wrap.appendChild(readout);
     wrap.appendChild(ctx.el('div', { class: 'sel-actions' }, [startPauseBtn, switchBtn, resetBtn, doneBtn]));
     ctx.root.appendChild(wrap);
 
     var paint = function (say, note) {
-      phaseEl.textContent = phase === 'focus' ? ('Focus block (' + focusMin + ' min)') : ('Calm break (' + breakMin + ' min)');
+      var phaseDurLabel = (totalSec % 60 === 0) ? (Math.floor(totalSec / 60) + ' min') : fmtClock(totalSec);
+      phaseEl.textContent = phase === 'focus' ? ('Focus block (' + phaseDurLabel + ')') : ('Calm break (' + phaseDurLabel + ')');
       clockEl.textContent = fmtClock(leftSec);
       var elapsedPct = totalSec > 0 ? Math.round(((totalSec - leftSec) / totalSec) * 100) : 0;
       fillEl.style.width = elapsedPct + '%';
       if (headsUp) stageEl.setAttribute('data-tm-heads-up', headsUp);
       else stageEl.removeAttribute('data-tm-heads-up');
       presetBtns.forEach(function (p) {
-        p.btn.setAttribute('aria-pressed', String(phase === 'focus' && p.mins === focusMin));
+        p.btn.setAttribute('aria-pressed', String(phase === 'focus' && totalSec === p.mins * 60));
         p.btn.disabled = locked || running;
       });
       minusMinBtn.disabled = locked || (!running && leftSec === totalSec ? (phase === 'focus' ? focusMin <= 1 : breakMin <= 1) : leftSec <= 10);
-      plusMinBtn.disabled = locked || (!running && leftSec === totalSec ? (phase === 'focus' ? focusMin >= 30 : breakMin >= 15) : leftSec >= 30 * 60);
+      plusMinBtn.disabled = locked || (!running && leftSec === totalSec ? (phase === 'focus' ? focusMin >= 60 : breakMin >= 30) : leftSec >= 60 * 60);
+      customMinInp.disabled = locked;
+      customSecInp.disabled = locked;
+      setCustomBtn.disabled = locked;
+      var activeDoc = ctx.root.ownerDocument;
+      if (!running && leftSec === totalSec && (!activeDoc || (activeDoc.activeElement !== customMinInp && activeDoc.activeElement !== customSecInp))) {
+        customMinInp.value = String(Math.floor(totalSec / 60));
+        customSecInp.value = String(totalSec % 60);
+      }
+      ringToggleBtn.disabled = locked;
+      ringToggleBtn.setAttribute('aria-pressed', ringEnabled ? 'true' : 'false');
+      ringToggleBtn.textContent = ringEnabled ? 'Gentle ring: On' : 'Gentle ring: Off';
+      ringTestBtn.disabled = locked;
       startPauseBtn.textContent = running ? 'Pause timer' : (leftSec < totalSec && leftSec > 0 ? 'Resume timer' : 'Start timer');
       startPauseBtn.disabled = locked;
       switchBtn.textContent = phase === 'focus' ? ('Switch to ' + breakMin + '-min break') : ('Switch to ' + focusMin + '-min focus');
@@ -1984,6 +2239,7 @@
         prompt: 'Pick a focus block length that feels doable, then switch to a short calm break.',
         focusMinutes: 5,
         breakMinutes: 2,
+        ringOnDone: true,
         presets: [1, 3, 5, 10, 15],
         questions: clone(PRIVACY_QUESTIONS),
       }],
@@ -2428,6 +2684,7 @@
     lessonFromSel: lessonFromSel,
     buildSelPacket: buildSelPacket,
     readSelPacket: readSelPacket,
+    playGentleTimerRing: playGentleTimerRing,
     codeName: codeName,
     withCodeName: withCodeName,
     fileName: fileName,

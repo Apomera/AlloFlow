@@ -1,6 +1,6 @@
 const storyRecords=createStoryRecords(storyBank,ev);
 const storySteps={goal:'Identify the unknown',operation:'Choose the calculation',number:'Work out the answer',check:'Check the meaning'};
-const storyChoice=(name,key,main=false)=>button(name,"markStory('"+key+"')",main);
+const storyChoice=(name,key,main=false)=>button(name,'st-mark',main,key);
 const storyLesson=id=>data.findIndex(l=>l.id===id);
 function storyLink(id){
  const run=profile.stories?.active;
@@ -11,7 +11,7 @@ function storyTools(id){
  return '<div class="row gap story-tools">'+
   '<a class="link" href="'+storyLink(id)+'" target="_blank" rel="noopener">Project story ↗</a>'+
   '<a class="link" href="Students/'+id+'-stories.html" download>Save student stories</a>'+
-  button('Print stories','printStories(false)')+button('Print story key','printStories(true)')+'</div>';
+  button('Print stories','st-print',false,'0')+button('Print story key','st-print',false,'1')+'</div>';
 }
 function storyAdvice(r){
  const focus=storyRecords.focus(r);
@@ -42,7 +42,7 @@ function storyPlan(id,urgent=false){
   (last?'<p>'+last.date+' · '+storyAdvice(last)+'</p><details><summary>Story observations</summary>'+storyHistoryRow(last)+'</details>':'')+
   (r?'<p>Paused · '+data[storyLesson(r.id)].title+' · '+r.responses.length+' of 3 observations</p>':
     '<p>Compare two stories and check how the learner chooses a calculation.</p>')+
-  button(r?'Resume story lab':'Open story lab','selectLesson('+storyLesson(lesson)+',9)')+'</div>';
+  button(r?'Resume story lab':'Open story lab','t-lesson-tab',false,storyLesson(lesson)+'|9')+'</div>';
 }
 function storyOverview(print=false){
  const state=profile.stories;
@@ -51,7 +51,7 @@ function storyOverview(print=false){
  const pending=r?'<p>Paused · '+storyBank.packs[r.id].title+' · '+r.responses.length+' observations</p>':'';
  return '<div class="gap"><h2>Story lab</h2>'+pending+
   (last?'<p>'+storyBank.packs[last.id].title+' · '+last.date+'</p>'+(print?'<p>'+storyAdvice(last)+'</p>':
-   button('View story observations','selectLesson('+storyLesson(last.id)+',9)')):'')+'</div>';
+   button('View story observations','t-lesson-tab',false,storyLesson(last.id)+'|9')):'')+'</div>';
 }
 function startStories(){
  profile.stories??=storyRecords.fresh();
@@ -73,18 +73,18 @@ function storyIntro(pack){
  const state=profile.stories,last=storyRecords.latest(state,pack.id);
  const recent=last?'<section class="gap"><small>Unscored practice · '+last.date+'</small><h2 tabindex="-1">What to revisit</h2>'+
   '<p>'+storyAdvice(last)+'</p>'+storyHistoryRow(last)+
-  row(button('Next steps for this skill','selectLesson(current,5)',true),button('Revisit a calculation','selectLesson(current,6)'),
-   last===state.history.at(-1)?button('Undo last story observation','undoStory()'):'')+
+  row(button('Next steps for this skill','t-tab',true,'5'),button('Revisit a calculation','t-tab',false,'6'),
+   last===state.history.at(-1)?button('Undo last story observation','st-undo'):'')+
   '<details><summary>Earlier practice for this skill</summary>'+
   (state.history.filter(r=>r!==last&&r.id===pack.id).reverse().map(r=>'<p><b>'+r.date+'</b></p>'+storyHistoryRow(r)).join('')||'No earlier observations.')+
   '</details></section>':'';
  return recent+'<section class="gap"><small>Teach · Story lab</small><h2 tabindex="-1">'+pack.title+'</h2>'+
-  '<p>Read the first story aloud. Show how to find the unknown, choose a calculation, solve and check. Then change the question and listen for the learner’s reasoning.</p>'+
+  '<p>Read the first story aloud. Show how to find the unknown, choose a calculation, solve and check. Then change the question and listen for the student’s reasoning.</p>'+
   '<div class="grid story-pair">'+pack.cards.slice(0,2).map((c,i)=>'<div><small>'+(i?'Compare':'Model')+'</small>'+c.q+'</div>').join('')+'</div>'+
   '<p class="note">'+pack.contrast+'</p>'+
   row(state?.history.length>=storyRecords.limit?'Save this record before beginning more practice.':
-    button(last?'Teach the stories again':'Teach these stories','startStories()',true),
-    button('Back to Apply','selectLesson(current,1);stage(3)'))+
+    button(last?'Teach the stories again':'Teach these stories','st-start',true),
+    button('Back to Apply','t-lesson-tab',false,current+'|1|3'))+
   storyTools(pack.id)+'<p class="muted gap">Use one record per learner. The student file and board have no access to the record. Practice leaves both assessment series unchanged.</p></section>';
 }
 function storySession(pack,run){
@@ -133,8 +133,8 @@ function storySession(pack,run){
     key+actions+'</aside></div>';
  }
  return body+storyTools(pack.id)+'<div class="row gap">'+
-  (responses.length&&!help?button('Undo last story observation','undoStory()'):'')+
-  button('Pause and view plan','selectLesson(current,5)')+button('Discard unfinished stories','discardStories()')+'</div>'+
+  (responses.length&&!help?button('Undo last story observation','st-undo'):'')+
+  button('Pause and view plan','t-tab',false,'5')+button('Discard unfinished stories','st-discard')+'</div>'+
   '<p class="muted gap">Share only the board tab. It advances separately. Save record before closing to keep your place.</p>';
 }
 function storyLab(l){
@@ -142,7 +142,7 @@ function storyLab(l){
  if(!run)return storyIntro(pack);
  if(run.id!==l.id)return '<section><h2 tabindex="-1">Story lab in progress · '+storyBank.packs[run.id].title+'</h2>'+
   '<p>Finish the current stories before starting another set. Save record to keep your place.</p>'+
-  row(button('Resume story lab','selectLesson('+storyLesson(run.id)+',9)',true),button('Discard unfinished stories','discardStories()'))+'</section>';
+  row(button('Resume story lab','t-lesson-tab',true,storyLesson(run.id)+'|9'),button('Discard unfinished stories','st-discard'))+'</section>';
  return storySession(pack,run);
 }
 function printStories(key){
@@ -160,3 +160,10 @@ function printStories(key){
     '</div>').join('')+(key?'<p>'+pack.contrast+'</p>':fold)+'</div>';
  window.print();
 }
+registerActions({
+ 'st-mark':(_,arg)=>markStory(arg),
+ 'st-print':(_,arg)=>printStories(arg==='1'),
+ 'st-start':()=>startStories(),
+ 'st-undo':()=>undoStory(),
+ 'st-discard':()=>discardStories()
+});

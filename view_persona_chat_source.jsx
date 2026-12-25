@@ -593,6 +593,13 @@ function PersonaChatView(props) {
   var _summaryCopiedState = React.useState(false);
   var summaryCopied = _summaryCopiedState[0];
   var setSummaryCopied = _summaryCopiedState[1];
+  var _transcriptCopiedState = React.useState(false);
+  var transcriptCopied = _transcriptCopiedState[0];
+  var setTranscriptCopied = _transcriptCopiedState[1];
+  var _transcriptCopySrState = React.useState('');
+  var transcriptCopySrStatus = _transcriptCopySrState[0];
+  var setTranscriptCopySrStatus = _transcriptCopySrState[1];
+  var transcriptCopyTimerRef = React.useRef(null);
   React.useEffect(function () {
     if (typeof window === 'undefined') return undefined;
     var bump = function () { setAiConfigTick(function (n) { return n + 1; }); };
@@ -1090,8 +1097,22 @@ function PersonaChatView(props) {
   var personaChatMountedRef = React.useRef(true);
   React.useEffect(function () {
     personaChatMountedRef.current = true;
-    return function () { personaChatMountedRef.current = false; };
+    return function () {
+      personaChatMountedRef.current = false;
+      if (transcriptCopyTimerRef.current) {
+        clearTimeout(transcriptCopyTimerRef.current);
+        transcriptCopyTimerRef.current = null;
+      }
+    };
   }, []);
+  React.useEffect(function () {
+    if (transcriptCopyTimerRef.current) {
+      clearTimeout(transcriptCopyTimerRef.current);
+      transcriptCopyTimerRef.current = null;
+    }
+    setTranscriptCopied(false);
+    setTranscriptCopySrStatus('');
+  }, [generatedContent && generatedContent.id, personaState.mode, personaState.selectedCharacter && personaState.selectedCharacter.name]);
   handlePersonaChatSubmit = function (inputOverride, fromSuggestion) {
     if (fromSuggestion) {
       var text = typeof inputOverride === 'string' ? inputOverride : '';
@@ -2119,6 +2140,81 @@ function PersonaChatView(props) {
       language: personaState.language || (generatedContent && generatedContent.config && generatedContent.config.language) || ''
     };
   };
+  var hasTranscriptMessages = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).some(function (m) {
+    return m && typeof m.text === 'string' && m.text.trim();
+  });
+  var _handleCopyPersonaTranscript = function () {
+    var transcriptText = personaBuildTranscriptText(personaState.chatHistory, {
+      userLabel: (t('common.you') && t('common.you') !== 'common.you') ? t('common.you') : 'You',
+      defaultCharacterLabel: (personaState.selectedCharacter && personaState.selectedCharacter.name)
+        || ((t('common.character') && t('common.character') !== 'common.character') ? t('common.character') : 'Character')
+    });
+    if (!transcriptText) return;
+    var onTranscriptCopied = function () {
+      if (!personaChatMountedRef.current) return;
+      setTranscriptCopied(true);
+      var srMsg = (t('persona.transcript_copied_sr') && t('persona.transcript_copied_sr') !== 'persona.transcript_copied_sr')
+        ? t('persona.transcript_copied_sr')
+        : 'Transcript copied to clipboard.';
+      setTranscriptCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try { props.announceToSR(srMsg); } catch (_) {}
+      }
+      var toastFn = typeof props.addToast === 'function' ? props.addToast : (typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null);
+      if (toastFn) {
+        try { toastFn(srMsg, 'success'); } catch (_) {}
+      }
+      if (transcriptCopyTimerRef.current) clearTimeout(transcriptCopyTimerRef.current);
+      transcriptCopyTimerRef.current = setTimeout(function () {
+        transcriptCopyTimerRef.current = null;
+        if (personaChatMountedRef.current) setTranscriptCopied(false);
+      }, 2000);
+    };
+    var fallbackCopyTranscript = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = transcriptText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ta.setSelectionRange(0, transcriptText.length); } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+            onTranscriptCopied();
+          }
+        }
+      } catch (_) {} finally {
+        try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(transcriptText)).then(onTranscriptCopied).catch(fallbackCopyTranscript);
+    } else {
+      fallbackCopyTranscript();
+    }
+  };
+  var renderCopyTranscriptButton = function () {
+    var copyLabel = (t('persona.copy_transcript') && t('persona.copy_transcript') !== 'persona.copy_transcript') ? t('persona.copy_transcript') : 'Copy transcript';
+    var copiedLabel = (t('common.copied') && t('common.copied') !== 'common.copied') ? t('common.copied') : 'Copied';
+    return (
+      <button type="button"
+        data-persona-copy-transcript="true"
+        onClick={_handleCopyPersonaTranscript}
+        disabled={!hasTranscriptMessages}
+        title={transcriptCopied ? copiedLabel : copyLabel}
+        aria-label={transcriptCopied ? copiedLabel : copyLabel}
+        className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white text-indigo-800 border border-indigo-300 shadow-sm hover:bg-indigo-50 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {transcriptCopied
+          ? <span aria-hidden="true">✓</span>
+          : <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>}
+        <span className={transcriptCopied ? 'text-xs font-bold' : 'hidden xl:inline text-xs font-bold'}>{transcriptCopied ? copiedLabel : copyLabel}</span>
+      </button>
+    );
+  };
   var _handleCopyPersonaSummary = function () {
     if (!personaSummary || !hasRenderableSummaryContent) return;
     var text = personaBuildSummaryText(_personaSummaryPayload());
@@ -2322,6 +2418,7 @@ function PersonaChatView(props) {
                 </div>
             )}
             <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-7xl relative border-2 sm:border-4 border-yellow-200 overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-0.5rem)] sm:h-[90vh] md:h-[85vh]">
+                <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{transcriptCopySrStatus}</span>
                 {personaState.mode === 'panel' ? (
                     <div className="bg-slate-50 w-full h-full flex flex-col overflow-hidden relative">
                         <div className="shrink-0 p-4 border-b border-indigo-100 bg-white z-20 relative flex justify-center items-center shadow-sm">
@@ -2359,7 +2456,7 @@ function PersonaChatView(props) {
                                     aria-label={t('reading_settings.title') || 'Reading settings'}
                                     title={t('reading_settings.title') || 'Reading settings'}
                                     className="min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-xs font-black"
-                                >Aa</button>
+                                ><span aria-hidden="true">Aa</span></button>
                             )}
                             <button type="button"
                                 aria-label={personaAutoRead ? (t('persona.auto_read_off') || 'Turn off auto-read') : (t('persona.auto_read_on') || 'Turn on auto-read')}
@@ -2484,6 +2581,7 @@ function PersonaChatView(props) {
                                 {transcriptSavePending ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none"/> : <Save size={16} aria-hidden="true"/>}
                                 <span className="hidden xl:inline text-xs font-bold">{t('common.save') && t('common.save') !== 'common.save' ? t('common.save') : 'Save'}</span>
                             </button>
+                            {renderCopyTranscriptButton()}
                             {!personaStudentTextAiOff && <button type="button"
                                 onClick={_openPersonaSummary}
                                 disabled={!canGeneratePersonaSummary || summaryBusy}
@@ -3177,7 +3275,7 @@ function PersonaChatView(props) {
                                 aria-label={t('reading_settings.title') || 'Reading settings'}
                                 title={t('reading_settings.title') || 'Reading settings'}
                                 className="min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-xs font-black"
-                            >Aa</button>
+                            ><span aria-hidden="true">Aa</span></button>
                         )}
                         <button type="button"
                             aria-label={personaAutoRead ? (t('persona.auto_read_off') || 'Turn off auto-read') : (t('persona.auto_read_on') || 'Turn on auto-read')}
@@ -3301,6 +3399,7 @@ function PersonaChatView(props) {
                             {transcriptSavePending ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none"/> : <Save size={16} aria-hidden="true"/>}
                             <span className="hidden xl:inline text-xs font-bold">{t('common.save') && t('common.save') !== 'common.save' ? t('common.save') : 'Save'}</span>
                         </button>
+                        {renderCopyTranscriptButton()}
                         {!personaStudentTextAiOff && <button type="button"
                             onClick={_openPersonaSummary}
                             disabled={!canGeneratePersonaSummary || summaryBusy}
@@ -3795,7 +3894,7 @@ function PersonaChatView(props) {
                                 setIsPersonaArchiveOpen(false);
                             }
                         }}
-                        className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
+                        className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
                     >
                         <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-emerald-200 bg-white shadow-2xl">
                             <header className="flex items-start gap-3 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-teal-50 px-5 py-4">
@@ -3809,7 +3908,7 @@ function PersonaChatView(props) {
                                     ref={personaArchiveCloseRef}
                                     aria-label={t('common.close')}
                                     onClick={() => setIsPersonaArchiveOpen(false)}
-                                    className="rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
+                                    className="min-w-11 min-h-11 inline-flex items-center justify-center shrink-0 rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                                 >
                                     <X size={18}/>
                                 </button>
@@ -3926,7 +4025,7 @@ function PersonaChatView(props) {
                                 setIsPersonaSummaryOpen(false);
                             }
                         }}
-                        className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
+                        className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
                     >
                         <div className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-violet-200 bg-white shadow-2xl">
                             <header className="flex items-start gap-3 border-b border-slate-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-5 py-4">
@@ -3943,7 +4042,7 @@ function PersonaChatView(props) {
                                     data-persona-summary-initial-focus
                                     autoFocus
                                     onClick={() => setIsPersonaSummaryOpen(false)}
-                                    className="rounded-full p-2 text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-50"
+                                    className="min-w-11 min-h-11 inline-flex items-center justify-center shrink-0 rounded-full p-2 text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-50"
                                     aria-label={t('common.close')}
                                 >
                                     <X size={20} />
@@ -4064,6 +4163,26 @@ function PersonaChatView(props) {
         </div>
         </ErrorBoundary>
   );
+}
+
+function personaBuildTranscriptText(chatHistory, opts) {
+  var list = Array.isArray(chatHistory) ? chatHistory : [];
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var userLabel = String(cfg.userLabel || 'You').trim() || 'You';
+  var defaultCharLabel = String(cfg.defaultCharacterLabel || 'Character').trim() || 'Character';
+  var lines = [];
+  list.forEach(function (msg) {
+    if (!msg || typeof msg !== 'object') return;
+    var rawText = typeof msg.text === 'string' ? msg.text.trim() : '';
+    if (!rawText) return;
+    var cleanText = rawText.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1').trim();
+    if (!cleanText) return;
+    var speaker = msg.role === 'user'
+      ? userLabel
+      : (typeof msg.speakerName === 'string' && msg.speakerName.trim() ? msg.speakerName.trim() : defaultCharLabel);
+    lines.push(speaker + ': ' + cleanText);
+  });
+  return lines.join('\n\n');
 }
 
 function _pcSummaryEsc(value) {

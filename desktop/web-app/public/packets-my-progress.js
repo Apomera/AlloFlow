@@ -75,6 +75,68 @@
     advanced: 'Advanced Reader',
   };
 
+  var MATH_STRAND_ORDER = [
+    'math_facts_fluency',
+    'math_visual_intervention',
+    'math_rational_ops',
+    'math_proportions_algebra',
+    'math_geometry_data',
+  ];
+
+  var MATH_STRAND_DEFS = {
+    math_facts_fluency: {
+      strand: 'math_facts_fluency',
+      label: 'Math Facts & Computation Fluency',
+      shortLabel: 'Facts & Fluency',
+      makerHref: 'packets-math-practice.html',
+      makerLabel: 'Build Math Fact Practice',
+      scaffoldLabel: 'strategy hints',
+      reteachDetail: 'Slow down with Cover-Copy-Compare fact families or Visual Math Lessons so key facts feel automatic before timed checks.',
+    },
+    math_visual_intervention: {
+      strand: 'math_visual_intervention',
+      label: 'Visual Math & Manipulatives',
+      shortLabel: 'Visual Math',
+      makerHref: 'packets-math-routines.html',
+      makerLabel: 'Open Visual Math Lessons',
+      scaffoldLabel: 'worked models & hints',
+      reteachDetail: 'Revisit area models, fraction bars, number lines, or visual math routines with worked examples turned on.',
+    },
+    math_rational_ops: {
+      strand: 'math_rational_ops',
+      label: 'Rational Numbers & Integers',
+      shortLabel: 'Rational & Integers',
+      makerHref: 'packets-packs.html#path=path_68_math',
+      makerLabel: 'Open Rational & Integer Practice',
+      scaffoldLabel: 'worked models & hints',
+      reteachDetail: 'Practice signed integers, order of operations, fraction-decimal links, and benchmark percents with step-by-step models.',
+    },
+    math_proportions_algebra: {
+      strand: 'math_proportions_algebra',
+      label: 'Proportions, Expressions & Equations',
+      shortLabel: 'Algebra & Ratios',
+      makerHref: 'packets-packs.html#path=path_68_math',
+      makerLabel: 'Open Algebra & Ratios Practice',
+      scaffoldLabel: 'worked models & hints',
+      reteachDetail: 'Review unit rates, distributive property, and inverse-operation steps on a visual balance scale before multi-step equations.',
+    },
+    math_geometry_data: {
+      strand: 'math_geometry_data',
+      label: 'Linear Relationships, Geometry & Data',
+      shortLabel: 'Slope, Geometry & Data',
+      makerHref: 'packets-packs.html#path=path_912_math',
+      makerLabel: 'Open Slope, Geometry & Data Practice',
+      scaffoldLabel: 'worked models & hints',
+      reteachDetail: 'Walk through rise-over-run slope tables, area/volume formulas, angle sums, and median/IQR examples with hints on.',
+    },
+  };
+
+  var MATH_TRACK_LABELS = {
+    bridge: 'Foundational Bridge',
+    builder: 'Core Builder',
+    stretch: 'Ready to Stretch',
+  };
+
   function own(obj, key) {
     return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
   }
@@ -202,6 +264,256 @@
     if (measure === 'maze_correct_3m') return 'maze_fluency';
     if (measure === 'hs_reading_placement') return 'hs_reading_placement';
     return '';
+  }
+
+  function classifyMathStrand(item, session) {
+    var act = cleanText(item && item.activity, 48).toLowerCase();
+    var idLow = cleanText(item && item.itemId, 80).toLowerCase();
+    var wLow = cleanText(item && item.word, 80).toLowerCase();
+    var combo = idLow + ' ' + wLow;
+    var measure = cleanText(session && session.measure, 48).toLowerCase();
+
+    if (act === 'math_placement_summary') return 'hs_math_placement';
+    if (act === 'math_placement_item' || measure === 'hs_math_placement') {
+      if (/(?:^|[-_ ])ms_rat_|(?:^|[-_ ])rat_|rational/.test(combo)) return 'math_rational_ops';
+      if (/(?:^|[-_ ])ms_alg_|(?:^|[-_ ])alg_|algebra|prop|eq_/.test(combo)) return 'math_proportions_algebra';
+      if (/(?:^|[-_ ])ms_geo_|(?:^|[-_ ])geo_|slope|geometry|data/.test(combo)) return 'math_geometry_data';
+      return 'math_rational_ops';
+    }
+    if (act === 'math_visual_practice' || act === 'math_visual_routine') {
+      if (/(?:^|[-_ ])ms_rat_|(?:^|[-_ ])rat_|int_|pct_/.test(combo)) return 'math_rational_ops';
+      if (/(?:^|[-_ ])ms_alg_|(?:^|[-_ ])alg_|ratio_|eq_/.test(combo)) return 'math_proportions_algebra';
+      if (/(?:^|[-_ ])ms_geo_|(?:^|[-_ ])geo_|slope_|data_/.test(combo)) return 'math_geometry_data';
+      return 'math_visual_intervention';
+    }
+    if (act === 'math_ccc' || act === 'math_rehearsal' || act === 'math_computation' || act === 'missing_number' || act === 'quantity_discrimination') {
+      return 'math_facts_fluency';
+    }
+    if (act === 'manip_balance_scale') return 'math_proportions_algebra';
+    if (act === 'stem_geometry_grid' || act === 'stem_data_explorer') return 'math_geometry_data';
+    if (/^manip_/.test(act) || act === 'math_studio_worksheet') return 'math_visual_intervention';
+    if (measure === 'math_dcpm' || measure === 'math_items' || measure === 'missing_number' || measure === 'quantity_discrimination') {
+      return 'math_facts_fluency';
+    }
+    return '';
+  }
+
+  function parseMathPlacementSummaryTokens(textVal) {
+    var parsed = Object.create(null);
+    String(textVal || '').split(';').forEach(function (part) {
+      var m = /^\s*(rational_ops|rational|proportions_algebra|algebra|geometry_data)\s*:\s*(bridge|builder|stretch)\s*:\s*(\d+)\s*\/\s*(\d+)\s*$/i.exec(part);
+      if (!m) return;
+      var rawSt = m[1].toLowerCase();
+      var st = rawSt === 'rational_ops' ? 'rational' : (rawSt === 'proportions_algebra' ? 'algebra' : rawSt);
+      var tr = m[2].toLowerCase();
+      var c = Number(m[3]);
+      var t = Number(m[4]);
+      parsed[st] = {
+        strand: st,
+        correct: c,
+        total: t,
+        pct: t > 0 ? Math.round((c / t) * 100) : 0,
+        zone1Pct: t > 0 ? Math.round((c / t) * 100) : 0,
+        zone1Total: 0,
+        track: tr,
+        trackLabel: MATH_TRACK_LABELS[tr] || MATH_TRACK_LABELS.builder,
+      };
+    });
+    return parsed;
+  }
+
+  function analyzeMathPlacement(sessions) {
+    var list = Array.isArray(sessions) ? sessions : [];
+    var matched = list.filter(function (s) {
+      if (!s || typeof s !== 'object') return false;
+      if (cleanText(s.measure, 40).toLowerCase() === 'hs_math_placement') return true;
+      var items = Array.isArray(s.items) ? s.items : [];
+      return items.some(function (it) {
+        var act = cleanText(it && it.activity, 40).toLowerCase();
+        return act === 'math_placement_item' || act === 'math_placement_summary';
+      });
+    });
+    if (!matched.length) return null;
+
+    var latest = matched[0];
+    var latestTime = sessionSortKey(latest);
+    for (var i = 1; i < matched.length; i++) {
+      var cand = matched[i];
+      var candTime = sessionSortKey(cand);
+      if (candTime >= latestTime) {
+        latest = cand;
+        latestTime = candTime;
+      }
+    }
+
+    var buckets = {
+      rational: { correct: 0, total: 0, z1Correct: 0, z1Total: 0, z3Correct: 0, z3Total: 0 },
+      algebra: { correct: 0, total: 0, z1Correct: 0, z1Total: 0, z3Correct: 0, z3Total: 0 },
+      geometry_data: { correct: 0, total: 0, z1Correct: 0, z1Total: 0, z3Correct: 0, z3Total: 0 },
+    };
+
+    var summaryFallback = null;
+    var items = Array.isArray(latest.items) ? latest.items : [];
+    items.forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var act = cleanText(it.activity, 40).toLowerCase();
+      if (act === 'math_placement_summary') {
+        var resp = Array.isArray(it.responses) && it.responses.length ? it.responses[it.responses.length - 1] : '';
+        if (resp) summaryFallback = parseMathPlacementSummaryTokens(resp);
+        return;
+      }
+      if (act !== 'math_placement_item') return;
+      var idLow = cleanText(it.itemId, 80).toLowerCase();
+      var wLow = cleanText(it.word, 80).toLowerCase();
+      var combo = idLow + ' ' + wLow;
+      var st = 'rational';
+      if (/(?:^|[-_ ])ms_alg_|alg_/.test(combo)) st = 'algebra';
+      else if (/(?:^|[-_ ])ms_geo_|geo_/.test(combo)) st = 'geometry_data';
+      var b = buckets[st];
+      b.total += 1;
+      if (it.correct) b.correct += 1;
+      var numM = /(?:ms_(?:rat|alg|geo)_|_)([1-8])$/.exec(idLow);
+      var itemNum = numM ? Number(numM[1]) : 0;
+      var isZ1 = /(?:^|[-_ ])z1(?:[-_ ]|$)|_z1\b|bridge/.test(combo) || (itemNum >= 1 && itemNum <= 3);
+      var isZ3 = /(?:^|[-_ ])z3(?:[-_ ]|$)|_z3\b|stretch/.test(combo) || (itemNum >= 7 && itemNum <= 8);
+      if (isZ1) {
+        b.z1Total += 1;
+        if (it.correct) b.z1Correct += 1;
+      } else if (isZ3) {
+        b.z3Total += 1;
+        if (it.correct) b.z3Correct += 1;
+      }
+    });
+
+    var strands = {};
+    var foundationalBridge = false;
+    var ranks = [];
+    var rankMap = { bridge: 1, builder: 2, stretch: 3 };
+    ['rational', 'algebra', 'geometry_data'].forEach(function (st) {
+      var b = buckets[st];
+      if (b.total === 0 && summaryFallback && summaryFallback[st]) {
+        strands[st] = summaryFallback[st];
+        if (strands[st].track === 'bridge' && strands[st].pct < 60) foundationalBridge = true;
+        ranks.push(rankMap[strands[st].track] || 2);
+        return;
+      }
+      var pct = b.total > 0 ? Math.round((100 * b.correct) / b.total) : 0;
+      var z1Pct = b.z1Total > 0 ? Math.round((100 * b.z1Correct) / b.z1Total) : pct;
+      var z3Pct = b.z3Total > 0 ? Math.round((100 * b.z3Correct) / b.z3Total) : pct;
+      var track = 'builder';
+      if (b.total > 0) {
+        if (pct < 60 || z1Pct < 60) track = 'bridge';
+        else if (pct >= 80 && z3Pct >= 50) track = 'stretch';
+        else track = 'builder';
+      }
+      if (b.z1Total > 0 && z1Pct < 60) foundationalBridge = true;
+      strands[st] = {
+        strand: st,
+        correct: b.correct,
+        total: b.total,
+        pct: pct,
+        zone1Pct: z1Pct,
+        zone1Total: b.z1Total,
+        track: track,
+        trackLabel: MATH_TRACK_LABELS[track],
+      };
+      if (b.total > 0) ranks.push(rankMap[track] || 2);
+    });
+
+    var overallTrack = 'builder';
+    if (ranks.length) {
+      var minRank = Math.min.apply(null, ranks);
+      var sumRank = ranks.reduce(function (a, b) { return a + b; }, 0);
+      var avgRank = sumRank / ranks.length;
+      overallTrack = (minRank === 1 && avgRank < 1.8) ? 'bridge' : (avgRank >= 2.5 ? 'stretch' : 'builder');
+    }
+
+    return {
+      sessionId: cleanText(latest.sessionId, 64),
+      date: cleanText(latest.date, 20),
+      dateLabel: formatDate(latest.date),
+      title: cleanText(latest.title, 80) || '3-Strand Math Practice-Track Check',
+      overallTrack: overallTrack,
+      overallTrackLabel: MATH_TRACK_LABELS[overallTrack],
+      foundationalBridge: foundationalBridge,
+      bridgeRoutinesHref: 'packets-math-routines.html',
+      bridgeCheckHref: 'packets-check.html',
+      strands: strands,
+    };
+  }
+
+  function recommendMathNextStep(strandStats) {
+    var st = strandStats && typeof strandStats === 'object' ? strandStats : {};
+    var key = own(MATH_STRAND_DEFS, st.strand) ? st.strand : 'math_rational_ops';
+    var def = MATH_STRAND_DEFS[key];
+    var items = finiteNum(st.items) || 0;
+    var sessions = finiteNum(st.sessions) || 0;
+    var firstTry = finiteNum(st.firstTry);
+    var firstTryPct = finiteNum(st.firstTryPct);
+    if (firstTryPct === null && items > 0 && firstTry !== null) {
+      firstTryPct = Math.round((firstTry / items) * 100);
+    }
+    if (firstTryPct === null) firstTryPct = finiteNum(st.accuracyPct);
+
+    if ((items <= 0 && sessions <= 0) || firstTryPct === null) {
+      return {
+        tier: 'none',
+        badge: 'Not started yet',
+        headline: 'Start a short practice set in this math strand',
+        detail: 'Try the 3-Strand Math Practice-Track Check or a visual practice packet, then drop your saved CSV file here.',
+        links: [
+          { label: def.makerLabel, href: def.makerHref },
+          { label: '3-Strand Math Check', href: 'packets-math-placement.html' },
+        ],
+      };
+    }
+
+    var pct = clampPct(firstTryPct);
+    var scaffoldItems = finiteNum(st.scaffoldItems) || 0;
+    var scaffoldRatePct = finiteNum(st.scaffoldRatePct);
+    if (scaffoldRatePct === null) {
+      scaffoldRatePct = items > 0 ? Math.round((scaffoldItems / items) * 100) : 0;
+    }
+    scaffoldRatePct = clampPct(scaffoldRatePct);
+    var frequentHints = scaffoldRatePct >= 25;
+
+    if (pct < 65) {
+      return {
+        tier: 'reteach',
+        badge: 'Slow down & reinforce',
+        headline: 'Revisit visual models & worked steps first',
+        detail: def.reteachDetail,
+        links: [
+          { label: def.makerLabel, href: def.makerHref },
+          { label: 'Visual Math Lessons', href: 'packets-math-routines.html' },
+        ],
+      };
+    }
+
+    if (pct >= 85 && !frequentHints) {
+      return {
+        tier: 'advance',
+        badge: 'Ready to stretch',
+        headline: 'Ready for multi-step practice or the next math unit',
+        detail: 'Strong first-try accuracy with light hint use. Step up to the next math pathway bundle or Unit Playlist when ready.',
+        links: [
+          { label: 'Math Pathways', href: 'packets-packs.html#path=path_68_math' },
+          { label: 'Math Unit Playlists', href: 'packets-playlist.html' },
+        ],
+      };
+    }
+
+    return {
+      tier: 'parallel',
+      badge: 'Build one parallel set',
+      headline: 'Practice one more set in this strand to lock in accuracy',
+      detail: frequentHints && pct >= 85
+        ? 'Accuracy is strong, and you used step hints often (' + scaffoldRatePct + '% of items). One parallel set will build smooth independence.'
+        : 'You are building solid control here. One more offline set in this strand will lock in the steps before stepping up.',
+      links: [
+        { label: def.makerLabel, href: def.makerHref },
+      ],
+    };
   }
 
   function sessionActiveSeconds(s) {
@@ -460,7 +772,7 @@
       var act = cleanText(it.activity, 48);
       var supMap = parseSupportsMap(it.supports);
       var supParts = [];
-      ['rule_card_used', 'rulecard', 'lookback_used', 'lookback', 'hint', 'step_down_rescue', 'guided_rescue_pass', 'rescue_transfer_pass', 'active_highlight', 'vocab_glossary', 'vocab_preview', 'signal_words', 'comp_strategy', 'evidence_filter', 'organizer_tip', 'syllable_strategy', 'affix_key', 'punct_test', 'connector_guide', 'revision_check', 'click_to_cite', 'mentor_example', 'cognate_bridge', 'grammar_ref', 'clause_helper', 'readaloud', 'focus_paragraph', 'model_viewed'].forEach(function (k) {
+      ['rule_card_used', 'rulecard', 'lookback_used', 'lookback', 'hint', 'math_hint', 'worked_example', 'step_hint', 'step_down_rescue', 'guided_rescue_pass', 'rescue_transfer_pass', 'active_highlight', 'vocab_glossary', 'vocab_preview', 'signal_words', 'comp_strategy', 'evidence_filter', 'organizer_tip', 'syllable_strategy', 'affix_key', 'punct_test', 'connector_guide', 'revision_check', 'click_to_cite', 'mentor_example', 'cognate_bridge', 'grammar_ref', 'clause_helper', 'readaloud', 'focus_paragraph', 'model_viewed'].forEach(function (k) {
         if (supMap[k] > 0) supParts.push(k + ':' + supMap[k]);
       });
       var out = {
@@ -474,7 +786,7 @@
         timeMs: Math.max(0, Math.round(finiteNum(it.timeMs) || 0)),
         supports: supParts.join(';'),
       };
-      if ((act === 'hs_placement_summary' || act === 'comp_reflect') && Array.isArray(it.responses) && it.responses.length) {
+      if ((act === 'hs_placement_summary' || act === 'math_placement_summary' || act === 'comp_reflect') && Array.isArray(it.responses) && it.responses.length) {
         out.responses = [cleanText(it.responses[it.responses.length - 1], 260)];
       }
       return out;
@@ -920,6 +1232,29 @@
       };
     });
 
+    var mathAcc = Object.create(null);
+    MATH_STRAND_ORDER.forEach(function (key) {
+      var def = MATH_STRAND_DEFS[key];
+      mathAcc[key] = {
+        strand: key,
+        label: def.label,
+        shortLabel: def.shortLabel,
+        makerHref: def.makerHref,
+        makerLabel: def.makerLabel,
+        scaffoldLabel: def.scaffoldLabel,
+        sessions: 0,
+        items: 0,
+        correct: 0,
+        firstTry: 0,
+        scaffoldItems: 0,
+        hintCount: 0,
+        _missMap: Object.create(null),
+        _missList: [],
+        _trendPoints: [],
+      };
+    });
+    var mathSessionCount = 0;
+
     var TOOL_LABELS = {
       readaloud: 'Read aloud',
       wordreplays: 'Word audio replays',
@@ -952,7 +1287,7 @@
     var toolCounts = Object.create(null);
     var writtenPortfolio = [];
     var wordHistoryMap = Object.create(null);
-    var NON_SCORED_ACTS = { morph_model: 1, comp_model: 1, gram_model: 1, comp_reflect: 1, hs_placement_summary: 1 };
+    var NON_SCORED_ACTS = { morph_model: 1, comp_model: 1, gram_model: 1, comp_reflect: 1, hs_placement_summary: 1, math_placement_summary: 1 };
 
     var totalActiveSeconds = 0;
     var daysMap = Object.create(null);
@@ -985,7 +1320,10 @@
 
       var sessionStrands = Object.create(null);
       var sessionStrandStats = Object.create(null);
+      var sessionMathStrands = Object.create(null);
+      var sessionMathStrandStats = Object.create(null);
       var hasPlacement = cleanText(s.measure, 40).toLowerCase() === 'hs_reading_placement';
+      var hasMathPlacement = cleanText(s.measure, 40).toLowerCase() === 'hs_math_placement';
       var hasPathway = cleanText(s.measure, 40).toLowerCase() === 'guided_pathway';
       var sAttempted = 0;
       var sFirstTry = 0;
@@ -1038,6 +1376,7 @@
           return;
         }
         var st = classifyItemStrand(it, s);
+        var mSt = st ? '' : classifyMathStrand(it, s);
         if (st === 'hs_reading_placement') {
           hasPlacement = true;
           if (!it.practice && it.attempted !== false && actLow === 'hs_placement_item') {
@@ -1047,10 +1386,45 @@
           }
           return;
         }
+        if (mSt === 'hs_math_placement') {
+          hasMathPlacement = true;
+          return;
+        }
         if (it.practice || it.attempted === false || own(NON_SCORED_ACTS, actLow)) return;
         sAttempted += 1;
         if (it.correct) sCorrect += 1;
         if (it.firstTry) sFirstTry += 1;
+        if (mSt && own(mathAcc, mSt)) {
+          if (actLow === 'math_placement_item') hasMathPlacement = true;
+          sessionMathStrands[mSt] = true;
+          if (!sessionMathStrandStats[mSt]) sessionMathStrandStats[mSt] = { items: 0, firstTry: 0 };
+          sessionMathStrandStats[mSt].items += 1;
+          if (it.firstTry) sessionMathStrandStats[mSt].firstTry += 1;
+          var mBucket = mathAcc[mSt];
+          mBucket.items += 1;
+          if (it.correct) mBucket.correct += 1;
+          if (it.firstTry) mBucket.firstTry += 1;
+          if (!it.firstTry || !it.correct) {
+            var mMiss = cleanText(it.word || it.target || it.itemId, 60);
+            var mKey = mMiss.toLowerCase();
+            if (mMiss && mKey && !(mKey in {})) {
+              if (!own(mBucket._missMap, mKey)) {
+                var mEntry = { key: mKey, label: mMiss, count: 1, order: mBucket._missList.length };
+                mBucket._missMap[mKey] = mEntry;
+                mBucket._missList.push(mEntry);
+              } else {
+                mBucket._missMap[mKey].count += 1;
+              }
+            }
+          }
+          var mSup = parseSupportsMap(it.supports);
+          var hasMathHint = (mSup.hint || 0) > 0 || (mSup.math_hint || 0) > 0 || (mSup.worked_example || 0) > 0 || (mSup.step_hint || 0) > 0;
+          if (hasMathHint) {
+            mBucket.hintCount += 1;
+            mBucket.scaffoldItems += 1;
+          }
+          return;
+        }
         if (!st || !own(acc, st)) return;
 
         sessionStrands[st] = true;
@@ -1116,6 +1490,21 @@
         }
       });
 
+      var matchedMathKeys = MATH_STRAND_ORDER.filter(function (k) { return !!sessionMathStrands[k]; });
+      if (matchedMathKeys.length || hasMathPlacement) mathSessionCount += 1;
+      matchedMathKeys.forEach(function (k) {
+        mathAcc[k].sessions += 1;
+        if (sessionMathStrandStats[k] && sessionMathStrandStats[k].items > 0) {
+          mathAcc[k]._trendPoints.push({
+            date: dStr,
+            dateLabel: formatDate(dStr),
+            sortKey: sTime,
+            pct: Math.round((sessionMathStrandStats[k].firstTry / sessionMathStrandStats[k].items) * 100),
+            title: cleanText(s.title, 60) || mathAcc[k].shortLabel,
+          });
+        }
+      });
+
       // Capture Maze 3-minute check score metadata when present.
       if (sessionStrands.maze_fluency || cleanText(s.measure, 40).toLowerCase() === 'maze_correct_3m') {
         var mTime = sessionSortKey(s);
@@ -1150,12 +1539,21 @@
       var matchedKeys = STRAND_ORDER.filter(function (k) { return !!sessionStrands[k]; });
       var strandKey = '';
       var strandLabel = 'Reading practice';
-      if (hasPathway && matchedKeys.length === 0) {
+      if (hasPathway && matchedKeys.length === 0 && matchedMathKeys.length === 0) {
         strandKey = 'guided_pathway';
         strandLabel = 'Guided Reading Pathway';
+      } else if (hasMathPlacement && matchedKeys.length === 0) {
+        strandKey = 'hs_math_placement';
+        strandLabel = '3-Strand Math Placement Check';
       } else if (hasPlacement && matchedKeys.length === 0) {
         strandKey = 'hs_reading_placement';
         strandLabel = '3-Strand Placement Check';
+      } else if (matchedKeys.length === 0 && matchedMathKeys.length === 1) {
+        strandKey = matchedMathKeys[0];
+        strandLabel = MATH_STRAND_DEFS[matchedMathKeys[0]].label;
+      } else if (matchedKeys.length === 0 && matchedMathKeys.length > 1) {
+        strandKey = 'math_multi';
+        strandLabel = 'Math (' + matchedMathKeys.map(function (k) { return MATH_STRAND_DEFS[k].shortLabel; }).join(' + ') + ')';
       } else if (matchedKeys.length === 1) {
         strandKey = matchedKeys[0];
         strandLabel = STRAND_DEFS[matchedKeys[0]].label;
@@ -1240,7 +1638,48 @@
       return stat;
     });
 
+    var byMathStrand = {};
+    var mathStrandList = MATH_STRAND_ORDER.map(function (key) {
+      var b = mathAcc[key];
+      var firstTryPct = b.items > 0 ? Math.round((b.firstTry / b.items) * 100) : null;
+      var accuracyPct = b.items > 0 ? Math.round((b.correct / b.items) * 100) : null;
+      var scaffoldRatePct = b.items > 0 ? Math.round((b.scaffoldItems / b.items) * 100) : 0;
+      var missedItems = b._missList.slice().sort(function (a, c) {
+        if (c.count !== a.count) return c.count - a.count;
+        return a.order - c.order;
+      }).map(function (entry) { return entry.label; }).slice(0, 12);
+      var trend = b._trendPoints.slice().sort(function (a, c) {
+        return a.sortKey - c.sortKey;
+      }).slice(-10);
+      var trendDelta = trend.length >= 2 ? (trend[trend.length - 1].pct - trend[0].pct) : null;
+      var stat = {
+        strand: b.strand,
+        label: b.label,
+        shortLabel: b.shortLabel,
+        makerHref: b.makerHref,
+        makerLabel: b.makerLabel,
+        scaffoldLabel: b.scaffoldLabel,
+        sessions: b.sessions,
+        items: b.items,
+        correct: b.correct,
+        firstTry: b.firstTry,
+        firstTryPct: firstTryPct,
+        accuracyPct: accuracyPct,
+        scaffoldItems: b.scaffoldItems,
+        hintCount: b.hintCount,
+        scaffoldRatePct: scaffoldRatePct,
+        missedItems: missedItems,
+        trend: trend,
+        trendDelta: trendDelta,
+      };
+      stat.recommendation = recommendMathNextStep(stat);
+      byMathStrand[key] = stat;
+      return stat;
+    });
+
     var placement = analyzePlacement(sessions);
+    var mathPlacement = analyzeMathPlacement(sessions);
+    var hasMathData = mathSessionCount > 0 || !!mathPlacement;
     var distinctDays = Object.keys(daysMap).length;
     var totalMinutes = totalActiveSeconds > 0 ? Math.max(1, Math.round(totalActiveSeconds / 60)) : 0;
     var weekly = computeWeeklyMinutes(sessions, opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
@@ -1276,18 +1715,24 @@
     var outSummary = {
       snapshot: {
         sessionCount: sessions.length,
+        mathSessionCount: mathSessionCount,
         totalActiveSeconds: totalActiveSeconds,
         totalMinutes: totalMinutes,
         totalMinutesLabel: formatMinutes(totalActiveSeconds),
         distinctDays: distinctDays,
         learner: latestLearner,
         placement: placement,
+        mathPlacement: mathPlacement,
         guidedPathway: guidedPathway,
         weekly: weekly,
       },
       guidedPathway: guidedPathway,
+      hasMathData: hasMathData,
+      mathPlacement: mathPlacement,
       byStrand: byStrand,
       strandList: strandList,
+      byMathStrand: byMathStrand,
+      mathStrandList: mathStrandList,
       writtenPortfolio: writtenPortfolio.slice(0, 6),
       helpfulTools: helpfulTools.slice(0, 8),
       wordsToOwn: wordsToOwn,
@@ -1334,6 +1779,30 @@
         lines.push('- ' + st.label + ': No sessions yet.');
       }
     });
+    if (sum.hasMathData || snap.mathPlacement) {
+      if (snap.mathPlacement) {
+        var mp = snap.mathPlacement;
+        lines.push(
+          '',
+          'Latest Math Placement Check (' + mp.dateLabel + '): ' + mp.overallTrackLabel
+            + ' (Rational & Integers: ' + mp.strands.rational.trackLabel
+            + ' | Algebra & Ratios: ' + mp.strands.algebra.trackLabel
+            + ' | Slope, Geometry & Data: ' + mp.strands.geometry_data.trackLabel + ')'
+        );
+      }
+      lines.push('', 'Progress by Math Strand:');
+      (sum.mathStrandList || []).forEach(function (st) {
+        if (st.items > 0) {
+          lines.push(
+            '- ' + st.label + ': ' + st.firstTryPct + '% first-try (' + st.firstTry + '/' + st.items
+              + ' items across ' + countWord(st.sessions, 'session') + '; '
+              + st.scaffoldLabel + ': ' + st.scaffoldRatePct + '%) -> Next step: ' + st.recommendation.headline
+          );
+        } else {
+          lines.push('- ' + st.label + ': No sessions yet.');
+        }
+      });
+    }
     if (sum.history.length) {
       lines.push('', 'Session History:');
       sum.history.slice(0, 20).forEach(function (h) {
@@ -1475,6 +1944,10 @@
     var weeklyGoalSelect = doc.getElementById('weekly-goal-select');
     var certNameInput = doc.getElementById('cert-name');
     var downloadCertBtn = doc.getElementById('download-certificate');
+    var toggleMathBtn = doc.getElementById('toggle-math-view');
+    var downloadMathPlanBtn = doc.getElementById('download-math-plan');
+    var inlineMathPlanBtn = doc.getElementById('btn-math-study-plan');
+    var mathExpandedByUser = false;
     if (!dropZone || !fileInput || !rememberBox || !eraseBtn) return null;
     if (dropZone.getAttribute('data-my-progress-bound') === '1') {
       return api._controller || null;
@@ -1761,6 +2234,225 @@
       }
 
       host.hidden = false;
+    }
+
+    function renderMathPlacement(mathPlacement) {
+      var host = $('math-placement-banner');
+      if (!host) return;
+      host.textContent = '';
+      if (!mathPlacement) {
+        host.hidden = true;
+        return;
+      }
+
+      var head = el('div', 'placement-head');
+      head.appendChild(el('strong', 'placement-title', 'Latest Math Practice-Track Recommendation: ' + mathPlacement.overallTrackLabel));
+      head.appendChild(el('span', 'placement-date', mathPlacement.dateLabel));
+      host.appendChild(head);
+
+      var tracksRow = el('div', 'placement-tracks');
+      [
+        ['rational', 'Rational Numbers & Integers'],
+        ['algebra', 'Proportions, Expressions & Equations'],
+        ['geometry_data', 'Linear, Geometry & Data'],
+      ].forEach(function (pair) {
+        var st = mathPlacement.strands[pair[0]];
+        if (!st) return;
+        var card = el('div', 'placement-strand');
+        card.setAttribute('data-math-placement-strand', pair[0]);
+        card.appendChild(el('span', 'placement-strand-name', pair[1]));
+        card.appendChild(el('strong', 'placement-strand-track', st.trackLabel));
+        card.appendChild(el('span', 'placement-strand-score', st.total > 0 ? (st.correct + ' of ' + st.total + ' right (' + st.pct + '%)') : 'Not sampled'));
+        tracksRow.appendChild(card);
+      });
+      host.appendChild(tracksRow);
+
+      if (mathPlacement.foundationalBridge) {
+        var nudge = el('div', 'cat-nudge');
+        nudge.setAttribute('data-math-bridge-nudge', '1');
+        var copy = el('div', 'cat-nudge-copy');
+        copy.appendChild(el('strong', '', 'Suggested foundational visual math bridge'));
+        copy.appendChild(el('span', '', 'At least one strand had foundational Zone 1 items below 60%. Warm up with Visual Math Lessons or a short computation check before moving into multi-step sets.'));
+        var routinesLink = el('a', 'btn btn-small', 'Visual Math Lessons');
+        routinesLink.setAttribute('href', mathPlacement.bridgeRoutinesHref || 'packets-math-routines.html');
+        var checkLink = el('a', 'btn btn-small', 'Math Check');
+        checkLink.setAttribute('href', mathPlacement.bridgeCheckHref || 'packets-check.html');
+        nudge.appendChild(copy);
+        nudge.appendChild(routinesLink);
+        nudge.appendChild(checkLink);
+        host.appendChild(nudge);
+      }
+
+      host.hidden = false;
+    }
+
+    function renderMathLaunchpad(summary, visible) {
+      var sec = $('math-launchpad-section');
+      var grid = $('math-launchpad-grid');
+      if (!sec || !grid) return;
+      grid.textContent = '';
+      if (!visible || !summary || !Array.isArray(summary.mathStrandList)) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+      var priority = summary.mathStrandList.slice().sort(function (a, b) {
+        var rank = function (st) {
+          if (st.recommendation && st.recommendation.tier === 'reteach') return 0;
+          if (st.firstTryPct !== null && st.firstTryPct < 85) return 1;
+          if (st.sessions === 0) return 2;
+          return 3;
+        };
+        var dr = rank(a) - rank(b);
+        if (dr !== 0) return dr;
+        return (a.firstTryPct || 0) - (b.firstTryPct || 0);
+      }).slice(0, 3);
+
+      priority.forEach(function (st) {
+        var tile = el('article', 'launchpad-tile');
+        tile.setAttribute('data-math-launchpad-tile', st.strand);
+
+        var top = el('div', 'launchpad-tile-top');
+        top.appendChild(el('span', 'launchpad-week', st.sessions > 0 ? countWord(st.sessions, 'session') : 'Ready to start'));
+        top.appendChild(el('span', 'tier-badge tier-' + st.recommendation.tier, st.recommendation.badge));
+        tile.appendChild(top);
+
+        tile.appendChild(el('h4', '', st.label));
+        tile.appendChild(el(
+          'p',
+          'launchpad-tile-sub',
+          st.firstTryPct !== null
+            ? (st.firstTryPct + '% first-try (' + st.firstTry + '/' + st.items + ' items)')
+            : 'Start an offline math set or take the 3-Strand Math Check'
+        ));
+
+        var acts = el('div', 'launchpad-tile-actions');
+        var goLink = el('a', 'btn btn-small btn-primary', st.makerLabel);
+        goLink.setAttribute('href', st.makerHref);
+        acts.appendChild(goLink);
+        var chkLink = el('a', 'btn btn-small', 'Math Check');
+        chkLink.setAttribute('href', 'packets-math-placement.html');
+        acts.appendChild(chkLink);
+        tile.appendChild(acts);
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderMathStrandCards(mathStrandList, visible) {
+      var sec = $('math-strand-section');
+      var grid = $('math-strand-grid');
+      if (!sec || !grid) return;
+      grid.textContent = '';
+      if (!visible || !Array.isArray(mathStrandList)) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+
+      mathStrandList.forEach(function (st) {
+        var rec = st.recommendation;
+        var card = el('article', 'strand-card math-strand-card');
+        card.setAttribute('data-math-strand-card', st.strand);
+        card.setAttribute('data-tier', rec.tier);
+
+        var head = el('div', 'strand-card-head');
+        head.appendChild(el('h4', '', st.label));
+        head.appendChild(el('span', 'tier-badge tier-' + rec.tier, rec.badge));
+        card.appendChild(head);
+
+        var pctVal = st.firstTryPct !== null ? st.firstTryPct : 0;
+        var meterBlock = el('div', 'meter-block');
+        var meterRow = el('div', 'meter-row');
+        meterRow.appendChild(el('span', 'meter-pct', st.firstTryPct !== null ? (pctVal + '%') : 'No data'));
+        meterRow.appendChild(el(
+          'span',
+          'meter-caption',
+          st.items > 0
+            ? ('First-try accuracy (' + st.firstTry + '/' + st.items + ' items)')
+            : 'Drop a math results file to track this strand'
+        ));
+        meterBlock.appendChild(meterRow);
+
+        var track = el('div', 'meter-track');
+        track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-valuemin', '0');
+        track.setAttribute('aria-valuemax', '100');
+        track.setAttribute('aria-valuenow', String(pctVal));
+        track.setAttribute('aria-label', st.label + ' first-try accuracy: ' + (st.firstTryPct !== null ? (pctVal + ' percent') : 'not started'));
+
+        var fill = el('div', 'meter-fill' + (rec.tier === 'reteach' ? ' meter-fill-reteach' : (rec.tier === 'none' ? ' meter-fill-none' : '')));
+        fill.style.width = (st.firstTryPct !== null ? pctVal : 0) + '%';
+        track.appendChild(fill);
+        meterBlock.appendChild(track);
+        card.appendChild(meterBlock);
+
+        if (Array.isArray(st.trend) && st.trend.length >= 2) {
+          var pts = st.trend;
+          var W = 220;
+          var H = 46;
+          var padX = 10;
+          var padY = 7;
+          var plotW = W - (padX * 2);
+          var plotH = H - (padY * 2);
+          var coords = pts.map(function (pt, idx) {
+            var x = padX + (pts.length === 1 ? plotW / 2 : (idx / (pts.length - 1)) * plotW);
+            var y = padY + plotH - ((Math.max(0, Math.min(100, pt.pct)) / 100) * plotH);
+            return { x: x, y: y, pct: pt.pct };
+          });
+          var deltaTxt = st.trendDelta > 0
+            ? ('+' + st.trendDelta + ' pts across ' + pts.length + ' sessions')
+            : (st.trendDelta < 0 ? (st.trendDelta + ' pts across ' + pts.length + ' sessions') : ('Steady across ' + pts.length + ' sessions'));
+          var sparkWrap = el('div', 'spark-wrap');
+          sparkWrap.setAttribute('data-math-sparkline', st.strand);
+          var spSvg = svgEl('svg', {
+            'class': 'spark-svg',
+            viewBox: '0 0 ' + W + ' ' + H,
+            width: String(W),
+            height: String(H),
+            role: 'img',
+            'aria-label': st.label + ' accuracy trend: ' + pts[0].pct + '% to ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')',
+          });
+          spSvg.appendChild(svgEl('line', { 'class': 'spark-axis', x1: String(padX), y1: String(H - padY), x2: String(W - padX), y2: String(H - padY) }));
+          spSvg.appendChild(svgEl('polyline', {
+            'class': 'spark-line',
+            fill: 'none',
+            points: coords.map(function (c) { return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' '),
+          }));
+          coords.forEach(function (c) {
+            spSvg.appendChild(svgEl('circle', { 'class': 'spark-dot', cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: '3.5' }));
+          });
+          sparkWrap.appendChild(spSvg);
+          sparkWrap.appendChild(el('span', 'spark-caption', pts[0].pct + '% \u2192 ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')'));
+          card.appendChild(sparkWrap);
+        }
+
+        var metrics = el('div', 'strand-metrics');
+        var addMetric = function (label, val) {
+          var span = el('span', '');
+          span.appendChild(doc.createTextNode(label + ': '));
+          span.appendChild(el('strong', '', val));
+          metrics.appendChild(span);
+        };
+        addMetric('Sessions', String(st.sessions));
+        addMetric('Hints (' + st.scaffoldLabel + ')', st.items > 0 ? (st.scaffoldRatePct + '% of items') : '0%');
+        card.appendChild(metrics);
+
+        var nextBox = el('div', 'next-step' + (rec.tier === 'reteach' ? ' next-step-reteach' : ''));
+        nextBox.appendChild(el('span', 'next-step-label', 'What to do next'));
+        nextBox.appendChild(el('p', 'next-step-title', rec.headline));
+        nextBox.appendChild(el('p', 'next-step-detail', rec.detail));
+        if (rec.links && rec.links.length) {
+          var linkRow = el('div', 'next-step-links no-print');
+          rec.links.forEach(function (item) {
+            var a = el('a', 'btn btn-small', item.label);
+            a.setAttribute('href', item.href);
+            linkRow.appendChild(a);
+          });
+          nextBox.appendChild(linkRow);
+        }
+        card.appendChild(nextBox);
+        grid.appendChild(card);
+      });
     }
 
     function renderGuidedPathway(gp, learnerName) {
@@ -2474,8 +3166,19 @@
       renderWeeklyGoal(summary.snapshot.weekly);
       renderMilestones(summary.milestones);
       renderPlacement(summary.snapshot.placement);
+      renderMathPlacement(summary.snapshot.mathPlacement);
       renderGuidedPathway(summary.guidedPathway, summary.snapshot.learner);
       renderStrandCards(summary.strandList, summary);
+      var showMath = !!summary.hasMathData || mathExpandedByUser;
+      renderMathLaunchpad(summary, showMath);
+      renderMathStrandCards(summary.mathStrandList, showMath);
+      if (toggleMathBtn) {
+        toggleMathBtn.setAttribute('aria-expanded', showMath ? 'true' : 'false');
+        toggleMathBtn.textContent = showMath ? 'Hide Math Strands' : 'Show Math Strands';
+      }
+      if (downloadMathPlanBtn) {
+        downloadMathPlanBtn.hidden = !showMath;
+      }
       renderPortfolio(summary);
       renderHistory(summary.history);
     }
@@ -3144,6 +3847,52 @@
       downloadCertBtn.addEventListener('click', downloadCertificate);
     }
 
+    function downloadMathStudyPlan() {
+      if (!state.sessions.length) return '';
+      var summary = state.lastSummary || summarizeSessions(state.sessions, { weeklyGoalMin: state.weeklyGoalMin });
+      var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+      var htmlOut = buildMathStudyPlanHtml(summary, {
+        studentName: typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Student',
+      });
+      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+      var fileName = 'my-math-study-plan-' + dateStamp.replace(/[^0-9-]/g, '') + '.html';
+      try {
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fileName);
+          a.hidden = true;
+          var okD = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+          }
+          if (okD) say('Downloaded 1-page offline Math Study Plan.');
+        }
+      } catch (_) {}
+      return htmlOut;
+    }
+
+    if (downloadMathPlanBtn) {
+      downloadMathPlanBtn.addEventListener('click', downloadMathStudyPlan);
+    }
+    if (inlineMathPlanBtn) {
+      inlineMathPlanBtn.addEventListener('click', downloadMathStudyPlan);
+    }
+    if (toggleMathBtn) {
+      toggleMathBtn.addEventListener('click', function () {
+        mathExpandedByUser = !mathExpandedByUser;
+        render();
+        say(mathExpandedByUser ? 'Showing Math Strands and Math Study Plan tools.' : 'Math Strands hidden.');
+      });
+    }
+
     // Copy plain-text summary (with read-only textarea fallback)
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
@@ -3394,6 +4143,71 @@
       + '</div></body></html>';
   }
 
+  function buildMathStudyPlanHtml(summary, opts) {
+    var sum = summary && typeof summary === 'object' ? summary : summarizeSessions([]);
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var snap = sum.snapshot || {};
+    var who = cleanText(o.studentName || snap.learner || 'Self-Paced Student', 60);
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var mp = snap.mathPlacement || sum.mathPlacement || null;
+    var placeHtml = mp
+      ? ('<section class="sec focus"><h2>3-Strand Math Practice-Track Check (' + esc(mp.dateLabel) + ')</h2>'
+        + '<p><strong>Overall Track:</strong> ' + esc(mp.overallTrackLabel)
+        + ' &middot; Rational &amp; Integers: ' + esc(mp.strands.rational.trackLabel) + ' (' + mp.strands.rational.pct + '%)'
+        + ' &middot; Algebra &amp; Ratios: ' + esc(mp.strands.algebra.trackLabel) + ' (' + mp.strands.algebra.pct + '%)'
+        + ' &middot; Linear, Geometry &amp; Data: ' + esc(mp.strands.geometry_data.trackLabel) + ' (' + mp.strands.geometry_data.pct + '%)</p>'
+        + (mp.foundationalBridge ? '<p>Foundational bridge note: warm up with Visual Math Lessons before multi-step sets.</p>' : '')
+        + '</section>')
+      : '';
+    var mathList = Array.isArray(sum.mathStrandList) ? sum.mathStrandList : [];
+    var cardsHtml = mathList.map(function (st) {
+      var pct = st.firstTryPct !== null ? Math.max(0, Math.min(100, st.firstTryPct)) : 0;
+      var acc = st.firstTryPct !== null ? (st.firstTryPct + '% (' + st.firstTry + '/' + st.items + ')') : 'Not started yet';
+      var deltaStr = (typeof st.trendDelta === 'number')
+        ? (' &middot; Trend: ' + (st.trendDelta > 0 ? ('+' + st.trendDelta) : String(st.trendDelta)) + ' pts')
+        : '';
+      return '<div class="card">'
+        + '<div class="row"><strong>' + esc(st.label) + '</strong><span>' + esc(acc) + '</span></div>'
+        + '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>'
+        + '<p class="meta">' + esc(st.recommendation ? st.recommendation.badge : '') + ' &middot; ' + esc(countWord(st.sessions, 'session')) + deltaStr + '</p>'
+        + '<p class="meta">Next step: ' + esc(st.recommendation ? st.recommendation.headline : '') + '</p>'
+        + '</div>';
+    }).join('');
+    var focusTarget = mathList.slice().sort(function (a, b) {
+      var ra = (a.recommendation && a.recommendation.tier === 'reteach') ? 0 : (a.firstTryPct !== null && a.firstTryPct < 85 ? 1 : 2);
+      var rb = (b.recommendation && b.recommendation.tier === 'reteach') ? 0 : (b.firstTryPct !== null && b.firstTryPct < 85 ? 1 : 2);
+      return ra !== rb ? (ra - rb) : ((a.firstTryPct || 0) - (b.firstTryPct || 0));
+    })[0];
+    var focusHtml = focusTarget
+      ? ('<section class="sec wins"><h2>Next 15-Minute Math Focus Plan</h2>'
+        + '<p><strong>Focus Strand:</strong> ' + esc(focusTarget.label) + ' &mdash; ' + esc(focusTarget.recommendation.detail) + '</p>'
+        + '<p>Checklist: [ ] Review 1 worked example &nbsp; [ ] Complete 1 offline practice set &nbsp; [ ] Save CSV results and drop back into My Progress.</p>'
+        + '</section>')
+      : '';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">'
+      + '<title>My 1-Page Math Study Plan \u2014 ' + esc(who) + '</title>'
+      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:24px;line-height:1.45}'
+      + '.wrap{max-width:780px;margin:0 auto}h1{margin:0 0 4px;font-size:22px}.sub{margin:0 0 14px;color:#4b5563;font-size:14px}'
+      + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.card{border:1.5px solid #cbd5e1;border-radius:10px;padding:12px}'
+      + '.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.bar{height:10px;background:#e5e7eb;border-radius:999px;margin:8px 0;overflow:hidden}'
+      + '.fill{height:100%;background:#124e45}.meta{margin:4px 0 0;font-size:13px;color:#374151}.sec{margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb}'
+      + '.focus{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;border-top:1.5px solid #93c5fd}'
+      + '.wins{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;border-top:1.5px solid #6ee7b7}'
+      + 'h2{margin:0 0 6px;font-size:15px}.foot{margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
+      + '@media print{body{padding:0}.card,.sec{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + '<h1>My Math Study Plan &mdash; ' + esc(who) + '</h1>'
+      + '<p class="sub">' + esc(countWord(snap.mathSessionCount || 0, 'math session')) + ' &middot; ' + esc(countWord(snap.sessionCount || 0, 'total session')) + ' &middot; ' + esc(snap.totalMinutesLabel || '0 min') + ' active study time</p>'
+      + placeHtml
+      + '<div class="grid">' + cardsHtml + '</div>'
+      + focusHtml
+      + '<p class="foot">Informal self-paced math practice summary generated locally in your browser (not a standardized test or school grade; zero accounts, no AI, no uploads).</p>'
+      + '</div></body></html>';
+  }
+
   var api = {
     VERSION: VERSION,
     STORAGE_KEY: STORAGE_KEY,
@@ -3403,16 +4217,23 @@
     STRAND_ORDER: STRAND_ORDER.slice(),
     STRAND_DEFS: STRAND_DEFS,
     TRACK_LABELS: TRACK_LABELS,
+    MATH_STRAND_ORDER: MATH_STRAND_ORDER.slice(),
+    MATH_STRAND_DEFS: MATH_STRAND_DEFS,
+    MATH_TRACK_LABELS: MATH_TRACK_LABELS,
     parseSupportsMap: parseSupportsMap,
     classifyItemStrand: classifyItemStrand,
+    classifyMathStrand: classifyMathStrand,
     analyzePlacement: analyzePlacement,
+    analyzeMathPlacement: analyzeMathPlacement,
     recommendNextStep: recommendNextStep,
+    recommendMathNextStep: recommendMathNextStep,
     computeWeeklyMinutes: computeWeeklyMinutes,
     detectMilestones: detectMilestones,
     buildCertificateHtml: buildCertificateHtml,
     selectAdaptivePackTargets: selectAdaptivePackTargets,
     collectGrowthWins: collectGrowthWins,
     buildStudyPlanHtml: buildStudyPlanHtml,
+    buildMathStudyPlanHtml: buildMathStudyPlanHtml,
     buildMyWordsFlashcardsHtml: buildMyWordsFlashcardsHtml,
     buildNextPracticeDraft: buildNextPracticeDraft,
     buildProgressSnapshot: buildProgressSnapshot,

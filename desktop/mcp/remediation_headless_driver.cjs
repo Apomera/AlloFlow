@@ -480,9 +480,15 @@ function prehashVendorBundle() {
     let manifest;
     const root = resolveVendorRoot();
     try { manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return resolve(null); }
+    const assetsBase = path.resolve(ASSETS_ROOT);
     const entries = (manifest && Array.isArray(manifest.files) ? manifest.files : [])
       .filter((e) => e && typeof e.path === 'string' && e.normalization === undefined && !e.path.includes('..'))
-      .map((e) => ({ path: e.path, absolute: path.resolve(root, e.path) }));
+      .map((e) => {
+        if (typeof e.assetsAlias === 'string' && /^runtime_assets\/document\/[A-Za-z0-9._/-]+$/.test(e.assetsAlias) && !e.assetsAlias.includes('..')) {
+          return { path: e.path, absolute: path.resolve(assetsBase, ...e.assetsAlias.split('/')) };
+        }
+        return { path: e.path, absolute: path.resolve(root, e.path) };
+      });
     if (!entries.length) return resolve(null);
     const source = `
       const { parentPort, workerData } = require('worker_threads');
@@ -563,9 +569,11 @@ function bundledTesseractLanguages(files) {
   return [...langs].sort();
 }
 
-function loadVendorBundle() {
-  if (vendorBundleCache) return vendorBundleCache;
-  const root = resolveVendorRoot();
+function loadVendorBundle(opts) {
+  const customRoots = opts && typeof opts === 'object' && (opts.vendorRoot || opts.assetsRoot);
+  if (!customRoots && vendorBundleCache) return vendorBundleCache;
+  const root = customRoots && opts.vendorRoot ? path.resolve(opts.vendorRoot) : resolveVendorRoot();
+  const assetsBase = customRoots && opts.assetsRoot ? path.resolve(opts.assetsRoot) : path.resolve(ASSETS_ROOT);
   const manifestPath = path.join(root, 'manifest.json');
   let manifest;
   try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) {
@@ -582,16 +590,38 @@ function loadVendorBundle() {
       || !/^[a-f0-9]{64}$/u.test(entry.sha256)) {
       throw new Error('AlloFlow MCP vendor manifest contains an unsafe entry: ' + JSON.stringify(entry));
     }
-    const absolute = path.resolve(root, entry.path);
-    if (!absolute.startsWith(path.resolve(root) + path.sep) || files.has(entry.path)) {
-      throw new Error('AlloFlow MCP vendor manifest contains a duplicate or out-of-root entry: ' + entry.path);
+    let absolute;
+    if (entry.assetsAlias !== undefined) {
+      if (typeof entry.assetsAlias !== 'string'
+        || entry.assetsAlias.startsWith('/')
+        || entry.assetsAlias.includes('..')
+        || !/^runtime_assets\/document\/[A-Za-z0-9._/-]+$/.test(entry.assetsAlias)) {
+        throw new Error('AlloFlow MCP vendor manifest contains an unsafe assetsAlias: ' + JSON.stringify(entry));
+      }
+      absolute = path.resolve(assetsBase, ...entry.assetsAlias.split('/'));
+      if (!absolute.startsWith(assetsBase + path.sep) || files.has(entry.path)) {
+        throw new Error('AlloFlow MCP vendor manifest contains a duplicate or out-of-root assetsAlias: ' + entry.path);
+      }
+    } else {
+      absolute = path.resolve(root, entry.path);
+      if (!absolute.startsWith(path.resolve(root) + path.sep) || files.has(entry.path)) {
+        throw new Error('AlloFlow MCP vendor manifest contains a duplicate or out-of-root entry: ' + entry.path);
+      }
+    }
+    try {
+      const lstat = fs.lstatSync(absolute);
+      if (lstat.isSymbolicLink() || !lstat.isFile()) {
+        throw new Error('symlink or non-regular file');
+      }
+    } catch (error) {
+      throw new Error('AlloFlow MCP vendor asset is missing or unsafe: ' + entry.path + ' (' + error.message + ')');
     }
     // EPUBCheck's JARs are read from disk by Java, never served to the browser: verify their hashes
     // but do not pin ~35 MB of bytecode in memory for the life of the server.
     const browserAsset = !entry.path.startsWith('epubcheck/');
     // A worker digest is trusted only while the file is provably the one it hashed: same size,
     // mtime and ctime as at hashing time. Anything else falls through to inline verification.
-    const pre = !browserAsset && entry.normalization === undefined && vendorPrehash ? vendorPrehash.get(entry.path) : null;
+    const pre = !customRoots && !browserAsset && entry.normalization === undefined && vendorPrehash ? vendorPrehash.get(entry.path) : null;
     let preStat = null;
     if (pre) { try { preStat = fs.statSync(absolute); } catch (_) { preStat = null; } }
     if (pre && preStat && preStat.size === entry.bytes && pre.bytes === entry.bytes && pre.sha256 === entry.sha256 && preStat.mtimeMs === pre.mtimeMs && preStat.ctimeMs === pre.ctimeMs) {
@@ -608,13 +638,14 @@ function loadVendorBundle() {
     }
     files.set(entry.path, { path: absolute, body: browserAsset ? bytes : null, bytes: entry.bytes, sha256 });
   }
-  vendorBundleCache = { root, files };
-  return vendorBundleCache;
+  const result = { root, files };
+  if (!customRoots) vendorBundleCache = result;
+  return result;
 }
 
-function verifyVendorBundle() {
+function verifyVendorBundle(opts) {
   try {
-    const bundle = loadVendorBundle();
+    const bundle = loadVendorBundle(opts);
     return { present: true, hashVerified: true, root: bundle.root, files: bundle.files.size };
   } catch (error) {
     return { present: false, hashVerified: false, root: null, files: 0, error: String((error && error.message) || error) };
@@ -1069,7 +1100,7 @@ function defaultLog(msg) { process.stderr.write('[alloflow-remediation] ' + msg 
 // resolveChromium() reports both, plus the CLI entry point installChromium()
 // spawns to download the binary (Playwright's supported install path).
 function resolveChromium() {
-  for (const pkg of ['@playwright/test', 'playwright']) {
+  for (const pkg of ['@playwright/test', 'playwright', 'playwright-core']) {
     try {
       const m = require(pkg);
       if (!m || !m.chromium) continue;
@@ -1077,6 +1108,20 @@ function resolveChromium() {
       try { execPath = m.chromium.executablePath(); installed = !!(execPath && fs.existsSync(execPath)); } catch (_) {}
       let cliPath = null;
       try { cliPath = require.resolve(pkg + '/cli.js'); } catch (_) {}
+      if (!cliPath) {
+        try {
+          const pkgJsonPath = require.resolve(pkg + '/package.json');
+          const pkgDir = path.dirname(pkgJsonPath);
+          const pkgMeta = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
+          const binRel = typeof pkgMeta.bin === 'string'
+            ? pkgMeta.bin
+            : (pkgMeta.bin && typeof pkgMeta.bin === 'object'
+              ? (pkgMeta.bin[pkg] || pkgMeta.bin.playwright || Object.values(pkgMeta.bin)[0])
+              : 'cli.js');
+          const candidate = path.resolve(pkgDir, binRel || 'cli.js');
+          if (candidate.startsWith(pkgDir + path.sep) && fs.existsSync(candidate)) cliPath = candidate;
+        } catch (_) {}
+      }
       return { pkg, chromium: m.chromium, executablePath: execPath, installed, cliPath };
     } catch (_) {}
   }
@@ -1771,6 +1816,13 @@ function resolveJavaBin() {
   if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
     return path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
   }
+  try {
+    const epubVal = require('./remediation_epub_validation.cjs');
+    if (epubVal && typeof epubVal.javaRuntime === 'function') {
+      const probe = epubVal.javaRuntime(null);
+      if (probe && probe.present && probe.java) return probe.java;
+    }
+  } catch (_) {}
   return 'java';
 }
 
@@ -1916,12 +1968,26 @@ function createDriver(options) {
   }
 
   async function openManagedContext(signal, contextOpts) {
-    const b = await getBrowser(signal);
-    const context = await abortablePromise(
-      b.newContext(Object.assign({ serviceWorkers: 'block' }, contextOpts || {})),
-      signal,
-      (lateContext) => lateContext && lateContext.close && lateContext.close(),
-    );
+    const createContext = async () => {
+      const b = await getBrowser(signal);
+      return abortablePromise(
+        b.newContext(Object.assign({ serviceWorkers: 'block' }, contextOpts || {})),
+        signal,
+        (lateContext) => lateContext && lateContext.close && lateContext.close(),
+      );
+    };
+    let context;
+    try {
+      context = await createContext();
+    } catch (err) {
+      const msg = String((err && err.message) || err || '');
+      const browserDied = !(signal && signal.aborted) && /Target (?:page, context or )?browser has been closed|Browser closed|disconnected/i.test(msg);
+      if (!browserDied) throw err;
+      log('Chromium browser disconnected before context creation; relaunching once cleanly');
+      browser = null;
+      browserPagesOpened = 0;
+      context = await createContext();
+    }
     activeBrowserContexts += 1;
     let closed = false;
     const origClose = context.close.bind(context);
@@ -1962,6 +2028,10 @@ function createDriver(options) {
 
   async function getBrowser(signal) {
     clearIdleBrowserTimer();
+    if (browser && typeof browser.isConnected === 'function' && !browser.isConnected()) {
+      browser = null;
+      browserPagesOpened = 0;
+    }
     if (browser) {
       browserPagesOpened += 1;
       return browser;
@@ -3537,6 +3607,8 @@ function createDriver(options) {
             html: qaHtml,
             pdfBase64: runOut.taggedPdfB64 || runOut.taggedPdfBase64 || (runOut.taggedPdfHeld && runOut.taggedPdfHeld.b64) || undefined,
             aiVisualQa: runOut.aiVisualQa || undefined,
+            assetsRoot: ASSETS_ROOT,
+            signal: opts.signal || null,
             skipSpeechDryRun: opts.skipSpeechDryRun === true,
             skipVisionQa: opts.skipVisionQa === true,
             browser: (browser && (typeof browser.isConnected !== 'function' || browser.isConnected())) ? browser : null,
@@ -3544,6 +3616,37 @@ function createDriver(options) {
         } catch (qaErr) {
           (opts.onLog || log)('remediate: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
         }
+      }
+    }
+    // Automatic Wave 23–29 deterministic messy-PDF heuristics, OCR route classification & review hotspot metadata (parity with finalizeEdited)
+    if (opts.autoMessyPdfAudit !== false && runOut && typeof runOut === 'object') {
+      try {
+        const qaHtmlForAudit = runOut.accessibleHtml || runOut.html || (runOut.result && runOut.result.html) || '';
+        if (typeof qaHtmlForAudit === 'string' && qaHtmlForAudit.trim()) {
+          const plainForAudit = qaHtmlForAudit.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const heuristics = MessyPdfHeuristics && typeof MessyPdfHeuristics.detectGarbledOrScannedPdf === 'function'
+            ? MessyPdfHeuristics.detectGarbledOrScannedPdf(plainForAudit, 0, 1)
+            : null;
+          const ocrRoute = OcrRoutingPolicy && typeof OcrRoutingPolicy.planOcrEscalation === 'function'
+            ? OcrRoutingPolicy.planOcrEscalation(heuristics || {}, {
+                allowExternalVision: false,
+                containsStudentRecords: Boolean(opts.containsStudentRecords),
+              })
+            : null;
+          const hotspots = ReviewHotspotAnalyzer && typeof ReviewHotspotAnalyzer.analyzeReviewHotspots === 'function'
+            ? ReviewHotspotAnalyzer.analyzeReviewHotspots(qaHtmlForAudit)
+            : null;
+          runOut.autoMessyPdfAudit = {
+            advisoryOnly: true,
+            complianceClaim: false,
+            rescue: null,
+            heuristics: heuristics ? { status: heuristics.status, flags: heuristics.flags || [] } : null,
+            ocrRoute: ocrRoute ? { route: ocrRoute.route, status: ocrRoute.status, reason: ocrRoute.reason } : null,
+            hotspots: hotspots ? { totalHotspots: hotspots.totalHotspots, reviewTier: hotspots.reviewTier, estimatedReviewMinutes: hotspots.estimatedReviewMinutes, counts: hotspots.counts } : null,
+          };
+        }
+      } catch (_) {
+        // fail-soft advisory metadata
       }
     }
     return runOut;
@@ -6394,7 +6497,8 @@ function createDriver(options) {
       const applyFinPatch = (b64Str) => {
         if (typeof b64Str !== 'string' || !b64Str) return b64Str;
         try {
-          const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: 'en' });
+          const finLang = PdfCore.extractHtmlLang(out.html || html) || 'en';
+          const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: finLang });
           if (patched && patched.modified && patched.bytes) {
             (o.onLog || log)('finalize: applied original-layout Matterhorn patches ' + JSON.stringify(patched.summary));
             return patched.bytes.toString('base64');
@@ -6414,6 +6518,8 @@ function createDriver(options) {
             html: qaHtml,
             pdfBase64: out.taggedPdfB64 || out.taggedPdfBase64 || (out.taggedPdfHeld && out.taggedPdfHeld.b64) || undefined,
             aiVisualQa: out.aiVisualQa || undefined,
+            assetsRoot: ASSETS_ROOT,
+            signal: o.signal || null,
             skipSpeechDryRun: o.skipSpeechDryRun === true,
             skipVisionQa: o.skipVisionQa === true,
             browser: (browser && (typeof browser.isConnected !== 'function' || browser.isConnected())) ? browser : null,

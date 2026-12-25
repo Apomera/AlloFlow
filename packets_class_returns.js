@@ -30,6 +30,7 @@
     return file;
   }
 
+  const activityForFocus = f => f === 'math_comp_practice' ? 'math_computation' : f;
   // Use the original CSV or JSON check value. A summary may still be useful
   // in Review progress, but cannot check off a student for this assignment.
   function matches(row, s) {
@@ -37,7 +38,8 @@
         s.packetId !== (row.packetId || row.packId) || (row.revision && row.revision !== s.packetVersion) ||
         s.learner !== row.code || s.dateFromFile || !Number.isFinite(Date.parse(s.finishedLocal)) ||
         !Array.isArray(s.items) || s.items.length !== row.total) return false;
-    return s.items.every(i => i && i.activity === row.focus && i.attempted &&
+    const expectedAct = activityForFocus(row.focus);
+    return s.items.every(i => i && i.activity === expectedAct && i.attempted &&
       i.flag !== 'paused' && i.flag !== 'time_up' && i.part !== 'teaching' &&
       i.part !== 'transfer' && (row.focus === 'read_along' || !i.practice));
   }

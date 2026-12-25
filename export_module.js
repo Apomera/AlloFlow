@@ -159,12 +159,18 @@ if(!liveHtml&&typeof generateFullPackHTML==='function'){try{const included=packa
                         table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
                         th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
                         th { background-color: #f8f9fa; }
-                        .resource-header { background: #f1f5f9; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-weight: bold; color: #475569; }
+                        .resource-header { background: #f1f5f9; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-weight: bold; color: #334155; }
+                        .skip-link { position: absolute; top: -48px; inset-inline-start: 16px; z-index: 100; background: #1e293b; color: #ffffff; padding: 10px 16px; border-radius: 8px; font-weight: bold; text-decoration: none; }
+                        .skip-link:focus { top: 12px; outline: 3px solid #f59e0b; outline-offset: 2px; }
+                        @media print { .skip-link { display: none !important; } }
                         ${_escapeStyleClose(_imsReaderCss)}
                     </style>
                 </head>
                 <body>
+                    <a href="#main-content" class="skip-link">Skip to main content</a>
+                    <main id="main-content" tabindex="-1">
                     ${_imsBodyHtml}
+                    </main>
                 </body>
                 </html>
             `;zip.file(filename,contentHtml);itemsXml+=`<item identifier="${_escapeExportText(itemId)}" identifierref="${_escapeExportText(resId)}"><title>${titleXml}</title></item>`;resourcesXml+=`<resource identifier="${_escapeExportText(resId)}" type="webcontent" href="${filename}"><file href="${filename}"/></resource>`;});const manifestTitle=_escapeExportText(sourceTopic||defaultTitle);const manifestDescription=_escapeExportText(`AlloFlow resource package: ${packagedEntries.length} packaged, ${skippedEntries.length} skipped. See alloflow-object-profile.json for static/interactive/LMS compatibility details.`);const manifest=`<?xml version="1.0" encoding="UTF-8"?>
@@ -275,14 +281,19 @@ input:JSON.stringify([1,String(sourceTopic||'General'),fullStory.map(entry=>[ent
                       body[data-reader-theme="dark"] .summary-box, body[data-reader-theme="dark"] .feedback { background: #1f2937; border-color: #374151; color: #e5e7eb; }
                       body[data-reader-theme="dark"] .epilogue-badge { background: #111827; color: #fcd34d; }
                       body[data-reader-theme="dark"] .choice { color: #93c5fd; border-inline-start-color: #60a5fa; }
-                      body[data-reader-theme="dark"] .meta { color: #9ca3af; }
+                      body[data-reader-theme="dark"] .meta { color: #cbd5e1; }
+                      body[data-reader-theme="dark"] .log-heading { color: #cbd5e1; }
                       body[data-reader-theme="contrast"] { background: #000000; color: #ffffff; }
-                      body[data-reader-theme="contrast"] h1, body[data-reader-theme="contrast"] .choice { color: #fde047; border-inline-start-color: #fde047; }
+                      body[data-reader-theme="contrast"] h1, body[data-reader-theme="contrast"] .choice, body[data-reader-theme="contrast"] .log-heading { color: #fde047; border-inline-start-color: #fde047; }
+                      body[data-reader-theme="contrast"] .meta { color: #ffffff; }
                       body[data-reader-theme="contrast"] .summary-box, body[data-reader-theme="contrast"] .feedback { background: #000000; border: 2px solid #ffffff; color: #ffffff; }
                       body[data-reader-theme="contrast"] .epilogue-badge { background: #000000; color: #fde047; }
+                      .skip-link { position: absolute; top: -48px; inset-inline-start: 16px; z-index: 100; background: #1e293b; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-family: sans-serif; font-size: 14px; font-weight: bold; text-decoration: none; }
+                      .skip-link:focus { top: 12px; outline: 3px solid #f59e0b; outline-offset: 2px; }
                       .cover { text-align: center; padding: 60px 0; border-bottom: 4px double #d4af37; margin-bottom: 40px; }
                       h1 { font-size: 3em; margin-bottom: 10px; color: #2c3e50; font-family: sans-serif; }
-                      .meta { font-style: italic; color: #7f8c8d; }
+                      .meta { font-style: italic; color: #475569; }
+                      .log-heading { text-align: center; text-transform: uppercase; letter-spacing: 2px; color: #334155; margin-bottom: 40px; }
                       .summary-box { background: white; padding: 40px; border: 1px solid #e0e0e0; border-radius: 4px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 50px; position: relative; }
                       .epilogue-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #fffdf5; padding: 0 15px; color: #9a7620; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; font-size: 0.8em; }
                       .log-section { margin-top: 40px; }
@@ -308,13 +319,14 @@ input:JSON.stringify([1,String(sourceTopic||'General'),fullStory.map(entry=>[ent
                           .reader-toolbar { position: static; margin-bottom: 16px; justify-content: center; }
                       }
                       @media print {
-                          .print-btn, .reader-toolbar, .narration-audio { display: none !important; }
+                          .skip-link, .print-btn, .reader-toolbar, .narration-audio { display: none !important; }
                           body, body[data-reader-theme] { background: white !important; color: #000 !important; padding: 0 !important; }
                           .summary-box, body[data-reader-theme] .summary-box { background: white !important; color: #000 !important; box-shadow: none; border: 1px solid #ccc; }
                       }
                   </style>
               </head>
               <body>
+                  <a href="#main-content" class="skip-link">Skip to reading</a>
                   <div class="reader-toolbar" role="toolbar" aria-label="Reader controls">
                       <button type="button" id="reader-theme-btn" class="reader-tool-btn">Theme: Paper</button>
                       <button type="button" id="reader-font-dec" class="reader-tool-btn" aria-label="Decrease text size">A-</button>
@@ -322,6 +334,7 @@ input:JSON.stringify([1,String(sourceTopic||'General'),fullStory.map(entry=>[ent
                       ${hasAudioClips?'<button type="button" id="reader-play-all" class="reader-tool-btn">Play all</button>':''}
                       <button type="button" class="print-btn" onclick="window.print()">${_escapeExportText(strPrint)}</button>
                   </div>
+                  <main id="main-content" tabindex="-1">
                   <div class="cover">
                       <h1>${safeTitle}</h1>
                       <p class="meta">${_escapeExportText(strSubtitle)}</p>
@@ -331,9 +344,10 @@ input:JSON.stringify([1,String(sourceTopic||'General'),fullStory.map(entry=>[ent
                       <div class="epilogue-badge">${safeEpilogue}</div>
                       ${typeof window!=='undefined'&&typeof window.__alloIsBionicOn==='function'&&window.__alloIsBionicOn()&&typeof window.__alloBionicHtml==='function'?window.__alloBionicHtml(epilogueHtml):epilogueHtml}
                   </div>`:'<p class="epilogue-availability">Epilogue unavailable. The complete journey follows.</p>'}
-                  <h2 style="text-align: center; text-transform: uppercase; letter-spacing: 2px; color: #64748b; margin-bottom: 40px;">${_escapeExportText(strLogHeader)}</h2>
+                  <h2 class="log-heading">${_escapeExportText(strLogHeader)}</h2>
                   <div class="log-section">${typeof window!=='undefined'&&typeof window.__alloIsBionicOn==='function'&&window.__alloIsBionicOn()&&typeof window.__alloBionicHtml==='function'?window.__alloBionicHtml(chaptersHtml):chaptersHtml}</div>
                   <p class="media-availability" role="status">${_escapeExportText([mediaSummary,pictureSummary].filter(Boolean).join(' '))}</p>
+                  </main>
                   ${exportConfig?.includeAttribution!==false?`<footer class="alloflow-export-footer" data-af-credit style="text-align: center; margin-top: 50px; color: #475569; font-size: 0.8em;">${_escapeExportText(!strFooter||/^generated via alloflow\.?$/i.test(String(strFooter).trim())?'Made free with AlloFlow \u00b7 make your own at alloflow.dev':`${strFooter} \u00b7 alloflow.dev`)}</footer>`:''}
                   ${embeddedArtifact}
                   ${readerScript}

@@ -22,7 +22,7 @@ function summaryLabel([first,follow]){
 function advance(choice){
  groups.act(session,choice);drawGroup();
 }
-function action(label,choice,primary=false){return button(label,"advance('"+choice+"')",primary)}
+function action(label,choice,primary=false){return button(label,'gs-adv',primary,choice)}
 function boardLink(s){
  return openLink('Board.html#'+s.id+'/'+(s.path+1)+'/'+s.step,'Project this problem');
 }
@@ -54,8 +54,8 @@ function gatherView(s,path){
   groups.rowAt(s).map(([v],i)=>'<fieldset class="g-rate"><legend>'+seatName(i)+(exit?' → Slip '+slipName(s,i):'')+'</legend>'+
    (exit?'<div class="g-question">'+readProblem(turnCard(s,i))+' <b>· '+turnCard(s,i).n+(s.id==='tenths'?'%':'')+'</b></div>':'')+
    '<div class="g-options">'+Object.entries(observations).map(([value,label])=>
-    '<label><input type="radio" name="seat-'+i+'" value="'+value+'" '+(v===value?'checked':'')+' onchange="markSeat('+i+',this.value)">'+label+'</label>').join('')+'</div></fieldset>').join('')+
-  '<div class="tools gap"><span id="g-count" role="status"></span><button id="g-lock" class="main" onclick="advance(\'lock\')" disabled>Lock first responses</button></div></section>';
+    '<label><input type="radio" name="seat-'+i+'" value="'+value+'" '+(v===value?'checked':'')+' data-chg="gs-seat" data-arg="'+i+'">'+label+'</label>').join('')+'</div></fieldset>').join('')+
+  '<div class="tools gap"><span id="g-count" role="status"></span><button type="button" id="g-lock" class="main" data-act="gs-adv" data-arg="lock" disabled>Lock first responses</button></div></section>';
 }
 function markSeat(i,value){
  groups.rate(session,i,value);countMarks();
@@ -93,7 +93,7 @@ function editPanel(s,i){
   const allowed=groups.revisions(s,i,j);
   if(!allowed.length)return '';
   const id='note-'+i+'-'+j;
-  return '<label for="'+id+'">'+seatName(i)+' · '+stages[groups.turns[j]]+'</label><select id="'+id+'" onchange="reviseNote('+i+','+j+',this.value)">'+
+  return '<label for="'+id+'">'+seatName(i)+' · '+stages[groups.turns[j]]+'</label><select id="'+id+'" data-chg="gs-revise" data-arg="'+i+'|'+j+'">'+
    choices(allowed.map(k=>[k,followLabels[k]]),r[i][1])+'</select>';
  }).join('');
  return fields?'<details id="edit-'+i+'"><summary>Correct a follow-up note</summary><p class="muted">Only change a recording error. First tries and support stay fixed. Save the group again after editing.</p>'+fields+'</details>':'';
@@ -114,8 +114,8 @@ function seatPlan(s,i){
    openLink('Worksheets.html#'+s.id+'/'+(file==='pairs'?'guide':file==='stories'?'model':'plain'),'Build a worksheet'))+editPanel(s,i);
 }
 function finishView(s){
- return '<section><div class="tools"><div><small>'+s.date+' · Unscored practice</small>'+title2('Plan the next turn for each learner')+'</div>'+
-  row(openLink('Worksheets.html#'+s.id+'/guide/'+s.seats,'Build group worksheets'),button('Print observations','printGroup(false)'))+'</div>'+
+ return '<section><div class="tools"><div><small>'+s.date+' · Unscored practice</small>'+title2('Plan the next turn for each student')+'</div>'+
+  row(openLink('Worksheets.html#'+s.id+'/guide/'+s.seats,'Build group worksheets'),button('Print observations','gt-print',false,'0'))+'</div>'+
   '<p>Use the individual responses to guide the next conversation. Confirm the choice privately. These observations never change assessment scores.</p>'+
   '<div class="grid">'+s.rows[0].map((_,i)=>'<aside>'+seatPlan(s,i)+'</aside>').join('')+'</div></section>';
 }
@@ -123,10 +123,15 @@ function drawGroup(){
  const s=session,path=skill.paths[s.path];
  header();say('');
  el('top').innerHTML='<div class="tools"><div><small>'+(s.demo?'Fictional sample · ':'')+'Private group · '+s.seats+' seats · Set '+(s.path+1)+'</small>'+
-  '<h1 tabindex="-1">'+skill.title+'</h1></div>'+row(button('Print guide','printGroup(false)'),button('Print exit slips','printGroup(true)'))+'</div>'+
+  '<h1 tabindex="-1">'+skill.title+'</h1></div>'+row(button('Print guide','gt-print',false,'0'),button('Print exit slips','gt-print',false,'1'))+'</div>'+
   '<div class="trail pair-trail">'+[...stages,'Next steps'].map((name,i)=>'<span '+(i===s.step?'class="now" aria-current="step"':'')+'>'+(i+1)+' · '+name+'</span>').join('')+'</div>';
  el('view').innerHTML=s.phase==='teach'?teachTogether(s,path):s.phase==='gather'?gatherView(s,path):s.phase==='done'?finishView(s):followSeat(s,path);
  if(s.phase==='gather')countMarks();
  el('paper').innerHTML=groupGuide(s);
  el('top').querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0);
 }
+registerActions({
+ 'gs-adv':(_,arg)=>advance(arg),
+ 'gs-seat':(node,arg)=>markSeat(Number(arg),node.value),
+ 'gs-revise':(node,arg)=>{const [i,j]=String(arg||'').split('|');reviseNote(Number(i),Number(j),node.value)}
+});

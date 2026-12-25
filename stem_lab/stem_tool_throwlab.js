@@ -298,14 +298,32 @@ window.StemLab = window.StemLab || {
   // not included (its surface gravity is so weak the trajectory would walk
   // off the canvas).
   var GRAVITY_PRESETS = [
-    { id: 'earth',   label: 'Earth',   g: 9.81,   icon: '🌍' },
-    { id: 'moon',    label: 'Moon',    g: 1.62,   icon: '🌙' },
-    { id: 'mercury', label: 'Mercury', g: 3.70,   icon: '☿️' },   // closest to Sun, gravity ≈ Mars
-    { id: 'mars',    label: 'Mars',    g: 3.71,   icon: '🔴' },
-    { id: 'saturn',  label: 'Saturn',  g: 10.44,  icon: '🪐' },   // sneaky-close to Earth
-    { id: 'jupiter', label: 'Jupiter', g: 24.79, icon: '⚫' },
-    { id: 'sun',     label: 'Sun',     g: 274.0,  icon: '☀️' }   // 28× Earth — extreme dropper
+    { id: 'earth',   label: 'Earth',   g: 9.81,   rho: 1.225,  icon: '🌍' },
+    { id: 'moon',    label: 'Moon',    g: 1.62,   rho: 0,      icon: '🌙' },
+    { id: 'mercury', label: 'Mercury', g: 3.70,   rho: 0,      icon: '☿️' },   // closest to Sun, gravity ≈ Mars
+    { id: 'mars',    label: 'Mars',    g: 3.71,   rho: 0.020,  icon: '🔴' },
+    { id: 'saturn',  label: 'Saturn',  g: 10.44,  rho: 0.19,   icon: '🪐' },   // sneaky-close to Earth
+    { id: 'jupiter', label: 'Jupiter', g: 24.79,  rho: 0.16,   icon: '⚫' },
+    { id: 'sun',     label: 'Sun',     g: 274.0,  rho: 0.0002, icon: '☀️' }   // 28× Earth — extreme dropper
   ];
+  var ATMOSPHERE_MODES = [
+    { id: 'planet', label: 'Planet Real', desc: 'True local atmosphere (Moon/Mercury 0, Mars 0.02, Earth 1.225 kg/m\u00B3)' },
+    { id: 'earth',  label: 'Earth Air (1.225)', desc: 'Keep Earth sea-level air to isolate gravity (1/g)' },
+    { id: 'vacuum', label: 'Vacuum (0)', desc: 'Zero air density — no drag or Magnus curve' }
+  ];
+  function atmosphereRhoFor(gravityId, atmosphereMode, activeScenarioId) {
+    var mode = atmosphereMode;
+    if (!mode) {
+      // Explicit moon-fg lesson and legacy calls omitting atmosphereMode keep Earth air for 1/g gravity isolation
+      mode = (activeScenarioId === 'moon-fg' || !activeScenarioId) ? 'earth' : 'planet';
+    }
+    if (mode === 'vacuum') return 0;
+    if (mode === 'earth') return RHO;
+    for (var i = 0; i < GRAVITY_PRESETS.length; i++) {
+      if (GRAVITY_PRESETS[i].id === gravityId) return GRAVITY_PRESETS[i].rho;
+    }
+    return RHO;
+  }
   // ── Engagement layer: Personal Bests ──
   // Per-sport "career highs" tracked across sessions. Each metric is a
   // simple number; on any throw, we walk the relevant metrics, compare,
@@ -624,7 +642,7 @@ window.StemLab = window.StemLab || {
         'A right-footed kicker curls the ball one direction. What changes if the kicker is left-footed and standing on the same spot?'
       ] },
     { id: 'moon-fg', label: 'Field Goal on the Moon', icon: '🌙',
-      mode: 'fieldgoal', presetId: 'long', gravityId: 'moon',
+      mode: 'fieldgoal', presetId: 'long', gravityId: 'moon', atmosphereMode: 'earth',
       windMph: 0, windDirDeg: 0,
       teach: '50-yard field goal at 1/6 Earth gravity. The ball stays in the air about 4 times as long (this lab keeps Earth\'s air, so drag still slows it) and travels far past the goalposts. Same speed + angle, drastically different trajectory — the lesson is that range scales with 1/g.',
       questions: [
@@ -1803,28 +1821,22 @@ window.StemLab = window.StemLab || {
     var dt = 1 / 240; // small step for Magnus stability
     var t = 0;
     var plateZ = opts.targetZ !== undefined ? opts.targetZ : 18.44; // baseball plate default
-    // Gravity (m/s²) — defaults to Earth. Overridable so the same pitch can
-    // be replayed on Moon/Mars/Jupiter for the "what if" lesson.
+    // Gravity (m/s²) and air density rho (kg/m³) — default Earth values unless overridden
     var gNow = opts.gravity !== undefined ? opts.gravity : G;
+    var rhoNow = (typeof opts.rho === 'number' && isFinite(opts.rho) && opts.rho >= 0) ? opts.rho : RHO;
+    // Optional realistic aerodynamic spin decay: omega(t) = omega_0 * exp(-(rho/RHO) * t / tau)
+    var spinDecayTau = (typeof opts.spinDecay === 'number' && isFinite(opts.spinDecay) && opts.spinDecay > 0)
+      ? opts.spinDecay
+      : (opts.spinDecay === true ? (ball.spinDecayTau || 5.0) : 0);
     var maxT = opts.maxT !== undefined ? opts.maxT : Math.min(30, Math.max(4.0, 4.0 * Math.sqrt(G / Math.max(0.5, gNow))));
-    // Wind vector in m/s (world frame). Headwind in -Z direction (0°),
-    // tailwind +Z (180°), crosswinds ±X. Drag uses RELATIVE air-frame
-    // velocity (ball minus wind), so a tailwind shrinks |v_rel| and reduces
-    // drag (extends range); a crosswind pushes the ball laterally even
-    // without spin.
+    // Wind vector in m/s (world frame): 0° = headwind (-Z), 90° = +X crosswind, 180° = tailwind (+Z)
     var windMph = opts.windMph || 0;
     var windDirDeg = opts.windDirDeg || 0;
     var windMps = windMph / MPH_PER_MPS;
     var windRad = windDirDeg * Math.PI / 180;
-    var wVx = -Math.sin(windRad) * windMps; // 90° → -X is wrong, 90° = +X cross. Convention: 0°=headwind (-Z), 90°=crossX +X, 180°=tail +Z, 270°=crossX -X.
+    var wVx = Math.sin(windRad) * windMps;
     var wVy = 0;
     var wVz = -Math.cos(windRad) * windMps;
-    // Quick fix: standard convention 0°=headwind means wind blows toward the
-    // pitcher (in -Z), so wind vector should be (0, 0, -|w|). Re-derive:
-    // 0°=head: wind in -Z; 180°=tail: wind in +Z. So:
-    wVx = Math.sin(windRad) * windMps;  // 90° → +X
-    wVy = 0;
-    wVz = -Math.cos(windRad) * windMps; // 0° → -Z (headwind), 180° → +Z (tailwind)
     var outcome = null;
     var boardDone = false;
     var knW = opts.flutter ? knuckleWeight(ball, spinRpm) : 0;
@@ -1848,33 +1860,27 @@ window.StemLab = window.StemLab || {
       var rvz = vz - wVz;
       var spd = Math.sqrt(rvx * rvx + rvy * rvy + rvz * rvz);
       // Drag: F = -½ρ|v_rel|²·Cd·A · v_rel̂
-      var dragMag = 0.5 * RHO * spd * spd * ball.cd * area;
+      var dragMag = 0.5 * rhoNow * spd * spd * ball.cd * area;
       var dragFx = spd > 0 ? -dragMag * (rvx / spd) : 0;
       var dragFy = spd > 0 ? -dragMag * (rvy / spd) : 0;
       var dragFz = spd > 0 ? -dragMag * (rvz / spd) : 0;
       // Magnus: F = ½ρ|v_rel|²·Cm·A · (ω̂ × v_rel̂)
-      // The ω × v̂ direction gives the lift sense; Cm scales magnitude.
-      // Use relative-to-air velocity so wind shifts the Magnus direction
-      // realistically (e.g., a tailwind reduces effective Magnus).
       var vhx = spd > 0 ? rvx / spd : 0;
       var vhy = spd > 0 ? rvy / spd : 0;
       var vhz = spd > 0 ? rvz / spd : 0;
       var crossX = omega.y * vhz - omega.z * vhy;
       var crossY = omega.z * vhx - omega.x * vhz;
       var crossZ = omega.x * vhy - omega.y * vhx;
-      // (ω × v̂) has length ω·sin(angle between spin axis and flight), so dividing by ω
-      // leaves the direction and the sin term; the size comes from the lift coefficient.
       var omegaNow = Math.sqrt(omega.x * omega.x + omega.y * omega.y + omega.z * omega.z);
-      var magnusMag = omegaNow > 0 ? 0.5 * RHO * spd * spd * liftCoefficient(ball, omegaNow, spd) * area / omegaNow : 0;
+      var magnusMag = omegaNow > 0 ? 0.5 * rhoNow * spd * spd * liftCoefficient(ball, omegaNow, spd) * area / omegaNow : 0;
       var magFx = magnusMag * crossX;
       var magFy = magnusMag * crossY;
       var magFz = magnusMag * crossZ;
       // Low-spin dart: a push across the flight whose direction follows the slow turn of the ball.
       var knFx = 0, knFy = 0, knFz = 0;
-      if (knW > 0 && spd > 0.01) {
-        var knMag = 0.5 * RHO * spd * spd * ball.knuckle * knW * area;
+      if (knW > 0 && spd > 0.01 && rhoNow > 0) {
+        var knMag = 0.5 * rhoNow * spd * spd * ball.knuckle * knW * area;
         var turned = omegaMag * t * knLobes;
-        // e1 = level and across the flight; e2 = across the flight and (mostly) up
         var e1x = vhz, e1z = -vhx;
         var e1l = Math.sqrt(e1x * e1x + e1z * e1z) || 1; e1x /= e1l; e1z /= e1l;
         var e2x = vhy * e1z, e2y = vhz * e1x - vhx * e1z, e2z = -vhy * e1x;
@@ -1888,15 +1894,19 @@ window.StemLab = window.StemLab || {
       var ay = (dragFy + magFy + knFy) * massInv - gNow;
       var az = (dragFz + magFz + knFz) * massInv;
       if (rolling) {
-        // On the grass: drag on the level part of the motion, plus rolling resistance. No spin force.
         var rhs = Math.sqrt(rvx * rvx + rvz * rvz), ghs = Math.sqrt(vx * vx + vz * vz);
-        var rDrag = 0.5 * RHO * rhs * rhs * ball.cd * area * massInv;
+        var rDrag = 0.5 * rhoNow * rhs * rhs * ball.cd * area * massInv;
         ax = (rhs > 0 ? -rDrag * rvx / rhs : 0) - (ghs > 0 ? rollDecel * vx / ghs : 0);
         az = (rhs > 0 ? -rDrag * rvz / rhs : 0) - (ghs > 0 ? rollDecel * vz / ghs : 0);
         ay = 0; vy = 0; rollPvx = vx; rollPvz = vz;
       }
       // Euler integrate
       vx += ax * dt; vy += ay * dt; vz += az * dt;
+      // Optional exponential aerodynamic spin decay (zero decay in vacuum rhoNow === 0)
+      if (spinDecayTau > 0 && rhoNow > 0 && !rolling) {
+        var spinStepDecay = Math.exp(-(rhoNow / RHO) * dt / spinDecayTau);
+        omega.x *= spinStepDecay; omega.y *= spinStepDecay; omega.z *= spinStepDecay;
+      }
       // Friction can stop a rolling ball, never send it backward.
       if (rolling && vx * rollPvx + vz * rollPvz <= 0) { vx = 0; vz = 0; }
       pos.x += vx * dt; pos.y += vy * dt; pos.z += vz * dt;
@@ -1904,6 +1914,7 @@ window.StemLab = window.StemLab || {
       // Sample every 10ms for trajectory rendering
       if (samples.length === 0 || t - samples[samples.length - 1].t > 0.01) {
         var smp = { t: t, x: pos.x, y: pos.y, z: pos.z, vx: vx, vy: vy, vz: vz };
+        if (spinDecayTau > 0) smp.omegaRpm = Math.sqrt(omega.x * omega.x + omega.y * omega.y + omega.z * omega.z) * 60 / (2 * Math.PI);
         if (rolling) smp.roll = true;
         samples.push(smp);
       }
@@ -1921,7 +1932,9 @@ window.StemLab = window.StemLab || {
         var pt = prev.t + (t - prev.t) * f;
         outcome = Object.assign(outcome || {}, { reachedPlate: true, plateX: px, plateY: py, plateT: pt });
         // Insert the exact crossing sample so the trail draws to the right spot.
-        samples.push({ t: pt, x: px, y: py, z: plateZ, vx: vx, vy: vy, vz: vz });
+        var plateSmp = { t: pt, x: px, y: py, z: plateZ, vx: vx, vy: vy, vz: vz };
+        if (spinDecayTau > 0) plateSmp.omegaRpm = Math.sqrt(omega.x * omega.x + omega.y * omega.y + omega.z * omega.z) * 60 / (2 * Math.PI);
+        samples.push(plateSmp);
         // For pitching mode (truncateAtTarget), stop here. Free Throw passes
         // truncateAtTarget=false so the arc continues to the ground.
         if (opts.truncateAtTarget !== false) break;
@@ -1959,7 +1972,9 @@ window.StemLab = window.StemLab || {
         var backF = stepDy < 0 ? Math.min(1, Math.max(0, pos.y / stepDy)) : 0;
         var hitX = pos.x - vx * dt * backF, hitZ = pos.z - vz * dt * backF, hitT = t - dt * backF;
         if (samples.length > 1 && samples[samples.length - 1].t >= hitT) samples.pop();
-        samples.push({ t: hitT, x: hitX, y: 0, z: hitZ, vx: vx, vy: vy, vz: vz, ground: true });
+        var hitSmp = { t: hitT, x: hitX, y: 0, z: hitZ, vx: vx, vy: vy, vz: vz, ground: true };
+        if (spinDecayTau > 0) hitSmp.omegaRpm = Math.sqrt(omega.x * omega.x + omega.y * omega.y + omega.z * omega.z) * 60 / (2 * Math.PI);
+        samples.push(hitSmp);
         if (!outcome) outcome = { bounced: true, bounceX: hitX, bounceZ: hitZ, bounceT: hitT, bounceCount: 0 };
         else if (outcome.bounceCount === undefined) {
           outcome.bounced = true; outcome.bounceX = hitX; outcome.bounceZ = hitZ; outcome.bounceT = hitT; outcome.bounceCount = 0;
@@ -2120,6 +2135,7 @@ window.StemLab = window.StemLab || {
     var preset = findPreset(mode, presetId);
     var isPass = mode === 'freethrow' && !!preset && preset.kind === 'pass';
     var g = gravityFor(setup.gravityId || 'earth');
+    var rhoNow = atmosphereRhoFor(setup.gravityId || 'earth', setup.atmosphereMode, setup.activeScenarioId);
     var targetZ = mode === 'fieldgoal' ? (setup.fgDistanceYd || 35) * 0.9144
                 : mode === 'golf' ? (preset || GOLF_TYPES[0]).carryYd * 0.9144
                 : mode === 'freethrow' ? (isPass ? PASS_RECEIVER_Z : shotRimZ(presetId))
@@ -2143,6 +2159,8 @@ window.StemLab = window.StemLab || {
       windMph: setup.windMph || 0,
       windDirDeg: setup.windDirDeg || 0,
       gravity: g,
+      rho: rhoNow,
+      spinDecay: setup.spinDecay || false,
       maxT: Math.min(30, Math.max(baseMaxT, baseMaxT * Math.sqrt(G / Math.max(0.5, g)))),
       // The numbered "air pattern" for a low-spin ball. Only balls with a knuckle value use it.
       flutter: { seed: setup.flutterSeed || 1 }
@@ -2452,9 +2470,12 @@ window.StemLab = window.StemLab || {
   // A stable name for "this exact setup", used so a make only earns XP the first time.
   function setupKey(setup) {
     var mode = MODES[setup.mode] ? setup.mode : 'pitching';
-    return [mode, setup[PRESET_FIELD[mode]] || '', setup.speedMph, setup.releaseHeight, setup.aimDegV, setup.aimDegH,
+    var base = [mode, setup[PRESET_FIELD[mode]] || '', setup.speedMph, setup.releaseHeight, setup.aimDegV, setup.aimDegH,
       setup.spinRpm, setup.spinAxisDeg, setup.throwerHand || 'right', setup.gravityId || 'earth',
       setup.windMph || 0, setup.windDirDeg || 0, mode === 'fieldgoal' ? (setup.fgDistanceYd || 35) : ''].join('|');
+    if (setup.atmosphereMode && setup.atmosphereMode !== 'earth') base += '|atm:' + setup.atmosphereMode;
+    if (setup.spinDecay) base += '|sd:' + (typeof setup.spinDecay === 'number' ? setup.spinDecay : 1);
+    return base;
   }
 
   // How long the replay of a flight should last on screen, in seconds. Fast, short flights
@@ -2692,7 +2713,8 @@ window.StemLab = window.StemLab || {
       bouncePassZone: bouncePassZone,
       setupChanges: setupChanges, fixMissSetup: fixMissSetup, judgeFixMiss: judgeFixMiss, questFor: questFor,
       questText: questText, advanceQuest: advanceQuest, slowestMake: slowestMake, spinMeasure: spinMeasure, TIER_NAMES: TIER_NAMES,
-      BALLS: BALLS, MODES: MODES, SCENARIOS: SCENARIOS, GRAVITY_PRESETS: GRAVITY_PRESETS, STRIKE_ZONE: STRIKE_ZONE,
+      BALLS: BALLS, MODES: MODES, SCENARIOS: SCENARIOS, GRAVITY_PRESETS: GRAVITY_PRESETS, ATMOSPHERE_MODES: ATMOSPHERE_MODES, STRIKE_ZONE: STRIKE_ZONE,
+      atmosphereRhoFor: atmosphereRhoFor,
       liftCoefficient: liftCoefficient, simulatePitch: simulatePitch, evaluateThrow: evaluateThrow,
       describeWhere: describeWhere, presetPatch: presetPatch, presetsFor: presetsFor, findPreset: findPreset,
       isMakeOutcome: isMakeOutcome, setupKey: setupKey, replaySeconds: replaySeconds, shotRimZ: shotRimZ,
@@ -4560,6 +4582,7 @@ window.StemLab = window.StemLab || {
             windMph: s.windMph || 0,
             windDirDeg: s.windDirDeg || 0,
             gravityId: s.gravityId || 'earth',
+            atmosphereMode: s.atmosphereMode || (scenarioId === 'moon-fg' ? 'earth' : 'planet'),
             lastResult: null, replayActive: false, replayT: 0,
             coachReply: '', coachError: '',
             activeScenarioId: scenarioId,
@@ -6087,7 +6110,7 @@ window.StemLab = window.StemLab || {
       // dims, set CSS dims back to logical, and apply setTransform so
       // existing draw code operates in CSS px (no math changes needed).
       function _tlSetupHiDPI(canvas, logicalW, logicalH) {
-        var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
         if (!(canvas._tlDpr === dpr && canvas._tlLogicalW === logicalW && canvas._tlLogicalH === logicalH)) {
           canvas.width = Math.round(logicalW * dpr);
           canvas.height = Math.round(logicalH * dpr);
@@ -6116,6 +6139,15 @@ window.StemLab = window.StemLab || {
         if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
         return ctx;
       }
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof window === 'undefined' || typeof window.ResizeObserver !== 'function') return undefined;
+        var ro = new window.ResizeObserver(function() {
+          if (canvas.isConnected) setTlViewTick(function(v) { return v + 1; });
+        });
+        ro.observe(canvas);
+        return function() { try { ro.disconnect(); } catch (e) {} };
+      }, []);
       React.useEffect(function() {
         var canvas = canvasRef.current; if (!canvas) return;
         var gfx = _tlSetupHiDPI(canvas, 640, 360);
@@ -7460,7 +7492,7 @@ window.StemLab = window.StemLab || {
         d.speedMph, d.releaseHeight, d.aimDegV, d.aimDegH,
         d.spinRpm, d.spinAxisDeg, d.throwerHand, d.showPhysics,
         d.referenceList, d.referenceResult, d.mode, d.fgDistanceYd,
-        d.windMph, d.windDirDeg, d.gravityId, tlViewTick
+        d.windMph, d.windDirDeg, d.gravityId, tlViewTick, d.atmosphereMode, d.spinDecay
       ]);
 
       // ── Space-key hotkey for throw/shoot/kick ──
@@ -10936,6 +10968,51 @@ window.StemLab = window.StemLab || {
             }, gp.icon + ' ' + gp.label + ' (' + gp.g.toFixed(1) + ')');
           })
         ),
+
+        // Atmosphere mode toggle (Planet Real vs Earth Air vs Vacuum) + optional spin decay
+        (function() {
+          var atmMode = d.atmosphereMode || (d.activeScenarioId === 'moon-fg' ? 'earth' : 'planet');
+          var rhoActive = atmosphereRhoFor(d.gravityId || 'earth', atmMode, d.activeScenarioId);
+          return h('div', {
+            role: 'group',
+            'aria-label': 'Atmosphere density mode',
+            'data-throwlab-atmosphere-toggle': 'true',
+            style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexWrap: 'wrap', fontSize: 12 }
+          },
+            h('span', { style: { color: 'var(--allo-stem-text, #cbd5e1)' } }, 'Atmosphere (' + rhoActive.toFixed(3) + ' kg/m\u00B3):'),
+            ATMOSPHERE_MODES.map(function(am) {
+              var sel = atmMode === am.id;
+              return h('button', {
+                type: 'button',
+                key: 'atm-' + am.id,
+                'data-throwlab-atm': am.id,
+                'aria-pressed': sel,
+                title: am.desc,
+                onClick: function() {
+                  upd('atmosphereMode', am.id);
+                  tlAnnounce('Atmosphere mode set to ' + am.label + '.');
+                },
+                style: {
+                  padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
+                  border: '1px solid ' + (sel ? '#38bdf8' : '#334155'),
+                  background: sel ? 'rgba(56,189,248,0.2)' : '#1e293b',
+                  color: 'var(--allo-stem-text, #f1f5f9)', fontSize: 12, fontWeight: sel ? 700 : 500
+                }
+              }, am.label);
+            }),
+            h('label', {
+              style: { display: 'inline-flex', alignItems: 'center', gap: 5, marginLeft: 4, color: 'var(--allo-stem-text, #cbd5e1)', cursor: 'pointer' }
+            },
+              h('input', {
+                type: 'checkbox',
+                'data-throwlab-spin-decay': 'true',
+                checked: !!d.spinDecay,
+                onChange: function(e) { upd('spinDecay', !!e.target.checked); }
+              }),
+              'Aerodynamic spin decay'
+            )
+          );
+        })(),
 
         // ── Drills panel ──
         // Toggle + active goal display. When inactive, shows a small "Start

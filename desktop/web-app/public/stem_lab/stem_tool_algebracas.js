@@ -501,7 +501,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         .replace(/([\d.])\s+(?=[\d.])/g, '$1?')
         .replace(/\s+/g, '');
     }
-    var FUNCS = { sqrt: 1, abs: 1 };
+    var FUNCS = { sqrt: 1, abs: 1, ln: 1, log: 1 };
     function tokenize(s) {
       var toks = [], i = 0;
       while (i < s.length) {
@@ -540,7 +540,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       function pExpr() { var v = pTerm(); while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) { var op = next().v; var r = pTerm(); v = op === '+' ? v + r : v - r; } return v; }
       function pTerm() { var v = pUnary(); while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) { var op = next().v; var r = pUnary(); v = op === '*' ? v * r : v / r; } return v; }
       function pUnary() { if(peek() && peek().t==='op' && (peek().v==='-' || peek().v==='+')) { var sign=next().v;var value=pUnary();return sign==='-'?-value:value; } return pFactor(); }
-      function pFactor() { var v = pBase(); if (peek() && peek().t === 'op' && peek().v === '^') { next(); var r = pUnary(); v = Math.pow(v, r); } return v; }
+      function _realPow(base, exp) {
+        if (base >= 0 || !isFinite(base) || !isFinite(exp)) return Math.pow(base, exp);
+        if (Math.abs(exp - Math.round(exp)) < 1e-12) return Math.pow(base, Math.round(exp));
+        // Support real odd-denominator fractional roots of negative bases, e.g. (-8)^(1/3) = -2
+        for (var q = 3; q <= 99; q += 2) {
+          var p = Math.round(exp * q);
+          if (Math.abs(exp * q - p) < 1e-9) {
+            var ga = Math.abs(p), gb = q;
+            while (gb) { var gr = ga % gb; ga = gb; gb = gr; }
+            if (ga === 1) {
+              var mag = Math.pow(Math.abs(base), p / q);
+              return (Math.abs(p) % 2 === 1) ? -mag : mag;
+            }
+          }
+        }
+        return NaN;
+      }
+      function pFactor() { var v = pBase(); if (peek() && peek().t === 'op' && peek().v === '^') { next(); var r = pUnary(); v = _realPow(v, r); } return v; }
       function pBase() {
         var tk = peek();
         if (!tk) throw 0;
@@ -548,7 +565,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         if (tk.t === 'op' && tk.v === '+') { next(); return pBase(); }
         if (tk.t === 'num') { next(); return tk.v; }
         if (tk.t === 'var') { next(); return xval; }
-        if (tk.t === 'func') { next(); if (!peek() || peek().v !== '(') throw 0; next(); var a = pExpr(); if (!peek() || peek().v !== ')') throw 0; next(); return tk.v === 'sqrt' ? Math.sqrt(a) : Math.abs(a); }
+        if (tk.t === 'func') { next(); if (!peek() || peek().v !== '(') throw 0; next(); var a = pExpr(); if (!peek() || peek().v !== ')') throw 0; next(); if (tk.v === 'sqrt') return Math.sqrt(a); if (tk.v === 'abs') return Math.abs(a); if (tk.v === 'ln') return a > 0 ? Math.log(a) : NaN; if (tk.v === 'log') return a > 0 ? Math.log10(a) : NaN; throw 0; }
         if (tk.t === 'op' && tk.v === '(') { next(); var e = pExpr(); if (!peek() || peek().v !== ')') throw 0; next(); return e; }
         throw 0;
       }
@@ -641,9 +658,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // Different letters (y^2 against x^2) are not the same expression; leave it to the reviewer.
       var sT = tokenize(sN), cT = tokenize(cN), sV = sT ? _varNames(sT) : [], cV = cT ? _varNames(cT) : [];
       if (sV.length && cV.length && sV.join() !== cV.join()) return { decidable: false, correct: false, method: 'na', detail: 'Could not auto-check' };
-      var samples = [-3, -2, -1, 0.5, 2, 3, 5], valid = 0, allEq = true;
-      for (var i = 0; i < samples.length; i++) {
-        var a = evalAt(sN, samples[i]), b = evalAt(cN, samples[i]);
+      // Adaptive multi-interval probing: combines standard points, logarithmic scales,
+      // and shifted offsets around constants appearing in either expression so domain-shifted
+      // expressions like sqrt(x - 10) or ln(x - 6) are reliably graded.
+      var samples = [-3, -2, -1, 0.5, 2, 3, 5, -10.5, 0.13, 0.77, 1.41, 7.6, 11.3, 15.7, 25.4, 50.2, 101.7, -25.4, -101.7, 1005.3];
+      var numMatches = (sN + ' ' + cN).match(/\d+(?:\.\d+)?/g) || [];
+      for (var ni = 0; ni < numMatches.length && ni < 12; ni++) {
+        var kv = parseFloat(numMatches[ni]);
+        if (isFinite(kv)) {
+          samples.push(kv + 0.37, kv + 1.41, kv + 3.17, kv + 7.23, kv + 13.7, -kv - 0.37, -kv - 2.13);
+        }
+      }
+      var seenProbe = Object.create(null);
+      var valid = 0, allEq = true;
+      for (var i = 0; i < samples.length && valid < 12; i++) {
+        var xProbe = samples[i];
+        var pKey = xProbe.toFixed(6);
+        if (seenProbe[pKey]) continue;
+        seenProbe[pKey] = true;
+        var a = evalAt(sN, xProbe), b = evalAt(cN, xProbe);
         if (isNaN(a) || isNaN(b)) continue;
         valid++;
         if (Math.abs(a - b) > TOL * Math.max(1, Math.abs(a), Math.abs(b))) allEq = false;
@@ -1274,6 +1307,504 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var f2 = _fmtFactorBinomial(p2, q2);
       return f1 === f2 ? (prefix + (f1.charAt(0) === '(' ? f1 + '\u00B2' : f1 + '\u00B2')) : (prefix + f1 + f2);
     }
+
+    // ── Exact Pure-JS Polynomial CAS Engine (offline Expand / Simplify / Factor / Solve) ──
+    var POLY_ZERO = rational(0n, 1n);
+    var POLY_ONE = rational(1n, 1n);
+    function _polyTrim(p) {
+      var out = p.slice();
+      while (out.length > 1 && out[out.length - 1].n === 0n) out.pop();
+      return out.length ? out : [POLY_ZERO];
+    }
+    function _polyDeg(p) { return (p.length === 1 && p[0].n === 0n) ? -1 : p.length - 1; }
+    function _polyAdd(a, b) {
+      var n = Math.max(a.length, b.length), out = [];
+      for (var i = 0; i < n; i++) out.push(rAdd(a[i] || POLY_ZERO, b[i] || POLY_ZERO));
+      return _polyTrim(out);
+    }
+    function _polySub(a, b) {
+      var n = Math.max(a.length, b.length), out = [];
+      for (var i = 0; i < n; i++) out.push(rAdd(a[i] || POLY_ZERO, rNeg(b[i] || POLY_ZERO)));
+      return _polyTrim(out);
+    }
+    function _polyMul(a, b) {
+      if (_polyDeg(a) + _polyDeg(b) > 12) throw 0;
+      var out = [];
+      for (var k = 0; k < a.length + b.length - 1; k++) out.push(POLY_ZERO);
+      for (var i = 0; i < a.length; i++) {
+        if (a[i].n === 0n) continue;
+        for (var j = 0; j < b.length; j++) {
+          if (b[j].n === 0n) continue;
+          out[i + j] = rAdd(out[i + j], rMul(a[i], b[j]));
+        }
+      }
+      return _polyTrim(out);
+    }
+    function _polyPow(base, expInt) {
+      if (expInt < 0 || expInt > 8) throw 0;
+      var res = [POLY_ONE], cur = base, e = expInt;
+      while (e > 0) {
+        if (e & 1) res = _polyMul(res, cur);
+        e >>= 1;
+        if (e > 0) cur = _polyMul(cur, cur);
+      }
+      return res;
+    }
+    function _polyDivExact(num, den) {
+      var dDen = _polyDeg(den);
+      if (dDen < 0) throw 0;
+      if (dDen === 0) {
+        var inv = rational(den[0].d, den[0].n);
+        return _polyTrim(num.map(function (c) { return rMul(c, inv); }));
+      }
+      var rem = num.slice(), dNum = _polyDeg(rem);
+      if (dNum < dDen) throw 0;
+      var quot = [];
+      for (var qi = 0; qi <= dNum - dDen; qi++) quot.push(POLY_ZERO);
+      var leadDen = den[dDen];
+      for (var deg = dNum; deg >= dDen; deg--) {
+        if (deg >= rem.length || rem[deg].n === 0n) continue;
+        var coeff = rDiv(rem[deg], leadDen);
+        var shift = deg - dDen;
+        quot[shift] = coeff;
+        for (var j = 0; j <= dDen; j++) {
+          rem[shift + j] = rAdd(rem[shift + j], rNeg(rMul(coeff, den[j])));
+        }
+      }
+      rem = _polyTrim(rem);
+      if (_polyDeg(rem) >= 0) throw 0;
+      return _polyTrim(quot);
+    }
+    function _parsePolyExpr(exprStr) {
+      var s = normalize(exprStr);
+      if (!s || s.indexOf('=') >= 0) return null;
+      var toks = tokenize(s);
+      if (!toks || !toks.length) return null;
+      var vars = _varNames(toks);
+      if (vars.length > 1) return null;
+      var vName = vars.length ? vars[0] : 'x';
+      var pos = 0;
+      function peek() { return toks[pos]; }
+      function next() { return toks[pos++]; }
+      function pExpr() {
+        var v = pTerm();
+        while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          var op = next().v, r = pTerm();
+          v = op === '+' ? _polyAdd(v, r) : _polySub(v, r);
+        }
+        return v;
+      }
+      function pTerm() {
+        var v = pUnary();
+        while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+          var op = next().v, r = pUnary();
+          v = op === '*' ? _polyMul(v, r) : _polyDivExact(v, r);
+        }
+        return v;
+      }
+      function pUnary() {
+        if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          var op = next().v, v = pUnary();
+          return op === '-' ? _polyTrim(v.map(rNeg)) : v;
+        }
+        return pFactor();
+      }
+      function pFactor() {
+        var v = pBase();
+        if (peek() && peek().t === 'op' && peek().v === '^') {
+          next();
+          var r = pUnary();
+          if (_polyDeg(r) > 0 || r[0].d !== 1n) throw 0;
+          var eVal = Number(r[0].n);
+          if (!Number.isInteger(eVal) || eVal < 0 || eVal > 8) throw 0;
+          v = _polyPow(v, eVal);
+        }
+        return v;
+      }
+      function pBase() {
+        var tk = peek();
+        if (!tk) throw 0;
+        if (tk.t === 'num') { next(); return [rationalNumber(tk.raw != null ? tk.raw : String(tk.v))]; }
+        if (tk.t === 'var') { next(); return [POLY_ZERO, POLY_ONE]; }
+        if (tk.t === 'op' && tk.v === '(') {
+          next();
+          var inner = pExpr();
+          if (!peek() || peek().v !== ')') throw 0;
+          next();
+          return inner;
+        }
+        throw 0;
+      }
+      try {
+        var poly = _polyTrim(pExpr());
+        if (pos !== toks.length) return null;
+        return { poly: poly, varName: vName, raw: s };
+      } catch (_e) {
+        return null;
+      }
+    }
+    function _polyToString(poly, varName) {
+      var v = varName || 'x';
+      var p = _polyTrim(poly);
+      if (_polyDeg(p) < 0) return '0';
+      var parts = [];
+      for (var d = p.length - 1; d >= 0; d--) {
+        var c = p[d];
+        if (c.n === 0n) continue;
+        var neg = c.n < 0n;
+        var absC = { n: neg ? -c.n : c.n, d: c.d };
+        var isOne = absC.n === 1n && absC.d === 1n;
+        var coeffStr = (d > 0 && isOne) ? '' : (absC.d === 1n ? String(absC.n) : '(' + rText(absC) + ')');
+        var varStr = d === 0 ? '' : (d === 1 ? v : (v + '^' + d));
+        var term = coeffStr + varStr;
+        if (!parts.length) parts.push((neg ? '-' : '') + term);
+        else parts.push((neg ? ' - ' : ' + ') + term);
+      }
+      return parts.join('');
+    }
+    function _bigGcd(a, b) {
+      var x = a < 0n ? -a : a, y = b < 0n ? -b : b;
+      while (y) { var t = x % y; x = y; y = t; }
+      return x;
+    }
+    function _bigLcm(a, b) {
+      if (a === 0n || b === 0n) return 0n;
+      var x = a < 0n ? -a : a, y = b < 0n ? -b : b;
+      return (x / _bigGcd(x, y)) * y;
+    }
+    function _intDivisors(n) {
+      var a = Math.abs(Math.round(n));
+      if (!isFinite(a) || a === 0 || a > 1e6) return [];
+      var small = [], large = [];
+      for (var d = 1; d * d <= a; d++) {
+        if (a % d === 0) {
+          small.push(d);
+          if (d * d !== a) large.push(a / d);
+        }
+      }
+      return small.concat(large.reverse());
+    }
+    function _fmtLinearFactor(p, q, vName) {
+      var v = vName || 'x';
+      if (p < 0) { p = -p; q = -q; }
+      var xPart = p === 1 ? v : (p + v);
+      if (q === 0) return xPart;
+      return '(' + xPart + (q > 0 ? ' + ' + q : ' - ' + Math.abs(q)) + ')';
+    }
+    function _fmtIntPoly(coeffs, vName) {
+      var v = vName || 'x';
+      var parts = [];
+      for (var d = coeffs.length - 1; d >= 0; d--) {
+        var c = coeffs[d];
+        if (c === 0) continue;
+        var neg = c < 0, ac = Math.abs(c);
+        var cStr = (d > 0 && ac === 1) ? '' : String(ac);
+        var vStr = d === 0 ? '' : (d === 1 ? v : (v + '^' + d));
+        var term = cStr + vStr;
+        if (!parts.length) parts.push((neg ? '-' : '') + term);
+        else parts.push((neg ? ' - ' : ' + ') + term);
+      }
+      return parts.length ? parts.join('') : '0';
+    }
+    function _factorIntPoly(intCoeffs, vName) {
+      var v = vName || 'x';
+      var steps = [];
+      var coeffs = intCoeffs.slice();
+      while (coeffs.length > 1 && coeffs[coeffs.length - 1] === 0) coeffs.pop();
+      var deg = coeffs.length - 1;
+      if (deg <= 0) return { text: String(coeffs[0] || 0), factors: [], steps: steps, factored: false };
+      // 1. Numeric GCF + leading sign
+      var g = 0;
+      for (var i = 0; i < coeffs.length; i++) g = _igcd(g, coeffs[i]);
+      if (g === 0) g = 1;
+      var leadSign = coeffs[deg] < 0 ? -1 : 1;
+      var scale = leadSign * g;
+      for (var i2 = 0; i2 < coeffs.length; i2++) coeffs[i2] = (coeffs[i2] / g) * leadSign;
+      // 2. Variable power GCF x^m
+      var xPow = 0;
+      while (xPow < coeffs.length - 1 && coeffs[xPow] === 0) xPow++;
+      if (xPow > 0) coeffs = coeffs.slice(xPow);
+      if (scale !== 1 || xPow > 0) {
+        var gcfLabel = (scale === -1 ? '-' : (scale === 1 ? '' : String(scale))) + (xPow === 0 ? '' : (xPow === 1 ? v : v + '^' + xPow));
+        steps.push('Factor out the greatest common factor ' + gcfLabel + ': ' + gcfLabel + '(' + _fmtIntPoly(coeffs, v) + ') [GCF]');
+      }
+      var factorList = [];
+      var didFactor = (Math.abs(scale) > 1 || xPow > 0 || scale < 0);
+      // 3. Rational Root Theorem for degree >= 3
+      var iterGuard = 0;
+      while (coeffs.length - 1 >= 3 && iterGuard < 10) {
+        iterGuard++;
+        var dCur = coeffs.length - 1;
+        // Special check: sum/difference of cubes a^3 x^3 +/- b^3
+        if (dCur === 3 && coeffs[1] === 0 && coeffs[2] === 0) {
+          var aCube = Math.round(Math.cbrt(coeffs[3]));
+          var bCube = Math.round(Math.cbrt(Math.abs(coeffs[0])));
+          if (aCube * aCube * aCube === coeffs[3] && bCube * bCube * bCube === Math.abs(coeffs[0])) {
+            var signC = coeffs[0] > 0 ? 1 : -1;
+            var linF = _fmtLinearFactor(aCube, signC * bCube, v);
+            var quadCoeffs = [bCube * bCube, -signC * aCube * bCube, aCube * aCube];
+            factorList.push(linF);
+            factorList.push('(' + _fmtIntPoly(quadCoeffs, v) + ')');
+            steps.push('Recognize ' + (signC > 0 ? 'sum' : 'difference') + ' of cubes: ' + linF + '(' + _fmtIntPoly(quadCoeffs, v) + ') [Sum/Difference of Cubes]');
+            coeffs = [1];
+            didFactor = true;
+            break;
+          }
+        }
+        var pDivs = _intDivisors(coeffs[0]);
+        var qDivs = _intDivisors(coeffs[dCur]);
+        var foundRoot = null;
+        for (var qi = 0; qi < qDivs.length && !foundRoot; qi++) {
+          var q = qDivs[qi];
+          for (var pi = 0; pi < pDivs.length && !foundRoot; pi++) {
+            var pAbs = pDivs[pi];
+            if (_igcd(pAbs, q) !== 1) continue;
+            var signs = [1, -1];
+            for (var si = 0; si < 2; si++) {
+              var p = signs[si] * pAbs;
+              // Evaluate q^d * P(p/q) in exact integers via Horner
+              var val = 0, qPow = 1;
+              for (var k = 0; k <= dCur; k++) {
+                var pPow = 1;
+                for (var kk = 0; kk < k; kk++) pPow *= p;
+                var qRem = 1;
+                for (var qr = 0; qr < dCur - k; qr++) qRem *= q;
+                val += coeffs[k] * pPow * qRem;
+              }
+              if (val === 0) { foundRoot = { p: p, q: q }; break; }
+            }
+          }
+        }
+        if (!foundRoot) break;
+        // Exact division by (q*x - p)
+        var rP = foundRoot.p, rQ = foundRoot.q;
+        var nextC = new Array(dCur).fill(0);
+        var carry = 0;
+        for (var kd = dCur; kd >= 1; kd--) {
+          var numCoeff = coeffs[kd] + carry;
+          if (numCoeff % rQ !== 0) { foundRoot = null; break; }
+          var qCoeff = numCoeff / rQ;
+          nextC[kd - 1] = qCoeff;
+          carry = qCoeff * rP;
+        }
+        if (!foundRoot) break;
+        var fStr = _fmtLinearFactor(rQ, -rP, v);
+        factorList.push(fStr);
+        var rootDisp = rQ === 1 ? String(rP) : (rP + '/' + rQ);
+        steps.push('Rational Root Theorem: ' + v + ' = ' + rootDisp + ' is a root, so divide out ' + fStr + ' [Rational Root Theorem]');
+        coeffs = nextC;
+        didFactor = true;
+      }
+      // 4. Quadratic factor (degree 2)
+      if (coeffs.length - 1 === 2) {
+        var A = coeffs[2], B = coeffs[1], C = coeffs[0];
+        var disc = B * B - 4 * A * C;
+        var sDisc = disc >= 0 ? Math.round(Math.sqrt(disc)) : -1;
+        if (disc >= 0 && sDisc * sDisc === disc) {
+          var num1 = -B + sDisc, den1 = 2 * A, g1 = _igcd(num1, den1);
+          var p1 = den1 / g1, q1 = -num1 / g1;
+          var num2 = -B - sDisc, den2 = 2 * A, g2 = _igcd(num2, den2);
+          var p2 = den2 / g2, q2 = -num2 / g2;
+          var f1 = _fmtLinearFactor(p1, q1, v);
+          var f2 = _fmtLinearFactor(p2, q2, v);
+          if (B === 0 && A > 0 && C < 0) {
+            steps.push('Apply difference of squares to ' + _fmtIntPoly(coeffs, v) + ' = ' + f1 + f2 + ' [Difference of Squares]');
+          } else {
+            steps.push('Factor quadratic ' + _fmtIntPoly(coeffs, v) + ' (\u0394 = ' + disc + ' = ' + sDisc + '\u00B2) into ' + f1 + f2 + ' [Factor Quadratic]');
+          }
+          factorList.push(f1, f2);
+          coeffs = [1];
+          didFactor = true;
+        } else {
+          factorList.push('(' + _fmtIntPoly(coeffs, v) + ')');
+          steps.push(_fmtIntPoly(coeffs, v) + ' has discriminant \u0394 = ' + disc + ' (not a perfect square), so it is irreducible over the integers [Irreducible Quadratic]');
+          coeffs = [1];
+        }
+      } else if (coeffs.length - 1 === 1) {
+        factorList.push(_fmtLinearFactor(coeffs[1], coeffs[0], v));
+      } else if (coeffs.length - 1 >= 3) {
+        factorList.push('(' + _fmtIntPoly(coeffs, v) + ')');
+      }
+      // Combine identical factors into powers (e.g. (x + 2)(x + 2) -> (x + 2)^2)
+      var grouped = [];
+      for (var fi = 0; fi < factorList.length; fi++) {
+        var fText = factorList[fi];
+        var existing = null;
+        for (var gi = 0; gi < grouped.length; gi++) {
+          if (grouped[gi].f === fText) { existing = grouped[gi]; break; }
+        }
+        if (existing) existing.pow++;
+        else grouped.push({ f: fText, pow: 1 });
+      }
+      var prefix = (scale === -1 ? '-' : (scale === 1 ? '' : String(scale))) + (xPow === 0 ? '' : (xPow === 1 ? v : v + '^' + xPow));
+      var body = grouped.map(function (it) { return it.pow > 1 ? (it.f + '^' + it.pow) : it.f; }).join('');
+      if (!prefix && grouped.length === 1 && grouped[0].pow === 1 && body.charAt(0) === '(' && body.charAt(body.length - 1) === ')') {
+        body = body.slice(1, -1);
+      }
+      var finalStr = prefix + body;
+      return { text: finalStr, factors: grouped, steps: steps, factored: didFactor };
+    }
+    function expandPoly(exprStr) {
+      var parsed = _parsePolyExpr(exprStr);
+      if (!parsed) return { ok: false };
+      var expanded = _polyToString(parsed.poly, parsed.varName);
+      var steps = [
+        'STEP 1: Start with ' + String(exprStr).trim() + ' [Given]',
+        'STEP 2: Distribute products and expand integer powers [Distributive Property]',
+        'STEP 3: Combine like terms in descending powers of ' + parsed.varName + ': ' + expanded + ' [Combine Like Terms]'
+      ];
+      var text = steps.join('\n') + '\nANSWER: ' + expanded;
+      var chk = gradeAnswer(expanded, exprStr);
+      return { ok: true, mode: 'expand', answer: expanded, text: text, verify: { decidable: chk.decidable, verified: chk.correct, method: chk.method, detail: chk.detail } };
+    }
+    function simplifyPoly(exprStr) {
+      var parsed = _parsePolyExpr(exprStr);
+      if (!parsed) return { ok: false };
+      var simplified = _polyToString(parsed.poly, parsed.varName);
+      var steps = [
+        'STEP 1: Start with ' + String(exprStr).trim() + ' [Given]',
+        'STEP 2: Apply operations, distribute parentheses, and cancel common factors [Algebraic Simplification]',
+        'STEP 3: Collect like terms into standard form: ' + simplified + ' [Combine Like Terms]'
+      ];
+      var text = steps.join('\n') + '\nANSWER: ' + simplified;
+      var chk = gradeAnswer(simplified, exprStr);
+      return { ok: true, mode: 'simplify', answer: simplified, text: text, verify: { decidable: chk.decidable, verified: chk.correct, method: chk.method, detail: chk.detail } };
+    }
+    function factorPoly(exprStr) {
+      var parsed = _parsePolyExpr(exprStr);
+      if (!parsed || _polyDeg(parsed.poly) < 1) return { ok: false };
+      var p = parsed.poly, vName = parsed.varName;
+      var lcmDen = 1n;
+      for (var i = 0; i < p.length; i++) lcmDen = _bigLcm(lcmDen, p[i].d);
+      var intC = [];
+      for (var j = 0; j < p.length; j++) {
+        var scaled = p[j].n * (lcmDen / p[j].d);
+        if (scaled > 1000000n || scaled < -1000000n) return { ok: false };
+        intC.push(Number(scaled));
+      }
+      var res = _factorIntPoly(intC, vName);
+      var ans = lcmDen === 1n ? res.text : ('(1/' + String(lcmDen) + ')(' + res.text + ')');
+      var stepLines = ['STEP 1: Write in standard polynomial form: ' + _polyToString(p, vName) + ' [Standard Form]'];
+      for (var si = 0; si < res.steps.length; si++) {
+        stepLines.push('STEP ' + (si + 2) + ': ' + res.steps[si]);
+      }
+      if (!res.steps.length) {
+        stepLines.push('STEP 2: Expression is already in simplest factored form: ' + ans + ' [Factored Form]');
+      }
+      var text = stepLines.join('\n') + '\nANSWER: ' + ans;
+      var chk = gradeAnswer(ans, exprStr);
+      return { ok: true, mode: 'factor', answer: ans, factored: res.factored, text: text, verify: { decidable: chk.decidable, verified: chk.correct, method: chk.method, detail: chk.detail } };
+    }
+    function solvePolynomial(exprStr) {
+      var eq = parseEquation(exprStr);
+      if (!eq) return { ok: false };
+      var pL = _parsePolyExpr(eq.lhs), pR = _parsePolyExpr(eq.rhs);
+      if (!pL || !pR) return { ok: false };
+      var vName = _polyDeg(pL.poly) > 0 ? pL.varName : pR.varName;
+      if (_polyDeg(pL.poly) > 0 && _polyDeg(pR.poly) > 0 && pL.varName !== pR.varName) return { ok: false };
+      var diff = _polySub(pL.poly, pR.poly);
+      var deg = _polyDeg(diff);
+      if (deg < 2) return { ok: false };
+      // Clear rational denominators to exact integer coefficients
+      var lcmDen = 1n;
+      for (var i = 0; i < diff.length; i++) lcmDen = _bigLcm(lcmDen, diff[i].d);
+      var intC = [];
+      for (var j = 0; j < diff.length; j++) {
+        var sc = diff[j].n * (lcmDen / diff[j].d);
+        if (sc > 1000000n || sc < -1000000n) return { ok: false };
+        intC.push(Number(sc));
+      }
+      var gAll = 0;
+      for (var gi = 0; gi < intC.length; gi++) gAll = _igcd(gAll, intC[gi]);
+      if (gAll < 1) gAll = 1;
+      var leadSign = intC[deg] < 0 ? -1 : 1;
+      for (var k = 0; k < intC.length; k++) intC[k] = (intC[k] / gAll) * leadSign;
+      var stdText = _fmtIntPoly(intC, vName) + ' = 0';
+      if (deg === 2) {
+        var A = intC[2], B = intC[1], C = intC[0];
+        var disc = B * B - 4 * A * C;
+        var sInt = disc >= 0 ? Math.round(Math.sqrt(disc)) : -1;
+        var isPerf = disc >= 0 && sInt * sInt === disc;
+        var steps = [
+          'STEP 1: Move all terms to one side in standard quadratic form: ' + stdText + ' [Standard Form]',
+          'STEP 2: Compute discriminant \u0394 = b\u00B2 - 4ac = (' + B + ')\u00B2 - 4(' + A + ')(' + C + ') = ' + disc + ' [Discriminant]'
+        ];
+        var ansStr = '';
+        var realRoots = [];
+        if (disc > 0) {
+          var r1 = (-B - Math.sqrt(disc)) / (2 * A), r2 = (-B + Math.sqrt(disc)) / (2 * A);
+          realRoots = r1 <= r2 ? [r1, r2] : [r2, r1];
+          if (isPerf) {
+            var facText = _factorQuadraticZ(A, B, C);
+            var fA = _fracStr(-B - sInt, 2 * A), fB = _fracStr(-B + sInt, 2 * A);
+            ansStr = r1 <= r2 ? (vName + ' = ' + fA + ', ' + vName + ' = ' + fB) : (vName + ' = ' + fB + ', ' + vName + ' = ' + fA);
+            if (facText) steps.push('STEP 3: Factor the quadratic: ' + facText.replace(/x/g, vName) + ' = 0 [Factoring]');
+            steps.push('STEP 4: Set each factor to zero (Zero Product Property): ' + ansStr + ' [Zero Product Property]');
+          } else {
+            var rad = _simplifyRadical(disc);
+            var gR = _igcd(_igcd(B, rad.out), 2 * A);
+            var nb = (-B) / gR, ro = rad.out / gR, den = (2 * A) / gR;
+            var surd = (ro === 1 ? '' : String(ro)) + '\u221A' + rad.inside;
+            var rootPlus = den === 1 ? (nb === 0 ? surd : (nb + ' + ' + surd)) : ('(' + (nb === 0 ? surd : (nb + ' + ' + surd)) + ')/' + den);
+            var rootMinus = den === 1 ? (nb === 0 ? ('-' + surd) : (nb + ' - ' + surd)) : ('(' + (nb === 0 ? ('-' + surd) : (nb + ' - ' + surd)) + ')/' + den);
+            ansStr = vName + ' = ' + rootMinus + ', ' + vName + ' = ' + rootPlus;
+            steps.push('STEP 3: Apply the quadratic formula ' + vName + ' = (-b \u00B1 \u221A\u0394) / (2a) [Quadratic Formula]');
+            steps.push('STEP 4: Simplify the radical: ' + ansStr + ' [Simplify Radical]');
+          }
+        } else if (disc === 0) {
+          var rRep = _fracStr(-B, 2 * A);
+          realRoots = [-B / (2 * A)];
+          ansStr = vName + ' = ' + rRep;
+          var facRep = _factorQuadraticZ(A, B, C);
+          if (facRep) steps.push('STEP 3: Perfect square trinomial: ' + facRep.replace(/x/g, vName) + ' = 0 [Perfect Square]');
+          steps.push('STEP 4: Repeated root: ' + ansStr + ' [Zero Product Property]');
+        } else {
+          var radC = _simplifyRadical(-disc);
+          var gC = _igcd(_igcd(B, radC.out), 2 * A);
+          var nbC = (-B) / gC, roC = radC.out / gC, denC = (2 * A) / gC;
+          var imag = (radC.inside === 1 ? (roC === 1 ? '' : String(roC)) : ((roC === 1 ? '' : String(roC)) + '\u221A' + radC.inside)) + 'i';
+          ansStr = denC === 1
+            ? (vName + ' = ' + (nbC === 0 ? '\u00B1' + imag : (nbC + ' \u00B1 ' + imag)))
+            : (vName + ' = (' + (nbC === 0 ? '\u00B1' + imag : (nbC + ' \u00B1 ' + imag)) + ') / ' + denC);
+          steps.push('STEP 3: Since \u0394 < 0, apply the quadratic formula for complex conjugate roots [Complex Roots]');
+        }
+        var ver = realRoots.length ? verifySolution(exprStr, ansStr) : { decidable: true, verified: true, roots: [], detail: 'Complex conjugate roots verified via discriminant \u0394 = ' + disc };
+        return { ok: true, mode: 'solve', kind: disc < 0 ? 'complex' : 'quadratic', answer: ansStr, roots: realRoots, text: steps.join('\n') + '\nANSWER: ' + ansStr, verify: ver };
+      }
+      // Higher-degree polynomial: extract rational roots via _factorIntPoly
+      var facHigh = _factorIntPoly(intC, vName);
+      if (!facHigh.factored) return { ok: false };
+      var foundXs = [];
+      if (intC[0] === 0) foundXs.push({ val: 0, text: '0' });
+      for (var fi2 = 0; fi2 < facHigh.factors.length; fi2++) {
+        var ft = facHigh.factors[fi2].f;
+        var linM = /^\((\d*)([a-z])\s*([+-])\s*(\d+)\)$/.exec(ft);
+        if (linM) {
+          var cp = linM[1] ? parseInt(linM[1], 10) : 1;
+          var cq = parseInt(linM[4], 10) * (linM[3] === '-' ? -1 : 1);
+          foundXs.push({ val: -cq / cp, text: _fracStr(-cq, cp) });
+        }
+      }
+      if (!foundXs.length) return { ok: false };
+      foundXs.sort(function (a, b) { return a.val - b.val; });
+      var uniqX = [];
+      for (var ui = 0; ui < foundXs.length; ui++) {
+        if (!uniqX.length || Math.abs(foundXs[ui].val - uniqX[uniqX.length - 1].val) > 1e-9) uniqX.push(foundXs[ui]);
+      }
+      var ansH = uniqX.map(function (u) { return vName + ' = ' + u.text; }).join(', ');
+      var hSteps = ['STEP 1: Write polynomial equation in standard form: ' + stdText + ' [Standard Form]'];
+      for (var hs = 0; hs < facHigh.steps.length; hs++) hSteps.push('STEP ' + (hs + 2) + ': ' + facHigh.steps[hs]);
+      hSteps.push('STEP ' + (facHigh.steps.length + 2) + ': Set each linear factor to zero: ' + ansH + ' [Zero Product Property]');
+      return { ok: true, mode: 'solve', kind: 'polynomial', answer: ansH, roots: uniqX.map(function (u) { return u.val; }), text: hSteps.join('\n') + '\nANSWER: ' + ansH, verify: verifySolution(exprStr, ansH) };
+    }
+    function solveCASLocal(exprStr, mode) {
+      if (mode === 'expand') return expandPoly(exprStr);
+      if (mode === 'simplify') return simplifyPoly(exprStr);
+      if (mode === 'factor') return factorPoly(exprStr);
+      var lin = solveLinear(exprStr);
+      if (lin && lin.ok) return lin;
+      return solvePolynomial(exprStr);
+    }
     var QUADRATIC_A_VALUES = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
     var QUADRATIC_FORECASTS = [
       {
@@ -1621,6 +2152,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       linearSteps: linearSteps, ruleText: ruleText, solvedForm: solvedForm, checkWorkedLine: checkWorkedLine,
       diagnoseStep: diagnoseStep, tileCounts: tileCounts, tileStep: tileStep, gradeFromProblem: gradeFromProblem,
       checkAiResult: checkAiResult, problemMath: problemMath, solveLinear: solveLinear, checkLinearStep: checkLinearStep,
+      expandPoly: expandPoly, simplifyPoly: simplifyPoly, factorPoly: factorPoly, solvePolynomial: solvePolynomial, solveCASLocal: solveCASLocal,
       linearPractice: linearPractice, gradeLinear: gradeLinear, balanceTrial: balanceTrial, linearSide: linearSide,
       balanceOperation: balanceOperation, normalize: normalize, evalAt: evalAt, parseEquation: parseEquation,
       extractRoots: extractRoots, verifySolution: verifySolution, gradeAnswer: gradeAnswer,
@@ -1754,6 +2286,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     desc: 'Interactive algebra with equation builder, balance scale, and step-by-step AI solving',
     color: 'amber',
     category: 'math',
+    themeMode: 'native',
     questHooks: [
       { id: 'solve_5', label: 'Solve 5 equations', icon: '\uD83D\uDD22', check: function(d) { return (d._solveCount || 0) >= 5; }, progress: function(d) { return (d._solveCount || 0) + '/5'; } },
       { id: 'factor_3', label: 'Factor 3 expressions (needs the AI provider)', icon: '\uD83E\uDDE9', check: function(d) { return (d._factorCount || 0) >= 3; }, progress: function(d) { return (d._factorCount || 0) + '/3'; } },
@@ -2038,18 +2571,22 @@ onSpeak: function(formats) {
         _scanRenderField(tutorInput, 'stem_algebraCAS_tutor');
         _scanRenderField(d.w30CoachQuery, 'stem_algebraCAS_coach');
 
-        /* -- Theme-responsive style constants -- */
+        /* -- Theme-responsive style constants (AlloStemTheme / --allo-stem-* token aware) -- */
         var isContrast = !!ctx.isContrast;
         var isDark = !!ctx.isDark;
-        var BG = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
-        var TEXT = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
-        var CARD = isContrast ? '#000000' : (isDark ? 'rgba(99,102,241,0.08)' : '#ffffff');
-        var BORDER = isContrast ? '#fbbf24' : (isDark ? 'rgba(129,140,248,0.45)' : '#94a3b8');
-        var ACCENT = isContrast ? '#fbbf24' : (isDark ? '#a5b4fc' : '#4338ca');
-        var MUTED = isContrast ? '#ffffff' : (isDark ? '#94a3b8' : '#475569');
-        var BTN_BG = isContrast ? '#fbbf24' : (isDark ? 'linear-gradient(135deg,#4f46e5,#7c3aed)' : 'linear-gradient(135deg,#4338ca,#6d28d9)');
-        var BTN_FLAT = isContrast ? '#fbbf24' : (isDark ? '#4f46e5' : '#4338ca');
-        var BTN_TEXT = isContrast ? '#000000' : '#ffffff';
+        var _stemThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+        var _detectedTheme = (_stemThemeApi && typeof _stemThemeApi.get === 'function') ? _stemThemeApi.get() : null;
+        var _effContrast = isContrast || _detectedTheme === 'contrast';
+        var _effDark = !_effContrast && (isDark || _detectedTheme === 'dark');
+        var BG = _effContrast ? '#000000' : (_effDark ? 'var(--allo-stem-canvas, #0f172a)' : 'var(--allo-stem-canvas, #f8fafc)');
+        var TEXT = _effContrast ? '#ffffff' : (_effDark ? 'var(--allo-stem-text, #e2e8f0)' : 'var(--allo-stem-text, #0f172a)');
+        var CARD = _effContrast ? '#000000' : (_effDark ? 'var(--allo-stem-panel, rgba(99,102,241,0.08))' : 'var(--allo-stem-panel, #ffffff)');
+        var BORDER = _effContrast ? '#fbbf24' : (_effDark ? 'var(--allo-stem-border, rgba(129,140,248,0.45))' : 'var(--allo-stem-border, #94a3b8)');
+        var ACCENT = _effContrast ? '#fbbf24' : (_effDark ? 'var(--allo-stem-accent, #a5b4fc)' : 'var(--allo-stem-accent, #4338ca)');
+        var MUTED = _effContrast ? '#ffffff' : (_effDark ? 'var(--allo-stem-text-soft, #94a3b8)' : 'var(--allo-stem-text-soft, #475569)');
+        var BTN_BG = _effContrast ? '#fbbf24' : (_effDark ? 'linear-gradient(135deg,#4f46e5,#7c3aed)' : 'linear-gradient(135deg,#4338ca,#6d28d9)');
+        var BTN_FLAT = _effContrast ? '#fbbf24' : (_effDark ? '#4f46e5' : '#4338ca');
+        var BTN_TEXT = _effContrast ? '#000000' : '#ffffff';
 
         var cardStyle = { background: CARD, border: '1px solid ' + BORDER, borderRadius: '12px', padding: '12px' };
         var btnStyle = function(active) {
@@ -2134,15 +2671,17 @@ onSpeak: function(formats) {
           // A result on screen means this exact expression and mode were already
           // solved (edits and mode changes clear it): re-clicking must not re-count.
           var repeat = !!result;
-          var local = mode === 'solve' ? __alloCASPure.solveLinear(expression) : { ok: false };
-          if (local.ok) {
+          var local = __alloCASPure.solveCASLocal(expression, mode);
+          if (local && local.ok) {
             var localHistory = repeat ? history : history.slice(-9).concat([{ expr: expression, mode: mode, result: local.text, verify: local.verify, ts: Date.now() }]);
-            var localModes = _safeMerge(d._modesUsed, { solve: true });
+            var localModes = _safePlainCopy(d._modesUsed);
+            if (_isSafeKey(mode)) localModes[mode] = true;
             var localCount = (d._solveCount || 0) + (repeat ? 0 : 1);
-            updMulti({ result: local.text, verify: local.verify, history: localHistory, isLoading: false, _solveCount: localCount, _modesUsed: localModes });
-            if (!repeat) awardCasXPDedup('solve:local:' + __alloCASPure.normalize(expression), 5, 'Exact local solve');
+            var localFactorCount = (d._factorCount || 0) + (mode === 'factor' && !repeat ? 1 : 0);
+            updMulti({ result: local.text, verify: local.verify, history: localHistory, isLoading: false, _solveCount: localCount, _factorCount: localFactorCount, _modesUsed: localModes });
+            if (!repeat) awardCasXPDedup('solve:local:' + mode + ':' + __alloCASPure.normalize(expression), 5, 'Exact local ' + mode);
             announce(__alloT('stem.algebraCAS.sr_answer', 'Answer:') + ' ' + (local.kind === 'unique' ? 'x = ' + local.answer : local.answer));
-            checkBadges(_safeMerge(d, { _solveCount: localCount, _modesUsed: localModes, history: localHistory }));
+            checkBadges(_safeMerge(d, { _solveCount: localCount, _factorCount: localFactorCount, _modesUsed: localModes, history: localHistory }));
             return;
           }
           var rawCallGemini = _casAiUsable(ctx.callGemini) ? ctx.callGemini : null;

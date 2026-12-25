@@ -27,9 +27,55 @@ const GroupArt=(()=>{
   if(k===3)alt+=' There are '+c.n+' in all.';
   return svg(height,css,alt,art);
  }
+ function areaTwo(c,k,css,ask){
+  const {aT,aO,bT,bO,p1,p2,p3,p4}=split(c);
+  const show=n=>k>=n&&!ask;
+  let art=text(118,18,String(bT),14,ink)+text(244,18,String(bO),14,other)+
+   text(22,64,String(aT),14,ink)+text(22,126,String(aO),14,other);
+  art+='<g data-piece="0">'+area(44,28,148,62,k>=1?soft:'white',ink)+text(118,55,aT+' × '+bT,13,ink)+
+   (show(1)?text(118,76,'= '+p1,15,ink):'')+'</g>';
+  art+='<g data-piece="1">'+area(198,28,92,62,k>=2?warm:'white',other)+text(244,55,aT+' × '+bO,13,other)+
+   (show(2)?text(244,76,'= '+p2,15,other):'')+'</g>';
+  art+='<g data-piece="2">'+area(44,96,148,54,k>=2?soft:'white',ink)+text(118,118,aO+' × '+bT,13,ink)+
+   (show(2)?text(118,139,'= '+p3,15,ink):'')+'</g>';
+  art+='<g data-piece="3">'+area(198,96,92,54,k>=3?warm:'white',other)+text(244,118,aO+' × '+bO,13,other)+
+   (show(3)?text(244,139,'= '+p4,15,other):'')+'</g>';
+  const alt='Area model for '+c.a+' times '+c.b+' split into '+aT+' plus '+aO+' by '+bT+' plus '+bO+'.'+(show(3)?' Total '+c.n+'.':'');
+  return svg(160,css,alt,art);
+ }
+ function remainderArt(c,k,css,ask){
+  const {rows,quotient,remainder}=split(c);
+  const w=Math.min(54,Math.floor(220/rows));
+  let art=text(160,18,c.a+' shared into '+rows+' equal groups',14,ink);
+  for(let i=0;i<rows;i++){
+   const x=16+i*(w+6);
+   art+=area(x,28,w,58,k>=1?soft:'white',ink)+text(x+w/2,44,'G'+(i+1),11,ink)+
+    text(x+w/2,68,k>=1&&!ask?String(quotient):'?',16,ink);
+  }
+  art+=area(16,96,288,36,k>=2?warm:'white',other)+
+   text(160,119,k>=2&&!ask?'Left over (remainder): '+remainder:'Left over (remainder): ?',14,other);
+  const alt=rows+' equal groups'+(k>=1&&!ask?' with '+quotient+' each':'')+(k>=2&&!ask?' and remainder '+remainder:'')+'.';
+  return svg(140,css,alt,art);
+ }
+ function threeDigitArt(c,k,css,ask){
+  const {rows,qH,qT,qO}=split(c);
+  let art=text(160,18,c.a+' ÷ '+rows+' by place value',14,ink);
+  const cols=[['Hundreds',qH,1],['Tens',qT,2],['Ones',qO,3]];
+  cols.forEach(([lbl,val,step],idx)=>{
+   const x=16+idx*98;
+   art+=area(x,30,90,68,k>=step?(idx%2?warm:soft):'white',idx%2?other:ink)+
+    text(x+45,52,lbl,13,idx%2?other:ink)+
+    text(x+45,80,k>=step&&!ask?String(val)+' each':'?',15,idx%2?other:ink);
+  });
+  const alt='Divide '+c.a+' into '+rows+' equal groups by hundreds, tens, and ones.'+(k>=3&&!ask?' '+c.n+' in each group.':'');
+  return svg(108,css,alt,art);
+ }
  function draw(c,k=3,css='group-art',teaching=false){
   const ask=teaching&&k<3;
-  if(!tasks.ids.includes(c.id))return '';
+  if(!tasks.allIds.includes(c.id))return '';
+  if(c.id==='areaTwoDigit')return areaTwo(c,k,css,ask);
+  if(c.id==='shareRemainders')return remainderArt(c,k,css,ask);
+  if(c.id==='shareThreeDigit')return threeDigitArt(c,k,css,ask);
   if(c.id==='fiveGroups')return five(c,k,css,ask);
   const share=divide(c.id),{rows,columns,start,rest,tens,ones,trade,available,left,right}=split(c);
   // A bar represents ten. A dot represents one. Column widths never
@@ -76,6 +122,33 @@ const GroupArt=(()=>{
  }
  function stages(c){
   const {id,a,b,n}=c;
+  if(id==='areaTwoDigit'){
+   const {aT,aO,bT,bO,p1,p2,p3,p4}=split(c);
+   return [
+    ['Split both factors',a+' = '+aT+' + '+aO+' and '+b+' = '+bT+' + '+bO+'.'],
+    ['Multiply tens by tens',aT+' × '+bT+' = '+p1+'.'],
+    ['Find the remaining boxes',aT+' × '+bO+' = '+p2+', '+aO+' × '+bT+' = '+p3+', '+aO+' × '+bO+' = '+p4+'.'],
+    ['Add all four partial products',p1+' + '+p2+' + '+p3+' + '+p4+' = '+n+'.']
+   ];
+  }
+  if(id==='shareRemainders'){
+   const {quotient,remainder,used}=split(c);
+   return [
+    ['Set up equal groups','Share '+a+' equally into '+b+' groups.'],
+    ['Find the equal shares',b+' × '+quotient+' = '+used+'. Each group gets '+quotient+'.'],
+    ['Find the remainder',a+' − '+used+' = '+remainder+' left over ('+remainder+' < '+b+').'],
+    ['Check with multiplication',b+' × '+quotient+' + '+remainder+' = '+a+'. Answer: '+n+'.']
+   ];
+  }
+  if(id==='shareThreeDigit'){
+   const {qH,remH,availT,qT,remT,availO,qO}=split(c);
+   return [
+    ['Share the hundreds','Each of the '+b+' groups gets '+qH+' hundred'+(qH===1?'':'s')+(remH?'. Trade '+remH+' hundred for tens.':'.')],
+    ['Share the tens',availT+' tens ÷ '+b+' = '+qT+' ten'+(qT===1?'':'s')+' each'+(remT?'. Trade '+remT+' ten for ones.':'.')],
+    ['Share the ones',availO+' ones ÷ '+b+' = '+qO+' one'+(qO===1?'':'s')+' each.'],
+    ['Combine and check',n+' in each group. '+b+' × '+n+' = '+a+'.']
+   ];
+  }
   const {rows,columns,rest,start,tens,ones,trade,available,left,right}=split(c);
   if(id==='fiveGroups')return [
    ['Find five rows','I make '+a+' rows of '+b+'. I separate the first five rows.'],
@@ -100,6 +173,9 @@ const GroupArt=(()=>{
   ];
  }
  function instruction(c){
+  if(c.id==='areaTwoDigit')return 'Split both two-digit factors into tens and ones. Record all four partial products, then add.';
+  if(c.id==='shareRemainders')return 'Share into equal groups. Record the whole-number quotient and any leftover remainder.';
+  if(c.id==='shareThreeDigit')return 'Share hundreds first, trade any leftover hundreds to tens, then share tens and ones.';
   if(c.id==='fiveGroups')return 'Count the five rows of dots, then the other rows. Add both amounts.';
   if(c.id==='splitTimes'){
    const {rows,columns}=split(c);

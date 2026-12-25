@@ -33,11 +33,11 @@ function drawSlide(n,single=false){
  presented=s;
  if(!s.guided||!list[slide]?.guided||n<=slide)workspace=null;
  slide=n;
- el('actions').innerHTML=button('Blank screen','pauseBoard()');
+ el('actions').innerHTML=button('Blank screen','bd-pause');
  el('top').innerHTML='<div class="tools"><div><small>Class board · '+(n+1)+' of '+list.length+'</small>'+
   '<h1 id="phase" tabindex="-1">'+s.label+'</h1></div><div class="sequence" role="group" aria-label="Choose a sequence">'+
-  [0,3,1,2].map(i=>'<button aria-pressed="'+(i===setNumber)+'" onclick="chooseSequence('+i+')">'+['Lesson A','Set 1','Set 2','Lesson B'][i]+'</button>').join('')+
-  '</div><select aria-label="Choose a lesson" onchange="lesson=Number(this.value);workspace=null;drawSlide(0)">'+
+  [0,3,1,2].map(i=>'<button type="button" aria-pressed="'+(i===setNumber)+'" data-act="bd-seq" data-arg="'+i+'">'+['Lesson A','Set 1','Set 2','Lesson B'][i]+'</button>').join('')+
+  '</div><select aria-label="Choose a lesson" data-chg="bd-lesson">'+
   data.map((x,i)=>'<option value="'+i+'" '+(i===lesson?'selected':'')+'>'+(s.paired&&(n>=2||single)&&i===lesson?'Skill '+(i+1):x.title)+'</option>').join('')+'</select></div>';
  const material=s.paired?s.anchor:s.model?workedPicture(s.item):s.guided?workbench(l.id,s.item):'';
  el('view').innerHTML='<article class="board-surface'+(material?' with-model':'')+(s.paired?' paired-board':'')+'">'+
@@ -46,11 +46,11 @@ function drawSlide(n,single=false){
   '<div class="board-feedback">'+
   '<div class="response" id="signal" role="status">'+(s.model?'Watch the model':'Think quietly')+'</div>'+
   '<div id="board-answer" role="status"></div></div></article>'+
-  '<div class="row board-tools">'+(n?button('Back','drawSlide(slide-1)'):'')+
-  (s.model?'':button('Signal to respond','signalGroup()',true))+
-  '<button id="reveal" aria-expanded="false" aria-controls="board-answer" onclick="toggleAnswer()">Show '+(s.model?'model':'answer')+'</button>'+
-  (s.paired&&!s.model?button('Try again','drawSlide(slide,true)'):'')+
-  (n+1<list.length?button('Next','drawSlide(slide+1)',s.model):button('Start again','drawSlide(0)'))+'</div>';
+  '<div class="row board-tools">'+(n?button('Back','bd-slide',false,slide-1):'')+
+  (s.model?'':button('Signal to respond','bd-signal',true))+
+  '<button type="button" id="reveal" aria-expanded="false" aria-controls="board-answer" data-act="bd-toggle">Show '+(s.model?'model':'answer')+'</button>'+
+  (s.paired&&!s.model?button('Try again','bd-slide',false,slide+'|1'):'')+
+  (n+1<list.length?button('Next','bd-slide',s.model,slide+1):button('Start again','bd-slide',false,0))+'</div>';
  el('foot').textContent='Use words, writing, objects, pointing or AAC. Take the time you need. · Use ← or → to change slides and Esc to blank or resume.';
  el('phase').focus();
 }
@@ -79,6 +79,14 @@ function pauseBoard(){
  const paused=document.querySelector('main').hidden=!document.querySelector('main').hidden;
  el('actions').querySelector('button').textContent=paused?'Resume board':'Blank screen';
 }
+registerActions({
+ 'bd-pause':()=>pauseBoard(),
+ 'bd-seq':(_,arg)=>chooseSequence(Number(arg)),
+ 'bd-lesson':node=>{lesson=Number(node.value);workspace=null;drawSlide(0)},
+ 'bd-slide':(_,arg)=>{const [n,s]=String(arg||'0').split('|');drawSlide(Number(n),s==='1')},
+ 'bd-signal':()=>signalGroup(),
+ 'bd-toggle':()=>toggleAnswer()
+});
 window.addEventListener('keydown',e=>{
  if(e.repeat||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.target.tagName==='SELECT')return;
  if(e.key==='Escape'){pauseBoard();return}

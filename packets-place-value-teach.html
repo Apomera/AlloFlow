@@ -20,6 +20,7 @@
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_place_value_teach_studio.js" defer></script>
 <script src="packets_di_audio_refresher.js" defer></script>
 </head>
@@ -147,7 +148,7 @@
         <select id="pv-preset"></select>
       </div>
       <div class="field">
-        <label for="pv-problems">Problems (one per line: <code>27 + 15</code> or <code>42 - 17</code> — sums up to 999; Base-10 trades are computed automatically)</label>
+        <label for="pv-problems">Problems (one per line: <code>27 + 15</code>, <code>304 - 127</code>, <code>1248 + 1375</code>, or <code>2.47 + 1.38</code> — Base-10 trades &amp; vertical algorithm are computed automatically)</label>
         <textarea id="pv-problems" rows="6" spellcheck="false" placeholder="27 + 15&#10;38 + 24&#10;42 - 17&#10;304 - 127"></textarea>
         <p id="pv-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
@@ -204,10 +205,17 @@
         </select>
       </div>
       <div class="field">
+        <label class="ack"><input type="checkbox" id="pv-quick-check"> <span>Quick check / retrieval mode (start directly at Step 3 Solve &amp; Explain without modeling first)</span></label>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="pv-include-transfer"> <span>Add 1 parallel near-transfer check problem at the end (skipped in Quick check mode)</span></label>
+      </div>
+      <div class="field">
         <label class="ack"><input type="checkbox" id="pv-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="pv-start">Start live place-value lesson</button>
+        <button type="button" class="btn" id="pv-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="pv-print-sheet">Download printable Base-10 worksheet (.html)</button>
         <button type="button" class="btn" id="pv-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="pv-open-offline-quiz">Offline / paper exit ticket</button>
@@ -228,7 +236,7 @@
         <div class="pv-board-tools">
           <button type="button" class="btn" id="pv-text-size" aria-pressed="false">Larger text (A+)</button>
           <button type="button" class="btn" id="pv-board-toggle" aria-pressed="false">Board mode (B)</button>
-          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="pv-live" data-speak-targets="pv-prompt" aria-pressed="false">Read aloud (S)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="pv-live" data-speak-targets="pv-prompt,pv-expr-text" aria-pressed="false">Read aloud (S)</button>
           <div data-pace-timer="1" data-pace-live="pv-live" role="group" aria-label="Small-group pacing timer"></div>
         </div>
       </div>
@@ -237,6 +245,7 @@
         <p id="pv-step-label" class="pv-badge">Step 1 · Decompose &amp; Check Regrouping (I do)</p>
         <p id="pv-prompt" class="pv-prompt"></p>
         <div id="pv-bilingual-bar" class="pv-bilingual-bar" hidden></div>
+        <div id="pv-bilingual-gloss" class="pv-bilingual-bar" hidden></div>
 
         <div class="pv-equation-row" id="pv-equation-display">
           <span id="pv-expr-text"></span>
@@ -259,6 +268,8 @@
 
         <div class="pv-controls">
           <button type="button" class="btn" id="pv-toggle-trade" hidden>Show 10-for-1 trade (V)</button>
+          <button type="button" class="btn" id="pv-az-step" hidden>Across-zero Step 2: 1T &rarr; 10O</button>
+          <button type="button" class="btn" id="pv-hide-visual" hidden>Hide visual</button>
           <button type="button" class="btn btn-primary" id="pv-next-phase">Model with Base-10 chart (Space)</button>
           <button type="button" class="btn" id="pv-reveal" hidden>Reveal answer &amp; trade proof (R)</button>
           <button type="button" class="btn btn-primary" id="pv-got-it" hidden>Got it (G)</button>
@@ -319,6 +330,7 @@
         <a class="btn" href="packets-manipulatives.html">Explore Interactive Base-10 Blocks</a>
         <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
         <a class="btn" id="pv-done-lesson-block" href="packets-lesson-block.html#preset=place_value_regroup_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn btn-primary" id="pv-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="pv-done-sheet">Download printable Base-10 worksheet (.html)</button>
         <button type="button" class="btn" id="pv-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="pv-done-open-form">Open in Google Form Builder</button>

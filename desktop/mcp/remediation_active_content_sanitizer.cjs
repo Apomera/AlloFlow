@@ -30,8 +30,15 @@ const HIGH_RISK_ANNOT_SUBTYPES = new Set(['RichMedia', 'FileAttachment']);
 function resolvePdfLib(opts) {
   const o = opts || {};
   if (o.PDFLib && typeof o.PDFLib.PDFDocument === 'function') return o.PDFLib;
+  const assetsRoots = [
+    o.assetsRoot,
+    process.env.ALLOFLOW_MCP_ASSETS_DIR,
+    path.join(__dirname, '..', 'assets'),
+    path.join(__dirname, '..', '..'),
+  ].filter(Boolean);
   const candidates = [
     path.join(__dirname, 'vendor', 'pdf-lib.min.js'),
+    ...assetsRoots.map((r) => path.join(r, 'runtime_assets', 'document', 'pdf-lib-1.17.1', 'pdf-lib.min.js')),
     path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'pdf-lib.min.js'),
     'pdf-lib',
   ];

@@ -102,13 +102,13 @@ function manualEntry(form){
  const prompts=l.items.slice(offset,offset+5).map((it,i)=>
   '<div class="answer-line"><label for="number'+i+'">'+(i+1)+'. '+it.q.replace('__','□')+'</label>'+
   '<input id="number'+i+'" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Answer '+(i+1)+'">'+
-  '<select id="support'+i+'" aria-label="Support for item '+(i+1)+'" onchange="changeSupport('+i+')">'+
+  '<select id="support'+i+'" aria-label="Support for item '+(i+1)+'" data-chg="rc-support" data-arg="'+i+'">'+
   '<option value="alone">Independent</option><option value="help">Math prompt</option><option value="skip">Unanswered</option></select></div>').join('');
  el('view').innerHTML='<section class="record-form"><small>Series '+p.formSet+' · '+formName(form)+'</small><h2 tabindex="-1">Enter paper, spoken or AAC answers</h2>'+
   '<p>Record the first response. A partner who only writes or reads the question is an access support. Choose Math prompt if someone taught a step or gave a clue.</p>'+
   '<label for="taken">Day completed</label><input id="taken" type="date" value="'+ev.day()+'" max="'+ev.day()+'" min="2000-01-01">'+prompts+
-  '<label><input id="same" type="checkbox"> These responses belong to the learner in this session.</label>'+
-  '<p id="issue" class="error" role="alert"></p>'+row(button('Record answers',"scorePaper('"+form+"')",true),button('Cancel','selectLesson(current,3)'))+
+  '<label><input id="same" type="checkbox"> These responses belong to the student in this session.</label>'+
+  '<p id="issue" class="error" role="alert"></p>'+row(button('Record answers','rc-score',true,form),button('Cancel','t-tab',false,'3'))+
   (p[form]?'<p class="muted gap">The existing attempt will stay in the history. The new attempt will guide the next lesson.</p>':'')+'</section>';
  el('live').textContent='';focusTitle();
 }
@@ -140,3 +140,7 @@ function historyList(p){
   (p[a.form]===a?' · Current':' · Earlier')+'<br>'+score(a)+'</li>').join('');
  return '<details><summary>Attempt history ('+p.attempts.length+')</summary><p class="muted">Newest entry first. Only the current entry on each form guides the plan. Reusing a form can make its questions familiar.</p><ol>'+rows+'</ol></details>';
 }
+registerActions({
+ 'rc-support':(_,arg)=>changeSupport(Number(arg)),
+ 'rc-score':(_,arg)=>scorePaper(arg)
+});

@@ -143,7 +143,7 @@ export function RoomView({ room, progress, onAction, disabled = false, notice = 
     if (id !== selectedId && notice) setDismissedNotice(notice);
     setWorkspace(previous => ({ ...previous, selectedId: id }));
     if (scrollMobile && typeof window !== 'undefined' && window.innerWidth <= 760) {
-      setTimeout(() => detailRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }), 20);
+      setTimeout(() => detailRef.current?.scrollIntoView?.({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'nearest' }), 20);
     }
   };
   useEffect(() => { if (focusSelection.current) { focusSelection.current = false; detailRef.current?.focus(); } }, [workspace.selectedId, workspace]);

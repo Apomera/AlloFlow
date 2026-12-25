@@ -2268,8 +2268,96 @@
       // 2026-12-13 (P4a): Optional Practice-only Sound Warm-Up (Watch · Say · Try) probes up to 4 target phoneme clips.
       var warmupSpecs = [];
       if (opts.soundWarmup === true && opts.mode !== 'probe' && !(opts.helpPlan && opts.helpPlan.mode === 'check')) {
+        var WARMUP_GRAPHEME_FALLBACK = {
+          sh: ['sh'], ch: ['tch', 'ch'], th: ['th'], dh: ['th'], ng: ['ng'], wh: ['wh'],
+          k: ['ck', 'k', 'c'], j: ['dge', 'ge', 'j', 'g'], f: ['ph', 'ff', 'f'], s: ['ss', 'ce', 's', 'c'],
+          z: ['zz', 'z', 's'], r: ['wr', 'rr', 'r'], n: ['kn', 'nn', 'n'], m: ['mb', 'mm', 'm'],
+          ay: ['eigh', 'ai', 'ay', 'a'], ee: ['ee', 'ea', 'ie', 'e'], ie: ['igh', 'ie', 'y', 'i'],
+          oa: ['oa', 'ow', 'oe', 'o'], oo: ['oo', 'ue', 'ew', 'u'], oo_short: ['oo', 'u'],
+          oy: ['oi', 'oy'], ow: ['ou', 'ow'], aw: ['aw', 'au', 'o'],
+          ar: ['ar'], or: ['or'], er: ['er', 'ir', 'ur'], ir: ['ir', 'er', 'ur'], ur: ['ur', 'er', 'ir'],
+          air: ['air', 'are', 'ear'], ear: ['ear', 'eer']
+        };
+        var pickWarmupExampleRow = function (wantSound) {
+          var firstSoundRow = null;
+          var anySoundRow = null;
+          for (var ri = 0; ri < rows.length; ri++) {
+            var r = rows[ri];
+            var rp = r && Array.isArray(r.phonemes) ? r.phonemes : [];
+            if (!rp.length) continue;
+            if (!firstSoundRow && core.phonemeLabel(rp[0], true) === wantSound) {
+              firstSoundRow = r;
+              break;
+            }
+            if (!anySoundRow) {
+              for (var pi = 0; pi < rp.length; pi++) {
+                if (core.phonemeLabel(rp[pi], true) === wantSound) { anySoundRow = r; break; }
+              }
+            }
+          }
+          return firstSoundRow || anySoundRow;
+        };
+        var computeWarmupHighlight = function (wantSound, exampleRow, fallbackWord) {
+          var exWord = String((exampleRow && exampleRow.word) || fallbackWord || '').trim();
+          if (!exWord || !wantSound) return null;
+          var exPhonemes = exampleRow && Array.isArray(exampleRow.phonemes) ? exampleRow.phonemes : [];
+          // 1. Exact grapheme-to-phoneme alignment via core.soundAnalysis
+          if (exPhonemes.length && typeof core.soundAnalysis === 'function') {
+            try {
+              var analysis = core.soundAnalysis(exWord, exPhonemes);
+              if (analysis && Array.isArray(analysis.chunks) && analysis.chunks.length) {
+                var bestChunk = null;
+                var cursor = 0;
+                for (var ci = 0; ci < analysis.chunks.length; ci++) {
+                  var ch = analysis.chunks[ci];
+                  var chText = String((ch && ch.text) || '');
+                  var chAt = typeof (ch && ch.at) === 'number' ? ch.at : cursor;
+                  cursor = chAt + chText.length;
+                  var size = Math.max(1, Number(ch && ch.size) || 1);
+                  var matched = false;
+                  for (var si = 0; si < size; si++) {
+                    var snd = analysis.sounds && analysis.sounds[(ch.start || 0) + si];
+                    if (snd && core.phonemeLabel(snd, true) === wantSound) { matched = true; break; }
+                  }
+                  if (!matched) continue;
+                  var letters = (ch.silentE && chText.length > 1) ? chText.slice(0, -1) : chText;
+                  if (chAt >= 0 && letters.length > 0 && chAt + letters.length <= exWord.length) {
+                    var cand = { start: chAt, end: chAt + letters.length };
+                    if (ch.start === 0) { bestChunk = cand; break; }
+                    if (!bestChunk) bestChunk = cand;
+                  }
+                }
+                if (bestChunk) {
+                  return {
+                    highlightRange: [bestChunk.start, bestChunk.end],
+                    highlightText: exWord.slice(bestChunk.start, bestChunk.end)
+                  };
+                }
+              }
+            } catch (_) {}
+          }
+          // 2. Safe case-insensitive grapheme fallback
+          var lowerEx = exWord.toLowerCase();
+          var gList = (WARMUP_GRAPHEME_FALLBACK[wantSound] || []).slice();
+          if (/^[a-z]{1,4}$/.test(wantSound) && gList.indexOf(wantSound) < 0) gList.push(wantSound);
+          var preferStart = !!(exPhonemes.length && core.phonemeLabel(exPhonemes[0], true) === wantSound);
+          if (preferStart) {
+            for (var gi0 = 0; gi0 < gList.length; gi0++) {
+              if (lowerEx.indexOf(gList[gi0]) === 0) {
+                return { highlightRange: [0, gList[gi0].length], highlightText: exWord.slice(0, gList[gi0].length) };
+              }
+            }
+          }
+          for (var gi = 0; gi < gList.length; gi++) {
+            var pos = lowerEx.indexOf(gList[gi]);
+            if (pos >= 0 && pos + gList[gi].length <= exWord.length) {
+              return { highlightRange: [pos, pos + gList[gi].length], highlightText: exWord.slice(pos, pos + gList[gi].length) };
+            }
+          }
+          return null;
+        };
         var seenW = Object.create(null);
-        var addWarmupSound = function (rawSound, exampleWord) {
+        var addWarmupSound = function (rawSound, exampleRowOrWord) {
           var s = core.phonemeLabel(rawSound, true);
           if (!s || seenW[s] || warmupSpecs.length >= 4) return;
           var cands = core.phonemeBankCandidates(s);
@@ -2279,32 +2367,38 @@
           }
           seenW[s] = true;
           if (hitKey && wanted.indexOf('phonemes|' + hitKey) < 0) wanted.push('phonemes|' + hitKey);
-          warmupSpecs.push({ sound: s, key: hitKey, example: String(exampleWord || '') });
+          var exRow = (exampleRowOrWord && typeof exampleRowOrWord === 'object') ? exampleRowOrWord : pickWarmupExampleRow(s);
+          var exWord = exRow ? String(exRow.word || '') : (typeof exampleRowOrWord === 'string' ? exampleRowOrWord : '');
+          var hl = computeWarmupHighlight(s, exRow, exWord);
+          var spec = { sound: s, key: hitKey, example: exWord };
+          if (hl) {
+            spec.highlightRange = hl.highlightRange;
+            spec.highlightText = hl.highlightText;
+          }
+          warmupSpecs.push(spec);
         };
         // 2026-12-14: opts.soundWarmupSounds (the sounds a teacher taught in Teach sounds) replace the automatic
-        // choice. Each takes its example from the first word of the file that has the sound, if any.
+        // choice. Each takes its example from a word in the file that starts with the sound when available, else first match.
         var chosenWarmup = Array.isArray(opts.soundWarmupSounds) ? opts.soundWarmupSounds.filter(function (s) { return typeof s === 'string' && s.trim(); }) : [];
         if (chosenWarmup.length) {
           chosenWarmup.forEach(function (raw) {
             var want = core.phonemeLabel(raw.trim(), true);
-            var exampleRow = null;
-            for (var ri = 0; ri < rows.length && !exampleRow; ri++) {
-              var rp = rows[ri] && Array.isArray(rows[ri].phonemes) ? rows[ri].phonemes : [];
-              for (var pi = 0; pi < rp.length; pi++) {
-                if (core.phonemeLabel(rp[pi], true) === want) { exampleRow = rows[ri]; break; }
-              }
-            }
-            addWarmupSound(raw.trim(), exampleRow ? exampleRow.word : '');
+            var exampleRow = pickWarmupExampleRow(want);
+            addWarmupSound(raw.trim(), exampleRow || '');
           });
         }
         if (!warmupSpecs.length) {
           if (typeof opts.sound === 'string' && opts.sound.trim()) {
-            var firstExample = rows.length ? String(rows[0].word || '') : '';
-            addWarmupSound(opts.sound.trim(), firstExample);
+            var targetS = core.phonemeLabel(opts.sound.trim(), true);
+            var optRow = pickWarmupExampleRow(targetS) || (rows.length ? rows[0] : '');
+            addWarmupSound(opts.sound.trim(), optRow);
           }
           rows.forEach(function (r) {
             if (warmupSpecs.length >= 4 || !r || !Array.isArray(r.phonemes)) return;
-            r.phonemes.forEach(function (p) { addWarmupSound(p, r.word); });
+            r.phonemes.forEach(function (p) {
+              var ps = core.phonemeLabel(p, true);
+              addWarmupSound(p, pickWarmupExampleRow(ps) || r);
+            });
           });
         }
       }
@@ -2573,7 +2667,7 @@
             var exUri = banks.words[exKey];
             if (exUri && uriToAudioId[exUri]) exClip = uriToAudioId[exUri];
           }
-          return {
+          var outRow = {
             sound: sp.sound,
             label: '/' + sp.sound + '/',
             example: sp.example || '',
@@ -2581,6 +2675,11 @@
             audio: clipId,
             exampleAudio: exClip,
           };
+          if (Array.isArray(sp.highlightRange) && sp.highlightRange.length === 2) {
+            outRow.highlightRange = sp.highlightRange.slice();
+            if (typeof sp.highlightText === 'string' && sp.highlightText) outRow.highlightText = sp.highlightText;
+          }
+          return outRow;
         });
         if (warmupRows.length) lesson.soundWarmup = { sounds: warmupRows };
       }

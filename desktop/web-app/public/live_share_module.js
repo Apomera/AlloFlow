@@ -264,7 +264,7 @@ function readLiveShareGroupPresets() {
 function _lsWriteLiveShareGroupPresets(list) {
   try {
     if (typeof localStorage === 'undefined') return false;
-    localStorage.setItem(LIVE_SHARE_GROUP_PRESETS_KEY, JSON.stringify(list));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LIVE_SHARE_GROUP_PRESETS_KEY, JSON.stringify(list));else localStorage.setItem(LIVE_SHARE_GROUP_PRESETS_KEY, JSON.stringify(list));
     return true;
   } catch (_) {
     return false;
@@ -406,9 +406,9 @@ function saveLiveShareMatchmakerUrl(url) {
   const clean = sanitizeLiveShareMatchmakerUrl(raw);
   try {
     if (typeof localStorage !== 'undefined') {
-      if (clean) localStorage.setItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, clean);else if (!raw) localStorage.removeItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY);
+      if (clean) typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, clean) : localStorage.setItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, clean);else if (!raw) localStorage.removeItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY);
       // An invalid link is kept as typed so the teacher sees it and can fix it.
-      else localStorage.setItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, raw);
+      else typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, raw) : localStorage.setItem(LIVE_SHARE_MATCHMAKER_STORAGE_KEY, raw);
     }
   } catch (_) {}
   return clean;
@@ -5614,7 +5614,7 @@ function _lsSaveRecentPulse(question) {
   if (!clean) return _lsReadRecentPulses();
   const next = [clean, ..._lsReadRecentPulses().filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 3);
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LIVE_SHARE_RECENT_PULSES_KEY, JSON.stringify(next));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LIVE_SHARE_RECENT_PULSES_KEY, JSON.stringify(next));else if (typeof localStorage !== 'undefined') localStorage.setItem(LIVE_SHARE_RECENT_PULSES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -6000,7 +6000,7 @@ function LiveSharePanel(props) {
   const handleStartLiveShare = async () => {
     const cleanMm = saveLiveShareMatchmakerUrl(matchmakerInput);
     try {
-      if (turnInput.trim()) localStorage.setItem(LIVE_SHARE_TURN_STORAGE_KEY, turnInput.trim());else localStorage.removeItem(LIVE_SHARE_TURN_STORAGE_KEY);
+      if (turnInput.trim()) typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(LIVE_SHARE_TURN_STORAGE_KEY, turnInput.trim()) : localStorage.setItem(LIVE_SHARE_TURN_STORAGE_KEY, turnInput.trim());else localStorage.removeItem(LIVE_SHARE_TURN_STORAGE_KEY);
     } catch (_) {}
     const defaultMmDisabled = isDefaultMatchmakerDisabled();
     if (defaultMmDisabled && (!cleanMm || isCommunityDefaultMatchmakerUrl(cleanMm))) {

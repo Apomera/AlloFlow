@@ -74,9 +74,123 @@ try {
   NodeExporters = null;
 }
 
+let EpubValidation = null;
+try {
+  EpubValidation = require('./remediation_epub_validation.cjs');
+} catch (_) {
+  EpubValidation = null;
+}
+
+const ACTIVE_QUEUE_LOCKS = new Set();
+const QUEUE_LOCK_STALE_MS = 5 * 60 * 1000;
+const QUEUE_LOCK_WAIT_MS = 10000;
+
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; }
+  catch (err) { return !!(err && err.code === 'EPERM'); }
+}
+
+function acquireQueueLockOnce(lockPath) {
+  const payload = JSON.stringify({ pid: process.pid, startedAt: Date.now() }) + '\n';
+  try {
+    const fd = fs.openSync(lockPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try { fs.writeSync(fd, payload); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    return true;
+  } catch (err) {
+    if (!err || err.code !== 'EEXIST') throw err;
+    try {
+      const st = fs.lstatSync(lockPath);
+      if (st.isSymbolicLink() || !st.isFile()) {
+        throw new Error(`Refusing unsafe queue lock path: ${lockPath}`);
+      }
+      let info = null;
+      try { info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), safeReviver); } catch (_) { info = null; }
+      const startedAt = Number(info && info.startedAt) || st.mtimeMs;
+      const staleByAge = (Date.now() - startedAt) > QUEUE_LOCK_STALE_MS;
+      const deadPid = Boolean(info && Number.isInteger(info.pid) && info.pid > 0 && !isPidAlive(info.pid));
+      if (staleByAge || deadPid) {
+        try { fs.unlinkSync(lockPath); } catch (_) {}
+      }
+    } catch (statErr) {
+      if (statErr && /Refusing unsafe queue lock/.test(String(statErr.message || ''))) throw statErr;
+    }
+    return false;
+  }
+}
+
+function releaseQueueLock(lockPath) {
+  try {
+    const st = fs.lstatSync(lockPath);
+    if (st.isSymbolicLink() || !st.isFile()) return;
+    let info = null;
+    try { info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), safeReviver); } catch (_) { info = null; }
+    if (!info || info.pid === process.pid) {
+      fs.unlinkSync(lockPath);
+    }
+  } catch (_) {}
+}
+
+function withQueueLockSync(rootDir, fn) {
+  const absRoot = path.resolve(rootDir);
+  const lockKey = process.platform === 'win32' ? absRoot.toLowerCase() : absRoot;
+  if (ACTIVE_QUEUE_LOCKS.has(lockKey)) return fn();
+  fs.mkdirSync(absRoot, { recursive: true });
+  const lockPath = path.join(absRoot, '.queue.lock');
+  const deadline = Date.now() + QUEUE_LOCK_WAIT_MS;
+  let acquired = false;
+  while (!acquired) {
+    acquired = acquireQueueLockOnce(lockPath);
+    if (!acquired) {
+      if (Date.now() >= deadline) {
+        throw new Error(`Timed out waiting for Day-2 queue lock: ${lockPath}`);
+      }
+      const waitUntil = Date.now() + 25;
+      while (Date.now() < waitUntil) { /* brief bounded retry */ }
+    }
+  }
+  ACTIVE_QUEUE_LOCKS.add(lockKey);
+  try {
+    return fn();
+  } finally {
+    ACTIVE_QUEUE_LOCKS.delete(lockKey);
+    releaseQueueLock(lockPath);
+  }
+}
+
+async function withQueueLockAsync(rootDir, fn) {
+  const absRoot = path.resolve(rootDir);
+  const lockKey = process.platform === 'win32' ? absRoot.toLowerCase() : absRoot;
+  if (ACTIVE_QUEUE_LOCKS.has(lockKey)) return await fn();
+  fs.mkdirSync(absRoot, { recursive: true });
+  const lockPath = path.join(absRoot, '.queue.lock');
+  const deadline = Date.now() + QUEUE_LOCK_WAIT_MS;
+  let acquired = false;
+  while (!acquired) {
+    acquired = acquireQueueLockOnce(lockPath);
+    if (!acquired) {
+      if (Date.now() >= deadline) {
+        throw new Error(`Timed out waiting for Day-2 queue lock: ${lockPath}`);
+      }
+      await new Promise((r) => setTimeout(r, 25));
+    }
+  }
+  ACTIVE_QUEUE_LOCKS.add(lockKey);
+  try {
+    return await fn();
+  } finally {
+    ACTIVE_QUEUE_LOCKS.delete(lockKey);
+    releaseQueueLock(lockPath);
+  }
+}
+
 function loadPlaywrightRuntime() {
   const candidates = [
+    'playwright-core',
     'playwright',
+    '@playwright/test',
+    path.join(__dirname, '..', 'node_modules', 'playwright-core'),
+    path.join(__dirname, '..', 'node_modules', 'playwright'),
     path.join(__dirname, 'runtime', 'node_modules', 'playwright-core'),
     path.join(__dirname, 'runtime', 'node_modules', 'playwright'),
   ];
@@ -93,13 +207,16 @@ function loadPlaywrightRuntime() {
 
 function findVerapdfJar() {
   const candidates = [
+    process.env.ALLOFLOW_MCP_VERAPDF_CLI || '',
     process.env.ALLOFLOW_VERAPDF_JAR || '',
-    path.join(__dirname, '..', '..', 'verapdf', 'verapdf-cli.jar'),
+    process.env.ALLOFLOW_MCP_ASSETS_DIR ? path.join(path.resolve(process.env.ALLOFLOW_MCP_ASSETS_DIR), 'verapdf', 'verapdf-cli.jar') : '',
     path.join(__dirname, '..', 'assets', 'verapdf', 'verapdf-cli.jar'),
+    path.join(__dirname, '..', '..', 'verapdf', 'verapdf-cli.jar'),
   ].filter(Boolean);
   for (const c of candidates) {
     try {
-      if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
+      const st = fs.lstatSync(c);
+      if (!st.isSymbolicLink() && st.isFile()) return c;
     } catch (_) {}
   }
   return null;
@@ -109,12 +226,21 @@ function runDefaultVerapdf({ pdfPath, pdfuaPart }) {
   const { spawnSync } = require('node:child_process');
   const jar = findVerapdfJar();
   if (!jar) return { status: 'skipped', reason: 'verapdf_jar_missing', ok: null, failed: null, passed: null };
-  const javaProbe = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
-  if (javaProbe.error || javaProbe.status !== 0) {
-    return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
+  let javaBin = 'java';
+  if (EpubValidation && typeof EpubValidation.javaRuntime === 'function') {
+    const probe = EpubValidation.javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null);
+    if (!probe || !probe.present) {
+      return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
+    }
+    javaBin = probe.java || 'java';
+  } else {
+    const javaProbe = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+    if (javaProbe.error || javaProbe.status !== 0) {
+      return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
+    }
   }
   const flavour = pdfuaPart === 1 ? 'ua1' : 'ua2';
-  const res = spawnSync('java', ['-jar', jar, '-f', flavour, '--format', 'json', '--maxfailuresdisplayed', '5', pdfPath], {
+  const res = spawnSync(javaBin, ['-jar', jar, '-f', flavour, '--format', 'json', '--maxfailuresdisplayed', '5', pdfPath], {
     encoding: 'utf8',
     windowsHide: true,
     maxBuffer: 64 * 1024 * 1024,
@@ -1011,14 +1137,16 @@ function writeQueueArtifacts(rootDir, state) {
 
 function initWorkspace(rootDir) {
   const absRoot = path.resolve(rootDir);
-  fs.mkdirSync(absRoot, { recursive: true });
-  for (const sub of WORKSPACE_DIRS) {
-    fs.mkdirSync(path.join(absRoot, sub), { recursive: true });
-  }
-  const sp = stateFilePath(absRoot);
-  const state = fs.existsSync(sp) ? loadState(absRoot) : createEmptyState();
-  writeQueueArtifacts(absRoot, state);
-  return { rootDir: absRoot, state, counts: computeGateCounts(state.items) };
+  return withQueueLockSync(absRoot, () => {
+    fs.mkdirSync(absRoot, { recursive: true });
+    for (const sub of WORKSPACE_DIRS) {
+      fs.mkdirSync(path.join(absRoot, sub), { recursive: true });
+    }
+    const sp = stateFilePath(absRoot);
+    const state = fs.existsSync(sp) ? loadState(absRoot) : createEmptyState();
+    writeQueueArtifacts(absRoot, state);
+    return { rootDir: absRoot, state, counts: computeGateCounts(state.items) };
+  });
 }
 
 function walkInboxFiles(inboxDir, realInbox, currentDir, acc, rejected, rootDirForLog) {
@@ -1065,6 +1193,12 @@ function makeTitleFromRel(relPath) {
 
 async function scanAndIngest(rootDir, opts = {}) {
   const absRoot = path.resolve(rootDir);
+  const dryRun = Boolean(opts.dryRun);
+  const run = async () => _scanAndIngestUnlocked(absRoot, opts);
+  return dryRun ? run() : withQueueLockAsync(absRoot, run);
+}
+
+async function _scanAndIngestUnlocked(absRoot, opts = {}) {
   const dryRun = Boolean(opts.dryRun);
   const processor = typeof opts.processor === 'function' ? opts.processor : null;
   const inboxDir = path.join(absRoot, 'inbox');
@@ -1261,6 +1395,10 @@ async function scanAndIngest(rootDir, opts = {}) {
 
 function registerDerivedArtifact(rootDir, opts = {}) {
   const absRoot = path.resolve(rootDir);
+  return withQueueLockSync(absRoot, () => _registerDerivedArtifactUnlocked(absRoot, opts));
+}
+
+function _registerDerivedArtifactUnlocked(absRoot, opts = {}) {
   const id = String(opts.id || '').trim();
   const kind = String(opts.kind || '').trim();
   const sourceHtmlSha256 = String(opts.sourceHtmlSha256 || '').trim().toLowerCase();
@@ -1293,6 +1431,10 @@ function registerDerivedArtifact(rootDir, opts = {}) {
 
 function detectAndInvalidateStaleArtifacts(rootDir, targetId = null, opts = {}) {
   const absRoot = path.resolve(rootDir);
+  return withQueueLockSync(absRoot, () => _detectAndInvalidateStaleArtifactsUnlocked(absRoot, targetId, opts));
+}
+
+function _detectAndInvalidateStaleArtifactsUnlocked(absRoot, targetId = null, opts = {}) {
   const state = loadState(absRoot);
   const nowIso = opts.nowIso || new Date().toISOString();
   const inboxDir = path.join(absRoot, 'inbox');
@@ -1383,6 +1525,10 @@ function detectAndInvalidateStaleArtifacts(rootDir, targetId = null, opts = {}) 
 
 function recordReviewDecision(rootDir, opts = {}) {
   const absRoot = path.resolve(rootDir);
+  return withQueueLockSync(absRoot, () => _recordReviewDecisionUnlocked(absRoot, opts));
+}
+
+function _recordReviewDecisionUnlocked(absRoot, opts = {}) {
   const id = String(opts.id || '').trim();
   const decision = String(opts.decision || '').trim().toLowerCase();
   const stage = String(opts.stage || 'reviewer').trim().toLowerCase();
@@ -1989,6 +2135,12 @@ function createFullPipelineRunner(opts = {}) {
 async function remediateQueuedItems(rootDir, opts = {}) {
   const absRoot = path.resolve(rootDir);
   const dryRun = Boolean(opts.dryRun);
+  const run = async () => _remediateQueuedItemsUnlocked(absRoot, opts);
+  return dryRun ? run() : withQueueLockAsync(absRoot, run);
+}
+
+async function _remediateQueuedItemsUnlocked(absRoot, opts = {}) {
+  const dryRun = Boolean(opts.dryRun);
   const rebuildStale = Boolean(opts.rebuildStale);
   const allowLocalOcr = Boolean(opts.allowLocalOcr);
   const fullPipeline = Boolean(opts.fullPipeline);
@@ -2283,4 +2435,8 @@ module.exports = {
   buildCmsManifestCsv,
   renderReviewQueueHtml,
   writeQueueArtifacts,
+  withQueueLockSync,
+  withQueueLockAsync,
+  loadPlaywrightRuntime,
+  findVerapdfJar,
 };

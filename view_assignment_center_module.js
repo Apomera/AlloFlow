@@ -543,7 +543,9 @@ function AssignmentCenterModal({
     "aria-label": tx('reading_settings.title', 'Reading settings'),
     title: tx('reading_settings.title', 'Reading settings'),
     className: `min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 ${focusBtn}`
-  }, tx('reading_settings.abbr', 'Aa')), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, tx('reading_settings.abbr', 'Aa'))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-assignment-listen": "true",
     "data-help-key": "assignment_center_listen",

@@ -1111,6 +1111,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     desc: 'Operant conditioning through a virtual Skinner box, then the same science applied to school settings. 9 progressive levels (positive reinforcement, shaping, extinction, FR / VR / FI / VI schedules, discrimination, chaining, DRO, Pavlov) with a 2D and a 3D chamber view; Schedule Sleuth for reading cumulative-response curves. The second half is human behaviour: the four functions of behaviour, a Function Sleuth of classroom FBA vignettes, a token-economy builder, a BIP outline, ABA history and ethics, and a neurodiversity-affirming critique of the field. Teaches concepts, not clinical competence. Sister tool to PetsLab (pet training) and School Behavior Toolkit (school-wide practice).',
     color: 'slate',
     category: 'science',
+    themeMode: 'native',
     questHooks: [
       { id: 'reach_level_3', label: 'Advance to level 3 in behavior analysis', icon: '\uD83D\uDCCA', check: function(d) { return (d.blLevel || 1) >= 3; }, progress: function(d) { return 'Level ' + (d.blLevel || 1) + '/3'; } },
       { id: 'record_10_data', label: 'Record 10 data points on the cumulative record', icon: '\uD83D\uDCDD', check: function(d) { return (d.blCumRecord || []).length >= 10; }, progress: function(d) { return (d.blCumRecord || []).length + '/10 points'; } },
@@ -1624,18 +1625,53 @@ dataRef.current = d;
             if (s <= 0) s += 2147483646;
             function rnd() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }
 
-            // A VARIABLE schedule draws a fresh requirement after every reinforcer;
-            // a FIXED one uses the same number every time. That difference is the
-            // whole distinction, so it is modelled rather than faked with a
-            // different response rate.
+            // Fleshler-Hoffman (1962) constant-probability progression of N values
+            // yielding a constant hazard rate for authentic VR and VI schedules:
+            //   v_i = mean * (1 + ln(N) + (N - i)*ln(N - i) - (N - i + 1)*ln(N - i + 1))
+            function buildFleshlerHoffman(mean, count) {
+              var N = Math.max(4, count || 12);
+              var vals = [];
+              for (var i = 1; i <= N; i++) {
+                var term = i === N
+                  ? mean * (1 + Math.log(N))
+                  : mean * (1 + Math.log(N) + (N - i) * Math.log(N - i) - (N - i + 1) * Math.log(N - i + 1));
+                vals.push(Math.max(1, Math.round(term)));
+              }
+              return vals;
+            }
+            // Separate deterministic PRNG for Fleshler-Hoffman bag shuffles so
+            // variable-schedule draws do not perturb the response-rate stream.
+            var bs = (((seed | 0) ^ 1540483477) * 31 + 17) % 2147483647;
+            if (bs <= 0) bs += 2147483646;
+            function bagRnd() { bs = (bs * 16807) % 2147483647; return (bs - 1) / 2147483646; }
+            function makeShuffleBag(mean, count, minVal) {
+              var base = buildFleshlerHoffman(mean, count);
+              var bag = [];
+              return function draw() {
+                if (bag.length === 0) {
+                  bag = base.slice();
+                  for (var j = bag.length - 1; j > 0; j--) {
+                    var k = Math.floor(bagRnd() * (j + 1));
+                    var tmp = bag[j]; bag[j] = bag[k]; bag[k] = tmp;
+                  }
+                }
+                return Math.max(minVal || 1, bag.pop());
+              };
+            }
+
+            var drawVarRatio = sch.ratio ? makeShuffleBag(sch.ratio, 12, 1) : null;
+            var drawVarInterval = sch.interval ? makeShuffleBag(sch.interval, 12, 2) : null;
+
+            // A VARIABLE schedule draws from a Fleshler-Hoffman progression without
+            // replacement; a FIXED one uses the same requirement every time.
             function nextRatio() {
-              return sch.pattern === 'high-steady'
-                ? Math.max(1, Math.round(sch.ratio * (0.4 + rnd() * 1.2)))
+              return sch.pattern === 'high-steady' && drawVarRatio
+                ? drawVarRatio()
                 : sch.ratio;
             }
             function nextInterval() {
-              return sch.pattern === 'low-steady'
-                ? Math.max(2, Math.round(sch.interval * (0.35 + rnd() * 1.3)))
+              return sch.pattern === 'low-steady' && drawVarInterval
+                ? drawVarInterval()
                 : sch.interval;
             }
 
@@ -1649,12 +1685,11 @@ dataRef.current = d;
               if (pause > 0) { pause--; rate = 0; }
               else if (sch.pattern === 'scallop') {
                 // Fixed interval: responding is near zero just after a reinforcer
-                // and accelerates as the interval runs out. The concavity IS the
-                // scallop, so it is generated, not asserted in the caption.
-                var frac = Math.min(1.2, sinceReinf / intervalReq);
-                rate = 0.012 + 1.15 * frac * frac * frac;
+                // and accelerates as the interval runs out, clamped strictly <= 0.98.
+                var frac = Math.min(1, sinceReinf / Math.max(1, intervalReq));
+                rate = Math.min(0.98, 0.01 + 0.97 * Math.pow(frac, 3.4));
               } else {
-                rate = sch.runRate;
+                rate = Math.min(0.98, sch.runRate);
               }
               if (rnd() < rate && cum < BL_SCHED_R) {
                 cum++;
@@ -2004,6 +2039,23 @@ dataRef.current = d;
           var blSoundOn = d.blSoundOn === undefined ? true : d.blSoundOn;
 
           var blSandboxTarget = d.blSandboxTarget || 'pressLever';
+          var blSandboxSchedule = d.blSandboxSchedule || 'CRF';
+          var blSandboxParam = Math.max(1, Math.min(30, Number(d.blSandboxParam) || 3));
+          var blSandboxRespCount = d.blSandboxRespCount || 0;
+          var blSandboxLastReinfTick = d.blSandboxLastReinfTick || 0;
+          var blSandboxNextReq = d.blSandboxNextReq || blSandboxParam;
+          var blCumWindow = Math.max(40, Number(d.blCumWindow) || 120);
+          var blCumOffset = Math.max(0, Number(d.blCumOffset) || 0);
+
+          // Fleshler-Hoffman constant-probability sampler for live Sandbox VR/VI schedules
+          function blDrawFleshlerHoffmanSample(mean) {
+            var N = 12;
+            var i = 1 + Math.floor(Math.random() * N);
+            var term = i === N
+              ? mean * (1 + Math.log(N))
+              : mean * (1 + Math.log(N) + (N - i) * Math.log(N - i) - (N - i + 1) * Math.log(N - i + 1));
+            return Math.max(1, Math.round(term));
+          }
 
 
 
@@ -2246,10 +2298,21 @@ dataRef.current = d;
               }
               _blAnimId.current = requestAnimationFrame(blFrame);
             }
+            var _blChamberRo = null;
+            if (typeof ResizeObserver === 'function') {
+              try {
+                _blChamberRo = new ResizeObserver(function () {
+                  var cvR = _blCvRef.current || document.getElementById('bl-chamber-canvas');
+                  if (cvR && dataRef.current.blChamberView !== '3d') drawChamber(cvR, _blAnimState.current);
+                });
+                _blChamberRo.observe(cv);
+              } catch (e) { _blChamberRo = null; }
+            }
             if (_blAnimId.current) cancelAnimationFrame(_blAnimId.current);
             blFrame();
             return function() {
               if (_blAnimId.current) { cancelAnimationFrame(_blAnimId.current); _blAnimId.current = 0; }
+              if (_blChamberRo) { try { _blChamberRo.disconnect(); } catch (e) {} _blChamberRo = null; }
               if (_blIoRef.current && _blIoRef.current.io) {
                 try { _blIoRef.current.io.disconnect(); } catch (e) {}
               }
@@ -2595,6 +2658,39 @@ dataRef.current = d;
               }
             }
 
+            // Level 6 (Sandbox): live operant reinforcement schedules (CRF / FR / VR / FI / VI + Extinction)
+            if (blLevel === 6) {
+              if (blSandboxSchedule === 'EXT') {
+                var extLog = blAbcLog.slice();
+                extLog.unshift({ tick: blTick, a: 'Sandbox EXT (Extinction)', b: ACTION_LABELS[actionToReinforce] || actionToReinforce, c: '\u274C No food \u2014 Extinction active', t: Date.now() });
+                upd('blAbcLog', extLog.slice(0, 50));
+                if (addToast) addToast(__alloT('stem.behaviorlab.toast_extinction_started', '\uD83D\uDEAB Extinction phase started. Do NOT deliver food.'), 'warning');
+                return;
+              }
+              if (actionToReinforce === blTargetBehavior) {
+                if (blSandboxSchedule === 'FR' || blSandboxSchedule === 'VR') {
+                  var reqRatio = blSandboxSchedule === 'FR' ? blSandboxParam : Math.max(1, blSandboxNextReq || blSandboxParam);
+                  if (blSandboxRespCount < reqRatio) {
+                    var srLog = blAbcLog.slice();
+                    srLog.unshift({ tick: blTick, a: blSandboxSchedule + '-' + blSandboxParam + ' schedule', b: ACTION_LABELS[actionToReinforce] || actionToReinforce, c: '\u274C No food \u2014 response ' + blSandboxRespCount + ' of ' + reqRatio, t: Date.now() });
+                    upd('blAbcLog', srLog.slice(0, 50));
+                    if (addToast) addToast(blSandboxSchedule + '-' + blSandboxParam + ': response ' + blSandboxRespCount + ' of ' + reqRatio + '.', 'warning');
+                    return;
+                  }
+                } else if (blSandboxSchedule === 'FI' || blSandboxSchedule === 'VI') {
+                  var reqInt = blSandboxSchedule === 'FI' ? blSandboxParam : Math.max(1, blSandboxNextReq || blSandboxParam);
+                  var elapsedInt = Math.max(0, blTick - blSandboxLastReinfTick);
+                  if (elapsedInt < reqInt) {
+                    var siLog = blAbcLog.slice();
+                    siLog.unshift({ tick: blTick, a: blSandboxSchedule + '-' + blSandboxParam + ' schedule', b: ACTION_LABELS[actionToReinforce] || actionToReinforce, c: '\u274C No food \u2014 ' + elapsedInt + '/' + reqInt + ' ticks elapsed', t: Date.now() });
+                    upd('blAbcLog', siLog.slice(0, 50));
+                    if (addToast) addToast(blSandboxSchedule + '-' + blSandboxParam + ': ' + elapsedInt + ' of ' + reqInt + ' ticks elapsed.', 'warning');
+                    return;
+                  }
+                }
+              }
+            }
+
             // Level 7: behavior chain check — only allow reinforce on completed chain
 
             if (blLevel === 7) {
@@ -2715,6 +2811,17 @@ dataRef.current = d;
 
             }
 
+            // Level 6: reset sandbox schedule counter & draw next Fleshler-Hoffman requirement
+            if (blLevel === 6 && actionToReinforce === blTargetBehavior) {
+              upd('blSandboxRespCount', 0);
+              upd('blSandboxLastReinfTick', blTick);
+              if (blSandboxSchedule === 'VR' || blSandboxSchedule === 'VI') {
+                upd('blSandboxNextReq', blDrawFleshlerHoffmanSample(blSandboxParam));
+              } else {
+                upd('blSandboxNextReq', blSandboxParam);
+              }
+            }
+
           }
 
 
@@ -2750,7 +2857,7 @@ dataRef.current = d;
 
               var newCumDwell = blCumRecord.concat([{ tick: newTick, cum: cumCount2, burst: false }]);
 
-              if (newCumDwell.length > 200) newCumDwell = newCumDwell.slice(-200);
+              if (newCumDwell.length > 2000) newCumDwell = newCumDwell.slice(-2000);
 
               upd('blCumRecord', newCumDwell);
 
@@ -2868,6 +2975,10 @@ dataRef.current = d;
             }
 
 
+            // Initialize weights ONCE before proximity shaping so shaping + extinction
+            // drift accumulate cleanly instead of being overwritten by a later var init.
+            var newWeights = Object.assign({}, blWeights);
+
             // ── Delta-based proximity shaping ──
 
             // Track rolling position history (last 5 positions)
@@ -2900,17 +3011,13 @@ dataRef.current = d;
 
               if (blProxRelevant && proxDelta > 5) {
 
-                var w2 = Object.assign({}, newWeights);
-
                 // Proportional boost: bigger approach = bigger reinforcement
 
                 var boost = proxDelta > 15 ? 0.6 : 0.3;
 
-                w2.approachLever = Math.min(40, (w2.approachLever || 10) + boost);
+                newWeights.approachLever = Math.min(40, (newWeights.approachLever || 10) + boost);
 
-                w2.pressLever = Math.min(12, (w2.pressLever || 3) + boost * 0.5);
-
-                newWeights = w2;
+                newWeights.pressLever = Math.min(12, (newWeights.pressLever || 3) + boost * 0.5);
 
               }
 
@@ -2928,6 +3035,9 @@ dataRef.current = d;
               cumCount++;
 
               upd('blLastTargetTick', newTick);
+              if (blLevel === 6) {
+                upd('blSandboxRespCount', blSandboxRespCount + 1);
+              }
 
             }
 
@@ -2945,7 +3055,7 @@ dataRef.current = d;
 
             var newCumRecord = blCumRecord.concat([{ tick: newTick, cum: cumCount, burst: isBurstTick }]);
 
-            if (newCumRecord.length > 200) newCumRecord = newCumRecord.slice(-200);
+            if (newCumRecord.length > 2000) newCumRecord = newCumRecord.slice(-2000);
 
 
             // Level 7: chain step tracking
@@ -3004,8 +3114,7 @@ dataRef.current = d;
 
 
             // Natural extinction drift (unreinforced actions slowly return to baseline)
-
-            var newWeights = Object.assign({}, blWeights);
+            // Applied cumulatively to the already-shaped `newWeights` object.
 
             var wKeys = Object.keys(newWeights);
 
@@ -3019,6 +3128,11 @@ dataRef.current = d;
 
               }
 
+            }
+
+            // Level 6 Sandbox Extinction: decay target behavior gradually toward baseline
+            if (blLevel === 6 && blSandboxSchedule === 'EXT' && newWeights[blTargetBehavior] > defaultWeights[blTargetBehavior]) {
+              newWeights[blTargetBehavior] = Math.max(defaultWeights[blTargetBehavior], newWeights[blTargetBehavior] - 0.85);
             }
 
 
@@ -4246,7 +4360,13 @@ dataRef.current = d;
 
             ctx.setTransform(cumDpr, 0, 0, cumDpr, 0, 0);
 
-            var data = blCumRecord;
+            var fullData = blCumRecord;
+            var winLen = blCumWindow >= 2000 ? fullData.length : Math.min(fullData.length, blCumWindow);
+            var maxOffset = Math.max(0, fullData.length - winLen);
+            var clampedOffset = Math.min(blCumOffset, maxOffset);
+            var endIdx = fullData.length - clampedOffset;
+            var startIdx = Math.max(0, endIdx - winLen);
+            var data = fullData.slice(startIdx, endIdx);
 
 
             // Background — subtle laboratory chart gradient
@@ -4528,10 +4648,17 @@ dataRef.current = d;
             };
           }, []);
 
-          // ── Render cumulative record canvas (not rAF — only needs tick-rate updates) ──
+          // ── Render cumulative record canvas (not rAF — only needs tick-rate updates + ResizeObserver) ──
           React.useEffect(function () {
             var cumCv = document.getElementById('bl-cumrecord-canvas');
             drawCumRecord(cumCv);
+            if (!cumCv || typeof ResizeObserver !== 'function') return;
+            var cumRo = null;
+            try {
+              cumRo = new ResizeObserver(function () { drawCumRecord(cumCv); });
+              cumRo.observe(cumCv);
+            } catch (e) { cumRo = null; }
+            return function () { if (cumRo) { try { cumRo.disconnect(); } catch (e) {} } };
           });
 
           // ── Tick timer (independent of canvas rendering) ──
@@ -5933,7 +6060,7 @@ dataRef.current = d;
 
                   : __alloT('stem.behaviorlab.extinction_in_progress', "\u23F3 Extinction in progress\u2026 watch the response record.")),
 
-              // Level 6: sandbox target selector
+              // Level 6: sandbox target selector + live Reinforcement Schedule controls (CRF / FR / VR / FI / VI + Extinction)
 
               blLevel === 6 && React.createElement("select", {
 
@@ -5957,6 +6084,60 @@ dataRef.current = d;
 
               )
 
+            ),
+
+            // ── Level 6 Sandbox: Live Reinforcement Schedule Controls (CRF / FR / VR / FI / VI + EXT) ──
+            blLevel === 6 && React.createElement("div", {
+              'data-sandbox-schedules': 'true',
+              style: Object.assign({ background: 'rgba(30,41,59,0.62)', borderRadius: 14, padding: '10px 12px', border: '1px solid rgba(99,102,241,0.34)', display: 'flex', flexDirection: 'column', gap: 8 }, glass)
+            },
+              React.createElement("div", { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 } },
+                React.createElement("span", { style: { fontSize: 11, fontWeight: 800, color: '#c7d2fe', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.behaviorlab.schedules_of_reinforcement', 'Schedules of Reinforcement')),
+                React.createElement("span", { 'data-sandbox-schedule-status': 'true', style: { fontSize: 11, fontWeight: 700, color: blSandboxSchedule === 'EXT' ? '#fca5a5' : '#fcd34d' } },
+                  blSandboxSchedule === 'CRF' ? ('CRF \u00B7 ' + __alloT('stem.behaviorlab.on_schedule', 'On Schedule')) :
+                  blSandboxSchedule === 'EXT' ? ('EXT \u00B7 ' + __alloT('stem.behaviorlab.extinction', 'Extinction')) :
+                  (blSandboxSchedule === 'FR' || blSandboxSchedule === 'VR')
+                    ? (blSandboxSchedule + '-' + blSandboxParam + ' \u00B7 ' + blSandboxRespCount + '/' + (blSandboxSchedule === 'FR' ? blSandboxParam : blSandboxNextReq) + ' ' + __alloT('stem.behaviorlab.responses_in_block', 'Responses'))
+                    : (blSandboxSchedule + '-' + blSandboxParam + ' \u00B7 ' + Math.max(0, blTick - blSandboxLastReinfTick) + '/' + (blSandboxSchedule === 'FI' ? blSandboxParam : blSandboxNextReq) + ' ' + __alloT('stem.behaviorlab.canvas_axis_time_ticks', 'Time (ticks)'))
+                )
+              ),
+              React.createElement("div", { role: 'group', 'aria-label': __alloT('stem.behaviorlab.schedules_of_reinforcement', 'Schedules of Reinforcement'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+                ['CRF', 'FR', 'VR', 'FI', 'VI', 'EXT'].map(function (sid) {
+                  var isOn = blSandboxSchedule === sid;
+                  return React.createElement("button", {
+                    key: sid,
+                    type: 'button',
+                    'aria-pressed': isOn,
+                    onClick: function () {
+                      upd('blSandboxSchedule', sid);
+                      upd('blSandboxRespCount', 0);
+                      upd('blSandboxLastReinfTick', blTick);
+                      upd('blSandboxNextReq', (sid === 'VR' || sid === 'VI') ? blDrawFleshlerHoffmanSample(blSandboxParam) : blSandboxParam);
+                    },
+                    style: {
+                      minHeight: 34, padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 800, cursor: 'pointer',
+                      background: isOn ? (sid === 'EXT' ? '#ef4444' : '#6366f1') : 'rgba(15,23,42,0.75)',
+                      color: isOn ? '#ffffff' : '#cbd5e1',
+                      border: isOn ? '1px solid #a5b4fc' : '1px solid rgba(148,163,184,0.35)'
+                    }
+                  }, sid === 'EXT' ? ('EXT (' + __alloT('stem.behaviorlab.extinction', 'Extinction') + ')') : sid);
+                }),
+                (blSandboxSchedule !== 'CRF' && blSandboxSchedule !== 'EXT') && React.createElement("label", { style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: '#e2e8f0', marginLeft: 'auto' } },
+                  (blSandboxSchedule === 'FR' || blSandboxSchedule === 'VR'
+                    ? __alloT('stem.behaviorlab.responses_in_block', 'Responses')
+                    : __alloT('stem.behaviorlab.canvas_axis_time_ticks', 'Time (ticks)')) + ': ' + blSandboxParam,
+                  React.createElement("input", {
+                    type: 'range', min: 2, max: 15, step: 1, value: blSandboxParam,
+                    'aria-label': __alloT('stem.behaviorlab.pick_the_schedule', 'Pick the schedule'),
+                    onChange: function (e) {
+                      var nv = Number(e.target.value);
+                      upd('blSandboxParam', nv);
+                      upd('blSandboxNextReq', (blSandboxSchedule === 'VR' || blSandboxSchedule === 'VI') ? blDrawFleshlerHoffmanSample(nv) : nv);
+                    },
+                    style: { width: 96, accentColor: '#818cf8' }
+                  })
+                )
+              )
             ),
 
 
@@ -6583,7 +6764,39 @@ dataRef.current = d;
                   React.createElement('span', { className: 'behaviorlab-telemetry-pill' }, blT('stem.behaviorlab.cum_pts_badge', '{n} pts', { n: blCumRecord.length })),
                   React.createElement('span', { className: 'behaviorlab-telemetry-pill' }, blT('stem.behaviorlab.cum_rate_badge', '{rate}/min', { rate: blTick > 0 ? (blLevelScore / blTick * 60).toFixed(1) : '0.0' }))
                 ),
-                React.createElement('span', { style: { fontSize: 10.5, color: 'var(--bl-muted)', fontWeight: 700 } }, __alloT('stem.behaviorlab.cum_slope_legend', 'Steeper slope = higher response rate'))
+                React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+                  React.createElement('span', { style: { fontSize: 10.5, color: 'var(--bl-muted)', fontWeight: 700 } }, __alloT('stem.behaviorlab.cum_slope_legend', 'Steeper slope = higher response rate')),
+                  [60, 120, 300, 2000].map(function (wSize) {
+                    var activeWin = blCumWindow === wSize;
+                    return React.createElement('button', {
+                      key: wSize, type: 'button', 'aria-pressed': activeWin,
+                      onClick: function () { upd('blCumWindow', wSize); upd('blCumOffset', 0); },
+                      style: { padding: '2px 7px', borderRadius: 999, fontSize: 10, fontWeight: 800, cursor: 'pointer',
+                        background: activeWin ? '#f59e0b' : 'rgba(15,23,42,0.75)', color: activeWin ? '#0f172a' : '#cbd5e1',
+                        border: '1px solid rgba(245,158,11,0.35)' }
+                    }, wSize >= 2000 ? __alloT('stem.behaviorlab.running_total', 'Running total') : wSize + 't');
+                  })
+                )
+              ),
+              blCumRecord.length > blCumWindow && blCumWindow < 2000 && React.createElement('div', {
+                'data-cum-scroll': 'true',
+                style: { display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', background: 'rgba(15,23,42,0.75)', borderBottom: '1px solid rgba(245,158,11,0.18)', fontSize: 10.5, color: '#cbd5e1' }
+              },
+                React.createElement('span', null, __alloT('stem.behaviorlab.canvas_axis_time_ticks', 'Time (ticks)')),
+                React.createElement('input', {
+                  type: 'range', min: 0, max: Math.max(0, blCumRecord.length - blCumWindow), step: 1,
+                  value: Math.max(0, blCumRecord.length - blCumWindow) - Math.min(blCumOffset, Math.max(0, blCumRecord.length - blCumWindow)),
+                  'aria-label': __alloT('stem.behaviorlab.cum_record_heading', 'Cumulative Response Record'),
+                  onChange: function (e) {
+                    var maxOff = Math.max(0, blCumRecord.length - blCumWindow);
+                    upd('blCumOffset', Math.max(0, maxOff - Number(e.target.value)));
+                  },
+                  style: { flex: 1, accentColor: '#f59e0b' }
+                }),
+                blCumOffset > 0 && React.createElement('button', {
+                  type: 'button', onClick: function () { upd('blCumOffset', 0); },
+                  style: { padding: '2px 8px', borderRadius: 6, background: '#f59e0b', color: '#0f172a', fontWeight: 800, fontSize: 10, border: 'none', cursor: 'pointer' }
+                }, __alloT('stem.behaviorlab.time', 'Time \u2192'))
               ),
 
               React.createElement("canvas", {

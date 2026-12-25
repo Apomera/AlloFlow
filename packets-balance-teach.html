@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
 <script src="packets_balance_teach_studio.js" defer></script>
@@ -140,6 +141,9 @@
         <p id="bs-firmup-list" class="small"></p>
         <label class="ack"><input type="checkbox" id="bs-include-firmup" checked> <span>Start with this 1-minute firm-up before new equations</span></label>
         <p class="small">Move-on rule: a firm-up equation graduates after <strong>Got it on the first try</strong> on <select id="bs-move-days" aria-label="Days needed to graduate a firm-up equation"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-small" id="bs-clear-firmup">Clear firm-up list</button>
+        </div>
       </div>
 
       <div class="field">
@@ -147,8 +151,8 @@
         <select id="bs-preset"></select>
       </div>
       <div class="field">
-        <label for="bs-equations">Linear equations (one per line: <code>x + 5 = 12</code>, <code>3x = 12</code>, <code>2x + 3 = 11</code>, or <code>3x - 4 = 11</code> — integer solutions <code>x = 1..20</code>)</label>
-        <textarea id="bs-equations" rows="6" spellcheck="false" placeholder="x + 5 = 12&#10;3x = 12&#10;2x + 3 = 11&#10;3x - 4 = 11"></textarea>
+        <label for="bs-equations">Linear equations (one per line: <code>2x + 3 = 11</code>, <code>11 = 2n + 3</code>, <code>x + 7 = 3</code>, <code>3x + 2 = x + 10</code>, <code>x/3 + 2 = 7</code>, or <code>2(y + 3) = 14</code>)</label>
+        <textarea id="bs-equations" rows="6" spellcheck="false" placeholder="x + 5 = 12&#10;11 = 2n + 3&#10;3x + 2 = x + 10&#10;2(y + 3) = 14"></textarea>
         <p id="bs-equations-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
       <details id="bs-custom-builder" class="field">
@@ -188,10 +192,13 @@
         </select>
       </div>
       <div class="field">
-        <label class="ack"><input type="checkbox" id="bs-remember-firmup"> <span>Remember <strong>Not yet</strong> equations on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+        <label class="ack"><input type="checkbox" id="bs-remember-firmup"> <span>Remember <strong>Not yet</strong> equations on this device for tomorrow’s 1-minute firm-up (optional, partitioned by group)</span></label>
+        <label class="ack"><input type="checkbox" id="bs-quick-check"> <span>Quick Check / Retrieval mode (go straight to Step 3 check without I-Do/We-Do)</span></label>
+        <label class="ack"><input type="checkbox" id="bs-transfer-last" checked> <span>Tag final equation as a near-transfer check (logged in Results evidence)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="bs-start">Start live balance-scale lesson</button>
+        <button type="button" class="btn" id="bs-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="bs-print-sheet">Download printable equation mat (.html)</button>
         <button type="button" class="btn" id="bs-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="bs-open-offline-quiz">Offline / paper exit ticket</button>
@@ -221,6 +228,7 @@
         <p id="bs-step-label" class="bs-badge">Step 1 · Identify the Inverse Operation (I do)</p>
         <p id="bs-prompt" class="bs-prompt"></p>
         <div id="bs-bilingual-bar" class="bs-bilingual-bar" hidden></div>
+        <div id="bs-vocab-glossary" class="bs-vocab-glossary" hidden></div>
 
         <div class="bs-equation-row" id="bs-equation-display">
           <span id="bs-eq-text"></span>
@@ -241,6 +249,7 @@
 
         <div class="bs-controls">
           <button type="button" class="btn" id="bs-toggle-inverse" hidden>Show inverse move on both pans (V)</button>
+          <button type="button" class="btn" id="bs-tilt-demo" aria-pressed="false" hidden>What if we only change one side? (T)</button>
           <button type="button" class="btn btn-primary" id="bs-next-phase">Model inverse move on scale (Space)</button>
           <button type="button" class="btn" id="bs-reveal" hidden>Reveal x &amp; substitution check (R)</button>
           <button type="button" class="btn btn-primary" id="bs-got-it" hidden>Got it (G)</button>
@@ -301,6 +310,7 @@
         <a class="btn" href="packets-manipulatives.html">Explore Interactive Balance Scale</a>
         <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
         <a class="btn" id="bs-done-lesson-block" href="packets-lesson-block.html#preset=algebra_balance_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="bs-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="bs-done-sheet">Download printable equation mat (.html)</button>
         <button type="button" class="btn" id="bs-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="bs-done-open-form">Open in Google Form Builder</button>

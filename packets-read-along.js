@@ -53,6 +53,7 @@
           var ta = doc.createElement('textarea');
           ta.value = String(txt == null ? '' : txt);
           ta.readOnly = true;
+          ta.setAttribute('readonly', '');
           ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
           doc.body.appendChild(ta);
           try { ta.focus(); ta.select(); ok = !!doc.execCommand('copy'); }
@@ -1305,6 +1306,147 @@
     previewEl.hidden = false;
   }
 
+  function computePassageWordStats(rawText, sentencesOverride) {
+    var rows = Array.isArray(sentencesOverride)
+      ? sentencesOverride
+      : (builder && typeof builder.splitPassage === 'function' ? builder.splitPassage(String(rawText || '')) : []);
+    var words = rows.reduce(function (acc, row) {
+      return acc + String((row && row.text) || '').split(/\s+/).filter(Boolean).length;
+    }, 0);
+    var mins = words > 0 ? Math.max(1, Math.round(words / 130)) : 0;
+    return { words: words, mins: mins, sentences: rows };
+  }
+
+  function updatePassageStats(sentencesOverride) {
+    var statsEl = $('passage-stats');
+    var rawText = String(($('f-text') && $('f-text').value) || '');
+    var info = computePassageWordStats(rawText, sentencesOverride);
+    if (statsEl) {
+      statsEl.setAttribute('data-read-along-stats', 'true');
+      statsEl.setAttribute('role', 'status');
+      statsEl.setAttribute('aria-live', 'polite');
+      if (info.words > 0) {
+        var paceCue = info.words < 45
+          ? 'short warm-up text'
+          : (info.words <= 180 ? 'good length for a 1-minute repeated-reading sprint' : 'multi-minute guided read-along');
+        statsEl.textContent = count(info.words, 'word') + ' \u00b7 ~' + info.mins + ' min read-aloud \u00b7 ' + paceCue;
+        statsEl.hidden = false;
+      } else {
+        statsEl.textContent = '';
+        statsEl.hidden = true;
+      }
+    }
+    var copyBtn = $('ra-copy-passage');
+    if (copyBtn) copyBtn.disabled = info.words === 0;
+    return info;
+  }
+
+  function buildReadAlongCopyPayload() {
+    var rawText = String(($('f-text') && $('f-text').value) || '');
+    var rows = (builder && typeof builder.splitPassage === 'function')
+      ? builder.splitPassage(rawText)
+      : (state.sentences || []);
+    var info = computePassageWordStats(rawText, rows);
+    if (!info.words) return { text: '', words: 0, vocabCount: 0 };
+    var titleTxt = String(($('f-title') && $('f-title').value) || '').trim() || 'Read-Along Passage';
+    var paras = [];
+    var cur = [];
+    rows.forEach(function (row, idx) {
+      var t = String((row && row.text) || '').trim();
+      if (!t) return;
+      if (row.heading) {
+        if (cur.length) { paras.push(cur.join(' ')); cur = []; }
+        paras.push(t);
+        return;
+      }
+      if ((row.para || row.pageBreak) && idx > 0 && cur.length) {
+        paras.push(cur.join(' '));
+        cur = [t];
+      } else {
+        cur.push(t);
+      }
+    });
+    if (cur.length) paras.push(cur.join(' '));
+
+    var vocabLines = [];
+    var seenVocab = Object.create(null);
+    var addVocab = function (term, detail) {
+      var w = String(term || '').replace(/\s+/g, ' ').trim();
+      if (!w) return;
+      var k = w.toLowerCase();
+      if (seenVocab[k]) return;
+      seenVocab[k] = true;
+      var d = String(detail || '').replace(/\s+/g, ' ').trim();
+      vocabLines.push('- ' + w + (d ? (': ' + d) : ''));
+    };
+    previewWordsPayload().forEach(function (pw) {
+      if (pw && pw.w) addVocab(pw.w, pw.d || '');
+    });
+    var stateGloss = cleanGlossaryObj(state.bilingualGlossary);
+    var gloss = Object.keys(stateGloss).length
+      ? stateGloss
+      : ($('f-glossary') ? parseGlossaryText($('f-glossary').value) : {});
+    Object.keys(gloss).forEach(function (term) {
+      var map = gloss[term];
+      var pairs = Object.keys(map).map(function (c) { return c + ': ' + map[c]; }).join(', ');
+      addVocab(term, pairs);
+    });
+    activeCustomSupports().forEach(function (sup) {
+      if (sup && sup.quote) addVocab(sup.quote, sup.text || '');
+    });
+
+    var lines = [
+      titleTxt,
+      count(info.words, 'word') + ' \u00b7 ~' + info.mins + ' min read-aloud',
+      '',
+      paras.join('\n\n'),
+    ];
+    if (vocabLines.length) {
+      lines.push('', 'Vocabulary words:');
+      vocabLines.forEach(function (vl) { lines.push(vl); });
+    }
+    return { text: lines.join('\n'), words: info.words, vocabCount: vocabLines.length };
+  }
+
+  function mountCopyPassageButton() {
+    var loadBtn = $('passage-load');
+    if (!loadBtn || !loadBtn.parentNode || $('ra-copy-passage')) return;
+    var row = loadBtn.parentNode;
+    var btn = el('button', 'btn btn-small', 'Copy passage & words');
+    btn.type = 'button';
+    btn.id = 'ra-copy-passage';
+    btn.setAttribute('data-read-along-copy', 'true');
+    btn.disabled = true;
+    var status = el('span', 'hint', '');
+    status.id = 'ra-copy-passage-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var resetTimer = 0;
+    btn.addEventListener('click', function () {
+      var payload = buildReadAlongCopyPayload();
+      if (!payload.text) {
+        status.textContent = 'Type or load a passage first.';
+        return;
+      }
+      copyTextSafe(payload.text, function () {
+        btn.textContent = 'Copied';
+        status.textContent = 'Copied passage' + (payload.vocabCount ? (' and ' + count(payload.vocabCount, 'vocabulary word')) : '') + ' to clipboard.';
+        win.clearTimeout(resetTimer);
+        resetTimer = win.setTimeout(function () { btn.textContent = 'Copy passage & words'; }, 2000);
+      }, function () {
+        status.textContent = 'Could not copy the passage on this browser.';
+      });
+    });
+    var sel = $('f-starter-passage');
+    if (sel && sel.parentNode === row && sel.nextSibling) {
+      row.insertBefore(btn, sel.nextSibling);
+      row.insertBefore(status, btn.nextSibling);
+    } else {
+      row.appendChild(btn);
+      row.appendChild(status);
+    }
+  }
+
   function readPassage() {
     var text = String($('f-text').value || '');
     state.sentences = builder.splitPassage(text);
@@ -1313,21 +1455,7 @@
     if (n) line = count(n, 'sentence') + ', on ' + count(pages(), 'page') + ' of the file.';
     if (state.total > n) line += ' A read-along has at most ' + builder.MAX_SENTENCES + ' sentences, so the last ' + count(state.total - n, 'sentence') + ' of this passage ' + (state.total - n === 1 ? 'is' : 'are') + ' left out.';
     setText('text-said', line);
-    var statsEl = $('passage-stats');
-    if (statsEl) {
-      var words = state.sentences.reduce(function (acc, row) { return acc + String(row.text || '').split(/\s+/).filter(Boolean).length; }, 0);
-      if (words > 0) {
-        var mins = Math.max(1, Math.round(words / 130));
-        var paceCue = words < 45
-          ? 'short warm-up text'
-          : (words <= 180 ? 'good length for a 1-minute repeated-reading sprint' : 'multi-minute guided read-along');
-        statsEl.textContent = count(words, 'word') + ' \u00b7 about ' + count(mins, 'minute') + ' to read \u00b7 ' + paceCue;
-        statsEl.hidden = false;
-      } else {
-        statsEl.textContent = '';
-        statsEl.hidden = true;
-      }
-    }
+    updatePassageStats(state.sentences);
     updateSyllablePreview(state.sentences);
     updateReadability(state.sentences);
     syncStationBilingualUi();
@@ -5864,6 +5992,7 @@
     state.unsaved = false;
     syncLangUi();
     syncSupportCards();
+    mountCopyPassageButton();
     readPassage();
     draw();
     if (isEnglish() && (useDict() || usePos()) && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
@@ -5887,6 +6016,7 @@
     $('f-text').addEventListener('input', function () {
       // 2026-11-23: a typed passage is work that can be lost: the leave warning is armed (Save a file clears it).
       if (String($('f-text').value || '').trim()) state.unsaved = true;
+      updatePassageStats();
       cancelMic();
       if (state.making) { cancelMake(); setText('make-said', 'Stopped because the passage changed.'); }
       win.clearTimeout(timer);
@@ -6208,6 +6338,7 @@
     renderPresetSelect('');
     drawQuestions();
     syncSupportCards();
+    mountCopyPassageButton();
     readPassage();
     draw();
     drawBatch();
@@ -6391,6 +6522,7 @@
     }
     syncLangUi();
     syncSupportCards();
+    mountCopyPassageButton();
     readPassage();
     draw();
     if (state.sentences.length) refreshFile();

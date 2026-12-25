@@ -1651,7 +1651,7 @@ var tr = _alloF2T;
     var body = tab === 'build' ? buildTab : (tab === 'diagnose' ? diagnoseTab : (tab === 'captions' ? captionsTab : (tab === 'compose' ? composeTab : guideTab)));
 
     return h('div', {
-      className: 'cs-root fixed inset-0 z-[60] bg-black/50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-auto',
+      className: 'cs-root fixed inset-0 z-[260] bg-black/50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-auto',
       role: 'presentation',
       onMouseDown: function (e) { if (e.target === e.currentTarget && onClose) onClose(); }
     }, h('div', {

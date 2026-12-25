@@ -56,6 +56,23 @@
     }
   ];
 
+  var EXTENDED_PRESETS = [
+    {
+      id: 'ampm_backward_g35',
+      label: 'Grades 3–5: AM/PM Crossing Noon & Backward Start Time',
+      title: 'AM/PM Noon Crossing & Find Start Time',
+      lines: [
+        '11:35 AM + 45m',
+        '11:45 PM + 35m',
+        '3:15 - 40m',
+        '12:20 PM - 45m',
+        '11:25 AM -> 1:10 PM'
+      ]
+    }
+  ];
+
+  function allPresets() { return PRESETS.concat(EXTENDED_PRESETS); }
+
   function cleanStr(v, max) { return CORE.cleanStr(v, max || 220); }
 
   function escHtml(v) { return CORE.escHtml(v); }
@@ -71,19 +88,33 @@
   function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function parseClockStr(str) {
-    var m = /^\s*(\d{1,2})\s*:\s*(\d{2})\s*$/.exec(String(str || ''));
+    var m = /^\s*(\d{1,2})\s*:\s*(\d{2})(?:\s*(am|pm|a\.m\.|p\.m\.))?\s*$/i.exec(String(str || ''));
     if (!m) return null;
     var h = Number(m[1]);
     var min = Number(m[2]);
     if (h < 1 || h > 12 || min < 0 || min > 59) return null;
-    return { h: h, m: min, totalMin: ((h % 12) * 60) + min };
+    var rawP = m[3] ? m[3].replace(/\./g, '').toUpperCase() : '';
+    var period = rawP === 'AM' || rawP === 'PM' ? rawP : '';
+    var totalMin = ((h % 12) * 60) + min;
+    var totalMin24 = period === 'PM' ? (720 + totalMin) : totalMin;
+    return { h: h, m: min, totalMin: totalMin, period: period, totalMin24: totalMin24 };
   }
 
-  function formatClock(totalMin) {
+  function formatClock(totalMin, period) {
     var mod = ((Math.round(Number(totalMin) || 0) % 720) + 720) % 720;
     var h = Math.floor(mod / 60) || 12;
     var m = mod % 60;
-    return h + ':' + String(m).padStart(2, '0');
+    var base = h + ':' + String(m).padStart(2, '0');
+    return period ? (base + ' ' + period) : base;
+  }
+
+  function clockFrom24(totalMin24, hasPeriod) {
+    var mod24 = ((Math.round(Number(totalMin24) || 0) % 1440) + 1440) % 1440;
+    var totalMin = mod24 % 720;
+    var h = Math.floor(totalMin / 60) || 12;
+    var m = totalMin % 60;
+    var period = hasPeriod ? (mod24 >= 720 ? 'PM' : 'AM') : '';
+    return { h: h, m: m, totalMin: totalMin, period: period, totalMin24: mod24 };
   }
 
   function formatDuration(mins) {
@@ -106,134 +137,233 @@
     return (total >= 1 && total <= 719) ? total : 0;
   }
 
-  function buildElapsedJumps(startTotalMin, elapsedMin) {
+  function detectMeridiemCross(startMin24, endMin24, direction, hasPeriod) {
+    if (!hasPeriod) return '';
+    var sP = startMin24 >= 720 ? 'PM' : 'AM';
+    var eP = endMin24 >= 720 ? 'PM' : 'AM';
+    if (sP === eP) return '';
+    if (direction >= 0) return sP === 'AM' ? 'noon' : 'midnight';
+    return eP === 'AM' ? 'noon' : 'midnight';
+  }
+
+  function buildElapsedJumps(startTotalMin, elapsedMin, opts) {
+    var o = opts || {};
+    var backward = o.direction === -1 || !!o.backward;
+    var hasPeriod = !!o.hasPeriod;
+    var modBase = hasPeriod ? 1440 : 720;
+    var sign = backward ? -1 : 1;
+    var signChar = backward ? '−' : '+';
     var jumps = [];
-    var cur = ((startTotalMin % 720) + 720) % 720;
+    var cur = ((Math.round(Number(startTotalMin) || 0) % modBase) + modBase) % modBase;
     var rem = Math.max(0, Math.round(elapsedMin));
 
-    // 1. Mountains (+1 hr)
+    function pushJump(kind, step, extra) {
+      if (!step || step <= 0) return;
+      var next = ((cur + sign * step) % modBase + modBase) % modBase;
+      var j = {
+        kind: kind,
+        delta: step,
+        signedDelta: sign * step,
+        label: kind === 'mountain' ? (signChar + '1 hr') : (signChar + step + 'm'),
+        from: cur % 720,
+        to: next % 720,
+        from24: cur,
+        to24: next,
+        fromPeriod: hasPeriod ? (cur >= 720 ? 'PM' : 'AM') : '',
+        toPeriod: hasPeriod ? (next >= 720 ? 'PM' : 'AM') : ''
+      };
+      if (extra) Object.keys(extra).forEach(function (k) { j[k] = extra[k]; });
+      if (hasPeriod && next % 720 === 0) {
+        j.meridiemMark = next === 720 ? 'Noon (12:00 PM)' : 'Midnight (12:00 AM)';
+      }
+      jumps.push(j);
+      cur = next;
+      rem -= step;
+    }
+
+    // 1. Mountains (±1 hr)
     while (rem >= 60) {
-      var nextH = (cur + 60) % 720;
-      jumps.push({ kind: 'mountain', delta: 60, label: '+1 hr', from: cur, to: nextH });
-      cur = nextH;
-      rem -= 60;
+      pushJump('mountain', 60);
     }
 
-    // 2. Friendly bridge to :00 if crossing the hour
+    // 2. Friendly benchmark bridge to :00 without giant hills (> 30m)!
     var curM = cur % 60;
-    if (curM > 0 && curM + rem > 60) {
-      var toHour = 60 - curM;
-      var nextHr = (cur + toHour) % 720;
-      jumps.push({ kind: 'hill', delta: toHour, label: '+' + toHour + 'm', from: cur, to: nextHr, toHour: true });
-      cur = nextHr;
-      rem -= toHour;
-    }
-
-    // 3. Remaining Hills (tens/fives) and Rocks (1–4m)
-    if (rem >= 10) {
-      var tens = Math.floor(rem / 10) * 10;
-      // If tens >= 30, split into 2 readable hills max (e.g. +20m, +10m or single friendly hill)
-      var hillStep = tens <= 30 ? tens : 20;
-      while (rem >= 10) {
-        var step = rem >= hillStep ? hillStep : Math.floor(rem / 10) * 10;
-        var nt = (cur + step) % 720;
-        jumps.push({ kind: 'hill', delta: step, label: '+' + step + 'm', from: cur, to: nt });
-        cur = nt;
-        rem -= step;
+    var toHour = backward ? curM : (curM > 0 ? (60 - curM) : 0);
+    var shouldBridgeHour = toHour > 0 && (backward ? (rem >= toHour) : (curM + rem >= 60));
+    if (shouldBridgeHour) {
+      if (toHour <= 30 && (toHour % 5 === 0 || toHour <= 10)) {
+        pushJump(toHour <= 4 ? 'rock' : 'hill', toHour, { toHour: true });
+      } else {
+        // Chunk cleanly to friendly :05 / :10 landmarks so no hill exceeds 30m (fixes +58m giant hill!)
+        var leftBridge = toHour;
+        var mod5 = curM % 5;
+        var toFive = backward ? mod5 : (mod5 > 0 ? (5 - mod5) : 0);
+        if (toFive > 0 && toFive < leftBridge) {
+          pushJump('rock', toFive);
+          leftBridge -= toFive;
+        }
+        var curAfter5 = cur % 60;
+        var mod10 = curAfter5 % 10;
+        if (mod10 === 5 && leftBridge > 5 && leftBridge > 15) {
+          pushJump('hill', 5);
+          leftBridge -= 5;
+        }
+        while (leftBridge > 30) {
+          var chunk = leftBridge >= 50 ? 20 : (leftBridge - 30 >= 10 ? 20 : 10);
+          if (chunk >= leftBridge) break;
+          pushJump('hill', chunk);
+          leftBridge -= chunk;
+        }
+        if (leftBridge > 0) {
+          pushJump(leftBridge <= 4 ? 'rock' : 'hill', leftBridge, { toHour: true });
+        }
       }
     }
-    if (rem >= 5) {
-      var n5 = (cur + 5) % 720;
-      jumps.push({ kind: 'hill', delta: 5, label: '+5m', from: cur, to: n5 });
-      cur = n5;
-      rem -= 5;
+
+    // 3. Remaining friendly Hills (max 30m per hill) and Rocks (1–4m)
+    while (rem >= 10) {
+      var tens = Math.floor(rem / 10) * 10;
+      var step = tens <= 30 ? tens : 20;
+      pushJump('hill', step);
     }
-    if (rem > 0) {
-      var nr = (cur + rem) % 720;
-      jumps.push({ kind: 'rock', delta: rem, label: '+' + rem + 'm', from: cur, to: nr });
-      cur = nr;
-      rem = 0;
-    }
+    if (rem >= 5) pushJump('hill', 5);
+    if (rem > 0) pushJump('rock', rem);
+
     return jumps;
   }
 
   function analyzeTimeLine(rawLine) {
-    var line = cleanStr(rawLine, 120);
+    var line = cleanStr(rawLine, 120).replace(/−/g, '-');
     if (!line) return null;
 
     // Case 1: Start -> End (Find Elapsed Duration)
-    var mDiff = /^(\d{1,2}:\d{2})\s*(?:->|→|to)\s*(\d{1,2}:\d{2})$/i.exec(line);
+    var mDiff = /^(\d{1,2}:\d{2}(?:\s*(?:am|pm|a\.m\.|p\.m\.))?)\s*(?:->|→|\bto\b)\s*(\d{1,2}:\d{2}(?:\s*(?:am|pm|a\.m\.|p\.m\.))?)$/i.exec(line);
     if (mDiff) {
       var s1 = parseClockStr(mDiff[1]);
       var e1 = parseClockStr(mDiff[2]);
       if (!s1 || !e1) return null;
-      var elapsed = ((e1.totalMin - s1.totalMin) + 720) % 720;
-      if (elapsed <= 0) return null;
-      var jumps1 = buildElapsedJumps(s1.totalMin, elapsed);
-      var jumpText1 = jumps1.map(function (j) { return formatClock(j.from) + ' (' + j.label + ') → ' + formatClock(j.to); }).join(' · ');
+      var hasP1 = !!(s1.period && e1.period);
+      var elapsed = hasP1
+        ? (((e1.totalMin24 - s1.totalMin24) + 1440) % 1440)
+        : (((e1.totalMin - s1.totalMin) + 720) % 720);
+      if (elapsed <= 0 || elapsed >= 720) return null;
+      var cross1 = detectMeridiemCross(s1.totalMin24, e1.totalMin24, 1, hasP1);
+      var jumps1 = buildElapsedJumps(hasP1 ? s1.totalMin24 : s1.totalMin, elapsed, { hasPeriod: hasP1 });
+      var startLbl1 = formatClock(s1.totalMin, hasP1 ? s1.period : '');
+      var endLbl1 = formatClock(e1.totalMin, hasP1 ? e1.period : '');
+      var jumpText1 = jumps1.map(function (j) { return formatClock(j.from, j.fromPeriod) + ' (' + j.label + ') → ' + formatClock(j.to, j.toPeriod); }).join(' · ');
+      var crossNote1 = cross1 === 'noon' ? ' Crosses 12:00 PM (Noon: AM → PM)!' : (cross1 === 'midnight' ? ' Crosses 12:00 AM (Midnight: PM → AM)!' : '');
       return {
-        id: 'diff|' + formatClock(s1.totalMin) + '|' + formatClock(e1.totalMin),
+        id: 'diff|' + startLbl1 + '|' + endLbl1,
         raw: line,
         mode: 'diff',
         start: s1,
         end: e1,
+        hasPeriod: hasP1,
+        meridiemCross: cross1,
         elapsedMin: elapsed,
         jumps: jumps1,
-        tag: 'Find Elapsed Duration',
-        taskText: 'From ' + formatClock(s1.totalMin) + ' to ' + formatClock(e1.totalMin) + ' =',
+        tag: cross1 ? ('Find Elapsed Duration (Crosses ' + (cross1 === 'noon' ? 'Noon' : 'Midnight') + '!)') : 'Find Elapsed Duration',
+        taskText: 'From ' + startLbl1 + ' to ' + endLbl1 + ' =',
         answerText: formatDuration(elapsed),
-        cue: 'Jump from ' + formatClock(s1.totalMin) + ' to the friendly :00 hour first, then add the remaining minutes (60 min = 1 hr).',
-        proof: jumpText1 + ' → Total elapsed: ' + formatDuration(elapsed) + ' (' + elapsed + ' min).'
+        cue: 'Jump from ' + startLbl1 + ' to the friendly :00 hour first, then add the remaining minutes (60 min = 1 hr).' + crossNote1,
+        proof: jumpText1 + ' → Total elapsed: ' + formatDuration(elapsed) + ' (' + elapsed + ' min).' + crossNote1
       };
     }
 
-    // Case 2: Start + Duration (Find End Time)
-    var mAdd = /^(\d{1,2}:\d{2})\s*\+\s*(.+)$/.exec(line);
+    // Case 2: Backward Elapsed Time — End - Duration (Find Start Time), or "? + Duration = End"
+    var mSub = /^(\d{1,2}:\d{2}(?:\s*(?:am|pm|a\.m\.|p\.m\.))?)\s*-\s*(.+)$/i.exec(line);
+    var mRev = !mSub ? /^\?\s*\+\s*(.+?)\s*=\s*(\d{1,2}:\d{2}(?:\s*(?:am|pm|a\.m\.|p\.m\.))?)$/i.exec(line) : null;
+    if (mSub || mRev) {
+      var endStrRaw = mSub ? mSub[1] : mRev[2];
+      var durStrRaw = mSub ? mSub[2] : mRev[1];
+      var eSub = parseClockStr(endStrRaw);
+      var durSub = parseDurationStr(durStrRaw);
+      if (!eSub || !durSub) return null;
+      var hasPSub = !!eSub.period;
+      var startMin24Sub = ((eSub.totalMin24 - durSub) % 1440 + 1440) % 1440;
+      var sSub = clockFrom24(startMin24Sub, hasPSub);
+      var crossSub = detectMeridiemCross(sSub.totalMin24, eSub.totalMin24, -1, hasPSub);
+      var jumpsSub = buildElapsedJumps(hasPSub ? eSub.totalMin24 : eSub.totalMin, durSub, { direction: -1, hasPeriod: hasPSub });
+      var startLblSub = formatClock(sSub.totalMin, sSub.period);
+      var endLblSub = formatClock(eSub.totalMin, eSub.period);
+      var jumpTextSub = jumpsSub.map(function (j) { return formatClock(j.from, j.fromPeriod) + ' (' + j.label + ') → ' + formatClock(j.to, j.toPeriod); }).join(' · ');
+      var crossNoteSub = crossSub === 'noon' ? ' Crosses back across 12:00 PM (Noon: PM → AM)!' : (crossSub === 'midnight' ? ' Crosses back across 12:00 AM (Midnight: AM → PM)!' : '');
+      return {
+        id: 'sub|' + endLblSub + '|' + durSub,
+        raw: line,
+        mode: 'sub',
+        start: sSub,
+        end: eSub,
+        hasPeriod: hasPSub,
+        meridiemCross: crossSub,
+        elapsedMin: durSub,
+        jumps: jumpsSub,
+        tag: crossSub ? ('Find Start Time (Crosses ' + (crossSub === 'noon' ? 'Noon' : 'Midnight') + '!)') : 'Find Start Time (Work Backward)',
+        taskText: 'End ' + endLblSub + ' − ' + formatDuration(durSub) + ' → Start =',
+        answerText: startLblSub,
+        cue: 'Start at the END time (' + endLblSub + ') and jump BACKWARD (←) by hours and friendly minutes to find when it started.' + crossNoteSub,
+        proof: jumpTextSub + ' → Start time: ' + startLblSub + '.' + crossNoteSub
+      };
+    }
+
+    // Case 3: Start + Duration (Find End Time)
+    var mAdd = /^(\d{1,2}:\d{2}(?:\s*(?:am|pm|a\.m\.|p\.m\.))?)\s*\+\s*(.+)$/i.exec(line);
     if (mAdd) {
       var s2 = parseClockStr(mAdd[1]);
       var dur = parseDurationStr(mAdd[2]);
       if (!s2 || !dur) return null;
-      var endMin = (s2.totalMin + dur) % 720;
-      var e2 = { h: Math.floor(endMin / 60) || 12, m: endMin % 60, totalMin: endMin };
-      var jumps2 = buildElapsedJumps(s2.totalMin, dur);
-      var jumpText2 = jumps2.map(function (j) { return formatClock(j.from) + ' (' + j.label + ') → ' + formatClock(j.to); }).join(' · ');
+      var hasP2 = !!s2.period;
+      var endMin24 = (s2.totalMin24 + dur) % 1440;
+      var e2 = clockFrom24(endMin24, hasP2);
+      var cross2 = detectMeridiemCross(s2.totalMin24, e2.totalMin24, 1, hasP2);
+      var jumps2 = buildElapsedJumps(hasP2 ? s2.totalMin24 : s2.totalMin, dur, { hasPeriod: hasP2 });
+      var startLbl2 = formatClock(s2.totalMin, s2.period);
+      var endLbl2 = formatClock(e2.totalMin, e2.period);
+      var jumpText2 = jumps2.map(function (j) { return formatClock(j.from, j.fromPeriod) + ' (' + j.label + ') → ' + formatClock(j.to, j.toPeriod); }).join(' · ');
+      var crossNote2 = cross2 === 'noon' ? ' Crosses 12:00 PM (Noon: AM flips to PM)!' : (cross2 === 'midnight' ? ' Crosses 12:00 AM (Midnight: PM flips to AM)!' : '');
       return {
-        id: 'add|' + formatClock(s2.totalMin) + '|' + dur,
+        id: 'add|' + startLbl2 + '|' + dur,
         raw: line,
         mode: 'add',
         start: s2,
         end: e2,
+        hasPeriod: hasP2,
+        meridiemCross: cross2,
         elapsedMin: dur,
         jumps: jumps2,
-        tag: 'Find End Time',
-        taskText: formatClock(s2.totalMin) + ' + ' + formatDuration(dur) + ' =',
-        answerText: formatClock(e2.totalMin),
-        cue: 'Start at ' + formatClock(s2.totalMin) + '. Jump Mountains (+1 hr) and Hills to the friendly :00 hour, then finish the leftover minutes.',
-        proof: jumpText2 + ' → End time: ' + formatClock(e2.totalMin) + '.'
+        tag: cross2 ? ('Find End Time (Crosses ' + (cross2 === 'noon' ? 'Noon' : 'Midnight') + '!)') : 'Find End Time',
+        taskText: startLbl2 + ' + ' + formatDuration(dur) + ' =',
+        answerText: endLbl2,
+        cue: 'Start at ' + startLbl2 + '. Jump Mountains (+1 hr) and friendly Hills to the :00 hour, then finish the leftover minutes.' + crossNote2,
+        proof: jumpText2 + ' → End time: ' + endLbl2 + '.' + crossNote2
       };
     }
 
-    // Case 3: Single Clock Time (Tell Time)
+    // Case 4: Single Clock Time (Tell Time)
     var s3 = parseClockStr(line);
     if (s3) {
       var nearNext = s3.m >= 45;
       var nextHr = (s3.h % 12) + 1;
+      var lbl3 = formatClock(s3.totalMin, s3.period);
       return {
-        id: 'tell|' + formatClock(s3.totalMin),
-        raw: formatClock(s3.totalMin),
+        id: 'tell|' + lbl3,
+        raw: lbl3,
         mode: 'tell',
         start: s3,
         end: s3,
+        hasPeriod: !!s3.period,
+        meridiemCross: '',
         elapsedMin: 0,
         jumps: [],
         nearNextHour: nearNext,
         tag: nearNext ? 'Telling Time (Near-Hour Check!)' : 'Telling Time',
         taskText: 'What time does the clock show?',
-        answerText: formatClock(s3.totalMin),
+        answerText: lbl3,
         cue: nearNext
           ? 'Careful! The short hour hand looks close to ' + nextHr + ', but has it passed ' + nextHr + ' yet? Check the shaded hour zone!'
           : 'Read the shorter cobalt hour hand first, then skip-count by 5s around the minute ring for the longer crimson minute hand.',
-        proof: 'Short hour hand is in the ' + s3.h + ' o’clock zone (between ' + s3.h + ' and ' + nextHr + '); minute hand points to :' + String(s3.m).padStart(2, '0') + ' → ' + formatClock(s3.totalMin) + '.'
+        proof: 'Short hour hand is in the ' + s3.h + ' o’clock zone (between ' + s3.h + ' and ' + nextHr + '); minute hand points to :' + String(s3.m).padStart(2, '0') + ' → ' + lbl3 + '.'
       };
     }
     return null;
@@ -385,50 +515,72 @@
       svg.appendChild(svgEl(doc, 'text', { x: 374, y: 162, 'font-size': 12.2, 'font-weight': 600, fill: '#475569' }, showScaffold ? 'Blue wedge = current hour zone.' : 'Press V for hour-zone & :05 ring.'));
       svg.appendChild(svgEl(doc, 'text', { x: 374, y: 182, 'font-size': 12.2, 'font-weight': 700, fill: '#065f46' }, revealAnswer ? ('Digital time: ' + prob.answerText) : 'Digital time:  __:__'));
     } else {
-      // Elapsed time layout: Start clock (left), End clock (right, blank if mode==='add' && !revealAnswer), Open Number Line across bottom!
-      drawAnalogClock(doc, svg, 118, 84, 58, prob.start, { showScaffold: false, label: 'Start: ' + formatClock(prob.start.totalMin) });
-      var showEndHands = prob.mode === 'diff' || revealAnswer;
-      drawAnalogClock(doc, svg, 522, 84, 58, showEndHands ? prob.end : null, {
+      // Elapsed time layout: Dual Start & End clocks + Open Number Line across bottom (forward for add/diff, backward for sub!)
+      var isBack = prob.mode === 'sub';
+      var showStartHands = !isBack || revealAnswer;
+      var showEndHands = prob.mode === 'diff' || isBack || revealAnswer;
+      var startDisp = formatClock(prob.start.totalMin, prob.start.period);
+      var endDisp = formatClock(prob.end.totalMin, prob.end.period);
+
+      drawAnalogClock(doc, svg, 118, 84, 56, showStartHands ? prob.start : null, {
         showScaffold: false,
-        label: showEndHands ? ('End: ' + formatClock(prob.end.totalMin)) : 'End: ?:??'
+        label: showStartHands ? ('Start: ' + startDisp) : 'Start: ?:??'
+      });
+      drawAnalogClock(doc, svg, 522, 84, 56, showEndHands ? prob.end : null, {
+        showScaffold: false,
+        label: showEndHands ? ('End: ' + endDisp) : 'End: ?:??'
       });
 
-      // Center title badge between clocks
-      svg.appendChild(svgEl(doc, 'rect', { x: 204, y: 42, width: 232, height: 64, rx: 10, fill: '#eef6f3', stroke: '#124e45', 'stroke-width': 1.4 }));
-      svg.appendChild(svgEl(doc, 'text', { x: 320, y: 67, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' },
-        prob.mode === 'add' ? ('Add ' + formatDuration(prob.elapsedMin)) : 'How much time elapsed?'));
-      svg.appendChild(svgEl(doc, 'text', { x: 320, y: 90, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#334155' },
-        o.independent ? 'Show how you know.' : 'Mountain = +1 hr · Hill = +5/+10m · Rock = +1m'));
+      // Center title badge between clocks (with Noon/Midnight crossing cue!)
+      svg.appendChild(svgEl(doc, 'rect', { x: 196, y: 38, width: 248, height: 74, rx: 10, fill: prob.meridiemCross ? '#fef3c7' : '#eef6f3', stroke: prob.meridiemCross ? '#d97706' : '#124e45', 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl(doc, 'text', { x: 320, y: 61, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' },
+        prob.mode === 'add' ? ('Add ' + formatDuration(prob.elapsedMin) + ' (→)')
+          : (isBack ? ('Jump back ' + formatDuration(prob.elapsedMin) + ' (←)') : 'How much time elapsed?')));
+      svg.appendChild(svgEl(doc, 'text', { x: 320, y: 81, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#334155' },
+        o.independent ? 'Show how you know.' : 'Mountain = 1 hr · Hill = 5–30m · Rock = 1–4m'));
+      if (prob.meridiemCross) {
+        svg.appendChild(svgEl(doc, 'text', { x: 320, y: 101, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#92400e' },
+          prob.meridiemCross === 'noon' ? 'Crosses 12:00 PM (Noon: AM ↔ PM)' : 'Crosses 12:00 AM (Midnight: PM ↔ AM)'));
+      }
 
-      // Open Number Line track (y = 216)
-      var lx1 = 54, lx2 = 586, ly = 218;
+      // Open Number Line track (y = 218)
+      var lx1 = 58, lx2 = 582, ly = 218;
       svg.appendChild(svgEl(doc, 'line', { x1: lx1, y1: ly, x2: lx2, y2: ly, stroke: '#1e293b', 'stroke-width': 2.5 }));
-      svg.appendChild(svgEl(doc, 'circle', { cx: lx1, cy: ly, r: 4.5, fill: '#124e45' }));
-      svg.appendChild(svgEl(doc, 'text', { x: lx1, y: ly + 19, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: '#0f172a' }, formatClock(prob.start.totalMin)));
+
+      if (!isBack) {
+        svg.appendChild(svgEl(doc, 'circle', { cx: lx1, cy: ly, r: 4.5, fill: '#124e45' }));
+        svg.appendChild(svgEl(doc, 'text', { x: lx1, y: ly + 19, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#0f172a' }, startDisp));
+      } else {
+        svg.appendChild(svgEl(doc, 'circle', { cx: lx2, cy: ly, r: 4.5, fill: '#124e45' }));
+        svg.appendChild(svgEl(doc, 'text', { x: lx2, y: ly + 19, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#0f172a' }, endDisp));
+      }
 
       if (showScaffold && prob.jumps.length) {
         var nJ = prob.jumps.length;
         var span = (lx2 - lx1) / nJ;
         prob.jumps.forEach(function (j, idx) {
-          var xA = lx1 + idx * span;
-          var xB = lx1 + (idx + 1) * span;
+          var xA = isBack ? (lx2 - idx * span) : (lx1 + idx * span);
+          var xB = isBack ? (lx2 - (idx + 1) * span) : (lx1 + (idx + 1) * span);
           var mid = (xA + xB) / 2;
-          var peakY = j.kind === 'mountain' ? (ly - 54) : (j.kind === 'hill' ? (ly - 38) : (ly - 24));
+          var peakY = j.kind === 'mountain' ? (ly - 52) : (j.kind === 'hill' ? (ly - 36) : (ly - 22));
           var stroke = j.kind === 'mountain' ? '#0f766e' : (j.kind === 'hill' ? '#1d4ed8' : '#d97706');
           var pathD = j.kind === 'mountain'
             ? ('M ' + xA.toFixed(1) + ' ' + ly + ' L ' + mid.toFixed(1) + ' ' + peakY + ' L ' + xB.toFixed(1) + ' ' + ly)
             : ('M ' + xA.toFixed(1) + ' ' + ly + ' Q ' + mid.toFixed(1) + ' ' + (peakY - 12) + ' ' + xB.toFixed(1) + ' ' + ly);
           svg.appendChild(svgEl(doc, 'path', { d: pathD, fill: 'none', stroke: stroke, 'stroke-width': 2.8 }));
-          svg.appendChild(svgEl(doc, 'text', { x: mid.toFixed(1), y: (peakY - 4).toFixed(1), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: stroke }, j.label));
+          svg.appendChild(svgEl(doc, 'text', { x: mid.toFixed(1), y: (peakY - 4).toFixed(1), 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: stroke }, j.label));
           svg.appendChild(svgEl(doc, 'circle', { cx: xB.toFixed(1), cy: ly, r: 4.5, fill: stroke }));
           var isLast = idx === nJ - 1;
-          var tickLabel = (isLast && prob.mode === 'add' && !revealAnswer) ? '?:??' : formatClock(j.to);
-          svg.appendChild(svgEl(doc, 'text', { x: xB.toFixed(1), y: ly + 19, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: '#0f172a' }, tickLabel));
+          var hideFinal = isLast && !revealAnswer && (prob.mode === 'add' || isBack);
+          var tickLabel = hideFinal ? '?:??' : formatClock(j.to, j.toPeriod);
+          var tickY = ly + (idx % 2 === 1 && nJ >= 5 ? 31 : 19);
+          svg.appendChild(svgEl(doc, 'text', { x: xB.toFixed(1), y: tickY, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: j.meridiemMark ? '#92400e' : '#0f172a' }, tickLabel));
         });
       } else {
-        svg.appendChild(svgEl(doc, 'circle', { cx: lx2, cy: ly, r: 4.5, fill: '#124e45' }));
-        svg.appendChild(svgEl(doc, 'text', { x: lx2, y: ly + 19, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: '#0f172a' },
-          showEndHands ? formatClock(prob.end.totalMin) : '?:??'));
+        var endX = isBack ? lx1 : lx2;
+        svg.appendChild(svgEl(doc, 'circle', { cx: endX, cy: ly, r: 4.5, fill: '#124e45' }));
+        svg.appendChild(svgEl(doc, 'text', { x: endX, y: ly + 19, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#0f172a' },
+          isBack ? (showStartHands ? startDisp : '?:??') : (showEndHands ? endDisp : '?:??')));
         svg.appendChild(svgEl(doc, 'text', { x: (lx1 + lx2) / 2, y: ly - 16, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 600, fill: '#64748b' },
           'Press "Show jump arcs (V)" to model Mountains, Hills & Rocks'));
       }
@@ -437,7 +589,7 @@
     var bannerText = revealAnswer
       ? ('Answer: ' + prob.answerText + '  (' + prob.tag + ')')
       : (showScaffold
-        ? (prob.mode === 'tell' ? 'Blue hour zone & crimson :05 minute ring shown — name the exact time!' : 'Add up the jump arcs along the open number line!')
+        ? (prob.mode === 'tell' ? 'Blue hour zone & crimson :05 minute ring shown — name the exact time!' : 'Trace the friendly benchmark jumps along the open number line!')
         : 'Estimate first, then press V for the visual scaffold.');
 
     svg.appendChild(svgEl(doc, 'rect', {
@@ -464,19 +616,36 @@
       }
       if (p.mode === 'tell') {
         // Classic near-hour +1h trap, ±5 min, ±10 min
-        pushDist(formatClock(p.start.totalMin + 60));
-        pushDist(formatClock(p.start.totalMin - 5));
-        pushDist(formatClock(p.start.totalMin + 5));
-        pushDist(formatClock(p.start.totalMin - 60));
+        pushDist(formatClock(p.start.totalMin + 60, p.start.period));
+        pushDist(formatClock(p.start.totalMin - 5, p.start.period));
+        pushDist(formatClock(p.start.totalMin + 5, p.start.period));
+        pushDist(formatClock(p.start.totalMin - 60, p.start.period));
         return describeHands(p.start) + ' What time is it? | *' + ans + ' | ' + distractors.join(' | ');
       }
+      if (p.mode === 'sub') {
+        // Added duration instead of subtracting, forgot hour borrow, ±10m
+        var wrongAdd = clockFrom24(p.end.totalMin24 + p.elapsedMin, p.hasPeriod);
+        var wrongHour = clockFrom24(p.start.totalMin24 + 60, p.hasPeriod);
+        var wrongM10 = clockFrom24(p.start.totalMin24 - 10, p.hasPeriod);
+        var wrongP10 = clockFrom24(p.start.totalMin24 + 10, p.hasPeriod);
+        pushDist(formatClock(wrongAdd.totalMin, wrongAdd.period));
+        pushDist(formatClock(wrongHour.totalMin, wrongHour.period));
+        pushDist(formatClock(wrongM10.totalMin, wrongM10.period));
+        pushDist(formatClock(wrongP10.totalMin, wrongP10.period));
+        return 'An activity ends at ' + formatClock(p.end.totalMin, p.end.period) + ' and lasted ' + formatDuration(p.elapsedMin) + '. What time did it start? | *' + ans + ' | ' + distractors.join(' | ');
+      }
       if (p.mode === 'add') {
-        // Forgot hour rollover (-60m), off by 10m, off by 5m
-        pushDist(formatClock(p.end.totalMin - 60));
-        pushDist(formatClock(p.end.totalMin - 10));
-        pushDist(formatClock(p.end.totalMin + 10));
-        pushDist(formatClock(p.end.totalMin + 5));
-        return 'An activity starts at ' + formatClock(p.start.totalMin) + ' and lasts ' + formatDuration(p.elapsedMin) + '. What time does it end? | *' + ans + ' | ' + distractors.join(' | ');
+        // Forgot hour rollover (-60m), off by 10m, off by 5m, AM/PM flip error
+        if (p.meridiemCross) pushDist(formatClock(p.end.totalMin, p.start.period));
+        var backH = clockFrom24(p.end.totalMin24 - 60, p.hasPeriod);
+        var back10 = clockFrom24(p.end.totalMin24 - 10, p.hasPeriod);
+        var fwd10 = clockFrom24(p.end.totalMin24 + 10, p.hasPeriod);
+        var fwd5 = clockFrom24(p.end.totalMin24 + 5, p.hasPeriod);
+        pushDist(formatClock(backH.totalMin, backH.period));
+        pushDist(formatClock(back10.totalMin, back10.period));
+        pushDist(formatClock(fwd10.totalMin, fwd10.period));
+        pushDist(formatClock(fwd5.totalMin, fwd5.period));
+        return 'An activity starts at ' + formatClock(p.start.totalMin, p.start.period) + ' and lasts ' + formatDuration(p.elapsedMin) + '. What time does it end? | *' + ans + ' | ' + distractors.join(' | ');
       }
       // mode === 'diff': base-100 subtraction error trap (e.g. 905 - 820 = 85m) + ±10m + ±5m
       var endNum = p.end.h * 100 + p.end.m;
@@ -487,7 +656,7 @@
       pushDist(formatDuration(p.elapsedMin + 10));
       pushDist(formatDuration(p.elapsedMin + 15));
       pushDist(formatDuration(p.elapsedMin + 5));
-      return 'How much time passes from ' + formatClock(p.start.totalMin) + ' to ' + formatClock(p.end.totalMin) + '? | *' + ans + ' | ' + distractors.join(' | ');
+      return 'How much time passes from ' + formatClock(p.start.totalMin, p.start.period) + ' to ' + formatClock(p.end.totalMin, p.end.period) + '? | *' + ans + ' | ' + distractors.join(' | ');
     });
     return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
@@ -574,9 +743,14 @@
   }
 
   function createTimeSession(problems, opts) {
-    return mathDI.createModelSession(problems, opts, {
+    var o = opts || {};
+    var list = Array.isArray(problems) ? problems : [];
+    var transferId = o.transferId || (o.markLastTransfer && list.length >= 2 ? list[list.length - 1].id : '');
+    return mathDI.createModelSession(list, o, {
       model: 'inspect', guided: 'model', control: 'scaffold', showGuided: true,
-      parseLearners: parseLearnerCodes, gap: RECHECK_GAP
+      parseLearners: parseLearnerCodes, gap: RECHECK_GAP,
+      transferId: transferId || undefined,
+      startAtCheck: !!o.startAtCheck
     });
   }
 
@@ -617,7 +791,7 @@
           started, finished, duration,
           idx + 1, 'manip_clock-' + String(idx + 1).padStart(2, '0'), 'manip_clock', 'Analog Clock & Elapsed Time Studio', '1',
           p.raw, p.tag,
-          p.answerText,
+          finalRight ? p.answerText : 'not_yet',
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
@@ -631,6 +805,66 @@
     return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
+  function buildClockFaceInnerStr(time, cx, cy, r, label, labelY) {
+    var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffffff" stroke="#124e45" stroke-width="2.4"/>';
+    for (var t = 0; t < 60; t++) {
+      var isFive = t % 5 === 0;
+      var outer = polar(cx, cy, r - 2.5, t * 6);
+      var inner = polar(cx, cy, r - (isFive ? 9.5 : 5), t * 6);
+      out += '<line x1="' + outer.x.toFixed(1) + '" y1="' + outer.y.toFixed(1) + '" x2="' + inner.x.toFixed(1) + '" y2="' + inner.y.toFixed(1) + '" stroke="' + (isFive ? '#1e293b' : '#94a3b8') + '" stroke-width="' + (isFive ? 1.8 : 0.9) + '"/>';
+    }
+    var numR = r - (r > 55 ? 19 : 15);
+    for (var n = 1; n <= 12; n++) {
+      var np = polar(cx, cy, numR, n * 30);
+      out += '<text x="' + np.x.toFixed(1) + '" y="' + (np.y + 4).toFixed(1) + '" text-anchor="middle" font-size="' + (r > 55 ? 12.5 : 11) + '" font-weight="800" fill="#0f172a" font-family="system-ui,sans-serif">' + n + '</text>';
+    }
+    if (time) {
+      var hrAngle = (time.h % 12) * 30 + time.m * 0.5;
+      var minAngle = time.m * 6;
+      var minLen = numR - (r > 55 ? 11 : 9);
+      var hrTip = polar(cx, cy, minLen * 0.64, hrAngle);
+      var minTip = polar(cx, cy, minLen, minAngle);
+      out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + hrTip.x.toFixed(1) + '" y2="' + hrTip.y.toFixed(1) + '" stroke="#1d4ed8" stroke-width="4.5" stroke-linecap="round"/>';
+      out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + minTip.x.toFixed(1) + '" y2="' + minTip.y.toFixed(1) + '" stroke="#b91c1c" stroke-width="2.8" stroke-linecap="round"/>';
+    }
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.6" fill="#0f172a"/>';
+    if (label) {
+      out += '<text x="' + cx + '" y="' + labelY + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155" font-family="system-ui,sans-serif">' + escHtml(label) + '</text>';
+    }
+    return out;
+  }
+
+  function buildPrintableClockSvgString(time, opts) {
+    var o = opts || {};
+    var size = Math.max(100, Math.min(240, Number(o.size) || 148));
+    var cx = size / 2;
+    var cy = size / 2;
+    var r = cx - 10;
+    var label = o.label || '';
+    var totalH = label ? (size + 20) : size;
+    return '<svg viewBox="0 0 ' + size + ' ' + totalH + '" width="' + size + '" height="' + totalH + '" role="img" aria-label="' + escHtml(o.ariaLabel || (time ? 'Analog clock face' : 'Blank analog clock face')) + '">' +
+      buildClockFaceInnerStr(time, cx, cy, r, label, size + 14) +
+      '</svg>';
+  }
+
+  function buildClockElapsedSvgString(prob) {
+    if (!prob) return '';
+    if (prob.mode === 'tell') {
+      return buildPrintableClockSvgString(prob.start, { size: 156, ariaLabel: 'Analog clock. ' + describeHands(prob.start) });
+    }
+    var isBack = prob.mode === 'sub';
+    var startLbl = formatClock(prob.start.totalMin, prob.start.period);
+    var endLbl = formatClock(prob.end.totalMin, prob.end.period);
+    var midText = prob.mode === 'diff' ? 'Elapsed?' : ((isBack ? '← −' : '+') + formatDuration(prob.elapsedMin) + (isBack ? '' : ' →'));
+    var out = '<svg viewBox="0 0 380 156" width="380" height="156" role="img" aria-label="' + escHtml(prob.taskText) + '">';
+    out += buildClockFaceInnerStr(isBack ? null : prob.start, 72, 66, 54, isBack ? 'Start: ?:??' : ('Start: ' + startLbl), 144);
+    out += '<line x1="138" y1="66" x2="242" y2="66" stroke="#124e45" stroke-width="2.5" stroke-dasharray="5 3"/>';
+    out += '<text x="190" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#124e45" font-family="system-ui,sans-serif">' + escHtml(midText) + '</text>';
+    out += buildClockFaceInnerStr(prob.mode === 'add' ? null : prob.end, 308, 66, 54, prob.mode === 'add' ? 'End: ?:??' : ('End: ' + endLbl), 144);
+    out += '</svg>';
+    return out;
+  }
+
   function buildTimeWorksheetHtml(problems, opts) {
     var o = opts || {};
     var list = Array.isArray(problems) ? problems : [];
@@ -638,10 +872,17 @@
     var learners = parseLearnerCodes(o.learners).join(', ');
 
     var cards = list.map(function (p, i) {
+      var startLbl = formatClock(p.start.totalMin, p.start.period);
+      var endLbl = formatClock(p.end.totalMin, p.end.period);
       var track = p.mode === 'tell'
-        ? '<p class="q">Hour zone: ______ &nbsp;&nbsp; Minutes (count by 5s): ______ &nbsp;&nbsp; Digital time: <strong>____ : ____</strong></p>'
-        : '<div class="line-box"><span class="end">' + escHtml(formatClock(p.start.totalMin)) + '</span><span class="rule"></span><span class="end">' + escHtml(p.mode === 'diff' ? formatClock(p.end.totalMin) : '?:??') + '</span></div>' +
-          '<p class="q">Draw Mountains (+1 hr), Hills (+5/+10m), and Rocks (+1m) above. &nbsp; Answer: ______________________</p>';
+        ? '<div class="tell-row">' + buildPrintableClockSvgString(p.start, { size: 146, ariaLabel: 'Clock ' + (i + 1) + '. ' + describeHands(p.start) }) +
+          '<div class="tell-lines"><p class="q">Hour zone: ______</p><p class="q">Minutes (count by 5s): ______</p><p class="q">Digital time: <strong>____ : ____</strong></p></div></div>'
+        : '<div class="clock-pair">' +
+            buildPrintableClockSvgString(p.mode === 'sub' ? null : p.start, { size: 112, label: p.mode === 'sub' ? 'Start: ?:??' : ('Start: ' + startLbl) }) +
+            buildPrintableClockSvgString(p.mode === 'add' ? null : p.end, { size: 112, label: p.mode === 'add' ? 'End: ?:??' : ('End: ' + endLbl) }) +
+          '</div>' +
+          '<div class="line-box"><span class="end">' + escHtml(p.mode === 'sub' ? '?:??' : startLbl) + '</span><span class="rule"></span><span class="end">' + escHtml(p.mode === 'add' ? '?:??' : endLbl) + '</span></div>' +
+          '<p class="q">Draw Mountains (1 hr), Hills (5–30m), and Rocks (1–4m) above. &nbsp; Answer: ______________________</p>';
       return '<div class="card">' +
         '<p class="prob"><strong>' + (i + 1) + '.</strong> &nbsp; <span class="eq">' + escHtml(p.taskText) + ' ________</span> &nbsp; <span class="tag">[' + escHtml(p.tag) + ']</span></p>' +
         track + '</div>';
@@ -659,6 +900,8 @@
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 14px}' +
       '.card{border:1.5px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid}' +
       '.prob{margin:0 0 10px}.eq{font-size:1.15rem;font-weight:800}.tag{font-size:.85rem;color:#333}' +
+      '.tell-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.tell-lines{display:flex;flex-direction:column;gap:8px}' +
+      '.clock-pair{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 0 6px}' +
       '.line-box{display:flex;align-items:flex-end;gap:10px;height:66px;margin:6px 0 10px}.rule{flex:1;border-bottom:2px solid #111;margin-bottom:6px}.end{font-weight:800;font-size:.95rem}' +
       '.q{margin:0;font-size:.92rem}.key{margin-top:24px;border-top:2px dashed #333;padding-top:12px;page-break-before:always}ol{padding-left:1.3rem}' +
       '@media print{body{margin:10px}}</style>\n' +
@@ -707,6 +950,15 @@
       opt.textContent = p.label;
       presetSel.appendChild(opt);
     });
+    var extGrp = doc.createElement('optgroup');
+    extGrp.label = 'Extended decks (AM/PM Noon/Midnight & Backward Start Time)';
+    EXTENDED_PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      extGrp.appendChild(opt);
+    });
+    presetSel.appendChild(extGrp);
     var customOpt = doc.createElement('option');
     customOpt.value = '__custom__';
     customOpt.textContent = 'Custom clock & time problems (edit below)';
@@ -724,39 +976,6 @@
       });
     }
 
-    try {
-      var hash = String((win.location && win.location.hash) || '');
-      var m = hash.match(/(?:^|[#&])learners=([^&]+)/i);
-      if (m && m[1]) {
-        var decoded = decodeURIComponent(m[1]).replace(/[+]/g, ' ');
-        var codes = parseLearnerCodes(decoded);
-        if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup')) {
-          $('tm-learner').value = codes.join(', ');
-        }
-        if (win.history && typeof win.history.replaceState === 'function') {
-          win.history.replaceState(null, '', win.location.pathname + win.location.search);
-        }
-      }
-    } catch (_) {}
-
-    function loadLocalFirmUp() {
-      try {
-        var raw = win.localStorage && win.localStorage.getItem(LOCAL_KEY);
-        if (raw) {
-          firmUpStore = normalizeFirmUpStore(safeParseJson(raw));
-          if ($('tm-remember-firmup')) $('tm-remember-firmup').checked = true;
-        }
-      } catch (_) {}
-      renderFirmUpBanner();
-    }
-
-    function persistFirmUpIfOptedIn() {
-      if (!$('tm-remember-firmup') || !$('tm-remember-firmup').checked) return;
-      try {
-        if (win.localStorage) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
-      } catch (_) {}
-    }
-
     function renderFirmUpBanner() {
       var active = activeFirmUpEntries(firmUpStore);
       var box = $('tm-firmup-banner');
@@ -772,11 +991,11 @@
       var list = parseTimeLines($('tm-problems').value);
       $('tm-problems-hint').textContent = list.length
         ? (list.length + (list.length === 1 ? ' clock/time problem ready.' : ' clock/time problems ready.'))
-        : 'Enter lines like 2:50, 10:45 + 25m, or 8:20 -> 9:05.';
+        : 'Enter lines like 2:50, 11:35 AM + 45m, 3:15 - 40m, or 8:20 -> 9:05.';
     }
 
     function applyPreset(id) {
-      var found = PRESETS.find(function (p) { return p.id === id; });
+      var found = allPresets().find(function (p) { return p.id === id; });
       if (!found) return;
       activeTitle = found.title;
       $('tm-problems').value = found.lines.join('\n');
@@ -812,11 +1031,48 @@
       $('tm-gen-build').addEventListener('click', function () { tmGenSeed = 20261218; runTmGen(false); });
       $('tm-gen-next').addEventListener('click', function () { runTmGen(true); });
     }
-    if ($('tm-move-days')) {
-      $('tm-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('tm-move-days').value) || 2));
-        persistFirmUpIfOptedIn();
+
+    applyPreset(PRESETS[0].id);
+
+    if (CORE && typeof CORE.applySharedStudioHash === 'function') {
+      CORE.applySharedStudioHash(doc, win, {
+        learnerInput: $('tm-learner'),
+        presetSelect: presetSel,
+        problemsInput: $('tm-problems'),
+        problemJoin: '\n',
+        langSelect: langSel,
+        quickCheckbox: $('tm-quick-check')
       });
+    }
+    if (CORE && typeof CORE.applyOfflineOnlyStudioGuards === 'function') CORE.applyOfflineOnlyStudioGuards(doc);
+
+    var firmUpCtrl = (CORE && typeof CORE.wireFirmUpControls === 'function')
+      ? CORE.wireFirmUpControls({
+          doc: doc,
+          win: win,
+          storageKey: LOCAL_KEY,
+          kind: FIRMUP_KIND,
+          bucket: 'items',
+          rememberCheckbox: $('tm-remember-firmup'),
+          moveDaysSelect: $('tm-move-days'),
+          bannerEl: $('tm-firmup-banner'),
+          clearBtn: $('tm-clear-firmup'),
+          learnerInput: $('tm-learner'),
+          statusEl: $('tm-setup-status'),
+          normalizeStore: normalizeFirmUpStore,
+          mergeStores: mergeFirmUpStores,
+          activeEntries: activeFirmUpEntries,
+          onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
+        })
+      : null;
+
+    function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) { firmUpCtrl.setStore(firmUpStore, true); return; }
+      try {
+        if (!win.localStorage) return;
+        if ($('tm-remember-firmup') && $('tm-remember-firmup').checked) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
+        else win.localStorage.removeItem(LOCAL_KEY);
+      } catch (_) {}
     }
 
     $('tm-load-firmup').addEventListener('click', function () { $('tm-firmup-file').click(); });
@@ -835,14 +1091,16 @@
           $('tm-setup-status').textContent = 'That file is not a Clock & Time Studio firm-up (.json) file.';
           return;
         }
-        firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-        renderFirmUpBanner();
+        if (firmUpCtrl) {
+          firmUpCtrl.mergeImported(parsed);
+        } else {
+          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+          persistFirmUpIfOptedIn();
+          renderFirmUpBanner();
+        }
         $('tm-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up problem(s)).';
       }, function () { $('tm-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
-
-    applyPreset(PRESETS[0].id);
-    loadLocalFirmUp();
 
     function stopWaitTimer() {
       if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
@@ -867,10 +1125,28 @@
       }, 100);
     }
 
+    var tmCheckScaf = 0; // 0: clean setup, 1: strategy cue only, 2: full visual scaffold
+
     function resetGroupMarks() {
       pendingGroupMarks = {};
+      tmCheckScaf = 0;
       if (!session) return;
       session.learners().forEach(function (c) { pendingGroupMarks[c] = true; });
+    }
+
+    function cycleTimeScaffold() {
+      if (!session || session.done()) return;
+      var ph = session.phase();
+      var rev = session.revealed();
+      if (ph === 'check' && !rev) {
+        tmCheckScaf = (tmCheckScaf + 1) % 3;
+        if (tmCheckScaf > 0 && !session.scaffoldShown()) session.toggleScaffold();
+        else if (tmCheckScaf === 0 && session.scaffoldShown()) session.toggleScaffold();
+      } else {
+        session.toggleScaffold();
+        tmCheckScaf = session.scaffoldShown() ? 2 : 0;
+      }
+      renderLive();
     }
 
     function renderGroupChips(visible) {
@@ -890,13 +1166,27 @@
       });
     }
 
+    function hasCustomGroupMarks() {
+      if (!session || session.learners().length <= 1) return false;
+      return session.learners().some(function (c) { return pendingGroupMarks[c] !== true; });
+    }
+
     function renderBilingualBar(ph) {
       var bar = $('tm-bilingual-bar');
+      var glossHost = $('tm-vocab-glossary');
       var code = langSel.value;
-      if (!code || !win.AlloPacketStationBilingual) { bar.hidden = true; return; }
+      if (!code || !win.AlloPacketStationBilingual) {
+        bar.hidden = true;
+        if (glossHost) { glossHost.hidden = true; glossHost.textContent = ''; }
+        return;
+      }
       var pack = typeof win.AlloPacketStationBilingual.getLanguagePack === 'function'
         ? win.AlloPacketStationBilingual.getLanguagePack(code) : null;
-      if (!pack) { bar.hidden = true; return; }
+      if (!pack) {
+        bar.hidden = true;
+        if (glossHost) { glossHost.hidden = true; glossHost.textContent = ''; }
+        return;
+      }
       bar.hidden = false;
       bar.setAttribute('dir', (pack.dir === 'rtl' || !!pack.rtl) ? 'rtl' : 'ltr');
       var s = pack.strings || {};
@@ -906,6 +1196,9 @@
           : (ph === 'fix' ? (s.try_again || s.missed || s.intro || 'Try again together.')
             : (s.intro_check || s.check || s.intro || 'Write the time and explain your steps.')));
       bar.textContent = (pack.nativeName ? pack.nativeName + ': ' : '') + line;
+      if (glossHost && typeof win.AlloPacketStationBilingual.renderMathGlossaryPanel === 'function') {
+        win.AlloPacketStationBilingual.renderMathGlossaryPanel(doc, glossHost, 'tm', code, { max: 8 });
+      }
     }
 
     function renderLive() {
@@ -915,12 +1208,13 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
-      var independent = ph === 'check' && !rev && !session.hintShown();
-      var showScaf = session.scaffoldShown();
+      var independent = ph === 'check' && !rev && !session.hintShown() && tmCheckScaf === 0;
+      var showScaf = (ph === 'check' && !rev) ? (tmCheckScaf === 2) : session.scaffoldShown();
       var isMulti = session.learners().length > 1;
 
       $('tm-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('tm-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag);
+      $('tm-tag').textContent = item.isTransfer && ph === 'check' ? 'Near-transfer check'
+        : (independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag));
       $('tm-task-text').textContent = prob.taskText;
 
       var ansBox = $('tm-ans-box');
@@ -940,9 +1234,13 @@
 
       var sBtn = $('tm-toggle-scaffold');
       sBtn.hidden = !(ph === 'inspect' || ph === 'model' || ph === 'check');
-      sBtn.textContent = prob.mode === 'tell'
-        ? (showScaf ? 'Hide hour zone & :05 ring (V)' : 'Show hour zone & :05 ring (V)')
-        : (showScaf ? 'Hide jump arcs (V)' : 'Show jump arcs (V)');
+      sBtn.textContent = (ph === 'check' && !rev)
+        ? (tmCheckScaf === 0 ? 'Show strategy cue (V)'
+          : (tmCheckScaf === 1 ? (prob.mode === 'tell' ? 'Show hour zone & :05 ring (V)' : 'Show jump arcs (V)')
+            : 'Reset visual scaffold (V)'))
+        : (prob.mode === 'tell'
+          ? (showScaf ? 'Hide hour zone & :05 ring (V)' : 'Show hour zone & :05 ring (V)')
+          : (showScaf ? 'Hide jump arcs (V)' : 'Show jump arcs (V)'));
 
       if (ph === 'inspect') {
         stopWaitTimer(); renderGroupChips(false);
@@ -1047,9 +1345,18 @@
         $('tm-setup-status').textContent = 'Enter at least one problem (e.g., 2:50 or 10:45 + 25m) first.';
         return;
       }
-      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var sel = allPresets().find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Analog Clocks & Elapsed Time';
-      session = createTimeSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('tm-learner').value) });
+      var quickCheck = !!($('tm-quick-check') && $('tm-quick-check').checked);
+      var markTransfer = !!($('tm-transfer-last') && $('tm-transfer-last').checked && list.length >= 2);
+      session = createTimeSession(list, {
+        firmUpEntries: useFirmUp,
+        firmUpStore: firmUpStore,
+        day: todayIso(),
+        learners: parseLearnerCodes($('tm-learner').value),
+        startAtCheck: quickCheck,
+        markLastTransfer: markTransfer
+      });
       resetGroupMarks();
       $('tm-setup-status').textContent = '';
       $('tm-setup').hidden = true;
@@ -1068,18 +1375,68 @@
     }
     $('tm-print-sheet').addEventListener('click', function () { downloadSheet(null, $('tm-setup-status')); });
     $('tm-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('tm-done-status')); });
+    function downloadVisualPractice(list, statusEl) {
+      var entries = list && list.length ? list : parseTimeLines($('tm-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var vp = win.AlloPacketMathVisualPractice;
+      if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline visual practice builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSel ? String(langSel.value || '') : '';
+      var res = vp.downloadPracticeHtml(doc, win, {
+        prefix: 'tm',
+        studioTitle: 'Analog Clocks & Elapsed Time',
+        title: activeTitle + ' — Visual Practice',
+        learners: parseLearnerCodes($('tm-learner') ? $('tm-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: entries.map(function (p, i) {
+          var hintSvg = vp.svgToStaticMarkup(buildClockElapsedSvg(doc, p, 'scaffold', { revealAnswer: false }));
+          return {
+            id: 'tm-vp-' + (i + 1),
+            prompt: p.taskText,
+            word: p.raw,
+            target: p.answerText,
+            answerKind: p.mode === 'diff' ? 'text' : 'time',
+            inputMode: 'constructed',
+            svgPrompt: buildClockElapsedSvgString(p),
+            svgHint: hintSvg,
+            hintText: p.cue,
+            solutionText: p.proof,
+            tag: p.tag
+          };
+        })
+      });
+      if (statusEl) statusEl.textContent = res && res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive visual clock practice).') : 'Could not download offline visual practice.';
+    }
+    if ($('tm-visual-practice')) $('tm-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('tm-setup-status')); });
+    if ($('tm-done-visual-practice')) $('tm-done-visual-practice').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadVisualPractice(missed || (lastSummary && lastSummary.taughtEntries), $('tm-done-status'));
+    });
     if ($('tm-done-family-note')) {
       $('tm-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;
         var entries = (lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length)
           ? lastSummary.taughtEntries : parseTimeLines($('tm-problems').value);
         var name = 'Packets-clock-family-note-' + todayIso() + '.html';
+        var langCode = langSel ? String(langSel.value || '') : '';
+        var vocabTip = '';
+        if (langCode && win.AlloPacketStationBilingual && typeof win.AlloPacketStationBilingual.getMathGlossary === 'function') {
+          var g = win.AlloPacketStationBilingual.getMathGlossary('tm', langCode);
+          if (g && g.terms && g.terms.length) {
+            vocabTip = ' Key words (' + g.nativeName + '): ' + g.terms.slice(0, 3).map(function (t) { return t.term + ' = ' + t.translation; }).join(', ') + '.';
+          }
+        }
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
           title: activeTitle,
           studioLabel: 'Analog Clocks & Elapsed Time',
+          topicKey: 'tm',
           items: entries.map(function (p) { return { primary: p.taskText + ' ' + p.answerText, secondary: p.tag }; }),
-          homeTip: 'Look at a clock together tonight and ask: what time will it be in 25 minutes? Practice jumping to the friendly :00 hour first!',
-          homeLang: langSel ? String(langSel.value || '') : '',
+          homeTip: 'Look at a clock together tonight and ask: what time will it be in 25 minutes? Jump to the friendly :00 hour first!' + vocabTip,
+          homeLang: langCode,
           stationBilingual: win.AlloPacketStationBilingual
         });
         $('tm-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
@@ -1117,7 +1474,7 @@
       copyOrDownloadFormLines(doc, win, buildTimeFormLines(list), list.length, $('tm-done-status'));
     });
 
-    $('tm-toggle-scaffold').addEventListener('click', function () { if (session) { session.toggleScaffold(); renderLive(); } });
+    $('tm-toggle-scaffold').addEventListener('click', cycleTimeScaffold);
     $('tm-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
     $('tm-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
     $('tm-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
@@ -1175,9 +1532,11 @@
     doc.addEventListener('keydown', function (ev) {
       if ($('tm-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (doc.querySelector && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('tm-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'tm-board-toggle' }); return; }
@@ -1185,16 +1544,29 @@
       if (k === 'a' && $('tm-text-size')) { ev.preventDefault(); $('tm-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('tm-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'inspect' || ph === 'model' || ph === 'check')) { ev.preventDefault(); session.toggleScaffold(); renderLive(); return; }
+      if (k === 'v' && (ph === 'inspect' || ph === 'model' || ph === 'check')) { ev.preventDefault(); cycleTimeScaffold(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
         if (ph === 'inspect' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
-      } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
-      } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      } else if ((k === 'g' || k === 'n') && ph === 'check') {
+        ev.preventDefault();
+        if (CORE && typeof CORE.handleGroupMarkShortcut === 'function') {
+          if (CORE.handleGroupMarkShortcut(session, pendingGroupMarks, k)) {
+            resetGroupMarks(); renderLive();
+          } else if (k === 'n' && $('tm-save-group-turn')) {
+            $('tm-save-group-turn').focus();
+          }
+        } else if (k === 'g') {
+          if (hasCustomGroupMarks()) session.markGroup(pendingGroupMarks);
+          else session.mark(true);
+          resetGroupMarks(); renderLive();
+        } else if (hasCustomGroupMarks()) {
+          if ($('tm-save-group-turn')) $('tm-save-group-turn').focus();
+        } else {
+          session.mark(false); resetGroupMarks(); renderLive();
+        }
       }
     });
 
@@ -1239,6 +1611,7 @@
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
+    EXTENDED_PRESETS: EXTENDED_PRESETS,
     parseLearnerCodes: parseLearnerCodes,
     parseClockStr: parseClockStr,
     formatClock: formatClock,
@@ -1248,6 +1621,8 @@
     analyzeTimeLine: analyzeTimeLine,
     parseTimeLines: parseTimeLines,
     buildClockElapsedSvg: buildClockElapsedSvg,
+    buildPrintableClockSvgString: buildPrintableClockSvgString,
+    buildClockElapsedSvgString: buildClockElapsedSvgString,
     buildTimeFormLines: buildTimeFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

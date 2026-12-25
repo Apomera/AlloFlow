@@ -220,6 +220,10 @@
           <p class="example-row" id="own-example-row">
             <button type="button" class="btn btn-text btn-small" id="own-example">Try an example set</button>
           </p>
+          <div class="block" id="allow-extended-block">
+            <label class="radio"><input type="checkbox" id="f-allow-extended" aria-describedby="allow-extended-hint"> <span>Allow multi-digit, signed, decimal, fraction, or 1-step equation items</span></label>
+            <span class="hint" id="allow-extended-hint">Optional for upper elementary and secondary practice: accepts negatives (-6 + 9), decimals (1.5 + 2.25), fractions (1/2 + 1/4), 1-step equations (3x = 24), or expression | answer pairs.</span>
+          </div>
         </div>
         <div class="result">
           <p id="own-line" class="result-line" role="status"></p>
@@ -315,6 +319,14 @@
           <div class="block" id="repeat-missed-block">
             <label class="radio"><input type="checkbox" id="f-repeat-missed" aria-describedby="repeat-missed-hint"> <span>Ask missed facts once more at the end</span></label>
             <span class="hint" id="repeat-missed-hint">A card missed on the first try or solved with a worked example comes back once at the end with its answer covered. The original results stay the same.</span>
+          </div>
+          <div class="block" id="fact-family-block">
+            <label class="radio"><input type="checkbox" id="f-fact-family" aria-describedby="fact-family-hint"> <span>Practice full fact families and inverse facts together</span></label>
+            <span class="hint" id="fact-family-hint">Pairs each fact with its turnaround and inverse facts (such as 7 × 8, 8 × 7, 56 ÷ 7, and 56 ÷ 8) so students build related-fact fluency.</span>
+          </div>
+          <div class="block" id="read-aloud-block">
+            <label class="radio"><input type="checkbox" id="f-read-aloud" aria-describedby="read-aloud-hint"> <span>Add a Hear problem button on each card (local device voice only)</span></label>
+            <span class="hint" id="read-aloud-hint">Reads each math problem aloud using only an offline voice built into the device. Never uses a cloud voice.</span>
           </div>
           <p class="hint" id="when-line">Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.</p>
         </div>

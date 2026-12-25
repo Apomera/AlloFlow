@@ -20,6 +20,7 @@
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_math_instruction.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
 <script src="packets_word_problem_teach_studio.js" defer></script>
 <script src="packets_di_audio_refresher.js" defer></script>
 </head>
@@ -147,7 +148,7 @@
         <select id="wp-preset"></select>
       </div>
       <div class="field">
-        <label for="wp-problems">Word problems (one per line: <code>schema | story | partA | partB | unknownLabel | equation | answer</code> — schemas: <code>total</code>, <code>compare</code>, <code>change</code>, <code>groups</code>)</label>
+        <label for="wp-problems">Word problems (one per line: <code>schema | story | partA | partB | unknownLabel | equation | answer</code> — schemas: <code>total</code>, <code>compare</code>, <code>change</code>, <code>groups</code>, <code>mult_compare</code>, <code>two_step</code>; optional <code>[extra: ...]</code> or <code>| extra | slot:...</code>)</label>
         <textarea id="wp-problems" rows="6" spellcheck="true"></textarea>
         <p id="wp-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
@@ -189,10 +190,13 @@
         </select>
       </div>
       <div class="field">
+        <label class="ack"><input type="checkbox" id="wp-quick-check"> <span><strong>Quick Check mode:</strong> start directly at Step 3 (independent solve check)</span></label>
+        <label class="ack"><input type="checkbox" id="wp-include-transfer"> <span>Add 1 unmodeled <strong>near-transfer</strong> word problem at the end of the lesson</span></label>
         <label class="ack"><input type="checkbox" id="wp-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wp-start">Start live schema lesson</button>
+        <button type="button" class="btn" id="wp-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="wp-print-sheet">Download printable bar-model worksheet (.html)</button>
         <button type="button" class="btn" id="wp-open-form-drive">Open in Google Form Builder</button>
         <button type="button" class="btn" id="wp-open-offline-quiz">Offline / paper exit ticket</button>
@@ -222,8 +226,13 @@
         <p id="wp-step-label" class="wp-badge">Step 1 · Read &amp; Name the Schema (I do)</p>
         <p id="wp-prompt" class="wp-prompt"></p>
         <div id="wp-bilingual-bar" class="wp-bilingual-bar" hidden></div>
+        <div id="wp-bilingual-gloss" class="wp-bilingual-gloss" hidden></div>
 
         <div id="wp-story" class="wp-story-box"></div>
+        <div class="wp-story-tools">
+          <button type="button" class="btn btn-small" id="wp-cover-numbers" aria-pressed="false" hidden>Cover numbers (Numberless)</button>
+          <button type="button" class="btn btn-small" id="wp-strike-extra" aria-pressed="false" hidden>Strike out extra detail</button>
+        </div>
         <div id="wp-diagram" class="wp-diagram-wrap" hidden></div>
         <div id="wp-solution-box" class="wp-solution-box wp-solution-hidden" hidden></div>
 
@@ -259,7 +268,7 @@
           </div>
         </div>
 
-        <p class="wp-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal equation · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+        <p class="wp-kbd-hint">Keys: <code>Space</code> next · <code>V</code> toggle visual hint · <code>R</code> reveal equation · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
       </div>
 
       <div class="actions">
@@ -297,6 +306,7 @@
         <a class="btn" href="packets-math-teach.html">Teach Math Facts Studio</a>
         <a class="btn" href="packets-manipulatives.html">Model with Visual Manipulatives</a>
         <a class="btn" href="packets-check.html">Run 1-Minute Math Check</a>
+        <button type="button" class="btn" id="wp-done-visual-practice">Offline visual practice (.html)</button>
         <button type="button" class="btn" id="wp-done-sheet">Download printable bar-model worksheet (.html)</button>
         <button type="button" class="btn" id="wp-done-family-note">Download family practice note (.html)</button>
         <button type="button" class="btn" id="wp-done-open-form">Open in Google Form Builder</button>

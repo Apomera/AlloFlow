@@ -4526,7 +4526,7 @@ function _alloE2T(key, fallback, params) {
                     borderRadius: '8px', padding: '6px 10px',
                     cursor: 'pointer', fontSize: '13px', fontWeight: 800,
                   }}
-                >{'Aa'}</button>
+                ><span aria-hidden="true">{'Aa'}</span></button>
               )}
               <button
                 type="button"

@@ -171,7 +171,7 @@ const ClassVisual=(()=>{
    if(c.counters)return groups(c,0,c.counters.count,c.counters.stock);
    return '';
   }
-  if(chunks.ids.includes(id))return groupArt.draw(c,step,'group-art',true);
+  if(chunks.allIds.includes(id))return groupArt.draw(c,step,'group-art',true);
   if(unknowns.ids.includes(id))return unknowns.diagram(c,step);
   if(['doubles','nearDoubles'].includes(id))return paired.graphic(paired.aligned(a,b),step);
   if(c.blocks||['columns','trade','unbundle',...columns.ids].includes(id))return blocks(id,a,b,step);
@@ -182,6 +182,12 @@ const ClassVisual=(()=>{
   if(['groups','share','half','quarters','factor','fraction'].includes(id)){
    const rows=id==='groups'?a:id==='fraction'?4:b;
    return groups(c,step,rows,id==='groups'?null:a);
+  }
+  if(['equivalentScale','mixedImproper','fractionOps','decimalAdd','decimalSubtract','signedOps','ratioRate','linearEq'].includes(id)){
+   const title=step>=3?c.proof:c.math.replace('□','?');
+   const art=rect(12,18,336,120,pale,ink,10,2)+label(180,68,title.replace(/&/g,'&amp;').replace(/</g,'&lt;'),20,ink)+
+    (step>=2?label(180,108,step>=3?'Answer: '+String(c.n):c.cue.slice(0,48),15,rust):'');
+   return svg(art,title,156);
   }
   return '';
  }

@@ -150,6 +150,8 @@ window.StemLab = window.StemLab || {
   // own tf key: the grader reads {type, a, b, c}, so those keys keep their meaning. ──
   var FG_TF_LIMITS = { a: [-4, 4], b: [-4, 4], h: [-6, 6], k: [-6, 6] };
   var _fgRocDrag = null; // which rate-of-change point a pointer is dragging (never in toolData)
+  var _fgPanDrag = null; // 2D SVG click-drag pan state (never in toolData)
+  function _fgZooLog(x) { return x > 0 ? Math.log(x) : NaN; }
   var FG_TF_PARENT_IDS = ['x', 'x2', 'abs', 'sqrt', 'recip', 'exp2', 'sin'];
   function fgTfClamp(key, v) { return Math.max(FG_TF_LIMITS[key][0], Math.min(FG_TF_LIMITS[key][1], v)); }
   function fgTfParent(id, x) {
@@ -1111,7 +1113,8 @@ window.StemLab = window.StemLab || {
       diagnoseFuncDistractor: diagnoseFuncDistractor,
       transformLab: window.__alloTransformLab,
       secant: window.__alloSecantInvestigation,
-      truncatedIntegral: fgTruncatedIntegral
+      truncatedIntegral: fgTruncatedIntegral,
+      zooLog: _fgZooLog
     });
   })();
   if (typeof window !== 'undefined') window.FuncGrapherPure = FUNCGRAPHER_ENGINE;
@@ -1772,6 +1775,42 @@ window.StemLab = window.StemLab || {
           function fgFs(px) { return (Math.round(px * fgTextScale * 10) / 10) + 'px'; }
           function fgMeasure(node) {
             if (!node || typeof node.getBoundingClientRect !== 'function') return;
+            node._fgHandleWheel = function(ev) {
+              if (rocOn) return;
+              ev.preventDefault();
+              var rect = node.getBoundingClientRect();
+              if (!rect || !rect.width || !rect.height) return;
+              var sc = Math.min(rect.width / W, rect.height / H);
+              if (!sc) return;
+              var vx = (ev.clientX - (rect.left + (rect.width - W * sc) / 2)) / sc;
+              var vy = (ev.clientY - (rect.top + (rect.height - H * sc) / 2)) / sc;
+              var fx = Math.max(0, Math.min(1, (vx - pad) / (W - 2 * pad)));
+              var fy = Math.max(0, Math.min(1, (vy - pad) / (H - 2 * pad)));
+              var spanX = xR.xMax - xR.xMin, spanY = yR.yMax - yR.yMin;
+              var mx = xR.xMin + fx * spanX, my = yR.yMax - fy * spanY;
+              var factor = ev.deltaY > 0 ? 1.15 : (1 / 1.15);
+              var nSpanX = Math.max(0.5, Math.min(1000, spanX * factor));
+              var nSpanY = Math.max(0.5, Math.min(1000, spanY * factor));
+              var nxMin = mx - fx * nSpanX, nxMax = nxMin + nSpanX;
+              var nyMax = my + fy * nSpanY, nyMin = nyMax - nSpanY;
+              upd('range', {
+                xMin: Number(nxMin.toPrecision(6)),
+                xMax: Number(nxMax.toPrecision(6)),
+                yMin: Number(nyMin.toPrecision(6)),
+                yMax: Number(nyMax.toPrecision(6))
+              });
+            };
+            if (!node._fgWheelBound && typeof node.addEventListener === 'function') {
+              node._fgWheelBound = function(ev) {
+                if (!node.isConnected) {
+                  node.removeEventListener('wheel', node._fgWheelBound);
+                  node._fgWheelBound = null;
+                  return;
+                }
+                if (typeof node._fgHandleWheel === 'function') node._fgHandleWheel(ev);
+              };
+              node.addEventListener('wheel', node._fgWheelBound, { passive: false });
+            }
             var r = node.getBoundingClientRect();
             if (!r || !r.width || !r.height) return;
             var s = Math.min(r.width / W, r.height / H);
@@ -1801,14 +1840,40 @@ window.StemLab = window.StemLab || {
             return xR.xMin + (vx - pad) / (W - 2 * pad) * (xR.xMax - xR.xMin);
           }
           function fgRocPointer(e, phase) {
-            if (!rocOn) return;
-            if (phase === 'up') { _fgRocDrag = null; return; }
-            var x = fgPointerX(e);
-            if (x === null || !isFinite(x)) return;
-            x = Math.max(xR.xMin, Math.min(xR.xMax, Math.round(x * 10) / 10));
-            if (phase === 'down') { _fgRocDrag = Math.abs(x - rocX1) <= Math.abs(x - rocX2) ? 'x1' : 'x2'; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} }
-            else if (!_fgRocDrag || (e.pointerType === 'mouse' && e.buttons !== 1)) return;
-            var p = {}; p[_fgRocDrag] = x; fgSet('roc', p);
+            if (phase === 'up') { _fgRocDrag = null; _fgPanDrag = null; return; }
+            if (rocOn) {
+              var x = fgPointerX(e);
+              if (x === null || !isFinite(x)) return;
+              x = Math.max(xR.xMin, Math.min(xR.xMax, Math.round(x * 10) / 10));
+              if (phase === 'down') { _fgRocDrag = Math.abs(x - rocX1) <= Math.abs(x - rocX2) ? 'x1' : 'x2'; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} }
+              else if (!_fgRocDrag || (e.pointerType === 'mouse' && e.buttons !== 1)) return;
+              var p = {}; p[_fgRocDrag] = x; fgSet('roc', p);
+              return;
+            }
+            // Direct pointer drag-pan when Rate-of-Change handles are not active
+            if (phase === 'down') {
+              var rect = e.currentTarget.getBoundingClientRect();
+              var sc = rect && rect.width && rect.height ? Math.min(rect.width / W, rect.height / H) : 0;
+              if (!sc) return;
+              try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+              _fgPanDrag = {
+                startX: e.clientX, startY: e.clientY, scale: sc,
+                range: { xMin: xR.xMin, xMax: xR.xMax, yMin: yR.yMin, yMax: yR.yMax }
+              };
+            } else if (phase === 'move' && _fgPanDrag) {
+              if (e.pointerType === 'mouse' && e.buttons !== 1) return;
+              var sr = _fgPanDrag.range;
+              var dxSvg = (e.clientX - _fgPanDrag.startX) / _fgPanDrag.scale;
+              var dySvg = (e.clientY - _fgPanDrag.startY) / _fgPanDrag.scale;
+              var dxMath = -(dxSvg / (W - 2 * pad)) * (sr.xMax - sr.xMin);
+              var dyMath = (dySvg / (H - 2 * pad)) * (sr.yMax - sr.yMin);
+              upd('range', {
+                xMin: Number((sr.xMin + dxMath).toPrecision(6)),
+                xMax: Number((sr.xMax + dxMath).toPrecision(6)),
+                yMin: Number((sr.yMin + dyMath).toPrecision(6)),
+                yMax: Number((sr.yMax + dyMath).toPrecision(6))
+              });
+            }
           }
           // Domain, range and key features: exact, from the family rule.
           var fgKf = d.kf && typeof d.kf === 'object' && !Array.isArray(d.kf) ? d.kf : {};
@@ -2390,7 +2455,7 @@ window.StemLab = window.StemLab || {
 
             // The accessible name carries the key features (with an open question's answer withheld).
             (function () {
-              var fgSvg2d = React.createElement("svg", { role: "img", "data-funcgrapher-graph": true, ref: fgMeasure, "aria-label": __alloT('stem.funcgrapher.a11y_function_graph_showing_the_configured_curve', 'Function graph showing the configured curve') + (fgDesc ? '. ' + fgDesc.short : '') + (rocPts && rocPts.rate !== null ? ' ' + fgRocLabel : ''), viewBox: "0 0 " + W + " " + H, className: "w-full rounded-xl border-2 shadow-sm " + (isContrast ? "bg-black border-yellow-400" : isDark ? "bg-slate-900 border-indigo-800" : "bg-white border-indigo-200"), style: { maxHeight: "340px", touchAction: rocOn ? "none" : undefined },
+              var fgSvg2d = React.createElement("svg", { role: "img", "data-funcgrapher-graph": true, ref: fgMeasure, "aria-label": __alloT('stem.funcgrapher.a11y_function_graph_showing_the_configured_curve', 'Function graph showing the configured curve') + (fgDesc ? '. ' + fgDesc.short : '') + (rocPts && rocPts.rate !== null ? ' ' + fgRocLabel : ''), viewBox: "0 0 " + W + " " + H, className: "w-full rounded-xl border-2 shadow-sm " + (isContrast ? "bg-black border-yellow-400" : isDark ? "bg-slate-900 border-indigo-800" : "bg-white border-indigo-200"), style: { maxHeight: "340px", touchAction: "none", cursor: rocOn ? "crosshair" : "grab" },
               onPointerDown: function(e) { fgRocPointer(e, 'down'); }, onPointerMove: function(e) { fgRocPointer(e, 'move'); }, onPointerUp: function(e) { fgRocPointer(e, 'up'); }, onPointerCancel: function(e) { fgRocPointer(e, 'up'); } },
 
               // Studio coordinate well defs (gradients, clipPath, luminous area fill)
@@ -4016,8 +4081,14 @@ window.StemLab = window.StemLab || {
                     if (!c2) return;
                     var W = cvEl.offsetWidth || 600;
                     var H = cvEl.offsetHeight || 220;
-                    cvEl.width = W * 2; cvEl.height = H * 2;
-                    c2.scale(2, 2);
+                    function fzApplyCanvasSize() {
+                      var dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+                      cvEl.width = Math.round(W * dpr);
+                      cvEl.height = Math.round(H * dpr);
+                      if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+                      else c2.scale(dpr, dpr);
+                    }
+                    fzApplyCanvasSize();
                     var start = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
                     var fzReduce = fzReduceNow;
                     var fzFuncs = [
@@ -4025,7 +4096,7 @@ window.StemLab = window.StemLab || {
                       { name: __alloT('stem.funcgrapher.quadratic', 'Quadratic'), f: function(x) { return x * x / 4; }, color: '#fbbf24' },
                       { name: __alloT('stem.funcgrapher.cubic', 'Cubic'), f: function(x) { return x * x * x / 16; }, color: '#10b981' },
                       { name: __alloT('stem.funcgrapher.exponential', 'Exponential'), f: function(x) { return Math.exp(x / 3) - 1; }, color: '#dc2626' },
-                      { name: __alloT('stem.funcgrapher.zoo_log', 'Log'), f: function(x) { return x > 0 ? Math.log(x + 1) * 2 : -Math.log(-x + 1) * 2; }, color: '#a78bfa' },
+                      { name: __alloT('stem.funcgrapher.zoo_log', 'Log'), f: _fgZooLog, color: '#a78bfa', domainPos: true, asymptoteX: 0 },
                       { name: __alloT('stem.funcgrapher.sine', 'Sine'), f: function(x) { return Math.sin(x); }, color: '#f472b6' }
                     ];
                     var FZ_COUNT = 6, FZ_MAX_PTS = 180, FZ_TAIL = 10;
@@ -4055,17 +4126,37 @@ window.StemLab = window.StemLab || {
                         var step = Math.max(2, Math.ceil((xSpan * 2) / (FZ_MAX_PTS - 2)));
                         var base = fi * FZ_MAX_PTS, count = 0;
                         var fn = fzFuncs[fi].f;
-                        for (var x = -xSpan; x <= xSpan && count < FZ_MAX_PTS; x += step) {
-                          var yv = fn(x / 12);
-                          var py = oy - yv * 7.5;
-                          var idx = base + count;
-                          fzPtX[idx] = ox + x;
-                          if (isFinite(py) && py >= cy0 + 8 && py <= cy0 + cellH - 20) {
-                            fzPtY[idx] = py; fzPtValid[idx] = 1;
-                          } else {
-                            fzPtY[idx] = oy; fzPtValid[idx] = 0;
+                        var isPosOnly = !!fzFuncs[fi].domainPos;
+                        if (isPosOnly) {
+                          // Sample strictly on x > 0 with fine resolution near the x = 0+ vertical asymptote
+                          var posPts = [0.25, 0.5, 0.9, 1.4, 2.0];
+                          for (var xp = 3; xp <= xSpan; xp += Math.max(1, step)) posPts.push(xp);
+                          for (var pk = 0; pk < posPts.length && count < FZ_MAX_PTS; pk++) {
+                            var xPos = posPts[pk];
+                            var yvP = fn(xPos / 12);
+                            var pyP = oy - yvP * 7.5;
+                            var idxP = base + count;
+                            fzPtX[idxP] = ox + xPos;
+                            if (isFinite(pyP) && pyP >= cy0 + 8 && pyP <= cy0 + cellH - 20) {
+                              fzPtY[idxP] = pyP; fzPtValid[idxP] = 1;
+                            } else {
+                              fzPtY[idxP] = oy; fzPtValid[idxP] = 0;
+                            }
+                            count++;
                           }
-                          count++;
+                        } else {
+                          for (var x = -xSpan; x <= xSpan && count < FZ_MAX_PTS; x += step) {
+                            var yv = fn(x / 12);
+                            var py = oy - yv * 7.5;
+                            var idx = base + count;
+                            fzPtX[idx] = ox + x;
+                            if (isFinite(py) && py >= cy0 + 8 && py <= cy0 + cellH - 20) {
+                              fzPtY[idx] = py; fzPtValid[idx] = 1;
+                            } else {
+                              fzPtY[idx] = oy; fzPtValid[idx] = 0;
+                            }
+                            count++;
+                          }
                         }
                         fzPtLen[fi] = count;
                       }
@@ -4164,6 +4255,19 @@ window.StemLab = window.StemLab || {
                         c2.moveTo(ox - cellW * 0.38, oy); c2.lineTo(ox + cellW * 0.38, oy);
                         c2.moveTo(ox, oy - cellH * 0.34); c2.lineTo(ox, oy + cellH * 0.34);
                         c2.stroke();
+                        // Dashed vertical asymptote at x = 0 for Log tile (strictly x > 0 domain)
+                        if (fn.asymptoteX === 0) {
+                          c2.save();
+                          c2.strokeStyle = isContrastZoo ? '#facc15' : (ZP.theme === 'dark' ? '#fbbf24' : '#d97706');
+                          c2.lineWidth = 1.4;
+                          c2.setLineDash([4, 3]);
+                          c2.beginPath();
+                          c2.moveTo(ox, cy0 + 9);
+                          c2.lineTo(ox, cy0 + cellH - 20);
+                          c2.stroke();
+                          c2.setLineDash([]);
+                          c2.restore();
+                        }
                         // Curve — translucent area shimmer + silky phosphor glow + specular filament + comet bead
                         c2.save();
                         var ink = ZP.curves[fi] || fn.color;
@@ -4193,28 +4297,32 @@ window.StemLab = window.StemLab || {
                           c2.lineWidth = 0.85;
                           traceCached(fi); c2.stroke();
                         }
-                        // Origin/intercept micro-beacon pulse
+                        // Origin/intercept micro-beacon pulse (or (1, 0) x-intercept for Log)
                         if (!isContrastZoo) {
                           var pPhase = (fzTime * 0.55 + fi * 0.17) % 1;
-                          var origY = oy - fn.f(0) * 7.5;
-                          if (origY > cy0 + 10 && origY < cy0 + cellH - 22) {
+                          var anchorX = fn.domainPos ? (ox + 12) : ox;
+                          var anchorVal = fn.domainPos ? fn.f(1) : fn.f(0);
+                          var origY = oy - anchorVal * 7.5;
+                          if (isFinite(origY) && origY > cy0 + 10 && origY < cy0 + cellH - 22) {
                             c2.save();
                             c2.globalAlpha = (1 - pPhase) * (ZP.glow ? 0.52 : 0.34);
                             c2.strokeStyle = ink; c2.lineWidth = 1.2;
-                            c2.beginPath(); c2.arc(ox, origY, 2.5 + pPhase * 7.5, 0, Math.PI * 2); c2.stroke();
+                            c2.beginPath(); c2.arc(anchorX, origY, 2.5 + pPhase * 7.5, 0, Math.PI * 2); c2.stroke();
                             c2.restore();
                           }
                         }
                         // Silky comet tail + glowing light bead along curve (zero-GC scratch tail)
                         var uHead = (fzTime * 0.22 + fi * 0.13) % 1;
-                        var beadX = -xSpan + uHead * (xSpan * 2);
+                        var xMinBead = fn.domainPos ? 0.8 : -xSpan;
+                        var xMaxBead = xSpan;
+                        var beadX = xMinBead + uHead * (xMaxBead - xMinBead);
                         var beadY = oy - fn.f(beadX / 12) * 7.5;
                         if (!isContrastZoo && !reduceNow) {
                           var tailCount = 0;
                           for (var ti = 0; ti < FZ_TAIL; ti++) {
                             var uT = uHead - ti * 0.016;
                             if (uT < 0) break;
-                            var tx = -xSpan + uT * (xSpan * 2);
+                            var tx = xMinBead + uT * (xMaxBead - xMinBead);
                             var ty = oy - fn.f(tx / 12) * 7.5;
                             if (isFinite(ty) && ty > cy0 + 9 && ty < cy0 + cellH - 21) {
                               fzTailX[tailCount] = ox + tx; fzTailY[tailCount] = ty; tailCount++;
@@ -4256,6 +4364,16 @@ window.StemLab = window.StemLab || {
                       }
                     }
 
+                    cvEl._fzInView = true;
+                    function fzIsVisible() {
+                      if (!cvEl.isConnected || cvEl._fzInView === false) return false;
+                      if (typeof document !== 'undefined' && document.hidden) return false;
+                      if (cvEl.offsetWidth === 0 && cvEl.offsetHeight === 0 && typeof document !== 'undefined' && document.body && document.body.contains(cvEl)) {
+                        var rectV = typeof cvEl.getBoundingClientRect === 'function' ? cvEl.getBoundingClientRect() : null;
+                        if (rectV && rectV.width === 0 && rectV.height === 0) return false;
+                      }
+                      return true;
+                    }
                     function fzTick() {
                       cvEl._fzRafId = 0;
                       if (!cvEl.isConnected) {
@@ -4263,16 +4381,17 @@ window.StemLab = window.StemLab || {
                           document.removeEventListener('visibilitychange', cvEl._fzVisHandler);
                           cvEl._fzVisHandler = null;
                         }
+                        if (cvEl._fzIO) { cvEl._fzIO.disconnect(); cvEl._fzIO = null; }
                         return;
                       }
                       var ZP = cvEl._fzPal || fgZooPal;
-                      if (cvEl._fzReduce || fzReduce || ZP.theme === 'contrast' || (typeof document !== 'undefined' && document.hidden)) return;
+                      if (cvEl._fzReduce || fzReduce || ZP.theme === 'contrast' || !fzIsVisible()) return;
                       drawFz();
                       if (typeof requestAnimationFrame === 'function') cvEl._fzRafId = requestAnimationFrame(fzTick);
                     }
                     function fzSyncLoop() {
                       var ZP = cvEl._fzPal || fgZooPal;
-                      var want = !cvEl._fzReduce && !fzReduce && ZP.theme !== 'contrast' && cvEl.isConnected && !(typeof document !== 'undefined' && document.hidden) && typeof requestAnimationFrame === 'function';
+                      var want = !cvEl._fzReduce && !fzReduce && ZP.theme !== 'contrast' && fzIsVisible() && typeof requestAnimationFrame === 'function';
                       if (want && !cvEl._fzRafId) cvEl._fzRafId = requestAnimationFrame(fzTick);
                       else if (!want && cvEl._fzRafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(cvEl._fzRafId); cvEl._fzRafId = 0; }
                     }
@@ -4282,11 +4401,20 @@ window.StemLab = window.StemLab || {
                     cvEl._fzSyncLoop = fzSyncLoop;
                     drawFz();
                     fzSyncLoop();
+                    if (typeof IntersectionObserver === 'function') {
+                      cvEl._fzIO = new IntersectionObserver(function(entries) {
+                        var vis = entries && entries.length ? !!entries[entries.length - 1].isIntersecting : true;
+                        cvEl._fzInView = vis;
+                        fzSyncLoop();
+                      }, { threshold: 0.01 });
+                      cvEl._fzIO.observe(cvEl);
+                    }
                     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
                       cvEl._fzVisHandler = function() {
                         if (!cvEl.isConnected) {
                           document.removeEventListener('visibilitychange', cvEl._fzVisHandler);
                           cvEl._fzVisHandler = null;
+                          if (cvEl._fzIO) { cvEl._fzIO.disconnect(); cvEl._fzIO = null; }
                           if (cvEl._fzRafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(cvEl._fzRafId); cvEl._fzRafId = 0; }
                           return;
                         }
@@ -4294,18 +4422,20 @@ window.StemLab = window.StemLab || {
                       };
                       document.addEventListener('visibilitychange', cvEl._fzVisHandler);
                     }
-                    var ro = new ResizeObserver(function() {
+                    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function() {
                       if (!cvEl.isConnected) {
                         ro.disconnect();
+                        if (cvEl._fzIO) { cvEl._fzIO.disconnect(); cvEl._fzIO = null; }
                         if (cvEl._fzRafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(cvEl._fzRafId); cvEl._fzRafId = 0; }
                         return;
                       }
                       W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 220;
-                      cvEl.width = W * 2; cvEl.height = H * 2; c2.scale(2, 2);
+                      fzApplyCanvasSize();
                       fzBuildGeo();
                       drawFz();
-                    });
-                    ro.observe(cvEl);
+                      fzSyncLoop();
+                    }) : null;
+                    if (ro) ro.observe(cvEl);
                   },
                   style: { width: '100%', height: '100%', display: 'block' }
                 })

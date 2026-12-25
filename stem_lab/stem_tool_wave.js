@@ -2455,7 +2455,126 @@ window.StemLab = window.StemLab || {
     return parts.join(' | ');
   }
 
+  // ── 2D FDTD Wave-Equation PDE Solver (Leapfrog + Mur Absorbing Boundaries + Solid Barriers) ──
+  // Solves d2u/dt2 = c^2 (d2u/dx2 + d2u/dy2) - gamma * du/dt with CFL-safe Courant number r <= 0.50 < 1/sqrt(2).
+  function waveCreateFdtdGrid(nx, ny, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var w = Math.max(24, Math.min(220, Math.round(Number(nx) || 144)));
+    var h = Math.max(20, Math.min(160, Math.round(Number(ny) || 84)));
+    // CFL condition in 2D: r = c*dt/dx <= 1/sqrt(2) ~= 0.7071; clamp safely to <= 0.55
+    var cfl = Math.max(0.1, Math.min(0.55, Number.isFinite(Number(o.cfl)) ? Number(o.cfl) : 0.48));
+    var damping = Math.max(0, Math.min(0.08, Number.isFinite(Number(o.damping)) ? Number(o.damping) : 0.002));
+    var n = w * h;
+    return {
+      nx: w,
+      ny: h,
+      cfl: cfl,
+      damping: damping,
+      stepCount: 0,
+      uPrev: new Float32Array(n),
+      uCurr: new Float32Array(n),
+      uNext: new Float32Array(n),
+      wall: new Uint8Array(n)
+    };
+  }
+
+  function waveStepFdtdGrid(grid, sources, substeps) {
+    if (!grid || !grid.uCurr) return grid;
+    var nx = grid.nx, ny = grid.ny;
+    var r = Math.max(0.1, Math.min(0.55, grid.cfl || 0.48));
+    var r2 = r * r;
+    var mur = (r - 1) / (r + 1); // First-order Mur ABC coefficient
+    var damp = Math.max(0, Math.min(0.08, grid.damping || 0));
+    var invDen = 1 / (1 + damp);
+    var prevWeight = 1 - damp;
+    var wall = grid.wall;
+    var nSteps = Math.max(1, Math.min(8, Math.round(Number(substeps) || 1)));
+
+    for (var s = 0; s < nSteps; s++) {
+      var uPrev = grid.uPrev;
+      var uCurr = grid.uCurr;
+      var uNext = grid.uNext;
+
+      // 1. Interior 5-point stencil leapfrog update
+      for (var y = 1; y < ny - 1; y++) {
+        var row = y * nx;
+        for (var x = 1; x < nx - 1; x++) {
+          var idx = row + x;
+          if (wall[idx]) {
+            uNext[idx] = 0;
+            continue;
+          }
+          var lap = uCurr[idx - 1] + uCurr[idx + 1] + uCurr[idx - nx] + uCurr[idx + nx] - 4 * uCurr[idx];
+          var val = (2 * uCurr[idx] - prevWeight * uPrev[idx] + r2 * lap) * invDen;
+          uNext[idx] = val > 4 ? 4 : (val < -4 ? -4 : val);
+        }
+      }
+
+      // 2. Inject coherent wave sources (point sources or plane wave-maker bar)
+      if (Array.isArray(sources) && sources.length) {
+        for (var si = 0; si < sources.length; si++) {
+          var src = sources[si];
+          if (!src) continue;
+          var drive = Number(src.value) || 0;
+          if (src.kind === 'planeLeft') {
+            var colX = Math.max(1, Math.min(nx - 2, Math.round(src.x || 3)));
+            var y0 = Math.max(2, Math.round(src.y0 || 2));
+            var y1 = Math.min(ny - 3, Math.round(src.y1 || (ny - 3)));
+            for (var py = y0; py <= y1; py++) {
+              var pidx = py * nx + colX;
+              if (!wall[pidx]) uNext[pidx] = drive;
+            }
+          } else {
+            var sx = Math.max(2, Math.min(nx - 3, Math.round(src.x)));
+            var sy = Math.max(2, Math.min(ny - 3, Math.round(src.y)));
+            var rad = src.softRadius || 1;
+            for (var dy = -rad; dy <= rad; dy++) {
+              for (var dx = -rad; dx <= rad; dx++) {
+                var tx = sx + dx, ty = sy + dy;
+                if (tx <= 0 || tx >= nx - 1 || ty <= 0 || ty >= ny - 1) continue;
+                var tidx = ty * nx + tx;
+                if (wall[tidx]) continue;
+                var wgt = Math.exp(-(dx * dx + dy * dy) / (rad * rad * 0.8 + 0.5));
+                uNext[tidx] = uNext[tidx] * (1 - 0.65 * wgt) + drive * wgt;
+              }
+            }
+          }
+        }
+      }
+
+      // 3. First-order Mur Absorbing Boundary Conditions on all 4 walls
+      for (var bx = 1; bx < nx - 1; bx++) {
+        // Top edge (y = 0)
+        uNext[bx] = uCurr[nx + bx] + mur * (uNext[nx + bx] - uCurr[bx]);
+        // Bottom edge (y = ny - 1)
+        var bBot = (ny - 1) * nx + bx;
+        var bBotIn = (ny - 2) * nx + bx;
+        uNext[bBot] = uCurr[bBotIn] + mur * (uNext[bBotIn] - uCurr[bBot]);
+      }
+      for (var by = 1; by < ny - 1; by++) {
+        var bL = by * nx;
+        uNext[bL] = uCurr[bL + 1] + mur * (uNext[bL + 1] - uCurr[bL]);
+        var bR = by * nx + (nx - 1);
+        uNext[bR] = uCurr[bR - 1] + mur * (uNext[bR - 1] - uCurr[bR]);
+      }
+      // Corner average to prevent corner reflection spikes
+      uNext[0] = 0.5 * (uNext[1] + uNext[nx]);
+      uNext[nx - 1] = 0.5 * (uNext[nx - 2] + uNext[2 * nx - 1]);
+      uNext[(ny - 1) * nx] = 0.5 * (uNext[(ny - 1) * nx + 1] + uNext[(ny - 2) * nx]);
+      uNext[ny * nx - 1] = 0.5 * (uNext[ny * nx - 2] + uNext[(ny - 1) * nx - 1]);
+
+      // Rotate ring buffers without allocation
+      grid.uPrev = uCurr;
+      grid.uCurr = uNext;
+      grid.uNext = uPrev;
+      grid.stepCount++;
+    }
+    return grid;
+  }
+
   window.StemLab._wave = {
+    createFdtdGrid: waveCreateFdtdGrid,
+    stepFdtdGrid: waveStepFdtdGrid,
     MEDIA_PRESETS: WAVE_MEDIA_PRESETS,
     STRING_PRESETS: WAVE_STRING_PRESETS,
     FOURIER_PRESETS: WAVE_FOURIER_PRESETS,
@@ -2593,7 +2712,7 @@ window.StemLab = window.StemLab || {
         return mesh;
       }
       function satin(color) {
-        return new T.MeshPhongMaterial({ color: color, shininess: 46, specular: 0x334755 });
+        return new T.MeshStandardMaterial({ color: color, roughness: 0.42, metalness: 0.16 });
       }
       function ball(x, y, z, r, colour, name) {
         return add(new T.SphereGeometry(r,18,12), satin(colour), x,y,z,name);
@@ -2602,8 +2721,8 @@ window.StemLab = window.StemLab || {
         return add(new T.TorusGeometry(r,thick || .026,6,56), satin(colour), x,y,z,'Marker');
       }
       function panel(w,h,d,color,opacity) {
-        return add(new T.BoxGeometry(w,h,d), new T.MeshPhongMaterial({
-          color: color, transparent:true, depthWrite:false, opacity:opacity
+        return add(new T.BoxGeometry(w,h,d), new T.MeshStandardMaterial({
+          color: color, roughness: 0.24, metalness: 0.12, transparent:true, depthWrite:false, opacity:opacity
         }), 0,0,0,'Boundary');
       }
       shade(0,baseY-.41,0,full*1.47,depth*1.56,.92);
@@ -2686,7 +2805,7 @@ window.StemLab = window.StemLab || {
         water.rotateX(-Math.PI/2);
         var heights=water.attributes.position, inks=new T.BufferAttribute(new Float32Array(cols*rows*3),3);
         water.setAttribute('color',inks);
-        var enamel=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:38,specular:0x1a4053});
+        var enamel=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:0.16,metalness:0.22});
         var sheet=add(water,enamel,0,0,0,'Ripple tank');
         var markers=[gold,pink].map(function(ink){
           var stem = add(new T.CylinderGeometry(.058,.085,.75,14),satin(0xb6dce7),0,0,0,'Driver');
@@ -3156,10 +3275,16 @@ window.StemLab = window.StemLab || {
               rf = Math.max(0.04, Math.min(0.96, rf));
               return waveFracToCanvas(mode, rf, 0, canvasEl.width, canvasEl.height).x;
             }
+            function waveGetDpr() {
+              var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+              return Math.max(1, Math.min(2, raw));
+            }
+            var dpr = waveGetDpr();
+
             // Hit-test the draggable handles for the current mode. Returns
             // the handle id or null.
             function pickHandle(pt) {
-              var hitR = 20 * 2; // 20px on-screen × dpr
+              var hitR = 20 * dpr; // 20px on-screen × dpr
               var mode = canvasEl.dataset.waveMode || 'free';
               if (mode === 'ripple' && (canvasEl.dataset.rippleBarrier || 'none') === 'none') {
                 var srcPx = waveRippleSourcesPx(parseFloat(canvasEl.dataset.rippleSeparation || '80'), canvasEl._drag.ripple1, canvasEl._drag.ripple2, canvasEl.width, canvasEl.height);
@@ -3169,7 +3294,7 @@ window.StemLab = window.StemLab || {
                 if (Math.hypot(pt.x - r2.x, pt.y - r2.y) < hitR) return 'r2';
               }
               if (canvasEl.dataset.showRuler === 'true') {
-                var rY = Math.round(waveRulerY(2));
+                var rY = Math.round(waveRulerY(dpr));
                 var rx1Pos = rulerCanvasX(1, mode);
                 var rx2Pos = rulerCanvasX(2, mode);
                 if (Math.hypot(pt.x - rx1Pos, pt.y - rY) < hitR) return 'ruler1';
@@ -3274,9 +3399,10 @@ window.StemLab = window.StemLab || {
               terse: __alloT('stem.wave.narrate_ready', 'Wave Simulator ready.')
             });
 
-            var cW = canvasEl.width = (canvasEl.offsetWidth || 400) * 2;
+            dpr = waveGetDpr();
+            var cW = canvasEl.width = Math.max(1, Math.round((canvasEl.offsetWidth || 400) * dpr));
 
-            var cH = canvasEl.height = (canvasEl.offsetHeight || 210) * 2;
+            var cH = canvasEl.height = Math.max(1, Math.round((canvasEl.offsetHeight || 210) * dpr));
 
             // Restore persisted drag positions (ripple sources / reflection wall / probe).
             // Ripple sources and the probe are kept as FRACTIONS (size-independent).
@@ -3290,8 +3416,9 @@ window.StemLab = window.StemLab || {
             var _waveResizeObserver = null;
             function handleWaveResize() {
               if (!canvasEl || !document.body.contains(canvasEl)) return;
-              var nw = (canvasEl.offsetWidth || 400) * 2;
-              var nh = (canvasEl.offsetHeight || 210) * 2;
+              dpr = waveGetDpr();
+              var nw = Math.max(1, Math.round((canvasEl.offsetWidth || 400) * dpr));
+              var nh = Math.max(1, Math.round((canvasEl.offsetHeight || 210) * dpr));
               if (nw <= 0 || nh <= 0 || (nw === cW && nh === cH)) return;
               var rx = cW > 0 ? nw / cW : 1;
               var ry = cH > 0 ? nh / cH : 1;
@@ -3321,8 +3448,6 @@ window.StemLab = window.StemLab || {
               canvasEl._waveInit = false;
               return;
             }
-
-            var dpr = 2;
 
             var tick = 0;
             var publishedFrame = null, waveHeights = null;
@@ -4655,11 +4780,10 @@ window.StemLab = window.StemLab || {
                   }
                 }
 
-                // Interference field rendered at ¼ resolution into a reusable
-                // offscreen buffer, then scaled up with smoothing — ~4× fewer
-                // per-pixel evaluations than the old full-res 2px-step loop,
-                // which mattered on school Chromebooks. Color mapping unchanged.
-                var rBW = Math.max(80, Math.round(cW / 4)), rBH = Math.max(60, Math.round(cH / 4));
+                // True 2D FDTD Wave-Equation PDE Solver (Leapfrog + First-Order Mur ABC + Rigid Barriers)
+                // Produces authentic 1/sqrt(r) cylindrical spreading, upstream barrier reflections,
+                // true slit diffraction, obstacle edge scattering, and directional water-caustic shading.
+                var rBW = 144, rBH = Math.max(64, Math.min(112, Math.round(144 * (cH / Math.max(1, cW)))));
                 if (!canvasEl._rippleBuf || canvasEl._rippleBuf.width !== rBW || canvasEl._rippleBuf.height !== rBH) {
                   canvasEl._rippleBuf = document.createElement('canvas');
                   canvasEl._rippleBuf.setAttribute('aria-hidden', 'true');
@@ -4672,62 +4796,125 @@ window.StemLab = window.StemLab || {
                 }
                 var imgData = canvasEl._rippleImgData;
                 var data = imgData.data;
-                var rSc = cW / rBW;
                 if (reading) {
-                  if (!waveHeights || waveHeights.length !== rBW*rBH) waveHeights = new Float32Array(rBW*rBH);
-                  reading.emitters = rBarrier === 'none' ? [[src1x,src1y],[src2x,src2y]] : [];
+                  if (!waveHeights || waveHeights.length !== rBW * rBH) waveHeights = new Float32Array(rBW * rBH);
+                  reading.emitters = rBarrier === 'none' ? [[src1x, src1y], [src2x, src2y]] : [];
                 }
-                var omegaRippleT = t * freq * 0.05;
-                var causticPhaseT = waveMotionReduced ? 0 : omegaRippleT * 2.2;
-                var huyNorm = huygensPts.length > 0 ? Math.sqrt(huygensPts.length) : 1;
-                for (var py = 0; py < rBH; py++) {
-                  for (var px = 0; px < rBW; px++) {
-                    var rcx = px * rSc, rcy = py * rSc;
-                    var vSum;
-                    if (rBarrier === 'none') {
-                      var d1 = Math.sqrt((rcx - src1x) * (rcx - src1x) + (rcy - src1y) * (rcy - src1y));
-                      var d2 = Math.sqrt((rcx - src2x) * (rcx - src2x) + (rcy - src2y) * (rcy - src2y));
-                      var v1 = amp * Math.sin(2 * Math.PI * (d1 / rippleWL - omegaRippleT)) * Math.exp(-rippleDamp * d1);
-                      var v2 = amp * Math.sin(2 * Math.PI * (d2 / rippleWL - omegaRippleT) + rPhaseDiff) * Math.exp(-rippleDamp * d2);
-                      vSum = (v1 + v2) / 2;
-                    } else if (rcx < barX) {
-                      vSum = amp * Math.sin(2 * Math.PI * (rcx / rippleWL - omegaRippleT)) * 0.85;
-                    } else {
-                      var hAcc = 0;
-                      for (var hi = 0; hi < huygensPts.length; hi++) {
-                        var hdx = rcx - huygensPts[hi].x;
-                        var hdy = rcy - huygensPts[hi].y;
-                        var hd = Math.sqrt(hdx * hdx + hdy * hdy);
-                        var hPhaseOff = (huygensPts[hi].srcIdx || 0) * rPhaseDiff;
-                        hAcc += Math.sin(2 * Math.PI * ((barX + hd) / rippleWL - omegaRippleT) + hPhaseOff) * Math.exp(-rippleDamp * hd);
+
+                // Map tank geometry onto FDTD cell indices and rebuild wall mask only on geometry changes
+                var gxBar = Math.max(8, Math.min(rBW - 12, Math.round((barX / Math.max(1, cW)) * rBW)));
+                var gCy = (rippleCy / Math.max(1, cH)) * rBH;
+                var gSlitHalf = Math.max(1.5, (rSlitHalf / Math.max(1, cH)) * rBH);
+                var gSlit1Y = (slit1Y / Math.max(1, cH)) * rBH;
+                var gSlit2Y = (slit2Y / Math.max(1, cH)) * rBH;
+                var gObsHalf = Math.max(2, (obsHalf / Math.max(1, cH)) * rBH);
+                var gGratTop = (gratingTop / Math.max(1, cH)) * rBH;
+                var gGratPitch = (gratingPitch / Math.max(1, cH)) * rBH;
+                var gGratHalf = Math.max(1, (gratingWallHalf / Math.max(1, cH)) * rBH);
+                var wallSig = [rBW, rBH, rBarrier, gxBar, Math.round(gSlitHalf * 4), Math.round(gSlit1Y * 2), Math.round(gObsHalf * 4), rGratingN, Math.round(gGratPitch * 2)].join('|');
+
+                var fdtd = canvasEl._rippleFdtd;
+                var needsWarmup = false;
+                if (!fdtd || fdtd.nx !== rBW || fdtd.ny !== rBH || canvasEl._rippleWallSig !== wallSig) {
+                  fdtd = waveCreateFdtdGrid(rBW, rBH, { cfl: 0.48, damping: Math.min(0.035, 0.001 + rippleDamp * 2.4) });
+                  var wMask = fdtd.wall;
+                  if (rBarrier !== 'none') {
+                    for (var wy = 1; wy < rBH - 1; wy++) {
+                      var blocked = false;
+                      if (rBarrier === 'singleSlit') {
+                        blocked = Math.abs(wy - gCy) > gSlitHalf;
+                      } else if (rBarrier === 'doubleSlit') {
+                        blocked = (Math.abs(wy - gSlit1Y) > gSlitHalf) && (Math.abs(wy - gSlit2Y) > gSlitHalf);
+                      } else if (rBarrier === 'grating') {
+                        blocked = true;
+                        for (var gi = 0; gi < rGratingN; gi++) {
+                          if (Math.abs(wy - (gGratTop + gi * gGratPitch)) <= gGratHalf) { blocked = false; break; }
+                        }
+                      } else if (rBarrier === 'obstacle') {
+                        blocked = Math.abs(wy - gCy) <= gObsHalf;
                       }
-                      if (rBarrier === 'obstacle' && (rcy < rippleCy - obsHalf || rcy > rippleCy + obsHalf)) {
-                        var directFade = Math.min(1, (Math.abs(rcy - rippleCy) - obsHalf) / (28 * dpr));
-                        var vPlane = Math.sin(2 * Math.PI * (rcx / rippleWL - omegaRippleT)) * Math.exp(-rippleDamp * (rcx - barX));
-                        hAcc = hAcc * 0.45 + vPlane * huyNorm * 0.65 * directFade;
+                      if (blocked) {
+                        wMask[wy * rBW + gxBar] = 1;
+                        if (gxBar + 1 < rBW - 1) wMask[wy * rBW + gxBar + 1] = 1;
                       }
-                      vSum = (amp * hAcc) / huyNorm;
                     }
-                    // Diverging depth-shaded water-light palette with optical constructive-crest caustic shimmer.
-                    if (reading) waveHeights[py*rBW+px] = vSum / 100;
-                    var norm = Math.max(-1, Math.min(1, vSum / Math.max(1, amp)));
-                    var idx = (py * rBW + px) * 4;
+                  }
+                  canvasEl._rippleFdtd = fdtd;
+                  canvasEl._rippleWallSig = wallSig;
+                  needsWarmup = true;
+                }
+                fdtd.damping = Math.min(0.035, 0.0008 + rippleDamp * 2.4);
+
+                // Couple FDTD drive frequency strictly to rippleWL (lambda_grid = cfl / f_step)
+                var lambdaGrid = Math.max(6, Math.min(rBW * 0.72, rippleWL * (rBW / Math.max(1, cW))));
+                var omegaStep = (2 * Math.PI * fdtd.cfl) / lambdaGrid;
+                var srcGain = Math.max(0.15, Math.min(1.6, amp / 55));
+                var gs1x = (src1x / Math.max(1, cW)) * rBW;
+                var gs1y = (src1y / Math.max(1, cH)) * rBH;
+                var gs2x = (src2x / Math.max(1, cW)) * rBW;
+                var gs2y = (src2y / Math.max(1, cH)) * rBH;
+
+                var stepBudget = needsWarmup ? 48 : (isPaused ? 0 : (waveMotionReduced ? 1 : 2));
+                for (var st = 0; st < stepBudget; st++) {
+                  var ph = (fdtd.stepCount + 1) * omegaStep;
+                  var driveSources = rBarrier === 'none'
+                    ? [
+                        { kind: 'point', x: gs1x, y: gs1y, softRadius: 2, value: srcGain * Math.sin(ph) },
+                        { kind: 'point', x: gs2x, y: gs2y, softRadius: 2, value: srcGain * Math.sin(ph + rPhaseDiff) }
+                      ]
+                    : [
+                        { kind: 'planeLeft', x: 3, y0: 2, y1: rBH - 3, value: srcGain * 0.78 * Math.sin(ph) }
+                      ];
+                  waveStepFdtdGrid(fdtd, driveSources, 1);
+                }
+
+                // Render FDTD wave heightfield with directional surface-gradient & lens-curvature water caustics
+                var uField = fdtd.uCurr;
+                var wArr = fdtd.wall;
+                var normGain = 1.65 / Math.max(0.2, srcGain);
+                for (var py = 0; py < rBH; py++) {
+                  var yUp = py > 0 ? py - 1 : py;
+                  var yDn = py < rBH - 1 ? py + 1 : py;
+                  var rowOff = py * rBW;
+                  for (var px = 0; px < rBW; px++) {
+                    var idxCell = rowOff + px;
+                    var uVal = uField[idxCell];
+                    var norm = Math.max(-1, Math.min(1, uVal * normGain));
+                    if (reading) waveHeights[idxCell] = norm * (amp / 100);
+                    var idx = idxCell * 4;
+                    if (wArr[idxCell]) {
+                      data[idx] = waveHighContrast ? 255 : 210;
+                      data[idx + 1] = waveHighContrast ? 255 : 148;
+                      data[idx + 2] = waveHighContrast ? 255 : 74;
+                      data[idx + 3] = 255;
+                      continue;
+                    }
                     if (waveHighContrast) {
-                      if (norm > 0.25) { data[idx] = 255; data[idx + 1] = 255; data[idx + 2] = 0; }
-                      else if (norm < -0.25) { data[idx] = 0; data[idx + 1] = 200; data[idx + 2] = 255; }
+                      if (norm > 0.22) { data[idx] = 255; data[idx + 1] = 255; data[idx + 2] = 0; }
+                      else if (norm < -0.22) { data[idx] = 0; data[idx + 1] = 200; data[idx + 2] = 255; }
                       else { data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; }
-                    } else if (norm >= 0) {
-                      var crest = Math.pow(norm, 0.68);
-                      var causticWave = 0.5 + 0.5 * Math.sin(px * 0.27 + py * 0.19 - causticPhaseT);
-                      var causticSpec = norm > 0.60 ? Math.pow((norm - 0.60) / 0.40, 1.65) * (36 + 26 * causticWave) : 0;
-                      data[idx] = Math.min(255, Math.floor(8 + crest * 224 + causticSpec));
-                      data[idx + 1] = Math.min(255, Math.floor(66 + crest * 186 + causticSpec * 0.85));
-                      data[idx + 2] = Math.min(255, Math.floor(124 + crest * 131 + causticSpec * 0.35));
                     } else {
-                      var trough = Math.pow(-norm, 0.76);
-                      data[idx] = Math.floor(3 + (1 - trough) * 14);
-                      data[idx + 1] = Math.floor(12 + (1 - trough) * 56);
-                      data[idx + 2] = Math.floor(44 + (1 - trough) * 96);
+                      var xLt = px > 0 ? px - 1 : px;
+                      var xRt = px < rBW - 1 ? px + 1 : px;
+                      var gx = (uField[rowOff + xRt] - uField[rowOff + xLt]) * 3.8;
+                      var gy = (uField[yDn * rBW + px] - uField[yUp * rBW + px]) * 3.8;
+                      var invN = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+                      // Directional light dot product (-0.52, -0.58, 0.62) + positive curvature caustic focus
+                      var shade = Math.max(0, (-gx * -0.52 - gy * -0.58 + 0.62) * invN);
+                      var curv = -(uField[rowOff + xLt] + uField[rowOff + xRt] + uField[yUp * rBW + px] + uField[yDn * rBW + px] - 4 * uVal);
+                      var caustic = Math.max(0, curv * 5.2) * (0.45 + 0.55 * shade);
+                      var spec = Math.pow(Math.max(0, shade), 6) * 72 + Math.min(95, caustic * 44);
+                      if (norm >= 0) {
+                        var crest = Math.pow(norm, 0.72);
+                        data[idx] = Math.min(255, Math.floor(8 + crest * 185 + spec));
+                        data[idx + 1] = Math.min(255, Math.floor(54 + crest * 172 + spec * 0.92));
+                        data[idx + 2] = Math.min(255, Math.floor(112 + crest * 130 + spec * 0.45));
+                      } else {
+                        var trough = Math.pow(-norm, 0.78);
+                        data[idx] = Math.min(255, Math.floor(4 + (1 - trough) * 14 + spec * 0.25));
+                        data[idx + 1] = Math.min(255, Math.floor(16 + (1 - trough) * 48 + spec * 0.35));
+                        data[idx + 2] = Math.min(255, Math.floor(48 + (1 - trough) * 84 + spec * 0.45));
+                      }
                     }
                     data[idx + 3] = 255;
                   }
@@ -4753,6 +4940,7 @@ window.StemLab = window.StemLab || {
                   ctx.save();
                   ctx.globalCompositeOperation = 'screen';
                   var maxRippleR = Math.hypot(cW, cH);
+                  var omegaRippleT = (fdtd.stepCount * omegaStep) / (2 * Math.PI);
                   function drawCrestContours(cx, cy, phaseOffRad) {
                     var cShiftCycles = (phaseOffRad || 0) / (2 * Math.PI);
                     var crestPhaseR = (((omegaRippleT - cShiftCycles) * rippleWL) % rippleWL + rippleWL) % rippleWL;
@@ -7909,6 +8097,20 @@ window.StemLab = window.StemLab || {
               );
             })(),
 
+            // ── Progressive Control Group 1: Measurement (Ruler & Wave Probe) ──
+            (d.showRuler || d.probeEnabled) && React.createElement("details", {
+              open: true,
+              'data-wave-ctrl-group': 'measurement',
+              className: "mb-3 rounded-xl border border-cyan-300 bg-white shadow-sm"
+            },
+              React.createElement("summary", {
+                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-cyan-900 flex items-center justify-between list-none"
+              },
+                React.createElement("span", null, '\uD83D\uDCCF Measurement Tools (Caliper & Probe)'),
+                React.createElement("span", { className: "text-[11px] font-bold normal-case text-cyan-700" }, 'Collapse \u25BE')
+              ),
+              React.createElement("div", { className: "px-3 pb-1 pt-2 border-t border-cyan-100" },
+
             // ── Interactive Wavelength Caliper Ruler Card ──
             d.showRuler && React.createElement("div", {
               'data-wave-ruler-panel': 'true',
@@ -8193,6 +8395,22 @@ window.StemLab = window.StemLab || {
                 );
               })()
             ),
+              )
+            ),
+
+            // ── Progressive Control Group 2: Source & Waveform ──
+            React.createElement("details", {
+              open: true,
+              'data-wave-ctrl-group': 'source',
+              className: "mb-3 rounded-xl border border-slate-300 bg-slate-50/70 shadow-sm"
+            },
+              React.createElement("summary", {
+                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-slate-800 flex items-center justify-between list-none"
+              },
+                React.createElement("span", null, '\uD83C\uDFB5 Source & Waveform Controls'),
+                React.createElement("span", { className: "text-[11px] font-bold normal-case text-cyan-700" }, 'Collapse \u25BE')
+              ),
+              React.createElement("div", { className: "px-3 pb-1 pt-2 border-t border-slate-200" },
 
             (waveMode === 'free' || waveMode === 'spectrum') && React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-2" },
 
@@ -9179,6 +9397,22 @@ window.StemLab = window.StemLab || {
                 )
               )
             ),
+              )
+            ),
+
+            // ── Progressive Control Group 3: Medium, Boundaries & Field Controls ──
+            React.createElement("details", {
+              open: true,
+              'data-wave-ctrl-group': 'medium',
+              className: "mb-3 rounded-xl border border-indigo-200 bg-indigo-50/40 shadow-sm"
+            },
+              React.createElement("summary", {
+                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-indigo-900 flex items-center justify-between list-none"
+              },
+                React.createElement("span", null, '\uD83C\uDF0A Medium, Barriers & Boundary Controls'),
+                React.createElement("span", { className: "text-[11px] font-bold normal-case text-indigo-700" }, 'Collapse \u25BE')
+              ),
+              React.createElement("div", { className: "px-3 pb-1 pt-2 border-t border-indigo-100" },
 
             // Damping toggle (free mode only)
 
@@ -10066,6 +10300,8 @@ window.StemLab = window.StemLab || {
                 );
               })()
 
+            ),
+              )
             ),
 
             ), // end showSimStage

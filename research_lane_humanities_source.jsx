@@ -1357,7 +1357,7 @@ function _alloE2T(key, fallback, params) {
       <div role="navigation" aria-label={t('humanities.cycle_nav_aria') || 'Inquiry Studio cycle navigation'}
         style={{ position: 'relative', width: size + 'px', height: size + 'px', flexShrink: 0 }}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          textAlign: 'center', fontSize: '10px', color: '#475569', fontWeight: 700, padding: '24px' }}>
+          textAlign: 'center', fontSize: '0.75rem', color: '#475569', fontWeight: 700, padding: '24px' }}>
           {t('humanities.cycle_center_label') || 'Loops are first-class. Click any stage.'}
         </div>
         {STAGES.map(function (s, idx) {
@@ -1435,7 +1435,7 @@ function _alloE2T(key, fallback, params) {
                   background: isActive ? s.color : '#ffffff',
                   color: isActive ? '#ffffff' : '#334155',
                   border: '1px solid ' + (isActive ? s.color : '#cbd5e1'),
-                  fontWeight: 700, fontSize: '11px', cursor: 'pointer',
+                  fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer',
                   display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 <span aria-hidden="true">{(idx + 1) + '. '}</span>
                 <span>{s.shortLabel}</span>
@@ -1505,7 +1505,7 @@ function _alloE2T(key, fallback, params) {
             <span aria-hidden="true">{'\u{1F501} '}</span>
             {t('humanities.loopback_modal_title') || 'Why are you looping back?'}
           </h3>
-          <p id="hum-loopback-help" style={{ margin: '4px 0 12px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p id="hum-loopback-help" style={{ margin: '4px 0 12px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {t('humanities.loopback_modal_help') ||
               'Loops are how rigor accumulates in humanities work. Your downstream work is preserved; you can return.'}
           </p>
@@ -1561,11 +1561,11 @@ function _alloE2T(key, fallback, params) {
     return (
       <details className="rlh-tinted" style={{ padding: '10px 14px', borderRadius: '12px',
           background: '#fdf2f8', border: '1px solid #fbcfe8' }}>
-        <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '11px', fontWeight: 800, color: '#9d174d' }}>
+        <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, color: '#9d174d' }}>
           <span aria-hidden="true">{'\u{1F393} '}</span>
           {t('humanities.educator_panel_summary') || 'For teachers: how humanities grading should work in this lane'}
         </summary>
-        <div style={{ marginTop: '8px', fontSize: '11px', color: '#831843', lineHeight: 1.6 }}>
+        <div style={{ marginTop: '8px', fontSize: '0.75rem', color: '#831843', lineHeight: 1.6 }}>
           <p style={{ margin: '4px 0' }}>
             {t('humanities.educator_panel_p1') ||
               'Humanities does not converge on what is true (science) or optimize a solution under constraint (engineering). It cultivates standing-to-speak under contested interpretation, then articulates a position accountable to multiple readings without false balance.'}
@@ -1589,7 +1589,7 @@ function _alloE2T(key, fallback, params) {
     return (
       <div role="alert" aria-atomic="true" style={{ padding: '10px 12px', borderRadius: '10px',
         background: '#fef3c7', border: '1px solid #fbbf24',
-        fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>
+        fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5 }}>
         <strong style={{ marginRight: '4px' }}>
           <span aria-hidden="true">{'\u{1F6E1}\u{FE0F} '}</span>
           {t('humanities.blocked_prefix') || 'AI helper paused:'}
@@ -1607,11 +1607,11 @@ function _alloE2T(key, fallback, params) {
         <label style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b', display: 'block' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
             <span>{props.label}</span>
-            <span data-textarea-char-count="true" style={{ fontSize: '11px', fontWeight: 600, color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+            <span data-textarea-char-count="true" style={{ fontSize: '0.75rem', fontWeight: 600, color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
               {val.length} / {maxLen}
             </span>
           </span>
-          {props.help && (<span style={{ display: 'block', margin: '4px 0', fontSize: '11px', fontWeight: 400, color: '#475569', lineHeight: 1.5 }}>{props.help}</span>)}
+          {props.help && (<span style={{ display: 'block', margin: '4px 0', fontSize: '0.75rem', fontWeight: 400, color: '#475569', lineHeight: 1.5 }}>{props.help}</span>)}
           <textarea value={val} onChange={function (e) { props.onChange(e.target.value); }}
             rows={props.rows || 3} maxLength={maxLen}
             placeholder={props.placeholder || ''}
@@ -1653,7 +1653,7 @@ function _alloE2T(key, fallback, params) {
         <button type="button" onClick={function () { setOpen(true); }}
           style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
             background: '#f1f5f9', color: '#475569', border: 'none',
-            fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+            fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
           <span aria-hidden="true">{'\u{1F4D6} '}</span>
           {t('humanities.review_exemplar_again') || 'Review the example pair again'}
         </button>
@@ -1663,7 +1663,7 @@ function _alloE2T(key, fallback, params) {
       return (
         <div style={{ padding: '12px', borderRadius: '12px',
           background: '#fffbeb', border: '1px solid #fcd34d' }}>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: '#92400e' }}>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', fontWeight: 700, color: '#92400e' }}>
             <span aria-hidden="true">{'\u{1F4A1} '}</span>
             {t('humanities.exemplar_required_prefix') || 'Before AI can help here:'}{' '}
             {t('humanities.exemplar_required_suffix') || ('check this example pair (≥' + floors.exemplarReason + 'c reasoning, token-bound to criterion).')}
@@ -1684,11 +1684,11 @@ function _alloE2T(key, fallback, params) {
               });
             }} />
           {reasonHint && (
-            <p data-exemplar-feedback="true" role="status" aria-live="polite" style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 700, color: '#b91c1c' }}>
+            <p data-exemplar-feedback="true" role="status" aria-live="polite" style={{ margin: '6px 0 0', fontSize: '0.75rem', fontWeight: 700, color: '#b91c1c' }}>
               {reasonHint}
             </p>
           )}
-          <p style={{ margin: '6px 0 0', fontSize: '11px', color: '#78350f', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.reasoning_must_be", "Reasoning must be ≥")}{floors.exemplarReason} {_alloE2T("humanities.ui.chars_and_mention_something_from_the", "chars AND mention something from the criterion AND the strong example.")}</p>
+          <p style={{ margin: '6px 0 0', fontSize: '0.75rem', color: '#78350f', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.reasoning_must_be", "Reasoning must be ≥")}{floors.exemplarReason} {_alloE2T("humanities.ui.chars_and_mention_something_from_the", "chars AND mention something from the criterion AND the strong example.")}</p>
           <button type="button"
             onClick={function () {
               setJournal(function (prev) {
@@ -1701,7 +1701,7 @@ function _alloE2T(key, fallback, params) {
             }}
             style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
               background: 'transparent', color: '#92400e',
-              border: '1px solid #fcd34d', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+              border: '1px solid #fcd34d', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
             {t('humanities.exemplar_skip') || "I've got it — skip without judging"}
           </button>
         </div>
@@ -1723,7 +1723,7 @@ function _alloE2T(key, fallback, params) {
           }} />
         <button type="button" onClick={function () { setOpen(false); }}
           style={{ marginTop: '6px', minHeight: '44px', padding: '8px 12px', background: 'transparent', border: 'none',
-            color: '#475569', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}>
+            color: '#475569', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }}>
           {t('common.close') || 'Close'}
         </button>
       </div>
@@ -1740,7 +1740,7 @@ function _alloE2T(key, fallback, params) {
     if (data.parseFailed) {
       return (
         <div role="alert" aria-atomic="true" style={{ marginTop: '10px', padding: '12px 14px', borderRadius: '12px',
-          background: '#fef3c7', border: '1px solid #fbbf24', fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>
+          background: '#fef3c7', border: '1px solid #fbbf24', fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5 }}>
           {tr(t, 'humanities.ai_parse_failed', 'The AI helper returned an unexpected format. Try running this probe once more.')}
         </div>
       );
@@ -1753,7 +1753,7 @@ function _alloE2T(key, fallback, params) {
       renderedAny = true;
       return (
         <div style={{ marginTop: '6px' }}>
-          <strong style={{ fontSize: '11px', color: '#9d174d' }}>{label}</strong>
+          <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{label}</strong>
           <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
             {items.map(function (q, i) { return <li key={i}>{aiScalarText(q)}</li>; })}
           </ul>
@@ -1805,11 +1805,11 @@ function _alloE2T(key, fallback, params) {
         {qBlocks.slice(0, 6)}
         {absentKinds.length > 0 && (
           <div style={{ marginTop: '6px' }}>
-            <strong style={{ fontSize: '11px', color: '#9d174d' }}>{t('humanities.aiq_absent_voice_kinds') || 'Absent-voice kinds not yet tracked:'}</strong>
+            <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{t('humanities.aiq_absent_voice_kinds') || 'Absent-voice kinds not yet tracked:'}</strong>
             <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
               {absentKinds.map(function (c, i) {
                 return <span key={i} style={{ padding: '3px 8px', borderRadius: '999px',
-                  background: '#fce7f3', color: '#9d174d', fontSize: '10px', fontWeight: 700,
+                  background: '#fce7f3', color: '#9d174d', fontSize: '0.75rem', fontWeight: 700,
                   border: '1px solid #f9a8d4' }}>{c}</span>;
               })}
             </div>
@@ -1818,12 +1818,12 @@ function _alloE2T(key, fallback, params) {
         {qBlocks.slice(6, 9)}
         {unusedChipsList.length > 0 && (
           <div style={{ marginTop: '6px' }}>
-            <strong style={{ fontSize: '11px', color: '#9d174d' }}>{t('humanities.aiq_unused_chips') || 'Unused framing chips you might explore:'}</strong>
+            <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{t('humanities.aiq_unused_chips') || 'Unused framing chips you might explore:'}</strong>
             <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
               {unusedChipsList.map(function (c, i) {
                 var chip = chipById(c);
                 return <span key={i} style={{ padding: '3px 8px', borderRadius: '999px',
-                  background: '#fce7f3', color: '#9d174d', fontSize: '10px', fontWeight: 700,
+                  background: '#fce7f3', color: '#9d174d', fontSize: '0.75rem', fontWeight: 700,
                   border: '1px solid #f9a8d4' }}>{chip ? chip.label : c}</span>;
               })}
             </div>
@@ -1834,7 +1834,7 @@ function _alloE2T(key, fallback, params) {
           var chip = chipById(chipId);
           return (
             <div key={i} style={{ marginTop: '8px' }}>
-              <strong style={{ fontSize: '11px', color: '#9d174d' }}>{(t('humanities.aiq_if_you_tried') || 'If you tried [{chip}]:').replace('{chip}', (chip ? chip.label : chipId))}</strong>
+              <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{(t('humanities.aiq_if_you_tried') || 'If you tried [{chip}]:').replace('{chip}', (chip ? chip.label : chipId))}</strong>
               {renderQuestions(entry.foregrounding_questions, t('humanities.aiq_foregrounding') || 'Foregrounding:')}
               {renderQuestions(entry.occlusion_questions, t('humanities.aiq_occlusion') || 'Occlusion:')}
             </div>
@@ -1844,10 +1844,10 @@ function _alloE2T(key, fallback, params) {
         {data.analog_domain_shape && analogDomainStr && (
           <div className="rlh-card" style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '8px',
             background: '#fff', border: '1px solid #f9a8d4' }}>
-            <strong style={{ fontSize: '11px', color: '#9d174d' }}>{(t('humanities.aiq_analog_domain') || 'Analog domain ({domain}):').replace('{domain}', analogDomainStr.replace(/_/g, ' '))}</strong>
-            <p style={{ margin: '4px 0', fontSize: '11px' }}><em>{t('humanities.aiq_claim_shape') || 'Claim shape:'}</em> {aiScalarText(data.analog_domain_shape.example_claim_shape)}</p>
-            <p style={{ margin: '4px 0', fontSize: '11px' }}><em>{t('humanities.aiq_warrant_shape') || 'Warrant shape:'}</em> {aiScalarText(data.analog_domain_shape.example_warrant_shape)}</p>
-            <p style={{ margin: '4px 0', fontSize: '11px' }}><em>{t('humanities.aiq_qualifier_shape') || 'Qualifier shape:'}</em> {aiScalarText(data.analog_domain_shape.example_qualifier_shape)}</p>
+            <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{(t('humanities.aiq_analog_domain') || 'Analog domain ({domain}):').replace('{domain}', analogDomainStr.replace(/_/g, ' '))}</strong>
+            <p style={{ margin: '4px 0', fontSize: '0.75rem' }}><em>{t('humanities.aiq_claim_shape') || 'Claim shape:'}</em> {aiScalarText(data.analog_domain_shape.example_claim_shape)}</p>
+            <p style={{ margin: '4px 0', fontSize: '0.75rem' }}><em>{t('humanities.aiq_warrant_shape') || 'Warrant shape:'}</em> {aiScalarText(data.analog_domain_shape.example_warrant_shape)}</p>
+            <p style={{ margin: '4px 0', fontSize: '0.75rem' }}><em>{t('humanities.aiq_qualifier_shape') || 'Qualifier shape:'}</em> {aiScalarText(data.analog_domain_shape.example_qualifier_shape)}</p>
             {renderQuestions(data.analog_domain_shape.transfer_questions, t('humanities.aiq_transfer') || 'Transfer questions (translate the shape, not the content):')}
           </div>
         )}
@@ -1858,7 +1858,7 @@ function _alloE2T(key, fallback, params) {
           var qs = Array.isArray(entry.questions) ? entry.questions.map(function (q) { return aiScalarText(q).trim(); }).filter(Boolean) : [];
           return (
             <div key={i} style={{ marginTop: '6px' }}>
-              <strong style={{ fontSize: '11px', color: '#9d174d' }}>{(t('humanities.aiq_pressure_test_via') || 'Pressure test via [{frame}]:').replace('{frame}', (chip ? chip.label : fid))}</strong>
+              <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{(t('humanities.aiq_pressure_test_via') || 'Pressure test via [{frame}]:').replace('{frame}', (chip ? chip.label : fid))}</strong>
               <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px' }}>
                 {qs.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
               </ul>
@@ -1867,7 +1867,7 @@ function _alloE2T(key, fallback, params) {
         })}
         {qBlocks.slice(14)}
         {!renderedAny && (
-          <p style={{ margin: 0, fontSize: '11px', color: '#831843' }}>
+          <p style={{ margin: 0, fontSize: '0.75rem', color: '#831843' }}>
             {tr(t, 'humanities.ai_empty_questions', 'No probe questions were returned. Add more detail to your entry and try again.')}
           </p>
         )}
@@ -1933,7 +1933,7 @@ function _alloE2T(key, fallback, params) {
       return (
         <div className="rlh-tinted" style={{ padding: '8px 12px', borderRadius: '10px',
           background: '#fdf2f8', border: '1px dashed #f9a8d4',
-          fontSize: '11px', color: '#9d174d' }}>
+          fontSize: '0.75rem', color: '#9d174d' }}>
           <span aria-hidden="true">{'\u{1F9ED} '}</span>
           {t('humanities.positionality_missing_readonly') || 'No positionality declared yet — loop back to Frame the Question to start.'}
         </div>
@@ -1951,21 +1951,21 @@ function _alloE2T(key, fallback, params) {
           display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <span aria-hidden="true" style={{ fontSize: '20px' }}>{'\u{1F9ED}'}</span>
           <div style={{ flex: 1, minWidth: '200px' }}>
-            <div style={{ fontSize: '11px', fontWeight: 800, color: '#9d174d' }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#9d174d' }}>
               {t('humanities.positionality_card_title') || 'Standpoint'}{' v' + (ps.length || 1)}
-              {pos.staleLabel && (<span style={{ marginLeft: '6px', color: '#92400e', fontWeight: 800, fontSize: '10px' }}>{t('humanities.positionality_stale') || '(stale — re-version)'}</span>)}
+              {pos.staleLabel && (<span style={{ marginLeft: '6px', color: '#92400e', fontWeight: 800, fontSize: '0.75rem' }}>{t('humanities.positionality_stale') || '(stale — re-version)'}</span>)}
             </div>
-            <div style={{ fontSize: '11px', color: '#831843', marginTop: '2px', lineHeight: 1.5 }}>
+            <div style={{ fontSize: '0.75rem', color: '#831843', marginTop: '2px', lineHeight: 1.5 }}>
               {displayText && displayText.length > 140 ? displayText.slice(0, 140) + '…' : displayText}
             </div>
             {(visibility || obscuring) && (
-              <div style={{ marginTop: '4px', fontSize: '10px', color: '#9d174d' }}>
+              <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#9d174d' }}>
                 {visibility && (<span><strong>{_alloE2T("humanities.ui.see", "see:")}</strong> {visibility.length > 50 ? visibility.slice(0, 50) + '…' : visibility} </span>)}
                 {obscuring && (<span style={{ marginLeft: '6px' }}><strong>{_alloE2T("humanities.ui.miss", "miss:")}</strong> {obscuring.length > 50 ? obscuring.slice(0, 50) + '…' : obscuring}</span>)}
               </div>
             )}
             {epi && (
-              <div style={{ marginTop: '2px', fontSize: '10px', color: '#9d174d' }}>
+              <div style={{ marginTop: '2px', fontSize: '0.75rem', color: '#9d174d' }}>
                 <strong>{_alloE2T("humanities.ui.epistemic", "epistemic:")}</strong> {epi}
               </div>
             )}
@@ -1974,7 +1974,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setEditing(true); }}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: 'transparent', color: '#9d174d',
-                border: '1px solid #f9a8d4', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                border: '1px solid #f9a8d4', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               {t('humanities.edit_positionality') || 'Edit'}
             </button>
           )}
@@ -1983,7 +1983,7 @@ function _alloE2T(key, fallback, params) {
               aria-label={t('humanities.return_to_reckoning_aria') || 'Re-version standpoint at Positionality Reckoning'}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#be185d', color: '#fff',
-                border: 'none', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                border: 'none', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
               <span aria-hidden="true">{'\u{21A9}\u{FE0F} '}</span>
               {t('humanities.return_to_reckoning') || 'Re-version'}
             </button>
@@ -2002,11 +2002,11 @@ function _alloE2T(key, fallback, params) {
             <span aria-hidden="true">{'\u{1F9ED} '}</span>
             {t('humanities.positionality_edit_title') || 'Your standpoint — material relationship to the question'}
           </h4>
-          <span data-positionality-char-count="true" role="status" aria-live="polite" style={{ fontSize: '11px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: draftLenOk ? '#166534' : '#9d174d' }}>
+          <span data-positionality-char-count="true" role="status" aria-live="polite" style={{ fontSize: '0.75rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: draftLenOk ? '#166534' : '#9d174d' }}>
             {draft.trim().length} / {floors.positionality}+
           </span>
         </div>
-        <p style={{ margin: 0, fontSize: '11px', color: '#831843', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: '#831843', lineHeight: 1.5 }}>
           {t('humanities.positionality_edit_help', { min: floors.positionality }) ||
             ('Name your MATERIAL relationship to this question, not a generic identity. ≥' + floors.positionality + ' chars or 5s+ voice. Generic-identity statements ("as a student", "an observer") are refused.')}
         </p>
@@ -2018,7 +2018,7 @@ function _alloE2T(key, fallback, params) {
             border: '1px solid ' + (draftDenied ? '#b91c1c' : '#f9a8d4'),
             fontSize: '12px', fontFamily: 'inherit', resize: 'vertical', minHeight: '70px' }} />
         {draftDenied && (
-          <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '11px', color: '#b91c1c', fontWeight: 600 }}>
+          <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '0.75rem', color: '#b91c1c', fontWeight: 600 }}>
             {t('humanities.positionality_denied') || 'This reads as boilerplate identity. Name your material relationship to this question, not a generic category.'}
           </p>
         )}
@@ -2033,14 +2033,14 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setEditing(false); setDraft(pos.text); }}
               style={{ padding: '10px 14px', minHeight: '44px', borderRadius: '999px',
                 background: '#f1f5f9', color: '#475569', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               {t('common.cancel') || 'Cancel'}
             </button>
           )}
           <button type="button" data-help-key="humanities_positionality_save" disabled={!draftLenOk || draftDenied} onClick={save}
             style={{ padding: '10px 16px', minHeight: '44px', borderRadius: '999px',
               background: (!draftLenOk || draftDenied) ? '#64748b' : '#be185d',
-              color: '#fff', border: 'none', fontWeight: 800, fontSize: '11px',
+              color: '#fff', border: 'none', fontWeight: 800, fontSize: '0.75rem',
               cursor: (!draftLenOk || draftDenied) ? 'not-allowed' : 'pointer' }}>
             {t('humanities.save_positionality') || 'Save standpoint'}
           </button>
@@ -2063,11 +2063,11 @@ function _alloE2T(key, fallback, params) {
       nextContext.updatedAt = Date.now();
       onUpdate(Object.assign({}, source, { humanitiesContext: nextContext }));
     };
-    var inputStyle = { width: '100%', boxSizing: 'border-box', minHeight: '44px', marginTop: '3px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' };
-    var labelStyle = { display: 'block', fontSize: '10px', fontWeight: 800, color: '#475569' };
+    var inputStyle = { width: '100%', boxSizing: 'border-box', minHeight: '44px', marginTop: '3px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem', fontFamily: 'inherit' };
+    var labelStyle = { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#475569' };
     return (
       <details className="rlh-muted" data-humanities-source-context="true" data-help-key="humanities_source_context" style={{ borderBottom: '1px solid #f3e8ff', background: '#faf5ff' }}>
-        <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', padding: '9px 10px', fontSize: '11px', fontWeight: 800, color: '#6b21a8' }}>{_alloE2T("humanities.ui.source_context_transmission_and_cultural_aut", "Source context, transmission, and cultural authority")}</summary>
+        <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', padding: '9px 10px', fontSize: '0.75rem', fontWeight: 800, color: '#6b21a8' }}>{_alloE2T("humanities.ui.source_context_transmission_and_cultural_aut", "Source context, transmission, and cultural authority")}</summary>
         <div style={{ padding: '0 10px 11px', display: 'grid', gap: '9px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '8px' }}>
             <label style={labelStyle}>{_alloE2T("humanities.ui.what_kind_of_relationship_does_this", "What kind of relationship does this source have to the subject?")}<select data-help-key="humanities_source_relationship" value={context.relationshipType || ''} onChange={function (e) { updateContext('relationshipType', e.target.value); }} style={inputStyle}>
@@ -2099,7 +2099,7 @@ function _alloE2T(key, fallback, params) {
           </label>
           <label style={labelStyle}>{_alloE2T("humanities.ui.archival_silences_missing_records_and_preser", "Archival silences, missing records, and preservation bias")}<textarea data-help-key="humanities_source_silences" value={context.archivalSilences || ''} rows={2} maxLength={900} onChange={function (e) { updateContext('archivalSilences', e.target.value); }} placeholder={_alloE2T("humanities.ui.what_was_not_recorded_not_preserved", "What was not recorded, not preserved, inaccessible, destroyed, paywalled, untranslated, or made unsafe to disclose?")} style={inputStyle} />
           </label>
-          <p style={{ margin: 0, fontSize: '10px', color: '#6b7280', lineHeight: 1.45 }}>{_alloE2T("humanities.ui.these_fields_contextualize_interpretation_th", "These fields contextualize interpretation; they do not turn testimony, scholarship, or cultural artifacts into interchangeable forms of evidence.")}</p>
+          <p style={{ margin: 0, fontSize: '0.75rem', color: '#6b7280', lineHeight: 1.45 }}>{_alloE2T("humanities.ui.these_fields_contextualize_interpretation_th", "These fields contextualize interpretation; they do not turn testimony, scholarship, or cultural artifacts into interchangeable forms of evidence.")}</p>
         </div>
       </details>
     );
@@ -2202,7 +2202,7 @@ function _alloE2T(key, fallback, params) {
               background: ok ? '#f0fdf4' : '#fdf2f8',
               border: 'none', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
+              fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
             <span>
               <span aria-hidden="true" style={{ marginRight: '6px' }}>{ok ? '\u{2713}' : '\u{25CB}'}</span>
               {label}
@@ -2225,7 +2225,7 @@ function _alloE2T(key, fallback, params) {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1 }}>
             <strong style={{ fontSize: '12px', color: '#9d174d' }}>{source.citation || _alloE2T("humanities.ui.no_citation", "(no citation)")}</strong>
-            <div style={{ fontSize: '10px', color: '#831843', marginTop: '2px' }}>{_alloE2T("humanities.ui.tier", "tier:")} <strong>{sift.tier || 'unvetted'}</strong>
+            <div style={{ fontSize: '0.75rem', color: '#831843', marginTop: '2px' }}>{_alloE2T("humanities.ui.tier", "tier:")} <strong>{sift.tier || 'unvetted'}</strong>
               {prov.publishingOrg && (<span> {_alloE2T("humanities.ui.publisher", "· publisher:")} {prov.publishingOrg}</span>)}
               {srcHost && (<span> {_alloE2T("humanities.ui.host", "· host:")} {srcHost}</span>)}
               {!srcHost && (<span> · {tr(t, 'humanities.ui.non_web_source', 'non-web / print / archive source')}</span>)}
@@ -2235,7 +2235,7 @@ function _alloE2T(key, fallback, params) {
             <select aria-label={(t('humanities.sift_tier_aria') || 'Source verification tier') + ': ' + (source.citation || source.id)} value={sift.tier || 'unvetted'}
               onChange={function (e) { promoteTier(e.target.value); }}
               style={{ minHeight: '44px', padding: '6px 10px', borderRadius: '6px',
-                border: '1px solid #f9a8d4', fontSize: '11px' }}>
+                border: '1px solid #f9a8d4', fontSize: '0.75rem' }}>
               {SIFT_TIERS.map(function (tn) { return <option key={tn} value={tn}>{tn}</option>; })}
             </select>
           )}
@@ -2249,44 +2249,44 @@ function _alloE2T(key, fallback, params) {
         <HumanitiesSourceContextPanel source={source} onUpdate={onUpdate} />
         {gateRow('stop', t('humanities.sift_stop_title') || 'Stop — first reaction', stopOk, (
           <div>
-            <p style={{ margin: '0 0 4px', fontSize: '10px', color: '#475569' }}>{_alloE2T("humanities.ui.what_is_your_first_reaction_to", "What is your first reaction to this source, before reading further? (≥40 chars)")}</p>
+            <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: '#475569' }}>{_alloE2T("humanities.ui.what_is_your_first_reaction_to", "What is your first reaction to this source, before reading further? (≥40 chars)")}</p>
             <textarea aria-label={(t('humanities.sift_stop_aria') || 'First reaction to this source') + ': ' + (source.citation || source.id)} value={stop.firstReactionText || ''} rows={2} maxLength={400}
               onChange={function (e) { updateSiftPatch([['stop.firstReactionText', e.target.value], ['stop.ts', Date.now()]]); }}
               style={{ width: '100%', boxSizing: 'border-box',
                 padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                fontSize: '11px', fontFamily: 'inherit', minHeight: '56px' }} />
-            <div style={{ fontSize: '10px', color: stopOk ? '#166534' : '#475569', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
+                fontSize: '0.75rem', fontFamily: 'inherit', minHeight: '56px' }} />
+            <div style={{ fontSize: '0.75rem', color: stopOk ? '#166534' : '#475569', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
               {(stop.firstReactionText || '').trim().length} / 40+ {tr(t, 'humanities.ui.chars', 'chars')}
             </div>
           </div>
         ))}
         {gateRow('investigate', t('humanities.sift_investigate_title') || 'Investigate — leave the source', invOk, (
           <div>
-            <p style={{ margin: '0 0 4px', fontSize: '10px', color: '#475569' }}>{_alloE2T("humanities.ui.open_a_separate_tab_search_for", "Open a separate tab. Search for this source / publisher / claim. Provide:")}</p>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block' }}>{_alloE2T("humanities.ui.independent_reference_url_or_publication_dif", "Independent reference URL or publication (different host) *")}<input type="text" aria-invalid={indSameHost ? 'true' : undefined} value={inv.independentSourceRef || ''} maxLength={300}
+            <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: '#475569' }}>{_alloE2T("humanities.ui.open_a_separate_tab_search_for", "Open a separate tab. Search for this source / publisher / claim. Provide:")}</p>
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block' }}>{_alloE2T("humanities.ui.independent_reference_url_or_publication_dif", "Independent reference URL or publication (different host) *")}<input type="text" aria-invalid={indSameHost ? 'true' : undefined} value={inv.independentSourceRef || ''} maxLength={300}
                 onChange={function (e) { updateSift('investigate.independentSourceRef', e.target.value); }}
                 placeholder={t('humanities.source_url_ph') || "e.g. https://americanlibrariesmagazine.org/..."}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box', minHeight: '44px',
                   padding: '8px 10px', borderRadius: '6px',
                   border: '1px solid ' + (indSameHost ? '#b91c1c' : '#cbd5e1'),
-                  fontSize: '11px' }} />
+                  fontSize: '0.75rem' }} />
               {indSameHost && (
-                <span role="alert" aria-atomic="true" style={{ display: 'block', marginTop: '3px', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.same_host_as_target_source_lateral", "Same host as target source — lateral reading means LEAVING this site.")}</span>
+                <span role="alert" aria-atomic="true" style={{ display: 'block', marginTop: '3px', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.same_host_as_target_source_lateral", "Same host as target source — lateral reading means LEAVING this site.")}</span>
               )}
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.what_independent_coverage_actually_said_abou", "What independent coverage actually said about this source (≥40 chars) *")}<textarea aria-invalid={invLateralBoilerplate ? 'true' : undefined} value={inv.lateralEvidence || ''} rows={2} maxLength={600}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.what_independent_coverage_actually_said_abou", "What independent coverage actually said about this source (≥40 chars) *")}<textarea aria-invalid={invLateralBoilerplate ? 'true' : undefined} value={inv.lateralEvidence || ''} rows={2} maxLength={600}
                 onChange={function (e) { updateSift('investigate.lateralEvidence', e.target.value); }}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                   padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + (invLateralBoilerplate ? '#b91c1c' : '#cbd5e1'),
-                  fontSize: '11px', fontFamily: 'inherit', minHeight: '56px' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit', minHeight: '56px' }} />
               {invLateralBoilerplate && (
-                <span role="alert" aria-atomic="true" style={{ display: 'block', marginTop: '3px', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>
+                <span role="alert" aria-atomic="true" style={{ display: 'block', marginTop: '3px', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>
                   {tr(t, 'humanities.ui.lateral_boilerplate_warn', 'Reads as generic boilerplate — summarize what the independent source specifically reported.')}
                 </span>
               )}
             </label>
             <div style={{ marginTop: '6px' }}>
-              <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block' }}>{_alloE2T("humanities.ui.who_made_this_source_facts_2", "Who made this source? — facts (≥2 entries, each needs a proper noun AND a year) *")} ({validWhoMadeCount}/2)</label>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block' }}>{_alloE2T("humanities.ui.who_made_this_source_facts_2", "Who made this source? — facts (≥2 entries, each needs a proper noun AND a year) *")} ({validWhoMadeCount}/2)</label>
               {(Array.isArray(inv.whoMadeItFacts) ? inv.whoMadeItFacts : []).map(function (f, i) {
                 return (
                   <div key={i} style={{ marginTop: '4px', display: 'flex', gap: '4px' }}>
@@ -2298,7 +2298,7 @@ function _alloE2T(key, fallback, params) {
                       }}
                       placeholder={t('humanities.who_made_it_ph') || "e.g. Founded 1995 by Ms. Jane Doe (LinkedIn verified)"}
                       style={{ flex: 1, minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
-                        border: '1px solid #cbd5e1', fontSize: '11px' }} />
+                        border: '1px solid #cbd5e1', fontSize: '0.75rem' }} />
                     <button type="button" onClick={function () {
                       var arr = (inv.whoMadeItFacts || []).filter(function (_, j) { return j !== i; });
                       updateSift('investigate.whoMadeItFacts', arr);
@@ -2310,18 +2310,18 @@ function _alloE2T(key, fallback, params) {
                 var arr = (inv.whoMadeItFacts || []).concat([{ text: '', ts: Date.now() }]);
                 updateSift('investigate.whoMadeItFacts', arr);
               }} style={{ marginTop: '4px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
-                background: '#be185d', color: '#fff', border: 'none', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>{_alloE2T("humanities.ui.add_who_made_it_fact", "+ add who-made-it fact")}</button>
+                background: '#be185d', color: '#fff', border: 'none', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{_alloE2T("humanities.ui.add_who_made_it_fact", "+ add who-made-it fact")}</button>
             </div>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.why_was_it_made_hypothesis", "Why was it made? (hypothesis)")}<textarea value={inv.whyTheyMadeItHypothesis || ''} rows={2} maxLength={400}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.why_was_it_made_hypothesis", "Why was it made? (hypothesis)")}<textarea value={inv.whyTheyMadeItHypothesis || ''} rows={2} maxLength={400}
                 onChange={function (e) { updateSift('investigate.whyTheyMadeItHypothesis', e.target.value); }}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                   padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.who_made_this_type", "Who made this — type")}<select value={prov.whoMadeItEnum || ''}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.who_made_this_type", "Who made this — type")}<select value={prov.whoMadeItEnum || ''}
                 onChange={function (e) { onUpdate(Object.assign({}, source, { provenance: Object.assign({}, prov, { whoMadeItEnum: e.target.value }) })); }}
                 style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
-                  border: '1px solid #cbd5e1', fontSize: '11px' }}>
+                  border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                 <option value="">—</option>
                 <option value="researcher_academic">{_alloE2T("humanities.ui.researcher_academic", "researcher / academic")}</option>
                 <option value="journalist_news">{_alloE2T("humanities.ui.journalist_news", "journalist / news")}</option>
@@ -2332,17 +2332,17 @@ function _alloE2T(key, fallback, params) {
                 <option value="AI_generated">{_alloE2T("humanities.ui.ai_generated", "AI-generated")}</option>
               </select>
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.publishing_organization", "Publishing organization")}<input type="text" value={prov.publishingOrg || ''} maxLength={120}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.publishing_organization", "Publishing organization")}<input type="text" value={prov.publishingOrg || ''} maxLength={120}
                 onChange={function (e) { onUpdate(Object.assign({}, source, { provenance: Object.assign({}, prov, { publishingOrg: e.target.value }) })); }}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box', minHeight: '44px',
                   padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                  fontSize: '11px' }} />
+                  fontSize: '0.75rem' }} />
             </label>
           </div>
         ))}
         {gateRow('find', t('humanities.sift_find_title') || 'Find — independent coverage', findOk, (
           <div>
-            <p style={{ margin: '0 0 4px', fontSize: '10px', color: '#475569' }}>{_alloE2T("humanities.ui.link_to_other_sources_in_your", "Link to other sources in your list that cover the same topic from a different host or distinct independent publication/archive (≥1 required).")}</p>
+            <p style={{ margin: '0 0 4px', fontSize: '0.75rem', color: '#475569' }}>{_alloE2T("humanities.ui.link_to_other_sources_in_your", "Link to other sources in your list that cover the same topic from a different host or distinct independent publication/archive (≥1 required).")}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
               {allSources.filter(function (s) { return s.id !== source.id; }).map(function (s) {
                 var on = (find.independentCoverageSourceIds || []).indexOf(s.id) !== -1;
@@ -2361,7 +2361,7 @@ function _alloE2T(key, fallback, params) {
                       background: on ? '#be185d' : '#fff',
                       color: on ? '#fff' : (hostOk ? '#be185d' : '#475569'),
                       border: '1px solid ' + (hostOk ? '#be185d' : '#94a3b8'),
-                      fontSize: '10px', fontWeight: 700,
+                      fontSize: '0.75rem', fontWeight: 700,
                       cursor: hostOk ? 'pointer' : 'not-allowed' }}>
                     {on && <span aria-hidden="true">{'\u{2713} '}</span>}
                     {(s.citation || s.id).slice(0, 30)}
@@ -2370,44 +2370,44 @@ function _alloE2T(key, fallback, params) {
               })}
             </div>
             {findMissingStopCount > 0 && (
-              <p role="status" aria-live="polite" style={{ margin: '6px 0 0', fontSize: '10px', color: '#92400e', fontWeight: 600 }}>
+              <p role="status" aria-live="polite" style={{ margin: '6px 0 0', fontSize: '0.75rem', color: '#92400e', fontWeight: 600 }}>
                 {tr(t, 'humanities.ui.find_linked_needs_stop', 'Complete the Stop first reaction on your linked source(s) to finish this Find gate.')}
               </p>
             )}
             {allSources.length <= 1 && (
-              <p style={{ margin: '6px 0 0', fontSize: '10px', color: '#92400e', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.add_at_least_one_more_source", "Add at least one more source (with a different host or distinct publication/archive) to enable independent-coverage linking.")}</p>
+              <p style={{ margin: '6px 0 0', fontSize: '0.75rem', color: '#92400e', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.add_at_least_one_more_source", "Add at least one more source (with a different host or distinct publication/archive) to enable independent-coverage linking.")}</p>
             )}
           </div>
         ))}
         {gateRow('trace', t('humanities.sift_trace_title') || 'Trace — to the original', traceOk, (
           <div>
-            <label style={{ minHeight: '44px', fontSize: '10px', fontWeight: 700, color: '#475569', display: 'flex', gap: '8px', alignItems: 'center', cursor: 'pointer' }}>
+            <label style={{ minHeight: '44px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'flex', gap: '8px', alignItems: 'center', cursor: 'pointer' }}>
               <input type="checkbox" checked={!!trace.isOriginal}
                 onChange={function (e) { updateSift('trace.isOriginal', e.target.checked); }} />{_alloE2T("humanities.ui.this_source_is_the_original_primary", "This source IS the original (primary document)")}</label>
             {!trace.isOriginal && (
-              <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.original_context_citation_where_does_this", "Original-context citation (where does this trace back to?)")}<input type="text" value={trace.originalContextCitation || ''} maxLength={300}
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.original_context_citation_where_does_this", "Original-context citation (where does this trace back to?)")}<input type="text" value={trace.originalContextCitation || ''} maxLength={300}
                   onChange={function (e) { updateSift('trace.originalContextCitation', e.target.value); }}
                   placeholder={t('humanities.counter_citation_ph') || "e.g. ALA Bill of Rights 1965, Article III"}
                   style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box', minHeight: '44px',
                     padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                    fontSize: '11px' }} />
+                    fontSize: '0.75rem' }} />
               </label>
             )}
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.contextualization_note_what_did_you_learn", "Contextualization note — what did you learn by tracing? (≥30 chars, with a year)")}<textarea value={trace.contextualizationNote || ''} rows={2} maxLength={600}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.contextualization_note_what_did_you_learn", "Contextualization note — what did you learn by tracing? (≥30 chars, with a year)")}<textarea value={trace.contextualizationNote || ''} rows={2} maxLength={600}
                 onChange={function (e) { updateSift('trace.contextualizationNote', e.target.value); }}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                   padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
             </label>
           </div>
         ))}
         {isHistoricalScholarly && gateRow('historiographical', t('humanities.sift_historiographical_title') || 'Historiographical — scholar contestation (AP/9-12 only)', histOk, (
           <div>
-            <p style={{ margin: '0 0 6px', fontSize: '10px', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.scholarly_articles_are_not_inherently_more", "Scholarly articles are not inherently more reliable — they sit within ongoing scholarly debates. At AP / 9-12, citing a scholarly source requires showing you know where the scholar sits in that debate. (This unlocks richer scholar citation while preserving the V1 rule that AI never names scholars.)")}</p>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block' }}>{_alloE2T("humanities.ui.where_does_this_scholar_sit", "Where does this scholar sit? *")}<select value={scholar.scholarEpistemicStatus || ''}
+            <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.scholarly_articles_are_not_inherently_more", "Scholarly articles are not inherently more reliable — they sit within ongoing scholarly debates. At AP / 9-12, citing a scholarly source requires showing you know where the scholar sits in that debate. (This unlocks richer scholar citation while preserving the V1 rule that AI never names scholars.)")}</p>
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block' }}>{_alloE2T("humanities.ui.where_does_this_scholar_sit", "Where does this scholar sit? *")}<select value={scholar.scholarEpistemicStatus || ''}
                 onChange={function (e) { onUpdate(Object.assign({}, source, { scholarMeta: Object.assign({}, scholar, { scholarEpistemicStatus: e.target.value }) })); }}
                 style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
-                  border: '1px solid #cbd5e1', fontSize: '11px' }}>
+                  border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                 <option value="">—</option>
                 <option value="established_consensus">{_alloE2T("humanities.ui.established_consensus_most_of_the_field", "established consensus (most of the field agrees)")}</option>
                 <option value="contested">{_alloE2T("humanities.ui.contested_the_field_is_openly_debating", "contested (the field is openly debating this)")}</option>
@@ -2416,42 +2416,42 @@ function _alloE2T(key, fallback, params) {
                 <option value="contemporary_debate">{_alloE2T("humanities.ui.contemporary_debate_no_settled_position_yet", "contemporary debate (no settled position yet)")}</option>
               </select>
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.counter_citation_another_source_in_your", "Counter-citation: another source in your list that contests or complicates this scholar *")}<select value={scholar.counterCitationSourceId || ''}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.counter_citation_another_source_in_your", "Counter-citation: another source in your list that contests or complicates this scholar *")}<select value={scholar.counterCitationSourceId || ''}
                 onChange={function (e) { onUpdate(Object.assign({}, source, { scholarMeta: Object.assign({}, scholar, { counterCitationSourceId: e.target.value }) })); }}
                 style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
-                  border: '1px solid #cbd5e1', fontSize: '11px' }}>
+                  border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                 <option value="">—</option>
                 {allSources.filter(function (s) { return s.id !== source.id; }).map(function (s) {
                   return <option key={s.id} value={s.id}>{(s.citation || s.id).slice(0, 60)}</option>;
                 })}
               </select>
               {scholar.counterCitationSourceId && !counterIdValid && (
-                <span role="alert" aria-atomic="true" style={{ display: 'block', marginTop: '3px', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.counter_citation_source_not_found_re", "Counter-citation source not found — re-pick from the dropdown.")}</span>
+                <span role="alert" aria-atomic="true" style={{ display: 'block', marginTop: '3px', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.counter_citation_source_not_found_re", "Counter-citation source not found — re-pick from the dropdown.")}</span>
               )}
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.how_is_this_scholar_contested_60", "How is this scholar contested? (≥60 chars; name what the counter-citation argues) *")}<textarea aria-invalid={(scholar.scholarContestationNote && scholar.scholarContestationNote.trim().length < 60) ? 'true' : undefined} value={scholar.scholarContestationNote || ''} rows={3} maxLength={1000}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginTop: '6px' }}>{_alloE2T("humanities.ui.how_is_this_scholar_contested_60", "How is this scholar contested? (≥60 chars; name what the counter-citation argues) *")}<textarea aria-invalid={(scholar.scholarContestationNote && scholar.scholarContestationNote.trim().length < 60) ? 'true' : undefined} value={scholar.scholarContestationNote || ''} rows={3} maxLength={1000}
                 onChange={function (e) { onUpdate(Object.assign({}, source, { scholarMeta: Object.assign({}, scholar, { scholarContestationNote: e.target.value }) })); }}
                 placeholder={t('humanities.scholar_contestation_ph') || "e.g. Wineburg argues lateral reading is essential; Caulfield extends with SIFT but adds 'find better coverage' as a discrete move Wineburg did not name. The debate concerns whether 'investigate the source' is sufficient or whether trace-to-original is required."}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                   padding: '8px 10px', borderRadius: '6px',
                   border: '1px solid ' + (scholar.scholarContestationNote && scholar.scholarContestationNote.trim().length < 60 ? '#b91c1c' : '#cbd5e1'),
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
             </label>
           </div>
         ))}
         <div className="rlh-card" style={{ padding: '6px 10px', borderTop: '1px solid #f3e8ff',
           background: '#fff', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '6px' }}>
-          <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.who_made_this_and_why_60c", "Who made this and why (≥60c)")}<textarea value={source.who_made_this_and_why || ''} rows={2} maxLength={600}
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.who_made_this_and_why_60c", "Who made this and why (≥60c)")}<textarea value={source.who_made_this_and_why || ''} rows={2} maxLength={600}
               onChange={function (e) { onUpdate(Object.assign({}, source, { who_made_this_and_why: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                 padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                fontSize: '11px', fontFamily: 'inherit' }} />
+                fontSize: '0.75rem', fontFamily: 'inherit' }} />
           </label>
-          <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.what_world_produced_this_40c", "What world produced this (≥40c)")}<textarea value={source.what_world_produced_this || ''} rows={2} maxLength={600}
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.what_world_produced_this_40c", "What world produced this (≥40c)")}<textarea value={source.what_world_produced_this || ''} rows={2} maxLength={600}
               onChange={function (e) { onUpdate(Object.assign({}, source, { what_world_produced_this: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                 padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                fontSize: '11px', fontFamily: 'inherit' }} />
+                fontSize: '0.75rem', fontFamily: 'inherit' }} />
           </label>
         </div>
       </div>
@@ -2486,12 +2486,12 @@ function _alloE2T(key, fallback, params) {
             {t('humanities.absent_voices_title') || 'Absent voices'} ({voices.length}/{floor}+)
           </h4>
           {voices.length < floor && (
-            <span style={{ fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>
+            <span style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>
               {t('humanities.absent_voices_need_more') || 'Add an absent voice — proportional-growth gate'}
             </span>
           )}
         </div>
-        <p style={{ margin: 0, fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
           {t('humanities.absent_voices_help') ||
             'Whose voice is structurally absent from your sources — not by accident, but by archival silencing, language barrier, paywall, or surveillance risk?'}
         </p>
@@ -2502,12 +2502,12 @@ function _alloE2T(key, fallback, params) {
                 background: '#fdf2f8', border: '1px solid #fbcfe8',
                 display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                 <span aria-hidden="true">{'\u{1F4AC}'}</span>
-                <div style={{ flex: 1, fontSize: '11px', color: '#1e293b', lineHeight: 1.5 }}>
+                <div style={{ flex: 1, fontSize: '0.75rem', color: '#1e293b', lineHeight: 1.5 }}>
                   <strong>{v.whoseVoiceText}</strong>
-                  <div style={{ fontSize: '10px', color: '#9d174d', marginTop: '2px' }}>{_alloE2T("humanities.ui.why_absent", "why absent:")} <em>{v.whyAbsentChip}</em>
+                  <div style={{ fontSize: '0.75rem', color: '#9d174d', marginTop: '2px' }}>{_alloE2T("humanities.ui.why_absent", "why absent:")} <em>{v.whyAbsentChip}</em>
                   </div>
                   {v.whatTheyMightSeeText && (
-                    <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '2px' }}>
                       {v.whatTheyMightSeeText}
                     </div>
                   )}
@@ -2524,32 +2524,32 @@ function _alloE2T(key, fallback, params) {
         {adding ? (
           <div className="rlh-tinted" style={{ padding: '8px', borderRadius: '8px', background: '#fdf2f8', border: '1px solid #fbcfe8',
             display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.whose_voice_is_structurally_absent_25", "Whose voice is structurally absent? (≥25 chars, ≥4 distinct content words)")}<textarea value={draft.whoseVoiceText} rows={2} maxLength={400}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.whose_voice_is_structurally_absent_25", "Whose voice is structurally absent? (≥25 chars, ≥4 distinct content words)")}<textarea value={draft.whoseVoiceText} rows={2} maxLength={400}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { whoseVoiceText: e.target.value })); }}
                 placeholder={t('humanities.absent_voices_ph') || "e.g. Yearbook subjects from 1962-1989 who never consented to being archived"}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                   padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.why_are_they_absent_closed_enum", "Why are they absent? (closed enum)")}<select value={draft.whyAbsentChip}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.why_are_they_absent_closed_enum", "Why are they absent? (closed enum)")}<select value={draft.whyAbsentChip}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { whyAbsentChip: e.target.value })); }}
                 style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
-                  border: '1px solid #cbd5e1', fontSize: '11px' }}>
+                  border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                 <option value="">—</option>
                 {ABSENT_VOICE_CHIPS.map(function (c) { return <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>; })}
               </select>
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.what_might_they_see_that_your", "What might they see that your sources do not? (optional)")}<textarea value={draft.whatTheyMightSeeText || ''} rows={2} maxLength={400}
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.what_might_they_see_that_your", "What might they see that your sources do not? (optional)")}<textarea value={draft.whatTheyMightSeeText || ''} rows={2} maxLength={400}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { whatTheyMightSeeText: e.target.value })); }}
                 style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                   padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1',
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '4px' }}>
               <button type="button" onClick={function () { setAdding(false); }}
                 style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                   background: 'transparent', color: '#475569',
-                  border: '1px solid #cbd5e1', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>{_alloE2T("humanities.ui.cancel", "Cancel")}</button>
+                  border: '1px solid #cbd5e1', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{_alloE2T("humanities.ui.cancel", "Cancel")}</button>
               <button type="button" disabled={!canAdd}
                 onClick={function () {
                   if (!canAdd) return;
@@ -2562,14 +2562,14 @@ function _alloE2T(key, fallback, params) {
                 }}
                 style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '999px',
                   background: canAdd ? '#be185d' : '#64748b', color: '#fff', border: 'none',
-                  fontWeight: 700, fontSize: '10px', cursor: canAdd ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.add", "Add")}</button>
+                  fontWeight: 700, fontSize: '0.75rem', cursor: canAdd ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.add", "Add")}</button>
             </div>
           </div>
         ) : (
           <button type="button" onClick={function () { setAdding(true); }}
             style={{ alignSelf: 'flex-start', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: '#be185d', color: '#fff', border: 'none',
-              fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+              fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
             + {t('humanities.add_absent_voice') || 'Add absent voice'}
           </button>
         )}
@@ -2598,23 +2598,23 @@ function _alloE2T(key, fallback, params) {
       return (
         <section data-qualitative-method-readiness="true" data-help-key="humanities_method_qualitative" aria-labelledby="qualitative-method-title" style={{ padding: '13px', borderRadius: '13px', border: '1px solid #f9a8d4', background: '#fdf2f8' }}>
           <h4 id="qualitative-method-title" style={{ margin: 0, fontSize: '13px', color: '#9d174d' }}>{_alloE2T("humanities.ui.qualitative_method_readiness", "Qualitative method readiness")}</h4>
-          <p style={{ margin: '4px 0 9px', fontSize: '10px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("humanities.ui.plan_how_accounts_are_selected_protected", "Plan how accounts are selected, protected, interpreted, coded, and challenged by meaningful exceptions. This workspace does not collect interviews.")}</p>
+          <p style={{ margin: '4px 0 9px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("humanities.ui.plan_how_accounts_are_selected_protected", "Plan how accounts are selected, protected, interpreted, coded, and challenged by meaningful exceptions. This workspace does not collect interviews.")}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '9px' }}>
-            <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.approved_evidence_boundary", "Approved evidence boundary")}<select data-help-key="humanities_method_evidence_boundary" value={method.evidenceBoundary || ''} onChange={function (e) { update({ evidenceBoundary: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
+            <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.approved_evidence_boundary", "Approved evidence boundary")}<select data-help-key="humanities_method_evidence_boundary" value={method.evidenceBoundary || ''} onChange={function (e) { update({ evidenceBoundary: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
                 <option value="">{_alloE2T("humanities.ui.choose_one", "Choose one")}</option>
                 <option value="public_accounts">{_alloE2T("humanities.ui.public_accounts", "Public accounts")}</option>
                 <option value="teacher_approved">{_alloE2T("humanities.ui.teacher_approved_collection", "Teacher-approved collection")}</option>
                 <option value="consented_project">{_alloE2T("humanities.ui.separately_consented_project", "Separately consented project")}</option>
               </select>
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.why_these_accounts_and_what_can", "Why these accounts, and what can they not represent?")}<textarea value={method.selectionRationale || ''} onChange={function (e) { update({ selectionRationale: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
+            <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.why_these_accounts_and_what_can", "Why these accounts, and what can they not represent?")}<textarea value={method.selectionRationale || ''} onChange={function (e) { update({ selectionRationale: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.coding_and_memo_plan", "Coding and memo plan")}<textarea value={method.codingPlan || ''} onChange={function (e) { update({ codingPlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.how_will_you_label_patterns_while", "How will you label patterns while preserving context?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
+            <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.coding_and_memo_plan", "Coding and memo plan")}<textarea value={method.codingPlan || ''} onChange={function (e) { update({ codingPlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.how_will_you_label_patterns_while", "How will you label patterns while preserving context?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
             </label>
-            <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.negative_or_discrepant_case_plan", "Negative or discrepant case plan")}<textarea value={method.discrepantCasePlan || ''} onChange={function (e) { update({ discrepantCasePlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.what_would_challenge_the_pattern_you", "What would challenge the pattern you expect to see?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
+            <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.negative_or_discrepant_case_plan", "Negative or discrepant case plan")}<textarea value={method.discrepantCasePlan || ''} onChange={function (e) { update({ discrepantCasePlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.what_would_challenge_the_pattern_you", "What would challenge the pattern you expect to see?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
             </label>
           </div>
-          <label data-help-key="humanities_method_safeguarding" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginTop: '9px', fontSize: '10px', color: '#831843' }}>
+          <label data-help-key="humanities_method_safeguarding" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginTop: '9px', fontSize: '0.75rem', color: '#831843' }}>
             <input type="checkbox" checked={method.safeguardingAcknowledged === true} onChange={function (e) { update({ safeguardingAcknowledged: e.target.checked }); }} />{_alloE2T("humanities.ui.i_will_use_only_the_approved", "I will use only the approved evidence boundary above and will not upload identifiable interviews, recordings, or images without a separate consent and safeguarding plan.")}</label>
         </section>
       );
@@ -2622,19 +2622,19 @@ function _alloE2T(key, fallback, params) {
     return (
       <section data-creative-method-readiness="true" data-help-key="humanities_method_creative" aria-labelledby="creative-method-title" style={{ padding: '13px', borderRadius: '13px', border: '1px solid #fdba74', background: '#fff7ed' }}>
         <h4 id="creative-method-title" style={{ margin: 0, fontSize: '13px', color: '#9a3412' }}>{_alloE2T("humanities.ui.creative_and_cultural_process_plan", "Creative and cultural process plan")}</h4>
-        <p style={{ margin: '4px 0 9px', fontSize: '10px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("humanities.ui.choose_whether_you_are_analyzing_an", "Choose whether you are analyzing an artifact or documenting a creative-practice inquiry. Either path requires evidence, attribution, critique, and revision.")}</p>
+        <p style={{ margin: '4px 0 9px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("humanities.ui.choose_whether_you_are_analyzing_an", "Choose whether you are analyzing an artifact or documenting a creative-practice inquiry. Either path requires evidence, attribution, critique, and revision.")}</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '9px' }}>
-          <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.inquiry_mode", "Inquiry mode")}<select data-help-key="humanities_method_inquiry_mode" value={method.inquiryMode || ''} onChange={function (e) { update({ inquiryMode: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
+          <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.inquiry_mode", "Inquiry mode")}<select data-help-key="humanities_method_inquiry_mode" value={method.inquiryMode || ''} onChange={function (e) { update({ inquiryMode: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
               <option value="">{_alloE2T("humanities.ui.choose_one", "Choose one")}</option>
               <option value="artifact_analysis">{_alloE2T("humanities.ui.cultural_artifact_analysis", "Cultural artifact analysis")}</option>
               <option value="creative_practice">{_alloE2T("humanities.ui.creative_practice_inquiry", "Creative-practice inquiry")}</option>
             </select>
           </label>
-          <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.medium_context_and_process_question", "Medium, context, and process question")}<textarea value={method.processQuestion || ''} onChange={function (e) { update({ processQuestion: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
+          <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.medium_context_and_process_question", "Medium, context, and process question")}<textarea value={method.processQuestion || ''} onChange={function (e) { update({ processQuestion: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
           </label>
-          <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.attribution_and_cultural_position_plan", "Attribution and cultural-position plan")}<textarea value={method.attributionPlan || ''} onChange={function (e) { update({ attributionPlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.whose_work_tradition_or_community_must", "Whose work, tradition, or community must be credited and contextualized?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
+          <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.attribution_and_cultural_position_plan", "Attribution and cultural-position plan")}<textarea value={method.attributionPlan || ''} onChange={function (e) { update({ attributionPlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.whose_work_tradition_or_community_must", "Whose work, tradition, or community must be credited and contextualized?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
           </label>
-          <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.critique_and_revision_plan", "Critique and revision plan")}<textarea value={method.critiquePlan || ''} onChange={function (e) { update({ critiquePlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.who_will_respond_what_will_be", "Who will respond, what will be documented, and how might the work change?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
+          <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>{_alloE2T("humanities.ui.critique_and_revision_plan", "Critique and revision plan")}<textarea value={method.critiquePlan || ''} onChange={function (e) { update({ critiquePlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.who_will_respond_what_will_be", "Who will respond, what will be documented, and how might the work change?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
           </label>
         </div>
       </section>
@@ -2778,35 +2778,35 @@ function _alloE2T(key, fallback, params) {
             background: 'linear-gradient(135deg,#fff1f2,#ffffff 55%,#f5f3ff)' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
             <div>
-              <div style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#be185d' }}>{_alloE2T("humanities.ui.current_inquiry_approach", "Current inquiry approach")}</div>
+              <div style={{ fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#be185d' }}>{_alloE2T("humanities.ui.current_inquiry_approach", "Current inquiry approach")}</div>
               <h3 id="humanities-method-guide-title" style={{ margin: '2px 0 0', fontSize: '15px', fontWeight: 900, color: '#881337' }}>
                 {methodGuide.label}
               </h3>
             </div>
-            <span style={{ borderRadius: '999px', padding: '4px 9px', background: '#fff', border: '1px solid #fbcfe8', color: '#9d174d', fontSize: '9px', fontWeight: 900 }}>{_alloE2T("humanities.ui.shared_humanities_rigor_cycle", "Shared humanities rigor cycle")}</span>
+            <span style={{ borderRadius: '999px', padding: '4px 9px', background: '#fff', border: '1px solid #fbcfe8', color: '#9d174d', fontSize: '0.75rem', fontWeight: 900 }}>{_alloE2T("humanities.ui.shared_humanities_rigor_cycle", "Shared humanities rigor cycle")}</span>
           </div>
-          <p style={{ margin: '7px 0 0', fontSize: '11px', lineHeight: 1.55, color: '#475569' }}>{methodGuide.purpose}</p>
+          <p style={{ margin: '7px 0 0', fontSize: '0.75rem', lineHeight: 1.55, color: '#475569' }}>{methodGuide.purpose}</p>
           <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '10px' }}>
             <div className="rlh-card" style={{ borderRadius: '11px', padding: '10px', background: 'rgba(255,255,255,0.84)', border: '1px solid #ffe4e6' }}>
-              <div style={{ fontSize: '10px', fontWeight: 900, color: '#9f1239' }}>{_alloE2T("humanities.ui.question_starters", "Question starters")}</div>
-              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '10px', lineHeight: 1.5, color: '#475569' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#9f1239' }}>{_alloE2T("humanities.ui.question_starters", "Question starters")}</div>
+              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>
                 {methodGuide.questionStems.map(function (stem) { return <li key={stem}>{stem}</li>; })}
               </ul>
             </div>
             <div className="rlh-card" style={{ borderRadius: '11px', padding: '10px', background: 'rgba(255,255,255,0.84)', border: '1px solid #ede9fe' }}>
-              <div style={{ fontSize: '10px', fontWeight: 900, color: '#6d28d9' }}>{_alloE2T("humanities.ui.rigor_commitments", "Rigor commitments")}</div>
-              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '10px', lineHeight: 1.5, color: '#475569' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#6d28d9' }}>{_alloE2T("humanities.ui.rigor_commitments", "Rigor commitments")}</div>
+              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>
                 {methodGuide.rigorChecks.map(function (check) { return <li key={check}>{check}</li>; })}
               </ul>
             </div>
           </div>
-          <div style={{ marginTop: '9px', padding: '8px 10px', borderRadius: '10px', background: '#fffbeb', border: '1px solid #fde68a', fontSize: '10px', lineHeight: 1.5, color: '#78350f' }}>
+          <div style={{ marginTop: '9px', padding: '8px 10px', borderRadius: '10px', background: '#fffbeb', border: '1px solid #fde68a', fontSize: '0.75rem', lineHeight: 1.5, color: '#78350f' }}>
             <strong>{_alloE2T("humanities.ui.ethics_and_limits", "Ethics and limits:")}</strong> {methodGuide.ethics}
           </div>
         </section>
 
         <output data-frame-readiness="true" role="status" aria-live="polite" className="rlh-muted"
-          style={{ display: 'block', padding: '9px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '11px', color: '#334155', lineHeight: 1.5 }}>
+          style={{ display: 'block', padding: '9px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '0.75rem', color: '#334155', lineHeight: 1.5 }}>
           <strong>{tr(t, 'humanities.ui.stage1_readiness', 'Stage 1 framing readiness')}: {stage1Done}/6</strong>
           {' · '}{(qtReady ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.ready_question', 'Contestable question')}
           {' · '}{(ratReady ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.ready_rationale', 'Rationale')}
@@ -2825,7 +2825,7 @@ function _alloE2T(key, fallback, params) {
           editable={true} primitives={primitives} />
 
         <div className="rlh-card" style={{ padding: '10px 12px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0' }}>
-          <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#334155' }}>
+          <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
             {tr(t, 'humanities.ui.udl_question_frame_label', 'UDL scaffold: insert a contestable question frame (optional)')}
             <select defaultValue=""
               onChange={function (e) {
@@ -2847,7 +2847,7 @@ function _alloE2T(key, fallback, params) {
           value={qt} onChange={setQt} rows={2} max={240}
           placeholder={t('humanities.question_ph') || 'e.g. Should our library digitize the 1962-1989 yearbooks given alumni redaction requests?'} />
         {qtDefinitional && (
-          <p role="alert" aria-atomic="true" style={{ margin: '-6px 0 0', fontSize: '11px', color: '#b91c1c', fontWeight: 700 }}>
+          <p role="alert" aria-atomic="true" style={{ margin: '-6px 0 0', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>
             {tr(t, 'humanities.ui.question_definitional_hint', 'This currently reads as a definitional or single-fact question. Try framing with "should...", "what do we owe...", or "how should we weigh...".')}
           </p>
         )}
@@ -2861,18 +2861,18 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {t('humanities.stakeholders_title') || 'Question stakeholders'} ({stakeholders.length}/2+)
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.whose_interests_does_this_question_foregroun", "Whose interests does this question foreground? At least 2 distinct stakeholders.")}</p>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.whose_interests_does_this_question_foregroun", "Whose interests does this question foreground? At least 2 distinct stakeholders.")}</p>
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {stakeholders.map(function (s) {
               return (
                 <li key={s.id} className="rlh-muted" style={{ padding: '6px 10px', borderRadius: '8px',
-                  background: '#f8fafc', fontSize: '11px', color: '#1e293b',
+                  background: '#f8fafc', fontSize: '0.75rem', color: '#1e293b',
                   display: 'flex', gap: '8px' }}>
                   <span style={{ flex: 1 }}>
                     <strong>{s.whoseQuestionIsThis}</strong>
-                    <div style={{ fontSize: '10px', color: '#475569' }}>{_alloE2T("humanities.ui.cares_because", "cares because:")} {s.whyTheyCareText}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#475569' }}>{_alloE2T("humanities.ui.cares_because", "cares because:")} {s.whyTheyCareText}</div>
                     {(s.whatThisFramingForegrounds || s.whatThisFramingObscures) && (
-                      <div style={{ fontSize: '10px', color: '#9d174d', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#9d174d', marginTop: '2px' }}>
                         {s.whatThisFramingForegrounds && (<span><em>{_alloE2T("humanities.ui.foregrounds", "foregrounds:")}</em> {s.whatThisFramingForegrounds} </span>)}
                         {s.whatThisFramingObscures && (<span><em>{_alloE2T("humanities.ui.obscures", "obscures:")}</em> {s.whatThisFramingObscures}</span>)}
                       </div>
@@ -2891,7 +2891,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setAddingSh(true); }}
               style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#be185d', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               + {t('humanities.add_stakeholder') || 'Add stakeholder'}
             </button>
           )}
@@ -2901,14 +2901,14 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {t('humanities.plausibles_title') || 'Plausible answers'} ({plausibles.length}/{floors.plausibleAnswers}+)
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.competing_positions_a_reasonable_person_coul", "Competing positions a reasonable person could hold. Mark one as your working position (provisional).")}</p>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.competing_positions_a_reasonable_person_coul", "Competing positions a reasonable person could hold. Mark one as your working position (provisional).")}</p>
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {plausibles.map(function (p) {
               return (
                 <li key={p.id} className={p.isWorkingPosition ? 'rlh-tinted' : 'rlh-muted'} style={{ padding: '6px 10px', borderRadius: '8px',
                   background: p.isWorkingPosition ? '#fce7f3' : '#f8fafc',
                   border: '1px solid ' + (p.isWorkingPosition ? '#f9a8d4' : '#e2e8f0'),
-                  fontSize: '11px', color: '#1e293b',
+                  fontSize: '0.75rem', color: '#1e293b',
                   display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <label style={{ flex: 1, minHeight: '44px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                     <input type="radio" name="working-position" checked={p.isWorkingPosition}
@@ -2928,7 +2928,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setAddingAns(true); }}
               style={{ marginTop: '8px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#be185d', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               + {t('humanities.add_plausible') || 'Add plausible answer'}
             </button>
           )}
@@ -2947,7 +2947,7 @@ function _alloE2T(key, fallback, params) {
                   style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                     background: selected ? '#be185d' : '#fff',
                     color: selected ? '#fff' : '#be185d',
-                    border: '1px solid #be185d', fontSize: '11px', fontWeight: 700,
+                    border: '1px solid #be185d', fontSize: '0.75rem', fontWeight: 700,
                     cursor: 'pointer' }}>
                   {selected && <span aria-hidden="true">{'\u{2713} '}</span>}
                   {opt.label}
@@ -2985,29 +2985,29 @@ function _alloE2T(key, fallback, params) {
         <input type="text" aria-label={t('humanities.stakeholder_question_label') || 'Whose question is this'} value={draft.whoseQuestionIsThis} maxLength={120}
           onChange={function (e) { setDraft(Object.assign({}, draft, { whoseQuestionIsThis: e.target.value })); }}
           placeholder={t('humanities.stakeholder_question_ph') || "Whose question is this? (e.g. alumni asking for redaction)"}
-          style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px' }} />
+          style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }} />
         <textarea aria-label={t('humanities.stakeholder_why_label') || 'Why do they care'} value={draft.whyTheyCareText} rows={2} maxLength={400}
           onChange={function (e) { setDraft(Object.assign({}, draft, { whyTheyCareText: e.target.value })); }}
           placeholder={t('humanities.stakeholder_why_ph') || "Why do they care? (≥20 chars)"}
-          style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' }} />
+          style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem', fontFamily: 'inherit' }} />
         <input type="text" aria-label={t('humanities.stakeholder_foreground_label') || 'What does their framing foreground'} value={draft.whatThisFramingForegrounds} maxLength={200}
           onChange={function (e) { setDraft(Object.assign({}, draft, { whatThisFramingForegrounds: e.target.value })); }}
           placeholder={t('humanities.stakeholder_foreground_ph') || "What does their framing foreground? (optional)"}
-          style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px' }} />
+          style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }} />
         <input type="text" aria-label={t('humanities.stakeholder_obscure_label') || 'What does their framing obscure'} value={draft.whatThisFramingObscures} maxLength={200}
           onChange={function (e) { setDraft(Object.assign({}, draft, { whatThisFramingObscures: e.target.value })); }}
           placeholder={t('humanities.stakeholder_obscure_ph') || "What does their framing obscure? (optional)"}
-          style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px' }} />
+          style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }} />
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '4px' }}>
           <button type="button" onClick={props.onCancel}
             style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: 'transparent', color: '#475569', border: '1px solid #cbd5e1',
-              fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
+              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
           <button type="button" disabled={!canSave}
             onClick={function () { if (canSave) props.onSave(draft); }}
             style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '999px',
               background: canSave ? '#be185d' : '#64748b', color: '#fff', border: 'none',
-              fontWeight: 700, fontSize: '10px', cursor: canSave ? 'pointer' : 'not-allowed' }}>{t('common.add') || 'Add'}</button>
+              fontWeight: 700, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>{t('common.add') || 'Add'}</button>
         </div>
       </div>
     );
@@ -3023,17 +3023,17 @@ function _alloE2T(key, fallback, params) {
         <textarea aria-label={t('humanities.plausible_answer_label') || 'Competing plausible answer'} value={text} rows={2} maxLength={600}
           onChange={function (e) { setText(e.target.value); }}
           placeholder={t('humanities.plausible_answer_ph') || "A competing position someone could reasonably hold (≥6 words)"}
-          style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' }} />
+          style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem', fontFamily: 'inherit' }} />
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '4px' }}>
           <button type="button" onClick={props.onCancel}
             style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               background: 'transparent', color: '#475569', border: '1px solid #cbd5e1',
-              fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
+              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
           <button type="button" disabled={!canSave}
             onClick={function () { if (canSave) props.onSave(text); }}
             style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '999px',
               background: canSave ? '#be185d' : '#64748b', color: '#fff', border: 'none',
-              fontWeight: 700, fontSize: '10px', cursor: canSave ? 'pointer' : 'not-allowed' }}>{t('common.add') || 'Add'}</button>
+              fontWeight: 700, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>{t('common.add') || 'Add'}</button>
         </div>
       </div>
     );
@@ -3204,15 +3204,15 @@ function _alloE2T(key, fallback, params) {
         <div className="rlh-tinted" style={{ padding: '10px 12px', borderRadius: '10px',
           background: '#fdf2f8', border: '1px solid #fbcfe8',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-          <strong style={{ fontSize: '11px', color: '#9d174d' }}>
+          <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>
             <span aria-hidden="true">{'\u{1F50D} '}</span>{_alloE2T("humanities.ui.vetted_sources", "Vetted sources:")} {vettedCount}/{floors.sources}+
           </strong>
-          <span style={{ fontSize: '10px', color: '#831843', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.sources_cannot_underwrite_claims_until_exter", "Sources cannot underwrite claims until externally vetted. Vertical reading is not enough.")}</span>
+          <span style={{ fontSize: '0.75rem', color: '#831843', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.sources_cannot_underwrite_claims_until_exter", "Sources cannot underwrite claims until externally vetted. Vertical reading is not enough.")}</span>
         </div>
 
         {sources.length > 0 && (
           <output data-sheg-sift-dashboard="true" role="status" aria-live="polite" className="rlh-muted"
-            style={{ display: 'block', padding: '9px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '11px', color: '#334155', lineHeight: 1.5 }}>
+            style={{ display: 'block', padding: '9px 12px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '0.75rem', color: '#334155', lineHeight: 1.5 }}>
             <strong>{tr(t, 'humanities.ui.sheg_sift_summary', 'SHEG + SIFT Inquiry Readiness')}:</strong>{' '}
             {tr(t, 'humanities.ui.sheg_sourcing', 'Sourcing')} {sourcedCount}/{sources.length}
             {' · '}{tr(t, 'humanities.ui.sheg_contextualization', 'Contextualization')} {contextCount}/{sources.length}
@@ -3230,14 +3230,14 @@ function _alloE2T(key, fallback, params) {
         {sources.length > 0 && (
           <details data-corroboration-matrix="true" className="rlh-card"
             style={{ padding: '8px 12px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0' }}>
-            <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '11px', fontWeight: 800, color: '#9d174d' }}>
+            <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, color: '#9d174d' }}>
               <span aria-hidden="true">{'\u{1F4CA} '}</span>
               {tr(t, 'humanities.ui.corroboration_matrix_title', 'Corroboration & Counter-Evidence Matrix')} ({sources.length})
             </summary>
             <div tabIndex={0} role="region" aria-label={tr(t, 'humanities.ui.corroboration_matrix_aria', 'Scrollable corroboration and counter-evidence table')}
               style={{ overflowX: 'auto', marginTop: '6px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', textAlign: 'left' }}>
-                <caption style={{ textAlign: 'left', fontSize: '10px', color: '#475569', marginBottom: '6px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', textAlign: 'left' }}>
+                <caption style={{ textAlign: 'left', fontSize: '0.75rem', color: '#475569', marginBottom: '6px' }}>
                   {tr(t, 'humanities.ui.corroboration_matrix_caption', 'Compare source type, stance toward your position, SIFT tier, and corroborated independent links.')}
                 </caption>
                 <thead>
@@ -3283,7 +3283,7 @@ function _alloE2T(key, fallback, params) {
                     disabled={busy} aria-busy={(busy && targetId === s.id) || undefined}
                     style={{ alignSelf: 'flex-start', padding: '8px 14px', minHeight: '44px', borderRadius: '999px',
                       background: busy ? '#64748b' : '#0f766e', color: '#fff', border: 'none',
-                      fontWeight: 700, fontSize: '11px', cursor: busy ? 'wait' : 'pointer' }}>
+                      fontWeight: 700, fontSize: '0.75rem', cursor: busy ? 'wait' : 'pointer' }}>
                     <span aria-hidden="true">{'\u{1F916} '}</span>
                     {t('humanities.lateral_probe_button') || 'Probe this source laterally'}
                   </button>
@@ -3332,11 +3332,11 @@ function _alloE2T(key, fallback, params) {
               <button type="button" onClick={function () { setAdding(false); }}
                 style={{ padding: '10px 14px', minHeight: '44px', borderRadius: '999px',
                   background: '#f1f5f9', color: '#475569', border: 'none',
-                  fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
+                  fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
               <button type="button" disabled={!newSrc.citation.trim()} onClick={addSource}
                 style={{ padding: '10px 16px', minHeight: '44px', borderRadius: '999px',
                   background: newSrc.citation.trim() ? '#be185d' : '#64748b',
-                  color: '#fff', border: 'none', fontWeight: 800, fontSize: '11px',
+                  color: '#fff', border: 'none', fontWeight: 800, fontSize: '0.75rem',
                   cursor: newSrc.citation.trim() ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.add_source", "Add source")}</button>
             </div>
           </div>
@@ -3344,7 +3344,7 @@ function _alloE2T(key, fallback, params) {
           <button type="button" onClick={function () { setAdding(true); }}
             style={{ alignSelf: 'flex-start', padding: '10px 16px', minHeight: '44px', borderRadius: '999px',
               background: '#be185d', color: '#fff', border: 'none',
-              fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+              fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
             + {t('humanities.add_source') || 'Add source'}
           </button>
         )}
@@ -3462,7 +3462,7 @@ function _alloE2T(key, fallback, params) {
         <div className="rlh-card" style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0' }}>
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {t('humanities.framings_title') || 'Framings'} ({framings.length}/{floors.framings}{_alloE2T("humanities.ui.max_4", "+, max 4)")}</h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.lenses_that_would_read_the_same", "Lenses that would read the same vetted sources differently. NOT a both-sides ritual; NOT a scholar list.")}</p>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.lenses_that_would_read_the_same", "Lenses that would read the same vetted sources differently. NOT a both-sides ritual; NOT a scholar list.")}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px' }}>
             {framings.map(function (f) {
               var c = chipById(f.frameKindChip);
@@ -3475,16 +3475,16 @@ function _alloE2T(key, fallback, params) {
                       aria-label={tr(t, 'rl.hum.removeFraming', 'Remove framing')}
                       style={{ minWidth: '44px', minHeight: '44px', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer' }}>{'\u{2715}'}</button>
                   </div>
-                  <div style={{ fontSize: '10px', color: '#9d174d', marginTop: '2px' }}>{_alloE2T("humanities.ui.chip", "chip:")} {c ? c.label : f.frameKindChip}
+                  <div style={{ fontSize: '0.75rem', color: '#9d174d', marginTop: '2px' }}>{_alloE2T("humanities.ui.chip", "chip:")} {c ? c.label : f.frameKindChip}
                   </div>
-                  <div style={{ marginTop: '4px', fontSize: '11px', color: '#1e293b', lineHeight: 1.45 }}>
+                  <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#1e293b', lineHeight: 1.45 }}>
                     {f.framingPrompt}
                   </div>
-                  <div style={{ marginTop: '4px', fontSize: '10px', color: '#475569' }}>
+                  <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#475569' }}>
                     <em>{_alloE2T("humanities.ui.foregrounds", "foregrounds:")}</em> {f.whatItForegrounds}
                   </div>
                   {f.whatItOccludes && (
-                    <div style={{ fontSize: '10px', color: '#475569' }}>
+                    <div style={{ fontSize: '0.75rem', color: '#475569' }}>
                       <em>{_alloE2T("humanities.ui.occludes", "occludes:")}</em> {f.whatItOccludes}
                     </div>
                   )}
@@ -3496,7 +3496,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={function () { setAdding(true); }}
               style={{ marginTop: '10px', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: '#be185d', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               + {t('humanities.add_framing') || 'Add framing'}
             </button>
           )}
@@ -3504,7 +3504,7 @@ function _alloE2T(key, fallback, params) {
             <div className="rlh-tinted" style={{ marginTop: '10px', padding: '10px', borderRadius: '10px',
               background: '#fdf2f8', border: '1px solid #fbcfe8',
               display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '11px', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.pick_a_chip_taxonomy_is_curated", "Pick a chip (taxonomy is curated — you cannot invent one)")}<div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9d174d' }}>{_alloE2T("humanities.ui.pick_a_chip_taxonomy_is_curated", "Pick a chip (taxonomy is curated — you cannot invent one)")}<div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                   {FRAMING_TAXONOMY.map(function (c) {
                     var used = usedChips.has(c.id);
                     var selected = draft.frameKindChip === c.id;
@@ -3518,7 +3518,7 @@ function _alloE2T(key, fallback, params) {
                           background: selected ? '#be185d' : (used ? '#e5e7eb' : '#fff'),
                           color: selected ? '#fff' : (used ? '#475569' : '#be185d'),
                           border: '1px solid ' + (used ? '#cbd5e1' : '#be185d'),
-                          fontSize: '10px', fontWeight: 700,
+                          fontSize: '0.75rem', fontWeight: 700,
                           cursor: used ? 'not-allowed' : 'pointer' }}>
                         {selected && <span aria-hidden="true">{'\u{2713} '}</span>}
                         {c.label}{used ? (" " + _alloE2T("humanities.ui.used", "(used)")) : ''}
@@ -3528,17 +3528,17 @@ function _alloE2T(key, fallback, params) {
                 </div>
               </label>
               {chip && (
-                <p style={{ margin: 0, fontSize: '10px', color: '#9d174d', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.cue", "Cue:")} {chip.oneLineCue} <br />{_alloE2T("humanities.ui.anchor_whitelist_at_least_one_must", "Anchor whitelist (at least one must appear in foregrounding):")} {chip.semanticAnchorWhitelist.join(', ')}
+                <p style={{ margin: 0, fontSize: '0.75rem', color: '#9d174d', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.cue", "Cue:")} {chip.oneLineCue} <br />{_alloE2T("humanities.ui.anchor_whitelist_at_least_one_must", "Anchor whitelist (at least one must appear in foregrounding):")} {chip.semanticAnchorWhitelist.join(', ')}
                 </p>
               )}
               <input type="text" aria-label={t('humanities.framing_label_aria') || 'Label for this framing'} value={draft.label} maxLength={80}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { label: e.target.value })); }}
                 placeholder={t('humanities.framing_label_ph') || "Your label for this framing (≥4 chars)"}
-                style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px' }} />
+                style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }} />
               <textarea aria-label={t('humanities.framing_prompt_aria') || 'Framing prompt question'} value={draft.framingPrompt} rows={2} maxLength={400}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { framingPrompt: e.target.value })); }}
                 placeholder={t('humanities.framing_prompt_ph') || "Framing prompt: a question this lens would ask of your sources (≥30 chars)"}
-                style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' }} />
+                style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem', fontFamily: 'inherit' }} />
               <textarea aria-label={t('humanities.framing_foreground_aria') || 'What this framing foregrounds'}
                 aria-invalid={(draft.whatItForegrounds && (!anchorOk || !pairwiseDistinct)) ? 'true' : undefined}
                 value={draft.whatItForegrounds} rows={2} maxLength={400}
@@ -3546,19 +3546,19 @@ function _alloE2T(key, fallback, params) {
                 placeholder={t('humanities.framing_foreground_ph') || "What does this framing FOREGROUND? (must include an anchor word, ≥20 chars)"}
                 style={{ padding: '8px 10px', borderRadius: '6px',
                   border: '1px solid ' + (draft.whatItForegrounds && (!anchorOk || !pairwiseDistinct) ? '#b91c1c' : '#cbd5e1'),
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
               {draft.whatItForegrounds && !anchorOk && (
-                <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.no_anchor_word_from_this_chip", "No anchor word from this chip found. Include one of:")} {(chip && chip.semanticAnchorWhitelist || []).slice(0, 5).join(', ')}…
+                <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.no_anchor_word_from_this_chip", "No anchor word from this chip found. Include one of:")} {(chip && chip.semanticAnchorWhitelist || []).slice(0, 5).join(', ')}…
                 </p>
               )}
               {draft.whatItForegrounds && !pairwiseDistinct && (
-                <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.too_similar_to_an_existing_framing", "Too similar to an existing framing. Make this one substantively different.")}</p>
+                <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.too_similar_to_an_existing_framing", "Too similar to an existing framing. Make this one substantively different.")}</p>
               )}
               <textarea aria-label={t('humanities.framing_occlude_aria') || 'What this framing occludes'} value={draft.whatItOccludes} rows={2} maxLength={400}
                 onChange={function (e) { setDraft(Object.assign({}, draft, { whatItOccludes: e.target.value })); }}
                 placeholder={t('humanities.framing_occlude_ph') || "What does it OCCLUDE? (optional)"}
-                style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' }} />
-              <div role="group" aria-label={t('humanities.framing_sources_aria') || 'Which vetted sources fit this framing? (at least 1)'} style={{ fontSize: '11px', fontWeight: 700, color: '#9d174d' }}>
+                style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem', fontFamily: 'inherit' }} />
+              <div role="group" aria-label={t('humanities.framing_sources_aria') || 'Which vetted sources fit this framing? (at least 1)'} style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9d174d' }}>
                 <div>{_alloE2T("humanities.ui.which_vetted_sources_fit_this_framing", "Which vetted sources fit this framing? (≥1)")}</div>
                 <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                   {vettedSources.map(function (s) {
@@ -3573,7 +3573,7 @@ function _alloE2T(key, fallback, params) {
                         }}
                         style={{ padding: '6px 12px', minHeight: '44px', borderRadius: '999px',
                           background: on ? '#be185d' : '#fff', color: on ? '#fff' : '#be185d',
-                          border: '1px solid #be185d', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+                          border: '1px solid #be185d', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                         {on && <span aria-hidden="true">{'\u{2713} '}</span>}
                         {(s.citation || s.id).slice(0, 30)}
                       </button>
@@ -3585,11 +3585,11 @@ function _alloE2T(key, fallback, params) {
                 <button type="button" onClick={function () { setAdding(false); }}
                   style={{ padding: '10px 14px', minHeight: '44px', borderRadius: '999px',
                     background: '#f1f5f9', color: '#475569', border: 'none',
-                    fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
+                    fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
                 <button type="button" disabled={!canSave} onClick={addFraming}
                   style={{ padding: '10px 16px', minHeight: '44px', borderRadius: '999px',
                     background: canSave ? '#be185d' : '#64748b', color: '#fff', border: 'none',
-                    fontWeight: 800, fontSize: '11px', cursor: canSave ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.save_framing", "Save framing")}</button>
+                    fontWeight: 800, fontSize: '0.75rem', cursor: canSave ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.save_framing", "Save framing")}</button>
               </div>
             </div>
           )}
@@ -3826,7 +3826,7 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {t('humanities.position_title') || 'Your position'}
           </h4>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.60_chars_must_include_a_multi", "≥60 chars. Must include a multi-word phrase (≥3 content words, ≥12 chars) verbatim from your positionality OR an absent-voice entry. Refuses thesis platitudes.")}</p>
+          <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.60_chars_must_include_a_multi", "≥60 chars. Must include a multi-word phrase (≥3 content words, ≥12 chars) verbatim from your positionality OR an absent-voice entry. Refuses thesis platitudes.")}</p>
           <textarea aria-label={t('humanities.position_title') || 'Your position'} aria-invalid={hpPlatitude ? 'true' : undefined} value={hpDraft.text} rows={3} maxLength={1500}
             onChange={function (e) { setHpDraft(Object.assign({}, hpDraft, { text: e.target.value })); }}
             placeholder={t('humanities.position_text_ph') || "State your position in your own voice."}
@@ -3834,7 +3834,7 @@ function _alloE2T(key, fallback, params) {
               borderRadius: '8px', border: '1px solid ' + (hpPlatitude ? '#b91c1c' : '#cbd5e1'),
               fontSize: '12px', fontFamily: 'inherit' }} />
           {hpPlatitude && (
-            <p role="alert" aria-atomic="true" style={{ margin: '4px 0 0', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>
+            <p role="alert" aria-atomic="true" style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>
               {tr(t, 'humanities.ui.position_platitude_warn', 'Reads as a generic platitude — take a defensible, specific interpretive position.')}
             </p>
           )}
@@ -3844,21 +3844,21 @@ function _alloE2T(key, fallback, params) {
             onChange={function (e) { setHpDraft(Object.assign({}, hpDraft, { positionalityLinkText: e.target.value })); }}
             placeholder={t('humanities.position_link_ph') || "Multi-word phrase (≥3 content words, ≥12 chars) from your positionality or an absent voice"}
             style={{ marginTop: '6px', width: '100%', boxSizing: 'border-box', minHeight: '44px',
-              padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + (hpLinkTrim && !hpLinkTextOk ? '#b91c1c' : '#cbd5e1'), fontSize: '11px' }} />
+              padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + (hpLinkTrim && !hpLinkTextOk ? '#b91c1c' : '#cbd5e1'), fontSize: '0.75rem' }} />
           <textarea aria-label={t('humanities.position_notspeak_label') || 'What this claim does not speak to'} value={hpDraft.whatThisClaimDoesNotSpeakTo || ''} rows={2} maxLength={1000}
             onChange={function (e) { setHpDraft(Object.assign({}, hpDraft, { whatThisClaimDoesNotSpeakTo: e.target.value })); }}
             placeholder={t('humanities.position_notspeak_ph') || "What this claim does NOT speak to (≥60 chars; will feed the Foreclosure Coda)"}
             style={{ marginTop: '6px', width: '100%', boxSizing: 'border-box',
-              padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' }} />
+              padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem', fontFamily: 'inherit' }} />
           <output data-position-readiness="true" role="status" aria-live="polite" className="rlh-muted"
-            style={{ display: 'block', marginTop: '6px', padding: '7px 10px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '10px', color: '#334155', lineHeight: 1.5 }}>
+            style={{ display: 'block', marginTop: '6px', padding: '7px 10px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '0.75rem', color: '#334155', lineHeight: 1.5 }}>
             <strong>{tr(t, 'humanities.ui.position_save_status', 'Save readiness')}:</strong>{' '}
             {(hpTextLenOk ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.position_len_check', 'Length {n}/{min}+', { n: (hpDraft.text || '').trim().length, min: hpLenFloor })}
             {' · '}{(!hpPlatitude ? '\u{2713} ' : '\u{2717} ') + tr(t, 'humanities.ui.position_no_platitude', 'Non-platitude')}
             {' · '}{(hpLinkTextOk ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.position_substrate_link', 'Matches standpoint or absent voice (≥12 chars)')}
           </output>
           <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '11px', color: '#475569', fontWeight: 700 }}>{_alloE2T("humanities.ui.label", "Label:")}</span>
+            <span style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>{_alloE2T("humanities.ui.label", "Label:")}</span>
             {['defensible_given_evidence', 'partial_standing', 'contested_open'].map(function (lab) {
               var selected = hpDraft.label === lab;
               return (
@@ -3866,7 +3866,7 @@ function _alloE2T(key, fallback, params) {
                   onClick={function () { setHpDraft(Object.assign({}, hpDraft, { label: lab })); }}
                   style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                     background: selected ? '#9d174d' : '#fff', color: selected ? '#fff' : '#9d174d',
-                    border: '1px solid #9d174d', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+                    border: '1px solid #9d174d', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                   {selected && <span aria-hidden="true">{'\u{2713} '}</span>}
                   {lab.replace(/_/g, ' ')}
                 </button>
@@ -3875,7 +3875,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" disabled={!hpCanSave} onClick={saveHp}
               style={{ marginLeft: 'auto', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: hpCanSave ? '#be185d' : '#64748b', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: hpCanSave ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.save_position", "Save position")}</button>
+                fontWeight: 700, fontSize: '0.75rem', cursor: hpCanSave ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.save_position", "Save position")}</button>
           </div>
         </div>
 
@@ -3887,10 +3887,10 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={addLink}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#be185d', color: '#fff', border: 'none',
-                fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>{_alloE2T("humanities.ui.add_link", "+ Add link")}</button>
+                fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>{_alloE2T("humanities.ui.add_link", "+ Add link")}</button>
           </div>
           {links.length === 0 && (
-            <p style={{ margin: 0, fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.add_a_toulmin_link_pick_evidence", "Add a Toulmin link: pick evidence from vetted sources, author a warrant with an inferential bridge, add a qualifier and a rebuttal.")}</p>
+            <p style={{ margin: 0, fontSize: '0.75rem', color: '#475569', fontStyle: 'italic' }}>{_alloE2T("humanities.ui.add_a_toulmin_link_pick_evidence", "Add a Toulmin link: pick evidence from vetted sources, author a warrant with an inferential bridge, add a qualifier and a rebuttal.")}</p>
           )}
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {links.map(function (l) {
@@ -3911,13 +3911,13 @@ function _alloE2T(key, fallback, params) {
                 <li key={l.id} className="rlh-tinted" style={{ padding: '10px', borderRadius: '10px',
                   background: '#fdf2f8', border: '1px solid #fbcfe8' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <strong style={{ fontSize: '11px', color: '#9d174d' }}>{_alloE2T("humanities.ui.toulmin_link", "Toulmin link")}</strong>
+                    <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{_alloE2T("humanities.ui.toulmin_link", "Toulmin link")}</strong>
                     <button type="button" onClick={function () { removeLink(l.id); }}
                       aria-label={tr(t, 'rl.hum.removeLink', 'Remove link')}
                       style={{ minWidth: '44px', minHeight: '44px', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer' }}>{'\u{2715}'}</button>
                   </div>
                   <output data-toulmin-strength="true" role="status" aria-live="polite" className="rlh-card"
-                    style={{ display: 'block', marginBottom: '8px', padding: '6px 9px', borderRadius: '8px', background: '#fff', border: '1px solid #fbcfe8', fontSize: '10px', color: '#334155', lineHeight: 1.45 }}>
+                    style={{ display: 'block', marginBottom: '8px', padding: '6px 9px', borderRadius: '8px', background: '#fff', border: '1px solid #fbcfe8', fontSize: '0.75rem', color: '#334155', lineHeight: 1.45 }}>
                     <strong>{tr(t, 'humanities.ui.toulmin_meter', 'Toulmin strength')}: {toulminScore}/5</strong>
                     {' · '}{(evCount >= 1 ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.tm_evidence', 'Evidence ({n})', { n: evCount })}
                     {' · '}{(warrantLenOk && jaccardOk && markerOk && !warrantTautology ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.tm_warrant', 'Warrant')}
@@ -3925,7 +3925,7 @@ function _alloE2T(key, fallback, params) {
                     {' · '}{(rebuttalOk ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.tm_rebuttal', 'Rebuttal')}
                     {' · '}{(linkProbes.length >= 1 ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.tm_probes', 'Probed ({n})', { n: linkProbes.length })}
                   </output>
-                  <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.evidence_pick_from_vetted_sources_2", "Evidence (pick from vetted sources, ≥2 different publishers preferred)")}<div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.evidence_pick_from_vetted_sources_2", "Evidence (pick from vetted sources, ≥2 different publishers preferred)")}<div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                       {vettedSources.map(function (s) {
                         var on = (l.evidenceIds || []).indexOf(s.id) !== -1;
                         return (
@@ -3939,7 +3939,7 @@ function _alloE2T(key, fallback, params) {
                             style={{ minHeight: '44px', padding: '6px 12px', borderRadius: '999px',
                               display: 'inline-flex', alignItems: 'center',
                               background: on ? '#be185d' : '#fff', color: on ? '#fff' : '#be185d',
-                              border: '1px solid #be185d', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+                              border: '1px solid #be185d', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                             {on && <span aria-hidden="true">{'\u{2713} '}</span>}
                             {(s.citation || s.id).slice(0, 30)}
                           </button>
@@ -3947,7 +3947,7 @@ function _alloE2T(key, fallback, params) {
                       })}
                     </div>
                   </label>
-                  <label style={{ display: 'block', marginTop: '6px', fontSize: '10px', fontWeight: 700, color: '#475569' }}>
+                  <label style={{ display: 'block', marginTop: '6px', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
                     {tr(t, 'humanities.ui.udl_toulmin_frame_label', 'UDL scaffold: insert a warrant / qualifier / rebuttal starter')}
                     <select defaultValue=""
                       onChange={function (e) {
@@ -3962,62 +3962,62 @@ function _alloE2T(key, fallback, params) {
                         updateLink(l.id, patch);
                         e.target.value = '';
                       }}
-                      style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '3px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px' }}>
+                      style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '3px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                       <option value="">{tr(t, 'humanities.ui.choose_toulmin_frame', '— Choose an academic argumentation starter —')}</option>
                       {warrantFrames.map(function (st, i) { return <option key={'w' + i} value={'warrant:' + st}>{tr(t, 'humanities.ui.prefix_warrant', 'Warrant: ') + st}</option>; })}
                       {qualifierFrames.map(function (st, i) { return <option key={'q' + i} value={'qualifier:' + st}>{tr(t, 'humanities.ui.prefix_qualifier', 'Qualifier: ') + st}</option>; })}
                       {rebuttalFrames.map(function (st, i) { return <option key={'r' + i} value={'rebuttal:' + st}>{tr(t, 'humanities.ui.prefix_rebuttal', 'Rebuttal: ') + st}</option>; })}
                     </select>
                   </label>
-                  <label style={{ display: 'block', marginTop: '6px', fontSize: '10px', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.warrant_the_inferential_bridge", "Warrant — the inferential bridge (≥")}{floors.warrant} {_alloE2T("humanities.ui.chars_must_contain_a_bridge_token", "chars; must contain a bridge token or link to a framing prompt)")}<textarea aria-invalid={(l.warrant && (!jaccardOk || !markerOk || warrantTautology)) ? 'true' : undefined} value={l.warrant || ''} rows={3} maxLength={1500}
+                  <label style={{ display: 'block', marginTop: '6px', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.warrant_the_inferential_bridge", "Warrant — the inferential bridge (≥")}{floors.warrant} {_alloE2T("humanities.ui.chars_must_contain_a_bridge_token", "chars; must contain a bridge token or link to a framing prompt)")}<textarea aria-invalid={(l.warrant && (!jaccardOk || !markerOk || warrantTautology)) ? 'true' : undefined} value={l.warrant || ''} rows={3} maxLength={1500}
                       onChange={function (e) { updateLink(l.id, { warrant: e.target.value }); }}
                       style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                         padding: '8px 10px', borderRadius: '6px',
                         border: '1px solid ' + (l.warrant && (!jaccardOk || !markerOk || warrantTautology) ? '#b91c1c' : '#cbd5e1'),
-                        fontSize: '11px', fontFamily: 'inherit' }} />
-                    <div style={{ fontSize: '10px', color: jaccardOk && !warrantTautology ? '#15803d' : '#b91c1c', marginTop: '2px' }}>{_alloE2T("humanities.ui.claim_warrant_tokenjaccard", "claim↔warrant tokenJaccard:")} {warrantJaccard.toFixed(2)} {_alloE2T("humanities.ui.must_be_0_50", "(must be <0.50)")}{' · '}{_alloE2T("humanities.ui.marker", "marker:")} {markerOk ? '✓' : '✗'}{warrantTautology ? (' · ' + tr(t, 'humanities.ui.warrant_tautology_hint', 'avoid circular tautologies')) : ''}
+                        fontSize: '0.75rem', fontFamily: 'inherit' }} />
+                    <div style={{ fontSize: '0.75rem', color: jaccardOk && !warrantTautology ? '#15803d' : '#b91c1c', marginTop: '2px' }}>{_alloE2T("humanities.ui.claim_warrant_tokenjaccard", "claim↔warrant tokenJaccard:")} {warrantJaccard.toFixed(2)} {_alloE2T("humanities.ui.must_be_0_50", "(must be <0.50)")}{' · '}{_alloE2T("humanities.ui.marker", "marker:")} {markerOk ? '✓' : '✗'}{warrantTautology ? (' · ' + tr(t, 'humanities.ui.warrant_tautology_hint', 'avoid circular tautologies')) : ''}
                     </div>
                   </label>
-                  <label style={{ display: 'block', marginTop: '6px', fontSize: '10px', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.qualifier_scope_20_chars_must_contain", "Qualifier — scope (≥20 chars; must contain a scope token like \"only when\", \"provided that\")")}<textarea aria-invalid={(l.qualifier && !qualifierOk) ? 'true' : undefined} value={l.qualifier || ''} rows={2} maxLength={600}
+                  <label style={{ display: 'block', marginTop: '6px', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.qualifier_scope_20_chars_must_contain", "Qualifier — scope (≥20 chars; must contain a scope token like \"only when\", \"provided that\")")}<textarea aria-invalid={(l.qualifier && !qualifierOk) ? 'true' : undefined} value={l.qualifier || ''} rows={2} maxLength={600}
                       onChange={function (e) { updateLink(l.id, { qualifier: e.target.value }); }}
                       style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                         padding: '8px 10px', borderRadius: '6px',
                         border: '1px solid ' + (l.qualifier && !qualifierOk ? '#b91c1c' : '#cbd5e1'),
-                        fontSize: '11px', fontFamily: 'inherit' }} />
-                    <div style={{ fontSize: '10px', color: qualifierOk ? '#15803d' : '#475569', marginTop: '2px' }}>{_alloE2T("humanities.ui.scope_marker", "scope marker:")} {QUALIFIER_MARKERS_RE.test(l.qualifier || '') ? '✓' : '✗'}
+                        fontSize: '0.75rem', fontFamily: 'inherit' }} />
+                    <div style={{ fontSize: '0.75rem', color: qualifierOk ? '#15803d' : '#475569', marginTop: '2px' }}>{_alloE2T("humanities.ui.scope_marker", "scope marker:")} {QUALIFIER_MARKERS_RE.test(l.qualifier || '') ? '✓' : '✗'}
                     </div>
                   </label>
-                  <label style={{ display: 'block', marginTop: '6px', fontSize: '10px', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.rebuttal_anticipated_objection_answer", "Rebuttal — anticipated objection + answer (≥")}{floors.rebuttal} {_alloE2T("humanities.ui.chars_must_contain_one_might_object", "chars; must contain \"one might object that\" / \"a critic could say\"-style shape)")}<textarea aria-invalid={(l.rebuttal && !rebuttalOk) ? 'true' : undefined} value={l.rebuttal || ''} rows={3} maxLength={1500}
+                  <label style={{ display: 'block', marginTop: '6px', fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>{_alloE2T("humanities.ui.rebuttal_anticipated_objection_answer", "Rebuttal — anticipated objection + answer (≥")}{floors.rebuttal} {_alloE2T("humanities.ui.chars_must_contain_one_might_object", "chars; must contain \"one might object that\" / \"a critic could say\"-style shape)")}<textarea aria-invalid={(l.rebuttal && !rebuttalOk) ? 'true' : undefined} value={l.rebuttal || ''} rows={3} maxLength={1500}
                       onChange={function (e) { updateLink(l.id, { rebuttal: e.target.value }); }}
                       style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
                         padding: '8px 10px', borderRadius: '6px',
                         border: '1px solid ' + (l.rebuttal && !rebuttalOk ? '#b91c1c' : '#cbd5e1'),
-                        fontSize: '11px', fontFamily: 'inherit' }} />
-                    <div style={{ fontSize: '10px', color: rebuttalOk ? '#15803d' : '#475569', marginTop: '2px' }}>{_alloE2T("humanities.ui.object_and_answer_shape", "object-and-answer shape:")} {REBUTTAL_SHAPE_RE.test(l.rebuttal || '') ? '✓' : '✗'}
+                        fontSize: '0.75rem', fontFamily: 'inherit' }} />
+                    <div style={{ fontSize: '0.75rem', color: rebuttalOk ? '#15803d' : '#475569', marginTop: '2px' }}>{_alloE2T("humanities.ui.object_and_answer_shape", "object-and-answer shape:")} {REBUTTAL_SHAPE_RE.test(l.rebuttal || '') ? '✓' : '✗'}
                     </div>
                   </label>
                   <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                    <label style={{ fontSize: '10px', color: '#475569', fontWeight: 700 }}>{_alloE2T("humanities.ui.answers_framing", "Answers framing:")}<select value={l.answersFramingId || ''}
+                    <label style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>{_alloE2T("humanities.ui.answers_framing", "Answers framing:")}<select value={l.answersFramingId || ''}
                         onChange={function (e) { updateLink(l.id, { answersFramingId: e.target.value }); }}
                         style={{ minHeight: '44px', marginLeft: '4px', padding: '6px 8px', borderRadius: '6px',
-                          border: '1px solid #cbd5e1', fontSize: '10px' }}>
+                          border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                         <option value="">—</option>
                         {framings.map(function (f) { return <option key={f.id} value={f.id}>{f.label}</option>; })}
                       </select>
                     </label>
-                    <label style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '10px', color: '#475569', fontWeight: 700, marginLeft: '12px', cursor: 'pointer' }}>
+                    <label style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#475569', fontWeight: 700, marginLeft: '12px', cursor: 'pointer' }}>
                       <input type="checkbox" checked={!!l.stuckSignal}
                         onChange={function (e) { updateLink(l.id, { stuckSignal: e.target.checked }); }} />{_alloE2T("humanities.ui.i_am_stuck_give_me_an", "I am stuck — give me an analog domain")}</label>
                     <button type="button" disabled={busy} aria-busy={(busy && targetLinkId === l.id) || undefined} onClick={function () { askQuestioner(l.id); }}
                       style={{ marginLeft: 'auto', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                         display: 'inline-flex', alignItems: 'center', gap: '4px',
                         background: busy ? '#64748b' : '#0f766e', color: '#fff', border: 'none',
-                        fontWeight: 700, fontSize: '11px', cursor: busy ? 'wait' : 'pointer' }}>
+                        fontWeight: 700, fontSize: '0.75rem', cursor: busy ? 'wait' : 'pointer' }}>
                       <span aria-hidden="true">{'\u{1F916} '}</span>{_alloE2T("humanities.ui.pressure_test_this_warrant", "Pressure-test this warrant")}</button>
                   </div>
                   {framings.length > 0 && (
                     <div style={{ marginTop: '8px' }}>
-                      <strong style={{ fontSize: '10px', color: '#9d174d' }}>{_alloE2T("humanities.ui.framing_probes", "Framing probes:")}</strong>
+                      <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{_alloE2T("humanities.ui.framing_probes", "Framing probes:")}</strong>
                       <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         {framings.map(function (f) {
                           var existing = linkProbes.filter(function (p) { return p.framingId === f.id; });
@@ -4026,7 +4026,7 @@ function _alloE2T(key, fallback, params) {
                             <div key={f.id} className="rlh-card" style={{ padding: '6px', borderRadius: '6px',
                               background: '#fff', border: '1px solid #fbcfe8',
                               display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                              <span style={{ flex: 1, fontSize: '10px', color: '#1e293b' }}>
+                              <span style={{ flex: 1, fontSize: '0.75rem', color: '#1e293b' }}>
                                 <strong>{f.label}</strong>
                                 {latest && (<span style={{ marginLeft: '4px', color:
                                   latest.verdict === 'warrant_survives' ? '#15803d' :
@@ -4043,7 +4043,7 @@ function _alloE2T(key, fallback, params) {
                                     style={{ minHeight: '44px', padding: '6px 12px', borderRadius: '999px',
                                       display: 'inline-flex', alignItems: 'center',
                                       background: isCurrent ? vCol : 'transparent', color: isCurrent ? '#fff' : vCol,
-                                      border: '1px solid ' + vCol, fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>
+                                      border: '1px solid ' + vCol, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                                     {isCurrent && <span aria-hidden="true">{'\u{2713} '}</span>}
                                     {v.replace('warrant_', '')}
                                   </button>
@@ -4172,10 +4172,10 @@ function _alloE2T(key, fallback, params) {
             <span aria-hidden="true" style={{ color: color, marginRight: '6px' }}>{'\u{25CF}'}</span>
             {t('humanities.framing_probe_modal_title') || 'Record framing probe verdict'}
           </h3>
-          <p style={{ margin: '6px 0', fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.framing", "Framing:")} <strong>{framing.label || _alloE2T("humanities.ui.unnamed", "(unnamed)")}</strong>
+          <p style={{ margin: '6px 0', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.framing", "Framing:")} <strong>{framing.label || _alloE2T("humanities.ui.unnamed", "(unnamed)")}</strong>
             {' · '}{_alloE2T("humanities.ui.verdict", "Verdict:")} <strong style={{ color: color }}>{verdict.replace('warrant_', '').replace(/_/g, ' ')}</strong>
           </p>
-          <label style={{ display: 'block', marginTop: '8px', fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
+          <label style={{ display: 'block', marginTop: '8px', fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
             {t('humanities.probe_rationale_label') || 'Rationale (≥60 chars, not a platitude, must mention a content word from a linked source or this framing)'}
             <textarea data-help-key="humanities_framing_probe_rationale" aria-invalid={((!rationaleLengthOk && rationale) || !rationaleDenylistOk || !rationaleContentOk) ? 'true' : undefined} value={rationale} rows={4} maxLength={1500}
               onChange={function (e) { setRationale(e.target.value); }}
@@ -4189,32 +4189,32 @@ function _alloE2T(key, fallback, params) {
                 fontSize: '12px', fontFamily: 'inherit', resize: 'vertical', minHeight: '70px' }} />
           </label>
           {rationale && !rationaleLengthOk && (
-            <p role="alert" aria-atomic="true" style={{ margin: '4px 0', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.60_chars_required", "≥60 chars required (")}{rationale.trim().length} {_alloE2T("humanities.ui.so_far", "so far).")}</p>
+            <p role="alert" aria-atomic="true" style={{ margin: '4px 0', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.60_chars_required", "≥60 chars required (")}{rationale.trim().length} {_alloE2T("humanities.ui.so_far", "so far).")}</p>
           )}
           {rationale && !rationaleDenylistOk && (
-            <p role="alert" aria-atomic="true" style={{ margin: '4px 0', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.rationale_reads_as_a_platitude_framing", "Rationale reads as a platitude (FRAMING_PROBE_RATIONALE_TEMPLATE_DENYLIST). Engage substantively.")}</p>
+            <p role="alert" aria-atomic="true" style={{ margin: '4px 0', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.rationale_reads_as_a_platitude_framing", "Rationale reads as a platitude (FRAMING_PROBE_RATIONALE_TEMPLATE_DENYLIST). Engage substantively.")}</p>
           )}
           {rationale && rationaleLengthOk && !rationaleContentOk && validContentTokens.size > 0 && (
-            <p role="alert" aria-atomic="true" style={{ margin: '4px 0', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.mention_a_content_word_from_the", "Mention a content word from the linked source(s) or this framing's foregrounding text. Examples:")} {Array.from(validContentTokens).slice(0, 6).join(', ')}{validContentTokens.size > 6 ? '…' : ''}
+            <p role="alert" aria-atomic="true" style={{ margin: '4px 0', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.mention_a_content_word_from_the", "Mention a content word from the linked source(s) or this framing's foregrounding text. Examples:")} {Array.from(validContentTokens).slice(0, 6).join(', ')}{validContentTokens.size > 6 ? '…' : ''}
             </p>
           )}
           {wouldBeAllSurvives && (
             <div style={{ marginTop: '10px', padding: '10px',
               background: '#fef3c7', border: '1px solid #fbbf24',
               borderRadius: '8px' }}>
-              <strong style={{ fontSize: '11px', color: '#92400e' }}>
+              <strong style={{ fontSize: '0.75rem', color: '#92400e' }}>
                 {t('humanities.all_survives_warning') || 'All-survives distribution detected.'}
               </strong>
-              <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.every_framing_probe_so_far_returned", "Every framing probe so far returned \"warrant survives.\" That is unusual — frameworks usually contract under at least one alternative reading. Author a ≥120-char justification explaining why your warrant genuinely survives every framing.")}</p>
+              <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.every_framing_probe_so_far_returned", "Every framing probe so far returned \"warrant survives.\" That is unusual — frameworks usually contract under at least one alternative reading. Author a ≥120-char justification explaining why your warrant genuinely survives every framing.")}</p>
               <textarea data-help-key="humanities_framing_probe_all_survives" aria-label={t('humanities.all_survives_just_label') || 'Justification for why warrant survives every framing'} aria-invalid={(asJust && asJust.trim().length < 120) ? 'true' : undefined} value={asJust} rows={3} maxLength={1200}
                 onChange={function (e) { setAsJust(e.target.value); }}
                 placeholder={t('humanities.all_survives_just_ph') || "Why does the warrant truly survive every framing? Be specific about which evidence resists which framing."}
                 style={{ marginTop: '6px', width: '100%', boxSizing: 'border-box',
                   padding: '8px 10px', borderRadius: '8px',
                   border: '1px solid ' + (asJust && asJust.trim().length < 120 ? '#b91c1c' : '#fbbf24'),
-                  fontSize: '11px', fontFamily: 'inherit' }} />
+                  fontSize: '0.75rem', fontFamily: 'inherit' }} />
               {asJust && asJust.trim().length < 120 && (
-                <p role="alert" aria-atomic="true" style={{ margin: '4px 0 0', fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.120_chars_required", "≥120 chars required (")}{asJust.trim().length} {_alloE2T("humanities.ui.so_far", "so far).")}</p>
+                <p role="alert" aria-atomic="true" style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.120_chars_required", "≥120 chars required (")}{asJust.trim().length} {_alloE2T("humanities.ui.so_far", "so far).")}</p>
               )}
             </div>
           )}
@@ -4349,13 +4349,13 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {t('humanities.reckoning_title') || 'Re-version your standpoint (snapshot v' + (ps.length + 1) + ')'}
           </h4>
-          <p style={{ margin: 0, fontSize: '11px', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>
             {devLevel === 'k2' || devLevel === '3_5'
               ? _alloE2T("humanities.ui.draw_or_record_your_standpoint_as", "Draw or record your standpoint as it has changed across the inquiry.")
               : _alloE2T("humanities.ui.each_text_field_100_chars_visibility", "Each text field ≥100 chars. Visibility and Obscuring must be substantively distinct. New snapshot must add ≥2 new substrate-linked tokens vs the prior.")}
           </p>
           <output data-reckoning-readiness="true" role="status" aria-live="polite" className="rlh-muted"
-            style={{ display: 'block', padding: '8px 10px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '10px', color: '#334155', lineHeight: 1.5 }}>
+            style={{ display: 'block', padding: '8px 10px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: '0.75rem', color: '#334155', lineHeight: 1.5 }}>
             <strong>{tr(t, 'humanities.ui.reckoning_readiness', 'Snapshot readiness')}:</strong>{' '}
             {(fieldsAtFloor ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.rr_fields', '5 fields at floor ({m}/{v}/{o}/{a}/{p})', {
               m: draft.materialRelationshipText.trim().length,
@@ -4386,10 +4386,10 @@ function _alloE2T(key, fallback, params) {
             onChange={function (v) { setDraft(Object.assign({}, draft, { obscuringField: v })); }}
             rows={3} max={1500} />
           {!obscuringPolarityOk && draft.obscuringField && (
-            <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.obscuring_field_reads_as_denial_of", "Obscuring field reads as denial of blind spots. Name what you actually cannot see from where you stand.")}</p>
+            <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.obscuring_field_reads_as_denial_of", "Obscuring field reads as denial of blind spots. Name what you actually cannot see from where you stand.")}</p>
           )}
           {!visObsDistinct && draft.visibilityField && draft.obscuringField && (
-            <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '10px', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.visibility_and_obscuring_fields_are_too", "Visibility and obscuring fields are too similar. They should name different things.")}</p>
+            <p role="alert" aria-atomic="true" style={{ margin: 0, fontSize: '0.75rem', color: '#b91c1c', fontWeight: 700 }}>{_alloE2T("humanities.ui.visibility_and_obscuring_fields_are_too", "Visibility and obscuring fields are too similar. They should name different things.")}</p>
           )}
           <TextareaCard t={t}
             label={t('humanities.pr_absent_label') || "Whose standpoint is structurally absent from your inquiry?"}
@@ -4401,7 +4401,7 @@ function _alloE2T(key, fallback, params) {
             value={draft.partialIncorporationCommitmentsText}
             onChange={function (v) { setDraft(Object.assign({}, draft, { partialIncorporationCommitmentsText: v })); }}
             rows={2} max={1000} />
-          <label style={{ fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>{_alloE2T("humanities.ui.epistemic_status_your_relationship_to_the", "Epistemic status — your relationship to the people in this question")}<select value={draft.epistemicStatus}
+          <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>{_alloE2T("humanities.ui.epistemic_status_your_relationship_to_the", "Epistemic status — your relationship to the people in this question")}<select value={draft.epistemicStatus}
               onChange={function (e) { setDraft(Object.assign({}, draft, { epistemicStatus: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
                 border: '1px solid #cbd5e1', fontSize: '12px', fontFamily: 'inherit' }}>
@@ -4428,8 +4428,8 @@ function _alloE2T(key, fallback, params) {
                   <div key={s.v} className="rlh-tinted" style={{ flexShrink: 0, padding: '6px 10px', borderRadius: '8px',
                     background: '#fdf2f8', border: '1px solid #fbcfe8',
                     minWidth: '120px', maxWidth: '180px' }}>
-                    <div style={{ fontSize: '10px', color: '#9d174d', fontWeight: 800 }}>v{s.v}{s.ts ? (' · ' + _fmtHumTime(s.ts)) : ''}</div>
-                    <div style={{ fontSize: '10px', color: '#831843', marginTop: '2px',
+                    <div style={{ fontSize: '0.75rem', color: '#9d174d', fontWeight: 800 }}>v{s.v}{s.ts ? (' · ' + _fmtHumTime(s.ts)) : ''}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#831843', marginTop: '2px',
                       display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {s.materialRelationshipText}
                     </div>
@@ -4683,7 +4683,7 @@ function _alloE2T(key, fallback, params) {
           <h4 style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {t('humanities.genre_title') || 'Pick a genre (must be compatible with your stakes audience)'}
           </h4>
-          <div style={{ fontSize: '10px', color: '#475569', marginBottom: '6px' }}>{_alloE2T("humanities.ui.stakes_audience", "Stakes audience:")} <strong>{sa.label || sa.chip || _alloE2T("humanities.ui.not_set", "— not set —")}</strong>
+          <div style={{ fontSize: '0.75rem', color: '#475569', marginBottom: '6px' }}>{_alloE2T("humanities.ui.stakes_audience", "Stakes audience:")} <strong>{sa.label || sa.chip || _alloE2T("humanities.ui.not_set", "— not set —")}</strong>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {GENRE_OPTIONS.map(function (g) {
@@ -4699,11 +4699,11 @@ function _alloE2T(key, fallback, params) {
                     background: selected ? '#9d174d' : '#fff',
                     color: selected ? '#fff' : (compatible ? '#9d174d' : '#475569'),
                     border: '1px solid ' + (compatible ? '#9d174d' : '#cbd5e1'),
-                    fontSize: '11px', fontWeight: 700,
+                    fontSize: '0.75rem', fontWeight: 700,
                     cursor: compatible ? 'pointer' : 'not-allowed',
                     textAlign: 'left' }}>
                   <strong>{selected ? '\u{2713} ' : ''}{g.label}</strong>
-                  <div style={{ fontSize: '9px', fontWeight: 400, marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 400, marginTop: '2px' }}>
                     {bounds[0]}-{bounds[1]} {_alloE2T("humanities.ui.words", "words")}{compatible ? '' : (" " + _alloE2T("humanities.ui.incompatible", "(incompatible)"))}
                   </div>
                 </button>
@@ -4714,11 +4714,11 @@ function _alloE2T(key, fallback, params) {
 
         {gc && gc.genre && (
           <div className="rlh-card" style={{ padding: '10px 12px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontWeight: 700, color: '#334155', flexWrap: 'wrap', gap: '6px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#334155', flexWrap: 'wrap', gap: '6px' }}>
               <output data-composition-word-count="true" role="status" aria-live="polite">
                 {tr(t, 'humanities.ui.word_count_status', 'Draft length: {n} words (target {min}–{max})', { n: wordCount, min: activeBounds[0], max: activeBounds[1] })}
               </output>
-              <span style={{ fontSize: '10px', color: wordCount >= activeBounds[0] ? '#15803d' : '#92400e' }}>
+              <span style={{ fontSize: '0.75rem', color: wordCount >= activeBounds[0] ? '#15803d' : '#92400e' }}>
                 {wordCount >= activeBounds[0] ? tr(t, 'humanities.ui.word_floor_met', '✓ Floor reached') : tr(t, 'humanities.ui.words_remaining', '{rem} words to floor', { rem: activeBounds[0] - wordCount })}
               </span>
             </div>
@@ -4729,7 +4729,7 @@ function _alloE2T(key, fallback, params) {
               style={{ height: '6px', width: '100%', borderRadius: '999px', background: '#e2e8f0', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: wordPct + '%', background: wordCount >= activeBounds[0] ? '#15803d' : '#be185d' }} />
             </div>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#475569' }}>
+            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
               {tr(t, 'humanities.ui.udl_comp_frame_label', 'UDL scaffold: insert a genre opening or transition frame')}
               <select defaultValue=""
                 onChange={function (e) {
@@ -4738,7 +4738,7 @@ function _alloE2T(key, fallback, params) {
                   setBodyText(bodyText.trim() ? (bodyText.trim() + '\n\n' + chosen) : chosen);
                   e.target.value = '';
                 }}
-                style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '3px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px' }}>
+                style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '3px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                 <option value="">{tr(t, 'humanities.ui.choose_comp_frame', '— Choose a genre transition frame —')}</option>
                 {compositionStarters.map(function (st, idx) { return <option key={idx} value={st}>{st}</option>; })}
               </select>
@@ -4763,16 +4763,16 @@ function _alloE2T(key, fallback, params) {
               {t('humanities.foreclosure_coda_title') || 'Foreclosure Coda (auto-assembled, non-skippable)'}
             </h4>
             <output data-foreclosure-checklist="true" role="status" aria-live="polite" className="rlh-card"
-              style={{ display: 'block', marginBottom: '8px', padding: '6px 9px', borderRadius: '8px', background: '#fff', border: '1px solid #fbcfe8', fontSize: '10px', color: '#334155', lineHeight: 1.45 }}>
+              style={{ display: 'block', marginBottom: '8px', padding: '6px 9px', borderRadius: '8px', background: '#fff', border: '1px solid #fbcfe8', fontSize: '0.75rem', color: '#334155', lineHeight: 1.45 }}>
               <strong>{tr(t, 'humanities.ui.coda_anchors', '3-point Foreclosure Coda anchors')}:</strong>{' '}
               {(codaHasObscuring ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.coda_anchor_standpoint', 'Standpoint obscuring')}
               {' · '}{(codaHasClaimLimits ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.coda_anchor_limits', 'Claim limits')}
               {' · '}{(codaHasAbsentVoices ? '\u{2713} ' : '\u{25CB} ') + tr(t, 'humanities.ui.coda_anchor_absent', 'Absent voices ({n})', { n: av.length })}
             </output>
-            <p style={{ margin: '0 0 6px', fontSize: '11px', color: '#831843', lineHeight: 1.5 }}>
+            <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: '#831843', lineHeight: 1.5 }}>
               {t('humanities.foreclosure_coda_help') || 'This is assembled from your positionality.obscuring, your absent voices, and your what-this-claim-does-not-speak-to entries. You can edit ABOVE and BELOW the anchored content but cannot remove it.'}
             </p>
-            <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '11px',
+            <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '0.75rem',
               color: '#1e293b', lineHeight: 1.5, margin: 0 }}>
               {foreclosureCoda || _alloE2T("humanities.ui.coda_will_assemble_when_you_have", "(Coda will assemble when you have positionality + absent voices + claim-foreclosure entries.)")}
             </pre>
@@ -4825,7 +4825,7 @@ function _alloE2T(key, fallback, params) {
         {egress && egress.ok && (
           <div role="status" aria-atomic="true" style={{ padding: '10px 12px', borderRadius: '10px',
             background: '#f5f3ff', border: '1px solid #c4b5fd',
-            fontSize: '11px', color: '#5b21b6', lineHeight: 1.5 }}>
+            fontSize: '0.75rem', color: '#5b21b6', lineHeight: 1.5 }}>
             <strong>{'\u{2705} '}{t('humanities.egress_ok') || 'Composition saved on this device.'}</strong>{' '}
             {t('humanities.egress_ok_detail') ||
               'Your composition (with standpoint, foreclosure coda, and provenance counts) is saved in this browser. StoryForge import isn’t available yet — when it ships it will be able to pick this up. Your data stays on this device.'}
@@ -4834,7 +4834,7 @@ function _alloE2T(key, fallback, params) {
         {egress && !egress.ok && (
           <div role="alert" aria-atomic="true" style={{ padding: '10px 12px', borderRadius: '10px',
             background: '#fef2f2', border: '1px solid #fca5a5',
-            fontSize: '11px', color: '#7f1d1d' }}>
+            fontSize: '0.75rem', color: '#7f1d1d' }}>
             {t('humanities.egress_failed') || 'Could not stage payload: '} {egress.error}
           </div>
         )}
@@ -5033,14 +5033,14 @@ function _alloE2T(key, fallback, params) {
           <button type="button" onClick={ctx.onExitLane}
             style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
               background: '#f1f5f9', color: '#475569', border: 'none',
-              fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
             {'\u{2190} '}{t('humanities.back_to_hub_lanes') || 'Choose a different lane'}
           </button>
           <a data-humanities-outline-export="true" href={outlineHref} download="humanities-inquiry-outline.md"
             style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
               display: 'inline-flex', alignItems: 'center', gap: '6px',
               background: '#fdf2f8', color: '#9d174d', border: '1px solid #f9a8d4',
-              fontSize: '11px', fontWeight: 800, textDecoration: 'none' }}>
+              fontSize: '0.75rem', fontWeight: 800, textDecoration: 'none' }}>
             <span aria-hidden="true">{'\u{2B07}\u{FE0F}'}</span>
             {tr(t, 'humanities.export_outline_md', 'Export Inquiry Outline (.md)')}
           </a>
@@ -5084,7 +5084,7 @@ function _alloE2T(key, fallback, params) {
             <button type="button" onClick={acknowledgeSuperseded}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#fff', border: '1px solid #fbbf24',
-                color: '#92400e', fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>
+                color: '#92400e', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}>
               {t('humanities.acknowledge_superseded') || 'I understand — keep as a record'}
             </button>
           </div>
@@ -5116,7 +5116,7 @@ function _alloE2T(key, fallback, params) {
           <details className="rlh-tinted" style={{
             padding: '10px 14px', borderRadius: '12px',
             background: '#fdf2f8', border: '1px solid #fbcfe8' }}>
-            <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '11px', fontWeight: 800, color: '#9d174d' }}>
+            <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, color: '#9d174d' }}>
               <span aria-hidden="true">{'\u{1F4DA} '}</span>
               {t('humanities.cross_cutting_exemplars_title') || 'How is strong humanities work recognized? (cross-cutting examples)'}
             </summary>

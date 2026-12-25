@@ -152,7 +152,7 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     dom.window.document.getElementById('pw-toggle-autoread').click();
     await new Promise((r) => setTimeout(r, 20));
     expect(spoken.length).toBeGreaterThan(0);
-    expect(spoken[0].voice).toBe('heart_fast');
+    expect(spoken[0].voice).toBe('af_heart_fast');
   });
 
   it('enforces write-only, student-scoped, revocable QR sync tokens in DistrictHubServer', async () => {

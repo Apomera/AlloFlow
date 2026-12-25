@@ -4783,7 +4783,7 @@ function useWordSoundsSyllableExitGuard(getDirtyWords, translate) {
     return (value || fallback).replace(/\{\{?([a-zA-Z0-9_]+)\}?\}/g, (token, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : token);
   };
   const h = React.createElement;
-  const notice = pending ? h('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4' },
+  const notice = pending ? h('div', { className: 'fixed inset-0 z-[270] flex items-center justify-center bg-black/50 p-4' },
     h('div', { ref: noticeRef, role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': titleId, 'aria-describedby': descriptionId,
       'data-syllable-exit-notice': true, className: 'w-full max-w-lg rounded-2xl border border-amber-400 bg-white p-5 text-slate-900 shadow-xl',
       onKeyDownCapture: event => {
@@ -8635,7 +8635,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
         const textAiHere = aiHere('text', callGemini), imageAiHere = aiHere('images', callImagen);
         const isAssessmentSetup = sessionType === 'assessment';
         return (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in">
+            <div className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in">
                 <div ref={setupDialogRef} role="dialog" aria-modal="true" aria-label={tf('word_sounds.setup_dialog_label', 'Word Sounds setup')} tabIndex={-1} data-ws-setup-dialog="true" style={{ maxWidth: 'min(96vw, 1500px)', maxHeight: '94vh' }} className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full flex flex-col overflow-hidden border border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500">
                     <div data-ws-setup-header="true" className="bg-gradient-to-r from-violet-700 to-indigo-700 p-4 sm:p-6 flex flex-wrap justify-between items-center gap-3 text-white shrink-0">
                         <div className="flex items-center gap-4">
@@ -9365,7 +9365,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     <span className="text-xl" aria-hidden="true">🎙️</span>
                                     <span className="flex-1 min-w-0">
                                         <span className="block font-bold text-violet-700 text-sm">{tf('word_sounds.voice_pack_cta', 'Record your own sounds')}</span>
-                                        <span className="block text-[11px] text-slate-600">{tf('word_sounds.voice_pack_cta_hint', 'Use your voice for the phoneme bank (Orton-Gillingham)')}</span>
+                                        <span className="block text-xs text-slate-600">{tf('word_sounds.voice_pack_cta_hint', 'Use your voice for the phoneme bank (Orton-Gillingham)')}</span>
                                     </span>
                                 </button>
                             </div>

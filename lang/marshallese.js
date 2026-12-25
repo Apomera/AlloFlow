@@ -1790,7 +1790,40 @@
     "continue_probe": "Wōnm̧aanļo̧k ilo teej",
     "end_probe": "Kajjem̧ļo̧k teej",
     "app_sound_muted": "Em̧ōj kōjakolōk ainikien app in. Kōpeļļo̧k ainikien n̄an ron̄jake rekoot ko.",
-    "check_results": "Word Sounds Check Results"
+    "check_results": "Word Sounds Check Results",
+    "take_home_player_decoding_chunk_cue": "Kōnnaan kajjo mōttan jān anmiin̄ ñan anmoon̄, innem kajjioñ bar.",
+    "take_home_player_decoding_chunk_label": "Mōttan ainikien ñan riit",
+    "take_home_player_decoding_sound_tap_cue": "Jibwe kajjo mōttan ainikien jān anmiin̄ ñan anmoon̄, innem kakobaik naan eo.",
+    "take_home_player_decoding_hear_part": "Ron̄ ainikien {part}",
+    "take_home_player_mapping_slot_ok": "ilo jikin eo ejimwe",
+    "take_home_player_mapping_hint_first": "Kōmmelele: ainikien mōkta",
+    "take_home_player_mapping_hint_first_say": "Ron̄jake ainikien mōkta, innem likūt jipeel eo an ilo jikin 1.",
+    "take_home_player_mapping_di_retry": "Jikin ko remaroro rejimwe. Jibwe juon tile ñan ron̄ ainikien eo an, innem kōpōr jān anmiin̄ ñan anmoon̄.",
+    "take_home_player_missing_letter_slow": "Ron̄ e rōmōj",
+    "take_home_player_missing_letter_cue_start": "Ron̄jake ilo tiljek ainikien mōkta ilo naan eo.",
+    "take_home_player_missing_letter_cue_middle": "Ron̄jake ilo tiljek ainikien ilo lōbōlōbōn naan eo.",
+    "take_home_player_missing_letter_cue_end": "Ron̄jake ilo tiljek ainikien eo ilo jemlokin naan eo.",
+    "take_home_player_missing_letter_pos_start": "Ainikien 1st",
+    "take_home_player_missing_letter_pos_middle": "Ainikien ilo lōbōlōbōn",
+    "take_home_player_missing_letter_pos_end": "Ainikien jemlokin",
+    "take_home_player_orthography_di_retry": "Lale box ko emōj kalikkar, jibwe Ron̄ e rōmōj, im kajimwe wōt letter ko rej aikuj oktak.",
+    "take_home_player_orthography_di_ccc": "Kōp im keidi: ba kajjo letter ilo kōrāāk — {letters}.",
+    "take_home_player_read_passage_di_retry": "Bar riit jentōj eo ewōr jikin ejjelok ie im lale jentōj eo mōkta ñan kōmmelele in meḷeḷe.",
+    "take_home_player_read_sentence_di_retry": "Bar riit ilo ainikien eḷap naan ko mōkta im ālikin jikin ejjelok ie, innem kajjioñ juon naan ej pād.",
+    "take_home_player_rhyming_di_rime_cue": "Ron̄jake ainikien jemlokin -{rime}, innem ron̄ kajjo kāālet ej pād.",
+    "take_home_player_rhyming_di_sound_cue": "Ron̄jake ainikien jemlokin naan eo, innem ron̄ kajjo kāālet ej pād.",
+    "take_home_player_sentence_match_di_retry": "Jikin ko remaroro rejimwe ilo kōrāāk in jentōj eo. Bar riit jān anmiin̄ ñan anmoon̄ ñan kajimwe ko jet.",
+    "take_home_player_sound_sort_di_first_cue": "Ron̄jake ilo tiljek ainikien mōkta tata in kajjo naan mōkta jān kāālet.",
+    "take_home_player_sound_sort_di_last_cue": "Ron̄jake ilo tiljek ainikien jemlokin tata in kajjo naan mōkta jān kāālet.",
+    "take_home_player_spelling_bee_di_retry": "Karōk naan eo ilo {total} jikin letter. Jibwe Ron̄ e rōmōj, innem kajimwe wōt box ko emōj kalikkar.",
+    "take_home_player_spelling_bee_di_ccc": "Kōp im keidi: ba kajjo letter ilo ainikien eḷap ilo kōrāāk — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "Jibwe Kōmman syllable im ba mōttan ko ippān doon ilo jab bōjrak.",
+    "take_home_player_syllable_counting_slow": "Ron̄ e rōmōj",
+    "take_home_player_syllable_counting_di_retry": "Likūt peim iumwin jimim im jibwe Ron̄ e rōmōj — bwini kajjo iien jimim ej to.",
+    "take_home_player_word_families_di_rime_cue": "Lale jemlokin -{rime} — naan ko ilo juon baamle rej kōmman wōt juon ainikien jemlokin.",
+    "take_home_player_word_families_di_sound_cue": "Ron̄jake ainikien jemlokin kajjo naan mōkta jān kāālet.",
+    "take_home_player_word_scramble_slow": "Ron̄ e rōmōj",
+    "take_home_player_word_scramble_di_retry": "Box ko remaroro rej pād ilo jikin eo ejimwe. Ba naan eo rōmōj ñan likūt letter ko rej pād."
   },
   "common": {
     "enter_value": "Deḷọñ value",
@@ -10163,7 +10196,8 @@
     "share_policy_byok": "Resource ko rūkaki ej kōṃṃani rej peḷḷọk ippān AI an make ñe kōṇaan. Rūkkatak rej leḷọk im etale provider eo aer make.",
     "shared_links": "Poll ko, peba in etal ñan e im link ko rej koba",
     "document_builder_subtitle": "Ukot, kōṃṃan aiboojoj im lale mọkta aolep jekjek",
-    "share_with_students": "Share with students"
+    "share_with_students": "Share with students",
+    "document_builder_formats": "PDF · Pepa in Jerbal · Interactive HTML · Slides"
   },
   "export": {
     "resources": {
@@ -14514,7 +14548,12 @@
       "creation": "Kōpooj im Kōṃṃan",
       "activities": "Katak im Ikkure"
     },
-    "privacy_saved_title": "Jerbal ko eṃōj kōjparok"
+    "privacy_saved_title": "Jerbal ko eṃōj kōjparok",
+    "fg": {
+      "read_aloud_voices": {
+        "options_4": "Kile ainikien ilo device eo"
+      }
+    }
   },
   "fluency": {
     "title": "Oral Fluency Check",

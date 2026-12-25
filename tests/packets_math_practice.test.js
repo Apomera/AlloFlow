@@ -375,7 +375,8 @@ describe('the file', () => {
       // Re-pinned 2026-12-01 from 198000 (~216 KB): Reading Tools 3-tab panel (Look | Read | Access), sticky header, and always-available Reading Ruler.
       // Re-pinned 2026-12-09 from 225000 (253,014 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
       // Re-pinned 2026-12-12 from 265000 (277,734 B): collision-free parallel examples, 5-grouped strategy teachCard, 2-teach adult cap, plus concurrent loader additions.
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(290000);
+      // 2026-12-25: re-pinned from 290000 (~308.6 KB) for takeHomeMathFactCore, extended math diagnostics, try-1/2 copy cue, 14-lang glossaries & keypad.
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(320000);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {
@@ -477,7 +478,8 @@ describe('playing a cover, copy, compare file', () => {
     expect(csv.name).toMatch(/^My-math-facts-cover-copy-compare__BlueHeron7__\d{4}-\d{2}-\d{2}\.csv$/);
     const rows = parseCsv(csv.body);
     const header = rows[0];
-    expect(header).toEqual(reader.COLUMNS);
+    // 2026-12-25: math_ccc / math_rehearsal now export trailing recall_ms latency column for Results Accurate-but-Slow analysis.
+    expect(header).toEqual([...reader.COLUMNS, 'recall_ms']);
     const col = (row, name) => row[header.indexOf(name)];
     const items = rows.slice(1, 4);
     expect(items.map((r) => [col(r, 'item_id'), col(r, 'activity'), col(r, 'activity_title'), col(r, 'mode'), col(r, 'scored'), col(r, 'word'), col(r, 'target'), col(r, 'responses'),

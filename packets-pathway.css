@@ -1487,15 +1487,106 @@ body.pw-zen-mode .pw-world-scene svg {
 body.pw-high-contrast .pw-zen-bar,
 body.pw-high-contrast .pw-celebration-card,
 body.pw-high-contrast .pw-warmup-box,
-body.pw-high-contrast .pw-warmup-stat {
+body.pw-high-contrast .pw-warmup-stat,
+body.pw-high-contrast .pw-mailbox-box,
+body.pw-high-contrast .pw-mailbox-input {
   background: #000000;
   color: #ffffff;
   border-color: #ffff00;
 }
 
+.pw-zen-turnin-pill {
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.pw-mailbox-box {
+  margin-top: 1rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 12px;
+  background: var(--paper-alt, #f8fafc);
+}
+
+.pw-mailbox-box h3 {
+  margin-top: 0;
+  margin-bottom: 0.35rem;
+}
+
+.pw-mailbox-connected {
+  font-weight: 700;
+  color: var(--accent, #0f766e);
+  margin: 0.4rem 0 0.65rem;
+}
+
+.pw-mailbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block: 0.6rem;
+}
+
+.pw-mailbox-row label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.pw-mailbox-input {
+  flex: 1 1 16rem;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 8px;
+  background: var(--paper, #ffffff);
+  color: var(--ink, #1e293b);
+  font: inherit;
+}
+
+.pw-mailbox-input:focus-visible {
+  outline: 3px solid var(--accent, #0f766e);
+  outline-offset: 2px;
+}
+
+.pw-mailbox-manual {
+  margin-block: 0.65rem;
+}
+
+.pw-mailbox-manual > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 0.35rem;
+}
+
+.pw-mailbox-fields,
+.pw-mailbox-subfields {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.pw-mailbox-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pw-mailbox-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 body.pw-high-contrast .pw-celebration-copy h3,
-body.pw-high-contrast .pw-warmup-counter {
+body.pw-high-contrast .pw-warmup-counter,
+body.pw-high-contrast .pw-mailbox-connected {
   color: #ffff00;
+}
+
+body.pw-high-contrast .pw-mailbox-input:focus-visible,
+body.pw-high-contrast .pw-mailbox-manual > summary:focus-visible {
+  outline: 3px solid #ffff00;
+  outline-offset: 2px;
 }
 
 @media print {

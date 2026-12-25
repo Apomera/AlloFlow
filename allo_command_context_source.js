@@ -63,6 +63,7 @@ const _alloCommandWorkspaceOwners = new WeakMap();
 let _alloCommandWorkspaceSequence = 0;
 let _alloBrainstormOpenGeneration = 0;
 let _alloBrainstormOpenTimer = null;
+const _alloScrollBehavior = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
 function _alloCommandWorkspaceToken(deps) {
   const owner = deps && deps._alloCmdCtxRef;
   if (!owner || typeof owner !== 'object') return '';
@@ -1211,7 +1212,7 @@ function buildAlloCommandContext(deps) {
           try {
             const panel = document.getElementById('tour-input-panel');
             if (!panel) return;
-            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            panel.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' });
             const field = panel.querySelector('textarea, [contenteditable="true"], input[type="text"], input');
             if (field && field.focus) field.focus();
           } catch (_) {}
@@ -1225,7 +1226,7 @@ function buildAlloCommandContext(deps) {
           try {
             const panel = document.getElementById('tour-input-panel');
             if (!panel) return;
-            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            panel.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' });
             const field = panel.querySelector('input[type="url"], input[type="text"], input');
             if (field && field.focus) field.focus();
           } catch (_) {}
@@ -1239,7 +1240,7 @@ function buildAlloCommandContext(deps) {
           try {
             const panel = document.getElementById('tour-input-panel');
             if (!panel) return;
-            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            panel.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' });
             const field = panel.querySelector('input[type="text"], textarea, [contenteditable="true"], input');
             if (field && field.focus) field.focus();
           } catch (_) {}
@@ -1257,7 +1258,7 @@ function buildAlloCommandContext(deps) {
         setMathMode('Fluency Probes');
         setExpandedTools(prev => prev.includes('math') ? prev : ['math', ...prev]);
         setTimeout(() => {
-          try { document.getElementById('tour-tool-math')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          try { document.getElementById('tour-tool-math')?.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' }); } catch (_) {}
         }, 150);
       },
       // Word Sounds with the teacher's goals waiting in Describe your goals (taken once by the setup screen).
@@ -1272,7 +1273,7 @@ function buildAlloCommandContext(deps) {
         setMathMode('Fluency Maze');
         setExpandedTools(prev => prev.includes('math') ? prev : ['math', ...prev]);
         setTimeout(() => {
-          try { document.getElementById('tour-tool-math')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          try { document.getElementById('tour-tool-math')?.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' }); } catch (_) {}
         }, 150);
       },
       // X6 2026-08-17: doors for surfaces that joined the coverage baseline 08-16.
@@ -1294,7 +1295,7 @@ function buildAlloCommandContext(deps) {
           const setModeBridge = window.__alloSetBrainstormActivityMode;
           if (typeof setModeBridge === 'function') { if (mode) { try { setModeBridge(mode); } catch (_) {} } }
           else if (tries < 20) { _alloBrainstormOpenTimer = setTimeout(applyMode, 150); return; }
-          try { document.getElementById('tour-tool-brainstorm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          try { document.getElementById('tour-tool-brainstorm')?.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' }); } catch (_) {}
         };
         _alloBrainstormOpenTimer = setTimeout(applyMode, 150);
       },
@@ -1532,7 +1533,7 @@ function buildAlloCommandContext(deps) {
       pipelineOpen: !!pdfFixResult,
       getPipelineScore: () => pdfFixResult ? { before: (Number.isFinite(pdfFixResult.beforeScore) ? pdfFixResult.beforeScore : null), after: (Number.isFinite(pdfFixResult.afterScore) ? pdfFixResult.afterScore : null), target: pdfTargetScore } : null,
       getRemainingIssues: () => (pdfFixResult && pdfFixResult.verificationAudit && Array.isArray(pdfFixResult.verificationAudit.issues)) ? pdfFixResult.verificationAudit.issues : [],
-      jumpToPipelineSection: (id) => { try { const el = document.getElementById(id); if (!el) return false; if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; } catch (_) { return false; } },
+      jumpToPipelineSection: (id) => { try { const el = document.getElementById(id); if (!el) return false; if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'start' }); return true; } catch (_) { return false; } },
       // Voice loop (opt-in only; singleton lives on window so an old
       // session can never leave a hidden live mic)
       hasPendingGuidedChoice: (() => {
@@ -1635,7 +1636,7 @@ function buildAlloCommandContext(deps) {
           const label = best.getAttribute('aria-label') || best.getAttribute('title') || (best.textContent || '').trim().slice(0, 40) || query;
           let helpText = '';
           try { helpText = (typeof _helpLookup === 'function' ? (_helpLookup(best.getAttribute('data-help-key')) || '') : '').split('. ')[0]; } catch (_) {}
-          try { best.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          try { best.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' }); } catch (_) {}
           showSpotlight(best, '📍 ' + label, helpText || (_alloS2T('agent.where_found_text', 'Here it is.')));
           return (_alloS2T('agent.where_found', 'Found it — spotlighting “')) + label + (_alloS2T('agent.where_found2', '” on screen.'));
         } catch (_) { return null; }
@@ -1953,7 +1954,7 @@ function buildAlloCommandContext(deps) {
         try {
           const el = document.querySelector('[data-help-key="ui_language_select"]');
           if (!el) return false;
-          try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+          try { el.scrollIntoView({ behavior: _alloScrollBehavior(), block: 'center' }); } catch (_) {}
           try { showSpotlight(el, '🌐 ' + (_alloS2T('cmd.set_ui_language', 'Interface language')), _alloS2T('cmd.set_ui_language_hint', 'Pick your language here.')); } catch (_) {}
           return true;
         } catch (_) { return false; }

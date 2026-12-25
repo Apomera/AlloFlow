@@ -1319,7 +1319,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                   aria-label={_noteText(t, 'note_taking.cue_n', "Cue {n}").replace('{n}', () => idx + 1)}
                 />
               </div>
-              <div className={`${guidance ? 'min-w-0 ps-3 pr-9' : 'px-3'} py-2 relative`}>
+              <div className={`${guidance ? 'min-w-0 ps-3 pe-9' : 'px-3'} py-2 relative`}>
                 {isMaskedInStudy ? (
                   <button
                     type="button"
@@ -1346,7 +1346,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                   <button
                     type="button"
                     onClick={() => toggleRevealRow(idx)}
-                    className="mt-1 text-xs font-semibold text-indigo-700 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600 rounded px-1"
+                    className="mt-1 min-h-11 inline-flex items-center text-xs font-semibold text-indigo-700 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600 rounded px-2"
                   >
                     {_noteText(t, 'note_taking.cover_notes', "Cover notes again")}
                   </button>
@@ -2782,9 +2782,9 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {_ntCanOpenReadingSettings() ? (
-              <button type="button" data-note-insights-reading-settings="true" onClick={(e) => _ntOpenReadingSettings(e.currentTarget, t)} aria-label={rsLabel} title={rsLabel} className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100">Aa</button>
+              <button type="button" data-note-insights-reading-settings="true" onClick={(e) => _ntOpenReadingSettings(e.currentTarget, t)} aria-label={rsLabel} title={rsLabel} className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100"><span aria-hidden="true">Aa</span></button>
             ) : null}
-            <button type="button" onClick={onClose} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100" aria-label={t('note_insights.close_aria') || 'Close insights'}>✕</button>
+            <button type="button" onClick={onClose} className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -me-1 rounded hover:bg-slate-100" aria-label={t('note_insights.close_aria') || 'Close insights'}>✕</button>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto p-5 bg-slate-50 space-y-3">
@@ -3065,11 +3065,11 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
           </div>
           <div className="nt-no-print flex items-center gap-1.5 shrink-0">
             {_ntCanOpenReadingSettings() ? (
-              <button type="button" data-notebook-reading-settings="true" onClick={(e) => _ntOpenReadingSettings(e.currentTarget, t)} aria-label={_noteText(t, 'settings.reading_settings', 'Reading settings')} title={_noteText(t, 'settings.reading_settings', 'Reading settings')} className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100">Aa</button>
+              <button type="button" data-notebook-reading-settings="true" onClick={(e) => _ntOpenReadingSettings(e.currentTarget, t)} aria-label={_noteText(t, 'settings.reading_settings', 'Reading settings')} title={_noteText(t, 'settings.reading_settings', 'Reading settings')} className="min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100"><span aria-hidden="true">Aa</span></button>
             ) : null}
             <button type="button"
               onClick={onClose}
-              className="nt-no-print min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -mr-1 rounded hover:bg-slate-100"
+              className="nt-no-print min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 text-2xl leading-none p-1 -mt-1 -me-1 rounded hover:bg-slate-100"
               aria-label={_noteText(t, 'notebook.close_aria', 'Close notebook')}
               title={_noteText(t, 'notebook.close_title', 'Close (Esc)')}
             >✕</button>

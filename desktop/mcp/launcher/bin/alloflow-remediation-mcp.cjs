@@ -40,13 +40,53 @@ function isNodeSupported(v = process.version) {
 
 function checkJava() {
   const candidates = [];
+  const seen = new Set();
+  const push = (p) => {
+    if (!p || typeof p !== 'string') return;
+    const key = process.platform === 'win32' ? p.toLowerCase() : p;
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push(p);
+  };
   if (process.env.ALLOFLOW_MCP_JAVA_BIN && String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim()) {
-    candidates.push(String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim());
+    push(String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim());
+  } else {
+    if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
+      push(path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java'));
+    }
+    push('java');
+    const scanSubdirs = (baseDir, prefixRe, suffixParts) => {
+      try {
+        if (!baseDir || !fs.existsSync(baseDir)) return;
+        const dirs = fs.readdirSync(baseDir, { withFileTypes: true })
+          .filter((e) => e && !e.isSymbolicLink() && e.isDirectory() && (!prefixRe || prefixRe.test(e.name)))
+          .map((e) => e.name)
+          .sort((a, b) => b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' }));
+        for (const name of dirs) {
+          const cand = path.join(baseDir, name, ...suffixParts);
+          try {
+            const st = fs.lstatSync(cand);
+            if (!st.isSymbolicLink() && st.isFile()) push(cand);
+          } catch (_) {}
+        }
+      } catch (_) {}
+    };
+    if (process.platform === 'win32') {
+      const pf = process.env.ProgramFiles || 'C:\\Program Files';
+      scanSubdirs(path.join(pf, 'Eclipse Adoptium'), null, ['bin', 'java.exe']);
+      scanSubdirs(path.join(pf, 'Microsoft'), /^jdk/i, ['bin', 'java.exe']);
+      scanSubdirs(path.join(pf, 'Java'), null, ['bin', 'java.exe']);
+      scanSubdirs(path.join(pf, 'Zulu'), null, ['bin', 'java.exe']);
+    } else if (process.platform === 'darwin') {
+      for (const opt of ['/opt/homebrew/opt', '/usr/local/opt']) {
+        scanSubdirs(opt, /^openjdk(?:@[\d.]+)?$/i, ['libexec', 'openjdk.jdk', 'Contents', 'Home', 'bin', 'java']);
+        scanSubdirs(opt, /^openjdk(?:@[\d.]+)?$/i, ['bin', 'java']);
+      }
+      scanSubdirs('/Library/Java/JavaVirtualMachines', null, ['Contents', 'Home', 'bin', 'java']);
+    } else {
+      scanSubdirs('/usr/lib/jvm', null, ['bin', 'java']);
+    }
   }
-  if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
-    candidates.push(path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java'));
-  }
-  candidates.push('java');
   let lastDetail = 'java not found';
   for (const bin of candidates) {
     const res = spawnSync(bin, ['-version'], { encoding: 'utf8', timeout: 10000, windowsHide: true });
@@ -81,6 +121,10 @@ function parseArgs(argv) {
     cacheDir: null,
     host: 'auto',
     allowedRoots: [],
+    toolsets: null,
+    javaBin: null,
+    stateDir: null,
+    maxAgeDays: 30,
     workspace: null,
     dryRun: false,
     uninstall: false,
@@ -117,6 +161,19 @@ function parseArgs(argv) {
     else if (token.startsWith('--host=')) opts.host = token.slice('--host='.length);
     else if (token === '--allowed-roots') opts.allowedRoots.push(nextVal());
     else if (token.startsWith('--allowed-roots=')) opts.allowedRoots.push(token.slice('--allowed-roots='.length));
+    else if (token === '--toolsets') opts.toolsets = nextVal();
+    else if (token.startsWith('--toolsets=')) opts.toolsets = token.slice('--toolsets='.length);
+    else if (token === '--java-bin') opts.javaBin = nextVal();
+    else if (token.startsWith('--java-bin=')) opts.javaBin = token.slice('--java-bin='.length);
+    else if (token === '--state-dir') opts.stateDir = nextVal();
+    else if (token.startsWith('--state-dir=')) opts.stateDir = token.slice('--state-dir='.length);
+    else if (token === '--max-age-days' || token.startsWith('--max-age-days=')) {
+      const rawDays = token === '--max-age-days' ? nextVal() : token.slice('--max-age-days='.length);
+      if (!/^\d+$/.test(String(rawDays).trim())) {
+        throw new Error(`Invalid --max-age-days value "${rawDays}" (expected a non-negative integer).`);
+      }
+      opts.maxAgeDays = Number(rawDays);
+    }
     else if (token === '--workspace') opts.workspace = nextVal();
     else if (token.startsWith('--workspace=')) opts.workspace = token.slice('--workspace='.length);
     else if (token === '--dry-run') opts.dryRun = true;
@@ -157,6 +214,7 @@ Usage:
   npx -y alloflow-remediation-mcp doctor [options]
   npx -y alloflow-remediation-mcp doctor --support-bundle <path>
   npx -y alloflow-remediation-mcp cache-prune [--keep <n>] [--dry-run] [--json]
+  npx -y alloflow-remediation-mcp state-prune [--max-age-days <n>] [--state-dir <dir>] [--dry-run] [--json]
   npx -y alloflow-remediation-mcp print-config --host <name> [options]
 
 Commands:
@@ -165,6 +223,7 @@ Commands:
   setup           Configure one or more AI hosts (MCP config + bundled SKILL.md) in one step.
   doctor          Check Node.js, Java (for veraPDF/EPUBCheck), cached bundle, and host configs.
   cache-prune     Remove stale cached bundle versions while keeping the active version.
+  state-prune     Remove expired job/agent-run/narration-completion state files under ~/.alloflow-mcp/jobs.
   print-config    Print the MCP config snippet for a host without modifying any files.
 
 Options:
@@ -176,6 +235,10 @@ Options:
   --sha256 <hex>         Expected SHA-256 of the .mcpb bundle (optional; defaults to SHA256SUMS.txt)
   --cache-dir <dir>      Override bundle cache directory (default: ~/.alloflow-mcp/bundles)
   --allowed-roots <dir>  Optional folder restriction (ALLOFLOW_MCP_ALLOWED_ROOTS)
+  --toolsets <list>      Optional toolset preset/filter (e.g. quick, auditor, all,day2,compliance)
+  --java-bin <path>      Optional explicit Java executable path (ALLOFLOW_MCP_JAVA_BIN)
+  --state-dir <dir>      Override MCP state directory for state-prune/doctor (default: ~/.alloflow-mcp/jobs)
+  --max-age-days <n>     Retention age in days for state-prune (default: 30)
   --workspace <dir>      Workspace directory for VS Code (.vscode/mcp.json) or Claude Code (.mcp.json)
   --dry-run              Preview setup/uninstall changes without writing files
   --uninstall            Remove AlloFlow MCP config and skill for the selected host(s)
@@ -220,7 +283,7 @@ async function cmdRun(opts, serverArgs) {
 
   const env = {
     ...process.env,
-    ...buildServerEnv(bundle, { allowedRoots: opts.allowedRoots }),
+    ...buildServerEnv(bundle, { allowedRoots: opts.allowedRoots, toolsets: opts.toolsets, javaBin: opts.javaBin }),
   };
   // Preserve caller-supplied env overrides if they were explicitly set.
   if (process.env.ALLOFLOW_MCP_NO_KEY_FILES !== undefined) {
@@ -288,6 +351,8 @@ async function cmdSetup(opts) {
     homeDir,
     workspaceDir: opts.workspace,
     allowedRoots: opts.allowedRoots,
+    toolsets: opts.toolsets,
+    javaBin: opts.javaBin,
     dryRun: opts.dryRun,
   }));
 
@@ -341,7 +406,71 @@ async function cmdPrintConfig(opts) {
     force: opts.force,
     log: logErr,
   });
-  process.stdout.write(formatHostConfigSnippet(opts.host, bundle, { allowedRoots: opts.allowedRoots }));
+  process.stdout.write(formatHostConfigSnippet(opts.host, bundle, {
+    allowedRoots: opts.allowedRoots,
+    toolsets: opts.toolsets,
+    javaBin: opts.javaBin,
+  }));
+}
+
+function defaultStateDir() {
+  return process.env.ALLOFLOW_MCP_STATE_DIR
+    ? path.resolve(process.env.ALLOFLOW_MCP_STATE_DIR)
+    : path.join(os.homedir(), '.alloflow-mcp', 'jobs');
+}
+
+function measureDirBytesBounded(rootDir, maxEntries = 5000) {
+  let bytes = 0;
+  let files = 0;
+  let truncated = false;
+  if (!rootDir || !fs.existsSync(rootDir)) return { exists: false, bytes: 0, files: 0, truncated: false };
+  const stack = [path.resolve(rootDir)];
+  let visited = 0;
+  while (stack.length) {
+    const cur = stack.pop();
+    let ents = [];
+    try { ents = fs.readdirSync(cur, { withFileTypes: true }); } catch (_) { continue; }
+    for (const ent of ents) {
+      if (++visited > maxEntries) { truncated = true; return { exists: true, bytes, files, truncated }; }
+      const full = path.join(cur, ent.name);
+      try {
+        const st = fs.lstatSync(full);
+        if (st.isSymbolicLink()) continue;
+        if (st.isDirectory()) stack.push(full);
+        else if (st.isFile()) { bytes += st.size; files += 1; }
+      } catch (_) {}
+    }
+  }
+  return { exists: true, bytes, files, truncated };
+}
+
+function pruneStateDir(stateDir, { maxAgeDays = 30, dryRun = false, now = Date.now() } = {}) {
+  const root = path.resolve(stateDir || defaultStateDir());
+  const maxAgeMs = Math.max(0, Number(maxAgeDays) || 0) * 86400000;
+  const removed = [];
+  let freedBytes = 0;
+  if (!fs.existsSync(root)) return { stateDir: root, removed, freedBytes, dryRun: Boolean(dryRun) };
+  const sweepDir = (dirPath, fileRe) => {
+    if (!fs.existsSync(dirPath)) return;
+    let ents = [];
+    try { ents = fs.readdirSync(dirPath, { withFileTypes: true }); } catch (_) { return; }
+    for (const ent of ents) {
+      if (!fileRe.test(ent.name)) continue;
+      const full = path.join(dirPath, ent.name);
+      try {
+        const st = fs.lstatSync(full);
+        if (st.isSymbolicLink() || !st.isFile()) continue;
+        if ((now - st.mtimeMs) < maxAgeMs) continue;
+        removed.push(path.relative(root, full).replace(/\\/g, '/'));
+        freedBytes += st.size;
+        if (!dryRun) fs.unlinkSync(full);
+      } catch (_) {}
+    }
+  };
+  sweepDir(root, /^rjob-[0-9a-f-]{36}\.(?:json|checkpoint\.json\.gz)(?:\..*\.tmp)?$/i);
+  sweepDir(path.join(root, 'agent-runs'), /^arun-[0-9a-f-]{36}\.(?:json|answers\.jsonl)(?:\..*\.tmp)?$/i);
+  sweepDir(path.join(root, 'narration-completions'), /^[0-9a-f]{64}\.json(?:\..*\.tmp)?$/i);
+  return { stateDir: root, removed, freedBytes, dryRun: Boolean(dryRun) };
 }
 
 function cmdDoctor(opts) {
@@ -389,12 +518,15 @@ function cmdDoctor(opts) {
   const nodeManagerWarning = isNodeManagerPath
     ? `Current Node path (${process.execPath}) lives inside a version manager directory; host configs generated by setup may break after a Node upgrade.`
     : null;
+  const stateDirPath = path.resolve(opts.stateDir || defaultStateDir());
+  const stateDisk = measureDirBytesBounded(stateDirPath);
   const report = {
     launcherVersion: PKG.version,
     node: { version: process.version, execPath: process.execPath, supported: isNodeSupported(), ...(nodeManagerWarning ? { warning: nodeManagerWarning } : {}) },
     java,
     chromium,
     cacheRoot,
+    stateDir: { path: stateDirPath, ...stateDisk },
     cachedBundle: cached
       ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256, substituteFonts, sreAssets, verapdfJar, epubcheckJar }
       : { present: false, expectedDir: versionDir },
@@ -513,6 +645,14 @@ async function main() {
       const mb = (res.freedBytes / 1024 / 1024).toFixed(1);
       process.stdout.write(`${opts.dryRun ? '[dry-run] ' : ''}Removed ${res.removed.length} cached bundle(s) (~${mb} MB); kept: ${res.kept.join(', ') || 'none'}.\n`);
     }
+  } else if (command === 'state-prune') {
+    const res = pruneStateDir(opts.stateDir, { maxAgeDays: opts.maxAgeDays, dryRun: opts.dryRun });
+    if (opts.json) {
+      process.stdout.write(JSON.stringify(res, null, 2) + '\n');
+    } else {
+      const mb = (res.freedBytes / 1024 / 1024).toFixed(2);
+      process.stdout.write(`${opts.dryRun ? '[dry-run] ' : ''}Removed ${res.removed.length} expired state file(s) (~${mb} MB) from ${res.stateDir}.\n`);
+    }
   } else if (command === 'print-config') {
     await cmdPrintConfig(opts);
   } else {
@@ -527,4 +667,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseArgs, resolveTargetHosts, isNodeSupported, main };
+module.exports = { parseArgs, resolveTargetHosts, isNodeSupported, pruneStateDir, measureDirBytesBounded, main };

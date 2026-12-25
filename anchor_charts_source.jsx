@@ -2,7 +2,7 @@ try {
   if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-anchor-charts-rtl-css')) {
     var _acSt = document.createElement('style');
     _acSt.id = 'allo-anchor-charts-rtl-css';
-    _acSt.textContent = '[data-ac-start-neg="1"]{inset-inline-start:-0.25rem;}[data-ac-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem;}';
+    _acSt.textContent = '[data-ac-start-neg="1"]{inset-inline-start:-0.25rem;}[data-ac-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem;}@media (prefers-reduced-motion:reduce){[data-anchor-reveal-section],[data-anchor-play-all],[data-anchor-study-toggle],[data-anchor-finish]{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
     document.head.appendChild(_acSt);
   }
 } catch (_) {}
@@ -2390,7 +2390,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
       {/* Interactive-mode rubric dialog (teacher only) */}
       {showInteractiveDialog ? (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ac-interactive-dialog-title"
@@ -2443,7 +2443,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
                           aria-label={tx('settings.reading_settings', 'Reading settings')}
                           title={tx('settings.reading_settings', 'Reading settings')}
                           className="min-h-11 min-w-11 px-2.5 text-xs font-black rounded-full border bg-white text-slate-800 border-slate-300 hover:bg-slate-100"
-                        >Aa</button>
+                        ><span aria-hidden="true">Aa</span></button>
                       ) : null}
                       <button type="button"
                         onClick={() => setShowInteractiveDialog(false)}

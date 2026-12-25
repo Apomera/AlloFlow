@@ -12,13 +12,13 @@ function chooseSeries(set,page=tab,freshTry=false){
  if(freshTry)stage(2);
 }
 function seriesPicker(p){
- return '<div class="series-switch"><small>Assessment series</small><div role="group" aria-label="Assessment series">'+
-  ['A','B'].map(set=>'<button aria-pressed="'+(p.formSet===set)+'" onclick="chooseSeries(\''+set+'\')" '+
+ return '<div class="series-switch"><small>Check series</small><div role="group" aria-label="Check series">'+
+  ['A','B'].map(set=>'<button type="button" aria-pressed="'+(p.formSet===set)+'" data-act="pg-series" data-arg="'+set+'" '+
    (p.formSet===set?'disabled':'')+'>Series '+set+'</button>').join('')+'</div></div>';
 }
 function followAction(p){
- if(p.formSet==='A'&&!ev.hasEvidence(p.other))return button('Try a Series B example',"chooseSeries('B',1,true)");
- return button('Compare both series','selectLesson(current,7)');
+ if(p.formSet==='A'&&!ev.hasEvidence(p.other))return button('Try a Series B example','pg-series',false,'B|1|1');
+ return button('Compare both series','t-tab',false,'7');
 }
 function availability(s){
  if(s.assisted)return 'Teaching help reported. Treat the scores as supported.';
@@ -54,7 +54,7 @@ function seriesPanel(l,p,set,print=false,readOnly=false){
  const count=s.attempts.length;
  let actions='';
  if(!print&&!readOnly){
-  const go=(label,page,fresh=false)=>button(label,"chooseSeries('"+set+"',"+page+","+fresh+")",page===3&&!!count);
+  const go=(label,page,fresh=false)=>button(label,'pg-series',page===3&&!!count,set+'|'+page+(fresh?'|1':''));
   actions='<div class="row gap">'+go('Files '+set,2)+go('Results '+set,3)+go('Fresh try '+set,1,true)+'</div>'+historyList(s);
  }
  return '<section class="series-panel'+(active?' active-series':'')+'"><small>'+(set==='A'?'Original':'Follow-up')+(active?' · Selected':'')+'</small>'+
@@ -88,11 +88,15 @@ function comparison(print=false){
   '<p>'+intro+'</p><h2>Series '+p.formSet+' · Next step</h2><p>'+ev.plan(l,p,data).note+'</p>'+
   (p.rounds.length?'<p>Practice · '+p.rounds.at(-1).date+' · '+roundAdvice(p.rounds.at(-1))+'</p>':'')+
   '<p>Observation ______________________________________________________</p></div>';
- return '<div class="tools"><h2 tabindex="-1">Compare the two assessment series</h2>'+row('<a href="Example.html" target="_blank" rel="noopener">See a worked example ↗</a>',button('Print progress','printProgress()'))+'</div>'+
+ return '<div class="tools"><h2 tabindex="-1">Compare the two check series</h2>'+row('<a href="Example.html" target="_blank" rel="noopener">See a worked example ↗</a>',button('Print progress','pg-print'))+'</div>'+
   '<p>'+intro+'</p>'+legend+grid+patternComparison(l,p)+
   '<section class="gap"><h3>Shared teaching history</h3><p>Starting skills, guided steps and paired practice stay with the lesson. Each series has separate checks, observations and review dates.</p>'+
-  (p.round?button('Resume reteaching','selectLesson(current,6)'):'')+guideNote(l,p)+pathHistory(l,p)+storyPlan(l.id)+mixPlanNote(l.id)+
-  row(button('Open next steps','selectLesson(current,5)',true),button('Reteach a step','selectLesson(current,6)'))+'</section>';
+  (p.round?button('Resume reteaching','t-tab',false,'6'):'')+guideNote(l,p)+pathHistory(l,p)+storyPlan(l.id)+mixPlanNote(l.id)+
+  row(button('Open next steps','t-tab',true,'5'),button('Reteach a step','t-tab',false,'6'))+'</section>';
 }
 function progressView(){return comparison()}
 function printProgress(){el('paper').innerHTML=comparison(true);window.print()}
+registerActions({
+ 'pg-series':(_,arg)=>{const [set,page,fresh]=String(arg||'').split('|');chooseSeries(set,page!==undefined&&page!==''?Number(page):tab,fresh==='1')},
+ 'pg-print':()=>printProgress()
+});

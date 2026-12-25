@@ -166,7 +166,7 @@ function PausableImage(props) {
             width: 24, height: 24, padding: 0,
             border: 'none', borderRadius: '50%',
             background: 'rgba(0,0,0,0.6)', color: '#fff',
-            fontSize: 11, lineHeight: 1, cursor: 'pointer',
+            fontSize: '0.75rem', lineHeight: 1, cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 1px 3px rgba(0,0,0,0.4)',
           }}

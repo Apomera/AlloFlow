@@ -62,11 +62,50 @@ module.exports = {
   },
   render: function (item, ctx) {
     var problem = item.display || item.a + ' ' + item.symbol + ' ' + item.b, shown = item.shown || (item.display ? problem : problem + ' ='), n = shown.length;
-    var spoken = String(item.said || problem).split(String.fromCharCode(0x2212)).join('minus ')
-      .split(String.fromCharCode(0xD7)).join('times').split(String.fromCharCode(0xF7)).join('divided by').replace(/\s+/g, ' ').trim();
+    var spoken = typeof ctx.mathSpeak === 'function'
+      ? ctx.mathSpeak(item.said || problem, true)
+      : String(item.said || problem).replace(/(^|[(=\s])[\u2212-](?=\d|\()/g, '$1negative ').split(String.fromCharCode(0x2212)).join('minus ')
+        .split('+').join(' plus ').split(String.fromCharCode(0xD7)).join('times').split(String.fromCharCode(0xF7)).join('divided by').replace(/\s+/g, ' ').trim();
     var note = item.remainder ? ' ' + ctx.L.math_computation_remainder : '';
     var pad = ctx.keypad({ label: ctx.fmt(ctx.L.math_computation_label, { problem: spoken }) + note, onNext: function (value) { ctx.answer(value); } });
-    ctx.root.appendChild(ctx.el('p', { class: 'prompt', 'aria-hidden': 'true', style: 'white-space:nowrap;font-size:min(2.6rem,' + (137 / n | 0) + 'vw,' + (1130 / n | 0) + 'px)', text: shown }));
+    var isDiv = item.symbol === String.fromCharCode(0xF7);
+    var useStack = !!(ctx.verticalMath && item.display == null && item.a != null && item.b != null && (String(item.a).length >= 2 || String(item.b).length >= 2));
+    if (useStack) {
+      var stackWrap = ctx.el('div', { style: 'text-align:center' });
+      if (isDiv) {
+        stackWrap.appendChild(ctx.el('div', { class: 'mc-div', 'data-mc-stack': 'div', 'aria-hidden': 'true' }, [
+          ctx.el('span', { class: 'mc-div-by', text: String(item.b) }),
+          ctx.el('span', { class: 'mc-div-in', text: String(item.a) }),
+        ]));
+      } else {
+        var scratch = ctx.el('input', { type: 'text', class: 'mc-scratch', 'data-mc-scratch': '', inputmode: 'numeric', maxlength: '8', autocomplete: 'off', spellcheck: 'false',
+          'aria-label': ctx.L.mc_scratch_label || 'Carry or borrow scratchpad (not scored)', placeholder: ctx.L.mc_scratch_ph || 'carry / borrow' });
+        stackWrap.appendChild(ctx.el('div', { class: 'mc-scratch-row' }, [scratch]));
+        stackWrap.appendChild(ctx.el('div', { class: 'mc-stack', 'data-mc-stack': 'col', 'aria-hidden': 'true' }, [
+          ctx.el('span', { class: 'mc-stack-a', text: String(item.a) }),
+          ctx.el('span', { class: 'mc-stack-op', text: String(item.symbol) }),
+          ctx.el('span', { class: 'mc-stack-b', text: String(item.b) }),
+        ]));
+        if (typeof pad.setRtl === 'function') {
+          var rtlOn = false;
+          var rtlBtn = ctx.el('button', { type: 'button', 'data-mc-rtl-toggle': '', 'aria-pressed': 'false', on: { click: function () {
+            rtlOn = !rtlOn;
+            pad.setRtl(rtlOn);
+            rtlBtn.setAttribute('aria-pressed', String(rtlOn));
+            rtlBtn.textContent = rtlOn ? (ctx.L.mc_rtl_on || 'Entry: Ones first (R\u2192L)') : (ctx.L.mc_rtl_off || 'Entry: Left to right');
+            pad.focus();
+          } }, text: ctx.L.mc_rtl_off || 'Entry: Left to right' });
+          stackWrap.appendChild(ctx.el('div', { class: 'mc-rtl-bar' }, [rtlBtn]));
+        }
+      }
+      ctx.root.appendChild(stackWrap);
+    } else {
+      ctx.root.appendChild(ctx.el('p', { class: 'prompt', 'aria-hidden': 'true', style: 'white-space:nowrap;font-size:min(2.6rem,' + (137 / n | 0) + 'vw,' + (1130 / n | 0) + 'px)', text: shown }));
+    }
+    if (typeof ctx.speakText === 'function') {
+      var hearBtn = ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', on: { click: function () { ctx.speakText(spoken + (note ? '. ' + note : ''), hearBtn); } }, text: ctx.L.mf_hear_problem || 'Hear problem' });
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-bottom:8px' }, [hearBtn]));
+    }
     if (note) ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'text-align:center', text: note }));
     ctx.root.appendChild(pad.node);
     if (!ctx.noFocus) pad.focus();
@@ -80,9 +119,12 @@ module.exports = {
     // the same, line for line: tests/packet_check_mode.test.js compares the two.
     function countCorrectDigits(expected, actual) {
       if (!Number.isFinite(Number(expected)) || !Number.isFinite(Number(actual))) return 0;
-      if (Number(expected) * Number(actual) < 0) return 0;
-      var expectedDigits = String(Math.abs(Math.trunc(Number(expected))));
-      var actualDigits = String(Math.abs(Math.trunc(Number(actual))));
+      var expNum = Math.trunc(Number(expected)) || 0;
+      var actNum = Math.trunc(Number(actual)) || 0;
+      if ((expNum < 0) !== (actNum < 0)) return 0;
+      var expectedDigits = String(Math.abs(expNum));
+      var actualDigits = String(Math.abs(actNum));
+      var extraDigits = Math.max(0, actualDigits.length - expectedDigits.length);
       var len = Math.max(expectedDigits.length, actualDigits.length);
       expectedDigits = expectedDigits.padStart(len, ' ');
       actualDigits = actualDigits.padStart(len, ' ');
@@ -90,7 +132,7 @@ module.exports = {
       for (var i = 0; i < len; i++) {
         if (expectedDigits[i] !== ' ' && expectedDigits[i] === actualDigits[i]) correct++;
       }
-      return correct;
+      return Math.max(0, correct - extraDigits);
     }
     // END COPY
     var typed = String(response == null ? '' : response);

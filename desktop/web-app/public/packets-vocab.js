@@ -3512,12 +3512,146 @@
     if (savedSimple) applyVocabSimpleView(true);
   }
 
+  function vocabGlossaryTextFor(word) {
+    var g = state && isObject(state.bilingualGlossary) ? state.bilingualGlossary : null;
+    if (!g) return '';
+    var lk = String(word || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!lk) return '';
+    var keys = Object.keys(g);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].replace(/\s+/g, ' ').trim().toLowerCase() === lk && isObject(g[keys[i]])) {
+        var pairs = Object.keys(g[keys[i]]).map(function (c) {
+          var v = String(g[keys[i]][c] || '').replace(/\s+/g, ' ').trim();
+          return v ? (c.toUpperCase() + ': ' + v) : '';
+        }).filter(Boolean);
+        if (pairs.length) return pairs.join(' \u00b7 ');
+      }
+    }
+    return '';
+  }
+  function formatVocabWordListText() {
+    var list = Array.isArray(rows) ? rows.filter(function (r) { return r && r.word; }) : [];
+    if (!list.length) return '';
+    var heading = String((state && state.title) || '').replace(/\s+/g, ' ').trim() || 'Vocabulary Word List';
+    var lines = [heading, ''];
+    list.forEach(function (r, idx) {
+      var word = String(r.word || '').replace(/\s+/g, ' ').trim();
+      var pos = String(r.pos || '').replace(/\s+/g, ' ').trim();
+      var def = String(r.def || (r.sense && r.sense.def) || '').replace(/\s+/g, ' ').trim();
+      var gloss = vocabGlossaryTextFor(word);
+      var line = (idx + 1) + '. ' + word + (pos ? (' (' + pos + ')') : '');
+      if (def) line += ': ' + def;
+      if (gloss) line += ' [' + gloss + ']';
+      lines.push(line);
+    });
+    return lines.join('\n');
+  }
+  function copyVocabTextOffline(text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var helpers = window.AlloPacketStudioHelpers;
+    if (helpers && typeof helpers.copyTextSafe === 'function') {
+      return helpers.copyTextSafe(payload, doc, window, { onOk: onOk, onFail: onFail });
+    }
+    var runFallback = function () {
+      var ok = false;
+      if (doc && doc.body && typeof doc.execCommand === 'function') {
+        var prev = doc.activeElement || null;
+        var ta = doc.createElement('textarea');
+        ta.value = payload;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        try {
+          doc.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
+          if (typeof ta.select === 'function') ta.select();
+          try { if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length); } catch (_) {}
+          ok = !!doc.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        } finally {
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+        }
+      }
+      if (ok) { if (typeof onOk === 'function') onOk(); }
+      else if (typeof onFail === 'function') { onFail(); }
+      return ok;
+    };
+    var cb = window.navigator && window.navigator.clipboard;
+    if (cb && typeof cb.writeText === 'function') {
+      try {
+        var pr = cb.writeText(payload);
+        if (pr && typeof pr.then === 'function') return pr.then(function () { if (typeof onOk === 'function') onOk(); }, runFallback);
+      } catch (_) {}
+    }
+    return runFallback();
+  }
+  function handleCopyWordList(statusNode) {
+    var activeCount = Array.isArray(rows) ? rows.filter(function (r) { return r && r.word; }).length : 0;
+    var text = formatVocabWordListText();
+    var announce = function (msg) {
+      if (statusNode) statusNode.textContent = msg;
+      var other = statusNode && statusNode.id === 'vocab-copy-list-status'
+        ? $('vocab-copy-list-build-status')
+        : $('vocab-copy-list-status');
+      if (other && other !== statusNode) other.textContent = msg;
+    };
+    if (!text || !activeCount) {
+      announce('Add words first to copy a word list.');
+      return;
+    }
+    copyVocabTextOffline(text, function () {
+      announce('Copied word list (' + count(activeCount, 'word') + ') as plain text.');
+    }, function () {
+      announce('Copy is not available in this browser.');
+    });
+  }
+  function mountVocabCopyListControls() {
+    var step2 = $('step-2');
+    var rowsHost = $('rows');
+    if (step2 && rowsHost && rowsHost.parentNode && !$('vocab-copy-list')) {
+      var bar = el('div', 'row');
+      bar.id = 'vocab-copy-list-bar';
+      var copyBtn = el('button', 'btn btn-small', 'Copy word list');
+      copyBtn.type = 'button';
+      copyBtn.id = 'vocab-copy-list';
+      copyBtn.setAttribute('data-vocab-copy-list', 'true');
+      var status = el('span', 'hint', '');
+      status.id = 'vocab-copy-list-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      copyBtn.addEventListener('click', function () { handleCopyWordList(status); });
+      add(bar, copyBtn, status);
+      rowsHost.parentNode.insertBefore(bar, rowsHost);
+    }
+    var paper = $('paper');
+    var paperRow = paper ? paper.querySelector('.paper-row') : null;
+    if (paper && paperRow && !$('vocab-copy-list-build')) {
+      var buildBtn = el('button', 'btn btn-small', 'Copy word list');
+      buildBtn.type = 'button';
+      buildBtn.id = 'vocab-copy-list-build';
+      buildBtn.setAttribute('data-vocab-copy-list', 'true');
+      var buildStatus = el('p', 'hint', '');
+      buildStatus.id = 'vocab-copy-list-build-status';
+      buildStatus.setAttribute('role', 'status');
+      buildStatus.setAttribute('aria-live', 'polite');
+      buildBtn.addEventListener('click', function () { handleCopyWordList(buildStatus); });
+      paperRow.appendChild(buildBtn);
+      if (paperRow.nextSibling) paper.insertBefore(buildStatus, paperRow.nextSibling);
+      else paper.appendChild(buildStatus);
+    }
+  }
+
   function wire() {
     Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
       tab.addEventListener('click', function () { goTo(Number(tab.getAttribute('data-go'))); });
     });
     mountQuickAddWordBar();
     mountVocabQuickRecipes();
+    mountVocabCopyListControls();
     $('f-words').addEventListener('input', function () {
       pendingStarterSet = null;
       pendingDraftStep = 0;

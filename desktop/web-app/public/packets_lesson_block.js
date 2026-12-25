@@ -17,16 +17,17 @@
     vocab: { label: 'Vocabulary Studio', href: 'packets-vocab-teach.html', supportsWords: true, supportsLearners: true },
     fluency: { label: 'Fluency & Echo-Reading Studio', href: 'packets-fluency-teach.html', supportsWords: false, supportsLearners: true },
     sentence: { label: 'Sentence Building Studio', href: 'packets-sentence-teach.html', supportsWords: false, supportsLearners: true },
-    math: { label: 'Math Facts Studio', href: 'packets-math-teach.html', supportsWords: false, supportsLearners: true },
-    place_value: { label: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', supportsWords: false, supportsLearners: true },
-    area_model: { label: 'Multiplication Area-Model Studio', href: 'packets-area-model-teach.html', supportsWords: false, supportsLearners: true },
-    time: { label: 'Analog Clock & Elapsed Time Studio', href: 'packets-time-teach.html', supportsWords: false, supportsLearners: true },
-    balance: { label: 'Balance-Scale Equations Studio', href: 'packets-balance-teach.html', supportsWords: false, supportsLearners: true },
-    number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsWords: false, supportsLearners: true },
-    word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsWords: false, supportsLearners: true },
-    fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsWords: false, supportsLearners: true },
+    math: { label: 'Math Facts Studio', href: 'packets-math-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    place_value: { label: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    area_model: { label: 'Multiplication Area-Model Studio', href: 'packets-area-model-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    time: { label: 'Analog Clock & Elapsed Time Studio', href: 'packets-time-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    balance: { label: 'Balance-Scale Equations Studio', href: 'packets-balance-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsWords: false, supportsLearners: false },
-    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: false },
+    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
+    math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsWords: false, supportsLearners: true, supportsProblems: false },
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsWords: false, supportsLearners: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsWords: false, supportsLearners: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsWords: false, supportsLearners: false },
@@ -279,6 +280,36 @@
     return out;
   }
 
+  function parseFocusProblems(raw) {
+    var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n;]+/);
+    var seen = Object.create(null);
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 20; i++) {
+      var p = cleanStr(list[i], 80);
+      if (!p) continue;
+      var k = p.toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(p);
+    }
+    return out;
+  }
+
+  function extractMathProblems(words, explicitProblems) {
+    if (Array.isArray(explicitProblems) && explicitProblems.length) {
+      return parseFocusProblems(explicitProblems);
+    }
+    if (typeof explicitProblems === 'string' && explicitProblems.trim()) {
+      return parseFocusProblems(explicitProblems);
+    }
+    if (!Array.isArray(words) || !words.length) return [];
+    var matched = words.filter(function (item) {
+      var s = String(item || '').trim();
+      return /\d/.test(s) && /[+\-\u2212\u00D7\u00F7*/=<>:xX]|\bvs\b/i.test(s);
+    });
+    return parseFocusProblems(matched);
+  }
+
   function parseIncomingBlockHash(hashStr) {
     var h = String(hashStr || '').replace(/^#/, '');
     if (!h) return null;
@@ -304,13 +335,16 @@
       } else if (k === 'words') {
         var cleanedWords = parseFocusWords(val);
         if (cleanedWords.length) out.words = cleanedWords.join(', ');
+      } else if (k === 'problems') {
+        var cleanedProblems = parseFocusProblems(val);
+        if (cleanedProblems.length) out.problems = cleanedProblems.join('\n');
       }
     });
-    if (!out.preset && !out.title && !(out.steps && out.steps.length) && !out.learners && !out.words) return null;
+    if (!out.preset && !out.title && !(out.steps && out.steps.length) && !out.learners && !out.words && !out.problems) return null;
     return out;
   }
 
-  function resolveStudioHref(studioKey, learners, words) {
+  function resolveStudioHref(studioKey, learners, words, problems) {
     var key = String(studioKey || '').trim().toLowerCase();
     var entry = Object.prototype.hasOwnProperty.call(STUDIO_CATALOG, key) ? STUDIO_CATALOG[key] : null;
     if (!entry) {
@@ -328,6 +362,12 @@
     }
     if (entry.supportsWords && Array.isArray(words) && words.length) {
       hashParts.push('words=' + encodeURIComponent(words.join(',')));
+    }
+    if (entry.supportsProblems) {
+      var probList = extractMathProblems(words, problems);
+      if (probList.length) {
+        hashParts.push('problems=' + encodeURIComponent(probList.slice(0, 12).join('\n')));
+      }
     }
     // 2026-12-14: the maker takes focus words as rehearse= (its hand-off name), so Teach sounds opens on them.
     if (entry.wordsParam && Array.isArray(words) && words.length) {
@@ -561,7 +601,7 @@
       items.push({ primary: 'Focus words', secondary: words.join(', ') });
     }
     var hasMath = steps.some(function (s) {
-      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|manipulatives/.test(String(s && s.studio || ''));
+      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|manipulatives|visual_math|math_studio/.test(String(s && s.studio || ''));
     });
     var tip = hasMath
       ? 'Ask your child to explain one math strategy or draw a quick visual model (number line, area box, fraction strip, or balance scale) from today’s small group!'
@@ -803,8 +843,8 @@
       '<div class="keys"><strong>Universal Studio Keyboard Shortcuts:</strong> <code>Space</code> next step &nbsp;|&nbsp; <code>V</code> toggle visual scaffold &nbsp;|&nbsp; <code>R</code> reveal answer &nbsp;|&nbsp; <code>G</code> Got it · <code>N</code> Not yet &nbsp;|&nbsp; <code>Z</code> undo last mark &nbsp;|&nbsp; <code>B</code>/<code>Esc</code> Board mode</div>\n' +
       '<table><thead><tr><th>Band</th><th>Studio &amp; Page</th><th>Explicit Visual Routine</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
-      '<p class="meta">All 14 studios connect to <code>packets-lesson-block.html</code> (12-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
-      '<p class="meta">Companion visual math hub: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) — worked steps, small-group checks, blank group records, and large-print extra practice.</p>\n' +
+      '<p class="meta">All ' + FIRMUP_SOURCES.length + ' studios connect to <code>packets-lesson-block.html</code> (' + FIRMUP_SOURCES.length + '-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
+      '<p class="meta">Companion visual math hubs: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) &amp; <strong>Math Intervention Studio</strong> (<code>packets-math-studio.html</code>) — worked steps, interactive mats, multi-version worksheets, and small-group checks.</p>\n' +
       '</body>\n</html>\n';
   }
 
@@ -905,13 +945,8 @@
   function scanLocalFirmUpQueues(storage) {
     if (!storage || typeof storage.getItem !== 'function') return [];
     var out = [];
-    FIRMUP_SOURCES.forEach(function (src) {
-      var raw = null;
-      try { raw = storage.getItem(src.key); } catch (_) { raw = null; }
-      if (!raw) return;
-      var parsed = safeParseJson(raw);
+    var collectBucket = function (src, parsed, samples) {
       if (!parsed || typeof parsed !== 'object') return;
-      var samples = [];
       if (src.mode === 'facts' && parsed.facts && typeof parsed.facts === 'object') {
         Object.keys(parsed.facts).forEach(function (k) {
           var r = parsed.facts[k];
@@ -931,16 +966,33 @@
           if (!r || r.active === false) return;
           if (r.word) samples.push(String(r.word));
           else if (r.labelA && r.labelB) samples.push(r.labelA + ' vs ' + r.labelB);
-          else if (r.equation) samples.push(String(r.equation));
+          else if (r.equation || r.story) samples.push(cleanStr(r.equation || r.story, 42));
+          else if (r.task || r.prompt) samples.push(cleanStr(r.task || r.prompt, 42));
           else if (r.stem) samples.push(cleanStr(r.stem, 42));
         });
       }
-      if (samples.length) {
+    };
+    FIRMUP_SOURCES.forEach(function (src) {
+      var raw = null;
+      try { raw = storage.getItem(src.key); } catch (_) { raw = null; }
+      if (!raw) return;
+      var parsed = safeParseJson(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      var samples = [];
+      collectBucket(src, parsed, samples);
+      if (parsed.groups && typeof parsed.groups === 'object' && !Array.isArray(parsed.groups)) {
+        Object.keys(parsed.groups).forEach(function (gk) {
+          collectBucket(src, parsed.groups[gk], samples);
+        });
+      }
+      var deduped = [];
+      samples.forEach(function (s) { if (s && deduped.indexOf(s) < 0) deduped.push(s); });
+      if (deduped.length) {
         out.push({
           studio: src.studio,
           label: src.label,
-          count: samples.length,
-          preview: samples.slice(0, 4)
+          count: deduped.length,
+          preview: deduped.slice(0, 4)
         });
       }
     });
@@ -1467,7 +1519,7 @@
       });
     }
 
-    // Read-only scan of opt-in local 1-minute firm-up queues across all 7 teaching studios
+    // Read-only scan of opt-in local 1-minute firm-up queues across all teaching studios
     var currentRadarItems = [];
     function refreshRadar() {
       currentRadarItems = scanLocalFirmUpQueues(safeLocalStorage(win));
@@ -1940,6 +1992,7 @@
     parseLearnerCodes: parseLearnerCodes,
     extractCodeNamesFromRoster: extractCodeNamesFromRoster,
     parseFocusWords: parseFocusWords,
+    parseFocusProblems: parseFocusProblems,
     parseIncomingBlockHash: parseIncomingBlockHash,
     resolveStudioHref: resolveStudioHref,
     findUnknownStudioKeys: findUnknownStudioKeys,

@@ -76,7 +76,7 @@
   // untimed (an accommodation) is for one student's file: it is not kept, so the page never opens with it on.
   // title: the title of your own problems; readyTitle (2026-11-13): a title for a ready check, empty for the builder's own.
   // learner (2026-11-13): a student's code name for the file. It is not kept: the next file is often for someone else.
-  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, learner: '', stationMode: false, homeLanguages: [] }; }
+  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, timeMultiplier: 1, verticalMath: false, hideTimer: false, readAloud: false, learner: '', stationMode: false, homeLanguages: [] }; }
 
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only. Never the teacher code or a code name.
@@ -84,7 +84,9 @@
   function remember() {
     try {
       window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, check: state.check, grades: state.grades, version: state.version,
-        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip }));
+        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip,
+        allowRemainders: !!state.allowRemainders, homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
+        stationMode: !!state.stationMode }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -158,6 +160,12 @@
     if (typeof saved.readyTitle === 'string') fresh.readyTitle = saved.readyTitle.slice(0, 80);
     if (TIME_CHOICES.indexOf(saved.time) >= 0) fresh.time = saved.time;
     if (typeof saved.skip === 'boolean') fresh.skip = saved.skip;
+    if (typeof saved.allowRemainders === 'boolean') fresh.allowRemainders = saved.allowRemainders;
+    if (typeof saved.stationMode === 'boolean') fresh.stationMode = saved.stationMode;
+    if (Array.isArray(saved.homeLanguages)) {
+      fresh.homeLanguages = saved.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); })
+        .filter(function (c, i, arr) { return /^[a-z]{2,3}$/.test(c) && arr.indexOf(c) === i; });
+    }
     return fresh;
   }
 
@@ -169,10 +177,20 @@
     if (x < 0 || y < 0) return x < 0 && y < 0 ? (a < b ? -1 : a > b ? 1 : 0) : x < 0 ? 1 : -1;
     return x - y;
   }
-  function formLesson(id, grade, version, untimed) {
-    var key = id + '|' + grade + '|' + version + (untimed ? '|untimed' : '');
+  function formLesson(id, grade, version, untimed, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var mult = untimed ? 1 : (o.timeMultiplier === 1.5 || o.timeMultiplier === 2 ? o.timeMultiplier : 1);
+    var vMath = !!o.verticalMath, hTimer = !!o.hideTimer, rAloud = !!o.readAloud;
+    var key = id + '|' + grade + '|' + version + (untimed ? '|untimed' : (mult > 1 ? '|x' + mult : '')) + (vMath ? '|v' : '') + (hTimer ? '|ht' : '') + (rAloud ? '|ra' : '');
     if (!has(lessons, key)) {
-      try { lessons[key] = builder.lessonFromMathForm({ bank: bank, measure: id, grade: grade, form: version, untimed: !!untimed }); } catch (_) { lessons[key] = null; }
+      try {
+        var req = { bank: bank, measure: id, grade: grade, form: version, untimed: !!untimed };
+        if (mult > 1) req.timeMultiplier = mult;
+        if (vMath) req.verticalMath = true;
+        if (hTimer) req.hideTimer = true;
+        if (rAloud) req.readAloud = true;
+        lessons[key] = builder.lessonFromMathForm(req);
+      } catch (_) { lessons[key] = null; }
     }
     return lessons[key];
   }
@@ -315,12 +333,22 @@
       drawFormLine();
     });
   }
+  function currentCheckExtras() {
+    return {
+      timeMultiplier: (!state || state.untimed) ? 1 : (state.timeMultiplier === 1.5 || state.timeMultiplier === 2 ? state.timeMultiplier : 1),
+      verticalMath: !!(state && state.verticalMath),
+      hideTimer: !!(state && state.hideTimer),
+      readAloud: !!(state && state.readAloud),
+    };
+  }
   function drawFormLine() {
     var grade = gradeNow();
     if (!grade) { setText('form-line', 'Choose a grade.'); setText('form-sub', ''); return; }
-    var lesson = formLesson(state.check, grade, versionNow(), state.untimed);
+    var extras = currentCheckExtras();
+    var lesson = formLesson(state.check, grade, versionNow(), state.untimed, extras);
     var items = lesson.blocks[0].items, practice = items.length - scoredItems(lesson).length;
-    setText('form-line', count(scoredItems(lesson).length, readyRow(state.check).item) + '. ' + (lesson.timeLimitS ? capital(minutes(lesson.timeLimitS)) : state.untimed ? 'Untimed: no clock' : 'No clock') + '. '
+    var extTag = (!state.untimed && extras.timeMultiplier > 1) ? (' (' + extras.timeMultiplier + 'x extended time)') : '';
+    setText('form-line', count(scoredItems(lesson).length, readyRow(state.check).item) + '. ' + (lesson.timeLimitS ? capital(minutes(lesson.timeLimitS)) + extTag : state.untimed ? 'Untimed: no clock' : 'No clock') + '. '
       + (practice ? count(practice, 'practice question') + ' first.' : 'No practice questions.'));
     setText('form-sub', mixOf(lesson));
     setText('step-2-problem', '');
@@ -330,9 +358,20 @@
     if (!row || !box) return;
     box.checked = !!state.untimed;
     box.parentNode.classList.toggle('is-on', box.checked);
-    if (box.checked) $('untimed-box').open = true;
+    var extSel = $('f-ext-time');
+    if (extSel) {
+      extSel.disabled = !!state.untimed;
+      extSel.value = state.untimed ? '1' : String(state.timeMultiplier === 1.5 || state.timeMultiplier === 2 ? state.timeMultiplier : 1);
+    }
+    if (box.checked || (state.timeMultiplier > 1)) $('untimed-box').open = true;
     setText('untimed-item', row.item);
     show('untimed-rate', builder.MEASURES[row.id].unit === 'digits_correct_per_minute');
+  }
+  function drawCheckSupports() {
+    var vBox = $('f-vertical-math'), hBox = $('f-hide-timer'), rBox = $('f-read-aloud');
+    if (vBox) { vBox.checked = !!state.verticalMath; vBox.parentNode.classList.toggle('is-on', vBox.checked); }
+    if (hBox) { hBox.checked = !!state.hideTimer; hBox.parentNode.classList.toggle('is-on', hBox.checked); }
+    if (rBox) { rBox.checked = !!state.readAloud; rBox.parentNode.classList.toggle('is-on', rBox.checked); }
   }
   function drawReady() {
     var row = readyRow(state.check);
@@ -404,8 +443,13 @@
       + ': the keypad in the file gets a minus key. Change ' + (below.length === 1 ? 'it' : 'them') + ' if that is not what you meant.';
   }
   function ownLesson() {
-    return builder.lessonFromMathProblems({ title: state.title, problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.problem; }),
-      timeLimitS: state.time || null, allowSkip: state.skip, allowRemainders: !!state.allowRemainders });
+    var extras = currentCheckExtras();
+    var req = { title: state.title, problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.problem; }),
+      timeLimitS: state.time || null, allowSkip: state.skip, allowRemainders: !!state.allowRemainders };
+    if (extras.verticalMath) req.verticalMath = true;
+    if (extras.hideTimer) req.hideTimer = true;
+    if (extras.readAloud) req.readAloud = true;
+    return builder.lessonFromMathProblems(req);
   }
   function updateOwnLengthWarn() {
     var warnEl = $('own-length-warn');
@@ -413,8 +457,15 @@
     var good = ownRows.filter(function (row) { return row.ok; }).length;
     var secs = Number(state.time) || 0;
     var needed = secs > 0 ? Math.min(60, Math.round((secs / 60) * 20)) : 0;
+    var parts = [];
     if (!ownStop && good > 0 && needed > 0 && good < needed) {
-      warnEl.textContent = 'With ' + count(good, 'problem') + ' on a ' + minutes(secs) + ' clock, fast students may finish before time runs out. Add more problems (aim for at least ' + needed + ') or choose a shorter clock so the check runs the full time.';
+      parts.push('With ' + count(good, 'problem') + ' on a ' + minutes(secs) + ' clock, fast students may finish before time runs out. Add more problems (aim for at least ' + needed + ') or choose a shorter clock so the check runs the full time.');
+    }
+    if (!ownStop && secs === 300) {
+      parts.push('Note: the pre-recorded directions clip covers task and one-try rules, not 5 minutes. Read the 5-minute time limit aloud before starting.');
+    }
+    if (parts.length) {
+      warnEl.textContent = parts.join(' ');
       warnEl.hidden = false;
     } else {
       warnEl.textContent = '';
@@ -699,7 +750,7 @@
       var mine = ownLesson();
       return { own: true, lesson: mine, version: '', name: fileStem(mine.title) + '.html', problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.text; }) };
     }
-    var row = readyRow(state.check), grade = gradeNow(), lesson = formLesson(row.id, grade, version, state.untimed);
+    var row = readyRow(state.check), grade = gradeNow(), extras = currentCheckExtras(), lesson = formLesson(row.id, grade, version, state.untimed, extras);
     if (!lesson) throw new Error('there is no version ' + version + ' for this grade');
     var key = formEditKey(row.id, grade, version, state.untimed);
     var edited = version === versionNow() && previewOmitKey === key && Object.keys(previewOmit).length > 0;
@@ -713,8 +764,9 @@
       if (!/ \(edited\)$/i.test(lesson.title)) lesson.title = lesson.title + ' (edited)';
       if (title && !/ \(edited\)$/i.test(title)) title = title + ' (edited)';
     }
-    return { own: false, row: row, grade: grade, version: version, untimed: !!state.untimed, edited: edited, lesson: lesson, title: title,
-      name: row.slug + '-g' + grade + '-' + version + (state.untimed ? '-untimed' : '') + (edited ? '-edited' : '') + '.html' };
+    var extSlug = (!state.untimed && extras.timeMultiplier > 1) ? ('-' + extras.timeMultiplier + 'x') : '';
+    return { own: false, row: row, grade: grade, version: version, untimed: !!state.untimed, extendedTime: (!state.untimed && extras.timeMultiplier > 1) ? (extras.timeMultiplier + 'x') : '', edited: edited, lesson: lesson, title: title,
+      name: row.slug + '-g' + grade + '-' + version + (state.untimed ? '-untimed' : extSlug) + (edited ? '-edited' : '') + '.html' };
   }
   function plan() { return planFor(state.check === OWN ? '' : versionNow()); }
   var autoQrCtrl = null;
@@ -722,7 +774,9 @@
     // 2026-11-17: the recordings of the directions (packets_check_directions.js). The builder puts them only into the two
     // checks for the youngest students, and only when every line of the Get ready screen has one.
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    return builder.buildCheckPacket({ lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, homeLanguages: Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.slice() : undefined, stationBilingual: window.AlloPacketStationBilingual || null });
+    var req = { lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, homeLanguages: Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.slice() : undefined, stationBilingual: window.AlloPacketStationBilingual || null };
+    if (state && state.readAloud) req.readAloud = true;
+    return builder.buildCheckPacket(req);
   }
   function clearBuilt() {
     buildRun++;
@@ -928,12 +982,20 @@
     if (!todo.own) rows.push(['Grade', gradeWord(todo.grade, true)], ['Version', todo.version]);
     rows.push([capital(item) + 's', todo.own ? items + ': ' + todo.problems.join(', ') + '. ' + skip : items + '. ' + mixOf(todo.lesson) + ' ' + skip]);
     var usual = todo.untimed && todo.lesson.check.usualTimeLimitS;
+    var extTime = !todo.untimed && todo.lesson.check && todo.lesson.check.extendedTime;
+    var extUsual = extTime && todo.lesson.check.usualTimeLimitS;
     if (usual && check.scoreUnit === 'digits_correct_per_minute') score = 'There is no score per minute: the results show the digits and the ' + item + 's correct.';
-    rows.push(['Time', (limit ? capital(minutes(limit)) + '. The clock does not stop and does not give time back. '
+    rows.push(['Time', (limit ? capital(minutes(limit)) + (extTime ? ' (' + extTime + ' extended time; usual time is ' + minutes(extUsual || limit) + '). ' : '. ') + 'The clock does not stop and does not give time back. '
       : usual ? 'Untimed (an accommodation): no clock, the student does every ' + item + '. The usual time is ' + minutes(usual) + '. The results say "untimed" and are kept apart from timed results. '
       : 'No clock. ') + score]);
     rows.push(['Practice first', practice ? count(practice, 'practice question') + ', not scored.' : 'None.']);
     rows.push(['Teacher screen', coded ? 'Opens only with your teacher code. It shows the score and each answer.' : 'Shows only the score, not each answer. No teacher code is set.']);
+    if (result.spokenTimeOmitted && limit) rows.push(['Spoken directions', 'Plays task and one-try rules (no pre-recorded clip for ' + minutes(limit) + '; tell the student the time limit aloud).']);
+    var accessNotes = [];
+    if (state && state.verticalMath) accessNotes.push('vertical multi-digit display with scratchpad');
+    if (state && state.hideTimer) accessNotes.push('countdown bar hidden by default');
+    if (state && state.readAloud) accessNotes.push('local device voice Hear problem button');
+    if (accessNotes.length) rows.push(['Display and access', capital(accessNotes.join(', ')) + '.']);
     if (state.stationMode) rows.push(['Station Mode', 'On. Clears between students and holds up to 15 sealed results in tab memory.']);
     rows.push(['Title', result.manifest.title]);
     built = { html: html, baseHtml: baseHtml, baseRows: rows, items: items, item: item, limit: limit, usual: usual,
@@ -1550,25 +1612,42 @@
       attempted = Math.min(totalItems, attempted);
       correct = Math.min(attempted, correct);
     }
+    var possibleDigits = (paper && Array.isArray(paper.items) && attempted > 0)
+      ? paper.items.slice(0, attempted).reduce(function (sum, row) {
+          var ansStr = String(row && row.answer != null ? row.answer : '').replace(/^-/, '');
+          return sum + Math.max(1, ansStr.length);
+        }, 0)
+      : 0;
     var rawDig = String(($('f-ps-digits') && $('f-ps-digits').value) || '').trim();
     var digitsCorrect = rawDig !== '' ? Math.max(0, Math.floor(Number(rawDig) || 0)) : null;
+    var digitsCapped = false;
+    if (digitsCorrect !== null && possibleDigits > 0 && digitsCorrect > possibleDigits) {
+      digitsCorrect = possibleDigits;
+      digitsCapped = true;
+    }
     var limitS = paper && paper.limit ? Number(paper.limit) : null;
     var rawSecStr = String(($('f-ps-seconds') && $('f-ps-seconds').value) || '').trim();
     var rawSecNum = rawSecStr === '' ? NaN : Number(rawSecStr);
     var elapsedS = rawSecStr === ''
       ? Math.max(1, Math.floor(Number(limitS) || 120))
       : Math.max(1, Math.floor(isFinite(rawSecNum) ? rawSecNum : (Number(limitS) || 120)));
+    var elapsedCapped = false;
+    if (limitS && elapsedS > limitS) {
+      elapsedS = limitS;
+      elapsedCapped = true;
+    }
     var familyLang = String(($('f-ps-lang') && $('f-ps-lang').value) || '').trim().toLowerCase();
     var accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
     var kind = (paper && paper.kind) || 'math_computation';
-    var measure = kind === 'math_computation' ? (limitS && digitsCorrect !== null ? 'math_dcpm' : 'math_items') : kind;
+    var measure = kind === 'math_computation' ? (limitS ? 'math_dcpm' : 'math_items') : kind;
     var scoreUnit = measure === 'math_dcpm' ? 'digits_correct_per_minute' : 'items_correct';
+    var digitsMissing = !!(measure === 'math_dcpm' && digitsCorrect === null);
     var stoppedEarly = totalItems > 0 && attempted < totalItems && (!limitS || elapsedS < limitS);
     var completion = stoppedEarly ? 'ended_early' : (limitS && elapsedS >= limitS ? 'time' : 'complete');
     var earlyComplete = !!(limitS && completion === 'complete' && elapsedS < limitS);
     var tooFast = !!(measure === 'math_dcpm' && earlyComplete && elapsedS < 20);
-    var prorated = !!(measure === 'math_dcpm' && earlyComplete && elapsedS >= 20);
-    var noScoreReason = stoppedEarly ? 'stopped_early' : (tooFast ? 'too_fast' : '');
+    var prorated = !!(measure === 'math_dcpm' && earlyComplete && elapsedS >= 20 && !digitsMissing);
+    var noScoreReason = stoppedEarly ? 'stopped_early' : (tooFast ? 'too_fast' : (digitsMissing ? 'digits_empty' : ''));
     var scoreVal = noScoreReason
       ? null
       : (measure === 'math_dcpm'
@@ -1585,8 +1664,12 @@
       correct: correct,
       attempted: attempted,
       digitsCorrect: digitsCorrect,
+      possibleDigits: possibleDigits,
+      digitsCapped: digitsCapped,
+      digitsMissing: digitsMissing,
       limitS: limitS,
       elapsedS: elapsedS,
+      elapsedCapped: elapsedCapped,
       accPct: accPct,
       scoreUnit: scoreUnit,
       scoreVal: scoreVal,
@@ -1605,12 +1688,15 @@
       ? ' (stopped early \u2014 no score)'
       : (v.noScoreReason === 'too_fast'
           ? ' (under 20s \u2014 no score)'
-          : (v.measure === 'math_dcpm' && v.scoreVal !== null ? (' (' + v.scoreVal + ' DCPM' + (v.prorated ? ', prorated' : '') + ')') : ''));
+          : (v.noScoreReason === 'digits_empty'
+              ? ' (enter digits correct for DCPM \u2014 blank saves with no score)'
+              : (v.measure === 'math_dcpm' && v.scoreVal !== null ? (' (' + v.scoreVal + ' DCPM' + (v.prorated ? ', prorated' : '') + ')') : '')));
     var digPart = v.digitsCorrect !== null
-      ? (' \u00b7 ' + v.digitsCorrect + ' digits correct' + rateNote)
+      ? (' \u00b7 ' + v.digitsCorrect + ' digits correct' + (v.digitsCapped ? (' (capped at ' + v.possibleDigits + ' possible)') : '') + rateNote)
       : (v.noScoreReason ? (' \u00b7' + rateNote) : '');
-    var timePart = v.limitS ? (v.elapsedS + 's of ' + v.limitS + 's limit') : (v.elapsedS + 's (untimed)');
+    var timePart = v.limitS ? (v.elapsedS + 's of ' + v.limitS + 's limit' + (v.elapsedCapped ? ' (capped at limit)' : '')) : (v.elapsedS + 's (untimed)');
     setText('ps-preview', (v.displayLearner || v.learner || 'Student') + ': ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + digPart + ' \u00b7 ' + timePart + '.');
+    setText('ps-problem', v.digitsMissing ? 'Enter Digits correct to calculate a DCPM score for this timed math check.' : '');
   }
   function paperFnv1a(source) {
     var h = 2166136261 >>> 0;
@@ -1700,6 +1786,7 @@
         itemsCorrect: v.correct,
         itemsAttempted: v.attempted,
         digitsCorrect: v.digitsCorrect,
+        digitsPossible: v.possibleDigits || null,
         timeLimitS: v.limitS,
         elapsedS: v.elapsedS,
         hiddenS: 0,
@@ -1900,10 +1987,44 @@
     if (!paper || paper.kind !== 'math_computation') return 'horizontal';
     var all = (paper.samples || []).concat(paper.items || []);
     if (!all.length) return 'horizontal';
-    var allStackable = all.every(function (row) {
+    var hasStackable = all.some(function (row) {
+      return row.display == null && row.a != null && row.b != null;
+    });
+    if (!hasStackable) return 'horizontal';
+    var allNonDiv = all.every(function (row) {
       return row.display == null && row.a != null && row.b != null && row.symbol !== DIVIDE;
     });
-    return allStackable ? 'vertical' : 'horizontal';
+    return allNonDiv ? 'vertical' : 'mixed';
+  }
+  function docxModelFromPaper(paper, pOpts, langs) {
+    var words = teacherWords(paper);
+    var example = digitExample(paper);
+    var hasPractice = !!(paper.samples && paper.samples.length);
+    return {
+      title: paper.title,
+      mode: 'probe',
+      directions: currentPaperHow,
+      timeLimitSeconds: paper.limit || 0,
+      facts: docxFactsFromPaper(paper),
+      layout: docxLayoutFromPaper(paper),
+      perItemLayout: paper.kind === 'math_computation',
+      separatePractice: hasPractice,
+      practiceHeading: hasPractice ? 'Practice. These do not count.' : undefined,
+      scoredHeading: hasPractice ? 'Start when your teacher says.' : undefined,
+      teacherScoringPage: !!pOpts.includeKey,
+      scoreUnit: paper.unit,
+      allowSkip: !!paper.skip,
+      administrationScript: pOpts.includeKey ? words.give : undefined,
+      scoringSteps: pOpts.includeKey ? words.score : undefined,
+      dcpmExample: (pOpts.includeKey && example) ? example : undefined,
+      paperVsScreenNote: pOpts.includeKey ? 'Scores on paper and on screen may differ. Compare a student with their own earlier results, gathered the same way.' : undefined,
+      density: pOpts.density,
+      pageSize: pOpts.pageSize,
+      fontFamily: pOpts.fontFamily,
+      homeLanguages: langs.length ? langs : undefined,
+      bilingualLang: langs[0] || undefined,
+      answerKeyOn: pOpts.includeKey,
+    };
   }
   function downloadDocx() {
     if (!paperOn || !currentPaper) return;
@@ -1920,20 +2041,8 @@
       var stem = (built && built.todo && built.todo.name) ? built.todo.name.replace(/\.html$/i, '') : fileStem(paper.title);
       var pOpts = paperPrintOpts();
       var chkLangs = Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [];
-      var result = docxMod.buildMathWorksheetDocx({
-        title: paper.title,
-        mode: 'probe',
-        directions: currentPaperHow,
-        timeLimitSeconds: paper.limit || 0,
-        facts: docxFactsFromPaper(paper),
-        layout: docxLayoutFromPaper(paper),
-        density: pOpts.density,
-        pageSize: pOpts.pageSize,
-        fontFamily: pOpts.fontFamily,
-        homeLanguages: chkLangs.length ? chkLangs : undefined,
-        bilingualLang: chkLangs[0] || undefined,
-        answerKeyOn: pOpts.includeKey,
-      }, { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: chkLangs.length ? chkLangs : undefined, bilingualLang: chkLangs[0] || undefined });
+      var result = docxMod.buildMathWorksheetDocx(docxModelFromPaper(paper, pOpts, chkLangs),
+        { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: chkLangs.length ? chkLangs : undefined, bilingualLang: chkLangs[0] || undefined });
       var ok = docxMod.downloadDocx(result, window, doc);
       if (!ok) {
         return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
@@ -1983,7 +2092,16 @@
     var itemShapes = laid.shapes.slice(paper.samples.length);
     var how = PAPER_HOW[paper.kind] + (all.some(function (row) { return row.remainder; }) ? ' Leave out the remainder.' : '') + (laid.cols > 1 ? ' Go across each row.' : '') + (paper.skip ? ' If you get stuck, go on to the next one.' : '');
     var timeLine = paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed;
+    var rawChkBi = Array.isArray(pOpts.homeLanguages) && pOpts.homeLanguages.length
+      ? pOpts.homeLanguages
+      : (pOpts.bilingualLang ? [pOpts.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
+    var chkBiLangs = rawChkBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
+    var chkBiBannerHtml = (!includeKey && chkBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(chkBiLangs, 'math', { mode: 'probe' })
+      : '';
     var head = metrics.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
+      + (chkBiBannerHtml ? (6 + chkBiLangs.length * 14) : 0)
       + (paper.samples.length ? 12 + rowsOf(sampleShapes, laid.cols, metrics).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
     var sheets = sheetsOf(rowsOf(itemShapes, laid.cols, metrics), metrics.down - metrics.turn - head, metrics);
     var extraSpacing = font.id === 'opendyslexic' ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.45;' : 'line-height:1.3;';
@@ -1996,14 +2114,6 @@
     var scalePs = density === 'primary' ? '27pt' : (density === 'compact' ? '19pt' : '22pt');
     var scalePl = density === 'primary' ? '24pt' : (density === 'compact' ? '17pt' : '20pt');
     var scalePp = density === 'primary' ? '31pt' : (density === 'compact' ? '22pt' : '26pt');
-    var rawChkBi = Array.isArray(pOpts.homeLanguages) && pOpts.homeLanguages.length
-      ? pOpts.homeLanguages
-      : (pOpts.bilingualLang ? [pOpts.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
-    var chkBiLangs = rawChkBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
-    var chkBiBannerHtml = (!includeKey && chkBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
-      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(chkBiLangs, 'math', { mode: 'probe' })
-      : '';
     var css = [
       '@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ' portrait;margin:12mm 15mm}',
       '*{box-sizing:border-box}',
@@ -2152,20 +2262,8 @@
       var paperHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: false }));
       var keyHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: true }));
       var bundleLangs = Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [];
-      var docxRes = docxMod.buildMathWorksheetDocx({
-        title: paper.title,
-        mode: 'probe',
-        directions: currentPaperHow,
-        timeLimitSeconds: paper.limit || 0,
-        facts: docxFactsFromPaper(paper),
-        layout: docxLayoutFromPaper(paper),
-        density: pOpts.density,
-        pageSize: pOpts.pageSize,
-        fontFamily: pOpts.fontFamily,
-        homeLanguages: bundleLangs.length ? bundleLangs : undefined,
-        bilingualLang: bundleLangs[0] || undefined,
-        answerKeyOn: pOpts.includeKey,
-      }, { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: bundleLangs.length ? bundleLangs : undefined, bilingualLang: bundleLangs[0] || undefined });
+      var docxRes = docxMod.buildMathWorksheetDocx(docxModelFromPaper(paper, pOpts, bundleLangs),
+        { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: bundleLangs.length ? bundleLangs : undefined, bilingualLang: bundleLangs[0] || undefined });
       var enc = new TextEncoder();
       var zip = zipMod.create();
       var bundleFiles = [
@@ -2499,6 +2597,7 @@
       show('panel-ready', !mine);
       show('panel-own', mine);
       if (mine) drawOwnPanel(); else drawReady();
+      drawCheckSupports();
       drawCode();
       setText('step-2-problem', stop);
     }
@@ -2542,6 +2641,7 @@
         if (cb.checked) { if (cur.indexOf(lang.code) < 0) cur.push(lang.code); }
         else { cur = cur.filter(function (c) { return c !== lang.code; }); }
         state.homeLanguages = cur;
+        remember();
         item.classList.toggle('is-on', cb.checked);
         if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, cur, { mode: 'check' });
         if (step === 3) makeSoon(30);
@@ -2626,11 +2726,47 @@
     if ($('f-remainders')) {
       $('f-remainders').addEventListener('change', function () {
         state.allowRemainders = this.checked;
+        remember();
         this.parentNode.classList.toggle('is-on', this.checked);
         drawOwn();
       });
     }
-    $('f-untimed').addEventListener('change', function () { state.untimed = this.checked; resetPreview(false); this.parentNode.classList.toggle('is-on', this.checked); drawFormLine(); });
+    $('f-untimed').addEventListener('change', function () {
+      state.untimed = this.checked;
+      if (this.checked) state.timeMultiplier = 1;
+      resetPreview(false);
+      this.parentNode.classList.toggle('is-on', this.checked);
+      drawUntimed();
+      drawFormLine();
+    });
+    if ($('f-ext-time')) {
+      $('f-ext-time').addEventListener('change', function () {
+        var m = Number(this.value);
+        state.timeMultiplier = (m === 1.5 || m === 2) ? m : 1;
+        if (state.timeMultiplier > 1) state.untimed = false;
+        resetPreview(false);
+        drawUntimed();
+        drawFormLine();
+      });
+    }
+    if ($('f-vertical-math')) {
+      $('f-vertical-math').addEventListener('change', function () {
+        state.verticalMath = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+      });
+    }
+    if ($('f-hide-timer')) {
+      $('f-hide-timer').addEventListener('change', function () {
+        state.hideTimer = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+      });
+    }
+    if ($('f-read-aloud')) {
+      $('f-read-aloud').addEventListener('change', function () {
+        state.readAloud = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+      });
+    }
     $('f-code').addEventListener('input', function () { drawCode(); if (!codeProblem()) setText('step-2-problem', ''); });
     $('code-show').addEventListener('click', function () { showCode(this.getAttribute('aria-pressed') !== 'true'); });
     $('save').addEventListener('click', saveFile);
@@ -2650,6 +2786,7 @@
     });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
       state.stationMode = this.checked;
+      remember();
       if (this.parentNode && this.parentNode.classList) this.parentNode.classList.toggle('is-on', this.checked);
       if (step === 3) makeSoon(30);
     });
@@ -2679,6 +2816,10 @@
         $('f-remainders').checked = false;
         if ($('f-remainders').parentNode && $('f-remainders').parentNode.classList) $('f-remainders').parentNode.classList.remove('is-on');
       }
+      if ($('f-ext-time')) { $('f-ext-time').value = '1'; $('f-ext-time').disabled = false; }
+      ['f-vertical-math', 'f-hide-timer', 'f-read-aloud'].forEach(function (id) {
+        if ($(id)) { $(id).checked = false; if ($(id).parentNode && $(id).parentNode.classList) $(id).parentNode.classList.remove('is-on'); }
+      });
       if ($('f-batch-names')) $('f-batch-names').value = '';
       state.homeLanguages = [];
       drawBilingualPicker();

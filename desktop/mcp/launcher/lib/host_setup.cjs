@@ -38,7 +38,7 @@ function normalizeAllowedRootsEnv(allowedRoots) {
   return out.length ? out.join(path.delimiter) : null;
 }
 
-function buildServerEnv(bundle, { allowedRoots = null } = {}) {
+function buildServerEnv(bundle, { allowedRoots = null, toolsets = null, javaBin = null } = {}) {
   const env = {
     ALLOFLOW_MCP_ASSETS_DIR: bundle.assetsDir,
     ALLOFLOW_MCP_SKILLS_DIR: bundle.skillsDir,
@@ -48,6 +48,12 @@ function buildServerEnv(bundle, { allowedRoots = null } = {}) {
   if (normalizedRoots) {
     env.ALLOFLOW_MCP_ALLOWED_ROOTS = normalizedRoots;
   }
+  if (typeof toolsets === 'string' && toolsets.trim()) {
+    env.ALLOFLOW_MCP_TOOLSETS = toolsets.trim();
+  }
+  if (typeof javaBin === 'string' && javaBin.trim()) {
+    env.ALLOFLOW_MCP_JAVA_BIN = javaBin.trim();
+  }
   return env;
 }
 
@@ -56,12 +62,12 @@ function defaultNodeCommand(explicit) {
   return process.execPath || 'node';
 }
 
-function buildStandardMcpEntry(bundle, { allowedRoots = null, timeoutMs = null, includeType = false, nodeCommand = null } = {}) {
+function buildStandardMcpEntry(bundle, { allowedRoots = null, toolsets = null, javaBin = null, timeoutMs = null, includeType = false, nodeCommand = null } = {}) {
   const entry = {};
   if (includeType) entry.type = 'stdio';
   entry.command = defaultNodeCommand(nodeCommand);
   entry.args = [bundle.serverEntry];
-  entry.env = buildServerEnv(bundle, { allowedRoots });
+  entry.env = buildServerEnv(bundle, { allowedRoots, toolsets, javaBin });
   if (timeoutMs !== null) entry.timeout = timeoutMs;
   return entry;
 }
@@ -70,8 +76,8 @@ function tomlString(value) {
   return JSON.stringify(String(value));
 }
 
-function renderCodexTomlBlock(bundle, { allowedRoots = null, nodeCommand = null } = {}) {
-  const env = buildServerEnv(bundle, { allowedRoots });
+function renderCodexTomlBlock(bundle, { allowedRoots = null, toolsets = null, javaBin = null, nodeCommand = null } = {}) {
+  const env = buildServerEnv(bundle, { allowedRoots, toolsets, javaBin });
   const lines = [
     `[mcp_servers.${SERVER_NAME}]`,
     `command = ${tomlString(defaultNodeCommand(nodeCommand))}`,
@@ -329,6 +335,9 @@ function configureHost(host, bundle, {
   homeDir = os.homedir(),
   workspaceDir = null,
   allowedRoots = null,
+  toolsets = null,
+  javaBin = null,
+  nodeCommand = null,
   dryRun = false,
 } = {}) {
   const changes = [];
@@ -347,7 +356,7 @@ function configureHost(host, bundle, {
     ));
     changes.push(writeFileSafe(
       mcpConfigPath,
-      JSON.stringify({ mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots }) } }, null, 2) + '\n',
+      JSON.stringify({ mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand }) } }, null, 2) + '\n',
       { dryRun, backup: false }
     ));
     changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
@@ -358,7 +367,7 @@ function configureHost(host, bundle, {
   if (host === 'codex') {
     const codexConfigPath = path.join(homeDir, '.codex', 'config.toml');
     const existing = fs.existsSync(codexConfigPath) ? fs.readFileSync(codexConfigPath, 'utf8') : '';
-    const updated = upsertCodexConfigToml(existing, bundle, { allowedRoots });
+    const updated = upsertCodexConfigToml(existing, bundle, { allowedRoots, toolsets, javaBin, nodeCommand });
     changes.push(writeFileSafe(codexConfigPath, updated, { dryRun, backup: true }));
     const skillDir = path.join(homeDir, '.agents', 'skills', SKILL_NAME);
     changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
@@ -372,7 +381,7 @@ function configureHost(host, bundle, {
     const mcpServers = (settings.mcpServers && typeof settings.mcpServers === 'object' && !Array.isArray(settings.mcpServers))
       ? { ...settings.mcpServers }
       : {};
-    mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, timeoutMs: 1800000 });
+    mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand, timeoutMs: 1800000 });
     const updated = { ...settings, mcpServers };
     changes.push(writeFileSafe(settingsPath, JSON.stringify(updated, null, 2) + '\n', { dryRun, backup: true }));
     const skillDir = path.join(homeDir, '.gemini', 'skills', SKILL_NAME);
@@ -387,7 +396,7 @@ function configureHost(host, bundle, {
     const mcpServers = (cfg.mcpServers && typeof cfg.mcpServers === 'object' && !Array.isArray(cfg.mcpServers))
       ? { ...cfg.mcpServers }
       : {};
-    mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots });
+    mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand });
     changes.push(writeFileSafe(mcpJsonPath, JSON.stringify({ ...cfg, mcpServers }, null, 2) + '\n', { dryRun, backup: true }));
     const skillDir = path.join(homeDir, '.cursor', 'skills', SKILL_NAME);
     changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
@@ -404,12 +413,13 @@ function configureHost(host, bundle, {
       const mcpServers = (cfg.mcpServers && typeof cfg.mcpServers === 'object' && !Array.isArray(cfg.mcpServers))
         ? { ...cfg.mcpServers }
         : {};
-      mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, includeType: true });
+      mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand, includeType: true });
       changes.push(writeFileSafe(mcpJsonPath, JSON.stringify({ ...cfg, mcpServers }, null, 2) + '\n', { dryRun, backup: true }));
     }
-    const envFlags = Object.entries(buildServerEnv(bundle, { allowedRoots }))
+    const envFlags = Object.entries(buildServerEnv(bundle, { allowedRoots, toolsets, javaBin }))
       .map(([k, v]) => `-e "${k}=${v}"`).join(' ');
-    notes.push(`Skill installed in ~/.claude/skills/${SKILL_NAME}. Register globally in Claude Code with: claude mcp add ${SERVER_NAME} ${envFlags} -- node "${bundle.serverEntry}"`);
+    const resolvedNode = defaultNodeCommand(nodeCommand);
+    notes.push(`Skill installed in ~/.claude/skills/${SKILL_NAME}. Register globally in Claude Code with: claude mcp add ${SERVER_NAME} ${envFlags} -- "${resolvedNode}" "${bundle.serverEntry}"`);
     return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
   }
 
@@ -423,7 +433,7 @@ function configureHost(host, bundle, {
     const servers = (cfg.servers && typeof cfg.servers === 'object' && !Array.isArray(cfg.servers))
       ? { ...cfg.servers }
       : {};
-    servers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, includeType: true });
+    servers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand, includeType: true });
     changes.push(writeFileSafe(mcpJsonPath, JSON.stringify({ ...cfg, servers }, null, 2) + '\n', { dryRun, backup: true }));
     notes.push('VS Code configured in ' + mcpJsonPath + '.');
     return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
@@ -491,29 +501,29 @@ function uninstallHost(host, { homeDir = os.homedir(), workspaceDir = null, dryR
   return { host, status: dryRun ? 'dry-run' : 'uninstalled', changes };
 }
 
-function formatHostConfigSnippet(host, bundle, { allowedRoots = null } = {}) {
+function formatHostConfigSnippet(host, bundle, { allowedRoots = null, toolsets = null, javaBin = null, nodeCommand = null } = {}) {
   if (host === 'codex') {
-    return renderCodexTomlBlock(bundle, { allowedRoots });
+    return renderCodexTomlBlock(bundle, { allowedRoots, toolsets, javaBin, nodeCommand });
   }
   if (host === 'antigravity') {
     return JSON.stringify({
       pluginJson: buildAntigravityPluginJson(bundle),
-      mcpConfig: { mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots }) } },
+      mcpConfig: { mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand }) } },
     }, null, 2) + '\n';
   }
   if (host === 'gemini-cli') {
     return JSON.stringify({
-      mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, timeoutMs: 1800000 }) },
+      mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand, timeoutMs: 1800000 }) },
     }, null, 2) + '\n';
   }
   if (host === 'vscode') {
     return JSON.stringify({
-      servers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, includeType: true }) },
+      servers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand, includeType: true }) },
     }, null, 2) + '\n';
   }
   if (host === 'cursor' || host === 'claude-code') {
     return JSON.stringify({
-      mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, includeType: host === 'claude-code' }) },
+      mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, toolsets, javaBin, nodeCommand, includeType: host === 'claude-code' }) },
     }, null, 2) + '\n';
   }
   if (host === 'claude-desktop') {
@@ -532,11 +542,30 @@ function inspectConfiguredHosts(homeDir = os.homedir(), workspaceDir = null) {
       return false;
     }
   };
-  const claudeDesktopPaths = process.platform === 'win32'
-    ? [path.join(process.env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Claude', 'claude_desktop_config.json')]
+  const claudeBaseDir = process.platform === 'win32'
+    ? path.join(process.env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Claude')
     : process.platform === 'darwin'
-      ? [path.join(homeDir, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')]
-      : [path.join(homeDir, '.config', 'Claude', 'claude_desktop_config.json')];
+      ? path.join(homeDir, 'Library', 'Application Support', 'Claude')
+      : path.join(homeDir, '.config', 'Claude');
+  const claudeDesktopPaths = [path.join(claudeBaseDir, 'claude_desktop_config.json')];
+  const claudeExtDirs = [
+    path.join(claudeBaseDir, 'Claude Extensions', SERVER_NAME),
+    path.join(claudeBaseDir, 'extensions', SERVER_NAME),
+  ];
+  const hasClaudeDesktopExtension = () => {
+    for (const dir of claudeExtDirs) {
+      if (fs.existsSync(dir)) return true;
+    }
+    const extRoot = path.join(claudeBaseDir, 'Claude Extensions');
+    try {
+      if (fs.existsSync(extRoot)) {
+        for (const ent of fs.readdirSync(extRoot, { withFileTypes: true })) {
+          if (ent.isDirectory() && ent.name.toLowerCase().includes(SERVER_NAME)) return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  };
   const hasCodexEntry = (filePath) => {
     try {
       if (!fs.existsSync(filePath)) return false;
@@ -557,7 +586,7 @@ function inspectConfiguredHosts(homeDir = os.homedir(), workspaceDir = null) {
     'claude-code': fs.existsSync(path.join(homeDir, '.claude', 'skills', SKILL_NAME, 'SKILL.md'))
       || (workspaceDir ? hasJsonEntry(path.join(path.resolve(workspaceDir), '.mcp.json'), 'mcpServers') : false),
     vscode: workspaceDir ? hasJsonEntry(path.join(path.resolve(workspaceDir), '.vscode', 'mcp.json'), 'servers') : false,
-    'claude-desktop': claudeDesktopPaths.some((p) => hasJsonEntry(p, 'mcpServers')),
+    'claude-desktop': claudeDesktopPaths.some((p) => hasJsonEntry(p, 'mcpServers')) || hasClaudeDesktopExtension(),
   };
 }
 

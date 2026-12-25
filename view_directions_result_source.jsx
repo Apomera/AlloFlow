@@ -299,6 +299,55 @@ function directionsBuildChecklistHtml(opts) {
     + '</body></html>';
 }
 
+function directionsBuildChecklistText(opts) {
+  const audit = directionsAuditChecklist(opts);
+  const cfg = (opts && typeof opts === 'object') ? opts : {};
+  const lines = [audit.title];
+  if (audit.totalGoals > 0) {
+    lines.push('Progress: ' + audit.doneGoals + '/' + audit.totalGoals + ' (' + audit.completionPct + '%)');
+  } else if (audit.stationCount > 0) {
+    const pct = Math.round((audit.visitedStations / audit.stationCount) * 100);
+    lines.push('Progress: ' + audit.visitedStations + '/' + audit.stationCount + ' stations (' + pct + '%)');
+  }
+  if (audit.bodyText) {
+    lines.push('', 'DIRECTIONS');
+    const rawLines = String(audit.bodyText).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    rawLines.forEach(line => {
+      if (audit.totalGoals === 0 && audit.stationCount === 0 && /^(?:\d+[.)]|[-*•])\s+/.test(line)) {
+        lines.push('[ ] ' + line.replace(/^(?:\d+[.)]|[-*•])\s+/, ''));
+      } else {
+        lines.push(line);
+      }
+    });
+  }
+  if (audit.goals.length > 0) {
+    lines.push('', 'CHECKLIST');
+    audit.goals.forEach(goal => {
+      const box = goal.done ? '[x]' : '[ ]';
+      const extra = goal.progressText && !goal.done ? ' (' + goal.progressText + ')' : '';
+      lines.push(box + ' ' + String(goal.label || '').trim() + extra);
+    });
+  }
+  if (audit.choices.length > 0) {
+    lines.push('', String((cfg.choiceBoard && cfg.choiceBoard.title) || 'ACTIVITY CHOICES').toUpperCase());
+    if (cfg.choiceBoard && cfg.choiceBoard.prompt) lines.push(String(cfg.choiceBoard.prompt).trim());
+    audit.choices.forEach(choice => {
+      const desc = choice.description ? ': ' + choice.description : '';
+      lines.push('- ' + String(choice.label || '').trim() + desc);
+    });
+  }
+  if (audit.stations.length > 0) {
+    lines.push('', 'STATIONS');
+    audit.stations.forEach(station => {
+      const box = station.visited ? '[x]' : '[ ]';
+      const label = String(station.title || station.typeLabel || 'Station').trim();
+      const suffix = station.typeLabel && station.title && station.typeLabel !== station.title ? ' (' + station.typeLabel + ')' : '';
+      lines.push(box + ' ' + label + suffix);
+    });
+  }
+  return lines.join('\n').trim();
+}
+
 function DirectionsResultView({
   t,
   title,
@@ -312,6 +361,8 @@ function DirectionsResultView({
   onTravel = directionsResultNoop,
   onChoose = directionsResultNoop,
   onToggleManual = directionsResultNoop,
+  addToast = directionsResultNoop,
+  announceToSR = directionsResultNoop,
 }) {
   const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
   const bt = s => (bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
@@ -462,8 +513,16 @@ function DirectionsResultView({
   const goalFilterState = typeof React.useState === 'function' ? React.useState('all') : ['all', directionsResultNoop];
   const goalFilter = goalFilterState[0];
   const updateGoalFilter = goalFilterState[1];
+  const copiedState = typeof React.useState === 'function' ? React.useState(false) : [false, directionsResultNoop];
+  const checklistCopied = copiedState[0];
+  const updateChecklistCopied = copiedState[1];
+  const copyNoticeState = typeof React.useState === 'function' ? React.useState('') : ['', directionsResultNoop];
+  const copyNotice = copyNoticeState[0];
+  const updateCopyNotice = copyNoticeState[1];
+  const copyTimerRef = typeof React.useRef === 'function' ? React.useRef(null) : { current: null };
   const openGoalCount = goals.filter(goal => !goal.missing && !goal.done).length;
   const goalProgressPct = goalTotal > 0 ? Math.round((doneCount / goalTotal) * 100) : 0;
+  const stationProgressPct = stations.length > 0 ? Math.round((visitedCount / stations.length) * 100) : 0;
   const canFilterGoals = goals.length >= 3 && openGoalCount > 0 && doneCount > 0;
   const effectiveGoalFilter = canFilterGoals && goalFilter === 'open' ? 'open' : 'all';
   const displayedGoals = effectiveGoalFilter === 'open' ? goals.filter(goal => !goal.done) : goals;
@@ -484,12 +543,54 @@ function DirectionsResultView({
       return () => {
         mountedRef.current = false;
         detachSpeechListener();
+        if (copyTimerRef.current) {
+          clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = null;
+        }
         if (!speakingRef.current || typeof window === 'undefined') return;
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
         try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
       };
     }, []);
+    React.useEffect(() => {
+      updateChecklistCopied(false);
+      updateCopyNotice('');
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    }, [resolvedTitle, trustedBodyHtml]);
   }
+  const htmlToStructuredLines = (rawHtml) => {
+    if (!rawHtml) return '';
+    const withBreaks = String(rawHtml)
+      .replace(/<\s*br\s*\/?>/gi, '\n')
+      .replace(/<\/\s*(?:p|div|li|h[1-6]|tr)\s*>/gi, '\n')
+      .replace(/<\s*li\b[^>]*>/gi, '- ');
+    if (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function' && typeof document !== 'undefined') {
+      try {
+        const scratch = document.createElement('div');
+        scratch.innerHTML = window.sanitizeHtml(withBreaks);
+        return String(scratch.textContent || '')
+          .split(/\r?\n/)
+          .map(line => line.replace(/[ \t]+/g, ' ').trim())
+          .filter(Boolean)
+          .join('\n');
+      } catch (_) {}
+    }
+    if (typeof DOMParser === 'function') {
+      try {
+        const parsedDoc = new DOMParser().parseFromString(withBreaks, 'text/html');
+        parsedDoc.querySelectorAll('script,style').forEach(node => node.remove());
+        return String((parsedDoc.body && parsedDoc.body.textContent) || '')
+          .split(/\r?\n/)
+          .map(line => line.replace(/[ \t]+/g, ' ').trim())
+          .filter(Boolean)
+          .join('\n');
+      } catch (_) {}
+    }
+    return withBreaks.replace(/<[^>]+>/g, ' ').split(/\r?\n/).map(line => line.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+  };
   const htmlToPlainText = (rawHtml) => {
     if (!rawHtml) return '';
     if (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function' && typeof document !== 'undefined') {
@@ -596,9 +697,78 @@ function DirectionsResultView({
     } catch (_) {}
   };
 
+  const copyDirectionsChecklist = () => {
+    const payload = directionsBuildChecklistText({
+      title: resolvedTitle,
+      bodyText: htmlToStructuredLines(trustedBodyHtml),
+      goals,
+      choiceBoard,
+      stations,
+    });
+    if (!payload) return;
+    const onCopied = () => {
+      if (!mountedRef.current) return;
+      updateChecklistCopied(true);
+      const msg = tr('directions_result.checklist_copied_sr', 'Directions checklist copied to clipboard.');
+      updateCopyNotice(msg);
+      try {
+        if (typeof announceToSR === 'function' && announceToSR !== directionsResultNoop) announceToSR(msg);
+        else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(msg);
+      } catch (_) {}
+      try {
+        const toastFn = (typeof addToast === 'function' && addToast !== directionsResultNoop)
+          ? addToast
+          : (typeof window !== 'undefined' && typeof window.__alloAddToast === 'function' ? window.__alloAddToast : null);
+        if (toastFn) toastFn(tr('directions_result.checklist_copied_toast', 'Copied checklist to clipboard.'), 'success');
+      } catch (_) {}
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null;
+        if (mountedRef.current) updateChecklistCopied(false);
+      }, 2000);
+    };
+    const fallbackExecCopy = () => {
+      let area = null;
+      let copied = false;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          area = document.createElement('textarea');
+          area.value = payload;
+          area.readOnly = true;
+          area.tabIndex = -1;
+          area.ariaHidden = 'true';
+          area.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(area);
+          area.select();
+          copied = typeof document.execCommand === 'function' && !!document.execCommand('copy');
+        }
+      } catch (_) { copied = false; } finally {
+        try { if (area && area.parentNode) area.parentNode.removeChild(area); } catch (_) {}
+      }
+      if (copied) onCopied();
+      else if (mountedRef.current) updateCopyNotice(tr('directions_result.checklist_copy_failed', 'Could not copy checklist automatically.'));
+    };
+    const navCopy = () => {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(payload)).then(onCopied).catch(fallbackExecCopy);
+      } else {
+        fallbackExecCopy();
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(payload)).then(ok => {
+        if (ok) { onCopied(); return; }
+        navCopy();
+      }).catch(navCopy);
+    } else {
+      navCopy();
+    }
+  };
+
   return (
     <div data-directions-result="true" data-help-key="directions_result_panel" className="max-w-2xl mx-auto p-4">
       <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-5">
+        <span role="status" aria-live="polite" className="sr-only">{copyNotice}</span>
         <div className="flex items-center gap-2 mb-3 flex-wrap">
           <ClipboardList size={20} className="text-amber-700" aria-hidden="true" />
           <h1 className="text-lg font-bold text-slate-800 flex-1 min-w-0">{resolvedTitle}</h1>
@@ -611,6 +781,16 @@ function DirectionsResultView({
             className={`min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isSpeaking ? 'text-rose-900 bg-rose-100 border-rose-300 hover:bg-rose-200' : 'text-amber-900 bg-amber-50 border-amber-300 hover:bg-amber-100'}`}
           >
             {isSpeaking ? '⏹️ ' + text('stopListening', 'Stop') : '🔊 ' + text('listen', 'Listen')}
+          </button>
+          <button
+            type="button"
+            data-directions-copy="true"
+            onClick={copyDirectionsChecklist}
+            title={tr('directions_result.copy_checklist_tip', 'Copy checklist steps for LMS or take-home instructions')}
+            className={`min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${checklistCopied ? 'text-emerald-800 bg-emerald-50 border-emerald-200' : 'text-slate-700 bg-white border-slate-300 hover:bg-slate-50'}`}
+          >
+            <span aria-hidden="true">{checklistCopied ? '✓' : '📋'}</span>{' '}
+            {checklistCopied ? tr('directions_result.copied_short', 'Copied') : tr('directions_result.copy_checklist', 'Copy checklist')}
           </button>
           {canDownloadChecklist && (
             <button
@@ -723,6 +903,30 @@ function DirectionsResultView({
 
         {stations.length > 0 && (
           <div className="mb-4">
+            {goalTotal === 0 && (
+              <div className="mb-3">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-xs font-bold text-amber-800" aria-live="polite">{text('stationsVisited', 'Stations visited')} · {visitedCount}/{stations.length}</span>
+                  <span className="text-xs font-bold text-slate-700">{stationProgressPct}%</span>
+                </div>
+                <div
+                  data-directions-progress="true"
+                  data-directions-progress-bar="true"
+                  role="progressbar"
+                  aria-label={text('stationsVisited', 'Stations visited')}
+                  aria-valuenow={visitedCount}
+                  aria-valuemin={0}
+                  aria-valuemax={stations.length}
+                  aria-valuetext={tr('directions_result.station_progress_valuetext', '{done} of {total} stations ({percent}%)', { done: visitedCount, total: stations.length, percent: stationProgressPct })}
+                  className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+                >
+                  <div
+                    className={'h-full rounded-full transition-all motion-reduce:transition-none ' + (visitedCount === stations.length ? 'bg-emerald-600' : 'bg-amber-500')}
+                    style={{ width: stationProgressPct + '%' }}
+                  />
+                </div>
+              </div>
+            )}
             {nextStation ? (
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -861,6 +1065,7 @@ function DirectionsResultView({
             </div>
             {goalTotal > 0 && (
               <div
+                data-directions-progress="true"
                 data-directions-progress-bar="true"
                 role="progressbar"
                 aria-label={text('yourGoals', 'Your goals')}
@@ -939,4 +1144,5 @@ function DirectionsResultView({
 DirectionsResultView.helpers = Object.freeze({
   directionsAuditChecklist,
   directionsBuildChecklistHtml,
+  directionsBuildChecklistText,
 });

@@ -3036,7 +3036,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
     return h('div', {
       role: 'presentation',
-      className: 'fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm',
+      className: 'fixed inset-0 z-[260] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm',
       onClick: function(event) {
         if (event.target === event.currentTarget) dismissHandlerRef.current();
       }

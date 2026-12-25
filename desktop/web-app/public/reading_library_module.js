@@ -447,7 +447,7 @@
     try { var a = _rlSafeJsonParse(localStorage.getItem(READER_REQ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
   }
   function saveImportRequests(list) {
-    try { localStorage.setItem(READER_REQ_KEY, JSON.stringify(list || [])); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(READER_REQ_KEY, JSON.stringify(list || [])); else localStorage.setItem(READER_REQ_KEY, JSON.stringify(list || [])); } catch (_) {}
   }
   // A Gutendex record has a real in-app-importable text when it exposes a
   // UTF-8 .txt that is not a LibriVox/readme record (matches the importer).
@@ -481,7 +481,7 @@
   function loadLocalIndex() {
     try { var a = _rlSafeJsonParse(localStorage.getItem(LOCAL_INDEX_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
   }
-  function saveLocalIndex(list) { try { localStorage.setItem(LOCAL_INDEX_KEY, JSON.stringify(list || [])); } catch (_) {} }
+  function saveLocalIndex(list) { try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LOCAL_INDEX_KEY, JSON.stringify(list || [])); else localStorage.setItem(LOCAL_INDEX_KEY, JSON.stringify(list || [])); } catch (_) {} }
   function localCardFromBook(b) {
     return {
       slug: b.slug, title: b.title, language: b.language, langCode: b.langCode, level: b.level,
@@ -4859,7 +4859,7 @@
               e('span', { className: 'truncate' }, tr('memory_aid.panel_more_options', 'More options')),
               hiddenFilterCount ? e('span', {
                 // Outlined in the button's own text colour, so every theme (High contrast too) can read it.
-                className: 'inline-flex min-w-[1.25rem] shrink-0 justify-center rounded-full border border-current px-1.5 text-[11px] font-bold leading-5',
+                className: 'inline-flex min-w-[1.25rem] shrink-0 justify-center rounded-full border border-current px-1.5 text-xs font-bold leading-5',
                 'data-testid': 'reading-more-filters-count',
               }, String(hiddenFilterCount)) : null),
             e('span', { 'aria-hidden': 'true', className: 'shrink-0 text-slate-500' }, moreFiltersOpen ? '▴' : '▾'))
@@ -5080,7 +5080,7 @@
           ['compact', 'comfortable', 'large'].map(function (size) {
             return e('button', { key: size, type: 'button', 'aria-pressed': coverSize === size,
               className: 'rounded-lg border px-3 py-2 text-sm font-semibold ' + (coverSize === size ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'),
-              onClick: function () { setCoverSize(size); try { localStorage.setItem('allo_reading_catalog_size', size); } catch (_) {} }
+              onClick: function () { setCoverSize(size); try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('allo_reading_catalog_size', size); else localStorage.setItem('allo_reading_catalog_size', size); } catch (_) {} }
             }, tr('readinglib_cover_' + size, size === 'compact' ? 'Compact' : size === 'large' ? 'Large pictures' : 'Comfortable'));
           })
         ),

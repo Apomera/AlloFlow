@@ -802,7 +802,28 @@
       ])
   };
 
+  function buildCompletion(item) {
+    if (!item) return null;
+    var work = Array.isArray(item.work) ? item.work : [];
+    return {
+      itemId: item.id,
+      prompt: item.prompt,
+      answer: String(item.answer),
+      unit: item.unit || '',
+      givenSteps: work.map(function (w, i) {
+        return { label: i === 0 ? 'Step A' : 'Step B', question: w.question, model: w.model };
+      }),
+      blankPrompt: item.finish || 'Complete the final step to find the answer.',
+      hint: item.hint || '',
+      explanation: item.explanation || '',
+      stage: 'working'
+    };
+  }
+
+  var buildersById = Object.create(null);
+
   function lesson(category, id, title, goal, examples, build) {
+    buildersById[id] = build;
     function make(args, index) {
       var item = build.apply(null, args);
       item.id = id + '-' + (typeof index === 'string' ? index : index + 1);
@@ -821,6 +842,7 @@
     if ((routines.length + Math.floor(routines.length / 2)) % 2) contrast.predict.choices.reverse();
     var practice = stepPractice[id];
     routines.push({ category: categories[category], id: id, title: title, goal: goal, when: whenToTeach[id],
+      completion: buildCompletion(series[1]),
       practice: { names: practice.names, ask: practice.ask, listen: practice.listen,
         items: practice.examples.map(function (args, i) { return make(args, 'step-' + (i + 1)); }) },
       rounds: rounds[id].map(function (args, i) { return make(args, i + 14); }),
@@ -837,11 +859,27 @@
       items: series.slice(0, examples.length), review: series.slice(examples.length, endReview), extra: series.slice(endReview) });
   }
 
+  var freshDrawings = Object.create(null);
+  var freshDrawingOrder = [];
+  function registerFreshDrawing(id, fn) {
+    if (!Object.prototype.hasOwnProperty.call(freshDrawings, id)) {
+      freshDrawingOrder.push(id);
+      if (freshDrawingOrder.length > 240) {
+        var drop = freshDrawingOrder.shift();
+        delete freshDrawings[drop];
+      }
+    }
+    freshDrawings[id] = fn;
+  }
+
   // Look up an immutable drawing by ID. Never interpolate values supplied by a caller.
   function visual(item, stage) {
-    var draw = item && typeof item.id === 'string' && drawings[item.id];
+    var id = item && typeof item.id === 'string' ? item.id : '';
+    var draw = id && (Object.prototype.hasOwnProperty.call(drawings, id)
+      ? drawings[id]
+      : (Object.prototype.hasOwnProperty.call(freshDrawings, id) ? freshDrawings[id] : null));
     if (!draw) return '';
-    // After the learner constructs the first quantity, keep the final result covered.
+    // After the student constructs the first quantity, keep the final result covered.
     if (stage === 'working') return draw(false, false, 1, true);
     return draw(stage === 'model', stage === 'hint', stage === 'first' ? 1 : stage === 'second' ? 2 : 0);
   }
@@ -1664,7 +1702,248 @@
     [[-12, 7], 28, 'A shop sold 12 kites in the morning and received 7 more in the afternoon. It closed with 28 kites. How many did it have at opening?', 'kites']
   ], missingStart);
 
-  var api = { routines: routines, visual: visual };
+  // Parametric Fresh Numbers generator: builds 3 mathematically verified fresh
+  // extra-practice items for any of the 20 lessons using a seeded PRNG.
+  function mulberry32(seed) {
+    var a = (Number(seed) >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function generateFreshPractice(routineId, seedInput) {
+    var r = routines.find(function (entry) { return entry.id === routineId; });
+    if (!r || !buildersById[routineId]) throw Error('Choose a lesson from the list.');
+    var seed = seedInput != null && isFinite(Number(seedInput))
+      ? ((Math.abs(Math.floor(Number(seedInput))) % 999983) || 1)
+      : ((Date.now() % 999983) || 1);
+    var rnd = mulberry32(seed);
+    function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+    function intIn(lo, hi) { return lo + Math.floor(rnd() * (hi - lo + 1)); }
+    function shuffleBits(len, count) {
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(i < count ? '1' : '0');
+      for (var j = len - 1; j > 0; j--) {
+        var k = Math.floor(rnd() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+      }
+      return arr.join('');
+    }
+    var knownPrompts = Object.create(null);
+    r.items.concat(r.review, r.extra).forEach(function (it) { knownPrompts[it.prompt] = true; });
+
+    function sampleArgs(slot) {
+      var isStory = slot === 2;
+      switch (routineId) {
+        case 'five-frame': {
+          var first = intIn(1, 2), second = intIn(1, 3);
+          var pat = shuffleBits(2, first) + shuffleBits(3, second);
+          var pText = isStory
+            ? pick([
+                ['Each dot marks a sticker on a chart. How many stickers are there?', 'stickers'],
+                ['Each dot marks a marble in a tray. How many marbles are there?', 'marbles'],
+                ['Each dot marks a stamp in a row. How many stamps are there?', 'stamps']
+              ])
+            : [pick(['How many dots are in this frame?', 'How many spaces have a dot?', 'How many dots do you see?']), undefined];
+          return [pat, first, second, pText[0], pText[1]];
+        }
+        case 'ten-frame': {
+          var bot = intIn(1, 4);
+          var tpat = '11111' + shuffleBits(5, bot);
+          var tp = isStory
+            ? pick([
+                ['Each dot marks a crayon in a box. How many crayons are there?', 'crayons'],
+                ['Each dot marks a leaf on a branch. How many leaves are there?', 'leaves'],
+                ['Each dot marks a coin in a tray. How many coins are there?', 'coins']
+              ])
+            : [pick(['How many dots are in this ten-frame?', 'How many dots are in the two rows?', 'How many dots do you see?']), undefined];
+          return [tpat, 5, bot, tp[0], tp[1]];
+        }
+        case 'count-on': {
+          var big = intIn(5, 14), sm = intIn(2, Math.min(4, 19 - big));
+          var swap = rnd() < 0.5;
+          var a1 = swap ? sm : big, b1 = swap ? big : sm;
+          if (!isStory) return [a1, b1];
+          var noun = pick(['shells', 'beads', 'cards', 'coins', 'stickers']);
+          return [a1, b1, 'You have ' + a1 + ' blue ' + noun + ' and ' + b1 + ' green ' + noun + '. How many ' + noun + ' do you have?', noun];
+        }
+        case 'doubles': {
+          var n = intIn(3, 12);
+          if (!isStory) return [n, n];
+          var ctx = pick([
+            ['Two boxes each hold ' + n + ' markers. How many markers in all?', 'markers'],
+            ['Two shelves each hold ' + n + ' books. How many books in all?', 'books'],
+            ['Two rows each have ' + n + ' chairs. How many chairs in all?', 'chairs']
+          ]);
+          return [n, n, ctx[0], ctx[1]];
+        }
+        case 'near-doubles': {
+          var lo = intIn(3, 11), hi = lo + 1;
+          var a2 = rnd() < 0.5 ? lo : hi, b2 = a2 === lo ? hi : lo;
+          if (!isStory) return [a2, b2];
+          var itemN = pick(['pencils', 'leaves', 'blocks', 'beads']);
+          return [a2, b2, 'One jar has ' + a2 + ' ' + itemN + ' and another has ' + b2 + '. How many ' + itemN + ' in all?', itemN];
+        }
+        case 'make-ten': {
+          var s = intIn(6, 9), need = 10 - s, add = intIn(need + 1, Math.min(9, 19 - s));
+          if (!isStory) return [s, add, false];
+          var ob = pick(['apples', 'stickers', 'blocks', 'marbles']);
+          return [s, add, false, 'You have ' + s + ' ' + ob + ' and get ' + add + ' more. How many ' + ob + ' do you have now?', ob];
+        }
+        case 'bridge-ten': {
+          var st = intIn(11, 18), toTen = st - 10, sub = intIn(toTen + 1, Math.min(9, st - 2));
+          if (!isStory) return [st, sub, true];
+          var ob2 = pick(['tickets', 'grapes', 'cards', 'pencils']);
+          return [st, sub, true, 'You had ' + st + ' ' + ob2 + ' and used ' + sub + '. How many ' + ob2 + ' are left?', ob2];
+        }
+        case 'equal-sharing': {
+          var gr = intIn(2, 6), each = intIn(2, 5);
+          var tot = gr * each;
+          if (!isStory) return [tot, gr, 'share'];
+          var sc = pick([
+            ['Share ' + tot + ' stickers equally among ' + gr + ' students. How many stickers does each student get?', 'stickers per student'],
+            ['Share ' + tot + ' crackers equally onto ' + gr + ' plates. How many crackers go on each plate?', 'crackers per plate']
+          ]);
+          return [tot, gr, 'share', sc[0], sc[1]];
+        }
+        case 'equal-groups': {
+          var sz = intIn(2, 6), cnt = intIn(3, 5);
+          var tot2 = sz * cnt;
+          if (!isStory) return [tot2, sz, 'group'];
+          var sc2 = pick([
+            ['Put ' + sz + ' apples in each bag. How many bags can you fill with ' + tot2 + ' apples?', 'bags', 'apples'],
+            ['Pack ' + sz + ' crayons in each box. How many boxes can you fill with ' + tot2 + ' crayons?', 'boxes', 'crayons']
+          ]);
+          return [tot2, sz, 'group', sc2[0], sc2[1], sc2[2]];
+        }
+        case 'full-groups': {
+          var sz3 = intIn(3, 6), cnt3 = intIn(3, 5), rem = intIn(1, sz3 - 1);
+          var tot3 = sz3 * cnt3 + rem;
+          if (!isStory) return [tot3, sz3, 'full'];
+          return [tot3, sz3, 'full', 'A kit needs ' + sz3 + ' clips. How many complete kits can you make from ' + tot3 + ' clips?', 'kits', 'clips'];
+        }
+        case 'enough-space': {
+          var sz4 = intIn(3, 6), cnt4 = intIn(3, 5), rem4 = intIn(1, sz4 - 1);
+          var tot4 = sz4 * cnt4 + rem4;
+          if (!isStory) return [tot4, sz4, 'fit'];
+          return [tot4, sz4, 'fit', 'A bench seats up to ' + sz4 + ' students. How many benches are needed for all ' + tot4 + ' students?', 'benches', 'students'];
+        }
+        case 'equivalent-fractions': {
+          var pair = pick([[1, 2, 3], [1, 2, 4], [1, 2, 5], [1, 3, 2], [1, 3, 4], [2, 3, 2], [2, 3, 4], [1, 4, 2], [1, 4, 3], [3, 4, 3], [2, 5, 2], [3, 5, 2], [4, 5, 2]]);
+          if (!isStory) return pair;
+          var tDen = pair[1] * pair[2];
+          var denNames = { 4: 'fourths', 6: 'sixths', 8: 'eighths', 9: 'ninths', 10: 'tenths', 12: 'twelfths' };
+          return [pair[0], pair[1], pair[2], 'A bar is ' + pair[0] + '/' + pair[1] + ' shaded. Write the same amount in ' + (denNames[tDen] || (tDen + 'ths')) + '.'];
+        }
+        case 'like-denominators': {
+          var d = pick([5, 6, 7, 8, 9, 10]);
+          var isSub = rnd() < 0.5;
+          var n1 = isSub ? intIn(3, d - 1) : intIn(1, d - 2);
+          var n2 = isSub ? intIn(1, n1 - 1) : intIn(1, d - n1);
+          var sg = isSub ? '−' : '+';
+          if (!isStory) return [n1, d, n2, d, sg];
+          return [n1, d, n2, d, sg, isSub
+            ? 'A ribbon is ' + n1 + '/' + d + ' meter long. You cut off ' + n2 + '/' + d + ' meter. What length is left in meters?'
+            : 'You walk ' + n1 + '/' + d + ' mile, then ' + n2 + '/' + d + ' mile. How far do you walk in miles?', isSub ? 'meter' : 'mile'];
+        }
+        case 'unlike-denominators': {
+          var combos = [
+            [1, 2, 1, 3, '+'], [1, 2, 1, 4, '+'], [1, 2, 1, 6, '+'], [1, 3, 1, 4, '+'],
+            [1, 3, 1, 6, '+'], [1, 4, 1, 6, '+'], [2, 3, 1, 4, '+'], [1, 2, 1, 5, '+'],
+            [2, 3, 1, 2, '−'], [3, 4, 1, 2, '−'], [5, 6, 1, 3, '−'], [4, 5, 1, 2, '−'],
+            [3, 4, 1, 6, '−'], [5, 6, 1, 4, '−'], [3, 5, 1, 2, '−'], [7, 8, 1, 4, '−']
+          ];
+          var c = pick(combos);
+          if (!isStory) return c;
+          return [c[0], c[1], c[2], c[3], c[4], c[4] === '+'
+            ? 'A recipe uses ' + c[0] + '/' + c[1] + ' cup of water and ' + c[2] + '/' + c[3] + ' cup of juice. How many cups of liquid are used?'
+            : 'A board is ' + c[0] + '/' + c[1] + ' meter long. You saw off ' + c[2] + '/' + c[3] + ' meter. How many meters remain?', c[4] === '+' ? 'cup' : 'meter'];
+        }
+        case 'decimal-to-percent': {
+          var pct = intIn(2, 96);
+          if (!isStory) return [pct, 'decimal'];
+          return [pct, 'decimal', 'A progress bar is ' + String(pct / 100) + ' full. What percentage is full?'];
+        }
+        case 'percent-to-decimal': {
+          var pct2 = intIn(2, 96);
+          if (!isStory) return [pct2, 'percent'];
+          return [pct2, 'percent', 'A rain barrel is ' + pct2 + '% full. Write the full part as a decimal.'];
+        }
+        case 'fraction-to-percent': {
+          var frac = pick([[1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20], [7, 20], [9, 20], [11, 20], [13, 20], [17, 20], [19, 20]]);
+          if (!isStory) return [frac, 'fraction'];
+          return [frac, 'fraction', 'A class completed ' + frac[0] + '/' + frac[1] + ' of its reading goal. What percentage is complete?'];
+        }
+        case 'combine-and-share': {
+          var shares = intIn(3, 6), per = intIn(4, 9), sum = shares * per;
+          var p1 = intIn(Math.max(4, Math.floor(sum / 3)), sum - 4), p2 = sum - p1;
+          var decoy = intIn(2, 7);
+          var tmpl = pick([
+            ['We share ' + p1 + ' red and ' + p2 + ' blue tiles equally among ' + shares + ' tables. Each round takes ' + decoy + ' minutes. How many tiles per table?',
+              [p1 + ' red tiles', p2 + ' blue tiles', shares + ' tables', decoy + ' minutes'], 'tiles per table', 3],
+            ['A room has ' + decoy + ' posters. Share ' + p1 + ' big and ' + p2 + ' small marbles equally among ' + shares + ' jars. How many marbles per jar?',
+              [decoy + ' posters', p1 + ' big marbles', p2 + ' small marbles', shares + ' jars'], 'marbles per jar', 0]
+          ]);
+          return ['share', p1, p2, shares, tmpl[0], tmpl[1], tmpl[2], tmpl[3]];
+        }
+        case 'groups-then-change': {
+          var gCnt = intIn(3, 7), gSz = intIn(4, 9), tot5 = gCnt * gSz;
+          var taken = intIn(4, Math.min(18, tot5 - 3)), decoy2 = intIn(2, 8);
+          var tmpl2 = pick([
+            ['A baker packs ' + gCnt + ' boxes of ' + gSz + ' muffins and sells ' + taken + ' muffins. The shop has ' + decoy2 + ' shelves. How many muffins are left?',
+              [gCnt + ' boxes', gSz + ' per box', taken + ' sold', decoy2 + ' shelves'], 'muffins', 3],
+            ['A class has ' + decoy2 + ' tables. It opens ' + gCnt + ' packs of ' + gSz + ' markers and uses ' + taken + ' markers. How many markers remain?',
+              [decoy2 + ' tables', gCnt + ' packs', gSz + ' per pack', taken + ' used'], 'markers', 0]
+          ]);
+          return ['take', gCnt, gSz, taken, tmpl2[0], tmpl2[1], tmpl2[2], tmpl2[3]];
+        }
+        case 'missing-start': {
+          var startVal = intIn(8, 28);
+          var c1 = intIn(3, 11) * (rnd() < 0.5 ? 1 : -1);
+          var c2 = intIn(2, 9) * (c1 > 0 ? -1 : 1);
+          if (Math.abs(c1) === Math.abs(c2)) c2 = c2 > 0 ? c2 + 1 : c2 - 1;
+          if (startVal + c1 < 2) startVal += Math.abs(c1) + 4;
+          var endVal = startVal + c1 + c2;
+          if (endVal < 4) { startVal += 10; endVal += 10; }
+          var thing = pick(['books', 'marbles', 'cards', 'stickers', 'blocks']);
+          var t1 = c1 > 0 ? 'gained ' + c1 : 'gave away ' + Math.abs(c1);
+          var t2 = c2 > 0 ? 'added ' + c2 + ' more' : 'used ' + Math.abs(c2);
+          return [[c1, c2], endVal, 'A bin had some ' + thing + '. We ' + t1 + ' and then ' + t2 + '. Now there are ' + endVal + ' ' + thing + '. How many were there at first?', thing];
+        }
+        default:
+          throw Error('Unsupported routine for fresh generation: ' + routineId);
+      }
+    }
+
+    var builder = buildersById[routineId];
+    var freshItems = [];
+    var usedPrompts = Object.create(null);
+    for (var i = 0; i < 3; i++) {
+      var built = null;
+      for (var attempt = 0; attempt < 24; attempt++) {
+        var cand = builder.apply(null, sampleArgs(i));
+        if (!usedPrompts[cand.prompt] && (attempt > 12 || !knownPrompts[cand.prompt])) {
+          built = cand;
+          break;
+        }
+      }
+      if (!built) built = builder.apply(null, sampleArgs(i));
+      usedPrompts[built.prompt] = true;
+      built.id = routineId + '-fresh-' + seed + '-' + (i + 1);
+      built.answer = String(built.answer);
+      if (built.step && ((seed + i) % 2)) built.step.choices.reverse();
+      if (built.step && built.step.match === built.answer) built.step.match = '';
+      registerFreshDrawing(built.id, built.draw);
+      delete built.draw;
+      freshItems.push(built);
+    }
+    return { routineId: routineId, seed: seed, items: freshItems };
+  }
+
+  var api = { routines: routines, visual: visual, buildCompletion: buildCompletion, generateFreshPractice: generateFreshPractice };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.AlloPacketMathRoutines = api;
 })(typeof window === 'object' ? window : globalThis);

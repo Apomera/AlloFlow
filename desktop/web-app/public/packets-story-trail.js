@@ -303,12 +303,82 @@
     }
   };
 
-  var ROUTE_CHOICES = {
-    'brook-crates': { stop1: 'brook', stop2: 'crates' },
-    'train-crates': { stop1: 'train', stop2: 'crates' },
-    'brook-garden': { stop1: 'brook', stop2: 'garden' },
-    'train-garden': { stop1: 'train', stop2: 'garden' }
+  var CLASSIC_ROUTE_KEYS = {
+    'brook-crates': 1,
+    'train-crates': 1,
+    'brook-garden': 1,
+    'train-garden': 1
   };
+  var ROUTE_CHOICES = {
+    'brook-crates': { stop1: 'brook', stop2: 'crates', stop3: 'lantern' },
+    'train-crates': { stop1: 'train', stop2: 'crates', stop3: 'lantern' },
+    'brook-garden': { stop1: 'brook', stop2: 'garden', stop3: 'lantern' },
+    'train-garden': { stop1: 'train', stop2: 'garden', stop3: 'lantern' },
+    'bridge-crates-lantern': { stop1: 'bridge', stop2: 'crates', stop3: 'lantern' },
+    'bridge-garden-lantern': { stop1: 'bridge', stop2: 'garden', stop3: 'lantern' },
+    'bridge-meadow-lantern': { stop1: 'bridge', stop2: 'meadow', stop3: 'lantern' },
+    'brook-meadow-lantern': { stop1: 'brook', stop2: 'meadow', stop3: 'lantern' },
+    'train-meadow-lantern': { stop1: 'train', stop2: 'meadow', stop3: 'lantern' },
+    'brook-crates-lighthouse': { stop1: 'brook', stop2: 'crates', stop3: 'lighthouse' },
+    'train-crates-lighthouse': { stop1: 'train', stop2: 'crates', stop3: 'lighthouse' },
+    'bridge-crates-lighthouse': { stop1: 'bridge', stop2: 'crates', stop3: 'lighthouse' },
+    'brook-garden-lighthouse': { stop1: 'brook', stop2: 'garden', stop3: 'lighthouse' },
+    'train-garden-lighthouse': { stop1: 'train', stop2: 'garden', stop3: 'lighthouse' },
+    'bridge-garden-lighthouse': { stop1: 'bridge', stop2: 'garden', stop3: 'lighthouse' },
+    'brook-meadow-lighthouse': { stop1: 'brook', stop2: 'meadow', stop3: 'lighthouse' },
+    'train-meadow-lighthouse': { stop1: 'train', stop2: 'meadow', stop3: 'lighthouse' },
+    'bridge-meadow-lighthouse': { stop1: 'bridge', stop2: 'meadow', stop3: 'lighthouse' }
+  };
+  var SHORT_STOP_LABELS = {
+    brook: 'Brook',
+    train: 'Express',
+    bridge: 'Mill Bridge',
+    crates: 'Dock',
+    garden: 'Orchard',
+    meadow: 'Meadow',
+    lantern: 'Lantern',
+    lighthouse: 'Lighthouse'
+  };
+
+  function resolveRouteKey(rawRoute, rawStop3) {
+    var key = String(rawRoute || '').trim().toLowerCase();
+    var s3 = (rawStop3 === 'lantern' || rawStop3 === 'lighthouse') ? rawStop3 : '';
+    if (!key) return '';
+    var parts = key.split('-').filter(Boolean);
+    if (parts.length === 2) {
+      var stop3 = s3 || 'lantern';
+      var pair = parts[0] + '-' + parts[1];
+      if (stop3 === 'lantern' && Object.prototype.hasOwnProperty.call(CLASSIC_ROUTE_KEYS, pair)) return pair;
+      var tri = pair + '-' + stop3;
+      return Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, tri) ? tri : '';
+    }
+    if (parts.length === 3) {
+      var pair3 = parts[0] + '-' + parts[1];
+      var finalS3 = s3 || parts[2];
+      if (finalS3 === 'lantern' && Object.prototype.hasOwnProperty.call(CLASSIC_ROUTE_KEYS, pair3)) return pair3;
+      var full = pair3 + '-' + finalS3;
+      return Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, full) ? full : '';
+    }
+    return '';
+  }
+
+  function routeKeyForStops(routeArr) {
+    if (!Array.isArray(routeArr) || routeArr.length < 2) return '';
+    return resolveRouteKey(routeArr.slice(0, 3).join('-'), routeArr[2] || 'lantern');
+  }
+
+  function formatRouteLabel(rKey, includeLanternForClassic) {
+    var norm = resolveRouteKey(rKey, '');
+    if (!norm) return '';
+    var rs = ROUTE_CHOICES[norm];
+    var s1 = SHORT_STOP_LABELS[rs.stop1] || rs.stop1;
+    var s2 = SHORT_STOP_LABELS[rs.stop2] || rs.stop2;
+    var s3 = SHORT_STOP_LABELS[rs.stop3] || rs.stop3;
+    if (!includeLanternForClassic && rs.stop3 === 'lantern' && Object.prototype.hasOwnProperty.call(CLASSIC_ROUTE_KEYS, norm)) {
+      return s1 + ' \u2192 ' + s2;
+    }
+    return s1 + ' \u2192 ' + s2 + ' \u2192 ' + s3;
+  }
 
   function todayIso() {
     return new Date().toISOString().slice(0, 10);
@@ -345,7 +415,7 @@
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
       out[k] = v;
     });
-    if (!out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route && !out.listening && !out.story && !out.soundbook) return null;
+    if (!out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route && !out.stop3 && !out.classic && !out.listening && !out.story && !out.soundbook) return null;
     return out;
   }
 
@@ -394,6 +464,19 @@
       storyEl.appendChild(option);
     });
     var routeEl = document.getElementById('st-route');
+    var routeComposerEl = document.getElementById('st-route-composer');
+    var classicMechEl = document.getElementById('st-classic-mechanics');
+    var customPassageFold = document.getElementById('st-custom-passage-fold');
+    var customTitleEl = document.getElementById('st-custom-title');
+    var customSceneEl = document.getElementById('st-custom-scene');
+    var customScenePillsEl = document.getElementById('st-custom-scene-pills');
+    var customTextEl = document.getElementById('st-custom-text');
+    var customCountEl = document.getElementById('st-custom-count');
+    var customQuestionEl = document.getElementById('st-custom-question');
+    var customAnswerLineEl = document.getElementById('st-custom-answer-line');
+    var clearCustomBtn = document.getElementById('st-clear-custom-passage');
+    var printPassageBtn = document.getElementById('st-print-passage-btn');
+    var VALID_CUSTOM_SCENES = { pond: 1, bee: 1, ice: 1, seed: 1, firefly: 1, tidepool: 1, beaver: 1, watercycle: 1, owl: 1 };
     var titleEl = document.getElementById('st-title');
     var exportBtn = document.getElementById('st-export-result');
     var copyLinkBtn = document.getElementById('st-copy-link');
@@ -401,6 +484,7 @@
     var studentHtmlBtn = document.getElementById('st-export-student-html');
     var exportSummaryEl = document.getElementById('st-export-summary');
     var postcardBtn = document.getElementById('st-export-postcard');
+    var passportBtn = document.getElementById('st-export-passport');
     var worksheetBtn = document.getElementById('st-export-worksheet');
     var familyCardBtn = document.getElementById('st-export-family-card');
     var weekStripBtn = document.getElementById('st-export-week-strip');
@@ -409,6 +493,12 @@
     var quickStartBtn = document.getElementById('st-export-quickstart');
     var paperBtn = document.getElementById('st-export-paper');
     var paperChoice = document.getElementById('st-paper-choice');
+    if (paperChoice && Array.isArray(api.VILLAGE_VISITORS)) {
+      var storiesOpt = paperChoice.querySelector('[value="stories"]');
+      var nBooks = api.VILLAGE_VISITORS.length;
+      var countWord = nBooks === 6 ? 'six' : (nBooks === 4 ? 'four' : String(nBooks));
+      if (storiesOpt) storiesOpt.textContent = 'All ' + countWord + ' readers with retelling cards · ' + (nBooks * 2) + ' pages';
+    }
     var paperBooks = document.getElementById('st-print-sound-stories');
     if (paperBooks) Object.keys(api.SOUND_STORIES).forEach(function (id) {
       var option = document.createElement('option');
@@ -606,8 +696,8 @@
         step('Listen for', practice.explanation);
       }
       if (runObj.visitor) {
-        var story = runObj.visitor.id, moment = api.STORY_MOMENTS[story];
-        step('Read and retell', 'Open “' + api.storyTitle(story) + '” in Storybooks. On page two, choose Act it out. ' +
+        var story = runObj.visitor.id, moment = api.STORY_MOMENTS && api.STORY_MOMENTS[story];
+        if (moment) step('Read and retell', 'Open “' + api.storyTitle(story) + '” in Storybooks. On page two, choose Act it out. ' +
           moment.predict + ' After the change, invite the reader to finish “' + moment.say + '”');
       }
       var soundBooks = api.soundBookIds(soundBookEl && soundBookEl.value);
@@ -754,14 +844,135 @@
     var startLearner = (hashCfg && hashCfg.learner) ? hashCfg.learner.slice(0, 40) : 'Explorer';
     var homePackMap = api.HOME_ENCOURAGEMENT || Object.create(null);
     var startHomeLang = (hashCfg && hashCfg.homelang && Object.prototype.hasOwnProperty.call(homePackMap, hashCfg.homelang)) ? hashCfg.homelang : '';
-    var startListening = hashCfg && api.listeningTask(hashCfg.listening) ? hashCfg.listening : '';
+    function sanitizeCustomPassageHost(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+      if (typeof api.sanitizeCustomPassage === 'function') return api.sanitizeCustomPassage(raw);
+      var rawText = String(raw.text || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700);
+      if (!rawText) return null;
+      var parts = rawText.split(/(?<=[.!?])\s+|\r?\n+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6);
+      if (!parts.length) return null;
+      var title = String(raw.title || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 60) || 'Class reading passage';
+      var scene = (typeof raw.scene === 'string' && Object.prototype.hasOwnProperty.call(VALID_CUSTOM_SCENES, raw.scene)) ? raw.scene : 'pond';
+      var question = String(raw.question || '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+      var rawAns = parseInt(raw.answerLine, 10);
+      var answerLine = (isFinite(rawAns) && rawAns >= 0) ? Math.min(rawAns, parts.length - 1) : 0;
+      var out = { title: title, scene: scene, text: parts.join(' '), sentences: parts };
+      if (question) { out.question = question; out.answerLine = answerLine; }
+      return out;
+    }
+    function readCustomPassageFromForm() {
+      if (!customTextEl) return null;
+      var txt = String(customTextEl.value || '').trim();
+      if (!txt) return null;
+      return sanitizeCustomPassageHost({
+        title: customTitleEl ? customTitleEl.value : '',
+        scene: customSceneEl ? customSceneEl.value : 'pond',
+        text: txt,
+        question: customQuestionEl ? customQuestionEl.value : '',
+        answerLine: customAnswerLineEl ? parseInt(customAnswerLineEl.value, 10) : 0
+      });
+    }
+    function syncCustomListeningOption(cp) {
+      if (!listeningEl) return;
+      var existing = listeningEl.querySelector('option[value="custom-read"]');
+      if (cp) {
+        if (!existing) {
+          existing = document.createElement('option');
+          existing.value = 'custom-read';
+          var firstGroup = listeningEl.querySelector('optgroup');
+          if (firstGroup) listeningEl.insertBefore(existing, firstGroup);
+          else listeningEl.appendChild(existing);
+        }
+        existing.textContent = 'Custom passage: ' + cp.title;
+      } else if (existing) {
+        if (listeningEl.value === 'custom-read') listeningEl.value = '';
+        existing.remove();
+      }
+    }
+    function syncCustomScenePills() {
+      if (!customScenePillsEl || !customSceneEl) return;
+      var cur = Object.prototype.hasOwnProperty.call(VALID_CUSTOM_SCENES, customSceneEl.value) ? customSceneEl.value : 'pond';
+      Array.prototype.forEach.call(customScenePillsEl.querySelectorAll('[data-st-custom-scene]'), function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-st-custom-scene') === cur));
+      });
+    }
+    function resolvePrintablePassageTask(listenVal, cp) {
+      var id = String(listenVal || '');
+      if ((id === 'custom-read' || (!id && cp)) && cp) {
+        if (typeof api.buildCustomPassageTask === 'function') return api.buildCustomPassageTask(cp);
+        var sents = Array.isArray(cp.sentences) && cp.sentences.length ? cp.sentences : [cp.text];
+        var qs = [];
+        if (cp.question) qs.push([cp.answerLine || 0, cp.question, 'Look back at each sentence to find the clue.', 'Sentence ' + ((cp.answerLine || 0) + 1) + ' gives the key detail.']);
+        return {
+          id: 'custom-read',
+          kind: 'read',
+          title: cp.title,
+          data: { id: 'custom-read', title: cp.title, picture: cp.scene || 'pond', band: 'custom', bandLabel: 'Custom', isCustom: true, sentences: sents, questions: qs, retell: 'Tell what happened in your own words.' }
+        };
+      }
+      var mappedId = (id === 'read-all' || id === 'read-early') ? 'read1'
+        : (id === 'read-growing' ? 'read2'
+          : (id === 'read-fluent' ? 'read7' : id));
+      var t = mappedId && typeof api.listeningTask === 'function' ? api.listeningTask(mappedId) : null;
+      if (t && t.kind === 'read') return t;
+      var fb = typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null;
+      return (fb && fb.kind === 'read') ? fb : null;
+    }
+    function syncPrintPassageButton() {
+      if (!printPassageBtn) return;
+      var task = resolvePrintablePassageTask(listeningEl ? listeningEl.value : '', readCustomPassageFromForm());
+      printPassageBtn.textContent = task ? ('Print passage sheet: ' + task.title + ' (.html)') : 'Print passage sheet (.html)';
+      printPassageBtn.disabled = !(task && typeof api.buildPrintablePassageHtml === 'function');
+    }
+    function updateCustomPassageUi() {
+      var cp = readCustomPassageFromForm();
+      syncCustomScenePills();
+      syncCustomListeningOption(cp);
+      syncPrintPassageButton();
+      if (customCountEl) {
+        var n = cp && Array.isArray(cp.sentences) ? cp.sentences.length : 0;
+        customCountEl.textContent = n ? ('(' + n + ' of 6 sentence' + (n === 1 ? '' : 's') + ' ready)') : '(Optional — add 1 to 6 sentences)';
+      }
+      if (clearCustomBtn) {
+        var anyText = !!((customTitleEl && customTitleEl.value.trim()) || (customTextEl && customTextEl.value.trim()) || (customQuestionEl && customQuestionEl.value.trim()));
+        clearCustomBtn.disabled = !anyText;
+      }
+      return cp;
+    }
+    function normalizeListeningChoice(val, cp) {
+      var customObj = arguments.length >= 2 ? cp : readCustomPassageFromForm();
+      if (typeof api.listeningChoice === 'function') return api.listeningChoice(val, customObj);
+      if (val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent') return val;
+      if (val === 'custom-read' && customObj) return 'custom-read';
+      return val && typeof api.listeningTask === 'function' && api.listeningTask(val) ? val : '';
+    }
+    function listeningSummaryLabel(val, cp) {
+      var customObj = arguments.length >= 2 ? cp : readCustomPassageFromForm();
+      if (val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' || val === 'custom-read') {
+        if (typeof api.listeningBundleLabel === 'function') {
+          var lbl = api.listeningBundleLabel(val, customObj);
+          if (lbl) return lbl;
+        }
+        if (val === 'read-all') return customObj ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+        if (val === 'read-early') return 'Early animated passages (3 · Gr 1–2)';
+        if (val === 'read-growing') return 'Growing animated passages (3 · Gr 3–5)';
+        if (val === 'read-fluent') return 'Fluent animated passages (3 · Gr 4–6)';
+        if (val === 'custom-read') return customObj ? ('Custom passage: ' + customObj.title) : '';
+      }
+      var lt = val && typeof api.listeningTask === 'function' ? api.listeningTask(val) : null;
+      return lt && lt.title ? lt.title : '';
+    }
+    var startListening = hashCfg ? normalizeListeningChoice(hashCfg.listening, null) : '';
     if (listeningEl) listeningEl.value = startListening;
     var startSoundBook = api.soundBookChoice(hashCfg && hashCfg.soundbook);
     if (soundBookEl) soundBookEl.value = startSoundBook;
     var startStory = api.storyChoice(hashCfg && hashCfg.story);
     if (storyEl) storyEl.value = startStory;
-    var startRouteKey = (hashCfg && hashCfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, hashCfg.route)) ? hashCfg.route : '';
+    var startStop3 = (hashCfg && (hashCfg.stop3 === 'lantern' || hashCfg.stop3 === 'lighthouse')) ? hashCfg.stop3 : '';
+    var startRouteKey = (hashCfg && hashCfg.route) ? resolveRouteKey(hashCfg.route, startStop3) : '';
     var startRouteSpec = startRouteKey ? ROUTE_CHOICES[startRouteKey] : null;
+    var hashStop3 = startRouteKey ? '' : startStop3;
+    var startClassic = !!(hashCfg && (hashCfg.classic === '1' || hashCfg.classic === 'true'));
 
     if (subjectEl) subjectEl.value = startSubject;
     if (wordsEl) wordsEl.value = startWords;
@@ -770,9 +981,49 @@
     if (learnerEl) learnerEl.value = startLearner;
     if (homeLangEl) homeLangEl.value = startHomeLang;
     if (routeEl) routeEl.value = startRouteKey;
+    if (classicMechEl) classicMechEl.checked = startClassic;
     if (hashCfg && (hashCfg.words || hashCfg.learner)) scrubSensitiveHash();
 
+    function stopBrowserFallbackSpeech() {
+      try {
+        if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+    function speakWithBrowserFallback(text, rate, onDone) {
+      var clean = String(text || '').replace(/\s+/g, ' ').trim();
+      var done = typeof onDone === 'function' ? onDone : function () {};
+      if (!clean) { done(); return false; }
+      try {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+          done();
+          return false;
+        }
+        stopBrowserFallbackSpeech();
+        var utt = new window.SpeechSynthesisUtterance(clean);
+        utt.lang = 'en-US';
+        utt.rate = Math.max(0.5, Math.min(2.0, Number(rate) || 0.96));
+        var settled = false;
+        var finish = function () {
+          if (settled) return;
+          settled = true;
+          done();
+        };
+        utt.onend = finish;
+        utt.onerror = finish;
+        window.speechSynthesis.speak(utt);
+        return true;
+      } catch (_) {
+        done();
+        return false;
+      }
+    }
+    window.__stSpeakFallback = speakWithBrowserFallback;
+    window.__stStopFallbackSpeech = stopBrowserFallbackSpeech;
+
     var trail = api.mountStoryTrail(mount, {
+      speakFallback: speakWithBrowserFallback,
       initialConfig: {
         subject: startSubject,
         words: startWords,
@@ -784,14 +1035,24 @@
         story: startStory,
         soundBook: startSoundBook,
         stop1: startRouteSpec ? startRouteSpec.stop1 : '',
-        stop2: startRouteSpec ? startRouteSpec.stop2 : ''
+        stop2: startRouteSpec ? startRouteSpec.stop2 : '',
+        stop3: startRouteSpec ? startRouteSpec.stop3 : hashStop3,
+        classicMechanics: startClassic
       },
       onExportResult: exportResult,
       onListeningChange: function (id) {
-        if (listeningEl) listeningEl.value = id;
-        var task = api.listeningTask(id);
+        var cp = readCustomPassageFromForm();
+        var normId = normalizeListeningChoice(id, cp);
+        syncCustomListeningOption(cp);
+        if (listeningEl) listeningEl.value = normId;
+        syncPrintPassageButton();
+        var label = listeningSummaryLabel(normId, cp);
         updateExportSummary();
-        setStatus(task ? 'Added “' + task.title + '” to the next student file.' : 'Removed the extra listening activity.');
+        if (normId === 'read-all') setStatus('Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
+        else if (normId === 'read-early') setStatus('Added Early animated passages (3 · Gr 1–2) to the next student file.');
+        else if (normId === 'read-growing') setStatus('Added Growing animated passages (3 · Gr 3–5) to the next student file.');
+        else if (normId === 'read-fluent') setStatus('Added Fluent animated passages (3 · Gr 4–6) to the next student file.');
+        else setStatus(label ? ('Added “' + label + '” to the next student file.') : 'Removed the extra listening activity.');
       },
       onUdlChange: function () {
         updateExportSummary();
@@ -821,7 +1082,9 @@
         if (subjectEl.value === finished.subject && wordsEl.value === finished.words &&
             seedEl.value.trim() === finished.seed && titleEl.value.trim() === finished.title) {
           seedEl.value = ready.seedRaw;
-          if (routeEl.value) routeEl.value = ready.route.slice(0, 2).join('-');
+          hashStop3 = '';
+          if (routeEl.value) routeEl.value = routeKeyForStops(ready.route);
+          syncRouteComposer();
         }
         renderPreviewStops(ready);
         setStatus('Keepsake placed. The plan shows the next trail. Choose Save results to download the lesson just completed.');
@@ -861,8 +1124,9 @@
       if (subj !== 'math' && subj !== 'vocab') subj = 'phonics';
       var lang = homeLangEl ? homeLangEl.value : '';
       if (!lang || !Object.prototype.hasOwnProperty.call(homePackMap, lang)) lang = '';
-      var rKey = routeEl ? routeEl.value : '';
-      var rSpec = (rKey && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, rKey)) ? ROUTE_CHOICES[rKey] : null;
+      var rKey = routeEl ? resolveRouteKey(routeEl.value, '') : '';
+      var rSpec = rKey ? ROUTE_CHOICES[rKey] : null;
+      var cp = readCustomPassageFromForm();
       var cfg = {
         subject: subj,
         words: wordsEl ? wordsEl.value : PRESETS.digraphs.words,
@@ -870,12 +1134,15 @@
         learner: learnerEl && learnerEl.value.trim() ? learnerEl.value.trim() : 'Explorer',
         title: titleEl && titleEl.value.trim() ? titleEl.value.trim() : 'Trail Errand',
         homeLang: lang,
-        listening: listeningEl ? listeningEl.value : '',
+        listening: listeningEl ? normalizeListeningChoice(listeningEl.value, cp) : '',
+        customPassage: cp || undefined,
         story: api.storyChoice(storyEl && storyEl.value),
         soundBook: api.soundBookChoice(soundBookEl && soundBookEl.value),
         route: '',
         stop1: rSpec ? rSpec.stop1 : '',
-        stop2: rSpec ? rSpec.stop2 : ''
+        stop2: rSpec ? rSpec.stop2 : '',
+        stop3: rSpec ? rSpec.stop3 : hashStop3,
+        classicMechanics: !!(classicMechEl && classicMechEl.checked)
       };
       var data = imported.subject === subj ? imported : {};
       return Object.assign(cfg, api.lessonMedia({ subject: subj, words: cfg.words, pictures: data.pictures, audioClips: data.audioClips }));
@@ -890,6 +1157,7 @@
       if (prefs.calm) labels.push('Calm paper');
       if (prefs.reducedMotion) labels.push('Less motion');
       if (prefs.duskMode) labels.push('Warm dusk');
+      if (prefs.boardView) labels.push('Board view');
       if (prefs.sound === false) labels.push('Quiet sound');
       if (prefs.autoAsk === true) labels.push('Auto-read questions');
       else if (prefs.autoAsk === false) labels.push('Manual question audio');
@@ -905,13 +1173,28 @@
       var parts = [items.length + ' ' + subjLabel];
       if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
       if (cfg.soundBook) parts.push('Sound stories: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
-      if (cfg.listening && typeof api.listeningTask === 'function') {
-        var lt = api.listeningTask(cfg.listening);
-        if (lt && lt.title) parts.push('Listening: ' + lt.title);
+      if (cfg.listening) {
+        var ltLabel = listeningSummaryLabel(cfg.listening, cfg.customPassage);
+        if (ltLabel) parts.push('Listening: ' + ltLabel);
+      }
+      if (cfg.customPassage && cfg.listening !== 'custom-read') {
+        parts.push('Custom passage: ' + cfg.customPassage.title);
       }
       if (cfg.homeLang && homeLangEl && homeLangEl.selectedOptions && homeLangEl.selectedOptions[0]) {
         parts.push('Home language: ' + homeLangEl.selectedOptions[0].textContent.trim());
       }
+      var activeRouteKey = routeEl ? resolveRouteKey(routeEl.value, '') : '';
+      if (activeRouteKey) {
+        parts.push('Route: ' + formatRouteLabel(activeRouteKey, true));
+      } else if (hashStop3) {
+        parts.push('Stop 3: ' + (SHORT_STOP_LABELS[hashStop3] || hashStop3));
+      } else if (trail && typeof trail.getCurrentRun === 'function') {
+        var liveRun = trail.getCurrentRun();
+        if (liveRun && Array.isArray(liveRun.route) && liveRun.route.length) {
+          parts.push('Route: ' + liveRun.route.map(function (id) { return SHORT_STOP_LABELS[id] || id; }).join(' \u2192 '));
+        }
+      }
+      if (cfg.classicMechanics) parts.push('Classic multiple-choice');
       var udlPrefs = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
       var udlLabels = formatActiveUdlLabels(udlPrefs);
       if (udlLabels.length) parts.push('Default supports: ' + udlLabels.join(', '));
@@ -928,9 +1211,12 @@
       var extras = [];
       if (cfg.soundBook) extras.push('sound book: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
       if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
-      if (cfg.listening && typeof api.listeningTask === 'function') {
-        var lt = api.listeningTask(cfg.listening);
-        if (lt && lt.title) extras.push('listening: ' + lt.title);
+      if (cfg.listening) {
+        var ltApp = listeningSummaryLabel(cfg.listening, cfg.customPassage);
+        if (ltApp) extras.push('listening: ' + ltApp);
+      }
+      if (cfg.customPassage && cfg.listening !== 'custom-read') {
+        extras.push('custom passage: ' + cfg.customPassage.title);
       }
       var qrNotice = '';
       if (qrPanel && !qrPanel.hidden && typeof renderQrPanel === 'function') {
@@ -955,7 +1241,15 @@
       verbPairs: 'past tense ed ing endings suffix',
       plural: 'plurals s es ending suffix',
       trigraphs: 'trigraph three letters tch dge igh',
-      rControlled: 'bossy r',
+      cvc: 'cvc short vowels consonant vowel consonant early reading',
+      blends: 'consonant blends starting blends initial blends',
+      digraphs: 'digraph digraphs sh ch two letters one sound',
+      diphthongs: 'diphthong diphthongs oi ou ow vowel pairs',
+      numberPairs: 'homophone homophones sound alike counting',
+      naturePairs: 'homophone homophones sound alike outdoors',
+      actionPairs: 'homophone homophones sound alike actions',
+      morphology: 'morphology prefix prefixes suffix suffixes word parts',
+      rControlled: 'bossy r r controlled r-controlled',
       vowelTeams: 'long vowel long vowels',
       stageBook: 'long vowel long vowels decodable storybook',
       pupBook: 'decodable storybook',
@@ -980,6 +1274,7 @@
 
     var starterSearch = document.getElementById('st-find-preset');
     var allStarters = document.getElementById('st-show-all');
+    var allStartersFold = document.getElementById('st-all-starters');
     function filterStarters() {
       function markMath(str) {
         return String(str || '').toLowerCase()
@@ -998,6 +1293,7 @@
         return unmarkMath(markMath(str).replace(/[-–—/(),|+×÷*.\n]+/g, ' ')).trim();
       }
       var query = normalizeQuery(starterSearch.value).split(/\s+/).filter(Boolean);
+      if (query.length && allStartersFold) allStartersFold.open = true;
       var shown = 0;
       Array.prototype.forEach.call(document.querySelectorAll('.st-preset-group'), function (group) {
         var count = 0;
@@ -1026,13 +1322,19 @@
           filterStarters();
         }
       });
-      allStarters.addEventListener('click', function () { starterSearch.value = ''; filterStarters(); starterSearch.focus(); });
+      allStarters.addEventListener('click', function () {
+        starterSearch.value = '';
+        if (allStartersFold) allStartersFold.open = true;
+        filterStarters();
+        starterSearch.focus();
+      });
       filterStarters();
     }
 
     function markStarter() {
-      Array.prototype.forEach.call(document.querySelectorAll('[data-st-preset]'), function (button) {
-        var preset = PRESETS[button.getAttribute('data-st-preset')];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-st-preset], [data-st-quick-preset]'), function (button) {
+        var key = button.getAttribute('data-st-preset') || button.getAttribute('data-st-quick-preset');
+        var preset = PRESETS[key];
         button.setAttribute('aria-pressed', String(!!preset && preset.subject === subjectEl.value && preset.words === wordsEl.value));
       });
     }
@@ -1051,31 +1353,162 @@
         btns[next].focus();
       });
     }
+    function applyPresetKey(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      cancelClipRequest();
+      imported = { subject: '', pictures: {}, audioClips: {} };
+      if (subjectEl) subjectEl.value = p.subject;
+      if (wordsEl) wordsEl.value = p.words;
+      if (seedEl) seedEl.value = p.seed;
+      if (titleEl) titleEl.value = p.title;
+      if (p.soundBook && soundBookEl) soundBookEl.value = p.soundBook;
+      markStarter();
+      applyForm();
+    }
+    wireTeacherRovingKeys(document.querySelector('.st-quick-starters'), '[data-st-quick-preset]');
     wireTeacherRovingKeys(document.querySelector('.st-preset-row'), '[data-st-preset]');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-st-preset]'), function (btn) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-st-quick-preset]'), function (btn) {
       btn.addEventListener('click', function () {
-        var key = btn.getAttribute('data-st-preset');
-        var p = PRESETS[key];
-        if (!p) return;
-        cancelClipRequest();
-        imported = { subject: '', pictures: {}, audioClips: {} };
-        if (subjectEl) subjectEl.value = p.subject;
-        if (wordsEl) wordsEl.value = p.words;
-        if (seedEl) seedEl.value = p.seed;
-        if (titleEl) titleEl.value = p.title;
-        if (p.soundBook && soundBookEl) soundBookEl.value = p.soundBook;
-        markStarter();
-        applyForm();
+        applyPresetKey(btn.getAttribute('data-st-quick-preset'));
       });
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-st-preset]'), function (btn) {
+      btn.addEventListener('click', function () {
+        applyPresetKey(btn.getAttribute('data-st-preset'));
+      });
+    });
+
+    function syncRouteComposer() {
+      if (!routeComposerEl) return;
+      var activeKey = routeEl ? resolveRouteKey(routeEl.value, '') : '';
+      var spec = activeKey ? ROUTE_CHOICES[activeKey] : null;
+      var isAuto = !spec && !hashStop3;
+      var autoBtn = routeComposerEl.querySelector('[data-st-route-auto="1"]');
+      if (autoBtn) autoBtn.setAttribute('aria-pressed', String(isAuto));
+      Array.prototype.forEach.call(routeComposerEl.querySelectorAll('[data-st-route-slot]'), function (btn) {
+        var slot = btn.getAttribute('data-st-route-slot');
+        var stop = btn.getAttribute('data-st-route-stop');
+        var pressed = false;
+        if (spec) {
+          pressed = (slot === '1' && spec.stop1 === stop) || (slot === '2' && spec.stop2 === stop) || (slot === '3' && spec.stop3 === stop);
+        } else if (hashStop3 && slot === '3') {
+          pressed = hashStop3 === stop;
+        }
+        btn.setAttribute('aria-pressed', String(pressed));
+      });
+    }
+    if (routeComposerEl) {
+      wireTeacherRovingKeys(routeComposerEl, '.st-route-pill');
+      var autoPill = routeComposerEl.querySelector('[data-st-route-auto="1"]');
+      if (autoPill) {
+        autoPill.addEventListener('click', function () {
+          hashStop3 = '';
+          if (routeEl) routeEl.value = '';
+          syncRouteComposer();
+          applyForm();
+        });
+      }
+      Array.prototype.forEach.call(routeComposerEl.querySelectorAll('[data-st-route-slot]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var slotIdx = Number(btn.getAttribute('data-st-route-slot')) - 1;
+          var stopId = btn.getAttribute('data-st-route-stop') || '';
+          if (slotIdx < 0 || slotIdx > 2 || !stopId) return;
+          var curKey = routeEl ? resolveRouteKey(routeEl.value, '') : '';
+          var curSpec = curKey ? ROUTE_CHOICES[curKey] : null;
+          var liveRunNow = trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null;
+          var base = curSpec
+            ? [curSpec.stop1, curSpec.stop2, curSpec.stop3]
+            : (liveRunNow && Array.isArray(liveRunNow.route) && liveRunNow.route.length >= 3
+              ? liveRunNow.route.slice(0, 3)
+              : ['brook', 'crates', hashStop3 || 'lantern']);
+          base[slotIdx] = stopId;
+          var nextKey = routeKeyForStops(base);
+          if (!nextKey) return;
+          hashStop3 = '';
+          if (routeEl) routeEl.value = nextKey;
+          syncRouteComposer();
+          applyForm();
+        });
+      });
+      syncRouteComposer();
+    }
 
     var applyBtn = document.getElementById('st-apply-config');
     if (applyBtn) applyBtn.addEventListener('click', applyForm);
     if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
-    if (listeningEl) listeningEl.addEventListener('change', applyForm);
+    if (listeningEl) listeningEl.addEventListener('change', function () { syncPrintPassageButton(); applyForm(); });
+    if (printPassageBtn) {
+      printPassageBtn.addEventListener('click', function () {
+        if (typeof api.buildPrintablePassageHtml !== 'function') {
+          setStatus('Printable passage sheet is unavailable in this browser.');
+          return;
+        }
+        var task = resolvePrintablePassageTask(listeningEl ? listeningEl.value : '', readCustomPassageFromForm());
+        if (!task) {
+          setStatus('Pick a Read Together passage or enter a custom passage first.');
+          return;
+        }
+        var html = api.buildPrintablePassageHtml(task, document);
+        if (!html) {
+          setStatus('Could not build printable passage sheet.');
+          return;
+        }
+        var slug = String(task.title || task.id || 'passage').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'passage';
+        var name = 'Packets-passage-' + slug + '.html';
+        var ok = downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable illustrated passage sheet ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
+      });
+    }
     if (storyEl) storyEl.addEventListener('change', applyForm);
     if (soundBookEl) soundBookEl.addEventListener('change', applyForm);
-    if (routeEl) routeEl.addEventListener('change', applyForm);
+    if (routeEl) routeEl.addEventListener('change', function () { hashStop3 = ''; syncRouteComposer(); applyForm(); });
+    if (classicMechEl) classicMechEl.addEventListener('change', applyForm);
+    if (customScenePillsEl) {
+      wireTeacherRovingKeys(customScenePillsEl, '[data-st-custom-scene]');
+      Array.prototype.forEach.call(customScenePillsEl.querySelectorAll('[data-st-custom-scene]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var sc = btn.getAttribute('data-st-custom-scene') || 'pond';
+          if (customSceneEl && Object.prototype.hasOwnProperty.call(VALID_CUSTOM_SCENES, sc)) customSceneEl.value = sc;
+          updateCustomPassageUi();
+          if (readCustomPassageFromForm()) applyForm();
+          else updateExportSummary();
+        });
+      });
+    }
+    if (customSceneEl) customSceneEl.addEventListener('change', function () {
+      updateCustomPassageUi();
+      if (readCustomPassageFromForm()) applyForm();
+      else updateExportSummary();
+    });
+    if (customTitleEl) {
+      customTitleEl.addEventListener('input', function () { updateCustomPassageUi(); updateExportSummary(); });
+      customTitleEl.addEventListener('change', function () { updateCustomPassageUi(); if (readCustomPassageFromForm()) applyForm(); else updateExportSummary(); });
+    }
+    if (customTextEl) {
+      customTextEl.addEventListener('input', function () { updateCustomPassageUi(); updateExportSummary(); });
+      customTextEl.addEventListener('change', function () { updateCustomPassageUi(); applyForm(); });
+    }
+    if (customQuestionEl) {
+      customQuestionEl.addEventListener('input', function () { updateCustomPassageUi(); updateExportSummary(); });
+      customQuestionEl.addEventListener('change', function () { updateCustomPassageUi(); if (readCustomPassageFromForm()) applyForm(); else updateExportSummary(); });
+    }
+    if (customAnswerLineEl) {
+      customAnswerLineEl.addEventListener('change', function () { updateCustomPassageUi(); if (readCustomPassageFromForm()) applyForm(); else updateExportSummary(); });
+    }
+    if (clearCustomBtn) {
+      clearCustomBtn.addEventListener('click', function () {
+        if (customTitleEl) customTitleEl.value = '';
+        if (customTextEl) customTextEl.value = '';
+        if (customSceneEl) customSceneEl.value = 'pond';
+        if (customQuestionEl) customQuestionEl.value = '';
+        if (customAnswerLineEl) customAnswerLineEl.value = '0';
+        updateCustomPassageUi();
+        applyForm();
+        setStatus('Cleared the custom reading passage.');
+      });
+    }
+    updateCustomPassageUi();
     if (wordsEl) wordsEl.addEventListener('input', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
     if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
     if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
@@ -1109,11 +1542,13 @@
       if (cfg.soundBook) parts.push('soundbook=' + encodeURIComponent(cfg.soundBook));
       var route = Array.isArray(optRoute) && optRoute.length ? optRoute : null;
       if (!route) {
-        var rKey = cfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, cfg.route) ? cfg.route : '';
+        var rKey = resolveRouteKey(cfg.route, cfg.stop3);
         var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
         route = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute })).route;
       }
-      parts.push('route=' + route.slice(0, 2).join('-'));
+      var routeParam = routeKeyForStops(route);
+      if (routeParam) parts.push('route=' + routeParam);
+      if (cfg.classicMechanics) parts.push('classic=1');
       // Explicitly omit learner code name for classroom privacy.
       return base + '#' + parts.join('&');
     }
@@ -1191,16 +1626,29 @@
       if (it && it.soundBook) {
         tags.push('sound: ' + (it.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[it.soundBook] && api.SOUND_STORIES[it.soundBook].title) || it.soundBook)));
       }
-      if (it && it.listening && typeof api.listeningTask === 'function') {
+      if (it && it.listening === 'read-all') {
+        tags.push(it.customPassage ? 'listen: 9 + custom passages' : 'listen: 9 animated passages');
+      } else if (it && it.listening === 'read-early') {
+        tags.push('listen: Early passages (3)');
+      } else if (it && it.listening === 'read-growing') {
+        tags.push('listen: Growing passages (3)');
+      } else if (it && it.listening === 'read-fluent') {
+        tags.push('listen: Fluent passages (3)');
+      } else if (it && it.listening === 'custom-read') {
+        tags.push('listen: Custom passage' + (it.customPassage && it.customPassage.title ? (': ' + it.customPassage.title) : ''));
+      } else if (it && it.listening && typeof api.listeningTask === 'function') {
         var ltT = api.listeningTask(it.listening);
         if (ltT && ltT.title) tags.push('listen: ' + ltT.title);
+      }
+      if (it && it.customPassage && it.customPassage.title && it.listening !== 'custom-read') {
+        tags.push('custom passage: ' + it.customPassage.title);
       }
       return tags;
     }
     function buildQrPosterArticleHtml(cfg, svgMarkup, url, eyebrowText, useH2) {
       var subjLabel = cfg.subject === 'math' ? 'Math facts' : (cfg.subject === 'vocab' ? 'Vocabulary' : 'Phonics & words');
       var items = api.lessonItems(cfg.subject, cfg.words);
-      var rKey = cfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, cfg.route) ? cfg.route : '';
+      var rKey = resolveRouteKey(cfg.route, cfg.stop3);
       var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
       var runPreview = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute }));
       var routeLabel = (runPreview.scenes || []).map(function (s) { return s.title || s.id; }).join(' \u2192 ');
@@ -1224,7 +1672,7 @@
       return '<article class="poster">' +
         '<p class="eyebrow">' + escPosterHtml(eyebrowText) + '</p>' +
         headingTag +
-        '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; ' + items.length + ' item' + (items.length === 1 ? '' : 's') + ' &middot; Seed <code>' + escPosterHtml(cfg.seed) + '</code>' + (routeLabel ? (' &middot; ' + escPosterHtml(routeLabel)) : '') + '</p>' +
+        '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; ' + items.length + ' item' + (items.length === 1 ? '' : 's') + ' &middot; Seed <code>' + escPosterHtml(cfg.seed) + '</code>' + (routeLabel ? (' &middot; ' + escPosterHtml(routeLabel)) : '') + (cfg.classicMechanics ? ' &middot; Classic multiple-choice' : '') + '</p>' +
         readHtml +
         greetHtml +
         qrBlock +
@@ -1279,8 +1727,10 @@
         '<div class="grid">' +
         '<section class="box"><h2>Keyboard shortcuts</h2><ul>' +
         '<li><kbd>1</kbd>–<kbd>4</kbd> Select an answer choice</li>' +
-        '<li><kbd>H</kbd> Hear a clue, question, definition, or word audio</li>' +
+        '<li><kbd>H</kbd> / <kbd>Space</kbd> Hear a clue, question, definition, or word audio</li>' +
         '<li><kbd>R</kbd> Read passage, page, or story aloud (pause/resume)</li>' +
+        '<li><kbd>I</kbd> / <kbd>?</kbd> / <kbd>Shift</kbd>+<kbd>H</kbd> Show a hint (&ldquo;Need a hint?&rdquo;)</li>' +
+        '<li><kbd>M</kbd> Show a worked example (&ldquo;Show me how&rdquo;)</li>' +
         '<li><kbd>B</kbd> Play the sound-by-sound blend wave</li>' +
         '<li><kbd>S</kbd> Math visual model, bar-model tip, or 0.8&times; slower replay (Echo Reading &amp; Workshop)</li>' +
         '<li><kbd>N</kbd> Advance to the next trial or stop</li>' +
@@ -1329,7 +1779,6 @@
         buildQrPosterArticleHtml(cfg, svgMarkup, url, "Wordwright's Cottage & Story Trail", false) +
         '</main></body></html>';
     }
-    var SHORT_STOP_LABELS = { brook: 'Brook', train: 'Express', crates: 'Dock', garden: 'Orchard', lantern: 'Lantern' };
     function shortRouteText(scenes) {
       return (scenes || []).map(function (s) { return SHORT_STOP_LABELS[s.id] || s.title || s.id; }).join(' \u2192 ');
     }
@@ -1346,13 +1795,14 @@
           skipped += 1;
         }
         if (list.length >= 2) {
-          var rKeyI = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? item.route : '';
+          var rKeyI = resolveRouteKey(item.route, item.stop3);
           var rCfgI = rKeyI ? Object.assign({}, item, ROUTE_CHOICES[rKeyI]) : item;
           var rPrevI = api.createStoryRun(Object.assign({}, rCfgI, { previousRoute: trail.getCottageState().lastRoute }));
           var subjI = item.subject === 'math' ? 'Math facts' : (item.subject === 'vocab' ? 'Vocabulary' : 'Phonics');
           var cntI = api.lessonItems(item.subject, item.words).length;
           var rTagsI = formatReadingExtras(item);
           if (item.homeLang && Object.prototype.hasOwnProperty.call(homePackMap, item.homeLang)) rTagsI.push('lang: ' + item.homeLang);
+          if (item.classicMechanics) rTagsI.push('classic choices');
           var extrasSub = rTagsI.length ? ('<br><span data-st-roster-reading="1">' + escPosterHtml(rTagsI.join(' \u00b7 ')) + '</span>') : '';
           rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + extrasSub + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI.scenes)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
         }
@@ -1455,7 +1905,7 @@
         ? ('<p class="bilingual-note" lang="' + escPosterHtml(cfg.homeLang) + '" dir="' + escPosterHtml(langPack.dir || 'ltr') + '" data-st-qr-week-bilingual="' + escPosterHtml(cfg.homeLang) + '">' + escPosterHtml(langPack.greet) + '</p>')
         : '';
       var prevRoute = trail.getCottageState().lastRoute;
-      var rKey = cfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, cfg.route) ? cfg.route : '';
+      var rKey = resolveRouteKey(cfg.route, cfg.stop3);
       var denseFound = false;
       var dayCards = [];
       for (var d = 1; d <= 5; d++) {
@@ -1469,7 +1919,9 @@
           listening: cfg.listening || '',
           story: cfg.story || '',
           soundBook: cfg.soundBook || '',
-          route: rKey
+          route: rKey,
+          stop3: rKey ? '' : (cfg.stop3 || ''),
+          classicMechanics: !!cfg.classicMechanics
         };
         var runCfg = rKey ? Object.assign({}, dCfg, ROUTE_CHOICES[rKey]) : dCfg;
         var dRun = api.createStoryRun(Object.assign({}, runCfg, { previousRoute: prevRoute }));
@@ -1682,6 +2134,20 @@
         var name = 'Packets-cottage-postcard-' + todayIso() + '.html';
         var ok = downloadText(name, trail.getPostcardHtml(), 'text/html;charset=utf-8');
         setStatus(ok ? ('Saved printable keepsake ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (passportBtn) {
+      passportBtn.addEventListener('click', function () {
+        if (typeof api.buildValleyPassportHtml !== 'function') {
+          setStatus('Valley Explorer Passport printable is unavailable in this browser.');
+          return;
+        }
+        var name = 'Packets-valley-passport.html';
+        var state = trail.getCottageState();
+        var current = typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null;
+        var ok = downloadText(name, api.buildValleyPassportHtml(state, current, document), 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable Valley Explorer Passport ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
       });
     }
 
@@ -1929,13 +2395,23 @@
       var title = String(entry.title || 'Saved Trail').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 64) || 'Saved Trail';
       var seed = String(entry.seed || 'trail-1').replace(/[\u0000-\u001f\u007f]+/g, '').trim().slice(0, 40) || 'trail-1';
       var lang = (typeof entry.homeLang === 'string' && Object.prototype.hasOwnProperty.call(homePackMap, entry.homeLang)) ? entry.homeLang : '';
-      var listen = (typeof entry.listening === 'string' && api.listeningTask(entry.listening)) ? entry.listening : '';
+      var cleanCp = sanitizeCustomPassageHost(entry.customPassage);
+      var listen = (typeof entry.listening === 'string') ? normalizeListeningChoice(entry.listening, cleanCp) : '';
       var story = (typeof entry.story === 'string') ? api.storyChoice(entry.story) : '';
       var book = (typeof entry.soundBook === 'string') ? api.soundBookChoice(entry.soundBook) : '';
-      var route = (typeof entry.route === 'string' && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, entry.route)) ? entry.route : '';
+      var route = (typeof entry.route === 'string') ? resolveRouteKey(entry.route, typeof entry.stop3 === 'string' ? entry.stop3 : '') : '';
       var id = String(entry.id || ('t-' + api.hashSeed(title + '|' + subj + '|' + rawWords.slice(0, 80)))).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('t-' + Date.now());
       var savedAt = String(entry.savedAt || todayIso()).slice(0, 10);
-      return { id: id, title: title, subject: subj, words: rawWords.slice(0, 8000), seed: seed, homeLang: lang, listening: listen, story: story, soundBook: book, route: route, pinned: !!entry.pinned, savedAt: savedAt };
+      var rec = { id: id, title: title, subject: subj, words: rawWords.slice(0, 8000), seed: seed, homeLang: lang, listening: listen, story: story, soundBook: book, route: route, pinned: !!entry.pinned, savedAt: savedAt };
+      if (entry.classicMechanics) rec.classicMechanics = true;
+      if (cleanCp) {
+        rec.customPassage = { title: cleanCp.title, scene: cleanCp.scene, text: cleanCp.text };
+        if (cleanCp.question) {
+          rec.customPassage.question = cleanCp.question;
+          rec.customPassage.answerLine = cleanCp.answerLine || 0;
+        }
+      }
+      return rec;
     }
     function sortSavedTrails(list) {
       var pinned = [], rest = [];
@@ -1988,10 +2464,11 @@
       var isFiltered = !!q || savedSubjFilter !== 'all';
       function formatSavedExtras(it) {
         var tags = formatReadingExtras(it);
-        if (it.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, it.route)) {
-          var rs = ROUTE_CHOICES[it.route];
-          tags.push('route: ' + (SHORT_STOP_LABELS[rs.stop1] || rs.stop1) + ' \u2192 ' + (SHORT_STOP_LABELS[rs.stop2] || rs.stop2));
+        if (it.route) {
+          var normR = resolveRouteKey(it.route, '');
+          if (normR) tags.push('route: ' + formatRouteLabel(normR, false));
         }
+        if (it.classicMechanics) tags.push('classic choices');
         return tags;
       }
       var shown = isFiltered ? list.filter(function (it) {
@@ -2122,10 +2599,21 @@
           if (titleEl) titleEl.value = item.title;
           if (seedEl) seedEl.value = item.seed;
           if (homeLangEl) homeLangEl.value = item.homeLang;
+          if (customTitleEl) customTitleEl.value = (item.customPassage && item.customPassage.title) || '';
+          if (customSceneEl) customSceneEl.value = (item.customPassage && item.customPassage.scene) || 'pond';
+          if (customTextEl) customTextEl.value = (item.customPassage && item.customPassage.text) || '';
+          if (customQuestionEl) customQuestionEl.value = (item.customPassage && item.customPassage.question) || '';
+          if (customAnswerLineEl) customAnswerLineEl.value = String((item.customPassage && typeof item.customPassage.answerLine === 'number') ? item.customPassage.answerLine : 0);
+          if (customPassageFold && item.customPassage) customPassageFold.open = true;
+          updateCustomPassageUi();
           if (listeningEl) listeningEl.value = item.listening;
+          syncPrintPassageButton();
           if (storyEl) storyEl.value = item.story;
           if (soundBookEl) soundBookEl.value = item.soundBook;
           if (routeEl) routeEl.value = item.route;
+          hashStop3 = '';
+          if (classicMechEl) classicMechEl.checked = !!item.classicMechanics;
+          syncRouteComposer();
           markStarter();
           applyForm();
           setSavedStatus('Loaded “' + item.title + '”.');
@@ -2180,11 +2668,13 @@
         });
         var buildSavedRun = function () {
           var st = trail.getCottageState();
-          var rSpec = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? ROUTE_CHOICES[item.route] : null;
+          var rKeyS = resolveRouteKey(item.route, '');
+          var rSpec = rKeyS ? ROUTE_CHOICES[rKeyS] : null;
           return api.createStoryRun(Object.assign({}, item, {
             learner: 'Explorer',
             stop1: rSpec ? rSpec.stop1 : '',
             stop2: rSpec ? rSpec.stop2 : '',
+            stop3: rSpec ? rSpec.stop3 : '',
             unlockedIds: st.unlockedIds,
             previousRoute: st.lastRoute
           }));
@@ -2246,8 +2736,9 @@
         weekStripSavedBtn.setAttribute('aria-label', 'Download 5-day week strip for ' + item.title);
         weekStripSavedBtn.addEventListener('click', function () {
           if (typeof api.buildWeekStripHtml !== 'function') return;
-          var rSpecW = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? ROUTE_CHOICES[item.route] : null;
-          var wkCfg = Object.assign({}, item, { learner: 'Explorer', stop1: rSpecW ? rSpecW.stop1 : '', stop2: rSpecW ? rSpecW.stop2 : '' });
+          var rKeyW = resolveRouteKey(item.route, '');
+          var rSpecW = rKeyW ? ROUTE_CHOICES[rKeyW] : null;
+          var wkCfg = Object.assign({}, item, { learner: 'Explorer', stop1: rSpecW ? rSpecW.stop1 : '', stop2: rSpecW ? rSpecW.stop2 : '', stop3: rSpecW ? rSpecW.stop3 : '' });
           var name = 'Packets-week-strip-' + itemSlug + '-' + todayIso() + '.html';
           var ok = downloadText(name, api.buildWeekStripHtml(wkCfg, trail.getCottageState()), 'text/html;charset=utf-8');
           setSavedStatus(ok ? ('Saved printable 5-day week strip ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
@@ -2261,11 +2752,13 @@
         studentSavedBtn.addEventListener('click', function () {
           if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
           var stNow = trail.getCottageState();
-          var rSpecS = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? ROUTE_CHOICES[item.route] : null;
+          var rKeySa = resolveRouteKey(item.route, '');
+          var rSpecS = rKeySa ? ROUTE_CHOICES[rKeySa] : null;
           var saCfg = Object.assign({}, item, {
             learner: 'Explorer',
             stop1: rSpecS ? rSpecS.stop1 : '',
             stop2: rSpecS ? rSpecS.stop2 : '',
+            stop3: rSpecS ? rSpecS.stop3 : '',
             previousRoute: stNow.lastRoute,
             defaultUdl: typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : undefined
           });
@@ -2417,7 +2910,7 @@
       saveTrailBtn.addEventListener('click', function () {
         var cfg = readConfigFromForm();
         if (!checkItems(cfg)) return;
-        var rawRoute = routeEl && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, routeEl.value) ? routeEl.value : '';
+        var rawRoute = routeEl ? resolveRouteKey(routeEl.value, '') : '';
         var existingList = loadSavedTrails();
         var existingMatch = existingList.filter(function (x) { return x.id === 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)); })[0];
         var entry = sanitizeSavedTrail({
@@ -2428,9 +2921,11 @@
           seed: cfg.seed,
           homeLang: cfg.homeLang,
           listening: cfg.listening,
+          customPassage: cfg.customPassage || undefined,
           story: cfg.story,
           soundBook: cfg.soundBook,
           route: rawRoute,
+          classicMechanics: !!cfg.classicMechanics,
           pinned: !!(existingMatch && existingMatch.pinned),
           savedAt: todayIso()
         });
@@ -2550,11 +3045,19 @@
       if (typeof parsed.homelang === 'string' && homeLangEl) {
         homeLangEl.value = Object.prototype.hasOwnProperty.call(homePackMap, parsed.homelang) ? parsed.homelang : '';
       }
-      if (typeof parsed.route === 'string' && routeEl) {
-        routeEl.value = Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, parsed.route) ? parsed.route : '';
+      if (typeof parsed.route === 'string' || typeof parsed.stop3 === 'string') {
+        var hcStop3 = (parsed.stop3 === 'lantern' || parsed.stop3 === 'lighthouse') ? parsed.stop3 : '';
+        var hcKey = parsed.route ? resolveRouteKey(parsed.route, hcStop3) : '';
+        if (routeEl) routeEl.value = hcKey;
+        hashStop3 = hcKey ? '' : hcStop3;
+        syncRouteComposer();
+      }
+      if (typeof parsed.classic === 'string' && classicMechEl) {
+        classicMechEl.checked = (parsed.classic === '1' || parsed.classic === 'true');
       }
       if (typeof parsed.listening === 'string' && listeningEl) {
-        listeningEl.value = api.listeningTask(parsed.listening) ? parsed.listening : '';
+        listeningEl.value = normalizeListeningChoice(parsed.listening, readCustomPassageFromForm());
+        syncPrintPassageButton();
       }
       if (typeof parsed.soundbook === 'string' && soundBookEl) {
         soundBookEl.value = api.soundBookChoice(parsed.soundbook);

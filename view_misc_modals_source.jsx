@@ -3964,3 +3964,263 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
         </div>
   );
 }
+
+function KeyboardShortcutsModal({ isOpen, onClose, theme = 'light', activeView = '', t }) {
+  const dialogRef = React.useRef(null);
+  const closeBtnRef = React.useRef(null);
+  const prevFocusRef = React.useRef(null);
+  const tx = (key, fallback) => {
+    try {
+      const val = typeof t === 'function' ? t(key) : '';
+      return (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
+    prevFocusRef.current = document.activeElement;
+    const raf = requestAnimationFrame(() => {
+      try { closeBtnRef.current?.focus(); } catch (_) {}
+    });
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof onClose === 'function') onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(dialogRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+          .filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('keydown', onKeyDown, true);
+      const prev = prevFocusRef.current;
+      if (prev && prev.isConnected && typeof prev.focus === 'function') {
+        try { prev.focus(); } catch (_) {}
+      }
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const isContrast = theme === 'contrast' || theme === 'highContrast';
+  const isDark = theme === 'dark';
+  const panelCls = isContrast
+    ? 'bg-black text-yellow-300 border-2 border-yellow-400'
+    : isDark
+      ? 'bg-slate-900 text-slate-100 border border-slate-700'
+      : 'bg-white text-slate-900 border border-slate-200';
+  const headerCls = isContrast
+    ? 'border-b-2 border-yellow-400'
+    : isDark
+      ? 'border-b border-slate-800'
+      : 'border-b border-slate-200';
+  const cardCls = isContrast
+    ? 'bg-black border border-yellow-400/70'
+    : isDark
+      ? 'bg-slate-800/70 border border-slate-700'
+      : 'bg-slate-50 border border-slate-200';
+  const headingCls = isContrast
+    ? 'text-yellow-400'
+    : isDark
+      ? 'text-indigo-300'
+      : 'text-indigo-800';
+  const descCls = isContrast
+    ? 'text-white'
+    : isDark
+      ? 'text-slate-200'
+      : 'text-slate-700';
+  const kbdCls = isContrast
+    ? 'bg-black text-yellow-300 border border-yellow-400'
+    : isDark
+      ? 'bg-slate-950 text-slate-100 border border-slate-600'
+      : 'bg-white text-slate-800 border border-slate-300 shadow-sm';
+
+  const viewContextMap = {
+    simplified: {
+      id: 'simplified',
+      title: tx('shortcuts.context_reader', 'In this view — Adapted Text & Reader'),
+      items: [
+        { keys: 'Space', desc: tx('shortcuts.play_pause', 'Play or pause read-aloud') },
+        { keys: '← / →', desc: tx('shortcuts.prev_next_sentence', 'Previous or next sentence') },
+        { keys: 'Home / End', desc: tx('shortcuts.start_end', 'Jump to first or last sentence') },
+        { keys: 'Shift + F', desc: tx('shortcuts.focus_mode', 'Toggle Focus Mode') },
+      ],
+    },
+    glossary: {
+      id: 'glossary',
+      title: tx('shortcuts.context_glossary', 'In this view — Glossary & Flashcards'),
+      items: [
+        { keys: 'Space', desc: tx('shortcuts.flip_card', 'Flip flashcard') },
+        { keys: '← / →', desc: tx('shortcuts.prev_next_card', 'Previous or next flashcard') },
+        { keys: 'A / P', desc: tx('shortcuts.play_card_audio', 'Play flashcard audio') },
+        { keys: 'G / 1 · R / 2', desc: tx('shortcuts.mark_card', 'Mark card Got it (G/1) or Review again (R/2)') },
+      ],
+    },
+    dbq: {
+      id: 'dbq',
+      title: tx('shortcuts.context_dbq', 'In this view — DBQ Packet'),
+      items: [
+        { keys: 'Alt + 1–4', desc: tx('shortcuts.dbq_tabs', 'Jump directly to Docs, Corroborate, Essay, or Rubric') },
+        { keys: '← / →', desc: tx('shortcuts.tablist_arrows', 'Move across DBQ section tabs') },
+      ],
+    },
+    quiz: {
+      id: 'quiz',
+      title: tx('shortcuts.context_quiz', 'In this view — Quiz & Assessment'),
+      items: [
+        { keys: 'Tab / Shift+Tab', desc: tx('shortcuts.quiz_nav', 'Move between questions, flag toggles, and Next unanswered') },
+        { keys: 'Space / Enter', desc: tx('shortcuts.quiz_select', 'Select an answer choice or check response') },
+      ],
+    },
+    'concept-sort': {
+      id: 'concept-sort',
+      title: tx('shortcuts.context_sort', 'In this view — Concept Sort'),
+      items: [
+        { keys: 'Enter / Space', desc: tx('shortcuts.select_sort_card', 'Pick up or drop a Concept Sort card') },
+        { keys: 'Esc', desc: tx('shortcuts.cancel_sort_pick', 'Cancel picking up a card') },
+      ],
+    },
+    math: {
+      id: 'math',
+      title: tx('shortcuts.context_math', 'In this view — Math Practice'),
+      items: [
+        { keys: 'Enter', desc: tx('shortcuts.math_check', 'Submit or check the current math step') },
+        { keys: 'Tab', desc: tx('shortcuts.math_nav', 'Move across problem stepper pills and Next unanswered') },
+      ],
+    },
+  };
+  const contextGroup = activeView && viewContextMap[activeView] ? viewContextMap[activeView] : null;
+  const contextCardCls = isContrast
+    ? 'bg-black border-2 border-yellow-400'
+    : isDark
+      ? 'bg-indigo-950/70 border-2 border-indigo-400'
+      : 'bg-indigo-50 border-2 border-indigo-300';
+
+  const groups = [
+    {
+      title: tx('shortcuts.group_workspace', 'Workspace & Navigation'),
+      items: [
+        { keys: 'Ctrl / ⌘ + K', desc: tx('shortcuts.quick_jump', 'Open Quick Jump / Command Palette') },
+        { keys: 'Ctrl / ⌘ + /', desc: tx('shortcuts.open_modal', 'Open or close Keyboard Shortcuts') },
+        { keys: '?', desc: tx('shortcuts.help_mode', 'Toggle Help Mode ("What does this do?")') },
+        { keys: 'Esc', desc: tx('shortcuts.escape', 'Close dialog or exit Focus Mode') },
+      ],
+    },
+    {
+      title: tx('shortcuts.group_reader', 'Immersive Reader & Audio'),
+      items: [
+        { keys: 'Space', desc: tx('shortcuts.play_pause', 'Play or pause read-aloud') },
+        { keys: '← / →', desc: tx('shortcuts.prev_next_sentence', 'Previous or next sentence') },
+        { keys: 'Home / End', desc: tx('shortcuts.start_end', 'Jump to first or last sentence') },
+        { keys: 'Esc', desc: tx('shortcuts.exit_reader', 'Exit Immersive Reader') },
+      ],
+    },
+    {
+      title: tx('shortcuts.group_activities', 'Flashcards & Activities'),
+      items: [
+        { keys: 'Space', desc: tx('shortcuts.flip_card', 'Flip flashcard') },
+        { keys: '← / →', desc: tx('shortcuts.prev_next_card', 'Previous or next flashcard') },
+        { keys: 'A / P', desc: tx('shortcuts.play_card_audio', 'Play flashcard audio') },
+        { keys: 'G / 1 · R / 2', desc: tx('shortcuts.mark_card', 'Mark card Got it (G/1) or Review again (R/2)') },
+        { keys: 'Enter', desc: tx('shortcuts.select_sort_card', 'Pick up or drop a Concept Sort card') },
+      ],
+    },
+    {
+      title: tx('shortcuts.group_builder', 'Document Builder'),
+      items: [
+        { keys: 'Alt + Q', desc: tx('shortcuts.builder_toolbar', 'Focus the live preview editing toolbar') },
+        { keys: 'Esc', desc: tx('shortcuts.builder_close', 'Close preview or formatting popover') },
+      ],
+    },
+  ];
+
+  return (
+    <div
+      className="no-print print:hidden fixed inset-0 z-[280] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+      onClick={(e) => { if (e.target === e.currentTarget && typeof onClose === 'function') onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="allo-keyboard-shortcuts-title"
+        data-keyboard-shortcuts-modal="true"
+        className={`w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden ${panelCls}`}
+      >
+        <div className={`flex items-center justify-between gap-3 px-5 py-4 ${headerCls}`}>
+          <div>
+            <h2 id="allo-keyboard-shortcuts-title" className="text-lg font-black">
+              {tx('shortcuts.title', 'Keyboard Shortcuts')}
+            </h2>
+            <p className={`text-xs mt-0.5 ${descCls}`}>
+              {tx('shortcuts.subtitle', 'Quick keys for navigating AlloFlow, reading aloud, and practicing.')}
+            </p>
+          </div>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            data-keyboard-shortcuts-close="true"
+            onClick={onClose}
+            aria-label={tx('common.close', 'Close')}
+            className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl px-3 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${isContrast ? 'border-2 border-yellow-400 text-yellow-300 hover:bg-yellow-400/20' : isDark ? 'border border-slate-700 text-slate-200 hover:bg-slate-800' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {contextGroup && (
+            <section data-shortcuts-context-group={contextGroup.id} className={`sm:col-span-2 rounded-xl p-3.5 ${contextCardCls}`}>
+              <h3 className={`text-xs font-black uppercase tracking-wider mb-2.5 ${headingCls}`}>{contextGroup.title}</h3>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                {contextGroup.items.map((item) => (
+                  <div key={item.keys + item.desc} className="flex items-center justify-between gap-2 text-xs">
+                    <dt className={`leading-snug ${descCls}`}>{item.desc}</dt>
+                    <dd className="shrink-0">
+                      <kbd className={`inline-block rounded-md px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap ${kbdCls}`}>
+                        {item.keys}
+                      </kbd>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {groups.map((group) => (
+            <section key={group.title} className={`rounded-xl p-3.5 ${cardCls}`}>
+              <h3 className={`text-xs font-black uppercase tracking-wider mb-2.5 ${headingCls}`}>{group.title}</h3>
+              <dl className="space-y-2">
+                {group.items.map((item) => (
+                  <div key={item.keys + item.desc} className="flex items-center justify-between gap-2 text-xs">
+                    <dt className={`leading-snug ${descCls}`}>{item.desc}</dt>
+                    <dd className="shrink-0">
+                      <kbd className={`inline-block rounded-md px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap ${kbdCls}`}>
+                        {item.keys}
+                      </kbd>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

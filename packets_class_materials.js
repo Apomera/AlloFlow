@@ -192,7 +192,7 @@
         }
       }
       if ($('guided-di-wrap')) {
-        const guidedWarmupFocuses = new Set(['isolation', 'blending', 'segmentation', 'vocab_meaning', 'math_ccc', 'math_rehearsal']);
+        const guidedWarmupFocuses = new Set(['isolation', 'blending', 'segmentation', 'vocab_meaning', 'math_ccc', 'math_rehearsal', 'math_comp_practice', 'missing_number']);
         const hasGuidedDi = included.some(s => {
           if (!s || !s.profile || !guidedWarmupFocuses.has(s.profile.focus)) return false;
           const eff = levels && typeof levels.effective === 'function' ? levels.effective(s.profile.focus, s.profile.difficulty) : s.profile.difficulty;

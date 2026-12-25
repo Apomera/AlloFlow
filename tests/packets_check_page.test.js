@@ -171,7 +171,8 @@ describe('the page as files', () => {
     expect(source.match(/setAttribute\('href'[^)]*\)/g)).toEqual(["setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', page.href)"]);
     expect(source.match(/\.href\s*=[^;]*;/g)).toEqual(['.href = url;']);
     // The one thing it keeps is one key in this browser; it may also read shared UDL defaults (read-only).
-    expect(source.match(/localStorage\.\w+\([^)]*/g)).toEqual(['localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, check: state.check, grades: state.grades, version: state.version,\n        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip }',
+    // 2026-12-25: remember() also persists allowRemainders, homeLanguages, and stationMode.
+    expect(source.match(/localStorage\.\w+\([^)]*/g)).toEqual(['localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, check: state.check, grades: state.grades, version: state.version,\n        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip,\n        allowRemainders: !!state.allowRemainders, homeLanguages: Array.isArray(state.homeLanguages',
       'localStorage.getItem(SHARED_UDL_KEY',
       'localStorage.getItem(STORE_KEY', 'localStorage.removeItem(STORE_KEY']);
     expect(source).not.toMatch(/localStorage\.(?:setItem|removeItem)\(\s*SHARED_UDL_KEY\b/);
@@ -387,7 +388,8 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 4.0 MB.');
+    // 2026-12-25: 15 scripts total ~4.07 MB after math check/docx/bilingual/loader upgrades ("about 4.1 MB").
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 4.1 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -405,7 +407,8 @@ describe('the page as files', () => {
     // 2026-12-11: 3.459 MB across the fourteen scripts. Match the visible estimate to one decimal place.
     // 2026-12-14: 3.936 MB after the 12-12 and 12-13 releases (3.82, 3.92, 3.94); the page now says "about 3.9 MB".
     // 2026-12-21: 4.0 MB after wiring packets_studio_helpers.js (15 scripts).
-    expect(megabytes.toFixed(1)).toBe('4.0');
+    // 2026-12-25: 4.1 MB (~4.07 MB) across the 15 scripts.
+    expect(megabytes.toFixed(1)).toBe('4.1');
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
@@ -1056,8 +1059,9 @@ describe('the teacher code', () => {
     expect(page.$('after-code').textContent).toBe('The answers screen inside the file opens with your teacher code. This page has not kept the code.');
     // The code is in no storage, no address, no title and no text of the page: only in its box, until the page closes.
     // 2026-11-14 (T1/makers2): stored state also includes readyTitle: ''.
+    // 2026-12-25: stored state also persists allowRemainders, homeLanguages, stationMode.
     expect(page.kept()).not.toContain(CODE);
-    expect(JSON.parse(page.w.localStorage.getItem(KEY))).toEqual({ v: 1, check: 'own', grades: {}, version: '', problems: '2+2, 3+3', title: '', readyTitle: '', time: 120, skip: true });
+    expect(JSON.parse(page.w.localStorage.getItem(KEY))).toEqual({ v: 1, check: 'own', grades: {}, version: '', problems: '2+2, 3+3', title: '', readyTitle: '', time: 120, skip: true, allowRemainders: false, homeLanguages: [], stationMode: false });
     expect(page.w.sessionStorage.length).toBe(0);
     expect(page.d.cookie).toBe('');
     expect(page.w.location.href).toBe(ADDRESS);
@@ -1186,7 +1190,8 @@ describe('what the page keeps, and how it copes', () => {
     page.$('f-skip').click();
     await page.until(() => page.typed().length === 1, 'the one problem');
     // 2026-11-14 (T1/makers2): stored state includes readyTitle: '', and f-title is filled when moving to step 3.
-    const kept = { v: 1, check: 'own', grades: { math_computation: '4' }, version: 'B', problems: '6x7', title: 'Sixes', readyTitle: '', time: 300, skip: false };
+    // 2026-12-25: stored state also persists allowRemainders, homeLanguages, stationMode.
+    const kept = { v: 1, check: 'own', grades: { math_computation: '4' }, version: 'B', problems: '6x7', title: 'Sixes', readyTitle: '', time: 300, skip: false, allowRemainders: false, homeLanguages: [], stationMode: false };
     expect(JSON.parse(page.w.localStorage.getItem(KEY))).toEqual(kept);
     expect(Object.keys(page.w.localStorage)).toEqual([KEY]);
     expect(page.d.cookie).toBe('');
@@ -1310,7 +1315,8 @@ function byPlace(key, wrote) {
   const k = key.replace('-', ''), w = wrote.replace('-', '');
   let n = 0;
   for (let i = 1; i <= k.length; i++) if (i <= w.length && k[k.length - i] === w[w.length - i]) n++;
-  return n;
+  // 2026-12-25: penalize extra leading digits so 17 != 7 (0/1) and 1000 != 100 (1/3), matching countCorrectDigits.
+  return Math.max(0, n - Math.max(0, w.length - k.length));
 }
 // The file's directions with the word for paper: tap and type become circle and write.
 const onPaper = (directions) => directions.replace(/^Tap /, 'Circle ').replace(/^Type /, 'Write ');

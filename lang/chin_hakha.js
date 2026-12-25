@@ -1885,7 +1885,40 @@
     "continue_probe": "Cheknak peh",
     "end_probe": "Cheknak dihter",
     "app_sound_muted": "App aw khar a si. Aw khummi pawl theih awkah aw on.",
-    "check_results": "Word Sounds Check Results"
+    "check_results": "Word Sounds Check Results",
+    "take_home_player_decoding_chunk_cue": "Kehlei in orhlei ah a ṭhen tete in au aw law, tuah ṭhan aw.",
+    "take_home_player_decoding_chunk_label": "Rel dingmi aw ṭhen hna",
+    "take_home_player_decoding_sound_tap_cue": "Kehlei in orhlei ah aw ṭhen pakhat cio hmet aw law, biafang ah fonh hna.",
+    "take_home_player_decoding_hear_part": "Aw {part} ngai aw",
+    "take_home_player_mapping_slot_ok": "a hmun hmaan ah",
+    "take_home_player_mapping_hint_first": "Zohthla: aw hmasabik",
+    "take_home_player_mapping_hint_first_say": "Aw hmasabik ngai aw law, a cafang kha hmun 1 ah chia aw.",
+    "take_home_player_mapping_di_retry": "Hmun hring hna an hmaan cang. A aw theih awkah cafang hmet aw law, kehlei in orhlei ah remh hna.",
+    "take_home_player_missing_letter_slow": "Duahsa tein ngai aw",
+    "take_home_player_missing_letter_cue_start": "Biafang i a hmasabik aw kha ṭha tein ngai aw.",
+    "take_home_player_missing_letter_cue_middle": "Biafang i a laifang aw kha ṭha tein ngai aw.",
+    "take_home_player_missing_letter_cue_end": "Biafang i a donghnak aw kha ṭha tein ngai aw.",
+    "take_home_player_missing_letter_pos_start": "Aw 1nak",
+    "take_home_player_missing_letter_pos_middle": "Aw laifang",
+    "take_home_player_missing_letter_pos_end": "Aw donghnak",
+    "take_home_player_orthography_di_retry": "Hmelchunhmi bawm hna zoh aw, Duahsa tein ngai aw hmet aw law, thlen a herhmi cafang lawng remh hna.",
+    "take_home_player_orthography_di_ccc": "Kopi law tahchunh: cafang pakhat cio a ning tein chim aw — {letters}.",
+    "take_home_player_read_passage_di_retry": "A lawng ummi catlang kha rel ṭhan aw law, a sullam theihnak caah a hlan catlang zoh aw.",
+    "take_home_player_read_sentence_di_retry": "A lawng hmai le hnu biafang hna ring piin rel ṭhan aw law, a taangmi biafang pakhat hmang aw.",
+    "take_home_player_rhyming_di_rime_cue": "A donghnak aw -{rime} kha ngai aw law, a taangmi thim ding pakhat cio ngai hna.",
+    "take_home_player_rhyming_di_sound_cue": "Biafang i a donghnak aw ngai aw law, a taangmi thim ding pakhat cio ngai hna.",
+    "take_home_player_sentence_match_di_retry": "Hmun hring hna cu catlang remning he an i kaih. Hmun dang remh awkah kehlei in orhlei ah catlang rel ṭhan aw.",
+    "take_home_player_sound_sort_di_first_cue": "Na thim hlan ah biafang pakhat cio i a hmasabik aw ṭha tein ngai aw.",
+    "take_home_player_sound_sort_di_last_cue": "Na thim hlan ah biafang pakhat cio i a donghnak aw ṭha tein ngai aw.",
+    "take_home_player_spelling_bee_di_retry": "Biafang kha cafang hmun {total} ah sauh aw. Duahsa tein ngai aw hmet aw law, hmelchunhmi bawm lawng remh hna.",
+    "take_home_player_spelling_bee_di_ccc": "Kopi law tahchunh: cafang pakhat cio a ning tein ring piin chim aw — {letters}.",
+    "take_home_player_syllable_blending_di_retry": "Syllable chuah aw hmet aw law, dinh loin a ṭhen hna hmunkhat ah chim hna.",
+    "take_home_player_syllable_counting_slow": "Duahsa tein ngai aw",
+    "take_home_player_syllable_counting_di_retry": "Na khabe tang ah na kut chia law Duahsa tein ngai aw hmet aw — na khabe a tlak zat rel aw.",
+    "take_home_player_word_families_di_rime_cue": "A donghnak ṭhen -{rime} ah lungpek aw — biafang chungkhar hna cu aw donghnak aa khat.",
+    "take_home_player_word_families_di_sound_cue": "Na thim hlan ah biafang pakhat cio i a donghnak aw ngai aw.",
+    "take_home_player_word_scramble_slow": "Duahsa tein ngai aw",
+    "take_home_player_word_scramble_di_retry": "Bawm hring hna cu hmun hmaan ah an um. A taangmi cafang chia awkah biafang duahsa tein chim aw."
   },
   "common": {
     "enter_value": "Lut value",
@@ -10258,7 +10291,8 @@
     "share_policy_byok": "Cawnpiaktu nih a timhtuah mi thilri hna cu pumpak AI in on a si. Siangngakchia nih anmah tein bawmchantu kha an pek i an hneksak.",
     "shared_links": "Thimnak, min cazin & i hrawmmi pehtlaihnak",
     "document_builder_subtitle": "Pungsan dihlak remh, ṭamh le zohcia",
-    "share_with_students": "Share with students"
+    "share_with_students": "Share with students",
+    "document_builder_formats": "PDF · Tuhnak ca · Interactive HTML · Slides"
   },
   "export": {
     "district_resource": "AlloFlow District Resource",
@@ -14595,6 +14629,9 @@
     "fg": {
       "translate": {
         "title": "Lehnak"
+      },
+      "read_aloud_voices": {
+        "options_4": "Device chungah holh theihnak"
       }
     }
   },

@@ -906,7 +906,7 @@ function FullPackRunView(props) {
         }, rowTitle), safeRowReason && /*#__PURE__*/React.createElement("div", {
           "data-testid": "full-pack-failure-reason",
           "data-failure-code": safeRowReason.code,
-          className: "mt-0.5 break-words text-[10px] leading-snug text-rose-700"
+          className: "mt-0.5 break-words text-xs leading-snug text-rose-700"
         }, safeRowReason.summary)), rowStatus);
       })), fullPackRun.status === 'ready' && /*#__PURE__*/React.createElement("details", {
         "data-testid": "full-pack-text-access-summary",

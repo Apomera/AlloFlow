@@ -791,7 +791,7 @@
             e('h2', { id: 'a11y-allosheet-title', className: 'text-lg font-black text-slate-900' }, 'Review audit summaries in AlloSheet'),
             e('p', { id: 'a11y-allosheet-description', className: 'text-sm text-slate-600 mt-1' }, 'Choose bounded WCAG audit summaries. Artifact content, notes, DOM details, selectors, and code excerpts stay out of the transfer.')
           ),
-          e('button', { type: 'button', onClick: props.onClose, className: 'shrink-0 rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500', 'aria-label': 'Close Accessibility Lab AlloSheet review' }, '×')
+          e('button', { type: 'button', onClick: props.onClose, className: 'min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500', 'aria-label': 'Close Accessibility Lab AlloSheet review' }, '×')
         ),
         e('div', { className: 'p-5 space-y-5' },
           e('label', { className: 'block text-sm font-bold text-slate-800' }, 'Time window', e('select', { value: props.dateRange, onChange: function (ev) { props.onChangeDateRange(ev.target.value); }, className: 'mt-1 block w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500', 'aria-label': 'Accessibility audit time window' },
@@ -3441,7 +3441,7 @@ body.alloflow-sim-reading-stress > ' + SIM_EXCLUDE + ' li {\
             e('span', { className: 'text-2xl', 'aria-hidden': 'true' }, '🔍'),
             e('div', null,
               e('h2', { id: 'a11y-lab-title', className: 'font-bold text-lg text-slate-800' }, tr('a11y_lab.dialog.title', 'Accessibility Lab')),
-              e('p', { className: 'text-xs text-slate-500' }, tr('a11y_lab.dialog.subtitle', 'Verify the student experience: preview, audit, listen, simulate.'))
+              e('p', { className: 'text-xs text-slate-600' }, tr('a11y_lab.dialog.subtitle', 'Verify the student experience: preview, audit, listen, simulate.'))
             )
           ),
           e('button', {

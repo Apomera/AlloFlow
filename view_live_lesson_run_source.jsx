@@ -2340,7 +2340,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               color: companionActive ? 'white' : '#3730a3',
               padding: '0.25rem 0.45rem',
               fontFamily: 'inherit',
-              fontSize: '0.6rem',
+              fontSize: '0.75rem',
               fontWeight: 900,
               cursor: 'pointer',
             }}
@@ -2354,7 +2354,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           style={{
             marginLeft: preparationOnly ? 'auto' : 0,
             color: '#1d4ed8',
-            fontSize: '0.66rem',
+            fontSize: '0.75rem',
             fontWeight: 800,
           }}
         >
@@ -2370,7 +2370,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           style={{
             marginTop: 3,
             color: '#475569',
-            fontSize: '0.65rem',
+            fontSize: '0.75rem',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -2382,7 +2382,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
 
       {!companionActive && steps.length > 0 && (
         <div data-live-lesson-progress="" style={{ marginTop: 6 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, fontSize: '0.6rem', color: '#1e3a8a', fontWeight: 800 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, fontSize: '0.75rem', color: '#1e3a8a', fontWeight: 800 }}>
             <span>
               {t('live_lesson.step_progress') || 'Step'} {focusIndex + 1} {t('common.of') || 'of'} {steps.length} · {stepProgressPercent}%
             </span>
@@ -2432,14 +2432,14 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             background: '#eef2ff',
           }}
         >
-          <strong style={{ display: 'block', color: '#312e81', fontSize: '0.68rem' }}>
+          <strong style={{ display: 'block', color: '#312e81', fontSize: '0.75rem' }}>
             {t('live_lesson.companion_focus') || 'Focused moderation'}
           </strong>
-          <p style={{ margin: '0.2rem 0 0', color: '#4338ca', fontSize: '0.58rem', lineHeight: 1.35 }}>
+          <p style={{ margin: '0.2rem 0 0', color: '#4338ca', fontSize: '0.75rem', lineHeight: 1.35 }}>
             {t('live_lesson.companion_focus_hint') || 'Status cohorts and moderation counts stay here; reviewing responses opens the existing activity owner.'}
           </p>
           {steps.length > 0 && focusItem && (
-            <label style={{ display: 'block', marginTop: 5, color: '#312e81', fontSize: '0.6rem', fontWeight: 900 }}>
+            <label style={{ display: 'block', marginTop: 5, color: '#312e81', fontSize: '0.75rem', fontWeight: 900 }}>
               {t('live_lesson.follow_up_resource') || 'Follow-up resource'}
               <select
                 value={focusItem.id}
@@ -2456,7 +2456,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   color: '#0f172a',
                   padding: '0.3rem',
                   fontFamily: 'inherit',
-                  fontSize: '0.64rem',
+                  fontSize: '0.75rem',
                 }}
               >
                 {steps.map((item, index) => (
@@ -2468,7 +2468,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             </label>
           )}
           {!companionModel.activity && (
-            <p role="status" style={{ margin: '0.4rem 0 0', color: '#475569', fontSize: '0.61rem' }}>
+            <p role="status" style={{ margin: '0.4rem 0 0', color: '#475569', fontSize: '0.75rem' }}>
               {t('live_lesson.companion_waiting') || 'No live activity yet. Start an interaction from the existing Live Session tools.'}
             </p>
           )}
@@ -2511,7 +2511,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           <summary
             data-help-key="live_lesson_run_readiness"
             aria-label={_alloW2T("live_lesson.ui.run_readiness_steps_and_prepared_interaction", "Run readiness: {v1}. {v2} steps and {v3} prepared interactions.", { v1: liveRunReadiness.label, v2: liveRunReadiness.stepCount, v3: liveRunReadiness.preparedCount })}
-            style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: liveRunReadinessTone.text, cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}
+            style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: liveRunReadinessTone.text, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }}
           >{_alloW2T("live_lesson.ui.run_readiness", "Run readiness:")} {liveRunReadiness.label}
             {' - '}{liveRunReadiness.stepCount} {_alloW2Plural(liveRunReadiness.stepCount, "live_lesson.ui.step", "step", '', 's')}
             {' - '}{liveRunReadiness.preparedCount} {_alloW2Plural(liveRunReadiness.preparedCount, "live_lesson.ui.interaction", "interaction", '', 's')}
@@ -2519,7 +2519,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           <div
             role="status"
             aria-live="polite"
-            style={{ marginTop: 4, color: liveRunReadinessTone.text, fontSize: '0.59rem', lineHeight: 1.35 }}
+            style={{ marginTop: 4, color: liveRunReadinessTone.text, fontSize: '0.75rem', lineHeight: 1.35 }}
           >{_alloW2T("live_lesson.ui.this_local_check_uses_resource_metadata", "This local check uses resource metadata and private preparation cues only. It does not read or write student responses.")}</div>
           <ul
             aria-label={_alloW2T("live_lesson.ui.live_run_readiness_checks", "Live run readiness checks")}
@@ -2529,7 +2529,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               <li
                 key={check.id}
                 data-live-run-readiness-check={check.status}
-                style={{ padding: '0.32rem 0.38rem', border: '1px solid rgba(100, 116, 139, 0.24)', borderRadius: 6, background: 'rgba(255, 255, 255, 0.72)', color: '#334155', fontSize: '0.59rem', lineHeight: 1.35 }}
+                style={{ padding: '0.32rem 0.38rem', border: '1px solid rgba(100, 116, 139, 0.24)', borderRadius: 6, background: 'rgba(255, 255, 255, 0.72)', color: '#334155', fontSize: '0.75rem', lineHeight: 1.35 }}
               >
                 <strong style={{ color: '#0f172a' }}>
                   {liveLessonReadinessStatusLabel(check.status)}: {check.label}.
@@ -2540,10 +2540,10 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           </ul>
           {liveRunReadiness.issues.length > 0 && (
             <div style={{ marginTop: 5 }}>
-              <strong style={{ color: liveRunReadinessTone.text, fontSize: '0.61rem' }}>{_alloW2T("live_lesson.ui.before_class", "Before class")}</strong>
+              <strong style={{ color: liveRunReadinessTone.text, fontSize: '0.75rem' }}>{_alloW2T("live_lesson.ui.before_class", "Before class")}</strong>
               <ul
                 aria-label={_alloW2T("live_lesson.ui.readiness_items_to_review", "Readiness items to review")}
-                style={{ display: 'grid', gap: 3, margin: '0.28rem 0 0', paddingLeft: '1.05rem', color: liveRunReadinessTone.text, fontSize: '0.59rem', lineHeight: 1.35 }}
+                style={{ display: 'grid', gap: 3, margin: '0.28rem 0 0', paddingLeft: '1.05rem', color: liveRunReadinessTone.text, fontSize: '0.75rem', lineHeight: 1.35 }}
               >
                 {liveRunReadiness.issues.map((issue, issueIndex) => (
                   <li key={issue.code + ':' + issue.stepIndex + ':' + issueIndex}>
@@ -2589,7 +2589,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                 padding: '0.12rem 0.42rem',
                 background: activityPulse.phase === 'collecting' ? '#dcfce7' : '#e0e7ff',
                 color: activityPulse.phase === 'collecting' ? '#166534' : '#3730a3',
-                fontSize: '0.6rem',
+                fontSize: '0.75rem',
                 fontWeight: 900,
               }}
             >
@@ -2599,7 +2599,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           <div
             role="status"
             aria-live="polite"
-            style={{ marginTop: 5, color: '#4338ca', fontSize: '0.67rem', fontWeight: 800 }}
+            style={{ marginTop: 5, color: '#4338ca', fontSize: '0.75rem', fontWeight: 800 }}
           >
             {activityPulse.counts.submitted} {t('common.of') || 'of'} {activityPulse.counts.invited}{' '}
             {t('live_lesson.submitted') || 'submitted'}
@@ -2644,7 +2644,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             </button>
           )}
 
-          <p style={{ margin: '0.45rem 0 0', color: '#4338ca', fontSize: '0.59rem', lineHeight: 1.35 }}>
+          <p style={{ margin: '0.45rem 0 0', color: '#4338ca', fontSize: '0.75rem', lineHeight: 1.35 }}>
             {t('live_lesson.activity_pulse_privacy') || 'Status and counts only; student responses remain in the activity owner.'}
           </p>
         </div>
@@ -2663,7 +2663,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             background: '#faf5ff',
           }}
         >
-          <div style={{ color: '#5b21b6', fontSize: '0.65rem', fontWeight: 900 }}>
+          <div style={{ color: '#5b21b6', fontSize: '0.75rem', fontWeight: 900 }}>
             {t('live_lesson.activity_status_cohorts') || 'Activity cohorts'}
           </div>
           <div role="group" aria-label={t('live_lesson.select_activity_cohort') || 'Select an activity cohort for follow-up'} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 5 }}>
@@ -2691,7 +2691,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                     color: '#4c1d95',
                     padding: '0.3rem 0.4rem',
                     fontFamily: 'inherit',
-                    fontSize: '0.6rem',
+                    fontSize: '0.75rem',
                     fontWeight: 900,
                     cursor: 'pointer',
                   }}
@@ -2707,13 +2707,13 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               {Object.entries(companionModel.moderation)
                 .filter(([, count]) => count > 0)
                 .map(([key, count]) => (
-                  <span key={key} style={{ borderRadius: 999, background: '#ede9fe', color: '#5b21b6', padding: '0.15rem 0.36rem', fontSize: '0.55rem', fontWeight: 900 }}>
+                  <span key={key} style={{ borderRadius: 999, background: '#ede9fe', color: '#5b21b6', padding: '0.15rem 0.36rem', fontSize: '0.75rem', fontWeight: 900 }}>
                     {key.replace(/([A-Z])/g, ' $1').toLowerCase()} {count}
                   </span>
                 ))}
             </div>
           )}
-          <p style={{ margin: '0.4rem 0 0', color: '#6d28d9', fontSize: '0.56rem', lineHeight: 1.3 }}>
+          <p style={{ margin: '0.4rem 0 0', color: '#6d28d9', fontSize: '0.75rem', lineHeight: 1.3 }}>
             {t('live_lesson.companion_selection_hint') || 'Select a cohort, then use the existing resource sender below. Larger cohorts are delivered automatically in privacy-safe batches of 25.'}
           </p>
           {attentionQueue.length === 0 && (
@@ -2737,7 +2737,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   : (t('live_lesson.send_selected_resource') || 'Send selected resource') + ' (' + validSelectedUids.length + ')'}
               </button>
               {attentionSendStatus && (
-                <p role="status" aria-live="polite" style={{ margin: '0.35rem 0 0', color: '#5b21b6', fontSize: '0.61rem' }}>
+                <p role="status" aria-live="polite" style={{ margin: '0.35rem 0 0', color: '#5b21b6', fontSize: '0.75rem' }}>
                   {attentionSendStatus}
                 </p>
               )}
@@ -2763,18 +2763,18 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             <strong style={{ color: attentionQueue.length ? '#92400e' : '#166534', fontSize: '0.72rem' }}>
               {t('live_lesson.needs_attention') || 'Needs attention'}
             </strong>
-            <span style={{ marginLeft: 'auto', fontSize: '0.62rem', fontWeight: 900, color: attentionQueue.length ? '#92400e' : '#166534' }}>
+            <span style={{ marginLeft: 'auto', fontSize: '0.75rem', fontWeight: 900, color: attentionQueue.length ? '#92400e' : '#166534' }}>
               {attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length}
             </span>
           </div>
           {attentionQueue.length === 0 ? (
-            <p role="status" style={{ margin: '0.35rem 0 0', color: '#166534', fontSize: '0.64rem' }}>
+            <p role="status" style={{ margin: '0.35rem 0 0', color: '#166534', fontSize: '0.75rem' }}>
               {t('live_lesson.no_attention_signals') || 'No immediate attention signals.'}
             </p>
           ) : (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 5 }}>
-                <span style={{ color: '#78350f', fontSize: '0.6rem' }}>
+                <span style={{ color: '#78350f', fontSize: '0.75rem' }}>
                   {t('live_lesson.attention_ranked_hint') || 'Ranked from signals, presence, activity status, and delivery.'}
                 </span>
                 <button
@@ -2786,7 +2786,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                       ? current.filter(uid => !queueUids.includes(uid))
                       : Array.from(new Set(current.concat(queueUids))).slice(0, companionActive ? 25 : 12));
                   }}
-                  style={{ minHeight: 44, minWidth: 44, border: 'none', background: 'transparent', color: '#92400e', padding: '0.25rem 0.5rem', fontSize: '0.6rem', fontWeight: 900, cursor: 'pointer' }}
+                  style={{ minHeight: 44, minWidth: 44, border: 'none', background: 'transparent', color: '#92400e', padding: '0.25rem 0.5rem', fontSize: '0.75rem', fontWeight: 900, cursor: 'pointer' }}
                 >
                   {attentionQueue.every(item => validAttentionSelectedUids.includes(item.uid))
                     ? (t('common.clear') || 'Clear')
@@ -2805,7 +2805,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                     borderRadius: 7,
                     background: '#fff7ed',
                     color: '#78350f',
-                    fontSize: '0.61rem',
+                    fontSize: '0.75rem',
                     lineHeight: 1.35,
                   }}
                 >
@@ -2822,10 +2822,10 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   data-live-attention-cohorts="teacher-memory-only"
                   style={{ marginTop: 5, padding: '0.32rem 0.38rem', border: '1px solid #fcd34d', borderRadius: 7, background: '#fefce8' }}
                 >
-                  <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#854d0e', cursor: 'pointer', fontSize: '0.62rem', fontWeight: 900 }}>
+                  <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#854d0e', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }}>
                     {t('live_lesson.group_patterns') || 'Group patterns'} ({attentionCohorts.length})
                   </summary>
-                  <p style={{ margin: '0 0 0.35rem', color: '#854d0e', fontSize: '0.57rem', lineHeight: 1.35 }}>
+                  <p style={{ margin: '0 0 0.35rem', color: '#854d0e', fontSize: '0.75rem', lineHeight: 1.35 }}>
                     {t('live_lesson.group_patterns_hint') || 'Shared instructional signals only. Selects flagged students; use Audience below for the whole group.'}
                   </p>
                   <div role="group" aria-label={t('live_lesson.group_patterns') || 'Group patterns'} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -2860,7 +2860,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                           }}
                         >
                           <span style={{ minWidth: 0 }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.62rem', fontWeight: 900 }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.75rem', fontWeight: 900 }}>
                               {groupColor && (
                                 <span
                                   data-group-color-dot="true"
@@ -2879,9 +2879,9 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                               )}
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><bdi>{groupName}</bdi></span>
                             </span>
-                            <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.56rem' }}>{reason}</span>
+                            <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.75rem' }}>{reason}</span>
                           </span>
-                          <span style={{ fontSize: '0.58rem', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 900, whiteSpace: 'nowrap' }}>
                             {cohortSelected ? (t('common.selected') || 'Selected') : ((_alloW2T("live_lesson.ui.select", "Select") + " ") + cohort.count)} · {cohort.count}/{cohort.memberCount}
                           </span>
                         </button>
@@ -2910,7 +2910,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                         borderRadius: 7,
                         background: 'white',
                         border: '1px solid #fde68a',
-                        fontSize: '0.63rem',
+                        fontSize: '0.75rem',
                       }}
                     >
                       <input
@@ -2935,7 +2935,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                             style={{ display: 'flex', flexWrap: 'wrap', gap: 3, marginTop: 3 }}
                           >
                             {evidenceSources.map(source => (
-                              <span key={source} style={{ border: '1px solid #d6d3d1', borderRadius: 999, background: '#fafaf9', color: '#57534e', padding: '0.05rem 0.3rem', fontSize: '0.5rem', fontWeight: 800 }}>
+                              <span key={source} style={{ border: '1px solid #d6d3d1', borderRadius: 999, background: '#fafaf9', color: '#57534e', padding: '0.05rem 0.3rem', fontSize: '0.75rem', fontWeight: 800 }}>
                                 {liveAttentionSourceLabel(source)}
                               </span>
                             ))}
@@ -2948,7 +2948,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                           disabled={attentionSending || attentionReleasing || !!attentionSendingUid}
                           onClick={() => sendAttentionStudent(item.uid)}
                           aria-label={(_alloW2T("live_lesson.ui.send", "Send") + " ") + (attentionResourceTitle || (t('live_lesson.selected_step') || 'selected step')) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + name}
-                          style={{ minHeight: 44, minWidth: 44, border: '1px solid #f59e0b', borderRadius: 6, background: '#fff7ed', color: '#92400e', padding: '0.2rem 0.35rem', fontFamily: 'inherit', fontSize: '0.58rem', fontWeight: 900, cursor: attentionSending || attentionReleasing || attentionSendingUid ? 'not-allowed' : 'pointer', opacity: attentionSending || attentionReleasing || attentionSendingUid ? 0.65 : 1 }}
+                          style={{ minHeight: 44, minWidth: 44, border: '1px solid #f59e0b', borderRadius: 6, background: '#fff7ed', color: '#92400e', padding: '0.2rem 0.35rem', fontFamily: 'inherit', fontSize: '0.75rem', fontWeight: 900, cursor: attentionSending || attentionReleasing || attentionSendingUid ? 'not-allowed' : 'pointer', opacity: attentionSending || attentionReleasing || attentionSendingUid ? 0.65 : 1 }}
                         >
                           {sendingThisStudent
                             ? (t('common.sending') || 'Sending...')
@@ -2978,7 +2978,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   : (t('live_lesson.send_selected_resource') || 'Send selected resource') + ' (' + validSelectedUids.length + ')'}
               </button>
               {attentionSendStatus && (
-                <p role="status" aria-live="polite" style={{ margin: '0.35rem 0 0', color: '#78350f', fontSize: '0.61rem' }}>
+                <p role="status" aria-live="polite" style={{ margin: '0.35rem 0 0', color: '#78350f', fontSize: '0.75rem' }}>
                   {attentionSendStatus}
                 </p>
               )}
@@ -2990,7 +2990,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               data-live-resource-release="acknowledged-only"
               style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid #d6d3d1' }}
             >
-              <p style={{ margin: 0, color: '#57534e', fontSize: '0.59rem', lineHeight: 1.35 }}>
+              <p style={{ margin: 0, color: '#57534e', fontSize: '0.75rem', lineHeight: 1.35 }}>
                 {acknowledgedResourceOverrideUids.length} {(() => { const _s = t('live_lesson.opened_supports_waiting') || 'opened individual support'; return _s === 'opened individual support' ? (_s + (acknowledgedResourceOverrideUids.length === 1 ? '' : 's')) : _s; })()} {t('live_lesson.opened_supports_waiting_suffix') || 'can return to group or class pacing.'}
               </p>
               <button
@@ -3006,13 +3006,13 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   : (t('live_lesson.release_opened_supports') || 'Release opened supports') + ' (' + acknowledgedResourceOverrideUids.length + ')'}
               </button>
               {attentionReleaseStatus && (
-                <p role="status" aria-live="polite" style={{ margin: '0.3rem 0 0', color: '#57534e', fontSize: '0.59rem' }}>
+                <p role="status" aria-live="polite" style={{ margin: '0.3rem 0 0', color: '#57534e', fontSize: '0.75rem' }}>
                   {attentionReleaseStatus}
                 </p>
               )}
             </div>
           )}
-          <p style={{ margin: '0.4rem 0 0', color: '#78716c', fontSize: '0.57rem', lineHeight: 1.3 }}>
+          <p style={{ margin: '0.4rem 0 0', color: '#78716c', fontSize: '0.75rem', lineHeight: 1.3 }}>
             {t('live_lesson.attention_privacy') || 'Uses status metadata only; no response content is copied into this queue.'}
           </p>
         </section>
@@ -3027,7 +3027,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           <summary data-help-key="live_lesson_class_debrief" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#4338ca', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 900 }}>
             {t('live_lesson.class_debrief') || 'Class debrief'} ({classDebrief.length})
           </summary>
-          <p style={{ margin: '0 0 0.4rem', color: '#5b21b6', fontSize: '0.58rem', lineHeight: 1.35 }}>
+          <p style={{ margin: '0 0 0.4rem', color: '#5b21b6', fontSize: '0.75rem', lineHeight: 1.35 }}>
             {t('live_lesson.class_debrief_hint') || 'Derived from participation, moderation, and revision statuses. It does not infer correctness or misconceptions.'}
           </p>
           {(canDownloadDebriefHtml || canCopyDebriefText) && (
@@ -3038,7 +3038,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   data-live-debrief-download-html="true"
                   onClick={downloadClassDebriefHtml}
                   aria-label={t('live_lesson.save_debrief_html_aria') || 'Save privacy-safe class debrief HTML'}
-                  style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: '#a5b4fc', background: 'white', color: '#3730a3', fontSize: '0.58rem' }}
+                  style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: '#a5b4fc', background: 'white', color: '#3730a3', fontSize: '0.75rem' }}
                 >
                   {t('live_lesson.save_debrief_html') || '📄 Save Debrief HTML'}
                 </button>
@@ -3049,7 +3049,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   data-live-debrief-copy="true"
                   onClick={copyClassDebriefText}
                   aria-label={t('live_lesson.copy_debrief_aria') || 'Copy privacy-safe class debrief summary'}
-                  style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: '#a5b4fc', background: 'white', color: '#3730a3', fontSize: '0.58rem' }}
+                  style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: '#a5b4fc', background: 'white', color: '#3730a3', fontSize: '0.75rem' }}
                 >
                   {t('live_lesson.copy_debrief') || '📋 Copy Debrief'}
                 </button>
@@ -3071,14 +3071,14 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               return (
                 <article key={finding.id} data-live-debrief-kind={finding.kind} style={{ border: '1px solid ' + tone.border, borderRadius: 8, background: tone.background, padding: '0.42rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <strong style={{ color: tone.text, fontSize: '0.64rem' }}>{finding.label}</strong>
-                    <span style={{ marginLeft: 'auto', color: tone.text, fontSize: '0.56rem', fontWeight: 900 }}>{liveActivityKindLabel(finding.activityKind)}</span>
+                    <strong style={{ color: tone.text, fontSize: '0.75rem' }}>{finding.label}</strong>
+                    <span style={{ marginLeft: 'auto', color: tone.text, fontSize: '0.75rem', fontWeight: 900 }}>{liveActivityKindLabel(finding.activityKind)}</span>
                   </div>
-                  <p style={{ margin: '0.2rem 0 0', color: tone.text, fontSize: '0.58rem', lineHeight: 1.35 }}>{finding.detail}</p>
+                  <p style={{ margin: '0.2rem 0 0', color: tone.text, fontSize: '0.75rem', lineHeight: 1.35 }}>{finding.detail}</p>
                   {(canSend || (finding.canOpenActivity && typeof onOpenActivity === 'function')) && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 5 }}>
                       {finding.canOpenActivity && typeof onOpenActivity === 'function' && (
-                        <button type="button" onClick={() => onOpenActivity(activityItem)} aria-label={(_alloW2T("live_lesson.ui.open", "Open") + " ") + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief"))} style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: '0.57rem' }}>
+                        <button type="button" onClick={() => onOpenActivity(activityItem)} aria-label={(_alloW2T("live_lesson.ui.open", "Open") + " ") + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief"))} style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: '0.75rem' }}>
                           {t('live_lesson.open_review') || 'Open review'}
                         </button>
                       )}
@@ -3088,7 +3088,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                           disabled={anySendBusy}
                           onClick={() => sendDebriefFinding(finding)}
                           aria-label={(_alloW2T("live_lesson.ui.send", "Send") + " ") + attentionResourceTitle + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + currentTargetCount + (" " + _alloW2Plural(currentTargetCount, "live_lesson.ui.debrief_student", "debrief student", '', 's'))}
-                          style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, background: 'white', color: tone.text, fontSize: '0.57rem', opacity: anySendBusy ? 0.65 : 1 }}
+                          style={{ ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, background: 'white', color: tone.text, fontSize: '0.75rem', opacity: anySendBusy ? 0.65 : 1 }}
                         >
                           {debriefSendingId === finding.id ? (t('common.sending') || 'Sending...') : (t('live_lesson.send_follow_up') || 'Send selected follow-up') + ' (' + currentTargetCount + ')'}
                         </button>
@@ -3099,8 +3099,8 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               );
             })}
           </div>
-          {debriefSendStatus && <p role="status" aria-live="polite" style={{ margin: '0.4rem 0 0', color: '#5b21b6', fontSize: '0.6rem' }}>{debriefSendStatus}</p>}
-          <p style={{ margin: '0.4rem 0 0', color: '#6d28d9', fontSize: '0.55rem', lineHeight: 1.3 }}>
+          {debriefSendStatus && <p role="status" aria-live="polite" style={{ margin: '0.4rem 0 0', color: '#5b21b6', fontSize: '0.75rem' }}>{debriefSendStatus}</p>}
+          <p style={{ margin: '0.4rem 0 0', color: '#6d28d9', fontSize: '0.75rem', lineHeight: 1.3 }}>
             {t('live_lesson.class_debrief_privacy') || 'Teacher-memory status only; no prompts, answers, feedback text, drawings, scores, or student labels are copied into this debrief.'}
           </p>
         </details>
@@ -3111,7 +3111,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           aria-label={t('live_lesson.activity_timeline') || 'Activity timeline'}
           style={{ marginTop: 7, padding: '0.45rem 0.5rem', border: '1px solid #cbd5e1', borderRadius: 9, background: '#f8fafc' }}
         >
-          <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#334155', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
+          <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#334155', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }}>
             {t('live_lesson.recent_activity') || 'Recent activity'} ({activityTimeline.length})
           </summary>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
@@ -3120,7 +3120,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                 item.durationMs || (item.startedAt && item.updatedAt ? item.updatedAt - item.startedAt : 0)
               );
               return (
-                <div key={item.activityId} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.3rem 0.38rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: 7, fontSize: '0.61rem' }}>
+                <div key={item.activityId} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.3rem 0.38rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: 7, fontSize: '0.75rem' }}>
                   <span style={{ minWidth: 0, flex: 1, color: '#0f172a', fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {liveActivityKindLabel(item.kind)}
                   </span>
@@ -3137,7 +3137,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                       type="button"
                       onClick={() => onOpenActivity(item)}
                       aria-label={_alloW2T("live_lesson.ui.open_dashboard", "Open {v1} dashboard", { v1: liveActivityKindLabel(item.kind) })}
-                      style={{ minHeight: 44, minWidth: 44, border: '1px solid #94a3b8', borderRadius: 5, background: '#f8fafc', color: '#334155', padding: '0.25rem 0.5rem', fontSize: '0.56rem', fontWeight: 900, cursor: 'pointer' }}
+                      style={{ minHeight: 44, minWidth: 44, border: '1px solid #94a3b8', borderRadius: 5, background: '#f8fafc', color: '#334155', padding: '0.25rem 0.5rem', fontSize: '0.75rem', fontWeight: 900, cursor: 'pointer' }}
                     >
                       {t('common.open') || 'Open'}
                     </button>
@@ -3188,7 +3188,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               >
                 {getTitle(focusItem)}
               </div>
-              <div style={{ color: '#475569', fontSize: '0.62rem' }}>
+              <div style={{ color: '#475569', fontSize: '0.75rem' }}>
                 {focusIsCurrent
                   ? `${t('live_lesson.current_step') || 'Current step'} ${currentIndex + 1}`
                   : `${t('live_lesson.selected_step') || 'Selected step'} ${focusIndex + 1}`}
@@ -3196,12 +3196,12 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               {(hasPresenterCue || hasPreparedCheckpoint) && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 3 }}>
                   {hasPresenterCue && (
-                    <span style={{ borderRadius: 999, padding: '0.08rem 0.36rem', background: '#f5f3ff', border: '1px solid #c4b5fd', color: '#5b21b6', fontSize: '0.56rem', fontWeight: 800 }}>
+                    <span style={{ borderRadius: 999, padding: '0.08rem 0.36rem', background: '#f5f3ff', border: '1px solid #c4b5fd', color: '#5b21b6', fontSize: '0.75rem', fontWeight: 800 }}>
                       {t('live_lesson.cue_ready_badge') || 'Cue ready'}
                     </span>
                   )}
                   {hasPreparedCheckpoint && (
-                    <span style={{ borderRadius: 999, padding: '0.08rem 0.36rem', background: preparedCheckpointLaunchBlocked ? '#fef2f2' : '#ecfeff', border: '1px solid ' + (preparedCheckpointLaunchBlocked ? '#fca5a5' : '#67e8f9'), color: preparedCheckpointLaunchBlocked ? '#991b1b' : '#155e75', fontSize: '0.56rem', fontWeight: 800 }}>
+                    <span style={{ borderRadius: 999, padding: '0.08rem 0.36rem', background: preparedCheckpointLaunchBlocked ? '#fef2f2' : '#ecfeff', border: '1px solid ' + (preparedCheckpointLaunchBlocked ? '#fca5a5' : '#67e8f9'), color: preparedCheckpointLaunchBlocked ? '#991b1b' : '#155e75', fontSize: '0.75rem', fontWeight: 800 }}>
                       {preparedCheckpointLaunchBlocked
                         ? (t('common.needs_attention') || 'Needs attention')
                         : `${currentCheckpointLabel || 'Checkpoint'} ${t('common.ready') || 'ready'}`}
@@ -3230,18 +3230,18 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               }}
             >
               <div style={{ minWidth: 0 }}>
-                <div style={{ color: '#075985', fontSize: '0.57rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div style={{ color: '#075985', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {t('live_lesson.up_next') || 'Up next'}
                 </div>
                 <div
                   title={nextItemTitle}
-                  style={{ color: '#0f172a', fontSize: '0.66rem', fontWeight: 850, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  style={{ color: '#0f172a', fontSize: '0.75rem', fontWeight: 850, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                 >
                   {nextIndex + 1}. {nextItemTitle}
                 </div>
                 <div role="group"
                   aria-label={t('live_lesson.next_step_preparation') || 'Next step preparation'}
-                  style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 3, color: '#0369a1', fontSize: '0.55rem', fontWeight: 800 }}
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 3, color: '#0369a1', fontSize: '0.75rem', fontWeight: 800 }}
                 >
                   {nextHasPresenterCue && (
                     <span>{t('live_lesson.presenter_cue_ready') || 'Presenter cue ready'}</span>
@@ -3258,7 +3258,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                 type="button"
                 onClick={() => selectAt(nextIndex)}
                 aria-label={(t('live_lesson.review_next_step') || 'Review next step') + ': ' + nextItemTitle}
-                style={{ ...buttonBase, minHeight: 44, minWidth: 44, padding: '0.25rem 0.42rem', borderColor: '#7dd3fc', color: '#075985', fontSize: '0.59rem' }}
+                style={{ ...buttonBase, minHeight: 44, minWidth: 44, padding: '0.25rem 0.42rem', borderColor: '#7dd3fc', color: '#075985', fontSize: '0.75rem' }}
               >
                 {t('common.review') || 'Review'}
               </button>
@@ -3276,11 +3276,11 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               background: '#f5f3ff',
             }}
           >
-            <summary data-help-key="live_lesson_presenter_cues" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#5b21b6', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
+            <summary data-help-key="live_lesson_presenter_cues" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#5b21b6', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }}>
               {t('live_lesson.presenter_cues') || 'Private presenter cues'}
               {hasPresenterCue ? ' · ' + (t('common.ready') || 'ready') : ''}
             </summary>
-            <p style={{ margin: '0.35rem 0', color: '#6d28d9', fontSize: '0.59rem', lineHeight: 1.35 }}>
+            <p style={{ margin: '0.35rem 0', color: '#6d28d9', fontSize: '0.75rem', lineHeight: 1.35 }}>
               {t('live_lesson.presenter_cues_privacy') || 'Teacher-only on this browser. These cues are not added to the resource or sent to students.'}
             </p>
             {[
@@ -3288,7 +3288,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               ['lookFor', t('live_lesson.presenter_look_for') || 'Look / listen for', t('live_lesson.presenter_look_for_placeholder') || 'Evidence of understanding, likely misconception, or access need…'],
               ['nextMove', t('live_lesson.presenter_next_move') || 'Next move', t('live_lesson.presenter_next_move_placeholder') || 'Transition, checkpoint, or differentiated follow-up…'],
             ].map(([field, label, placeholder]) => (
-              <label key={field} style={{ display: 'block', marginTop: 5, color: '#4c1d95', fontSize: '0.61rem', fontWeight: 800 }}>
+              <label key={field} style={{ display: 'block', marginTop: 5, color: '#4c1d95', fontSize: '0.75rem', fontWeight: 800 }}>
                 {label}
                 <textarea
                   value={presenterCue[field]}
@@ -3309,14 +3309,14 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                     color: '#0f172a',
                     padding: '0.35rem',
                     fontFamily: 'inherit',
-                    fontSize: '0.64rem',
+                    fontSize: '0.75rem',
                     lineHeight: 1.35,
                   }}
                 />
               </label>
             ))}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 5 }}>
-              <span style={{ color: '#7c3aed', fontSize: '0.56rem' }}>
+              <span style={{ color: '#7c3aed', fontSize: '0.75rem' }}>
                 {t('live_lesson.presenter_cues_session_only') || 'Saved locally on this browser.'}
               </span>
               <button
@@ -3330,7 +3330,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   background: 'transparent',
                   color: hasPresenterCue ? '#6d28d9' : '#64748b',
                   padding: '0.25rem 0.5rem',
-                  fontSize: '0.58rem',
+                  fontSize: '0.75rem',
                   fontWeight: 900,
                   cursor: hasPresenterCue ? 'pointer' : 'not-allowed',
                 }}
@@ -3350,16 +3350,16 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               background: '#ecfeff',
             }}
           >
-            <summary data-help-key="live_lesson_prepared_checkpoint" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#155e75', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
+            <summary data-help-key="live_lesson_prepared_checkpoint" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#155e75', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }}>
               {t('live_lesson.prepared_checkpoint') || 'Prepared checkpoint'}
               {preparedCheckpointLaunchBlocked
                 ? ' - ' + (t('common.needs_attention') || 'needs attention')
                 : hasPreparedCheckpoint ? ' - ' + (t('common.ready') || 'ready') : ''}
             </summary>
-            <p style={{ margin: '0.35rem 0', color: '#0e7490', fontSize: '0.59rem', lineHeight: 1.35 }}>
+            <p style={{ margin: '0.35rem 0', color: '#0e7490', fontSize: '0.75rem', lineHeight: 1.35 }}>
               {t('live_lesson.prepared_checkpoint_hint') || 'Attach an optional interaction to this step. It reuses the existing Live Polling, Sketch Response, or quiz owner and stays private until you launch it.'}
             </p>
-            <label style={{ display: 'block', color: '#155e75', fontSize: '0.61rem', fontWeight: 800 }}>
+            <label style={{ display: 'block', color: '#155e75', fontSize: '0.75rem', fontWeight: 800 }}>
               {t('live_lesson.checkpoint_type') || 'Checkpoint type'}
               <select
                 value={preparedCheckpoint.kind}
@@ -3369,7 +3369,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   updatePreparedCheckpoint(kind ? { kind } : { kind: '', prompt: '', criteria: '' });
                 }}
                 aria-label={(t('live_lesson.checkpoint_type') || 'Checkpoint type') + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem)}
-                style={{ display: 'block', width: '100%', minHeight: 44, marginTop: 2, border: '1px solid #67e8f9', borderRadius: 6, background: 'white', color: '#0f172a', padding: '0.3rem', fontFamily: 'inherit', fontSize: '0.64rem' }}
+                style={{ display: 'block', width: '100%', minHeight: 44, marginTop: 2, border: '1px solid #67e8f9', borderRadius: 6, background: 'white', color: '#0f172a', padding: '0.3rem', fontFamily: 'inherit', fontSize: '0.75rem' }}
               >
                 <option value="">{t('live_lesson.no_checkpoint') || 'No checkpoint'}</option>
                 <option value="quick_check">{t('live_dock.quick_check') || 'Quick check'}</option>
@@ -3389,7 +3389,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             {hasPreparedCheckpoint && (
               <>
                 {preparedCheckpoint.kind !== 'live_quiz' && (
-                  <label style={{ display: 'block', marginTop: 5, color: '#155e75', fontSize: '0.61rem', fontWeight: 800 }}>
+                  <label style={{ display: 'block', marginTop: 5, color: '#155e75', fontSize: '0.75rem', fontWeight: 800 }}>
                     {t('common.prompt') || 'Prompt'}
                     <textarea
                       value={preparedCheckpoint.prompt}
@@ -3401,12 +3401,12 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                       onChange={event => updatePreparedCheckpoint({ prompt: event.target.value })}
                       placeholder={preparedCheckpointPromptPlaceholder}
                       aria-label={(t('common.prompt') || 'Prompt') + (" " + _alloW2T("live_lesson.ui.for_prepared_checkpoint_on", "for prepared checkpoint on") + " ") + getTitle(focusItem)}
-                      style={{ display: 'block', width: '100%', marginTop: 2, resize: 'vertical', border: '1px solid #67e8f9', borderRadius: 6, background: 'white', color: '#0f172a', padding: '0.35rem', fontFamily: 'inherit', fontSize: '0.64rem', lineHeight: 1.35 }}
+                      style={{ display: 'block', width: '100%', marginTop: 2, resize: 'vertical', border: '1px solid #67e8f9', borderRadius: 6, background: 'white', color: '#0f172a', padding: '0.35rem', fontFamily: 'inherit', fontSize: '0.75rem', lineHeight: 1.35 }}
                     />
                   </label>
                 )}
                 {(preparedCheckpoint.kind === 'feedback_response' || preparedCheckpoint.kind === 'sketch_response') && (
-                  <label style={{ display: 'block', marginTop: 5, color: '#155e75', fontSize: '0.61rem', fontWeight: 800 }}>
+                  <label style={{ display: 'block', marginTop: 5, color: '#155e75', fontSize: '0.75rem', fontWeight: 800 }}>
                     {preparedCheckpoint.kind === 'sketch_response'
                       ? (t('live_lesson.success_criterion') || 'Success criterion')
                       : (t('live_lesson.feedback_criteria') || 'Feedback criteria')}
@@ -3424,11 +3424,11 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                       aria-label={(preparedCheckpoint.kind === 'sketch_response'
                         ? (t('live_lesson.success_criterion') || 'Success criterion')
                         : (t('live_lesson.feedback_criteria') || 'Feedback criteria')) + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem)}
-                      style={{ display: 'block', width: '100%', marginTop: 2, resize: 'vertical', border: '1px solid #67e8f9', borderRadius: 6, background: 'white', color: '#0f172a', padding: '0.35rem', fontFamily: 'inherit', fontSize: '0.64rem', lineHeight: 1.35 }}
+                      style={{ display: 'block', width: '100%', marginTop: 2, resize: 'vertical', border: '1px solid #67e8f9', borderRadius: 6, background: 'white', color: '#0f172a', padding: '0.35rem', fontFamily: 'inherit', fontSize: '0.75rem', lineHeight: 1.35 }}
                     />
                   </label>
                 )}
-                <p style={{ margin: '0.35rem 0 0', color: '#0e7490', fontSize: '0.56rem', lineHeight: 1.35 }}>
+                <p style={{ margin: '0.35rem 0 0', color: '#0e7490', fontSize: '0.75rem', lineHeight: 1.35 }}>
                   {preparedCheckpoint.kind === 'feedback_response'
                     ? (t('live_lesson.prepared_feedback_audience_hint') || 'In a live session, this can use the selected class, group, or student audience. Follow-up resources still use the existing targeted send controls.')
                     : preparedCheckpoint.kind === 'sketch_response'
@@ -3442,12 +3442,12 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                     type="button"
                     onClick={clearPreparedCheckpoint}
                     disabled={typeof onChangePresenterCue !== 'function'}
-                    style={{ minHeight: 44, minWidth: 44, border: 'none', background: 'transparent', color: '#0e7490', padding: '0.25rem 0.5rem', fontSize: '0.58rem', fontWeight: 900, cursor: 'pointer' }}
+                    style={{ minHeight: 44, minWidth: 44, border: 'none', background: 'transparent', color: '#0e7490', padding: '0.25rem 0.5rem', fontSize: '0.75rem', fontWeight: 900, cursor: 'pointer' }}
                   >
                     {t('live_lesson.remove_checkpoint') || 'Remove'}
                   </button>
                   {preparationOnly ? (
-                    <span role="status" style={{ color: '#155e75', fontSize: '0.58rem', fontWeight: 800 }}>
+                    <span role="status" style={{ color: '#155e75', fontSize: '0.75rem', fontWeight: 800 }}>
                       {t('live_lesson.saved_for_session') || 'Saved for live session'}
                     </span>
                   ) : (
@@ -3455,7 +3455,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                       type="button"
                       onClick={launchPreparedCheckpoint}
                       disabled={preparedCheckpointLaunchBlocked || typeof onLaunchPreparedInteraction !== 'function'}
-                      style={{ ...(preparedCheckpointLaunchBlocked ? disabledButton : buttonBase), minHeight: 44, borderColor: preparedCheckpointLaunchBlocked ? '#cbd5e1' : '#0e7490', background: preparedCheckpointLaunchBlocked ? '#f8fafc' : '#0e7490', color: preparedCheckpointLaunchBlocked ? '#64748b' : 'white', padding: '0.28rem 0.5rem', fontSize: '0.62rem' }}
+                      style={{ ...(preparedCheckpointLaunchBlocked ? disabledButton : buttonBase), minHeight: 44, borderColor: preparedCheckpointLaunchBlocked ? '#cbd5e1' : '#0e7490', background: preparedCheckpointLaunchBlocked ? '#f8fafc' : '#0e7490', color: preparedCheckpointLaunchBlocked ? '#64748b' : 'white', padding: '0.28rem 0.5rem', fontSize: '0.75rem' }}
                     >
                       {preparedCheckpointLaunchBlocked
                         ? (t('live_lesson.choose_quiz_resource') || 'Choose a quiz resource to launch')
@@ -3513,14 +3513,14 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   color: '#0f172a',
                   padding: '0.3rem 0.45rem',
                   fontFamily: 'inherit',
-                  fontSize: '0.66rem',
+                  fontSize: '0.75rem',
                 }}
               />
               {normalizedStepFilter && (
                 <button
                   type="button"
                   onClick={() => setStepFilter('')}
-                  style={{ ...buttonBase, padding: '0.25rem 0.45rem', fontSize: '0.62rem' }}
+                  style={{ ...buttonBase, padding: '0.25rem 0.45rem', fontSize: '0.75rem' }}
                 >
                   {t('common.clear') || 'Clear'}
                 </button>
@@ -3535,7 +3535,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               gap: 6,
               marginTop: 6,
               color: '#334155',
-              fontSize: '0.66rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
             }}
           >
@@ -3555,7 +3555,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                 color: '#0f172a',
                 padding: '0.3rem',
                 fontFamily: 'inherit',
-                fontSize: '0.68rem',
+                fontSize: '0.75rem',
               }}
             >
               {filteredStepOptions.map(({ item, index }) => (
@@ -3577,7 +3577,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               background: '#dbeafe',
             }}
           >
-            <label style={{ color: '#1e3a8a', fontSize: '0.66rem', fontWeight: 800 }}>
+            <label style={{ color: '#1e3a8a', fontSize: '0.75rem', fontWeight: 800 }}>
               {t('live_lesson.audience') || 'Audience'}
               <select
                 data-help-key="live_lesson_audience_deliver"
@@ -3594,7 +3594,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   color: '#0f172a',
                   padding: '0.3rem',
                   fontFamily: 'inherit',
-                  fontSize: '0.68rem',
+                  fontSize: '0.75rem',
                 }}
               >
                 {audiences.filter(audience => audience.kind === 'class').map(audience => (
@@ -3644,7 +3644,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   border: '1px solid #93c5fd',
                   background: 'white',
                   color: '#1e3a8a',
-                  fontSize: '0.6rem',
+                  fontSize: '0.75rem',
                   fontWeight: 800,
                 }}
               >
@@ -3674,7 +3674,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                   gap: 6,
                   marginTop: 5,
                   color: '#1e3a8a',
-                  fontSize: '0.58rem',
+                  fontSize: '0.75rem',
                   fontWeight: 700,
                 }}
               >
@@ -3726,7 +3726,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             <div
               role="status"
               aria-live="polite"
-              style={{ marginTop: 4, color: '#334155', fontSize: '0.62rem', lineHeight: 1.35 }}
+              style={{ marginTop: 4, color: '#334155', fontSize: '0.75rem', lineHeight: 1.35 }}
             >
               {delivery.total > 0
                 ? `${delivery.viewing} ${t('common.of') || 'of'} ${delivery.total} ${t('live_lesson.viewing_step') || 'last reported on this step'} (${deliveryPercent}%)`
@@ -3756,7 +3756,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             )}
           </div>
 
-          <p style={{ margin: '0.45rem 0 0', color: '#475569', fontSize: '0.62rem', lineHeight: 1.35 }}>
+          <p style={{ margin: '0.45rem 0 0', color: '#475569', fontSize: '0.75rem', lineHeight: 1.35 }}>
             {selectedAudience && selectedAudience.kind !== 'class'
               ? (t('live_lesson.targeting_hint') || 'Specific sends reuse the existing priority: individual overrides group, and group overrides class.')
               : teacherPaced

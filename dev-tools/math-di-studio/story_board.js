@@ -36,25 +36,33 @@ function boardStory(i){
  slideIndex=i;
  const c=pack.cards[i];
  el('top').innerHTML='<div class="tools"><div><small>Story lab · '+(i+1)+' of 4</small><h1 id="slide-name" tabindex="-1">'+storyPhases[i]+'</h1></div>'+
-   '<div class="row">'+button('Short break','storyBreak()')+button('Start again','boardStory(0)')+'</div></div>';
+   '<div class="row">'+button('Short break','sb-break')+button('Start again','sb-story',false,0)+'</div></div>';
  el('view').innerHTML='<div class="grid story-grid"><article class="story-card">'+storyText(c)+
   '<div id="signal" class="response" role="status"></div></article>'+
   '<aside id="story-reveal" aria-live="polite"></aside></div>'+
-  '<div class="row board-tools">'+(i?button('Back','boardStory(slideIndex-1)'):'')+
-  button('Signal to respond','storySignal()',true)+
-  '<button id="show-step" onclick="revealStory((level+1)%4)" aria-controls="story-reveal"></button>'+
-  button('Check a proposal','boardProposal()')+
-  button('Try again','boardStory(slideIndex)')+
-  (i<3?button('Next',i===2?'storyBreak(3)':'boardStory(slideIndex+1)'):'')+'</div>';
+  '<div class="row board-tools">'+(i?button('Back','sb-story',false,slideIndex-1):'')+
+  button('Signal to respond','sb-signal',true)+
+  '<button type="button" id="show-step" data-act="sb-reveal" aria-controls="story-reveal"></button>'+
+  button('Check a proposal','sb-proposal')+
+  button('Try again','sb-story',false,slideIndex)+
+  (i<3?button('Next',i===2?'sb-break':'sb-story',false,i===2?3:slideIndex+1):'')+'</div>';
  revealStory(0);
  el('slide-name').focus();
 }
 function storyBreak(destination=slideIndex){
  el('top').innerHTML='<h1 id="slide-name" tabindex="-1">Short break</h1>';
- el('view').innerHTML='<article><h2>'+storyGap+'</h2>'+button('Ready to continue','boardStory('+destination+')',true)+'</article>';
+ el('view').innerHTML='<article><h2>'+storyGap+'</h2>'+button('Ready to continue','sb-story',true,destination)+'</article>';
  el('slide-name').focus();
 }
-el('actions').innerHTML='<button id="blank" onclick="blankBoard()">Blank screen</button>';
+registerActions({
+ 'sb-blank':()=>blankBoard(),
+ 'sb-signal':()=>storySignal(),
+ 'sb-proposal':()=>boardProposal(),
+ 'sb-reveal':()=>revealStory((level+1)%4),
+ 'sb-story':(_,arg)=>boardStory(Number(arg)),
+ 'sb-break':(_,arg)=>storyBreak(arg!==undefined&&arg!==''?Number(arg):slideIndex)
+});
+el('actions').innerHTML='<button type="button" id="blank" data-act="sb-blank">Blank screen</button>';
 el('foot').textContent='Point, write, speak or use AAC. Use the arrows to move through the stories. Esc blanks or restores the screen.';
 boardStory(/^[0-3]$/.test(start)?Number(start):0);
 if(start==='pause')storyBreak(3);

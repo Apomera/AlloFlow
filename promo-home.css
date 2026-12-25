@@ -158,6 +158,8 @@ i[data-lucide] { display:inline-block; flex-shrink:0; vertical-align:middle; }
 /* Static, keyboard-accessible classroom example; no AI call or client-side data collection. */
 .promo-cost-note { color:#475569; font-size:0.8rem; line-height:1.6; max-width:620px; margin:14px auto 8px; }
 .promo-cost-note a, .home-example a:not(.btn-primary) { color:#3730a3; text-decoration:underline; text-underline-offset:3px; }
+.hero-proof a { display:inline-flex; align-items:center; min-height:32px; padding:4px 2px; }
+.explore-links a { display:inline-flex; align-items:center; min-height:36px; padding:4px 2px; }
 .home-example { background:#fff; padding:64px 24px; border-top:1px solid #d7dee8; scroll-margin-top:88px; }
 .home-example-inner { max-width:1120px; margin:0 auto; }
 .home-example-heading { max-width:800px; margin:0 0 30px; }

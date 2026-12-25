@@ -947,7 +947,7 @@ const GameReadingSettingsButton = ({ className = "" }) => {
       },
       className: `min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-full text-base font-bold leading-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`
     },
-    "Aa"
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
   );
 };
 const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false }) => {
@@ -4999,7 +4999,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
     /* @__PURE__ */ React.createElement("p", { id: "cause-effect-win-description", className: "text-slate-600" }, t("games.ce_sort.victory_desc") || "You sorted all causes and effects correctly!"),
     /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-black text-amber-700 mt-2" }, score, " ", _alloW2DT("games.ui.pts", "pts")),
     /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 mt-4 justify-center" }, /* @__PURE__ */ React.createElement("button", { ref: playAgainRef, type: "button", "data-org-primary-btn": "true", onClick: reset, className: "min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", t("games.bucket_sort.play_again") || "Play Again"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500" }, t("common.close") || "Close"))
-  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4", onClick: cancelCauseEffectSelection }, /* @__PURE__ */ React.createElement(
+  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4", onClick: cancelCauseEffectSelection }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: moveMenuRef,
@@ -5381,7 +5381,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     /* @__PURE__ */ React.createElement("p", { id: "tchart-victory-description", className: "text-slate-600" }, t("games.tchart_sort.victory_desc") || "You sorted every item into the correct column!"),
     /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-black text-amber-700 mt-2" }, score, " ", _alloW2DT("games.ui.pts", "pts")),
     /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 mt-4 justify-center" }, /* @__PURE__ */ React.createElement("button", { ref: playAgainRef, type: "button", "data-org-primary-btn": "true", onClick: reset, className: "min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", t("games.bucket_sort.play_again") || "Play Again"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500" }, t("common.close") || "Close"))
-  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4", onClick: cancelTChartSelection }, /* @__PURE__ */ React.createElement(
+  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4", onClick: cancelTChartSelection }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: moveMenuRef,
@@ -5696,7 +5696,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
     /* @__PURE__ */ React.createElement("p", { id: "mb-victory-description", className: "text-slate-600" }, t("games.bucket_sort.victory_desc") || "You sorted every item correctly!"),
     /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-black text-amber-700 mt-2" }, score, " ", _alloW2DT("games.ui.pts", "pts")),
     /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 mt-4 justify-center" }, /* @__PURE__ */ React.createElement("button", { ref: playAgainRef, type: "button", "data-org-primary-btn": "true", onClick: reset, className: "min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", t("games.memory.play_again") || "Play Again"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500" }, t("common.close") || "Close"))
-  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4", onClick: cancelMultiBucketSelection }, /* @__PURE__ */ React.createElement(
+  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4", onClick: cancelMultiBucketSelection }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: moveMenuRef,

@@ -1,5 +1,5 @@
 // A teacher can share this standalone file. Its data is an array of practice
-// cards, with no learner or teacher state and no link back to a record.
+// cards, with no student or teacher state and no link back to a record.
 document.title='Mixed review · Math practice';
 document.body.className='pairs mix-solo';
 el('foot').textContent='Use speech, drawing, objects, pointing or AAC. A partner can enter your answer. Practice stays in this tab. Nothing is sent or saved.';
@@ -14,11 +14,11 @@ function respond(choice){
 }
 function tryNumber(){
  const value=el('response-number').value.trim(),state=MathMix.state(run);
- if(!/^\d{1,6}$/.test(value)){
-  el('live').textContent='Enter a whole number. Zero is okay.';
+ if(!parseMathAnswer(value)){
+  el('live').textContent='Enter a number (whole number, decimal, negative, or fraction).';
   el('response-number').focus();return;
  }
- if(Number(value)===data[state.index].n){
+ if(answersMatch(value,data[state.index].n)){
   respond(run.stage==='retry'?'after':run.stage==='hint'?'withHint':'alone');
   el('live').textContent='That’s right.';
  }else{
@@ -27,17 +27,19 @@ function tryNumber(){
  }
 }
 function showTurn(){
+ StudioAudio.stop();
+ StudioBilingual.mount();
  const {done,list,n,index,base}=MathMix.state(run);
  const phase=run.stage;
  el('live').textContent='';
  const label=done?'Finished':phase==='pause'?'A short break':index>=base?'Another try · '+(n-base+1):'Question '+(n+1)+' of '+base;
  el('top').innerHTML='<small>Mixed review · Practice</small><h1>'+label+'</h1>';
- const act=(label,key,main=false)=>button(label,"respond('"+key+"')",main);
+ const act=(label,key,main=false)=>button(label,'mx-respond',main,key);
  if(done){
   el('view').innerHTML='<section><h2 tabindex="-1">What helped you decide what to do?</h2>'+
    '<p>Choose a problem. Explain your first step to a partner. You can open a picture to help.</p>'+
    list.map((j,i)=>'<details class="reviewItem"><summary>'+ (i+1)+'. '+data[j].q+' · '+pairLabels[run.ratings[i]]+'</summary>'+pairProof(data[j])+'</details>').join('')+
-   button('Practice again','restart()',true)+'</section>';
+   button('Practice again','mx-restart',true)+'</section>';
   focusTitle();return;
  }
  if(phase==='pause'){
@@ -46,12 +48,15 @@ function showTurn(){
  }
  const c=data[index],model=phase==='model',hint=phase==='hint',retry=phase==='retry';
  const skip=act('Leave unanswered','skip');
- const body=model?'<small>See one way</small><p>'+c.hint+' Point to each part. Then try the whole problem with the picture hidden.</p>'+
+ const body=model?'<div class="studio-audio-bar">'+StudioAudio.button('question,mx-model-say','Listen')+'</div>'+
+   '<small>See one way</small><p id="mx-model-say">'+c.hint+' Point to each part. Then try the whole problem with the picture hidden.</p>'+
    row(act('Hide and try again','retry',true),skip):
+  '<div class="studio-audio-bar">'+StudioAudio.button('question'+(hint?',hint':''),'Listen')+'</div>'+
   '<small>'+(retry?'Try the whole problem again':'Show how you know')+'</small>'+
   (hint?'<p class="note" id="hint">'+c.hint+'</p>':'')+
-  '<label for="response-number">Enter a whole number'+(c.proof.includes('%')?' before the percent sign':'')+'</label>'+
-  row('<input id="response-number" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="question live'+(hint?' hint':'')+'">',button('Check','tryNumber()',true))+
+  '<label for="response-number">Enter your answer'+(c.proof.includes('%')?' before the percent sign':'')+'</label>'+
+  row('<input id="response-number" inputmode="decimal" autocomplete="off" maxlength="10" aria-describedby="question live'+(hint?' hint':'')+'">',button('Check','mx-try',true))+
+  StudioPad.html('response-number')+
   '<div class="gap">'+row(phase==='ask'?act('Give me a hint','hint'):act('Show the model','model'),skip)+'</div>';
  el('view').innerHTML='<div class="grid pair-grid"><article class="pair-problem"><h2 class="pair-text" id="question" tabindex="-1">'+
   c.q.replace('□','<span role="img" aria-label="missing number">□</span>')+'</h2>'+(model?pairProof(c):'')+'</article><aside>'+body+'</aside></div>';
@@ -61,4 +66,9 @@ function showTurn(){
   field.focus();
  }else focusTitle();
 }
+registerActions({
+ 'mx-respond':(_,arg)=>respond(arg),
+ 'mx-restart':()=>restart(),
+ 'mx-try':()=>tryNumber()
+});
 restart();

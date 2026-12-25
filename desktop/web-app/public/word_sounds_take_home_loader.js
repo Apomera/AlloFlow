@@ -611,6 +611,9 @@
     // activity a follow-up item came from, or which sound a missed first-pass item was for. Files without them are unchanged.
     var hasTeachDetail = list.some(function (it) { return it && (it.teachKind || it.taughtFrom || it.missedSound); });
     if (hasTeachDetail) header.push('teach_kind', 'taught_from', 'missed_sound');
+    // 2026-12-24: per-item recall latency (ms) when any row carries recallMs (e.g., Cover-Copy-Compare or Fact Rehearsal).
+    var hasRecallMs = list.some(function (it) { return it && it.recallMs != null && it.recallMs !== '' && isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0; });
+    if (hasRecallMs) header.push('recall_ms');
     var summary = { itemsGiven: 0, attempted: 0, correct: 0, firstTry: 0, accuracyPct: 0, byActivity: [] };
     var by = {};
     // 2026-11-17: the recall times of the facts that were right at the first try from memory (item.recallMs).
@@ -641,7 +644,8 @@
         .concat(hasHelp ? [text(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : count(it.helpLevel),
           Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, text(it.soundSource), text(it.phase || packet.phase || r.phase)] : [])
         .concat(hasDynamicParts ? [text(it.part), taughtSound, pickedSound, teachSupports, text(it.transferType), count(it.itemsAfterTeaching)] : [])
-        .concat(hasTeachDetail ? [text(it.teachKind), text(it.taughtFrom), text(it.missedSound)] : []);
+        .concat(hasTeachDetail ? [text(it.teachKind), text(it.taughtFrom), text(it.missedSound)] : [])
+        .concat(hasRecallMs ? [count(it.recallMs)] : []);
     });
     // Empty when nothing is scored (a read-along, Letter Trace alone): 0 would read as a result.
     summary.accuracyPct = summary.itemsGiven ? Math.round(summary.correct / summary.itemsGiven * 100) : '';
@@ -690,8 +694,8 @@
           kv('form_version', sc.formVersion), kv('attempt', sc.attempt), kv('flags', Array.isArray(sc.flags) ? sc.flags.map(text).join(';') : ''),
           // The reading tools on during a scored item.
           kv('tools_used', Array.isArray(sc.tools) ? sc.tools.map(text).join(';') : '')]
-          // Untimed (an accommodation): two more cells, only then.
-          .concat(sc.untimed ? [kv('timing', 'untimed'), kv('usual_time_limit_s', sc.usualTimeLimitS)] : [])
+          // Untimed or extended-time accommodation: two more cells, only then.
+          .concat(sc.untimed ? [kv('timing', 'untimed'), kv('usual_time_limit_s', sc.usualTimeLimitS)] : (sc.extendedTime ? [kv('timing', 'extended_' + sc.extendedTime), kv('usual_time_limit_s', sc.usualTimeLimitS)] : []))
           // Paused: two more cells, only then.
           .concat(sc.pauses ? [kv('paused_s', sc.pausedS), kv('pauses', sc.pauses)] : [])
           // Hear the directions was pressed: one more cell, only then.
@@ -8233,8 +8237,8 @@
     // card, so "first try" is right from memory at the first go. Each time the answer is typed while
     // looking counts as the support "copied".
     // render() is the same code as math_rehearsal.js render() apart from the label prefix
-    // (tests/packets_math_practice.test.js compares them). The fact is written by math_computation.js
-    // prepare(), so a fact reads the same here and in a check.
+    // (tests/packets_math_practice.test.js compares them); the shared core lives in
+    // word_sounds_take_home_loader.js (takeHomeMathFactCore).
     module.exports = {
       id: 'math_ccc',
       title: 'Cover, copy, compare',
@@ -8255,427 +8259,70 @@
         math_ccc_again: 'Now it is covered. Type it from memory.',
         math_ccc_missed: 'Here is the answer: {fact} = {answer}.',
       },
-      // p: a fact as math_computation.js prepare() writes it ({ word: '7 × 8', answer: '56' }). Every
-      // card of this activity starts with the fact and its answer shown.
+      // p: a fact as math_computation.js prepare() writes it ({ word: '7 × 8', answer: '56' }), or when
+      // p.allowExtended === true, a signed, decimal, fraction, or 1-step equation item.
       prepare: function (p) {
         p = p || {};
+        var ext = p.allowExtended === true;
         var fact = String(p.word == null ? '' : p.word).replace(/\s+/g, ' ').trim();
-        if (!fact || fact.length > 40 || fact.indexOf('=') >= 0) return { missing: ['a fact of 1 to 40 characters, with no = sign'] };
-        if (p.answer == null || p.answer === '' || typeof p.answer === 'boolean' || !Number.isSafeInteger(Number(p.answer)) || Number(p.answer) < 0 || Number(p.answer) > 99999999) {
-          return { missing: ['a whole-number answer of 0 or more'] };
+        if (!fact || fact.length > 40 || (!ext && fact.indexOf('=') >= 0)) return { missing: ['a fact of 1 to 40 characters, with no = sign'] };
+        var answer = '';
+        if (ext) {
+          var rawA = String(p.answer == null ? '' : p.answer).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
+          var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(rawA);
+          if (fm && Math.abs(Number(fm[1])) <= 99999999 && Number(fm[2]) <= 999999) {
+            answer = String(Number(fm[1])) + '/' + String(Number(fm[2]));
+          } else if (/^-?(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(rawA) && isFinite(Number(rawA)) && Math.abs(Number(rawA)) <= 99999999) {
+            answer = String(Number(rawA));
+          } else {
+            return { missing: ['a whole-number, signed, decimal, or fraction answer'] };
+          }
+        } else {
+          if (p.answer == null || p.answer === '' || typeof p.answer === 'boolean' || !Number.isSafeInteger(Number(p.answer)) || Number(p.answer) < 0 || Number(p.answer) > 99999999) {
+            return { missing: ['a whole-number answer of 0 or more'] };
+          }
+          answer = String(Number(p.answer));
         }
-        var answer = String(Number(p.answer));
         var out = { word: fact, answer: answer, target: answer, study: true, maxAttempts: 3 };
+        if (ext) out.allowExtended = true;
         if (typeof p.workedExample === 'string' && p.workedExample.trim()) out.workedExample = p.workedExample.replace(/\s+/g, ' ').trim().slice(0, 260);
         return { item: out };
       },
       render: function (item, ctx) {
         var L = ctx.L;
-        var fact = String(item.word);
-        var answer = String(item.answer);
-        var tag = String(item.id || 'fact').replace(/[^a-z0-9-]/gi, '');
-        var strategyNote = function (expr, custom) {
-          if (typeof custom === 'string' && custom.trim()) return custom.trim();
-          var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(String(expr || '').trim());
-          if (!m) return '';
-          var a = Number(m[1]), op = m[2], b = Number(m[3]);
-          if (op === '+') {
-            if (a === 0 || b === 0) {
-              var z = (a === 4 || b === 4) ? 7 : 4;
-              return 'Parallel example (+ 0): Adding 0 keeps the number (' + z + ' + 0 = ' + z + ').';
-            }
-            if (a === 1 || b === 1) {
-              var o = (a === 6 || b === 6) ? 8 : 6;
-              return 'Parallel example (+ 1): Adding 1 counts up one (' + o + ' + 1 = ' + (o + 1) + ').';
-            }
-            if (a === b) {
-              var d = a === 4 ? 3 : 4;
-              return 'Parallel example (Doubles): ' + d + ' + ' + d + ' = ' + (d * 2) + '. Add two equal groups.';
-            }
-            if (a + b === 10) {
-              var t = (a === 6 || b === 6) ? 7 : 6;
-              return 'Parallel example (Make 10): ' + t + ' + ' + (10 - t) + ' = 10. Fill a ten-frame.';
-            }
-            if (Math.abs(a - b) === 1) {
-              var n = Math.min(a, b) === 5 ? 4 : 5;
-              return 'Parallel example (Near doubles): ' + n + ' + ' + (n + 1) + ' -> double ' + n + ' is ' + (n * 2) + ', plus 1 = ' + (n * 2 + 1) + '.';
-            }
-            if (a + b > 10 && a < 10 && b < 10) {
-              if ((a === 8 && b === 5) || (a === 5 && b === 8)) return 'Parallel example (Bridge 10): 7 + 5 -> 7 + 3 = 10, then 10 + 2 = 12.';
-              return 'Parallel example (Bridge 10): 8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.';
-            }
-            var cA = (a === 6 && b === 3) || (a === 3 && b === 6) ? 5 : 6;
-            var cB = cA === 5 ? 2 : 3;
-            return 'Parallel example (Count on): Start at the larger number and count up (' + cA + ' + ' + cB + ' -> ' + (cA + 1) + ', ' + (cA + 2) + (cB === 3 ? ', ' + (cA + 3) : '') + ').';
-          }
-          if (op === '-' || op === '\u2212') {
-            if (b === 0 || b === 1) {
-              var s0 = a === 8 ? 5 : 8;
-              return 'Parallel example (Take away 0 or 1): ' + s0 + ' \u2212 0 = ' + s0 + '; ' + s0 + ' \u2212 1 = ' + (s0 - 1) + '.';
-            }
-            if (a === 10) {
-              var s10 = (b === 3 || b === 7) ? 4 : 3;
-              return 'Parallel example (From 10): 10 \u2212 ' + s10 + ' = ' + (10 - s10) + ' because ' + s10 + ' + ' + (10 - s10) + ' = 10.';
-            }
-            if (a === b * 2) {
-              var sh = b === 6 ? 4 : 6;
-              return 'Parallel example (Half a double): ' + (sh * 2) + ' \u2212 ' + sh + ' = ' + sh + ' because ' + sh + ' + ' + sh + ' = ' + (sh * 2) + '.';
-            }
-            if (a > 10 && a - b < 10) {
-              if (a === 13 && (b === 5 || b === 8)) return 'Parallel example (Bridge to 10): 14 \u2212 6 -> 14 \u2212 4 = 10, then 10 \u2212 2 = 8.';
-              return 'Parallel example (Bridge to 10): 13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.';
-            }
-            var taA = (a === 9 && (b === 4 || b === 5)) ? 8 : 9;
-            var taB = taA === 8 ? 3 : 4;
-            var taDiff = taA - taB;
-            return 'Parallel example (Think addition): ' + taA + ' \u2212 ' + taB + ' -> ask "' + taB + ' + ? = ' + taA + '" (' + taB + ' + ' + taDiff + ' = ' + taA + ', so ' + taA + ' \u2212 ' + taB + ' = ' + taDiff + ').';
-          }
-          if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') {
-            if (a === 0 || b === 0) {
-              var mz = (a === 5 || b === 5) ? 7 : 5;
-              return 'Parallel example (\u00D7 0): Any groups of 0 equal 0 (' + mz + ' \u00D7 0 = 0).';
-            }
-            if (a === 1 || b === 1) {
-              var mo = (a === 6 || b === 6) ? 8 : 6;
-              return 'Parallel example (\u00D7 1): One group keeps the number (' + mo + ' \u00D7 1 = ' + mo + ').';
-            }
-            if (a === 2 || b === 2) {
-              var m2 = (a === 6 || b === 6) ? 7 : 6;
-              return 'Parallel example (\u00D7 2): Double the other number (2 \u00D7 ' + m2 + ' -> ' + m2 + ' + ' + m2 + ' = ' + (m2 * 2) + ').';
-            }
-            if (a === 5 || b === 5) {
-              var m5 = (a === 4 || b === 4) ? 6 : 4;
-              var seq = [];
-              for (var si = 1; si <= m5; si++) seq.push(si * 5);
-              return 'Parallel example (\u00D7 5): Skip-count by 5s (5 \u00D7 ' + m5 + ' -> ' + seq.join(', ') + ').';
-            }
-            if (a === 10 || b === 10) {
-              var m10 = (a === 4 || b === 4) ? 7 : 4;
-              return 'Parallel example (\u00D7 10): Put a 0 in the ones place (10 \u00D7 ' + m10 + ' = ' + (m10 * 10) + ').';
-            }
-            if (a === 9 || b === 9) {
-              var m9 = (a === 4 || b === 4) ? 6 : 4;
-              return 'Parallel example (\u00D7 9): Multiply by 10, then subtract one group (9 \u00D7 ' + m9 + ' -> ' + (m9 * 10) + ' \u2212 ' + m9 + ' = ' + (m9 * 9) + ').';
-            }
-            if (a === b) {
-              var ms = a === 4 ? 3 : 4;
-              return 'Parallel example (Squares): Picture equal rows and columns (' + ms + ' \u00D7 ' + ms + ' -> ' + ms + ' rows of ' + ms + ' = ' + (ms * ms) + ').';
-            }
-            if ((a === 6 && b === 4) || (a === 4 && b === 6)) {
-              return 'Parallel example (Split array): 7 \u00D7 3 -> (5 \u00D7 3) + (2 \u00D7 3) = 15 + 6 = 21.';
-            }
-            return 'Parallel example (Split array): 6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.';
-          }
-          if (a === 0 || b === 1) {
-            var dz1 = a === 6 ? 8 : 6;
-            var dz0 = b === 4 ? 7 : 4;
-            return 'Parallel example (\u00F7 1 or 0 \u00F7): ' + dz1 + ' \u00F7 1 = ' + dz1 + '; 0 shared equally is 0 (0 \u00F7 ' + dz0 + ' = 0).';
-          }
-          if (b === 2) {
-            var d2 = a === 12 ? 14 : 12;
-            var h2 = d2 / 2;
-            return 'Parallel example (\u00F7 2): Split in half (' + d2 + ' \u00F7 2 = ' + h2 + ' because ' + h2 + ' + ' + h2 + ' = ' + d2 + ').';
-          }
-          if (a === 24 && (b === 4 || b === 6)) {
-            return 'Parallel example (Fact family): 21 \u00F7 3 -> ask "3 \u00D7 ? = 21" (3 \u00D7 7 = 21, so 21 \u00F7 3 = 7).';
-          }
-          return 'Parallel example (Fact family): 24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).';
+        var cfg = {
+          look: L.math_ccc_look,
+          cover: L.math_ccc_cover,
+          type: L.math_ccc_type,
+          label: L.math_ccc_label,
+          done: L.math_ccc_done,
+          keys: L.math_ccc_keys,
+          del: L.math_ccc_delete,
+          correct: L.math_ccc_correct,
+          retry: L.math_ccc_retry,
+          copy: L.math_ccc_copy,
+          copyLabel: L.math_ccc_copy_label,
+          copyWrong: L.math_ccc_copy_wrong,
+          again: L.math_ccc_again,
+          missed: L.math_ccc_missed,
         };
-        var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
-        // look: the fact and its answer. type: covered, typed from memory. copy: after a miss, the
-        // answer shows and is typed while looking. done: the card is over.
-        var again = ctx.practiceKind && ctx.practiceKind() === 'practice';
-        var phase = item.study && !again && !ctx.check ? 'look' : 'type';
-        var copyMisses = 0;
-        var outcome = false;
-        var slot = ctx.el('span', { 'data-slot': '', style: 'display:inline-block;min-width:2.2em;padding:0 .25em;border:3px solid var(--line);border-radius:12px;text-align:center' });
-        var prompt = ctx.el('p', { id: tag + '-fact', 'data-fact': '', style: 'font-size:2.2rem;font-size:clamp(1.8rem,9vw,2.6rem);font-weight:700;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums' }, [fact + ' = ', slot]);
-        var say = ctx.el('p', { id: tag + '-say', 'data-say': '', style: 'text-align:center;font-weight:600;margin:0 0 8px' });
-        var coverButton = ctx.el('button', { type: 'button', class: 'primary', 'data-cover': '', 'aria-describedby': tag + '-fact ' + tag + '-say', on: { click: function () {
-          if (phase !== 'look' || ctx.isDone()) return;
-          phase = 'type';
-          // The recall is timed from here to the first answer from memory.
-          if (ctx.lap) ctx.lap('recall', true);
-          set('');
-          draw();
-          focusPad();
-        } } }, [L.math_ccc_cover]);
-        var pad = ctx.keypad({
-          minus: false, inline: true, padAttr: true,
-          keysLabel: L.math_ccc_keys, deleteLabel: L.math_ccc_delete, nextLabel: L.math_ccc_done,
-          canPress: function () { return phase === 'type' || phase === 'copy'; },
-          onChange: function (v) { if (phase === 'type') slot.textContent = v || '?'; },
-          onNext: function () { submit(); },
-        });
-        var input = pad.input;
-        var set = pad.set;
-        var focusPad = pad.focus;
-        var fix = ctx.el('p', { 'data-math-correction': '', id: tag + '-fix', hidden: true, role: 'status', style: 'max-width:32rem;margin:8px auto;line-height:1.5' });
-        var seen = {};
-        var correction = function (v) {
-          var m = /^(\d{1,3}) ([+\u2212\u00d7\u00f7]) (\d{1,3})$/.exec(fact);
-          if (!m || !ctx.teachFact) return;
-          var a = +m[1], op = m[2], b = +m[3], n = +answer, u = a % 10, t = b % 10;
-          if ((!a || !b) && v === (n ? 0 : a + b)) {
-            return ['diag_zero_rule', n ? 'Adding or taking away zero leaves the number unchanged.' : 'There are no objects to count. Each group is empty or there are zero groups.'];
-          }
-          if (op === '\u00d7' && v === a + b) {
-            return ['diag_add_not_mul', v + ' is the sum. Make ' + a + (a === 1 ? ' row' : ' equal rows') + ' of ' + b + '.' +
-              (a > 5 ? ' Count 5 rows (' + (5 * b) + '), then the rest (' + ((a - 5) * b) + '). Add the two counts.' : ' Count each row once.'), a, b];
-          }
-          if (op === '\u00d7' && b > 1 && Math.abs(v - n) === b) {
-            return ['diag_group_count', 'Count ' + a + ' rows of ' + b + '. ' + (v < n ? 'Add' : 'Take away') + ' one row of ' + b + '.'];
-          }
-          if (op === '+' && u + t >= 10 && v === n - 10) {
-            return ['diag_regroup_trade', u + ' + ' + t + ' makes ' + (u + t) + ' ones. Trade 10 ones for 1 ten. Write ' + (n % 10) + ' in the ones place and add the extra ten.'];
-          }
-          if (op === '\u2212' && a < 100 && u < t && (v === n + 10 || v === (a - u) - (b - t) + (t - u))) {
-            return ['diag_regroup_trade', 'Trade one ten for 10 ones. Now take ' + t + ' from ' + (u + 10) + ' ones. Count the remaining tens.'];
-          }
-          if (op === '+' && (v === Math.abs(a - b) || v === a * b)) return ['diag_wrong_operation', 'The plus sign joins both amounts. Count on from ' + Math.max(a, b) + '.'];
-          if (op === '\u2212' && v === a + b) return ['diag_wrong_operation', 'Start with ' + a + '. Move back ' + b + ' steps.'];
-          if (op === '\u00f7' && v === a * b) return ['diag_wrong_operation', 'How many groups of ' + b + ' make ' + a + '? Multiply to see.'];
-        };
-        var draw = function () {
-          fix.hidden = true;
-          fix.textContent = '';
-          input.removeAttribute('aria-describedby');
-          if (exBox && !exBox.hidden) {
-            exBox.hidden = true;
-            exBtn.setAttribute('aria-expanded', 'false');
-            exBtn.textContent = 'See worked example';
-          }
-          var shown = !ctx.check && phase !== 'type';
-          slot.textContent = shown ? answer : (input.value || '?');
-          slot.style.borderStyle = shown ? 'solid' : 'dashed';
-          slot.style.borderColor = phase === 'look' ? 'var(--accent)' : phase === 'copy' ? 'var(--warn)' : phase === 'done' && !ctx.check ? (outcome ? 'var(--ok)' : 'var(--warn)') : 'var(--muted)';
-          slot.style.background = phase === 'type' || ctx.check ? 'var(--soft)' : phase === 'copy' ? 'var(--warn-bg)' : phase === 'done' ? (outcome ? 'var(--ok-bg)' : 'var(--warn-bg)') : '';
-          // Keep the visible problem readable to screen readers in every phase (only hidden when not rendered).
-          prompt.removeAttribute('aria-hidden');
-          coverButton.hidden = phase !== 'look';
-          pad.node.hidden = phase === 'look' || phase === 'done';
-          say.textContent = phase === 'look' ? L.math_ccc_look : phase === 'copy' ? L.math_ccc_copy
-            : phase === 'type' ? (ctx.attempts() > 0 ? L.math_ccc_again : L.math_ccc_type) : '';
-          input.setAttribute('aria-label', phase === 'copy' ? ctx.fmt(L.math_ccc_copy_label, { fact: fact, answer: answer }) : ctx.fmt(L.math_ccc_label, { fact: fact }));
-        };
-        // 2026-12-07: every try is used and the answer shows. Teach this fact: the fact and its answer, one line
-        // counted from its own numbers, a dot picture when the numbers are small, and one fact that goes with it
-        // (only when the builder found it is not a card of this file). Practice only: a check has no
-        // ctx.teachFact. Nothing is scored here; the result notes that the card was shown (taughtFact).
-        var teachCard = function () {
-          var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
-          if (!t || ctx.root.querySelector('[data-math-teach]')) return;
-          var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
-          var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
-          if (!whole(a) || !whole(b) || !whole(n)) return;
-          if (t.adultOnly) {
-            var adultTitle = L.math_teach_adult_title || 'Practice this fact with an adult';
-            var adultNote = ctx.fmt(L.math_teach_adult_note || 'This fact was missed again after teaching. Practice {fact} = {answer} together with a teacher or family helper.', { fact: fact, answer: answer });
-            ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', 'data-math-teach-adult': '', role: 'group', 'aria-label': adultTitle, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--warn);border-radius:12px;background:var(--warn-bg);text-align:left' }, [
-              ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: adultTitle }),
-              ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.4rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
-              ctx.el('p', { style: 'margin:4px 0;font-size:1.05rem;line-height:1.5', text: adultNote }),
-            ]));
-            if (typeof ctx.support === 'function') ctx.support('adultMathFact');
-            if (typeof ctx.announce === 'function') ctx.announce(adultTitle + '. ' + fact + ' = ' + answer + '. ' + adultNote);
-            return;
-          }
-          var title = L.math_teach_title || "Let's look at this one";
-          var line = op === 'add' ? (L.math_teach_add || '{a} and {b} more make {answer}.')
-            : op === 'sub' ? (L.math_teach_sub || 'Start with {a}. Take away {b}. That leaves {answer}.')
-            : op === 'mul' ? (L.math_teach_mul || 'Rows: {a}. In each row: {b}. In all: {answer}.')
-            : op === 'div' ? (L.math_teach_div || 'Put {a} in rows of {b}. Count the rows: {answer}.') : '';
-          line = line ? ctx.fmt(line, { a: a, b: b, answer: n }) : '';
-          var strategyLine = '';
-          if (op === 'add') {
-            if (a === 0 || b === 0) strategyLine = 'Strategy: Adding 0 keeps the same number.';
-            else if (a === 1 || b === 1) strategyLine = 'Strategy: Adding 1 counts up one.';
-            else if (a === b) strategyLine = 'Strategy (Double): ' + a + ' + ' + a + ' = ' + n + '.';
-            else if (a + b === 10) strategyLine = 'Strategy (Make 10): ' + a + ' and ' + b + ' fill a full ten-frame.';
-            else if (Math.abs(a - b) === 1) { var smA = Math.min(a, b); strategyLine = 'Strategy (Near double): ' + smA + ' + ' + smA + ' = ' + (smA * 2) + ', plus 1 more = ' + n + '.'; }
-            else if (a + b > 10 && a < 10 && b < 10) { var bigA = Math.max(a, b), smlA = Math.min(a, b), to10 = 10 - bigA; strategyLine = 'Strategy (Make 10): ' + bigA + ' + ' + to10 + ' = 10, then 10 + ' + (smlA - to10) + ' = ' + n + '.'; }
-            else strategyLine = 'Strategy (Count on): Start at ' + Math.max(a, b) + ' and count up ' + Math.min(a, b) + ' to ' + n + '.';
-          } else if (op === 'sub') {
-            if (b === 0) strategyLine = 'Strategy: Taking away 0 leaves the starting number.';
-            else if (b === 1) strategyLine = 'Strategy: Taking away 1 counts back one.';
-            else if (a === 10) strategyLine = 'Strategy (From 10): ' + b + ' + ' + n + ' = 10, so 10 \u2212 ' + b + ' = ' + n + '.';
-            else if (a === b * 2) strategyLine = 'Strategy (Half a double): ' + b + ' + ' + b + ' = ' + a + ', so ' + a + ' \u2212 ' + b + ' = ' + n + '.';
-            else if (a > 10 && n < 10 && b > 1) { var down10 = a - 10, rem10 = b - down10; strategyLine = 'Strategy (Bridge back to 10): ' + a + ' \u2212 ' + down10 + ' = 10, then 10 \u2212 ' + rem10 + ' = ' + n + '.'; }
-            else strategyLine = 'Strategy (Think addition): ' + b + ' + ' + n + ' = ' + a + '.';
-          } else if (op === 'mul') {
-            if (a === 0 || b === 0) strategyLine = 'Strategy (\u00D7 0): Any number of groups of 0 equals 0.';
-            else if (a === 1 || b === 1) strategyLine = 'Strategy (\u00D7 1): One group keeps the same number.';
-            else if (a === 2 || b === 2) { var o2 = a === 2 ? b : a; strategyLine = 'Strategy (Double): ' + o2 + ' + ' + o2 + ' = ' + n + '.'; }
-            else if (a === 5 || b === 5) { var o5 = a === 5 ? b : a; strategyLine = 'Strategy (Count by 5s): Skip-count by 5s ' + o5 + ' times to reach ' + n + '.'; }
-            else if (a === 10 || b === 10) { var o10 = a === 10 ? b : a; strategyLine = 'Strategy (\u00D7 10): Put a 0 in the ones place: 10 \u00D7 ' + o10 + ' = ' + n + '.'; }
-            else if (a === 9 || b === 9) { var o9 = a === 9 ? b : a; strategyLine = 'Use 10 groups minus 1. 10 \u00D7 ' + o9 + ' = ' + (10 * o9) + '. Then ' + (10 * o9) + ' \u2212 ' + o9 + ' = ' + n + '.'; }
-            else if (a > 10 || b > 10) { var hi = a >= b ? a : b, lo = a >= b ? b : a, t10 = Math.floor(hi / 10) * 10, t1 = hi - t10; strategyLine = t1 > 0 ? 'Strategy (Tens and ones): (' + t10 + ' \u00D7 ' + lo + ' = ' + (t10 * lo) + ') + (' + t1 + ' \u00D7 ' + lo + ' = ' + (t1 * lo) + ') = ' + n + '.' : 'Strategy (Tens): ' + hi + ' \u00D7 ' + lo + ' = ' + n + '.'; }
-            else if (a >= 6 && b >= 6) strategyLine = 'Split at 5 rows. 5 \u00D7 ' + b + ' = ' + (5 * b) + ' and ' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + '. Add ' + (5 * b) + ' + ' + ((a - 5) * b) + ' = ' + n + '.';
-            else if (a === b) strategyLine = 'Strategy (Square): ' + a + ' equal rows of ' + a + ' make ' + n + '.';
-            else if (a === 4 || b === 4) { var o4 = a === 4 ? b : a; strategyLine = 'Strategy (Double twice): ' + o4 + ' -> ' + (o4 * 2) + ' -> ' + n + '.'; }
-            else if (a === 3 || b === 3) { var o3 = a === 3 ? b : a; strategyLine = 'Strategy (Double plus one group): (' + o3 + ' + ' + o3 + ' = ' + (o3 * 2) + ') + ' + o3 + ' = ' + n + '.'; }
-            else strategyLine = 'Strategy: Build ' + a + ' equal groups of ' + b + ' to reach ' + n + '.';
-          } else if (op === 'div') {
-            if (a === 0) strategyLine = 'Strategy (0 \u00F7): Sharing 0 across ' + b + ' groups leaves 0 in each group.';
-            else if (b === 1) strategyLine = 'Strategy (\u00F7 1): Putting everything into 1 group keeps the starting number.';
-            else if (b === 2) strategyLine = 'Strategy (Split in half): ' + n + ' + ' + n + ' = ' + a + '.';
-            else strategyLine = 'Strategy (Think multiplication): ' + b + ' \u00D7 ' + n + ' = ' + a + '.';
-          }
-          // The picture: rows of dots. 'a' is a filled dot, 'b' an open dot, 'x' a dot that is taken away.
-          var rows = [];
-          var fill = function (count, kind) { for (var i = 0; i < count; i++) { if (!rows.length || rows[rows.length - 1].length >= 10) rows.push([]); rows[rows.length - 1].push(kind); } };
-          if (op === 'add' && a <= 20 && b <= 20 && a + b >= 1) { fill(a, 'a'); rows.push([]); fill(b, 'b'); }
-          else if (op === 'sub' && a >= 1 && a <= 20 && b <= a) { fill(a - b, 'a'); fill(b, 'x'); }
-          else if (op === 'mul' && a >= 1 && a <= 10 && b >= 1 && b <= 10) { for (var r = 0; r < a; r++) { rows.push([]); fill(b, 'a'); } }
-          else if (op === 'div' && a >= 1 && b >= 1 && b <= 10 && n >= 1 && n <= 10 && n * b === a) { for (var q = 0; q < n; q++) { rows.push([]); fill(b, 'a'); } }
-          rows = rows.filter(function (row) { return row.length > 0; });
-          var addBridge = op === 'add' && a + b > 10 && a < 10 && b < 10 ? (10 - a) : 0;
-          var mulSplit5 = op === 'mul' && a >= 6 && a <= 10 && b >= 1 && b <= 10;
-          var subFrame10 = op === 'sub' && a > 10 && a - b < 10 && b > 1;
-          var dot = function (kind, idx, len, rIdx) {
-            var gap = ((idx + 1) % 5 === 0 && idx < len - 1) ? 'margin-right:8px;' : '';
-            var isBridgeDot = addBridge > 0 && rIdx === 1 && idx < addBridge;
-            if (addBridge > 0 && rIdx === 1 && idx === addBridge - 1 && idx < len - 1) gap = 'margin-right:10px;';
-            var accentMul = mulSplit5 && rIdx >= 5;
-            var stroke = (accentMul || isBridgeDot) ? 'var(--accent)' : 'var(--ink)';
-            var fillCss = kind === 'a'
-              ? ('background:' + stroke)
-              : kind === 'b'
-                ? 'background:transparent'
-                : 'background:transparent;border-style:dashed;opacity:.6';
-            var attrs = {
-              'data-dot': kind,
-              style: 'display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:2px;' + gap + 'border-radius:50%;border:2px solid ' + stroke + ';' + fillCss,
-            };
-            if (isBridgeDot) attrs['data-ten-bridge'] = '1';
-            return ctx.el('span', attrs);
-          };
-          var picture = rows.length ? ctx.el('div', { 'data-math-teach-model': '', 'aria-hidden': 'true', style: 'margin:8px 0;line-height:0' },
-            rows.map(function (row, rIdx) {
-              var isSplitRow = (op === 'mul' || op === 'div') && (rIdx + 1) % 5 === 0 && rIdx < rows.length - 1;
-              var rowStyle = 'white-space:nowrap;' + (isSplitRow ? (mulSplit5 ? 'display:inline-block;border-bottom:2px dashed var(--accent);padding-bottom:5px;margin-bottom:6px;' : 'margin-bottom:6px;') : '');
-              if (subFrame10 && rIdx === 0) rowStyle += 'display:inline-block;padding:3px 5px;border:1.5px solid var(--line);border-radius:8px;margin-bottom:4px;';
-              var rAttrs = { 'data-dot-row': '', style: rowStyle };
-              if (mulSplit5 && isSplitRow) rAttrs['data-split-after'] = '5';
-              if (subFrame10 && rIdx === 0) rAttrs['data-bridge-ten'] = '1';
-              var rowNode = ctx.el('div', rAttrs, row.map(function (k, idx) { return dot(k, idx, row.length, rIdx); }));
-              return (mulSplit5 && isSplitRow) || (subFrame10 && rIdx === 0) ? ctx.el('div', {}, [rowNode]) : rowNode;
-            })) : null;
-          var modelNote = '';
-          if (!rows.length) {
-            if (op === 'mul' && (a === 0 || b === 0)) modelNote = 'Zero model: any number of groups of 0 has 0 dots in all.';
-            else if (op === 'div' && a === 0) modelNote = 'Zero model: sharing 0 across ' + b + ' groups leaves 0 in each group.';
-            else if (op === 'add' && a + b === 0) modelNote = 'Zero model: 0 and 0 more make 0.';
-            else if (op === 'sub' && a === 0) modelNote = 'Zero model: starting with 0 and taking away 0 leaves 0.';
-            else if (op === 'mul' && (a > 10 || b > 10)) {
-              var hiM = a >= b ? a : b, loM = a >= b ? b : a, tM = Math.floor(hiM / 10) * 10, oM = hiM - tM;
-              modelNote = oM > 0 ? 'Break apart by tens and ones: (' + tM + ' \u00D7 ' + loM + ' = ' + (tM * loM) + ') + (' + oM + ' \u00D7 ' + loM + ' = ' + (oM * loM) + ') = ' + n + '.' : 'Place-value picture: ' + hiM + ' groups of ' + loM + ' = ' + n + '.';
-            } else if (op === 'div') modelNote = 'Equal groups picture: ' + n + ' groups of ' + b + ' make ' + a + '.';
-            else modelNote = 'Place-value picture: break the numbers into tens and ones to reach ' + n + '.';
-          }
-          var also = t.also && t.also.word && t.also.answer != null ? ctx.fmt(L.math_teach_also || 'This goes with it: {fact} = {answer}.', { fact: String(t.also.word), answer: String(t.also.answer) }) : '';
-          ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
-            ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
-            ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.6rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
-            picture,
-            modelNote ? ctx.el('p', { 'data-math-teach-model-note': '', style: 'margin:4px 0;font-size:1rem;line-height:1.45;color:var(--muted)', text: modelNote }) : null,
-            line ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: line }) : null,
-            strategyLine ? ctx.el('p', { 'data-math-teach-strategy': '', style: 'margin:4px 0;font-size:1.05rem;line-height:1.45;font-weight:600', text: strategyLine }) : null,
-            also ? ctx.el('p', { 'data-math-teach-also': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: also }) : null,
-          ]));
-          if (typeof ctx.support === 'function') ctx.support('taughtFact');
-          if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + fact + ' = ' + answer + '. ' + line + (strategyLine ? ' ' + strategyLine : '') + (also ? ' ' + also : ''));
-        };
-        var submit = function () {
-          if (ctx.isDone()) return;
-          var v = String(input.value || '');
-          if (!/^[0-9]+$/.test(v)) return;
-          if (phase === 'copy') {
-            var copied = Number(v) === Number(answer);
-            if (copied) ctx.support('copied');
-            // Typed while looking: then covered and asked from memory. Three wrong copies go on to that too.
-            if (copied || ++copyMisses >= 3) {
-              phase = 'type';
-              set('');
-              draw();
-              // The answer is covered again: the feedback line that showed it is cleared too.
-              if (typeof ctx.feedback === 'function') ctx.feedback('');
-              focusPad();
-              ctx.announce(L.math_ccc_again);
-            } else {
-              set('');
-              say.textContent = ctx.fmt(L.math_ccc_copy_wrong, { answer: answer });
-              ctx.announce(say.textContent);
-            }
-            return;
-          }
-          if (phase !== 'type') return;
-          if (ctx.lap && ctx.attempts() === 0) ctx.lap('recall');
-          var right = Number(v) === Number(answer);
-          if (ctx.check) { ctx.answer(v, right); pad.lock(); return; }
-          var result = ctx.answer(v, right, {
-            correctText: ctx.fmt(L.math_ccc_correct, { fact: fact, answer: answer }),
-            retryText: ctx.fmt(L.math_ccc_retry, { typed: v, fact: fact, answer: answer }),
-            missedText: ctx.fmt(L.math_ccc_missed, { fact: fact, answer: answer }),
-          });
-          if (result === 'retry') {
-            phase = 'copy';
-            copyMisses = 0;
-            set('');
-            draw();
-            var cue = correction(Number(v));
-            if (cue) {
-              fix.hidden = false;
-              fix.textContent = cue[1];
-              if (cue[2] <= 10 && cue[3] <= 10) {
-                for (var row = 0; row < cue[2]; row++) {
-                  fix.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'display:block;text-align:center;line-height:1;letter-spacing:.3em;' + (row === 5 ? 'margin-top:.4em' : ''), text: '\u25cf'.repeat(cue[3]) }));
-                }
-              }
-              input.setAttribute('aria-describedby', fix.id);
-              if (!seen[cue[0]] && ctx.support) { ctx.support(cue[0]); seen[cue[0]] = true; }
-            }
-            focusPad();
-          } else if (result === 'missed') teachCard();
-        };
-        set('');
-        draw();
-        ctx.root.appendChild(prompt);
-        ctx.root.appendChild(say);
-        if (!ctx.check && ctx.teachFact) ctx.root.appendChild(fix);
-        ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
-        ctx.root.appendChild(pad.node);
-        if (exampleText) {
-          var exBox = ctx.el('p', { id: tag + '-ex', 'data-mf-example': '', hidden: true, style: 'margin:8px auto 0;max-width:34rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left' }, [exampleText]);
-          var exBtn = ctx.el('button', { type: 'button', 'data-mf-example-btn': '', 'aria-expanded': 'false', 'aria-controls': tag + '-ex', style: 'margin-top:8px', on: { click: function () {
-            var open = exBox.hidden;
-            exBox.hidden = !open;
-            exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
-            if (open) {
-              if (ctx.support && !ctx.isDone()) ctx.support('workedExample');
-              if (ctx.announce) ctx.announce(exampleText);
-            }
-          } } }, ['See worked example']);
-          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [exBtn]));
-          ctx.root.appendChild(exBox);
-        }
-        // A card that starts covered (a known fact) is timed from being shown.
-        if (phase === 'look') { if (!ctx.noFocus) { try { coverButton.focus(); } catch (_) {} } } else { if (ctx.lap && !ctx.isDone()) ctx.lap('recall', true); if (!ctx.noFocus) focusPad(); }
-        return {
-          // The card is over (right, or every try used, or reopened when done): the answer shows, uncovered.
-          reveal: function (correct) {
-            phase = 'done';
-            outcome = correct === true;
-            pad.lock();
-            draw();
-          },
-        };
+        return ctx && typeof ctx.mathFact === 'function'
+          ? ctx.mathFact(item, cfg)
+          : (typeof takeHomeMathFactCore === 'function' ? takeHomeMathFactCore(item, ctx, cfg, null) : { reveal: function () {} });
       },
-      // The same rule as render(): the whole number typed is the answer. Only a check would call it.
       score: function (item, answer, response) {
-        var typed = String(response == null ? '' : response);
-        return { correct: /^[0-9]+$/.test(typed) && Number(typed) === Number(answer), digitsCorrect: null, digitsPossible: null };
+        var typed = String(response == null ? '' : response).replace(/\u2212/g, '-').trim();
+        var want = String(answer == null ? '' : answer).replace(/\u2212/g, '-').trim();
+        if (item && item.allowExtended) {
+          var parseV = function (s) {
+            var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(s);
+            if (fm) return Number(fm[1]) / Number(fm[2]);
+            return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s) ? Number(s) : NaN;
+          };
+          var tv = parseV(typed), wv = parseV(want);
+          return { correct: isFinite(tv) && isFinite(wv) && Math.abs(tv - wv) < 1e-9, digitsCorrect: null, digitsPossible: null };
+        }
+        return { correct: /^[0-9]+$/.test(typed) && Number(typed) === Number(want), digitsCorrect: null, digitsPossible: null };
       },
     };
     return module.exports;
@@ -8746,11 +8393,50 @@
       },
       render: function (item, ctx) {
         var problem = item.display || item.a + ' ' + item.symbol + ' ' + item.b, shown = item.shown || (item.display ? problem : problem + ' ='), n = shown.length;
-        var spoken = String(item.said || problem).split(String.fromCharCode(0x2212)).join('minus ')
-          .split(String.fromCharCode(0xD7)).join('times').split(String.fromCharCode(0xF7)).join('divided by').replace(/\s+/g, ' ').trim();
+        var spoken = typeof ctx.mathSpeak === 'function'
+          ? ctx.mathSpeak(item.said || problem, true)
+          : String(item.said || problem).replace(/(^|[(=\s])[\u2212-](?=\d|\()/g, '$1negative ').split(String.fromCharCode(0x2212)).join('minus ')
+            .split('+').join(' plus ').split(String.fromCharCode(0xD7)).join('times').split(String.fromCharCode(0xF7)).join('divided by').replace(/\s+/g, ' ').trim();
         var note = item.remainder ? ' ' + ctx.L.math_computation_remainder : '';
         var pad = ctx.keypad({ label: ctx.fmt(ctx.L.math_computation_label, { problem: spoken }) + note, onNext: function (value) { ctx.answer(value); } });
-        ctx.root.appendChild(ctx.el('p', { class: 'prompt', 'aria-hidden': 'true', style: 'white-space:nowrap;font-size:min(2.6rem,' + (137 / n | 0) + 'vw,' + (1130 / n | 0) + 'px)', text: shown }));
+        var isDiv = item.symbol === String.fromCharCode(0xF7);
+        var useStack = !!(ctx.verticalMath && item.display == null && item.a != null && item.b != null && (String(item.a).length >= 2 || String(item.b).length >= 2));
+        if (useStack) {
+          var stackWrap = ctx.el('div', { style: 'text-align:center' });
+          if (isDiv) {
+            stackWrap.appendChild(ctx.el('div', { class: 'mc-div', 'data-mc-stack': 'div', 'aria-hidden': 'true' }, [
+              ctx.el('span', { class: 'mc-div-by', text: String(item.b) }),
+              ctx.el('span', { class: 'mc-div-in', text: String(item.a) }),
+            ]));
+          } else {
+            var scratch = ctx.el('input', { type: 'text', class: 'mc-scratch', 'data-mc-scratch': '', inputmode: 'numeric', maxlength: '8', autocomplete: 'off', spellcheck: 'false',
+              'aria-label': ctx.L.mc_scratch_label || 'Carry or borrow scratchpad (not scored)', placeholder: ctx.L.mc_scratch_ph || 'carry / borrow' });
+            stackWrap.appendChild(ctx.el('div', { class: 'mc-scratch-row' }, [scratch]));
+            stackWrap.appendChild(ctx.el('div', { class: 'mc-stack', 'data-mc-stack': 'col', 'aria-hidden': 'true' }, [
+              ctx.el('span', { class: 'mc-stack-a', text: String(item.a) }),
+              ctx.el('span', { class: 'mc-stack-op', text: String(item.symbol) }),
+              ctx.el('span', { class: 'mc-stack-b', text: String(item.b) }),
+            ]));
+            if (typeof pad.setRtl === 'function') {
+              var rtlOn = false;
+              var rtlBtn = ctx.el('button', { type: 'button', 'data-mc-rtl-toggle': '', 'aria-pressed': 'false', on: { click: function () {
+                rtlOn = !rtlOn;
+                pad.setRtl(rtlOn);
+                rtlBtn.setAttribute('aria-pressed', String(rtlOn));
+                rtlBtn.textContent = rtlOn ? (ctx.L.mc_rtl_on || 'Entry: Ones first (R\u2192L)') : (ctx.L.mc_rtl_off || 'Entry: Left to right');
+                pad.focus();
+              } }, text: ctx.L.mc_rtl_off || 'Entry: Left to right' });
+              stackWrap.appendChild(ctx.el('div', { class: 'mc-rtl-bar' }, [rtlBtn]));
+            }
+          }
+          ctx.root.appendChild(stackWrap);
+        } else {
+          ctx.root.appendChild(ctx.el('p', { class: 'prompt', 'aria-hidden': 'true', style: 'white-space:nowrap;font-size:min(2.6rem,' + (137 / n | 0) + 'vw,' + (1130 / n | 0) + 'px)', text: shown }));
+        }
+        if (typeof ctx.speakText === 'function') {
+          var hearBtn = ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', on: { click: function () { ctx.speakText(spoken + (note ? '. ' + note : ''), hearBtn); } }, text: ctx.L.mf_hear_problem || 'Hear problem' });
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-bottom:8px' }, [hearBtn]));
+        }
         if (note) ctx.root.appendChild(ctx.el('p', { class: 'muted', style: 'text-align:center', text: note }));
         ctx.root.appendChild(pad.node);
         if (!ctx.noFocus) pad.focus();
@@ -8764,9 +8450,12 @@
         // the same, line for line: tests/packet_check_mode.test.js compares the two.
         function countCorrectDigits(expected, actual) {
           if (!Number.isFinite(Number(expected)) || !Number.isFinite(Number(actual))) return 0;
-          if (Number(expected) * Number(actual) < 0) return 0;
-          var expectedDigits = String(Math.abs(Math.trunc(Number(expected))));
-          var actualDigits = String(Math.abs(Math.trunc(Number(actual))));
+          var expNum = Math.trunc(Number(expected)) || 0;
+          var actNum = Math.trunc(Number(actual)) || 0;
+          if ((expNum < 0) !== (actNum < 0)) return 0;
+          var expectedDigits = String(Math.abs(expNum));
+          var actualDigits = String(Math.abs(actNum));
+          var extraDigits = Math.max(0, actualDigits.length - expectedDigits.length);
           var len = Math.max(expectedDigits.length, actualDigits.length);
           expectedDigits = expectedDigits.padStart(len, ' ');
           actualDigits = actualDigits.padStart(len, ' ');
@@ -8774,7 +8463,7 @@
           for (var i = 0; i < len; i++) {
             if (expectedDigits[i] !== ' ' && expectedDigits[i] === actualDigits[i]) correct++;
           }
-          return correct;
+          return Math.max(0, correct - extraDigits);
         }
         // END COPY
         var typed = String(response == null ? '' : response);
@@ -8800,7 +8489,8 @@
     // (item.maxAttempts = 3), and each time the answer is typed while looking counts as the support
     // "copied".
     // render() is the same code as math_ccc.js render() apart from the label prefix
-    // (tests/packets_math_practice.test.js compares them).
+    // (tests/packets_math_practice.test.js compares them); the shared core lives in
+    // word_sounds_take_home_loader.js (takeHomeMathFactCore).
     module.exports = {
       id: 'math_rehearsal',
       title: 'Fact rehearsal',
@@ -8825,425 +8515,68 @@
       // role 'new' or 'known' and study: true on the first card of a new fact.
       prepare: function (p) {
         p = p || {};
+        var ext = p.allowExtended === true;
         var fact = String(p.word == null ? '' : p.word).replace(/\s+/g, ' ').trim();
-        if (!fact || fact.length > 40 || fact.indexOf('=') >= 0) return { missing: ['a fact of 1 to 40 characters, with no = sign'] };
-        if (p.answer == null || p.answer === '' || typeof p.answer === 'boolean' || !Number.isSafeInteger(Number(p.answer)) || Number(p.answer) < 0 || Number(p.answer) > 99999999) {
-          return { missing: ['a whole-number answer of 0 or more'] };
+        if (!fact || fact.length > 40 || (!ext && fact.indexOf('=') >= 0)) return { missing: ['a fact of 1 to 40 characters, with no = sign'] };
+        var answer = '';
+        if (ext) {
+          var rawA = String(p.answer == null ? '' : p.answer).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
+          var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(rawA);
+          if (fm && Math.abs(Number(fm[1])) <= 99999999 && Number(fm[2]) <= 999999) {
+            answer = String(Number(fm[1])) + '/' + String(Number(fm[2]));
+          } else if (/^-?(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(rawA) && isFinite(Number(rawA)) && Math.abs(Number(rawA)) <= 99999999) {
+            answer = String(Number(rawA));
+          } else {
+            return { missing: ['a whole-number, signed, decimal, or fraction answer'] };
+          }
+        } else {
+          if (p.answer == null || p.answer === '' || typeof p.answer === 'boolean' || !Number.isSafeInteger(Number(p.answer)) || Number(p.answer) < 0 || Number(p.answer) > 99999999) {
+            return { missing: ['a whole-number answer of 0 or more'] };
+          }
+          answer = String(Number(p.answer));
         }
         if (p.role !== 'new' && p.role !== 'known') return { missing: ['a role: new or known'] };
         if (p.study === true && p.role !== 'new') return { missing: ['a known fact that is asked, not shown first'] };
-        var answer = String(Number(p.answer));
         var out = { word: fact, answer: answer, target: answer, role: p.role, study: p.study === true, maxAttempts: 3 };
+        if (ext) out.allowExtended = true;
         if (typeof p.workedExample === 'string' && p.workedExample.trim()) out.workedExample = p.workedExample.replace(/\s+/g, ' ').trim().slice(0, 260);
         return { item: out };
       },
       render: function (item, ctx) {
         var L = ctx.L;
-        var fact = String(item.word);
-        var answer = String(item.answer);
-        var tag = String(item.id || 'fact').replace(/[^a-z0-9-]/gi, '');
-        var strategyNote = function (expr, custom) {
-          if (typeof custom === 'string' && custom.trim()) return custom.trim();
-          var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(String(expr || '').trim());
-          if (!m) return '';
-          var a = Number(m[1]), op = m[2], b = Number(m[3]);
-          if (op === '+') {
-            if (a === 0 || b === 0) {
-              var z = (a === 4 || b === 4) ? 7 : 4;
-              return 'Parallel example (+ 0): Adding 0 keeps the number (' + z + ' + 0 = ' + z + ').';
-            }
-            if (a === 1 || b === 1) {
-              var o = (a === 6 || b === 6) ? 8 : 6;
-              return 'Parallel example (+ 1): Adding 1 counts up one (' + o + ' + 1 = ' + (o + 1) + ').';
-            }
-            if (a === b) {
-              var d = a === 4 ? 3 : 4;
-              return 'Parallel example (Doubles): ' + d + ' + ' + d + ' = ' + (d * 2) + '. Add two equal groups.';
-            }
-            if (a + b === 10) {
-              var t = (a === 6 || b === 6) ? 7 : 6;
-              return 'Parallel example (Make 10): ' + t + ' + ' + (10 - t) + ' = 10. Fill a ten-frame.';
-            }
-            if (Math.abs(a - b) === 1) {
-              var n = Math.min(a, b) === 5 ? 4 : 5;
-              return 'Parallel example (Near doubles): ' + n + ' + ' + (n + 1) + ' -> double ' + n + ' is ' + (n * 2) + ', plus 1 = ' + (n * 2 + 1) + '.';
-            }
-            if (a + b > 10 && a < 10 && b < 10) {
-              if ((a === 8 && b === 5) || (a === 5 && b === 8)) return 'Parallel example (Bridge 10): 7 + 5 -> 7 + 3 = 10, then 10 + 2 = 12.';
-              return 'Parallel example (Bridge 10): 8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.';
-            }
-            var cA = (a === 6 && b === 3) || (a === 3 && b === 6) ? 5 : 6;
-            var cB = cA === 5 ? 2 : 3;
-            return 'Parallel example (Count on): Start at the larger number and count up (' + cA + ' + ' + cB + ' -> ' + (cA + 1) + ', ' + (cA + 2) + (cB === 3 ? ', ' + (cA + 3) : '') + ').';
-          }
-          if (op === '-' || op === '\u2212') {
-            if (b === 0 || b === 1) {
-              var s0 = a === 8 ? 5 : 8;
-              return 'Parallel example (Take away 0 or 1): ' + s0 + ' \u2212 0 = ' + s0 + '; ' + s0 + ' \u2212 1 = ' + (s0 - 1) + '.';
-            }
-            if (a === 10) {
-              var s10 = (b === 3 || b === 7) ? 4 : 3;
-              return 'Parallel example (From 10): 10 \u2212 ' + s10 + ' = ' + (10 - s10) + ' because ' + s10 + ' + ' + (10 - s10) + ' = 10.';
-            }
-            if (a === b * 2) {
-              var sh = b === 6 ? 4 : 6;
-              return 'Parallel example (Half a double): ' + (sh * 2) + ' \u2212 ' + sh + ' = ' + sh + ' because ' + sh + ' + ' + sh + ' = ' + (sh * 2) + '.';
-            }
-            if (a > 10 && a - b < 10) {
-              if (a === 13 && (b === 5 || b === 8)) return 'Parallel example (Bridge to 10): 14 \u2212 6 -> 14 \u2212 4 = 10, then 10 \u2212 2 = 8.';
-              return 'Parallel example (Bridge to 10): 13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.';
-            }
-            var taA = (a === 9 && (b === 4 || b === 5)) ? 8 : 9;
-            var taB = taA === 8 ? 3 : 4;
-            var taDiff = taA - taB;
-            return 'Parallel example (Think addition): ' + taA + ' \u2212 ' + taB + ' -> ask "' + taB + ' + ? = ' + taA + '" (' + taB + ' + ' + taDiff + ' = ' + taA + ', so ' + taA + ' \u2212 ' + taB + ' = ' + taDiff + ').';
-          }
-          if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') {
-            if (a === 0 || b === 0) {
-              var mz = (a === 5 || b === 5) ? 7 : 5;
-              return 'Parallel example (\u00D7 0): Any groups of 0 equal 0 (' + mz + ' \u00D7 0 = 0).';
-            }
-            if (a === 1 || b === 1) {
-              var mo = (a === 6 || b === 6) ? 8 : 6;
-              return 'Parallel example (\u00D7 1): One group keeps the number (' + mo + ' \u00D7 1 = ' + mo + ').';
-            }
-            if (a === 2 || b === 2) {
-              var m2 = (a === 6 || b === 6) ? 7 : 6;
-              return 'Parallel example (\u00D7 2): Double the other number (2 \u00D7 ' + m2 + ' -> ' + m2 + ' + ' + m2 + ' = ' + (m2 * 2) + ').';
-            }
-            if (a === 5 || b === 5) {
-              var m5 = (a === 4 || b === 4) ? 6 : 4;
-              var seq = [];
-              for (var si = 1; si <= m5; si++) seq.push(si * 5);
-              return 'Parallel example (\u00D7 5): Skip-count by 5s (5 \u00D7 ' + m5 + ' -> ' + seq.join(', ') + ').';
-            }
-            if (a === 10 || b === 10) {
-              var m10 = (a === 4 || b === 4) ? 7 : 4;
-              return 'Parallel example (\u00D7 10): Put a 0 in the ones place (10 \u00D7 ' + m10 + ' = ' + (m10 * 10) + ').';
-            }
-            if (a === 9 || b === 9) {
-              var m9 = (a === 4 || b === 4) ? 6 : 4;
-              return 'Parallel example (\u00D7 9): Multiply by 10, then subtract one group (9 \u00D7 ' + m9 + ' -> ' + (m9 * 10) + ' \u2212 ' + m9 + ' = ' + (m9 * 9) + ').';
-            }
-            if (a === b) {
-              var ms = a === 4 ? 3 : 4;
-              return 'Parallel example (Squares): Picture equal rows and columns (' + ms + ' \u00D7 ' + ms + ' -> ' + ms + ' rows of ' + ms + ' = ' + (ms * ms) + ').';
-            }
-            if ((a === 6 && b === 4) || (a === 4 && b === 6)) {
-              return 'Parallel example (Split array): 7 \u00D7 3 -> (5 \u00D7 3) + (2 \u00D7 3) = 15 + 6 = 21.';
-            }
-            return 'Parallel example (Split array): 6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.';
-          }
-          if (a === 0 || b === 1) {
-            var dz1 = a === 6 ? 8 : 6;
-            var dz0 = b === 4 ? 7 : 4;
-            return 'Parallel example (\u00F7 1 or 0 \u00F7): ' + dz1 + ' \u00F7 1 = ' + dz1 + '; 0 shared equally is 0 (0 \u00F7 ' + dz0 + ' = 0).';
-          }
-          if (b === 2) {
-            var d2 = a === 12 ? 14 : 12;
-            var h2 = d2 / 2;
-            return 'Parallel example (\u00F7 2): Split in half (' + d2 + ' \u00F7 2 = ' + h2 + ' because ' + h2 + ' + ' + h2 + ' = ' + d2 + ').';
-          }
-          if (a === 24 && (b === 4 || b === 6)) {
-            return 'Parallel example (Fact family): 21 \u00F7 3 -> ask "3 \u00D7 ? = 21" (3 \u00D7 7 = 21, so 21 \u00F7 3 = 7).';
-          }
-          return 'Parallel example (Fact family): 24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).';
+        var cfg = {
+          look: L.math_rehearsal_look,
+          cover: L.math_rehearsal_cover,
+          type: L.math_rehearsal_type,
+          label: L.math_rehearsal_label,
+          done: L.math_rehearsal_done,
+          keys: L.math_rehearsal_keys,
+          del: L.math_rehearsal_delete,
+          correct: L.math_rehearsal_correct,
+          retry: L.math_rehearsal_retry,
+          copy: L.math_rehearsal_copy,
+          copyLabel: L.math_rehearsal_copy_label,
+          copyWrong: L.math_rehearsal_copy_wrong,
+          again: L.math_rehearsal_again,
+          missed: L.math_rehearsal_missed,
         };
-        var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
-        // look: the fact and its answer. type: covered, typed from memory. copy: after a miss, the
-        // answer shows and is typed while looking. done: the card is over.
-        var again = ctx.practiceKind && ctx.practiceKind() === 'practice';
-        var phase = item.study && !again && !ctx.check ? 'look' : 'type';
-        var copyMisses = 0;
-        var outcome = false;
-        var slot = ctx.el('span', { 'data-slot': '', style: 'display:inline-block;min-width:2.2em;padding:0 .25em;border:3px solid var(--line);border-radius:12px;text-align:center' });
-        var prompt = ctx.el('p', { id: tag + '-fact', 'data-fact': '', style: 'font-size:2.2rem;font-size:clamp(1.8rem,9vw,2.6rem);font-weight:700;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums' }, [fact + ' = ', slot]);
-        var say = ctx.el('p', { id: tag + '-say', 'data-say': '', style: 'text-align:center;font-weight:600;margin:0 0 8px' });
-        var coverButton = ctx.el('button', { type: 'button', class: 'primary', 'data-cover': '', 'aria-describedby': tag + '-fact ' + tag + '-say', on: { click: function () {
-          if (phase !== 'look' || ctx.isDone()) return;
-          phase = 'type';
-          // The recall is timed from here to the first answer from memory.
-          if (ctx.lap) ctx.lap('recall', true);
-          set('');
-          draw();
-          focusPad();
-        } } }, [L.math_rehearsal_cover]);
-        var pad = ctx.keypad({
-          minus: false, inline: true, padAttr: true,
-          keysLabel: L.math_rehearsal_keys, deleteLabel: L.math_rehearsal_delete, nextLabel: L.math_rehearsal_done,
-          canPress: function () { return phase === 'type' || phase === 'copy'; },
-          onChange: function (v) { if (phase === 'type') slot.textContent = v || '?'; },
-          onNext: function () { submit(); },
-        });
-        var input = pad.input;
-        var set = pad.set;
-        var focusPad = pad.focus;
-        var fix = ctx.el('p', { 'data-math-correction': '', id: tag + '-fix', hidden: true, role: 'status', style: 'max-width:32rem;margin:8px auto;line-height:1.5' });
-        var seen = {};
-        var correction = function (v) {
-          var m = /^(\d{1,3}) ([+\u2212\u00d7\u00f7]) (\d{1,3})$/.exec(fact);
-          if (!m || !ctx.teachFact) return;
-          var a = +m[1], op = m[2], b = +m[3], n = +answer, u = a % 10, t = b % 10;
-          if ((!a || !b) && v === (n ? 0 : a + b)) {
-            return ['diag_zero_rule', n ? 'Adding or taking away zero leaves the number unchanged.' : 'There are no objects to count. Each group is empty or there are zero groups.'];
-          }
-          if (op === '\u00d7' && v === a + b) {
-            return ['diag_add_not_mul', v + ' is the sum. Make ' + a + (a === 1 ? ' row' : ' equal rows') + ' of ' + b + '.' +
-              (a > 5 ? ' Count 5 rows (' + (5 * b) + '), then the rest (' + ((a - 5) * b) + '). Add the two counts.' : ' Count each row once.'), a, b];
-          }
-          if (op === '\u00d7' && b > 1 && Math.abs(v - n) === b) {
-            return ['diag_group_count', 'Count ' + a + ' rows of ' + b + '. ' + (v < n ? 'Add' : 'Take away') + ' one row of ' + b + '.'];
-          }
-          if (op === '+' && u + t >= 10 && v === n - 10) {
-            return ['diag_regroup_trade', u + ' + ' + t + ' makes ' + (u + t) + ' ones. Trade 10 ones for 1 ten. Write ' + (n % 10) + ' in the ones place and add the extra ten.'];
-          }
-          if (op === '\u2212' && a < 100 && u < t && (v === n + 10 || v === (a - u) - (b - t) + (t - u))) {
-            return ['diag_regroup_trade', 'Trade one ten for 10 ones. Now take ' + t + ' from ' + (u + 10) + ' ones. Count the remaining tens.'];
-          }
-          if (op === '+' && (v === Math.abs(a - b) || v === a * b)) return ['diag_wrong_operation', 'The plus sign joins both amounts. Count on from ' + Math.max(a, b) + '.'];
-          if (op === '\u2212' && v === a + b) return ['diag_wrong_operation', 'Start with ' + a + '. Move back ' + b + ' steps.'];
-          if (op === '\u00f7' && v === a * b) return ['diag_wrong_operation', 'How many groups of ' + b + ' make ' + a + '? Multiply to see.'];
-        };
-        var draw = function () {
-          fix.hidden = true;
-          fix.textContent = '';
-          input.removeAttribute('aria-describedby');
-          if (exBox && !exBox.hidden) {
-            exBox.hidden = true;
-            exBtn.setAttribute('aria-expanded', 'false');
-            exBtn.textContent = 'See worked example';
-          }
-          var shown = !ctx.check && phase !== 'type';
-          slot.textContent = shown ? answer : (input.value || '?');
-          slot.style.borderStyle = shown ? 'solid' : 'dashed';
-          slot.style.borderColor = phase === 'look' ? 'var(--accent)' : phase === 'copy' ? 'var(--warn)' : phase === 'done' && !ctx.check ? (outcome ? 'var(--ok)' : 'var(--warn)') : 'var(--muted)';
-          slot.style.background = phase === 'type' || ctx.check ? 'var(--soft)' : phase === 'copy' ? 'var(--warn-bg)' : phase === 'done' ? (outcome ? 'var(--ok-bg)' : 'var(--warn-bg)') : '';
-          // Keep the visible problem readable to screen readers in every phase (only hidden when not rendered).
-          prompt.removeAttribute('aria-hidden');
-          coverButton.hidden = phase !== 'look';
-          pad.node.hidden = phase === 'look' || phase === 'done';
-          say.textContent = phase === 'look' ? L.math_rehearsal_look : phase === 'copy' ? L.math_rehearsal_copy
-            : phase === 'type' ? (ctx.attempts() > 0 ? L.math_rehearsal_again : L.math_rehearsal_type) : '';
-          input.setAttribute('aria-label', phase === 'copy' ? ctx.fmt(L.math_rehearsal_copy_label, { fact: fact, answer: answer }) : ctx.fmt(L.math_rehearsal_label, { fact: fact }));
-        };
-        // 2026-12-07: every try is used and the answer shows. Teach this fact: the fact and its answer, one line
-        // counted from its own numbers, a dot picture when the numbers are small, and one fact that goes with it
-        // (only when the builder found it is not a card of this file). Practice only: a check has no
-        // ctx.teachFact. Nothing is scored here; the result notes that the card was shown (taughtFact).
-        var teachCard = function () {
-          var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
-          if (!t || ctx.root.querySelector('[data-math-teach]')) return;
-          var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
-          var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
-          if (!whole(a) || !whole(b) || !whole(n)) return;
-          if (t.adultOnly) {
-            var adultTitle = L.math_teach_adult_title || 'Practice this fact with an adult';
-            var adultNote = ctx.fmt(L.math_teach_adult_note || 'This fact was missed again after teaching. Practice {fact} = {answer} together with a teacher or family helper.', { fact: fact, answer: answer });
-            ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', 'data-math-teach-adult': '', role: 'group', 'aria-label': adultTitle, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--warn);border-radius:12px;background:var(--warn-bg);text-align:left' }, [
-              ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: adultTitle }),
-              ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.4rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
-              ctx.el('p', { style: 'margin:4px 0;font-size:1.05rem;line-height:1.5', text: adultNote }),
-            ]));
-            if (typeof ctx.support === 'function') ctx.support('adultMathFact');
-            if (typeof ctx.announce === 'function') ctx.announce(adultTitle + '. ' + fact + ' = ' + answer + '. ' + adultNote);
-            return;
-          }
-          var title = L.math_teach_title || "Let's look at this one";
-          var line = op === 'add' ? (L.math_teach_add || '{a} and {b} more make {answer}.')
-            : op === 'sub' ? (L.math_teach_sub || 'Start with {a}. Take away {b}. That leaves {answer}.')
-            : op === 'mul' ? (L.math_teach_mul || 'Rows: {a}. In each row: {b}. In all: {answer}.')
-            : op === 'div' ? (L.math_teach_div || 'Put {a} in rows of {b}. Count the rows: {answer}.') : '';
-          line = line ? ctx.fmt(line, { a: a, b: b, answer: n }) : '';
-          var strategyLine = '';
-          if (op === 'add') {
-            if (a === 0 || b === 0) strategyLine = 'Strategy: Adding 0 keeps the same number.';
-            else if (a === 1 || b === 1) strategyLine = 'Strategy: Adding 1 counts up one.';
-            else if (a === b) strategyLine = 'Strategy (Double): ' + a + ' + ' + a + ' = ' + n + '.';
-            else if (a + b === 10) strategyLine = 'Strategy (Make 10): ' + a + ' and ' + b + ' fill a full ten-frame.';
-            else if (Math.abs(a - b) === 1) { var smA = Math.min(a, b); strategyLine = 'Strategy (Near double): ' + smA + ' + ' + smA + ' = ' + (smA * 2) + ', plus 1 more = ' + n + '.'; }
-            else if (a + b > 10 && a < 10 && b < 10) { var bigA = Math.max(a, b), smlA = Math.min(a, b), to10 = 10 - bigA; strategyLine = 'Strategy (Make 10): ' + bigA + ' + ' + to10 + ' = 10, then 10 + ' + (smlA - to10) + ' = ' + n + '.'; }
-            else strategyLine = 'Strategy (Count on): Start at ' + Math.max(a, b) + ' and count up ' + Math.min(a, b) + ' to ' + n + '.';
-          } else if (op === 'sub') {
-            if (b === 0) strategyLine = 'Strategy: Taking away 0 leaves the starting number.';
-            else if (b === 1) strategyLine = 'Strategy: Taking away 1 counts back one.';
-            else if (a === 10) strategyLine = 'Strategy (From 10): ' + b + ' + ' + n + ' = 10, so 10 \u2212 ' + b + ' = ' + n + '.';
-            else if (a === b * 2) strategyLine = 'Strategy (Half a double): ' + b + ' + ' + b + ' = ' + a + ', so ' + a + ' \u2212 ' + b + ' = ' + n + '.';
-            else if (a > 10 && n < 10 && b > 1) { var down10 = a - 10, rem10 = b - down10; strategyLine = 'Strategy (Bridge back to 10): ' + a + ' \u2212 ' + down10 + ' = 10, then 10 \u2212 ' + rem10 + ' = ' + n + '.'; }
-            else strategyLine = 'Strategy (Think addition): ' + b + ' + ' + n + ' = ' + a + '.';
-          } else if (op === 'mul') {
-            if (a === 0 || b === 0) strategyLine = 'Strategy (\u00D7 0): Any number of groups of 0 equals 0.';
-            else if (a === 1 || b === 1) strategyLine = 'Strategy (\u00D7 1): One group keeps the same number.';
-            else if (a === 2 || b === 2) { var o2 = a === 2 ? b : a; strategyLine = 'Strategy (Double): ' + o2 + ' + ' + o2 + ' = ' + n + '.'; }
-            else if (a === 5 || b === 5) { var o5 = a === 5 ? b : a; strategyLine = 'Strategy (Count by 5s): Skip-count by 5s ' + o5 + ' times to reach ' + n + '.'; }
-            else if (a === 10 || b === 10) { var o10 = a === 10 ? b : a; strategyLine = 'Strategy (\u00D7 10): Put a 0 in the ones place: 10 \u00D7 ' + o10 + ' = ' + n + '.'; }
-            else if (a === 9 || b === 9) { var o9 = a === 9 ? b : a; strategyLine = 'Use 10 groups minus 1. 10 \u00D7 ' + o9 + ' = ' + (10 * o9) + '. Then ' + (10 * o9) + ' \u2212 ' + o9 + ' = ' + n + '.'; }
-            else if (a > 10 || b > 10) { var hi = a >= b ? a : b, lo = a >= b ? b : a, t10 = Math.floor(hi / 10) * 10, t1 = hi - t10; strategyLine = t1 > 0 ? 'Strategy (Tens and ones): (' + t10 + ' \u00D7 ' + lo + ' = ' + (t10 * lo) + ') + (' + t1 + ' \u00D7 ' + lo + ' = ' + (t1 * lo) + ') = ' + n + '.' : 'Strategy (Tens): ' + hi + ' \u00D7 ' + lo + ' = ' + n + '.'; }
-            else if (a >= 6 && b >= 6) strategyLine = 'Split at 5 rows. 5 \u00D7 ' + b + ' = ' + (5 * b) + ' and ' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + '. Add ' + (5 * b) + ' + ' + ((a - 5) * b) + ' = ' + n + '.';
-            else if (a === b) strategyLine = 'Strategy (Square): ' + a + ' equal rows of ' + a + ' make ' + n + '.';
-            else if (a === 4 || b === 4) { var o4 = a === 4 ? b : a; strategyLine = 'Strategy (Double twice): ' + o4 + ' -> ' + (o4 * 2) + ' -> ' + n + '.'; }
-            else if (a === 3 || b === 3) { var o3 = a === 3 ? b : a; strategyLine = 'Strategy (Double plus one group): (' + o3 + ' + ' + o3 + ' = ' + (o3 * 2) + ') + ' + o3 + ' = ' + n + '.'; }
-            else strategyLine = 'Strategy: Build ' + a + ' equal groups of ' + b + ' to reach ' + n + '.';
-          } else if (op === 'div') {
-            if (a === 0) strategyLine = 'Strategy (0 \u00F7): Sharing 0 across ' + b + ' groups leaves 0 in each group.';
-            else if (b === 1) strategyLine = 'Strategy (\u00F7 1): Putting everything into 1 group keeps the starting number.';
-            else if (b === 2) strategyLine = 'Strategy (Split in half): ' + n + ' + ' + n + ' = ' + a + '.';
-            else strategyLine = 'Strategy (Think multiplication): ' + b + ' \u00D7 ' + n + ' = ' + a + '.';
-          }
-          // The picture: rows of dots. 'a' is a filled dot, 'b' an open dot, 'x' a dot that is taken away.
-          var rows = [];
-          var fill = function (count, kind) { for (var i = 0; i < count; i++) { if (!rows.length || rows[rows.length - 1].length >= 10) rows.push([]); rows[rows.length - 1].push(kind); } };
-          if (op === 'add' && a <= 20 && b <= 20 && a + b >= 1) { fill(a, 'a'); rows.push([]); fill(b, 'b'); }
-          else if (op === 'sub' && a >= 1 && a <= 20 && b <= a) { fill(a - b, 'a'); fill(b, 'x'); }
-          else if (op === 'mul' && a >= 1 && a <= 10 && b >= 1 && b <= 10) { for (var r = 0; r < a; r++) { rows.push([]); fill(b, 'a'); } }
-          else if (op === 'div' && a >= 1 && b >= 1 && b <= 10 && n >= 1 && n <= 10 && n * b === a) { for (var q = 0; q < n; q++) { rows.push([]); fill(b, 'a'); } }
-          rows = rows.filter(function (row) { return row.length > 0; });
-          var addBridge = op === 'add' && a + b > 10 && a < 10 && b < 10 ? (10 - a) : 0;
-          var mulSplit5 = op === 'mul' && a >= 6 && a <= 10 && b >= 1 && b <= 10;
-          var subFrame10 = op === 'sub' && a > 10 && a - b < 10 && b > 1;
-          var dot = function (kind, idx, len, rIdx) {
-            var gap = ((idx + 1) % 5 === 0 && idx < len - 1) ? 'margin-right:8px;' : '';
-            var isBridgeDot = addBridge > 0 && rIdx === 1 && idx < addBridge;
-            if (addBridge > 0 && rIdx === 1 && idx === addBridge - 1 && idx < len - 1) gap = 'margin-right:10px;';
-            var accentMul = mulSplit5 && rIdx >= 5;
-            var stroke = (accentMul || isBridgeDot) ? 'var(--accent)' : 'var(--ink)';
-            var fillCss = kind === 'a'
-              ? ('background:' + stroke)
-              : kind === 'b'
-                ? 'background:transparent'
-                : 'background:transparent;border-style:dashed;opacity:.6';
-            var attrs = {
-              'data-dot': kind,
-              style: 'display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:2px;' + gap + 'border-radius:50%;border:2px solid ' + stroke + ';' + fillCss,
-            };
-            if (isBridgeDot) attrs['data-ten-bridge'] = '1';
-            return ctx.el('span', attrs);
-          };
-          var picture = rows.length ? ctx.el('div', { 'data-math-teach-model': '', 'aria-hidden': 'true', style: 'margin:8px 0;line-height:0' },
-            rows.map(function (row, rIdx) {
-              var isSplitRow = (op === 'mul' || op === 'div') && (rIdx + 1) % 5 === 0 && rIdx < rows.length - 1;
-              var rowStyle = 'white-space:nowrap;' + (isSplitRow ? (mulSplit5 ? 'display:inline-block;border-bottom:2px dashed var(--accent);padding-bottom:5px;margin-bottom:6px;' : 'margin-bottom:6px;') : '');
-              if (subFrame10 && rIdx === 0) rowStyle += 'display:inline-block;padding:3px 5px;border:1.5px solid var(--line);border-radius:8px;margin-bottom:4px;';
-              var rAttrs = { 'data-dot-row': '', style: rowStyle };
-              if (mulSplit5 && isSplitRow) rAttrs['data-split-after'] = '5';
-              if (subFrame10 && rIdx === 0) rAttrs['data-bridge-ten'] = '1';
-              var rowNode = ctx.el('div', rAttrs, row.map(function (k, idx) { return dot(k, idx, row.length, rIdx); }));
-              return (mulSplit5 && isSplitRow) || (subFrame10 && rIdx === 0) ? ctx.el('div', {}, [rowNode]) : rowNode;
-            })) : null;
-          var modelNote = '';
-          if (!rows.length) {
-            if (op === 'mul' && (a === 0 || b === 0)) modelNote = 'Zero model: any number of groups of 0 has 0 dots in all.';
-            else if (op === 'div' && a === 0) modelNote = 'Zero model: sharing 0 across ' + b + ' groups leaves 0 in each group.';
-            else if (op === 'add' && a + b === 0) modelNote = 'Zero model: 0 and 0 more make 0.';
-            else if (op === 'sub' && a === 0) modelNote = 'Zero model: starting with 0 and taking away 0 leaves 0.';
-            else if (op === 'mul' && (a > 10 || b > 10)) {
-              var hiM = a >= b ? a : b, loM = a >= b ? b : a, tM = Math.floor(hiM / 10) * 10, oM = hiM - tM;
-              modelNote = oM > 0 ? 'Break apart by tens and ones: (' + tM + ' \u00D7 ' + loM + ' = ' + (tM * loM) + ') + (' + oM + ' \u00D7 ' + loM + ' = ' + (oM * loM) + ') = ' + n + '.' : 'Place-value picture: ' + hiM + ' groups of ' + loM + ' = ' + n + '.';
-            } else if (op === 'div') modelNote = 'Equal groups picture: ' + n + ' groups of ' + b + ' make ' + a + '.';
-            else modelNote = 'Place-value picture: break the numbers into tens and ones to reach ' + n + '.';
-          }
-          var also = t.also && t.also.word && t.also.answer != null ? ctx.fmt(L.math_teach_also || 'This goes with it: {fact} = {answer}.', { fact: String(t.also.word), answer: String(t.also.answer) }) : '';
-          ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
-            ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
-            ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.6rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
-            picture,
-            modelNote ? ctx.el('p', { 'data-math-teach-model-note': '', style: 'margin:4px 0;font-size:1rem;line-height:1.45;color:var(--muted)', text: modelNote }) : null,
-            line ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: line }) : null,
-            strategyLine ? ctx.el('p', { 'data-math-teach-strategy': '', style: 'margin:4px 0;font-size:1.05rem;line-height:1.45;font-weight:600', text: strategyLine }) : null,
-            also ? ctx.el('p', { 'data-math-teach-also': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: also }) : null,
-          ]));
-          if (typeof ctx.support === 'function') ctx.support('taughtFact');
-          if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + fact + ' = ' + answer + '. ' + line + (strategyLine ? ' ' + strategyLine : '') + (also ? ' ' + also : ''));
-        };
-        var submit = function () {
-          if (ctx.isDone()) return;
-          var v = String(input.value || '');
-          if (!/^[0-9]+$/.test(v)) return;
-          if (phase === 'copy') {
-            var copied = Number(v) === Number(answer);
-            if (copied) ctx.support('copied');
-            // Typed while looking: then covered and asked from memory. Three wrong copies go on to that too.
-            if (copied || ++copyMisses >= 3) {
-              phase = 'type';
-              set('');
-              draw();
-              // The answer is covered again: the feedback line that showed it is cleared too.
-              if (typeof ctx.feedback === 'function') ctx.feedback('');
-              focusPad();
-              ctx.announce(L.math_rehearsal_again);
-            } else {
-              set('');
-              say.textContent = ctx.fmt(L.math_rehearsal_copy_wrong, { answer: answer });
-              ctx.announce(say.textContent);
-            }
-            return;
-          }
-          if (phase !== 'type') return;
-          if (ctx.lap && ctx.attempts() === 0) ctx.lap('recall');
-          var right = Number(v) === Number(answer);
-          if (ctx.check) { ctx.answer(v, right); pad.lock(); return; }
-          var result = ctx.answer(v, right, {
-            correctText: ctx.fmt(L.math_rehearsal_correct, { fact: fact, answer: answer }),
-            retryText: ctx.fmt(L.math_rehearsal_retry, { typed: v, fact: fact, answer: answer }),
-            missedText: ctx.fmt(L.math_rehearsal_missed, { fact: fact, answer: answer }),
-          });
-          if (result === 'retry') {
-            phase = 'copy';
-            copyMisses = 0;
-            set('');
-            draw();
-            var cue = correction(Number(v));
-            if (cue) {
-              fix.hidden = false;
-              fix.textContent = cue[1];
-              if (cue[2] <= 10 && cue[3] <= 10) {
-                for (var row = 0; row < cue[2]; row++) {
-                  fix.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'display:block;text-align:center;line-height:1;letter-spacing:.3em;' + (row === 5 ? 'margin-top:.4em' : ''), text: '\u25cf'.repeat(cue[3]) }));
-                }
-              }
-              input.setAttribute('aria-describedby', fix.id);
-              if (!seen[cue[0]] && ctx.support) { ctx.support(cue[0]); seen[cue[0]] = true; }
-            }
-            focusPad();
-          } else if (result === 'missed') teachCard();
-        };
-        set('');
-        draw();
-        ctx.root.appendChild(prompt);
-        ctx.root.appendChild(say);
-        if (!ctx.check && ctx.teachFact) ctx.root.appendChild(fix);
-        ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
-        ctx.root.appendChild(pad.node);
-        if (exampleText) {
-          var exBox = ctx.el('p', { id: tag + '-ex', 'data-mf-example': '', hidden: true, style: 'margin:8px auto 0;max-width:34rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left' }, [exampleText]);
-          var exBtn = ctx.el('button', { type: 'button', 'data-mf-example-btn': '', 'aria-expanded': 'false', 'aria-controls': tag + '-ex', style: 'margin-top:8px', on: { click: function () {
-            var open = exBox.hidden;
-            exBox.hidden = !open;
-            exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
-            if (open) {
-              if (ctx.support && !ctx.isDone()) ctx.support('workedExample');
-              if (ctx.announce) ctx.announce(exampleText);
-            }
-          } } }, ['See worked example']);
-          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [exBtn]));
-          ctx.root.appendChild(exBox);
-        }
-        // A card that starts covered (a known fact) is timed from being shown.
-        if (phase === 'look') { if (!ctx.noFocus) { try { coverButton.focus(); } catch (_) {} } } else { if (ctx.lap && !ctx.isDone()) ctx.lap('recall', true); if (!ctx.noFocus) focusPad(); }
-        return {
-          // The card is over (right, or every try used, or reopened when done): the answer shows, uncovered.
-          reveal: function (correct) {
-            phase = 'done';
-            outcome = correct === true;
-            pad.lock();
-            draw();
-          },
-        };
+        return ctx && typeof ctx.mathFact === 'function'
+          ? ctx.mathFact(item, cfg)
+          : (typeof takeHomeMathFactCore === 'function' ? takeHomeMathFactCore(item, ctx, cfg, null) : { reveal: function () {} });
       },
-      // The same rule as render(): the whole number typed is the answer. Only a check would call it.
       score: function (item, answer, response) {
-        var typed = String(response == null ? '' : response);
-        return { correct: /^[0-9]+$/.test(typed) && Number(typed) === Number(answer), digitsCorrect: null, digitsPossible: null };
+        var typed = String(response == null ? '' : response).replace(/\u2212/g, '-').trim();
+        var want = String(answer == null ? '' : answer).replace(/\u2212/g, '-').trim();
+        if (item && item.allowExtended) {
+          var parseV = function (s) {
+            var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(s);
+            if (fm) return Number(fm[1]) / Number(fm[2]);
+            return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s) ? Number(s) : NaN;
+          };
+          var tv = parseV(typed), wv = parseV(want);
+          return { correct: isFinite(tv) && isFinite(wv) && Math.abs(tv - wv) < 1e-9, digitsCorrect: null, digitsPossible: null };
+        }
+        return { correct: /^[0-9]+$/.test(typed) && Number(typed) === Number(want), digitsCorrect: null, digitsPossible: null };
       },
     };
     return module.exports;
@@ -9291,8 +8624,12 @@
       },
       render: function (item, ctx) {
         var L = ctx.L, shown = item.shown || item.display, n = shown.length + 2;
-        var said = shown.split(String.fromCharCode(0x202F)).join('').replace(/_{2,}/, L.missing_number_blank).split(String.fromCharCode(0x2212)).join(L.missing_number_minus + ' ')
-          .split(String.fromCharCode(0xD7)).join(L.missing_number_times).split(String.fromCharCode(0xF7)).join(L.missing_number_divided).replace(/\s+/g, ' ');
+        var said = typeof ctx.mathSpeak === 'function'
+          ? ctx.mathSpeak(shown, false)
+          : shown.split(String.fromCharCode(0x202F)).join('').replace(/_{2,}/, L.missing_number_blank).replace(/(^|[(=\s])[\u2212-](?=\d|\()/g, '$1' + (L.op_negative || 'negative') + ' ')
+            .split(String.fromCharCode(0x2212)).join(L.missing_number_minus + ' ')
+            .split(String.fromCharCode(0xD7)).join(L.missing_number_times).split(String.fromCharCode(0xF7)).join(L.missing_number_divided).replace(/\s+/g, ' ');
+        var spokenTts = typeof ctx.mathSpeak === 'function' ? ctx.mathSpeak(shown, true) : said;
         // The blank shows what is being typed.
         var blank = ctx.el('span', { class: 'blank', text: '?' });
         var pieces = shown.split(/(_{2,})/).filter(function (part) { return part !== ''; }).map(function (part) { return /^_{2,}$/.test(part) ? blank : part; });
@@ -9303,6 +8640,10 @@
         });
         ctx.root.appendChild(ctx.el('p', { class: 'letters', style: 'text-align:center', text: L.missing_number_question }));
         ctx.root.appendChild(ctx.el('p', { class: 'prompt', 'aria-hidden': 'true', style: 'white-space:nowrap;font-size:min(2.6rem,' + (137 / n | 0) + 'vw,' + (1130 / n | 0) + 'px)' }, pieces));
+        if (typeof ctx.speakText === 'function') {
+          var hearBtn = ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', on: { click: function () { ctx.speakText(L.missing_number_question + ' ' + spokenTts, hearBtn); } }, text: L.mf_hear_problem || 'Hear problem' });
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-bottom:8px' }, [hearBtn]));
+        }
         ctx.root.appendChild(pad.node);
         if (!ctx.noFocus) pad.focus();
         return {
@@ -9358,6 +8699,11 @@
           return ctx.el('li', {}, [b]);
         };
         ctx.root.appendChild(ctx.el('p', { id: qId, class: 'letters', style: 'text-align:center', text: ctx.L.quantity_discrimination_question }));
+        if (typeof ctx.speakText === 'function') {
+          var spQd = ctx.L.quantity_discrimination_question + ' ' + item.left + ', ' + item.right;
+          var hearBtn = ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', on: { click: function () { ctx.speakText(spQd, hearBtn); } }, text: ctx.L.mf_hear_problem || 'Hear problem' });
+          ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-bottom:8px' }, [hearBtn]));
+        }
         ctx.root.appendChild(ctx.el('ul', { class: 'pair', 'aria-labelledby': qId }, [make(item.left), make(item.right)]));
         // Keys 1 and 2 pick the first and the second number; Left/Right arrows move focus without submitting.
         ctx.keys(function (key) {
@@ -12361,8 +11707,55 @@
         var dotNodes = [];
         function buildDotGrid(count) {
           dotNodes = [];
+          // Deterministic conceptual subitizing variation keyed by item id: cycles between domino, ten-frame, and decomposed pairs.
+          var idStr = String(item && item.id || count);
+          var h = 0;
+          for (var hi = 0; hi < idStr.length; hi++) h = ((h * 31) + idStr.charCodeAt(hi)) | 0;
+          var styleIdx = Math.abs(h) % 3;
+          var kind = count <= 2 ? (styleIdx === 1 ? 'tenframe' : 'domino') : (['domino', 'tenframe', 'pairs'][styleIdx]);
+          if (kind === 'tenframe') {
+            var tfWrap = ctx.el('span', {
+              'data-sr-dots': String(count),
+              'data-sr-dot-layout': 'tenframe',
+              'aria-hidden': 'true',
+              style: 'display:inline-grid;grid-template-columns:repeat(5,13px);gap:4px;padding:5px;border:1.5px solid var(--muted);border-radius:6px;vertical-align:middle',
+            });
+            for (var ti = 0; ti < 10; ti++) {
+              var onTf = ti < count;
+              var tdn = ctx.el('span', {
+                style: 'width:11px;height:11px;border-radius:50%;display:block;box-sizing:border-box;' + (onTf ? 'background:currentColor;' : 'border:1px dashed var(--muted);opacity:0.4;'),
+              });
+              if (onTf) dotNodes.push(tdn);
+              tfWrap.appendChild(tdn);
+            }
+            return tfWrap;
+          }
+          if (kind === 'pairs' && count >= 3) {
+            var splitA = count >= 5 ? (count <= 7 ? Math.min(5, count - 2) : 5) : Math.ceil(count / 2);
+            var splitB = count - splitA;
+            var pWrap = ctx.el('span', {
+              'data-sr-dots': String(count),
+              'data-sr-dot-layout': 'pairs',
+              'aria-hidden': 'true',
+              style: 'display:inline-flex;align-items:center;gap:12px;padding:6px;vertical-align:middle',
+            });
+            var makeCluster = function (nDots) {
+              var cols = nDots <= 2 ? nDots : (nDots <= 4 ? 2 : 3);
+              var box = ctx.el('span', { style: 'display:inline-grid;grid-template-columns:repeat(' + cols + ',13px);gap:5px' });
+              for (var ci = 0; ci < nDots; ci++) {
+                var pdn = ctx.el('span', { style: 'width:12px;height:12px;border-radius:50%;display:block;background:currentColor;' });
+                dotNodes.push(pdn);
+                box.appendChild(pdn);
+              }
+              return box;
+            };
+            pWrap.appendChild(makeCluster(splitA));
+            pWrap.appendChild(makeCluster(splitB));
+            return pWrap;
+          }
           var wrap = ctx.el('span', {
             'data-sr-dots': String(count),
+            'data-sr-dot-layout': 'domino',
             'aria-hidden': 'true',
             style: 'display:inline-grid;grid-template-columns:repeat(3,14px);gap:6px;padding:6px;vertical-align:middle',
           });
@@ -12531,6 +11924,7 @@
 
         var normChoice = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); };
         var numericChoices = item.choices.length > 0 && item.choices.every(function (c) { return /^[0-9]+$/.test(String(c).trim()); });
+        var allSingleDigit = numericChoices && item.choices.every(function (c) { return String(c).trim().length === 1; });
         var isSingleKeyItem = !!(item.stroopInk || (item.choices.length > 0 && item.choices.every(function (c) {
           var cl = normChoice(c);
           return cl.length === 1 && /^[a-z0-9]$/i.test(cl);
@@ -12538,10 +11932,10 @@
         var resolveInstantKey = function (k, allowIndex) {
           var lc = String(k == null ? '' : k).toLowerCase();
           if (numericChoices) {
-            if (!/^[0-9]$/.test(k)) return null;
-            var matched = item.choices.filter(function (c) { return String(c).trim() === k; })[0];
-            var longerNum = item.choices.some(function (c) { var s = String(c).trim(); return s.length > 1 && s.indexOf(k) === 0; });
-            return matched && !longerNum ? matched : null;
+            // Consistent submission rule: only single-digit choice sets auto-submit on 1 keypress;
+            // multi-digit sets always type into the input + Enter (or tap a choice button).
+            if (!allSingleDigit || !/^[0-9]$/.test(k)) return null;
+            return item.choices.filter(function (c) { return String(c).trim() === k; })[0] || null;
           }
           if (item.stroopInk && k.length === 1) {
             var wantColor = { r: 'red', b: 'blue', g: 'green', y: 'gold' }[lc] || '';
@@ -12574,7 +11968,8 @@
           'aria-label': L.symbol_runner_input_label,
           style: 'max-width:160px;text-align:center;font-size:1.3rem;font-weight:700',
         });
-        if (numericChoices) textInput.setAttribute('inputmode', 'numeric');
+        if (ctx.touch && item.choices.length > 0) textInput.setAttribute('inputmode', 'none');
+        else if (numericChoices) textInput.setAttribute('inputmode', 'numeric');
 
         var submitBtn = ctx.el('button', {
           type: 'button',
@@ -12860,7 +12255,7 @@
               return true;
             }
             // Multi-char or prefix-colliding choices: focus textInput and insert the first printable keystroke instead of dropping it.
-            var canType = !isSingleKeyItem && k.length === 1 && (numericChoices ? /^[0-9]$/.test(k) : /^[a-z0-9'\-]$/i.test(k));
+            var canType = !isSingleKeyItem && k.length === 1 && (numericChoices ? /^[0-9]$/.test(k) : /^[a-z0-9'\-\/.]$/i.test(k));
             if (canType && !(lc === 'r' && item.audio && !item.choices.some(function (c) { return normChoice(c).indexOf('r') === 0; }))) {
               try { textInput.focus(); } catch (_) {}
               textInput.value = String(textInput.value || '') + k;
@@ -13872,7 +13267,7 @@
     '.choice{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 var(--line)}.choice.tried{border-style:dashed;box-shadow:none}.choice.right{border-color:var(--ok);background:var(--ok-bg);box-shadow:0 3px 0 var(--ok)}.choice.solo{border-color:transparent}.choice.solo.tried{border-color:var(--line)}.choice.solo.right{border-color:var(--ok)}.choice.solo:not(.right){box-shadow:none}',
     '.slots{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:16px 0}.slot{min-width:64px;min-height:64px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700}',
     '.picture{max-width:160px;max-height:160px;border-radius:12px;background:#fff;padding:4px}',
-    '.letters{font-size:1.5rem;font-weight:700;line-height:1.3}.status,.halfway-banner{min-height:1.5em;margin:12px 0;padding:10px 14px;border-radius:12px}.status.ok,.halfway-banner.ok{background:var(--ok-bg);color:var(--ok)}.status.warn{background:var(--warn-bg);color:var(--warn)}',
+    '.letters{font-size:1.5rem;font-weight:700;line-height:1.3}.warmup-hl{background:var(--accent);color:var(--accent-ink);padding:0 4px;border-radius:5px;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}@media (forced-colors:active){.warmup-hl{forced-color-adjust:none;background:Highlight;color:HighlightText;border:1px solid Highlight}}.status,.halfway-banner{min-height:1.5em;margin:12px 0;padding:10px 14px;border-radius:12px}.status.ok,.halfway-banner.ok{background:var(--ok-bg);color:var(--ok)}.status.warn{background:var(--warn-bg);color:var(--warn)}',
     // Right and wrong say it in words and with a mark, not by color alone: a tick on the right choice, a badge on the feedback line.
     '.choice.right::after,[data-feedback]:not(:empty)::before{flex:none;width:32px;height:32px;border-radius:50%;color:var(--card);font-weight:700;line-height:32px;text-align:center}',
     '.choice.right::after{content:"\\2713";content:"\\2713"/"";position:absolute;top:-12px;inset-inline-end:-10px;background:var(--ok)}',
@@ -14021,7 +13416,7 @@
   // ---------------------------------------------------------------------------
   function takeHomeTools(o) {
     var doc = o.doc, win = o.win, L = o.L, el = o.el, page = o.page, html = doc.documentElement;
-    var NAMES = { size: ['', 'textLarger', 'textLargest', 'textExtraLarge'], colors: ['', 'contrastHigh', 'contrastSoft', 'colorsDark', 'colorsOcean', 'colorsSunny', 'colorsForest', 'colorsRose'], spacing: ['', 'spacingWide', 'spacingExtraWide'], font: ['', 'lettersLexend', 'lettersAtkinson', 'lettersBook', 'lettersRounded', 'lettersMono', 'lettersOpenDyslexic'], focus: ['', 'readingFocus', 'readingFocus', 'readingRuler'], lens: ['', 'magnifier'], choices: ['', 'readChoices'], directions: ['', ''], speed: ['', '', '', '', ''], sounds: ['', 'soundsMore', 'soundsLess'], bold: ['', 'boldStart'], motion: ['', ''], scan: ['', 'switchScan', 'switchScan', 'switchScan'], fewer: ['', ''] };
+    var NAMES = { size: ['', 'textLarger', 'textLargest', 'textExtraLarge'], colors: ['', 'contrastHigh', 'contrastSoft', 'colorsDark', 'colorsOcean', 'colorsSunny', 'colorsForest', 'colorsRose'], spacing: ['', 'spacingWide', 'spacingExtraWide'], font: ['', 'lettersLexend', 'lettersAtkinson', 'lettersBook', 'lettersRounded', 'lettersMono', 'lettersOpenDyslexic'], focus: ['', 'readingFocus', 'readingFocus', 'readingRuler'], lens: ['', 'magnifier'], choices: ['', 'readChoices'], directions: ['', ''], speed: ['', '', '', '', ''], sounds: ['', 'soundsMore', 'soundsLess'], bold: ['', 'boldStart'], motion: ['', ''], scan: ['', 'switchScan', 'switchScan', 'switchScan'], fewer: ['', ''], hideTimer: ['', 'hideTimer'] };
     var EXTRA = ['syllables', 'pos', 'posLabels', 'define', 'bold', 'chunk', 'noAuto', 'posHideN', 'posHideV', 'posHideJ', 'posHideA', 'posHideP', 'posHideR', 'posHideC', 'audioSpeed'];
     var RULER_TINTS = ['yellow', 'sky', 'rose', 'mint', 'line'];
     var KEYS = Object.keys(NAMES), p = {}, ep = {}, customBg = '', customInk = '', customSize = 0, rulerTint = 'yellow', rulerSize = 'slim', rulerY = 200, groups = {}, rec = null, text = null, at = 0, painted = '', read = null, noVoiceNote = null, bionicBusy = false, sBusy = false, sTmr = null, sEl = null;
@@ -14037,7 +13432,7 @@
     };
     // 2026-12-09: a file that hides letters starts with Read the choices on (its sound choices show nothing to read);
     // mark() counts it in supports only when the student changed it from that start.
-    var def = function (k) { return (k === 'directions' && o.directionsOnce) || (k === 'choices' && o.choices && o.choicesOn) || (k === 'fewer' && o.fewer && o.fewerOn) ? 1 : 0; };
+    var def = function (k) { return (k === 'directions' && o.directionsOnce) || (k === 'choices' && o.choices && o.choicesOn) || (k === 'fewer' && o.fewer && o.fewerOn) || (k === 'hideTimer' && o.timed && o.hideTimerOn) ? 1 : 0; };
     var clean = function (raw) {
       KEYS.forEach(function (k) {
         var v = raw && (typeof raw[k] === 'number' || (typeof raw[k] === 'string' && /^\d+$/.test(raw[k]))) ? Math.floor(Number(raw[k])) : -1;
@@ -14139,6 +13534,7 @@
       group('lens', L.tools_lens, [L.tools_off, L.tools_on], L.tools_lens_hint, 'access'),
       group('scan', L.tools_scan, [L.tools_scan_0, L.tools_scan_1, L.tools_scan_2, L.tools_scan_3], L.tools_scan_hint, 'access'),
       group('motion', L.tools_motion || 'Motion', [L.tools_colors_0 || 'Usual', L.tools_motion_1 || 'Less'], L.tools_motion_hint, 'access'),
+      group('hideTimer', L.tools_hide_timer || 'Countdown bar', [L.tools_show || 'Show', L.tools_hide || 'Hide'], L.tools_hide_timer_hint || 'Hides the moving bar while keeping the same clock.', 'access'),
       shortcuts,
       (noVoiceNote = el('p', { class: 'muted', hidden: true, 'data-tools-no-voice': '', text: L.tools_no_voice })),
       el('div', { class: 'row' }, [
@@ -14343,13 +13739,14 @@
       if (!rec) return;
       var s = rec.supports = rec.supports && typeof rec.supports === 'object' ? rec.supports : {}, changed = false, forced = false;
       try { forced = win.matchMedia('(forced-colors: active)').matches; } catch (_) {}
-      [NAMES.size[p.size], forced ? '' : NAMES.colors[p.colors], NAMES.spacing[p.spacing], NAMES.font[p.font], (text || p.focus === 3) ? NAMES.focus[p.focus] : '', NAMES.lens[p.lens], o.choices && p.choices !== def('choices') ? NAMES.choices[p.choices] : '', o.sounds ? NAMES.sounds[p.sounds] : '', NAMES.bold[p.bold], NAMES.scan[p.scan], ep.audioSpeed ? 'slowAudio' : ''].forEach(function (n) {
+      [NAMES.size[p.size], forced ? '' : NAMES.colors[p.colors], NAMES.spacing[p.spacing], NAMES.font[p.font], (text || p.focus === 3) ? NAMES.focus[p.focus] : '', NAMES.lens[p.lens], o.choices && p.choices !== def('choices') ? NAMES.choices[p.choices] : '', o.sounds ? NAMES.sounds[p.sounds] : '', NAMES.bold[p.bold], NAMES.scan[p.scan], o.timed ? NAMES.hideTimer[p.hideTimer] : '', ep.audioSpeed ? 'slowAudio' : ''].forEach(function (n) {
         if (n && !s[n]) { s[n] = 1; changed = true; }
       });
       if (changed) o.save();
     };
     var apply = function () {
       ['size', 'colors', 'spacing', 'font', 'bold', 'motion', 'scan', 'fewer'].forEach(function (k) { if (p[k]) html.setAttribute('data-lt-' + k, p[k]); else html.removeAttribute('data-lt-' + k); });
+      if (o.timed && p.hideTimer) html.setAttribute('data-lt-hide-timer', '1'); else html.removeAttribute('data-lt-hide-timer');
       ep.bold = p.bold ? 1 : 0;
       if (customSize) html.style.fontSize = customSize + 'px';
       else html.style.removeProperty('font-size');
@@ -14470,6 +13867,7 @@
     groups.directions.box.hidden = !o.directions;
     groups.speed.box.hidden = !o.speed;
     groups.sounds.box.hidden = !o.sounds;
+    if (groups.hideTimer) groups.hideTimer.box.hidden = !o.timed;
     if (o.nativeSwitchScan) groups.scan.box.hidden = true;
     clean(o.prefs);
     if (o.nativeSwitchScan) p.scan = 0;
@@ -16401,13 +15799,30 @@
           text: L.sound_warmup_start || 'Start practice'
         }),
       ]);
+      var exEl = null;
+      if (row.example) {
+        var exStr = String(row.example);
+        var hr = Array.isArray(row.highlightRange) && row.highlightRange.length === 2
+          ? [Math.floor(Number(row.highlightRange[0])), Math.floor(Number(row.highlightRange[1]))]
+          : null;
+        var hasHl = !!(hr && hr[0] >= 0 && hr[1] > hr[0] && hr[1] <= exStr.length);
+        if (hasHl) {
+          exEl = el('p', { lang: lesson.language || 'en', 'data-sound-warmup-example': '1', style: 'margin:6px 0;font-size:1.2rem;font-weight:700' }, [
+            'As in: ' + exStr.slice(0, hr[0]),
+            el('mark', { class: 'warmup-hl', 'data-sound-warmup-hl': '1', text: exStr.slice(hr[0], hr[1]) }),
+            exStr.slice(hr[1]),
+          ]);
+        } else {
+          exEl = el('p', { lang: lesson.language || 'en', 'data-sound-warmup-example': '1', style: 'margin:6px 0;font-size:1.2rem;font-weight:700', text: 'As in: ' + exStr });
+        }
+      }
       screen(title, [
         el('div', { class: 'card', 'data-sound-warmup': '1', role: 'region', 'aria-label': title }, [
           el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-sound-warmup-count': '1', text: fmt(L.sound_warmup_count || 'Sound {n} of {total}', { n: at + 1, total: rows.length }) }),
           el('p', { class: 'muted', style: 'margin:0 0 12px', text: intro }),
           el('div', { style: 'padding:14px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
             el('p', { class: 'letters', lang: lesson.language || 'en', 'data-sound-warmup-sound': '1', style: 'font-size:2.2rem;margin:4px 0 8px', text: row.label || ('/' + row.sound + '/') }),
-            row.example ? el('p', { lang: lesson.language || 'en', style: 'margin:6px 0;font-size:1.2rem;font-weight:700', text: 'As in: ' + row.example }) : null,
+            exEl,
             el('p', { class: 'muted', style: 'margin:6px 0;font-size:1.05rem', text: row.cue || '1. Watch & listen. 2. Say it together. 3. Say it on your own.' }),
             hearBtn ? el('div', { class: 'row', style: 'margin-top:10px' }, [hearBtn]) : null,
           ]),
@@ -16699,8 +16114,26 @@
         && (hl.core && typeof hl.core.shouldModelBefore === 'function'
           ? hl.core.shouldModelBefore(hl.plan, Math.max(0, (entry.n || 1) - 1))
           : !!hl.plan.before));
+      var shellTouch = false;
+      try { shellTouch = !!(win.matchMedia && win.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (_) {}
+      var packetFacts = null;
+      if (kit.mathFact) {
+        packetFacts = Object.create(null);
+        items.forEach(function (e) {
+          var w = e && e.item && e.item.word ? String(e.item.word).replace(/\s+/g, ' ').trim() : '';
+          if (!w) return;
+          packetFacts[w] = true;
+          var fm = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(w);
+          if (fm) {
+            var fa = Number(fm[1]), fop = fm[2], fb = Number(fm[3]);
+            var fk = fop === '+' ? '+' : (fop === '-' || fop === '\u2212') ? '-' : (fop === '\u00F7' || fop === '/') ? '/' : '*';
+            packetFacts[fk + ':' + fa + ':' + fb] = true;
+            if (fk === '+' || fk === '*') packetFacts[fk + ':' + fb + ':' + fa] = true;
+          }
+        });
+      }
       var ctx = {
-        root: area, el: el, fmt: fmt, L: L, item: item, matches: matches, showLetters: !!lesson.showLetters, skipDirections: skipDirections, noFocus: silentFocus, willModelFirst: willModelFirst,
+        root: area, el: el, fmt: fmt, L: L, item: item, matches: matches, showLetters: !!lesson.showLetters, skipDirections: skipDirections, noFocus: silentFocus, willModelFirst: willModelFirst, touch: shellTouch,
         // Never folded in a check: nothing a check needs is put away.
         howTo: function (text) { return howToNode(text, !(hl && hl.plan && hl.plan.mode === 'check') && items.slice(0, state.index).some(function (e) { return e.activity === entry.activity; })); },
         sessionCache: sessionCache, nav: navOpts, goto: gotoPage, bilingual: bi && bi.ctx, assignedPractice: assignedPractice,
@@ -16758,6 +16191,20 @@
           return r;
         }); } : null,
         readAloud: kit.readAloud && kit.deviceVoice ? function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); } : null,
+        speakText: kit.readAloud && kit.deviceVoice ? (function () {
+          var dv = null, speaking = false;
+          return function (txt, btn) {
+            if (!dv) dv = kit.deviceVoice(win, L.lang || 'en', function () { return tools && tools.speedRate ? tools.speedRate() : 1; });
+            if (speaking) { dv.stop(); speaking = false; if (btn) btn.setAttribute('aria-pressed', 'false'); return; }
+            if (!dv.available()) { if (tools && tools.noVoice) tools.noVoice(true); announce(L.tools_no_voice || 'No offline device voice is available.'); return; }
+            speaking = true;
+            if (btn) btn.setAttribute('aria-pressed', 'true');
+            ctx.support('readAloud');
+            dv.speak(String(txt || ''), function () { speaking = false; if (btn) btn.setAttribute('aria-pressed', 'false'); });
+          };
+        })() : null,
+        mathSpeak: kit.mathSpeak ? function (expr, verbal) { return kit.mathSpeak(expr, L, verbal); } : null,
+        mathFact: kit.mathFact ? function (it, cfg) { return kit.mathFact(it, ctx, cfg, packetFacts); } : null,
         keys: function (handler) { if (keyItem) keyItem.keys = handler; },
         keypad: kit.keypad ? function (options) { var pad = kit.keypad(el, win, L, options); if (keyItem) keyItem.pad = pad; return pad; } : null,
         vocabChoice: kit.vocabChoice ? function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); } : null,
@@ -17468,6 +16915,20 @@
           return r;
         }); } : null,
         readAloud: kit.readAloud && kit.deviceVoice ? function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); } : null,
+        speakText: kit.readAloud && kit.deviceVoice ? (function () {
+          var dv = null, speaking = false;
+          return function (txt, btn) {
+            if (!dv) dv = kit.deviceVoice(win, L.lang || 'en', function () { return tools && tools.speedRate ? tools.speedRate() : 1; });
+            if (speaking) { dv.stop(); speaking = false; if (btn) btn.setAttribute('aria-pressed', 'false'); return; }
+            if (!dv.available()) { if (tools && tools.noVoice) tools.noVoice(true); announce(L.tools_no_voice || 'No offline device voice is available.'); return; }
+            speaking = true;
+            if (btn) btn.setAttribute('aria-pressed', 'true');
+            ctx.support('readAloud');
+            dv.speak(String(txt || ''), function () { speaking = false; if (btn) btn.setAttribute('aria-pressed', 'false'); });
+          };
+        })() : null,
+        mathSpeak: kit.mathSpeak ? function (expr, verbal) { return kit.mathSpeak(expr, L, verbal); } : null,
+        mathFact: kit.mathFact ? function (it, cfg) { return kit.mathFact(it, ctx, cfg, null); } : null,
         keys: function (handler) { if (keyItem) keyItem.keys = handler; },
         keypad: kit.keypad ? function (options) { var pad = kit.keypad(el, win, L, options); if (keyItem) keyItem.pad = pad; return pad; } : null,
         vocabChoice: kit.vocabChoice ? function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); } : null,
@@ -17930,6 +17391,8 @@
       directions: lesson.mode !== 'probe' && lesson.blocks.some(function (b) { return !/^(math_|vocab_|read_along$|symbol_runner$|manipulation$|sound_sort$|word_families$)/.test(b.activity); }),
       directionsOnce: !!lesson.instructionsOnce,
       speed: Object.keys(lesson.audio || {}).length > 0 || lesson.deviceVoice === true || lesson.blocks.some(function (b) { return b.items.some(function (it) { return it.read === true; }); }),
+      timed: lesson.mode === 'probe' && Number(lesson.timeLimitS) > 0,
+      hideTimerOn: !!(lesson.check && lesson.check.hideTimer === true),
       nativeSwitchScan: lesson.nativeSwitchScan === true,
       onSpeed: function (rate) {
         // A short clip is never slowed (SHORT_CLIP_S): a change of speed while one plays leaves it as recorded.
@@ -18151,6 +17614,11 @@
   var CHECK_ROUNDS = 20000;
   var CHECK_CSS = [
     '.timer{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--muted);font-variant-numeric:tabular-nums}',
+    '[data-lt-hide-timer="1"] .timer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}',
+    '.mc-stack{display:inline-grid;grid-template-columns:auto auto;margin:4px auto 12px;font-size:2.4rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.mc-stack-a{grid-column:2;text-align:right;padding:0 4px}.mc-stack-op{grid-column:1;padding:0 10px 4px 4px;border-bottom:4px solid var(--ink)}.mc-stack-b{grid-column:2;text-align:right;padding:0 4px 4px;border-bottom:4px solid var(--ink)}',
+    '.mc-div{display:inline-flex;align-items:flex-start;margin:10px auto 12px;font-size:2.3rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.mc-div-by{padding:4px 8px 0 0}.mc-div-in{padding:4px 8px 0 10px;border-top:4px solid var(--ink);border-left:4px solid var(--ink);border-top-left-radius:10px}',
+    '.mc-scratch-row{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 auto 4px}.mc-scratch{width:110px;text-align:right;font-size:1.1rem;font-weight:700;letter-spacing:.25em;padding:2px 8px;border:1.5px dashed var(--line);border-radius:8px;background:var(--soft);color:var(--muted)}',
+    '.mc-rtl-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:0 0 8px}.mc-rtl-bar button{font-size:.9rem;padding:4px 10px;min-height:38px}.pad-frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:1.15rem;font-weight:700;margin:4px auto;padding:2px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--soft)}.pad-frac span:first-child{border-bottom:2px solid var(--ink);padding:0 6px}',
     '.timebar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.timebar span{display:block;height:100%;background:var(--accent)}[data-lt-colors="1"] .timebar{background:var(--soft);border:1px solid var(--line)}',
     // 2026-11-13: under forced colors (Windows contrast themes) the bar kept no color at all; it is drawn as the progress bar is.
     '@media (forced-colors:active){.timebar{border:1px solid CanvasText}.timebar span{forced-color-adjust:none;background:Highlight}}',
@@ -19541,8 +19009,9 @@
     if (Number(t.pauses) > 0) { out.pausedS = tenth(t.pausedMs); out.pauses = Math.floor(Number(t.pauses)); }
     // 2026-11-17: how often Hear the directions was pressed on the Get ready screen, only when it was.
     if (Number(t.heard) > 0) out.directionsHeard = Math.min(999, Math.floor(Number(t.heard)));
-    // Untimed (an accommodation): said in the score, with the form's usual limit, so no reader takes it for a timed result.
+    // Untimed or extended-time accommodation: said in the score, with the form's usual limit.
     if (m.untimed === true && limit === null) { out.untimed = true; out.usualTimeLimitS = Number(m.usualTimeLimitS) > 0 ? Number(m.usualTimeLimitS) : null; }
+    else if (m.extendedTime) { out.extendedTime = String(m.extendedTime); out.usualTimeLimitS = Number(m.usualTimeLimitS) > 0 ? Number(m.usualTimeLimitS) : null; }
     return out;
   }
 
@@ -19554,7 +19023,7 @@
     var copy = JSON.parse(JSON.stringify(lesson), function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
     var codec = checkCodec(sha256);
     var seen = Object.create(null);
-    var minus = false;
+    var minus = false, decimal = false, fraction = false;
     copy.blocks.forEach(function (block) {
       var adapter = Object.prototype.hasOwnProperty.call(adapters, block.activity) ? adapters[block.activity] : null;
       if (!adapter || typeof adapter.prepare !== 'function') throw new Error('Unknown check activity: ' + str(block.activity));
@@ -19566,7 +19035,10 @@
         if (raw && raw.practice) item.practice = true;
         if (seen['i:' + item.id]) throw new Error('Two check items share the id ' + item.id);
         seen['i:' + item.id] = true;
-        if (/^-/.test(str(item.answer))) minus = true;
+        var ansStr = str(item.answer);
+        if (/^-/.test(ansStr)) minus = true;
+        if (/\./.test(ansStr)) decimal = true;
+        if (/\//.test(ansStr)) fraction = true;
         return item;
       });
     });
@@ -19583,6 +19055,8 @@
     if (!saltHashObj || !saltHashObj.hex) throw new Error('Unable to compute SHA-256 for check salt');
     meta.salt = saltHashObj.hex.slice(0, 32);
     meta.minus = minus;
+    if (decimal) meta.decimal = true;
+    if (fraction) meta.fraction = true;
     copy.blocks.forEach(function (block) {
       block.items.forEach(function (item) { item.key = codec.scramble(str(item.answer), meta.salt, item.id); delete item.answer; delete item.target; });
     });
@@ -20003,23 +19477,600 @@
     };
   }
 
+  // Localized spoken-math normalizer: distinguishes unary negative vs binary subtraction and localizes +, -, x, /, =, blank, squares, fractions.
+  // When verbal is true (TTS), always speaks '+' and '=' as words; otherwise (aria-label) replaces them only when localized labels are provided.
+  function takeHomeMathSpeak(expr, L, verbal) {
+    var l = L || {};
+    var s = String(expr == null ? '' : expr).split(String.fromCharCode(0x202F)).join('').trim();
+    if (!s) return '';
+    var wPlus = l.op_plus || (verbal ? 'plus' : '');
+    var wMinus = l.op_minus || l.missing_number_minus || 'minus';
+    var wNeg = l.op_negative || 'negative';
+    var wTimes = l.op_times || l.missing_number_times || 'times';
+    var wDiv = l.op_divided || l.missing_number_divided || 'divided by';
+    var wEq = l.op_equals || (verbal ? 'equals' : '');
+    var wBlank = l.op_blank || l.missing_number_blank || 'blank';
+    var wSq = l.op_squared || 'squared';
+    var wOver = l.op_over || 'over';
+    s = s
+      .replace(/_{2,}/g, ' ' + wBlank + ' ')
+      .replace(/(\d+)\u00B2/g, '$1 ' + wSq)
+      .replace(/(^|[(=\s])[\u2212-](?=\d|\()/g, '$1' + wNeg + ' ')
+      .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 ' + wOver + ' $2');
+    if (wPlus) s = s.replace(/\s*\+\s*/g, ' ' + wPlus + ' ');
+    s = s
+      .replace(/\s*[\u2212-]\s*/g, ' ' + wMinus + ' ')
+      .replace(/\s*\u00D7\s*/g, ' ' + wTimes + ' ')
+      .replace(/\s*\u00F7\s*/g, ' ' + wDiv + ' ');
+    if (wEq) s = s.replace(/\s*=\s*/g, ' ' + wEq + ' ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  // Shared core renderer for math_ccc and math_rehearsal (eliminates ~380L adapter duplication).
+  // Embedded ONLY in files that use math_ccc or math_rehearsal. Self-contained: uses only its parameters.
+  function takeHomeMathFactCore(item, ctx, cfg, packetFacts) {
+    var L = ctx.L || {};
+    var tL = function (k, fb, p) { var s = L[k] || fb; return p ? ctx.fmt(s, p) : s; };
+    var fact = String(item.word);
+    var answer = String(item.answer);
+    var tag = String(item.id || 'fact').replace(/[^a-z0-9-]/gi, '');
+    var extMode = item.allowExtended === true;
+    var hasMinus = extMode || /^-/.test(answer);
+    var hasDecimal = /\./.test(answer) || /\d\.\d/.test(fact);
+    var hasFraction = /\//.test(answer) || /\d+\/\d+/.test(fact);
+    var pf = packetFacts || {};
+    var inPacket = function (opKey, x, y, curA, curB) {
+      if ((x === curA && y === curB) || ((opKey === '+' || opKey === '*') && x === curB && y === curA)) return true;
+      return !!pf[opKey + ':' + x + ':' + y];
+    };
+    var pickPair = function (opKey, cands, curA, curB) {
+      for (var i = 0; i < cands.length; i++) if (!inPacket(opKey, cands[i][0], cands[i][1], curA, curB)) return cands[i];
+      for (var j = 0; j < cands.length; j++) {
+        var ca = cands[j][0], cb = cands[j][1];
+        if (!((ca === curA && cb === curB) || ((opKey === '+' || opKey === '*') && ca === curB && cb === curA))) return cands[j];
+      }
+      return cands[0];
+    };
+    var parseVal = function (raw) {
+      var s = String(raw == null ? '' : raw).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
+      if (!s) return NaN;
+      var fm = /^(-?\d+)\/(\d+)$/.exec(s);
+      if (fm) { var den = Number(fm[2]); return den ? Number(fm[1]) / den : NaN; }
+      return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s) ? Number(s) : NaN;
+    };
+    var answersMatch = function (typed, want) {
+      if (!extMode && !hasDecimal && !hasFraction) return /^-?[0-9]+$/.test(typed) && Number(typed) === Number(want);
+      var tv = parseVal(typed), wv = parseVal(want);
+      return isFinite(tv) && isFinite(wv) && Math.abs(tv - wv) < 1e-9;
+    };
+    var strategyNote = function (expr, custom) {
+      if (typeof custom === 'string' && custom.trim()) return custom.trim();
+      var clean = String(expr || '').trim();
+      if (/=/.test(clean) && /[a-z_]/i.test(clean)) {
+        return tL('mf_ex_eq', 'Parallel example (Inverse operation): In x + 5 = 12, undo + 5 by subtracting: 12 \u2212 5 = 7.');
+      }
+      if (/\d+\/\d+/.test(clean)) {
+        return tL('mf_ex_frac', 'Parallel example (Fractions): Check for equal denominators first, then add or subtract the numerators (1/4 + 2/4 = 3/4).');
+      }
+      if (/\d+\.\d+/.test(clean)) {
+        return tL('mf_ex_dec', 'Parallel example (Decimals): Line up the decimal points and combine place by place (1.2 + 0.5 = 1.7).');
+      }
+      if (/^[-\u2212]/.test(clean) || /[\u2212-]\s*\(/.test(clean)) {
+        return tL('mf_ex_neg', 'Parallel example (Signed integers): Picture a number line: start at the first number, move right for +, left for \u2212 (\u22123 + 5 = 2).');
+      }
+      var m = /^(\d+)\s*([+\u2212\-\u00D7xX*\u00F7/])\s*(\d+)$/.exec(clean);
+      if (!m) return '';
+      var a = Number(m[1]), op = m[2], b = Number(m[3]), p;
+      if (op === '+') {
+        if (a >= 10 || b >= 10) {
+          p = pickPair('+', [[24, 13], [32, 15], [41, 26], [35, 14]], a, b);
+          var t1 = Math.floor(p[0] / 10) * 10, o1 = p[0] % 10, t2 = Math.floor(p[1] / 10) * 10, o2 = p[1] % 10;
+          return tL('mf_ex_add_pv', 'Parallel example (Place value): {a} + {b} -> ({t1} + {t2}) + ({o1} + {o2}) = {ts} + {os} = {sum}.', { a: p[0], b: p[1], t1: t1, t2: t2, o1: o1, o2: o2, ts: t1 + t2, os: o1 + o2, sum: p[0] + p[1] });
+        }
+        if (a === 0 || b === 0) {
+          p = pickPair('+', [[4, 0], [7, 0], [5, 0], [9, 0], [3, 0]], a, b);
+          return tL('mf_ex_add0', 'Parallel example (+ 0): Adding 0 keeps the number ({z} + 0 = {z}).', { z: p[0] });
+        }
+        if (a === 1 || b === 1) {
+          p = pickPair('+', [[6, 1], [8, 1], [4, 1], [5, 1], [9, 1]], a, b);
+          return tL('mf_ex_add1', 'Parallel example (+ 1): Adding 1 counts up one ({o} + 1 = {s}).', { o: p[0], s: p[0] + 1 });
+        }
+        if (a === b) {
+          p = pickPair('+', [[4, 4], [3, 3], [5, 5], [2, 2], [6, 6], [7, 7], [8, 8], [9, 9], [1, 1], [10, 10]], a, b);
+          return tL('mf_ex_dbl', 'Parallel example (Doubles): {d} + {d} = {s}. Add two equal groups.', { d: p[0], s: p[0] * 2 });
+        }
+        if (a + b === 10) {
+          p = pickPair('+', [[6, 4], [7, 3], [8, 2], [9, 1], [5, 5], [10, 0], [11, 9]], a, b);
+          if (p[0] + p[1] === 10) return tL('mf_ex_m10', 'Parallel example (Make 10): {x} + {y} = 10. Fill a ten-frame.', { x: p[0], y: p[1] });
+          return tL('mf_ex_m10_alt', 'Parallel example (Make 10): Fill the rest of a ten-frame so both parts add to 10 (e.g., 10 + 0 = 10).');
+        }
+        if (Math.abs(a - b) === 1) {
+          p = pickPair('+', [[5, 6], [4, 5], [3, 4], [6, 7], [2, 3], [7, 8], [8, 9], [10, 11]], a, b);
+          return tL('mf_ex_ndbl', 'Parallel example (Near doubles): {n} + {n1} -> double {n} is {d}, plus 1 = {s}.', { n: p[0], n1: p[1], d: p[0] * 2, s: p[0] + p[1] });
+        }
+        if (a + b > 10 && a < 10 && b < 10) {
+          p = pickPair('+', [[8, 5], [7, 5], [9, 4], [8, 6], [9, 6], [7, 4], [9, 5], [8, 4], [9, 3], [9, 7]], a, b);
+          var to10 = 10 - p[0];
+          return tL('mf_ex_b10', 'Parallel example (Bridge 10): {x} + {y} -> {x} + {t} = 10, then 10 + {r} = {s}.', { x: p[0], y: p[1], t: to10, r: p[1] - to10, s: p[0] + p[1] });
+        }
+        p = pickPair('+', [[6, 3], [5, 2], [4, 2], [7, 2], [5, 3], [6, 2]], a, b);
+        var steps = [];
+        for (var ci = 1; ci <= p[1]; ci++) steps.push(p[0] + ci);
+        return tL('mf_ex_co', 'Parallel example (Count on): Start at the larger number and count up ({x} + {y} -> {steps}).', { x: p[0], y: p[1], steps: steps.join(', ') });
+      }
+      if (op === '-' || op === '\u2212') {
+        if (a >= 20) {
+          p = pickPair('-', [[54, 21], [68, 35], [47, 14], [75, 42]], a, b);
+          var st1 = Math.floor(p[0] / 10) * 10, so1 = p[0] % 10, st2 = Math.floor(p[1] / 10) * 10, so2 = p[1] % 10;
+          return tL('mf_ex_sub_pv', 'Parallel example (Place value): {a} \u2212 {b} -> ({t1} \u2212 {t2}) + ({o1} \u2212 {o2}) = {ts} + {os} = {diff}.', { a: p[0], b: p[1], t1: st1, t2: st2, o1: so1, o2: so2, ts: st1 - st2, os: so1 - so2, diff: p[0] - p[1] });
+        }
+        if (b === 0 || b === 1) {
+          var s01 = [8, 5, 7, 6, 9, 4, 3, 12, 14];
+          var sx = 12;
+          for (var s0i = 0; s0i < s01.length; s0i++) {
+            var cx = s01[s0i];
+            if (cx !== a && !inPacket('-', cx, 0, a, b) && !inPacket('-', cx, 1, a, b)) { sx = cx; break; }
+          }
+          if (sx === a) sx = a + 2;
+          return tL('mf_ex_sub01', 'Parallel example (Take away 0 or 1): {x} \u2212 0 = {x}; {x} \u2212 1 = {xm}.', { x: sx, xm: sx - 1 });
+        }
+        if (a === 10) {
+          p = pickPair('-', [[10, 3], [10, 4], [10, 2], [10, 6], [10, 7], [10, 8], [10, 5], [10, 1], [10, 9]], a, b);
+          return tL('mf_ex_f10', 'Parallel example (From 10): 10 \u2212 {y} = {d} because {y} + {d} = 10.', { y: p[1], d: 10 - p[1] });
+        }
+        if (a === b * 2) {
+          p = pickPair('-', [[12, 6], [8, 4], [14, 7], [10, 5], [6, 3], [16, 8], [18, 9]], a, b);
+          return tL('mf_ex_half', 'Parallel example (Half a double): {x} \u2212 {y} = {y} because {y} + {y} = {x}.', { x: p[0], y: p[1] });
+        }
+        if (a > 10 && a - b < 10) {
+          p = pickPair('-', [[13, 5], [14, 6], [12, 5], [15, 7], [13, 6], [14, 8], [11, 4], [16, 9]], a, b);
+          var dn = p[0] - 10;
+          return tL('mf_ex_sb10', 'Parallel example (Bridge to 10): {x} \u2212 {y} -> {x} \u2212 {dn} = 10, then 10 \u2212 {r} = {d}.', { x: p[0], y: p[1], dn: dn, r: p[1] - dn, d: p[0] - p[1] });
+        }
+        p = pickPair('-', [[9, 4], [8, 3], [7, 3], [9, 3], [8, 5], [6, 2]], a, b);
+        var dd = p[0] - p[1];
+        return tL('mf_ex_ta', 'Parallel example (Think addition): {x} \u2212 {y} -> ask "{y} + ? = {x}" ({y} + {d} = {x}, so {x} \u2212 {y} = {d}).', { x: p[0], y: p[1], d: dd });
+      }
+      if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') {
+        if (a > 10 || b > 10) {
+          p = pickPair('*', [[14, 3], [13, 4], [12, 6], [15, 3]], a, b);
+          var mt = Math.floor(p[0] / 10) * 10, mo = p[0] - mt;
+          return tL('mf_ex_mul_pv', 'Parallel example (Tens and ones): {a} \u00D7 {b} -> ({t} \u00D7 {b}) + ({o} \u00D7 {b}) = {pt} + {po} = {prod}.', { a: p[0], b: p[1], t: mt, o: mo, pt: mt * p[1], po: mo * p[1], prod: p[0] * p[1] });
+        }
+        if (a === 0 || b === 0) {
+          p = pickPair('*', [[5, 0], [7, 0], [4, 0], [8, 0]], a, b);
+          return tL('mf_ex_mul0', 'Parallel example (\u00D7 0): Any groups of 0 equal 0 ({z} \u00D7 0 = 0).', { z: p[0] });
+        }
+        if (a === 1 || b === 1) {
+          p = pickPair('*', [[6, 1], [8, 1], [5, 1], [9, 1]], a, b);
+          return tL('mf_ex_mul1', 'Parallel example (\u00D7 1): One group keeps the number ({o} \u00D7 1 = {o}).', { o: p[0] });
+        }
+        if (a === 2 || b === 2) {
+          p = pickPair('*', [[2, 6], [2, 7], [2, 4], [2, 8], [2, 9], [2, 3], [2, 5], [2, 11]], a, b);
+          return tL('mf_ex_mul2', 'Parallel example (\u00D7 2): Double the other number (2 \u00D7 {y} -> {y} + {y} = {s}).', { y: p[1], s: p[1] * 2 });
+        }
+        if (a === 5 || b === 5) {
+          p = pickPair('*', [[5, 4], [5, 6], [5, 3], [5, 7], [5, 8], [5, 2], [5, 9], [5, 11]], a, b);
+          var seq = [];
+          for (var si = 1; si <= p[1]; si++) seq.push(si * 5);
+          return tL('mf_ex_mul5', 'Parallel example (\u00D7 5): Skip-count by 5s (5 \u00D7 {y} -> {seq}).', { y: p[1], seq: seq.join(', ') });
+        }
+        if (a === 10 || b === 10) {
+          p = pickPair('*', [[10, 4], [10, 7], [10, 6], [10, 8], [10, 3], [10, 9], [10, 12]], a, b);
+          return tL('mf_ex_mul10', 'Parallel example (\u00D7 10): Put a 0 in the ones place (10 \u00D7 {y} = {s}).', { y: p[1], s: p[1] * 10 });
+        }
+        if (a === 9 || b === 9) {
+          p = pickPair('*', [[9, 4], [9, 6], [9, 3], [9, 7], [9, 8], [9, 5], [9, 2], [9, 11]], a, b);
+          return tL('mf_ex_mul9', 'Parallel example (\u00D7 9): Multiply by 10, then subtract one group (9 \u00D7 {y} -> {t} \u2212 {y} = {s}).', { y: p[1], t: p[1] * 10, s: p[1] * 9 });
+        }
+        if (a === b) {
+          p = pickPair('*', [[4, 4], [3, 3], [5, 5], [6, 6], [7, 7], [8, 8], [2, 2], [11, 11]], a, b);
+          return tL('mf_ex_sq', 'Parallel example (Squares): Picture equal rows and columns ({x} \u00D7 {x} -> {x} rows of {x} = {s}).', { x: p[0], s: p[0] * p[0] });
+        }
+        p = pickPair('*', [[6, 4], [7, 3], [6, 3], [8, 3], [7, 4], [6, 8], [8, 4], [6, 7], [7, 6]], a, b);
+        var spHi = Math.max(p[0], p[1]), spLo = Math.min(p[0], p[1]);
+        return tL('mf_ex_arr', 'Parallel example (Split array): {x} \u00D7 {y} -> (5 \u00D7 {y}) + ({r} \u00D7 {y}) = {p5} + {pr} = {s}.', { x: spHi, y: spLo, r: spHi - 5, p5: 5 * spLo, pr: (spHi - 5) * spLo, s: spHi * spLo });
+      }
+      if (a === 0 || b === 1) {
+        p = pickPair('/', [[6, 1], [8, 1], [5, 1], [9, 1], [12, 1], [14, 1]], a, b);
+        var d0c = [4, 7, 5, 8, 9, 3, 6, 11];
+        var dz0 = 11;
+        for (var d0i = 0; d0i < d0c.length; d0i++) {
+          if (!inPacket('/', 0, d0c[d0i], a, b)) { dz0 = d0c[d0i]; break; }
+        }
+        return tL('mf_ex_div01', 'Parallel example (\u00F7 1 or 0 \u00F7): {x} \u00F7 1 = {x}; 0 shared equally is 0 (0 \u00F7 {z} = 0).', { x: p[0], z: dz0 });
+      }
+      if (b === 2) {
+        p = pickPair('/', [[12, 2], [14, 2], [10, 2], [16, 2], [8, 2], [18, 2], [22, 2]], a, b);
+        return tL('mf_ex_div2', 'Parallel example (\u00F7 2): Split in half ({x} \u00F7 2 = {h} because {h} + {h} = {x}).', { x: p[0], h: p[0] / 2 });
+      }
+      p = pickPair('/', [[24, 4], [21, 3], [28, 4], [18, 3], [32, 4], [35, 5], [27, 3]], a, b);
+      return tL('mf_ex_divff', 'Parallel example (Fact family): {x} \u00F7 {y} -> ask "{y} \u00D7 ? = {x}" ({y} \u00D7 {q} = {x}, so {x} \u00F7 {y} = {q}).', { x: p[0], y: p[1], q: p[0] / p[1] });
+    };
+    var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
+    var again = ctx.practiceKind && ctx.practiceKind() === 'practice';
+    var phase = item.study && !again && !ctx.check ? 'look' : 'type';
+    var copyMisses = 0;
+    var outcome = false;
+    var slot = ctx.el('span', { 'data-slot': '', style: 'display:inline-block;min-width:2.2em;padding:0 .25em;border:3px solid var(--line);border-radius:12px;text-align:center' });
+    var isEquationFact = /=/.test(fact) && /[a-z_]/i.test(fact);
+    var promptParts = isEquationFact ? [fact + '  \u2192  ', slot] : [fact + ' = ', slot];
+    var prompt = ctx.el('p', { id: tag + '-fact', 'data-fact': '', style: 'font-size:2.2rem;font-size:clamp(1.8rem,9vw,2.6rem);font-weight:700;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums' }, promptParts);
+    var say = ctx.el('p', { id: tag + '-say', 'data-say': '', style: 'text-align:center;font-weight:600;margin:0 0 8px' });
+    var hearBtn = typeof ctx.speakText === 'function'
+      ? ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', style: 'margin:0 auto 8px;display:inline-flex;align-items:center;gap:6px',
+        on: { click: function () { var sp = ctx.mathSpeak ? ctx.mathSpeak(fact, true) : fact; ctx.speakText(sp, hearBtn); } } }, [tL('mf_hear_problem', 'Hear problem')])
+      : null;
+    var coverButton = ctx.el('button', { type: 'button', class: 'primary', 'data-cover': '', 'aria-describedby': tag + '-fact ' + tag + '-say', on: { click: function () {
+      if (phase !== 'look' || ctx.isDone()) return;
+      phase = 'type';
+      if (ctx.lap) ctx.lap('recall', true);
+      set('');
+      draw();
+      focusPad();
+    } } }, [cfg.cover]);
+    var pad = ctx.keypad({
+      minus: hasMinus, decimal: hasDecimal, fraction: hasFraction, inline: true, padAttr: true,
+      keysLabel: cfg.keys, deleteLabel: cfg.del, nextLabel: cfg.done,
+      canPress: function () { return phase === 'type' || phase === 'copy'; },
+      onChange: function (v) { if (phase === 'type') slot.textContent = v || '?'; },
+      onNext: function () { submit(); },
+    });
+    var input = pad.input;
+    var set = pad.set;
+    var focusPad = pad.focus;
+    var fix = ctx.el('p', { 'data-math-correction': '', id: tag + '-fix', hidden: true, role: 'status', style: 'max-width:32rem;margin:8px auto;line-height:1.5' });
+    var copyCue = ctx.el('div', { 'data-math-copy-cue': '', hidden: true, style: 'max-width:32rem;margin:6px auto;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);text-align:center;font-size:.95rem;line-height:1.4' });
+    var seen = {};
+    var correction = function (v) {
+      var m = /^(\d{1,4}) ([+\u2212\u00d7\u00f7]) (\d{1,4})$/.exec(fact);
+      if (!m || !ctx.teachFact || !isFinite(v)) return;
+      var a = +m[1], op = m[2], b = +m[3], n = Number(answer), u = a % 10, t = b % 10;
+      if ((!a || !b) && v === (n ? 0 : a + b)) {
+        return ['diag_zero_rule', n ? tL('mf_diag_zero_id', 'Adding or taking away zero leaves the number unchanged.') : tL('mf_diag_zero_mul', 'There are no objects to count. Each group is empty or there are zero groups.')];
+      }
+      if (op === '\u00d7' && v === a + b) {
+        var rowW = a === 1 ? tL('mf_row_one', 'row') : tL('mf_row_many', 'equal rows');
+        var tail = a > 5
+          ? tL('mf_diag_mul_split', ' Count 5 rows ({p5}), then the rest ({pr}). Add the two counts.', { p5: 5 * b, pr: (a - 5) * b })
+          : tL('mf_diag_mul_each', ' Count each row once.');
+        return ['diag_add_not_mul', tL('mf_diag_add_not_mul', '{v} is the sum. Make {a} {rows} of {b}.{tail}', { v: v, a: a, rows: rowW, b: b, tail: tail }), a, b];
+      }
+      if (op === '\u00d7' && b > 1 && Math.abs(v - n) === b) {
+        return ['diag_group_count', tL('mf_diag_grp_b', 'Count {a} rows of {b}. {act} one row of {b}.', { a: a, b: b, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
+      }
+      if (op === '\u00d7' && a > 1 && Math.abs(v - n) === a) {
+        return ['diag_group_count', tL('mf_diag_grp_a', 'Count {b} groups of {a}. {act} one group of {a}.', { a: a, b: b, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
+      }
+      // Check wrong operation for subtraction BEFORE regrouping so a - 5 -> a + 5 (which equals n + 10!) is diagnosed as wrong operation.
+      if (op === '\u2212' && v === a + b) return ['diag_wrong_operation', tL('mf_diag_sub_add', 'Start with {a}. Move back {b} steps.', { a: a, b: b })];
+      if (op === '+' && u + t >= 10 && v === n - 10) {
+        return ['diag_regroup_trade', tL('mf_diag_add_carry', '{u} + {t} makes {s} ones. Trade 10 ones for 1 ten. Write {o} in the ones place and add the extra ten.', { u: u, t: t, s: u + t, o: n % 10 })];
+      }
+      if (op === '+' && a < 1000 && b < 1000) {
+        var at = Math.floor(a / 10) % 10, bt = Math.floor(b / 10) % 10, carry1 = (u + t >= 10) ? 1 : 0;
+        if (at + bt + carry1 >= 10 && v === n - 100) {
+          return ['diag_regroup_trade', tL('mf_diag_add_carry100', 'The tens add up to {s} tens. Trade 10 tens for 1 hundred and add the extra hundred.', { s: at + bt + carry1 })];
+        }
+      }
+      if (op === '\u2212' && a < 1000 && u < t && (v === n + 10 || (a < 100 && v === (a - u) - (b - t) + (t - u)))) {
+        return ['diag_regroup_trade', tL('mf_diag_sub_borrow', 'Trade one ten for 10 ones. Now take {t} from {u10} ones. Count the remaining tens.', { t: t, u10: u + 10 })];
+      }
+      if (op === '\u2212' && a >= 100 && a < 1000) {
+        var sat = Math.floor(a / 10) % 10 - (u < t ? 1 : 0), sbt = Math.floor(b / 10) % 10;
+        if (sat < sbt && v === n + 100) {
+          return ['diag_regroup_trade', tL('mf_diag_sub_borrow100', 'Trade one hundred for 10 tens before subtracting the tens place.')];
+        }
+      }
+      if (op === '+' && (v === Math.abs(a - b) || v === a * b)) return ['diag_wrong_operation', tL('mf_diag_add_op', 'The plus sign joins both amounts. Count on from {m}.', { m: Math.max(a, b) })];
+      if (op === '\u00f7' && v === a * b) return ['diag_wrong_operation', tL('mf_diag_div_mul', 'How many groups of {b} make {a}? Multiply to see.', { a: a, b: b })];
+      if (op === '\u00f7' && v === a - b) return ['diag_wrong_operation', tL('mf_diag_div_sub', 'Division splits {a} into equal groups of {b}, not taking away {b} once.', { a: a, b: b })];
+      if (op === '\u00f7' && b > 1 && Math.abs(v - n) === 1 && v >= 0) {
+        return ['diag_group_count', tL('mf_diag_div_grp', 'Check {b} \u00d7 {v} = {p}. {act} one group of {b} to reach {a}.', { a: a, b: b, v: v, p: b * v, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
+      }
+    };
+    var buildCopyCue = function () {
+      copyCue.textContent = '';
+      copyCue.hidden = true;
+      if (ctx.check || !ctx.teachFact || phase !== 'copy') return;
+      var m = /^(\d{1,3}) ([+\u2212\u00d7\u00f7]) (\d{1,3})$/.exec(fact);
+      if (!m) return;
+      var a = +m[1], op = m[2], b = +m[3], n = Number(answer);
+      if (op === '+' && a < 10 && b < 10 && a + b > 10) {
+        var big = Math.max(a, b), sml = Math.min(a, b), to10 = 10 - big;
+        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_b10', 'Make 10: {big} + {to10} = 10, then + {rem} = {n}', { big: big, to10: to10, rem: sml - to10, n: n }) }));
+        copyCue.hidden = false;
+      } else if (op === '+' && (a >= 10 || b >= 10)) {
+        var ta = Math.floor(a / 10) * 10, oa = a % 10, tb = Math.floor(b / 10) * 10, ob = b % 10;
+        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_add_pv', 'Tens & ones: ({ta} + {tb} = {ts}) + ({oa} + {ob} = {os}) = {n}', { ta: ta, tb: tb, ts: ta + tb, oa: oa, ob: ob, os: oa + ob, n: n }) }));
+        copyCue.hidden = false;
+      } else if (op === '\u2212' && a > 10 && n < 10 && b > 1) {
+        var dn = a - 10;
+        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_sb10', 'Back to 10: {a} \u2212 {dn} = 10, then \u2212 {rem} = {n}', { a: a, dn: dn, rem: b - dn, n: n }) }));
+        copyCue.hidden = false;
+      } else if (op === '\u00d7' && a >= 2 && a <= 10 && b >= 2 && b <= 10) {
+        copyCue.appendChild(ctx.el('span', { text: a > 5
+          ? tL('mf_cue_mul5', 'Split at 5: (5 \u00d7 {b} = {p5}) + ({r} \u00d7 {b} = {pr}) = {n}', { b: b, p5: 5 * b, r: a - 5, pr: (a - 5) * b, n: n })
+          : tL('mf_cue_mul', '{a} equal groups of {b} = {n}', { a: a, b: b, n: n }) }));
+        copyCue.hidden = false;
+      } else if (op === '\u00f7' && b > 0) {
+        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_div', 'Think multiply: {b} \u00d7 {n} = {a}', { a: a, b: b, n: n }) }));
+        copyCue.hidden = false;
+      }
+    };
+    var draw = function () {
+      fix.hidden = true;
+      fix.textContent = '';
+      copyCue.hidden = true;
+      copyCue.textContent = '';
+      input.removeAttribute('aria-describedby');
+      if (exBox && !exBox.hidden) {
+        exBox.hidden = true;
+        exBtn.setAttribute('aria-expanded', 'false');
+        exBtn.textContent = tL('mf_see_ex', 'See worked example');
+      }
+      var shown = !ctx.check && phase !== 'type';
+      slot.textContent = shown ? answer : (input.value || '?');
+      slot.style.borderStyle = shown ? 'solid' : 'dashed';
+      slot.style.borderColor = phase === 'look' ? 'var(--accent)' : phase === 'copy' ? 'var(--warn)' : phase === 'done' && !ctx.check ? (outcome ? 'var(--ok)' : 'var(--warn)') : 'var(--muted)';
+      slot.style.background = phase === 'type' || ctx.check ? 'var(--soft)' : phase === 'copy' ? 'var(--warn-bg)' : phase === 'done' ? (outcome ? 'var(--ok-bg)' : 'var(--warn-bg)') : '';
+      prompt.removeAttribute('aria-hidden');
+      coverButton.hidden = phase !== 'look';
+      pad.node.hidden = phase === 'look' || phase === 'done';
+      say.textContent = phase === 'look' ? cfg.look : phase === 'copy' ? cfg.copy
+        : phase === 'type' ? (ctx.attempts() > 0 ? cfg.again : cfg.type) : '';
+      input.setAttribute('aria-label', phase === 'copy' ? ctx.fmt(cfg.copyLabel, { fact: fact, answer: answer }) : ctx.fmt(cfg.label, { fact: fact }));
+    };
+    var teachCard = function () {
+      var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
+      if (!t || ctx.root.querySelector('[data-math-teach]')) return;
+      var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
+      var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
+      if (!whole(a) || !whole(b) || !whole(n)) return;
+      if (t.adultOnly) {
+        var adultTitle = L.math_teach_adult_title || 'Practice this fact with an adult';
+        var adultNote = ctx.fmt(L.math_teach_adult_note || 'This fact was missed again after teaching. Practice {fact} = {answer} together with a teacher or family helper.', { fact: fact, answer: answer });
+        ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', 'data-math-teach-adult': '', role: 'group', 'aria-label': adultTitle, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--warn);border-radius:12px;background:var(--warn-bg);text-align:left' }, [
+          ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: adultTitle }),
+          ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.4rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
+          ctx.el('p', { style: 'margin:4px 0;font-size:1.05rem;line-height:1.5', text: adultNote }),
+        ]));
+        if (typeof ctx.support === 'function') ctx.support('adultMathFact');
+        if (typeof ctx.announce === 'function') ctx.announce(adultTitle + '. ' + fact + ' = ' + answer + '. ' + adultNote);
+        return;
+      }
+      var title = L.math_teach_title || "Let's look at this one";
+      var line = op === 'add' ? (L.math_teach_add || '{a} and {b} more make {answer}.')
+        : op === 'sub' ? (L.math_teach_sub || 'Start with {a}. Take away {b}. That leaves {answer}.')
+        : op === 'mul' ? (L.math_teach_mul || 'Rows: {a}. In each row: {b}. In all: {answer}.')
+        : op === 'div' ? (L.math_teach_div || 'Put {a} in rows of {b}. Count the rows: {answer}.') : '';
+      line = line ? ctx.fmt(line, { a: a, b: b, answer: n }) : '';
+      var strategyLine = '';
+      if (op === 'add') {
+        if (a === 0 || b === 0) strategyLine = tL('mf_st_add0', 'Strategy: Adding 0 keeps the same number.');
+        else if (a === 1 || b === 1) strategyLine = tL('mf_st_add1', 'Strategy: Adding 1 counts up one.');
+        else if (a >= 10 || b >= 10) {
+          var ta = Math.floor(a / 10) * 10, oa = a % 10, tb = Math.floor(b / 10) * 10, ob = b % 10;
+          strategyLine = tL('mf_st_add_pv', 'Strategy (Place value): ({ta} + {tb} = {ts}) + ({oa} + {ob} = {os}) = {n}.', { ta: ta, tb: tb, ts: ta + tb, oa: oa, ob: ob, os: oa + ob, n: n });
+        }
+        else if (a === b) strategyLine = tL('mf_st_dbl', 'Strategy (Double): {a} + {a} = {n}.', { a: a, n: n });
+        else if (a + b === 10) strategyLine = tL('mf_st_m10', 'Strategy (Make 10): {a} and {b} fill a full ten-frame.', { a: a, b: b });
+        else if (Math.abs(a - b) === 1) { var smA = Math.min(a, b); strategyLine = tL('mf_st_ndbl', 'Strategy (Near double): {s} + {s} = {d}, plus 1 more = {n}.', { s: smA, d: smA * 2, n: n }); }
+        else if (a + b > 10 && a < 10 && b < 10) { var bigA = Math.max(a, b), smlA = Math.min(a, b), to10 = 10 - bigA; strategyLine = tL('mf_st_b10', 'Strategy (Make 10): {big} + {to10} = 10, then 10 + {rem} = {n}.', { big: bigA, to10: to10, rem: smlA - to10, n: n }); }
+        else strategyLine = tL('mf_st_co', 'Strategy (Count on): Start at {big} and count up {sml} to {n}.', { big: Math.max(a, b), sml: Math.min(a, b), n: n });
+      } else if (op === 'sub') {
+        if (b === 0) strategyLine = tL('mf_st_sub0', 'Strategy: Taking away 0 leaves the starting number.');
+        else if (b === 1) strategyLine = tL('mf_st_sub1', 'Strategy: Taking away 1 counts back one.');
+        else if (a >= 20 && b >= 10) {
+          var bt = Math.floor(b / 10) * 10, bo = b % 10;
+          strategyLine = bo > 0
+            ? tL('mf_st_sub_pv', 'Strategy (Subtract in parts): {a} \u2212 {bt} = {m1}, then {m1} \u2212 {bo} = {n}.', { a: a, bt: bt, m1: a - bt, bo: bo, n: n })
+            : tL('mf_st_sub_t', 'Strategy (Tens): {a} \u2212 {b} = {n}.', { a: a, b: b, n: n });
+        }
+        else if (a === 10) strategyLine = tL('mf_st_f10', 'Strategy (From 10): {b} + {n} = 10, so 10 \u2212 {b} = {n}.', { b: b, n: n });
+        else if (a === b * 2) strategyLine = tL('mf_st_half', 'Strategy (Half a double): {b} + {b} = {a}, so {a} \u2212 {b} = {n}.', { a: a, b: b, n: n });
+        else if (a > 10 && n < 10 && b > 1) { var down10 = a - 10, rem10 = b - down10; strategyLine = tL('mf_st_sb10', 'Strategy (Bridge back to 10): {a} \u2212 {dn} = 10, then 10 \u2212 {r} = {n}.', { a: a, dn: down10, r: rem10, n: n }); }
+        else strategyLine = tL('mf_st_ta', 'Strategy (Think addition): {b} + {n} = {a}.', { a: a, b: b, n: n });
+      } else if (op === 'mul') {
+        if (a === 0 || b === 0) strategyLine = tL('mf_st_mul0', 'Strategy (\u00D7 0): Any number of groups of 0 equals 0.');
+        else if (a === 1 || b === 1) strategyLine = tL('mf_st_mul1', 'Strategy (\u00D7 1): One group keeps the same number.');
+        else if (a === 2 || b === 2) { var o2 = a === 2 ? b : a; strategyLine = tL('mf_st_mul2', 'Strategy (Double): {o} + {o} = {n}.', { o: o2, n: n }); }
+        else if (a === 5 || b === 5) { var o5 = a === 5 ? b : a; strategyLine = tL('mf_st_mul5', 'Strategy (Count by 5s): Skip-count by 5s {o} times to reach {n}.', { o: o5, n: n }); }
+        else if (a === 10 || b === 10) { var o10 = a === 10 ? b : a; strategyLine = tL('mf_st_mul10', 'Strategy (\u00D7 10): Put a 0 in the ones place: 10 \u00D7 {o} = {n}.', { o: o10, n: n }); }
+        else if (a === 9 || b === 9) { var o9 = a === 9 ? b : a; strategyLine = tL('mf_st_mul9', 'Use 10 groups minus 1. 10 \u00D7 {o} = {t}. Then {t} \u2212 {o} = {n}.', { o: o9, t: 10 * o9, n: n }); }
+        else if (a > 10 || b > 10) { var hi = a >= b ? a : b, lo = a >= b ? b : a, t10 = Math.floor(hi / 10) * 10, t1 = hi - t10; strategyLine = t1 > 0 ? tL('mf_st_mul_pv', 'Strategy (Tens and ones): ({t10} \u00D7 {lo} = {p1}) + ({t1} \u00D7 {lo} = {p2}) = {n}.', { t10: t10, lo: lo, p1: t10 * lo, t1: t1, p2: t1 * lo, n: n }) : tL('mf_st_mul_t', 'Strategy (Tens): {hi} \u00D7 {lo} = {n}.', { hi: hi, lo: lo, n: n }); }
+        else if (a >= 6 && b >= 6) strategyLine = tL('mf_st_mul_s5', 'Split at 5 rows. 5 \u00D7 {b} = {p5} and {r} \u00D7 {b} = {pr}. Add {p5} + {pr} = {n}.', { b: b, p5: 5 * b, r: a - 5, pr: (a - 5) * b, n: n });
+        else if (a === b) strategyLine = tL('mf_st_sq', 'Strategy (Square): {a} equal rows of {a} make {n}.', { a: a, n: n });
+        else if (a === 4 || b === 4) { var o4 = a === 4 ? b : a; strategyLine = tL('mf_st_mul4', 'Strategy (Double twice): {o} -> {d} -> {n}.', { o: o4, d: o4 * 2, n: n }); }
+        else if (a === 3 || b === 3) { var o3 = a === 3 ? b : a; strategyLine = tL('mf_st_mul3', 'Strategy (Double plus one group): ({o} + {o} = {d}) + {o} = {n}.', { o: o3, d: o3 * 2, n: n }); }
+        else strategyLine = tL('mf_st_mul_g', 'Strategy: Build {a} equal groups of {b} to reach {n}.', { a: a, b: b, n: n });
+      } else if (op === 'div') {
+        if (a === 0) strategyLine = tL('mf_st_div0', 'Strategy (0 \u00F7): Sharing 0 across {b} groups leaves 0 in each group.', { b: b });
+        else if (b === 1) strategyLine = tL('mf_st_div1', 'Strategy (\u00F7 1): Putting everything into 1 group keeps the starting number.');
+        else if (b === 2) strategyLine = tL('mf_st_div2', 'Strategy (Split in half): {n} + {n} = {a}.', { a: a, n: n });
+        else if (n >= 10) {
+          var qt = Math.floor(n / 10) * 10, qo = n - qt;
+          strategyLine = qo > 0
+            ? tL('mf_st_div_ch', 'Strategy (Chunking): ({b} \u00D7 {qt} = {p1}) + ({b} \u00D7 {qo} = {p2}) = {a}, so {a} \u00F7 {b} = {n}.', { a: a, b: b, qt: qt, qo: qo, p1: b * qt, p2: b * qo, n: n })
+            : tL('mf_st_div_m', 'Strategy (Think multiplication): {b} \u00D7 {n} = {a}.', { a: a, b: b, n: n });
+        }
+        else strategyLine = tL('mf_st_div_m', 'Strategy (Think multiplication): {b} \u00D7 {n} = {a}.', { a: a, b: b, n: n });
+      }
+      var rows = [];
+      var fill = function (count, kind) { for (var i = 0; i < count; i++) { if (!rows.length || rows[rows.length - 1].length >= 10) rows.push([]); rows[rows.length - 1].push(kind); } };
+      // Align add-rest Make-10 dot rows with Math.max(a, b) so row 0 + bridge dots = 10 matches the strategy text!
+      var addBridge = op === 'add' && a + b > 10 && a < 10 && b < 10 ? (10 - Math.max(a, b)) : 0;
+      if (op === 'add' && a <= 20 && b <= 20 && a + b >= 1) {
+        if (addBridge > 0) { fill(Math.max(a, b), 'a'); rows.push([]); fill(Math.min(a, b), 'b'); }
+        else { fill(a, 'a'); rows.push([]); fill(b, 'b'); }
+      }
+      else if (op === 'sub' && a >= 1 && a <= 20 && b <= a) { fill(a - b, 'a'); fill(b, 'x'); }
+      else if (op === 'mul' && a >= 1 && a <= 10 && b >= 1 && b <= 10) { for (var r = 0; r < a; r++) { rows.push([]); fill(b, 'a'); } }
+      else if (op === 'div' && a >= 1 && b >= 1 && b <= 10 && n >= 1 && n <= 10 && n * b === a) { for (var q = 0; q < n; q++) { rows.push([]); fill(b, 'a'); } }
+      rows = rows.filter(function (row) { return row.length > 0; });
+      var mulSplit5 = op === 'mul' && a >= 6 && a <= 10 && b >= 1 && b <= 10;
+      var subFrame10 = op === 'sub' && a > 10 && a - b < 10 && b > 1;
+      var dot = function (kind, idx, len, rIdx) {
+        var gap = ((idx + 1) % 5 === 0 && idx < len - 1) ? 'margin-right:8px;' : '';
+        var isBridgeDot = addBridge > 0 && rIdx === 1 && idx < addBridge;
+        if (addBridge > 0 && rIdx === 1 && idx === addBridge - 1 && idx < len - 1) gap = 'margin-right:10px;';
+        var accentMul = mulSplit5 && rIdx >= 5;
+        var stroke = (accentMul || isBridgeDot) ? 'var(--accent)' : 'var(--ink)';
+        var fillCss = kind === 'a' ? ('background:' + stroke) : kind === 'b' ? 'background:transparent' : 'background:transparent;border-style:dashed;opacity:.6';
+        var attrs = { 'data-dot': kind, style: 'display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:2px;' + gap + 'border-radius:50%;border:2px solid ' + stroke + ';' + fillCss };
+        if (isBridgeDot) attrs['data-ten-bridge'] = '1';
+        return ctx.el('span', attrs);
+      };
+      var picture = rows.length ? ctx.el('div', { 'data-math-teach-model': '', 'aria-hidden': 'true', style: 'margin:8px 0;line-height:0' },
+        rows.map(function (row, rIdx) {
+          var isSplitRow = (op === 'mul' || op === 'div') && (rIdx + 1) % 5 === 0 && rIdx < rows.length - 1;
+          var rowStyle = 'white-space:nowrap;' + (isSplitRow ? (mulSplit5 ? 'display:inline-block;border-bottom:2px dashed var(--accent);padding-bottom:5px;margin-bottom:6px;' : 'margin-bottom:6px;') : '');
+          if (subFrame10 && rIdx === 0) rowStyle += 'display:inline-block;padding:3px 5px;border:1.5px solid var(--line);border-radius:8px;margin-bottom:4px;';
+          var rAttrs = { 'data-dot-row': '', style: rowStyle };
+          if (mulSplit5 && isSplitRow) rAttrs['data-split-after'] = '5';
+          if (subFrame10 && rIdx === 0) rAttrs['data-bridge-ten'] = '1';
+          var rowNode = ctx.el('div', rAttrs, row.map(function (k, idx) { return dot(k, idx, row.length, rIdx); }));
+          return (mulSplit5 && isSplitRow) || (subFrame10 && rIdx === 0) ? ctx.el('div', {}, [rowNode]) : rowNode;
+        })) : null;
+      var modelNote = '';
+      if (!rows.length) {
+        if (op === 'mul' && (a === 0 || b === 0)) modelNote = tL('mf_mn_mul0', 'Zero model: any number of groups of 0 has 0 dots in all.');
+        else if (op === 'div' && a === 0) modelNote = tL('mf_mn_div0', 'Zero model: sharing 0 across {b} groups leaves 0 in each group.', { b: b });
+        else if (op === 'add' && a + b === 0) modelNote = tL('mf_mn_add0', 'Zero model: 0 and 0 more make 0.');
+        else if (op === 'sub' && a === 0) modelNote = tL('mf_mn_sub0', 'Zero model: starting with 0 and taking away 0 leaves 0.');
+        else if (op === 'mul' && (a > 10 || b > 10)) {
+          var hiM = a >= b ? a : b, loM = a >= b ? b : a, tM = Math.floor(hiM / 10) * 10, oM = hiM - tM;
+          modelNote = oM > 0 ? tL('mf_mn_mulpv', 'Break apart by tens and ones: ({t} \u00D7 {lo} = {p1}) + ({o} \u00D7 {lo} = {p2}) = {n}.', { t: tM, lo: loM, p1: tM * loM, o: oM, p2: oM * loM, n: n }) : tL('mf_mn_mulg', 'Place-value picture: {hi} groups of {lo} = {n}.', { hi: hiM, lo: loM, n: n });
+        } else if (op === 'div') modelNote = tL('mf_mn_div', 'Equal groups picture: {n} groups of {b} make {a}.', { a: a, b: b, n: n });
+        else modelNote = tL('mf_mn_pv', 'Place-value picture: break the numbers into tens and ones to reach {n}.', { n: n });
+      }
+      var also = t.also && t.also.word && t.also.answer != null ? ctx.fmt(L.math_teach_also || 'This goes with it: {fact} = {answer}.', { fact: String(t.also.word), answer: String(t.also.answer) }) : '';
+      ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', role: 'group', 'aria-label': title, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
+        ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: title }),
+        ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.6rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
+        picture,
+        modelNote ? ctx.el('p', { 'data-math-teach-model-note': '', style: 'margin:4px 0;font-size:1rem;line-height:1.45;color:var(--muted)', text: modelNote }) : null,
+        line ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: line }) : null,
+        strategyLine ? ctx.el('p', { 'data-math-teach-strategy': '', style: 'margin:4px 0;font-size:1.05rem;line-height:1.45;font-weight:600', text: strategyLine }) : null,
+        also ? ctx.el('p', { 'data-math-teach-also': '', style: 'margin:4px 0;font-size:1.1rem;line-height:1.5', text: also }) : null,
+      ]));
+      if (typeof ctx.support === 'function') ctx.support('taughtFact');
+      if (typeof ctx.announce === 'function') ctx.announce(title + '. ' + fact + ' = ' + answer + '. ' + line + (strategyLine ? ' ' + strategyLine : '') + (also ? ' ' + also : ''));
+    };
+    var submit = function () {
+      if (ctx.isDone()) return;
+      var v = String(input.value || '');
+      if (!/[0-9]/.test(v)) return;
+      if (phase === 'copy') {
+        var copied = answersMatch(v, answer);
+        if (copied) ctx.support('copied');
+        if (copied || ++copyMisses >= 3) {
+          phase = 'type';
+          set('');
+          draw();
+          if (typeof ctx.feedback === 'function') ctx.feedback('');
+          focusPad();
+          ctx.announce(cfg.again);
+        } else {
+          set('');
+          say.textContent = ctx.fmt(cfg.copyWrong, { answer: answer });
+          ctx.announce(say.textContent);
+        }
+        return;
+      }
+      if (phase !== 'type') return;
+      if (ctx.lap && ctx.attempts() === 0) ctx.lap('recall');
+      var right = answersMatch(v, answer);
+      if (ctx.check) { ctx.answer(v, right); pad.lock(); return; }
+      var result = ctx.answer(v, right, {
+        correctText: ctx.fmt(cfg.correct, { fact: fact, answer: answer }),
+        retryText: ctx.fmt(cfg.retry, { typed: v, fact: fact, answer: answer }),
+        missedText: ctx.fmt(cfg.missed, { fact: fact, answer: answer }),
+      });
+      if (result === 'retry') {
+        phase = 'copy';
+        copyMisses = 0;
+        set('');
+        draw();
+        buildCopyCue();
+        var cue = correction(parseVal(v));
+        if (cue) {
+          fix.hidden = false;
+          fix.textContent = cue[1];
+          if (cue[2] <= 10 && cue[3] <= 10) {
+            for (var row = 0; row < cue[2]; row++) {
+              fix.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'display:block;text-align:center;line-height:1;letter-spacing:.3em;' + (row === 5 ? 'margin-top:.4em' : ''), text: '\u25cf'.repeat(cue[3]) }));
+            }
+          }
+          input.setAttribute('aria-describedby', fix.id);
+          if (!seen[cue[0]] && ctx.support) { ctx.support(cue[0]); seen[cue[0]] = true; }
+        }
+        focusPad();
+      } else if (result === 'missed') teachCard();
+    };
+    set('');
+    draw();
+    ctx.root.appendChild(prompt);
+    if (hearBtn) ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [hearBtn]));
+    ctx.root.appendChild(say);
+    if (!ctx.check && ctx.teachFact) { ctx.root.appendChild(fix); ctx.root.appendChild(copyCue); }
+    ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
+    ctx.root.appendChild(pad.node);
+    if (exampleText) {
+      var exBox = ctx.el('p', { id: tag + '-ex', 'data-mf-example': '', hidden: true, style: 'margin:8px auto 0;max-width:34rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left' }, [exampleText]);
+      var exBtn = ctx.el('button', { type: 'button', 'data-mf-example-btn': '', 'aria-expanded': 'false', 'aria-controls': tag + '-ex', style: 'margin-top:8px', on: { click: function () {
+        var open = exBox.hidden;
+        exBox.hidden = !open;
+        exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        exBtn.textContent = open ? tL('mf_hide_ex', 'Hide worked example') : tL('mf_see_ex', 'See worked example');
+        if (open) {
+          if (ctx.support && !ctx.isDone()) ctx.support('workedExample');
+          if (ctx.announce) ctx.announce(exampleText);
+        }
+      } } }, [tL('mf_see_ex', 'See worked example')]);
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [exBtn]));
+      ctx.root.appendChild(exBox);
+    }
+    if (phase === 'look') { if (!ctx.noFocus) { try { coverButton.focus(); } catch (_) {} } } else { if (ctx.lap && !ctx.isDone()) ctx.lap('recall', true); if (!ctx.noFocus) focusPad(); }
+    return {
+      reveal: function (correct) {
+        phase = 'done';
+        outcome = correct === true;
+        pad.lock();
+        draw();
+      },
+    };
+  }
+
   // Shared numeric keypad for math_computation, missing_number, math_ccc and math_rehearsal.
   // Embedded ONLY in files that use one of those activities. Self-contained: uses only its parameters.
   function takeHomeKeypad(el, win, L, options) {
     var o = options || {};
     var minus = !!o.minus;
+    var decimal = !!o.decimal;
+    var fraction = !!o.fraction;
     var inline = !!o.inline;
+    var rtlMode = !!o.rtl;
     var locked = false;
     var touch = false;
     try { touch = !!win.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (_) {}
     var clean = function (raw) {
       var t = String(raw == null ? '' : raw);
       var negative = minus && (t.replace(/^\s+/, '').charAt(0) === '-' || t.replace(/^\s+/, '').charCodeAt(0) === 0x2212);
-      return (negative ? '-' : '') + t.replace(/[^0-9]/g, '').slice(0, 8);
+      if (!decimal && !fraction) return (negative ? '-' : '') + t.replace(/[^0-9]/g, '').slice(0, 8);
+      var out = '', hasDot = false, hasSlash = false;
+      for (var i = 0; i < t.length && out.length < 12; i++) {
+        var ch = t.charAt(i);
+        if (/[0-9]/.test(ch)) out += ch;
+        else if (decimal && ch === '.' && !hasDot && !hasSlash) { out += '.'; hasDot = true; }
+        else if (fraction && ch === '/' && !hasSlash && !hasDot && out.length > 0) { out += '/'; hasSlash = true; }
+      }
+      return (negative ? '-' : '') + out;
     };
-    var input = el('input', { type: 'text', class: inline ? false : 'answer', inputmode: touch ? 'none' : 'numeric', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = el('input', { type: 'text', class: inline ? false : 'answer', inputmode: touch ? 'none' : (decimal ? 'decimal' : (fraction ? 'text' : 'numeric')), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': o.label || L.check_pad_label || '', 'data-pad-input': '',
       style: inline ? 'display:block;margin:0 auto;max-width:200px;text-align:center;font-size:1.8rem;font-weight:700' : false });
+    var fracPreview = fraction ? el('div', { class: 'pad-frac', 'data-frac-preview': '', 'aria-hidden': 'true', hidden: true }) : null;
     var next = el('button', { type: 'button', class: inline ? 'primary' : 'primary wide', 'data-key': 'next', 'aria-disabled': 'true',
       style: inline ? 'grid-column:1/-1;min-height:56px;font-size:1.3rem;font-weight:700' : false,
       on: { click: function () { press('next'); } }, text: o.nextLabel || L.check_pad_next || 'Next' });
@@ -20028,39 +20079,73 @@
       var v = clean(value);
       if (input.value !== v) input.value = v;
       next.setAttribute('aria-disabled', /[0-9]/.test(v) ? 'false' : 'true');
+      if (fracPreview) {
+        var fm = /^(-?\d+)\/(\d+)$/.exec(v);
+        fracPreview.textContent = '';
+        if (fm) {
+          fracPreview.appendChild(el('span', { text: fm[1] }));
+          fracPreview.appendChild(el('span', { text: fm[2] }));
+          fracPreview.hidden = false;
+        } else fracPreview.hidden = true;
+      }
       if (typeof o.onChange === 'function') o.onChange(v);
     };
     var press = function (key) {
       if (locked || (typeof o.canPress === 'function' && !o.canPress())) return;
       var v = input.value;
-      if (key === 'back') set(v.slice(0, -1));
+      if (key === 'back') {
+        if (rtlMode && !decimal && !fraction && v.length > 0) {
+          var negB = v.charAt(0) === '-', bodyB = negB ? v.slice(1) : v;
+          set((negB && bodyB.length > 1 ? '-' : '') + (bodyB.length ? bodyB.slice(1) : ''));
+        } else set(v.slice(0, -1));
+      }
       else if (key === 'minus') { if (minus) set(v.charAt(0) === '-' ? v.slice(1) : '-' + v); }
+      else if (key === 'dot') { if (decimal && v.indexOf('.') < 0 && v.indexOf('/') < 0) set((v || '0') + '.'); }
+      else if (key === 'slash') { if (fraction && /[0-9]/.test(v) && v.indexOf('/') < 0 && v.indexOf('.') < 0) set(v + '/'); }
       else if (key === 'next') { if (/[0-9]/.test(v) && typeof o.onNext === 'function') o.onNext(v); }
-      else if (/^[0-9]$/.test(key)) set(v + key);
+      else if (/^[0-9]$/.test(key)) {
+        if (rtlMode && !decimal && !fraction) {
+          var negD = v.charAt(0) === '-', bodyD = negD ? v.slice(1) : v;
+          set((negD ? '-' : '') + key + bodyD);
+        } else set(v + key);
+      }
     };
     var button = function (label, key, name) {
       return el('button', { type: 'button', 'data-key': key, 'aria-label': name || false,
         style: inline ? 'min-height:56px;font-size:1.5rem;font-weight:700;padding:6px' : false,
         on: { mousedown: function (e) { e.preventDefault(); focus(); }, click: function () { press(key); } } }, [label]);
     };
+    var extraKeys = [];
+    if (decimal) extraKeys.push(button('.', 'dot', o.dotLabel || L.check_pad_dot || 'Decimal point'));
+    if (fraction) extraKeys.push(button('/', 'slash', o.slashLabel || L.check_pad_slash || 'Fraction bar'));
     var grid = el('div', { class: inline ? false : 'pad', role: 'group', 'aria-label': o.keysLabel || L.check_pad_keys || 'Number keys',
       style: inline ? 'display:grid;grid-template-columns:repeat(3,minmax(64px,96px));gap:10px;justify-content:center;margin:16px auto 0' : false },
       ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function (d) { return button(d, d); }).concat([
         minus ? button(String.fromCharCode(0x2212), 'minus', o.minusLabel || L.check_pad_minus) : el('span', {}),
         button('0', '0'),
         button(String.fromCharCode(0x2190), 'back', o.deleteLabel || L.check_pad_delete),
-        next,
-      ]));
+      ], extraKeys, [next]));
     input.addEventListener('input', function () { set(input.value); });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); press('next'); } });
+    input.addEventListener('keydown', function (e) {
+      if (e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') { e.preventDefault(); press('next'); return; }
+      if (rtlMode && !decimal && !fraction) {
+        if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+        else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
+      }
+    });
     grid.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || e.keyCode === 229) return;
       var k = String(e.key || '');
       if (/^[0-9]$/.test(k)) { e.preventDefault(); press(k); }
       else if (k === 'Backspace') { e.preventDefault(); press('back'); }
       else if (minus && (k === '-' || k === String.fromCharCode(0x2212))) { e.preventDefault(); press('minus'); }
+      else if (decimal && k === '.') { e.preventDefault(); press('dot'); }
+      else if (fraction && k === '/') { e.preventDefault(); press('slash'); }
     });
-    return { node: el('div', o.padAttr ? { 'data-pad': '' } : {}, [input, grid]), input: input, next: next, set: set, press: press,
+    return { node: el('div', o.padAttr ? { 'data-pad': '' } : {}, [input, fracPreview, grid]), input: input, next: next, set: set, press: press,
+      setRtl: function (on) { rtlMode = !!on; input.setAttribute('data-rtl-entry', rtlMode ? '1' : '0'); },
+      isRtl: function () { return rtlMode; },
       value: function () { return input.value; }, focus: focus,
       lock: function () { locked = true; input.setAttribute('readonly', ''); next.setAttribute('aria-disabled', 'true'); } };
   }
@@ -20102,7 +20187,7 @@
     };
     var TOOLS = { textLarger: ['tools_size', 'tools_size_1'], textLargest: ['tools_size', 'tools_size_2'], textExtraLarge: ['tools_size', 'tools_size_3'], contrastHigh: ['tools_colors', 'tools_colors_1'],
       contrastSoft: ['tools_colors', 'tools_colors_2'], colorsDark: ['tools_colors', 'tools_colors_3'], colorsOcean: ['tools_colors', 'tools_colors_4'], colorsSunny: ['tools_colors', 'tools_colors_5'],
-      colorsForest: ['tools_colors', 'tools_colors_6'], colorsRose: ['tools_colors', 'tools_colors_7'], spacingWide: ['tools_spacing', 'tools_spacing_1'], spacingExtraWide: ['tools_spacing', 'tools_spacing_2'], lettersLexend: ['tools_font', 'tools_font_1'], lettersAtkinson: ['tools_font', 'tools_font_2'], lettersBook: ['tools_font', 'tools_font_3'], lettersRounded: ['tools_font', 'tools_font_4'], lettersMono: ['tools_font', 'tools_font_5'], lettersOpenDyslexic: ['tools_font', 'tools_font_6'], readingFocus: ['tools_focus'], readingRuler: ['tools_focus', 'tools_focus_3'], readChoices: ['tools_choices'], magnifier: ['tools_lens'], boldStart: ['tools_bold'], readAloud: ['read_aloud'], slowAudio: ['tools_audio_speed', 'tools_audio_speed_1'], switchScan: ['tools_scan', 'tools_scan_1'] };
+      colorsForest: ['tools_colors', 'tools_colors_6'], colorsRose: ['tools_colors', 'tools_colors_7'], spacingWide: ['tools_spacing', 'tools_spacing_1'], spacingExtraWide: ['tools_spacing', 'tools_spacing_2'], lettersLexend: ['tools_font', 'tools_font_1'], lettersAtkinson: ['tools_font', 'tools_font_2'], lettersBook: ['tools_font', 'tools_font_3'], lettersRounded: ['tools_font', 'tools_font_4'], lettersMono: ['tools_font', 'tools_font_5'], lettersOpenDyslexic: ['tools_font', 'tools_font_6'], readingFocus: ['tools_focus'], readingRuler: ['tools_focus', 'tools_focus_3'], readChoices: ['tools_choices'], magnifier: ['tools_lens'], boldStart: ['tools_bold'], readAloud: ['read_aloud'], slowAudio: ['tools_audio_speed', 'tools_audio_speed_1'], switchScan: ['tools_scan', 'tools_scan_1'], hideTimer: ['tools_hide_timer', 'tools_hide'] };
     var answerOf = function (item) { return kit.codec.unscramble(item.key, meta.salt, item.id); };
     var markOf = function (entry, answer, response) {
       var scorer = kit.scorers && kit.scorers[entry.activity];
@@ -20180,14 +20265,14 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
       var key = String(e.key || '');
       if (cur.pad) {
-        var k = /^[0-9]$/.test(key) ? key : key === 'Backspace' ? 'back' : key === '-' || key === String.fromCharCode(0x2212) ? 'minus' : key === 'Enter' && tag !== 'BUTTON' ? 'next' : '';
+        var k = /^[0-9]$/.test(key) ? key : key === 'Backspace' ? 'back' : key === '-' || key === String.fromCharCode(0x2212) ? 'minus' : key === '.' ? 'dot' : key === '/' ? 'slash' : key === 'Enter' && tag !== 'BUTTON' ? 'next' : '';
         if (k) { e.preventDefault(); cur.pad.press(k); }
       } else if (cur.keys && cur.keys(key) === true) e.preventDefault();
     });
 
-    // ctx.keypad: delegates to shared kit.keypad, defaulting minus to meta.minus.
+    // ctx.keypad: delegates to shared kit.keypad, defaulting minus/decimal/fraction to meta.
     var keypad = kit.keypad ? function (options) {
-      var o = Object.assign({ minus: !!meta.minus }, options || {});
+      var o = Object.assign({ minus: !!meta.minus, decimal: !!meta.decimal, fraction: !!meta.fraction }, options || {});
       var pad = kit.keypad(el, win, L, o);
       if (current) current.pad = pad;
       return pad;
@@ -20204,6 +20289,7 @@
     var ctxFor = function (entry, rec, area, practice, answer) {
       var mh = api.hearAllIn(area, function (name) { rec.supports[name] = (rec.supports[name] || 0) + 1; api.save(); });
       var ctx = { root: area, el: el, fmt: fmt, L: L, item: entry.item, matches: api.matches, showLetters: !!lesson.showLetters, check: true, practice: practice, noFocus: !!(api.noFocus && api.noFocus()),
+        touch: touch, verticalMath: !!(meta && meta.verticalMath === true),
         readAloudAccommodation: !!(meta && meta.readAloudAccommodation === true),
         announce: api.announce, play: function (id, rate, onProgress, startAt) { if (prefOf('audioSpeed')) ctx.support('slowAudio'); return api.play(id, rate, onProgress, startAt); }, playAll: api.playAll, stop: api.stop, slow: api.slow, speedRate: speedOf, toolPref: prefOf, noVoice: api.noVoice,
         hearAll: function (sp) { var h = mh(sp); if (current && h && h.halt) current.halts.push(h.halt); return h; },
@@ -20214,8 +20300,21 @@
         keys: function (handler) { if (current) current.keys = handler; },
         keypad: keypad,
         answer: answer };
+      if (kit.mathSpeak) ctx.mathSpeak = function (expr, verbal) { return kit.mathSpeak(expr, L, verbal); };
       if (kit.vocabChoice) ctx.vocabChoice = function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); };
-      if (kit.readAloud && kit.deviceVoice) ctx.readAloud = function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); };
+      if (kit.readAloud && kit.deviceVoice) {
+        ctx.readAloud = function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); };
+        var chkDv = null, chkSpk = false;
+        ctx.speakText = function (txt, btn) {
+          if (!chkDv) chkDv = kit.deviceVoice(win, L.lang || 'en', speedOf);
+          if (chkSpk) { chkDv.stop(); chkSpk = false; if (btn) btn.setAttribute('aria-pressed', 'false'); return; }
+          if (!chkDv.available()) { if (api.noVoice) api.noVoice(true); api.announce(L.tools_no_voice || 'No offline device voice is available.'); return; }
+          chkSpk = true;
+          if (btn) btn.setAttribute('aria-pressed', 'true');
+          ctx.support('readAloud');
+          chkDv.speak(String(txt || ''), function () { chkSpk = false; if (btn) btn.setAttribute('aria-pressed', 'false'); });
+        };
+      }
       return ctx;
     };
     var show = function (entry, rec, ctx) {
@@ -20306,6 +20405,7 @@
         el('div', { class: 'card' }, [
           how ? el('p', { class: 'letters', text: how }) : null,
           el('p', { text: limitMs ? fmt(L.check_ready_timed, { time: timeWords(limitMs / 1000) }) : L.check_ready_untimed }),
+          lesson.directionsTimeOmitted && limitMs && hear ? el('p', { class: 'muted', 'data-check-time-note': '', text: L.check_ready_time_note || 'The recording reads the task and one-try rules. Check the time limit shown above.' }) : null,
           el('p', { text: L.check_ready_one_try }),
           first && /^(quantity_discrimination|missing_number)$/.test(first.activity) ? el('p', { class: 'muted', 'data-check-adult': '', text: hear ? L.check_ready_adult_hear : L.check_ready_adult }) : null,
           el('div', { class: 'row' }, [hear, el('button', { class: 'primary', type: 'button', 'data-check-begin': '', on: { click: startRun }, text: L.check_begin })]),
@@ -20522,7 +20622,7 @@
           rows.push({ practice: practice, attempted: attempted, correct: it.correct, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible });
         });
         out.score = kit.score({ measure: meta.measure, scoreUnit: meta.scoreUnit, timeLimitS: lesson.timeLimitS, scoringVersion: meta.scoringVersion, formVersion: meta.formVersion,
-          untimed: meta.untimed === true, usualTimeLimitS: meta.usualTimeLimitS }, rows,
+          untimed: meta.untimed === true, extendedTime: meta.extendedTime || '', usualTimeLimitS: meta.usualTimeLimitS }, rows,
           { elapsedMs: c.t0 ? (c.end || nowMs()) - c.t0 - (c.pausedMs || 0) : 0, hiddenMs: c.hiddenMs, pausedMs: c.pausedMs, pauses: c.pauses, completion: c.completion, attempt: c.attempt, flags: Object.keys(c.flags).sort(), heard: c.heard });
         // The reading tools that were on during a scored item, in the panel's order.
         out.score.tools = Object.keys(TOOLS).filter(function (name) {
@@ -20557,6 +20657,7 @@
             r.directionsHeard ? fmt(L.check_review_heard, { n: r.directionsHeard }) : '',
             r.prorated ? L.check_review_prorated : '',
             r.untimed ? fmt(L.check_review_untimed, { seconds: r.usualTimeLimitS || '' }) : '',
+            r.extendedTime ? fmt(L.check_review_extended || 'Extended time ({mult}): usual time limit is {seconds} s.', { mult: r.extendedTime, seconds: r.usualTimeLimitS || '' }) : '',
             fmt(L.check_review_attempt, { n: r.attempt }),
             r.flags.length ? fmt(L.check_review_flags, { flags: r.flags.map(function (name) { return L['check_flag_' + name] || (name === 'after_review' ? 'this try was started after the answers were shown on this device' : name); }).join('; ') }) : '',
             r.tools && r.tools.length ? fmt(L.check_review_tools, { tools: r.tools.map(function (name) { return (TOOLS[name] || [name]).map(function (k) { return L[k] || k; }).join(': '); }).join('; ') }) : '',
@@ -20919,9 +21020,9 @@
     // has none, so the answers can always be read.
     var checkParts = !probe ? '' : 'kit.sha=(function(){var SHA_K=' + JSON.stringify(SHA_K)
       + ';\nvar TextEncoder=window.TextEncoder||function(){this.encode=function(t){t=unescape(encodeURIComponent(t));var b=new Uint8Array(t.length);for(var i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b;};};\nreturn '
-      + sha256.toString() + ';})();\nkit.codec=(' + checkCodec.toString() + ')(kit.sha);\nkit.score=' + checkScore.toString()
+      + stripSrc(sha256) + ';})();\nkit.codec=(' + stripSrc(checkCodec) + ')(kit.sha);\nkit.score=' + stripSrc(checkScore)
       + ';\nkit.scorers={' + used.map(function (id) { return JSON.stringify(id) + ':' + (typeof adapters[id].score === 'function' ? adapters[id].score.toString() : 'null'); }).join(',\n')
-      + '};\nkit.check=' + takeHomeCheck.toString() + ';\n';
+      + '};\nkit.check=' + stripSrc(takeHomeCheck) + ';\n';
     var hasReadAlong = used.indexOf('read_along') >= 0;
     var hasRaPos = hasReadAlong && lesson.blocks.some(function (b) { return b.activity === 'read_along' && b.items.some(function (it) { return Array.isArray(it.lines) && it.lines.some(function (l) { return !!l.pos; }); }); });
     var hasRaChecks = hasReadAlong && lesson.blocks.some(function (b) { return b.activity === 'read_along' && b.items.some(function (it) { return Array.isArray(it.questions) && it.questions.length; }); });
@@ -20936,6 +21037,8 @@
       .replace(/new view\.SpeechSynthesisUtterance\(text\)/g, 'null')
       .replace(/new view\.SpeechSynthesisUtterance\(''\)/g, 'null'));
     var hasKeypad = used.some(function (id) { return /^(math_|missing_number$)/.test(id) || !!(extraMap[id] && extraMap[id].keypad); });
+    var hasMathSpeak = used.some(function (id) { return /^(math_computation|missing_number|quantity_discrimination|math_ccc|math_rehearsal)$/.test(id); });
+    var hasMathFact = used.some(function (id) { return id === 'math_ccc' || id === 'math_rehearsal'; });
     var hasReadAloud = opts.readAloud === true || lesson.readAloud === true || (probe && !!(lesson.check && lesson.check.readAloudAccommodation === true));
     var hasStudentMic = !probe && lesson.studentMic === true && hasReadAlong;
     var hasDeviceVoice = (!probe && lesson.deviceVoice === true && hasReadAlong) || hasReadAloud;
@@ -20974,6 +21077,8 @@
     var sharedParts = (hasVocab ? 'kit.vocabChoice=' + vocabChoiceSrc + ';\n' : '')
       + (wordWins ? 'kit.wordWins=' + stripSrc(takeHomeWordWins) + ';\n' : '')
       + (wsExSubset ? 'kit.wsWorkedExamples=' + safeJson(wsExSubset) + ';\n' : '')
+      + (hasMathSpeak ? 'kit.mathSpeak=' + stripSrc(takeHomeMathSpeak) + ';\n' : '')
+      + (hasMathFact ? 'kit.mathFact=' + stripSrc(takeHomeMathFactCore) + ';\n' : '')
       + (hasKeypad ? 'kit.keypad=' + stripSrc(takeHomeKeypad) + ';\n' : '')
       + (hasStudentMic ? 'kit.studentMic=' + stripSrc(takeHomeStudentMic) + ';\n' : '')
       + (hasDeviceVoice ? 'kit.deviceVoice=' + stripSrc(takeHomeDeviceVoice) + ';\n' : '')
@@ -21078,7 +21183,8 @@
       var all = lesson.blocks.reduce(function (list, b) { return list.concat(b.items); }, []);
       manifest.check = { measure: str(lesson.check.measure), scoreUnit: str(lesson.check.scoreUnit), scoringVersion: lesson.check.scoringVersion || 1, formVersion: lesson.check.formVersion == null ? '' : lesson.check.formVersion,
         timeLimitS: Number(lesson.timeLimitS) > 0 ? Number(lesson.timeLimitS) : null, items: all.filter(function (it) { return !it.practice; }).length, practiceItems: all.filter(function (it) { return it.practice; }).length,
-        clock: Number(lesson.timeLimitS) > 0 ? 'the clock of the device; it does not pause when the page is hidden'
+        clock: Number(lesson.timeLimitS) > 0
+          ? (lesson.check.extendedTime ? 'the clock of the device; extended time (' + str(lesson.check.extendedTime) + ', usual limit ' + (Number(lesson.check.usualTimeLimitS) || '?') + ' seconds); it does not pause when the page is hidden' : 'the clock of the device; it does not pause when the page is hidden')
           : lesson.check.untimed === true ? 'no time limit: untimed (an accommodation); the usual time limit is ' + (Number(lesson.check.usualTimeLimitS) || '?') + ' seconds' : 'no time limit',
         answers: 'scrambled (XOR with a SHA-256 keystream); this stops casual looking, not a determined person',
         teacherCode: lesson.check.lock ? 'set; kept only as a salted SHA-256 hash (' + lesson.check.lock.rounds + ' rounds); it locks the review screen and is not encryption' : 'none' };

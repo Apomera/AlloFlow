@@ -48,7 +48,16 @@
   }
 
   function supports(record) {
-    return 'math_' + evidence(record) + (record.prompted ? ';math_hint' : '');
+    var parts = ['math_' + evidence(record)];
+    if (record && record.prompted) parts.push('math_hint');
+    if (record && Array.isArray(record.diagnostics)) {
+      record.diagnostics.forEach(function (code) {
+        if (typeof code === 'string' && /^diag_[a-z0-9_]+$/.test(code) && parts.indexOf(code) < 0) {
+          parts.push(code);
+        }
+      });
+    }
+    return parts.join(';');
   }
 
   // Reopening a review on the same day is useful retrieval practice. Reserve
@@ -82,7 +91,8 @@
     (Array.isArray(entries) ? entries : []).forEach(function (entry) { enqueue(entry, false); });
 
     var index = 0;
-    var phase, shown, revealed, assisted, itemStarted;
+    var phase, shown, scaffoldStep, revealed, assisted, itemStarted;
+    var twoState = !!config.twoStateCheck;
     var startedAt = Date.now();
     // Each mark replaces a row. Snapshots can safely share untouched rows.
     var rows = new Map();
@@ -91,8 +101,9 @@
     function done() { return !current(); }
     function beginTurn() {
       var item = current();
-      phase = item && (config.startAtCheck || item.isRecheck || item.isFirmUp) ? check : config.model;
+      phase = item && (config.startAtCheck || item.isRecheck || item.isFirmUp || item.isTransfer) ? check : config.model;
       shown = revealed = assisted = false;
+      scaffoldStep = 0;
       itemStarted = Date.now();
     }
     beginTurn();
@@ -102,9 +113,11 @@
       if (phase === config.model) {
         phase = config.guided;
         shown = !!config.showGuided;
+        scaffoldStep = shown ? (twoState ? 2 : 1) : 0;
       } else if (phase === config.guided) {
         phase = check;
         shown = revealed = assisted = false;
+        scaffoldStep = 0;
         itemStarted = Date.now();
       } else if (phase === 'fix') {
         index++;
@@ -113,9 +126,51 @@
       return phase;
     }
     function toggle() {
+      if (twoState) {
+        if (phase === check && !revealed) {
+          scaffoldStep = scaffoldStep === 0 ? 1 : (scaffoldStep === 1 ? 2 : 1);
+          shown = scaffoldStep >= 1;
+          assisted = true;
+          return scaffoldStep >= 2;
+        }
+        scaffoldStep = scaffoldStep >= 2 ? 0 : 2;
+        shown = scaffoldStep >= 2;
+        return shown;
+      }
       shown = !shown;
+      scaffoldStep = shown ? 2 : 0;
       if (phase === check && shown && !revealed) assisted = true;
       return shown;
+    }
+    function hideScaffold() {
+      scaffoldStep = 0;
+      shown = false;
+      return false;
+    }
+    function noteHint() {
+      if (phase === check && !revealed) assisted = true;
+      return assisted;
+    }
+    function cloneRow(row) {
+      if (!row) return row;
+      var copy = Object.assign({}, row, {
+        diagnostics: Array.isArray(row.diagnostics) ? row.diagnostics.slice() : []
+      });
+      if (row.studentMarks) copy.studentMarks = Object.assign(Object.create(null), row.studentMarks);
+      if (row.byLearner) {
+        var bl = Object.create(null);
+        Object.keys(row.byLearner).forEach(function (c) {
+          var r = row.byLearner[c];
+          bl[c] = r ? Object.assign({}, r, { diagnostics: Array.isArray(r.diagnostics) ? r.diagnostics.slice() : [] }) : r;
+        });
+        copy.byLearner = bl;
+      }
+      return copy;
+    }
+    function snapshotRows() {
+      var snap = new Map();
+      rows.forEach(function (v, k) { snap.set(k, cloneRow(v)); });
+      return snap;
     }
     function record(previous, turn, right, prompted, elapsed) {
       var first = previous ? previous.firstTryCorrect : right && !prompted;
@@ -124,14 +179,45 @@
         firstTryCorrect: first, firstTryGotIt: first, finalGotIt: right,
         rechecked: turn.isRecheck, recheckCorrect: turn.isRecheck ? right && !prompted : null,
         prompted: prompted || !!(previous && previous.prompted), lastPrompted: prompted,
+        diagnostics: previous && Array.isArray(previous.diagnostics) ? previous.diagnostics.slice() : [],
         tries: previous ? previous.tries + 1 : 1, timeMs: (previous ? previous.timeMs : 0) + elapsed
       };
+    }
+    function noteDiagnostic(code) {
+      var turn = current();
+      var clean = typeof code === 'string' ? code.trim() : '';
+      if (!turn || !/^diag_[a-z0-9_]+$/.test(clean)) return false;
+      var row = rows.get(turn.key);
+      if (!row) return false;
+      if (!Array.isArray(row.diagnostics)) row.diagnostics = [];
+      if (row.diagnostics.indexOf(clean) < 0) row.diagnostics.push(clean);
+      if (row.byLearner) {
+        var anyMissed = false;
+        learners.forEach(function (c) {
+          var lr = row.byLearner[c];
+          if (lr && !lr.finalGotIt) {
+            anyMissed = true;
+            if (!Array.isArray(lr.diagnostics)) lr.diagnostics = [];
+            if (lr.diagnostics.indexOf(clean) < 0) lr.diagnostics.push(clean);
+          }
+        });
+        if (!anyMissed) {
+          learners.forEach(function (c) {
+            var lr = row.byLearner[c];
+            if (lr) {
+              if (!Array.isArray(lr.diagnostics)) lr.diagnostics = [];
+              if (lr.diagnostics.indexOf(clean) < 0) lr.diagnostics.push(clean);
+            }
+          });
+        }
+      }
+      return true;
     }
     function markGroup(marks, now) {
       var turn = current();
       if (!turn || phase !== check) return { done: done(), phase: phase };
-      history.push({ index: index, phase: phase, queue: queue.slice(), rows: new Map(rows),
-        shown: shown, revealed: revealed, assisted: assisted });
+      history.push({ index: index, phase: phase, queue: queue.slice(), rows: snapshotRows(),
+        shown: shown, scaffoldStep: scaffoldStep, revealed: revealed, assisted: assisted });
       if (history.length > 30) history.shift();
       var elapsed = Math.max(0, (typeof now === 'number' ? now : Date.now()) - itemStarted);
       var previous = rows.get(turn.key);
@@ -165,6 +251,7 @@
       } else {
         phase = 'fix';
         shown = revealed = true;
+        scaffoldStep = 2;
       }
       return { action: allRight ? 'next' : 'fix', done: done(), phase: phase, scheduledReturn: schedule };
     }
@@ -197,9 +284,13 @@
       // The visual lessons can show unscored feedback between scored prompts.
       beginResponse: function () { if (phase === check) itemStarted = Date.now(); },
       revealed: function () { return revealed; },
-      reveal: function () { if (phase === check) shown = revealed = true; return revealed; },
+      reveal: function () { if (phase === check) { shown = revealed = true; scaffoldStep = 2; } return revealed; },
       helped: function () { return assisted; },
-      hintShown: function () { return shown; },
+      noteHint: noteHint,
+      noteDiagnostic: noteDiagnostic,
+      scaffoldLevel: function () { return scaffoldStep; },
+      hideScaffold: hideScaffold,
+      hintShown: function () { return twoState ? (scaffoldStep >= 1) : shown; },
       toggleHint: toggle,
       mark: function (value, now) {
         var marks = Object.create(null);
@@ -212,14 +303,16 @@
         var snap = history.pop();
         if (!snap) return false;
         index = snap.index; queue = snap.queue; rows = snap.rows; phase = snap.phase;
-        shown = snap.shown; revealed = snap.revealed; assisted = snap.assisted;
+        shown = snap.shown; scaffoldStep = snap.scaffoldStep || 0; revealed = snap.revealed; assisted = snap.assisted;
         itemStarted = Date.now();
         return true;
       },
       summary: summary
     };
     if (config.control) {
-      session[config.control + 'Shown'] = session.hintShown;
+      session[config.control + 'Shown'] = twoState
+        ? function () { return scaffoldStep >= 2; }
+        : session.hintShown;
       session['toggle' + config.control.charAt(0).toUpperCase() + config.control.slice(1)] = toggle;
     }
     return session;
@@ -229,62 +322,72 @@
     var p = turn.fact || turn.entry;
     var a = p.a, b = p.b;
     var choices = [];
-    function add(label, cue) { choices.push([label, cue]); }
+    function add(label, cue, diagCode) { choices.push([label, cue, diagCode || '']); }
     if (kind === 'mt' || kind === 'am') {
-      if (kind === 'am' || p.op === 'mul') {
-        if (a && b && a + b !== a * b) {
-          add('Added the factors (' + (a + b) + ')', 'Draw ' + a + ' equal rows of ' + b + '. Count the objects in the rows. Adding the two labels counts something different.');
+      if (kind === 'am' && (p.mode === 'division' || p.kind === 'div')) {
+        add('Missed a chunk', 'Check that all chunk dividends inside the boxes add up to ' + p.a + ', then sum the top partial quotients.', 'diag_missed_box');
+        add('Lost a place value', 'Check trailing zeros on each partial quotient: tens times the divisor gives tens or hundreds.', 'diag_tens_zero');
+        add('Guessed the quotient', 'Multiply each top partial quotient by ' + p.b + ' to confirm it rebuilds the chunk inside the box.', 'diag_guessed_quotient');
+      } else if (kind === 'am' && (p.mode === 'binomial' || p.kind === 'binomial')) {
+        add('Missed a box', 'Multiply every left term by every top term so all 4 boxes are filled before combining.', 'diag_missed_box');
+        add('Did not combine like terms', 'Group the matching variable terms along the diagonal and add their coefficients carefully.', 'diag_like_terms');
+      } else if (kind === 'am' || p.op === 'mul') {
+        if (typeof a === 'number' && typeof b === 'number' && a && b && a + b !== a * b) {
+          var sumLabel = Number.isInteger(a + b) ? String(a + b) : String(Math.round((a + b) * 100) / 100);
+          add('Added the factors (' + sumLabel + ')', 'Draw ' + a + ' equal rows of ' + b + '. Count the objects in the rows. Adding the two labels counts something different.', 'diag_add_not_mul');
         }
         if (kind === 'am') {
-          add('Missed a box', 'Trace each row across all the columns. Tick off each partial product once, then combine the products.');
-          add('Lost a place value', 'Name the units first. Tens times ones give tens. Tens times tens give hundreds. Label each box with its units.');
+          add('Missed a box', 'Trace each row across all the columns. Tick off each partial product once, then combine the products.', 'diag_missed_box');
+          add('Lost a place value', 'Name the units first. Tens times ones give tens. Tens times tens give hundreds. Label each box with its units.', 'diag_tens_zero');
         } else if (a && b) {
-          add('Missed a group', 'Point to one row at a time and add ' + b + ' for each row. Check that you counted exactly ' + a + ' rows.');
-        } else add('Used the other factor', 'Build the groups and check whether there are any objects in them. No objects gives a product of zero.');
+          add('Missed a group', 'Point to one row at a time and add ' + b + ' for each row. Check that you counted exactly ' + a + ' rows.', 'diag_group_count');
+        } else add('Used the other factor', 'Build the groups and check whether there are any objects in them. No objects gives a product of zero.', 'diag_zero_rule');
       } else if (p.op === 'div') {
-        add('Confused groups and group size', 'Share ' + a + ' objects into ' + b + ' groups. Point to one group. The number in it is the quotient.');
-        add('Guessed the quotient', 'Multiply the proposed answer by ' + b + '. Does that rebuild the total of ' + a + '?');
+        add('Confused groups and group size', 'Share ' + a + ' objects into ' + b + ' groups. Point to one group. The number in it is the quotient.', 'diag_group_count');
+        add('Guessed the quotient', 'Multiply the proposed answer by ' + b + '. Does that rebuild the total of ' + a + '?', 'diag_guessed_quotient');
       }
     }
     if (kind === 'pv' || (kind === 'mt' && (p.op === 'add' || p.op === 'sub'))) {
-      if (p.op === 'add' && a % 10 + b % 10 >= 10) {
+      if (p.op === 'add' && p.isDecimal && p.needsOnesRegroup) {
+        add('Missed the regrouped tenth', 'Ten hundredths trade for 1 tenth rod. Include that traded tenth when you count the tenths column.', 'diag_regroup_trade');
+      } else if (p.op === 'add' && !p.isDecimal && a % 10 + b % 10 >= 10) {
         var ones = a % 10 + b % 10;
-        add('Missed the new ten (' + (a + b - 10) + ')', 'There are ' + ones + ' ones. Circle 10, exchange them for one ten, and leave ' + (ones - 10) + ' ones. Include that new ten when you count the tens.');
+        add('Missed the new ten (' + (a + b - 10) + ')', 'There are ' + ones + ' ones. Circle 10, exchange them for one ten, and leave ' + (ones - 10) + ' ones. Include that new ten when you count the tens.', 'diag_regroup_trade');
       }
-      if (p.op === 'sub' && a % 10 < b % 10) {
-        add('Subtracted the smaller digit from the larger', (p.acrossZero ? 'Trade a hundred for ten tens first. ' : '') +
-          'Trade one ten for 10 ones. Now take ' + b % 10 + ' from ' + (10 + a % 10) + ' ones. Use one fewer ten in the tens column.');
+      if (p.op === 'sub' && (p.isDecimal ? p.needsOnesRegroup : (a % 10 < b % 10))) {
+        add('Subtracted the smaller digit from the larger', (p.acrossZero ? 'Trade a larger unit across zero first. ' : '') +
+          (p.isDecimal ? 'Trade 1 tenth for 10 hundredths before subtracting in the smallest place.' : ('Trade one ten for 10 ones. Now take ' + b % 10 + ' from ' + (10 + a % 10) + ' ones. Use one fewer ten in the tens column.')), 'diag_smaller_from_larger');
       }
-      add('Counted the starting number', 'Put a finger on ' + a + '. Say “zero jumps” there. Count one only after the first move ' + (p.op === 'sub' ? 'left.' : 'right.'));
-      add('Used the other operation', p.op === 'sub' ? 'Remove the amount being taken away. Add it back to your answer to check the starting number.' : 'Join both amounts. Check by removing one part from the total.');
+      add('Counted the starting number', 'Put a finger on ' + a + '. Say “zero jumps” there. Count one only after the first move ' + (p.op === 'sub' ? 'left.' : 'right.'), 'diag_tick_count');
+      add('Used the other operation', p.op === 'sub' ? 'Remove the amount being taken away. Add it back to your answer to check the starting number.' : 'Join both amounts. Check by removing one part from the total.', 'diag_wrong_operation');
     }
     if (kind === 'fr') {
-      add('Used the bigger denominator', 'Draw equal wholes. Divide the first into ' + p.da + ' equal parts and the second into ' + p.db + '. Compare the size of a single piece before counting pieces.');
-      add('Changed only one number', 'Split every piece in two. The shaded piece count doubles and the total piece count doubles. The amount shaded stays the same.');
-      add('Reversed the symbol', 'Find the larger amount on the number line. The open end faces that amount. Use = when the points coincide.');
+      add('Used the bigger denominator', 'Draw equal wholes. Divide the first into ' + p.da + ' equal parts and the second into ' + p.db + ' equal parts. Compare the size of a single piece before counting pieces.', 'diag_whole_num_bias');
+      add('Changed only one number', 'Split every piece in two. The shaded piece count doubles and the total piece count doubles. The amount shaded stays the same.', 'diag_additive_equiv');
+      add('Reversed the symbol', 'Find the larger amount on the number line. The open end faces that amount. Use = when the points coincide.', 'diag_reversed_symbol');
     }
     if (kind === 'nl') {
-      add('Jumped the wrong way', 'Put a finger on the starting value. The operation tells the direction. ' + (p.op === 'sub' ? 'Subtract a positive amount by moving left.' : 'Add a positive amount by moving right.'));
-      add('Lost part of a jump', 'Label each jump with its size. Add the sizes and compare their sum with the amount you needed to move.');
+      add('Jumped the wrong way', 'Put a finger on the starting value. The operation tells the direction. ' + (p.op === 'sub' ? 'Subtract a positive amount by moving left.' : 'Add a positive amount by moving right.'), 'diag_wrong_direction');
+      add('Lost part of a jump', 'Label each jump with its size. Add the sizes and compare their sum with the amount you needed to move.', 'diag_lost_jump_part');
     }
     if (kind === 'bs') {
-      add('Changed one side only', 'Make the same move on both pans. Compare the two sides after the move. They must still have the same value.');
-      if (p.a > 1) add('Stopped before dividing', 'The total belongs to ' + p.a + ' equal groups. Divide both sides by ' + p.a + ' to find the value of one group.');
-      add('Chose the wrong inverse', 'Read the operation attached to x. Undo it, then put your proposed value into the original equation to check both sides.');
+      add('Changed one side only', 'Make the same move on both pans. Compare the two sides after the move. They must still have the same value.', 'diag_unbalanced_move');
+      if (p.a > 1) add('Stopped before dividing', 'The total belongs to ' + p.a + ' equal groups. Divide both sides by ' + p.a + ' to find the value of one group.', 'diag_forgot_divide');
+      add('Chose the wrong inverse', 'Read the operation attached to the variable. Undo it, then put your proposed value into the original equation to check both sides.', 'diag_inverse_sign');
     }
     if (kind === 'tm') {
       if (p.mode === 'tell') {
         add('Read the next hour', 'Follow the short hand back to the last hour mark it reached. ' +
-          (p.nearNextHour ? 'It is near ' + (p.start.h % 12 + 1) + ' but still in the ' + p.start.h + ' o’clock zone.' : 'The long hand tells how far through that hour we are.'));
-        add('Read the minute hand as hours', 'Start at 12 with zero minutes. Count five minutes per large mark, then count the remaining small ticks one at a time.');
+          (p.nearNextHour ? 'It is near ' + (p.start.h % 12 + 1) + ' but still in the ' + p.start.h + ' o’clock zone.' : 'The long hand tells how far through that hour we are.'), 'diag_clock_drift');
+        add('Read the minute hand as hours', 'Start at 12 with zero minutes. Count five minutes per large mark, then count the remaining small ticks one at a time.', 'diag_clock_hand_swap');
       } else {
-        add('Counted an hour as 100 minutes', 'Mark the next full hour if the interval crosses one. Count the minutes on each side. Each complete hour is 60 minutes.');
-        add('Confused duration and clock time', p.mode === 'add' ? 'Start on the given time and jump forward by the duration. Read where you land.' : 'Label the starting and ending times. Add the sizes of the jumps between them.');
+        add('Counted an hour as 100 minutes', 'Mark the next full hour if the interval crosses one. Count the minutes on each side. Each complete hour is 60 minutes.', 'diag_hour_100_min');
+        add('Confused duration and clock time', p.mode === 'add' ? 'Start on the given time and jump forward by the duration. Read where you land.' : 'Label the starting and ending times. Add the sizes of the jumps between them.', 'diag_duration_vs_clock');
       }
     }
     if (kind === 'wp') {
-      add('Chose by a keyword', 'Cover the numbers. Retell what is happening. Point to what is known and what is missing on the diagram before choosing an operation.');
-      add('Found a different quantity', 'Read the final question aloud. Label the missing part with its unit, write the equation with a box for that part, then check your answer against the story.');
+      add('Chose by a keyword', 'Cover the numbers. Retell what is happening. Point to what is known and what is missing on the diagram before choosing an operation.', 'diag_keyword_trap');
+      add('Found a different quantity', 'Read the final question aloud. Label the missing part with its unit, write the equation with a box for that part, then check your answer against the story.', 'diag_wrong_quantity');
     }
     return choices;
   }
@@ -317,7 +420,7 @@
     add('p', 'Try together · unscored', 'hint');
     add('h2', problem).id = 'retry-question';
     if (clock) modal.appendChild(clock.cloneNode(true));
-    add('p', 'Work the first step together. Then ask the learner to finish and explain the answer.');
+    add('p', 'Work the first step together. Then ask the student to finish and explain the answer.');
     var controls = add('div', '', 'actions');
     function action(label, advance) {
       var b = doc.createElement('button');
@@ -381,7 +484,8 @@
       btn.textContent = choice[0];
       btn.addEventListener('click', function () {
         Array.prototype.forEach.call(controls.children, function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-        cue.textContent = choice[1] + ' Try the step together, then have the learner explain it.';
+        if (choice[2] && typeof session.noteDiagnostic === 'function') session.noteDiagnostic(choice[2]);
+        cue.textContent = choice[1] + ' Try the step together, then have the student explain it.';
         cue.hidden = false;
       });
       controls.appendChild(btn);
@@ -424,7 +528,7 @@
       note.textContent = session.helped()
         ? 'A hint was shown. Correct answers count as prompted. Check again without the hint.'
         : single ? 'Use “Correct with help” if you gave a cue. Reveal checks an answer already given.'
-          : 'Tap a learner to cycle through Got it, Not yet and With help. Then record the group marks.';
+          : 'Tap a student to cycle through Got it, Not yet and With help. Then record the group marks.';
     }
     if (check && session.helped()) el('got-it').textContent = (single ? 'Correct with help' : 'All correct with help') + ' (G)';
     if (ph === 'fix') renderCorrection(doc, prefix, session);
@@ -462,6 +566,7 @@
 
   var api = {
     balanceAnswers: balanceAnswers, createModelSession: createModelSession,
+    coachingChoices: coachingChoices,
     evidence: evidence, supports: supports, renderEvidence: renderEvidence, laterReview: laterReview,
     groupButton: groupButton, renderSupport: renderSupport
   };

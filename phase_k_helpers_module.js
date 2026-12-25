@@ -821,9 +821,9 @@ const playSequence = async (index, sentences, sessionId, mode = "standard", voic
     };
     const selectedKokoro = !piperSelected && _pkIsEnglishTtsLanguage(segmentLanguage) && _kokoroVoicePrefix.test(String(currentVoice || ""));
     const reportKokoroUnavailable = () => {
-      const message = "The selected Kokoro voice could not read this sentence. Check the voice download or choose another voice, then try again.";
+      const message = "The selected Kokoro voice could not read this sentence. Open Voice Settings to verify the voice download or choose another voice, then try again.";
       if (typeof addToast === "function") addToast(message, "warning");
-      else if (typeof setError === "function") setError(message);
+      else if (typeof warnLog === "function") warnLog(message);
       terminatePlayback("kokoro-unavailable");
     };
     const speakViaBrowserFallback = (reason) => {
@@ -1750,7 +1750,8 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       const requiresBrowser = !!(err && err.useBrowserTts) || code === "browser-tts-required";
       if (requiresBrowser && speakDirectViaBrowser("provider-contract")) return;
       if (err && err.name !== "AbortError" && err.name !== "NotAllowedError") {
-        setError(directKokoro ? "The selected Kokoro voice could not read this text. Check the voice download or choose another voice, then try again." : t("errors.speech_generation_failed"));
+        const ttsErrMsg = directKokoro ? "The selected Kokoro voice could not read this text. Open Voice Settings to verify the voice download or choose another voice, then try again." : typeof t === "function" && t("errors.speech_generation_failed") || "Read-aloud could not generate audio. Open Voice Settings to choose another voice or try again.";
+        if (typeof addToast === "function") addToast(ttsErrMsg, "error");
         warnLog("Direct TTS failed:", err);
       }
       finishDirect();

@@ -965,6 +965,10 @@ function MathView(props) {
   var _spokenSlotState = _safeState(null);
   var activeSpokenSlot = _spokenSlotState[0];
   var setActiveSpokenSlot = _spokenSlotState[1];
+  var copyWorkTimerRef = React.useRef(null);
+  var _copiedWorkState = _safeState(false);
+  var mathWorkCopied = _copiedWorkState[0];
+  var setMathWorkCopied = _copiedWorkState[1];
   var announceMath = function (message) {
     var text = String(message == null ? '' : message).trim();
     if (!text) return;
@@ -1022,6 +1026,7 @@ function MathView(props) {
         window.removeEventListener('alloflow:student-ai-config-changed', onAiConfigChange);
       }
       if (editFocusTimerRef.current) { clearTimeout(editFocusTimerRef.current); editFocusTimerRef.current = null; }
+      if (copyWorkTimerRef.current) { clearTimeout(copyWorkTimerRef.current); copyWorkTimerRef.current = null; }
       stopSpokenMathAudio();
     };
   }, []);
@@ -1271,6 +1276,10 @@ function MathView(props) {
   var canHandleMathEdit = typeof props.handleMathEdit === 'function';
   var canToggleMathEdit = typeof props.toggleMathEdit === 'function';
   var canCopyToClipboard = typeof props.copyToClipboard === 'function';
+  var canCopyMathWork = Boolean(
+    (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function')
+    || (typeof document !== 'undefined' && document.body && typeof document.createElement === 'function')
+  );
   var canDownloadMathPortfolio = typeof document !== 'undefined'
     && typeof document.createElement === 'function'
     && typeof Blob === 'function'
@@ -1883,6 +1892,67 @@ function MathView(props) {
       </div>
     );
   };
+  var copyMathTextWithFallback = function (text) {
+    var payload = String(text == null ? '' : text);
+    var copyViaTextarea = function () {
+      try {
+        if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return false;
+        var ta = document.createElement('textarea');
+        ta.value = payload;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        try {
+          ta.focus();
+          ta.select();
+          return typeof document.execCommand === 'function' ? !!document.execCommand('copy') : true;
+        } finally {
+          ta.remove();
+        }
+      } catch (_) {
+        return false;
+      }
+    };
+    var markCopied = function () {
+      if (!mathMountedRef.current) return;
+      setMathWorkCopied(true);
+      if (copyWorkTimerRef.current) clearTimeout(copyWorkTimerRef.current);
+      copyWorkTimerRef.current = setTimeout(function () {
+        copyWorkTimerRef.current = null;
+        if (mathMountedRef.current) setMathWorkCopied(false);
+      }, 2200);
+      announceMath(_mathT(t, 'math.copied_work_sr', 'Copied your math work to clipboard.'));
+      addToast(_mathT(t, 'math.copied_work_toast', 'Copied your math work to clipboard!'), 'success');
+    };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(payload)).then(
+          function () { markCopied(); },
+          function () { if (copyViaTextarea()) markCopied(); }
+        );
+        return;
+      }
+    } catch (_) {}
+    if (copyViaTextarea()) markCopied();
+  };
+  var handleCopyMathWork = function () {
+    if (!mathProblems.length) return;
+    var answersSource = mathSelfGradeMode ? mathStudentAnswers : resourceStudentResponses;
+    var heading = mathTitle || tr('math.default_title', 'Math Practice');
+    var lines = mathProblems.map(function (p, i) {
+      var work = _mathScalarText(answersSource[p.__viewKey]).trim();
+      var cr = mathSelfGradeMode ? null : getMathCheckResult(p.__viewKey);
+      var statusNote = cr && cr.checked && cr.verdict && cr.verdict !== 'error'
+        ? '\nStatus: ' + cr.verdict + (Number.isFinite(Number(cr.score)) ? ' (' + Math.round(Number(cr.score)) + '%)' : '')
+        : '';
+      return (i + 1) + '. ' + formatMathQuestion(p)
+        + '\nMy work: ' + (work || tr('math.not_answered_yet', '(not answered yet)'))
+        + statusNote;
+    });
+    copyMathTextWithFallback(heading + '\n\n' + lines.join('\n\n'));
+  };
   _ensureMathViewA11yCss();
   return (
                     <div data-math-view="true" style={{ paddingInlineEnd: '0.5rem' }} className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pb-10" data-help-key="math_panel">
@@ -1972,6 +2042,20 @@ function MathView(props) {
                                     >
                                         📄 {_mathT(t, 'math.download_portfolio', 'Portfolio HTML')}
                                     </button>
+                                    {(!isTeacherMode || isIndependentMode || mathSelfGradeMode) && (
+                                        <button
+                                            type="button"
+                                            data-math-copy-work="true"
+                                            aria-label={_mathT(t, 'math.copy_my_work_aria', 'Copy my math work to clipboard')}
+                                            disabled={!canCopyMathWork || mathProblems.length === 0}
+                                            onClick={handleCopyMathWork}
+                                            className={`flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${mathWorkCopied ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'}`}
+                                            title={_mathT(t, 'math.copy_my_work_tip', 'Copy numbered problems and your work to clipboard')}
+                                        >
+                                            <Copy aria-hidden="true" size={14}/>
+                                            {mathWorkCopied ? ('✓ ' + _mathT(t, 'common.copied', 'Copied')) : _mathT(t, 'math.copy_my_work', 'Copy my work')}
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         aria-label={t('common.copy') || 'Copy math problems'}
@@ -2016,27 +2100,58 @@ function MathView(props) {
                                 </p>
                                 </>
                             )}
-                            {mathProblems.length >= 2 && (!isTeacherMode || isIndependentMode || mathSelfGradeMode) && (() => {
-                                var statuses = mathProblems.map((prob) => {
-                                    var key = prob.__viewKey;
-                                    if (mathSelfGradeMode) {
-                                        return _mathScalarText(mathStudentAnswers[key]).trim() ? 'started' : 'empty';
-                                    }
-                                    var cr = getMathCheckResult(key);
-                                    if (cr && cr.checked && cr.verdict && cr.verdict !== 'error') return cr.verdict;
-                                    return _mathScalarText(resourceStudentResponses[key]).trim() ? 'started' : 'empty';
-                                });
-                                var startedCount = statuses.filter(s => s !== 'empty').length;
-                                var checkedCount = statuses.filter(s => ['correct', 'partial', 'incorrect'].includes(s)).length;
-                                return (
-                                    <div data-math-progress-bar className="mt-3 pt-3 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
-                                        <span className="text-xs font-bold text-indigo-900">
-                                            {mathSelfGradeMode
-                                                ? _mathT(t, 'math.stepper_answered', '{done} / {total} answered', { done: startedCount, total: mathProblems.length })
-                                                : checkedCount > 0
-                                                    ? _mathT(t, 'math.stepper_started_checked', '{done} / {total} started · {checked} checked', { done: startedCount, total: mathProblems.length, checked: checkedCount })
-                                                    : _mathT(t, 'math.stepper_started', '{done} / {total} started', { done: startedCount, total: mathProblems.length })}
-                                        </span>
+                        </div>
+                        {mathProblems.length > 1 && (() => {
+                            var statuses = mathProblems.map((prob) => {
+                                var key = prob.__viewKey;
+                                if (mathSelfGradeMode) {
+                                    return _mathScalarText(mathStudentAnswers[key]).trim() ? 'started' : 'empty';
+                                }
+                                var cr = getMathCheckResult(key);
+                                if (cr && cr.checked && cr.verdict && cr.verdict !== 'error') return cr.verdict;
+                                return _mathScalarText(resourceStudentResponses[key]).trim() ? 'started' : 'empty';
+                            });
+                            var startedCount = statuses.filter(s => s !== 'empty').length;
+                            var checkedCount = statuses.filter(s => ['correct', 'partial', 'incorrect'].includes(s)).length;
+                            var pct = Math.round((startedCount / mathProblems.length) * 100);
+                            var nextUnsolvedIdx = statuses.findIndex(s => s === 'empty');
+                            if (nextUnsolvedIdx === -1) nextUnsolvedIdx = statuses.findIndex(s => s === 'incorrect' || s === 'partial');
+                            var jumpToNextUnsolved = () => {
+                                if (nextUnsolvedIdx < 0 || typeof document === 'undefined') return;
+                                var target = document.getElementById('math-problem-' + nextUnsolvedIdx);
+                                if (!target) return;
+                                var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+                                var focusEl = target.querySelector('input:not([disabled]), textarea:not([disabled])') || target;
+                                if (focusEl && typeof focusEl.focus === 'function') {
+                                    try { focusEl.focus({ preventScroll: true }); } catch (_) { focusEl.focus(); }
+                                }
+                            };
+                            var progressLabel = mathSelfGradeMode
+                                ? _mathT(t, 'math.stepper_answered', '{done} / {total} answered', { done: startedCount, total: mathProblems.length })
+                                : checkedCount > 0
+                                    ? _mathT(t, 'math.stepper_started_checked', '{done} / {total} started · {checked} checked', { done: startedCount, total: mathProblems.length, checked: checkedCount })
+                                    : _mathT(t, 'math.stepper_started', '{done} / {total} started', { done: startedCount, total: mathProblems.length });
+                            return (
+                                <div data-math-progress-nav="true" data-math-progress-bar="true" className="no-print print:hidden sticky top-0 z-10 bg-white/95 backdrop-blur-sm border border-indigo-200 rounded-xl shadow-sm px-3 py-2 space-y-1.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="text-xs font-bold text-indigo-900">
+                                                {progressLabel}
+                                            </span>
+                                            {nextUnsolvedIdx >= 0 && (
+                                                <button
+                                                    type="button"
+                                                    data-math-next-unsolved="true"
+                                                    onClick={jumpToNextUnsolved}
+                                                    className="min-h-11 inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
+                                                >
+                                                    {statuses[nextUnsolvedIdx] === 'empty'
+                                                        ? _mathT(t, 'math.next_unanswered', 'Next unanswered')
+                                                        : _mathT(t, 'math.next_to_revise', 'Next to revise')} #{nextUnsolvedIdx + 1} →
+                                                </button>
+                                            )}
+                                        </div>
                                         <div className="flex flex-wrap gap-1.5" role="navigation" aria-label={_mathT(t, 'math.jump_to_problem_nav', 'Jump to problem')}>
                                             {mathProblems.map((prob, idx) => {
                                                 var st = statuses[idx];
@@ -2049,11 +2164,17 @@ function MathView(props) {
                                                             : st === 'started'
                                                                 ? 'bg-indigo-100 text-indigo-900 border-indigo-400'
                                                                 : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50';
+                                                var stateDesc = st === 'correct' ? 'checked correct'
+                                                    : st === 'partial' ? 'partially correct'
+                                                    : st === 'incorrect' ? 'needs revision'
+                                                    : st === 'started' ? 'answered'
+                                                    : 'unanswered';
                                                 return (
                                                     <a
                                                         key={prob.__viewKey}
                                                         href={`#math-problem-${idx}`}
                                                         data-math-jump={idx}
+                                                        data-math-jump-state={st}
                                                         onClick={(e) => {
                                                             var target = typeof document !== 'undefined' ? document.getElementById('math-problem-' + idx) : null;
                                                             if (target && typeof target.scrollIntoView === 'function') {
@@ -2062,7 +2183,7 @@ function MathView(props) {
                                                                 target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
                                                             }
                                                         }}
-                                                        aria-label={_mathT(t, 'math.jump_to_problem_n', 'Jump to problem {n}', { n: idx + 1 })}
+                                                        aria-label={_mathT(t, 'math.jump_to_problem_n', 'Jump to problem {n}', { n: idx + 1 }) + ' (' + stateDesc + ')'}
                                                         className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2 rounded-full border text-xs font-bold no-underline transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${pillTone}`}
                                                     >
                                                         {st === 'correct' ? '✓ ' : ''}{idx + 1}
@@ -2071,9 +2192,23 @@ function MathView(props) {
                                             })}
                                         </div>
                                     </div>
-                                );
-                            })()}
-                        </div>
+                                    <div
+                                        role="progressbar"
+                                        aria-label={_mathT(t, 'math.progress_bar_label', 'Math problem progress')}
+                                        aria-valuemin={0}
+                                        aria-valuemax={mathProblems.length}
+                                        aria-valuenow={startedCount}
+                                        aria-valuetext={progressLabel}
+                                        className="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden"
+                                    >
+                                        <div
+                                            className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${startedCount === mathProblems.length ? 'bg-emerald-700' : 'bg-indigo-600'}`}
+                                            style={{ width: `${pct}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })()}
                         {mathCrisisAlert && (
                             <div role="alert" data-math-crisis-alert="true" className="rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">
                                 {mathCrisisAlert}
@@ -2095,7 +2230,7 @@ function MathView(props) {
                             </div>
                         )}
                         {mathProblems.map((problem, pIdx) => (
-                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} data-karaoke-active={isMathProblemKaraokeActive(pIdx) ? 'true' : undefined} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
+                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} data-karaoke-active={isMathProblemKaraokeActive(pIdx) ? 'true' : undefined} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-24" data-help-key="math_problem">
                                 <div className={`bg-white p-4 rounded-xl border shadow-sm flex flex-wrap sm:flex-nowrap gap-4 items-start ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'border-amber-300 ring-2 ring-amber-100' : isMathProblemKaraokeActive(pIdx) ? 'border-amber-400 ring-2 ring-amber-400' : 'border-indigo-100'}`}>
                                     <div aria-hidden="true" className="bg-indigo-600 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
                                         {pIdx + 1}

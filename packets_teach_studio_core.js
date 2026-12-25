@@ -736,6 +736,423 @@
     return count;
   }
 
+  function parseSharedStudioHash(win, opts) {
+    var o = opts || {};
+    var hashStr = typeof o.hash === 'string'
+      ? o.hash
+      : (win && win.location && typeof win.location.hash === 'string' ? win.location.hash : '');
+    if ((!hashStr || hashStr === '#') && win && win.__alloSharedStudioHash && typeof win.__alloSharedStudioHash === 'object') {
+      return Object.assign(Object.create(null), win.__alloSharedStudioHash);
+    }
+    var out = Object.create(null);
+    if (!hashStr || hashStr === '#') return out;
+    var body = hashStr.charAt(0) === '#' ? hashStr.slice(1) : hashStr;
+    body.split('&').forEach(function (pair) {
+      if (!pair) return;
+      var eq = pair.indexOf('=');
+      if (eq <= 0) return;
+      var rawKey = pair.slice(0, eq);
+      var rawVal = pair.slice(eq + 1);
+      var k = '';
+      var v = '';
+      try { k = decodeURIComponent(rawKey).trim().toLowerCase(); } catch (_) { k = rawKey.trim().toLowerCase(); }
+      try { v = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { v = rawVal; }
+      if (!k || Object.prototype.hasOwnProperty.call(PROTO_BLOCK, k)) return;
+      out[k] = v;
+    });
+    var normalized = Object.create(null);
+    var learnersRaw = out.learners || out.learner || '';
+    if (learnersRaw) {
+      var codes = parseLearnerCodes(learnersRaw);
+      if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup' && !/smallgroup/i.test(learnersRaw))) {
+        normalized.learners = codes;
+        normalized.learnersText = codes.join(', ');
+      }
+    }
+    var presetRaw = out.preset || out.family || '';
+    if (presetRaw) normalized.preset = cleanStr(presetRaw, 64);
+    var problemsRaw = out.problems || out.rehearse || out.facts || out.pairs || out.equations || out.words || '';
+    if (problemsRaw) normalized.problems = String(problemsRaw).slice(0, 4000);
+    if (out.lang) normalized.lang = cleanStr(out.lang, 16).toLowerCase();
+    if (out.wait) normalized.wait = cleanStr(out.wait, 16).toLowerCase();
+    if (out.pace) normalized.pace = cleanStr(out.pace, 16).toLowerCase();
+    if (out.count) normalized.count = cleanStr(out.count, 16);
+    if (out.quick === '1' || out.askonly === '1' || out.quick === 'true') normalized.quick = true;
+    if (out.from) normalized.from = cleanStr(out.from, 40);
+    normalized.raw = out;
+    if (win) {
+      win.__alloSharedStudioHash = normalized;
+      if (normalized.wait) win.__alloPendingStudioWait = normalized.wait;
+    }
+    if (o.clear !== false && Object.keys(out).length && win && win.history && typeof win.history.replaceState === 'function' && win.location) {
+      try { win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
+    }
+    return normalized;
+  }
+
+  function applySharedStudioHash(doc, win, opts) {
+    var o = opts || {};
+    var parsed = parseSharedStudioHash(win, { hash: o.hash, clear: o.clear !== false });
+    if (!parsed || (!parsed.learners && !parsed.preset && !parsed.problems && !parsed.lang && !parsed.wait && !parsed.quick)) {
+      return parsed;
+    }
+    var EventCtor = (win && typeof win.Event === 'function') ? win.Event : (typeof Event === 'function' ? Event : null);
+    if (parsed.learnersText && o.learnerInput) {
+      o.learnerInput.value = parsed.learnersText;
+      if (EventCtor) o.learnerInput.dispatchEvent(new EventCtor('input', { bubbles: true }));
+    }
+    if (parsed.preset && o.presetSelect) {
+      var hasOpt = Array.prototype.some.call(o.presetSelect.options || [], function (opt) { return opt.value === parsed.preset; });
+      if (hasOpt) {
+        o.presetSelect.value = parsed.preset;
+        if (EventCtor) o.presetSelect.dispatchEvent(new EventCtor('change', { bubbles: true }));
+      }
+    }
+    if (parsed.problems) {
+      if (typeof o.onProblems === 'function') {
+        o.onProblems(parsed.problems, parsed);
+      } else if (o.problemsInput) {
+        var text = String(parsed.problems).trim();
+        if (o.problemJoin === '\n' && text.indexOf('\n') < 0 && text.indexOf(';') >= 0 && text.indexOf('|') < 0) {
+          text = text.split(';').map(function (s) { return s.trim(); }).filter(Boolean).join('\n');
+        }
+        o.problemsInput.value = text;
+        if (EventCtor) o.problemsInput.dispatchEvent(new EventCtor('input', { bubbles: true }));
+      }
+    }
+    if (parsed.lang && o.langSelect) {
+      var hasLang = Array.prototype.some.call(o.langSelect.options || [], function (opt) { return opt.value === parsed.lang; });
+      if (hasLang) {
+        o.langSelect.value = parsed.lang;
+        if (EventCtor) o.langSelect.dispatchEvent(new EventCtor('change', { bubbles: true }));
+      }
+    }
+    if (parsed.wait) {
+      var waitSel = o.waitSelect || (doc && typeof doc.querySelector === 'function' ? doc.querySelector('[data-wait-pace-select="1"]') : null);
+      if (waitSel && Array.prototype.some.call(waitSel.options || [], function (opt) { return opt.value === parsed.wait; })) {
+        waitSel.value = parsed.wait;
+        if (EventCtor) waitSel.dispatchEvent(new EventCtor('change', { bubbles: true }));
+      }
+    }
+    if (parsed.quick && o.quickCheckbox) {
+      o.quickCheckbox.checked = true;
+    }
+    if (typeof o.onApplied === 'function') o.onApplied(parsed);
+    return parsed;
+  }
+
+  function firmUpPartitionKey(learners) {
+    var codes = Array.isArray(learners) ? learners : parseLearnerCodes(learners);
+    var cleaned = codes.map(function (c) { return cleanCodeName(c, 40).toLowerCase(); })
+      .filter(function (c) { return c && c !== 'smallgroup'; })
+      .sort();
+    if (!cleaned.length) return 'default';
+    var joined = cleaned.join('|');
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < joined.length; i++) {
+      h ^= joined.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return 'grp_' + ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  function wireFirmUpControls(opts) {
+    var o = opts || {};
+    var doc = o.doc || (typeof document !== 'undefined' ? document : null);
+    var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var storageKey = String(o.storageKey || '');
+    var kind = String(o.kind || storageKey);
+    var bucket = o.bucket === 'facts' ? 'facts' : 'items';
+    var normalizeStore = typeof o.normalizeStore === 'function' ? o.normalizeStore : function (x) { return x || { kind: kind, moveOnDays: 2 }; };
+    var mergeStores = typeof o.mergeStores === 'function' ? o.mergeStores : function (_a, b) { return normalizeStore(b); };
+    var activeEntries = typeof o.activeEntries === 'function' ? o.activeEntries : function () { return []; };
+    var rememberBox = o.rememberCheckbox || null;
+    var moveDaysEl = o.moveDaysSelect || null;
+    var bannerEl = o.bannerEl || null;
+    var learnerInput = o.learnerInput || null;
+    var statusEl = o.statusEl || null;
+    var onStoreChange = typeof o.onStoreChange === 'function' ? o.onStoreChange : function () {};
+
+    var partitions = Object.create(null);
+    var currentPartKey = firmUpPartitionKey(learnerInput ? learnerInput.value : '');
+    partitions[currentPartKey] = normalizeStore(null);
+
+    function getStorage() {
+      try { return (win && win.localStorage) || null; } catch (_) { return null; }
+    }
+
+    function readEnvelopeFromStorage() {
+      var st = getStorage();
+      if (!storageKey || !st || typeof st.getItem !== 'function') return null;
+      var raw = null;
+      try { raw = st.getItem(storageKey); } catch (_) { raw = null; }
+      if (!raw) return null;
+      var parsed = safeParseJson(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      return parsed;
+    }
+
+    function loadInitial() {
+      var env = readEnvelopeFromStorage();
+      if (!env) {
+        onStoreChange(getStore());
+        return;
+      }
+      if (env.byGroup && typeof env.byGroup === 'object' && !Array.isArray(env.byGroup)) {
+        Object.keys(env.byGroup).forEach(function (gk) {
+          if (Object.prototype.hasOwnProperty.call(PROTO_BLOCK, gk)) return;
+          partitions[gk] = normalizeStore(env.byGroup[gk]);
+        });
+      } else {
+        // v1 backwards-compatible migration: preserve legacy global store under 'default'
+        partitions['default'] = normalizeStore(env);
+      }
+      if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
+      if (rememberBox) rememberBox.checked = true;
+      onStoreChange(getStore());
+    }
+
+    function buildEnvelope() {
+      var mergedTop = normalizeStore(null);
+      var byGroupOut = Object.create(null);
+      var cur = getStore();
+      var moveDays = (cur && cur.moveOnDays) || 2;
+      Object.keys(partitions).forEach(function (gk) {
+        if (Object.prototype.hasOwnProperty.call(PROTO_BLOCK, gk)) return;
+        var norm = normalizeStore(partitions[gk]);
+        byGroupOut[gk] = norm;
+        var m = mergeStores(mergedTop, norm);
+        mergedTop = (m && m.store) ? m.store : m;
+      });
+      mergedTop = normalizeStore(mergedTop);
+      mergedTop.moveOnDays = moveDays;
+      var out = Object.assign({}, mergedTop, { kind: kind, version: 2, moveOnDays: moveDays, byGroup: byGroupOut });
+      if (!out[bucket]) out[bucket] = {};
+      return out;
+    }
+
+    function hasAnyActiveRecords() {
+      return Object.keys(partitions).some(function (gk) {
+        var norm = normalizeStore(partitions[gk]);
+        var map = norm && norm[bucket];
+        return map && Object.keys(map).length > 0;
+      });
+    }
+
+    function persist() {
+      var st = getStorage();
+      if (!storageKey || !st) return false;
+      try {
+        if (rememberBox && !rememberBox.checked) {
+          if (typeof st.removeItem === 'function') st.removeItem(storageKey);
+          return false;
+        }
+        if (!hasAnyActiveRecords()) {
+          if (typeof st.removeItem === 'function') st.removeItem(storageKey);
+          return true;
+        }
+        if (typeof st.setItem === 'function') {
+          st.setItem(storageKey, JSON.stringify(buildEnvelope()));
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function getStore() {
+      if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
+      return partitions[currentPartKey];
+    }
+
+    function setStore(nextStore, shouldPersist) {
+      partitions[currentPartKey] = normalizeStore(nextStore);
+      if (shouldPersist !== false) persist();
+      onStoreChange(getStore());
+      return getStore();
+    }
+
+    function mergeImported(rawIncoming) {
+      var res = mergeStores(getStore(), rawIncoming);
+      if (res && res.ok === false) return res;
+      var next = (res && res.store) ? res.store : res;
+      partitions[currentPartKey] = normalizeStore(next);
+      persist();
+      onStoreChange(getStore());
+      return res;
+    }
+
+    function clearActive() {
+      var cur = getStore();
+      var empty = normalizeStore({ kind: kind, moveOnDays: (cur && cur.moveOnDays) || 2 });
+      partitions[currentPartKey] = empty;
+      persist();
+      onStoreChange(getStore());
+      if (statusEl) statusEl.textContent = 'Cleared the firm-up list.';
+      return empty;
+    }
+
+    function syncPartition() {
+      var nextKey = firmUpPartitionKey(learnerInput ? learnerInput.value : '');
+      if (nextKey === currentPartKey) return getStore();
+      currentPartKey = nextKey;
+      if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
+      onStoreChange(getStore());
+      return getStore();
+    }
+
+    if (rememberBox) {
+      rememberBox.addEventListener('change', function () {
+        persist();
+      });
+    }
+    if (moveDaysEl) {
+      moveDaysEl.addEventListener('change', function () {
+        var cur = getStore();
+        cur.moveOnDays = Math.max(1, Math.min(3, Math.round(Number(moveDaysEl.value) || 2)));
+        partitions[currentPartKey] = normalizeStore(cur);
+        persist();
+      });
+    }
+    if (learnerInput) {
+      learnerInput.addEventListener('input', syncPartition);
+      learnerInput.addEventListener('change', syncPartition);
+    }
+
+    var clearBtn = o.clearBtn || null;
+    if (!clearBtn && bannerEl && doc) {
+      clearBtn = bannerEl.querySelector('[data-clear-firmup="1"]');
+      if (!clearBtn) {
+        clearBtn = doc.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn btn-small';
+        clearBtn.setAttribute('data-clear-firmup', '1');
+        if (o.clearBtnId) clearBtn.id = o.clearBtnId;
+        clearBtn.textContent = 'Clear firm-up list';
+        var actionsWrap = bannerEl.querySelector('.actions');
+        if (!actionsWrap) {
+          actionsWrap = doc.createElement('p');
+          actionsWrap.className = 'actions';
+          bannerEl.appendChild(actionsWrap);
+        }
+        actionsWrap.appendChild(clearBtn);
+      }
+    }
+    if (clearBtn && clearBtn.getAttribute('data-clear-firmup-wired') !== '1') {
+      clearBtn.setAttribute('data-clear-firmup-wired', '1');
+      clearBtn.addEventListener('click', clearActive);
+    }
+
+    loadInitial();
+
+    return {
+      getStore: getStore,
+      setStore: setStore,
+      mergeImported: mergeImported,
+      clearActive: clearActive,
+      persist: persist,
+      syncPartition: syncPartition,
+      getPartitionKey: function () { return currentPartKey; },
+      activeCount: function () { return activeEntries(getStore()).length; }
+    };
+  }
+
+  function applyOfflineOnlyStudioGuards(doc) {
+    if (!doc || typeof doc.querySelector !== 'function') return false;
+    var meta = doc.querySelector('meta[name="alloflow-offline-only"][content="1"]');
+    if (!meta) return false;
+    var selectors = [
+      'a[href*="packets-drive.html"]',
+      '[id$="-open-form-drive"]',
+      '[id$="-done-open-form"]',
+      '[id$="-send-drive"]',
+      '[id$="-send-sheets"]',
+      '[id$="-practice-drive"]',
+      '[id$="-build-form"]',
+      '[id$="-copy-form-lines"]',
+      '[id$="-done-copy-form"]'
+    ];
+    Array.prototype.forEach.call(doc.querySelectorAll(selectors.join(',')), function (el) {
+      el.hidden = true;
+      el.setAttribute('data-offline-hidden', '1');
+    });
+    return true;
+  }
+
+  function hasCustomizedGroupMarks(pendingMarks, learners) {
+    if (!Array.isArray(learners) || learners.length <= 1 || !pendingMarks) return false;
+    for (var i = 0; i < learners.length; i++) {
+      var v = pendingMarks[learners[i]];
+      if (v === false || v === 'prompted') return true;
+    }
+    return false;
+  }
+
+  function handleGroupMarkShortcut(session, pendingMarks, key) {
+    if (!session) return false;
+    var k = String(key || '').toLowerCase();
+    var learners = typeof session.learners === 'function' ? session.learners() : [];
+    if (learners.length <= 1) {
+      if (k === 'g') { session.mark(true); return true; }
+      if (k === 'n') { session.mark(false); return true; }
+      return false;
+    }
+    var customized = hasCustomizedGroupMarks(pendingMarks, learners);
+    if (k === 'g') {
+      if (customized && typeof session.markGroup === 'function') session.markGroup(pendingMarks);
+      else session.mark(true);
+      return true;
+    }
+    if (k === 'n') {
+      if (customized) return false; // Protect customized per-student marks from accidental all-Not-yet overwrite
+      session.mark(false);
+      return true;
+    }
+    return false;
+  }
+
+  function renderStudioBilingualGlossary(doc, hostEl, topicKey, langCode, stationBilingual) {
+    if (!doc || !hostEl) return false;
+    hostEl.replaceChildren();
+    var code = cleanStr(langCode || '', 16).toLowerCase();
+    if (!code || code === 'en' || !stationBilingual) {
+      hostEl.hidden = true;
+      return false;
+    }
+    var raw = null;
+    if (typeof stationBilingual.getMathGlossary === 'function') {
+      raw = stationBilingual.getMathGlossary(topicKey, code);
+    } else if (typeof stationBilingual.getMathTerms === 'function') {
+      raw = stationBilingual.getMathTerms(topicKey, code);
+    }
+    var terms = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.terms) ? raw.terms : []);
+    if (!terms.length) {
+      hostEl.hidden = true;
+      return false;
+    }
+    var dir = (raw && (raw.dir === 'rtl' || raw.rtl)) ? 'rtl' : 'ltr';
+    if (dir === 'ltr' && typeof stationBilingual.getLanguagePack === 'function') {
+      var pk = stationBilingual.getLanguagePack(code);
+      if (pk && (pk.dir === 'rtl' || pk.rtl)) dir = 'rtl';
+    }
+    hostEl.setAttribute('dir', dir);
+    hostEl.setAttribute('lang', code);
+    var title = doc.createElement('strong');
+    title.textContent = (raw && raw.heading) ? String(raw.heading) : 'Key math words: ';
+    hostEl.appendChild(title);
+    terms.slice(0, 6).forEach(function (t, idx) {
+      var en = typeof t === 'string' ? t : (t.en || t.term || t.word || '');
+      var tr = typeof t === 'string' ? '' : (t.tr || t.translation || t.text || t.value || '');
+      if (!en && !tr) return;
+      if (idx > 0) hostEl.appendChild(doc.createTextNode(' · '));
+      var span = doc.createElement('span');
+      span.className = 'studio-gloss-item';
+      span.textContent = tr ? (en + ' = ' + tr) : en;
+      hostEl.appendChild(span);
+    });
+    hostEl.hidden = false;
+    return true;
+  }
+
   function mountShortcutToggle(doc, boardToolsEl, opts) {
     var o = opts || {};
     var host = boardToolsEl || null;
@@ -746,6 +1163,7 @@
     if (!doc || !host || typeof host.querySelector !== 'function') return null;
     try {
       enhanceCustomBuilderFolds(doc, doc.defaultView || (typeof window !== 'undefined' ? window : null));
+      applyOfflineOnlyStudioGuards(doc);
     } catch (_) {}
     var existing = host.querySelector('[data-studio-disable-shortcuts="1"]');
     if (existing) return existing;
@@ -783,6 +1201,14 @@
     copyTextViaTextarea: copyTextViaTextarea,
     copyTextOffline: copyTextOffline,
     readFragmentParams: readFragmentParams,
+    parseSharedStudioHash: parseSharedStudioHash,
+    applySharedStudioHash: applySharedStudioHash,
+    firmUpPartitionKey: firmUpPartitionKey,
+    wireFirmUpControls: wireFirmUpControls,
+    applyOfflineOnlyStudioGuards: applyOfflineOnlyStudioGuards,
+    hasCustomizedGroupMarks: hasCustomizedGroupMarks,
+    handleGroupMarkShortcut: handleGroupMarkShortcut,
+    renderStudioBilingualGlossary: renderStudioBilingualGlossary,
     buildFormHandoffHref: buildFormHandoffHref,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

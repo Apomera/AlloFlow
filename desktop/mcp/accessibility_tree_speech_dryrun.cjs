@@ -390,21 +390,79 @@ async function _launchChromiumWithFallback(chromium) {
 
 function _loadPlaywrightChromium() {
   try {
-    return require('playwright').chromium;
-  } catch (_) {
-    return require('@playwright/test').chromium;
+    const m = require('playwright-core');
+    if (m && m.chromium) return m.chromium;
+  } catch (_) {}
+  try {
+    const m = require('playwright');
+    if (m && m.chromium) return m.chromium;
+  } catch (_) {}
+  try {
+    const chromium = require('@playwright/test').chromium;
+    if (chromium) return chromium;
+  } catch (_) {}
+  throw new Error('Playwright (playwright-core, playwright, or @playwright/test) is unavailable for AXTree dry-run.');
+}
+
+function readPdfBoundedNoFollow(filePath, maxBytes = 128 * 1024 * 1024) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('PDF file rejected for Stage 2 dry-run (symlink, non-file, or exceeds size limit).');
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('PDF file rejected for Stage 2 dry-run (non-file or exceeds size limit).');
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
   }
 }
 
-async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, assetsRoot, maxPdfPages = 30, browser: existingBrowser = null } = {}) {
-  const root = assetsRoot || path.resolve(__dirname, '..', '..');
+async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, assetsRoot, maxPdfPages = 30, timeoutMs = 60000, signal = null, browser: existingBrowser = null } = {}) {
+  const stepTimeout = Math.max(5000, Math.min(180000, Number(timeoutMs) || 60000));
+  if (signal && signal.aborted) throw signal.reason || new Error('Stage 2 AXTree dry-run cancelled.');
+  const assetRoots = Array.from(new Set([
+    assetsRoot ? path.resolve(assetsRoot) : null,
+    process.env.ALLOFLOW_MCP_ASSETS_DIR ? path.resolve(process.env.ALLOFLOW_MCP_ASSETS_DIR) : null,
+    path.resolve(__dirname, '..', 'assets'),
+    path.resolve(__dirname, '..', '..'),
+    __dirname,
+  ].filter(Boolean)));
   const ownsBrowser = !existingBrowser;
   const browser = existingBrowser || await _launchChromiumWithFallback(_loadPlaywrightChromium());
   let context = null;
   let pdfContext = null;
+  let onAbort = null;
+  const abortPromise = signal
+    ? new Promise((_res, rej) => {
+      onAbort = () => {
+        if (pdfContext) try { pdfContext.close().catch(() => {}); } catch (_) {}
+        if (context) try { context.close().catch(() => {}); } catch (_) {}
+        rej(signal.reason || new Error('Stage 2 AXTree dry-run cancelled.'));
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+    })
+    : null;
+  if (abortPromise) abortPromise.catch(() => {});
+  const withStepTimeout = (promise, label) => {
+    Promise.resolve(promise).catch(() => {});
+    let timer = null;
+    const tmo = new Promise((_res, rej) => {
+      timer = setTimeout(() => rej(new Error(`Stage 2 AXTree dry-run ${label} timed out after ${stepTimeout}ms`)), stepTimeout);
+      if (timer && typeof timer.unref === 'function') timer.unref();
+    });
+    const racers = abortPromise ? [promise, tmo, abortPromise] : [promise, tmo];
+    return Promise.race(racers).finally(() => { if (timer) clearTimeout(timer); });
+  };
   try {
     // Isolate untrusted HTML with JS disabled, service workers blocked, and zero network egress.
-    context = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false, serviceWorkers: 'block' });
+    context = await withStepTimeout(
+      browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false, offline: true, serviceWorkers: 'block' }),
+      'context creation',
+    );
     await context.route('**/*', (route) => {
       const u = route.request().url();
       if (u === 'about:blank' || /^data:(?:image\/(?:png|jpeg|jpg|gif|webp|avif)|font\/)/i.test(u)) {
@@ -412,18 +470,22 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
       }
       return route.abort('blockedbyclient');
     });
-    const page = await context.newPage();
-    await page.setContent(String(html || '<!DOCTYPE html><html lang="en"><head><title>Empty</title></head><body></body></html>'), {
-      waitUntil: 'load',
-    });
+    const page = await withStepTimeout(context.newPage(), 'page creation');
+    await withStepTimeout(
+      page.setContent(String(html || '<!DOCTYPE html><html lang="en"><head><title>Empty</title></head><body></body></html>'), {
+        waitUntil: 'load',
+        timeout: stepTimeout,
+      }),
+      'setContent',
+    );
 
     // 1. Live CDP Accessibility Tree
-    const cdp = await context.newCDPSession(page);
-    const axResp = await cdp.send('Accessibility.getFullAXTree');
+    const cdp = await withStepTimeout(context.newCDPSession(page), 'cdp session');
+    const axResp = await withStepTimeout(cdp.send('Accessibility.getFullAXTree'), 'getFullAXTree');
     const axNodes = (axResp && Array.isArray(axResp.nodes)) ? axResp.nodes : [];
 
     // 2. DOM MathML + alttext + latex hints
-    const domHints = await page.evaluate(() => {
+    const domHints = await withStepTimeout(page.evaluate(() => {
       const mathEls = Array.from(document.querySelectorAll('math'));
       const mathItems = mathEls.map((m) => ({
         ariaLabel: m.getAttribute('aria-label') || '',
@@ -431,21 +493,32 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
         latex: m.getAttribute('data-allo-latex') || (m.querySelector('annotation[encoding="application/x-tex"]') && m.querySelector('annotation[encoding="application/x-tex"]').textContent) || '',
       }));
       return { mathItems };
-    });
+    }), 'domHints');
 
     const report = analyzeAccessibilityTree(axNodes, domHints);
 
     // 3. Optional PDF /StructTreeRoot & AcroForm /TU dry run via offline pdf.js
     let b64 = pdfBase64 || '';
     if (!b64 && pdfPath && fs.existsSync(pdfPath)) {
-      b64 = fs.readFileSync(pdfPath).toString('base64');
+      b64 = readPdfBoundedNoFollow(pdfPath).toString('base64');
     }
     if (b64) {
-      const findAsset = (cands) => cands.map((c) => path.join(root, c)).find((p) => fs.existsSync(p));
+      const findAsset = (cands) => {
+        for (const base of assetRoots) {
+          for (const c of cands) {
+            const p = path.join(base, c);
+            if (fs.existsSync(p)) return p;
+          }
+        }
+        return null;
+      };
       const pdfjsPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.min.js', 'vendor/pdfjs.min.js', 'vendor/pdf.min.js']);
       const workerPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.worker.min.js', 'vendor/pdf.worker.min.js']);
       if (pdfjsPath) {
-        pdfContext = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
+        pdfContext = await withStepTimeout(
+          browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true, offline: true }),
+          'pdf context creation',
+        );
         await pdfContext.route('**/*', (route) => {
           const u = route.request().url();
           if (u === 'about:blank' || /^data:application\/javascript;base64,/i.test(u)) {
@@ -453,11 +526,11 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
           }
           return route.abort('blockedbyclient');
         });
-        const pdfPage = await pdfContext.newPage();
-        await pdfPage.setContent('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body></body></html>');
-        await pdfPage.addScriptTag({ path: pdfjsPath });
+        const pdfPage = await withStepTimeout(pdfContext.newPage(), 'pdf page creation');
+        await withStepTimeout(pdfPage.setContent('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body></body></html>', { timeout: stepTimeout }), 'pdf setContent');
+        await withStepTimeout(pdfPage.addScriptTag({ path: pdfjsPath }), 'pdf addScriptTag');
         const workerUrl = workerPath ? 'data:application/javascript;base64,' + fs.readFileSync(workerPath).toString('base64') : '';
-        const pdfStruct = await pdfPage.evaluate(async ({ b64, workerUrl, maxPdfPages }) => {
+        const pdfStruct = await withStepTimeout(pdfPage.evaluate(async ({ b64, workerUrl, maxPdfPages }) => {
           if (workerUrl) window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
           const bin = atob(b64);
           const u8 = new Uint8Array(bin.length);
@@ -510,7 +583,7 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
             unlabeledWidgets,
             unlabeledSamples,
           };
-        }, { b64, workerUrl, maxPdfPages });
+        }, { b64, workerUrl, maxPdfPages }), 'pdf struct evaluation');
 
         report.pdfStructSummary = pdfStruct;
         if (pdfStruct.pagesWithStruct === 0) {
@@ -549,6 +622,9 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
 
     return report;
   } finally {
+    if (signal && onAbort) {
+      try { signal.removeEventListener('abort', onAbort); } catch (_) {}
+    }
     if (pdfContext) await pdfContext.close().catch(() => {});
     if (context) await context.close().catch(() => {});
     if (ownsBrowser) await browser.close().catch(() => {});

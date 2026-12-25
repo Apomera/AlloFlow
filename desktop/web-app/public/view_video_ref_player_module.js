@@ -755,7 +755,9 @@ function VideoRefPlayerOverlay({
     "aria-label": vrSafeT('reading_settings.title', 'Reading settings'),
     title: vrSafeT('reading_settings.title', 'Reading settings'),
     className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-video-ref-listen": "true",
     "data-help-key": "video_ref_listen",

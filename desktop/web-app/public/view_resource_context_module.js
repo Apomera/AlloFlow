@@ -180,6 +180,7 @@ function ResourceClarityFooter({
   hasPrev,
   hasNext,
   onNavigate,
+  onSelectResource,
   hideNavButtons = false,
   t,
   onUpdateResource,
@@ -195,16 +196,54 @@ function ResourceClarityFooter({
     return result;
   };
   const title = item => String(item?.title || item?.data?.title || item?.type || text('resource_nav.untitled', 'Untitled resource')).trim();
-  const previous = history[index - 1],
-    next = history[index + 1];
-  const navigate = direction => {
-    if (sync || direction === 'prev' && !hasPrev || direction === 'next' && !hasNext) return;
-    onNavigate(direction);
+  const list = Array.isArray(history) ? history : [];
+  const previous = list[index - 1],
+    next = list[index + 1];
+  const canSwitch = !sync && list.length > 1 && typeof onSelectResource === 'function';
+  const [switcherOpen, setSwitcherOpen] = React.useState(false);
+  const switcherRef = React.useRef(null);
+  const switcherBtnRef = React.useRef(null);
+  React.useEffect(() => {
+    setSwitcherOpen(false);
+  }, [resource?.id]);
+  React.useEffect(() => {
+    if (!switcherOpen) return undefined;
+    const onPointerDown = event => {
+      if (switcherRef.current && !switcherRef.current.contains(event.target)) setSwitcherOpen(false);
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSwitcherOpen(false);
+        switcherBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [switcherOpen]);
+  const focusResourceTarget = () => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const heading = document.getElementById('alloflow-resource-heading');
       const target = heading?.getClientRects().length ? heading : document.getElementById('allo-resource');
       target?.focus();
     }));
+  };
+  const navigate = direction => {
+    if (sync || direction === 'prev' && !hasPrev || direction === 'next' && !hasNext) return;
+    setSwitcherOpen(false);
+    onNavigate(direction);
+    focusResourceTarget();
+  };
+  const selectFromSwitcher = item => {
+    setSwitcherOpen(false);
+    if (sync || !item || typeof onSelectResource !== 'function') return;
+    onSelectResource(item);
+    focusResourceTarget();
   };
   const issues = [];
   const scan = _rcfScanImages(resource),
@@ -405,11 +444,62 @@ function ResourceClarityFooter({
     "aria-hidden": "true"
   }, title(previous)) : text('resource_nav.previous', 'Previous resource')), /*#__PURE__*/React.createElement("div", {
     className: hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 text-center min-w-0' : 'order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0'
-  }, /*#__PURE__*/React.createElement("span", {
+  }, canSwitch ? /*#__PURE__*/React.createElement("div", {
+    ref: switcherRef,
+    className: "relative inline-flex items-center"
+  }, /*#__PURE__*/React.createElement("button", {
+    ref: switcherBtnRef,
+    type: "button",
+    "data-resource-switcher-btn": "true",
+    "aria-haspopup": "menu",
+    "aria-expanded": switcherOpen,
+    "aria-label": text('resource_nav.switch_pack_aria', 'Resource {current} of {total}. Jump to another resource in this pack', {
+      current: index >= 0 ? index + 1 : '—',
+      total: list.length
+    }),
+    title: text('resource_nav.switch_pack_title', 'Jump to any resource in this pack (Alt+[ / Alt+])'),
+    onClick: () => setSwitcherOpen(prev => !prev),
+    className: "min-h-11 inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 whitespace-nowrap transition-colors"
+  }, /*#__PURE__*/React.createElement("span", null, text('resource_nav.counter', 'Resource {current} of {total}', {
+    current: index >= 0 ? index + 1 : '—',
+    total: list.length
+  })), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    className: "text-xs opacity-75"
+  }, switcherOpen ? '▴' : '▾')), switcherOpen && /*#__PURE__*/React.createElement("div", {
+    role: "menu",
+    "data-resource-switcher-menu": "true",
+    "aria-label": text('resource_nav.switcher_menu_aria', 'Resources in this pack'),
+    className: "absolute bottom-full left-1/2 -translate-x-1/2 z-30 mb-1.5 w-72 max-w-[calc(100vw-2rem)] max-h-[50vh] overflow-y-auto rounded-xl border border-slate-300 bg-white p-1.5 text-start shadow-xl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center justify-between gap-2"
+  }, /*#__PURE__*/React.createElement("span", null, text('resource_nav.pack_jump_label', 'Jump to resource')), /*#__PURE__*/React.createElement("span", {
+    className: "font-mono text-xs font-semibold text-slate-600"
+  }, "Alt+[ / ]")), list.map((item, idx) => {
+    const isCurrent = idx === index || item?.id != null && item.id === resource?.id;
+    const itemTitle = title(item);
+    const itemType = item?.type ? String(item.type).replace(/[-_]+/g, ' ') : '';
+    return /*#__PURE__*/React.createElement("button", {
+      key: item?.id || idx,
+      type: "button",
+      role: "menuitem",
+      "aria-current": isCurrent ? 'true' : undefined,
+      "data-resource-switcher-item": idx,
+      "data-resource-switcher-current": isCurrent ? 'true' : undefined,
+      onClick: () => selectFromSwitcher(item),
+      className: 'w-full min-h-11 rounded-lg px-2.5 py-2 text-start flex items-center justify-between gap-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isCurrent ? 'bg-indigo-50 text-indigo-950 font-bold border border-indigo-200' : 'text-slate-800 hover:bg-slate-100 font-medium')
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "min-w-0 flex-1 truncate"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "me-1.5 tabular-nums opacity-60"
+    }, idx + 1, "."), itemTitle), itemType && /*#__PURE__*/React.createElement("span", {
+      className: 'shrink-0 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ' + (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200/80 text-slate-700')
+    }, itemType));
+  }))) : /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-semibold text-slate-700 whitespace-nowrap"
   }, text('resource_nav.counter', 'Resource {current} of {total}', {
     current: index >= 0 ? index + 1 : '—',
-    total: history.length
+    total: list.length
   })), teacher && /*#__PURE__*/React.createElement("details", {
     "data-resource-sharing-check": true,
     className: "text-xs text-slate-900"

@@ -298,6 +298,8 @@
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-feedback="retry"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-err, #b21f24) !important; color: var(--allo-rt-err, #b21f24) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-audio-notice="true"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-audio-notice="true"] button { background-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; border: 1px solid var(--allo-rt-link, #1e4ed2) !important; }',
+      ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"]) { background-image: none !important; background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+      ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-live-pace-bar="true"] :where(select, button:not([aria-pressed="true"])) { background-color: var(--allo-rt-control, #ffffff) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-anchor-strip] { background-image: none !important; background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-anchor-strip] :where(.bg-white, .bg-amber-100, .bg-amber-200, [class*="bg-amber-100/"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root[data-ws-session-complete="true"] :where([class*="bg-white/"], [data-ws-recap-word], textarea), :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root[data-ws-probe-results="true"] :where(.bg-violet-50, .bg-emerald-50, .bg-indigo-50, .bg-amber-50, .bg-slate-50) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -322,6 +324,9 @@
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-feedback="retry"] { background-color: #450a0a !important; border-color: #f87171 !important; color: #fecaca !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-audio-notice="true"] { background-color: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-audio-notice="true"] button { background-color: #92400e !important; border: 1px solid #fcd34d !important; color: #ffffff !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"]) { background-image: none !important; background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] :where(select, button:not([aria-pressed="true"])) { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] button[aria-pressed="true"] { background-color: #047857 !important; color: #ffffff !important; border-color: #6ee7b7 !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-anchor-strip] { background-image: none !important; background-color: #1e293b !important; border-color: #f59e0b !important; color: #f8fafc !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-anchor-strip] :where(.bg-white, .bg-amber-100, [class*="bg-amber-100/"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-anchor-strip] .bg-amber-200 { background-color: #78350f !important; color: #fef3c7 !important; }',
@@ -360,6 +365,9 @@
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card[data-ws-card-state="correct"] { background-color: #000000 !important; color: #00ff00 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card[data-ws-card-state="wrong"] { background-color: #000000 !important; color: #cbd5e1 !important; opacity: 0.9; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card-check:not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] :where(select, button) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] button[aria-pressed="true"] { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card-check:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-feedback="correct"] { background-color: #000000 !important; border: 2px solid #00ff00 !important; color: #00ff00 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-feedback="retry"] { background-color: #000000 !important; border: 2px solid #ff8080 !important; color: #ff8080 !important; }',
@@ -6688,7 +6696,7 @@ function useWordSoundsSyllableExitGuard(getDirtyWords, translate) {
     return (value || fallback).replace(/\{\{?([a-zA-Z0-9_]+)\}?\}/g, (token, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : token);
   };
   const h = React.createElement;
-  const notice = pending ? h('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4' },
+  const notice = pending ? h('div', { className: 'fixed inset-0 z-[270] flex items-center justify-center bg-black/50 p-4' },
     h('div', { ref: noticeRef, role: 'alertdialog', 'aria-modal': true, 'aria-labelledby': titleId, 'aria-describedby': descriptionId,
       'data-syllable-exit-notice': true, className: 'w-full max-w-lg rounded-2xl border border-amber-400 bg-white p-5 text-slate-900 shadow-xl',
       onKeyDownCapture: event => {
@@ -9279,7 +9287,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         {
           ref: dialogRef,
           "data-ws-di-script": "true",
-          className: "word-sounds-root ws-di-dialog fixed inset-0 z-50 bg-slate-100 overflow-y-auto",
+          className: "word-sounds-root ws-di-dialog fixed inset-0 z-[260] bg-slate-100 overflow-y-auto",
           role: "dialog",
           "aria-modal": "true",
           "aria-labelledby": "word-sounds-di-script-title",
@@ -9601,7 +9609,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             : window.__alloOpenReadingSettings(opts);
         },
         className,
-      }, "Aa");
+      }, React.createElement("span", { "aria-hidden": "true" }, "Aa"));
     };
     // END WORD SOUNDS READING SETTINGS
 
@@ -11650,6 +11658,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       learnerId = null,
       sessionId = null,
       resourceId = null,
+      activeSessionCode = null,
+      liveSessionRoster = null,
+      wordSoundsLivePace = null,
+      onUpdateWordSoundsLivePace = null,
     }) => {
       // Present mode parks this component's own timers (wsPresentTimeout).
       const wsPresentHoldRef = React.useRef(null);
@@ -16707,6 +16719,50 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           return true;
         });
       }, [glossaryTerms, extractWords]);
+      // Live session teacher-paced item progression state (Firebase, LAN & Class Mailbox)
+      const wsPaceList = React.useMemo(
+        () => (preloadedWords.length > 0 ? preloadedWords : wordPool),
+        [preloadedWords, wordPool],
+      );
+      const wsPaceWordLabel = React.useCallback((entry) => {
+        if (!entry) return "";
+        if (typeof entry === "string") return entry.trim();
+        return String(entry.singleWord || entry.word || entry.displayWord || entry.term || entry.fullTerm || "").trim();
+      }, []);
+      const isTeacherLivePaceOn = !!(
+        isTeacherMode &&
+        activeSessionCode &&
+        !isProbeMode &&
+        wordSoundsLivePace &&
+        wordSoundsLivePace.active
+      );
+      const isStudentLivePaced = !!(
+        !isTeacherMode &&
+        activeSessionCode &&
+        !isProbeMode &&
+        wordSoundsLivePace &&
+        wordSoundsLivePace.active &&
+        (!wordSoundsLivePace.resourceId || !resourceId || wordSoundsLivePace.resourceId === resourceId)
+      );
+      const [studentPacedWaiting, setStudentPacedWaiting] = React.useState(false);
+      const [teacherPaceIndex, setTeacherPaceIndex] = React.useState(0);
+      const isLivePaceHoldingRef = React.useRef(false);
+      isLivePaceHoldingRef.current = !!(isStudentLivePaced || isTeacherLivePaceOn);
+      const isStudentLivePacedRef = React.useRef(false);
+      isStudentLivePacedRef.current = !!isStudentLivePaced;
+      const lastAppliedLivePaceSigRef = React.useRef("");
+      const livePaceAnsweredStats = React.useMemo(() => {
+        if (!isTeacherLivePaceOn || !liveSessionRoster || typeof liveSessionRoster !== "object") {
+          return { answered: 0, total: 0 };
+        }
+        const entries = Object.values(liveSessionRoster).filter((r) => r && typeof r === "object");
+        const sinceAt = Number(wordSoundsLivePace?.updatedAt) || 0;
+        const answered = entries.filter((r) => {
+          const p = r.wsProgress;
+          return p && typeof p === "object" && Number(p.at) >= (sinceAt - 1000) && Number(p.total) > 0;
+        }).length;
+        return { answered, total: entries.length };
+      }, [isTeacherLivePaceOn, liveSessionRoster, wordSoundsLivePace?.updatedAt]);
       const availableLanguages = React.useMemo(() => {
         const langs = new Set(["English"]);
         if (glossaryTerms && glossaryTerms.length > 0) {
@@ -17635,7 +17691,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           wordSoundsDifficulty === "auto" &&
             /*#__PURE__*/ React.createElement(
             "span",
-            { style: { fontSize: "0.625rem", opacity: 0.7 } },
+            { style: { fontSize: "0.75rem", opacity: 0.7 } },
             ts("word_sounds.difficulty_auto_paren") || "(Auto)",
           ),
         );
@@ -21602,6 +21658,10 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       const skipUnscoredItem = () => {
         if (unscoredTransitionRef.current === itemPresentation) return;
         unscoredTransitionRef.current = itemPresentation;
+        if (isLivePaceHoldingRef.current) {
+          if (isStudentLivePacedRef.current) setStudentPacedWaiting(true);
+          return;
+        }
         const activity = wordSoundsActivity;
         if (!unscoredQueueRef.current || unscoredQueueRef.current.activity !== activity) {
           // Own a finite copy: ordinary practice may otherwise refill its
@@ -21623,14 +21683,122 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         }
       };
       React.useEffect(() => {
-        if (!showSessionComplete || isProbeMode || probeStartTimeRef.current != null || nextSequenceActivityIndex() < 0) return;
+        if (!showSessionComplete || isProbeMode || probeStartTimeRef.current != null || isStudentLivePaced || isTeacherLivePaceOn || nextSequenceActivityIndex() < 0) return;
         const epoch = advanceEpochRef.current;
         const advanceTimer = setTimeout(() => {
           if (!isMountedRef.current || advanceEpochRef.current !== epoch) return;
           startNextSequenceActivity();
         }, 3000);
         return () => clearTimeout(advanceTimer);
-      }, [showSessionComplete, isProbeMode, nextSequenceActivityIndex, startNextSequenceActivity]);
+      }, [showSessionComplete, isProbeMode, isStudentLivePaced, isTeacherLivePaceOn, nextSequenceActivityIndex, startNextSequenceActivity]);
+      const publishTeacherLivePace = React.useCallback((nextIndex, overrideActivityId) => {
+        if (!isTeacherMode || !activeSessionCode || isProbeMode || typeof onUpdateWordSoundsLivePace !== "function") return;
+        if (!wsPaceList.length) return;
+        const clamped = Math.max(0, Math.min(wsPaceList.length - 1, Number(nextIndex) || 0));
+        const item = wsPaceList[clamped];
+        const fallbackAct = (activitySequence && activitySequence[0]) || (ACTIVITIES[0] && ACTIVITIES[0].id) || "counting";
+        const targetAct = overrideActivityId
+          || (wordSoundsActivity && wordSoundsActivity !== "word-sounds" ? wordSoundsActivity : fallbackAct);
+        const wordLabel = wsPaceWordLabel(item);
+        setTeacherPaceIndex(clamped);
+        setShowReviewPanel(false);
+        setShowSessionComplete(false);
+        hasStartedFromReview.current = true;
+        startActivity(targetAct, item, null, 0, true);
+        onUpdateWordSoundsLivePace({
+          active: true,
+          resourceId: resourceId || null,
+          activityId: targetAct,
+          itemIndex: clamped,
+          word: wordLabel,
+          totalItems: wsPaceList.length,
+          paceNonce: Date.now(),
+        });
+        try {
+          window.alloAnnounce?.(
+            (ts("word_sounds.live_pace_announced", { n: clamped + 1, total: wsPaceList.length }) ||
+              ("Class paced to item " + (clamped + 1) + " of " + wsPaceList.length)) +
+              (wordLabel ? ": " + wordLabel : ""),
+          );
+        } catch (_) {}
+      }, [isTeacherMode, activeSessionCode, isProbeMode, onUpdateWordSoundsLivePace, wsPaceList, activitySequence, ACTIVITIES, wordSoundsActivity, wsPaceWordLabel, startActivity, resourceId, t]);
+      const stopTeacherLivePace = React.useCallback(() => {
+        if (typeof onUpdateWordSoundsLivePace !== "function") return;
+        onUpdateWordSoundsLivePace({ active: false });
+        try { window.alloAnnounce?.(ts("word_sounds.live_pace_released") || "Released class to self-paced practice."); } catch (_) {}
+      }, [onUpdateWordSoundsLivePace, t]);
+      // Keep teacherPaceIndex aligned if external live pace updates arrive
+      React.useEffect(() => {
+        if (!isTeacherLivePaceOn || !wordSoundsLivePace) return;
+        const idx = Number(wordSoundsLivePace.itemIndex);
+        if (Number.isInteger(idx) && idx >= 0 && idx < wsPaceList.length) {
+          setTeacherPaceIndex(idx);
+        }
+      }, [isTeacherLivePaceOn, wordSoundsLivePace?.itemIndex, wsPaceList.length]);
+      // Teacher keyboard shortcuts while Teacher-Paced is ON: Alt+ArrowRight / Alt+ArrowLeft
+      React.useEffect(() => {
+        if (!isTeacherLivePaceOn || !wsPaceList.length) return undefined;
+        const onPaceKey = (event) => {
+          if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.isComposing || event.keyCode === 229) return;
+          const tag = event.target && event.target.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable)) return;
+          if (event.key === "ArrowRight" && teacherPaceIndex < wsPaceList.length - 1) {
+            event.preventDefault();
+            publishTeacherLivePace(teacherPaceIndex + 1);
+          } else if (event.key === "ArrowLeft" && teacherPaceIndex > 0) {
+            event.preventDefault();
+            publishTeacherLivePace(teacherPaceIndex - 1);
+          }
+        };
+        window.addEventListener("keydown", onPaceKey);
+        return () => window.removeEventListener("keydown", onPaceKey);
+      }, [isTeacherLivePaceOn, teacherPaceIndex, wsPaceList.length, publishTeacherLivePace]);
+      // Student lockstep synchronization: follow teacher's exact activity + item
+      React.useEffect(() => {
+        if (!isStudentLivePaced || !wordSoundsLivePace) {
+          lastAppliedLivePaceSigRef.current = "";
+          setStudentPacedWaiting(false);
+          return;
+        }
+        const targetAct = wordSoundsLivePace.activityId || wordSoundsActivity || "counting";
+        const idx = Number.isInteger(Number(wordSoundsLivePace.itemIndex)) ? Number(wordSoundsLivePace.itemIndex) : 0;
+        const targetWord = String(wordSoundsLivePace.word || "").trim();
+        const sig = [targetAct, idx, targetWord.toLowerCase(), Number(wordSoundsLivePace.paceNonce || wordSoundsLivePace.updatedAt || 0)].join("|");
+        if (lastAppliedLivePaceSigRef.current === sig) return;
+        lastAppliedLivePaceSigRef.current = sig;
+        let matched = null;
+        if (idx >= 0 && idx < wsPaceList.length) {
+          const atIdx = wsPaceList[idx];
+          if (!targetWord || wsPaceWordLabel(atIdx).toLowerCase() === targetWord.toLowerCase()) {
+            matched = atIdx;
+          }
+        }
+        if (!matched && targetWord) {
+          matched = wsPaceList.find((entry) => wsPaceWordLabel(entry).toLowerCase() === targetWord.toLowerCase()) || null;
+        }
+        if (!matched && idx >= 0 && idx < wsPaceList.length) matched = wsPaceList[idx];
+        if (!matched && targetWord) matched = { word: targetWord, singleWord: targetWord };
+        setStudentPacedWaiting(false);
+        setShowSessionComplete(false);
+        setShowReviewPanel(false);
+        hasStartedFromReview.current = true;
+        if (matched) {
+          startActivity(targetAct, matched, null, 0, true);
+        } else {
+          startActivity(targetAct);
+        }
+        try {
+          const total = Number(wordSoundsLivePace.totalItems) || wsPaceList.length || 0;
+          const actLabel = activityDisplayName(targetAct);
+          window.alloAnnounce?.(
+            total > 0
+              ? (ts("word_sounds.student_paced_moved", { n: idx + 1, total, activity: actLabel }) ||
+                ("Teacher moved to item " + (idx + 1) + " of " + total + (actLabel ? " in " + actLabel : "")))
+              : (ts("word_sounds.student_paced_moved_short") || "Teacher moved to the next item"),
+          );
+        } catch (_) {}
+      }, [isStudentLivePaced, wordSoundsLivePace?.activityId, wordSoundsLivePace?.itemIndex, wordSoundsLivePace?.word, wordSoundsLivePace?.paceNonce, wordSoundsLivePace?.updatedAt, wordSoundsLivePace?.totalItems, wsPaceList, wsPaceWordLabel, startActivity, wordSoundsActivity, t]);
       // Recovery for the "Loading your words… ⏳" dead end. startActivity arms
       // waitingForWordsRef when it finds no words; this runs the moment any
       // arrive. The flag is cleared BEFORE the retry, so a retry that also
@@ -23429,6 +23597,11 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 if (advanceEpochRef.current !== _advanceEpoch) return;
                 if (!isMountedRef.current) return;
                 submissionLockRef.current = false;
+                // Live teacher-paced mode: hold on this item instead of auto-advancing
+                if (isLivePaceHoldingRef.current) {
+                  if (isStudentLivePacedRef.current) setStudentPacedWaiting(true);
+                  return;
+                }
                 // Missed-words replay: the next missed word, in the activity
                 // it was missed in; after the last one, back to the recap.
                 if (missedReplayRef.current) {
@@ -26172,7 +26345,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               { className: "flex flex-col gap-4" },
               isTeacherMode && isBuiltInCompoundItem && /*#__PURE__*/ React.createElement(
                 "div",
-                { className: "mx-auto inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900", "data-ws-compound-topup-badge": "true" },
+                { className: "mx-auto inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900", "data-ws-compound-topup-badge": "true" },
                 /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true" }, "ℹ️"),
                 /*#__PURE__*/ React.createElement("span", null, ts("word_sounds.syllable_compound_topup_note") || "Built-in compound word for syllable blending (turn on 'Use only my words' in Setup to skip these)"),
               ),
@@ -29227,7 +29400,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           {
             ref: preparedAudioDialogRef,
             "data-ws-audio-status-dialog": "true",
-            className: "word-sounds-root fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4",
+            className: "word-sounds-root fixed inset-0 z-[270] flex items-center justify-center bg-slate-950/70 p-4",
             role: "dialog",
             "aria-modal": "true",
             "aria-labelledby": "word-sounds-audio-status-title",
@@ -30155,6 +30328,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         });
       };
       const renderActivityTabs = (inPanel) =>           !isStudentLocked &&
+          !isStudentLivePaced &&
           !isProbeMode &&
             /*#__PURE__*/ React.createElement(
             "div",
@@ -30204,7 +30378,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     "span",
                     {
                       key: "wsgrp-" + __g,
-                      className: "text-[0.625rem] font-bold uppercase tracking-wide text-slate-700 px-1 self-center whitespace-nowrap",
+                      className: "text-xs font-bold uppercase tracking-wide text-slate-700 px-1 self-center whitespace-nowrap",
                       "data-ws-strand": __g,
                     },
                     __grp.label,
@@ -30214,7 +30388,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                       "button",
                       { type: "button",
                         key: activity.id,
-                        onClick: () => startActivity(activity.id),
+                        onClick: () => (isTeacherLivePaceOn ? publishTeacherLivePace(teacherPaceIndex, activity.id) : startActivity(activity.id)),
                         className: `flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${wordSoundsActivity === activity.id ? "bg-violet-700 text-white shadow-md" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`,
                         title: activity.description,
                       },
@@ -30226,7 +30400,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               }),
               ...(!inPanel && wsUnpreparedActivities.length ? [
                 React.createElement("span", { key: "ws-unprepared-heading", "data-ws-unprepared-heading": "true",
-                  className: "text-[0.625rem] font-bold uppercase tracking-wide text-slate-700 px-1 self-center whitespace-nowrap" },
+                  className: "text-xs font-bold uppercase tracking-wide text-slate-700 px-1 self-center whitespace-nowrap" },
                   ts("word_sounds.not_in_lesson") || "Not in this lesson"),
                 ...wsUnpreparedActivities.map((activity) => React.createElement("button", {
                   key: "ws-unprepared-" + activity.id, type: "button", "data-ws-unprepared-activity": activity.id,
@@ -30504,7 +30678,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         {
           ref: modalRef,
           className:
-            "word-sounds-root fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in motion-reduce:animate-none motion-reduce:transition-none fade-in",
+            "word-sounds-root fixed inset-0 z-[260] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in motion-reduce:animate-none motion-reduce:transition-none fade-in",
           role: "dialog",
           "aria-modal": "true",
           "aria-labelledby": "word-sounds-dialog-title",
@@ -31027,6 +31201,169 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   "aria-label": ts("word_sounds.sr_dismiss") || "Dismiss"
                 }, "\u00D7"))),
           studentScreen ? null : renderActivityTabs(false),
+          isTeacherMode &&
+            activeSessionCode &&
+            !isProbeMode &&
+            wsPaceList.length > 0 &&
+            typeof onUpdateWordSoundsLivePace === "function" &&
+            /*#__PURE__*/ React.createElement(
+              "div",
+              {
+                "data-ws-live-pace-bar": "true",
+                role: "region",
+                "aria-label": ts("word_sounds.live_pace_region_aria") || "Live session item pacing",
+                className:
+                  "no-print print:hidden border-b border-indigo-200 bg-indigo-50/90 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs",
+              },
+              /*#__PURE__*/ React.createElement(
+                "div",
+                { className: "flex flex-wrap items-center gap-2" },
+                /*#__PURE__*/ React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    "data-ws-live-pace-toggle": "true",
+                    "aria-pressed": isTeacherLivePaceOn,
+                    onClick: () => {
+                      if (isTeacherLivePaceOn) {
+                        stopTeacherLivePace();
+                      } else {
+                        const curIdx = Math.max(0, wsPaceList.findIndex((entry) => wsPaceWordLabel(entry).toLowerCase() === String(currentWordSoundsWord || "").toLowerCase()));
+                        publishTeacherLivePace(curIdx);
+                      }
+                    },
+                    className:
+                      "min-h-11 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " +
+                      (isTeacherLivePaceOn
+                        ? "bg-emerald-700 text-white border-emerald-800 hover:bg-emerald-800"
+                        : "bg-white text-indigo-900 border-indigo-300 hover:bg-indigo-100"),
+                  },
+                  /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true" }, "📡"),
+                  isTeacherLivePaceOn
+                    ? (ts("word_sounds.live_pace_on") || "Teacher-Paced: ON")
+                    : (ts("word_sounds.live_pace_start") || "Pace class together"),
+                ),
+                !isTeacherLivePaceOn &&
+                  /*#__PURE__*/ React.createElement(
+                    "span",
+                    { className: "text-xs font-medium text-indigo-900" },
+                    ts("word_sounds.live_pace_hint") || "Keep every connected student on the same Word Sounds item.",
+                  ),
+                isTeacherLivePaceOn &&
+                  /*#__PURE__*/ React.createElement(
+                    React.Fragment,
+                    null,
+                    /*#__PURE__*/ React.createElement(
+                      "button",
+                      {
+                        type: "button",
+                        "data-ws-live-pace-prev": "true",
+                        disabled: teacherPaceIndex <= 0,
+                        onClick: () => publishTeacherLivePace(teacherPaceIndex - 1),
+                        "aria-label": ts("word_sounds.live_pace_prev_aria") || "Previous paced item",
+                        className:
+                          "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+                      },
+                      "◀ ",
+                      ts("common.previous") || "Prev",
+                    ),
+                    /*#__PURE__*/ React.createElement(
+                      "select",
+                      {
+                        "data-ws-live-pace-select": "true",
+                        value: teacherPaceIndex,
+                        "aria-label": ts("word_sounds.live_pace_select_aria") || "Jump class to word item",
+                        onChange: (event) => publishTeacherLivePace(Number(event.target.value)),
+                        className:
+                          "min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+                      },
+                      wsPaceList.map((entry, idx) =>
+                        /*#__PURE__*/ React.createElement(
+                          "option",
+                          { key: idx, value: idx },
+                          (idx + 1) + "/" + wsPaceList.length + ": " + (wsPaceWordLabel(entry) || ("Item " + (idx + 1))),
+                        ),
+                      ),
+                    ),
+                    /*#__PURE__*/ React.createElement(
+                      "button",
+                      {
+                        type: "button",
+                        "data-ws-live-pace-next": "true",
+                        disabled: teacherPaceIndex >= wsPaceList.length - 1,
+                        onClick: () => publishTeacherLivePace(teacherPaceIndex + 1),
+                        "aria-label": ts("word_sounds.live_pace_next_aria") || "Next paced item",
+                        className:
+                          "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-indigo-700 bg-indigo-700 px-3.5 font-bold text-white hover:bg-indigo-800 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+                      },
+                      ts("common.next") || "Next",
+                      " ▶",
+                    ),
+                  ),
+              ),
+              isTeacherLivePaceOn &&
+                /*#__PURE__*/ React.createElement(
+                  "div",
+                  { className: "flex flex-wrap items-center gap-2" },
+                  /*#__PURE__*/ React.createElement(
+                    "span",
+                    {
+                      "data-ws-live-pace-count": "true",
+                      role: "status",
+                      "aria-live": "polite",
+                      className: "inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 tabular-nums",
+                    },
+                    livePaceAnsweredStats.total > 0
+                      ? (livePaceAnsweredStats.answered + " / " + livePaceAnsweredStats.total + " " + (ts("word_sounds.live_pace_answered") || "answered"))
+                      : (ts("word_sounds.live_pace_synced") || "Synced with class"),
+                  ),
+                  /*#__PURE__*/ React.createElement(
+                    "span",
+                    { className: "hidden md:inline text-xs text-slate-600" },
+                    "Alt+← / Alt+→",
+                  ),
+                  /*#__PURE__*/ React.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      "data-ws-live-pace-stop": "true",
+                      onClick: stopTeacherLivePace,
+                      className:
+                        "min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+                    },
+                    ts("word_sounds.live_pace_release") || "Release to self-paced",
+                  ),
+                ),
+            ),
+          isStudentLivePaced &&
+            /*#__PURE__*/ React.createElement(
+              "div",
+              {
+                "data-ws-student-paced-banner": "true",
+                "data-ws-student-paced-waiting": studentPacedWaiting ? "true" : "false",
+                role: "status",
+                "aria-live": "polite",
+                className:
+                  "no-print print:hidden border-b px-4 py-2.5 text-center text-sm font-bold flex flex-wrap items-center justify-center gap-2 " +
+                  (studentPacedWaiting
+                    ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                    : "bg-indigo-50 border-indigo-200 text-indigo-900"),
+              },
+              /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true" }, studentPacedWaiting ? "✓" : "📡"),
+              /*#__PURE__*/ React.createElement(
+                "span",
+                null,
+                studentPacedWaiting
+                  ? (ts("word_sounds.student_paced_waiting") || "Great job! Waiting for your teacher to show the next item…")
+                  : (() => {
+                      const n = (Number(wordSoundsLivePace?.itemIndex) || 0) + 1;
+                      const total = Number(wordSoundsLivePace?.totalItems) || wsPaceList.length || 0;
+                      return total > 0
+                        ? (ts("word_sounds.student_paced_following", { n, total }) || ("Following your teacher · Item " + n + " of " + total))
+                        : (ts("word_sounds.student_paced_following_short") || "Following your teacher");
+                    })(),
+              ),
+            ),
           isProbeMode &&
             /*#__PURE__*/ React.createElement(
             "div",
@@ -31154,9 +31491,9 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 { className: "mx-auto mb-3 max-w-xl text-center", "data-ws-adaptive-info": "true" },
                 React.createElement(
                   "summary",
-                  { className: "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[0.6875rem] font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors" },
+                  { className: "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 transition-colors" },
                   React.createElement("span", null, ts("word_sounds.adaptive_summary_pill", { count: adaptiveDifficulty.items, words: adaptiveDifficulty.distinctWords }) || `Auto support · ${adaptiveDifficulty.items} recent`),
-                  React.createElement("span", { "aria-hidden": "true", className: "text-[0.625rem]" }, "▾"),
+                  React.createElement("span", { "aria-hidden": "true", className: "text-xs" }, "▾"),
                 ),
                 React.createElement(
                   "p",

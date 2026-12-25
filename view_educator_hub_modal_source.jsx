@@ -536,19 +536,19 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     if (launch) launch.click();
   };
   React.useEffect(() => {
-    try { localStorage.setItem('alloflow_hub_educator_favorites', JSON.stringify(hubFavoriteIds)); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_hub_educator_favorites', JSON.stringify(hubFavoriteIds)); else localStorage.setItem('alloflow_hub_educator_favorites', JSON.stringify(hubFavoriteIds)); } catch (_) {}
   }, [hubFavoriteIds]);
   React.useEffect(() => {
-    try { localStorage.setItem('alloflow_hub_educator_recent', JSON.stringify(hubRecentIds)); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_hub_educator_recent', JSON.stringify(hubRecentIds)); else localStorage.setItem('alloflow_hub_educator_recent', JSON.stringify(hubRecentIds)); } catch (_) {}
   }, [hubRecentIds]);
   React.useEffect(() => {
-    try { localStorage.setItem('alloflow_hub_educator_usage', JSON.stringify(hubUsageCounts)); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_hub_educator_usage', JSON.stringify(hubUsageCounts)); else localStorage.setItem('alloflow_hub_educator_usage', JSON.stringify(hubUsageCounts)); } catch (_) {}
   }, [hubUsageCounts]);
   React.useEffect(() => {
-    try { localStorage.setItem('alloflow_hub_educator_collapsed', JSON.stringify(hubCollapsedSections)); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_hub_educator_collapsed', JSON.stringify(hubCollapsedSections)); else localStorage.setItem('alloflow_hub_educator_collapsed', JSON.stringify(hubCollapsedSections)); } catch (_) {}
   }, [hubCollapsedSections]);
   React.useEffect(() => {
-    try { localStorage.setItem('alloflow_hub_educator_role', hubRoleOverride); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_hub_educator_role', hubRoleOverride); else localStorage.setItem('alloflow_hub_educator_role', hubRoleOverride); } catch (_) {}
   }, [hubRoleOverride]);
   React.useEffect(() => {
     if (!isOpen) return undefined;
@@ -1366,7 +1366,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="professional-development" data-hub-label="Professional Development" data-hub-section="extend">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_professional_dev_card" onClick={() => { setShowEducatorHub(false); try { window.__alloPdIntent = true; localStorage.setItem('alloflow_pd_intent', '1'); } catch (_) {} setIsCommunityCatalogOpen(true); }} className="w-full min-h-11 pe-12 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_professional_dev_card" onClick={() => { setShowEducatorHub(false); try { window.__alloPdIntent = true; if (typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_pd_intent', '1'); else localStorage.setItem('alloflow_pd_intent', '1'); } catch (_) {} setIsCommunityCatalogOpen(true); }} className="w-full min-h-11 pe-12 flex items-start gap-3 p-4 bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-600 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <span className="text-3xl mt-1" aria-hidden="true">🎓</span>
                 <div>
                   <span className="block font-bold text-sky-800">{t('educator_hub.professional_dev_title') || 'Professional Development'}</span>

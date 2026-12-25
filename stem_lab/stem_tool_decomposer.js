@@ -1469,6 +1469,61 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       { id: 'waterlogged', label: 'Soggy Unturned Bin', browns: 62, greens: 38, moisture: 88, aeration: 18, summary: 'Good C:N (~28.6:1) ruined by waterlogged pore oxygen starvation' }
     ];
 
+    // Continuous bimodal mesophilic (~32°C) + thermophilic (~58°C) Q10 activity
+    // curve coupled with bell-shaped WFPS moisture-oxygen response (peaking ~50-60%
+    // moisture and dropping cleanly under waterlogging >70%).
+    function computeDecompositionRate(conditions) {
+      var c = (conditions && typeof conditions === 'object') ? conditions : {};
+      var tempC = _clamp(c.tempC, -10, 80, 25);
+      var humidity = _clamp(c.humidity, 0, 100, 70);
+      var oxygen = _clamp(c.oxygen, 0, 100, 50);
+
+      // 1. Bimodal Q10 temperature response (mesophilic peak ~32°C + thermophilic peak ~58°C)
+      var tempFactor = 0;
+      if (tempC > 0) {
+        var thawRamp = Math.min(1, tempC / 5);
+        var mesoQ10 = 0.86 * Math.pow(2, (tempC - 32) / 10) / (1 + Math.exp((tempC - 41) / 3.0)) * thawRamp;
+        var thermoPeak = 1.0 * Math.exp(-Math.pow(tempC - 58, 2) / (2 * 8.5 * 8.5)) / (1 + Math.exp((tempC - 68) / 2.2));
+        tempFactor = Math.min(1, Math.max(mesoQ10, thermoPeak) + 0.14 * Math.min(mesoQ10, thermoPeak));
+      }
+
+      // 2. Bell-shaped Water-Filled Pore Space (WFPS) moisture response peaking at 55%
+      var moistureFactor = 0;
+      if (humidity > 0) {
+        if (humidity <= 55) {
+          moistureFactor = Math.exp(-Math.pow(humidity - 55, 2) / (2 * 24 * 24)) * Math.min(1, humidity / 15);
+        } else {
+          moistureFactor = Math.exp(-Math.pow(humidity - 55, 2) / (2 * 22 * 22));
+        }
+      }
+
+      // 3. Waterlogging (>70% moisture) fills air pores and chokes effective O2 diffusion
+      var waterlogFactor = humidity > 70 ? Math.max(0.15, 1 - ((humidity - 70) / 36)) : 1;
+      var effectiveO2 = _clamp(oxygen * waterlogFactor, 0, 100, 0);
+      var oxygenFactor = effectiveO2 <= 0 ? 0 : Math.min(1, (effectiveO2 * 1.2) / (effectiveO2 + 20));
+
+      var rate = Number((tempFactor * moistureFactor * oxygenFactor).toFixed(4));
+      var category = rate < 0.05 ? 'stopped' : rate < 0.22 ? 'slow' : rate < 0.58 ? 'medium' : 'fast';
+      var guild = tempC <= 0 ? 'Frozen dormant'
+        : tempC >= 45 && tempC <= 68 ? 'Thermophilic bacteria'
+          : tempC > 68 ? 'Heat-inhibited (>68\u00B0C denaturation)'
+            : 'Mesophilic microbes & fungi';
+
+      return {
+        tempC: tempC,
+        humidity: humidity,
+        oxygen: oxygen,
+        tempFactor: Number(tempFactor.toFixed(4)),
+        moistureFactor: Number(moistureFactor.toFixed(4)),
+        waterlogFactor: Number(waterlogFactor.toFixed(4)),
+        effectiveO2: Number(effectiveO2.toFixed(1)),
+        oxygenFactor: Number(oxygenFactor.toFixed(4)),
+        rate: rate,
+        category: category,
+        guild: guild
+      };
+    }
+
     function computeCompostKinetics(params) {
       var p = (params && typeof params === 'object') ? params : {};
       var browns = Math.round(_clamp(p.browns, 0, 100, 62));
@@ -1492,24 +1547,63 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var cnScore = (cnRatio >= 25 && cnRatio <= 30) ? 1.0
         : (cnRatio < 25 ? Math.max(0.22, 1 - (25 - cnRatio) * 0.055) : Math.max(0.18, 1 - (cnRatio - 30) * 0.026));
-      var moistureScore = (moisture >= 45 && moisture <= 65) ? 1.0
-        : (moisture < 45 ? Math.max(0.06, moisture / 45) : Math.max(0.20, 1 - (moisture - 65) * 0.023));
+      // Bell-shaped WFPS moisture score peaking at 50-60% and dropping smoothly when dry or waterlogged
+      var moistureScore = moisture <= 0 ? 0.02
+        : (moisture <= 55
+          ? Math.max(0.06, Math.exp(-Math.pow(moisture - 55, 2) / (2 * 24 * 24)) * Math.min(1, moisture / 18))
+          : Math.max(0.14, Math.exp(-Math.pow(moisture - 55, 2) / (2 * 22 * 22))));
       var o2Score = effectiveO2 >= 60 ? 1.0 : Math.max(0.10, effectiveO2 / 60);
       var activityIndex = Number((cnScore * moistureScore * o2Score).toFixed(3));
 
-      // Ambient 60°F -> thermophilic ceiling 155°F when activityIndex === 1
-      var peakTempF = Math.round(60 + 95 * Math.pow(activityIndex, 0.72));
-      var days = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
-      var shape = [0.00, 0.44, 0.84, 1.00, 0.96, 0.84, 0.66, 0.48, 0.34, 0.24, 0.16];
+      // Dynamic 30-day coupled thermal-substrate ODE (ambient 60°F -> mesophilic -> thermophilic -> curing)
+      // C:N ratio controls readily biodegradable N-available kinetics; moisture controls heat capacity
+      // (wetter piles have higher thermal inertia) and WFPS oxygen transfer.
+      var ambientF = 60;
+      var tempF = ambientF;
+      var labileC = 1.0; // normalized readily-degradable substrate pool
+      var thermalInertia = 0.78 + 0.55 * (moisture / 100);
+      var nAccel = cnRatio < 25 ? 1.18 : (cnRatio <= 32 ? 1.0 : Math.max(0.38, 32 / cnRatio));
+      var heatLossK = 0.165 / thermalInertia;
+      var maxMetabolicDrive = 30.5 * Math.pow(activityIndex, 0.72) / thermalInertia;
+      var dt = 0.5;
+      var sampleDays = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
+      var sampleMap = Object.create(null);
+      sampleMap[0] = ambientF;
+      var peakTempF = ambientF;
+      var peakDay = 0;
+      var thermophilicStepDays = 0;
+
+      for (var step = 1; step <= 60; step++) {
+        var day = step * dt;
+        var tempCNow = (tempF - 32) * (5 / 9);
+        // Microbial self-heating accelerates smoothly from mesophilic into thermophilic range,
+        // and self-limits above 155°F (68°C) so piles never run away unphysically.
+        var bioTherm = computeDecompositionRate({ tempC: tempCNow, humidity: moisture, oxygen: aeration }).tempFactor;
+        var bioRate = (0.34 + 0.92 * bioTherm) * nAccel * (labileC / (0.28 + labileC));
+        var dTdt = (maxMetabolicDrive * bioRate - heatLossK * (tempF - ambientF));
+        tempF = Math.max(ambientF, Math.min(162, tempF + dTdt * dt));
+        var substrateBurn = 0.088 * activityIndex * bioRate * dt;
+        labileC = Math.max(0.03, labileC - substrateBurn);
+        if (tempF > peakTempF) {
+          peakTempF = tempF;
+          peakDay = day;
+        }
+        if (tempF >= 131) thermophilicStepDays += dt;
+        if (step % 6 === 0) {
+          sampleMap[Math.round(day)] = Math.round(tempF);
+        }
+      }
+
+      peakTempF = Math.round(peakTempF);
+      var thermophilicDays = Math.round(thermophilicStepDays);
       var curve = [];
-      var thermophilicDays = 0;
-      for (var i = 0; i < days.length; i++) {
-        var dayTempF = Math.round(60 + (peakTempF - 60) * shape[i]);
-        if (dayTempF >= 131) thermophilicDays += 3;
+      for (var i = 0; i < sampleDays.length; i++) {
+        var dDay = sampleDays[i];
+        var dayTempF = sampleMap[dDay] != null ? sampleMap[dDay] : ambientF;
         var dayGuild = dayTempF >= 131
           ? 'Thermophilic bacteria'
-          : (days[i] >= 18 && peakTempF >= 105 ? 'Actinomycetes & fungi (curing)' : (dayTempF >= 80 ? 'Mesophilic bacteria' : 'Slow psychrophilic microbes'));
-        curve.push({ day: days[i], tempF: dayTempF, guild: dayGuild });
+          : (dDay > peakDay && peakTempF >= 105 ? 'Actinomycetes & fungi (curing)' : (dayTempF >= 80 ? 'Mesophilic bacteria' : 'Slow psychrophilic microbes'));
+        curve.push({ day: dDay, tempF: dayTempF, guild: dayGuild });
       }
 
       var pathogenKillReached = peakTempF >= 131 && thermophilicDays >= 3;
@@ -1540,6 +1634,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         cnStatus: cnStatus,
         activityIndex: activityIndex,
         peakTempF: peakTempF,
+        peakDay: Number(peakDay.toFixed(1)),
         thermophilicDays: thermophilicDays,
         pathogenKillReached: pathogenKillReached,
         dominantGuild: dominantGuild,
@@ -1941,22 +2036,31 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           ? 'If decomposers stop working, where do the nutrients inside fallen leaves stay stuck?'
           : 'Why can plants not compensate for lost soil nitrate simply by increasing photosynthesis in bright sunlight?';
       } else {
-        var tempC = _clamp(st.tempC, -10, 60, 25);
+        var tempC = _clamp(st.tempC, -10, 75, 25);
         var humidity = _clamp(st.humidity, 0, 100, 70);
         var oxygen = _clamp(st.oxygen, 0, 100, 50);
+        var rateInfo = computeDecompositionRate({ tempC: tempC, humidity: humidity, oxygen: oxygen });
         if (tempC <= 0) {
           severity = 'warning';
           findings.push('Frozen dormancy (' + tempC + '\u00B0C): ice locks water films and halts microbial enzyme kinetics.');
-          actionSteps.push('Warm temperature into the 25\u201338\u00B0C active zone to restart biological decomposition.');
-        } else if (tempC < 16 || tempC >= 40) {
+          actionSteps.push('Warm temperature into the mesophilic (25\u201338\u00B0C) or thermophilic (50\u201362\u00B0C) zone to restart decay.');
+        } else if (tempC > 68) {
+          severity = 'warning';
+          findings.push('Extreme heat denaturation (' + tempC + '\u00B0C): enzymes denature above ~68\u00B0C, suppressing even thermophiles.');
+          actionSteps.push('Turn and vent the pile back toward 52\u201362\u00B0C so thermophilic hot composting thrives.');
+        } else if (tempC < 15) {
           severity = 'caution';
-          findings.push('Thermal stress (' + tempC + '\u00B0C): outside the 16\u201339\u00B0C mesophilic peak window in this rate model.');
-          actionSteps.push('Adjust temperature between 25\u00B0C and 38\u00B0C and compare your logged rate.');
+          findings.push('Cool Q\u2081\u2080 slowdown (' + tempC + '\u00B0C): low kinetic energy slows mesophilic enzymes.');
+          actionSteps.push('Warm toward 30\u201335\u00B0C (mesophilic) or 55\u201360\u00B0C (thermophilic hot compost) and compare rates.');
         }
-        if (humidity < 45) {
+        if (humidity < 40) {
           if (severity === 'optimal') severity = 'caution';
-          findings.push('Moisture deficit (' + humidity + '% humidity): microbes need moisture films to secrete digestive enzymes.');
-          actionSteps.push('Raise humidity to 70%+ to observe rapid microbial breakdown.');
+          findings.push('Moisture deficit (' + humidity + '% moisture): microbes need water films to secrete digestive enzymes.');
+          actionSteps.push('Raise moisture into the optimal 50\u201360% WFPS window.');
+        } else if (humidity > 72) {
+          severity = 'warning';
+          findings.push('Waterlogging (' + humidity + '% moisture): excess water fills pore spaces, cutting effective O\u2082 to ' + rateInfo.effectiveO2 + '% and slowing aerobic decay.');
+          actionSteps.push('Dry or add carbon browns to bring moisture back to 50\u201360% for peak air-water balance.');
         }
         if (oxygen < 45) {
           severity = 'warning';
@@ -1964,10 +2068,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           actionSteps.push('Increase oxygen above 70% (like turning a compost bin) to unlock fast hot composting.');
         }
         if (findings.length === 0) {
-          headline = 'Healthy Aerobic Decomposition Window (' + tempC + '\u00B0C \u00B7 ' + humidity + '% RH \u00B7 ' + oxygen + '% O\u2082)';
-          findings.push('Warmth, moisture, and oxygen are all aligned for active aerobic decay.');
-          actionSteps.push('Hold two sliders high and drop the third to 0 to prove whether all three factors are necessary.');
-          socraticQuestion = 'Which single variable, when dropped to zero, stops decomposition even if the other two stay optimal?';
+          headline = 'Healthy Aerobic Decomposition Window (' + tempC + '\u00B0C \u00B7 ' + humidity + '% moisture \u00B7 ' + rateInfo.effectiveO2 + '% eff. O\u2082 \u00B7 ' + rateInfo.guild + ')';
+          findings.push('Warmth, pore moisture (WFPS), and oxygen are aligned for active aerobic decay.');
+          actionSteps.push('Compare 32\u00B0C (mesophilic) vs. 58\u00B0C (thermophilic hot compost) and test waterlogging above 80% moisture.');
+          socraticQuestion = 'Why does raising moisture from 55% to 95% slow decomposition even though microbes need water?';
         } else {
           headline = 'Decomposition Rate Bottleneck Diagnosed';
           socraticQuestion = band === 'k2' || band === 'g35'
@@ -2010,6 +2114,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       evaluateMixPrediction: evaluateMixPrediction,
       explainQuizDistractor: explainQuizDistractor,
       answerMaterialQuestionOffline: answerMaterialQuestionOffline,
+      computeDecompositionRate: computeDecompositionRate,
       computeCompostKinetics: computeCompostKinetics,
       evaluateCompostForecast: evaluateCompostForecast,
       evaluateFoodWebPerturbation: evaluateFoodWebPerturbation,
@@ -6744,15 +6849,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               });
             }
             function rateState(conditions) {
-              var rate = (conditions.tempC > 15 && conditions.tempC < 40 ? 1 : 0.2) * (conditions.humidity / 100) * (conditions.oxygen / 100);
-              return rate < 0.05 ? 'stopped' : rate < 0.25 ? 'slow' : rate < 0.6 ? 'medium' : 'fast';
+              return DECOMPOSER_ENGINE.computeDecompositionRate(conditions).category;
             }
-            var state = rateState(iq);
+            var rateDetail = DECOMPOSER_ENGINE.computeDecompositionRate(iq);
+            var state = rateDetail.category;
             var rateMeta = Object.create(null);
             rateMeta.stopped = { label: '🧊 Stopped', name: 'Stopped', color: '#0e7490', bg: '#ecfeff', border: '#67e8f9', desc: 'Temperature out of range or no moisture/oxygen.' };
-            rateMeta.slow    = { label: '🐢 Slow', name: 'Slow', color: '#92400e', bg: '#fffbeb', border: '#fcd34d', desc: 'Marginal conditions. Months to years.' };
-            rateMeta.medium  = { label: '🟢 Medium', name: 'Medium', color: '#047857', bg: '#ecfdf5', border: '#86efac', desc: 'Normal compost conditions. Weeks to months.' };
-            rateMeta.fast    = { label: '🔥 Fast (hot compost)', name: 'Fast (hot compost)', color: '#b91c1c', bg: '#fef2f2', border: '#fca5a5', desc: 'Optimal: 30-40°C, 70%+ humidity, abundant O₂. Days to weeks.' };
+            rateMeta.slow    = { label: '🐢 Slow', name: 'Slow', color: '#92400e', bg: '#fffbeb', border: '#fcd34d', desc: 'Marginal, cold, dry, or waterlogged conditions. Months to years.' };
+            rateMeta.medium  = { label: '🟢 Medium', name: 'Medium', color: '#047857', bg: '#ecfdf5', border: '#86efac', desc: 'Active compost conditions. Weeks to months.' };
+            rateMeta.fast    = { label: '🔥 Fast (hot compost)', name: 'Fast (hot compost)', color: '#b91c1c', bg: '#fef2f2', border: '#fca5a5', desc: 'Optimal mesophilic (~32\u00B0C) or thermophilic (~55\u201362\u00B0C) heat, 50\u201360% WFPS moisture, abundant O\u2082.' };
             var sm = _ownGet(rateMeta, state) || rateMeta.stopped;
             var readings = Array.isArray(iq.log) ? iq.log.slice(-8) : [];
             // Older saved activities have readings but no sequence counter.
@@ -6856,10 +6961,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   'aria-label': __alloT('stem.decomposer.estimated_rate', 'Estimated decomposition rate'),
                   className: 'p-3 rounded-lg text-center', style: { background: sm.bg, border: '2px solid ' + sm.border } },
                   h('div', { className: 'text-base font-black', style: { color: sm.color } }, sm.label),
-                  h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, sm.desc)
+                  h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, sm.desc),
+                  h('div', { className: 'text-[0.6875rem] font-mono text-slate-700 mt-1' },
+                    'Activity: ' + Math.round(rateDetail.rate * 100) + '% · ' + rateDetail.guild + ' · Effective O\u2082: ' + rateDetail.effectiveO2 + '%' + (iq.humidity > 70 ? ' (waterlogged pores)' : ''))
                 ),
                 h('div', { className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,9em),1fr))' } },
-                  [{ k: 'tempC', l: 'Temp (°C)', mn: -10, mx: 60, st: 1 },
+                  [{ k: 'tempC', l: 'Temp (°C)', mn: -10, mx: 75, st: 1 },
                    { k: 'humidity', l: 'Humidity (%)', mn: 0, mx: 100, st: 5 },
                    { k: 'oxygen', l: 'Oxygen (%)', mn: 0, mx: 100, st: 5 }].map(function(s) {
                     return h('div', { key: s.k },

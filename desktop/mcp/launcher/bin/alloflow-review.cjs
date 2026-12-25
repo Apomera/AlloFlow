@@ -10,6 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { PKG, ensureBundle } = require('../lib/bundle_manager.cjs');
 
 function parseArgs(argv) {
   const opts = {
@@ -20,6 +21,11 @@ function parseArgs(argv) {
     enableDecisionModel: false,
     open: false,
     help: false,
+    bundle: process.env.ALLOFLOW_MCP_BUNDLE_PATH || null,
+    fromCheckout: null,
+    version: PKG.version,
+    cacheDir: null,
+    noDownload: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
@@ -27,12 +33,50 @@ function parseArgs(argv) {
     else if (a === '--open') opts.open = true;
     else if (a === '--full-pipeline') opts.fullPipeline = true;
     else if (a === '--enable-decision-model') opts.enableDecisionModel = true;
+    else if (a === '--no-download') opts.noDownload = true;
     else if (a === '--root' && argv[i + 1]) opts.rootDir = argv[++i];
     else if (a === '--port' && argv[i + 1]) opts.port = Number(argv[++i]);
     else if (a === '--host' && argv[i + 1]) opts.host = argv[++i];
+    else if (a === '--bundle' && argv[i + 1]) opts.bundle = argv[++i];
+    else if (a.startsWith('--bundle=')) opts.bundle = a.slice('--bundle='.length);
+    else if (a === '--from-checkout' && argv[i + 1]) opts.fromCheckout = argv[++i];
+    else if (a.startsWith('--from-checkout=')) opts.fromCheckout = a.slice('--from-checkout='.length);
+    else if (a === '--version' && argv[i + 1]) opts.version = argv[++i];
+    else if (a.startsWith('--version=')) opts.version = a.slice('--version='.length);
+    else if (a === '--cache-dir' && argv[i + 1]) opts.cacheDir = argv[++i];
+    else if (a.startsWith('--cache-dir=')) opts.cacheDir = a.slice('--cache-dir='.length);
     else throw new Error(`Unknown or incomplete argument: ${a}`);
   }
   return opts;
+}
+
+async function resolveReviewServerPath(opts = {}) {
+  const explicitCheckout = opts.fromCheckout
+    ? path.join(path.resolve(opts.fromCheckout), 'dev-tools', 'day2_review_server.cjs')
+    : null;
+  const repoCheckout = path.resolve(__dirname, '..', '..', '..', '..', 'dev-tools', 'day2_review_server.cjs');
+  for (const cand of [explicitCheckout, !opts.bundle ? repoCheckout : null].filter(Boolean)) {
+    if (fs.existsSync(cand)) return cand;
+  }
+  try {
+    const bundle = await ensureBundle({
+      version: opts.version || PKG.version,
+      bundlePath: opts.bundle || null,
+      fromCheckout: opts.fromCheckout || null,
+      cacheDir: opts.cacheDir || null,
+      allowDownload: !opts.noDownload,
+      log: (m) => process.stderr.write('[alloflow-review] ' + m + '\n'),
+    });
+    const bundledCandidates = [
+      bundle && bundle.bundleDir && path.join(bundle.bundleDir, 'server', 'day2_review_server.cjs'),
+      bundle && bundle.bundleDir && path.join(bundle.bundleDir, 'dev-tools', 'day2_review_server.cjs'),
+    ].filter(Boolean);
+    for (const cand of bundledCandidates) {
+      if (fs.existsSync(cand)) return cand;
+    }
+  } catch (_) {}
+  if (!opts.bundle && fs.existsSync(repoCheckout)) return repoCheckout;
+  return null;
 }
 
 function openBrowserUrl(url) {
@@ -50,7 +94,7 @@ function openBrowserUrl(url) {
   }
 }
 
-function main() {
+async function main() {
   let opts;
   try {
     opts = parseArgs(process.argv.slice(2));
@@ -62,16 +106,16 @@ function main() {
     console.log([
       'AlloFlow Zero-Terminal Remediation Studio Launcher',
       '',
-      'Usage: alloflow-review [--root <dir>] [--port 4173] [--host 127.0.0.1] [--full-pipeline] [--enable-decision-model] [--open]',
+      'Usage: alloflow-review [--root <dir>] [--port 4173] [--host 127.0.0.1] [--full-pipeline] [--enable-decision-model] [--bundle <mcpb>] [--from-checkout <dir>] [--open]',
       '',
       'Starts the loopback-only browser Review Studio & Spot-Check Runner (zero external egress).',
     ].join('\n'));
     return;
   }
 
-  const serverPath = path.resolve(__dirname, '..', '..', '..', '..', 'dev-tools', 'day2_review_server.cjs');
-  if (!fs.existsSync(serverPath)) {
-    console.error(`Unable to locate day2_review_server.cjs at ${serverPath}. Run from an AlloFlow checkout.`);
+  const serverPath = await resolveReviewServerPath(opts);
+  if (!serverPath || !fs.existsSync(serverPath)) {
+    console.error('Unable to locate day2_review_server.cjs in a local checkout or cached MCPB bundle. Pass --bundle <alloflow-remediation.mcpb> or --from-checkout <repo-dir>.');
     process.exit(1);
   }
 
@@ -106,7 +150,10 @@ function main() {
 }
 
 if (require.main === module) {
-  main();
+  main().catch((err) => {
+    console.error(`Failed to start AlloFlow Remediation Studio: ${(err && err.message) || err}`);
+    process.exit(1);
+  });
 }
 
-module.exports = { parseArgs, openBrowserUrl };
+module.exports = { parseArgs, openBrowserUrl, resolveReviewServerPath };

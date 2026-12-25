@@ -227,7 +227,8 @@
         add(host, 'p', 'Passage completed · No score');
         return;
       }
-      const items = s.items.filter(t => t.activity === r.focus && !t.practice && t.attempted);
+      const expectedAct = r.focus === 'math_comp_practice' ? 'math_computation' : r.focus;
+      const items = s.items.filter(t => t.activity === expectedAct && !t.practice && t.attempted);
       const correct = items.filter(t => t.firstTry && t.correct);
       const retry = items.filter(t => !t.firstTry || !t.correct).map(t => t.word).filter(Boolean);
       if (items.length) add(host, 'p', correct.length + ' of ' + items.length + ' correct on the first try.');
@@ -260,7 +261,8 @@
         const status = entry ? 'Received' + when : closed.has(id) ? 'Closed' : expired ? 'Expired' : 'Waiting';
         card.badge.textContent = ' · ' + status;
         card.row.classList.toggle('returned', !!entry);
-        const type = r.focus === 'math_ccc' ? 'fact' : r.focus === 'read_along' ? 'page' : 'word';
+        const isMath = kit.isMathFocus ? kit.isMathFocus(r.focus) : (r.focus === 'math_ccc' || r.focus === 'math_rehearsal');
+        const type = isMath ? 'fact' : r.focus === 'read_along' ? 'page' : 'word';
         const notes = [kit.focus[r.focus], many(r.total, type)];
         if (!offline) notes.push(closed.has(id) ? 'Link closed' :
           (expired ? 'Expired ' : 'Open until ') + new Date(r.expiresAt).toLocaleString());

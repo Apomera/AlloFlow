@@ -945,7 +945,7 @@
     var errorState = React.useState(''), error = errorState[0], setError = errorState[1];
     var busyState = React.useState(false), busy = busyState[0], setBusy = busyState[1];
     var formState = React.useState({ password: '', confirm: '', recovery: '', saved: false, idle: 15, recover: false, backupSecret: '', restoreRecovery: false, restoreNewPassword: '', deletePassword: '', deletePhrase: '', retentionApproved: false, holdsReviewed: false, otherClinicalWindowsClosed: false }), form = formState[0], setForm = formState[1];
-    var live = React.useRef(true), childRef = React.useRef(null), lockStatusRef = React.useRef(null), sessionRef = React.useRef(null), renderedChildRef = React.useRef(null);
+    var live = React.useRef(true), childRef = React.useRef(null), lockStatusRef = React.useRef(null), sessionRef = React.useRef(null), renderedChildRef = React.useRef(null), gateRef = React.useRef(null);
     var actionOwnerRef = React.useRef({ source: props.service }), actionRef = React.useRef(null), resolvedServiceRef = React.useRef(null);
     // Invalidate pending UI work as soon as a different owner is rendered,
     // including the interval before its asynchronous initialization finishes.
@@ -985,6 +985,31 @@
       deletionPreviousPhase.current = status.phase;
     }, [status.phase, busy]);
     React.useEffect(function () { return service && service.attachView ? service.attachView() : undefined; }, [service]);
+    React.useEffect(function () {
+      if (root.document && root.document.head && !root.document.getElementById('allo-sensitive-workspace-a11y-css')) {
+        try {
+          var st = root.document.createElement('style');
+          st.id = 'allo-sensitive-workspace-a11y-css';
+          st.textContent = [
+            '[data-sensitive-workspace="true"] { overflow-wrap: anywhere; }',
+            '[data-sensitive-workspace="true"] :focus-visible { outline: 3px solid #4f46e5 !important; outline-offset: 2px !important; }',
+            ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-sensitive-workspace="true"] { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }',
+            ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-sensitive-workspace="true"] [data-sw-practice-door] { background-color: #1e1b4b !important; border-color: #6366f1 !important; color: #f8fafc !important; }',
+            ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-sensitive-workspace="true"] :where(input, select) { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+            ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-sensitive-workspace="true"] [role="alert"] { color: #fecaca !important; }',
+            ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"], :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] [data-sw-practice-door] { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+            ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] :where(input, select, button) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+            ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] [role="alert"] { color: #ff8080 !important; }',
+            ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }'
+          ].join('\n');
+          root.document.head.appendChild(st);
+        } catch (_) {}
+      }
+      var el = gateRef.current;
+      if (el && root.document && !el.contains(root.document.activeElement) && typeof el.focus === 'function') {
+        try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (__) {} }
+      }
+    }, [feature]);
     async function act(fn) {
       if (busy || !service || !resolvedServiceRef.current || resolvedServiceRef.current.owner !== actionOwnerRef.current || resolvedServiceRef.current.service !== service || (actionRef.current && actionRef.current.owner === actionOwnerRef.current)) return;
       var action = { owner: actionOwnerRef.current }, context = service.getStatus(); actionRef.current = action; setBusy(true); setError('');
@@ -1059,7 +1084,7 @@
         h('div', { ref: childRef, 'aria-busy': status.phase === 'locking', hidden: status.phase === 'locking', 'aria-hidden': status.phase === 'locking' ? true : undefined }, renderedChildRef.current));
       }
     }
-    return h('section', { 'data-sensitive-workspace': 'true', 'aria-label': title + ' record protection', style: { boxSizing: 'border-box', width: '100%', maxWidth: 'min(760px, 100%)', margin: '24px auto', padding: 16, color: '#0f172a', background: '#fff', border: '1px solid #64748b', borderRadius: 12, overflowX: 'hidden' } },
+    return h('section', { ref: gateRef, tabIndex: -1, 'data-sensitive-workspace': 'true', 'aria-label': title + ' record protection', style: { boxSizing: 'border-box', width: '100%', maxWidth: 'min(760px, 100%)', margin: '24px auto', padding: 16, color: '#0f172a', background: '#fff', border: '1px solid #64748b', borderRadius: 12, overflowX: 'hidden' } },
       h('h2', null, title + ': protect student records'),
       h('p', null, 'Ordinary teaching tools and student activities do not need this password. Real clinical records use a separate encrypted workspace.'),
       h('details', { open: true }, h('summary', null, 'View a synthetic example'),

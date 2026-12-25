@@ -1,5 +1,5 @@
 function createSheets(nativeSkills,math){
- const skills=math.allSkills(nativeSkills),stripSkills=math.fractions.ids;
+ const skills=math.allSkills(nativeSkills),allCatalogSkills=math.catalogSkills?math.catalogSkills(nativeSkills):skills,stripSkills=math.fractions.ids;
  const strips=typeof module==='object'&&module.exports?require('./strip_model.js'):StripModel;
  const sections=typeof module==='object'&&module.exports?require('./worksheet_sections.js'):SheetSections;
  const writing=typeof module==='object'&&module.exports?require('./writing_space.js'):WritingSpace;
@@ -11,10 +11,66 @@ function createSheets(nativeSkills,math){
  const jumps=typeof module==='object'&&module.exports?require('./jump_line.js'):JumpLine;
  const valid=(ok,message='Choose a valid Studio worksheet setup.')=>{if(!ok)throw Error(message)};
  const text=(value,max)=>typeof value==='string'&&value.length<=max&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(value);
- const lesson=id=>skills.find(l=>l.id===id);
+ const lesson=id=>skills.find(l=>l.id===id)||allCatalogSkills.find(l=>l.id===id);
  const base=skill=>({version,source:'studio',skill,review:'',level:1,format:'both',count:4,support:'guide',seed:1,copies:1,
   title:'',directions:'',size:'standard',layout:'row',items:[]});
- function ownFact(line,name){
+ function gcd(x,y){let a=Math.abs(x),b=Math.abs(y);while(b)[a,b]=[b,a%b];return a||1}
+ function ownFactExtended(line,name){
+  const error=message=>valid(false,name+' · '+message);
+  const [expr,custom,...extra]=line.split('|').map(x=>x.trim());
+  if(extra.length||custom!==undefined&&(!custom||!text(custom,86)))error('Write up to 86 characters after a single | for your story.');
+  const raw=math.wide.ungroup(expr).replaceAll(/[_□]+/g,'?').replace(/[*xX](?=\s*[\d(-])/g,'×').replace(/–/g,'−');
+  // 1) 1- or 2-step linear equation: ax + b = c, ax - b = c, x + b = c, ax = c
+  const eqM=raw.replace(/−/g,'-').match(/^(-?\d+)?\s*([a-wyz])\s*(?:([+-])\s*(\d+))?\s*=\s*(-?\d+)$/i);
+  if(eqM){
+   const a=eqM[1]===undefined?1:eqM[1]==='-'?-1:Number(eqM[1]),v=eqM[2],op=eqM[3]||'',b=eqM[4]?Number(eqM[4]):0,c=Number(eqM[5]);
+   if(!a)error('Coefficient cannot be zero.');
+   const rhs=op==='+'?c-b:op==='-'?c+b:c;
+   const x=rhs/a;
+   if(!Number.isFinite(x)||Math.abs(x)>9999)error('Equation solution is out of range.');
+   const ans=Number.isInteger(x)?String(x):Number(x.toFixed(4)).toString();
+   const cleanEq=(a===1?'':a===-1?'−':a)+v+(op?' '+(op==='-'?'−':'+')+' '+b:'')+' = '+(c<0?'−'+Math.abs(c):c);
+   return {id:'own',a,b,n:ans,q:custom||(cleanEq+' → '+v+' = □'),math:cleanEq+' → '+v+' = □',proof:cleanEq+' ⇒ '+v+' = '+ans,
+    method:'Use inverse operations on both sides to isolate '+v+'.',op:'',unit:'',cue:'',custom:Boolean(custom),nonWhole:true};
+  }
+  // 2) Fraction arithmetic: a/b op c/d
+  const frM=raw.match(/^(\d{1,2})\/(\d{1,2})\s*([+−\-×÷])\s*(\d{1,2})\/(\d{1,2})(?:\s*=\s*\?)?$/);
+  if(frM){
+   const [n1,d1,n2,d2]=[+frM[1],+frM[2],+frM[4],+frM[5]],op=frM[3]==='-'?'−':frM[3];
+   if(!d1||!d2||(op==='÷'&&!n2))error('Denominators and divisors must be nonzero.');
+   let rn,rd;
+   if(op==='+'){rn=n1*d2+n2*d1;rd=d1*d2}
+   else if(op==='−'){rn=n1*d2-n2*d1;rd=d1*d2}
+   else if(op==='×'){rn=n1*n2;rd=d1*d2}
+   else{rn=n1*d2;rd=d1*n2}
+   const g=gcd(rn,rd),sn=rn/g,sd=rd/g,ans=sd===1?String(sn):sn+'/'+sd;
+   const eq=n1+'/'+d1+' '+op+' '+n2+'/'+d2+' = □';
+   return {id:'own',a:n1,b:d1,n:ans,q:custom||eq,math:eq,proof:n1+'/'+d1+' '+op+' '+n2+'/'+d2+' = '+ans,
+    method:'Compute with exact fractions and simplify to '+ans+'.',op:'',unit:'',cue:'',custom:Boolean(custom),nonWhole:true};
+  }
+  // 3) Signed integers, decimals, and division with remainders
+  const numM=raw.replace(/−/g,'-').replace(/\//g,'÷').match(/^(-?\d+(?:\.\d{1,3})?)\s*([+\-×÷])\s*\(?(-?\d+(?:\.\d{1,3})?)\)?(?:\s*=\s*\?)?$/);
+  if(numM){
+   const a=Number(numM[1]),b=Number(numM[3]),op=numM[2]==='-'?'−':numM[2];
+   if(op==='÷'&&b===0)error('Division needs a nonzero divisor.');
+   const fmt=v=>v<0?'−'+Math.abs(v):String(v);
+   if(op==='÷'&&Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>0&&a%b!==0){
+    const q=Math.floor(a/b),r=a%b,ans=q+' R '+r,eq=a+' ÷ '+b+' = □';
+    return {id:'own',a,b,n:ans,q:custom||eq,math:eq,proof:a+' ÷ '+b+' = '+ans,
+     method:'Check · '+b+' × '+q+' + '+r+' = '+a,op:'',unit:'',cue:'',custom:Boolean(custom),nonWhole:true};
+   }
+   const rawRes={'+':a+b,'−':a-b,'×':a*b,'÷':a/b}[op];
+   if(!Number.isFinite(rawRes)||Math.abs(rawRes)>999999)error('Result out of range.');
+   const rounded=Math.round(rawRes*10000)/10000;
+   const ans=Number.isInteger(rounded)?String(rounded):String(rounded);
+   const sb=b<0?'('+fmt(b)+')':fmt(b),eq=fmt(a)+' '+op+' '+sb+' = □';
+   return {id:'own',a,b,n:ans,q:custom||eq,math:eq,proof:fmt(a)+' '+op+' '+sb+' = '+fmt(rounded),
+    method:'Check with the inverse operation.',op:'',unit:'',cue:'',custom:Boolean(custom),nonWhole:!Number.isInteger(rounded)||rounded<0};
+  }
+  return ownFact(line,name);
+ }
+ function ownFact(line,name,opts){
+  if(opts&&opts.extended)return ownFactExtended(line,name);
   const error=message=>valid(false,name+' · '+message);
   const [expr,custom,...extra]=line.split('|').map(x=>x.trim());
   if(extra.length||custom!==undefined&&(!custom||!text(custom,86)))error('Write up to 86 characters after a single | for your story.');
@@ -113,6 +169,30 @@ function createSheets(nativeSkills,math){
    const options=count===2?signs.filter(sign=>sign!==omit):signs.slice();
    return {...c,options,correct:[options.indexOf(c.n)],multiple:false};
   }
+  // Support non-whole-number extended skills (decimals, signed integers, fractions, mixed numbers, remainders)
+  if(c.nonWhole||typeof c.n==='string'||c.n<0){
+   const correct=String(c.n);
+   const alts=[];
+   const remM=correct.match(/^(\d+)\s+R\s+(\d+)$/);
+   if(remM){
+    const q=+remM[1],r=+remM[2];
+    alts.push((q+1)+' R '+r,Math.max(0,q-1)+' R '+r,q+' R '+(r+1),q+' R '+Math.max(0,r-1));
+   }else if(/^-?\d+(?:\.\d+)?$/.test(correct)){
+    const v=Number(correct),dec=correct.includes('.')?correct.split('.')[1].length:0,step=dec===2?0.1:dec===1?0.1:1;
+    const fmt=x=>dec?x.toFixed(dec).replace(/(\.\d*[1-9])0+$/,'$1').replace(/\.0+$/,''):String(Math.round(x));
+    for(const d of [step,-step,1,-1,2,-2,-2*v])if(fmt(v+d)!==correct)alts.push(fmt(v+d));
+   }else if(/^\d+\s+\d+\/\d+$/.test(correct)){
+    const [w,fr]=correct.split(' '),[nu,de]=fr.split('/').map(Number);
+    alts.push((+w+1)+' '+nu+'/'+de,w+' '+((nu%de)+1)+'/'+de,w+' '+Math.max(1,nu-1)+'/'+de,(+w*de+nu)+'/'+de);
+   }else if(/^\d+\/\d+$/.test(correct)){
+    const [nu,de]=correct.split('/').map(Number);
+    alts.push((nu+1)+'/'+de,Math.max(1,nu-1)+'/'+de,nu+'/'+(de+1),(nu+1)+'/'+(de+1));
+   }
+   const uniq=[...new Set(order(alts.filter(x=>x&&x!==correct),seed))];
+   if(uniq.length<count-1)return c;
+   const opts=order([correct,...uniq.slice(0,count-1)],seed^0x45d9f3b);
+   return {...c,options:opts,multiple:false,correct:[opts.indexOf(correct)]};
+  }
   const n=c.n,percent=c.id==='tenths',step=percent?10:1;
   const max=wide(c.id)?(c.a<1000?999:9999):percent?100:['ten','back','line','parts'].includes(c.id)?10:
    math.missing.ids.includes(c.id)?(c.id==='startDivide'?100:c.id==='missingGroups'?10:30):
@@ -138,9 +218,10 @@ function createSheets(nativeSkills,math){
  // unknown, so there is no bank of counters that could reveal the product.
  const placeSkills=['trade','unbundle','columns',...math.columns.ids];
  const blockSkills=[...placeSkills,'teen','bridge','back'];
+ const wideBlockMatch=c=>wide(c.id)&&c.a>=100&&c.a<=9999;
  const jumpSkills=['line','parts','ten','teen','bridge','back'];
- const jumpMatch=c=>jumpSkills.includes(c.id)||c.id==='own'&&!c.custom&&['+','−'].includes(c.op)&&c.a<=20&&c.n<=20;
- const jumpStart=c=>({min:0,max:['line','parts','ten'].includes(c.id)?10:20,by:1,start:c.id==='ten'?c.b:c.a});
+ const jumpMatch=c=>jumpSkills.includes(c.id)||c.id==='signedOps'||c.id==='own'&&!c.custom&&['+','−'].includes(c.op)&&c.a<=20&&c.n<=20;
+ const jumpStart=c=>c.id==='signedOps'?{min:-10,max:10,by:1,start:c.a}:{min:0,max:['line','parts','ten'].includes(c.id)?10:20,by:1,start:c.id==='ten'?c.b:c.a};
  // A pasted equation may have a missing first number. Only infer the start
  // when the result is the blank, even if a story replaces the notation.
  const blockMatch=c=>blockSkills.includes(c.id)||c.id==='own'&&/^\d+ [−+] \d+ = □$/.test(c.math)&&
@@ -213,14 +294,14 @@ function createSheets(nativeSkills,math){
   }
   if(mat==='strips'){
    if(['own','written'].includes(id))info.strips=strips.config(meta.strips);
-   else valid(stripSkills.includes(id)&&meta.strips===undefined,'Choose a strip skill or write a custom question.');
+   else valid((stripSkills.includes(id)||id==='equivalentScale')&&meta.strips===undefined,'Choose a strip skill or write a custom question.');
   }else valid(meta.strips===undefined);
   if(mat==='jumps'){
    if(['own','written'].includes(id))info.jumps=jumps.config(meta.jumps);
-   else valid(jumpSkills.includes(id)&&meta.jumps===undefined,'Choose a number-line skill or write your own problem.');
+   else valid((jumpSkills.includes(id)||id==='signedOps')&&meta.jumps===undefined,'Choose a number-line skill or write your own problem.');
   }else valid(meta.jumps===undefined);
   if(mat==='blocks'){
-   valid(blockSkills.includes(id)||['own','written'].includes(id),'Choose a place value skill or write your own problem for blocks.');
+   valid(blockSkills.includes(id)||wide(id)||['own','written'].includes(id),'Choose a place value skill or write your own problem for blocks.');
    if(meta.blockStart!==undefined){
     valid(['own','written'].includes(id)&&Number.isInteger(meta.blockStart)&&meta.blockStart>=0&&meta.blockStart<=99,
      'Choose a starting number from 0 to 99.');
@@ -486,7 +567,7 @@ function createSheets(nativeSkills,math){
   const useDigits=(c,i)=>c.mat==='digits'||wideGrid(c,i)||autoDigits(c)&&apply(s.digitMode,c,i,firstDigits);
   const autoJump=(c,i)=>automatic(c)&&!useDigits(c,i)&&jumpMatch(c);
   const firstJump=sourceCards.findIndex(autoJump);
-  const useJump=(c,i)=>c.mat==='jumps'||autoJump(c,i)&&apply(s.jumpMode,c,i,firstJump);
+  const useJump=(c,i)=>c.mat==='jumps'||(c.id==='signedOps'&&automatic(c)&&(s.support==='tools'||s.support==='guide'&&i===0))||autoJump(c,i)&&apply(s.jumpMode,c,i,firstJump);
   const autoBlocks=(c,i)=>automatic(c)&&!useDigits(c,i)&&blockMatch(c)&&!useJump(c,i);
   const firstBlocks=sourceCards.findIndex(autoBlocks);
   const autoCounter=c=>automatic(c)&&counterSkills.includes(c.id);
@@ -506,8 +587,8 @@ function createSheets(nativeSkills,math){
      if(model.prompts&&!model.decision)model.prompts=math.prompts(model);
     }
    }else if(m.mat==='blocks'||autoBlocks(c,i)&&apply(s.blockMode,c,i,firstBlocks)){
-    c.blocks={start:m.blockStart??(blockMatch(c)?c.a:0)};
-    if(model?.id===c.id&&!model.jumps&&blockSkills.includes(c.id))model.blocks={start:model.a};
+    c.blocks={start:m.blockStart??(blockMatch(c)||wideBlockMatch(c)?c.a:0)};
+    if(model?.id===c.id&&!model.jumps&&(blockSkills.includes(c.id)||wideBlockMatch(model)))model.blocks={start:model.a};
    }
    if(m.mat==='counters'||autoCounter(c)&&apply(s.counterMode,c,i,firstCounter))c.counters=counterInfo(c,m);
    const include=apply(s.promptMode,c,i,first);
@@ -785,7 +866,7 @@ function createSheets(nativeSkills,math){
  const factory=typeof createWorksheetLessons==='function'?createWorksheetLessons:require('./worksheet_lesson.js');
  const makeExamples=typeof createWorksheetExamples==='function'?createWorksheetExamples:require('./worksheet_examples.js');
  const examples=makeExamples(math,{valid,text,lesson,pool,ownFact,readCard,restore,editable,example,lessons:()=>lessons});
- const lessons=factory(math,skills,{decisions,examples,base,restore,editable,readCard,example,order,pool,digitSkills:digits.skills,blockSkills,counterSkills,jumpSkills,stripSkills});
- return {decisions,choices,digitMatch,digitSkills:digits.skills,lessons,examples,sections,stripSkills,base,restore,generate,plan,ownFact,itemId,versions,available,editable,edit,resize,rebuild,appendList,tryFirst,choiceStart,coach,jumpSkills,jumpMatch,counterSkills,blockSkills,blockMatch};
+ const lessons=factory(math,allCatalogSkills,{decisions,examples,base,restore,editable,readCard,example,order,pool,digitSkills:digits.skills,blockSkills,counterSkills,jumpSkills,stripSkills});
+ return {decisions,choices,digitMatch,digitSkills:digits.skills,lessons,examples,sections,stripSkills,base,restore,generate,plan,ownFact,ownFactExtended,itemId,versions,available,editable,edit,resize,rebuild,appendList,tryFirst,choiceStart,coach,jumpSkills,jumpMatch,counterSkills,blockSkills,blockMatch};
 }
 if(typeof module==='object'&&module.exports)module.exports=createSheets;
