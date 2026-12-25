@@ -1049,4 +1049,123 @@ describe('Deep MCPB Refinement (Wave A — Zero-Chromium)', () => {
     expect(typeof chrome.cliPath).toBe('string');
     expect(fs.existsSync(chrome.cliPath)).toBe(true);
   });
+
+  it('exposes Phase 4 modular driver and stdio domain modules with full export, closure, and checkpoint coverage', async () => {
+    const Driver = require(DRIVER_PATH);
+    const Builder = require(path.join(MCP_DIR, 'build_mcpb.cjs'));
+    const CheckpointSchema = require(path.join(MCP_DIR, 'driver_checkpoint_schema.cjs'));
+    const RuntimeAssets = require(path.join(MCP_DIR, 'driver_runtime_assets.cjs'));
+    const ProviderTransport = require(path.join(MCP_DIR, 'driver_provider_transport.cjs'));
+    const HtmlTransforms = require(path.join(MCP_DIR, 'driver_html_transforms.cjs'));
+    const ArtifactResources = require(path.join(MCP_DIR, 'mcp_artifact_resources.cjs'));
+    const EvidenceSanitizers = require(path.join(MCP_DIR, 'mcp_evidence_sanitizers.cjs'));
+    const Day2Handlers = require(path.join(MCP_DIR, 'mcp_day2_tool_handlers.cjs'));
+    const DocHandlers = require(path.join(MCP_DIR, 'mcp_document_tool_handlers.cjs'));
+
+    // 1. Driver re-export identity parity across all 4 extracted driver modules
+    expect(Driver.TERMINAL_CHECKPOINT_CAPSULE_SCHEMA).toBe(CheckpointSchema.TERMINAL_CHECKPOINT_CAPSULE_SCHEMA);
+    expect(Driver.compactTerminalCheckpointSnapshot).toBe(CheckpointSchema.compactTerminalCheckpointSnapshot);
+    expect(Driver.terminalCheckpointRemediationCapsule).toBe(CheckpointSchema.terminalCheckpointRemediationCapsule);
+    expect(Driver.checkpointSourceCoverageExtraction).toBe(CheckpointSchema.checkpointSourceCoverageExtraction);
+    expect(Driver.validateTrueTypeFontBuffer).toBe(RuntimeAssets.validateTrueTypeFontBuffer);
+    expect(Driver.normalizeVendorAssetBytes).toBe(RuntimeAssets.normalizeVendorAssetBytes);
+    expect(Driver.classifyHttpFailure).toBe(ProviderTransport.classifyHttpFailure);
+    expect(Driver.providerRetryAfterMs).toBe(ProviderTransport.providerRetryAfterMs);
+    expect(Driver.resolveModelTransportConfig).toBe(ProviderTransport.resolveModelTransportConfig);
+    expect(typeof Driver.createProviderTransport).toBe('function');
+    expect(typeof ProviderTransport.createDriverProviderTransport).toBe('function');
+    expect(Driver.visionPageWindow).toBe(ProviderTransport.visionPageWindow);
+
+    // 2. Standalone behavior checks on extracted driver helpers
+    expect(HtmlTransforms.buildSelfTestPdf().toString('latin1', 0, 8)).toBe('%PDF-1.4');
+    expect(typeof HtmlTransforms.selfTestReply).toBe('function');
+    expect(typeof HtmlTransforms.classifySelfTestFailure).toBe('function');
+    expect(typeof HtmlTransforms.runFixContrast).toBe('function');
+    expect(typeof HtmlTransforms.runExtractSourceVisualTheme).toBe('function');
+    expect(typeof HtmlTransforms.runApplySourceTheme).toBe('function');
+    expect(typeof HtmlTransforms.runStitchHtmlSections).toBe('function');
+    expect(ProviderTransport.classifyHttpFailure(429, 'RESOURCE_EXHAUSTED')).toMatchObject({
+      message: 'API_QUOTA_EXHAUSTED',
+      isQuota: true,
+      code: 'model_throttled',
+    });
+    expect(RuntimeAssets.validateTrueTypeFontBuffer(Buffer.from([0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]))).toBe(false);
+
+    // 3. Standalone artifact resource store round-trip (register, persist, list, read)
+    const tmp = makeTempDir('alloflow-phase4-artifacts-');
+    const stateDir = path.join(tmp, 'state');
+    const docsDir = path.join(tmp, 'docs');
+    fs.mkdirSync(docsDir, { recursive: true });
+    const srcPdf = path.join(docsDir, 'sample.pdf');
+    const outHtml = path.join(docsDir, 'sample-accessible.html');
+    fs.writeFileSync(srcPdf, HtmlTransforms.buildSelfTestPdf());
+    fs.writeFileSync(outHtml, '<!doctype html><html lang="en"><head><title>Sample</title></head><body><main><h1>Sample</h1></main></body></html>');
+    const notifications = [];
+    const store = ArtifactResources.createArtifactResourceStore({
+      stateDir,
+      atomicWriteJson: (p, v) => fs.writeFileSync(p, JSON.stringify(v, null, 2)),
+      readBoundedJsonFileSync: (p) => JSON.parse(fs.readFileSync(p, 'utf8')),
+      enforceAllowedRoot: (p) => p,
+      authorizedOpenInputFile: (p) => fs.openSync(p, 'r'),
+      isInitialized: () => true,
+      send: (msg) => notifications.push(msg),
+      log: () => {},
+    });
+    const published = store.publishRunArtifacts('run-phase4-1', srcPdf, docsDir, { accessibleHtml: outHtml });
+    expect(published.map((e) => e.role)).toEqual(['source', 'accessibleHtml']);
+    expect(notifications).toEqual([{ jsonrpc: '2.0', method: 'notifications/resources/list_changed' }]);
+    expect(store.listArtifactResources().length).toBe(2);
+    const parsedUri = ArtifactResources.parseArtifactUri(ArtifactResources.artifactUri('run-phase4-1', 'accessibleHtml'));
+    expect(parsedUri).toEqual({ runId: 'run-phase4-1', role: 'accessibleHtml' });
+    const readBack = store.readArtifactResource(parsedUri);
+    expect(readBack.mimeType).toBe('text/html');
+    expect(readBack.text).toContain('<h1>Sample</h1>');
+
+    // 4. Standalone evidence sanitizers enforce advisory-only bounds
+    const sanitizers = EvidenceSanitizers.createEvidenceSanitizers({
+      distributionLevels: new Set(['ready', 'caution', 'review']),
+      verificationStates: new Set(['complete', 'partial', 'review-required', 'unavailable']),
+      taggedPdfDeliveryCodes: new Set(['verified', 'validator-failed']),
+      taggedPdfExportModes: new Set(['original_layout', 'clean_rebuild']),
+    });
+    expect(sanitizers.safeDistributionVerdict({ level: 'ready', review: [], cautions: ['x'] })).toEqual({ level: 'ready', reviewCount: 0, cautionCount: 1 });
+    expect(sanitizers.safeDistributionVerdict({ level: 'bogus', review: [], cautions: [] })).toBeNull();
+    const qaClean = sanitizers.safeComprehensiveQa({ overallStatus: 'pass', stage1: { failCount: 0, warnCount: 1 } });
+    expect(qaClean).toMatchObject({ advisoryOnly: true, complianceClaim: false, overallStatus: 'pass' });
+
+    // 5. Day-2 and Document handler factories expose exact handler sets
+    expect(Day2Handlers.DAY2_TOOL_HANDLER_NAMES.length).toBe(17);
+    expect(DocHandlers.DOCUMENT_TOOL_HANDLER_NAMES.length).toBe(22);
+    const day2Set = Day2Handlers.createDay2ToolHandlers({
+      Driver,
+      assertAllowedKeys: () => {},
+      invalidParams: (m) => new Error(m),
+      enforceAllowedRoot: (p) => p,
+      atomicWriteBytes: () => {},
+      authorizedReadBoundedFileSync: () => '',
+      readBoundedJsonFileSync: () => ({}),
+    });
+    expect(Object.keys(day2Set).sort()).toEqual([...Day2Handlers.DAY2_TOOL_HANDLER_NAMES].sort());
+    const heur = await day2Set.day2_inspect_pdf_heuristics({ text: 'H e l l o  w o r l d', has_images: false, has_fonts: true, page_count: 1 });
+    expect(heur).toMatchObject({ advisoryOnly: true, complianceClaim: false });
+
+    // 6. All 8 Phase 4 modules are registered in SERVER_FILES, pass closure, and are hashed in checkpointEngineFiles()
+    const phase4Files = [
+      'driver_checkpoint_schema.cjs',
+      'driver_runtime_assets.cjs',
+      'driver_provider_transport.cjs',
+      'driver_html_transforms.cjs',
+      'mcp_artifact_resources.cjs',
+      'mcp_evidence_sanitizers.cjs',
+      'mcp_day2_tool_handlers.cjs',
+      'mcp_document_tool_handlers.cjs',
+    ];
+    const stdioSrc = fs.readFileSync(path.join(MCP_DIR, 'alloflow-remediation-mcp-stdio.cjs'), 'utf8');
+    const cpSlice = stdioSrc.slice(stdioSrc.indexOf('function checkpointEngineFiles()'), stdioSrc.indexOf('function checkpointEngineFileState('));
+    for (const mod of phase4Files) {
+      expect(Builder.SERVER_FILES, mod + ' in SERVER_FILES').toContain(mod);
+      expect(cpSlice, mod + ' in checkpointEngineFiles()').toContain(mod);
+    }
+    expect(Builder.assertServerFilesClosure().checked).toBe(Builder.SERVER_FILES.length);
+  });
 });

@@ -55,12 +55,15 @@ function currentEngineDigest(env) {
   const vendorManifest = existsSync(vendorBesideServer)
     ? vendorBesideServer
     : join(Driver.ASSETS_ROOT, 'vendor', 'manifest.json');
-  // Mirrors checkpointEngineFiles() in the server: the sibling helpers are part of the engine identity.
+  // Mirrors checkpointEngineFiles() in the server: extract the declared sibling .cjs files dynamically
+  // so modular server decompositions never drift from the independent SHA-256 verification helper.
+  const cpFn = section('function checkpointEngineFiles()', 'function checkpointEngineFileState(');
+  const siblingNames = [...cpFn.matchAll(/path\.join\(__dirname,\s*'([^']+\.cjs)'\)/g)]
+    .map((m) => m[1])
+    .filter((name) => name !== 'remediation_node_exporters.cjs');
   const files = [
     SERVER,
-    ...['agent_core_stdio_security.cjs', 'zip_writer.cjs', 'connector_version.cjs'].map((name) => join(dirname(SERVER), name)),
-    DRIVER_PATH,
-    ...['remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_gemini_tts.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_active_content_sanitizer.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs'].map((name) => join(dirname(SERVER), name)),
+    ...siblingNames.map((name) => join(dirname(SERVER), name)),
     ...(existsSync(join(dirname(SERVER), 'remediation_node_exporters.cjs')) ? [join(dirname(SERVER), 'remediation_node_exporters.cjs')] : []),
     ...Driver.MODULE_FILES.map((name) => join(Driver.ASSETS_ROOT, name)),
     ...(existsSync(join(Driver.ASSETS_ROOT, 'document_exporters_module.js')) ? [join(Driver.ASSETS_ROOT, 'document_exporters_module.js')] : []),
@@ -389,7 +392,7 @@ describe('desktop MCP durable-job source contracts', () => {
   });
 
   it('checks verified manifests and journals before consulting the Gemini key', () => {
-    const single = section('async function runnerForStoredJob(job)', '\nconst TOOLS = [');
+    const single = section('async function runnerForStoredJob(job)', '// ── Declarative Tool Catalog');
     expectInOrder(single, [
       'await findValidCompletionManifest(',
       'if (proof) return proof.summary;',
@@ -419,7 +422,7 @@ describe('desktop MCP durable-job source contracts', () => {
     const enqueue = section('function enqueueJob(job, runner)', 'const JOB_NOT_FOUND');
     expect(enqueue).toContain('else if (e && e.interrupted)');
     expect(enqueue).toContain("job.status = 'interrupted';");
-    const runner = section('async function runnerForStoredJob(job)', '\nconst TOOLS = [');
+    const runner = section('async function runnerForStoredJob(job)', '// ── Declarative Tool Catalog');
     expect(runner).toContain("throw unsafeResume('checkpoint_engine_changed_since_job_started')");
     expect(runner).toContain("throw unsafeResume('running_file_has_no_valid_checkpoint_or_completion_manifest')");
   });

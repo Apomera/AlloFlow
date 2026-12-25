@@ -143,7 +143,9 @@ describe('Wave 38 Track 38A — Engine Wiring, Remote-MCP Tesseract Unlock, Tabl
     expect(drvSrc).toContain('OcrRoutingPolicy.planOcrEscalation');
 
     const vmrSrc = fs.readFileSync(path.join(REPO_ROOT, 'dev-tools', 'verify_mcpb_release.cjs'), 'utf8');
-    expect(vmrSrc).toContain("['python', 'python3']");
+    // Wave B upgraded verify_mcpb_release.cjs from Python subprocess ZIP inspection to zero-Python pure-Node zlib.
+    expect(vmrSrc).toContain('zlib.inflateRawSync');
+    expect(vmrSrc).toContain('function verifyMcpbZipContents');
 
     const connectorVer = /['"](\d+\.\d+\.\d+)['"]/.exec(
       fs.readFileSync(path.join(REPO_ROOT, 'desktop', 'mcp', 'connector_version.cjs'), 'utf8'),

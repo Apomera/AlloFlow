@@ -152,7 +152,7 @@ describe('Round 16 — Wave 55: Desktop MCP Stdio & Remediation Toolchain', () =
 
     const mcpSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/alloflow-remediation-mcp-stdio.cjs'), 'utf8');
     expect(mcpSrc).toContain('function _claimExplicitOutputPath(');
-    expect(mcpSrc).toContain("withSingleFlight('document_narration_preflight'");
+    expect(mcpSrc).toContain("withLocalUtilityLane('document_narration_preflight'");
     expect(mcpSrc).toContain('function isValidRpcId(');
     expect(mcpSrc).toContain("res.on('error', dropSse)");
   });

@@ -89,11 +89,12 @@ describe('compactVerificationEvidence', () => {
   it('the driver stringifies it into the run result and the server publishes it', () => {
     const driver = fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
     const server = fs.readFileSync(path.join(ROOT, 'desktop/mcp/alloflow-remediation-mcp-stdio.cjs'), 'utf8');
+    const catalog = fs.readFileSync(path.join(ROOT, 'desktop/mcp/mcp_tool_catalog.cjs'), 'utf8');
     expect(driver).toContain('verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),');
     expect(driver).toContain("verification: (0,eval)('('+verificationEvidenceFn+')')(cur),");
     expect(server).toContain('verification: Verification.compactVerificationEvidence(out.verification),');
     // 2026-12-15: 47369aed58 merges an includeAi:false flag when the AI audit was skipped deterministically.
     expect(server).toContain('verificationChecks: Verification.auditChecks(Object.assign(\n      {},\n      Verification.compactVerificationEvidence(out.verification) || {},');
-    expect(server).toContain('verificationChecks: {}, verification: {},');
+    expect(catalog).toContain('verificationChecks: {}, verification: {},');
   });
 });

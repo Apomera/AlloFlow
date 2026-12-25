@@ -1246,6 +1246,8 @@ const S_REMEDIATE = obj({
     },
   }, ['ok', 'code'], true),
   taggedPdfExportMode: { type: ['string', 'null'], enum: ['original_layout', 'clean_rebuild', null] },
+  taggedPdfReadingNotes: { type: 'array', items: S_STR },
+  verificationChecks: {}, verification: {},
   activeContentScanVerified: S_NULLABLE_BOOL,
   activeContentDetected: S_NULLABLE_BOOL,
   pdfUa: {}, reviewRequired: S_BOOL, deliveryStatus: S_STR,

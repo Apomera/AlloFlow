@@ -1,0 +1,443 @@
+'use strict';
+
+/**
+ * Self-test fixture/reply generators, deterministic WCAG contrast repair,
+ * source PDF visual theme extraction/application, and HTML section stitching
+ * helpers extracted from remediation_headless_driver.cjs.
+ */
+
+const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
+
+const SELFTEST_MARKER = 'AlloFlow connector self test document';
+const SELFTEST_BODY_LINE = 'This born-digital verification fixture confirms deterministic text extraction and tagged PDF output.';
+
+function buildSelfTestPdf() {
+  const body = '/P <</MCID 0>> BDC\nBT /F1 10 Tf 72 700 Td (' + SELFTEST_MARKER + ') Tj 0 -20 Td (' + SELFTEST_BODY_LINE + ') Tj ET\nEMC\n';
+  const glyphStream = '500 0 0 0 500 650 d1\n50 0 400 600 re f\n';
+  const spaceStream = '280 0 0 0 280 650 d1\n';
+  const toUnicodeStream = [
+    '/CIDInit /ProcSet findresource begin',
+    '12 dict begin',
+    'begincmap',
+    '/CIDSystemInfo <</Registry (Adobe) /Ordering (UCS) /Supplement 0>> def',
+    '/CMapName /Adobe-Identity-UCS def',
+    '/CMapType 2 def',
+    '1 begincodespacerange',
+    '<20> <7E>',
+    'endcodespacerange',
+    '1 beginbfrange',
+    '<20> <7E> <0020>',
+    'endbfrange',
+    'endcmap',
+    'CMapName currentdict /CMap defineresource pop',
+    'end',
+    'end\n',
+  ].join('\n');
+  const winAnsiGlyphName = (code) => {
+    if (code === 32) return 'space';
+    if (code === 45) return 'hyphen';
+    if (code === 46) return 'period';
+    if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) return String.fromCharCode(code);
+    return null;
+  };
+  const usedCodes = new Set();
+  for (const ch of (SELFTEST_MARKER + SELFTEST_BODY_LINE)) usedCodes.add(ch.charCodeAt(0));
+  const charProcEntries = [];
+  for (const code of Array.from(usedCodes).sort((a, b) => a - b)) {
+    const name = winAnsiGlyphName(code);
+    if (name) charProcEntries.push('/' + name + ' ' + (code === 32 ? '9' : '8') + ' 0 R');
+  }
+  const widths = Array.from({ length: 126 - 32 + 1 }, (_, i) => (i === 0 ? 280 : 500)).join(' ');
+  const objs = [
+    null,
+    '<</Type/Catalog/Pages 2 0 R/MarkInfo<</Marked true>>/StructTreeRoot 6 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R/StructParents 0>>',
+    '<</Length ' + Buffer.byteLength(body, 'latin1') + '>>\nstream\n' + body + 'endstream',
+    '<</Type/Font/Subtype/Type3/FontBBox[0 0 500 650]/FontMatrix[0.001 0 0 0.001 0 0]/CharProcs<<' + charProcEntries.join(' ') + '>>/Encoding/WinAnsiEncoding/FirstChar 32/LastChar 126/Widths[' + widths + ']/ToUnicode 10 0 R>>',
+    '<</Type/StructTreeRoot/K 7 0 R/ParentTree<</Nums[0 [7 0 R]]>>>>',
+    '<</Type/StructElem/S/P/P 6 0 R/Pg 3 0 R/K[0]>>',
+    '<</Length ' + Buffer.byteLength(glyphStream, 'latin1') + '>>\nstream\n' + glyphStream + 'endstream',
+    '<</Length ' + Buffer.byteLength(spaceStream, 'latin1') + '>>\nstream\n' + spaceStream + 'endstream',
+    '<</Length ' + Buffer.byteLength(toUnicodeStream, 'latin1') + '>>\nstream\n' + toUnicodeStream + 'endstream',
+  ];
+  let out = '%PDF-1.4\n';
+  const offsets = [];
+  for (let i = 1; i < objs.length; i++) {
+    offsets[i] = Buffer.byteLength(out, 'latin1');
+    out += i + ' 0 obj\n' + objs[i] + '\nendobj\n';
+  }
+  const xrefStart = Buffer.byteLength(out, 'latin1');
+  out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
+  for (let i = 1; i < objs.length; i++) out += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  out += 'trailer\n<</Size ' + objs.length + '/Root 1 0 R>>\nstartxref\n' + xrefStart + '\n%%EOF\n';
+  return Buffer.from(out, 'latin1');
+}
+
+const SELFTEST_AUDIT_PDF = JSON.stringify({
+  score: 70, summary: 'self-test scripted PDF audit', confidence: 'high', documentLanguage: 'en',
+  pageCount: 1, hasSearchableText: true, hasImages: false, hasTables: false, hasForms: false,
+  critical: [],
+  serious: [{ ruleId: 'document-title', claimKind: 'absence', issue: 'The document has no title entry.', wcag: '2.4.2', count: 1, location: 'document' }],
+  moderate: [], minor: [], passes: ['document has a language'],
+});
+
+const SELFTEST_AUDIT_HTML = JSON.stringify({
+  score: 95, summary: 'self-test scripted HTML audit',
+  issues: [],
+  passes: ['document has a language', 'document has a descriptive title', 'one h1 heading', 'main landmark present'],
+});
+
+function selfTestReply(prompt) {
+  if (/Reply with exactly: OK/.test(prompt)) return 'OK';
+  if (/accessibility auditor for educational documents/i.test(prompt) || /SLICE CONTEXT/i.test(prompt)) return SELFTEST_AUDIT_PDF;
+  if (/Audit this HTML/i.test(prompt)) return SELFTEST_AUDIT_HTML;
+  if (/Return ONLY a JSON array/i.test(prompt)) {
+    return JSON.stringify([
+      { type: 'h1', text: SELFTEST_MARKER, id: 'self-test' },
+      { type: 'p', text: SELFTEST_BODY_LINE, id: 'self-test-body' },
+    ]);
+  }
+  if (/Extract ALL text content/i.test(prompt)) return '# ' + SELFTEST_MARKER + '\n\n' + SELFTEST_BODY_LINE;
+  if (/raw HTML only|do NOT wrap in JSON|Return the COMPLETE fixed HTML|Return ONLY the fixed fragment/i.test(prompt)) {
+    return '<h1>' + SELFTEST_MARKER + '</h1><p>' + SELFTEST_BODY_LINE + '</p>';
+  }
+  if (/JSON array/i.test(prompt)) return '[]';
+  if (/\bJSON\b/i.test(prompt)) return '{}';
+  return '<h1>' + SELFTEST_MARKER + '</h1><p>' + SELFTEST_BODY_LINE + '</p>';
+}
+
+function classifySelfTestFailure(message) {
+  const m = String(message || '');
+  if (/Pipeline module file\(s\) missing/i.test(m)) return { stage: 'assets', hint: 'The pipeline module files are missing from the assets directory. Reinstall the connector, or set ALLOFLOW_MCP_ASSETS_DIR.' };
+  if (/vendor (?:manifest|asset|bundle)|hash verification|integrity/i.test(m)) return { stage: 'assets', hint: 'A bundled vendor asset is missing or failed its integrity hash. Reinstall or rebuild the connector; do not bypass the integrity gate.' };
+  if (/executable doesn't exist|Executable doesn't exist|browserType\.launch|playwright/i.test(m)) return { stage: 'browser', hint: 'Chromium could not launch. Run remediation_setup once (a ~200MB one-time download).' };
+  if (/ALLO_DOCUMENT_EPOCH_REQUIRED|DocumentOwnershipError|ownership epoch/i.test(m)) return { stage: 'ownership-gate', hint: 'The pipeline refused an unstamped run: the driver is not publishing a document-ownership epoch this pipeline build accepts. Connector and pipeline are out of sync.' };
+  if (/BASELINE_AUDIT_REQUIRED|BaselineAuditRequiredError|baseline accessibility audit/i.test(m)) return { stage: 'audit-contract', hint: 'The audit produced no usable evidence, so remediation refused to start. The pipeline\'s strict audit-reply contract has almost certainly changed underneath the connector.' };
+  if (/waitForFunction|AlloModules|createDocPipeline/i.test(m)) return { stage: 'module-boot', hint: 'The pipeline modules loaded but did not expose the expected globals. Connector and pipeline are out of sync.' };
+  return { stage: 'run', hint: 'The run failed after boot. See `error` for the pipeline\'s own message.' };
+}
+
+async function fixContrastPageFn(html) {
+  const p = window.__mcpPipeline;
+  const asHtml = (v, fallback) => (typeof v === 'string' ? v : (v && typeof v.html === 'string' ? v.html : fallback));
+  const before = await p.runAxeAudit(html);
+  const pass1 = asHtml(p.fixContrastViolations(html), html);
+  const mid = await p.runAxeAudit(pass1);
+  const pass2 = asHtml(p.fixAxeContrastViolationsTargeted(pass1, mid), pass1);
+  const sanitizedRes = p.sanitizeStyleForWCAG(pass2);
+  const sanitized = asHtml(sanitizedRes, pass2);
+  const styleFixes = (sanitizedRes && typeof sanitizedRes.fixCount === 'number') ? sanitizedRes.fixCount : null;
+  const after = await p.runAxeAudit(sanitized);
+
+  const contrastNodes = (a) => {
+    const pick = (arr) => (arr || []).filter((v) => /contrast/i.test(v.id || '')).reduce((n, v) => n + (v.nodes || 1), 0);
+    return { violations: pick(a && a.violations), incomplete: pick(a && a.incomplete) };
+  };
+  return {
+    html: sanitized,
+    beforeViolations: before && before.totalViolations, afterViolations: after && after.totalViolations,
+    beforeContrast: contrastNodes(before), afterContrast: contrastNodes(after),
+    beforeScore: before && before.score, afterScore: after && after.score,
+    styleFixes, changed: sanitized !== html,
+    beforeViolationIds: ((before && before.violations) || []).map((v) => v.id),
+    afterViolationIds: ((after && after.violations) || []).map((v) => v.id),
+    evidence: 'styleFixes is the deterministic count of colour corrections applied by the pipeline. '
+      + 'axe-core does NOT reliably detect contrast in this iframe harness (it reported none on text at ~1.6:1), '
+      + 'so the axe numbers here are context, not proof that contrast improved. Verify visually or with a contrast checker.',
+  };
+}
+
+const extractSourceVisualThemePageFn = async ({ b64, workers }) => {
+  if (!b64 || !window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') return null;
+  for (const w of (workers || [])) { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = w; break; } catch (_) {} }
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+  try {
+    const numPages = pdf.numPages || 0;
+    if (numPages <= 0) return { error: 'PDF has 0 pages' };
+    const samplePages = numPages <= 3
+      ? Array.from({ length: numPages }, (_, i) => i + 1)
+      : [1, 2, Math.max(3, Math.ceil(numPages / 2))];
+
+    const NUM_BINS = 24;
+    const makeBins = () => Array.from({ length: NUM_BINS }, () => ({ count: 0, richScore: 0, rSum: 0, gSum: 0, bSum: 0, richCount: 0, richRSum: 0, richGSum: 0, richBSum: 0, pastelCount: 0, pastelRSum: 0, pastelGSum: 0, pastelBSum: 0 }));
+    const allBins = makeBins();
+    const topBins = makeBins();
+    let totalSampledPx = 0, flatChromaticPx = 0, topSampledPx = 0;
+    let landscapePages = 0, widgetCount = 0;
+    const allTextParts = [];
+    const textItems = [];
+
+    const rgbToHsl = (r, g, b) => {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      if (max === min) return [0, 0, l];
+      const d = max - min;
+      const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      let h = 0;
+      if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0));
+      else if (max === gn) h = ((bn - rn) / d + 2);
+      else h = ((rn - gn) / d + 4);
+      return [h * 60, s, l];
+    };
+    const toHex = (r, g, b) => '#' + [r, g, b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+    const classifyFont = (fontName, styleObj) => {
+      const fam = String((styleObj && styleObj.fontFamily) || '').toLowerCase();
+      const nm = String(fontName || '').toLowerCase();
+      if (/\b(?:times|georgia|garamond|cambria|minion|palatino|baskerville|century|book|playfair|merriweather|caslon|didot|bodoni|charter|source\s*serif)\b/.test(nm + ' ' + fam)) return 'serif';
+      if (/\b(?:arial|helvetica|calibri|inter|lato|roboto|montserrat|avenir|futura|gotham|proxima|verdana|tahoma|segoe|myriad|franklin|open\s*sans|source\s*sans|sans-serif)\b/.test(nm + ' ' + fam)) return 'sans';
+      if (fam === 'serif') return 'serif';
+      if (fam === 'sans-serif') return 'sans';
+      return 'unknown';
+    };
+
+    for (const n of samplePages) {
+      const pg = await pdf.getPage(n);
+      try {
+        const vp1 = pg.getViewport({ scale: 1 });
+        if (vp1.width / Math.max(1, vp1.height) >= 1.25) landscapePages++;
+        try {
+          const annots = await pg.getAnnotations();
+          if (Array.isArray(annots)) {
+            for (const a of annots) { if (a && a.subtype === 'Widget') widgetCount++; }
+          }
+        } catch (_) {}
+
+        const tc = await pg.getTextContent();
+        const styles = (tc && tc.styles) || {};
+        for (const it of ((tc && tc.items) || [])) {
+          const s = typeof it.str === 'string' ? it.str.trim() : '';
+          if (!s) continue;
+          allTextParts.push(s);
+          const tx = (Array.isArray(it.transform) && it.transform.length >= 6)
+            ? window.pdfjsLib.Util.transform(vp1.transform, it.transform)
+            : null;
+          const fs = tx ? (Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]) || Math.abs(Number(it.height) || 0)) : Math.abs(Number(it.height) || 0);
+          if (fs >= 4) {
+            textItems.push({ chars: s.length, fs, cat: classifyFont(it.fontName, styles[it.fontName]) });
+          }
+        }
+
+        const targetW = 480;
+        const sc = Math.min(1.2, Math.max(0.4, targetW / Math.max(1, vp1.width)));
+        const vp = pg.getViewport({ scale: sc });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(vp.width));
+        canvas.height = Math.max(1, Math.round(vp.height));
+        try {
+          const cctx = canvas.getContext('2d', { willReadFrequently: true });
+          cctx.fillStyle = '#ffffff';
+          cctx.fillRect(0, 0, canvas.width, canvas.height);
+          await pg.render({ canvasContext: cctx, viewport: vp }).promise;
+          const d = cctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          const W = canvas.width, H = canvas.height;
+          const topLimit = Math.floor(H * 0.22);
+          for (let y = 2; y < H - 2; y += 2) {
+            for (let x = 2; x < W - 2; x += 2) {
+              const idx = (y * W + x) * 4;
+              const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+              totalSampledPx++;
+              if (n === 1 && y <= topLimit) topSampledPx++;
+              const [h, s, l] = rgbToHsl(r, g, b);
+              if (s < 0.20 || l < 0.08 || l > 0.88) continue;
+              const idxR = (y * W + (x + 2)) * 4;
+              const idxD = ((y + 2) * W + x) * 4;
+              const diffR = Math.abs(r - d[idxR]) + Math.abs(g - d[idxR + 1]) + Math.abs(b - d[idxR + 2]);
+              const diffD = Math.abs(r - d[idxD]) + Math.abs(g - d[idxD + 1]) + Math.abs(b - d[idxD + 2]);
+              if (diffR > 24 || diffD > 24) continue;
+              flatChromaticPx++;
+              const bi = Math.min(NUM_BINS - 1, Math.floor((h % 360) / (360 / NUM_BINS)));
+              const lumWeight = l <= 0.62 ? 4.5 : (l <= 0.74 ? 1.2 : 0.15);
+              const wScore = lumWeight * (0.4 + s * 1.4);
+              const addPx = (bin) => {
+                bin.count++;
+                bin.richScore += wScore;
+                bin.rSum += r; bin.gSum += g; bin.bSum += b;
+                if (l <= 0.65 && s >= 0.25) {
+                  bin.richCount++;
+                  bin.richRSum += r; bin.richGSum += g; bin.richBSum += b;
+                } else if (l > 0.72) {
+                  bin.pastelCount++;
+                  bin.pastelRSum += r; bin.pastelGSum += g; bin.pastelBSum += b;
+                }
+              };
+              addPx(allBins[bi]);
+              if (n === 1 && y <= topLimit) addPx(topBins[bi]);
+            }
+          }
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      } finally {
+        if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
+      }
+    }
+
+    const binSummary = (bins) => bins
+      .map((b, i) => {
+        const useRich = b.richCount >= Math.max(8, b.count * 0.08);
+        const hex = useRich
+          ? toHex(b.richRSum / b.richCount, b.richGSum / b.richCount, b.richBSum / b.richCount)
+          : (b.count > 0 ? toHex(b.rSum / b.count, b.gSum / b.count, b.bSum / b.count) : null);
+        const pastelHex = b.pastelCount > 0 ? toHex(b.pastelRSum / b.pastelCount, b.pastelGSum / b.pastelCount, b.pastelBSum / b.pastelCount) : null;
+        return {
+          bin: i,
+          hue: i * (360 / NUM_BINS) + (180 / NUM_BINS),
+          count: b.count,
+          richCount: b.richCount,
+          richScore: b.richScore,
+          hex,
+          pastelHex,
+        };
+      })
+      .filter((x) => x.count > 0)
+      .sort((a, b) => b.richScore - a.richScore);
+
+    const topRanked = binSummary(topBins);
+    const allRanked = binSummary(allBins);
+    const topByArea = topRanked.slice().sort((a, b) => b.count - a.count);
+    const chromaticRatio = totalSampledPx > 0 ? (flatChromaticPx / totalSampledPx) : 0;
+    const topDominantRatio = (topSampledPx > 0 && topByArea[0]) ? (topByArea[0].count / topSampledPx) : 0;
+    const isGrayscale = chromaticRatio < 0.008 && topDominantRatio < 0.04;
+    const hasHeaderBanner = !isGrayscale && topDominantRatio >= 0.08;
+
+    const primaryBin = (!isGrayscale && (allRanked.find((b) => b.richCount >= 20) || (hasHeaderBanner ? topRanked[0] : allRanked[0]) || topRanked[0])) || null;
+    const primaryColor = primaryBin ? primaryBin.hex : '#111827';
+    let accentColor = primaryColor;
+    if (!isGrayscale && primaryBin) {
+      const hueDist = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 360 - d); };
+      const distinct = allRanked.find((b) => hueDist(b.hue, primaryBin.hue) >= 35 && b.richScore >= Math.max(25, primaryBin.richScore * 0.12));
+      if (distinct && distinct.hex) accentColor = distinct.hex;
+    }
+    const headerBg = hasHeaderBanner && topByArea[0] ? topByArea[0].hex : primaryColor;
+    const pastelTop = allRanked.slice().sort((a, b) => (b.pastelHex ? b.count : 0) - (a.pastelHex ? a.count : 0))[0];
+    const surfaceTint = (!isGrayscale && pastelTop && pastelTop.pastelHex) ? pastelTop.pastelHex : null;
+
+    const sizes = textItems.map((x) => x.fs).sort((a, b) => a - b);
+    const medFs = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 11;
+    let bodySerif = 0, bodySans = 0, headSerif = 0, headSans = 0;
+    for (const ti of textItems) {
+      if (ti.cat === 'unknown') continue;
+      if (ti.fs >= medFs * 1.22) {
+        if (ti.cat === 'serif') headSerif += ti.chars; else headSans += ti.chars;
+      } else {
+        if (ti.cat === 'serif') bodySerif += ti.chars; else bodySans += ti.chars;
+      }
+    }
+    const bodyFontCategory = bodySerif > bodySans ? 'serif' : 'sans';
+    const headingFontCategory = (headSerif + headSans) > 0
+      ? (headSerif > headSans ? 'serif' : 'sans')
+      : bodyFontCategory;
+
+    const fullTxt = allTextParts.join(' ');
+    const moneyHits = (fullTxt.match(/\$[\d,]+(?:\.\d{2})?|\([\d,]{3,}\)/g) || []).length;
+    const isFinancialCue = /\b(?:audited financial statements|statement of financial position|statement of activities|statement of functional expenses|independent auditor|balance sheet|cash flows|general fund budget)\b/i.test(fullTxt)
+      || (moneyHits >= 15 && isGrayscale);
+    const isFormalCue = /\b(?:memorandum of understanding|agreement between|whereas|in witness whereof|board policy|resolution|dear\s+[a-z]+|sincerely)\b/i.test(fullTxt);
+
+    let archetype = 'report_brochure';
+    if (widgetCount >= 3) archetype = 'form';
+    else if (landscapePages > samplePages.length / 2) archetype = 'slides';
+    else if (isFinancialCue) archetype = 'financial';
+    else if (isGrayscale || isFormalCue) archetype = 'letter_mou';
+    else if (numPages <= 3) archetype = 'flyer_guidelines';
+    else archetype = 'report_brochure';
+
+    return {
+      pageCount: numPages,
+      pagesSampled: samplePages,
+      archetype,
+      isGrayscale,
+      hasHeaderBanner,
+      primaryColor,
+      accentColor,
+      headerBg,
+      surfaceTint,
+      bgColor: '#ffffff',
+      bodyFontCategory,
+      headingFontCategory,
+      metrics: {
+        chromaticPct: Math.round(chromaticRatio * 1000) / 10,
+        topBannerPct: Math.round(topDominantRatio * 1000) / 10,
+        widgetCount,
+        moneyHits,
+        bodySerifChars: bodySerif,
+        bodySansChars: bodySans,
+        headSerifChars: headSerif,
+        headSansChars: headSans,
+      },
+    };
+  } finally {
+    try { await pdf.destroy(); } catch (_) {}
+  }
+};
+
+function applySourceThemePageFn({ htmlStr, themeObj, buildOpts }) {
+  const p = window.__mcpPipeline;
+  const built = typeof p.buildSourceThemeCss === 'function' ? p.buildSourceThemeCss(themeObj, buildOpts) : null;
+  const themedHtml = typeof p.applySourceThemeToHtml === 'function' ? p.applySourceThemeToHtml(htmlStr, themeObj, buildOpts) : htmlStr;
+  return { html: themedHtml, theme: built };
+}
+
+async function runFixContrast(withHtmlPage, opts) {
+  const o = opts || {};
+  return withHtmlPage(false, async (page) => page.evaluate(fixContrastPageFn, o.html), o);
+}
+
+async function runExtractSourceVisualTheme(withHtmlPage, workerUrl, b64, opts) {
+  const o = opts || {};
+  return withHtmlPage(false, async (page) => page.evaluate(extractSourceVisualThemePageFn, {
+    b64,
+    workers: [workerUrl],
+  }), Object.assign({}, o, { loadPdfjs: true }));
+}
+
+async function runApplySourceTheme(withHtmlPage, html, sourceTheme, opts) {
+  const o = opts || {};
+  return withHtmlPage(false, async (page) => page.evaluate(applySourceThemePageFn, {
+    htmlStr: html,
+    themeObj: sourceTheme,
+    buildOpts: o.themeOpts || {},
+  }), o);
+}
+
+async function runStitchHtmlSections(withHtmlPage, opts) {
+  const o = opts || {};
+  const parts = Array.isArray(o.parts) ? o.parts : [];
+  const stitchOpts = {
+    title: typeof o.title === 'string' ? o.title : '',
+    lang: typeof o.lang === 'string' ? o.lang : '',
+    dir: typeof o.dir === 'string' ? o.dir : '',
+    wideTableMinCols: o.wideTableMinCols,
+    includeToc: o.includeToc,
+    tocMinHeadings: o.tocMinHeadings,
+    mergeSplitTables: o.mergeSplitTables !== false,
+  };
+  const fnSrc = AccessibleHtmlEdit.stitchRemediatedHtmlSections.toString();
+  return withHtmlPage(false, async (page) => page.evaluate(({ parts: pList, opts: sOpts, src }) => {
+    const fn = (0, eval)('(' + src + ')');
+    return fn(pList, sOpts, DOMParser);
+  }, { parts, opts: stitchOpts, src: fnSrc }), o);
+}
+
+module.exports = {
+  SELFTEST_MARKER,
+  SELFTEST_BODY_LINE,
+  SELFTEST_AUDIT_PDF,
+  SELFTEST_AUDIT_HTML,
+  buildSelfTestPdf,
+  selfTestReply,
+  classifySelfTestFailure,
+  fixContrastPageFn,
+  extractSourceVisualThemePageFn,
+  applySourceThemePageFn,
+  runFixContrast,
+  runExtractSourceVisualTheme,
+  runApplySourceTheme,
+  runStitchHtmlSections,
+};
