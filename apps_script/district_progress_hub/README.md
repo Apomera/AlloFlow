@@ -8,7 +8,7 @@ Run consolidated reading progress monitoring completely inside your school or di
 - For larger district-wide deployments or higher write concurrency, deploy the self-hosted Docker server in `district-hub/` — both share the same client contract.
 
 ## 5-minute setup
-1. Create a new Google Sheet in a district-controlled Shared Drive (e.g., `AlloFlow Reading Progress Hub`). Tabs (`Schools`, `Classes`, `Roster`, `Sessions`, `Backpacks`, `Overrides`, `AuditLog`) are created automatically on first use.
+1. Create a new Google Sheet in a district-controlled Shared Drive (e.g., `AlloFlow Reading Progress Hub`). Tabs (`Schools`, `Classes`, `Roster`, `Sessions`, `Backpacks`, `Overrides`, `SyncTokens`, `AuditLog`) are created automatically on first use.
 2. Open **Extensions → Apps Script**, paste `Code.gs`, and save.
 3. Open **Project Settings → Script Properties** and add:
    - `DISTRICT_NAME`: your school or district name
@@ -50,6 +50,14 @@ Google Apps Script Web Apps do not answer browser CORS `OPTIONS` preflight reque
 | `GET` | `audit` (`&limit=`) | Admin | Recent `AuditLog` entries |
 | `POST` | `sessions` | Student (self) / Educator | Idempotent ingestion of `alloflow-take-home-result` sessions + optional backpack sync |
 | `POST` | `backpack` | Student (self) / Educator | Save student Guided Reading Pathway backpack |
-| `POST` | `override` | Educator | Apply `set_step` (1–16), `set_weekly_goal`, or `mark_retaught` (clears session alert & queues pending override) |
+| `POST` | `override` | Educator | Apply `set_step` (1–16), `set_weekly_goal`, `mark_retaught`, or `set_accommodations` (`untimedMode` / `homeLanguage`) |
+| `POST` | `sync_token` | Educator | Issue a time-limited (`1–30` days, default `7`) student QR sync token (`st_<hex>`) stored only as a SHA-256 hash in `SyncTokens` |
+| `POST` | `revoke_sync_tokens` | Educator | Immediately mark all active QR sync tokens for a student as revoked in `SyncTokens` |
 | `POST` | `oneroster_csv` | Principal / Admin | Import OneRoster 1.1 CSV bundle with pseudonymous nature-code derivation + offline `binderLookupCsv` |
 | `POST` | `roster_import` | Principal / Admin | JSON roster import for `schools`, `classes`, and `students` |
+
+## 1-Scan Student QR Sync (`SyncTokens`)
+- When connected to a live Google Workspace District Hub in `packets-district-console.html`, educators can check **Include one-scan Hub sync** before clicking **Print QR Student Cards**.
+- Each card requests a learner-scoped token (`st_<hex>`, default 7-day expiry) via CORS-safe `text/plain` POST (`route: "sync_token"`). Only the SHA-256 hex hash (`token_hash`) is stored in the `SyncTokens` tab — raw tokens are never written to the Sheet or `AuditLog`.
+- Scanning a card launches `packets-pathway.html` with `#hub=...&syncToken=...` in the URL fragment; `packets-pathway.js` auto-detects `script.google.com` / `script.googleusercontent.com` as `apps_script` mode and immediately scrubs the token from browser history.
+- Student QR tokens can only submit `sessions` / `backpack` updates and read pending teacher overrides for their own `studentCode` — never dashboards, class lists, other learners, or token management — and can be revoked anytime from Learner Deep-Dive (`route: "revoke_sync_tokens"`).

@@ -2,7 +2,7 @@
  * AlloFlow District Progress Hub — Google Workspace Apps Script Edition (Tier A, $0/year).
  * Runs entirely inside a school or district's own Google Workspace domain backed by a single
  * district-owned Google Spreadsheet (tabs: Schools, Classes, Roster, Sessions, Backpacks,
- * Overrides, AuditLog).
+ * Overrides, SyncTokens, AuditLog).
  *
  * Implements full JSON + CSV contract parity with district-hub/server.cjs & store.cjs
  * (Core Steps 1-10 + PowerUp Steps 11-16, Oral WCPM, L1 transfer notes, 5-Min DI clusters,
@@ -29,6 +29,7 @@ var SHEET_TABS = {
   sessions: ['session_id', 'student_code', 'school_id', 'class_id', 'measure', 'title', 'finished_local', 'active_ms', 'items_total', 'items_first_try', 'highest_step', 'needs_teacher_json', 'received_at', 'payload_json'],
   backpacks: ['student_code', 'backpack_json', 'updated_at'],
   overrides: ['student_code', 'actor_id', 'action', 'payload_json', 'created_at', 'applied_at'],
+  syncTokens: ['token_hash', 'student_code', 'issued_by', 'expires_at', 'revoked_at', 'created_at'],
   audit: ['actor_id', 'role', 'action', 'target', 'details_json', 'created_at']
 };
 
@@ -137,6 +138,175 @@ function constTimeEq_(a, b) {
   return diff === 0 && sa.length > 0;
 }
 
+var SHA256_K_ = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+
+function utf8Bytes_(str) {
+  var s = String(str || '');
+  var bytes = [];
+  for (var i = 0; i < s.length; i++) {
+    var cp = s.charCodeAt(i);
+    if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < s.length) {
+      var lo = s.charCodeAt(i + 1);
+      if (lo >= 0xdc00 && lo <= 0xdfff) {
+        cp = ((cp - 0xd800) << 10) + (lo - 0xdc00) + 0x10000;
+        i += 1;
+      }
+    }
+    if (cp < 0x80) {
+      bytes.push(cp);
+    } else if (cp < 0x800) {
+      bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+    } else if (cp < 0x10000) {
+      bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    } else {
+      bytes.push(
+        0xf0 | (cp >> 18),
+        0x80 | ((cp >> 12) & 0x3f),
+        0x80 | ((cp >> 6) & 0x3f),
+        0x80 | (cp & 0x3f)
+      );
+    }
+  }
+  return bytes;
+}
+
+function sha256PureJsHex_(inputStr) {
+  var bytes = utf8Bytes_(inputStr);
+  var bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while ((bytes.length % 64) !== 56) bytes.push(0);
+  var hi = Math.floor(bitLen / 0x100000000);
+  var lo = bitLen >>> 0;
+  bytes.push(
+    (hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+    (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255
+  );
+
+  var H = [
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+  ];
+  var W = new Array(64);
+
+  for (var offset = 0; offset < bytes.length; offset += 64) {
+    for (var i = 0; i < 16; i++) {
+      var j = offset + i * 4;
+      W[i] = ((bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]) >>> 0;
+    }
+    for (var t = 16; t < 64; t++) {
+      var s0 = ((W[t - 15] >>> 7) | (W[t - 15] << 25)) ^ ((W[t - 15] >>> 18) | (W[t - 15] << 14)) ^ (W[t - 15] >>> 3);
+      var s1 = ((W[t - 2] >>> 17) | (W[t - 2] << 15)) ^ ((W[t - 2] >>> 19) | (W[t - 2] << 13)) ^ (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+    }
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (var r = 0; r < 64; r++) {
+      var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      var ch = (e & f) ^ ((~e) & g);
+      var temp1 = (h + S1 + ch + SHA256_K_[r] + W[r]) >>> 0;
+      var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+    H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+    H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+
+  var out = '';
+  for (var k = 0; k < 8; k++) {
+    out += ('00000000' + H[k].toString(16)).slice(-8);
+  }
+  return out;
+}
+
+function sha256Hex_(inputStr) {
+  var s = String(inputStr || '');
+  if (typeof Utilities !== 'undefined' && Utilities && typeof Utilities.computeDigest === 'function' && Utilities.DigestAlgorithm && Utilities.DigestAlgorithm.SHA_256) {
+    try {
+      var rawBytes = (Utilities.Charset && Utilities.Charset.UTF_8)
+        ? Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+        : Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s);
+      var hex = '';
+      for (var i = 0; i < rawBytes.length; i++) {
+        var b = (rawBytes[i] + 256) & 255;
+        hex += (b < 16 ? '0' : '') + b.toString(16);
+      }
+      if (hex.length === 64) return hex;
+    } catch (_) {}
+  }
+  return sha256PureJsHex_(s);
+}
+
+var SYNC_TOKEN_NONCE_ = 0;
+
+function generateSyncToken_() {
+  var hex = '';
+  if (typeof Utilities !== 'undefined' && Utilities && typeof Utilities.getUuid === 'function') {
+    try {
+      hex = (String(Utilities.getUuid()) + String(Utilities.getUuid())).replace(/[^0-9a-f]/gi, '').toLowerCase();
+    } catch (_) {}
+  }
+  if (hex.length < 48 && typeof crypto !== 'undefined' && crypto && typeof crypto.getRandomValues === 'function') {
+    try {
+      var bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
+      hex = '';
+      for (var i = 0; i < bytes.length; i++) {
+        hex += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+      }
+    } catch (_) {}
+  }
+  if (hex.length < 48) {
+    SYNC_TOKEN_NONCE_ += 1;
+    hex = sha256Hex_([Date.now(), SYNC_TOKEN_NONCE_, Math.random(), Math.random(), Math.random(), Math.random()].join(':'));
+  }
+  return 'st_' + hex.slice(0, 48);
+}
+
+function verifyStudentSyncToken_(rawToken) {
+  var tok = String(rawToken || '').trim();
+  if (!tok || tok.indexOf('st_') !== 0) return null;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('SyncTokens');
+  if (!sh) return null;
+  var rows = sh.getDataRange().getValues();
+  var candidateHash = sha256Hex_(tok);
+  var nowMs = Date.now();
+  var matchedCode = '';
+  for (var i = 1; i < rows.length; i++) {
+    var rowHash = String(rows[i][0] || '').trim();
+    if (!rowHash) continue;
+    if (constTimeEq_(candidateHash, rowHash)) {
+      var revokedAt = String(rows[i][4] || '').trim();
+      var expiresAt = String(rows[i][3] || '').trim();
+      var expMs = Date.parse(expiresAt);
+      var stCode = cleanCode_(rows[i][1]);
+      if (!revokedAt && expMs && expMs > nowMs && stCode) {
+        matchedCode = stCode;
+      }
+    }
+  }
+  if (!matchedCode) return null;
+  return {
+    id: 'qr_' + matchedCode,
+    role: 'student',
+    studentCode: matchedCode,
+    ingestOnly: true
+  };
+}
+
 function isPseudonymousOnly_() {
   var props = PropertiesService.getScriptProperties();
   return props.getProperty('PSEUDONYMOUS_ONLY') !== '0';
@@ -162,7 +332,7 @@ function authActor_(token) {
     }
     if (matched) return matched;
   }
-  return null;
+  return verifyStudentSyncToken_(tok);
 }
 
 function logAudit_(actor, action, target, details) {
@@ -298,6 +468,10 @@ function normalizeRoute_(rawRoute, paramsObj) {
   if (m) { out.route = 'student_detail'; out.params.code = decodeURIComponent(m[1]); return out; }
   m = /^\/api\/v1\/student\/([^/]+)\/override$/.exec(raw);
   if (m) { out.route = 'override'; out.params.code = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/student\/([^/]+)\/sync-token$/.exec(raw);
+  if (m) { out.route = 'sync_token'; out.params.code = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/student\/([^/]+)\/revoke-sync-tokens$/.exec(raw);
+  if (m) { out.route = 'revoke_sync_tokens'; out.params.code = decodeURIComponent(m[1]); return out; }
 
   out.route = raw;
   return out;
@@ -558,6 +732,55 @@ function getPendingOverrides_(studentCode) {
     }
   }
   return out;
+}
+
+function getRecentOverrides_(studentCode, limit) {
+  var code = cleanCode_(studentCode);
+  var cap = Math.max(1, Math.min(50, Number(limit) || 10));
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Overrides');
+  if (!sh) return [];
+  var rows = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = rows.length - 1; i >= 1 && out.length < cap; i--) {
+    if (cleanCode_(rows[i][0]) !== code) continue;
+    var appliedAt = String(rows[i][5] || '').trim();
+    out.push({
+      id: i,
+      action: String(rows[i][2] || ''),
+      payload: safeJsonParse_(rows[i][3] || '{}', {}),
+      createdAt: String(rows[i][4] || ''),
+      appliedAt: appliedAt,
+      status: appliedAt ? 'applied' : 'pending'
+    });
+  }
+  return out;
+}
+
+function markOverridesApplied_(studentCode, overrideIds) {
+  var code = cleanCode_(studentCode);
+  if (!code) return 0;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Overrides');
+  if (!sh) return 0;
+  var rows = sh.getDataRange().getValues();
+  var idSet = null;
+  if (Array.isArray(overrideIds) && overrideIds.length) {
+    idSet = {};
+    for (var k = 0; k < overrideIds.length; k++) {
+      idSet[String(overrideIds[k])] = true;
+    }
+  }
+  var now = new Date().toISOString();
+  var appliedCount = 0;
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) !== code) continue;
+    if (String(rows[i][5] || '').trim()) continue;
+    if (idSet && !idSet[String(i)]) continue;
+    sh.getRange(i + 1, 6, 1, 1).setValues([[sheetCell_(now)]]);
+    appliedCount += 1;
+  }
+  return appliedCount;
 }
 
 // ==================== RBAC HELPERS ====================
@@ -1195,6 +1418,7 @@ function buildStudentDetail_(studentCode) {
     sixWeekWcpm: sixWeekWcpm,
     recentSessions: recentSessions,
     pendingOverrides: getPendingOverrides_(code),
+    recentOverrides: getRecentOverrides_(code, 10),
     hasBackpack: Boolean(bpInfo.backpack)
   };
 }
@@ -1369,6 +1593,13 @@ function saveSheetBackpack_(code, bp) {
   }
 }
 
+var ALLOWED_HOME_LANGS_ = ['en', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'ht', 'so', 'ru', 'uk'];
+
+function sanitizeHomeLanguage_(raw) {
+  var lang = String(raw == null ? '' : raw).trim().toLowerCase();
+  return ALLOWED_HOME_LANGS_.indexOf(lang) >= 0 ? lang : '';
+}
+
 function applyOverride_(studentCode, overrideObj, actor) {
   var code = cleanCode_(studentCode);
   var sessions = readSessions_();
@@ -1392,16 +1623,20 @@ function applyOverride_(studentCode, overrideObj, actor) {
 
   var now = new Date().toISOString();
   var action = cleanText_(overrideObj && overrideObj.action, 40);
-  if (['set_step', 'set_weekly_goal', 'mark_retaught'].indexOf(action) < 0) {
+  if (['set_step', 'set_weekly_goal', 'mark_retaught', 'set_accommodations'].indexOf(action) < 0) {
     throw new Error('Unsupported override action: ' + action);
   }
 
+  var storedPayload = overrideObj;
+  var extraOut = {};
   if (action === 'set_step') {
     var nextStep = Math.max(1, Math.min(16, Math.round(Number(overrideObj.step) || 1)));
     updateStudentFields_(code, { currentStep: nextStep });
+    storedPayload = { action: 'set_step', step: nextStep };
   } else if (action === 'set_weekly_goal') {
     var nextGoal = Math.max(15, Math.min(120, Math.round(Number(overrideObj.weeklyGoalMin) || 45)));
     updateStudentFields_(code, { weeklyGoalMin: nextGoal });
+    storedPayload = { action: 'set_weekly_goal', weeklyGoalMin: nextGoal };
   } else if (action === 'mark_retaught') {
     var alertId = cleanText_(overrideObj.alertId || '', 80);
     var sh = getSheet_('Sessions', SHEET_TABS.sessions);
@@ -1415,6 +1650,12 @@ function applyOverride_(studentCode, overrideObj, actor) {
         sh.getRange(i + 1, 12, 1, 1).setValues([[sheetCell_(JSON.stringify(filtered))]]);
       }
     }
+    storedPayload = { action: 'mark_retaught', alertId: alertId };
+  } else if (action === 'set_accommodations') {
+    var untimedMode = Boolean(overrideObj.untimedMode);
+    var homeLanguage = sanitizeHomeLanguage_(overrideObj.homeLanguage);
+    storedPayload = { action: 'set_accommodations', untimedMode: untimedMode, homeLanguage: homeLanguage };
+    extraOut.accommodations = { untimedMode: untimedMode, homeLanguage: homeLanguage };
   }
 
   var ovSheet = getSheet_('Overrides', SHEET_TABS.overrides);
@@ -1422,13 +1663,71 @@ function applyOverride_(studentCode, overrideObj, actor) {
     sheetCell_(code),
     sheetCell_(actor.id),
     sheetCell_(action),
-    sheetCell_(JSON.stringify(overrideObj)),
+    sheetCell_(JSON.stringify(storedPayload)),
     now,
     ''
   ]);
 
-  logAudit_(actor, 'teacher_override_' + action, code, overrideObj);
-  return { ok: true, studentCode: code, action: action, appliedAt: now };
+  logAudit_(actor, 'teacher_override_' + action, code, storedPayload);
+  var res = { ok: true, studentCode: code, action: action, appliedAt: now };
+  if (extraOut.accommodations) res.accommodations = extraOut.accommodations;
+  return res;
+}
+
+function issueStudentSyncToken_(studentCode, ttlDays, actor) {
+  var code = cleanCode_(studentCode);
+  if (!code) throw new Error('Student code required.');
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var st = rosterMap[code];
+  if (!st) throw new Error('Student not found: ' + code);
+
+  var ttl = Math.max(1, Math.min(30, Math.round(Number(ttlDays) || 7)));
+  var nowMs = Date.now();
+  var createdAt = new Date(nowMs).toISOString();
+  var expiresAt = new Date(nowMs + ttl * 86400000).toISOString();
+  var rawToken = generateSyncToken_();
+  var tokenHash = sha256Hex_(rawToken);
+
+  var sh = getSheet_('SyncTokens', SHEET_TABS.syncTokens);
+  sh.appendRow([
+    sheetCell_(tokenHash),
+    sheetCell_(code),
+    sheetCell_(actor ? actor.id : 'educator'),
+    sheetCell_(expiresAt),
+    '',
+    sheetCell_(createdAt)
+  ]);
+
+  logAudit_(actor, 'issue_sync_token', code, { ttlDays: ttl, expiresAt: expiresAt });
+  return {
+    ok: true,
+    studentCode: code,
+    token: rawToken,
+    expiresAt: expiresAt,
+    scope: 'ingest_only'
+  };
+}
+
+function revokeStudentSyncTokens_(studentCode, actor) {
+  var code = cleanCode_(studentCode);
+  if (!code) throw new Error('Student code required.');
+  var sh = getSheet_('SyncTokens', SHEET_TABS.syncTokens);
+  var rows = sh.getDataRange().getValues();
+  var now = new Date().toISOString();
+  var revokedCount = 0;
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][1]) === code && !String(rows[i][4] || '').trim()) {
+      sh.getRange(i + 1, 5, 1, 1).setValues([[sheetCell_(now)]]);
+      revokedCount += 1;
+    }
+  }
+  logAudit_(actor, 'revoke_sync_tokens', code, { revokedCount: revokedCount });
+  return {
+    ok: true,
+    studentCode: code,
+    revokedCount: revokedCount
+  };
 }
 
 // ==================== WEB APP ENTRYPOINTS ====================
@@ -1441,17 +1740,31 @@ function doGet(e) {
     var params = norm.params;
 
     if (route === 'health') {
-      return jsonOut_({
+      var healthOut = {
         ok: true,
         service: 'alloflow-district-hub-apps-script',
         version: 1,
         districtName: getDistrictName_(),
-        pseudonymousOnly: isPseudonymousOnly_()
-      });
+        pseudonymousOnly: isPseudonymousOnly_(),
+        syncTokensEnabled: true,
+        minimalScopeReady: true
+      };
+      var maybeTok = String(params.token || '').trim();
+      if (maybeTok) {
+        var maybeActor = authActor_(maybeTok);
+        if (maybeActor && !maybeActor.ingestOnly) {
+          healthOut.authenticatedRole = maybeActor.role;
+        }
+      }
+      return jsonOut_(healthOut);
     }
 
     var actor = authActor_(String(params.token || ''));
     if (!actor) return jsonOut_({ ok: false, error: 'District token required.' });
+
+    if (actor.ingestOnly && route !== 'backpack') {
+      return jsonOut_({ ok: false, error: 'Educator role required: student QR sync tokens are limited to own sessions and backpack.' });
+    }
 
     if (route === 'backpack') {
       var bpCode = cleanCode_(params.code || params.studentCode || '');
@@ -1471,7 +1784,7 @@ function doGet(e) {
 
     if (route === 'classes') {
       if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
-      return jsonOut_({ ok: true, classes: listClasses_(actor) });
+      return jsonOut_({ ok: true, classes: listClasses_(actor), actorRole: actor.role });
     }
 
     if (route === 'dashboard_class') {
@@ -1599,6 +1912,10 @@ function doPost(e) {
     var route = norm.route;
     var params = norm.params;
 
+    if (actor.ingestOnly && route !== 'sessions' && route !== 'backpack') {
+      return jsonOut_({ ok: false, error: 'Educator role required: student QR sync tokens are limited to own sessions and backpack.' });
+    }
+
     if (route === 'sessions') {
       var session = body.session || body;
       var code = cleanCode_(session.learner || session.learnerName || body.studentCode || '');
@@ -1664,12 +1981,19 @@ function doPost(e) {
         }
       }
 
+      var overridesApplied = 0;
       if (body.backpack && typeof body.backpack === 'object') {
         saveSheetBackpack_(code, body.backpack);
+        overridesApplied = markOverridesApplied_(
+          code,
+          Array.isArray(body.appliedOverrideIds) && body.appliedOverrideIds.length ? body.appliedOverrideIds : null
+        );
+      } else if (Array.isArray(body.appliedOverrideIds) && body.appliedOverrideIds.length) {
+        overridesApplied = markOverridesApplied_(code, body.appliedOverrideIds);
       }
 
-      logAudit_(actor, 'session_ingest', code, { sessionId: sid, items: items.length, alertsCount: alerts.length });
-      return jsonOut_({ ok: true, sessionId: sid, deduplicated: false, studentCode: code, alertsFound: alerts.length });
+      logAudit_(actor, 'session_ingest', code, { sessionId: sid, items: items.length, alertsCount: alerts.length, overridesApplied: overridesApplied });
+      return jsonOut_({ ok: true, sessionId: sid, deduplicated: false, studentCode: code, alertsFound: alerts.length, overridesApplied: overridesApplied });
     }
 
     if (route === 'backpack') {
@@ -1680,12 +2004,16 @@ function doPost(e) {
         return jsonOut_({ ok: false, error: 'Students may only save their own backpack.' });
       }
       saveSheetBackpack_(bpCode, bpData);
-      logAudit_(actor, 'backpack_save', bpCode, {});
-      return jsonOut_({ ok: true, studentCode: bpCode, updatedAt: new Date().toISOString() });
+      var bpOverridesApplied = markOverridesApplied_(
+        bpCode,
+        Array.isArray(body.appliedOverrideIds) && body.appliedOverrideIds.length ? body.appliedOverrideIds : null
+      );
+      logAudit_(actor, 'backpack_save', bpCode, { overridesApplied: bpOverridesApplied });
+      return jsonOut_({ ok: true, studentCode: bpCode, updatedAt: new Date().toISOString(), overridesApplied: bpOverridesApplied });
     }
 
     if (route === 'override') {
-      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      if (actor.role === 'student' || actor.ingestOnly) return jsonOut_({ ok: false, error: 'Educator role required.' });
       var ovCode = cleanCode_(body.studentCode || params.code || '');
       if (!ovCode) return jsonOut_({ ok: false, error: 'Student code required.' });
       if (!canAccessStudent_(actor, ovCode)) {
@@ -1693,6 +2021,30 @@ function doPost(e) {
       }
       var ovObj = (body.override && typeof body.override === 'object') ? body.override : body;
       return jsonOut_(applyOverride_(ovCode, ovObj, actor));
+    }
+
+    if (route === 'sync_token') {
+      if (actor.role === 'student' || actor.ingestOnly) {
+        return jsonOut_({ ok: false, error: 'Educator role required.' });
+      }
+      var tokCode = cleanCode_(body.studentCode || body.code || params.code || '');
+      if (!tokCode) return jsonOut_({ ok: false, error: 'Student code required.' });
+      if (!canAccessStudent_(actor, tokCode)) {
+        return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+      }
+      return jsonOut_(issueStudentSyncToken_(tokCode, body.ttlDays, actor));
+    }
+
+    if (route === 'revoke_sync_tokens') {
+      if (actor.role === 'student' || actor.ingestOnly) {
+        return jsonOut_({ ok: false, error: 'Educator role required.' });
+      }
+      var revCode = cleanCode_(body.studentCode || body.code || params.code || '');
+      if (!revCode) return jsonOut_({ ok: false, error: 'Student code required.' });
+      if (!canAccessStudent_(actor, revCode)) {
+        return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+      }
+      return jsonOut_(revokeStudentSyncTokens_(revCode, actor));
     }
 
     if (route === 'roster_import') {

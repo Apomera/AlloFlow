@@ -167,12 +167,18 @@
 
     // Optional one-scan QR Hub sync from URL fragment ONLY (#hub=...&syncToken=...).
     // Immediately scrubs token & hub from window.location.hash so secrets never linger in screenshots or history.
+    // Explicit #hubMode= (or legacy #syncMode=) wins; otherwise AlloDistrictSync auto-detects
+    // script.google.com / script.googleusercontent.com as apps_script for zero-preflight sync.
     if (hash.hub && hash.syncToken && syncClient) {
-      var syncRes = syncClient.configure({
+      var syncCfg = {
         endpointUrl: hash.hub,
         token: hash.syncToken,
-        mode: hash.syncMode === 'apps_script' ? 'apps_script' : 'self_hosted',
-      });
+      };
+      var explicitHubMode = String(hash.hubMode || hash.syncMode || '').trim();
+      if (explicitHubMode === 'apps_script' || explicitHubMode === 'self_hosted') {
+        syncCfg.mode = explicitHubMode;
+      }
+      var syncRes = syncClient.configure(syncCfg);
       if (syncRes && syncRes.ok) {
         state.feedbackText = 'Connected to your district hub for this session. Ready for calm guided practice.';
         state.feedbackKind = 'good';
@@ -279,13 +285,21 @@
             retryBtn.addEventListener('click', function () {
               if (!syncClient || !syncClient.isConfigured()) return;
               setFeedback('Checking district hub connection to upload queued sessions...', '');
-              Promise.resolve(syncClient.flushQueue()).then(function () {
+              Promise.resolve(syncClient.flushQueue()).then(function (res) {
                 updateUsageStrip();
                 var left = getPendingSyncCount();
-                setFeedback(left === 0 ? 'Synced queued sessions to your district hub.' : ('Still offline — ' + left + ' session(s) remain queued on this device.'), left === 0 ? 'good' : '');
-              }).catch(function () {
+                if (left === 0) {
+                  setFeedback('Synced queued sessions to your district hub.', 'good');
+                } else if (res && res.error && /Apps Script|HTML|\/exec/i.test(res.error)) {
+                  setFeedback(res.error + ' (' + left + ' session(s) remain queued on this device.)', 'pivot');
+                } else {
+                  setFeedback('Still offline — ' + left + ' session(s) remain queued on this device.', '');
+                }
+              }).catch(function (err) {
                 updateUsageStrip();
-                setFeedback('Still offline — queued sessions remain saved on this device.', '');
+                var left = getPendingSyncCount();
+                var prefix = (err && err.message && /Apps Script|HTML|\/exec/i.test(err.message)) ? (err.message + ' ') : 'Still offline — ';
+                setFeedback(prefix + left + ' session(s) remain saved on this device.', '');
               });
             });
             parent.appendChild(retryBtn);
@@ -2699,29 +2713,92 @@
     function applyPendingHubOverrides() {
       if (!syncClient || !syncClient.isConfigured()) return;
       syncClient.pullBackpack(profile.learnerCode).then(function (resp) {
-        if (!resp || !Array.isArray(resp.pendingOverrides) || !resp.pendingOverrides.length) return;
+        if (!resp || resp.ok === false) return;
+        var hydrated = false;
+        if (resp.backpack && typeof resp.backpack === 'object' && (!profile.attemptHistory || !profile.attemptHistory.length)) {
+          try {
+            var imp = engine.importBackpack(JSON.stringify(resp.backpack));
+            if (imp && imp.ok && imp.profile) {
+              var keepCode = profile.learnerCode;
+              var keepSkin = hash.skin ? profile.skin : imp.profile.skin;
+              var keepStep = hash.step ? Math.max(profile.currentStep, imp.profile.currentStep) : imp.profile.currentStep;
+              Object.assign(profile, imp.profile);
+              profile.learnerCode = keepCode;
+              profile.skin = keepSkin;
+              profile.currentStep = keepStep;
+              for (var hu = 1; hu <= profile.currentStep; hu += 1) {
+                if (profile.milestones[hu]) profile.milestones[hu].unlocked = true;
+              }
+              hydrated = true;
+            }
+          } catch (_) {}
+        }
+
+        var overrides = Array.isArray(resp.pendingOverrides) ? resp.pendingOverrides : [];
         var changed = false;
-        resp.pendingOverrides.forEach(function (ov) {
+        var appliedIds = [];
+        overrides.forEach(function (ov) {
           if (!ov || !ov.action) return;
-          if (ov.action === 'set_step' && ov.payload && ov.payload.step) {
-            var nextS = Math.max(1, Math.min(maxStepNum, Number(ov.payload.step) || 1));
+          var pl = (ov.payload && typeof ov.payload === 'object') ? ov.payload : {};
+          if (ov.action === 'set_step' && pl.step) {
+            var nextS = Math.max(1, Math.min(maxStepNum, Math.round(Number(pl.step) || 1)));
             profile.currentStep = nextS;
             if (nextS >= 11) profile.skin = 'cards';
-            if (profile.milestones[nextS]) profile.milestones[nextS].unlocked = true;
+            for (var su = 1; su <= nextS; su += 1) {
+              if (profile.milestones[su]) profile.milestones[su].unlocked = true;
+            }
             changed = true;
-          } else if (ov.action === 'set_weekly_goal' && ov.payload && ov.payload.weeklyGoalMin) {
-            profile.weeklyGoalMin = Math.max(15, Math.min(120, Number(ov.payload.weeklyGoalMin) || 45));
+            if (ov.id != null) appliedIds.push(ov.id);
+          } else if (ov.action === 'set_weekly_goal' && pl.weeklyGoalMin) {
+            profile.weeklyGoalMin = Math.max(15, Math.min(120, Math.round(Number(pl.weeklyGoalMin) || 45)));
             changed = true;
-          } else if (ov.action === 'mark_retaught' && ov.payload && ov.payload.alertId) {
-            engine.resolveTeacherAlert(profile, ov.payload.alertId);
+            if (ov.id != null) appliedIds.push(ov.id);
+          } else if (ov.action === 'mark_retaught' && pl.alertId) {
+            var rawId = String(pl.alertId).trim();
+            var normId = rawId.replace(/^step[_\s-]+(\d+):/i, 'step$1:');
+            engine.resolveTeacherAlert(profile, rawId);
+            if (normId !== rawId) engine.resolveTeacherAlert(profile, normId);
             changed = true;
+            if (ov.id != null) appliedIds.push(ov.id);
+          } else if (ov.action === 'set_accommodations') {
+            if (typeof pl.untimedMode === 'boolean') {
+              profile.untimedMode = pl.untimedMode;
+            }
+            var rawHomeLang = String(pl.homeLanguage || '').trim().toLowerCase();
+            var allowedHomeLangs = ['en', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'ht', 'so', 'ru', 'uk'];
+            if (rawHomeLang && allowedHomeLangs.indexOf(rawHomeLang) >= 0) {
+              profile.homeLanguage = rawHomeLang;
+            }
+            changed = true;
+            if (ov.id != null) appliedIds.push(ov.id);
           }
         });
-        if (changed) {
+
+        if (hydrated || changed) {
           persistIfEnabled();
           populateStepSelect();
-          setFeedback('Applied updated teacher settings from your district hub.', 'good');
+          if ($('pw-weekly-goal')) $('pw-weekly-goal').value = String(profile.weeklyGoalMin || 45);
+          if ($('pw-toggle-untimed')) $('pw-toggle-untimed').setAttribute('aria-pressed', profile.untimedMode ? 'true' : 'false');
+          if ($('pw-open-warmup')) $('pw-open-warmup').setAttribute('aria-disabled', profile.untimedMode ? 'true' : 'false');
+          if ($('pw-home-lang') && profile.homeLanguage) {
+            var langSelEl = $('pw-home-lang');
+            var hasLangOpt = false;
+            for (var li = 0; li < langSelEl.options.length; li += 1) {
+              if (langSelEl.options[li].value === profile.homeLanguage) { hasLangOpt = true; break; }
+            }
+            if (!hasLangOpt) {
+              var extraOpt = el('option', '', profile.homeLanguage.toUpperCase());
+              extraOpt.value = profile.homeLanguage;
+              langSelEl.appendChild(extraOpt);
+            }
+            langSelEl.value = profile.homeLanguage;
+          }
+          renderBilingualNote();
+          if (changed) setFeedback('Applied updated teacher settings from your district hub.', 'good');
           loadNextPracticeItem({ step: profile.currentStep });
+          if (changed && typeof syncClient.saveBackpack === 'function') {
+            Promise.resolve(syncClient.saveBackpack(profile.learnerCode, profile, appliedIds)).catch(function () {});
+          }
         }
       }).catch(function () {});
     }
@@ -2743,6 +2820,9 @@
       renderDiagnostics();
       if ($('pw-open-warmup')) {
         $('pw-open-warmup').setAttribute('aria-disabled', profile.untimedMode ? 'true' : 'false');
+      }
+      if ($('pw-toggle-untimed')) {
+        $('pw-toggle-untimed').setAttribute('aria-pressed', profile.untimedMode ? 'true' : 'false');
       }
       if ($('pw-toggle-chimes')) {
         $('pw-toggle-chimes').setAttribute('aria-pressed', state.quietChimes ? 'false' : 'true');

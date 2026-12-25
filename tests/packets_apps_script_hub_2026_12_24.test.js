@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const districtSync = require('../packets_district_sync.js');
 const engine = require('../packets_pathway_engine.js');
+const { DistrictHubStore } = require('../district-hub/store.cjs');
 
 function makeMemoryStorage() {
   const map = new Map();
@@ -535,5 +537,493 @@ describe('Tier A Google Workspace Apps Script District Hub (Code.gs + packets_di
     }).getContent());
     expect(legacyGet.ok).toBe(true);
     expect(legacyGet.dashboard.classInfo.id).toBe('cls_a');
+  });
+
+  it('issues SHA-256 hashed 1-scan Student QR sync tokens in SyncTokens, enforces strict student scope, and revokes immediately', async () => {
+    const teacherTokens = {
+      'tok-prin-a': { id: 'p_a', role: 'principal', schoolId: 'sch_a' },
+      'tok-teach-a': { id: 't_a', role: 'teacher', schoolId: 'sch_a', classIds: ['cls_a'] },
+      'tok-teach-b': { id: 't_b', role: 'teacher', schoolId: 'sch_b', classIds: ['cls_b'] },
+    };
+    const { sandbox, sheets } = createAppsScriptSandbox({
+      DISTRICT_NAME: 'QR Sync District',
+      PSEUDONYMOUS_ONLY: '1',
+      ADMIN_TOKEN: 'tok-admin',
+      TEACHER_TOKENS_JSON: JSON.stringify(teacherTokens),
+    });
+
+    const callLog = [];
+    const fetchFn = createGasFetchBridge(sandbox, GAS_URL, callLog);
+
+    // Seed two classes and two students
+    const seedRes = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: 'roster_import',
+          token: 'tok-admin',
+          schools: [
+            { id: 'sch_a', name: 'School A' },
+            { id: 'sch_b', name: 'School B' },
+          ],
+          classes: [
+            { id: 'cls_a', schoolId: 'sch_a', name: 'Class A', teacherId: 't_a' },
+            { id: 'cls_b', schoolId: 'sch_b', name: 'Class B', teacherId: 't_b' },
+          ],
+          students: [
+            { code: 'Fox10', schoolId: 'sch_a', classId: 'cls_a', currentStep: 4 },
+            { code: 'Owl20', schoolId: 'sch_b', classId: 'cls_b', currentStep: 5 },
+          ],
+        }),
+      },
+    }).getContent());
+    expect(seedRes.ok).toBe(true);
+
+    // Teacher for cls_a issues a 7-day student QR sync token for Fox10
+    const teacherClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn });
+    teacherClient.configure({ endpointUrl: GAS_URL, token: 'tok-teach-a' });
+    expect(teacherClient.getConfig().mode).toBe('apps_script');
+
+    const issued = await teacherClient.issueStudentSyncToken('Fox10', 7);
+    expect(issued.ok).toBe(true);
+    expect(issued.studentCode).toBe('Fox10');
+    expect(issued.token).toMatch(/^st_[0-9a-f]{48}$/);
+    expect(Date.parse(issued.expiresAt)).toBeGreaterThan(Date.now());
+
+    // Teacher for cls_a CANNOT issue or revoke sync tokens for Owl20 (cls_b)
+    await expect(teacherClient.issueStudentSyncToken('Owl20', 7)).rejects.toThrow(/Not authorized/i);
+    await expect(teacherClient.revokeStudentSyncTokens('Owl20')).rejects.toThrow(/Not authorized/i);
+
+    // Verify SyncTokens sheet headers, exact SHA-256 hash, and ZERO plaintext token storage
+    const tokSheet = sheets.get('SyncTokens');
+    expect(tokSheet).toBeTruthy();
+    const tokRows = tokSheet.getDataRange().getValues();
+    expect(tokRows[0]).toEqual(['token_hash', 'student_code', 'issued_by', 'expires_at', 'revoked_at', 'created_at']);
+    expect(tokRows).toHaveLength(2);
+    const expectedHash = createHash('sha256').update(issued.token).digest('hex');
+    expect(tokRows[1][0]).toBe(expectedHash);
+    expect(tokRows[1][1]).toBe('Fox10');
+    expect(tokRows[1][2]).toBe('t_a');
+    expect(tokRows[1][4]).toBe('');
+    expect(JSON.stringify(tokRows)).not.toContain(issued.token);
+    expect(JSON.stringify(sheets.get('AuditLog').getDataRange().getValues())).not.toContain(issued.token);
+
+    // Student Chromebook client auto-detects apps_script mode from script.google.com URL
+    const studentClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn });
+    const sCfg = studentClient.configure({ endpointUrl: GAS_URL, token: issued.token });
+    expect(sCfg.ok).toBe(true);
+    expect(sCfg.config.mode).toBe('apps_script');
+
+    // Student QR token CAN submit own session + backpack
+    const prof = engine.createProfile({ learnerCode: 'Fox10', startStep: 4 });
+    engine.recordActiveSeconds(prof, 300);
+    const ownSession = engine.buildTakeHomeResult(prof, { sessionId: 'sess-qr-fox-1' });
+    studentClient.enqueueSession(ownSession, prof);
+    const flushed = await studentClient.flushQueue();
+    expect(flushed.ok).toBe(true);
+    expect(flushed.sent).toBe(1);
+    expect(flushed.remaining).toBe(0);
+
+    // Teacher applies an override -> student QR token CAN pull own backpack + pending overrides
+    await teacherClient.applyOverride('Fox10', { action: 'set_step', step: 6 });
+    const ownBp = await studentClient.pullBackpack('Fox10');
+    expect(ownBp.ok).toBe(true);
+    expect(ownBp.studentCode).toBe('Fox10');
+    expect(ownBp.backpack.learnerCode).toBe('Fox10');
+    expect(ownBp.pendingOverrides).toHaveLength(1);
+    expect(ownBp.pendingOverrides[0].action).toBe('set_step');
+
+    // Student QR token CANNOT read dashboards, classes, other students, or manage tokens
+    await expect(studentClient.listClasses()).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getClassDashboard('cls_a')).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getClassPulse('cls_a')).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getSchoolDashboard('sch_a')).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getDistrictDashboard()).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getGrowthDashboard({ classId: 'cls_a' })).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getStudentDetail('Fox10')).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.getMtssPacket('sch_a')).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.exportRtiCsv()).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.pullBackpack('Owl20')).rejects.toThrow(/Not authorized/i);
+    await expect(studentClient.applyOverride('Fox10', { action: 'set_step', step: 16 })).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.issueStudentSyncToken('Fox10', 7)).rejects.toThrow(/Educator role required/i);
+    await expect(studentClient.revokeStudentSyncTokens('Fox10')).rejects.toThrow(/Educator role required/i);
+
+    // Student QR token CANNOT submit a session or backpack for another student (Owl20)
+    const crossSessionRes = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: 'sessions',
+          token: issued.token,
+          session: { sessionId: 'sess-qr-cross', learner: 'Owl20', items: [] },
+        }),
+      },
+    }).getContent());
+    expect(crossSessionRes.ok).toBe(false);
+    expect(crossSessionRes.error).toMatch(/own reading sessions/i);
+
+    const crossBpRes = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: 'backpack',
+          token: issued.token,
+          studentCode: 'Owl20',
+          backpack: { learnerCode: 'Owl20', currentStep: 9 },
+        }),
+      },
+    }).getContent());
+    expect(crossBpRes.ok).toBe(false);
+    expect(crossBpRes.error).toMatch(/own backpack/i);
+
+    // Revoking immediately invalidates the student QR token
+    const rev1 = await teacherClient.revokeStudentSyncTokens('Fox10');
+    expect(rev1.ok).toBe(true);
+    expect(rev1.studentCode).toBe('Fox10');
+    expect(rev1.revokedCount).toBe(1);
+
+    const rev2 = await teacherClient.revokeStudentSyncTokens('Fox10');
+    expect(rev2.ok).toBe(true);
+    expect(rev2.revokedCount).toBe(0);
+
+    await expect(studentClient.pullBackpack('Fox10')).rejects.toThrow(/District token required/i);
+    const postAfterRev = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: 'sessions',
+          token: issued.token,
+          session: { sessionId: 'sess-qr-after-rev', learner: 'Fox10', items: [] },
+        }),
+      },
+    }).getContent());
+    expect(postAfterRev.ok).toBe(false);
+    expect(postAfterRev.error).toMatch(/District token required/i);
+
+    // Legacy /api/v1/student/:code/sync-token and /revoke-sync-tokens fallbacks also work
+    const fallbackIssue = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: '/api/v1/student/Fox10/sync-token',
+          token: 'tok-teach-a',
+          ttlDays: 99, // clamped to 30
+        }),
+      },
+    }).getContent());
+    expect(fallbackIssue.ok).toBe(true);
+    expect(fallbackIssue.token).toMatch(/^st_[0-9a-f]{48}$/);
+    const maxExpMs = Date.now() + 31 * 86400000;
+    expect(Date.parse(fallbackIssue.expiresAt)).toBeLessThan(maxExpMs);
+
+    const fallbackRev = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: '/api/v1/student/Fox10/revoke-sync-tokens',
+          token: 'tok-teach-a',
+        }),
+      },
+    }).getContent());
+    expect(fallbackRev.ok).toBe(true);
+    expect(fallbackRev.revokedCount).toBe(1);
+
+    // Expired SyncTokens row is rejected cleanly
+    const expiredRaw = 'st_' + 'a'.repeat(48);
+    const expiredHash = createHash('sha256').update(expiredRaw).digest('hex');
+    tokSheet.appendRow([expiredHash, 'Fox10', 't_a', '2020-01-01T00:00:00.000Z', '', '2019-12-25T00:00:00.000Z']);
+    const expRes = JSON.parse(sandbox.doGet({
+      parameter: { route: 'backpack', token: expiredRaw, code: 'Fox10' },
+    }).getContent());
+    expect(expRes.ok).toBe(false);
+    expect(expRes.error).toMatch(/District token required/i);
+  });
+
+  it('auto-detects script.google.com and script.googleusercontent.com as apps_script mode while honoring explicit mode', async () => {
+    const client = districtSync.createSyncClient({ storage: makeMemoryStorage() });
+
+    expect(client.configure({ endpointUrl: 'https://script.google.com/macros/s/demo/exec', token: 'st_123' }).config.mode).toBe('apps_script');
+    expect(client.configure({ endpointUrl: 'https://script.googleusercontent.com/macros/echo?user_content_key=abc', token: 'st_123' }).config.mode).toBe('apps_script');
+    expect(client.configure({ endpointUrl: 'https://script.google.com/macros/s/demo/exec', mode: 'self_hosted', token: 'tok' }).config.mode).toBe('self_hosted');
+    expect(client.configure({ endpointUrl: 'https://hub.district.edu', mode: 'apps_script', token: 'tok' }).config.mode).toBe('apps_script');
+    expect(client.configure({ endpointUrl: 'https://hub.district.edu', token: 'tok' }).config.mode).toBe('self_hosted');
+    expect(client.configure({ endpointUrl: 'https://evil-script.google.com.attacker.test/exec', token: 'tok' }).config.mode).toBe('self_hosted');
+
+    // Verify self_hosted mode issueStudentSyncToken (POST) & revokeStudentSyncTokens (DELETE) wire format
+    const shCalls = [];
+    const shClient = districtSync.createSyncClient({
+      storage: makeMemoryStorage(),
+      fetchFn: async (url, init = {}) => {
+        shCalls.push({ url, method: init.method, headers: init.headers || {}, body: init.body });
+        const reply = init.method === 'DELETE'
+          ? { ok: true, studentCode: 'Fox10', revokedCount: 2 }
+          : { ok: true, studentCode: 'Fox10', token: 'st_self_hosted_demo', expiresAt: '2027-01-01T00:00:00.000Z' };
+        return { ok: true, status: 200, json: async () => reply };
+      },
+    });
+    shClient.configure({ endpointUrl: 'https://hub.district.edu', token: 'tok-teach-1' });
+    const shIss = await shClient.issueStudentSyncToken('Fox10', 14);
+    expect(shIss.token).toBe('st_self_hosted_demo');
+    const shRev = await shClient.revokeStudentSyncTokens('Fox10');
+    expect(shRev.revokedCount).toBe(2);
+    expect(shCalls[0].url).toBe('https://hub.district.edu/api/v1/student/Fox10/sync-token');
+    expect(shCalls[0].method).toBe('POST');
+    expect(shCalls[0].headers.Authorization).toBe('Bearer tok-teach-1');
+    expect(JSON.parse(shCalls[0].body)).toEqual({ ttlDays: 14 });
+    expect(shCalls[1].url).toBe('https://hub.district.edu/api/v1/student/Fox10/sync-token');
+    expect(shCalls[1].method).toBe('DELETE');
+    expect(shCalls[1].headers.Authorization).toBe('Bearer tok-teach-1');
+
+    // Verify GAS Utilities.computeDigest (signed Java bytes) + Utilities.getUuid path in Code.gs
+    const { sandbox, sheets } = createAppsScriptSandbox({
+      ADMIN_TOKEN: 'tok-admin',
+      PSEUDONYMOUS_ONLY: '1',
+    });
+    sandbox.Utilities = {
+      DigestAlgorithm: { SHA_256: 'SHA_256' },
+      Charset: { UTF_8: 'UTF_8' },
+      getUuid: () => randomUUID(),
+      computeDigest: (_alg, str) => Array.from(createHash('sha256').update(String(str), 'utf8').digest(), (b) => (b > 127 ? b - 256 : b)),
+    };
+    sandbox.doPost({
+      parameter: {},
+      postData: { contents: JSON.stringify({ route: 'roster_import', token: 'tok-admin', students: [{ code: 'Bear7', schoolId: 's1', classId: 'c1' }] }) },
+    });
+    const utilIssued = JSON.parse(sandbox.doPost({
+      parameter: {},
+      postData: { contents: JSON.stringify({ route: 'sync_token', token: 'tok-admin', studentCode: 'Bear7', ttlDays: 7 }) },
+    }).getContent());
+    expect(utilIssued.ok).toBe(true);
+    expect(utilIssued.token).toMatch(/^st_[0-9a-f]{48}$/);
+    const expectedUtilHash = createHash('sha256').update(utilIssued.token, 'utf8').digest('hex');
+    expect(sheets.get('SyncTokens').getDataRange().getValues()[1][0]).toBe(expectedUtilHash);
+    const utilBp = JSON.parse(sandbox.doGet({
+      parameter: { route: 'backpack', token: utilIssued.token, code: 'Bear7' },
+    }).getContent());
+    expect(utilBp.ok).toBe(true);
+    expect(utilBp.studentCode).toBe('Bear7');
+  });
+
+  it('tracks pendingOverrides end-to-end and marks applied_at once student syncs backpack or session', async () => {
+    const teacherTokens = {
+      'tok-teach-ov': { id: 't_ov', role: 'teacher', schoolId: 'sch_ov', classIds: ['cls_ov'] },
+    };
+    const { sandbox, sheets } = createAppsScriptSandbox({
+      DISTRICT_NAME: 'Override Sync District',
+      PSEUDONYMOUS_ONLY: '1',
+      ADMIN_TOKEN: 'tok-admin',
+      TEACHER_TOKENS_JSON: JSON.stringify(teacherTokens),
+    });
+    const callLog = [];
+    const fetchFn = createGasFetchBridge(sandbox, GAS_URL, callLog);
+
+    sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: 'roster_import',
+          token: 'tok-admin',
+          schools: [{ id: 'sch_ov', name: 'Oak Elementary' }],
+          classes: [{ id: 'cls_ov', schoolId: 'sch_ov', name: 'Room 10', teacherId: 't_ov' }],
+          students: [{ code: 'Wren8', schoolId: 'sch_ov', classId: 'cls_ov', currentStep: 4, weeklyGoalMin: 45 }],
+        }),
+      },
+    });
+
+    const tClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn });
+    tClient.configure({ endpointUrl: GAS_URL, token: 'tok-teach-ov' });
+    const issued = await tClient.issueStudentSyncToken('Wren8', 7);
+
+    const sClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn });
+    sClient.configure({ endpointUrl: GAS_URL, token: issued.token });
+
+    // Teacher queues 3 overrides (mark_retaught, set_step, set_weekly_goal)
+    await tClient.applyOverride('Wren8', { action: 'mark_retaught', alertId: 'step4:digraph_sh_ch' });
+    await tClient.applyOverride('Wren8', { action: 'set_step', step: 6 });
+    await tClient.applyOverride('Wren8', { action: 'set_weekly_goal', weeklyGoalMin: 60 });
+
+    const beforePull = await sClient.pullBackpack('Wren8');
+    expect(beforePull.ok).toBe(true);
+    expect(beforePull.pendingOverrides).toHaveLength(3);
+    const ids = beforePull.pendingOverrides.map((ov) => ov.id);
+
+    // Student acknowledges overrides via saveBackpack -> Code.gs marks applied_at in Overrides sheet
+    const prof = engine.createProfile({ learnerCode: 'Wren8', startStep: 6 });
+    prof.weeklyGoalMin = 60;
+    const ackRes = await sClient.saveBackpack('Wren8', prof, ids);
+    expect(ackRes.ok).toBe(true);
+    expect(ackRes.overridesApplied).toBe(3);
+
+    // Overrides sheet now has non-empty applied_at on all 3 rows, and pullBackpack returns []
+    const ovRows = sheets.get('Overrides').getDataRange().getValues();
+    expect(ovRows).toHaveLength(4); // header + 3 rows
+    for (let r = 1; r <= 3; r += 1) {
+      expect(String(ovRows[r][5]).trim().length).toBeGreaterThan(10);
+    }
+    const afterPull = await sClient.pullBackpack('Wren8');
+    expect(afterPull.pendingOverrides).toEqual([]);
+
+    // Another override queued later is also marked applied_at on next session+backpack sync
+    await tClient.applyOverride('Wren8', { action: 'set_step', step: 7 });
+    expect((await sClient.pullBackpack('Wren8')).pendingOverrides).toHaveLength(1);
+    const prof7 = engine.createProfile({ learnerCode: 'Wren8', startStep: 7 });
+    sClient.enqueueSession(engine.buildTakeHomeResult(prof7, { sessionId: 'sess-ov-ack-1' }), prof7);
+    const fl = await sClient.flushQueue();
+    expect(fl.ok).toBe(true);
+    expect((await sClient.pullBackpack('Wren8')).pendingOverrides).toEqual([]);
+  });
+
+  it('surfaces actionable Google Apps Script HTML-vs-JSON diagnostics, rejects /dev URLs, and exposes capability flags on health', async () => {
+    // 1. validateEndpoint rejects Apps Script /dev URLs with clear /exec guidance
+    const devCheck = districtSync.validateEndpoint('https://script.google.com/macros/s/AKfycb_test/dev');
+    expect(devCheck.ok).toBe(false);
+    expect(devCheck.error).toMatch(/\/dev/i);
+    expect(devCheck.error).toMatch(/\/exec/i);
+    expect(districtSync.validateEndpoint('https://script.google.com/macros/s/AKfycb_test/exec').ok).toBe(true);
+
+    // 2. HTML Google Sign-In response (200 OK) triggers actionable diagnostic in fetchJson, flushQueue, and exportRtiCsv
+    const htmlPage = '<!DOCTYPE html><html><head><title>Sign in - Google Accounts</title></head><body><a href="https://accounts.google.com/ServiceLogin">Sign in</a></body></html>';
+    const htmlFetch = async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: (k) => (String(k).toLowerCase() === 'content-type' ? 'text/html; charset=utf-8' : null) },
+      async text() { return htmlPage; },
+      async json() { return JSON.parse(htmlPage); },
+    });
+    const htmlClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn: htmlFetch });
+    htmlClient.configure({ endpointUrl: GAS_URL, token: 'tok-teach-1' });
+
+    await expect(htmlClient.getHealth()).rejects.toThrow(/HTML sign-in or error page instead of JSON.*\/exec.*Execute as: Me/i);
+    await expect(htmlClient.exportRtiCsv()).rejects.toThrow(/HTML sign-in or error page instead of JSON/i);
+
+    // flushQueue keeps the session queued (never silently drops it!) and reports actionable error
+    htmlClient.enqueueSession({ sessionId: 'sess-html-1', learner: 'Fox10', items: [] });
+    const flushRes = await htmlClient.flushQueue();
+    expect(flushRes.ok).toBe(false);
+    expect(flushRes.sent).toBe(0);
+    expect(flushRes.remaining).toBe(1);
+    expect(flushRes.error).toMatch(/HTML sign-in or error page instead of JSON/i);
+    expect(htmlClient.readQueue()).toHaveLength(1);
+
+    // Also handle mocks without .text() whose .json() throws SyntaxError: Unexpected token '<'
+    const jsonOnlyHtmlClient = districtSync.createSyncClient({
+      storage: makeMemoryStorage(),
+      fetchFn: async () => ({
+        ok: true,
+        status: 200,
+        async json() { throw new SyntaxError("Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"); },
+      }),
+    });
+    jsonOnlyHtmlClient.configure({ endpointUrl: GAS_URL, token: 'tok-teach-1' });
+    await expect(jsonOnlyHtmlClient.listClasses()).rejects.toThrow(/HTML sign-in or error page instead of JSON/i);
+
+    // 3. Code.gs health exposes syncTokensEnabled & minimalScopeReady without leaking secrets on unauthenticated calls
+    const { sandbox } = createAppsScriptSandbox({
+      DISTRICT_NAME: 'Diag District',
+      PSEUDONYMOUS_ONLY: '1',
+      ADMIN_TOKEN: 'secret-admin-tok',
+      TEACHER_TOKENS_JSON: JSON.stringify({ 'secret-teach-tok': { id: 't1', role: 'teacher', schoolId: 's1', classIds: ['c1'] } }),
+    });
+    const pubHealth = JSON.parse(sandbox.doGet({ parameter: { route: 'health' } }).getContent());
+    expect(pubHealth.ok).toBe(true);
+    expect(pubHealth.syncTokensEnabled).toBe(true);
+    expect(pubHealth.minimalScopeReady).toBe(true);
+    expect(pubHealth.authenticatedRole).toBeUndefined();
+    expect(JSON.stringify(pubHealth)).not.toContain('secret-admin-tok');
+    expect(JSON.stringify(pubHealth)).not.toContain('secret-teach-tok');
+
+    const authHealth = JSON.parse(sandbox.doGet({ parameter: { route: 'health', token: 'secret-teach-tok' } }).getContent());
+    expect(authHealth.authenticatedRole).toBe('teacher');
+    const clsOut = JSON.parse(sandbox.doGet({ parameter: { route: 'classes', token: 'secret-teach-tok' } }).getContent());
+    expect(clsOut.actorRole).toBe('teacher');
+  });
+
+  it('supports set_accommodations override (untimedMode + homeLanguage) with sanitization parity across Code.gs and DistrictHubStore', async () => {
+    const teacherTokens = {
+      'tok-teach-acc': { id: 't_acc', role: 'teacher', schoolId: 'sch_acc', classIds: ['cls_acc'] },
+    };
+    const { sandbox } = createAppsScriptSandbox({
+      DISTRICT_NAME: 'Accommodations District',
+      PSEUDONYMOUS_ONLY: '1',
+      ADMIN_TOKEN: 'tok-admin',
+      TEACHER_TOKENS_JSON: JSON.stringify(teacherTokens),
+    });
+    const fetchFn = createGasFetchBridge(sandbox, GAS_URL, []);
+
+    sandbox.doPost({
+      parameter: {},
+      postData: {
+        contents: JSON.stringify({
+          route: 'roster_import',
+          token: 'tok-admin',
+          schools: [{ id: 'sch_acc', name: 'Harbor' }],
+          classes: [{ id: 'cls_acc', schoolId: 'sch_acc', name: 'Rm 2', teacherId: 't_acc' }],
+          students: [{ code: 'Finch5', schoolId: 'sch_acc', classId: 'cls_acc', currentStep: 4 }],
+        }),
+      },
+    });
+
+    const tClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn });
+    tClient.configure({ endpointUrl: GAS_URL, token: 'tok-teach-acc' });
+    const issued = await tClient.issueStudentSyncToken('Finch5', 7);
+    const sClient = districtSync.createSyncClient({ storage: makeMemoryStorage(), fetchFn });
+    sClient.configure({ endpointUrl: GAS_URL, token: issued.token });
+
+    // Valid set_accommodations on Code.gs
+    const gasRes = await tClient.applyOverride('Finch5', { action: 'set_accommodations', untimedMode: true, homeLanguage: 'ES' });
+    expect(gasRes.ok).toBe(true);
+    expect(gasRes.action).toBe('set_accommodations');
+    expect(gasRes.accommodations).toEqual({ untimedMode: true, homeLanguage: 'es' });
+
+    // Invalid language sanitized to '' on Code.gs
+    const gasBadLang = await tClient.applyOverride('Finch5', { action: 'set_accommodations', untimedMode: false, homeLanguage: '<script>' });
+    expect(gasBadLang.accommodations).toEqual({ untimedMode: false, homeLanguage: '' });
+
+    // Student QR token cannot apply set_accommodations
+    await expect(sClient.applyOverride('Finch5', { action: 'set_accommodations', untimedMode: true, homeLanguage: 'es' })).rejects.toThrow(/Educator role required/i);
+
+    const pulled = await sClient.pullBackpack('Finch5');
+    expect(pulled.pendingOverrides).toHaveLength(2);
+    expect(pulled.pendingOverrides[0].action).toBe('set_accommodations');
+    expect(pulled.pendingOverrides[0].payload).toEqual({ action: 'set_accommodations', untimedMode: true, homeLanguage: 'es' });
+
+    // Code.gs student_detail returns recentOverrides transitioning pending -> applied after saveBackpack
+    const gasDetBefore = await tClient.getStudentDetail('Finch5');
+    expect(gasDetBefore.detail.recentOverrides).toHaveLength(2);
+    expect(gasDetBefore.detail.recentOverrides[0].status).toBe('pending');
+    expect(gasDetBefore.detail.recentOverrides[0].appliedAt).toBe('');
+    expect(JSON.stringify(gasDetBefore.detail.recentOverrides)).not.toContain(issued.token);
+
+    await sClient.saveBackpack('Finch5', engine.createProfile({ learnerCode: 'Finch5', startStep: 4 }), pulled.pendingOverrides.map((o) => o.id));
+    const gasDetAfter = await tClient.getStudentDetail('Finch5');
+    expect(gasDetAfter.detail.recentOverrides).toHaveLength(2);
+    expect(gasDetAfter.detail.recentOverrides.every((o) => o.status === 'applied' && o.appliedAt.length > 10)).toBe(true);
+
+    // Parity check on self-hosted SQLite DistrictHubStore
+    const store = new DistrictHubStore(':memory:', { pseudonymousOnly: true });
+    try {
+      store.importRoster({
+        schools: [{ id: 'sch_acc', name: 'Harbor' }],
+        classes: [{ id: 'cls_acc', schoolId: 'sch_acc', name: 'Rm 2', teacherId: 't_acc' }],
+        students: [{ code: 'Finch5', schoolId: 'sch_acc', classId: 'cls_acc', currentStep: 4 }],
+      });
+      const sqlRes = store.applyOverride('Finch5', { action: 'set_accommodations', untimedMode: true, homeLanguage: 'es' }, { id: 't_acc', role: 'teacher' });
+      expect(sqlRes.ok).toBe(true);
+      expect(sqlRes.accommodations).toEqual({ untimedMode: true, homeLanguage: 'es' });
+      const sqlBad = store.applyOverride('Finch5', { action: 'set_accommodations', untimedMode: false, homeLanguage: 'zz_invalid' }, { id: 't_acc', role: 'teacher' });
+      expect(sqlBad.accommodations).toEqual({ untimedMode: false, homeLanguage: '' });
+      const bp = store.getBackpack('Finch5');
+      expect(bp.pendingOverrides).toHaveLength(2);
+      expect(bp.pendingOverrides[0].payload).toEqual({ action: 'set_accommodations', untimedMode: true, homeLanguage: 'es' });
+
+      const sqlDetBefore = store.getStudentDetail('Finch5');
+      expect(sqlDetBefore.recentOverrides).toHaveLength(2);
+      expect(sqlDetBefore.recentOverrides[0].status).toBe('pending');
+      store.saveBackpack('Finch5', engine.createProfile({ learnerCode: 'Finch5', startStep: 4 }), { id: 'Finch5', role: 'student' });
+      const sqlDetAfter = store.getStudentDetail('Finch5');
+      expect(sqlDetAfter.recentOverrides.every((o) => o.status === 'applied' && o.appliedAt.length > 10)).toBe(true);
+    } finally {
+      store.close();
+    }
   });
 });

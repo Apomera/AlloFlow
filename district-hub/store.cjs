@@ -394,7 +394,44 @@ class DistrictHubStore {
     };
   }
 
-  saveBackpack(studentCode, backpackObj, actor = { id: 'student', role: 'student' }) {
+  markOverridesApplied(studentCode, overrideIds = null) {
+    const code = cleanCode(studentCode);
+    if (!code) return 0;
+    const now = isoNow();
+    if (Array.isArray(overrideIds) && overrideIds.length) {
+      let count = 0;
+      const stmt = this.db.prepare("UPDATE teacher_overrides SET applied_at = ? WHERE student_code = ? AND id = ? AND applied_at = ''");
+      for (const rawId of overrideIds) {
+        const numId = Number(rawId);
+        if (!Number.isInteger(numId) || numId <= 0) continue;
+        const r = stmt.run(now, code, numId);
+        count += Number(r && r.changes) || 0;
+      }
+      return count;
+    }
+    const res = this.db.prepare("UPDATE teacher_overrides SET applied_at = ? WHERE student_code = ? AND applied_at = ''").run(now, code);
+    return Number(res && res.changes) || 0;
+  }
+
+  getRecentOverrides(studentCode, limit = 10) {
+    const code = cleanCode(studentCode);
+    const cap = Math.max(1, Math.min(50, Number(limit) || 10));
+    return this.db.prepare(
+      'SELECT id, action, payload_json, created_at, applied_at FROM teacher_overrides WHERE student_code = ? ORDER BY id DESC LIMIT ?'
+    ).all(code, cap).map((r) => {
+      const appliedAt = String(r.applied_at || '').trim();
+      return {
+        id: r.id,
+        action: r.action,
+        payload: safeParseJson(r.payload_json || '{}'),
+        createdAt: r.created_at,
+        appliedAt,
+        status: appliedAt ? 'applied' : 'pending',
+      };
+    });
+  }
+
+  saveBackpack(studentCode, backpackObj, actor = { id: 'student', role: 'student' }, options = {}) {
     const code = cleanCode(studentCode);
     if (!code) throw new Error('Student code required.');
     const now = isoNow();
@@ -420,8 +457,12 @@ class DistrictHubStore {
       }
     } catch (_) {}
 
-    this.logAudit(actor.id, actor.role, 'backpack_save', code, {});
-    return { ok: true, studentCode: code, updatedAt: now };
+    const ids = (options && Array.isArray(options.appliedOverrideIds) && options.appliedOverrideIds.length)
+      ? options.appliedOverrideIds
+      : null;
+    const overridesApplied = this.markOverridesApplied(code, ids);
+    this.logAudit(actor.id, actor.role, 'backpack_save', code, { overridesApplied });
+    return { ok: true, studentCode: code, updatedAt: now, overridesApplied };
   }
 
   getBackpack(studentCode) {
@@ -453,16 +494,20 @@ class DistrictHubStore {
     if (!student) throw new Error('Student not found: ' + code);
     const now = isoNow();
     const action = cleanText(override && override.action, 40);
-    if (!['set_step', 'set_weekly_goal', 'mark_retaught'].includes(action)) {
+    if (!['set_step', 'set_weekly_goal', 'mark_retaught', 'set_accommodations'].includes(action)) {
       throw new Error('Unsupported override action: ' + action);
     }
 
+    let storedPayload = override;
+    let accommodations = null;
     if (action === 'set_step') {
       const nextStep = Math.max(1, Math.min(16, Math.round(Number(override.step) || 1)));
       this.db.prepare('UPDATE students SET current_step = ?, updated_at = ? WHERE code = ?').run(nextStep, now, code);
+      storedPayload = { action: 'set_step', step: nextStep };
     } else if (action === 'set_weekly_goal') {
       const nextGoal = Math.max(15, Math.min(120, Math.round(Number(override.weeklyGoalMin) || 45)));
       this.db.prepare('UPDATE students SET weekly_goal_min = ?, updated_at = ? WHERE code = ?').run(nextGoal, now, code);
+      storedPayload = { action: 'set_weekly_goal', weeklyGoalMin: nextGoal };
     } else if (action === 'mark_retaught') {
       // Remove matching alert from stored session alert caches for this student so teacher queue clears cleanly
       const alertId = cleanText(override.alertId || '', 80);
@@ -474,14 +519,25 @@ class DistrictHubStore {
         const filtered = arr.filter((a) => a.id !== alertId);
         if (filtered.length !== arr.length) upd.run(JSON.stringify(filtered), r.session_id);
       }
+      storedPayload = { action: 'mark_retaught', alertId };
+    } else if (action === 'set_accommodations') {
+      const allowedLangs = new Set(['en', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'ht', 'so', 'ru', 'uk']);
+      const rawLang = String(override.homeLanguage == null ? '' : override.homeLanguage).trim().toLowerCase();
+      const homeLanguage = allowedLangs.has(rawLang) ? rawLang : '';
+      const untimedMode = Boolean(override.untimedMode);
+      accommodations = { untimedMode, homeLanguage };
+      storedPayload = { action: 'set_accommodations', untimedMode, homeLanguage };
+      this.db.prepare('UPDATE students SET updated_at = ? WHERE code = ?').run(now, code);
     }
 
     this.db.prepare(
       'INSERT INTO teacher_overrides (student_code, actor_id, action, payload_json, created_at) VALUES (?, ?, ?, ?, ?)'
-    ).run(code, cleanText(actor.id, 80), action, JSON.stringify(override), now);
+    ).run(code, cleanText(actor.id, 80), action, JSON.stringify(storedPayload), now);
 
-    this.logAudit(actor.id, actor.role, 'teacher_override_' + action, code, override);
-    return { ok: true, studentCode: code, action, appliedAt: now };
+    this.logAudit(actor.id, actor.role, 'teacher_override_' + action, code, storedPayload);
+    const out = { ok: true, studentCode: code, action, appliedAt: now };
+    if (accommodations) out.accommodations = accommodations;
+    return out;
   }
 
   issueStudentSyncToken(studentCode, options = {}, actor = { id: 'teacher', role: 'teacher' }) {
@@ -677,6 +733,7 @@ class DistrictHubStore {
       sixWeekWcpm,
       recentSessions,
       pendingOverrides: bp.pendingOverrides || [],
+      recentOverrides: this.getRecentOverrides(code, 10),
       hasBackpack: Boolean(bp.backpack),
     };
   }
